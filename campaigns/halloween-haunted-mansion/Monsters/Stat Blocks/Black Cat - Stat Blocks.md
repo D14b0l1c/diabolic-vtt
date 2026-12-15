@@ -42,7 +42,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Keen Smell (trait):** Advantage on smell-based Perception; darkvision 120 ft.; understands Common, cannot speak; fire vulnerability.
 - **L1 — Nimble Escape (bonus action):** Disengage or Hide.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -78,7 +78,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Nimble Escape (bonus action):** Disengage or Hide.
 - **L2 — Cross Your Path (reaction):** Once per encounter impose disadvantage on one visible enemy attack within 10 ft. before roll; never campaign dice or death saves.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -115,7 +115,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Cross Your Path (reaction):** Once per encounter impose disadvantage on one visible enemy attack within 10 ft. before roll; never campaign dice or death saves.
 - **L3 — Shadowstep (bonus action):** Recharge 5–6; teleport to visible unoccupied dim-light or dark square within 20 ft.; no free attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -152,7 +152,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Cross Your Path (reaction):** Once per encounter impose disadvantage on one visible enemy attack within 10 ft. before roll; never campaign dice or death saves.
 - **L3 — Shadowstep (bonus action):** Recharge 5–6; teleport to visible unoccupied dim-light or dark square within 20 ft.; no free attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -190,7 +190,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Shadowstep (bonus action):** Recharge 5–6; teleport to visible unoccupied dim-light or dark square within 20 ft.; no free attack.
 - **L5 — Multiattack (trait):** Two claws per Attack action; cold resistance; Nine Lives once per encounter return to 1 HP on destruction unless omen reversed or fatal fire damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -229,7 +229,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two claws per Attack action; cold resistance; Nine Lives once per encounter return to 1 HP on destruction unless omen reversed or fatal fire damage.
 - **L6 — Ghostly Swipe (action):** Enemies within 5 ft. Dexterity save H d6 necrotic half; one activation across Cats per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -269,7 +269,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Ghostly Swipe (action):** Enemies within 5 ft. Dexterity save H d6 necrotic half; one activation across Cats per round.
 - **L7 — Unlucky Footfall (action):** One enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -309,7 +309,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Ghostly Swipe (action):** Enemies within 5 ft. Dexterity save H d6 necrotic half; one activation across Cats per round.
 - **L7 — Unlucky Footfall (action):** One enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -350,7 +350,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Unlucky Footfall (action):** One enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn.
 - **L9 — Thunderproof (trait):** Thunder immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -392,7 +392,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Thunderproof (trait):** Thunder immunity.
 - **L10 — Lightningproof (trait):** Lightning immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -435,7 +435,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Lightningproof (trait):** Lightning immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action; Nine Lives twice per encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -478,7 +478,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Lightningproof (trait):** Lightning immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action; Nine Lives twice per encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action; Nine Lives twice per encounter.
 - **L13 — Shadow Kitten (action):** Once per encounter summon one shadow ally using normal summoned-ally stats; one active across encounter, no Nine Lives or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -567,7 +567,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Shadow Kitten (action):** Once per encounter summon one shadow ally using normal summoned-ally stats; one active across encounter, no Nine Lives or Essence.
 - **L14 — Bad Luck Aura (trait):** Once per round across Cats, enemy beginning within 10 ft. Wisdom save or disadvantage on next attack before end of turn; no death/campaign dice.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -613,7 +613,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Bad Luck Aura (trait):** Once per round across Cats, enemy beginning within 10 ft. Wisdom save or disadvantage on next attack before end of turn; no death/campaign dice.
 - **L15 — Nine Lives (trait):** Three uses per encounter total; no additional use from previous unlocks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -659,7 +659,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Bad Luck Aura (trait):** Once per round across Cats, enemy beginning within 10 ft. Wisdom save or disadvantage on next attack before end of turn; no death/campaign dice.
 - **L15 — Nine Lives (trait):** Three uses per encounter total; no additional use from previous unlocks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -706,7 +706,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Nine Lives (trait):** Three uses per encounter total; no additional use from previous unlocks.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -754,7 +754,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Midnight Leap (legendary action):** Once per round move half speed without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -803,7 +803,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Midnight Leap (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Stolen Fortune (reaction):** Once per encounter after enemy misses Cat, Cat gains H temporary HP; no stacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -853,6 +853,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Stolen Fortune (reaction):** Once per encounter after enemy misses Cat, Cat gains H temporary HP; no stacking.
 - **L20 — Master of Mischief (trait):** Legendary Resistance twice/day; Shadowstep recharge 4–6; Nine Lives remains three plus possible twist.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

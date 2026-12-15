@@ -47,7 +47,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Spear (attack):** Human only; melee or thrown weapon attack, reach 5 ft. or range 20/60 ft., scaled normal piercing damage. Disadvantage at long range.
 - **L1 — Werewolf Weaknesses (trait):** Silvered weapons and fire deal normal damage and suppress regeneration at the next start of turn. Magical weapons bypass nonmagical weapon resistance. A full moon triggers hybrid or wolf form; Moon Frenzy mechanics only unlock at L13.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -88,7 +88,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Werewolf Weaknesses (trait):** Silvered weapons and fire deal normal damage and suppress regeneration at the next start of turn. Magical weapons bypass nonmagical weapon resistance. A full moon triggers hybrid or wolf form; Moon Frenzy mechanics only unlock at L13.
 - **L2 — Predator's Pursuit (bonus action):** Once per short rest, move up to half speed toward a visible enemy without provoking opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -130,7 +130,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Predator's Pursuit (bonus action):** Once per short rest, move up to half speed toward a visible enemy without provoking opportunity attacks.
 - **L3 — Pack Tactics (trait):** Advantage on attacks against a creature if at least one conscious ally is within 5 ft. of the target.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -172,7 +172,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Predator's Pursuit (bonus action):** Once per short rest, move up to half speed toward a visible enemy without provoking opportunity attacks.
 - **L3 — Pack Tactics (trait):** Advantage on attacks against a creature if at least one conscious ally is within 5 ft. of the target.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -216,7 +216,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Regeneration (trait):** Regain L HP at start of turn if at least 1 HP, unless damaged by silver or fire since last turn or currently in contact with silver. No party-size modifier.
 - **L5 — Multiattack (trait):** Two attacks per Attack action using weapons available in current form.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -261,7 +261,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two attacks per Attack action using weapons available in current form.
 - **L6 — Lycanthropic Resistance (trait):** Resistance to bludgeoning, piercing and slashing damage from nonmagical, nonsilvered weapons. No weapon immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -307,7 +307,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Lycanthropic Resistance (trait):** Resistance to bludgeoning, piercing and slashing damage from nonmagical, nonsilvered weapons. No weapon immunity.
 - **L7 — Howl of Terror (action):** Hybrid or wolf form; recharge 6. Enemies within 30 ft. who can hear it make a scaled Wisdom save or become frightened for up to 1 minute; repeat save at end of each turn. Success grants immunity to this werewolf's Howl for 24 hours.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -353,7 +353,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Lycanthropic Resistance (trait):** Resistance to bludgeoning, piercing and slashing damage from nonmagical, nonsilvered weapons. No weapon immunity.
 - **L7 — Howl of Terror (action):** Hybrid or wolf form; recharge 6. Enemies within 30 ft. who can hear it make a scaled Wisdom save or become frightened for up to 1 minute; repeat save at end of each turn. Success grants immunity to this werewolf's Howl for 24 hours.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -400,7 +400,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Howl of Terror (action):** Hybrid or wolf form; recharge 6. Enemies within 30 ft. who can hear it make a scaled Wisdom save or become frightened for up to 1 minute; repeat save at end of each turn. Success grants immunity to this werewolf's Howl for 24 hours.
 - **L9 — Pounce (trait):** Once on its turn, after moving at least 20 ft. straight toward a target and hitting with Bite or Claws, target makes scaled Strength save or falls prone. No additional attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -448,7 +448,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Pounce (trait):** Once on its turn, after moving at least 20 ft. straight toward a target and hitting with Bite or Claws, target makes scaled Strength save or falls prone. No additional attack.
 - **L10 — Cursed Bite (trait):** Humanoid damaged by Bite makes scaled Constitution save or is temporarily afflicted with lycanthropic fever: disadvantage on Wisdom checks for 1 minute. Repeat save at end of each turn; remove curse or end of encounter also ends effect. Does not permanently transform heroes; repeated applications do not stack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -497,7 +497,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Cursed Bite (trait):** Humanoid damaged by Bite makes scaled Constitution save or is temporarily afflicted with lycanthropic fever: disadvantage on Wisdom checks for 1 minute. Repeat save at end of each turn; remove curse or end of encounter also ends effect. Does not permanently transform heroes; repeated applications do not stack.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action using current-form weapons.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -546,7 +546,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Cursed Bite (trait):** Humanoid damaged by Bite makes scaled Constitution save or is temporarily afflicted with lycanthropic fever: disadvantage on Wisdom checks for 1 minute. Repeat save at end of each turn; remove curse or end of encounter also ends effect. Does not permanently transform heroes; repeated applications do not stack.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action using current-form weapons.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -596,7 +596,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action using current-form weapons.
 - **L13 — Moon Frenzy (bonus action):** Under a full moon, recharge 5–6. Gain advantage on attacks and saving throws for up to 1 minute. While active, must pursue or attack enemies if able. Cannot reactivate while active; advantage never stacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -647,7 +647,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Moon Frenzy (bonus action):** Under a full moon, recharge 5–6. Gain advantage on attacks and saving throws for up to 1 minute. While active, must pursue or attack enemies if able. Cannot reactivate while active; advantage never stacks.
 - **L14 — Relentless Hunter (trait):** Advantage on saving throws and ability checks to avoid or escape restraint or being knocked prone.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -699,7 +699,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Relentless Hunter (trait):** Advantage on saving throws and ability checks to avoid or escape restraint or being knocked prone.
 - **L15 — Alpha Howl (action):** Once per short rest, other werewolf allies within 30 ft. who hear the howl gain temporary HP equal to H and may move up to 10 ft. toward a visible enemy using their reaction. No stacking of temporary HP or repeated Alpha Howl movement on the same round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -751,7 +751,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Relentless Hunter (trait):** Advantage on saving throws and ability checks to avoid or escape restraint or being knocked prone.
 - **L15 — Alpha Howl (action):** Once per short rest, other werewolf allies within 30 ft. who hear the howl gain temporary HP equal to H and may move up to 10 ft. toward a visible enemy using their reaction. No stacking of temporary HP or repeated Alpha Howl movement on the same round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -804,7 +804,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Alpha Howl (action):** Once per short rest, other werewolf allies within 30 ft. who hear the howl gain temporary HP equal to H and may move up to 10 ft. toward a visible enemy using their reaction. No stacking of temporary HP or repeated Alpha Howl movement on the same round.
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -858,7 +858,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
 - **L18 — Legendary Pursuit (legendary action):** Once per round at the end of another creature's turn, move up to speed without provoking opportunity attacks. No additional attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -913,7 +913,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Legendary Pursuit (legendary action):** Once per round at the end of another creature's turn, move up to speed without provoking opportunity attacks. No additional attacks.
 - **L19 — Greater Regeneration (trait):** Regeneration becomes 2L HP per turn; same suppression rules.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -969,6 +969,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Greater Regeneration (trait):** Regeneration becomes 2L HP per turn; same suppression rules.
 - **L20 — Apex Werewolf (trait):** Legendary Resistance becomes twice per day. Moon Frenzy recharges on 4–6 instead of 5–6; still cannot reactivate while active.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

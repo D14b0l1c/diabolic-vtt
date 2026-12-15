@@ -46,7 +46,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Nature (trait):** Requires no air, food, drink or sleep; darkvision 60 ft.; fly 40 ft. (hover).
 - **L1 — Haunting Weaknesses (trait):** Disadvantage on attack rolls and ability checks in sunlight; disadvantage on attacks against a creature visibly presenting a holy symbol.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -86,7 +86,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Haunting Weaknesses (trait):** Disadvantage on attack rolls and ability checks in sunlight; disadvantage on attacks against a creature visibly presenting a holy symbol.
 - **L2 — Play with Me (action):** One visible hero within 30 ft. makes scaled Wisdom save or must use up to half their available movement on their next turn approaching a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect if no safe route. One application per target per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -127,7 +127,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Play with Me (action):** One visible hero within 30 ft. makes scaled Wisdom save or must use up to half their available movement on their next turn approaching a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect if no safe route. One application per target per round.
 - **L3 — Poltergeist (action):** Hurl an unattended small object at one visible enemy within 30 ft.; scaled Dexterity save, H d6 bludgeoning on failure, half on success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -168,7 +168,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Play with Me (action):** One visible hero within 30 ft. makes scaled Wisdom save or must use up to half their available movement on their next turn approaching a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect if no safe route. One application per target per round.
 - **L3 — Poltergeist (action):** Hurl an unattended small object at one visible enemy within 30 ft.; scaled Dexterity save, H d6 bludgeoning on failure, half on success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -211,7 +211,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two Withering Touch attacks per Attack action.
 - **L5 — Cold Immunity (trait):** Immune to cold damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -256,7 +256,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Phantom Chill (action):** Enemies within 15 ft. make scaled Constitution saves; H d6 cold and speed reduced by 10 ft. until end of next turn on failure; half damage and no slow on success. Nonstacking, one activation across Ghosts per round.
 - **L6 — Necrotic Immunity (trait):** Immune to necrotic damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -302,7 +302,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Necrotic Immunity (trait):** Immune to necrotic damage.
 - **L7 — Etherealness (action):** Once per encounter enter Border Ethereal; visible from Material Plane but cannot affect or be affected by creatures there. May return as action; automatically returns at start of next turn. No indefinite immunity or encounter escape.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -349,7 +349,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Etherealness (action):** Once per encounter enter Border Ethereal; visible from Material Plane but cannot affect or be affected by creatures there. May return as action; automatically returns at start of next turn. No indefinite immunity or encounter escape.
 - **L8 — Elemental Resistance (trait):** Resistant to acid, fire, lightning and thunder.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -397,7 +397,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L8 — Elemental Resistance (trait):** Resistant to acid, fire, lightning and thunder.
 - **L9 — You're It! (bonus action):** Once per encounter mark one visible hero within 60 ft. for up to three rounds. Know marked target's location within 60 ft. on same plane and gain 10 ft. movement when pursuing. Marked hero can transfer mark by spending an action to touch a willing ally, or hitting another hero with a touch attack. One mark per encounter at a time; no stacked speed boosts.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -447,7 +447,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Possession (action):** Recharge 6. Visible humanoid within 5 ft. makes scaled Charisma save. On failure Ghost disappears into target for up to 1 minute; target remains aware but incapacitated and loses control. On possessed target's turn Ghost may move using target's speed and make one melee attack (scaled attack bonus, H d6 bludgeoning), never use class features, spell slots or intentional self-harm. Target repeats Charisma save at end of each turn. Ends on success, body at 0 HP, Ghost ending as bonus action, turn undead forcing it out or similar exorcism; Ghost reappears in accessible unoccupied space within 5 ft. Ghost cannot be directly targeted while possessing except by effects that expel or turn it. After successful initial save or possession ending, target immune for encounter. Maximum one concurrent possession across Ghosts.
 - **L10 — Spectral Defenses (trait):** Resistant to nonmagical bludgeoning, piercing and slashing; immune to paralyzed and petrified conditions.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -498,7 +498,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Spectral Defenses (trait):** Resistant to nonmagical bludgeoning, piercing and slashing; immune to paralyzed and petrified conditions.
 - **L11 — Greater Multiattack (trait):** Three Withering Touch attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -549,7 +549,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Spectral Defenses (trait):** Resistant to nonmagical bludgeoning, piercing and slashing; immune to paralyzed and petrified conditions.
 - **L11 — Greater Multiattack (trait):** Three Withering Touch attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -601,7 +601,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three Withering Touch attacks per Attack action.
 - **L13 — Living Playthings (action):** Once per encounter animate one nearby unattended haunted toy using normal summoned-ally statistics from Lair Scaling. Maximum one active summoned toy across encounter; no recursive summoning or extra Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -654,7 +654,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Living Playthings (action):** Once per encounter animate one nearby unattended haunted toy using normal summoned-ally statistics from Lair Scaling. Maximum one active summoned toy across encounter; no recursive summoning or extra Essence.
 - **L14 — Spectral Grasp (action):** One enemy within 5 ft. makes scaled Constitution save or is restrained until end of its next turn. No damage or additional attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -708,7 +708,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Spectral Grasp (action):** One enemy within 5 ft. makes scaled Constitution save or is restrained until end of its next turn. No damage or additional attacks.
 - **L15 — Terrifying Shriek (action):** Recharge 5–6. Enemies within 30 ft. who can hear make scaled Constitution save or stunned until end of their next turn. At most one Shriek across Ghosts per round; successful save grants immunity to Shriek for remainder of encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -762,7 +762,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Spectral Grasp (action):** One enemy within 5 ft. makes scaled Constitution save or is restrained until end of its next turn. No damage or additional attacks.
 - **L15 — Terrifying Shriek (action):** Recharge 5–6. Enemies within 30 ft. who can hear make scaled Constitution save or stunned until end of their next turn. At most one Shriek across Ghosts per round; successful save grants immunity to Shriek for remainder of encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -817,7 +817,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Terrifying Shriek (action):** Recharge 5–6. Enemies within 30 ft. who can hear make scaled Constitution save or stunned until end of their next turn. At most one Shriek across Ghosts per round; successful save grants immunity to Shriek for remainder of encounter.
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -873,7 +873,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
 - **L18 — Flicker (legendary action):** Once per round at end of another creature's turn, move up to 10 ft. without provoking opportunity attacks. No additional attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -930,7 +930,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Flicker (legendary action):** Once per round at end of another creature's turn, move up to 10 ft. without provoking opportunity attacks. No additional attacks.
 - **L19 — Forgotten Memories (action):** Once per encounter create a familiar, illusory memory in a 15-ft radius within 60 ft. Enemies in area make scaled Wisdom save or cannot take reactions and have disadvantage on next attack before end of their next turn. Do not invent a hero's personal history; invite player to describe a harmless memory. No stacking or early campaign clue.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -988,6 +988,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Forgotten Memories (action):** Once per encounter create a familiar, illusory memory in a 15-ft radius within 60 ft. Enemies in area make scaled Wisdom save or cannot take reactions and have disadvantage on next attack before end of their next turn. Do not invent a hero's personal history; invite player to describe a harmless memory. No stacking or early campaign clue.
 - **L20 — Forever Playtime (trait):** Possession recharges on 5–6; Legendary Resistance twice per day. All possession duration, immunity and concurrent limits remain.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

@@ -41,7 +41,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Claw (attack):** 5-ft melee slashing damage.
 - **L1 — False Appearance (trait):** Motionless indistinguishable from ordinary scarecrow; movement/attack or Investigation scaled DC reveals. Darkvision 60 ft., Common; construct nature; fire vulnerability.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -76,7 +76,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — False Appearance (trait):** Motionless indistinguishable from ordinary scarecrow; movement/attack or Investigation scaled DC reveals. Darkvision 60 ft., Common; construct nature; fire vulnerability.
 - **L2 — Rustling Straw (bonus action):** Once per encounter move 10 ft. through crop cover without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -112,7 +112,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Rustling Straw (bonus action):** Once per encounter move 10 ft. through crop cover without opportunity attacks.
 - **L3 — Frightful Gaze (action):** Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity to gaze.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -148,7 +148,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Rustling Straw (bonus action):** Once per encounter move 10 ft. through crop cover without opportunity attacks.
 - **L3 — Frightful Gaze (action):** Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity to gaze.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -185,7 +185,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Frightful Gaze (action):** Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity to gaze.
 - **L5 — Multiattack (trait):** Two claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -223,7 +223,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two claws per Attack action.
 - **L6 — Harvest Camouflage (trait):** Advantage on Stealth in crops or among scarecrow props.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -262,7 +262,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Harvest Camouflage (trait):** Advantage on Stealth in crops or among scarecrow props.
 - **L7 — Terrifying Glare (action):** Recharge 5–6; target within 30 ft. Wisdom save or paralyzed until end of next turn; one active paralysis across encounter; successful save grants encounter immunity. Suppressed against hero adjacent to lit puzzle lantern.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -301,7 +301,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Harvest Camouflage (trait):** Advantage on Stealth in crops or among scarecrow props.
 - **L7 — Terrifying Glare (action):** Recharge 5–6; target within 30 ft. Wisdom save or paralyzed until end of next turn; one active paralysis across encounter; successful save grants encounter immunity. Suppressed against hero adjacent to lit puzzle lantern.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -341,7 +341,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Terrifying Glare (action):** Recharge 5–6; target within 30 ft. Wisdom save or paralyzed until end of next turn; one active paralysis across encounter; successful save grants encounter immunity. Suppressed against hero adjacent to lit puzzle lantern.
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -382,7 +382,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -424,7 +424,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -466,7 +466,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -509,7 +509,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
 - **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -553,7 +553,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -598,7 +598,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -643,7 +643,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -689,7 +689,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -736,7 +736,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Silent Stalker (legendary action):** Once per round move half speed without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -784,7 +784,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Silent Stalker (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Straw Rebirth (trait):** Once per encounter on destruction return with H HP in adjacent accessible square if no fire damage caused destruction; no additional Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -833,6 +833,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Straw Rebirth (trait):** Once per encounter on destruction return with H HP in adjacent accessible square if no fire damage caused destruction; no additional Essence.
 - **L20 — Lord of the Harvest Field (trait):** Legendary Resistance twice/day; Glare recharge 4–6; shared control limits unchanged.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

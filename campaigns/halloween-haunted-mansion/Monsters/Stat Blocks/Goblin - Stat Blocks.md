@@ -42,7 +42,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Candy Sling (attack):** 30/90-ft ranged bludgeoning; ordinary ammunition.
 - **L1 — Nimble Escape (bonus action):** Disengage or Hide; darkvision 60 ft., Common and Goblin.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -78,7 +78,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Nimble Escape (bonus action):** Disengage or Hide; darkvision 60 ft., Common and Goblin.
 - **L2 — Pocket Sand (action):** Visible target within 5 ft. Dexterity save or blinded until end of next turn; once per encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -115,7 +115,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Pocket Sand (action):** Visible target within 5 ft. Dexterity save or blinded until end of next turn; once per encounter.
 - **L3 — Tripwire Tinkerer (action):** Place one visible tripwire in adjacent empty square; first enemy crossing Dexterity save or prone; one active per Goblin.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -152,7 +152,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Pocket Sand (action):** Visible target within 5 ft. Dexterity save or blinded until end of next turn; once per encounter.
 - **L3 — Tripwire Tinkerer (action):** Place one visible tripwire in adjacent empty square; first enemy crossing Dexterity save or prone; one active per Goblin.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -190,7 +190,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Tripwire Tinkerer (action):** Place one visible tripwire in adjacent empty square; first enemy crossing Dexterity save or prone; one active per Goblin.
 - **L5 — Multiattack (trait):** Two blade/sling attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -229,7 +229,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two blade/sling attacks per Attack action.
 - **L6 — Stolen Candy (bonus action):** Once per encounter consume own ordinary candy for H temporary HP, no permanent ledger change.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -269,7 +269,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Stolen Candy (bonus action):** Once per encounter consume own ordinary candy for H temporary HP, no permanent ledger change.
 - **L7 — Decoy Sack (reaction):** When targeted by visible attack, once per encounter impose disadvantage by revealing a decoy; no automatic miss.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -309,7 +309,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Stolen Candy (bonus action):** Once per encounter consume own ordinary candy for H temporary HP, no permanent ledger change.
 - **L7 — Decoy Sack (reaction):** When targeted by visible attack, once per encounter impose disadvantage by revealing a decoy; no automatic miss.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -350,7 +350,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Decoy Sack (reaction):** When targeted by visible attack, once per encounter impose disadvantage by revealing a decoy; no automatic miss.
 - **L9 — Sneaky Strike (trait):** Once per turn hit with advantage adds H damage, not another attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -392,7 +392,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Sneaky Strike (trait):** Once per turn hit with advantage adds H damage, not another attack.
 - **L10 — Vanishing Trick (action):** Once per encounter invisible until end of next turn, ends on attack or spell; concentration.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -435,7 +435,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Vanishing Trick (action):** Once per encounter invisible until end of next turn, ends on attack or spell; concentration.
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -478,7 +478,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Vanishing Trick (action):** Once per encounter invisible until end of next turn, ends on attack or spell; concentration.
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -567,7 +567,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -613,7 +613,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
 - **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -659,7 +659,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
 - **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -706,7 +706,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -754,7 +754,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Scurry (legendary action):** Once per round move half speed without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -803,7 +803,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Scurry (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Master Prankster (trait):** Tripwire may restrain instead of prone until target spends action on scaled Strength check; one active per encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -853,6 +853,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Master Prankster (trait):** Tripwire may restrain instead of prone until target spends action on scaled Strength check; one active per encounter.
 - **L20 — King of Tricks (trait):** Legendary Resistance twice/day; Vanishing Trick twice per encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

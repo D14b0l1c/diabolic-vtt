@@ -264,6 +264,6 @@ Buff: Once per day, as a bonus action, you regenerate 1d4 hit points at the star
 
 Visual Effect: A faint greenish tint creeps into your skin, and small cuts close on their own.
 
-Umbraeth Buff:  Unending Regeneration  – Umbraeth regains 20 hit points at the start of each of his turns. If he takes fire or acid damage, this does not work on his next turn.
+Umbraeth Buff: Unending Regeneration – Umbraeth regains 20 hit points at the start of each of his turns. If he takes fire or acid damage, this does not work on his next turn.
 
 A bottled Essence may be sacrificed to resurrect a dead hero through Alistair. Only losing the last bottle of a type reduces summoning progress. Confirmed death removes absorbed powers and marks; resurrection does not restore them. See [[Dungeon Master's Guide]].

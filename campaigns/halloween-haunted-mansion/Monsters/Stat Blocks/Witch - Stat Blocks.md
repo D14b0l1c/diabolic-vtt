@@ -57,7 +57,7 @@ Casting ability: CHA. Maximum spell level: 1; leveled uses: 2. Follow profile co
 - Charm Person — spell level 1
 - Disguise Self — spell level 1
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -108,7 +108,7 @@ Casting ability: CHA. Maximum spell level: 1; leveled uses: 2. Follow profile co
 - Charm Person — spell level 1
 - Disguise Self — spell level 1
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -162,7 +162,7 @@ Casting ability: CHA. Maximum spell level: 2; leveled uses: 3. Follow profile co
 - Hex — spell level 1
 - Witch Bolt — spell level 1
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -216,7 +216,7 @@ Casting ability: CHA. Maximum spell level: 2; leveled uses: 3. Follow profile co
 - Hex — spell level 1
 - Witch Bolt — spell level 1
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -274,7 +274,7 @@ Casting ability: CHA. Maximum spell level: 3; leveled uses: 4. Follow profile co
 - Mirror Image — spell level 2
 - Invisibility — spell level 2
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -333,7 +333,7 @@ Casting ability: CHA. Maximum spell level: 3; leveled uses: 4. Follow profile co
 - Mirror Image — spell level 2
 - Invisibility — spell level 2
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -394,7 +394,7 @@ Casting ability: CHA. Maximum spell level: 4; leveled uses: 4. Follow profile co
 - Invisibility — spell level 2
 - Fly — spell level 3
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -455,7 +455,7 @@ Casting ability: CHA. Maximum spell level: 4; leveled uses: 4. Follow profile co
 - Invisibility — spell level 2
 - Fly — spell level 3
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -517,7 +517,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 5. Follow profile co
 - Invisibility — spell level 2
 - Fly — spell level 3
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -581,7 +581,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 5. Follow profile co
 - Fly — spell level 3
 - Counterspell — spell level 3
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -649,7 +649,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 5. Follow profile co
 - Polymorph — spell level 4
 - Phantasmal Killer — spell level 4
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -717,7 +717,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 5. Follow profile co
 - Polymorph — spell level 4
 - Phantasmal Killer — spell level 4
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -786,7 +786,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 6. Follow profile co
 - Polymorph — spell level 4
 - Phantasmal Killer — spell level 4
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -856,7 +856,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 6. Follow profile co
 - Polymorph — spell level 4
 - Phantasmal Killer — spell level 4
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -928,7 +928,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 6. Follow profile co
 - Phantasmal Killer — spell level 4
 - Cloudkill — spell level 5
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -1000,7 +1000,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 6. Follow profile co
 - Phantasmal Killer — spell level 4
 - Cloudkill — spell level 5
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -1073,7 +1073,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 7. Follow profile co
 - Phantasmal Killer — spell level 4
 - Cloudkill — spell level 5
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -1147,7 +1147,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 7. Follow profile co
 - Phantasmal Killer — spell level 4
 - Cloudkill — spell level 5
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -1223,7 +1223,7 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 7. Follow profile co
 - Cloudkill — spell level 5
 - Dominate Person — spell level 5
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -1300,6 +1300,6 @@ Casting ability: CHA. Maximum spell level: 5; leveled uses: 7. Follow profile co
 - Cloudkill — spell level 5
 - Dominate Person — spell level 5
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

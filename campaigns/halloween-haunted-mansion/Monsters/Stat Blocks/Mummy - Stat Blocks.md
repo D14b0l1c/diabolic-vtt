@@ -44,7 +44,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Nature (trait):** Requires no air, food, drink or sleep; darkvision 60 ft., speed 20 ft.
 - **L1 — Ancient Weaknesses (trait):** Fire deals double damage. Consecrated ground suppresses Rotting Presence and Mummy Rot.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -82,7 +82,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Ancient Weaknesses (trait):** Fire deals double damage. Consecrated ground suppresses Rotting Presence and Mummy Rot.
 - **L2 — Cursed Strength (trait):** Split normal fist damage into bludgeoning (rounded up) and necrotic (rounded down); no extra dice.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -121,7 +121,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Cursed Strength (trait):** Split normal fist damage into bludgeoning (rounded up) and necrotic (rounded down); no extra dice.
 - **L3 — Dreadful Glare (action):** One visible enemy within 60 ft.; scaled Wisdom save or frightened for up to 1 minute; repeat at end of turn. Successful save grants immunity to this Mummy's Glare for 24 hours.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -160,7 +160,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Cursed Strength (trait):** Split normal fist damage into bludgeoning (rounded up) and necrotic (rounded down); no extra dice.
 - **L3 — Dreadful Glare (action):** One visible enemy within 60 ft.; scaled Wisdom save or frightened for up to 1 minute; repeat at end of turn. Successful save grants immunity to this Mummy's Glare for 24 hours.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -201,7 +201,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two fist attacks per Attack action.
 - **L5 — Necrotic Immunity (trait):** Immune to necrotic damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -243,7 +243,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Necrotic Immunity (trait):** Immune to necrotic damage.
 - **L6 — Undead Resistance (trait):** Resistant to nonmagical bludgeoning, piercing and slashing.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -286,7 +286,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Undead Resistance (trait):** Resistant to nonmagical bludgeoning, piercing and slashing.
 - **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP, Constitution save DC 5 + damage taken, success leaves 1 HP. Fire or radiant damage bypasses this trait.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -329,7 +329,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Undead Resistance (trait):** Resistant to nonmagical bludgeoning, piercing and slashing.
 - **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP, Constitution save DC 5 + damage taken, success leaves 1 HP. Fire or radiant damage bypasses this trait.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -373,7 +373,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP, Constitution save DC 5 + damage taken, success leaves 1 HP. Fire or radiant damage bypasses this trait.
 - **L9 — Rotting Presence (trait):** Enemy starting turn within 10 ft. makes scaled Constitution save or poisoned until start of next turn. One save per turn across all Mummies; nonstacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -419,7 +419,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Mummy Rot (trait):** Fist hit: scaled Constitution save or cannot regain HP until end of target's next turn. Remove curse ends effect. Once per target per round, no permanent curse.
 - **L10 — Paralysis Immunity (trait):** Immune to paralyzed condition.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -466,7 +466,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Paralysis Immunity (trait):** Immune to paralyzed condition.
 - **L11 — Greater Multiattack (trait):** Three fist attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -513,7 +513,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Paralysis Immunity (trait):** Immune to paralyzed condition.
 - **L11 — Greater Multiattack (trait):** Three fist attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -561,7 +561,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three fist attacks per Attack action.
 - **L13 — Sands of Time (action):** Recharge 5–6; enemies in 15-ft radius within 60 ft. make scaled Constitution save or blinded until end of next turn. One activation per encounter round across Mummies.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -610,7 +610,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Sands of Time (action):** Recharge 5–6; enemies in 15-ft radius within 60 ft. make scaled Constitution save or blinded until end of next turn. One activation per encounter round across Mummies.
 - **L14 — Greater Dreadful Glare (trait):** Failure by 5 or more also paralyzes until end of target's next turn; original fear duration unchanged.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -660,7 +660,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Greater Dreadful Glare (trait):** Failure by 5 or more also paralyzes until end of target's next turn; original fear duration unchanged.
 - **L15 — Tomb Guardians (action):** Once per day awaken one mummified servant using normal Lair Scaling minion statistics; one active summoned servant across encounter, no Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -710,7 +710,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Greater Dreadful Glare (trait):** Failure by 5 or more also paralyzes until end of target's next turn; original fear duration unchanged.
 - **L15 — Tomb Guardians (action):** Once per day awaken one mummified servant using normal Lair Scaling minion statistics; one active summoned servant across encounter, no Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -761,7 +761,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Tomb Guardians (action):** Once per day awaken one mummified servant using normal Lair Scaling minion statistics; one active summoned servant across encounter, no Essence.
 - **L17 — Legendary Resistance (trait):** Once per day succeed on a failed save.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -813,7 +813,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day succeed on a failed save.
 - **L18 — Legendary Curse (legendary action):** Once per round at end of another creature's turn, visible enemy within 30 ft. makes scaled Wisdom save or has disadvantage on next ability check before end of next turn; no stacking, no extra attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -866,7 +866,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Legendary Curse (legendary action):** Once per round at end of another creature's turn, visible enemy within 30 ft. makes scaled Wisdom save or has disadvantage on next ability check before end of next turn; no stacking, no extra attacks.
 - **L19 — Greater Mummy Rot (trait):** Failed Rot save additionally reduces maximum HP by H until end of encounter or remove curse, minimum 1. Nonstacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -920,6 +920,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Greater Mummy Rot (trait):** Failed Rot save additionally reduces maximum HP by H until end of encounter or remove curse, minimum 1. Nonstacking.
 - **L20 — Eternal Pharaoh (trait):** Legendary Resistance twice per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

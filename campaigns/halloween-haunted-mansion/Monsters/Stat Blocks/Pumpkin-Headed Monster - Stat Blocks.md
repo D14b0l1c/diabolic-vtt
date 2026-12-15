@@ -41,7 +41,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Claw (attack):** 5-ft melee slashing damage.
 - **L1 — Cursed Harvest (trait):** Darkvision 60 ft.; understands Common but cannot speak; fire vulnerability.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -76,7 +76,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Cursed Harvest (trait):** Darkvision 60 ft.; understands Common but cannot speak; fire vulnerability.
 - **L2 — Pumpkin Bomb (action):** One 10-ft radius within 30 ft. Dexterity save H d6 fire half; no separate impact damage; one activation across Pumpkin monsters per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -112,7 +112,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Pumpkin Bomb (action):** One 10-ft radius within 30 ft. Dexterity save H d6 fire half; no separate impact damage; one activation across Pumpkin monsters per round.
 - **L3 — Fearful Gaze (action):** Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -148,7 +148,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Pumpkin Bomb (action):** One 10-ft radius within 30 ft. Dexterity save H d6 fire half; no separate impact damage; one activation across Pumpkin monsters per round.
 - **L3 — Fearful Gaze (action):** Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -185,7 +185,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Fearful Gaze (action):** Visible enemy within 30 ft. Wisdom save or frightened until end of next turn; success grants encounter immunity.
 - **L5 — Multiattack (trait):** Two claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -223,7 +223,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two claws per Attack action.
 - **L6 — Pumpkin Regeneration (trait):** Heal L at start of turn while at least 1 HP; fire damage since previous turn or severed roots suppresses.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -262,7 +262,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Pumpkin Regeneration (trait):** Heal L at start of turn while at least 1 HP; fire damage since previous turn or severed roots suppresses.
 - **L7 — Vine Entangle (action):** Recharge 5–6; 10-ft radius within 30 ft. Strength save or restrained until end of next turn; target/adjacent ally action scaled Strength check to escape. One active zone.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -301,7 +301,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Pumpkin Regeneration (trait):** Heal L at start of turn while at least 1 HP; fire damage since previous turn or severed roots suppresses.
 - **L7 — Vine Entangle (action):** Recharge 5–6; 10-ft radius within 30 ft. Strength save or restrained until end of next turn; target/adjacent ally action scaled Strength check to escape. One active zone.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -341,7 +341,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Vine Entangle (action):** Recharge 5–6; 10-ft radius within 30 ft. Strength save or restrained until end of next turn; target/adjacent ally action scaled Strength check to escape. One active zone.
 - **L9 — Rotten Aura (trait):** Enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Pumpkin monsters.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -382,7 +382,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Rotten Aura (trait):** Enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Pumpkin monsters.
 - **L10 — Hardened Rind (trait):** Necrotic immunity and nonmagical weapon resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -424,7 +424,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Hardened Rind (trait):** Necrotic immunity and nonmagical weapon resistance.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -466,7 +466,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Hardened Rind (trait):** Necrotic immunity and nonmagical weapon resistance.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -509,7 +509,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
 - **L13 — Seedling Servant (action):** Once per encounter summon one vine ally with normal summoned-ally stats; one active across encounter, no recursion or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -553,7 +553,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Seedling Servant (action):** Once per encounter summon one vine ally with normal summoned-ally stats; one active across encounter, no recursion or Essence.
 - **L14 — Lantern Flare (action):** Recharge 6; enemies within 15 ft. Constitution save H d8 fire half, blinded until end of next turn on failure; one activation per round across monsters.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -598,7 +598,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Lantern Flare (action):** Recharge 6; enemies within 15 ft. Constitution save H d8 fire half, blinded until end of next turn on failure; one activation per round across monsters.
 - **L15 — Harvest Reaper (action):** Once per encounter 15-ft radius within 30 ft. Dexterity save 2H d10 slashing half; one activation across monsters per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -643,7 +643,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Lantern Flare (action):** Recharge 6; enemies within 15 ft. Constitution save H d8 fire half, blinded until end of next turn on failure; one activation per round across monsters.
 - **L15 — Harvest Reaper (action):** Once per encounter 15-ft radius within 30 ft. Dexterity save 2H d10 slashing half; one activation across monsters per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -689,7 +689,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Harvest Reaper (action):** Once per encounter 15-ft radius within 30 ft. Dexterity save 2H d10 slashing half; one activation across monsters per round.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -736,7 +736,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Rootwalk (legendary action):** Once per round move half speed through vegetation without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -784,7 +784,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Rootwalk (legendary action):** Once per round move half speed through vegetation without opportunity attacks.
 - **L19 — Undying Harvest (trait):** Regeneration increases to 2L; suppression unchanged.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -833,6 +833,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Undying Harvest (trait):** Regeneration increases to 2L; suppression unchanged.
 - **L20 — King of the Pumpkin Patch (trait):** Legendary Resistance twice/day; Vine Entangle recharge 4–6.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

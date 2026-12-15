@@ -41,7 +41,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Cursed Axe (attack):** 5-ft melee; split scaled damage slashing/necrotic (odd point slashing); ordinary death saves and resurrection.
 - **L1 — Undead Rider (trait):** Darkvision 120 ft., Common and Infernal; no air, food, drink or sleep. Radiant vulnerability.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -76,7 +76,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Rider (trait):** Darkvision 120 ft., Common and Infernal; no air, food, drink or sleep. Radiant vulnerability.
 - **L2 — Revenant's Vengeance (trait):** Once per encounter mark attacker within 60 ft. for three rounds; knows direction on same plane; +10 ft. movement pursuing; one mark per rider.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -112,7 +112,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Revenant's Vengeance (trait):** Once per encounter mark attacker within 60 ft. for three rounds; knows direction on same plane; +10 ft. movement pursuing; one mark per rider.
 - **L3 — Throwing Head (attack):** Ranged 30/90 ft.; split normal bludgeoning/psychic damage; head returns at end of attack, no additional action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -148,7 +148,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Revenant's Vengeance (trait):** Once per encounter mark attacker within 60 ft. for three rounds; knows direction on same plane; +10 ft. movement pursuing; one mark per rider.
 - **L3 — Throwing Head (attack):** Ranged 30/90 ft.; split normal bludgeoning/psychic damage; head returns at end of attack, no additional action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -185,7 +185,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Throwing Head (attack):** Ranged 30/90 ft.; split normal bludgeoning/psychic damage; head returns at end of attack, no additional action.
 - **L5 — Multiattack (trait):** Two axe/head attacks per Attack action; cold resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -223,7 +223,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two axe/head attacks per Attack action; cold resistance.
 - **L6 — Spectral Rider (bonus action):** Once per encounter summon integrated steed, speed 60 ft. while mounted; no separate turn or attack. Steed can be dismissed by bridle puzzle or radiant hit to rider until end of next turn.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -262,7 +262,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Spectral Rider (bonus action):** Once per encounter summon integrated steed, speed 60 ft. while mounted; no separate turn or attack. Steed can be dismissed by bridle puzzle or radiant hit to rider until end of next turn.
 - **L7 — Phantom Charge (action):** Recharge 5–6; while mounted move up to speed in accessible lane, one target within reach makes Dexterity save, H d10 slashing and prone on failure, half damage/no prone on success. Suppressed on consecrated ground.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -301,7 +301,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Spectral Rider (bonus action):** Once per encounter summon integrated steed, speed 60 ft. while mounted; no separate turn or attack. Steed can be dismissed by bridle puzzle or radiant hit to rider until end of next turn.
 - **L7 — Phantom Charge (action):** Recharge 5–6; while mounted move up to speed in accessible lane, one target within reach makes Dexterity save, H d10 slashing and prone on failure, half damage/no prone on success. Suppressed on consecrated ground.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -341,7 +341,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Phantom Charge (action):** Recharge 5–6; while mounted move up to speed in accessible lane, one target within reach makes Dexterity save, H d10 slashing and prone on failure, half damage/no prone on success. Suppressed on consecrated ground.
 - **L9 — Dullahan's Curse (action):** Visible enemy within 30 ft. Wisdom save or disadvantage on next attack and ability check before end of next turn; no death trigger or permanent curse.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -382,7 +382,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Dullahan's Curse (action):** Visible enemy within 30 ft. Wisdom save or disadvantage on next attack and ability check before end of next turn; no death trigger or permanent curse.
 - **L10 — Fear Aura (trait):** Enemies starting within 10 ft. Wisdom save or frightened until start of next turn; one save per turn across riders; success grants encounter immunity. Suppressed on consecrated ground. Gain necrotic resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -424,7 +424,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Fear Aura (trait):** Enemies starting within 10 ft. Wisdom save or frightened until start of next turn; one save per turn across riders; success grants encounter immunity. Suppressed on consecrated ground. Gain necrotic resistance.
 - **L11 — Greater Multiattack (trait):** Three axe/head attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -466,7 +466,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Fear Aura (trait):** Enemies starting within 10 ft. Wisdom save or frightened until start of next turn; one save per turn across riders; success grants encounter immunity. Suppressed on consecrated ground. Gain necrotic resistance.
 - **L11 — Greater Multiattack (trait):** Three axe/head attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -509,7 +509,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three axe/head attacks per Attack action.
 - **L13 — Deathly Fog (action):** Once per encounter create heavily obscured 15-ft radius within 30 ft. for two rounds; one active fog across encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -553,7 +553,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Deathly Fog (action):** Once per encounter create heavily obscured 15-ft radius within 30 ft. for two rounds; one active fog across encounter.
 - **L14 — Terrifying Visage (action):** One enemy within 30 ft. Wisdom save or frightened until end of next turn; fail by 5 also speed 0. No paralysis.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -598,7 +598,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Terrifying Visage (action):** One enemy within 30 ft. Wisdom save or frightened until end of next turn; fail by 5 also speed 0. No paralysis.
 - **L15 — Galloping Specters (action):** Recharge 6; 30-ft line Dexterity save, H d10 necrotic and prone on failure, half/no prone on success; one use across riders per round. Gain psychic immunity and nonmagical weapon resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -643,7 +643,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Terrifying Visage (action):** One enemy within 30 ft. Wisdom save or frightened until end of next turn; fail by 5 also speed 0. No paralysis.
 - **L15 — Galloping Specters (action):** Recharge 6; 30-ft line Dexterity save, H d10 necrotic and prone on failure, half/no prone on success; one use across riders per round. Gain psychic immunity and nonmagical weapon resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -689,7 +689,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Galloping Specters (action):** Recharge 6; 30-ft line Dexterity save, H d10 necrotic and prone on failure, half/no prone on success; one use across riders per round. Gain psychic immunity and nonmagical weapon resistance.
 - **L17 — Legendary Resistance (trait):** Once per day; gain paralyzed immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -736,7 +736,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day; gain paralyzed immunity.
 - **L18 — Relentless Ride (legendary action):** Once per round move half current speed without opportunity attacks, no attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -784,7 +784,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Relentless Ride (legendary action):** Once per round move half current speed without opportunity attacks, no attack.
 - **L19 — Despairing Strike (trait):** Once per turn on axe hit target Wisdom save or cannot take reactions until end of next turn; nonstacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -833,6 +833,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Despairing Strike (trait):** Once per turn on axe hit target Wisdom save or cannot take reactions until end of next turn; nonstacking.
 - **L20 — Endless Pursuit (trait):** Legendary Resistance twice/day; Phantom Charge recharge 4–6.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

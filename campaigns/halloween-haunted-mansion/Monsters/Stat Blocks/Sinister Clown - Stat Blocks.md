@@ -42,7 +42,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Deadly Balloon (attack):** 30-ft ranged necrotic damage against one target; no extra explosion damage.
 - **L1 — Carnival Performer (trait):** Darkvision 60 ft.; Common and Infernal; radiant vulnerability.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -78,7 +78,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Carnival Performer (trait):** Darkvision 60 ft.; Common and Infernal; radiant vulnerability.
 - **L2 — Twisted Reflexes (bonus action):** Disengage or Hide.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -115,7 +115,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Twisted Reflexes (bonus action):** Disengage or Hide.
 - **L3 — Evil Laughter (action):** Enemies within 15 ft. that hear it Wisdom save or frightened until end of next turn; success grants encounter immunity; one use across Clowns per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -152,7 +152,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Twisted Reflexes (bonus action):** Disengage or Hide.
 - **L3 — Evil Laughter (action):** Enemies within 15 ft. that hear it Wisdom save or frightened until end of next turn; success grants encounter immunity; one use across Clowns per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -190,7 +190,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Evil Laughter (action):** Enemies within 15 ft. that hear it Wisdom save or frightened until end of next turn; success grants encounter immunity; one use across Clowns per round.
 - **L5 — Multiattack (trait):** Two slash/balloon attacks per Attack action; psychic resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -229,7 +229,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two slash/balloon attacks per Attack action; psychic resistance.
 - **L6 — Chaotic Trickster (trait):** Advantage on first attack each turn against target frightened or charmed by this Clown.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -269,7 +269,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Chaotic Trickster (trait):** Advantage on first attack each turn against target frightened or charmed by this Clown.
 - **L7 — Mirror Act (action):** Once per encounter create three duplicates as 2014 Mirror Image for one minute; stage controls end effect.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -309,7 +309,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Chaotic Trickster (trait):** Advantage on first attack each turn against target frightened or charmed by this Clown.
 - **L7 — Mirror Act (action):** Once per encounter create three duplicates as 2014 Mirror Image for one minute; stage controls end effect.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -350,7 +350,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Mirror Act (action):** Once per encounter create three duplicates as 2014 Mirror Image for one minute; stage controls end effect.
 - **L9 — Laughing Gas (action):** Recharge 5–6; enemies within 15 ft. Constitution save or poisoned and H d6 psychic, half damage/no poison success; condition ends at end of next turn. One activation across Clowns per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -392,7 +392,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Laughing Gas (action):** Recharge 5–6; enemies within 15 ft. Constitution save or poisoned and H d6 psychic, half damage/no poison success; condition ends at end of next turn. One activation across Clowns per round.
 - **L10 — Necrotic Resistance (trait):** Resistant to necrotic damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -435,7 +435,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Necrotic Resistance (trait):** Resistant to necrotic damage.
 - **L11 — Greater Multiattack (trait):** Three slash/balloon attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -478,7 +478,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Necrotic Resistance (trait):** Resistant to necrotic damage.
 - **L11 — Greater Multiattack (trait):** Three slash/balloon attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three slash/balloon attacks per Attack action.
 - **L13 — Balloon Menagerie (action):** Once per encounter animate one balloon animal with normal summoned-ally stats; one active across encounter, no recursive summoning or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -567,7 +567,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Balloon Menagerie (action):** Once per encounter animate one balloon animal with normal summoned-ally stats; one active across encounter, no recursive summoning or Essence.
 - **L14 — Wrong Punchline (reaction):** Once per encounter when hit, impose disadvantage on that attack before damage by forcing reroll and retaining lower result; no stacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -613,7 +613,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Wrong Punchline (reaction):** Once per encounter when hit, impose disadvantage on that attack before damage by forcing reroll and retaining lower result; no stacking.
 - **L15 — Grand Finale (action):** Once per encounter enemies within 15 ft. Dexterity save, 2H d10 thunder half; failed save also prone; one activation across Clowns per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -659,7 +659,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Wrong Punchline (reaction):** Once per encounter when hit, impose disadvantage on that attack before damage by forcing reroll and retaining lower result; no stacking.
 - **L15 — Grand Finale (action):** Once per encounter enemies within 15 ft. Dexterity save, 2H d10 thunder half; failed save also prone; one activation across Clowns per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -706,7 +706,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Grand Finale (action):** Once per encounter enemies within 15 ft. Dexterity save, 2H d10 thunder half; failed save also prone; one activation across Clowns per round.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -754,7 +754,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Curtain Call (legendary action):** Once per round move up to half speed without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -803,7 +803,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Curtain Call (legendary action):** Once per round move up to half speed without opportunity attacks.
 - **L19 — False Finale (trait):** Once per encounter at 0 HP replace self with a burst of confetti and return to an accessible square within 15 ft. at H HP; disabled if stage controls solved.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -853,6 +853,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — False Finale (trait):** Once per encounter at 0 HP replace self with a burst of confetti and return to an accessible square within 15 ft. at H HP; disabled if stage controls solved.
 - **L20 — Ringmaster of Deception (trait):** Legendary Resistance twice/day; Laughing Gas recharge 4–6.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

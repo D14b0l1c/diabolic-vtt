@@ -42,7 +42,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Shortbow (attack):** 80/320-ft ranged scaled piercing using d6 instead of d8.
 - **L1 — Undead Nature (trait):** Darkvision 60 ft.; understands Common, cannot speak; no air, food, drink or sleep; bludgeoning vulnerability.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -78,7 +78,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Nature (trait):** Darkvision 60 ft.; understands Common, cannot speak; no air, food, drink or sleep; bludgeoning vulnerability.
 - **L2 — Rattle Signal (bonus action):** Once per round across Skeletons, signal an ally within 30 ft.; ally may move 5 ft. using reaction, no attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -115,7 +115,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Rattle Signal (bonus action):** Once per round across Skeletons, signal an ally within 30 ft.; ally may move 5 ft. using reaction, no attack.
 - **L3 — Shield of Scraps (reaction):** Once per round add 2 AC against one visible incoming attack; no stacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -152,7 +152,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Rattle Signal (bonus action):** Once per round across Skeletons, signal an ally within 30 ft.; ally may move 5 ft. using reaction, no attack.
 - **L3 — Shield of Scraps (reaction):** Once per round add 2 AC against one visible incoming attack; no stacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -190,7 +190,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Shield of Scraps (reaction):** Once per round add 2 AC against one visible incoming attack; no stacking.
 - **L5 — Multiattack (trait):** Two sword/bow attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -229,7 +229,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two sword/bow attacks per Attack action.
 - **L6 — Unholy Resilience (trait):** Advantage on saves against turning.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -269,7 +269,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Unholy Resilience (trait):** Advantage on saves against turning.
 - **L7 — Undead Fortitude (trait):** Once per encounter on 0 HP Constitution save DC5+damage, success 1 HP; radiant, bludgeoning or critical hit bypass.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -309,7 +309,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Unholy Resilience (trait):** Advantage on saves against turning.
 - **L7 — Undead Fortitude (trait):** Once per encounter on 0 HP Constitution save DC5+damage, success 1 HP; radiant, bludgeoning or critical hit bypass.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -350,7 +350,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Undead Fortitude (trait):** Once per encounter on 0 HP Constitution save DC5+damage, success 1 HP; radiant, bludgeoning or critical hit bypass.
 - **L9 — Bone Barricade (action):** Once per encounter create one 5-ft half-cover bone pile within reach, AC10 HP5+H; no combatant.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -392,7 +392,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Bone Barricade (action):** Once per encounter create one 5-ft half-cover bone pile within reach, AC10 HP5+H; no combatant.
 - **L10 — Hardened Bones (trait):** Resistance to nonmagical piercing/slashing; bludgeoning vulnerability unchanged.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -435,7 +435,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Hardened Bones (trait):** Resistance to nonmagical piercing/slashing; bludgeoning vulnerability unchanged.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -478,7 +478,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Hardened Bones (trait):** Resistance to nonmagical piercing/slashing; bludgeoning vulnerability unchanged.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action.
 - **L13 — Skull Choir (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn; one activation across Skeletons per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -567,7 +567,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Skull Choir (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn; one activation across Skeletons per round.
 - **L14 — Reassemble (trait):** Once per encounter if Fortitude fails, remain as bones and return at H HP end of next round unless scattered (adjacent action) or radiant/bludgeoning damage to remains. Shares one reassembly per Skeleton with twist; no recursive returns.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -613,7 +613,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Reassemble (trait):** Once per encounter if Fortitude fails, remain as bones and return at H HP end of next round unless scattered (adjacent action) or radiant/bludgeoning damage to remains. Shares one reassembly per Skeleton with twist; no recursive returns.
 - **L15 — Bone Guard (action):** Once per encounter raise one bone sentry with normal summoned-ally stats; one active across encounter, no reassembly or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -659,7 +659,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Reassemble (trait):** Once per encounter if Fortitude fails, remain as bones and return at H HP end of next round unless scattered (adjacent action) or radiant/bludgeoning damage to remains. Shares one reassembly per Skeleton with twist; no recursive returns.
 - **L15 — Bone Guard (action):** Once per encounter raise one bone sentry with normal summoned-ally stats; one active across encounter, no reassembly or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -706,7 +706,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Bone Guard (action):** Once per encounter raise one bone sentry with normal summoned-ally stats; one active across encounter, no reassembly or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -754,7 +754,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — March of Bones (legendary action):** Once per round move half speed without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -803,7 +803,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — March of Bones (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Splintering Strike (trait):** Once per turn sword hit forces Dexterity save or speed reduced 10 ft. until end of next turn; nonstacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -853,6 +853,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Splintering Strike (trait):** Once per turn sword hit forces Dexterity save or speed reduced 10 ft. until end of next turn; nonstacking.
 - **L20 — Nameless Legion (trait):** Legendary Resistance twice/day; Fortitude twice per encounter; reassembly still once.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
