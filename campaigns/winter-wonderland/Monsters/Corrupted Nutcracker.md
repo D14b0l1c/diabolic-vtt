@@ -1,9 +1,5 @@
 ---
-id: MON-14
 type: monster
-element: earth
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Corrupted Nutcracker
 

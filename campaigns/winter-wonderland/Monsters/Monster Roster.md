@@ -1,5 +1,6 @@
 ---
 status: superseded design record (2026-12-12)
+
 ---
 # Monster Roster (superseded)
 

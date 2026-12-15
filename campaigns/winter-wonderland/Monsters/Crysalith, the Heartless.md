@@ -1,10 +1,6 @@
 ---
 aliases: [Crysalith]
-id: MON-20
 type: monster
-element: water
-role: guardian
-status: established (owner-approved 2026-12-10)
 ---
 # Crysalith, the Heartless
 

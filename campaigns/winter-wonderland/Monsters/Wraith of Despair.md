@@ -1,9 +1,5 @@
 ---
-id: MON-03
 type: monster
-element: spirit
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Wraith of Despair
 

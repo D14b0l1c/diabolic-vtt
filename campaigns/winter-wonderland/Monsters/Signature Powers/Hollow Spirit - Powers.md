@@ -1,6 +1,5 @@
 ---
 visibility: dm-only
-status: established (owner-approved 2026-12-10)
 type: monster-powers
 ---
 # Hollow Spirit - Powers

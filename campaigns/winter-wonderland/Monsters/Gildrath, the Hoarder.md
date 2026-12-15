@@ -1,10 +1,6 @@
 ---
 aliases: [Gildrath]
-id: MON-16
 type: monster
-element: earth
-role: guardian
-status: established (owner-approved 2026-12-10)
 ---
 # Gildrath, the Hoarder
 
