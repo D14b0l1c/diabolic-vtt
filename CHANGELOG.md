@@ -10,6 +10,8 @@ Changes on `main` that are not yet in a release. 0.5.0 is the latest release; ch
 
 ### Added
 
+- **A campaign's opening notes and DM-only pictures.** `content/game-start.json` can pin notes on the campaign's maps for a new game (`pins`): a shown note reaches the players whose heroes are in that room, a hidden one waits until the DM shows it. `content/dm-only-pictures.json` lists pictures and folders served to the DM alone, on the picture request itself, until a token the players are shown wears one.
+- **Campaign switches reach the remaining Halloween wording.** With the clock, the Devil's Die, the Essences or the candy switched off in `campaign.json`, a player's Campaign block, the expedition round and the wait for the Devil's Die, the DM's Clues list, first steps, reset hint and the candy modifiers wording are hidden or reworded.
 - **Shared interface, second pass (Phase 2).** Enter joins from the join screen and a reload keeps the join code; a browser shared by two players starts each on their own hero; a player's own token is drawn on top and named in bold; a refused move, door or light is said on the map; the map pans and zooms by keyboard (arrows, + and -, 0); bigger candy buttons and fold-outs on the hero panel. See [docs/ui-acceptance-plan.md](docs/ui-acceptance-plan.md).
 
 ## [0.5.0] - 2026-12-12

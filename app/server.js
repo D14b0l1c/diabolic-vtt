@@ -1052,11 +1052,25 @@ function hiddenRooms() {
   return new Set(cat.maps.filter(m => !m.custom && lairs.has(m.name) && !seen.has(m.url)).map(m => m.url));
 }
 // The facts Authorization.contentAccess decides a player's file request by, all in lower case.
+// The pictures the campaign keeps for the DM (content/dm-only-pictures.json, engine/authorization.js), read again when the file
+// changes. A file that cannot be read keeps nothing back and is reported once.
+let dmOnlyFile = { at: -2, rel: "", list: [] };
+function dmOnlyList() {
+  const file = path.join(CONTENT, "content", "dm-only-pictures.json");
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
+  if (at !== dmOnlyFile.at || file !== dmOnlyFile.rel) {
+    let raw = null; try { raw = at < 0 ? null : JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { console.error("content/dm-only-pictures.json was not used: " + e.message); }
+    dmOnlyFile = { at, rel: file, list: Authorization.dmOnlyPictures(raw) };
+  }
+  return dmOnlyFile.list;
+}
 function contentFacts() {
   recordDiscoveries();
   const hidden = hiddenRooms(), rooms = new Set();
   for (const m of catalog().maps) if (!hidden.has(m.url) && typeof m.url === "string" && m.url.startsWith("/content/")) rooms.add(Authorization.contentPath(m.url));
-  return { rooms, creatures: new Set(discoveredLists().creatures),
+  const dmOnly = dmOnlyList(); // a picture kept for the DM is the players' once a token they are shown wears it
+  const shown = dmOnly.length ? new Set(state.tokens.filter(t => !t.hidden && !hidden.has(t.map)).map(t => Authorization.contentPath(t.url)).filter(Boolean)) : null;
+  return { rooms, creatures: new Set(discoveredLists().creatures), ...(dmOnly.length ? { dmOnly, shown } : {}),
     awarded: new Set((Array.isArray(state.campaign.essenceLedger) ? state.campaign.essenceLedger : []).map(e => String(e && e.type || "").toLowerCase()).filter(Boolean)) };
 }
 // ----- the DM's content key for campaign files in trusted-table mode -----
@@ -5094,7 +5108,8 @@ function joinCodeAccepted(url) {
   return given === GAME_RECORD.joinCode;
 }
 // A new game's fresh state may start from what the campaign brings (content/game-start.json, written by the campaign
-// builder): its NPC and monster sheets, its encounter tokens and its table content. A pack without the file starts empty.
+// builder): its NPC and monster sheets, its encounter tokens, its map pins and its table content. A pack without the file
+// starts empty.
 function seedNewGame() {
   let start = null;
   try { start = JSON.parse(read("content/game-start.json") || "null"); } catch (e) { console.warn("content/game-start.json was not used: " + e.message); }
@@ -5115,6 +5130,13 @@ function seedNewGame() {
       ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}) });
   }
   if (start.customContent) state.customContent = RulesCatalog.cleanStored(start.customContent);
+  // The notes the campaign pins on its maps (engine/map-pins.js): { map, x, y, title, note, shown }. One with shown false stays
+  // the DM's until the DM shows it. Each is checked as a pin the DM adds is; one that does not check is left out.
+  for (const p of Array.isArray(start.pins) ? start.pins.slice(0, 500) : []) {
+    if (!p || typeof p !== "object" || !known.has(p.map)) continue;
+    try { setPins(p.map, MapPins.add(pinsOf(p.map), { id: crypto.randomUUID(), x: p.x, y: p.y, title: p.title, note: typeof p.note === "string" ? p.note : "", shown: p.shown === true })); }
+    catch (e) { console.warn("content/game-start.json: a pin was left out (" + e.message + ")."); }
+  }
 }
 // The server leaves the running game and runs another: the one left is saved first, every screen is told the game changed
 // and disconnected (each goes back to its join screen), and the other game is loaded through the same checks as state.json

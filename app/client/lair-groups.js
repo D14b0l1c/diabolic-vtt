@@ -31,7 +31,10 @@ function renderLairGroups(){
  }
  const m=lairMonster(viewMap()),group=groups.find(g=>g.map.url===viewMap());
  const context=$("#lairGroupContext");
- context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":"No groups yet. Roll the Devil's Die in the Expedition box below.";
+ // a campaign whose campaign.json switches the Devil's Die off is not told to roll it
+ const dieOn=typeof CampaignFeatures!=="object"||CampaignFeatures.on(catalog,"devilsDie");
+ context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":dieOn?"No groups yet. Roll the Devil's Die in the Expedition box below.":"No groups yet. Send a group in by hand below.";
+ const start=$("#dmStart");if(start)start.textContent="Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. set groups and "+(dieOn?"roll the Devil's Die.":"send them in by hand.");
  const ck=JSON.stringify([viewMap(),m?.name]);
  if(ck!==lairContextKey){
   lairContextKey=ck;

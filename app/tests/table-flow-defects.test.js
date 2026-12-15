@@ -392,7 +392,7 @@ test("one name for ending combat, and the DM's first steps", () => {
     assert.equal(/End initiative|End combat|End this room's combat|>End</.test(text), false, name);
   assert.equal((init + guide).match(/confirm\("End the fight in this room\?/g).length, 3);
   assert.match(html, /<p id="dmStart" class="hint">Start here: 1\. wait for players to make heroes · 2\. read 'This room' below · 3\. set groups and roll the Devil's Die\.<\/p>/);
-  assert.match(html, /<summary><b>Send a group in by hand \(door chosen at the table\)<\/b><\/summary>\s*<p class="hint">Normally use the Expedition box below\.<\/p>/);
+  assert.match(html, /<summary><b>Send a group in by hand \(door chosen at the table\)<\/b><\/summary>\s*<p class="hint" data-feature="devilsDie">Normally use the Expedition box below\.<\/p>/);
   assert.equal(html.includes("+ Create group"), false);
 });
 test("small wording: blank sheet, round of 10, one available check, the builder, the turn banners", () => {

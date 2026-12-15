@@ -37,10 +37,11 @@
   const sameDoor = g => ((g.together || []).length ? " · entering together with " + g.together.map(x => `Group ${x.n}${x.heroes.length ? ` (${x.heroes.join(", ")})` : ""}`).join(" and ") : "");
   // "Group 2 with Hero C → Door 9: Haunted Doll House" · "Group 2 with Hero C · waiting for the Devil's Die" ·
   // "Group 2 → Door 9: Haunted Doll House · entering together with Group 1 (Hero C)". Once every round is played nothing is waited for.
-  function groupLine(state, heroId) {
+  // opts.die === false: the campaign has no Devil's Die (campaign.json), so no roll is waited for.
+  function groupLine(state, heroId, opts) {
     const g = heroGroup(state, heroId); if (!g) return "";
     const over = (Number(state && state.campaign && state.campaign.round) || 0) >= ROUNDS;
-    return `Group ${g.n}${withMates(g)}` + (g.rolled ? ` → Door ${g.door}${g.lair ? ": " + g.lair : ""}${sameDoor(g)}` : over ? "" : " · waiting for the Devil's Die");
+    return `Group ${g.n}${withMates(g)}` + (g.rolled ? ` → Door ${g.door}${g.lair ? ": " + g.lair : ""}${sameDoor(g)}` : over || (opts && opts.die === false) ? "" : " · waiting for the Devil's Die");
   }
   // the short form for a list of heroes: "Group 2 → Door 9" · "Group 2"
   function groupShort(state, heroId) {
