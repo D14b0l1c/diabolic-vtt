@@ -212,24 +212,26 @@ Outside Phase 15A: VTT engine features, Map Builder runtime configuration and ro
 
 ## Corrupted Elf (roaming creature, proposed)
 
-Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated.
+Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated. Decisions added on 2026-12-15 are marked provisional: provisional recommendation (2026-12-15), to be confirmed in the design review.
 
 | Item | Note | Status |
 |---|---|---|
-| Creature note, shared stat block, six forms, transformation and state rules | [[Corrupted Elf]] | Drafted, proposed |
+| Creature note, shared stat block, six forms, transformation and state rules | [[Corrupted Elf]] | Drafted, proposed; looks of the five other forms written as text, provisional; no rewards or drops, provisional |
 | Level 1–20 scaling (HP 7 + 4L, AC 12 + floor(L/5)) | [[Corrupted Elf Scaling]] | Drafted, proposed |
 | Powers per form and countermeasures | [[Corrupted Elf - Powers]] | Drafted, proposed |
-| Corruption charges and spell points, spell lists | [[Corrupted Elf - Corruption Rules]] | Drafted, proposed; spell verification pending |
-| Encounter dice (d20, d4, d6, d6), boundaries, persistence | [[Corrupted Elf Encounters]] | Drafted, proposed; two table rows unwritten |
-| Route notes | [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]] | Drafted, proposed; not checked against the village overview |
-| Bestiary manuscript | [[The Five Faces of Corruption]], [[The Five Faces of Corruption - DM Reference]] | Drafted, proposed; number, roll, rarity, author, reward and DCs unassigned |
-| Challenge Rating, encounter difficulty, combat testing | [[Corrupted Elf Scaling]] | Pending |
+| Corruption charges and spell points, spell lists | [[Corrupted Elf - Corruption Rules]] | Drafted, provisional; excluded over-cap spells and charge-only powers decided provisionally; spell verification and damage caps pending |
+| Encounter dice (d20, d4, d6, d6), boundaries, persistence | [[Corrupted Elf Encounters]] | Drafted, provisional; both table rows (d20 9–12 and 20) now written, provisional |
+| Route notes | [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]] | Drafted, provisional; eleven route maps, geometry still to be checked against the labelled village overview |
+| Bestiary manuscript | [[The Five Faces of Corruption]], [[The Five Faces of Corruption - DM Reference]] | Drafted, provisional; manuscript 31 outside the 30, Eldrivar award, DC 12 and reading reward set provisionally; stage rewards and other research checks unset |
+| Challenge Rating, encounter difficulty, combat testing | [[Corrupted Elf Scaling]] | Pending: Challenge Rating not calculated (spell DC, attack bonus and damage caps unset; target 1/4 at level 1 kept); encounter difficulty and testing not done |
 | Six card images, six tokens, six designs | [[Monster index]] | Pending (artwork on hold) |
-| Route maps and elemental boundary configuration | [[Map index]] | To make |
+| Route maps and elemental boundary configuration | [[Map index]] | To make: eleven route maps (five outer, five inner, one central; access routes as markers), provisional |
 | First-time DM instructions | [[Corrupted Elf Encounters]], [[DM Guide]] | Drafted; to review with the other pages |
 | Map Builder regions, automatic transformation, token switching, combat log | None yet | Pending (VTT) |
 
-Open items to settle in the design thread: the contents of the environmental corruption event and the enhanced corruption encounter (d20 9–12 and 20); per-spell damage caps and the held spells above a form's spell level; whether signature powers also cost spell points; the Challenge Rating; the look of the five non-Spirit forms; the manuscript's number, discovery, author and reward; route geometry against the labeled overview and the count of route and central access maps; rewards and drops.
+Decisions taken 2026-12-15, all provisional recommendation (2026-12-15), to be confirmed in the design review: eleven route maps with access routes as markers (supersedes the older 13-map figure); over-cap spells stay excluded with no substitutes; signature powers cost corruption charges only; d20 9–12 is a sign (DC 12 Perception or Investigation) and d20 20 adds one elf with full spell points; Challenge Rating not calculated, target 1/4 at level 1 kept; manuscript 31 outside the 30, Eldrivar's award; looks of the five other forms written as text; no drops and no per-kill XP; five district pairs kept from the compass.
+
+Still open: per-spell damage caps and verification against the 2014 Player's Handbook; spell save DC and spell attack bonus (needed before a Challenge Rating); route geometry against the labelled village overview; stage rewards and other research checks for the manuscript; whether the route d20 repeats on re-entering a cleared segment; encounter difficulty and combat testing; artwork (on hold).
 
 ## Questions for the owner
 
