@@ -41,3 +41,4 @@ Discovery: [[Library Discovery Roll]] · Catalog: [[Library Catalog]]
 - [[Children of the Eternal Flame]]
 - [[Constructs of the Golden Kingdom]]
 - [[Creatures of the Frozen Depths]]
+- [[The Five Faces of Corruption]] (proposed addition, not counted in the 30)
