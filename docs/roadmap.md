@@ -65,28 +65,33 @@ The map is the main workspace; tools are grouped by category and shown only when
 
 - [ ] The map is the primary workspace.
 - [ ] The DM and player interfaces share one consistent design.
-- [ ] Category panels expand and collapse.
-- [ ] Side panels can be resized.
-- [ ] Controls are context-sensitive.
-- [ ] Global search.
-- [ ] Keyboard shortcuts.
-- [ ] Drag-and-drop interactions.
+- [x] Category panels expand and collapse.
+- [x] Side panels can be resized.
+- [x] Controls are context-sensitive.
+- [x] Global search.
+- [x] Keyboard shortcuts.
+- [x] Drag-and-drop interactions.
 - [ ] Tooltips and beginner guidance.
 - [ ] Desktop, tablet and mobile layouts.
 - [ ] Consistent icons, buttons, typography and colours.
 - [x] A start screen with the Diabolic VTT banner: one framed panel with large join buttons, on every screen size.
 - [x] Colour themes: a campaign's own colours from `content/theme.json`.
 - [ ] The banner's colours (crimson, gold, silver-grey, charcoal) as the app's own default everywhere, not only on the join screen.
-- [ ] Interface settings and preferences.
+- [x] Interface settings and preferences.
 
 ### Phase 2 evidence
 
 The shared design is written down in [ui-design-system.md](ui-design-system.md) (tokens, components, keys, search scope and
 the audit of the screens); each item's criteria, status and browser results are in [ui-acceptance-plan.md](ui-acceptance-plan.md).
 Automated: `ui-accessibility`, `shared-panel-behavior`, `global-search-scope`, `ui-settings`, `panel-resize`, `tab-keys`,
-`tokens-tab`, `character-filter`, `map-tab-mode`, `combat-tab`, `lookup-index`. Apart from the start screen and colour themes
-([start-screen-and-themes.md](start-screen-and-themes.md), `join-banner`, `campaign-theme`), no item is ticked yet: the browser
-check on a real touch tablet and phone with two players is still to do.
+`tokens-tab`, `character-filter`, `map-tab-mode`, `combat-tab`, `lookup-index`, `ui-usability`. The start screen and colour
+themes: [start-screen-and-themes.md](start-screen-and-themes.md), `join-banner`, `campaign-theme`.
+
+Ticked on 2026-12-12 (second pass): the seven items whose criteria need no touch input, after the automated tests, a DM and two
+players in a real browser doing the first-night tasks, and the same game in real 390 and 1024 pixel wide windows (results in
+[ui-acceptance-plan.md](ui-acceptance-plan.md), Second pass). Still open: the map as primary workspace, tooltips and beginner
+guidance, and the layouts (a real touch tablet and phone), the two consistency items (B3 type sizes, C5 hard-coded shades),
+and the banner colours as the app's default. Ticking by the criteria that apply was approved by the owner on 2026-12-12.
 
 ## Phase 3: complete the DM UI
 
