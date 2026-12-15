@@ -4,6 +4,10 @@ This work includes material taken from the System Reference Document 5.1 ("SRD 5
 
 Diabolic VTT is not affiliated with, endorsed, sponsored, or specifically approved by Wizards of the Coast LLC.
 
+License identifier: CC-BY-4.0.
+
+Changes: the SRD 5.1 PDF is included unmodified. The catalogs next to it are extracted from it and reformatted as data, and the modules listed below restate rules from it as data for software use. These changes are not endorsed by Wizards of the Coast LLC. Keep this attribution, the source and license links and this change notice when redistributing covered material, including when it is embedded in software.
+
 ## Source
 
 Use only the official SRD 5.1 document published by Wizards of the Coast as the reference for rules material: https://www.dndbeyond.com/srd (previous releases, version 5.1). Community copies and wikis are not the source of record; check anything taken from them against the official document.
@@ -20,7 +24,7 @@ Use only the official SRD 5.1 document published by Wizards of the Coast as the 
 | `app/monster-profiles/` | Names of SRD spells, conditions and damage types used by original monsters |
 | `campaigns/` | References to the same rules terms inside original campaign writing |
 
-Everything else in this repository is original work: campaign content under the terms in `LICENSE-CONTENT`, software under the MIT License in `LICENSE`. SRD-derived data inside the software stays under CC BY 4.0 with the attribution above.
+Original campaign content is under the terms in `LICENSE-CONTENT` and original software under the MIT License in `LICENSE`. Third-party material keeps its own terms (see `THIRD-PARTY-NOTICES.md`), and `ASSET-LICENSES.md` records the source and license of every image. SRD-derived data inside the software stays under CC BY 4.0 with the attribution above.
 
 ## Checked against the official document
 

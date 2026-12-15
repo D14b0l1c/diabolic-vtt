@@ -1,6 +1,6 @@
 # Contributing to Diabolic VTT
 
-By contributing you agree that software changes are licensed under MIT (`LICENSE`) and campaign content under CC BY-NC 4.0 (`LICENSE-CONTENT`). Use only rules material from the official System Reference Document 5.1 (`LICENSE-SRD.md` names the source).
+By contributing original material you agree that software changes are licensed under MIT (`LICENSE`) and original campaign content under CC BY-NC 4.0 (`LICENSE-CONTENT`). SRD-derived material stays under CC BY 4.0 and keeps the attribution in `LICENSE-SRD.md`, also when it is embedded in software. Contribute only material you have the right to share under these terms. Every new image is original artwork created for this project and gets a row in `ASSET-LICENSES.md` (folder, count, subject, how it was made, license); a new third-party component is listed in `THIRD-PARTY-NOTICES.md`. Use only rules material from the official System Reference Document 5.1 (`LICENSE-SRD.md` names the source).
 
 Contributions are welcome to both campaign content and the tabletop application. Begin with the [campaign authoring guide](docs/campaign-authoring.md) and [architecture guide](docs/architecture.md).
 
@@ -73,7 +73,7 @@ Python 3.15 also runs, marked "allowed to fail": its result is shown but does no
 | Performance suite | `node --test --test-concurrency=1 app/tests/performance/*.test.js` (on a quiet machine: the targets are timings) |
 | Assurance gate | `node tools/ci/assurance-gate.js` |
 | Campaign integrity | `node --test app/tests/campaign-integrity.test.js app/tests/die-numbered-lairs.test.js app/tests/shipped-room-setups.test.js app/tests/halloween-maps.test.js app/tests/halloween-game-concepts.test.js`, `python -I tools/validate_public.py campaigns/halloween-haunted-mansion` and `python -I -m unittest discover -s tools/tests -p test_export_public.py -v` |
-| Container build and smoke test | `docker build --build-arg GIT_COMMIT=<first 12 characters of the commit> -t diabolic-vtt:local-check app`, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port> --expect-build <the same 12 characters>` |
+| Container build and smoke test | `docker build --build-arg GIT_COMMIT=<first 12 characters of the commit> --build-context licenses=. -t diabolic-vtt:local-check app` from the repository root, run it on a spare port with a throwaway volume, then `node tools/ci/smoke-health.js --url http://127.0.0.1:<port> --expect-build <the same 12 characters>` |
 | Endurance (nightly, not a merge check) | `ENDURANCE_ACTIONS=15000 node --test --test-concurrency=1 app/tests/security/long-session.test.js`, then the performance suite three times |
 
 A failing test fails its job. Jobs marked "allowed to fail" show their result without blocking a merge; each becomes required once its toolchain upgrade lands. Each job's summary names the commit it tested. `tools/ci/smoke-health.js` waits for `GET /api/health` to answer 200 with `"ok": true` and checks `GET /api/version` (with `--expect-build`, that it reports that commit); it exits 1 if the server is not healthy in time.

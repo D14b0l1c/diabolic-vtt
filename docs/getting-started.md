@@ -51,7 +51,7 @@ Install Docker from its official site, then start it once so it finishes setting
    docker compose version
    ```
 
-   You need `docker compose` (two words, Compose v2). The old `docker-compose` command is not used here.
+   You need `docker compose` (two words, Compose v2), version 2.17 or later: the build reads the licence notices through `additional_contexts`. The old `docker-compose` command is not used here.
 
 ## Step 2: download Diabolic VTT
 

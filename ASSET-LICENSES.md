@@ -1,0 +1,66 @@
+# Asset licenses and provenance register
+
+This register lists every image and document asset tracked under `app/`, `assets/` and `campaigns/`, grouped by folder. Files in one folder that share a source and license are counted on one row and described by their file name pattern. It answers the provenance register recommended in the Halloween acceptance results (decision D3): which files, what they show, when they entered the repository and how they were made.
+
+`app/tests/license-notices.test.js` compares the counts with the tracked files: adding, removing or moving an asset means updating its row here.
+
+## Rules for new assets
+
+- Every campaign image is a new image made for this project. Nothing may be sourced, copied, traced or adapted from someone else's work.
+- Before an asset is committed, add or update its row: folder, count, file pattern, subject, how it was made and its license.
+- An asset found to come from somewhere else is replaced, and its row corrected, before the next release.
+- Rulebook PDFs, art taken from rulebooks and anything else under `books/` or `local-content/` never enter the repository.
+
+## Licenses used
+
+| Short name | Terms |
+|---|---|
+| CC BY-NC 4.0 | Original artwork created for this project, under [LICENSE-CONTENT](LICENSE-CONTENT) |
+| MIT | Original software, under [LICENSE](LICENSE) |
+| CC BY 4.0 | The System Reference Document 5.1, with the attribution in [LICENSE-SRD.md](LICENSE-SRD.md) |
+
+## Application and project files
+
+| Folder | Files | Pattern | Subject | How it was made | License | First added |
+|---|---|---|---|---|---|---|
+| `app/catalogs/srd-5.1/` | 1 | `SRD_CC_v5.1.pdf` | System Reference Document 5.1 | Official document by Wizards of the Coast LLC, included unmodified | CC BY 4.0 | 2026-12-07 |
+| `app/client/` | 2 | `diabolic-vtt-cover.webp`, `minion.svg` | Project cover shown by the client; minion token icon | Cover: original artwork created for this project (same file as `assets/diabolic-vtt-cover.webp`). Icon: hand-written SVG markup | Cover: CC BY-NC 4.0. Icon: MIT | 2026-12-06 to 2026-12-10 |
+| `assets/` | 1 | `diabolic-vtt-cover.webp` | Project cover | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-10 |
+
+## Halloween Haunted Mansion (`campaigns/halloween-haunted-mansion/`)
+
+| Folder | Files | Pattern | Subject | How it was made | License | First added |
+|---|---|---|---|---|---|---|
+| `campaigns/halloween-haunted-mansion/Handouts/` | 1 | `Mansion Cover.webp` | Campaign cover | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-06 |
+| `campaigns/halloween-haunted-mansion/Handouts/images/Candy/` | 22 | `Candy of <name>.webp` (11), `Trick of <name>.webp` and `<name> Trick.webp` (11) | Candy and trick handout cards | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-11 |
+| `campaigns/halloween-haunted-mansion/Handouts/images/Essences/` | 20 | `Essence of <name>.webp` | Essence handout cards | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-11 |
+| `campaigns/halloween-haunted-mansion/Lairs/images/` | 21 | `<NN> <lair> map.jpg` (15) or `.webp` (6), `00` to `20` | Start map and the twenty lair battle maps | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-05 |
+| `campaigns/halloween-haunted-mansion/Monsters/images/` | 40 | `<monster>.webp` (20 portraits), `<monster> token.png` (20 tokens) | The twenty lair monsters | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-05 |
+| `campaigns/halloween-haunted-mansion/NPCs/images/` | 4 | `<NPC>.jpg` (2 portraits), `<NPC> token.png` (2 tokens) | The two non-player characters | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-05 |
+| `campaigns/halloween-haunted-mansion/Villain/images/` | 2 | `<villain>.jpg` (portrait), `<villain> token.png` (token) | The campaign villain | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-05 |
+
+## Winter Wonderland (`campaigns/winter-wonderland/`)
+
+| Folder | Files | Pattern | Subject | How it was made | License | First added |
+|---|---|---|---|---|---|---|
+| `campaigns/winter-wonderland/Artwork/` | 21 | `<subject>.png` (15), `<subject> - runtime.webp` (6) | Location concepts, village overviews, character art and comparison sheets | Original artwork created for this project; each `- runtime.webp` file is a copy of the `.png` of the same name, prepared for use in play | CC BY-NC 4.0 | 2026-12-09 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Manuscript covers/` | 8 | `<title>.png` | Covers of the in-world manuscripts | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Monster concepts/` | 5 | `<element>.png` | One concept sheet per element | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 |
+| `campaigns/winter-wonderland/Artwork/Monsters/` | 20 | `<monster>.png` | The twenty campaign monsters | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 |
+| `campaigns/winter-wonderland/Artwork/Relics/` | 10 | `<relic>.png` | The ten relics | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 |
+| `campaigns/winter-wonderland/Artwork/Scenes/` | 12 | `<scene>.png` | Scene art and battle maps | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Tokens/Air/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Air monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Tokens/Characters/` | 10 | `<character> - Token.png` (5), `<character> - Token - 512.webp` (5) | Character tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-10 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Tokens/Earth/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Earth monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Tokens/Fire/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Fire monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Tokens/Spirit/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Spirit monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Tokens/Water/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Water monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-12 |
+
+Total: 240 files.
+
+## Notes
+
+- "First added" is the date the files first appear in this repository's history, not necessarily the date they were made.
+- `app/client/diabolic-vtt-cover.webp` and `assets/diabolic-vtt-cover.webp` are the same file (identical Git blob).
+- Campaign art is not built into the container image: the image holds only the `app/` files. Campaign folders are mounted read-only at run time.
+- No third-party source has been identified for any listed image. The early history of the oldest Halloween files cannot be fully verified from the repository alone; any image later found to be external is replaced under the rules above.
