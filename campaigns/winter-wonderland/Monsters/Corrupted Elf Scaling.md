@@ -71,7 +71,7 @@ Spell points and the highest spell level are the proposed spellcasting layer ([[
 
 ## Level 1 card
 
-AC 12, HP 11 (2d8 + 2), speed 30 ft., initiative +2, Dexterity save +4, Wisdom save +2, Perception +2, Stealth +4, passive Perception 12, darkvision 60 ft., Common and Elvish. Corrupted Strike +4, 1d6 + 2 in the current form's damage type. Target Challenge Rating 1/4, pending validation.
+AC 12, HP 11 (2d8 + 2), speed 30 ft., initiative +2, Dexterity save +4, Wisdom save +2, Perception +2, Stealth +4, passive Perception 12, darkvision 60 ft., Common and Elvish. Corrupted Strike +4, 1d6 + 2 in the current form's damage type. Target Challenge Rating 1/4, pending validation (not calculated; see below).
 
 ## Level 20 card
 
@@ -81,6 +81,14 @@ AC 16, HP 87, attack +10, signature DC 18. Multiattack: two Corrupted Strikes, 2
 
 Party size never changes an elf's own numbers; it changes how many appear (the d4 on [[Corrupted Elf Encounters]]). Every elf has full HP. Lock the statistics when initiative begins; Eldrivar and Solstice never count.
 
+## Challenge Rating
+
+Not calculated, for levels 1, 5, 10, 15 or 20. The method in [[Consistency Audit]] (M819–M829, M851) needs a three-round damage routine, and the elf's spell save DC, spell attack bonus and the damage caps of its destructive spells are not set, so any CR figure would need invented numbers. The target 1/4 at level 1 stays as a target only; status: target, not calculated. Provisional recommendation (2026-12-15), to be confirmed in the design review.
+
+## Rewards
+
+None: Corrupted Elves drop no items, and the campaign advances by milestones, so there is no per-kill XP (provisional recommendation (2026-12-15), to be confirmed in the design review).
+
 ## Not yet established
 
-Challenge Rating (the target is 1/4 at level 1, not calculated), encounter difficulty against the 2014 budget, per-form damage caps for spells, and combat testing are all pending. Nothing here is marked Calculated until they are done ([[Development Tracker]]).
+Challenge Rating (the target is 1/4 at level 1, not calculated, for the reason above), encounter difficulty against the 2014 budget, per-form damage caps for spells, and combat testing are all pending. Nothing here is marked Calculated until they are done ([[Development Tracker]]).
