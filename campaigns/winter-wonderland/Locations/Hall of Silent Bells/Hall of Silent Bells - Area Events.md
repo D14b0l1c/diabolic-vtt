@@ -159,7 +159,7 @@ Counters: Countermelody (action, 30 feet, DC 12 Performance or History); Anchor 
 
 *Guardian encounter · Sanctuary · Once · Required*
 **Trigger:** heroes engage Vaeloria or meet her initiative conditions.
-**Read-aloud:** her established entrance narration; she believes ending music will spare others the sorrow that follows every celebration.
+**Read-aloud:** use the **Read-aloud (entering)** and, at initiative, **Read-aloud (initiative)** passages in [[Vaeloria, the Silent Song]]. She believes ending music will spare others the sorrow that follows every celebration. Do not conflate her initial dialogue with initiative.
 **Play:** Use [[Vaeloria, the Silent Song]]: locked scale, hit points, AC, attacks, signatures, phases and legendary actions; no supporting Air creatures by default. **Restoration of the Eternal Melody:** the first four movements in any order, each one action within 5 feet and a DC 12 check (success restores, failure makes it Prepared, the next action restores a Prepared mechanism):
 
 | Movement | Mechanism | Check | Effect |

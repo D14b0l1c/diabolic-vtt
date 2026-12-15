@@ -208,6 +208,7 @@ Tribute pauses only the prepared benefit the player picks, never knowledge, prof
 **Trigger:** Gildrath is resolved by any valid victory.
 **Read-aloud:** The enchantment over the north alcove fades. Inside rests an ancient enchanted box decorated with golden symbols of plenty. Its light no longer flows to the treasury platform but outward, into the workshop's channels.
 **Play:** any hero takes it with an ordinary object interaction: four charges, Discovered. Progression and activation follow the [[Gift of Generosity]] note (I Discovered, nothing; II Identified, Gift of Provision, 1 charge; III Understood, Renewal of Abundance, 2 charges; IV Mastered, Blessing of Shared Fortune, 3 charges).
+**Record:** relic recovery, bearer/custody, four charges, and individual knowledge stages. Update the shared relic ledger and award only the eligible unique milestone at a calm pause ([[Campaign Chapters]]).
 **Limits:** not bottomless storage; makes no coins, permanent gear, costly components or magic items; Renewal can't restore manuscript resources, relic charges or other excluded abilities; no automatic mastery or duplicate.
 
 ### Restore the Foundation of Abundance

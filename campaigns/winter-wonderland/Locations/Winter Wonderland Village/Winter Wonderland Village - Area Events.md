@@ -35,8 +35,10 @@ status: established (owner-approved planning recommendation 2026-12-12)
 <!-- Event ID: AE-01-03 -->
 
 *Boundary investigation · Chapters II–VIII · Conditional*
-**Trigger:** a hero tries to pass outward through the Outer Circle or deliberately studies it.
-**Read-aloud:** Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.
+**Trigger:** a hero tries to pass outward through the Outer Circle, deliberately studies it, or receives reliable information about the barrier from Eldrivar or another established source.
+**Read-aloud (at the boundary):** Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.
+
+**If explained instead:** describe the same one-way restriction without narrating a crossing the heroes have not attempted. Record BOUNDARY_DISCOVERED once they have reliable information; physical testing is optional.
 
 ![[The Village Boundary.png|500]]
 **Play:** examine the barrier, try to pass, or tell Eldrivar; no check to discover the imprisonment. Inward passage works; outward passage does not. A failed crossing causes no damage, exhaustion or other penalty; spells follow [[Magic System - Rules Reference]].

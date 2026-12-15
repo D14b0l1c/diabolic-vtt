@@ -22,7 +22,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 <!-- Event ID: AE-02-02 -->
 
 *NPC introduction · Chapter I · Once · Required*
-**Trigger:** the heroes approach or question Eldrivar after arriving.
+**Trigger:** the heroes approach or question Eldrivar after arriving, or Eldrivar introduces himself as they gather their bearings. His introduction and essential information do not depend on a player asking the right question.
 **Read-aloud:** The elderly elf steadies himself on his staff. His voice is quiet, but his face carries the resolve of someone who has outlasted many winters. "My name is Eldrivar. I am the First Keeper of Christmas."
 **Play:** introductions, questions about the summons, his condition, offers of help. No check for essential information; optional DC 10 Wisdom (Medicine) confirms his severe magical exhaustion (it is obvious either way). Establish him as the scholarly guide who cannot retrieve Santa himself.
 **Trust:** meaningful help may count on the ledger; introductions alone don't. **Limits:** healing and rest never restore his spent summoning reserves.
@@ -32,7 +32,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 <!-- Event ID: AE-02-03 -->
 
 *NPC introduction · Chapters I–VIII · Once, later meetings repeatable*
-**Trigger:** the heroes notice or approach Solstice.
+**Trigger:** Solstice has lawfully returned at R2 or later under [[Eldrivar Assistance and Trust#Solstice]] and the heroes notice or approach it. At R0–R1 it is dismissed; Eldrivar may mention it, but do not run the physical introduction or place its token. If it vanishes at 0 HP, the recall restriction still applies.
 **Read-aloud:** A snowy owl watches you from above the chamber with pale-blue eyes, a small golden star glowing on its breast. It bows its head toward Eldrivar.
 **Play:** observe, greet or gently interact; no check. Solstice is Eldrivar's companion and a familiar presence in the Sanctum; narrative only.
 **Limits:** Solstice is never a player companion, scout, Help resource, spell carrier or extra combatant for scaling; statistics and recovery stay in [[Solstice - NPC]] and the Eldrivar notes.
@@ -42,10 +42,10 @@ status: established (owner-approved planning recommendation 2026-12-12)
 <!-- Event ID: AE-02-04 -->
 
 *Quest briefing · Chapters I–II · Once · Required*
-**Trigger:** the party asks how Santa can be found or gets ready to explore.
+**Trigger:** the party asks how Santa can be found or gets ready to explore; if they do not ask, Eldrivar volunteers the mission briefing before they choose a district. Do not force them to accept the mission or make acceptance a skill check.
 **Read-aloud:** Eldrivar points to the five points carved in the chamber floor. "Christmas was founded on five sacred virtues. Their power was entrusted to five relics. If we are to find Nicholas, we must recover what remains of that power."
 **Play:** learn the district objectives, the relic names and their elements; no check. Recovering a relic and understanding how to wield it are separate accomplishments.
-**Record:** the shared 0/5 relic recovery ledger. **Limits:** nothing about the corrupted weapon forms, the ashes' hidden role or Santa's true condition.
+**Record:** the shared 0/5 relic recovery ledger. If Eldrivar is unavailable, use the written mission and relic records in the Sanctum; essential briefing information remains accessible without a check. **Limits:** nothing about the corrupted weapon forms, the ashes' hidden role or Santa's true condition.
 
 ### The Keeper's Counsel
 
@@ -61,7 +61,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 <!-- Event ID: AE-02-06 -->
 
 *Recovery · Chapters I–VI and after Santa's resolution · Repeatable*
-**Trigger:** the party returns to a secured Sanctum and chooses to rest.
+**Trigger:** the party is in a secured Sanctum and chooses to rest, before first departure or on a later return. Eligibility and recovery follow [[Rest, Death and Defeat]].
 **Read-aloud:** The chamber's remaining lanterns throw a steady light across the old stone. For a while, the dangers outside feel far away.
 **Play:** short rest 1 hour, long rest 8 hours, under the once-per-24-hours limit and the normal 2014 rules ([[Rest, Death and Defeat]]). Normal recovery, knowledge preparation and eligible recharges apply.
 **Limits:** no free restoration, encounter reset, return of Eldrivar's summoning reserves or guaranteed rest during the final encounter. **VTT:** use the standard rest procedure, not a separate Sanctum recharge.

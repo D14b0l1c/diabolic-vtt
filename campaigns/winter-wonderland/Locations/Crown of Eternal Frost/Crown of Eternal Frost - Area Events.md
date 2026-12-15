@@ -61,11 +61,7 @@ Each elemental chamber may be one room or several; information-only events need 
 **Record:** CROWN_ARCHITECTURE_DISCOVERED and findings. **Limits:** disables none of her wards; the convergence is not LS-06; ordinary history never reveals that she made the binding or that Nicholas is already cursed; real divination still answers truthfully.
 
 ### The five elemental chambers
-These are the five approach chambers, the party's last chance to use the relics before the transformation sequence. Each holds one persistent ward or obstacle: 5 minutes and a DC 12 check; a failure makes it Prepared and 5 more minutes resolves it with no check; or 10 minutes check-free. No resources, no damage or lockout for mistakes, completed obstacles stay done. Matching manuscript advantages and class abilities may help checks; a relic helps only where its existing power applies, with no new mode or free charge. Any order the layout allows; the throne route opens when all five are resolved. These are not Morvanna's encounter objectives, and none needs a particular class, prepared manuscript, relic mastery or a successful first check. Optional fights are one creature for 3–4 heroes, two for 5.
-
-### The Chamber of Ancient Spirit
-
-<!-- Event ID: AE-08-04 -->
+These are the five approach chambers, the party's last chance to use the relics before the transformation sequence. **Shared trigger for the five approach chambers:** the heroes reach the respective chamber and choose to investigate its unresolved approach ward. Each holds one persistent ward or obstacle: 5 minutes and a DC 12 check; a failure makes it Prepared and 5 more minutes resolves it with no check; or 10 minutes check-free. No resources, no damage or lockout for mistakes, completed obstacles stay done. Matching manuscript advantages and class abilities may help checks; a relic helps only where its existing power applies, with no new mode or free charge. Any order the layout allows; the throne route opens when all five are resolved. These are not Morvanna's encounter objectives, and none needs a particular class, prepared manuscript, relic mastery or a successful first check. Optional fights are one creature for 3–4 heroes, two for 5.
 
 *Approach ward · Spirit chamber · Once · Required*
 **Read-aloud:** Silent spectral figures surround an ancient celestial inscription. Silver light runs through the carved names of forgotten scholars, then gathers around a sealed archway.
@@ -126,7 +122,7 @@ These are the five approach chambers, the party's last chance to use the relics 
 **Trigger:** the five chambers are resolved and the heroes enter the Throne of the First Winter.
 
 ![[Crown of Eternal Frost - Inner Chamber.png|500]]
-**Read-aloud:** her established throne-chamber narration from [[Morvanna - Stat Block]]: she rises before her black-ice throne amid old silver inscriptions and the four ward structures, and greets the heroes as Nicholas's servant's new helpers, asking whether he ever explained who made his miracles possible.
+**Read-aloud:** use **Read-aloud (the throne chamber)** in [[Morvanna - Stat Block]] . Use its question-and-answer table before initiative; use **Read-aloud (initiative)** only when the confrontation enters combat.
 **Play:** let the heroes question her before initiative, using her established answers: she is winter, older than his celebrations; they built the traditions together; she banished him because centuries of gratitude went to him alone; the relics' oldest inscriptions show more than one hand; Nicholas is beyond this realm's boundaries; the relics were made for extraordinary things; and she will not help, since they ask the forgotten to restore the one who forgot them. Heroes may examine the mechanisms, prepare and try to negotiate; no check is needed for the history.
 **Record:** CROWN_MORVANNA_AUDIENCE_COMPLETE and what was revealed. **Limits:** no ordinary Persuasion redeems her; the audience doesn't remove the need to resolve her; no surprise attack to open; she never claims Nicholas is unharmed; her full plan, the hidden curse and the relic transformations stay hidden.
 
@@ -186,7 +182,7 @@ Edict still forces its save and possible slowing at levels 1–4 without damage.
 
 *Boss aftermath, recovery and return · Chapter V · Once · Required*
 **Trigger:** Morvanna is resolved by any valid victory.
-**Read-aloud:** her established final dialogue: she asks whether they believe they have saved Christmas, tells them to gather their relics and bring their beloved Santa home, and to let him show them what Christmas has become. She laughs as her form dissolves into black snow and enchanted ash; the throne chamber falls silent and the hostile power behind her fades.
+**Read-aloud:** use **Read-aloud (defeat)** and the exact **Final words** in [[Morvanna - Stat Block]]. Do not expand the dialogue into an explanation of Santa's curse.
 **Play:** heroes collect the ashes with ordinary interaction, no check: one complete ritual component held by a named hero or the party. They may explore what's left, recover missed research, study dormant mechanisms or go straight back by the same passage. Leaving requires Morvanna resolved, the ashes recovered and all five relics (Star of Hope, Bell of Joy, Lantern of Warmth, Gift of Generosity, Heart of Love) still held; Chapter V ends on the return to the Sanctum, not at her defeat.
 **Record:** MORVANNA_RESOLVED, ASHES_RECOVERED, custody and the relic ledger. **Transition:** **Ashes of the First Winter**, then **The Last Moment of Preparation**. **Limits:** no duplicate ashes or extra components; she doesn't return; her staff, crown and robes are part of her manifestation, not loot; unresolved encounters keep their states and solved wards don't reset; the ashes follow the artifact and component protections in [[Magic System - Rules Reference]]; relics keep identities, charges and mastery; no immediate retrieval ritual or final encounter; Eldrivar's reunion, rest and preparation stay at the Sanctum.
 

@@ -1,6 +1,6 @@
 # Village and Battle Maps
 
-> Village overview and independent maps for the Map Builder were generated as images; playable overhead maps still pending.
+> Village overview and district concepts exist. The Sanctum overhead artwork was regenerated; playable Map Builder configuration remains pending. See the Phase 15A checklist in [[Development Tracker]] for current status.
 
 ## Map Builder requirements (proposed)
 
@@ -36,12 +36,12 @@ This gives the village meaningful interactive features rather than making its ro
 | Forbidden Archives | Restricted magic and ancient curses | High |
 | Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
 
-Proposed functional floor plan for the Library's playable battle map.
+Functional zone overview only. [[Library Master Floor Plan]] is the established 153 × 91 grid, with room offsets, corridors, doors and the safe route. Follow each LIB room's authoritative note for encounters and furniture.
 
 ## Status
 
 The shared standard for every battle map, its numbers, room notes, map setups and acceptance gate is [[VTT Map Standard]] (established 2026-12-12).
 
-The battle maps need true overhead perspectives and Map Builder configuration. The barn and central Sanctum maps also need to be generated again or completed.
+The Sanctum overhead art was regenerated (A07, 2026-12-12); its Map Builder setup and final encounter states remain pending. The Barn concept was regenerated (A08), but its top-down map remains pending. Village and other district concepts are not calibrated tactical maps. Refer to the Phase 15A checklist for the remaining map and environmental gates; runtime configuration is Phase 15B.
 
 Images: see [[Gallery]].

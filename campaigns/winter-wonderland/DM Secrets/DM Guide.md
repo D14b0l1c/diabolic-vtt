@@ -44,11 +44,28 @@ Follow the eight chapters in [[Campaign Chapters]] rather than the earlier five-
 7. A Not So Silent Night — reveal the true final encounter.
 8. The Fate of Christmas — resolve the outcome.
 
-The established exploration structure permits district choice rather than a prescribed sequence. Track relic recovery, individual research progress, revealed clues, completed encounters and the party's current objective separately. Do not require a successful optional research roll for an essential plot clue. There is no approved Halloween-style deadline, expedition counter or mandatory numerical advancement schedule here.
+The established exploration structure permits district choice rather than a prescribed sequence. Track relic recovery, individual research progress, revealed clues, completed encounters and the party's current objective separately. Do not require a successful optional research roll for an essential plot clue. There is no campaign countdown or expedition counter. The milestone schedule below is established; an XP alternative may be selected before play, never combined with milestone levels.
+
+### At-table advancement (default beginner preset)
+
+| Completed accomplishment | Level after |
+|---|---:|
+| Summoning and village orientation | 1 |
+| Orientation and first substantive district challenge, before first guardian | 2 |
+| First guardian resolved and relic recovered | 3 |
+| Second relic | 3 |
+| Third relic | 4 |
+| Fourth relic | 4 |
+| Fifth relic | 5 |
+| Morvanna resolved and ashes recovered | 6 |
+| Forsaken Claus resolved | 7 |
+| Binding removed | 8 |
+
+Award only once at a calm pause, not during combat; reaching a new level is not a rest. Use the other five starting-level presets and their corresponding advancement in [[Campaign Chapters]]. If optional combat is skipped, the first entrance objective qualifies for the first milestone before guardian initiative.
 
 ## 05 — Running a Session
 
-Read the opening narration in [[Chapter I - The Last Christmas Wish]]. Let each player introduce their character; explain only what Eldrivar actually knows. He explains the recovery mission and ritual requirements honestly, without revealing the curse. Present accessible village routes and ask what the party wants to investigate.
+Start with the **Step-by-step DM procedure — Session Zero and opening** in [Chapter I — The Last Christmas Wish](../Storyline/Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md), then read its original opening narration. Let each player introduce their character; explain only what Eldrivar actually knows. He explains the recovery mission and ritual requirements honestly, without revealing the curse. Present accessible village routes and ask what the party wants to investigate.
 
 For each scene: describe observable details, ask for intent, resolve certain actions directly, call for an appropriate check only when the outcome is uncertain, explain consequences, and record discoveries. Use standard 2014 ability checks and saving throws unless an approved campaign rule specifies otherwise. Ask for a new approach rather than repeated identical rolls. Give quieter players opportunities and alternate attention if the party separates. End with a recap and record unresolved actions.
 
@@ -80,7 +97,27 @@ The approved layout is a pentacle village with a central Sanctum, an outer ring 
 | [[Starlit Reindeer Barn]] | Water, Love |
 | [[Crown of Eternal Frost]] | Morvanna's domain beneath the village (established) |
 
-Read the location note before the visit. Establish visible entrances, terrain, lighting, obstacles, potential interactions and exits. Reveal secret routes only when found. The library stays partly accessible while its deeper chambers are guarded (the Archives room notes); allow research before guardian combat. Its seal puzzle and five-brazier encounter belong to its location and power notes, not this guide. Validate map scale, walls, doors, tokens and individual visibility before using a tactical map; otherwise use a described scene and agreed distances. See [[Village Layout]] and [[Village and Battle Maps]].
+Read the location note before the visit. Establish visible entrances, terrain, lighting, obstacles, potential interactions and exits. Reveal secret routes only when found. The Library is partly accessible while deeper chambers are guarded; allow research before guardian combat. Its established Library Master floor plan connects nine rooms, including a safe corridor route that bypasses the Restricted Archives. Its seal puzzle and five-brazier encounter belong to its location and power notes, not this guide. Validate map scale, walls, doors, tokens and individual visibility before using a tactical map; otherwise use a described scene and agreed distances. See [[Village Layout]] and [[Village and Battle Maps]].
+
+### Area-by-area running desk
+
+Open the linked Area Events note before a scene. The nine notes contain 128 registered events; these are conditional playable blocks, not 128 mandatory scenes. Use [[Area Events Index]] for trigger, frequency and persistence conventions. The following is a navigation and completion aid, not new encounter rules.
+
+| Area / live event reference | Required route and completion | Optional content / DM caution |
+|---|---|---|
+| [02 — Sanctum of the First Star](../Locations/00%20Sanctum%20of%20the%20First%20Star/Sanctum%20of%20the%20First%20Star%20-%20Area%20Events.md) (14 events) | The Last Christmas Wish, The First Keeper and Five Relics, One Hope; questions and preparation as needed (The Keeper's Counsel, A Place of Refuge). Record home realm and connection, then A Wonderland Forgotten. Return for Resonance Beneath the Star once five relics and essential knowledge are available; Ashes of the First Winter and The Last Moment of Preparation after the palace; Silence After the Storm and Farewell to the First Keeper after the finale. | Solstice, the Silent Companion (physical meeting only after a lawful return at R2 or later), refuge, tutoring, relic interpretation and trust (A Lesson from the First Keeper to The Keeper's Gratitude); no repeat summoning by Eldrivar. |
+| [01 — Winter Wonderland Village](../Locations/Winter%20Wonderland%20Village/Winter%20Wonderland%20Village%20-%20Area%20Events.md) (12 events) | A Wonderland Forgotten, The Five Crossroads and Beyond the Circle: first view, routes and reliable boundary information. Choose any district. No need to physically test the boundary. | Decorations, road runes, disturbances, help, optional roadside encounter (The Silent Decorations to A Shadow at the Crossroads); recovery and epilogue (The Returning Golden Current to A Wonderland Remembered) only when triggered. |
+| [03 — Archives of Eternal Winter](../Locations/Archives%20of%20Eternal%20Winter/Archives%20of%20Eternal%20Winter%20-%20Area%20Events.md) (16 events) | The Seal of Elemental Harmony, then Astravex, the Hope Eater and Restore the Celestial Current, then The Light Endures. Read [[Library Master Floor Plan]] and the nine library room notes. | Everything from The Forgotten Knowledge to Beyond the Forbidden Seal as triggered: research, directory, manuscripts, guarded rooms, Whispers and restricted seal. The Restricted Archives are not required to reach the Vault. The optional leystone event is not required. |
+| [04 — Hall of Silent Bells](../Locations/Hall%20of%20Silent%20Bells/Hall%20of%20Silent%20Bells%20-%20Area%20Events.md) (16 events) | The Ceremonial Bell Sequence, then Before the Eternal Melody, Vaeloria, the Silent Song, The Bell of Joy Awakens and the aftermath (Let Every Voice Be Heard). | Exploration and preparation (Where the Bells Fell Silent to The Supports of the Procession) and the selected encounters; the optional leystone event is not required. Present sound, displacement and reaction-denial counters. |
+| [05 — House of the Hearth](../Locations/House%20of%20the%20Hearth/House%20of%20the%20Hearth%20-%20Area%20Events.md) (16 events) | Regulate the Hearths, then Before the Black Hearth, Ignarok, the Black Hearth, The Lantern of Warmth and the aftermath (Let the Hearth Shelter Again). | Exploration and preparation (The Home Without Warmth to The Safety of the Flame) and the selected encounters; the optional leystone event is not required. Make warning squares, controls and retreat routes clear. |
+| [06 — Grand Workshop](../Locations/Grand%20Workshop/Grand%20Workshop%20-%20Area%20Events.md) (16 events) | Restore the Flow of Giving, then Before the Golden Treasury, Gildrath, the Hoarder, The Gift of Generosity and the aftermath (Abundance Belongs to Everyone). | Exploration and preparation (The Workshop That Stopped Giving to The Workshop's Safety Instructions) and the selected encounters; the optional leystone event is not required. Distinguish communal supplies from player possessions and temporary confiscation. |
+| [07 — Starlit Reindeer Barn](../Locations/Starlit%20Reindeer%20Barn/Starlit%20Reindeer%20Barn%20-%20Area%20Events.md) (16 events) | Rescue the Starlit Reindeer, then Before the Living Waters, Crysalith, the Heartless, The Heart of Love and the aftermath (No Creature Faces Winter Alone). | Exploration and preparation (The Forgotten Starlit Grounds to Stand Beside Your Companions) and the selected encounters; the optional leystone event is not required. Reindeer rescue has bounded support, not extra combatants; no magical heat prerequisite. |
+| [08 — Crown of Eternal Frost](../Locations/Crown%20of%20Eternal%20Frost/Crown%20of%20Eternal%20Frost%20-%20Area%20Events.md) (12 events) | Resonance Beneath the Star opens the passage; then Beneath the Sacred Star and The Gates of the First Winter (arrival and access), the five approach chambers, Audience with the Mother of Winter, Severance of the Primordial Ward Network and The Ashes of the First Winter (ashes and return). | Architecture Before Christmas (historical galleries), The Forbidden Research Vault, selected regular encounters. Preserve all relics, record ashes custody and do not release the binding. |
+| [09 — Final Encounter and Recovery](../Locations/00%20Sanctum%20of%20the%20First%20Star/Final%20Encounter/Final%20Encounter%20and%20Recovery%20-%20Area%20Events.md) (10 events) | Ashes of the First Winter and The Last Moment of Preparation (reunion and preparation); The Rite of Five Realms and The Awakening; The Forsaken Claus to The Fate of Saint Nicholas (resolve Nicholas); The Connections Beneath the Star to Restore the Protective Circle (restore the binding network and protective circle); The Future of Christmas (settle disposition and return). Follow [[Final Chapters - DM Procedure]]. | All three resolutions remain valid; no required extra combat or five-leystone objective. The Circle Remembers, A Wonderland Remembered, Silence After the Storm and Farewell to the First Keeper handle recovery and farewells. |
+
+The five districts are interchangeable in order; Chapter IV research overlaps their exploration. The running cards in [[Chapters II-VIII - DM Outline]] remain authoritative, including the guaranteed sources of essential clues. District arrival and visible scene information should still be narrated even when the route table emphasizes completion gates.
+
+**District encounter preparation:** use the local event note's encounter composition and countermeasures, the relevant scaled profile and its signature powers. Establish accessible controls, warning footprints, distances and a retreat route before initiative. Use the calculated encounter budgets; avoid selecting all candidate regular fights as if mandatory. In an uncalibrated scene, record agreed distances and positions before resolving movement or area effects; do not claim the provisional functional zones are final room IDs.
 
 ## 08 — Encounters, Monsters and Combat
 
@@ -92,7 +129,7 @@ The roster has fifteen regular creature types, five district guardians and two p
 
 **Roaming Corrupted Elves (proposed).** The roads between districts are patrolled by the [[Corrupted Elf]], one creature in six forms that changes with the region. Roll the route dice when the party enters a new road segment ([[Corrupted Elf Encounters]]), cap first encounters at two elves until level 3, set each elf's form from where it stands and keep its state across changes and retreats. Defeated patrols stay defeated. Road notes: [[Elf Routes]]. Not CR-calculated or playtested.
 
-Before combat, establish positions, visible threats and any telegraphed hazards. Roll initiative; resolve each turn using ordinary movement, action, applicable bonus action and reaction rules. Track damage, HP, conditions, concentration, limited uses and environmental changes. Use an approved stat block, not an improvised claim that a scaling tier equals Challenge Rating. Do not import Halloween's full-HP D4 encounter system. Resolve uncertain countermeasures fairly and permit meaningful noncombat solutions where supported. Preserve Astravex's proposed brazier interaction when finalizing his encounter.
+Before combat, establish positions, visible threats and any telegraphed hazards. Roll initiative; resolve each turn using ordinary movement, action, applicable bonus action and reaction rules. Track damage, HP, conditions, concentration, limited uses and environmental changes. Use an approved stat block, not an improvised claim that a scaling tier equals Challenge Rating. Do not import Halloween's full-HP D4 encounter system. Resolve uncertain countermeasures fairly and permit meaningful noncombat solutions where supported. Preserve Astravex's established five-brazier interaction and the environmental resolution defined in his encounter.
 
 ## 09 — Characters, NPCs and Roleplaying
 
@@ -110,7 +147,7 @@ For manuscript rewards use [[Manuscript Mastery]] and its linked feat specificat
 
 The library contains thirty manuscripts (all written, with mastery feats in [[Manuscript Mastery]]): seven ancient lore, eight arcane, five bestiaries, five relic and five restricted. Use [[Library Catalog]] for discovery locations and [[Ancient Knowledge Progression]] for individual learning. Each earned stage is recorded on [[Knowledge Progression Record]]. Allow accurate translation, instruction and sharing under the common rules.
 
-Keep the DM reference separate when handing out a manuscript. All thirty manuscripts are established; individual rewards are validated before the mechanical freeze. Never substitute an unfinished catalog entry for a complete player handout. A failed check can withhold optional interpretation, but not permanently block the main adventure. Restricted lore may explain general magical principles without identifying Santa's condition. Review images and link destinations before release; never hand players the complete gallery or vault.
+Keep the DM reference separate when handing out a manuscript. All thirty manuscripts and mastery reward specifications are established. Analytic manuscript reward validation was rerun under the 2014 damage order; 234 of 240 cells In band and six Strong, with playtest findings still open (see [[Combat Validation Record]]). This is not mechanical freeze approval. Never substitute an unfinished catalog entry for a complete player handout. A failed check can withhold optional interpretation, but not permanently block the main adventure. Restricted lore may explain general magical principles without identifying Santa's condition. Review images and link destinations before release; never hand players the complete gallery or vault.
 
 ## 12 — Damage, Death, Recovery and Failure
 
@@ -130,6 +167,28 @@ The DM controls reveals, adjudicates checks and maintains authoritative session 
 
 At session close record location, party composition, HP, conditions, resources, inventory, relic custody, research progress, the party's catalog-reference count (owner-approved planning recommendation 2026-12-12), revealed lore, encounter outcomes, unresolved rulings and next objective. Save and verify recovery of the session state; keep private records outside public campaign content. Do not assume an exported campaign package includes live game state.
 
+### Copyable session record (DM private)
+
+Use the full running record in [[Chapters II-VIII - DM Outline]]; the following is the quick capture format. Start a private copy for each campaign and update at each scene transition.
+
+| Record | Current value |
+|---|---|
+| Session / in-game time / next eligible long rest | |
+| Party / preset / advancement method / hero levels | |
+| Hero original realms and summoning connections | |
+| Current chapter / location / event IDs and states | |
+| Active encounters: locked scale, HP, turn, conditions, spent powers, pending effects, objective state | |
+| Map positions / doors / controls / retreat route | |
+| Five district entrance, guardian and relic recovery states | |
+| Relic IDs / forms / custody / charges / per-hero knowledge | |
+| Manuscripts / individual stages / prepared benefits / spent uses / catalog references | |
+| Eldrivar trust / assistance uses / Solstice / NPC status | |
+| Optional leystones / foundation states / blessings | |
+| Essential clues / authorized handouts / unresolved rulings | |
+| Unique milestones / rewards already awarded | |
+| Ashes lifecycle / Rite / weapon purification / Nicholas disposition / binding stages | |
+| Next player choice / return choices and ending, when applicable | |
+
 ## 15 — Quick Reference and Campaign Index
 
 Before a scene: confirm location, accessible information, hazards, creature statistics and reward readiness. During: describe, ask, adjudicate, record. After: reconcile resources, research and clues; check the next objective.
@@ -143,7 +202,8 @@ Before a scene: confirm location, accessible information, hazards, creature stat
 | Encounters | [[Monster index]], [[Elemental Monster Powers]], [[Corrupted Elf Encounters]] |
 | Relics | [[Relic Knowledge and Mastery]], [[The Five Sacred Relics]] |
 | Finale | [[The Rite of Five Realms]], [[Hidden Truths]], [[The Forsaken Claus - Stat Block]] |
-| Readiness | [[Development Tracker]] |
+| All playable area events | [[Area Events Index]] |
+| Readiness | [[Development Tracker]], [[Consistency Audit]], [[Combat Validation Record]] |
 
 For ordinary 2014 rules, consult the core rules on ability checks, adventuring, combat, spellcasting, running the game and creature statistics. Use authorized rules references; no commercial books are included in this campaign.
 
@@ -154,6 +214,6 @@ The two former open decisions for the established Pentacle Prison are settled:
 - How Morvanna's binding ends is established: [[Final Chapters - DM Procedure]] › Chapter VIII: The Restoration of the Sacred Star (Stages IV and V).
 - Where the Crown lies is established: Morvanna's palace beneath the village, inside the binding, reached by the descending passage ([[Crown of Eternal Frost - Area Events]]; precedence in [[The Forsaken Claus - Stat Block]] › Roster and sources).
 
-This guide establishes the common operational structure; it does not complete unfinished campaign content. Maintain [[Development Tracker]] as the design backlog. Before maps and a full playtest, complete the gates in [[Consistency Audit]]: validated signature packages and manuscript rewards, formal Challenge Ratings, representative combat tests, then the mechanical freeze. Compare overlapping notes before any consolidation. Resolve the recorded contradictions about curse transmission, boss type and weapon names without silently replacing prior decisions.
+This guide establishes the common operational structure; it does not complete unfinished campaign content. Maintain [[Development Tracker]] (Phase 15A completion checklist) as the design backlog. The current [[Consistency Audit]] reports source review and CR closure for all 22 creatures, 720 CR calculations, 3,300 encounter budget variants and calculated representative regular, guardian and boss combat tests. [[Combat Validation Record]] reports the analytic manuscript review and recovery sensitivity; the remaining tactical simulation, the map and environment gates, final regression, owner acceptance and mechanical freeze remain open. Do not mistake calculated validation for a live playtest. Santa's current creature type is Large humanoid and the curse transmission is resolved in [[Hidden Truths]]; use the current corrupted-weapon references, not historical aliases. Compare overlapping notes before consolidation.
 
 Test representative low and high levels, martial and spellcasting learners, alternative study routes, split exploration, resource expenditure, and the final restoration or defeat paths. Validate player handouts independently for spoilers. Record the results and seek owner approval before declaring the campaign ready. No proposed numerical rule becomes approved solely by appearing in this guide.
