@@ -41,7 +41,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Slam (attack):** 5-ft melee bludgeoning damage using d10.
 - **L1 — Construct Nature (trait):** Darkvision 60 ft.; understands creator's language but cannot speak. Immune to effects altering its form. Fire vulnerability; disadvantage on attacks and checks while standing in water.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -76,7 +76,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Construct Nature (trait):** Darkvision 60 ft.; understands creator's language but cannot speak. Immune to effects altering its form. Fire vulnerability; disadvantage on attacks and checks while standing in water.
 - **L2 — Grasping Strike (attack):** Replace one slam with normal 2014 grapple contest; one grapple per Monster.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -112,7 +112,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Grasping Strike (attack):** Replace one slam with normal 2014 grapple contest; one grapple per Monster.
 - **L3 — Unnatural Vitality (trait):** Advantage on saves against max-HP reduction; no immunity to ordinary damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -148,7 +148,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Grasping Strike (attack):** Replace one slam with normal 2014 grapple contest; one grapple per Monster.
 - **L3 — Unnatural Vitality (trait):** Advantage on saves against max-HP reduction; no immunity to ordinary damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -185,7 +185,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Unnatural Vitality (trait):** Advantage on saves against max-HP reduction; no immunity to ordinary damage.
 - **L5 — Multiattack (trait):** Two slams per Attack action; gain cold resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -223,7 +223,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two slams per Attack action; gain cold resistance.
 - **L6 — Stitched Regeneration (trait):** At start of turn with at least 1 HP heal L HP; fire or radiant damage since last turn suppresses next regeneration.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -262,7 +262,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Stitched Regeneration (trait):** At start of turn with at least 1 HP heal L HP; fire or radiant damage since last turn suppresses next regeneration.
 - **L7 — Lightning Absorption (trait):** Lightning damage instead heals up to L HP total per round; grounded circuit disables conversion (normal lightning damage). Gain necrotic immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -301,7 +301,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Stitched Regeneration (trait):** At start of turn with at least 1 HP heal L HP; fire or radiant damage since last turn suppresses next regeneration.
 - **L7 — Lightning Absorption (trait):** Lightning damage instead heals up to L HP total per round; grounded circuit disables conversion (normal lightning damage). Gain necrotic immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -341,7 +341,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Lightning Absorption (trait):** Lightning damage instead heals up to L HP total per round; grounded circuit disables conversion (normal lightning damage). Gain necrotic immunity.
 - **L9 — Enraged (bonus action):** Once per encounter after losing at least 2H HP in one turn, rage for two rounds: advantage on first attack each turn, speed +10 ft., no reactions; approach nearest visible enemy.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -382,7 +382,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Enraged (bonus action):** Once per encounter after losing at least 2H HP in one turn, rage for two rounds: advantage on first attack each turn, speed +10 ft., no reactions; approach nearest visible enemy.
 - **L10 — Crushing Grip (trait):** Creature grappled by Monster also restrained; Monster can attack only that creature while maintaining grip. Gain paralyzed immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -424,7 +424,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Crushing Grip (trait):** Creature grappled by Monster also restrained; Monster can attack only that creature while maintaining grip. Gain paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three slams per Attack action; one may be grapple.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -466,7 +466,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Crushing Grip (trait):** Creature grappled by Monster also restrained; Monster can attack only that creature while maintaining grip. Gain paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three slams per Attack action; one may be grapple.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -509,7 +509,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three slams per Attack action; one may be grapple.
 - **L13 — Thunderous Roar (action):** Recharge 6; enemies within 15 ft. Constitution save, H d10 thunder and stunned until end of next turn on failure, half/no stun success; one activation across Monsters per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -553,7 +553,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Thunderous Roar (action):** Recharge 6; enemies within 15 ft. Constitution save, H d10 thunder and stunned until end of next turn on failure, half/no stun success; one activation across Monsters per round.
 - **L14 — Brutal Charge (action):** Move up to speed then one target within reach makes Strength save, H d10 bludgeoning and prone on failure, half/no prone success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -598,7 +598,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Brutal Charge (action):** Move up to speed then one target within reach makes Strength save, H d10 bludgeoning and prone on failure, half/no prone success.
 - **L15 — Electric Surge (action):** Once per encounter while circuit active, one target within 30 ft. Dexterity save 2H d10 lightning, half on success; one activation across Monsters per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -643,7 +643,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Brutal Charge (action):** Move up to speed then one target within reach makes Strength save, H d10 bludgeoning and prone on failure, half/no prone success.
 - **L15 — Electric Surge (action):** Once per encounter while circuit active, one target within 30 ft. Dexterity save 2H d10 lightning, half on success; one activation across Monsters per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -689,7 +689,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Electric Surge (action):** Once per encounter while circuit active, one target within 30 ft. Dexterity save 2H d10 lightning, half on success; one activation across Monsters per round.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -736,7 +736,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Staggering Advance (legendary action):** Once per round move half speed without opportunity attacks; no attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -784,7 +784,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Staggering Advance (legendary action):** Once per round move half speed without opportunity attacks; no attack.
 - **L19 — Reinforced Stitches (trait):** Regeneration increases to 2L HP; same suppression and living requirement.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -833,6 +833,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Reinforced Stitches (trait):** Regeneration increases to 2L HP; same suppression and living requirement.
 - **L20 — Unfinished Creation (trait):** Legendary Resistance twice/day; Enraged lasts three rounds.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

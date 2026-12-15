@@ -42,7 +42,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Claws (attack):** 5-ft melee slashing damage.
 - **L1 — Undead Hunger (trait):** Darkvision 60 ft., Common; no air, food, drink or sleep; advantage on smell-based Perception.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -78,7 +78,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Hunger (trait):** Darkvision 60 ft., Common; no air, food, drink or sleep; advantage on smell-based Perception.
 - **L2 — Numbing Claw (trait):** Once per turn on claw hit living target Constitution save or no reactions until start of next turn; nonstacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -115,7 +115,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Numbing Claw (trait):** Once per turn on claw hit living target Constitution save or no reactions until start of next turn; nonstacking.
 - **L3 — Savage Hunger (action):** Once per encounter feast on unattended lair ration within reach to heal L HP; consumes ration, no attack on downed hero.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -152,7 +152,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Numbing Claw (trait):** Once per turn on claw hit living target Constitution save or no reactions until start of next turn; nonstacking.
 - **L3 — Savage Hunger (action):** Once per encounter feast on unattended lair ration within reach to heal L HP; consumes ration, no attack on downed hero.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -190,7 +190,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Savage Hunger (action):** Once per encounter feast on unattended lair ration within reach to heal L HP; consumes ration, no attack on downed hero.
 - **L5 — Multiattack (trait):** Two bites/claws per Attack action; necrotic resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -229,7 +229,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two bites/claws per Attack action; necrotic resistance.
 - **L6 — Ravenous Leap (action):** Move up to speed toward visible living enemy; one melee attack if in reach. No bonus attack beyond action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -269,7 +269,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Ravenous Leap (action):** Move up to speed toward visible living enemy; one melee attack if in reach. No bonus attack beyond action.
 - **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP Constitution save DC5+damage, success 1 HP; radiant or critical hit bypass.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -309,7 +309,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Ravenous Leap (action):** Move up to speed toward visible living enemy; one melee attack if in reach. No bonus attack beyond action.
 - **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP Constitution save DC5+damage, success 1 HP; radiant or critical hit bypass.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -350,7 +350,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Undead Fortitude (trait):** Once per encounter at 0 HP Constitution save DC5+damage, success 1 HP; radiant or critical hit bypass.
 - **L9 — Foul Stench (trait):** Enemies starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Ghouls.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -392,7 +392,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Foul Stench (trait):** Enemies starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Ghouls.
 - **L10 — Paralyzing Claw (trait):** Once per turn after claw hit non-undead target Constitution save or paralyzed until end of next turn; one active paralysis across encounter; successful save grants encounter immunity to paralysis.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -435,7 +435,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Paralyzing Claw (trait):** Once per turn after claw hit non-undead target Constitution save or paralyzed until end of next turn; one active paralysis across encounter; successful save grants encounter immunity to paralysis.
 - **L11 — Greater Multiattack (trait):** Three bites/claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -478,7 +478,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Paralyzing Claw (trait):** Once per turn after claw hit non-undead target Constitution save or paralyzed until end of next turn; one active paralysis across encounter; successful save grants encounter immunity to paralysis.
 - **L11 — Greater Multiattack (trait):** Three bites/claws per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three bites/claws per Attack action.
 - **L13 — Rising Hands (action):** Recharge 5–6; 10-ft square within 30 ft. Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -567,7 +567,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Rising Hands (action):** Recharge 5–6; 10-ft square within 30 ft. Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone.
 - **L14 — Feast of Torment (trait):** Once per turn bite against frightened living target heals H HP, limited to damage dealt.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -613,7 +613,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Feast of Torment (trait):** Once per turn bite against frightened living target heals H HP, limited to damage dealt.
 - **L15 — Maggot Swarm (action):** Once per encounter summon one swarm with normal summoned-ally stats, one active ally across encounter; no recursion or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -659,7 +659,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Feast of Torment (trait):** Once per turn bite against frightened living target heals H HP, limited to damage dealt.
 - **L15 — Maggot Swarm (action):** Once per encounter summon one swarm with normal summoned-ally stats, one active ally across encounter; no recursion or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -706,7 +706,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Maggot Swarm (action):** Once per encounter summon one swarm with normal summoned-ally stats, one active ally across encounter; no recursion or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -754,7 +754,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Ravenous Pursuit (legendary action):** Once per round move half speed toward visible living creature without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -803,7 +803,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Ravenous Pursuit (legendary action):** Once per round move half speed toward visible living creature without opportunity attacks.
 - **L19 — Frozen Hunger (trait):** Savage Hunger heals 2L; gain cold resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -853,6 +853,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Frozen Hunger (trait):** Savage Hunger heals 2L; gain cold resistance.
 - **L20 — Never Sated (trait):** Legendary Resistance twice/day; Fortitude twice per encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

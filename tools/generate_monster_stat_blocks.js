@@ -57,7 +57,7 @@ function render(p, note) {
       lines.push("", "### Spell budget", "", "Casting ability: " + s.spells.ability.toUpperCase() + ". Maximum spell level: " + s.spells.maxSpellLevel + "; leveled uses: " + s.spells.uses + ". Follow profile concentration and shared control limits and 2014 spell text. Cantrips do not spend leveled uses.", "");
       for (const spell of s.spells.list) lines.push("- " + spell.name + " — " + (spell.spellLevel === 0 ? "cantrip" : "spell level " + spell.spellLevel));
     }
-    lines.push("", "**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____", "", "---", "");
+    lines.push("", "**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____", "", "---", "");
   }
   return lines.join("\n");
 }

@@ -42,7 +42,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Bite (attack):** 5-ft melee scaled piercing damage using d10.
 - **L1 — Keen Smell (trait):** Advantage on smell-based Perception; darkvision 60 ft.; Giant and rudimentary Common; fire and acid vulnerability.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -78,7 +78,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Keen Smell (trait):** Advantage on smell-based Perception; darkvision 60 ft.; Giant and rudimentary Common; fire and acid vulnerability.
 - **L2 — Regeneration (trait):** At start of turn while at least 1 HP, heal H HP; fire or acid damage since previous turn suppresses. No automatic return from 0 HP at this level.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -115,7 +115,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Regeneration (trait):** At start of turn while at least 1 HP, heal H HP; fire or acid damage since previous turn suppresses. No automatic return from 0 HP at this level.
 - **L3 — Sweeping Claw (action):** One enemy within 5 ft. Strength save H d8 slashing half; prone on failure.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -152,7 +152,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Regeneration (trait):** At start of turn while at least 1 HP, heal H HP; fire or acid damage since previous turn suppresses. No automatic return from 0 HP at this level.
 - **L3 — Sweeping Claw (action):** One enemy within 5 ft. Strength save H d8 slashing half; prone on failure.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -190,7 +190,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Sweeping Claw (action):** One enemy within 5 ft. Strength save H d8 slashing half; prone on failure.
 - **L5 — Multiattack (trait):** Two claws/bites per Attack action; regeneration heals L instead of H.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -229,7 +229,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two claws/bites per Attack action; regeneration heals L instead of H.
 - **L6 — Crushing Grip (attack):** Replace one claw with normal 2014 grapple contest; one held target.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -269,7 +269,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Crushing Grip (attack):** Replace one claw with normal 2014 grapple contest; one held target.
 - **L7 — Bone Throw (action):** One enemy within 30 ft. Dexterity save H d8 bludgeoning half.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -309,7 +309,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Crushing Grip (attack):** Replace one claw with normal 2014 grapple contest; one held target.
 - **L7 — Bone Throw (action):** One enemy within 30 ft. Dexterity save H d8 bludgeoning half.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -350,7 +350,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Bone Throw (action):** One enemy within 30 ft. Dexterity save H d8 bludgeoning half.
 - **L9 — Refuse to Die (trait):** Once per encounter at 0 HP, if fatal damage not fire/acid and regeneration not suppressed, return at 1 HP at start of next turn; remains targetable while downed and fire/acid prevents return.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -392,7 +392,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Refuse to Die (trait):** Once per encounter at 0 HP, if fatal damage not fire/acid and regeneration not suppressed, return at 1 HP at start of next turn; remains targetable while downed and fire/acid prevents return.
 - **L10 — Cave Endurance (trait):** Advantage on saves against exhaustion and forced movement.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -435,7 +435,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Cave Endurance (trait):** Advantage on saves against exhaustion and forced movement.
 - **L11 — Greater Multiattack (trait):** Three claw/bite attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -478,7 +478,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Cave Endurance (trait):** Advantage on saves against exhaustion and forced movement.
 - **L11 — Greater Multiattack (trait):** Three claw/bite attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claw/bite attacks per Attack action.
 - **L13 — Trollspawn (action):** Once per encounter summon one small troll ally with normal summoned-ally stats; one active across encounter, no regeneration/recursive summons or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -567,7 +567,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Trollspawn (action):** Once per encounter summon one small troll ally with normal summoned-ally stats; one active across encounter, no regeneration/recursive summons or Essence.
 - **L14 — Rampaging Charge (action):** Move up to speed then one reachable target Strength save H d10 bludgeoning half, prone on failure.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -613,7 +613,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Rampaging Charge (action):** Move up to speed then one reachable target Strength save H d10 bludgeoning half, prone on failure.
 - **L15 — Devour Stew (action):** Once per encounter if pot intact, adjacent Troll consumes ration to heal L HP; disabled by sour puzzle or tipped pot.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -659,7 +659,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Rampaging Charge (action):** Move up to speed then one reachable target Strength save H d10 bludgeoning half, prone on failure.
 - **L15 — Devour Stew (action):** Once per encounter if pot intact, adjacent Troll consumes ration to heal L HP; disabled by sour puzzle or tipped pot.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -706,7 +706,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Devour Stew (action):** Once per encounter if pot intact, adjacent Troll consumes ration to heal L HP; disabled by sour puzzle or tipped pot.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -754,7 +754,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Lumbering Pursuit (legendary action):** Once per round move half speed without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -803,7 +803,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Lumbering Pursuit (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Unending Regeneration (trait):** Regeneration heals 2L HP; suppression unchanged.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -853,6 +853,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Unending Regeneration (trait):** Regeneration heals 2L HP; suppression unchanged.
 - **L20 — Indestructible Appetite (trait):** Legendary Resistance twice/day; Refuse to Die twice per encounter, never through fire/acid suppression.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

@@ -42,7 +42,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Bite (attack):** 5-ft melee piercing damage.
 - **L1 — Infernal Nature (trait):** Darkvision 120 ft., Abyssal and Infernal, telepathy 120 ft.; radiant vulnerability; consecrated ground halves attack/spell damage and suppresses aura.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -78,7 +78,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Infernal Nature (trait):** Darkvision 120 ft., Abyssal and Infernal, telepathy 120 ft.; radiant vulnerability; consecrated ground halves attack/spell damage and suppresses aura.
 - **L2 — Ember Spit (action):** One visible enemy within 30 ft. Dexterity save, H d6 fire, half on success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -115,7 +115,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Ember Spit (action):** One visible enemy within 30 ft. Dexterity save, H d6 fire, half on success.
 - **L3 — Corrupting Presence (action):** One enemy within 30 ft. Wisdom save or frightened until end of next turn.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -152,7 +152,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Ember Spit (action):** One visible enemy within 30 ft. Dexterity save, H d6 fire, half on success.
 - **L3 — Corrupting Presence (action):** One enemy within 30 ft. Wisdom save or frightened until end of next turn.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -190,7 +190,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Corrupting Presence (action):** One enemy within 30 ft. Wisdom save or frightened until end of next turn.
 - **L5 — Multiattack (trait):** Two claws/bites per Attack action; fire resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -229,7 +229,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two claws/bites per Attack action; fire resistance.
 - **L6 — Infernal Flail (action):** Recharge 5–6; 10-ft melee scaled normal damage split bludgeoning/fire, Strength save or prone on hit; no extra attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -269,7 +269,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Infernal Flail (action):** Recharge 5–6; 10-ft melee scaled normal damage split bludgeoning/fire, Strength save or prone on hit; no extra attacks.
 - **L7 — Fiery Aura (bonus action):** Once per encounter for three rounds, enemies starting within 10 ft. Constitution save, H d4 fire half on success; one exposure per turn across Demons. Suppressed by seals or consecrated ground.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -309,7 +309,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Infernal Flail (action):** Recharge 5–6; 10-ft melee scaled normal damage split bludgeoning/fire, Strength save or prone on hit; no extra attacks.
 - **L7 — Fiery Aura (bonus action):** Once per encounter for three rounds, enemies starting within 10 ft. Constitution save, H d4 fire half on success; one exposure per turn across Demons. Suppressed by seals or consecrated ground.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -350,7 +350,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Fiery Aura (bonus action):** Once per encounter for three rounds, enemies starting within 10 ft. Constitution save, H d4 fire half on success; one exposure per turn across Demons. Suppressed by seals or consecrated ground.
 - **L9 — Infernal Rage (bonus action):** Once per encounter for two rounds gain advantage on first attack each turn and +10 ft. speed; must approach nearest visible creature, no bonus damage. Gain cold/lightning resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -392,7 +392,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Infernal Rage (bonus action):** Once per encounter for two rounds gain advantage on first attack each turn and +10 ft. speed; must approach nearest visible creature, no bonus damage. Gain cold/lightning resistance.
 - **L10 — Magic Resistance (trait):** Advantage on saves against spells; nonmagical weapon resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -435,7 +435,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Magic Resistance (trait):** Advantage on saves against spells; nonmagical weapon resistance.
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -478,7 +478,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Magic Resistance (trait):** Advantage on saves against spells; nonmagical weapon resistance.
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -567,7 +567,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -613,7 +613,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
 - **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -659,7 +659,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
 - **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -706,7 +706,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -754,7 +754,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Infernal Stride (legendary action):** Once per round move up to speed without opportunity attacks; no attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -803,7 +803,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Infernal Stride (legendary action):** Once per round move up to speed without opportunity attacks; no attack.
 - **L19 — Hellfire Eruption (action):** Once per encounter mark 15-ft radius within 60 ft.; erupts at start of next Demon turn, Dexterity save 2H d10 fire half; one active marker across encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -853,6 +853,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Hellfire Eruption (action):** Once per encounter mark 15-ft radius within 60 ft.; erupts at start of next Demon turn, Dexterity save 2H d10 fire half; one active marker across encounter.
 - **L20 — Lord of the Furnace (trait):** Legendary Resistance twice/day; Hellfire Blast recharge 5–6; aura lasts five rounds.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

@@ -45,7 +45,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Incorporeal Movement (trait):** Moves through creatures and objects as difficult terrain; cannot end turn inside solid matter.
 - **L1 — Horrifying Visage (action):** Living creatures within 60 ft. that can see her make a scaled Wisdom save or become frightened for 1 minute; repeat save at end of each turn; success grants immunity to this ability from this Banshee for 24 hours.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -83,7 +83,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Incorporeal Movement (trait):** Moves through creatures and objects as difficult terrain; cannot end turn inside solid matter.
 - **L1 — Horrifying Visage (action):** Living creatures within 60 ft. that can see her make a scaled Wisdom save or become frightened for 1 minute; repeat save at end of each turn; success grants immunity to this ability from this Banshee for 24 hours.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -122,7 +122,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Horrifying Visage (action):** Living creatures within 60 ft. that can see her make a scaled Wisdom save or become frightened for 1 minute; repeat save at end of each turn; success grants immunity to this ability from this Banshee for 24 hours.
 - **L3 — Wail of Grief (action):** Once per day per Banshee; living creatures within 30 ft. make scaled Constitution save; 2H d10 psychic, half on success. No instant death. At most one Banshee Wail per combat round across the encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -161,7 +161,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Horrifying Visage (action):** Living creatures within 60 ft. that can see her make a scaled Wisdom save or become frightened for 1 minute; repeat save at end of each turn; success grants immunity to this ability from this Banshee for 24 hours.
 - **L3 — Wail of Grief (action):** Once per day per Banshee; living creatures within 30 ft. make scaled Constitution save; 2H d10 psychic, half on success. No instant death. At most one Banshee Wail per combat round across the encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -201,7 +201,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Wail of Grief (action):** Once per day per Banshee; living creatures within 30 ft. make scaled Constitution save; 2H d10 psychic, half on success. No instant death. At most one Banshee Wail per combat round across the encounter.
 - **L5 — Psychic Resistance (trait):** Resistant to psychic damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -241,7 +241,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Wail of Grief (action):** Once per day per Banshee; living creatures within 30 ft. make scaled Constitution save; 2H d10 psychic, half on success. No instant death. At most one Banshee Wail per combat round across the encounter.
 - **L5 — Psychic Resistance (trait):** Resistant to psychic damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -282,7 +282,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Psychic Resistance (trait):** Resistant to psychic damage.
 - **L7 — Enhanced Horrifying Visage (trait):** Frightened targets cannot take reactions while they can see this Banshee.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -323,7 +323,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Psychic Resistance (trait):** Resistant to psychic damage.
 - **L7 — Enhanced Horrifying Visage (trait):** Frightened targets cannot take reactions while they can see this Banshee.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -365,7 +365,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Enhanced Horrifying Visage (trait):** Frightened targets cannot take reactions while they can see this Banshee.
 - **L9 — Phantom Pursuit (bonus action):** Once per short rest, move up to 20 ft. without provoking opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -407,7 +407,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Enhanced Horrifying Visage (trait):** Frightened targets cannot take reactions while they can see this Banshee.
 - **L9 — Phantom Pursuit (bonus action):** Once per short rest, move up to 20 ft. without provoking opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -450,7 +450,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Phantom Pursuit (bonus action):** Once per short rest, move up to 20 ft. without provoking opportunity attacks.
 - **L11 — Aura of Dread (trait):** Living enemies starting their turn within 10 ft. make scaled Wisdom save or cannot willingly move closer until next turn. Multiple auras do not stack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -493,7 +493,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Phantom Pursuit (bonus action):** Once per short rest, move up to 20 ft. without provoking opportunity attacks.
 - **L11 — Aura of Dread (trait):** Living enemies starting their turn within 10 ft. make scaled Wisdom save or cannot willingly move closer until next turn. Multiple auras do not stack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -537,7 +537,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Aura of Dread (trait):** Living enemies starting their turn within 10 ft. make scaled Wisdom save or cannot willingly move closer until next turn. Multiple auras do not stack.
 - **L13 — Greater Incorporeal Defense (reaction):** Once per round reduce nonmagical weapon damage received by H, minimum zero.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -581,7 +581,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Aura of Dread (trait):** Living enemies starting their turn within 10 ft. make scaled Wisdom save or cannot willingly move closer until next turn. Multiple auras do not stack.
 - **L13 — Greater Incorporeal Defense (reaction):** Once per round reduce nonmagical weapon damage received by H, minimum zero.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -626,7 +626,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Greater Incorporeal Defense (reaction):** Once per round reduce nonmagical weapon damage received by H, minimum zero.
 - **L15 — Soul Scream (action):** One target within 60 ft., scaled Constitution save; H d10 psychic, half on success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -671,7 +671,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Greater Incorporeal Defense (reaction):** Once per round reduce nonmagical weapon damage received by H, minimum zero.
 - **L15 — Soul Scream (action):** One target within 60 ft., scaled Constitution save; H d10 psychic, half on success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -717,7 +717,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Soul Scream (action):** One target within 60 ft., scaled Constitution save; H d10 psychic, half on success.
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into a success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -763,7 +763,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Soul Scream (action):** One target within 60 ft., scaled Constitution save; H d10 psychic, half on success.
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into a success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -810,7 +810,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into a success.
 - **L19 — Deathly Chorus (trait):** Wail radius increases to 40 ft.; shared one-Wail-per-round limit remains.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -858,6 +858,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Deathly Chorus (trait):** Wail radius increases to 40 ft.; shared one-Wail-per-round limit remains.
 - **L20 — Harbinger of Dread (trait):** Aura of Dread radius increases to 15 ft.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

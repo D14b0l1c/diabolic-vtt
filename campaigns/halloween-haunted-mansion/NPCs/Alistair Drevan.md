@@ -25,7 +25,7 @@ audience: dm
 **Warlock 20** — Dhampir , Neutral
 
 - Background: Cursed Servant
-- HP: 145 / 145   AC: 16   Speed: 35
+- HP: 145 / 145, AC: 16, Speed: 35
 - Player-facing: DM only
 
 | STR | DEX | CON | INT | WIS | CHA |

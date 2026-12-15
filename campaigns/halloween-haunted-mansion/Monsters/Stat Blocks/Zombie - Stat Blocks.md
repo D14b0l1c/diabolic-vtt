@@ -45,7 +45,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Fortitude (trait):** Once per encounter when reduced to 0 HP, make a Constitution save DC 5 + damage taken; success leaves 1 HP. Radiant damage and critical hits bypass this trait. A bypass does not expend an attempt.
 - **L1 — Undead Nature (trait):** Needs no air, food, drink or sleep. Darkvision 60 ft.; speed 20 ft.; understands languages known in life but cannot speak.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -84,7 +84,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Nature (trait):** Needs no air, food, drink or sleep. Darkvision 60 ft.; speed 20 ft.; understands languages known in life but cannot speak.
 - **L2 — Relentless Hunger (trait):** Senses incapacitated living creatures within 30 ft. that are not behind total cover. May prioritize approaching them using normal movement and actions. No automatic attacks or death-save exceptions.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -124,7 +124,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Relentless Hunger (trait):** Senses incapacitated living creatures within 30 ft. that are not behind total cover. May prioritize approaching them using normal movement and actions. No automatic attacks or death-save exceptions.
 - **L3 — Graveyard Grasp (attack):** Replace one Slam with a normal 2014 grapple contest using Athletics; only one target grappled by this Zombie at a time.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -164,7 +164,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Relentless Hunger (trait):** Senses incapacitated living creatures within 30 ft. that are not behind total cover. May prioritize approaching them using normal movement and actions. No automatic attacks or death-save exceptions.
 - **L3 — Graveyard Grasp (attack):** Replace one Slam with a normal 2014 grapple contest using Athletics; only one target grappled by this Zombie at a time.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -205,7 +205,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Graveyard Grasp (attack):** Replace one Slam with a normal 2014 grapple contest using Athletics; only one target grappled by this Zombie at a time.
 - **L5 — Multiattack (trait):** Two attacks per Attack action, using Slam or Bite; Graveyard Grasp may replace one Slam.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -247,7 +247,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two attacks per Attack action, using Slam or Bite; Graveyard Grasp may replace one Slam.
 - **L6 — Rotting Flesh (trait):** Resistance to necrotic damage.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -290,7 +290,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Rotting Flesh (trait):** Resistance to necrotic damage.
 - **L7 — Suffering Burst (trait):** Once per encounter when critically hit, creatures within 10 ft. other than this Zombie make scaled Constitution saves or are poisoned until end of their next turn. Resolve even if the critical hit destroys it. Poison immunity applies.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -333,7 +333,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Rotting Flesh (trait):** Resistance to necrotic damage.
 - **L7 — Suffering Burst (trait):** Once per encounter when critically hit, creatures within 10 ft. other than this Zombie make scaled Constitution saves or are poisoned until end of their next turn. Resolve even if the critical hit destroys it. Poison immunity applies.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -377,7 +377,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Suffering Burst (trait):** Once per encounter when critically hit, creatures within 10 ft. other than this Zombie make scaled Constitution saves or are poisoned until end of their next turn. Resolve even if the critical hit destroys it. Poison immunity applies.
 - **L9 — Crawling Dead (trait):** Crawling while prone costs no additional movement; ordinary difficult terrain and prone attack modifiers still apply.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -423,7 +423,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Zombie Rot (trait):** Once per target per round, a humanoid damaged by Bite makes scaled Constitution save or cannot regain HP until end of its next turn. Repeat save at end of turn to end infection early. Lesser restoration or remove curse ends it. No stacking; ends at encounter resolution.
 - **L10 — Paralysis Immunity (trait):** Immune to the paralyzed condition.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -470,7 +470,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Paralysis Immunity (trait):** Immune to the paralyzed condition.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -517,7 +517,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Paralysis Immunity (trait):** Immune to the paralyzed condition.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -565,7 +565,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -614,7 +614,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -664,7 +664,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
 - **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -714,7 +714,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
 - **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -765,7 +765,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 - **L17 — Refusal to Rest (trait):** Undead Fortitude allows two attempts per encounter instead of one.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -817,7 +817,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Refusal to Rest (trait):** Undead Fortitude allows two attempts per encounter instead of one.
 - **L18 — Graveborn Pursuit (legendary action):** Once per round at end of another creature's turn, move up to half speed toward a visible living enemy without provoking opportunity attacks. No additional attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -870,7 +870,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Graveborn Pursuit (legendary action):** Once per round at end of another creature's turn, move up to half speed toward a visible living enemy without provoking opportunity attacks. No additional attacks.
 - **L19 — Greater Zombie Rot (trait):** Zombie Rot now lasts up to 1 minute, repeats Constitution save at end of each turn, deals H d4 necrotic at start of infected target's turn and prevents healing while active. Ends on successful save, lesser restoration, remove curse or encounter resolution. One infection per target; no stacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -924,6 +924,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Greater Zombie Rot (trait):** Zombie Rot now lasts up to 1 minute, repeats Constitution save at end of each turn, deals H d4 necrotic at start of infected target's turn and prevents healing while active. Ends on successful save, lesser restoration, remove curse or encounter resolution. One infection per target; no stacking.
 - **L20 — Eternal Suffering (trait):** Undead Fortitude allows three attempts per encounter instead of two. Increased HP follows the unique Zombie scaling formula; no additional unlisted HP bonus.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

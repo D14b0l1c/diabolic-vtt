@@ -44,7 +44,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Nature (trait):** Needs no air, food, drink or sleep. Large, walk 40 ft., darkvision 120 ft.; understands and speaks all languages, telepathy 120 ft. Radiant vulnerability. Consecrated ground suppresses Aura of Dread, Reaping Soul and The Last Grain while Reaper stands there.
 - **L1 — The Final Toll (trait):** Senses living creatures at 0 HP within 60 ft. on same plane, unless behind total cover; no automatic attack, damage or death-save effect.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -82,7 +82,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — The Final Toll (trait):** Senses living creatures at 0 HP within 60 ft. on same plane, unless behind total cover; no automatic attack, damage or death-save effect.
 - **L2 — Marked for Death (bonus action):** Once per encounter mark one visible living enemy within 60 ft. for up to three rounds. Know location on same plane within 60 ft. and gain 10 ft. movement while pursuing. One active mark across encounter; ends when marked creature or marker is defeated.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -121,7 +121,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Marked for Death (bonus action):** Once per encounter mark one visible living enemy within 60 ft. for up to three rounds. Know location on same plane within 60 ft. and gain 10 ft. movement while pursuing. One active mark across encounter; ends when marked creature or marker is defeated.
 - **L3 — Soul Cage (action):** One visible enemy within 30 ft. makes scaled Dexterity save or restrained until end of its next turn. Target may spend action on same save to escape; adjacent ally may spend action on medium Athletics or Arcana check to break chains. One active cage across encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -160,7 +160,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Marked for Death (bonus action):** Once per encounter mark one visible living enemy within 60 ft. for up to three rounds. Know location on same plane within 60 ft. and gain 10 ft. movement while pursuing. One active mark across encounter; ends when marked creature or marker is defeated.
 - **L3 — Soul Cage (action):** One visible enemy within 30 ft. makes scaled Dexterity save or restrained until end of its next turn. Target may spend action on same save to escape; adjacent ally may spend action on medium Athletics or Arcana check to break chains. One active cage across encounter.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -200,7 +200,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Soul Cage (action):** One visible enemy within 30 ft. makes scaled Dexterity save or restrained until end of its next turn. Target may spend action on same save to escape; adjacent ally may spend action on medium Athletics or Arcana check to break chains. One active cage across encounter.
 - **L5 — Multiattack (trait):** Two Death's Scythe attacks per Attack action. Gain cold and poison damage resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -241,7 +241,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two Death's Scythe attacks per Attack action. Gain cold and poison damage resistance.
 - **L6 — Aura of Dread (trait):** Enemies starting turn within 10 ft. make scaled Wisdom save or frightened of Reaper until start of next turn. One save per turn across Reapers; success grants immunity to this aura for encounter. Suppressed on consecrated ground.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -283,7 +283,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Aura of Dread (trait):** Enemies starting turn within 10 ft. make scaled Wisdom save or frightened of Reaper until start of next turn. One save per turn across Reapers; success grants immunity to this aura for encounter. Suppressed on consecrated ground.
 - **L7 — Ethereal Jaunt (bonus action):** Recharge 5–6; enter Border Ethereal and move up to current speed using remaining movement, return at start of next turn to accessible unoccupied space. Cannot affect or be affected by Material Plane while shifted; no attacks after shifting that turn. Gain necrotic resistance and fly 60 ft. (hover).
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -325,7 +325,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Aura of Dread (trait):** Enemies starting turn within 10 ft. make scaled Wisdom save or frightened of Reaper until start of next turn. One save per turn across Reapers; success grants immunity to this aura for encounter. Suppressed on consecrated ground.
 - **L7 — Ethereal Jaunt (bonus action):** Recharge 5–6; enter Border Ethereal and move up to current speed using remaining movement, return at start of next turn to accessible unoccupied space. Cannot affect or be affected by Material Plane while shifted; no attacks after shifting that turn. Gain necrotic resistance and fly 60 ft. (hover).
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -368,7 +368,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Ethereal Jaunt (bonus action):** Recharge 5–6; enter Border Ethereal and move up to current speed using remaining movement, return at start of next turn to accessible unoccupied space. Cannot affect or be affected by Material Plane while shifted; no attacks after shifting that turn. Gain necrotic resistance and fly 60 ft. (hover).
 - **L9 — Stolen Seconds (action):** One visible hero within 30 ft. makes scaled Wisdom save or speed halved and no reactions until end of next turn. Nonstacking. Does not advance mansion clock. Gain psychic damage immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -412,7 +412,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Stolen Seconds (action):** One visible hero within 30 ft. makes scaled Wisdom save or speed halved and no reactions until end of next turn. Nonstacking. Does not advance mansion clock. Gain psychic damage immunity.
 - **L10 — Soul Rend (action):** Recharge 6; one visible enemy within 30 ft. makes scaled Constitution save; failure H d10 necrotic and paralyzed until end of next turn; success half damage and no paralysis. Maximum one active Soul Rend paralysis across encounter. Gain resistance to nonmagical bludgeoning, piercing and slashing.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -457,7 +457,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Soul Rend (action):** Recharge 6; one visible enemy within 30 ft. makes scaled Constitution save; failure H d10 necrotic and paralyzed until end of next turn; success half damage and no paralysis. Maximum one active Soul Rend paralysis across encounter. Gain resistance to nonmagical bludgeoning, piercing and slashing.
 - **L11 — Greater Multiattack (trait):** Three Death's Scythe attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -502,7 +502,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Soul Rend (action):** Recharge 6; one visible enemy within 30 ft. makes scaled Constitution save; failure H d10 necrotic and paralyzed until end of next turn; success half damage and no paralysis. Maximum one active Soul Rend paralysis across encounter. Gain resistance to nonmagical bludgeoning, piercing and slashing.
 - **L11 — Greater Multiattack (trait):** Three Death's Scythe attacks per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -548,7 +548,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three Death's Scythe attacks per Attack action.
 - **L13 — Necrotic Fog (action):** Once per encounter create heavily obscured 20-ft-radius fog within 60 ft. for up to three rounds. Enemies starting turn or first entering on a turn make scaled Constitution save, H d6 necrotic on failure, half on success. One exposure per turn across fogs; maximum one active fog across encounter. Gain paralyzed condition immunity.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -595,7 +595,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Necrotic Fog (action):** Once per encounter create heavily obscured 20-ft-radius fog within 60 ft. for up to three rounds. Enemies starting turn or first entering on a turn make scaled Constitution save, H d6 necrotic on failure, half on success. One exposure per turn across fogs; maximum one active fog across encounter. Gain paralyzed condition immunity.
 - **L14 — Deathly Wail (action):** Recharge 5–6; enemies within 30 ft. who hear it make scaled Wisdom save, H d10 psychic and frightened until end of next turn on failure, half damage and no fear on success. At most one Wail across Reapers per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -643,7 +643,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Deathly Wail (action):** Recharge 5–6; enemies within 30 ft. who hear it make scaled Wisdom save, H d10 psychic and frightened until end of next turn on failure, half damage and no fear on success. At most one Wail across Reapers per round.
 - **L15 — Reaping Soul (action):** Once per encounter per Reaper, one visible living target with at least 1 HP within 60 ft. makes scaled Charisma save; 2H d10 necrotic on failure, half on success. At most one activation across Reapers per round. No automatic reduction to 0 HP, instant death or bypass of resistance. Suppressed on consecrated ground. Gain stunned immunity and truesight 60 ft.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -691,7 +691,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Deathly Wail (action):** Recharge 5–6; enemies within 30 ft. who hear it make scaled Wisdom save, H d10 psychic and frightened until end of next turn on failure, half damage and no fear on success. At most one Wail across Reapers per round.
 - **L15 — Reaping Soul (action):** Once per encounter per Reaper, one visible living target with at least 1 HP within 60 ft. makes scaled Charisma save; 2H d10 necrotic on failure, half on success. At most one activation across Reapers per round. No automatic reduction to 0 HP, instant death or bypass of resistance. Suppressed on consecrated ground. Gain stunned immunity and truesight 60 ft.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -740,7 +740,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Reaping Soul (action):** Once per encounter per Reaper, one visible living target with at least 1 HP within 60 ft. makes scaled Charisma save; 2H d10 necrotic on failure, half on success. At most one activation across Reapers per round. No automatic reduction to 0 HP, instant death or bypass of resistance. Suppressed on consecrated ground. Gain stunned immunity and truesight 60 ft.
 - **L17 — Legendary Resistance (trait):** Once per day turn failed save into success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -790,7 +790,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day turn failed save into success.
 - **L18 — Misty Escape (legendary action):** Once per round at end of another creature's turn, move up to 30 ft. using current movement mode without provoking opportunity attacks. No additional attack or spell.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -841,7 +841,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Misty Escape (legendary action):** Once per round at end of another creature's turn, move up to 30 ft. using current movement mode without provoking opportunity attacks. No additional attack or spell.
 - **L19 — The Last Grain (action):** Once per encounter per Reaper, draw supernatural energy from a living unconscious creature at 0 HP within 10 ft., regain L HP. No damage, death-save failure or automatic death for target. At most one activation across Reapers per round. Suppressed on consecrated ground.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -893,6 +893,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — The Last Grain (action):** Once per encounter per Reaper, draw supernatural energy from a living unconscious creature at 0 HP within 10 ft., regain L HP. No damage, death-save failure or automatic death for target. At most one activation across Reapers per round. Suppressed on consecrated ground.
 - **L20 — Master of the Final Hour (trait):** Legendary Resistance twice per day. Stolen Seconds may target up to two visible heroes within range, separate saves, nonstacking. Other limits unchanged.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

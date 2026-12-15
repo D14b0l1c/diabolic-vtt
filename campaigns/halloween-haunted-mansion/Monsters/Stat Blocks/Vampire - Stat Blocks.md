@@ -45,7 +45,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Darkvision (trait):** Darkvision 120 ft.
 - **L1 — Vampire Weaknesses (trait):** Sunlight at start of turn deals H d10 radiant; disadvantage on attacks and ability checks while in sunlight. Running water at end of turn deals H d10 acid. Radiant damage or holy water suppresses regeneration at next start of turn. Cannot enter a residence without an occupant's invitation. A wooden stake driven into the heart while incapacitated in its resting place paralyzes it until removed.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -84,7 +84,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Vampire Weaknesses (trait):** Sunlight at start of turn deals H d10 radiant; disadvantage on attacks and ability checks while in sunlight. Running water at end of turn deals H d10 acid. Radiant damage or holy water suppresses regeneration at next start of turn. Cannot enter a residence without an occupant's invitation. A wooden stake driven into the heart while incapacitated in its resting place paralyzes it until removed.
 - **L2 — Spider Climb (trait):** Climb difficult surfaces including ceilings without a check.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -124,7 +124,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Spider Climb (trait):** Climb difficult surfaces including ceilings without a check.
 - **L3 — Charm (action):** One humanoid within 30 ft. who can see the vampire makes a Wisdom save against scaled DC. On failure charmed for up to 24 hours, treats vampire as trusted friend, and is willing for Bite; not direct mind control. Repeat save whenever vampire or its allies harm target. Ends on success, vampire's destruction, different plane, or vampire ending it as bonus action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -164,7 +164,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Spider Climb (trait):** Climb difficult surfaces including ceilings without a check.
 - **L3 — Charm (action):** One humanoid within 30 ft. who can see the vampire makes a Wisdom save against scaled DC. On failure charmed for up to 24 hours, treats vampire as trusted friend, and is willing for Bite; not direct mind control. Repeat save whenever vampire or its allies harm target. Ends on success, vampire's destruction, different plane, or vampire ending it as bonus action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -206,7 +206,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Regeneration (trait):** Regain L HP at start of turn if at least 1 HP, not in sunlight or running water, unless radiant damage or holy water suppressed it since last turn. Independent of Bite healing cap.
 - **L5 — Multiattack (trait):** Two attacks per Attack action, maximum one Bite.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -249,7 +249,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two attacks per Attack action, maximum one Bite.
 - **L6 — Undead Resistance (trait):** Resistance to bludgeoning, piercing and slashing from nonmagical attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -293,7 +293,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Undead Resistance (trait):** Resistance to bludgeoning, piercing and slashing from nonmagical attacks.
 - **L7 — Bat Form (action):** Transform into a Tiny bat or revert; walking 30 ft., flying 60 ft. Other statistics unchanged. No Bite or Unarmed Strike in bat form.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -337,7 +337,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Undead Resistance (trait):** Resistance to bludgeoning, piercing and slashing from nonmagical attacks.
 - **L7 — Bat Form (action):** Transform into a Tiny bat or revert; walking 30 ft., flying 60 ft. Other statistics unchanged. No Bite or Unarmed Strike in bat form.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -382,7 +382,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Bat Form (action):** Transform into a Tiny bat or revert; walking 30 ft., flying 60 ft. Other statistics unchanged. No Bite or Unarmed Strike in bat form.
 - **L9 — Wolf Form (action):** Transform into a Medium wolf or revert; speed 40 ft. Other statistics unchanged. No vampire-form attacks in wolf form.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -428,7 +428,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Wolf Form (action):** Transform into a Medium wolf or revert; speed 40 ft. Other statistics unchanged. No vampire-form attacks in wolf form.
 - **L10 — Enhanced Bite (trait):** Reduce target maximum HP by actual necrotic damage dealt, until long rest; minimum maximum HP 1. Bite healing remains capped at L per turn cycle.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -475,7 +475,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Enhanced Bite (trait):** Reduce target maximum HP by actual necrotic damage dealt, until long rest; minimum maximum HP 1. Bite healing remains capped at L per turn cycle.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action, maximum one Bite.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -522,7 +522,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Enhanced Bite (trait):** Reduce target maximum HP by actual necrotic damage dealt, until long rest; minimum maximum HP 1. Bite healing remains capped at L per turn cycle.
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action, maximum one Bite.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -570,7 +570,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action, maximum one Bite.
 - **L13 — Mist Form (action):** Transform into mist or revert; fly/hover 20 ft., walking 20 ft.; no attacks, speech or object manipulation; may revert as action. Pass through small openings, treat liquids as solid, advantage on Strength, Dexterity and Constitution saves.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -619,7 +619,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Mist Form (action):** Transform into mist or revert; fly/hover 20 ft., walking 20 ft.; no attacks, speech or object manipulation; may revert as action. Pass through small openings, treat liquids as solid, advantage on Strength, Dexterity and Constitution saves.
 - **L14 — Misty Escape (trait):** At 0 HP outside resting place, become mist unless in sunlight or running water, otherwise destroyed. Cannot revert at 0 HP; must reach designated coffin within 2 hours or be destroyed. Reverts there, paralyzed until at least 1 HP; regains 1 HP after 1 hour at 0 HP. Party must resolve coffin weakness before Essence award; these are creature recovery durations, not extra expedition rounds.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -669,7 +669,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Misty Escape (trait):** At 0 HP outside resting place, become mist unless in sunlight or running water, otherwise destroyed. Cannot revert at 0 HP; must reach designated coffin within 2 hours or be destroyed. Reverts there, paralyzed until at least 1 HP; regains 1 HP after 1 hour at 0 HP. Party must resolve coffin weakness before Essence award; these are creature recovery durations, not extra expedition rounds.
 - **L15 — Children of the Night (action):** Once per day, summon one bat or rat swarm (wolf outdoors), using normal scaled minion statistics from Lair Scaling. Arrives in 1d4 combat rounds, lasts 1 hour or until dismissed or summoner destroyed. At most one active summoned ally across all vampires in encounter; does not generate Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -719,7 +719,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Misty Escape (trait):** At 0 HP outside resting place, become mist unless in sunlight or running water, otherwise destroyed. Cannot revert at 0 HP; must reach designated coffin within 2 hours or be destroyed. Reverts there, paralyzed until at least 1 HP; regains 1 HP after 1 hour at 0 HP. Party must resolve coffin weakness before Essence award; these are creature recovery durations, not extra expedition rounds.
 - **L15 — Children of the Night (action):** Once per day, summon one bat or rat swarm (wolf outdoors), using normal scaled minion statistics from Lair Scaling. Arrives in 1d4 combat rounds, lasts 1 hour or until dismissed or summoner destroyed. At most one active summoned ally across all vampires in encounter; does not generate Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -770,7 +770,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Children of the Night (action):** Once per day, summon one bat or rat swarm (wolf outdoors), using normal scaled minion statistics from Lair Scaling. Arrives in 1d4 combat rounds, lasts 1 hour or until dismissed or summoner destroyed. At most one active summoned ally across all vampires in encounter; does not generate Essence.
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -822,7 +822,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day turn a failed save into success.
 - **L18 — Legendary Movement (legendary action):** Once per round at end of another creature's turn, move up to speed without provoking opportunity attacks. No additional attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -875,7 +875,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Legendary Movement (legendary action):** Once per round at end of another creature's turn, move up to speed without provoking opportunity attacks. No additional attacks.
 - **L19 — Greater Regeneration (trait):** Regeneration becomes 2L HP per turn, same suppression rules.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -929,6 +929,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Greater Regeneration (trait):** Regeneration becomes 2L HP per turn, same suppression rules.
 - **L20 — Vampire Lord (trait):** Legendary Resistance becomes twice per day.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---

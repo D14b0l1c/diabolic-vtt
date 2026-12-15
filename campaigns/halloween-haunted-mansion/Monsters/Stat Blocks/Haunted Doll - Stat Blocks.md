@@ -43,7 +43,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Porcelain Shatter (trait):** First destruction per encounter: creatures within 5 ft. make scaled Dexterity save, H d4 piercing, half on success. Resolve once even after transfer.
 - **L1 — Undead Nature (trait):** Darkvision 60 ft.; no air, food, drink or sleep. Holy water damage doubled; radiant vulnerability.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -80,7 +80,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L1 — Undead Nature (trait):** Darkvision 60 ft.; no air, food, drink or sleep. Holy water damage doubled; radiant vulnerability.
 - **L2 — Don't Blink (reaction):** When a hero within 30 ft. ends turn unable to see Doll (cover, darkness or distraction adjudicated openly), move 10 ft. without opportunity attacks.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -118,7 +118,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Don't Blink (reaction):** When a hero within 30 ft. ends turn unable to see Doll (cover, darkness or distraction adjudicated openly), move 10 ft. without opportunity attacks.
 - **L3 — Pull the Strings (action):** Visible hero within 30 ft. makes scaled Wisdom save or moves up to 10 ft. along safe accessible ground; one forced movement per hero per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -156,7 +156,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L2 — Don't Blink (reaction):** When a hero within 30 ft. ends turn unable to see Doll (cover, darkness or distraction adjudicated openly), move 10 ft. without opportunity attacks.
 - **L3 — Pull the Strings (action):** Visible hero within 30 ft. makes scaled Wisdom save or moves up to 10 ft. along safe accessible ground; one forced movement per hero per round.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -195,7 +195,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L3 — Pull the Strings (action):** Visible hero within 30 ft. makes scaled Wisdom save or moves up to 10 ft. along safe accessible ground; one forced movement per hero per round.
 - **L5 — Multiattack (trait):** Two hands per Attack action; cold resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -235,7 +235,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L5 — Multiattack (trait):** Two hands per Attack action; cold resistance.
 - **L6 — Evil Presence (trait):** Enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity. Gain necrotic resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -276,7 +276,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L6 — Evil Presence (trait):** Enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity. Gain necrotic resistance.
 - **L7 — Soulbound (trait):** Once per encounter on destruction, transfer to available empty vessel within 30 ft. and return at H HP; consume vessel. Requires intact shared music box; no additional Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -318,7 +318,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L7 — Soulbound (trait):** Once per encounter on destruction, transfer to available empty vessel within 30 ft. and return at H HP; consume vessel. Requires intact shared music box; no additional Essence.
 - **L8 — Poison Resistance (trait):** Gain poison damage resistance.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -361,7 +361,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L8 — Poison Resistance (trait):** Gain poison damage resistance.
 - **L9 — Curse of the Doll (action):** Recharge 5–6; visible target within 30 ft. Charisma save or H d6 psychic and disadvantage on next attack before end of next turn; half damage and no curse on success. Nonstacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -405,7 +405,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Curse of the Doll (action):** Recharge 5–6; visible target within 30 ft. Charisma save or H d6 psychic and disadvantage on next attack before end of next turn; half damage and no curse on success. Nonstacking.
 - **L10 — Magic Resistance (trait):** Advantage on saves against spells and magical effects.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -450,7 +450,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L10 — Magic Resistance (trait):** Advantage on saves against spells and magical effects.
 - **L11 — Greater Multiattack (trait):** Three hands per Attack action.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -496,7 +496,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three hands per Attack action.
 - **L12 — Paralysis Immunity (trait):** Immune to paralyzed condition.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -543,7 +543,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L12 — Paralysis Immunity (trait):** Immune to paralyzed condition.
 - **L13 — Dollmaker's Workshop (action):** Once per encounter animate one unattended non-vessel toy using normal summoned-ally stats; one active ally across encounter, no recursive summon or Essence.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -591,7 +591,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L13 — Dollmaker's Workshop (action):** Once per encounter animate one unattended non-vessel toy using normal summoned-ally stats; one active ally across encounter, no recursive summon or Essence.
 - **L14 — Mirror Marionette (action):** Visible hero within 30 ft. Charisma save or disadvantage on next attack and no reactions until end of next turn; ally within reach may spend action to sever strings. Nonstacking.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -640,7 +640,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Mirror Marionette (action):** Visible hero within 30 ft. Charisma save or disadvantage on next attack and no reactions until end of next turn; ally within reach may spend action to sever strings. Nonstacking.
 - **L15 — Puppet Possession (action):** Recharge 6; humanoid within 5 ft. Charisma save or puppet strings control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on next turn; cannot spend resources or intentionally self-harm. Ends at end of that turn, on severing strings by adjacent ally action or remove curse. One active across encounter; target immune after save or effect ends.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -689,7 +689,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L14 — Mirror Marionette (action):** Visible hero within 30 ft. Charisma save or disadvantage on next attack and no reactions until end of next turn; ally within reach may spend action to sever strings. Nonstacking.
 - **L15 — Puppet Possession (action):** Recharge 6; humanoid within 5 ft. Charisma save or puppet strings control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on next turn; cannot spend resources or intentionally self-harm. Ends at end of that turn, on severing strings by adjacent ally action or remove curse. One active across encounter; target immune after save or effect ends.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -739,7 +739,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L15 — Puppet Possession (action):** Recharge 6; humanoid within 5 ft. Charisma save or puppet strings control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on next turn; cannot spend resources or intentionally self-harm. Ends at end of that turn, on severing strings by adjacent ally action or remove curse. One active across encounter; target immune after save or effect ends.
 - **L17 — Legendary Resistance (trait):** Once per day succeed on failed save.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -790,7 +790,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L17 — Legendary Resistance (trait):** Once per day succeed on failed save.
 - **L18 — Strings Unseen (legendary action):** Once per round move up to speed without opportunity attacks; no attack.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -842,7 +842,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L18 — Strings Unseen (legendary action):** Once per round move up to speed without opportunity attacks; no attack.
 - **L19 — Living Dollhouse (action):** Once per encounter place up to three temporary 5-ft wall segments within 30 ft., AC12 HP15, lasting three rounds; leave accessible routes and never occupy creatures' squares.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
 
@@ -895,6 +895,6 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L19 — Living Dollhouse (action):** Once per encounter place up to three temporary 5-ft wall segments within 30 ft., AC12 HP15, lasting three rounds; leave accessible routes and never occupy creatures' squares.
 - **L20 — Master Puppeteer (trait):** Soulbound twice if vessels remain; Legendary Resistance twice/day; Pull the Strings targets up to two heroes with separate saves.
 
-**At the table:** ID ____  HP ____ / ____  shared Trick adjustments ____  uses / recharge ____  conditions / expiry ____
+**At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
 ---
