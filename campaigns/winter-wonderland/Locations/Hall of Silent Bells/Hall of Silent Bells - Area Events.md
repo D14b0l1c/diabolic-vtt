@@ -31,7 +31,7 @@ event_count: 16
 **Trigger:** the heroes first approach the Hall.
 **Read-aloud:** Silver bell towers rise above frost-covered arches. Hundreds of bells hang motionless under the winter sky, and not one answers the wind. A faint, broken melody drifts from somewhere deep inside.
 **Play:** introduce the public entrance, ceremonial approach and abandoned decorations; no check to notice the unnatural silence. The Hall was the heart of the village's music and communication.
-**Record:** AIR_DISTRICT_INTRODUCED. **Limits:** no silence condition, hearing penalty, save or combat. **VTT:** reveal the entrance and first exploration area.
+**Record:** the Air district is introduced. **Limits:** no silence condition, hearing penalty, save or combat. **VTT:** reveal the entrance and first exploration area.
 
 ### The Songs We Once Shared
 
@@ -39,7 +39,7 @@ event_count: 16
 **Trigger:** heroes examine the reliefs, ceremonial instruments or inscriptions.
 **Read-aloud:** Silver engravings show communities gathered beneath ringing bells, their songs carried over distant mountains on streams of celestial light. At the center stands a silver-haired conductor ringed by five musical symbols.
 **Play:** basic history is free. Optional 5 minutes: DC 10 Intelligence (History) names her original title, the Eternal Melody; DC 12 Intelligence (Religion) explains her celestial duty of connecting distant communities.
-**Record:** AIR_ORIGINAL_PURPOSE_DISCOVERED and the clues. **Limits:** no manuscript, relic mastery or hint of Santa's corruption.
+**Record:** the Hall's original purpose is discovered and the clues. **Limits:** no manuscript, relic mastery or hint of Santa's corruption.
 
 ### The Broken Resonance
 
@@ -47,7 +47,7 @@ event_count: 16
 **Trigger:** heroes enter an area touched by the unstable Resonant Leystone.
 **Read-aloud:** Loose ribbons rise against the wind. A bell trembles without ringing, and a faint vibration runs through the stone.
 **Play:** 5 minutes and DC 12 Intelligence (Arcana or Investigation) ties the disturbance to the damaged distribution network; failure still shows the visible effects.
-**Record:** AIR_RESONANCE_DISTURBANCE_DISCOVERED. **Limits:** no thunder damage, forced movement, deafness or silence from this event; mechanical hazards only where separately designated. **VTT:** effects linked to the Resonant Leystone; designated ones end on stabilization.
+**Record:** the resonance disturbance is discovered. **Limits:** no thunder damage, forced movement, deafness or silence from this event; mechanical hazards only where separately designated. **VTT:** effects linked to the Resonant Leystone; designated ones end on stabilization.
 
 ### The Abandoned Instruments
 
@@ -55,7 +55,7 @@ event_count: 16
 **Trigger:** the party investigates the abandoned ceremonial instruments.
 **Read-aloud:** Frost covers wooden music stands, silver chimes and carefully arranged instruments. An unfinished musical inscription lies beside an empty conductor's stand.
 **Play:** 5 minutes; DC 10 Intelligence (Investigation) or Charisma (Performance) finds the unfinished refrain; on a failure, another 5 minutes following the notation reveals it.
-**Reward:** a traditional melody that supports Countermelody and later harmonic investigations. **Record:** AIR_TRADITIONAL_MELODY_DISCOVERED. **Limits:** no singing, instrument proficiency, bard or spell needed; knowing the melody is knowledge, not automatic success.
+**Reward:** a traditional melody that supports Countermelody and later harmonic investigations. **Record:** the traditional melody is discovered. **Limits:** no singing, instrument proficiency, bard or spell needed; knowing the melody is knowledge, not automatic success.
 
 ### The Eternal Melody
 
@@ -79,7 +79,7 @@ event_count: 16
 **Trigger:** heroes find an old call-and-response inscription.
 **Read-aloud:** Two figures are engraved on a silver panel. One stands alone beneath a silent bell; the other answers from across the chamber. Beneath them: "No voice should remain unanswered."
 **Play:** two heroes perform a simple call and response by speech, song, gesture or instrument; ordinary roleplay, no check or proficiency.
-**Reward:** the principle behind Answer the Lament; may count toward a Joy-based manuscript task. **Record:** AIR_CALL_AND_RESPONSE_LEARNED. **Limits:** doesn't end a Harpy's Lament by itself (the real counter keeps its hearing, range and action rules); no forced emotion, Inspiration or relic mastery.
+**Reward:** the principle behind Answer the Lament; may count toward a Joy-based manuscript task. **Record:** the call and response is learned. **Limits:** doesn't end a Harpy's Lament by itself (the real counter keeps its hearing, range and action rules); no forced emotion, Inspiration or relic mastery.
 
 ### The Supports of the Procession
 
@@ -95,7 +95,7 @@ event_count: 16
 **Trigger:** the heroes reach the sealed entrance to the Sanctuary of the Eternal Melody.
 **Read-aloud:** Five ceremonial symbols surround the entrance, each linked to an old musical mechanism. The inscriptions tell how single notes became a shared melody: "Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one."
 **Play:** set the order Voice (expression), Resonance (clarity), Procession (rhythm), Joy (purpose), Unity (cooperation). Hints: DC 10 Intelligence (Religion), Voice begins; DC 12 Intelligence (Arcana), Resonance follows Voice; DC 12 Charisma (Performance), Procession is rhythm; DC 15 Intelligence (Investigation), the whole relationship. The right order opens it with no check; wrong orders cost nothing; Eldrivar or the inscriptions give the full answer if needed.
-**Record:** AIR_CEREMONIAL_SEQUENCE_SOLVED. **Limits:** this entrance completes none of Vaeloria's restoration movements; inside, the first four remain restorable in any order. the puzzle controls and hint DCs are new.
+**Record:** the ceremonial bell sequence is solved. **Limits:** this entrance completes none of Vaeloria's restoration movements; inside, the first four remain restorable in any order. the puzzle controls and hint DCs are new.
 
 ### The Broken Carol
 
@@ -103,7 +103,7 @@ event_count: 16
 **Trigger:** heroes approach the performance area and its Screaming Caroller turns hostile.
 **Read-aloud:** A lone figure stands beneath a motionless ceremonial bell. Fragments of an old Christmas melody leave its lips before twisting into a harsh, broken cry.
 **Play:** [[Screaming Caroller]]: one for 3–4 heroes, two for 5. Discordant Noel stays once per encounter (15-foot cone, Constitution save, scaled thunder damage, reaction denial on a failure). Countermelody stays an action within 30 feet, DC 12 Charisma (Performance) or Intelligence (History), temporarily blocking an unspent Discordant Noel.
-**Record:** AIR_BROKEN_CAROL_ENCOUNTER and creature states. **Limits:** full hit points and existing scaling; no extra monsters or reinforcements; winning isn't needed to enter the district; Countermelody never undoes a resolved attack.
+**Record:** the Broken Carol encounter and creature states. **Limits:** full hit points and existing scaling; no extra monsters or reinforcements; winning isn't needed to enter the district; Countermelody never undoes a resolved attack.
 
 ### The Lost Procession and Unanswered Choir
 
@@ -127,7 +127,7 @@ Counters: Countermelody (action, 30 feet, DC 12 Performance or History); Anchor 
 **Trigger:** the entrance opens and heroes study the sanctuary before engaging Vaeloria.
 **Read-aloud:** Beyond the entrance lies an immense ceremonial chamber. Silver chimes, a great bell, a rhythm pedestal and an ancient harp surround a conductor's lectern, their violet glow tied to a figure standing on the performance floor.
 **Play:** reveal the restoration inscription, the five mechanisms and how they relate; examining the controls or Eldrivar's instruction guarantees knowledge of the procedure. Where possible let the party prepare, retreat or investigate before initiative.
-**Record:** AIR_RESTORATION_METHOD_DISCOVERED. **Limits:** looking restores nothing; operating the controls needs no manuscript, instrument proficiency, hearing or relic. **VTT:** mechanism markers, bell dampening controls, anchors, instructions, retreat route.
+**Record:** the Air restoration method is discovered. **Limits:** looking restores nothing; operating the controls needs no manuscript, instrument proficiency, hearing or relic. **VTT:** mechanism markers, bell dampening controls, anchors, instructions, retreat route.
 
 ### Vaeloria, the Silent Song
 

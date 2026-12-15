@@ -35,7 +35,7 @@ Required progression never depends on optional study, regular victories or the l
 **Trigger:** the heroes first approach the House.
 **Read-aloud:** Snow-covered garlands hang above the entrance to an enormous timber-and-stone house. Through frosted windows, empty chairs circle dark fireplaces. Somewhere below, a deep furnace rumbles, yet the walls stay bitterly cold.
 **Play:** introduce the abandoned residence, entrance, family rooms and the hearth works beneath; no check to notice the cold house above a working furnace. It was a place of family, shelter and protective warmth.
-**Record:** FIRE_DISTRICT_INTRODUCED. **Limits:** no automatic extreme cold, ambient fire damage, exhaustion or combat.
+**Record:** the Fire district is introduced. **Limits:** no automatic extreme cold, ambient fire damage, exhaustion or combat.
 
 ### The Christmas That Once Was
 
@@ -43,7 +43,7 @@ Required progression never depends on optional study, regular victories or the l
 **Trigger:** heroes examine portraits, decorations, handwritten records or family furnishings.
 **Read-aloud:** A long table is still set for a celebration that never came. Faded pictures nearby show Nicholas welcoming travelers into his home while golden light fills the rooms.
 **Play:** basic history is free. Optional 5 minutes: DC 10 Intelligence (History) gives the home's traditional role; DC 12 Wisdom (Insight) shows its focus on welcoming and protecting others.
-**Record:** FIRE_ORIGINAL_PURPOSE_DISCOVERED. **Limits:** no manuscript progress or hint of Santa's curse; furnishings are not magic items.
+**Record:** the House's original purpose is discovered. **Limits:** no manuscript progress or hint of Santa's curse; furnishings are not magic items.
 
 ### The Uncontained Heat
 
@@ -51,7 +51,7 @@ Required progression never depends on optional study, regular victories or the l
 **Trigger:** heroes enter an area touched by the unstable Ember Leystone or the disrupted hearth network.
 **Read-aloud:** Crimson light flickers under the floor. One heating channel glows fiercely while the next lies frozen and silent. The old systems are sending heat everywhere it should not go.
 **Play:** 5 minutes and DC 12 Intelligence (Arcana or Investigation) or Wisdom (Survival) shows the irregular flow of elemental warmth; failure still shows the visible disruption.
-**Record:** FIRE_HEAT_DISTRIBUTION_DISCOVERED. **Limits:** flames, conduits and glowing surfaces deal no damage unless designated hazards; the unstable leystone adds no new penalties. **VTT:** indicators linked to the Ember Leystone, separate hazard states.
+**Record:** the heat distribution is discovered. **Limits:** flames, conduits and glowing surfaces deal no damage unless designated hazards; the unstable leystone adds no new penalties. **VTT:** indicators linked to the Ember Leystone, separate hazard states.
 
 ### The Flamekeeper's Instructions
 
@@ -59,7 +59,7 @@ Required progression never depends on optional study, regular victories or the l
 **Trigger:** heroes study surviving maintenance inscriptions, fireplace controls or Flamekeeper records.
 **Read-aloud:** A brass panel beside a fireplace carries generations of Flamekeeper instructions. Under the diagrams: "Warmth shelters. Anger consumes."
 **Play:** 5 minutes; DC 10 Intelligence (Investigation) or DC 12 Intelligence (Arcana) gives the safe ways to put out unstable embers and regulate hearths; on a failure, 5 more minutes following the diagrams guarantees it.
-**Reward:** Extinguish the Spark and Quench the Hearth; Ember Imps and Wrath Elementals are immune to fire, Molten Toy Soldiers resist it. **Record:** FIRE_FLAMEKEEPER_INSTRUCTIONS_DISCOVERED. **Limits:** knowing a counter doesn't trigger it; costs and targeting unchanged; no cold vulnerability implied.
+**Reward:** Extinguish the Spark and Quench the Hearth; Ember Imps and Wrath Elementals are immune to fire, Molten Toy Soldiers resist it. **Record:** the Flamekeeper's instructions are discovered. **Limits:** knowing a counter doesn't trigger it; costs and targeting unchanged; no cold vulnerability implied.
 
 ### The Keeper of the Hearth
 
@@ -83,7 +83,7 @@ Required progression never depends on optional study, regular victories or the l
 **Trigger:** heroes find an abandoned shelter with blankets, seats and a cold ordinary fireplace.
 **Read-aloud:** Chairs are drawn up around a cold fireplace. Folded blankets rest on a bench beneath the words: "Let no traveler face the winter alone."
 **Play:** 5 minutes with ordinary gear and what's at hand: relight ordinary warmth, prepare the shelter, share supplies or show how they would protect a vulnerable companion. A suitable supervised exercise may count under the manuscript rules.
-**Record:** FIRE_SHELTER_RESTORED and any qualifying demonstrations. **Limits:** no Inspiration, healing, spell recovery, mastery or relic charge; ordinary warmth gives no fire or cold resistance; a rest here needs the room secured.
+**Record:** the House's shelter is restored and any qualifying demonstrations. **Limits:** no Inspiration, healing, spell recovery, mastery or relic charge; ordinary warmth gives no fire or cold resistance; a rest here needs the room secured.
 
 ### The Safety of the Flame
 
@@ -99,7 +99,7 @@ Required progression never depends on optional study, regular victories or the l
 **Trigger:** the heroes reach the regulated entrance to the Sanctum of the Eternal Hearth.
 **Read-aloud:** Three Flamekeeper mechanisms stand by the entrance. Sacred fire pours into the system faster than it can escape, the distribution channels are out of line, and the safety indicators flicker under layers of soot.
 **Play:** restore three controls in any order: the supply shutter (balance the incoming flame), the relief valve (release the built-up pressure), the distribution selector (send warmth into the shelter channels). Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), the shutter; DC 12 Intelligence (Arcana), pressure release; DC 12 Wisdom (Survival), safe distribution; DC 15 Intelligence (Investigation), the whole arrangement. Diagrams and feedback are visible; correct settings need no check; wrong ones cost nothing. Eldrivar or the full instruction panel guarantees the answer.
-**Record:** FIRE_ENTRANCE_HEARTH_REGULATED. **Limits:** separate from Ignarok's five objectives and from the Ember Leystone; doesn't put out the Eternal Hearth, weaken him or change his starting hit points. the three controls and hint DCs are new.
+**Record:** the entrance hearths are regulated. **Limits:** separate from Ignarok's five objectives and from the Ember Leystone; doesn't put out the Eternal Hearth, weaken him or change his starting hit points. the three controls and hint DCs are new.
 
 ### The Restless Ember
 
@@ -145,7 +145,7 @@ Soldier: March of the Burning Guard is up to 10 feet of straight walking then on
 **Trigger:** heroes open the ceremonial entrance and study the sanctum before engaging.
 **Read-aloud:** Beyond the entrance lies the enormous furnace that once warmed every home in Winter Wonderland. Crimson light runs under the floor, linking shutters, pressure wheels and distribution controls. Above them an ancient inscription sets out the Flamekeepers' duties.
 **Play:** reveal the five restoration objectives, their controls, the final safety interlock and their separate functions, using Ignarok's established inscription; the first four may be restored in any order, the Sanctuary Hearth only after all four.
-**Record:** FIRE_RESTORATION_METHOD_DISCOVERED. **Limits:** looking restores nothing; no manuscript, spell, tool proficiency or relic needed; the Eternal Hearth is never put out to win. **VTT:** subsystem markers, instruction panel, vents, supports, conduit safety controls.
+**Record:** the Fire restoration method is discovered. **Limits:** looking restores nothing; no manuscript, spell, tool proficiency or relic needed; the Eternal Hearth is never put out to win. **VTT:** subsystem markers, instruction panel, vents, supports, conduit safety controls.
 
 ### Ignarok, the Black Hearth
 

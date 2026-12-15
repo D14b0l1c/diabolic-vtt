@@ -82,7 +82,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 **Trigger:** all five Sacred Relics are recovered and brought to the Sanctum for the five-relic resonance investigation.
 **Read-aloud:** As the five relics near the central chamber, threads of elemental light sink into the stone beneath your feet. Eldrivar studies the pattern, and his curiosity turns to recognition.
 **Play:** examine the resonance and follow Eldrivar's reading; no added mandatory check (optional investigation and manuscript benefits as in the Chapter IV procedure). The hidden passage to the [[Crown of Eternal Frost]] is revealed.
-**Record:** PALACE_DISCOVERED; the route opens. **Limits:** this is not the Rite: no ashes, charges, mastery or leystones needed; the route stays inside the binding.
+**Record:** the palace is discovered; the route opens. **Limits:** this is not the Rite: no ashes, charges, mastery or leystones needed; the route stays inside the binding.
 
 ### Ashes of the First Winter
 
@@ -90,13 +90,13 @@ status: established (owner-approved planning recommendation 2026-12-12)
 **Trigger:** Morvanna is resolved and the party returns with her ashes and all five relics.
 **Read-aloud:** Eldrivar rises as you approach. His eyes settle on the relics and the vessel holding Morvanna's ashes, and for the first time the weight of centuries seems to lift from him.
 **Play:** recount the confrontation, present the components, discuss the retrieval and decide when to proceed; no check for recognizing the components or for essential ritual instruction. Run the reunion and preparation in the [[Final Chapters - DM Procedure]].
-**Record:** confirm MORVANNA_RESOLVED and ASHES_RECOVERED. **Limits:** bringing the components never starts the ritual; Eldrivar spends no charges, performs no Rite and reveals nothing he doesn't know.
+**Record:** confirm that Morvanna is resolved and the ashes are recovered. **Limits:** bringing the components never starts the ritual; Eldrivar spends no charges, performs no Rite and reveals nothing he doesn't know.
 
 ### The Last Moment of Preparation
 
 *Ritual preparation · Chapter VI · Conditional · Required*
 **Trigger:** the party holds the components and means to retrieve Santa.
-**Play:** check the five relics and the ashes, review the placement sequence, prepare abilities, take any permitted rest, then explicitly authorize the Rite, all per the Final Chapters procedure. Record RITUAL_READY once the real requirements are met; continue in Area 09.
+**Play:** check the five relics and the ashes, review the placement sequence, prepare abilities, take any permitted rest, then explicitly authorize the Rite, all per the Final Chapters procedure. Record that the ritual is ready once the real requirements are met; continue in Area 09.
 **Limits:** no extra preparation buff, guaranteed mastery, free recharge or random ritual failure, and no Rite without the party's authorization. **VTT:** a component check and a confirmation control; bringing relics into the room never starts initiative.
 
 ### Silence After the Storm
@@ -112,5 +112,5 @@ status: established (owner-approved planning recommendation 2026-12-12)
 *Departure and epilogue · Chapter VIII · Once per hero*
 **Trigger:** every requirement of the Rite of Returning Stars is met, including banishing Nicholas first if that ending was chosen.
 **Read-aloud:** Eldrivar watches the restored connections light the chamber. "When I brought you here, I could not promise that I would find a way to return you. You found that way yourselves."
-**Play:** each hero chooses: go home, stay, delay, or travel by another valid connection. A delay is recorded as that player's choice; the hero may leave later through another ten-minute activation while the network remains operational (owner-approved planning recommendation 2026-12-12). The Rite takes 10 minutes to prepare, with no roll for a valid destination. Record each choice, and CAMPAIGN_RESOLVED when the conclusion requirements are met.
+**Play:** each hero chooses: go home, stay, delay, or travel by another valid connection. A delay is recorded as that player's choice; the hero may leave later through another ten-minute activation while the network remains operational (owner-approved planning recommendation 2026-12-12). The Rite takes 10 minutes to prepare, with no roll for a valid destination. Record each choice, and that the campaign is resolved when the conclusion requirements are met.
 **Limits:** no unanimous departure, five stabilized leystones, new ashes, relic destruction or return of Eldrivar's original reserves required.

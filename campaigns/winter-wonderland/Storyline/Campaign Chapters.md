@@ -79,7 +79,7 @@ Parties outside three to five heroes need an explicit DM balance adjustment; the
 | Discover and explore the Crown | 5 | No |
 | Morvanna resolved and ashes recovered | 6 | Yes |
 | The Forsaken Claus resolved | 7 | Yes |
-| Chapter VIII: binding removed (VILLAGE_FREE, every successful route, awarded once) | 8 | Yes |
+| Chapter VIII: binding removed (the village is free, every successful route, awarded once) | 8 | Yes |
 
 Seven level increases in all; never a level per chapter, puzzle, manuscript, guardian restoration objective or leystone.
 

@@ -36,7 +36,7 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Trigger:** the heroes first approach the Workshop.
 **Read-aloud:** Past the snowy entrance stands an enormous workshop of silent machinery, abandoned assembly tables and towering stacks of wrapped gifts. Golden light flickers along the distribution channels, but the conveyors carry nothing toward the doors.
 **Play:** introduce the entrance, production floors, storage and the distribution works below; no check to see that gift-making has stopped. Its purpose was making and sending gifts across the village.
-**Record:** EARTH_DISTRICT_INTRODUCED. **Limits:** decorative presents are not automatically Mimics or treasure; entering starts no encounter.
+**Record:** the Earth district is introduced. **Limits:** decorative presents are not automatically Mimics or treasure; entering starts no encounter.
 
 ### Gifts for Every Home
 
@@ -44,7 +44,7 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Trigger:** heroes examine production records, illustrations or delivery manifests.
 **Read-aloud:** A huge illustrated register shows gifts leaving the workshop for distant homes. Each destination has its own symbol, but every shipment bears the same words: "Made to be given."
 **Play:** basics are free. Optional 5 minutes: DC 10 Intelligence (History) gives the old distribution traditions; DC 12 Intelligence (Investigation) shows how making and sending were linked.
-**Record:** EARTH_ORIGINAL_PURPOSE_DISCOVERED. **Limits:** no manuscript progress, valuables or magic items.
+**Record:** the Workshop's original purpose is discovered. **Limits:** no manuscript progress, valuables or magic items.
 
 ### The Hoarded Current
 
@@ -52,7 +52,7 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Trigger:** heroes investigate machinery touched by the unstable Foundation Leystone.
 **Read-aloud:** Golden energy runs through the mechanisms, but instead of reaching the assembly stations it keeps turning back toward the central storehouse. Machines stand still beside all that power.
 **Play:** 5 minutes and DC 12 Intelligence (Arcana or Investigation) identifies the broken distribution network; failure still shows the energy piling up.
-**Record:** EARTH_DISTRIBUTION_DISTURBANCE_DISCOVERED. **Limits:** no automatic damage, restraint, confiscation or movement penalty; any hazard needs its own location rule. **VTT:** indicators linked to the Foundation Leystone and designated machinery.
+**Record:** the distribution disturbance is discovered. **Limits:** no automatic damage, restraint, confiscation or movement penalty; any hazard needs its own location rule. **VTT:** indicators linked to the Foundation Leystone and designated machinery.
 
 ### Not Every Gift Is What It Seems
 
@@ -84,7 +84,7 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Trigger:** heroes find communal supplies that never reached their destinations.
 **Read-aloud:** Crates sit beside an idle distribution machine. Their labels name homes, shelters and workshops, yet everything has been heaped into one forgotten store.
 **Play:** 5 minutes sorting the supplies by their labels, no check; heroes may cooperate or show a fitting act of Generosity, which may count for manuscript practice or mastery. The supplies return to their communal use.
-**Record:** EARTH_COMMUNAL_SUPPLIES_SORTED and any qualifying demonstrations. **Limits:** never requires giving up gear, coins, spell slots, Hit Dice or anything else of a hero's; no feat, mastery, Inspiration or treasure.
+**Record:** the communal supplies are sorted and any qualifying demonstrations. **Limits:** never requires giving up gear, coins, spell slots, Hit Dice or anything else of a hero's; no feat, mastery, Inspiration or treasure.
 
 ### The Workshop's Safety Instructions
 
@@ -100,7 +100,7 @@ Required progression never depends on optional research, virtue scenes, regular 
 **Trigger:** the heroes reach the distribution-controlled entrance to the Sanctum of the Golden Treasury.
 **Read-aloud:** An ancient distribution machine stands before the central storehouse. Four marked resource containers have all been turned toward one locked reservoir, though their true destinations are still engraved on the controls.
 **Play:** reconnect four channels, any order: nourishment to homes and travelers; raw materials to workshops and craftsmen; protective supplies to shelters and households; magical energy to enchanted mechanisms and communal protections. Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), one match; DC 12 Intelligence (History), the old practices; DC 12 Intelligence (Arcana), the energy route; DC 15 Intelligence (Investigation), all four. Correct settings need no check; wrong ones show feedback with no damage, loss or lockout; the diagram or Eldrivar guarantees the answer.
-**Record:** EARTH_DISTRIBUTION_PUZZLE_SOLVED. **Limits:** the resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize the Foundation Leystone. the four channels and hint DCs are new.
+**Record:** the distribution puzzle is solved. **Limits:** the resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize the Foundation Leystone. the four channels and hint DCs are new.
 
 ### The Unwanted Present
 
@@ -141,7 +141,7 @@ Scaling (L = highest hero level, locked at initiative): Mimic 10 + 4L hit points
 **Trigger:** heroes open the entrance and study Gildrath's sanctuary.
 **Read-aloud:** Beyond lies an immense distribution chamber. Golden conduits carry stored power to a raised treasury platform while the storehouses around it stay sealed. Old instructions tell how abundance was once entrusted to the guardian for the good of all.
 **Play:** reveal the four subsystems, two final controls, the destination indicators and how they connect, using Gildrath's established inscription; the first four in any order, the Covenant of Distribution only after all four.
-**Record:** EARTH_RESTORATION_METHOD_DISCOVERED. **Limits:** looking restores nothing; no sacrifice, relic, spell, tool proficiency or manuscript needed; decorative treasure isn't wealth unless designated.
+**Record:** the Earth restoration method is discovered. **Limits:** looking restores nothing; no sacrifice, relic, spell, tool proficiency or manuscript needed; decorative treasure isn't wealth unless designated.
 
 ### Gildrath, the Hoarder
 

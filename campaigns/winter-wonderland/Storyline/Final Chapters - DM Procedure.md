@@ -134,7 +134,7 @@ Use the numbers from [[The Forsaken Claus - Stat Block]]. **Start state:** HP at
 
 **Four kinds of action stay separate:** ordinary combat (HP), a signature counter (ends one effect), a suppression (pauses one weapon), a purification (permanently restores one virtue). Countering Aura of Lost Hope doesn't purify Spirit; cancelling Black Hearth doesn't restore the Lantern.
 
-**Resolution priority:** lethal damage to 0 HP is the kill ending; an eligible nonlethal attack to 0 HP is containment; purification loss to 0 before the fifth point is containment with purification still possible (record SANTA_CONTAINED, containment type held; the banishment route is open) (owner-approved planning recommendation 2026-12-12); the fifth point suspends his hostility; both redemption actions are the cleanse ending; meeting the environmental containment conditions is containment. Record what actually happened; never relabel a deliberate kill as redemption.
+**Resolution priority:** lethal damage to 0 HP is the kill ending; an eligible nonlethal attack to 0 HP is containment; purification loss to 0 before the fifth point is containment with purification still possible (record "Santa is contained", containment type held; the banishment route is open) (owner-approved planning recommendation 2026-12-12); the fifth point suspends his hostility; both redemption actions are the cleanse ending; meeting the environmental containment conditions is containment. Record what actually happened; never relabel a deliberate kill as redemption.
 
 ## Eldrivar and Solstice in the finale
 
@@ -242,7 +242,7 @@ The heroes came through Eldrivar's inward summoning, which spent his reserves fo
 
 ## Conclusion and rewards
 
-Advancement stays separate from manuscript and relic progress. Default: milestone advancement (experience points if the DM sets that up before play); the level schedule is the adopted one in [[Campaign Chapters]] › Default party and advancement (from the [[Consistency Audit]]), which shows which of these milestones grant a level. **Milestones:** first district, further relics, all five relics, finding the Crown, defeating Morvanna with the ashes, resolving the Forsaken Claus, removing the binding (checkpoints, not seven automatic levels). The Chapter VIII milestone is awarded once, when the binding is removed (VILLAGE_FREE), on every successful ending route (owner-approved planning recommendation 2026-12-12).
+Advancement stays separate from manuscript and relic progress. Default: milestone advancement (experience points if the DM sets that up before play); the level schedule is the adopted one in [[Campaign Chapters]] › Default party and advancement (from the [[Consistency Audit]]), which shows which of these milestones grant a level. **Milestones:** first district, further relics, all five relics, finding the Crown, defeating Morvanna with the ashes, resolving the Forsaken Claus, removing the binding (checkpoints, not seven automatic levels). The Chapter VIII milestone is awarded once, when the binding is removed (the village is free), on every successful ending route (owner-approved planning recommendation 2026-12-12).
 
 **Kept for good:** manuscript knowledge, mastery feats, earned proficiencies, ability increases, ordinary equipment, levels, discoveries, learned knowledge abilities (by their rules); relic ownership is decided separately; nothing learned is taken away on returning home. **Recognition:** the narrative title **Keeper of the Five Virtues**, with no mechanical benefit unless separately approved. **Equal credit:** all three endings complete the campaign; none gives extra levels; moving from containment to redemption doesn't award the fight twice.
 
@@ -250,30 +250,30 @@ Advancement stays separate from manuscript and relic progress. Default: mileston
 
 ## Campaign state
 
-| State | Reached when |
-|---|---|
-| PALACE_DISCOVERED | The relics reveal the underground route |
-| MORVANNA_RESOLVED | Morvanna validly defeated |
-| ASHES_RECOVERED | The component collected |
-| RITUAL_READY | Components and the party's authorization confirmed |
-| RITE_ACTIVATED | Retrieval ceremony complete |
-| SANTA_MANIFESTED | Nicholas returns |
-| RELICS_CORRUPTED | The five objects transformed |
-| FINAL_ENCOUNTER_ACTIVE | Santa's initiative begins |
-| SANTA_KILLED / SANTA_CLEANSED / SANTA_CONTAINED | The recorded resolution |
-| SANTA_HELD_BY_NETWORK | Purification loss takes him to 0 before the fifth point; recorded with SANTA_CONTAINED, containment type held |
-| SANTA_SUSPENDED_REDEMPTION | Fifth point purified; hostility suspended until both redemption contributions are made (then SANTA_CLEANSED) |
-| CONNECTIONS_IDENTIFIED | Stage I of the Restoration of the Sacred Star |
-| RESONANCE_NEUTRALIZED | Stage II |
-| ELEMENTS_REBALANCED | Stage III |
-| BINDING_ENCHANTMENT_SEVERED | Stage IV |
-| PROTECTIVE_CIRCLE_RESTORED | Stage V |
-| VILLAGE_FREE | Outward passage restored |
-| SANTA_BANISHED | Outbound ritual complete, if chosen |
-| RETURN_RITUAL_AVAILABLE | Return ritual requirements met |
-| CAMPAIGN_RESOLVED | Ending and each hero's choice recorded |
+The DM records each of these lines when it happens, in these words:
 
-Neutral labels, not an app spec. **Containment type** (recorded with SANTA_CONTAINED): nonlethal, environmental or held (owner-approved planning recommendation 2026-12-12). **Dependencies:** ashes need Morvanna resolved; the Rite needs the five relics and the ashes; transformation needs a successful retrieval; final combat needs the Awakening; binding restoration needs Santa killed, cleansed or contained; rebalancing needs the resonance neutralized; severance needs rebalancing; releasing the boundary needs severance and the protective pattern; banishment needs the village free and Nicholas contained; the return needs the village free and the chosen ending resolved. No state is reached just by changing a visual or moving an item.
+- The palace is discovered: the relics reveal the underground route
+- Morvanna is resolved: Morvanna validly defeated
+- The ashes are recovered: the component collected
+- The ritual is ready: components and the party's authorization confirmed
+- The Rite is activated: retrieval ceremony complete
+- Santa has manifested: Nicholas returns
+- The relics are corrupted: the five objects transformed
+- The final encounter is active: Santa's initiative begins
+- Santa is killed, Santa is cleansed or Santa is contained: the recorded resolution
+- Santa is held by the network: purification loss takes him to 0 before the fifth point; recorded with "Santa is contained", containment type held
+- Santa's redemption is suspended: fifth point purified; hostility suspended until both redemption contributions are made (then "Santa is cleansed")
+- The connections are identified: Stage I of the Restoration of the Sacred Star
+- The resonance is neutralized: Stage II
+- The elements are rebalanced: Stage III
+- The binding enchantment is severed: Stage IV
+- The protective circle is restored: Stage V
+- The village is free: outward passage restored
+- Santa is banished: outbound ritual complete, if chosen
+- The return ritual is available: return ritual requirements met
+- The campaign is resolved: ending and each hero's choice recorded
+
+Plain record lines, not an app spec. **Containment type** (recorded with "Santa is contained"): nonlethal, environmental or held (owner-approved planning recommendation 2026-12-12). **Dependencies:** ashes need Morvanna resolved; the Rite needs the five relics and the ashes; transformation needs a successful retrieval; final combat needs the Awakening; binding restoration needs Santa killed, cleansed or contained; rebalancing needs the resonance neutralized; severance needs rebalancing; releasing the boundary needs severance and the protective pattern; banishment needs the village free and Nicholas contained; the return needs the village free and the chosen ending resolved. No state is reached just by changing a visual or moving an item.
 
 **Persistent records** (campaign level, separate from map state): party (identities, levels, health, status); relics (identities, forms, custody, charges, cooldowns); knowledge (stages, rewards); encounters (locked scale, HP, powers, objectives); NPCs (Eldrivar's trust, Solstice, surviving characters); the ashes' lifecycle; the five-stage binding restoration; the ending; village restoration and leystones; each hero's departure choice; milestones awarded.
 

@@ -175,7 +175,7 @@ Milestone advancement by default; beginners start at level 1 and finish at level
 | Discover and progress through the Crown of Eternal Frost | 5 |
 | Morvanna defeated and ashes recovered | 6 |
 | The Forsaken Claus resolved | 7 |
-| Chapter VIII: binding removed (VILLAGE_FREE, every successful route, awarded once) | 8 |
+| Chapter VIII: binding removed (the village is free, every successful route, awarded once) | 8 |
 
 Typical encounter levels: Library and early districts 1–2, first guardian 2, second and third 3, fourth and fifth 4, the palace and Morvanna 5, Santa 6, aftermath 7, completion 8. Beginners therefore meet a level 6 Santa with Aura of Lost Hope, Howling Blizzard and Flames of the Black Hearth, all five passives and every purification objective, but not Chains of Avarice, Frozen Heart or the Fivefold Curse; that is intended, never unlocked above the party's level.
 

@@ -38,7 +38,7 @@ Districts stay open in any order, and none needs another finished first. Finishi
 
 ![[Starlit Reindeer Barn.png|500]]
 **Play:** introduce the entrance, shelters, winter grounds, sleigh preparation and healing works; no check to see the care systems are failing. Its purpose was protecting reindeer, preparing journeys and caring for the vulnerable.
-**Record:** WATER_DISTRICT_INTRODUCED. **Limits:** no automatic cold damage, exhaustion, slippery checks or combat.
+**Record:** the Water district is introduced. **Limits:** no automatic cold damage, exhaustion, slippery checks or combat.
 
 ### The Bonds That Carried Christmas
 
@@ -46,7 +46,7 @@ Districts stay open in any order, and none needs another finished first. Finishi
 **Trigger:** heroes examine harnesses, caretaker records, illustrations or sleigh gear.
 **Read-aloud:** An engraved panel shows Nicholas beside his reindeer under a sky full of stars. The words say their journeys were made possible not by obedience but by trust between those who traveled together.
 **Play:** basics are free. Optional 5 minutes: DC 10 Intelligence (History) gives the old travel preparations; DC 12 Wisdom (Animal Handling or Insight) shows the focus on care and protective companionship.
-**Record:** WATER_ORIGINAL_PURPOSE_DISCOVERED. **Limits:** no reindeer companion, mount, travel spell, mastery or hint of Santa's corruption.
+**Record:** the Barn's original purpose is discovered. **Limits:** no reindeer companion, mount, travel spell, mastery or hint of Santa's corruption.
 
 ### The Frozen Living Current
 
@@ -54,7 +54,7 @@ Districts stay open in any order, and none needs another finished first. Finishi
 **Trigger:** heroes investigate an area touched by the unstable Glacial Leystone.
 **Read-aloud:** Dark cracks spread under the surface of a frozen basin. Pale blue light runs along the old channels before vanishing into blackened ice. The waters that once kept the stable alive barely reach the creatures in its care.
 **Play:** 5 minutes and DC 12 Intelligence (Arcana or Investigation) or Wisdom (Medicine) identifies the broken healing circulation; failure still shows the blockage.
-**Record:** WATER_RESTORATIVE_DISTURBANCE_DISCOVERED. **Limits:** no automatic healing reduction, cold damage or exhaustion; ordinary ice is difficult terrain only where designated.
+**Record:** the restorative-water disturbance is discovered. **Limits:** no automatic healing reduction, cold damage or exhaustion; ordinary ice is difficult terrain only where designated.
 
 ### The Caretakers of Nivareth
 
@@ -62,7 +62,7 @@ Districts stay open in any order, and none needs another finished first. Finishi
 **Trigger:** heroes study caretaker inscriptions and healing-water diagrams.
 **Read-aloud:** Under the frost an old inscription survives: "No creature entrusted to our care shall face the winter alone." Diagrams beside it show how to clear frozen channels and restore broken protective enchantments.
 **Play:** 5 minutes; DC 10 Intelligence (Investigation) or DC 12 Wisdom (Medicine) gives the old maintenance methods; on a failure, 5 more minutes following the diagrams guarantees them.
-**Reward:** the principle of Clear the Ice; Frostbound Nymphs and Ice Revenants resist cold, Frozen Heart Elementals are immune. **Record:** WATER_CARETAKER_INSTRUCTIONS_DISCOVERED. **Limits:** no Fire relic, magical heat, healing spell or tool needed for the physical counters; no fire vulnerability implied.
+**Reward:** the principle of Clear the Ice; Frostbound Nymphs and Ice Revenants resist cold, Frozen Heart Elementals are immune. **Record:** the caretaker's instructions are discovered. **Limits:** no Fire relic, magical heat, healing spell or tool needed for the physical counters; no fire vulnerability implied.
 
 ### The Heart of Winter
 
@@ -86,7 +86,7 @@ Districts stay open in any order, and none needs another finished first. Finishi
 **Trigger:** heroes find a damaged shelter, abandoned blankets or preparations for vulnerable reindeer and travelers.
 **Read-aloud:** Several resting places were never finished. Blankets lie scattered beside a frozen trough, and fallen gear blocks the way into a sheltered stall.
 **Play:** 5 minutes clearing the ordinary blockage, preparing shelter and sorting caretaker supplies, no check; or an equivalent supervised act of protection or care under the manuscript rules.
-**Record:** WATER_CARE_SHELTER_PREPARED and any qualifying demonstrations. **Limits:** no need to take damage, give up gear, spend healing or form any relationship; the shelter isn't automatically safe to rest in. Separate from the **Rescue the Starlit Reindeer** rescue.
+**Record:** the care shelter is prepared and any qualifying demonstrations. **Limits:** no need to take damage, give up gear, spend healing or form any relationship; the shelter isn't automatically safe to rest in. Separate from the **Rescue the Starlit Reindeer** rescue.
 
 ### Stand Beside Your Companions
 
@@ -103,7 +103,7 @@ Districts stay open in any order, and none needs another finished first. Finishi
 **Read-aloud:** Frightened reindeer huddle in a half-blocked shelter. Their basin has frozen solid, and the protective inscriptions around their resting place flicker crimson. A caretaker panel nearby shows how the old protections can be restored.
 **Play:** three objectives, any order, 5 minutes each out of combat: Clear the Shelter (remove fallen gear and open a safe path; DC 12 Strength (Athletics) or Intelligence (Investigation)); Restore the Basin (reopen the local healing channel; DC 12 Intelligence (Arcana) or Wisdom (Medicine)); Reassure the Reindeer (calm them and guide them into shelter; DC 12 Wisdom (Animal Handling or Insight)). A failed check is fixed by 5 more minutes following the instructions, or a hero may take a deliberate 10-minute check-free approach for any objective: 15 minutes if all succeed, up to 30 by the guaranteed routes. Failures never hurt a reindeer, cost resources or fail the rescue.
 **Starlit Companionship (guardian help):** finishing all three restores a little of the sanctuary's old protection: one party-wide use in the Crysalith encounter only (no reset on retreat); any conscious hero uses a bonus action to give self or a visible willing ally within 30 feet advantage on its next saving throw against one of her signature powers, until the end of that target's next turn or until used; no concentration or scaling. It comes from the restored enchantment, not a reindeer in combat.
-**Record:** WATER_SHELTER_CLEARED, WATER_BASIN_RESTORED, WATER_REINDEER_REASSURED, WATER_REINDEER_RESCUED, WATER_STARLIT_COMPANIONSHIP_USED. **Limits:** no reindeer turns, mounts, attacks or party members; no healing, temporary hit points, relic recharge or cut to her starting hit points; doesn't stack with other advantage; activating spends it even if no save comes; no Lantern, healing magic, food or Animal Handling proficiency needed; separate from her five objectives and the Glacial Leystone; always completable by the guaranteed procedures. the three tasks, checks, timing and Starlit Companionship are new and not yet playtested.
+**Record:** the Barn's shelter is cleared, the basin is restored, the reindeer are reassured, the reindeer are rescued, Starlit Companionship is used. **Limits:** no reindeer turns, mounts, attacks or party members; no healing, temporary hit points, relic recharge or cut to her starting hit points; doesn't stack with other advantage; activating spends it even if no save comes; no Lantern, healing magic, food or Animal Handling proficiency needed; separate from her five objectives and the Glacial Leystone; always completable by the guaranteed procedures. the three tasks, checks, timing and Starlit Companionship are new and not yet playtested.
 
 ### The Disturbed Spring
 
@@ -145,7 +145,7 @@ Scaling (L = highest hero level, locked at initiative): Nymph 9 + 4L hit points,
 **Trigger:** heroes finish the rescue and study Crysalith's sanctuary before engaging.
 **Read-aloud:** Past the stable's protective chambers lies an ancient sanctuary of shining basins and frozen channels. Crimson cracks spread through the water around a central platform. The caretakers' covenant is still carved beside the entrance.
 **Play:** reveal the four subsystems, two final controls, the connected basins and the channel footprints, using her established inscription; the first four in any order, the Confluence of Living Bonds only after all four.
-**Record:** WATER_RESTORATION_METHOD_DISCOVERED. **Limits:** looking restores nothing; no manuscript, healing spell, magical warmth, Fire relic, tool proficiency or declaration of love needed; the rescued reindeer stay outside the fight. **VTT:** subsystem and basin controls, instruction panel, channel links, retreat route.
+**Record:** the Water restoration method is discovered. **Limits:** looking restores nothing; no manuscript, healing spell, magical warmth, Fire relic, tool proficiency or declaration of love needed; the rescued reindeer stay outside the fight. **VTT:** subsystem and basin controls, instruction panel, channel links, retreat route.
 
 ### Crysalith, the Heartless
 

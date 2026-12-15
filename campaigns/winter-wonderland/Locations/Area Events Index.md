@@ -34,7 +34,7 @@ Events use existing mechanics instead of duplicating them. Read-aloud text may b
 
 **Frequency.** *Once*: once per campaign. *Repeatable*: may happen again when legitimately started, without repeating one-time rewards. *Conditional*: available while a stated condition holds. *State transition*: fires when a recorded campaign state changes.
 
-**Event states.** AVAILABLE, ACTIVE, RESOLVED, and where useful DEFERRED, DECLINED or UNAVAILABLE. Recurring services and conditional observations stay repeatable after first discovery. Event states add to the existing guardian, manuscript, relic, trust and leystone records; they never replace them.
+**Event states.** Available, active, resolved, and where useful deferred, declined or unavailable. Recurring services and conditional observations stay repeatable after first discovery. Event states add to the existing guardian, manuscript, relic, trust and leystone records; they never replace them.
 
 **Event fields.** Each event gives, where they apply: type, chapters, frequency, trigger, read-aloud, interactions, check and time, success, failure and recovery route, rewards, level scaling, guardian and leystone dependency, persistence, spoiler limits and VTT needs.
 

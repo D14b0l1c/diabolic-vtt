@@ -16,7 +16,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ![[First Sight of Winter Wonderland.png|500]]
 **Play:** observe the settlement and pick out the five destinations; no check. Reveal the five landmark names, their original purposes and the routes. Eldrivar may suggest the Archives; the party chooses.
-**Record:** VILLAGE_INTRODUCED. **Limits:** nothing about the corrupted weapons or Morvanna's plan.
+**Record:** the village is introduced. **Limits:** nothing about the corrupted weapons or Morvanna's plan.
 
 ### The Five Crossroads
 
@@ -32,11 +32,11 @@ status: established (owner-approved planning recommendation 2026-12-12)
 **Trigger:** a hero tries to pass outward through the Outer Circle, deliberately studies it, or receives reliable information about the barrier from Eldrivar or another established source.
 **Read-aloud (at the boundary):** Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.
 
-**If explained instead:** describe the same one-way restriction without narrating a crossing the heroes have not attempted. Record BOUNDARY_DISCOVERED once they have reliable information; physical testing is optional.
+**If explained instead:** describe the same one-way restriction without narrating a crossing the heroes have not attempted. Record that the boundary is discovered once they have reliable information; physical testing is optional.
 
 ![[The Village Boundary.png|500]]
 **Play:** examine the barrier, try to pass, or tell Eldrivar; no check to discover the imprisonment. Inward passage works; outward passage does not. A failed crossing causes no damage, exhaustion or other penalty; spells follow [[Magic System - Rules Reference]].
-**Record:** BOUNDARY_DISCOVERED; the boundary stays until the Restoration of the Sacred Star releases it. **Limits:** teleporting inside the village still works; don't reveal Morvanna's part yet.
+**Record:** the boundary is discovered; the boundary stays until the Restoration of the Sacred Star releases it. **Limits:** teleporting inside the village still works; don't reveal Morvanna's part yet.
 
 ### The Silent Decorations
 
@@ -97,7 +97,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 ### The Circle Remembers
 
 *Village restoration · Chapter VIII · Once · State transition*
-**Trigger:** Stage V of the Restoration of the Sacred Star is complete (VILLAGE_FREE).
+**Trigger:** Stage V of the Restoration of the Sacred Star is complete (the village is free).
 **Read-aloud:** Light runs around the village's outer road. The frost-bound boundary shimmers one last time and dissolves into a gentle golden glow. Beyond the circle, the winter land lies open again.
 **Play:** no check. Walking, teleporting, planar travel and summoning outward all work normally. The binding stays released and the Outer Circle protects again.
 **Limits:** this shows the finished restoration; it never triggers it. Unstabilized leystones stay optional.
