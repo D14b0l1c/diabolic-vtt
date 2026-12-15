@@ -89,6 +89,8 @@ Status: "These are not yet finalized or playtested."
 - Monster and guardian names, 30-book catalog, Santa stat block.
 
 ## Roadmap
+
+Historical planning snapshot below; the later Finishing pass, Phase 15A completion checklist and [[Consistency Audit]] supersede stale Pending labels. Current DM-facing navigation and area completion gates are in [[DM Guide]].
 | Item | Status |
 |---|---|
 | Campaign premise and storyline | Established |
@@ -98,12 +100,12 @@ Status: "These are not yet finalized or playtested."
 | 20 elemental monsters and guardians | Established: stat blocks, Powers notes, cards and tokens; roster [[Monster index]] |
 | Obsidian campaign package | Created (ZIP, not downloaded) |
 | Campaign progression and village exploration | Chapter outline II–VIII established 2026-12-10 ([[Chapters II-VIII - DM Outline]]) |
-| Unique building encounters and puzzles | Pending |
+| Unique building encounters and puzzles | 128 area events established; tactical placement and validation pending |
 | Ancient books and magical knowledge | 30 of 30 drafted |
-| Relic abilities and mastery | Pending |
-| Monster scaling — levels 1–20 | Pending |
-| Morvanna's domain and encounter | Pending |
-| Santa's final encounter and curse mechanics | Pending |
+| Relic abilities and mastery | Five specifications established; playtest and freeze pending |
+| Monster scaling — levels 1–20 | 22 profiles established; source/CR review closed; remaining tactical validation and freeze pending |
+| Morvanna's domain and encounter | Established; tactical map and remaining validation pending |
+| Santa's final encounter and curse mechanics | Established; tactical map states and remaining validation pending |
 | Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; unvalidated, no art |
 | Battle maps and Map Builder configuration | Concepts created; playable maps pending (barn and Sanctum maps need regenerating) |
 | Campaign testing and balancing | Pending |
@@ -200,7 +202,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 23 | Underground passage and Crown of Eternal Frost maps | Pending | Owner |
 | 24 | Final encounter map states | Settled 2026-12-12: no extra pictures; every state uses map 00 with DM-controlled states ([[VTT Map Standard]] section 9); setup pending | Owner |
 | 25 | Environmental markers and overlays inventory | Pending | Owner |
-| 26 | DM and Player documentation reconciliation | Pending | Final acceptance (owner) |
+| 26 | DM and Player documentation reconciliation | In progress: master DM Guide navigation, advancement, area gates and readiness reconciled; Player Guide and deeper cross-document review pending | Final acceptance (owner) |
 | 27 | Handout and tracking-record reconciliation | Pending | Conditional |
 | 28 | Runtime artwork optimization (512 token copies, smaller copies of the ten concept images; originals kept) | Done 2026-12-12 on the campaign branch: 25 token copies (512 × 512 transparent WebP) and runtime copies of the six concept images still over the ceiling; originals and embeds unchanged; File sizes updated; tabletop use is VTT work | Visual acceptance (owner) |
 | 29 | Manifest and theme reconciliation | Brought onto the campaign branch 2026-12-12: `campaign.json` and `content/theme.json` (both pass the tabletop's checks); `content/README.md` lists what the folder still needs and what the tabletop expects that the pack lacks | Merge approval (owner) |
@@ -232,6 +234,25 @@ Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold
 Decisions taken 2026-12-15, all provisional recommendation (2026-12-15), to be confirmed in the design review: eleven route maps with access routes as markers (supersedes the older 13-map figure); over-cap spells stay excluded with no substitutes; signature powers cost corruption charges only; d20 9–12 is a sign (DC 12 Perception or Investigation) and d20 20 adds one elf with full spell points; Challenge Rating not calculated, target 1/4 at level 1 kept; manuscript 31 outside the 30, Eldrivar's award; looks of the five other forms written as text; no drops and no per-kill XP; five district pairs kept from the compass.
 
 Still open: per-spell damage caps and verification against the 2014 Player's Handbook; spell save DC and spell attack bonus (needed before a Challenge Rating); route geometry against the labelled village overview; stage rewards and other research checks for the manuscript; whether the route d20 repeats on re-entering a cleared segment; encounter difficulty and combat testing; artwork (on hold).
+
+## Step-by-step DM running-guide pass
+
+Develop in gameplay order, not mandatory district visit order. Expand the authoritative chapter and area notes in place; reconcile confirmed contradictions, preserve approved mechanics, record expected outcomes for alternative player actions, and commit each coherent unit. Written coverage does not constitute a mechanical freeze or live playtest.
+
+| Unit | Status |
+|---|---|
+| 00 Session Zero and preparation | Written in [[Chapter I - The Last Christmas Wish]]; live validation pending |
+| 01 Opening Sanctum | Written; AE-02-01–06 reviewed for opening availability; later events deferred to their chapter gates. Solstice R0/R2 conflict, first-departure rest and essential mission fallback reconciled |
+| 02 Village | Next |
+| 03 Archives (nine rooms) | Pending |
+| 04 Hall of Silent Bells | Pending |
+| 05 House of the Hearth | Pending |
+| 06 Grand Workshop | Pending |
+| 07 Starlit Reindeer Barn | Pending |
+| 08 Crown of Eternal Frost | Pending |
+| 09–14 Reunion, Rite, Awakening, Forsaken Claus, restoration and epilogue | Pending |
+
+Opening desk walkthrough covers nine scenarios; no live playtest, map calibration or simulation claimed. Existing E-series recovery rules take precedence over conflicting optional owl narration. No changes to stats, rewards or runtime.
 
 ## Questions for the owner
 

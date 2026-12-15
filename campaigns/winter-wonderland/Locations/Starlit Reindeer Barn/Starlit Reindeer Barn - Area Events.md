@@ -212,6 +212,7 @@ Delayed damage (save halves): Shattered Heart Confluence, Constitution, 2d6 / 3d
 **Trigger:** Crysalith is resolved by any valid victory.
 **Read-aloud:** The enchantment over the north alcove fades. Inside rests a crystal heart formed of shining healing water. Its gentle light spreads across the sanctuary, free at last of the crimson cracks that bound its guardian.
 **Play:** any hero takes it with an ordinary object interaction: four charges, Discovered. Progression and activation follow the [[Heart of Love]] note (I Discovered, nothing; II Identified, Healing Waters, 1 charge; III Understood, Purifying Embrace, 1 charge; IV Mastered, Promise of the Sacred Heart, 3 charges, once per long rest).
+**Record:** relic recovery, bearer/custody, four charges, and individual knowledge stages. Update the shared relic ledger and award only the eligible unique milestone at a calm pause ([[Campaign Chapters]]).
 **Limits:** no immediate mastery or healing at Discovered; Healing Waters can't heal a creature at 0 hit points; Promise can't protect its bearer, revive the dead or undo failed death saves; the relic note governs the rest.
 
 ### Restore the Waters of Compassion
