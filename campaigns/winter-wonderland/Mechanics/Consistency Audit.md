@@ -5,7 +5,7 @@ status: established (owner-approved 2026-12-10)
 ---
 # Consistency Audit
 
-Mechanical consistency audit of the 22 hostile profiles, the final chapters and the shared systems (decisions M746–M803). Checked against the current notes, not summaries. Corrections approved here are applied to the affected notes; anything marked provisional or pending still needs validation before the mechanical freeze. Related: [[Monster Roster]], [[Elemental Monster Powers]], [[Final Chapters - DM Procedure]], [[Rest, Death and Defeat]], [[DM Guide]].
+Mechanical consistency audit of the 22 hostile profiles, the final chapters and the shared systems (decisions M746–M803). Checked against the current notes, not summaries. Corrections approved here are applied to the affected notes; anything marked provisional or pending still needs validation before the mechanical freeze. Related: [[Monster index]], [[Elemental Monster Powers]], [[Final Chapters - DM Procedure]], [[Rest, Death and Defeat]], [[DM Guide]].
 
 ## Findings register
 
@@ -216,8 +216,8 @@ Approved work plan (owner-approved planning recommendation 2026-12-12). These de
 ### A — Scope and authority (M804–M808)
 
 - **M804 Scope.** Keep the lore, encounter identities, creature types, environmental victory routes and signature concepts. Any mechanical change needs a documented finding and owner approval.
-- **M805 Source precedence.** Approved M-series decisions → individual creature notes and the two boss stat blocks → Signature Powers notes → element scaling notes → this audit (corrections, validation, CR method) → [[Monster Roster]] → [[District Creature Roster]] → area-events notes → cards and bestiaries. Derived cards never define different statistics.
-- **M806 Roster frozen.** The three regulars per district and their guardians Astravex, Vaeloria, Ignarok, Gildrath, and Crysalith, plus [[The Forsaken Claus - Stat Block|the Forsaken Claus]] and [[Morvanna - Stat Block|Morvanna]]. See the [[District Creature Roster]] for the district creatures. Palace manifestations reuse existing profiles; Eldrivar and Solstice stay NPCs.
+- **M805 Source precedence.** Approved M-series decisions → individual creature notes and the two boss stat blocks → Signature Powers notes → element scaling notes → this audit (corrections, validation, CR method) → [[Monster index]] → area-events notes → cards and bestiaries. Derived cards never define different statistics.
+- **M806 Roster frozen.** The three regulars per district and their guardians Astravex, Vaeloria, Ignarok, Gildrath, and Crysalith, plus [[The Forsaken Claus - Stat Block|the Forsaken Claus]] and [[Morvanna - Stat Block|Morvanna]]. See the [[Monster index]] for the district creatures. Palace manifestations reuse existing profiles; Eldrivar and Solstice stay NPCs.
 - **M807 Earlier decisions kept.** M746–M803 stand; corrected melee modifiers, Water arithmetic, creature types, encounter locking, advancement and transformed-relic charges are not reopened without a new specific discrepancy. New findings start at F015; F011 stays open until CR is calculated and validated.
 - **M808 Validation record.** Each of the 22 notes gets the same record: identity (creature name, size, type), scaling (HP, AC, proficiency, attacks, saves, damage), defenses, movement, actions and Multiattack, signatures and unlock levels, countermeasures (action, check, range, eligibility), persistence (expiry, retreat, source defeat, cleanup), environmental interaction, rewards (XP and unique rewards), CR schedule and status, findings.
 

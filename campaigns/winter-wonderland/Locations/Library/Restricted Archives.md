@@ -134,8 +134,8 @@ The last regular High-threat encounter before the Celestial Vault's guardian: co
 
 | Heroes | 3 | 4 | 5 |
 |---|---|---|---|
-| Fallen Star Sentinels | 1 | 2 | 2 |
-| Wraiths of Despair | 2 | 1 | 2 |
+| [[Fallen Star Sentinel]] | 1 | 2 | 2 |
+| [[Wraith of Despair]] | 2 | 1 | 2 |
 
 Hollow Spirits appear only through the Library of Whispers. Full HP, locked scaling ([[Spirit Creature Scaling]]). Start: Sentinels (9,6) and (16,6); Wraiths (7,11) and (18,11); nearest open square if occupied, never inside furniture.
 

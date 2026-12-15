@@ -27,6 +27,8 @@ Each creature has a unique campaign-specific power package tied to its original 
 
 ## Power index
 
+The current roster, with districts, stat blocks and art, is [[Monster index]].
+
 - [[Hollow Spirit - Powers]]
 - [[Fallen Star Sentinel - Powers]]
 - [[Wraith of Despair - Powers]]

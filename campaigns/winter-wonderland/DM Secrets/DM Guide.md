@@ -21,7 +21,7 @@ The intended experience is discovery and informed decision-making, not a race th
 
 Before play, read the opening chapter, village layout, intended district and its encounters, the relevant research and reward notes, and the hidden ending. Prepare the starting map or a clearly described scene, character sheets, tokens, dice, encounter statistics, handouts and a session record. Separate player-readable text from any attached DM reference; several older manuscripts still contain mixed content and must not be distributed whole.
 
-Use [[Village and Battle Maps]], [[Library Catalog]], [[District Creature Roster]], [[Ancient Knowledge Progression]] and [[Development Tracker]]. Check that every planned creature has a usable stat block, every hazard has a resolution, and every reward has an action cost and usage limit where applicable. Where unfinished, prepare explicit temporary table rulings and obtain owner approval before treating them as campaign rules. A concept image is not a calibrated battle map.
+Use [[Village and Battle Maps]], [[Library Catalog]], [[Monster index]], [[Ancient Knowledge Progression]] and [[Development Tracker]]. Check that every planned creature has a usable stat block, every hazard has a resolution, and every reward has an action cost and usage limit where applicable. Where unfinished, prepare explicit temporary table rulings and obtain owner approval before treating them as campaign rules. A concept image is not a calibrated battle map.
 
 ## 03 — Session Zero and Party Setup
 
@@ -84,7 +84,7 @@ Read the location note before the visit. Establish visible entrances, terrain, l
 
 ## 08 — Encounters, Monsters and Combat
 
-The working roster has fifteen regular creature types, five district guardians and two principal bosses. Use [[District Creature Roster]], [[Monster Roster]] and [[Elemental Monster Powers]] to prepare each encounter and its individual powers. Elemental affinity alone grants no resistance or immunity. All 22 profiles have full scaled stat blocks, including [[Morvanna - Stat Block]] and [[The Forsaken Claus - Stat Block]]; corrections, calculated Challenge Ratings and remaining validation are in [[Consistency Audit]].
+The roster has fifteen regular creature types, five district guardians and two principal bosses, all listed in [[Monster index]]. Use it and [[Elemental Monster Powers]] to prepare each encounter and its individual powers. Elemental affinity alone grants no resistance or immunity. All 22 profiles have full scaled stat blocks, including [[Morvanna - Stat Block]] and [[The Forsaken Claus - Stat Block]]; corrections, calculated Challenge Ratings and remaining validation are in [[Consistency Audit]].
 
 **Level 1 survival.** Combat tests put nearly all regular-creature risk at level 1 ([[Combat Validation Record]]). Don't place three level 1 heroes in a district's combined high-threat encounter, or in the Hall of Sacred Relics or Restricted Archives fights, until they reach level 2; four or five level 1 heroes should meet single signatures before combined encounters. Keep these areas open to exploration, avoidance, retreat and later return; this governs when fights start, not where heroes may go. Regular creatures normally attack conscious, active threats rather than heroes at 0 hit points; area and delayed effects (ember marks, Hearthburst, heated squares) still apply under their own rules. For three heroes starting at level 1 on the Completionist route, encourage resting before the party's overall hit points fall below about half and withdrawing when one hero falls unconscious (a precaution, not an independently validated threshold). Remind new players that any creature can use an action and a DC 10 Wisdom (Medicine) check to stabilize a dying ally, which stops death saving throws but restores no hit points, and that an adjacent ally can put out an ember mark. Massive damage still kills outright under the 2014 rules: damage left over after reaching 0 hit points that equals the hero's hit point maximum. No statistic or rule changes.
 
@@ -138,7 +138,7 @@ Before a scene: confirm location, accessible information, hazards, creature stat
 | Village and maps | [[Village Layout]], [[Village and Battle Maps]] |
 | Research and learning | [[Research Mechanics]], [[Ancient Knowledge Progression]], [[Knowledge Progression Record]] |
 | Reward rules | [[Knowledge Rewards and Balancing]], [[Universal Knowledge Spellcasting]], [[Manuscript Mastery]] |
-| Encounters | [[District Creature Roster]], [[Elemental Monster Powers]] |
+| Encounters | [[Monster index]], [[Elemental Monster Powers]] |
 | Relics | [[Relic Knowledge and Mastery]], [[The Five Sacred Relics]] |
 | Finale | [[The Rite of Five Realms]], [[Hidden Truths]], [[The Forsaken Claus - Stat Block]] |
 | Readiness | [[Development Tracker]] |

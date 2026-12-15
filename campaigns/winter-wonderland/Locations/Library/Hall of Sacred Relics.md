@@ -129,9 +129,9 @@ The strongest regular encounter of the first six rooms, testing coordination aga
 
 | Heroes | 3 | 4 | 5 |
 |---|---|---|---|
-| Fallen Star Sentinels | 1 | 2 | 2 |
-| Wraiths of Despair | 1 | 1 | 1 |
-| Hollow Spirits | 1 | 0 | 1 |
+| [[Fallen Star Sentinel]] | 1 | 2 | 2 |
+| [[Wraith of Despair]] | 1 | 1 | 1 |
+| [[Hollow Spirit]] | 1 | 0 | 1 |
 
 Full HP, locked scaling ([[Spirit Creature Scaling]]). Start: Sentinel (9,7), second Sentinel (18,7) if present, Wraith (19,12), spirit (8,17) if present; heroes stay where they are.
 

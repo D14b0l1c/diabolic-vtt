@@ -1,5 +1,10 @@
 ---
 aliases: [Astravex]
+id: MON-04
+type: monster
+element: spirit
+role: guardian
+status: established (owner-approved 2026-12-10)
 ---
 # Astravex, the Hope Eater
 
@@ -11,9 +16,9 @@ aliases: [Astravex]
 |---|---|
 | Astravex, the Hope Eater | Astravex, the Light of Eternity |
 
-Proposed signature: Drains hope and weakens resolve.
+Signature: drains hope and weakens resolve.
 
-See [[Monster Roster]]. Full stat block below; power details in [[Astravex, the Hope Eater - Powers]].
+See [[Monster index]]. Full stat block below; power details in [[Astravex, the Hope Eater - Powers]].
 
 ## Guardian encounter
 

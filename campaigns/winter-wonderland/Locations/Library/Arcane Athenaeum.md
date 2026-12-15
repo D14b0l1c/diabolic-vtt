@@ -106,8 +106,8 @@ The Wraith's main introduction to healing denial. It is visible by the apparatus
 
 | Heroes | 3 | 4 | 5 |
 |---|---|---|---|
-| Wraiths of Despair | 1 | 1 | 1 |
-| Hollow Spirits | 1 | 1 | 2 |
+| [[Wraith of Despair]] | 1 | 1 | 1 |
+| [[Hollow Spirit]] | 1 | 1 | 2 |
 
 Full individual HP, scaling locked at initiative ([[Spirit Creature Scaling]]). Start: Wraith (14,8) by the apparatus; first spirit (8,11) by the western tables; second spirit (17,11) by the eastern tables if the party has 5; shift to the nearest open square if occupied.
 

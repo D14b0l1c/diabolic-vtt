@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Winter Wonderland",
+  "colors": {
+    "bg": "#101827",
+    "panel": "#142235",
+    "line": "#45617d",
+    "ink": "#f1f8ff",
+    "dim": "#b6c9dc",
+    "accent": "#b6dff5",
+    "accent-ink": "#142235",
+    "accent-soft": "#b6dff533",
+    "accent-faint": "#b6dff514",
+    "gold": "#eacb78",
+    "blood": "#a52332",
+    "control": "#203650",
+    "overlay": "#101827d9",
+    "overlay-soft": "#10182780"
+  }
+}
