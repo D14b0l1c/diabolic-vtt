@@ -3,7 +3,7 @@ type: monster
 ---
 # Corrupted Elf
 
-Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15); no card, token or artwork yet, and no Challenge Rating has been calculated.
+Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions marked provisional; no card, token or artwork yet, and no Challenge Rating has been calculated.
 
 ## Backstory
 
@@ -131,7 +131,7 @@ Every form has an answer that needs no manuscript, relic or spell, in the style 
 
 ## Bestiary knowledge
 
-[[The Five Faces of Corruption]] explains who the elves were, the five manifestations, why they change as they cross the village, their connection to the pentacle, their weaknesses and the central Convergence form. DM notes and the discovery table: [[The Five Faces of Corruption - DM Reference]]. No numbers are revealed to players.
+[[The Five Faces of Corruption]] explains who the elves were, the five manifestations, why they change as they cross the village, their connection to the pentacle, their weaknesses and the central Convergence form. It is provisional manuscript 31, outside the 30-book shelf and not on the discovery roll: Eldrivar gives it to the party after their first corrupted-elf encounter. DM notes and the discovery table: [[The Five Faces of Corruption - DM Reference]]. No numbers are revealed to players.
 
 ## Defeat, rewards and persistence
 

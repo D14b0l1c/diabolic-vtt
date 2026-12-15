@@ -135,3 +135,6 @@ Established (owner-approved 2026-12-10); one shared system for all five restrict
 | Plot knowledge | Always reachable by other routes |
 | Limits | Existing preparation slots and casting budget unchanged |
 
+## Outside the table
+
+[[The Five Faces of Corruption]] is provisional manuscript 31. It is not one of the thirty, has no result on this table and cannot be rolled: [[Eldrivar]] gives it to the party after their first corrupted-elf encounter, a guaranteed award with no roll. Provisional recommendation (2026-12-15), to be confirmed in the design review.

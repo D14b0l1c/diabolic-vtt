@@ -74,7 +74,7 @@ One creature with six elemental forms, met on the roads between the districts ra
 
 | Monster | Powers | Stat block | Scaling | Encounters | Role | CR | Bestiary |
 |---|---|---|---|---|---|---|---|
-| [[Corrupted Elf]] | [[Corrupted Elf - Powers\|Powers]] | [[Corrupted Elf#Stat block\|In note]] | [[Corrupted Elf Scaling]] | [[Corrupted Elf Encounters]] | Roaming regular: six forms (Spirit, Air, Fire, Earth, Water, Convergence) that change by region; the form keeps HP, initiative and conditions | Target 1/4 at level 1, not calculated (spell numbers unset) | [[The Five Faces of Corruption]] (proposed) |
+| [[Corrupted Elf]] | [[Corrupted Elf - Powers\|Powers]] | [[Corrupted Elf#Stat block\|In note]] | [[Corrupted Elf Scaling]] | [[Corrupted Elf Encounters]] | Roaming regular: six forms (Spirit, Air, Fire, Earth, Water, Convergence) that change by region; the form keeps HP, initiative and conditions | Target 1/4 at level 1, not calculated (spell numbers unset) | [[The Five Faces of Corruption]] (provisional, manuscript 31) |
 
 Spells and charges: [[Corrupted Elf - Corruption Rules]]. Routes: [[Elf Routes]].
 
