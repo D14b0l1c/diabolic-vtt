@@ -64,9 +64,9 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | Locations | [[Winter Wonderland Village]] · [[Village Layout]] · [[Archives of Eternal Winter]] (rooms: [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]], [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]], [[Eldrivar's Study]], [[Restricted Archives]], [[Celestial Vault]]; [[Library Master Floor Plan]]) · [[Hall of Silent Bells]] · [[House of the Hearth]] · [[Grand Workshop]] · [[Starlit Reindeer Barn]] · [[Sanctum of the First Star]] · [[Crown of Eternal Frost]] |
 | Magic | [[Magic System - Rules Reference]] · [[The Pentacle of Christmas]] · [[The Rite of Five Realms]] · [[Emotional Resonance and Forbidden Magic]] · [[Leystones and the Ley Line Network]] · [[Leyline Restoration]] |
 | Room and event data | [Winter Wonderland Room & Event Data](content/README.md) |
-| Maps | [[Map index]] · [[Village and Battle Maps]] |
+| Maps | [[Map index]] · [[Village and Battle Maps]] · [[Elf Routes]] |
 | Mechanics | [[Ancient Knowledge Progression]] · [[Research Mechanics]] · [[Relic Knowledge and Mastery]] · [[Universal Knowledge Spellcasting]] · [[Elemental Monster Powers]] |
-| Monsters | [[Monster index]] (current roster) · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[The Forsaken Claus - Stat Block]] |
+| Monsters | [[Monster index]] (current roster) · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[Corrupted Elf]] (proposed roaming creature: [[Corrupted Elf Scaling]], [[Corrupted Elf Encounters]]) · [[The Forsaken Claus - Stat Block]] |
 | Planning | [[Development Tracker]] |
 | Player Guide | [[Player Guide]] · [[Knowledge Progression Record]] |
 | Relics | [[The Five Sacred Relics]] · [[Star of Hope]] · [[Bell of Joy]] · [[Lantern of Warmth]] · [[Gift of Generosity]] · [[Heart of Love]] · [[The Five Corrupted Weapons]] (DM only) |

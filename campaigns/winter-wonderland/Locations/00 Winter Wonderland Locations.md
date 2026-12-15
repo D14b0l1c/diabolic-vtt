@@ -13,3 +13,4 @@ The Sanctum is the central opening, reunion and finale hub; the village is the e
 - [Starlit Reindeer Barn](Starlit%20Reindeer%20Barn/00%20Main.md)
 - [Crown of Eternal Frost — Morvanna](Crown%20of%20Eternal%20Frost/00%20Main.md)
 - [The Forsaken Claus — final encounter](00%20Sanctum%20of%20the%20First%20Star/Final%20Encounter/00%20The%20Forsaken%20Claus.md)
+- [[Elf Routes]] — the outer circle and inner star roads where the Corrupted Elf roams ([[Outer Circular Route]], [[Inner Star Routes]])

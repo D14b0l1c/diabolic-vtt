@@ -38,6 +38,8 @@ The sacred central hub of Winter Wonderland:
 - **Outer circle:** a ring road connects all five districts. It forms the circle of the pentacle, is the main travel route, and marks the edge of the sacred settlement.
 - **Inner star roads:** major roads run between the districts and toward the center, forming the star inside the circle.
 
+Where the corrupted elves roam and how the roads change them: [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]].
+
 The North Pole is at once a working village, a sacred magical diagram, and part of the summoning design. A late-campaign reveal: the players realize the village itself is ritual geometry.
 
 ## The Pentacle Prison — DM only

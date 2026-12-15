@@ -104,6 +104,7 @@ Status: "These are not yet finalized or playtested."
 | Monster scaling — levels 1–20 | Pending |
 | Morvanna's domain and encounter | Pending |
 | Santa's final encounter and curse mechanics | Pending |
+| Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; unvalidated, no art |
 | Battle maps and Map Builder configuration | Concepts created; playable maps pending (barn and Sanctum maps need regenerating) |
 | Campaign testing and balancing | Pending |
 
@@ -208,6 +209,27 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 32 | Phase 15A final acceptance | Blocked | Owner |
 
 Outside Phase 15A: VTT engine features, Map Builder runtime configuration and room integration, multiplayer browser acceptance, automating Christmas mechanics, local assistant integration and the full playable release (Phase 15B or earlier VTT phases).
+
+## Corrupted Elf (roaming creature, proposed)
+
+Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated.
+
+| Item | Note | Status |
+|---|---|---|
+| Creature note, shared stat block, six forms, transformation and state rules | [[Corrupted Elf]] | Drafted, proposed |
+| Level 1–20 scaling (HP 7 + 4L, AC 12 + floor(L/5)) | [[Corrupted Elf Scaling]] | Drafted, proposed |
+| Powers per form and countermeasures | [[Corrupted Elf - Powers]] | Drafted, proposed |
+| Corruption charges and spell points, spell lists | [[Corrupted Elf - Corruption Rules]] | Drafted, proposed; spell verification pending |
+| Encounter dice (d20, d4, d6, d6), boundaries, persistence | [[Corrupted Elf Encounters]] | Drafted, proposed; two table rows unwritten |
+| Route notes | [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]] | Drafted, proposed; not checked against the village overview |
+| Bestiary manuscript | [[The Five Faces of Corruption]], [[The Five Faces of Corruption - DM Reference]] | Drafted, proposed; number, roll, rarity, author, reward and DCs unassigned |
+| Challenge Rating, encounter difficulty, combat testing | [[Corrupted Elf Scaling]] | Pending |
+| Six card images, six tokens, six designs | [[Monster index]] | Pending (artwork on hold) |
+| Route maps and elemental boundary configuration | [[Map index]] | To make |
+| First-time DM instructions | [[Corrupted Elf Encounters]], [[DM Guide]] | Drafted; to review with the other pages |
+| Map Builder regions, automatic transformation, token switching, combat log | None yet | Pending (VTT) |
+
+Open items to settle in the design thread: the contents of the environmental corruption event and the enhanced corruption encounter (d20 9–12 and 20); per-spell damage caps and the held spells above a form's spell level; whether signature powers also cost spell points; the Challenge Rating; the look of the five non-Spirit forms; the manuscript's number, discovery, author and reward; route geometry against the labeled overview and the count of route and central access maps; rewards and drops.
 
 ## Questions for the owner
 

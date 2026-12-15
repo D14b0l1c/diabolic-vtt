@@ -1,0 +1,151 @@
+---
+type: monster
+---
+# Corrupted Elf
+
+Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15); no card, token or artwork yet, and no Challenge Rating has been calculated.
+
+## Backstory
+
+The Corrupted Elves were ordinary inhabitants of Winter Wonderland. When the corruption spread through the village, [[Eldrivar]] and the others who resisted it held on to who they were; these elves could not. Their bodies became conduits for the corrupted elements of [[The Pentacle of Christmas]], and the power of the district they stand nearest now shapes their body, voice and magic. They keep awareness and memory through every change: the elf that frightens a hero outside the Archives is the same elf that burns one outside the Hearth.
+
+Corruption, not a curse: the elf's own virtue was turned into its dark counterpart (Hope into Despair, Joy into Sorrow, Warmth into Wrath, Generosity into Greed, Love into Hatred), the same transformation as the district creatures and the [[The Five Corrupted Weapons]]. Purification, not a counter-spell, is the opposite of it. A curse is a separate thing: a harmful effect laid on a creature, object or place, such as the Fivefold Curse in [[The Forsaken Claus - Stat Block]].
+
+## Appearance
+
+A Medium elf in the tattered remains of Christmas clothing whose look follows its form. The **Spirit** form is pale and translucent, with hollow violet eyes, blackened fingertips, wisps of spiritual energy and deteriorating Christmas clothing. The looks of the other five forms are not yet designed; they are set before any artwork is made, and the artwork follows the powers, not the other way round.
+
+A change of form is visible: appearance and token change at once when the elf crosses into a new region, and a hero who watches can tell which district's power it now wears.
+
+## Stat block
+
+**Corrupted Elf.** Medium humanoid (elf), chaotic evil while corrupted.
+
+| STR | DEX | CON | INT | WIS | CHA |
+|---|---|---|---|---|---|
+| 10 (+0) | 14 (+2) | 12 (+1) | 10 (+0) | 10 (+0) | 12 (+1) |
+
+- **Armor Class** 12 + floor(L/5). **Hit points** 7 + 4L (level 1: 11, 2d8 + 2). **Initiative** +2.
+- **Speed** 30 ft.
+- **Saving throws** Dex PB+2, Wis PB (level 1: +4, +2). **Skills** Perception PB, Stealth PB+2 (level 1: +2, +4).
+- **Resistances** none at levels 1–4; from level 5 the current form's resistance (Spirit psychic, Air thunder, Fire fire, Earth force, Water cold). Convergence takes the resistance of its current influence.
+- **Senses** darkvision 60 ft., passive Perception 10 + PB (level 1: 12).
+- **Languages** Common, Elvish.
+- **Challenge** target 1/4 at level 1, pending validation; not calculated for any level.
+
+L = highest participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
+
+### Traits
+
+- **Fey Ancestry.** Advantage on saving throws against being charmed; magic cannot put it to sleep.
+- **Elemental Adaptation.** Takes the corrupted form of the region it is in. See Transformation below.
+- **Corrupted Awareness.** Keeps its awareness and memories when it changes form.
+- **Persistent Corruption.** A change of form preserves its combat state; it restores nothing.
+- **Keen Senses.** Proficient in Perception.
+
+### Actions
+
+- **Corrupted Strike.** Melee weapon attack, reach 5 ft., one creature; damage by the level table, in the damage type of the current form (the form's basic attack: Soul Claw, Wailing Slash, Ember Claw, Gilded Fist, Frost Claw or Convergent Strike).
+- **Multiattack (L5+).** Two Corrupted Strikes.
+- **Signature powers.** Each form has two to five by level, all spending corruption charges from one shared pool ([[Corrupted Elf - Powers]], [[Corrupted Elf - Corruption Rules]]).
+- **Spells (proposed).** Spell points shared across forms; the current form's list ([[Corrupted Elf - Corruption Rules]]).
+
+| L | Corrupted Strike damage | Attacks | Signature damage |
+|---|---|---|---|
+| 1–4 | 1d6 + 2 | 1 | 1d8 |
+| 5–10 | 1d8 + 2 | 2 | 2d8 |
+| 11–16 | 2d6 + 3 | 2 | 3d8 |
+| 17–20 | 2d8 + 4 | 2 | 4d8 |
+
+Level 1–20 table (HP, AC, attack, DC, spell points, charges): [[Corrupted Elf Scaling]]. The unlock pattern is the same for every form: level 1 basic attack and primary power; level 5 Multiattack, a second power and the form's resistance; level 9 an enhanced passive feature; level 13 an advanced power; level 17 a mastered feature.
+
+## The six forms
+
+| Form | Region | Virtue corrupted | Archetype | Basic attack | Role |
+|---|---|---|---|---|---|
+| Spirit — Despair | Archives of Eternal Winter | Hope | Wizard | Soul Claw, psychic | Fear and psychological disruption; the most advanced spellcaster |
+| Air — Sorrow | Hall of Silent Bells | Joy | Sorcerer | Wailing Slash, thunder | Displacement, sound and silence |
+| Fire — Wrath | House of the Hearth | Warmth | Battle Mage | Ember Claw, fire | Aggression and burning hazards; the highest direct damage |
+| Earth — Greed | Grand Workshop | Generosity | Fighter | Gilded Fist, bludgeoning | Restraint and possession; the strongest physical defense |
+| Water — Hatred | Starlit Reindeer Barn | Love | Druid | Frost Claw, cold | Slowing and terrain control; the strongest movement control |
+| Convergence | The center, around the [[Sanctum of the First Star]] | All five | Hybrid | Convergent Strike, by affinity | Adaptive; the most versatile, strongest in none |
+
+Districts: [[Archives of Eternal Winter]], [[Hall of Silent Bells]], [[House of the Hearth]], [[Grand Workshop]], [[Starlit Reindeer Barn]]. Bestiaries of the district creatures: [[Spirits Beyond the Veil]], [[The Beasts of the Howling Winds]], [[Children of the Eternal Flame]], [[Constructs of the Golden Kingdom]], [[Creatures of the Frozen Depths]]. The archetypes are monster archetypes, not player classes.
+
+## Transformation
+
+The elf is one creature; the village decides which form it wears. The DM marks a fixed boundary for each route on the map (see [[Corrupted Elf Encounters#Elemental boundaries]]); the default is just past the midpoint of a road, toward the district ahead.
+
+| Rule | Standard |
+|---|---|
+| Trigger | Entering a region with a different element |
+| Cost | No action, no saving throw, immediate |
+| Opportunity attacks | Normal movement rules apply; the change itself provokes nothing |
+| Forced movement | Can trigger a change |
+| Teleportation | The destination decides the form |
+| Repeated changes | Allowed, in or out of combat |
+| New powers | Available at once if unlocked and charges remain |
+| Entering the center | Becomes Convergence immediately and rolls a d6 for its first affinity |
+| Manual override | The DM may set the form |
+
+A fixed boundary on the map, not a different change point for each direction of travel, keeps the rule easy to run. Heroes can use movement and positioning (or forced movement) to decide which powers they face.
+
+### Combat state
+
+A transformation does not create a new monster, does not reset the encounter and must never heal the elf or reset its turn.
+
+**Kept through a change:** identity and scaling level; current and maximum HP and damage already taken; AC; initiative and turn order; conditions and active effects; concentration on a spell; spell points and corruption charges; actions, bonus action, reaction and movement already used; powers already used.
+
+**Changes with the form:** appearance and token; basic attack and elemental attacks; signature powers and passive features; spellcasting options; resistances; combat behavior.
+
+## Where it appears
+
+Not tied to a room: it patrols the roads between the districts. Its form follows geography; the regional threat follows the district it is nearest.
+
+| Region | Form | Primary threat |
+|---|---|---|
+| Library approaches | Spirit | Advanced spellcasters and magical disruption |
+| Bell Hall approaches | Air | Ranged attacks and displacement |
+| Hearth approaches | Fire | High offensive damage |
+| Workshop approaches | Earth | Physical combat and restraint |
+| Reindeer Barn approaches | Water | Movement restriction and terrain control |
+| Central convergence | Convergence | Unpredictable elemental adaptation |
+
+Circular and direct routes use the same regional influences. Where and how often it appears, and how many come: [[Corrupted Elf Encounters]], [[Elf Routes]]. For first-time parties the first encounters are capped at two elves until the party reaches level 3. It stays away from any protected sanctuary.
+
+## Tactics
+
+Priorities follow the form's role: Spirit isolates and frightens; Air pushes, silences and slips away; Fire presses damage and sets hazards; Earth grabs and restrains; Water slows and freezes; Convergence rolls and adapts. An elf picks targets from what it can see. A change of form never gives it a free turn, a heal or a restored power, so the cheapest way to beat a clever elf is to keep it moving into the form that suits the party.
+
+By level band: L1–4 one attack and one primary power; L5–10 two attacks and the second power; L11–16 stronger attacks and the advanced power; L17–20 the mastered feature. No hidden bonuses at any level.
+
+## Countermeasures
+
+Every form has an answer that needs no manuscript, relic or spell, in the style of the district creatures: Restore Hope (Spirit), Restore Joy (Air, DC 12 Charisma (Performance)), Extinguish Wrath (Fire), Break the Chains (Earth, DC 12 Strength (Athletics)) and Rekindle Compassion (Water, DC 12 Strength (Athletics) or Wisdom (Medicine)). Details in [[Corrupted Elf - Powers]].
+
+## Bestiary knowledge
+
+[[The Five Faces of Corruption]] explains who the elves were, the five manifestations, why they change as they cross the village, their connection to the pentacle, their weaknesses and the central Convergence form. DM notes and the discovery table: [[The Five Faces of Corruption - DM Reference]]. No numbers are revealed to players.
+
+## Defeat, rewards and persistence
+
+Defeated patrols stay defeated: they do not respawn when the heroes use the road again, so clearing a route is meaningful. A group the heroes have already met keeps its state (current HP, spent charges, spell points and powers) if the heroes retreat and meet the same group later. Rewards and what, if anything, an elf drops are not yet set; advancement follows the campaign-wide rules.
+
+## Tracking per elf
+
+Encounter, locked L, current form and region, current and maximum HP, position, initiative, corruption charges left, spell points left, concentration, reaction used, conditions, current Convergence influence, and status (active, retreated, bypassed, defeated).
+
+## Validation record
+
+Proposed design, not validated.
+
+| Field | Result |
+|---|---|
+| Identity | Medium humanoid (elf), chaotic evil while corrupted |
+| Scaling | HP 7 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows in [[Corrupted Elf Scaling]] follow the formulas |
+| Forms | Six, one creature; state preserved across changes |
+| Powers | Listed per form with unlock levels and countermeasures ([[Corrupted Elf - Powers]]) |
+| Spellcasting | Proposed; spell verification and damage caps pending |
+| CR | Not calculated (target 1/4 at level 1) |
+| Combat testing | Not done |
+| Art, card, token | Not made (artwork on hold) |

@@ -68,6 +68,16 @@ Virtue Love, corruption Hatred. Bestiary: [[Creatures of the Frozen Depths]].
 | ![[Morvanna.png\|120]] | ![[Morvanna - Token.png\|60]] | [[Morvanna]] | [[Morvanna - Powers\|Powers]] | [[Morvanna - Stat Block\|Stat block]] | Perceived final boss | Calculated | None |
 | ![[Cursed Santa.png\|120]] | ![[Cursed Santa - Token.png\|60]] | [[The Forsaken Claus]] | [[The Forsaken Claus - Powers\|Powers]] | [[The Forsaken Claus - Stat Block\|Stat block]] | True final boss | Calculated | None |
 
+## Roaming — the village roads
+
+One creature with six elemental forms, met on the roads between the districts rather than in a room. Proposed design (owner-approved planning recommendation 2026-12-15); not part of the 22 profiles above, not CR-calculated, no card or token yet (artwork is on hold).
+
+| Monster | Powers | Stat block | Scaling | Encounters | Role | CR | Bestiary |
+|---|---|---|---|---|---|---|---|
+| [[Corrupted Elf]] | [[Corrupted Elf - Powers\|Powers]] | [[Corrupted Elf#Stat block\|In note]] | [[Corrupted Elf Scaling]] | [[Corrupted Elf Encounters]] | Roaming regular: six forms (Spirit, Air, Fire, Earth, Water, Convergence) that change by region; the form keeps HP, initiative and conditions | Target 1/4 at level 1, not calculated | [[The Five Faces of Corruption]] (proposed) |
+
+Spells and charges: [[Corrupted Elf - Corruption Rules]]. Routes: [[Elf Routes]].
+
 ## District guardians and bosses: titles
 
 Established, owner-approved 2026-12-10.
@@ -92,4 +102,4 @@ The original group design sheets the individual cards were cut from. Each is kep
 
 ![[Boss comparison.png|200]]
 
-Scaling baselines: [[Spirit Creature Scaling]], [[Air Creature Scaling]], [[Fire Creature Scaling]], [[Earth Creature Scaling]], [[Water Creature Scaling]]. Primordial ancestry: [[Before the First Christmas]], Chapter III.
+Scaling baselines: [[Spirit Creature Scaling]], [[Air Creature Scaling]], [[Fire Creature Scaling]], [[Earth Creature Scaling]], [[Water Creature Scaling]], [[Corrupted Elf Scaling]]. Primordial ancestry: [[Before the First Christmas]], Chapter III.

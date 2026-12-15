@@ -90,6 +90,8 @@ The roster has fifteen regular creature types, five district guardians and two p
 
 **Boss levels.** Every guardian and boss has level 1 statistics for scaling completeness, custom campaigns and stress testing, but they aren't introductory encounters: meet the first guardian at level 2 or higher, Morvanna at 5 or higher and the Forsaken Claus at 6 or higher, as every preset does. Award the first milestone before the first guardian even when the heroes avoid every regular fight.
 
+**Roaming Corrupted Elves (proposed).** The roads between districts are patrolled by the [[Corrupted Elf]], one creature in six forms that changes with the region. Roll the route dice when the party enters a new road segment ([[Corrupted Elf Encounters]]), cap first encounters at two elves until level 3, set each elf's form from where it stands and keep its state across changes and retreats. Defeated patrols stay defeated. Road notes: [[Elf Routes]]. Not CR-calculated or playtested.
+
 Before combat, establish positions, visible threats and any telegraphed hazards. Roll initiative; resolve each turn using ordinary movement, action, applicable bonus action and reaction rules. Track damage, HP, conditions, concentration, limited uses and environmental changes. Use an approved stat block, not an improvised claim that a scaling tier equals Challenge Rating. Do not import Halloween's full-HP D4 encounter system. Resolve uncertain countermeasures fairly and permit meaningful noncombat solutions where supported. Preserve Astravex's proposed brazier interaction when finalizing his encounter.
 
 ## 09 — Characters, NPCs and Roleplaying
@@ -135,10 +137,10 @@ Before a scene: confirm location, accessible information, hazards, creature stat
 | Need | Reference |
 |---|---|
 | Opening and chapters | [[Chapter I - The Last Christmas Wish]], [[Campaign Chapters]] |
-| Village and maps | [[Village Layout]], [[Village and Battle Maps]] |
+| Village and maps | [[Village Layout]], [[Village and Battle Maps]], [[Elf Routes]] |
 | Research and learning | [[Research Mechanics]], [[Ancient Knowledge Progression]], [[Knowledge Progression Record]] |
 | Reward rules | [[Knowledge Rewards and Balancing]], [[Universal Knowledge Spellcasting]], [[Manuscript Mastery]] |
-| Encounters | [[Monster index]], [[Elemental Monster Powers]] |
+| Encounters | [[Monster index]], [[Elemental Monster Powers]], [[Corrupted Elf Encounters]] |
 | Relics | [[Relic Knowledge and Mastery]], [[The Five Sacred Relics]] |
 | Finale | [[The Rite of Five Realms]], [[Hidden Truths]], [[The Forsaken Claus - Stat Block]] |
 | Readiness | [[Development Tracker]] |
