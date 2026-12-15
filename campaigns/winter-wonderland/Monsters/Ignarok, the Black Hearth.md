@@ -1,6 +1,6 @@
 ---
 aliases: [Ignarok]
-id: ignarok-the-black-hearth
+id: MON-12
 type: monster
 element: fire
 role: guardian

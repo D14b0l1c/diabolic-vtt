@@ -1,5 +1,5 @@
 ---
-id: ember-imp
+id: MON-09
 type: monster
 element: fire
 role: regular

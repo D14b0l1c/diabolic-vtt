@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-id: the-forsaken-claus
+id: MON-21
 type: monster
 role: final-boss
 status: established (owner-approved 2026-12-10)

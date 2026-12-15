@@ -1,5 +1,5 @@
 ---
-id: fallen-star-sentinel
+id: MON-02
 type: monster
 element: spirit
 role: regular

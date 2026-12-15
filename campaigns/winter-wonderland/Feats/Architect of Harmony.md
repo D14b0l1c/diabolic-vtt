@@ -18,7 +18,7 @@ Reward type: knowledge — cantrip, spellcasting, ability score improvement and 
 | IV — Practiced | Identify or model a runic pathway, elemental foundation or structural enchantment. | **Read the Runes:** learn *Detect Magic* (level 1, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; no ritual casting). |
 | V — Mastered | Explain the outer circle, inner star and central convergence and demonstrate a safe repair or model, then 30 minutes of reflection. | Architect of Harmony feat; benefits below |
 
-*Mending* can mend a physical break in a magic item or construct but never restores lost magic, leystone enchantments, celestial braziers, a Sacred Relic or the pentacle binding. *Detect Magic* shows auras and schools only; it does not explain an enchantment's purpose, countermeasure or link to the binding.
+*Mending* can mend a physical break in a magic item or construct but never restores lost magic, leystone enchantments, celestial braziers, a Sacred Relic or the binding on the village. *Detect Magic* shows auras and schools only; it does not explain an enchantment's purpose, countermeasure or link to the binding.
 
 ## Feat benefits
 
@@ -37,6 +37,6 @@ While prepared, you have advantage on noncombat checks to diagnose damaged magic
 
 Eligible interactions (where the encounter allows): redirecting an unstable elemental mechanism, purifying a celestial brazier, adjusting enchanted architecture, disrupting a magical environmental hazard, repairing a magical conduit, stabilizing a ritual mechanism, or an eligible leystone restoration check. Example: at level 5, purifying a [[Celestial Vault]] brazier (normally an action and a DC 12 check) becomes a bonus action with +1d6; a failure leaves the vault's guaranteed second action available, and you keep your action.
 
-Limits: only interactions that normally take one action and an eligible check; never extended, multi-round or ritual tasks, or a guaranteed no-check interaction; it creates no countermeasure where none exists, cannot cast a spell or activate a Sacred Relic, grants no automatic or extra success, reveals no hidden mechanism, ignores no access requirement, and never by itself restores a leystone, severs the pentacle binding or completes the final reversal. Bonus dice from two uses never apply to one check.
+Limits: only interactions that normally take one action and an eligible check; never extended, multi-round or ritual tasks, or a guaranteed no-check interaction; it creates no countermeasure where none exists, cannot cast a spell or activate a Sacred Relic, grants no automatic or extra success, reveals no hidden mechanism, ignores no access requirement, and never by itself restores a leystone, severs the binding on the village or completes the final reversal. Bonus dice from two uses never apply to one check.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved planning recommendation 2026-12-12); not yet playtested.

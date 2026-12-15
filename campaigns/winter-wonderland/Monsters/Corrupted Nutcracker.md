@@ -1,5 +1,5 @@
 ---
-id: corrupted-nutcracker
+id: MON-14
 type: monster
 element: earth
 role: regular

@@ -1,5 +1,5 @@
 ---
-id: ice-revenant
+id: MON-19
 type: monster
 element: water
 role: regular

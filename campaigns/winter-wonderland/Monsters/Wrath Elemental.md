@@ -1,5 +1,5 @@
 ---
-id: wrath-elemental
+id: MON-11
 type: monster
 element: fire
 role: regular

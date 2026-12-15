@@ -1,6 +1,6 @@
 ---
 aliases: [Gildrath]
-id: gildrath-the-hoarder
+id: MON-16
 type: monster
 element: earth
 role: guardian

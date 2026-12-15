@@ -1,5 +1,5 @@
 ---
-id: hollow-spirit
+id: MON-01
 type: monster
 element: spirit
 role: regular

@@ -1,5 +1,5 @@
 ---
-id: frostwind-specter
+id: MON-06
 type: monster
 element: air
 role: regular

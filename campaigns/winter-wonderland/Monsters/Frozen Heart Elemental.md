@@ -1,5 +1,5 @@
 ---
-id: frozen-heart-elemental
+id: MON-18
 type: monster
 element: water
 role: regular
