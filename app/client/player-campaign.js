@@ -10,9 +10,9 @@ const PlayerCampaign = (() => {
     const r = Number(c.round) || 0, n = Number(c.essenceCount) || 0, clues = Array.isArray(c.revealedClues) ? c.revealedClues : [];
     box.hidden = false;
     box.innerHTML = `<h3>Campaign</h3>
-      <div class="pc-line">🕰 <b data-f="clock"></b> · <span data-f="round"></span></div>
-      <div class="pc-line">Essences bottled: <b data-f="ess"></b></div>
-      <div class="pc-line">Clues found: <span data-f="none"></span></div><ol class="pc-clues"></ol>`;
+      <div class="pc-line" data-feature="campaignClock">🕰 <b data-f="clock"></b> · <span data-f="round"></span></div>
+      <div class="pc-line" data-feature="essence">Essences bottled: <b data-f="ess"></b></div>
+      <div class="pc-line" data-feature="essence">Clues found: <span data-f="none"></span></div><ol class="pc-clues" data-feature="essence"></ol>`;
     box.querySelector('[data-f="clock"]').textContent = Expedition.clockTime(c); // after the toll, the dawn countdown's time
     box.querySelector('[data-f="round"]').textContent = Expedition.roundLabel(r);
     box.querySelector('[data-f="ess"]').textContent = `${n}/5`;
@@ -22,8 +22,10 @@ const PlayerCampaign = (() => {
     // the campaign ledger for this player's own heroes (candy, bottles carried, absorbed powers) and how the night stands
     const short = t => String(t).replace(/^Essence of /, "");
     const line = text => { const d = document.createElement("div"); d.className = "pc-line"; d.textContent = text; box.appendChild(d); };
+    // (not in a campaign whose campaign.json switches both the candy and the Essences off: it has neither to count)
+    const ledger = typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "tricksOrTreats") || CampaignFeatures.on(catalog, "essence");
     for (const [id, h] of Object.entries(c.heroes || {})) {
-      const sh = (state.sheets || []).find(s => s.id === id); if (!sh || !h) continue;
+      const sh = (state.sheets || []).find(s => s.id === id); if (!sh || !h || !ledger) continue;
       const t = Object.entries(h.treats || {}).filter(([, v]) => v).map(([k, v]) => `${v > 0 ? "+" : ""}${v} ${k === "speed" ? "ft speed" : k === "attack" ? "to attack" : k === "crit" ? "crit range" : k.toUpperCase()}`).join(", ");
       line(`${sh.name}${h.fallen ? " (dead)" : ""}: ${Number(h.candy) || 0} ${Number(h.candy) === 1 ? "Treat" : "Treats"} eaten${t ? " (" + t + ")" : ""}` + ((h.bottles || []).length ? ` · carries ${h.bottles.map(short).join(", ")}` : "") + ((h.absorbed || []).length ? ` · absorbed ${h.absorbed.map(short).join(", ")}` : ""));
     }
@@ -36,6 +38,12 @@ const PlayerCampaign = (() => {
     if (f) line({ summoned: "🔔 Midnight: the Fifth Toll has rung.", victory: "🌅 Dawn: the shadow is broken.", midnight: "🕛 Midnight: the altar stayed empty.", defeat: "🕯 The last light has faded.", dawn: "🌄 6:00 AM: dawn broke with the villain still standing. The souls of the mansion stay trapped." }[f.stage] || "");
     if (f && f.stage === "summoned" && f.dawn) line(dawnLine(f.dawn));
     collections(box, c);
+    // a campaign's campaign.json can switch the clock and the Essences off (client/campaign-features.js): those lines are hidden,
+    // and the block with them when nothing else is left in it
+    if (typeof CampaignFeatures === "object") {
+      CampaignFeatures.apply(box, catalog);
+      box.hidden = ![...box.children].some(el => el.tagName !== "H3" && !el.hidden);
+    }
   }
   // A hero's held candy, with what the player may do with it: crush a Trick or eat a Treat (a bonus action in a fight, free
   // outside one), hand it to another hero within 5 ft, or feed Candy of Restoration to a hero at 0 hit points within 5 ft.

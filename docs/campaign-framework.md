@@ -12,9 +12,12 @@ Example for a future custom campaign:
 
 The server reads campaign.json from the root of the running game's campaign pack (CONTENT_DIR for the root game, the game's pinned copy otherwise) when it starts and whenever it changes game, and sends its `features` to every screen with the catalog. The screens hide what is switched off (client/campaign-features.js):
 
-- `campaignClock`: the clock box in the DM's campaign tracker and the clock after the room's name.
-- `devilsDie`: the tracker's "Roll the Devil's Die" and "Send them in" steps, and the monster card's "Build from the Devil's Die" button (the encounter is built by hand instead).
-- `essence`: the tracker's Essences count and the list of bottled Essences.
+- `campaignClock`: the clock box in the DM's campaign tracker and the clock after the room's name; on a player's screen the clock line of the Campaign block and the expedition round above the hero's group.
+- `devilsDie`: the tracker's "Roll the Devil's Die" and "Send them in" steps, and the monster card's "Build from the Devil's Die" button (the encounter is built by hand instead); the wording that tells the DM to roll it or a player to wait for it (groups are sent in by hand).
+- `essence`: the tracker's Essences count, the list of bottled Essences and the Clues list; on a player's screen the Essences and Clues lines of the Campaign block.
+- `tricksOrTreats`: the "candy modifiers" wording of Monster combat. With `tricksOrTreats` and `essence` both off, a player's Campaign block has no Treats count per hero.
+
+A player's Campaign block with nothing left to show is hidden whole. "Reset the campaign" names only the parts the campaign has.
 
 Only the screens change: the server still accepts every action. A pack without campaign.json (the Halloween pack) sends no switches and everything shows as before; a campaign.json that cannot be read is reported once in the server log and treated the same way.
 

@@ -8,6 +8,8 @@ function renderStory() {
   migrateTeams();
   renderDMDiceGuide();
   renderTracker();
+  // parts outside the tracker that a campaign's switches hide: the Devil's Die hint of "Groups and lairs", the candy wording
+  if (typeof CampaignFeatures === "object") for (const id of ["#lairGroups", "#monsterCombat"]) CampaignFeatures.apply($(id), catalog);
   if (storyMap !== viewMap()) { storyMap = viewMap(); drawRoomNotes(); }
   else markProgress();
   if (typeof CounterplayPanel === "object") CounterplayPanel.render($("#counterplay"), (state.counterplay || {})[storyMap], storyMap);
@@ -20,6 +22,12 @@ function renderStory() {
 }
 
 // ---------- campaign tracker ----------
+// What "Reset the campaign" says it clears: only the parts this campaign has (campaign.json switches, client/campaign-features.js).
+function resetHint() {
+  const on = name => typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, name);
+  return (on("campaignClock") ? "Puts the clock back to 7:00 PM and clears " : "Clears ")
+    + [on("devilsDie") && "the Devil's Die", on("essence") && "Essences", "trust", on("essence") && "clues", "repeat visits", "ticked story steps", "fights", "monsters and the chat."].filter(Boolean).join(", ");
+}
 // A clue unlocks at each new highest count of unique bottled Essences and stays unlocked when an Essence is later sacrificed:
 // the server keeps the highest count reached (campaign.essenceHigh).
 function cluesUnlocked(c) { return Math.min(5, Math.max(Number(c && c.essenceHigh) || 0, ((c && c.essences) || []).length)); }
@@ -49,11 +57,11 @@ async function renderTracker() {
       <div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
       ${typeof CampaignLedgerPanel === "object" ? `<div data-feature="essence">${CampaignLedgerPanel.html(c, state, { types: essences, open: openKeys, powerNote, tier: typeof Scaling === "object" ? Scaling.tier(Number(c.finale && c.finale.level) || 1) : 1 })}</div>` : ""}
       <div>Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)" ${c.finale && c.finale.types ? `disabled title="Frozen at the summoning"` : ""}> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
-      <details data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
+      <details data-feature="essence" data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
         ${(clueRows || []).map((row, i) => `<label class="clue ${i < open ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
       <details data-k="trk-reset" ${openKeys.has("trk-reset") ? "open" : ""}><summary>Start the campaign over</summary>
-        <p class="hint">Puts the clock back to 7:00 PM and clears the Devil's Die, Essences, trust, clues, repeat visits, ticked story steps, fights, monsters and the chat.</p>
+        <p class="hint">${resetHint()}</p>
         <label><input type="radio" name="resetHeroes" value="keep" checked> Keep the heroes (healed, back in the first room, levels unchanged)</label><br>
         <label><input type="radio" name="resetHeroes" value="delete"> Delete the heroes and their companions too (NPC and monster sheets you built are kept)</label><br>
         <button class="mini danger" data-a="campReset">Reset the campaign</button></details>

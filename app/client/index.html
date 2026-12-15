@@ -65,7 +65,7 @@
 <div id="lairGroupTabs" role="group" aria-label="Groups: click one to open its lair"></div>
 <p id="lairGroupContext" class="hint"></p>
 <details id="lairGroupCreate"><summary><b>Send a group in by hand (door chosen at the table)</b></summary>
-<p class="hint">Normally use the Expedition box below.</p>
+<p class="hint" data-feature="devilsDie">Normally use the Expedition box below.</p>
 <p class="hint">Tick the characters who go together (one player can run more than one), pick their lair, then create the group. They are sent into that lair and its monsters are placed hidden. Afterwards click the group above to open its lair.</p>
 <div id="lairGroupMembers"></div>
 <label>Lair <select id="lairGroupMap"></select></label>
@@ -122,7 +122,7 @@
 <p id="mcACHint" class="hint"></p>
 <label>Attack adjustment <input id="mcAdj" type="number" min="-99" max="99" value="0"></label>
 <label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
-<p class="hint">Confirm eligibility, range, action economy, candy modifiers and critical rules. Baseline damage only; use the profile for special attacks.</p>
+<p class="hint">Confirm eligibility, range, action economy, <span data-feature="tricksOrTreats">candy modifiers </span>and critical rules. Baseline damage only; use the profile for special attacks.</p>
 <button id="mcRoll" class="mini">Roll baseline attack</button>
 <details><summary>Level-gated abilities</summary><div id="mcAbilities"></div></details>
 <details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>

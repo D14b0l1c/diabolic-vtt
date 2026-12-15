@@ -151,6 +151,22 @@ function contentPath(p) {
   return out.length ? out.join("/") : null;
 }
 const stem = name => name.replace(/\.[^.]*$/, "");
+// The pictures a campaign keeps for the DM: content/dm-only-pictures.json, { "version": 1, "paths": [...] }, each path a picture
+// or, ending in "/", a folder inside the campaign pack. dmOnlyPictures reads the parsed file into the lower-case list
+// contentNeed takes; anything it cannot read as that gives an empty list. At most 500 paths.
+function dmOnlyPictures(file) {
+  if (!file || typeof file !== "object" || file.version !== 1 || !Array.isArray(file.paths)) return [];
+  const out = [];
+  for (const raw of file.paths.slice(0, 500)) {
+    if (typeof raw !== "string" || !raw.trim() || raw.length > 300) continue;
+    const rel = contentPath("/content/" + raw.split("/").map(encodeURIComponent).join("/"));
+    if (rel) out.push(/\/\s*$/.test(raw) ? rel + "/" : rel);
+  }
+  return out;
+}
+function dmOnlyPicture(rel, list) {
+  return !!rel && Array.isArray(list) && list.some(e => typeof e === "string" && (e.endsWith("/") ? rel.startsWith(e) : rel === e));
+}
 // rel: contentPath's answer. { kind, key }: key is what the facts are looked up by (the type, the room's path, the creature).
 function contentKind(rel) {
   if (!rel) return { kind: "dm" };
@@ -165,8 +181,11 @@ function contentKind(rel) {
 }
 // facts: what the game has revealed, all in lower case: { awarded: Set of Essence types, rooms: Set of room map paths
 // (contentPath of the map's address), creatures: Set of creature names }. Missing facts reveal nothing.
+// A campaign may also keep other pictures for the DM (dmOnlyPictures below): facts.dmOnly is its list and facts.shown the Set of
+// picture paths on tokens the players are shown, which are theirs to load. Without a list every other picture is everybody's.
 function contentNeed(p, facts = {}) {
-  const { kind, key } = contentKind(contentPath(p)), has = set => !!set && typeof set.has === "function" && set.has(key);
+  const rel = contentPath(p), { kind, key } = contentKind(rel), has = set => !!set && typeof set.has === "function" && set.has(key);
+  if (kind === "picture" && dmOnlyPicture(rel, facts.dmOnly) && !(facts.shown && typeof facts.shown.has === "function" && facts.shown.has(rel))) return "dm";
   if (kind === "guide" || kind === "picture") return "player";
   if (kind === "essence") return has(facts.awarded) ? "player" : "dm";
   if (kind === "room") return has(facts.rooms) ? "player" : "dm";
@@ -194,4 +213,4 @@ function mode(value) {
   return m;
 }
 
-module.exports = { MODES, NEEDS, ROUTES, requirement, routePath, decide, check, controlsSheet, matrix, mode, contentPath, contentKind, contentNeed, contentAccess };
+module.exports = { MODES, NEEDS, ROUTES, requirement, routePath, decide, check, controlsSheet, matrix, mode, contentPath, contentKind, contentNeed, contentAccess, dmOnlyPictures };

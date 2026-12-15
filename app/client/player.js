@@ -103,7 +103,9 @@ function renderMyHero() {
   const own = HeroCues.owned(sheets, me.name), strip = own.length > 1 ? `<div class="mh-strip"><b>My heroes</b>${own.map(x =>
     `<button data-pick="${esc(x.id)}" class="${x.id === s.id ? "on" : ""}" title="${x.id === s.id ? "You are playing this hero" : "Switch to " + esc(x.name)}"><span>${esc(x.name)}${x.id === s.id ? " (playing)" : ""}${turnMark(x)}</span><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small>${grp(x)}</button>`).join("")}</div>` : "";
   // which group this hero is in and where it is going: "Group 2 with Hero C → Door 9: Haunted Doll House"
-  const line = Expedition.groupLine(state, s.id), group = line ? `<div class="mh-group"><b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b><span>${esc(line)}</span></div>` : "";
+  // (a campaign whose campaign.json switches the clock or the Devil's Die off is shown neither the round nor the wait for the die)
+  const featureOn = name => typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, name);
+  const line = Expedition.groupLine(state, s.id, { die: featureOn("devilsDie") }), group = line ? `<div class="mh-group">${featureOn("campaignClock") ? `<b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b>` : ""}<span>${esc(line)}</span></div>` : "";
   const need = HeroCues.initNeed(state, s), myTurn = up.has(s.id);
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
   box.innerHTML = `${strip}${group}
