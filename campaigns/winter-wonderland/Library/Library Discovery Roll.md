@@ -137,4 +137,4 @@ Established (owner-approved 2026-12-10); one shared system for all five restrict
 
 ## Outside the table
 
-[[The Five Faces of Corruption]] is provisional manuscript 31. It is not one of the thirty, has no result on this table and cannot be rolled: [[Eldrivar]] gives it to the party after their first corrupted-elf encounter, a guaranteed award with no roll. Provisional recommendation (2026-12-15), to be confirmed in the design review.
+[[The Five Faces of Corruption]] is manuscript 31. It is not one of the thirty, has no result on this table and cannot be rolled: it is [[Eldrivar]]'s guaranteed gift after the party's first actual elf encounter, with no roll. Confirmed in the design review (2026-12-15).

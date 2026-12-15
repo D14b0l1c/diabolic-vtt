@@ -17,6 +17,8 @@ Barn concept: ![[Starlit Reindeer Barn.png|400]] (angled concept; a top-down bar
 
 Planned top-down battle maps for the roads where the [[Corrupted Elf]] roams ([[Elf Routes]]). None exists yet: no files are made or referenced, and artwork is on hold. Every map follows [[VTT Map Standard]]; each carries its elemental boundary as Map Builder configuration, not painted on the map.
 
+Listed in the order of making.
+
 | Map | Status |
 |---|---|
 | Outer route: Archives to Hall of Silent Bells | To make |
@@ -29,9 +31,11 @@ Planned top-down battle maps for the roads where the [[Corrupted Elf]] roams ([[
 | Inner star route: Hall of Silent Bells to Grand Workshop | To make |
 | Inner star route: Hall of Silent Bells to Starlit Reindeer Barn | To make |
 | Inner star route: House of the Hearth to Starlit Reindeer Barn | To make |
-| Central region (one map; its access routes are markers on the route maps) | To make |
+| Central Convergence region (one map, made last; its access points are marked on the route maps) | To make |
 | Elemental boundary configuration for every route | To configure |
 
-Eleven route maps in all: five outer circular, five inner star and one for the central region. Access routes are shown as markers on the route maps, with no extra access maps. This supersedes the older 13-map checklist figure (6 + 7). Provisional recommendation (2026-12-15), to be confirmed in the design review.
+Eleven route maps in all: five outer circular, five inner star and one for the central region. Access routes are shown as markers on the route maps, with no extra access maps. This supersedes the older 13-map checklist figure (6 + 7). Confirmed in the design review (2026-12-15).
 
-Route descriptions: [[Outer Circular Route]], [[Inner Star Routes]]. Encounter placement and boundaries: [[Corrupted Elf Encounters]]. The five district pairs are kept from the [[VTT Map Standard]] compass (provisional recommendation (2026-12-15), to be confirmed in the design review); the geometry is to be checked against the labelled village overview when the route maps are made.
+Order of making (confirmed in the design review (2026-12-15)): the eleven route maps are appended after the original approved map queue ([[VTT Map Standard]] section 5: Sanctum, village, Archives navigation and the nine Library rooms, Bells, Hearth, Workshop, Barn, Underground Passage, the three Crown maps), in this order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated.
+
+Route descriptions: [[Outer Circular Route]], [[Inner Star Routes]]. Encounter placement and boundaries: [[Corrupted Elf Encounters]]. The five district pairs are kept from the [[VTT Map Standard]] compass (confirmed in the design review (2026-12-15)); the joins are verified against the labelled village overview before the route maps are generated.

@@ -1,6 +1,6 @@
 ---
 visibility: dm-only
-status: provisional (text from an owner-approved planning recommendation 2026-12-15; manuscript details are a provisional recommendation (2026-12-15), to be confirmed in the design review)
+status: proposed (text from an owner-approved planning recommendation 2026-12-15; manuscript details confirmed in the design review (2026-12-15))
 type: manuscript-reference
 ---
 # The Five Faces of Corruption - DM Reference
@@ -13,7 +13,7 @@ The book is the bestiary of the roaming [[Corrupted Elf]]: who the elves were, t
 
 ## Discoverable knowledge
 
-The following is what a reader can learn and where each fact is grounded. Recognition of an elf's form and of its countermeasure uses DC 12 (provisional recommendation (2026-12-15), to be confirmed in the design review); other checks follow the research system, and no figure beyond that is assumed here.
+The following is what a reader can learn and where each fact is grounded. Recognition of an elf's form and of its countermeasure uses DC 12 (confirmed in the design review (2026-12-15)); other checks follow the research system, and no figure beyond that is assumed here.
 
 | Knowledge | Grounded in |
 |---|---|
@@ -39,9 +39,9 @@ The following is what a reader can learn and where each fact is grounded. Recogn
 
 Knowledge never executes a countermeasure automatically; it still costs the action.
 
-## Manuscript record (provisional)
+## Manuscript record
 
-Provisional recommendation (2026-12-15), to be confirmed in the design review.
+Confirmed in the design review (2026-12-15).
 
 | Field | Value |
 |---|---|
@@ -49,12 +49,13 @@ Provisional recommendation (2026-12-15), to be confirmed in the design review.
 | Shelf | Bestiaries (Bestiary Chambers) |
 | Author | [[Eldrivar]] |
 | Rarity | Common, the same as the other bestiary manuscripts |
-| How the party gets it | [[Eldrivar]] gives it to the party after their first corrupted-elf encounter: a guaranteed award, no roll |
+| How the party gets it | [[Eldrivar]]'s guaranteed gift after the first actual elf encounter, outside the 30-book discovery roll |
 | Discovery and recognition | DC 12 |
-| Reading reward | Advantage on the DC 12 recognition checks against elf forms, and knowledge of the five countermeasures |
+| Reading reward | The five countermeasures, plus advantage on the DC 12 form recognition checks |
+| Stage rewards | None: no extra stage rewards |
 
 The reading reward gives knowledge, not numbers: it reveals no hit points, AC, DCs or resource counts. The countermeasures still cost their normal action.
 
 ## Open items
 
-Stage rewards (if any) and the research checks other than the DC 12 recognition are not set ([[Development Tracker]]).
+The research procedure for manuscript 31, beyond the DC 12 recognition, is still to be settled with the Corrupted Elf rules ([[Development Tracker]]). Stage rewards are settled: there are none.

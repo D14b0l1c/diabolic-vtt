@@ -3,7 +3,7 @@ type: monster
 ---
 # Corrupted Elf
 
-Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions marked provisional; no card, token or artwork yet, and no Challenge Rating has been calculated.
+Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions confirmed in the design review (2026-12-15); no card, token or artwork yet, and no Challenge Rating has been calculated.
 
 ## Backstory
 
@@ -13,7 +13,7 @@ Corruption, not a curse: the elf's own virtue was turned into its dark counterpa
 
 ## Appearance
 
-A Medium elf in the tattered remains of Christmas clothing whose look follows its form. The **Spirit** form is pale and translucent, with hollow violet eyes, blackened fingertips, wisps of spiritual energy and deteriorating Christmas clothing. The looks of the other five forms are written below as text (provisional recommendation (2026-12-15), to be confirmed in the design review); artwork stays on hold, and any artwork follows the powers, not the other way round.
+A Medium elf in the tattered remains of Christmas clothing whose look follows its form. The **Spirit** form is pale and translucent, with hollow violet eyes, blackened fingertips, wisps of spiritual energy and deteriorating Christmas clothing. The looks of the other five forms are written below as text (confirmed in the design review (2026-12-15)); artwork stays on hold, and any artwork follows the powers, not the other way round.
 
 - **Air (Sorrow), the Bell Hall.** Skin with a cold silver-blue sheen, small bells and chimes sewn into the clothing that never ring, hair and torn cloth stirring in a wind that is not there, and a mouth open in a soundless wail.
 - **Fire (Wrath), the Hearth.** Ember-orange light glowing through cracks in the skin, clothing singed and smoking at the hems, hands that glow like coals and leave scorch marks, and a flush of heat around the elf.
@@ -131,15 +131,15 @@ Every form has an answer that needs no manuscript, relic or spell, in the style 
 
 ## Bestiary knowledge
 
-[[The Five Faces of Corruption]] explains who the elves were, the five manifestations, why they change as they cross the village, their connection to the pentacle, their weaknesses and the central Convergence form. It is provisional manuscript 31, outside the 30-book shelf and not on the discovery roll: Eldrivar gives it to the party after their first corrupted-elf encounter. DM notes and the discovery table: [[The Five Faces of Corruption - DM Reference]]. No numbers are revealed to players.
+[[The Five Faces of Corruption]] explains who the elves were, the five manifestations, why they change as they cross the village, their connection to the pentacle, their weaknesses and the central Convergence form. It is manuscript 31, outside the 30-book shelf and outside the discovery roll: it is Eldrivar's guaranteed gift after the first actual elf encounter. Reading it gives the five countermeasures and advantage on the DC 12 form recognition, with no extra stage rewards (confirmed in the design review (2026-12-15)). DM notes and the discovery table: [[The Five Faces of Corruption - DM Reference]]. No numbers are revealed to players.
 
 ## Defeat, rewards and persistence
 
-Defeated patrols stay defeated: they do not respawn when the heroes use the road again, so clearing a route is meaningful. A group the heroes have already met keeps its state (current HP, spent charges, spell points and powers) if the heroes retreat and meet the same group later. Corrupted Elves drop no items and give no per-kill XP: the campaign advances by milestones (provisional recommendation (2026-12-15), to be confirmed in the design review).
+Defeated patrols stay defeated: they do not respawn when the heroes use the road again, so clearing a route is meaningful. A group the heroes have already met keeps its state (current HP, spent charges, spell points and powers) if the heroes retreat and meet the same group later. Corrupted Elves drop no items and give no per-kill XP: the campaign advances by milestones (confirmed in the design review (2026-12-15)).
 
 ## Challenge Rating
 
-Not calculated. The Consistency Audit method (defensive and offensive CR averaged, M819–M829 and M851) needs a legal three-round damage routine, and the elf's best routine depends on numbers that are not set: the spell save DC and spell attack bonus (the shared ability scores give Intelligence, Wisdom and Charisma modifiers of +0 or +1, unlike the signature DC), the damage caps for Fireball, Lightning Bolt and the other destructive spells, and which spell each form casts in which round. Choosing them here would be inventing numbers. The target 1/4 at level 1 therefore stays as the target, and no level 5, 10, 15 or 20 value is given. Status: target only, not calculated; the calculation waits for the spell numbers and the design review (provisional recommendation (2026-12-15), to be confirmed in the design review).
+Not calculated. The Consistency Audit method (defensive and offensive CR averaged, M819–M829 and M851) needs a legal three-round damage routine, and the elf's best routine depends on numbers that are not set: the spell save DC and spell attack bonus (the shared ability scores give Intelligence, Wisdom and Charisma modifiers of +0 or +1, unlike the signature DC), the damage caps for Fireball, Lightning Bolt and the other destructive spells, and which spell each form casts in which round. Choosing them here would be inventing numbers. The target 1/4 at level 1 therefore stays as the target, and no level 5, 10, 15 or 20 value is given. Status: target only, not calculated; the 1/4 at level 1 stays a target until it is calculated (confirmed in the design review (2026-12-15)), and the calculation waits for the spell numbers.
 
 ## Tracking per elf
 
@@ -158,6 +158,6 @@ Proposed design, not validated.
 | Spellcasting | Proposed; spell verification and damage caps pending |
 | CR | Not calculated: target 1/4 at level 1; method blocked by unset spell numbers (see Challenge Rating) |
 | Combat testing | Not done |
-| Looks of the five other forms | Written as text, provisional; no art |
-| Rewards | None (no drops, milestone advancement), provisional |
+| Looks of the five other forms | Written as text, confirmed in the design review (2026-12-15); no art |
+| Rewards | None (no drops, milestone advancement), confirmed in the design review (2026-12-15) |
 | Art, card, token | Not made (artwork on hold) |

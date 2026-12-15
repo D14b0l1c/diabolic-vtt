@@ -33,7 +33,8 @@ Each district's element reaches along the roads toward its neighbors. An elf tak
 
 ## Placing encounters
 
-- Roll when the party enters a new segment, not at every boundary ([[Corrupted Elf Encounters]]).
+- Roll when the party enters a new segment, not at every boundary ([[Corrupted Elf Encounters]]). One roll per eligible segment per trip; the result stands on a backtrack or a boundary crossing, and the same result may come up on different segments.
+- On a later trip, roll only for eligible unresolved segments, resume a recorded surviving patrol with its saved state and skip cleared segments.
 - Put a "guarding the route" group at the boundary or at a crossing; a "moving toward another region" group on the road itself, heading for its boundary; an ambush near cover and obstacles.
 - A fight on or beside a boundary is the moment to let the heroes see a form change; pushing or luring an elf across the line is a legitimate tactic.
 - A cleared segment stays cleared. Write down each group the party leaves alive.
@@ -44,9 +45,11 @@ The roads add no new check. The checks that matter are the countermeasures of th
 
 ## Maps still to make
 
-All text, no artwork yet: eleven route maps in all (five outer, five inner star, and one for the central region), plus the elemental boundary setup for each route. Access routes to the center are shown as markers on the route maps, with no extra access maps (provisional recommendation (2026-12-15), to be confirmed in the design review). Full list with status: [[Map index]].
+All text, no artwork yet: eleven route maps in all (five outer, five inner star, and one for the central region), plus the elemental boundary setup for each route. Access routes to the center are shown as markers on the route maps, with no extra access maps (confirmed in the design review (2026-12-15)). Full list with status: [[Map index]].
+
+Order of making (confirmed in the design review (2026-12-15)): the eleven route maps are appended after the original approved map queue ([[VTT Map Standard]] section 5), in this order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated.
 
 ## Not yet settled
 
-- Route geometry: the five district pairs are kept from the compass in the [[VTT Map Standard]] (provisional recommendation (2026-12-15), to be confirmed in the design review) and the geometry is to be checked against the labelled village overview when the route maps are made.
+- Route geometry: the five district pairs are kept from the compass in the [[VTT Map Standard]] (confirmed in the design review (2026-12-15)). The joins are still to be verified against the labelled village overview, before the route maps are generated.
 - Whether any route needs more than one map (long segments, crossings). The working count stays eleven.

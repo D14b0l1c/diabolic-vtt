@@ -106,11 +106,37 @@ Historical planning snapshot below; the later Finishing pass, Phase 15A completi
 | Monster scaling — levels 1–20 | 22 profiles established; source/CR review closed; remaining tactical validation and freeze pending |
 | Morvanna's domain and encounter | Established; tactical map and remaining validation pending |
 | Santa's final encounter and curse mechanics | Established; tactical map states and remaining validation pending |
-| Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; unvalidated, no art |
+| Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; decisions confirmed in the design review (2026-12-15); unvalidated, no art |
 | Battle maps and Map Builder configuration | Concepts created; playable maps pending (barn and Sanctum maps need regenerating) |
 | Campaign testing and balancing | Pending |
 
 Library location still to do: overhead library battle map, 30 covers, full book contents, four monster illustrations and tokens, level 1-20 stat blocks, Astravex's full encounter, Star of Hope final abilities.
+
+## Finish list (owner-approved 2026-12-15)
+
+Owner-approved in the design review (2026-12-15): the ordered list of what remains to finish the campaign and release it with the tabletop. Work it in this order. It supersedes the ordering of the Roadmap above and of the Phase 15A completion checklist below; those tables stay as history and keep their package statuses. Nothing below is Done unless its status says so.
+
+| # | Work | Needs art | Done when | Status |
+|---|---|---|---|---|
+| 1 | Map 00, Sanctum of the First Star, playable: check the existing Sanctum overhead map against the 28 × 28 layout; runtime map, matching `Lairs/` note and setup in the pack | Only if the existing Sanctum overhead map fails the check | The DM opens map 00, heroes arrive on valid squares, walls, doors, light and fog match the room, the village exit works and the finale secrets are hidden | Pending; blocked: the app catalog returns zero Winter Wonderland maps |
+| 2 | Wire the opening game: manifest, theme, Eldrivar and Solstice assets, the Chapter I scene, the first village events. Data and setup only | No | The DM starts a fresh Winter Wonderland game from the library, players join at the Sanctum with the right theme and receive the five-relic mission; Halloween-specific controls are absent | Pending |
+| 3 | Session 1 destination: the village as a travel overview and one district approach (Archives and Entrance Courtyard as the test path); the district choice stays open | Village overview and the first tactical destination, as needed | Players leave the Sanctum, pick a destination, reach the Archives approach, resolve a check or an encounter and reach a clear stopping point; the DM can resume the same state | Pending |
+| 4 | First-session acceptance with a DM and two players in the app, then the same opening run from the notes | No | Both reach the same stopping point; the app run verifies DM-only reveals, a split party and save and resume; a first-time DM can run the notes version with dice | Pending |
+| 5 | Finish the original map queue in the approved order ([[VTT Map Standard]] section 5). After the Sanctum and the village: Archives navigation and rooms 02–10, Bells, Hearth, Workshop, Barn, Underground Passage, the three Crown maps | Yes | Every map passes the map standard's acceptance checks, including actual tabletop play | Pending |
+| 6 | Complete the runtime content: area-event data, room scenes and checks, creature profiles and token links, encounter placements, persistent guardian, relic, research and leystone records | No | The 128 authored events are accounted for, each runtime creature resolves to the [[Monster index]], and returning to a district preserves its state | Pending |
+| 7 | Wire the finale and epilogue: Crown, ashes, relic placement, summoning, the Forsaken Claus outcomes, release of the binding; map 00 for the Sanctum's changing states | No | A test game goes from Morvanna through the Rite to an authored resolution, frees the village at the right trigger and resumes across a save | Pending |
+| 8 | Close the combat and reward findings: tactical coverage, the encounter difficulty finding, the manuscript reward playtest, environmental dependencies, the final mechanical regression | No | Findings are resolved or explicitly accepted, and the owner signs off the core roster freeze | Pending |
+| 9 | Finish and validate the Corrupted Elf rules before its assets: spell attack and save math, verify the 2014 spells and the destructive-spell caps, settle manuscript 31's research procedure | No | All six forms run from one stat block, Challenge Rating and budgets are recorded at sample levels, and tests cover the beginner cap, d20 20, transformation and retreat persistence | Pending |
+| 10 | Produce and integrate the Elf Routes and the six elf forms, with a reusable region trigger for form changes | 11 maps, six cards, six tokens | Each route matches the village geometry, and crossing a boundary changes form, art, powers and log while keeping HP, spent resources and ongoing effects | Pending |
+| 11 | Close the manuscript covers and the art review: resume cover 07, The Forgotten Kingdoms of Winter, then 08, then 09–30; the cover of manuscript 31 is tracked separately | Yes | All 30 core covers are individually accepted, player-facing art is spoiler-safe, and the gallery and the art ledger agree | In progress |
+| 12 | Standalone editions of both campaigns: DM guides, player guides, room links, dice tables, rewards, tracking sheets, usable maps | No | From each campaign's Home a fresh DM can run the opening, a representative encounter and the finale with notes and dice; links resolve | Pending |
+| 13 | Verify both campaigns together in the tabletop and close release acceptance: recheck the Halloween entrance, lairs, split and merged groups, the clock, the Devil's Die, candy, Essences and Umbraeth | No | Both launch from one library with independent saves, themes, assets and progression, and the release records match the tested revision | Pending |
+
+Known state, 2026-12-15:
+
+- The app catalog currently returns zero Winter Wonderland maps. This blocks the first entry, the playable Sanctum map.
+- Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
+- Covers: the repository holds eight cover files and six are accepted; cover 07 is the next for review.
 
 ## Finishing pass
 
@@ -173,6 +199,8 @@ Work added during the finishing pass. Planning recommendations are established (
 
 ## Phase 15A completion checklist
 
+Ordering superseded 2026-12-15 by the Finish list above; this checklist is kept as history and for its package statuses.
+
 Owner-approved planning recommendation 2026-12-12: the complete, ordered list of what remains to finish Phase 15A. Work it in this order; the covers, the independent artwork review and the development-only simulations may run alongside. Add work only when a documented finding or an owner decision requires it. Finishing every overhead map in 15A is an expanded content scope that needs the owner's explicit approval; playable VTT integration stays in Phase 15B.
 
 | # | Work package | Status | Gate |
@@ -214,26 +242,36 @@ Outside Phase 15A: VTT engine features, Map Builder runtime configuration and ro
 
 ## Corrupted Elf (roaming creature, proposed)
 
-Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated. Decisions added on 2026-12-15 are marked provisional: provisional recommendation (2026-12-15), to be confirmed in the design review.
+Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated. Decisions added on 2026-12-15 were first recorded as provisional recommendations and are now confirmed in the design review (2026-12-15), with the corrections listed below the table. Order of the remaining work: the Corrupted Elf rules and then the Elf Routes and forms, in the Finish list above.
 
 | Item | Note | Status |
 |---|---|---|
-| Creature note, shared stat block, six forms, transformation and state rules | [[Corrupted Elf]] | Drafted, proposed; looks of the five other forms written as text, provisional; no rewards or drops, provisional |
+| Creature note, shared stat block, six forms, transformation and state rules | [[Corrupted Elf]] | Drafted, proposed; looks of the five other forms written as text and no rewards or drops, confirmed in the design review (2026-12-15) |
 | Level 1–20 scaling (HP 7 + 4L, AC 12 + floor(L/5)) | [[Corrupted Elf Scaling]] | Drafted, proposed |
 | Powers per form and countermeasures | [[Corrupted Elf - Powers]] | Drafted, proposed |
-| Corruption charges and spell points, spell lists | [[Corrupted Elf - Corruption Rules]] | Drafted, provisional; excluded over-cap spells and charge-only powers decided provisionally; spell verification and damage caps pending |
-| Encounter dice (d20, d4, d6, d6), boundaries, persistence | [[Corrupted Elf Encounters]] | Drafted, provisional; both table rows (d20 9–12 and 20) now written, provisional |
-| Route notes | [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]] | Drafted, provisional; eleven route maps, geometry still to be checked against the labelled village overview |
-| Bestiary manuscript | [[The Five Faces of Corruption]], [[The Five Faces of Corruption - DM Reference]] | Drafted, provisional; manuscript 31 outside the 30, Eldrivar award, DC 12 and reading reward set provisionally; stage rewards and other research checks unset |
+| Corruption charges and spell points, spell lists | [[Corrupted Elf - Corruption Rules]] | Drafted; excluded over-cap spells (no substitutes), charge-only signature powers and the separate shared spell-point pool confirmed in the design review (2026-12-15); spell verification and damage caps pending |
+| Encounter dice (d20, d4, d6, d6), boundaries, persistence | [[Corrupted Elf Encounters]] | Drafted; both table rows (d20 9–12 and 20) and the route d20 repeat rule confirmed in the design review (2026-12-15) |
+| Route notes | [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]] | Drafted; eleven route maps and their order confirmed in the design review (2026-12-15); joins to be verified against the labelled village overview before generating |
+| Bestiary manuscript | [[The Five Faces of Corruption]], [[The Five Faces of Corruption - DM Reference]] | Drafted; manuscript 31 outside the 30, Eldrivar's guaranteed gift, DC 12 and reading reward confirmed in the design review (2026-12-15); no extra stage rewards; research procedure still to settle |
 | Challenge Rating, encounter difficulty, combat testing | [[Corrupted Elf Scaling]] | Pending: Challenge Rating not calculated (spell DC, attack bonus and damage caps unset; target 1/4 at level 1 kept); encounter difficulty and testing not done |
 | Six card images, six tokens, six designs | [[Monster index]] | Pending (artwork on hold) |
-| Route maps and elemental boundary configuration | [[Map index]] | To make: eleven route maps (five outer, five inner, one central; access routes as markers), provisional |
+| Route maps and elemental boundary configuration | [[Map index]] | To make: eleven route maps (five outer, five inner, one central; access points as markers), appended after the original approved map queue, confirmed in the design review (2026-12-15) |
 | First-time DM instructions | [[Corrupted Elf Encounters]], [[DM Guide]] | Drafted; to review with the other pages |
 | Map Builder regions, automatic transformation, token switching, combat log | None yet | Pending (VTT) |
 
-Decisions taken 2026-12-15, all provisional recommendation (2026-12-15), to be confirmed in the design review: eleven route maps with access routes as markers (supersedes the older 13-map figure); over-cap spells stay excluded with no substitutes; signature powers cost corruption charges only; d20 9–12 is a sign (DC 12 Perception or Investigation) and d20 20 adds one elf with full spell points; Challenge Rating not calculated, target 1/4 at level 1 kept; manuscript 31 outside the 30, Eldrivar's award; looks of the five other forms written as text; no drops and no per-kill XP; five district pairs kept from the compass.
+Decisions taken 2026-12-15, all confirmed in the design review (2026-12-15) (first recorded as provisional recommendations): eleven route maps with access routes as markers (supersedes the older 13-map figure); over-cap spells stay excluded with no substitutes; signature powers cost corruption charges only; d20 9–12 is a sign (DC 12 Perception or Investigation) and d20 20 adds one elf with full spell points; Challenge Rating not calculated, target 1/4 at level 1 kept; manuscript 31 outside the 30, Eldrivar's award; looks of the five other forms written as text; no drops and no per-kill XP; five district pairs kept from the compass.
 
-Still open: per-spell damage caps and verification against the 2014 Player's Handbook; spell save DC and spell attack bonus (needed before a Challenge Rating); route geometry against the labelled village overview; stage rewards and other research checks for the manuscript; whether the route d20 repeats on re-entering a cleared segment; encounter difficulty and combat testing; artwork (on hold).
+Corrections and additions from the design review (2026-12-15); where they differ from the paragraph above, these stand:
+
+- One creature with six forms; a shared corruption-charge pool for the signature powers and a separate shared spell-point pool for spells.
+- d20 20: for a fresh encounter, add one elf (two-elf cap below level 3) and the group starts at full spell points. A previously encountered patrol keeps its recorded spell points and other state.
+- Challenge Rating 1/4 at level 1 stays a target until it is calculated.
+- [[The Five Faces of Corruption]]: Eldrivar's guaranteed gift after the first actual elf encounter, outside the 30-book discovery roll. The reading reward is the five countermeasures plus advantage on the DC 12 form recognition; no extra stage rewards.
+- d20 9–12 sign: it reveals the identified form's countermeasure. A successful DC 12 Perception or Investigation check links the sign to the form to expect there. In the central region the DM picks one influence evident in the sign and reveals its countermeasure. The sign is harmless, and essential progress never depends on the check.
+- Route d20: a result may repeat on different segments in one trip. Roll once per eligible segment per trip and keep the result on a backtrack or a boundary crossing. On a later trip, roll for eligible unresolved segments, resume a recorded surviving patrol with its saved state and skip cleared segments.
+- Route maps: the eleven are appended after the original approved map queue. Order: five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. Joins are verified against the labelled village overview before generating ([[Map index]], [[VTT Map Standard]] section 5).
+
+Still open: per-spell damage caps and verification against the 2014 Player's Handbook; spell save DC and spell attack bonus (needed before a Challenge Rating); route joins against the labelled village overview (before the route maps are generated); the research procedure for manuscript 31; encounter difficulty and combat testing; artwork (on hold). Settled in the design review (2026-12-15) and no longer open: stage rewards for the manuscript (none) and whether the route d20 repeats (rule above).
 
 ## Step-by-step DM running-guide pass
 
