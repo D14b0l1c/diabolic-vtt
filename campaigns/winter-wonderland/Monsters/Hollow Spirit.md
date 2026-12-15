@@ -1,9 +1,5 @@
 ---
-id: MON-01
 type: monster
-element: spirit
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Hollow Spirit
 

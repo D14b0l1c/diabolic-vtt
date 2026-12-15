@@ -1,9 +1,5 @@
 ---
-id: MON-05
 type: monster
-element: air
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Screaming Caroller
 

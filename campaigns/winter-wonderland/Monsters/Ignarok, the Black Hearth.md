@@ -1,10 +1,6 @@
 ---
 aliases: [Ignarok]
-id: MON-12
 type: monster
-element: fire
-role: guardian
-status: established (owner-approved 2026-12-10)
 ---
 # Ignarok, the Black Hearth
 

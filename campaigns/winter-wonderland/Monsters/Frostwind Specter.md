@@ -1,9 +1,5 @@
 ---
-id: MON-06
 type: monster
-element: air
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Frostwind Specter
 

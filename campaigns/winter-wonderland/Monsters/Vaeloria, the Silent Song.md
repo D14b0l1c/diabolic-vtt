@@ -1,10 +1,6 @@
 ---
 aliases: [Vaeloria]
-id: MON-08
 type: monster
-element: air
-role: guardian
-status: established (owner-approved 2026-12-10)
 ---
 # Vaeloria, the Silent Song
 

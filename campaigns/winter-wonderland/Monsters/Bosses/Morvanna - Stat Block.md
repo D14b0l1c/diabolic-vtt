@@ -1,9 +1,6 @@
 ---
 visibility: dm-only
-id: MON-22
 type: monster
-role: perceived-final-boss
-status: established (owner-approved 2026-12-10)
 ---
 # Morvanna, the Mother of Winter — Stat Block
 

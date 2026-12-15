@@ -1,9 +1,5 @@
 ---
-id: MON-09
 type: monster
-element: fire
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Ember Imp
 

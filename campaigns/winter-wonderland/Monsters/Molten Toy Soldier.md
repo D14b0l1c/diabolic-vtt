@@ -1,9 +1,5 @@
 ---
-id: MON-10
 type: monster
-element: fire
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Molten Toy Soldier
 

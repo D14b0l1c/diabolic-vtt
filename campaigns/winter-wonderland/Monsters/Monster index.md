@@ -1,7 +1,6 @@
 ---
-id: monster-index
-type: roster
 status: canonical (owner-approved planning recommendation 2026-12-12)
+type: roster
 ---
 # Monster index
 
@@ -66,8 +65,8 @@ Virtue Love, corruption Hatred. Bestiary: [[Creatures of the Frozen Depths]].
 
 | Card | Token | Monster | Powers | Stat block | Role | CR | Bestiary |
 |---|---|---|---|---|---|---|---|
-| ![[Morvanna.png\|120]] | ![[Morvanna - Token.png\|60]] | [[Morvanna]] | [[Morvanna - Powers\|Powers]] | [[Morvanna - Stat Block\|Stat block]] (MON-22) | Perceived final boss | Calculated | None |
-| ![[Cursed Santa.png\|120]] | ![[Cursed Santa - Token.png\|60]] | [[The Forsaken Claus]] | [[The Forsaken Claus - Powers\|Powers]] | [[The Forsaken Claus - Stat Block\|Stat block]] (MON-21) | True final boss | Calculated | None |
+| ![[Morvanna.png\|120]] | ![[Morvanna - Token.png\|60]] | [[Morvanna]] | [[Morvanna - Powers\|Powers]] | [[Morvanna - Stat Block\|Stat block]] | Perceived final boss | Calculated | None |
+| ![[Cursed Santa.png\|120]] | ![[Cursed Santa - Token.png\|60]] | [[The Forsaken Claus]] | [[The Forsaken Claus - Powers\|Powers]] | [[The Forsaken Claus - Stat Block\|Stat block]] | True final boss | Calculated | None |
 
 ## District guardians and bosses: titles
 

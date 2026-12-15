@@ -1,9 +1,5 @@
 ---
-id: MON-18
 type: monster
-element: water
-role: regular
-status: established (owner-approved 2026-12-10)
 ---
 # Frozen Heart Elemental
 
