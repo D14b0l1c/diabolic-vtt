@@ -102,18 +102,11 @@ Historical planning snapshot below; the later Finishing pass, Phase 15A completi
 | Campaign progression and village exploration | Chapter outline II–VIII established 2026-12-10 ([[Chapters II-VIII - DM Outline]]) |
 | Unique building encounters and puzzles | 128 area events established; tactical placement and validation pending |
 | Ancient books and magical knowledge | 30 of 30 drafted |
-<<<<<<< ours
-| Relic abilities and mastery | Pending |
-| Monster scaling — levels 1–20 | Pending |
-| Morvanna's domain and encounter | Pending |
-| Santa's final encounter and curse mechanics | Pending |
-| Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; unvalidated, no art |
-=======
 | Relic abilities and mastery | Five specifications established; playtest and freeze pending |
 | Monster scaling — levels 1–20 | 22 profiles established; source/CR review closed; remaining tactical validation and freeze pending |
 | Morvanna's domain and encounter | Established; tactical map and remaining validation pending |
 | Santa's final encounter and curse mechanics | Established; tactical map states and remaining validation pending |
->>>>>>> theirs
+| Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; unvalidated, no art |
 | Battle maps and Map Builder configuration | Concepts created; playable maps pending (barn and Sanctum maps need regenerating) |
 | Campaign testing and balancing | Pending |
 
@@ -219,7 +212,6 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 
 Outside Phase 15A: VTT engine features, Map Builder runtime configuration and room integration, multiplayer browser acceptance, automating Christmas mechanics, local assistant integration and the full playable release (Phase 15B or earlier VTT phases).
 
-<<<<<<< ours
 ## Corrupted Elf (roaming creature, proposed)
 
 Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated. Decisions added on 2026-12-15 are marked provisional: provisional recommendation (2026-12-15), to be confirmed in the design review.
@@ -242,7 +234,7 @@ Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold
 Decisions taken 2026-12-15, all provisional recommendation (2026-12-15), to be confirmed in the design review: eleven route maps with access routes as markers (supersedes the older 13-map figure); over-cap spells stay excluded with no substitutes; signature powers cost corruption charges only; d20 9–12 is a sign (DC 12 Perception or Investigation) and d20 20 adds one elf with full spell points; Challenge Rating not calculated, target 1/4 at level 1 kept; manuscript 31 outside the 30, Eldrivar's award; looks of the five other forms written as text; no drops and no per-kill XP; five district pairs kept from the compass.
 
 Still open: per-spell damage caps and verification against the 2014 Player's Handbook; spell save DC and spell attack bonus (needed before a Challenge Rating); route geometry against the labelled village overview; stage rewards and other research checks for the manuscript; whether the route d20 repeats on re-entering a cleared segment; encounter difficulty and combat testing; artwork (on hold).
-=======
+
 ## Step-by-step DM running-guide pass
 
 Develop in gameplay order, not mandatory district visit order. Expand the authoritative chapter and area notes in place; reconcile confirmed contradictions, preserve approved mechanics, record expected outcomes for alternative player actions, and commit each coherent unit. Written coverage does not constitute a mechanical freeze or live playtest.
@@ -261,7 +253,6 @@ Develop in gameplay order, not mandatory district visit order. Expand the author
 | 09–14 Reunion, Rite, Awakening, Forsaken Claus, restoration and epilogue | Pending |
 
 Opening desk walkthrough covers nine scenarios; no live playtest, map calibration or simulation claimed. Existing E-series recovery rules take precedence over conflicting optional owl narration. No changes to stats, rewards or runtime.
->>>>>>> theirs
 
 ## Questions for the owner
 
