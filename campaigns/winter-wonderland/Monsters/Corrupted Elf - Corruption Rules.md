@@ -4,11 +4,13 @@ type: monster-rules
 ---
 # Corrupted Elf - Corruption Rules
 
-The resource rules of the [[Corrupted Elf]]: the corruption charges that pay for its named powers, and the spell points that pay for its spells. Both are shared by all six forms and neither resets when the elf transforms. Numbers: [[Corrupted Elf Scaling]]. Powers: [[Corrupted Elf - Powers]].
+The resource rules of the [[Corrupted Elf]]: the corruption charges that pay for its named powers, and the spell points that pay for its spells. Both are shared by all six forms and neither resets when the elf transforms. The two pools are separate: signature powers cost corruption charges only and never spell points; spell points pay for spells only. Numbers: [[Corrupted Elf Scaling]]. Powers: [[Corrupted Elf - Powers]].
 
-Status. Corruption charges belong to the approved mechanical build (owner-approved planning recommendation 2026-12-15). The spell point system and the spell lists are a later recommendation in the same design thread and are proposed, not final: every spell still needs verification against the 2014 Player's Handbook, damage balancing and playtesting before it becomes a campaign rule.
+Status. Corruption charges belong to the approved mechanical build (owner-approved planning recommendation 2026-12-15). The spell point system and the spell lists are a later recommendation in the same design thread and are proposed, not final (the held-spell and spell-point decisions below are provisional): every spell still needs verification against the 2014 Player's Handbook, damage balancing and playtesting before it becomes a campaign rule.
 
 ## Corruption charges
+
+Signature powers use corruption charges only; they never cost spell points. Spell points pay for spells only (provisional recommendation (2026-12-15), to be confirmed in the design review).
 
 All named active signature powers draw on one pool of corruption charges per encounter, whatever the form: one charge at levels 1–4 and two from level 5. Basic attacks, passive features, reactions marked as passive and countermeasures cost no charge. The pool is shared so that an elf never gets a fresh supply of powers each time it transforms. Convergence Burst uses one charge. A charge spent in one form stays spent in the next.
 
@@ -52,7 +54,7 @@ These are monster archetypes, not player classes: no class sheets, no class prog
 
 ### Spell lists by form (proposed)
 
-The "Unlock" column is the scaling level at which the spell becomes available. A spell marked **held** is listed in the recommendation but sits above that form's highest spell level; it stays out until the conflict is settled.
+The "Unlock" column is the scaling level at which the spell becomes available. Spells that exceed a form's highest spell level are not on the lists and have no substitute (see Decisions taken below).
 
 **Spirit**
 
@@ -83,7 +85,6 @@ The "Unlock" column is the scaling level at which the spell becomes available. A
 | 5 | Lightning Bolt | 8d6 lightning (damage cap pending) |
 | 9 | Greater Invisibility | Magical concealment |
 | 13 | Telekinesis | Movement and control |
-| 17 | Chain Lightning | 10d8 lightning; held (6th level, Air's limit is 5th) |
 
 Storm Sphere and Control Winds were considered and left out: they are not in the 2014 Player's Handbook.
 
@@ -99,7 +100,6 @@ Storm Sphere and Control Winds were considered and left out: they are not in the
 | 5 | Fireball | 8d6 fire (damage cap pending) |
 | 9 | Wall of Fire | 5d8 fire under the usual triggers |
 | 13 | Flame Strike | 4d6 fire and 4d6 radiant |
-| 17 | Sunbeam | 6d8 radiant; held (6th level, Fire's limit is 5th) |
 
 Investiture of Flame was left out: it is not in the 2014 Player's Handbook.
 
@@ -111,10 +111,6 @@ Investiture of Flame was left out: it is not in the 2014 Player's Handbook.
 | 1 | Entangle | Strength save or restrained |
 | 3 | Spike Growth | 2d4 per 5 ft. traveled |
 | 5 | Meld into Stone | Environmental positioning |
-| 9 | Stone Shape | Terrain manipulation; held (4th level, Earth's limit is 3rd) |
-| 9 | Stoneskin | Physical damage resistance; held (4th level) |
-| 13 | Wall of Stone | Creates barriers; held (5th level) |
-| 17 | Move Earth | Terrain alteration; held (6th level) |
 
 Earth elves rely on Gilded Fist, Golden Shackles and Hardened Avarice rather than frequent casting.
 
@@ -130,15 +126,19 @@ Earth elves rely on Gilded Fist, Golden Shackles and Hardened Avarice rather tha
 | 9 | Ice Storm | 2d8 bludgeoning and 4d6 cold |
 | 9 | Control Water | Water manipulation |
 | 13 | Cone of Cold | 8d8 cold |
-| 17 | Otiluke's Freezing Sphere | 10d6 cold; held (6th level, Water's limit is 5th) |
 
 ### Concentration and state
 
 Concentration on a spell continues after a transformation under the normal rules. A spell already cast keeps its original damage type and effects. New spells come only from the current form's list. The Convergence form uses the list of its current influence, never every list at once. Spell points, corruption charges, reactions and actions do not reset.
 
+## Decisions taken (provisional)
+
+Each item below is a provisional recommendation (2026-12-15), to be confirmed in the design review.
+
+- **Held spells.** Chain Lightning, Sunbeam, Otiluke's Freezing Sphere, Stone Shape, Stoneskin, Wall of Stone and Move Earth exceed their form's spell-level cap and stay excluded from the lists. No substitute spells are added, so the Earth list ends at Meld into Stone (level 5), the Air list at Telekinesis (13), the Fire list at Flame Strike (13) and the Water list at Cone of Cold (13).
+- **Powers and points.** Signature powers cost corruption charges only and never spell points; spell points pay for spells only.
+
 ## Not yet settled
 
-- The per-spell damage cap for the destructive spells and the name of each monster-specific variant.
-- The held spells above: whether a form's highest spell level or its list is the one to change.
+- The per-spell damage cap for the destructive spells (Fireball, Lightning Bolt and similar) and the name of each monster-specific variant.
 - Verification of every listed spell against the 2014 Player's Handbook.
-- Whether named powers should also cost spell points. The two pools are kept separate here, because the design thread gives charges for powers and points only for spells.
