@@ -184,7 +184,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 08 | Final mechanical regression | Pending | Findings only |
 | 09 | M898 / M850 mechanical freeze and Monsters closure (with F011 closure) | Blocked | Owner |
 | 10 | Independent artwork review findings and corrections (regenerate only assets with a specific finding) | Decided (R1–R16 in [[Art Direction]]); text fixes and all image corrections R1–R16 done 2026-12-12; awaiting the reviewer's recheck | Owner |
-| 11 | CV01–CV25 campaign-wide consistency validation | Checks defined 2026-12-12 ([[Campaign Consistency Validation]]); run in progress | Group closure (owner) |
+| 11 | CV01–CV25 campaign-wide consistency validation | Run 2026-12-15 ([[Campaign Consistency Validation]]): 25 of 25 checks run (18 pass, 7 findings: 6 corrected as text, 1 deferred); six questions queued for the owner (Q1–Q6); not closed until the owner answers them | Group closure (owner) |
 | 12 | Final cinematic illustration inventory (21 candidate scenes CIN-01 to CIN-21, reconciled with the Gallery and the review first) | First 13 decided (A01–A13 in [[Art Direction]]) and made 2026-12-12 (`Artwork/Scenes/`, A10 in `Artwork/Tokens/Characters/`); rest undecided | Owner |
 | 13 | Remaining cinematic illustrations | Pending | Individual acceptance |
 | 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Restored Nicholas token made (A10, 2026-12-12); portrait and elf token pending | Owner |
