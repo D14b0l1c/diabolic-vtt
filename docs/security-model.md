@@ -110,6 +110,7 @@ the event stream and `/api/catalog` send.
 |---|---|---|
 | an Essence type is awarded | its card `Handouts/images/Essences/<type>.<picture>`, however the address is spelled; the Essence handout | the monster list (each monster's Essence); a buff only for the player's own hero that absorbed it |
 | a numbered lair is revealed (the table, a hero or a rolled group has been in or sent to it) | its map (the file name carries the door number) | its map entry, grid, grid style, initiative tracker and tokens; the door table always |
+| a map of a pack with a `campaign.json` and no door table is revealed (the table or a hero has been there) | its map picture (a later map's name or picture gives the story away) | the same as for a numbered lair. A pack with neither a `campaign.json` nor a door table keeps every map open, and a map the DM uploaded is never hidden |
 | always (the DM's) | monster, villain, NPC and lair notes, `Handouts/Monster-List.md`, story notes, `content/*.json` (counterplay, room scenes and checks, candy, map setups), `DM Secrets/` | monster notes, lair links, profiles; counterplay and lair progress; notes other than the Player Guide |
 | a token of the creature is shown on a board | its art and token pictures under `Monsters/`, `NPCs/`, `Villain/` | the monster tokens in the catalog |
 | always (each player's own) | | other heroes' held candy, eaten Treats, bottles and absorbed powers |
@@ -117,11 +118,17 @@ the event stream and `/api/catalog` send.
 
 Regions for creature forms (a map's room setup, `regions`) are read and saved only through the DM's `/api/map-configuration`, like walls and lights; a player is refused (403) and is never sent them, nor any outline. `campaign.json` `creatureForms` reaches the DM's catalog only (`catalog.forms`, with each form's picture and powers note); a player's catalog has no `forms`, a token's `form` record is left out of a player's state, and the powers notes stay the DM's like every note outside the Player Guide (404 to a player). The `creatureForm` action is the DM's (403 `DM_REQUIRED`). A player sees a change of form only as the token's new picture and name and, when the token is shown and their hero can see it, one line in the log; the DM's line with the region, the hit points and any entry roll is secret.
 
+In a campaign with a `campaign.json` the DM's catalog also lists every other note of the campaign's folders (for links) and its pictures by file name (`pictures`, for a note's embedded pictures). Both lists are the DM's alone: a player's catalog has neither, and a listed note or picture is served to a player only by the rules in this section.
+
 A note listed in `campaign.json` `extraNotes` (notes kept outside the folders the catalog reads) is in the DM's catalog and the DM's alone, like every other note outside the Player Guide. It is a player's, in the catalog and by its address, only when the entry says `"audience": "players"` and the note's own front matter already says `visibility: player-open`, and never under `DM Secrets/`; the list cannot open a note the note itself keeps back. An entry that leaves the campaign folder (`..`, an absolute path, a link that leads out) or names the private `content/map-configs/` folder is left out when the game is bound.
 
 A campaign.json `library` (the DM's Library of book covers) keeps each listed cover the DM's, on the picture request itself, until the DM shows that book to the players (cover and title, or as located), and then it is theirs; hiding the book takes it back. A book's manuscript note is a player's only while the DM shares it (never one under `DM Secrets/`); its DM reference, reward and rule notes are never opened by the Library. Only the DM can show, locate, share or hide a book (`libraryBook`, 403 `DM_REQUIRED` otherwise). A player's screen is sent its shelf (`state.libraryShelf`: titles, cover addresses, located, the shared manuscript's address), never `catalog.library`. The shelf is saved with the game and cleared by a campaign reset.
 
 A campaign without `content/dm-only-pictures.json` keeps its other pictures (art outside `Lairs/`, `Monsters/`, `NPCs/`, `Villain/` and the Essence cards) open to anyone who knows the address, as before; with the file, the listed ones are served to the DM alone, on the picture request itself.
+
+A player cannot reveal a picture by wearing it: a token a player puts down, or a sheet picture a player sets, with a campaign
+picture the players may not load yet (a creature not shown, a map not revealed, a picture kept for the DM) gets a lettered
+token or keeps the picture it had. A monster token's hit points and Armor Class are never in a player's state.
 
 A player keeps: the maps of revealed rooms, the tokens on the board, the cards the game shows (an awarded Essence, every
 candy card), the player's own hero, the Player Guide, the cover and theme pictures, uploaded maps and token pictures. What

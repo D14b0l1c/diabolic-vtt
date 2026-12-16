@@ -94,6 +94,30 @@ test("an image is shown only when its path stays inside the served campaign fold
   assert.equal(notes.md("![[07 Skeleton Bone Crypt map.webp]]"), "");
 });
 
+test("an Obsidian embed is drawn from the catalog's pictures, or links to a note the DM can open", () => {
+  const cat = { ...dmCatalog, pictures: [{ name: "Old Gate.png", url: "/content/Artwork/Old%20Gate.png" }] };
+  const dm = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { catalog: cat, isDM: () => true });
+  const img = '<img class="note-img" src="/content/Artwork/Old%20Gate.png" alt="old gate" loading="lazy">';
+  assert.equal(dm.md("![[Old Gate.png]]"), "<p>" + img + "</p>");
+  // by file name whatever the folder or the letter case, and with Obsidian's width (escaped inside a table)
+  assert.equal(dm.inline("![[Artwork/old gate.PNG]]"), img);
+  assert.equal(dm.inline("![[Old Gate.png|200]]"), img.replace(" loading", ' width="200" loading'));
+  assert.match(dm.md("| Map |\n|---|\n| ![[Old Gate.png\\|200]] |"), /<td><img class="note-img" src="\/content\/Artwork\/Old%20Gate\.png" alt="old gate" width="200" loading="lazy"><\/td>/);
+  // a width that is not a plain number is left out, and nothing typed into an embed reaches the page as markup
+  assert.equal(dm.inline('![[Old Gate.png|200" onerror="x]]'), img);
+  assert.equal(dm.inline('![[Old Gate.png" onerror="x]]'), "");
+  // a picture the catalog does not name, and an embed of nothing, are dropped as before
+  assert.equal(dm.md("![[Unknown.png]]"), "");
+  assert.equal(dm.md("![[]]"), "");
+  // an embedded note becomes a link to it when the DM can open it
+  assert.equal(dm.inline("![[Storyline]]"), '<a class="wl" href="/content/Story%20&amp;%20Rules/Storyline.md" data-note="/content/Story%20&amp;%20Rules/Storyline.md">Storyline</a>');
+  assert.equal(dm.inline("![[No Such Note]]"), "");
+  // a player's reader has no pictures to draw from and no notes to open
+  const player = vm.runInNewContext(client("notes.js") + "\n" + NOTE_API, { catalog: cat, isDM: () => false });
+  assert.equal(player.md("![[Old Gate.png]] ![[Storyline]]"), "");
+  assert.equal(bare.md("![[Old Gate.png]]"), "");
+});
+
 test("a list indented under an item is nested inside it, two levels deep", () => {
   const html = notes.md("- Fight\n  - two Skeletons\n    1. first\n    2. second\n  - one Choir\n- Exit");
   assert.equal(html, "<ul><li>Fight<ul><li>two Skeletons<ol><li>first</li><li>second</li></ol></li><li>one Choir</li></ul></li><li>Exit</li></ul>");
