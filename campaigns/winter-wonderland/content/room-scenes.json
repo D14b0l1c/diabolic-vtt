@@ -3,7 +3,7 @@
   "rooms": {
     "00 Sanctum of the First Star": {
       "player": "An ancient ceremonial chamber of frozen stone. Five glowing points surround you, joined in a golden pentacle carved into the floor, and star lanterns throw a steady light on the walls. An elderly elf leans on a wooden staff before you. Tell the DM what your hero looks like, how they react and what they do.",
-      "dm": "The opening and the campaign's hub. No fight, trap or required check here. Heroes arrive together on the central dais; Eldrivar kneels just north of it. Run The Last Christmas Wish, The First Keeper and Five Relics, One Hope from Chapter I: read the opening, let each hero describe their arrival, introduce Eldrivar and give the five relics and their landmarks freely. Two notes are pinned on the map for the players: The Last Christmas Wish is shown from the start; show Five Relics, One Hope when Eldrivar gives the mission. The Keeper's Counsel answers questions; A Place of Refuge covers a rest. Solstice is dismissed at the start and is not on the map: place its token from its sheet when it lawfully returns. The south doors lead down the stair to the village; when the heroes first leave, run A Wonderland Forgotten. Record each hero's home realm and the relic count of 0 of 5.",
+      "dm": "The opening and the campaign's hub. No fight, trap or required check here. Heroes arrive together on the central dais; Eldrivar kneels just north of it. Run The Last Christmas Wish, The First Keeper and Five Relics, One Hope from Chapter I: read the opening, let each hero describe their arrival, introduce Eldrivar and give the five relics and their landmarks freely. Two notes are pinned on the map for the players: The Last Christmas Wish is shown from the start; show Five Relics, One Hope when Eldrivar gives the mission. The Keeper's Counsel answers questions; A Place of Refuge covers a rest. Solstice is dismissed at the start and is not on the map: place its token from its sheet when it lawfully returns. The south doors lead down the stair to the village; when the heroes first leave, run A Wonderland Forgotten. Record each hero's home realm and the relic count of 0 of 5. The hub, on later visits (Sanctum of the First Star area events; none of them starts by itself when the party returns): The Keeper's Counsel, whenever the party asks for directions or help: essential guidance is free, with no check, trust requirement or spell. A Place of Refuge, when the party rests in a secured Sanctum: the standard short or long rest, nothing more. A Lesson from the First Keeper, from Chapter II, when a hero asks for translation, tutoring or supervised practice: update that hero's own knowledge record. The Relic Remembered, from Chapter III, when a recovered relic is brought to Eldrivar: its purpose and its manuscript with no check; it refills no charges. The Keeper's Gratitude, Chapters II to VI, when the party reports a meaningful act not yet scored: the trust ledger, once per act. They add no check, recovery benefit or encounter here.",
       "arrival": {
         "x": [
           0.482143,
@@ -52,6 +52,233 @@
         "y": [
           0.90625,
           0.84375
+        ]
+      }
+    },
+    "Archives of Eternal Winter": {
+      "player": "The floor plan of the Archives of Eternal Winter: the courtyard and the Grand Reception in the south, a long corridor running east and west beyond them, and the collections opening off it. Tell the DM where you want to go.",
+      "dm": "The Archives navigation map: a floor plan with pinned notes, no grid, no walls, no fog and no fight. Hero tokens are not moved along its corridors: use it to agree a route, then move the party to the room's own map with the map list. Show it to the players once they find the public directory in the Grand Reception (free). Entrance Courtyard and Grand Reception are pinned for the players from the start; the other seven room notes start hidden: show the four public collections and the Celestial Vault when the directory is found, the Restricted Archives when the directory, an inscription or Eldrivar reveals it, and Eldrivar's Study on the Grand Reception's records check or when Eldrivar tells them. Three notes stay with the DM: how to use the map, the doors, wards and corridors, and the safe route with the room encounters. Corridors are bright, except the dim approaches to the Restricted Archives and the Celestial Vault, and hold no encounter, hazard or roll; ordinary travel is narrated without initiative. Choosing a map never passes the Restricted Archives ward or the Vault's seal. Record which rooms the party has found and which doors are open."
+    },
+    "03 Grand Reception": {
+      "player": "Floating candles light a broad hall of abandoned reading tables and towering directory cabinets. Behind an ornate central desk, catalog pages turn though no librarian stands there, and a celestial mosaic spreads across the floor. Passages lead west, east and north. Tell the DM what you look at first.",
+      "dm": "The public hall of the Archives and the party's main research base; session 2 opens here. No standing encounter, trap or hazard. Heroes arrive from the courtyard at the south doors (columns 9-12, row 14). The read-aloud is pinned for the players by the doors. Four doors, all unlocked: the courtyard doors (south), the corridor doors (north, to the long corridor and the safe route to Eldrivar's Study), the west passage toward the Hall of Chronicles and the east passage to the Arcane Athenaeum (columns 2 and 19, rows 4-6). The tabletop's doors do not lead to other maps: move the party with the map list. The catalog desk (columns 8-13, rows 4-6), the six directory cabinets and the four reading tables block movement; the cabinets also block sight. When the players look at the desk, give the directory freely: show the pinned note The Public Directory, then show them the Archives navigation map and its room notes. The seven knowledge checks add detail and never withhold the directory; they are under Room-specific checks. The Celestial Directory (optional, once): five rotating symbols over the mosaic (columns 9-12, rows 8-10); the answer and reward are on the DM's pinned note, the hint check under Room-specific checks. Searching: the discovery roll against the whole catalog, 30 minutes per hero; the d20 and d10 are on the room's dice and the procedure on the DM's pinned note. The Library of Whispers applies only if a hero disturbs an enchanted book brought here before its ward is released: its d6 and two saves are provided, and a Spiritual Disturbance result puts one Hollow Spirit within 15 feet of the book (no token waits on this map). Record that the directory is discovered, the puzzle and its reference, discoveries and references, and any rest.",
+      "arrival": {
+        "x": [
+          0.452381,
+          0.5,
+          0.404762,
+          0.547619
+        ],
+        "y": [
+          0.892857,
+          0.821429
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "04 Hall of Chronicles": {
+      "player": "Towering shelves rise toward a vaulted ceiling painted with ancient stars. A great mosaic shows five elemental symbols around a settlement beneath a celestial light, and armored statues with fractured star emblems stand between the shelves. Past the lectern, a violet glow flickers in an open book. Tell the DM where you go.",
+      "dm": "Ancient Lore: seven books, a puzzle and the first Sentinel. Heroes arrive at the south doors (columns 9-12, row 19) from the western passage of the Grand Reception; the north doors (columns 9-12, row 2) lead to the long corridor. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the south doors. Twelve tall shelves in four banks block movement and sight, with 5-foot aisles between them; the lectern (columns 9-12, rows 3-4) and the four round reading tables block movement only and give half cover. The fallen books at (5,9) and (5,16) are difficult terrain. The Broken Celestial Oath: the Sentinel stands in plain view by the lectern, still as a statue, and two Hollow Spirits wait hidden; seeing the Sentinel starts nothing. The DM's pinned note by the lectern has the start squares, party sizes, warning signs and the peaceful approach. The outer shelves can be searched before the fight; the lectern area is under the Sentinel's guard. The Chronicle of the Five Guardians (optional, once): the mosaic in the central aisle; the answer and reward are on the DM's pinned note, the three hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; shelf list and the three guaranteed books on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The eight knowledge checks are under Room-specific checks. Research here can establish that the Crown of Eternal Frost existed, never where its entrance is. Done when the party has the history it came for: no need to defeat every creature or find all seven books. Record the encounter's state, the puzzle, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.475,
+          0.525,
+          0.425,
+          0.575
+        ],
+        "y": [
+          0.925,
+          0.875
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "05 Arcane Athenaeum": {
+      "player": "Enchanted crystals cast shifting light across a vast chamber of ancient books and abandoned instruments. Streams of magic run between five inscriptions on a circular platform, flickering violet, and books lie open on the tables, their pages turning untouched. Tell the DM where you go.",
+      "dm": "Arcane Magic: eight books, a puzzle and the Wraith's introduction. Heroes arrive just inside the west passage (columns 4-6, rows 10 and 11, beside the western research table; the passage is in column 3, rows 8-10) from the Grand Reception; the south doors (columns 13-16, row 18) lead to the southern corridor and back to the entrance passage. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the west passage. Twelve tall shelves in four banks block movement and sight; the apparatus (columns 14-15, rows 9-10), the two research tables, the northern lectern, the ward station and the four crystal conduits block movement only (the tables and the apparatus give half cover). The platform is flush with the floor. The conduits never deal damage. The Stolen Restoration: the Wraith stands in plain view by the apparatus and two Hollow Spirits wait hidden; seeing the Wraith starts nothing. The DM's pinned note by the apparatus has the start squares, party sizes and countermeasures. The Convergence of Five Currents (optional, once): the answer and reward are on the DM's pinned note, the four hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; shelf list and the four guaranteed books on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; nothing here reveals Santa's condition, the nature of the ashes or the relics' future. Leaving needs neither the puzzle nor every creature defeated. Record the encounter's state, the puzzle, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.12963,
+          0.166667,
+          0.203704
+        ],
+        "y": [
+          0.527778,
+          0.583333
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "06 Bestiary Chambers": {
+      "player": "An immense exhibition hall divided into five collections. Spectral illustrations hover above ancient lecterns, and along the north wall five imposing figures stand beneath engraved titles. Between the displays an armored celestial figure stands motionless, its fractured star emblem flickering violet. Tell the DM where you go.",
+      "dm": "Creature Bestiaries: five books, a puzzle and the keeper of the guardian records. Heroes arrive just inside the south doors (row 20, columns 9-14; the doors stand in row 21, columns 10-13) from the long corridor; the north doors (columns 10-13, row 2) lead to the northern corridor and the Hall of Sacred Relics. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the south doors. The guardian exhibition along the north wall (columns 8-15, rows 3-5) is solid and blocks movement and sight; the display cases of the five collections, the two examination tables, the classification table (columns 11-12, rows 11-12) and the two celestial displays at (7,10) and (16,10) block movement only (transparent displays; the tables give half cover). The central floor is normal ground. Exhibits never release creatures or deal damage. The Keeper of the Lost Records: one Sentinel stands in plain view before the guardian exhibition and starts nothing by being seen, a second Sentinel and a Hollow Spirit wait hidden; the DM's pinned note before the guardian exhibition has the start squares, party sizes and warning. The outer exhibits need no fight. The Five Keepers of the Natural Order (optional, once): the answer and reward are on the DM's pinned note, the five hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; collections and the guaranteed bestiary on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; exhibits never reveal hit points, armor or full statistics. Done when the party has the creature knowledge and books it wanted. Record the encounter's state, the puzzle and its countermeasure, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.477273,
+          0.522727,
+          0.431818,
+          0.568182,
+          0.386364,
+          0.613636
+        ],
+        "y": [
+          0.886364,
+          0.886364
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "07 Hall of Sacred Relics": {
+      "player": "Five glowing exhibits surround an immense celestial mosaic: a golden star to the north, a silver bell and a burning lantern to the east, an ornamented gift and a crystalline heart to the west. Each holds an old manuscript. Two armored alcoves overlook the mosaic, violet light crawling over their guardians. Tell the DM where you go.",
+      "dm": "Sacred Relic Manuscripts: five books, a puzzle and the hall's guardians. Heroes arrive at the south doors (columns 12-15, row 24) from the long corridor; the north doors (columns 12-15, row 3) lead to the northern corridor and the Bestiary Chambers and do not bypass the Celestial Vault's seal. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the south doors. The five replica plinths with their manuscript lecterns, the central lectern (columns 13-14, rows 13-14) and the seating blocks by the south doors block movement only; nothing in the hall blocks sight. The mosaic (columns 9-18, rows 10-17) is normal ground and does nothing by itself. The exhibits mirror the village: Spirit north, Air upper east, Fire lower east, Earth lower west, Water upper west. Guardians of the Sacred Testament: one Sentinel stands in plain view below the west alcove and starts nothing by being seen, the second Sentinel, a Wraith and a Hollow Spirit wait hidden; the DM's pinned note north of the mosaic has the start squares, the three party sizes, the countermeasures and the safeguards. The Testament of the Five Virtues (optional, once): the answer and reward are on the DM's pinned note, the four hints under Room-specific checks. The five relic manuscripts are recovered by guaranteed targeted searches once their exhibits are safe (the DM's pinned note west of the mosaic); searching otherwise uses the discovery roll (dice provided). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; no check grants mastery or an undocumented power. Show only the relics' original forms. Done when the party has the relic knowledge it came for. Record the encounter's state, the puzzle, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.480769,
+          0.519231,
+          0.442308,
+          0.557692
+        ],
+        "y": [
+          0.865385,
+          0.826923
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "08 Eldrivar's Study": {
+      "player": "A quiet room unlike the vast halls behind you. Golden lanterns light shelves of handwritten journals, a gentle fire warms an enormous desk, and a broad table ringed with chairs stands at the center. Here, at last, the whispers of the Archives fall silent. Tell the DM what you do.",
+      "dm": "Eldrivar's workroom and the Archives' safest research base: no encounter, hazard or required check. Heroes arrive at the south door (columns 6-9, row 13), the only entrance, off the long corridor; it is unlocked and can be barred from inside with an ordinary bar. Move the party with the map list. The read-aloud, The Scholar's Refuge, is pinned for the players by the door. The four tall shelves (columns 2-4 and 11-13, rows 3-6) block movement and sight; the desk, the instruction table, the copying station, the records cabinet, the armchair and the translation desk block movement only. The fireplace in the north wall is a light, not a hazard. Eldrivar's token is not on the map at the start: place it from his sheet when his recorded location is the Study (the DM's pinned note by the desk lists his services and limits). Copies: the DM's pinned note by the copying station. The Scholar's Reconstruction (optional): at the instruction table; the answer and reward are on the DM's pinned note, the five hints under Room-specific checks. Searching his references uses the discovery roll (dice provided; the DM's pinned note by the door). The eleven knowledge checks are under Room-specific checks: give essential information directly; checks reward extra digging. There is no secret passage from this room, and nothing here refills Eldrivar's reserves. No Library of Whispers roll here unless an unstable book is carried in and disturbed. Record his location, manuscript stages, copies, the component stock and the first Reconstruction reward.",
+      "arrival": {
+        "x": [
+          0.464286,
+          0.535714,
+          0.392857,
+          0.607143
+        ],
+        "y": [
+          0.821429,
+          0.75
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        }
+      ]
+    },
+    "09 Restricted Archives": {
+      "player": "The corridor ends at dark wooden doors bound in celestial silver. Ancient inscriptions ring the doorway, their gold light broken now and then by violet, and a warning is cut into the stone above two small inscription panels. Tell the DM what you do.",
+      "dm": "Restricted Manuscripts: five warded books, a puzzle and the last regular guardians. All of it is optional. Heroes arrive in the corridor outside the doors (columns 11-14, rows 23-24). The doors (columns 11-14, row 22) are the only way in or out and start closed and locked: the lock is the entrance ward. The door read-aloud is pinned for the players in the corridor; the DM's pinned note beside it has the ward procedure (10 minutes and one check, or Eldrivar's lesson). When the ward opens, unlock and open the doors and show the pinned note The Restricted Archives; the ward never closes again and never traps anyone. Light is dim: ten lanterns along the walls. Ten tall shelves block movement and sight; the five manuscript displays, the central lectern (columns 12-13, rows 12-13), the four containment pillars and the two reading stations block movement only (the pillars and low furniture give half cover; the pillars do nothing to creatures). The Guardians of Forbidden Knowledge: one Sentinel is in plain view once the doors open and starts nothing by being seen, the second Sentinel and two Wraiths wait hidden; the DM's pinned note north of the lectern has the start squares, the three party sizes and the two-Wraith rule. Opening the entrance does not start the fight. The five manuscript wards: the DM's pinned note west of the lectern lists each display, its disturbance and the safe release; the release check is under Room-specific checks. Disturbing an unreleased ward is The Library of Whispers (its d6 and two saves are provided; a Spiritual Disturbance result puts one Hollow Spirit within 15 feet of the book, placed from the monster list). The Five Principles of Forbidden Knowledge (optional, once): the answer is on the DM's pinned note, the five hints under Room-specific checks. Searching uses the discovery roll (dice provided). The ten knowledge checks are under Room-specific checks; no result reveals Santa's condition, the nature of the ashes or the relics' later forms. Record that the entrance is open, each ward's state, the encounter's state, the puzzle and discoveries.",
+      "arrival": {
+        "x": [
+          0.479167,
+          0.520833,
+          0.4375,
+          0.5625
+        ],
+        "y": [
+          0.9375,
+          0.979167
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "10 Celestial Vault": {
+      "player": "Five towering braziers burn violet, and streams of energy run between them over the engraved floor. A golden star rests on a raised pedestal at the far end. Between you and it stands an immense celestial guardian, fractured light across his armor and shadow at his wings. Tell the DM what you do.",
+      "dm": "The Celestial Vault: the Seal, Astravex and the Star of Hope. The room fills the map with no corridor outside, so the Seal of Elemental Harmony is met before the party is on this map: its note for the players is pinned at the Vault's door on the Archives navigation map, and the answer is on the DM's pinned note by the doors here. The south doors (columns 11-14, row 24) start closed and locked: the lock is the Seal. When it is solved, unlock and open them, then move the party here with the map list; heroes arrive in the assembly area (columns 11-14, rows 23 and 22). The doors then stay open: the way out is always available and Astravex never follows. The entering read-aloud is pinned for the players inside the doors. Light: the room is dim, lit by the five braziers. The four support pillars at (7,3), (18,3), (3,13) and (22,13) block movement and sight (total cover where they fully hide a creature); the five braziers and the Star's pedestal (columns 12-13, rows 2-3) block movement only. The mosaic is flush with the floor and does nothing by itself. Astravex's token stands on the mosaic (columns 12-13, rows 11-12) with the level 1 card for four heroes; the DM's pinned note beside him has the other party sizes, the conversation before hostility, the three ways to win and retreat. The five braziers at (12,5), (20,9), (18,18), (7,18) and (5,9): the DM's pinned note has the purification procedure and what each one ends; the two purification checks are under Room-specific checks, with the four Seal hints and the nine knowledge checks. Show the players The Five Flames at initiative and Restoring the flames once they have the method. After any victory, the Star of Hope: the DM's pinned note by the pedestal. Nothing here reveals Santa's fate or the relics' later forms. Record the Seal, the encounter's state, each brazier, the resolution route and the relic.",
+      "arrival": {
+        "x": [
+          0.479167,
+          0.520833,
+          0.4375,
+          0.5625
+        ],
+        "y": [
+          0.9375,
+          0.895833
         ]
       }
     },

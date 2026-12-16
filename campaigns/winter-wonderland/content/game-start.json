@@ -89,6 +89,240 @@
       "hp": 12,
       "hpMax": 12,
       "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": false,
+      "x": 0.475,
+      "y": 0.225,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.325,
+      "y": 0.475,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.675,
+      "y": 0.625,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Wraith%20of%20Despair%20-%20Token%20-%20512.webp",
+      "name": "Wraith of Despair",
+      "kind": "monster",
+      "size": 1,
+      "hidden": false,
+      "x": 0.574074,
+      "y": 0.416667,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.351852,
+      "y": 0.583333,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.685185,
+      "y": 0.583333,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": false,
+      "x": 0.477273,
+      "y": 0.25,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.613636,
+      "y": 0.25,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.295455,
+      "y": 0.613636,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": false,
+      "x": 0.326923,
+      "y": 0.326923,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.673077,
+      "y": 0.326923,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Wraith%20of%20Despair%20-%20Token%20-%20512.webp",
+      "name": "Wraith of Despair",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.711538,
+      "y": 0.519231,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.288462,
+      "y": 0.711538,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": false,
+      "x": 0.354167,
+      "y": 0.3125,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.645833,
+      "y": 0.3125,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Wraith%20of%20Despair%20-%20Token%20-%20512.webp",
+      "name": "Wraith of Despair",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.270833,
+      "y": 0.520833,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Wraith%20of%20Despair%20-%20Token%20-%20512.webp",
+      "name": "Wraith of Despair",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.729167,
+      "y": 0.520833,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Astravex,%20the%20Hope%20Eater%20-%20Token%20-%20512.webp",
+      "name": "Astravex, the Hope Eater",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.5,
+      "y": 0.458333,
+      "hp": 62,
+      "hpMax": 62,
+      "ac": 13
     }
   ],
   "pins": [
@@ -173,12 +407,556 @@
       "note": "Kept for the DM. Optional events on the way (Winter Wonderland Village area events); checks under Room-specific checks.\n\nThe Five Crossroads: at a junction or a change of destination; no navigation check, no destination roll.\nThe Flickering Road Runes: a hero examines a road marker; 1 minute, DC 10 Intelligence (Arcana or Investigation).\nThe Silent Decorations: abandoned decorations or work areas; 5 minutes, DC 10 Intelligence (Investigation or Arcana); once.\nEchoes Along the Inner Star: an early trip on a star road; harmless pulse, optional DC 12 Intelligence (Arcana or Investigation); once.\nA Light in the Snow: a damaged lantern by the road; DC 10 Investigation, Survival or a tool; failure costs nothing; once.\nThe Stranded Courier: place it on a road if you wish; DC 10 Athletics or Investigation; once.\nA Shadow at the Crossroads: a lone violet figure near the Archives approach while Astravex is unresolved; one Hollow Spirit if the party investigates and fights; never blocks the Archives; once.\nCorrupted Elf road roll: once per new road segment (Corrupted Elf Encounters); Spirit form near the Archives, Convergence in the centre.\n\nThe road maps are not set up yet: run a fight on a temporary map or by narration and record its state."
     },
     {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.5,
+      "y": 0.64,
+      "shown": false,
+      "title": "The Five Crossroads",
+      "note": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads.\n\nChoose any landmark you can reach, return to the Sanctum, or follow the outer ring road or one of the star roads. Tell the DM where you go and how you travel."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.5,
+      "y": 0.93,
+      "shown": false,
+      "title": "Beyond the Circle",
+      "note": "Kept for the DM. Anywhere on the outer ring road: when a hero tries to pass outward, studies the ring, or learns of the barrier from Eldrivar or another reliable source (Winter Wonderland Village area events).\n\nRead at the boundary: Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.\n\nNo check to discover it. Inward passage works; outward passage does not. A failed crossing costs nothing: no damage, exhaustion or penalty. Teleporting inside the village still works. If it is only explained, describe the one-way restriction without narrating a crossing. Say nothing yet of who made it. Record that the boundary is discovered; it stays until the Restoration of the Sacred Star releases it."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.44,
+      "y": 0.19,
+      "shown": false,
+      "title": "A Shadow at the Crossroads",
+      "note": "Kept for the DM. Optional, once, Chapters II to IV, on the approach to the Archives while the Archives' guardian is unresolved: only if the party investigates a lone spectral disturbance (Winter Wonderland Village area events).\n\nRead: A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you.\n\nOne Hollow Spirit with its campaign profile: normal initiative, full hit points, the usual encounter scaling, no extra powers (level 1 card: AC 11, HP 12). Run it on a road map, a temporary map or by narration. The party may withdraw or go around; a group left alive keeps its state. Defeating it resolves the event; it never blocks the Archives or the main roads and never returns. If the guardian is resolved before it starts, the disturbance fades without a fight.\n\nThis is not a road roll and not the courtyard's Wandering Guide: do not also roll the road d20 for it, and do not run it twice."
+    },
+    {
       "map": "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp",
       "x": 0.5,
       "y": 0.78125,
       "shown": true,
       "title": "The Forgotten Knowledge",
       "note": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.317,
+      "y": 0.828,
+      "shown": true,
+      "title": "Entrance Courtyard",
+      "note": "The way in from the village, and the only way out of the Archives. Its great doors open on the Grand Reception."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.317,
+      "y": 0.681,
+      "shown": true,
+      "title": "Grand Reception",
+      "note": "The public hall of the Archives: the catalog desk, the directory cabinets and the reading tables. Passages lead west, east and north to the collections."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.114,
+      "y": 0.475,
+      "shown": false,
+      "title": "Hall of Chronicles",
+      "note": "Ancient Lore: seven books on the history of Winter Wonderland and the older northern realm. Reached by the western passage from the Grand Reception, or from the long corridor to the north."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.48,
+      "y": 0.632,
+      "shown": false,
+      "title": "Arcane Athenaeum",
+      "note": "Arcane Magic: eight books of magical research and elemental theory. Reached by the eastern passage from the Grand Reception; a southern corridor leads back toward the entrance."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.252,
+      "y": 0.211,
+      "shown": false,
+      "title": "Bestiary Chambers",
+      "note": "Creature Bestiaries: five books, one for each elemental realm. North of the long corridor; a second corridor behind it leads to the Hall of Sacred Relics."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.435,
+      "y": 0.201,
+      "shown": false,
+      "title": "Hall of Sacred Relics",
+      "note": "Sacred Relic Manuscripts: five books, one for each relic. North of the long corridor."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.925,
+      "y": 0.191,
+      "shown": false,
+      "title": "Celestial Vault",
+      "note": "A protected sacred chamber at the eastern end of the long corridor. The directory lists it as a sanctuary, not a collection."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.742,
+      "y": 0.211,
+      "shown": false,
+      "title": "Restricted Archives",
+      "note": "Restricted Manuscripts: five books, listed by title and shelf mark only. A sealed collection on the eastern stretch of the long corridor."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.592,
+      "y": 0.25,
+      "shown": false,
+      "title": "Eldrivar's Study",
+      "note": "The First Keeper's private workroom, off the long corridor between the Hall of Sacred Relics and the Restricted Archives."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.654,
+      "y": 0.931,
+      "shown": false,
+      "title": "Using this map",
+      "note": "Kept for the DM. A floor plan for finding the way, not a battle map: no grid, walls or fog, and hero tokens are not moved along its corridors. Move the party between the room maps with the map list (02 Entrance Courtyard, then 03 to 10); a split party may stand on different room maps. Choosing a map never passes a locked door, a ward or a seal.\n\nShow this map to the players once they find the public directory at the Grand Reception's catalog desk (free, no check). The picture shows the whole building; the pinned notes carry the names. Entrance Courtyard and Grand Reception are shown from the start. Show the Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics and the Celestial Vault (as a protected sacred chamber) when the directory is found; the Restricted Archives when the directory, an inscription or Eldrivar reveals it; Eldrivar's Study on the Grand Reception's records check (Investigation 15) or when Eldrivar tells them. Knowing a room exists reveals nothing of its contents, doors, wards or guardians."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.654,
+      "y": 0.49,
+      "shown": false,
+      "title": "Doors, wards and corridors",
+      "note": "Kept for the DM (Library Master Floor Plan). Seventeen doors. Fourteen public doors are unlocked: both courtyard doors, the Grand Reception's four, and two each for the Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers and Hall of Sacred Relics. No puzzle or guardian controls a door.\n\nEldrivar's Study: unlocked; it can be barred from inside with an ordinary bar.\nRestricted Archives: warded. 10 minutes outside combat and Intelligence (Arcana, Religion or Investigation) DC 15, or Eldrivar's 30-minute lesson with no check. It stays open once opened and never traps anyone inside.\nCelestial Vault: sealed by the Seal of Elemental Harmony. The right order opens it with no check and it stays open; the way out is always available.\n\nCorridors are 20 feet wide and brightly lit, except the short approaches to the Restricted Archives and the Celestial Vault, which are dim. No corridor holds a creature, hazard, manuscript or wandering-monster roll.\n\nLoops: Grand Reception, Hall of Chronicles, long corridor, Grand Reception. Grand Reception, Arcane Athenaeum, southern corridor, entrance passage. Long corridor, Bestiary Chambers, northern corridor, Hall of Sacred Relics, long corridor. The Study, the Restricted Archives and the Vault have one door each.\n\nWalking distances from the Grand Reception's north door: Bestiary Chambers 195 ft., Hall of Sacred Relics 235 ft., Hall of Chronicles north door 295 ft., Eldrivar's Study 355 ft., Restricted Archives 470 ft., Celestial Vault 610 ft. Village gate to the Grand Reception: 110 ft."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.458,
+      "y": 0.431,
+      "shown": false,
+      "title": "The safe route and the room encounters",
+      "note": "Kept for the DM. The safe route to Eldrivar: Grand Reception, north passage, the long corridor east, Eldrivar's Study; 355 ft. from the Reception's north door, past every guarded room and through none. It counts as safe once the party has walked it, nothing hostile is following and the Study is open. It is not magically protected.\n\nRoom encounters (3, 4 or 5 heroes), each started only by its own room's conditions, never by research or by time passing, and never returning once resolved:\nEntrance Courtyard, The Wandering Guide: 1, 1 or 2 Hollow Spirits.\nHall of Chronicles, The Broken Celestial Oath: 1 Fallen Star Sentinel and 1, 1 or 2 Hollow Spirits.\nArcane Athenaeum, The Stolen Restoration: 1 Wraith of Despair and 1, 1 or 2 Hollow Spirits.\nBestiary Chambers, The Keeper of the Lost Records: 1, 1 or 2 Sentinels and 1 Hollow Spirit.\nHall of Sacred Relics, Guardians of the Sacred Testament: 1 Sentinel, 1 Wraith and 1 Hollow Spirit; or 2 Sentinels and 1 Wraith; or 2 Sentinels, 1 Wraith and 1 Hollow Spirit.\nRestricted Archives, Guardians of Forbidden Knowledge: 1 Sentinel and 2 Wraiths; or 2 Sentinels and 1 Wraith; or 2 Sentinels and 2 Wraiths.\nCelestial Vault: Astravex alone; he never leaves the Vault.\nGrand Reception and Eldrivar's Study: none."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.925,
+      "y": 0.328,
+      "shown": false,
+      "title": "The Seal of Elemental Harmony",
+      "note": "A huge circular door carved with five rotating celestial symbols. Golden inscriptions ring it, violet light moving between them, and above the entrance are the words: \"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters.\" Something vast resonates beyond.\n\nThe five symbols now stand in this order: Fire, Water, Spirit, Air, Earth. Each can be turned on its own. Tell the DM the order you set."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.47619,
+      "y": 0.821429,
+      "shown": true,
+      "title": "The Grand Reception",
+      "note": "The enormous wooden doors creak open, releasing a breath of ancient, freezing air. Floating candles light a broad hall of abandoned reading tables and towering directory cabinets. Behind an ornate central desk, catalog pages turn slowly though no librarian stands there. A celestial mosaic spreads across the floor, five elemental symbols around a golden star. Beyond, passages lead into collections whose shelves vanish into darkness."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.47619,
+      "y": 0.464286,
+      "shown": false,
+      "title": "The Public Directory",
+      "note": "The catalog of the Archives of Eternal Winter lists thirty manuscripts in five collections.\n\nAncient Lore, 7 books: Hall of Chronicles\nArcane Magic, 8 books: Arcane Athenaeum\nCreature Bestiaries, 5 books: Bestiary Chambers\nSacred Relic Manuscripts, 5 books: Hall of Sacred Relics\nRestricted Manuscripts, 5 books: Restricted Archives (titles and shelf marks only)\n\nThe Celestial Vault is listed as a protected sacred chamber, not a collection.\n\nSeeing a title here is not reading the book: you must find it on its shelf."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.47619,
+      "y": 0.607143,
+      "shown": false,
+      "title": "The Celestial Directory",
+      "note": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star.\n\nEngraved around the mosaic: \"Let purpose awaken breath, let breath sustain flame, let flame shape form, and let form guide the flowing waters.\"\n\nThe five symbols can be turned into any order. Tell the DM the order you set."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.619048,
+      "y": 0.321429,
+      "shown": false,
+      "title": "The Celestial Directory: the answer",
+      "note": "Kept for the DM. Optional, once (Archives area events, The Celestial Directory). The basic directory of all thirty manuscripts is free: show the players The Public Directory when they look at the desk, and then show them the Archives navigation map.\n\nThe puzzle: the catalog's enchanted drawers are scrambled and five rotating symbols set their order. The answer is Spirit, Air, Fire, Earth, Water. Show the players The Celestial Directory when they examine the symbols or the mosaic. The hint check is under Room-specific checks (Intelligence 12: Arcana, History or Religion). Wrong orders do nothing and never lock the directory; correct reasoning needs no check.\n\nReward: one catalog reference toward the three-reference targeted search, and the order itself, which the party keeps as a clue. No door, plot book or public room depends on it. Record that the directory is discovered, the puzzle solved and the reference given."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.380952,
+      "y": 0.321429,
+      "shown": false,
+      "title": "Searching the catalog",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nHere the roll is made against the whole catalog: no original manuscript is shelved in the Grand Reception, so every find is a reference to another room. Once the directory is found, the party can learn which collection holds any plot-critical book without rolling; obstacles, guardians and wards still govern reaching it.\n\nResearch base: once any threat is dealt with the party can search, read, study, teach, copy and take short rests here; a long rest if you judge it secure. Study is not rest."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.190476,
+      "y": 0.392857,
+      "shown": false,
+      "title": "The Library of Whispers",
+      "note": "Kept for the DM. Only when a hero disturbs an actively enchanted manuscript before its ward is safely released; never after an ordinary search or because a study block ended, and a resolved disturbance does not come back.\n\nRead: The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.\n\nRoll 1d6 (the die is on the room's dice):\n1 Whispers of Despair: Wisdom save 12 or frightened for 1 minute, repeating the save at the end of each turn.\n2 Forgotten Memory, shared, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"\n3 Living Manuscript: Dexterity save (12 at levels 1 to 4) or force damage, 1d4 at levels 1 to 4; none on a success.\n4 Ancient Revelation, shared, no roll: one practical clue about a relic or place the party already knows; if none fits, that Eldrivar can teach a safe ward release.\n5 Spiritual Disturbance: one Hollow Spirit within 15 feet of the book (level 1 card: AC 11, HP 12). Place its token from the monster list; it has no start square.\n6 Blessing of the First Star: advantage on that hero's next research check.\n\nRecord the book's ward state and any creature left alive or advantage unused."
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "x": 0.5,
+      "y": 0.825,
+      "shown": true,
+      "title": "The Hall of Chronicles",
+      "note": "Towering shelves rise toward a vaulted ceiling painted with ancient stars. Golden lettering names chronicles of forgotten kingdoms, sacred traditions and the earliest histories of the north. A great mosaic shows five elemental symbols around a settlement beneath a celestial light. Between the shelves stand armored statues bearing fractured star emblems, and one seems to turn slightly as you enter. Past the historical lectern, a violet glow flickers between the pages of an open book."
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "x": 0.5,
+      "y": 0.475,
+      "shown": false,
+      "title": "The Chronicle of the Five Guardians",
+      "note": "Five ancient figures stand around a celestial settlement. Their names have faded, but their emblems still show beneath centuries of frost.\n\nThe mosaic has five empty places, one for each element: Spirit, Air, Fire, Earth and Water. The plaques nearby give five old titles:\n\nThe Eternal Melody\nThe Guardian of Abundance\nThe Heart of Winter\nThe Keeper of the Hearth\nThe Light of Eternity\n\nMatch each title to its element and say what that guardian's duty was. Tell the DM your matches."
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "x": 0.65,
+      "y": 0.475,
+      "shown": false,
+      "title": "The Chronicle of the Five Guardians: the answer",
+      "note": "Kept for the DM. Optional, once (Archives area events). Show the players The Chronicle of the Five Guardians when they study the mosaic (columns 8-13, rows 8-11) or the plaques at (7,6) and (14,6).\n\nSpirit: Astravex, the Light of Eternity\nAir: Vaeloria, the Eternal Melody\nFire: Ignarok, the Keeper of the Hearth\nEarth: Gildrath, the Guardian of Abundance\nWater: Crysalith, the Heart of Winter\n\nThe three hint checks are under Room-specific checks; correct reasoning needs no check. Wrong placements do no harm: the mosaic stays incomplete and the party can come back.\n\nReward: the mosaic steadies and shows an annotated index leading to The Architects of the Sacred Star (shelf bank B); if that book is already found, a clarification about the village's original protective architecture. Also the history of the five guardians. It opens no door and replaces no seal. Record that the Chronicle puzzle is solved."
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "x": 0.5,
+      "y": 0.275,
+      "shown": false,
+      "title": "The Broken Celestial Oath",
+      "note": "Kept for the DM. The room's encounter (Hall of Chronicles; The Guardians of Forgotten Knowledge). Three tokens wait: the Fallen Star Sentinel at (10,5) by the lectern, in plain view and still as a statue, and two hidden Hollow Spirits, at (7,10) by the western shelves and at (14,13) by the eastern shelves. Two to four heroes: the Sentinel and the first spirit; remove the second spirit. Five heroes: all three. They carry the level 1 cards (Hollow Spirit AC 11, HP 12; Fallen Star Sentinel AC 13, HP 17; Wraith of Despair AC 12, HP 14); for a higher-level party lock each creature's full stat line from its level table at initiative, from the highest participating hero's level.\n\nIt starts when the Sentinel judges the heroes unauthorized intruders near the lectern; the outer shelves can be searched first. Before any roll, describe the fractured star emblem and the violet light gathering in its armor. The party may explain its scholarly purpose: a credible peaceful approach may avoid or delay the fight (your call), though it does not cure the twisted oath.\n\nThe Sentinel guards the lectern and the centre; the spirits try to isolate heroes among the shelves. Fractured Constellation: always show both marks before the line fires. Heroes can step out of the line, erase a mark (Broken Oath, an action next to a mark; its check is under Room-specific checks), or fall back to the Grand Reception. Borrowed Courage (an action by an adjacent ally, no check) ends a spirit's fear.\n\nDefeat, withdrawal or another credible way past resolves it; nothing returns. Afterwards the lectern and shelves are safe.\n\nOptional, later, The Forgotten Manuscript: one Wraith of Despair (any party size; level 1 card AC 12, HP 14) around a strongly disturbed abandoned book. A separate encounter, never a reinforcement; place its token from the monster list. Rekindle the Spark returns captured healing (its check is under Room-specific checks)."
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "x": 0.2,
+      "y": 0.475,
+      "shown": false,
+      "title": "Shelves and manuscripts",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nShelved here (discovery number, shelf bank):\nBank A, north-west (columns 3-6, rows 5-9): The Chronicles of the First Winter 11, Before the First Christmas 12, The Forgotten Kingdoms of Winter 15.\nBank B, north-east (columns 15-18, rows 5-9): The Testament of the Five Virtues 13, The Architects of the Sacred Star 25.\nBank C, south-west (columns 3-6, rows 12-16): The Chronicles of the First Keeper 14.\nBank D, south-east (columns 15-18, rows 12-16): The Legacy of Saint Nicholas 16.\n\nGuaranteed by a targeted 30-minute search once the bank is reachable, no roll: Before the First Christmas, The Testament of the Five Virtues, The Architects of the Sacred Star. If the way is blocked, Eldrivar can teach their essential content."
+    },
+    {
+      "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
+      "x": 0.8,
+      "y": 0.475,
+      "shown": false,
+      "title": "The Library of Whispers",
+      "note": "Kept for the DM. Only when a hero disturbs an actively enchanted manuscript before its ward is safely released; never after an ordinary search or because a study block ended, and a resolved disturbance does not come back.\n\nRead: The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.\n\nRoll 1d6 (the die is on the room's dice):\n1 Whispers of Despair: Wisdom save 12 or frightened for 1 minute, repeating the save at the end of each turn.\n2 Forgotten Memory, shared, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"\n3 Living Manuscript: Dexterity save (12 at levels 1 to 4) or force damage, 1d4 at levels 1 to 4; none on a success.\n4 Ancient Revelation, shared, no roll: one practical clue about a relic or place the party already knows; if none fits, that Eldrivar can teach a safe ward release.\n5 Spiritual Disturbance: one Hollow Spirit within 15 feet of the book (level 1 card: AC 11, HP 12). Place its token from the monster list; it has no start square.\n6 Blessing of the First Star: advantage on that hero's next research check.\n\nRecord the book's ward state and any creature left alive or advantage unused."
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "x": 0.166667,
+      "y": 0.472222,
+      "shown": true,
+      "title": "The Arcane Athenaeum",
+      "note": "Enchanted crystals cast shifting light across a vast chamber of ancient books and abandoned instruments. Celestial symbols drift above a circular platform at the center, where faint streams of magic run between five elemental inscriptions, now and then flickering violet. Books lie open on nearby tables, their pages turning untouched. By the central apparatus a ragged spectral figure seems to gather fragments of golden light into its hands. As you draw near, the warmth of the light around you begins to fade."
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "x": 0.518519,
+      "y": 0.638889,
+      "shown": false,
+      "title": "The Convergence of Five Currents",
+      "note": "Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly.\n\nFive movable inscriptions ring the apparatus, one for each element: Spirit, Air, Fire, Earth and Water. Five functions are engraved on the mechanism:\n\nCarries intention\nEstablishes identity and purpose\nGives form and stability\nGuides transformation and passage\nProvides energy\n\nMatch each element to its function. Tell the DM your matches."
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "x": 0.62963,
+      "y": 0.638889,
+      "shown": false,
+      "title": "The Convergence of Five Currents: the answer",
+      "note": "Kept for the DM. Optional, once (Archives area events). Show the players The Convergence of Five Currents when they study the apparatus (columns 14-15, rows 9-10).\n\nSpirit: establishes identity and purpose\nAir: carries intention\nFire: provides energy\nEarth: gives form and stability\nWater: guides transformation and passage\n\nThe four hint checks are under Room-specific checks; The Laws of Elemental Harmony or The Codex of the Five Realms also give the answers, and correct reasoning needs no check. One action per inscription in combat. Wrong arrangements only flicker.\n\nReward: an annotated reference on combined elemental resonance, one catalog reference, and the principle that compatible elemental vessels united can reveal hidden magical connections. The apparatus is a teaching instrument, not a gateway: it reveals no entrance and does not weaken the Wraith. Record that the Convergence puzzle is solved."
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "x": 0.574074,
+      "y": 0.338889,
+      "shown": false,
+      "title": "The Stolen Restoration",
+      "note": "Kept for the DM. The room's encounter (Arcane Athenaeum; The Guardians of Forgotten Knowledge). Three tokens wait: the Wraith of Despair at (16,8) by the apparatus, in plain view, and two hidden Hollow Spirits, at (10,11) by the western tables and at (19,11) by the eastern tables. Two to four heroes: the Wraith and the first spirit; remove the second spirit. Five heroes: all three. They carry the level 1 cards (Hollow Spirit AC 11, HP 12; Fallen Star Sentinel AC 13, HP 17; Wraith of Despair AC 12, HP 14); for a higher-level party lock each creature's full stat line from its level table at initiative, from the highest participating hero's level.\n\nThe Wraith is in plain view by the apparatus when the heroes approach the disturbed research area, so they can watch it before any roll; the spirits appear by the tables once it turns hostile.\n\nThe Wraith holds the platform: Withering Touch when threatened, Extinguished Recovery when someone is healed (one spark at a time). Rekindle the Spark (an action within 5 feet of the Wraith; its check is under Room-specific checks) returns the healing. The spirits break up teamwork with fear; Borrowed Courage (an action by an adjacent ally, no check) ends it. Spread control effects, never stack them on one hero.\n\nThe puzzle can be worked during the fight but never harms the Wraith. Defeat, retreat (the south doors lead round to the entrance without recrossing the hall) or a route around them resolves it; nothing returns and no manuscript is destroyed."
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "x": 0.259259,
+      "y": 0.611111,
+      "shown": false,
+      "title": "Shelves and manuscripts",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nShelved here (discovery number, shelf bank):\nBank A, north-west (columns 5-10, rows 3-6), realmwalking: The Codex of the Five Realms 10, The Celestial Atlas 23.\nBank B, north-east (columns 19-24, rows 3-6), elemental magic: The Grimoire of Eternal Frost 22, The Laws of Elemental Harmony 27.\nBank C, south-west (columns 5-10, rows 13-16), magical bonds: The Book of Shattered Bonds 9, The Ashen Covenant 8.\nBank D, south-east (columns 19-24, rows 13-16), enchantment and emotion: The Alchemy of Enchantment 24, The Arcana of Emotion 26.\n\nGuaranteed by a targeted 30-minute search once the shelf is reachable, no roll: The Codex of the Five Realms, The Laws of Elemental Harmony, The Ashen Covenant, The Book of Shattered Bonds. If a book is cut off, Eldrivar can give its essential story content, not its reading reward."
+    },
+    {
+      "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
+      "x": 0.777778,
+      "y": 0.611111,
+      "shown": false,
+      "title": "The Library of Whispers",
+      "note": "Kept for the DM. Only when a hero disturbs an actively enchanted manuscript before its ward is safely released; never after an ordinary search or because a study block ended, and a resolved disturbance does not come back.\n\nRead: The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.\n\nRoll 1d6 (the die is on the room's dice):\n1 Whispers of Despair: Wisdom save 12 or frightened for 1 minute, repeating the save at the end of each turn.\n2 Forgotten Memory, shared, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"\n3 Living Manuscript: Dexterity save (12 at levels 1 to 4) or force damage, 1d4 at levels 1 to 4; none on a success.\n4 Ancient Revelation, shared, no roll: one practical clue about a relic or place the party already knows; if none fits, that Eldrivar can teach a safe ward release.\n5 Spiritual Disturbance: one Hollow Spirit within 15 feet of the book (level 1 card: AC 11, HP 12). Place its token from the monster list; it has no start square.\n6 Blessing of the First Star: advantage on that hero's next research check.\n\nRecord the book's ward state and any creature left alive or advantage unused."
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "x": 0.5,
+      "y": 0.868182,
+      "shown": true,
+      "title": "The Bestiary Chambers",
+      "note": "The corridor opens into an immense exhibition hall divided into five collections. Spectral illustrations hover above ancient lecterns. A translucent winged creature turns silently in one display; another shows a towering guardian ringed in celestial fire. Along the north wall five imposing figures stand beneath engraved titles. Beneath each exhibit, old records describe creatures that once protected settlements, guided travelers and kept the elemental foundations of the north. Between the displays an armored celestial figure stands motionless, its fractured star emblem flickering violet."
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "x": 0.5,
+      "y": 0.590909,
+      "shown": false,
+      "title": "The Five Keepers of the Natural Order",
+      "note": "Illustrations of creatures from the five elemental realms surround a celestial classification table. Each display keeps clues to how its magic may be understood and opposed.\n\nFive elemental plaques and twenty small creature figures lie scrambled on the table. Sort the figures into the five collections, Spirit, Air, Fire, Earth and Water, four to each, and for each element name one real way to answer its creatures. Tell the DM your groups and your answers."
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "x": 0.636364,
+      "y": 0.590909,
+      "shown": false,
+      "title": "The Five Keepers of the Natural Order: the answer",
+      "note": "Kept for the DM. Optional, once (Archives area events). Show the players The Five Keepers of the Natural Order when they examine the classification table (columns 11-12, rows 11-12) or the guardian exhibits.\n\nSpirit: Hollow Spirit, Fallen Star Sentinel, Wraith of Despair, Astravex. Answer: return stolen courage or healing.\nAir: Screaming Caroller, Frostwind Specter, Weeping Harpy, Vaeloria. Answer: interrupt harmful resonance or brace against forced movement.\nFire: Ember Imp, Molten Toy Soldier, Wrath Elemental, Ignarok. Answer: put out lingering embers or control gathering heat.\nEarth: Gift Mimic, Corrupted Nutcracker, Avarice Golem, Gildrath. Answer: interrupt a mechanism or recover seized resources.\nWater: Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, Crysalith. Answer: restore cooperation or clear enchanted ice.\n\nAn answer must match what the creature really does. The five hint checks are under Room-specific checks; reading the matching bestiary gives its group with no check. In combat, sorting one group takes an action next to the table; it never attacks the room's creatures. Wrong answers do nothing.\n\nReward: a consolidated guardian index, one catalog reference, and one countermeasure the party does not yet know, of its choice, from this collection. No combat bonus, proficiency or mastery. The exhibits never give hit points, armor, phase thresholds or full statistics. Record that the Bestiary puzzle is solved and the countermeasure chosen."
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "x": 0.5,
+      "y": 0.318182,
+      "shown": false,
+      "title": "The Keeper of the Lost Records",
+      "note": "Kept for the DM. The room's encounter (Bestiary Chambers; The Guardians of Forgotten Knowledge). Three tokens are placed: a Fallen Star Sentinel at (11,6) before the guardian exhibition, in plain view from the start (seeing it starts nothing), and, hidden, a second Sentinel at (14,6) and a Hollow Spirit at (7,14) by the western exhibits. Two to four heroes: the first Sentinel and the spirit; remove the second Sentinel. Five heroes: all three. They carry the level 1 cards (Hollow Spirit AC 11, HP 12; Fallen Star Sentinel AC 13, HP 17; Wraith of Despair AC 12, HP 14); for a higher-level party lock each creature's full stat line from its level table at initiative, from the highest participating hero's level.\n\nThe Sentinel treats study of the guardian records as interference. It warns the heroes when they approach the guardian exhibition (columns 8-15, rows 3-5), move its plaques or pass through its guarded area. The outer exhibits can be studied without provoking it.\n\nThe Sentinels hold the guardian exhibition and the classification area with Celestial Blade and Fractured Constellation, once per encounter each. With two Sentinels, show each line clearly and aim them at different routes, never an unavoidable overlap. Broken Oath (an action next to a mark; its check is under Room-specific checks) erases one mark of one Sentinel's line only. The spirit harries heroes at the outer displays; Borrowed Courage (an action by an adjacent ally, no check) ends its fear. Heroes who studied the Spirit exhibit may recognize the star marks in advance.\n\nDefeat, avoidance, withdrawal or a credible peaceful path resolves it; nothing returns. Afterwards the guardian exhibition and the table are safe, and the bestiaries stay intact."
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "x": 0.181818,
+      "y": 0.640909,
+      "shown": false,
+      "title": "Collections and bestiaries",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nShelved here (discovery number, collection):\nSpirit, north-west (columns 2-6, rows 4-7): Spirits Beyond the Veil 17.\nAir, north-east (columns 17-21, rows 4-7): The Beasts of the Howling Winds 18.\nFire, west (columns 2-6, rows 10-13): Children of the Eternal Flame 19.\nEarth, east (columns 17-21, rows 10-13): Constructs of the Golden Kingdom 20.\nWater, south (columns 9-14, rows 17-19): Creatures of the Frozen Depths 21.\n\nGuaranteed by a targeted 30-minute search once reachable, no roll: Spirits Beyond the Veil, so the party can always prepare for the Celestial Vault. For the other four, the essential countermeasures stay available from the exhibits, the districts and Eldrivar.\n\nThe examination tables (columns 3-5 and 18-20, rows 16-18) suit reading and supervised practice; looking at an exhibit completes no stage."
+    },
+    {
+      "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
+      "x": 0.818182,
+      "y": 0.640909,
+      "shown": false,
+      "title": "The Library of Whispers",
+      "note": "Kept for the DM. Only when a hero disturbs an actively enchanted manuscript before its ward is safely released; never after an ordinary search or because a study block ended, and a resolved disturbance does not come back.\n\nRead: The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.\n\nRoll 1d6 (the die is on the room's dice):\n1 Whispers of Despair: Wisdom save 12 or frightened for 1 minute, repeating the save at the end of each turn.\n2 Forgotten Memory, shared, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"\n3 Living Manuscript: Dexterity save (12 at levels 1 to 4) or force damage, 1d4 at levels 1 to 4; none on a success.\n4 Ancient Revelation, shared, no roll: one practical clue about a relic or place the party already knows; if none fits, that Eldrivar can teach a safe ward release.\n5 Spiritual Disturbance: one Hollow Spirit within 15 feet of the book (level 1 card: AC 11, HP 12). Place its token from the monster list; it has no start square.\n6 Blessing of the First Star: advantage on that hero's next research check.\n\nRecord the book's ward state and any creature left alive or advantage unused."
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "x": 0.5,
+      "y": 0.846154,
+      "shown": true,
+      "title": "The Hall of Sacred Relics",
+      "note": "Five glowing exhibits surround an immense celestial mosaic. To the north a golden star shines above an ancient lectern. A silver bell hangs in a display to the east, and farther along a lantern burns with an undying flame. Across the hall an ornamented gift and a crystalline heart rest beneath their elemental inscriptions. As you approach their forms shimmer, and you see they are images, not the artifacts themselves. Each exhibit holds an old manuscript and inscriptions naming the virtue entrusted to its relic. Two armored alcoves overlook the mosaic, violet light crawling across the fractured star emblems of their guardians."
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "x": 0.5,
+      "y": 0.596154,
+      "shown": false,
+      "title": "The Testament of the Five Virtues",
+      "note": "Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic.\n\nThe mosaic has five places. Each takes a relic, a virtue and an element.\n\nRelics: Bell of Joy, Gift of Generosity, Heart of Love, Lantern of Warmth, Star of Hope\nVirtues: Generosity, Hope, Joy, Love, Warmth\nElements: Air, Earth, Fire, Spirit, Water\n\nMatch them, then name one real way to live each virtue. Explaining is enough. Tell the DM your matches."
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "x": 0.615385,
+      "y": 0.596154,
+      "shown": false,
+      "title": "The Testament of the Five Virtues: the answer",
+      "note": "Kept for the DM. Optional, once (Archives area events). Show the players The Testament of the Five Virtues when they examine the central lectern (columns 13-14, rows 13-14) and the five exhibits. The puzzle only shares its name with the manuscript of that title, which is shelved in the Hall of Chronicles.\n\nSpirit, Hope, Star of Hope: helping another carry on through hardship.\nAir, Joy, Bell of Joy: restoring confidence, happiness or fellowship.\nFire, Warmth, Lantern of Warmth: giving shelter or real protection.\nEarth, Generosity, Gift of Generosity: freely sharing useful resources or help.\nWater, Love, Heart of Love: showing compassion or saving a life.\n\nThe four hint checks are under Room-specific checks. In combat, one full relationship takes an action next to the lectern. Nobody has to show devotion, change alignment, give up gear or sacrifice anything. Wrong arrangements stay dark.\n\nReward: the five exhibits light with an old account of the relics' shared purpose; one catalog reference; the plain statement that relic mastery depends on knowledge and virtue, not magical talent; and that the five real relics must one day be united at the Sanctum. It summons no relic, grants no mastery and opens nothing. The replicas have no relic powers. Show only the relics' original designs. Record that the Sacred Testament puzzle is solved."
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "x": 0.5,
+      "y": 0.384615,
+      "shown": false,
+      "title": "Guardians of the Sacred Testament",
+      "note": "Kept for the DM. The room's encounter (Hall of Sacred Relics; The Guardians of Forgotten Knowledge), the strongest of the public rooms. Tokens: a Fallen Star Sentinel at (9,9) below the west alcove, in plain view (seeing it starts nothing); hidden, the second Sentinel at (18,9), the Wraith of Despair at (19,14) east of the mosaic and a Hollow Spirit at (8,19).\nTwo or three heroes: the first Sentinel, the Wraith and the spirit; remove the second Sentinel.\nFour heroes: both Sentinels and the Wraith; remove the spirit.\nFive heroes: all four.\nThey carry the level 1 cards (Hollow Spirit AC 11, HP 12; Fallen Star Sentinel AC 13, HP 17; Wraith of Despair AC 12, HP 14); for a higher-level party lock each creature's full stat line from its level table at initiative, from the highest participating hero's level.\n\nIt starts when heroes approach the central lectern or try to recover a protected manuscript: the Sentinels step out of their alcoves and visibly prepare, the Wraith appears east of the mosaic, and the spirit may rise by the southern exhibits. The outer exhibits can be looked at when local threats allow.\n\nRoles, not forced targets: the first Sentinel guards the centre and west, the second the east and north; the Wraith presses healers and support; the spirit hunts isolated heroes.\nHollow Spirit's fear: Borrowed Courage, an action by an adjacent ally, no check.\nSentinel's marked line: Broken Oath, an action next to a mark (check under Room-specific checks).\nWraith's captured healing: Rekindle the Spark, an action within 5 feet of the Wraith (check under Room-specific checks).\n\nSafeguards: telegraph every delayed attack; no overlapping lines without a way out; keep healing sparks visible; never add enemies for researching; keep a retreat open.\n\nDefeat, a way past, withdrawal or another fitting answer resolves it; nothing returns. Then all five relic manuscripts can be recovered by their guaranteed searches. No relic is awarded for clearing the room."
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "x": 0.288462,
+      "y": 0.5,
+      "shown": false,
+      "title": "Exhibits and relic manuscripts",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nShelved here, one on the lectern of each exhibit (discovery number):\nSpirit, north, lectern at (13,6): The Testament of the First Star 3 (Star of Hope).\nAir, upper east, lectern at (22,9): The Hymns of Eternal Joy 4 (Bell of Joy).\nFire, lower east, lectern at (22,19): The Scriptures of the Eternal Hearth 5 (Lantern of Warmth).\nEarth, lower west, lectern at (5,19): The Covenant of Giving 6 (Gift of Generosity).\nWater, upper west, lectern at (5,9): The Chronicles of the Sacred Heart 7 (Heart of Love).\n\nAll five are guaranteed by a targeted 30-minute search once their exhibit is safely reachable, no roll. If the way is blocked, Eldrivar can explain the essential activation ideas.\n\nA hero can study a relic manuscript before the relic is found, but study never counts as discovering the relic. The hall restores no charges and the mosaic neither heals nor harms."
+    },
+    {
+      "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
+      "x": 0.711538,
+      "y": 0.384615,
+      "shown": false,
+      "title": "The Library of Whispers",
+      "note": "Kept for the DM. Only when a hero disturbs an actively enchanted manuscript before its ward is safely released; never after an ordinary search or because a study block ended, and a resolved disturbance does not come back.\n\nRead: The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.\n\nRoll 1d6 (the die is on the room's dice):\n1 Whispers of Despair: Wisdom save 12 or frightened for 1 minute, repeating the save at the end of each turn.\n2 Forgotten Memory, shared, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"\n3 Living Manuscript: Dexterity save (12 at levels 1 to 4) or force damage, 1d4 at levels 1 to 4; none on a success.\n4 Ancient Revelation, shared, no roll: one practical clue about a relic or place the party already knows; if none fits, that Eldrivar can teach a safe ward release.\n5 Spiritual Disturbance: one Hollow Spirit within 15 feet of the book (level 1 card: AC 11, HP 12). Place its token from the monster list; it has no start square.\n6 Blessing of the First Star: advantage on that hero's next research check.\n\nRecord the book's ward state and any creature left alive or advantage unused."
+    },
+    {
+      "map": "/content/Lairs/images/08%20Eldrivar's%20Study%20map.webp",
+      "x": 0.5,
+      "y": 0.785714,
+      "shown": true,
+      "title": "The Scholar's Refuge",
+      "note": "The door opens on a quiet room unlike the vast halls behind you. Golden lanterns light shelves crowded with handwritten journals, translations and carefully ordered research. A gentle fire burns beneath a stone mantel, warming an enormous desk. Maps of the north hang beside celestial diagrams and sketches of five familiar elemental symbols. A broad table stands at the center, ringed with chairs, manuscripts open beneath reading lamps. For the first time since you entered the Archives, the whispers have gone quiet. It feels less like a monument and more like the workplace of someone who has spent a lifetime looking for answers."
+    },
+    {
+      "map": "/content/Lairs/images/08%20Eldrivar's%20Study%20map.webp",
+      "x": 0.5,
+      "y": 0.35,
+      "shown": false,
+      "title": "Eldrivar in the Study",
+      "note": "Kept for the DM. Eldrivar's token is not placed on this map at the start: he begins at the Sanctum and is never in both places. He stays at the Sanctum while the Archives entrance and the route are unsafe; once the safe route from the Grand Reception to this door is reasonably secure he visits at fitting times, and you decide where he is before a session. When he is here, place his token from his sheet at the desk (columns 6-9, rows 3-4) or the instruction table (columns 6-9, rows 7-8).\n\nIf he is here, read: He looks up and sets aside a sheaf of notes. \"You have found something, I imagine. Come, let us see what the old writings have to teach us.\"\n\nWhat he does here, with no check and no trust requirement for anything the mission needs:\nTranslate a manuscript while teaching, 30 minutes (can satisfy Stage II).\nComprehension instruction, 30 minutes (the Stage III check with the normal tutoring advantage).\nRemedial instruction after a failed check, 30 minutes (success without rolling).\nSupervised practice and mastery demonstrations, per manuscript.\nRestricted Archives entrance lesson, 30 minutes: the door then opens with no check; he need not come.\nManuscript ward lesson, 10 minutes per book: that ward is then released with no check.\nAuthenticating copies, relic activation help, reading new evidence.\n\nNever: active magic, restoring hit points, slots, uses or charges, new barriers, or divining hidden story facts. Without him, the papers on the desk include the essential instruction records, so the campaign stays completable."
+    },
+    {
+      "map": "/content/Lairs/images/08%20Eldrivar's%20Study%20map.webp",
+      "x": 0.178571,
+      "y": 0.464286,
+      "shown": false,
+      "title": "Authenticated copies",
+      "note": "Kept for the DM. The copying station (columns 2-4, row 7). A campaign rule, not spell-copying: it needs an accessible original or an authenticated source, 30 minutes per manuscript with ordinary parchment and ink, and no check with an accurate source; Eldrivar verifies it. Heroes can copy different books at the same time.\n\nA full authenticated copy supports the five-stage progression, never duplicate rewards. It carries the instructions, not the original's ward or disturbance, and is not a magic item. Restricted books cannot be copied until they are safely accessed.\n\nThe secure records cabinet (columns 11-12, row 7) and his private materials open with Eldrivar's cooperation; he shares everything relevant to the mission and keeps only unrelated private letters."
+    },
+    {
+      "map": "/content/Lairs/images/08%20Eldrivar's%20Study%20map.webp",
+      "x": 0.5,
+      "y": 0.6,
+      "shown": false,
+      "title": "The Scholar's Reconstruction",
+      "note": "Three columns are ruled on Eldrivar's research table: what the old writings establish, what you have seen yourselves, and what that reasonably suggests.\n\nPresent one record you have read and one thing you have observed, and explain a link the evidence supports. Tell the DM your reasoning."
+    },
+    {
+      "map": "/content/Lairs/images/08%20Eldrivar's%20Study%20map.webp",
+      "x": 0.714286,
+      "y": 0.6,
+      "shown": false,
+      "title": "The Scholar's Reconstruction: the answer",
+      "note": "Kept for the DM. Optional (Eldrivar's Study). Show the players The Scholar's Reconstruction at the instruction table (columns 6-9, rows 7-8). Supported links, record, observation, interpretation:\n\nThe Architects of the Sacred Star (protective elemental foundations); outward passage is blocked; the architecture may have gained an added or altered function.\nSpirits Beyond the Veil; a Hollow Spirit steals courage; the lantern holds a recoverable spiritual influence.\nThe Laws of Elemental Harmony; disturbed elemental infrastructure; linked enchantments can affect one another.\nThe Book of Shattered Bonds; a persistent magical barrier; it may depend on a sustaining connection.\nThe Testament of the Five Virtues; a real relic answers its bearer; sacred purpose drives activation.\n\nA supported explanation needs no roll; the five hint checks are under Room-specific checks. None of these reveals how to break the binding: each gives a justified direction. Eldrivar confirms what the evidence supports and names what is still unknown.\n\nReward: the first success gives one catalog reference; later ones give interpretations only. Record that the first Reconstruction reward is given."
+    },
+    {
+      "map": "/content/Lairs/images/08%20Eldrivar's%20Study%20map.webp",
+      "x": 0.821429,
+      "y": 0.75,
+      "shown": false,
+      "title": "A safe base",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nIn the Study the search is of Eldrivar's references: it can turn up a precise recovery reference, a shelf location, an authenticated copy that really exists, a located-but-unreachable reference or a duplicate. It never creates an original book; none of the thirty manuscripts is shelved here. Eldrivar can give the precise references for all thirteen guaranteed-recovery manuscripts.\n\nSafe base: no resident enemies and no wandering encounters. Research, reading, copying and short rests, yes; long rests once the room and its approach are secure. The door can be barred from inside with an ordinary bar. It is not a magical sanctuary: pursuing enemies can follow the party in, and an unstable manuscript carried in keeps its unresolved ward. Study is not rest."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.5,
+      "y": 0.958333,
+      "shown": true,
+      "title": "Beyond the Forbidden Seal",
+      "note": "The corridor ends at dark wooden doors bound in celestial silver. Ancient inscriptions ring the doorway, their gold light broken now and then by violet. Unlike the public collections, a warning is cut into the stone: \"Let those who enter seek understanding before power, preservation before destruction, and knowledge before judgment.\" Two small inscription panels stand beside the doors."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.458333,
+      "y": 0.995833,
+      "shown": false,
+      "title": "The entrance ward",
+      "note": "Kept for the DM (Archives area events, Beyond the Forbidden Seal). The heroes arrive in the corridor outside the doors, which start closed and locked: the lock stands for the ward. The two panels explain the collection's purpose.\n\nTo open it: 10 minutes outside combat and one check, Intelligence (Arcana, Religion or Investigation) 15, under Room-specific checks. Failure leaves it shut: no lockout, damage, curse or fight, and the party may try again. Guaranteed: after Eldrivar's 30-minute entrance lesson (at his Study or the Sanctum) the party opens it with no check; he need not come and spends no magic.\n\nWhen it opens, unlock and open the doors on the map and show the players the pinned note The Restricted Archives. Once open it stays open: rests and leaving never reset it, and it never traps anyone inside.\n\nOpening it does not calm the guardians, release any book's ward, or open the Celestial Vault. No restricted manuscript is required by the campaign. Record that the entrance is open."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.5,
+      "y": 0.8125,
+      "shown": false,
+      "title": "The Restricted Archives",
+      "note": "Dim celestial lanterns light a vast chamber. Five collections surround an empty research floor, each marked by its own arrangement of ancient symbols. Shadows move across pages no one has opened; celestial diagrams seem to shift; protective inscriptions flicker unsteadily. Two armored figures stand in alcoves along the walls, their fractured star emblems glowing faintly. Somewhere among the shelves, fragments of golden light drift toward a shadowed spectral shape. This knowledge has survived for centuries, but its guardians no longer seem to remember what they were trusted to protect."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.5,
+      "y": 0.375,
+      "shown": false,
+      "title": "The Guardians of Forbidden Knowledge",
+      "note": "Kept for the DM. The room's encounter (Restricted Archives; The Guardians of Forgotten Knowledge), the last regular one before the Vault. Tokens: a Fallen Star Sentinel at (9,8), not hidden (the closed doors keep it out of sight; seeing it later starts nothing); hidden, the second Sentinel at (16,8) and Wraiths of Despair at (7,13) and (18,13).\nTwo or three heroes: the first Sentinel and both Wraiths; remove the second Sentinel.\nFour heroes: both Sentinels and the first Wraith; remove the second Wraith.\nFive heroes: all four.\nThey carry the level 1 cards (Hollow Spirit AC 11, HP 12; Fallen Star Sentinel AC 13, HP 17; Wraith of Despair AC 12, HP 14); for a higher-level party lock each creature's full stat line from its level table at initiative, from the highest participating hero's level. Astravex never joins this fight. Hollow Spirits appear only through The Library of Whispers.\n\nIt starts when heroes approach a guarded area, interfere with the Sentinels' duty or try to take a protected book. Opening the entrance alone does not start it. Describe the manifestations and the guardians' reactions before any roll.\n\nSentinels hold the central floor and block movement between collections: Celestial Blade and Fractured Constellation, once per encounter each. Broken Oath (an action next to a mark; check under Room-specific checks) cancels one mark of one Sentinel's line.\nWraiths deny healing with Extinguished Recovery, one spark each, tracked separately. Only one Wraith may react to a single instance of healing (you pick which); a separate healing effect can trigger the other. Healing returned by Rekindle the Spark (an action within 5 feet; check under Room-specific checks) or on a Wraith's destruction cannot be captured again.\n\nKeep overlapping lines distinguishable, show every spark, keep the entrance reachable. Defeat, a way past, withdrawal or another credible approach resolves it; nothing returns. Clearing the room grants no books, levels or Vault access."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.333333,
+      "y": 0.5,
+      "shown": false,
+      "title": "The five manuscript wards",
+      "note": "Kept for the DM. Five displays, each showing its disturbance before anyone handles the book (discovery number, shelf, display square):\nA, north, (13,6): The Inversion of Virtue 1. The Distorted Virtues: five small virtue symbols fade and return in a strange order, with a whisper of doubt.\nB, north-east, (20,7): The Grimoire of the Black Star 2. The Silent Echo: star patterns cross the cover; whispers fall silent as someone nears.\nC, south-east, (20,16): The Anatomy of a Curse 28. The Sealed Examples: diagrams in enchanted ink shift and settle.\nD, south-west, (5,16): The Realm Beyond the Veil 29. The Uncharted Reflection: diagrams seem to extend past the page.\nE, north-west, (5,7): The Severance of Sacred Power 30. The Fractured Seal: four linked symbols part and rejoin as nearby light dims.\nNone of these harms anyone by being looked at.\n\nSafe release, per book: 10 minutes outside combat and Intelligence (Arcana, Religion or Investigation) 12, under Room-specific checks. Success steadies it. Failure, or handling it unsteadied, triggers one Library of Whispers event. Guaranteed: Eldrivar's 10-minute lesson on that book, then no check and no further 10 minutes. One hero's release frees the book for everyone. A released or resolved ward never returns; reading, sharing and copying never trigger it again.\n\nEach ward starts Unstable and becomes Stabilized, or Triggered with its event unresolved, then resolved. All five books are optional. The shelf plan is yours: players learn the collections from the displays and the catalog, and locate each original by discovery or targeted search."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.5,
+      "y": 0.583333,
+      "shown": false,
+      "title": "The Five Principles of Forbidden Knowledge",
+      "note": "Five movable inscriptions lie on the central lectern, each describing a problem the old scholars faced:\n\nAn enchantment twists a creature's original emotional intent.\nHostile spiritual energy threatens a mind.\nA harmful enchantment persists through a sustaining anchor.\nA gateway threatens unwanted transport.\nAn artifact sustains an unwanted magical link.\n\nFive disciplines are named around the lectern: artifact suppression and severance, curse diagnosis and containment, dimensional protection, emotional restoration, psychic defense.\n\nMatch each problem to its discipline. Tell the DM your matches."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.625,
+      "y": 0.583333,
+      "shown": false,
+      "title": "The Five Principles: the answer",
+      "note": "Kept for the DM. Optional, once. Show the players The Five Principles of Forbidden Knowledge when they study the central lectern (columns 12-13, rows 12-13). The lectern's inscriptions are enough; the books are not needed.\n\nTwisted emotional intent: emotional restoration (The Inversion of Virtue).\nHostile spiritual energy against a mind: psychic defense (The Grimoire of the Black Star).\nA harmful enchantment with a sustaining anchor: curse diagnosis and containment (The Anatomy of a Curse).\nA gateway and unwanted transport: dimensional protection (The Realm Beyond the Veil).\nAn artifact sustaining an unwanted link: artifact suppression and severance (The Severance of Sacred Power).\n\nThe five hint checks are under Room-specific checks; logic alone solves it. Each correct match lights its symbol; wrong matches stay dark with no consequence.\n\nReward: one catalog reference; a clear explanation of containment, protection, suppression, restoration and permanent severance; and one research clue about a magical problem the party has already met. It locates no books and releases no wards. None of the five problems refers to anything the players have not yet learned. Record that the forbidden principles puzzle is solved."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.166667,
+      "y": 0.854167,
+      "shown": false,
+      "title": "Searching the restricted shelves",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nHere a restricted book found by the roll locates its display: release its ward before ordinary reading. A restricted book rolled before the entrance opened stays located but unreachable until then. Recovery runs: find the Archives, open the entrance, resolve or pass the guardians, locate the book, observe its disturbance, release the ward or resolve its event, then recover and examine it.\n\nThe two reading stations (columns 3-6 and 19-22, rows 19-20) are safe for study once threats are dealt with. Reading safely accessed forbidden knowledge causes no corruption or alignment change."
+    },
+    {
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.833333,
+      "y": 0.854167,
+      "shown": false,
+      "title": "The Library of Whispers",
+      "note": "Kept for the DM. Only when a hero disturbs an actively enchanted manuscript before its ward is safely released; never after an ordinary search or because a study block ended, and a resolved disturbance does not come back.\n\nRead: The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.\n\nRoll 1d6 (the die is on the room's dice):\n1 Whispers of Despair: Wisdom save 12 or frightened for 1 minute, repeating the save at the end of each turn.\n2 Forgotten Memory, shared, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"\n3 Living Manuscript: Dexterity save (12 at levels 1 to 4) or force damage, 1d4 at levels 1 to 4; none on a success.\n4 Ancient Revelation, shared, no roll: one practical clue about a relic or place the party already knows; if none fits, that Eldrivar can teach a safe ward release.\n5 Spiritual Disturbance: one Hollow Spirit within 15 feet of the book (level 1 card: AC 11, HP 12). Place its token from the monster list; it has no start square.\n6 Blessing of the First Star: advantage on that hero's next research check.\n\nRecord the book's ward state and any creature left alive or advantage unused."
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "x": 0.5,
+      "y": 0.895833,
+      "shown": true,
+      "title": "The Celestial Vault",
+      "note": "Five towering braziers burn violet; streams of energy run between them over the engraved floor. A golden star rests on a raised pedestal at the far end. Between you and it stands an immense celestial guardian, fractured light across his armor and shadow at his wings.\n\n\"You have come seeking hope. How unfortunate. Hope is the first promise that darkness teaches you to abandon.\""
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "x": 0.416667,
+      "y": 0.9375,
+      "shown": false,
+      "title": "The Seal of Elemental Harmony: the answer",
+      "note": "Kept for the DM. Required, once (Archives area events). The party meets the Seal in the corridor, before it is on this map: show the players the note The Seal of Elemental Harmony on the Archives navigation map, at the Vault's door.\n\nStarting order: Fire, Water, Spirit, Air, Earth. The answer: Spirit, Air, Fire, Earth, Water. Each symbol turns on its own, an ordinary interaction outside combat. The right order opens the Seal with no check. The four hint checks are under Room-specific checks; Eldrivar gives the guaranteed explanation, and the Grand Reception's directory, the Athenaeum's apparatus and several manuscripts teach the same order. Wrong orders cost nothing: no damage, enemies, lockout or resets.\n\nWhen it opens: on this map unlock and open the south doors, then move the party onto it with the map list; heroes arrive in the assembly area inside the doors. The Seal stays open for good, and the way out is always available, during the fight too. Record that the Celestial Seal is open."
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "x": 0.5,
+      "y": 0.5625,
+      "shown": false,
+      "title": "Astravex, the Hope Eater",
+      "note": "Kept for the DM. The guardian encounter (Celestial Vault; Astravex, the Hope Eater). His token stands on the mosaic, columns 12-13, rows 11-12, in plain view on entry. No supporting creatures; party size changes his hit points only. The token carries the level 1 card for four heroes: AC 13, HP 62. Set HP 50 for two or three heroes or 74 for five; above level 1 use his level table (3 heroes 40 + 10 per level, 4 heroes 50 + 12, 5 heroes 60 + 14), locked at initiative from the highest participating hero's level.\n\nThe party can observe and talk before hostility starts; no automatic surprise. Before initiative record the heroes taking part, the scaling level, his HP, Phase I and the brazier states.\n\nAt initiative, show the players The Five Flames: all five flames rise together and violet threads reach from them to the guardian.\n\nThree ways to win, all equal: he reaches 0 HP (brazier losses count); all five braziers are purified, and he stops fighting at once whatever his HP; or a mix of both. Full restoration counts as defeating him; he does not have to die.\nCombat ending: his golden light returns for a moment. \"Perhaps... hope was never lost.\"\nRestoration ending: \"You did not extinguish the light. You reminded it why it was created.\"\n\nRetreat: the south doors stay open and he never leaves the Vault. His HP, purified braziers, spent and disabled powers and the encounter lock all persist; resting outside does not reset him. His stat block, phases and powers are in his creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "x": 0.5,
+      "y": 0.354167,
+      "shown": false,
+      "title": "The Five Flames",
+      "note": "All five flames rise together and violet threads reach from them to the guardian while the golden light fades. Whatever sustains him is not contained in his form alone."
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "x": 0.625,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Restoring the flames",
+      "note": "The flames once sustained the guardian's oath. Do not destroy them. Restore the inscriptions beneath each flame and turn its power back to its first purpose. Every restored flame weakens what holds him.\n\nTo restore a brazier: stand within 5 feet of it and use your action. The DM calls for a check. If it fails, the next attempt at that brazier, by any hero, succeeds."
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "x": 0.375,
+      "y": 0.354167,
+      "shown": false,
+      "title": "The five braziers",
+      "note": "Kept for the DM. Show the players Restoring the flames as soon as they have the method from any one source: Spirits Beyond the Veil, The Testament of the First Star, Eldrivar's instruction, the Vault's inscriptions, or simply examining a brazier.\n\nPurifying: an action within 5 feet, Intelligence (Arcana or Religion) or Wisdom (Insight) 12, under Room-specific checks. A failure costs nothing; the second completed purification action on that brazier after a failure succeeds with no roll, by any hero. A hero who has finished Stage III of Spirits Beyond the Veil or The Testament of the First Star has advantage on their first purification check of the encounter. Any order. Braziers cannot be knocked over or put out.\n\nEach purified brazier turns gold, at once costs him one tenth of his starting maximum HP, rounded up (7 of 62; 5 of 50; 8 of 74), never regained, and:\nSpirit (12,5): disables Devour Hope and ends its fear; removes psychic resistance and remaining Legendary Resistance.\nAir (20,9): ends and disables Extinguish the Light; he no longer sees through his own darkness.\nFire (18,18): cancels and disables Celestial Collapse; Celestial Strike loses its fixed radiant damage.\nEarth (7,18): ends and disables Chains of Despair; his AC drops by 1.\nWater (5,9): ends and disables Shattered Resolve and Echoes of Failure.\n\nNarrate at once which manifestation weakened. Progress persists through a retreat."
+    },
+    {
+      "map": "/content/Lairs/images/10%20Celestial%20Vault%20map.webp",
+      "x": 0.5,
+      "y": 0.1625,
+      "shown": false,
+      "title": "The Star of Hope",
+      "note": "Kept for the DM. The Star rests on the pedestal (columns 12-13, rows 2-3) behind an enchantment tied to the guardian's oath; it cannot be taken until he is resolved.\n\nAfter any victory the enchantment ends and the inscription lights: \"Let the light endure for those who have forgotten their way.\" Any hero takes the Star with an ordinary object interaction. It starts with four charges at Discovered status: no powers until its manuscript is studied. Recovery grants no manuscript reward and no other relic.\n\nThen play The Light Endures: the violet light draws back from the Vault and the inscriptions regain some of their brilliance. Describe the outcome by the real route: a restored guardian returns to his old protective duty; a defeated one's influence ends. The party may go back to the collections, visit Eldrivar or choose another district. Record the encounter state, the purified braziers, the resolution route and the relic."
     },
     {
       "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
