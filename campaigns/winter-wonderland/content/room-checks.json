@@ -186,6 +186,418 @@
         "failure": "No hint; the players may still work it out with no check, and failing never blocks entry",
         "fixedAbility": true
       }
+    ],
+    "11 Hall of Silent Bells": [
+      {
+        "label": "Ceremonial Bell Sequence: Voice begins",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint, before the doors: a hero studies the five symbols",
+        "success": "Voice comes first",
+        "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Ceremonial Bell Sequence: Resonance follows Voice",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the doors: a hero studies the mechanisms",
+        "success": "Resonance follows Voice",
+        "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Ceremonial Bell Sequence: Procession is rhythm",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the doors: a hero works through the inscription's rhythm",
+        "success": "Procession is the rhythm that carries the melody onward",
+        "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Ceremonial Bell Sequence: the whole relationship",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint, before the doors: a hero studies the whole entrance",
+        "success": "The whole order: Voice, Resonance, Procession, Joy, Unity. A hint, not an opening: the symbols must still be set",
+        "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Voice: Silver Echo Chimes (Performance)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the chimes uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+        "success": "Voice is restored: Stolen Refrain and Severed Chorus end and cannot be used again, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Voice: Silver Echo Chimes (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Arcana",
+        "success": "Voice is restored: Stolen Refrain and Severed Chorus end and cannot be used again, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Resonance: Grand Resonance Bell (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Grand Resonance Bell uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+        "success": "Resonance is restored: she loses thunder resistance, Bell of the Unheard is cancelled and disabled, Gathering Chorus is disabled and the auxiliary bells lose their link to her, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Resonance: Grand Resonance Bell (Perception)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Perception",
+        "success": "Resonance is restored: she loses thunder resistance, Bell of the Unheard is cancelled and disabled, Gathering Chorus is disabled and the auxiliary bells lose their link to her, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Procession: Rhythm Pedestal (Performance)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Ceremonial Rhythm Pedestal uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+        "success": "Procession is restored: Shattered Harmony and Harmonic Drift end and her fly speed drops to 30 feet, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Procession: Rhythm Pedestal (Sleight of Hand)",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Sleight of Hand"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Sleight of Hand",
+        "success": "Procession is restored: Shattered Harmony and Harmonic Drift end and her fly speed drops to 30 feet, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Joy: Harmonic Harp (Insight)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Harmonic Harp uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+        "success": "Joy is restored: Sorrowful Aria and its penalties end, Resonant Strike loses its psychic damage and she loses charm immunity, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore Joy: Harmonic Harp (Performance)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Performance",
+        "success": "Joy is restored: Sorrowful Aria and its penalties end, Resonant Strike loses its psychic damage and she loses charm immunity, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "She is the Eternal Melody",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the sanctuary, the inscription or the guardian",
+        "success": "She is the Eternal Melody",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Her celestial purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the sanctuary's symbols",
+        "success": "Her celestial purpose",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How the sanctuary's resonance connects",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the violet glow between the instruments",
+        "success": "How the sanctuary's resonance connects",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The original movements",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A hero follows the notation on the mechanisms",
+        "success": "The original movements",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Each instrument has its own mechanism",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 14,
+        "trigger": "A hero examines an instrument",
+        "success": "Each instrument has its own mechanism",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How Sorrow twisted her duty",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 15,
+        "trigger": "A hero listens to what she says",
+        "success": "How Sorrow twisted her duty",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How restoring instruments weakens her",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the link between an instrument and the guardian",
+        "success": "How restoring instruments weakens her",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The complete historical melody",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the whole inscription",
+        "success": "The complete historical melody",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Outer Hall: The Songs We Once Shared (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes at the reliefs, ceremonial instruments or inscriptions",
+        "success": "Her original title, the Eternal Melody",
+        "failure": "The basic history is free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: The Songs We Once Shared (Religion)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once: 5 minutes at the reliefs, ceremonial instruments or inscriptions",
+        "success": "Her celestial duty of connecting distant communities",
+        "failure": "The basic history is free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: The Broken Resonance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "5 minutes in an area touched by the unstable Resonant Leystone",
+        "success": "The disturbance is tied to the damaged distribution network",
+        "failure": "The visible effects are still seen",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: The Abandoned Instruments (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes among the abandoned ceremonial instruments",
+        "success": "The unfinished refrain: a traditional melody that supports Countermelody and later harmonic investigations",
+        "failure": "Another 5 minutes following the notation reveals it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: The Abandoned Instruments (Performance)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 10,
+        "trigger": "The same 5 minutes, for a hero who relies on Performance",
+        "success": "The unfinished refrain: a traditional melody that supports Countermelody and later harmonic investigations",
+        "failure": "Another 5 minutes following the notation reveals it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: The Eternal Melody (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: a 30-minute research block at Vaeloria's memorial or historical accounts",
+        "success": "Her former purpose",
+        "failure": "Failure never blocks the sanctuary's guaranteed restoration instructions",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: The Eternal Melody (Religion)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "The same research block",
+        "success": "Her former purpose as a celestial guardian",
+        "failure": "Failure never blocks the sanctuary's guaranteed restoration instructions",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: The Eternal Melody (Insight)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 15,
+        "trigger": "The same research block, where the evidence supports it",
+        "success": "How Sorrow twisted her belief into thinking silence protects others from loss",
+        "failure": "Failure never blocks the sanctuary's guaranteed restoration instructions",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: Countermelody (Performance)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 30 feet of a Screaming Caroller uses an action",
+        "success": "That Caroller's unspent Discordant Noel is temporarily blocked",
+        "failure": "Nothing is blocked; a resolved attack is never undone",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Hall: Countermelody (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on History",
+        "success": "That Caroller's unspent Discordant Noel is temporarily blocked",
+        "failure": "Nothing is blocked; a resolved attack is never undone",
+        "fixedAbility": true
+      },
+      {
+        "label": "Resonant Leystone: Restore the Eternal Harmony",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "After Vaeloria is resolved: a 10-minute attempt at the control assembly beneath the Hall",
+        "success": "The resonators are aligned; the guaranteed 10-minute correction then stabilizes the Resonant Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Resonant Leystone: Restore the Eternal Harmony (Performance)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "The same attempt, for a hero who relies on Performance",
+        "success": "The resonators are aligned; the guaranteed 10-minute correction then stabilizes the Resonant Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      }
     ]
   }
 }

@@ -54,6 +54,22 @@
           0.84375
         ]
       }
+    },
+    "11 Hall of Silent Bells": {
+      "player": "You enter a vast ceremonial chamber beneath frost-covered silver arches. Ancient bells hang everywhere, yet none makes a sound. At the center stands a regal silver-haired figure, surrounded by floating ornaments and drifting fragments of violet light; behind her, on a sacred pedestal, rests a magnificent silver bell. Tell the DM what you do.",
+      "dm": "The Sanctuary of the Eternal Melody: Vaeloria and the Bell of Joy. This map is the sanctuary only. The outer Hall's events and its four optional fights are played before the party is here, by narration and dice, with a temporary tactical map for a fight; the two DM's notes pinned inside the doors list them, and no regular creature belongs on this map. The south doors (columns 12-15) start closed and locked: the lock is the Ceremonial Bell Sequence, met outside; its answer is on the DM's pinned note by the doors. When it is solved, unlock and open the doors and move the party here with the map list; heroes arrive inside the doors (columns 12-15, rows 25 and 24). The doors then stay open for good: the way out is always available, Vaeloria never follows and her powers never seal it. The entering read-aloud is pinned for the players inside the doors. Light: dim, with no fixed lights. The lectern (columns 13-14, rows 13-14), the four instruments, chimes (8-9, 8-9), Grand Resonance Bell (18-19, 8-9), rhythm pedestal (18-19, 18-19) and harp (8-9, 18-19), the auxiliary bells (3-4 and 23-24, rows 13-14), the six anchor posts at (5,5), (22,5), (6,14), (21,14), (5,22) and (22,22) and the Bell of Joy's pedestal (13-14, rows 2-3) block movement, not sight, and give half cover. No difficult terrain or hazard. Vaeloria is Large and stands at columns 13-14, rows 11-12, in plain view: no token is placed at the start of a game, so place hers there, shown, before the party enters; the DM's pinned note beside that spot has her hit points by party size, the talk before hostility, the three ways to win and retreat. The five movements: the DM's pinned note south of the lectern has each mechanism's check and what it ends; the eight restoration checks are under Room-specific checks with the four sequence hints, the eight knowledge checks, the outer Hall's checks and the leystone attempt. Show the players The Silence Takes Hold at initiative and Restoring the Eternal Melody once they have the method. The Bell of Joy: the rail around its pedestal has a gate at the west end of its south side, closed and locked; after any victory unlock and open it, as the DM's pinned note south of the rail says, then play Let Every Voice Be Heard. The Resonant Leystone beneath the Hall has no map: the DM's pinned note on the lectern runs it by narration. Record the sequence, the encounter's state, each mechanism, the resolution route, the relic and the leystone.",
+      "arrival": {
+        "x": [
+          0.480769,
+          0.519231,
+          0.442308,
+          0.557692
+        ],
+        "y": [
+          0.942308,
+          0.903846
+        ]
+      }
     }
   }
 }

@@ -179,6 +179,94 @@
       "shown": true,
       "title": "The Forgotten Knowledge",
       "note": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.403846,
+      "y": 0.942308,
+      "shown": false,
+      "title": "The Ceremonial Bell Sequence: the answer",
+      "note": "Kept for the DM. Required, once (Hall of Silent Bells area events). The party meets the sealed sanctuary doors before it is on this map: five ceremonial symbols surround the entrance, each linked to an old musical mechanism. The inscription: \"Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one.\"\n\nThe answer: Voice, Resonance, Procession, Joy, Unity. The right order opens the doors with no check. Wrong orders cost nothing. The four hint checks are under Room-specific checks; Eldrivar or the inscriptions give the full answer if needed.\n\nWhen it is solved: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 12-15, rows 25 and 24). The doors stay open for good, through the fight and on every later visit: the sequence never resets and Vaeloria cannot reseal the entrance. Solving it completes none of her five movements. Record that the ceremonial bell sequence is solved."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.634615,
+      "y": 0.942308,
+      "shown": false,
+      "title": "The outer Hall: before the sanctuary",
+      "note": "Kept for the DM. This map is the Sanctuary of the Eternal Melody only. The rest of the Hall is played before the party is on this map, by narration and dice (Hall of Silent Bells area events): keep the party on the village map until the Ceremonial Bell Sequence is solved.\n\nWhere the Bells Fell Silent: on the first approach; no check to notice the silence. Record that the Air district is introduced.\nThe Songs We Once Shared (once): 5 minutes at the reliefs; History 10, Religion 12.\nThe Broken Resonance: 5 minutes; Arcana or Investigation 12; a failure still shows the effects.\nThe Abandoned Instruments (once): 5 minutes; Investigation or Performance 10; 5 more minutes following the notation gives the refrain anyway. It supports Countermelody.\nThe Eternal Melody (once): a 30-minute research block at her memorial; History 10, Religion 12, Insight 15.\nHymns of Forgotten Joy: guaranteed access to The Hymns of Eternal Joy; no discovery roll here.\nAn Answer in the Silence (once): two heroes perform a simple call and response; no check. It teaches Answer the Lament.\nThe Supports of the Procession: the fixed anchors are found with no check. It teaches Anchor the Draft.\n\nThe checks are under Room-specific checks. None of these is needed to reach the sanctuary."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.711538,
+      "y": 0.942308,
+      "shown": false,
+      "title": "The outer Hall: optional fights",
+      "note": "Kept for the DM. Four separate optional fights in the outer Hall. They are never fought on this map, never merged and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Broken Carol (once, the performance area): 1 Screaming Caroller for three or four heroes, 2 for five.\nThe Lost Procession: 1 Caroller and 1 Frostwind Specter; for five heroes 2 Carollers and 1 Specter.\nThe Unanswered Choir: 1 Caroller and 1 Weeping Harpy; for five heroes 1 Caroller and 2 Harpies.\nSacred Bell Approach: 1 Caroller, 1 Specter and 1 Harpy; for five heroes 2 Carollers, 1 Specter and 1 Harpy.\n\nLevel 1 cards: Screaming Caroller AC 11, HP 12. Frostwind Specter AC 12, HP 14, fly 40 ft. Weeping Harpy AC 12, HP 16, fly 40 ft. Above level 1 lock each stat line from its level table at initiative (Air Creature Scaling).\n\nCounters: Countermelody, an action within 30 feet, Performance or History 12 (Room-specific checks), blocks an unspent Discordant Noel. Anchor the Draft, a reaction beside a fixed anchor, gives advantage on the Strength save. Answer the Lament, an ally's action within 5 feet of the stricken hero, who must hear; no check.\n\nOn the temporary map mark the fixed anchors a Specter fight needs and keep a retreat open; nothing may need flight or climbing. Winning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.865385,
+      "shown": true,
+      "title": "The Sanctuary of the Eternal Melody",
+      "note": "You enter a vast ceremonial chamber beneath frost-covered silver arches. Ancient bells hang everywhere, yet none makes a sound. At the center stands a regal silver-haired figure, surrounded by floating ornaments and drifting fragments of violet light; behind her, on a sacred pedestal, rests a magnificent silver bell.\n\nShe raises her head. \"Once, every voice in this realm could be heard.\" Her expression darkens. \"Every melody eventually ended. Every celebration became a memory. Every joyful voice was followed by silence.\" She extends one hand. \"I will spare you the sorrow that follows.\""
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.365385,
+      "shown": false,
+      "title": "Vaeloria, the Silent Song",
+      "note": "Kept for the DM. The guardian encounter (Vaeloria, the Silent Song). She is Large and stands north of the lectern, columns 13-14, rows 11-12, in plain view on entering. No token is placed at the start of a game: place hers from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures at any party size.\n\nLevel 1: AC 12; HP 45 for two or three heroes, 57 for four, 69 for five. Above level 1: 35 + 10 per level for three heroes, 45 + 12 for four, 55 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the mechanism states. At initiative show the players The Silence Takes Hold.\n\nThree equal ways to win: she reaches 0 HP; all five movements are restored, and she stops at once whatever her HP; or a mix of both.\nCombat ending: \"Perhaps... silence was never the answer.\"\nRestoration ending: \"A song may end, but that does not make its Joy meaningless.\"\n\nRetreat: the south doors stay open, her powers never seal them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared mechanisms, a recorded Unity part and spent powers all persist; no healing or reset on a rest. Her best damage needs 10-foot reach, so she comes down to fight. Stat block, phases and powers: her creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.442308,
+      "y": 0.365385,
+      "shown": false,
+      "title": "The Silence Takes Hold",
+      "note": "The instruments around the sanctuary tremble; a low resonance rolls through the chamber and abruptly vanishes. Fractured musical symbols appear across the floor and her silver ornaments glow violet. Something in this chamber is sustaining the silence."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.557692,
+      "y": 0.365385,
+      "shown": false,
+      "title": "Restoring the Eternal Melody",
+      "note": "\"Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one.\"\n\nThe chimes, the great bell, the rhythm pedestal and the harp can be restored in any order. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that instrument, by any hero, restores it.\n\nWhen all four sound again, one hero conducts at the lectern and another answers at a restored instrument: one action each, no check.\n\nNone of it needs hearing, an instrument or magic."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.596154,
+      "shown": false,
+      "title": "The five movements",
+      "note": "Kept for the DM. Show the players Restoring the Eternal Melody as soon as they have the method: the inscription panel at (10,24), which needs no hearing, the markings on a mechanism, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy has advantage on their first restoration check of the fight.\n\nVoice, Silver Echo Chimes (columns 8-9, rows 8-9): Performance or Arcana. Ends and disables Stolen Refrain and Severed Chorus.\nResonance, Grand Resonance Bell (18-19, 8-9): Arcana or Perception. Removes thunder resistance; cancels and disables Bell of the Unheard; disables Gathering Chorus; the auxiliary bells lose their link to her.\nProcession, Ceremonial Rhythm Pedestal (18-19, 18-19): Performance or Sleight of Hand. Ends Shattered Harmony and Harmonic Drift; her fly speed drops to 30 feet.\nJoy, Harmonic Harp (8-9, 18-19): Insight or Performance. Ends Sorrowful Aria; Resonant Strike loses its psychic damage; removes charm immunity.\nUnity, Conductor's Lectern (13-14, 13-14), after the other four: two conscious heroes, one action each, no check, one conducting at the lectern and one answering at a restored instrument, in either order; a lone conscious hero may do both. It ends the fight at once.\n\nEach completed movement costs her one tenth of her starting maximum HP, rounded up (5 of 45, 6 of 57, 7 of 69), as direct loss. She cannot undo or reset a movement. Say at once what weakened."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.173077,
+      "y": 0.596154,
+      "shown": false,
+      "title": "Bells, anchors and dampening",
+      "note": "Kept for the DM. Bells she can mark for Bell of the Unheard (from level 3: a 15-foot radius around the bell, pulsing at the start of her next turn): the Grand Resonance Bell (columns 18-19, rows 8-9) and the two auxiliary bells, west (3-4, 13-14) and east (23-24, 13-14). Dampen the Bell: an action within 5 feet of the marked bell or its ground control, no check; it cancels the pulse and restores nothing. The auxiliary bells' controls are the levers just south of them in row 15; the Grand Resonance Bell is dampened at its own plinth. The auxiliary bells are extra targets, not objectives.\n\nFixed anchors, the six posts: (5,5), (22,5), (6,14), (21,14), (5,22), (22,22). A hero within 5 feet of a post braces with a reaction, as Anchor the Draft works for the Frostwind Specter. Her powers cannot destroy them.\n\nThe mechanisms, the auxiliary bells, the posts and the Bell of Joy's pedestal block movement, not sight, and give half cover; the rail gives none; the levers and the inscription panel do not block. Stolen Refrain is a 10-foot-radius sphere until the start of her next turn: step out of it. It never covers the whole entrance.\n\nNo difficult terrain or hazard is set: the frost along the walls is decoration. The room is dim with no fixed lights."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.173077,
+      "shown": false,
+      "title": "The Bell of Joy",
+      "note": "Kept for the DM. The Bell rests on the pedestal (columns 13-14, rows 2-3) inside the rail, protected until Vaeloria is resolved. The rail blocks movement, not sight. Its gate, at the west end of the south side (column 12, between rows 3 and 4), starts closed and locked: there is no key and no check, and it is not picked or forced.\n\nAfter any victory, unlock and open the gate; it stays open. Play The Bell of Joy Awakens: the enchantment around the pedestal fades and the inscription lights: \"Let no voice be forgotten, and no Joy be kept for oneself alone.\" Any hero beside the pedestal takes the Bell with an ordinary object interaction. Four charges, Discovered: no power until its manuscript is studied. No manuscript reward, no leystone, nothing about the binding.\n\nThen Let Every Voice Be Heard: the oppressive silence begins to lift and a distant bell lets out one clear, gentle note. Describe the district by the real route: combat ends her hostile influence; restoration returns her melody and protective purpose; a mix acknowledges both. Regular creatures left in the outer Hall do not vanish. The party may research, return to the Sanctum or move on: move it to the village with the map list.\n\nRecord the resolution route, the Bell's bearer and charges, and the Resonant Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.5,
+      "shown": false,
+      "title": "The Resonant Leystone",
+      "note": "Kept for the DM. Restore the Eternal Harmony (optional). The control assembly lies beneath the Hall and has no map: run it by narration from here. The lectern only marks the scene; it is not a way down and not a control.\n\nDiagnose: 10 minutes, no check. After Vaeloria is resolved: a 10-minute attempt, Arcana, Investigation or Performance 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Resonant Leystone: its designated wind and sound hazards end, golden markers show, the party gains the Blessing of Joy and the Air contribution to Stage III. Her movements are not the leystone controls; the Bell is neither needed nor spent; the binding is not released."
     }
   ]
 }
