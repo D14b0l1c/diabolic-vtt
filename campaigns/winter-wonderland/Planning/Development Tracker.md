@@ -134,6 +134,7 @@ Owner-approved in the design review (2026-12-15): the ordered list of what remai
 
 Known state, 2026-12-15:
 
+- Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made; Hall of Chronicles made; Arcane Athenaeum made; Bestiary Chambers made; Hall of Sacred Relics made; Eldrivar's Study made; Restricted Archives made; Celestial Vault made; Hall of Silent Bells made; House of the Hearth made; Grand Workshop made; Starlit Reindeer Barn made; Underground Passage made; Crown of Eternal Frost entrance made; Crown of Eternal Frost interior made; Throne of the First Winter made; outer route Archives to Hall of Silent Bells made; outer route Hall of Silent Bells to House of the Hearth made; outer route House of the Hearth to Grand Workshop made; outer route Grand Workshop to Starlit Reindeer Barn made; outer route Starlit Reindeer Barn to Archives made; inner star route Archives to House of the Hearth made; inner star route Archives to Grand Workshop made; inner star route Hall of Silent Bells to Grand Workshop made; inner star route Hall of Silent Bells to Starlit Reindeer Barn made; inner star route House of the Hearth to Starlit Reindeer Barn made; central Convergence region made.
 - The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack; every other Winter Wonderland map is still to make.
 - Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
 - Covers: the repository holds 30 cover files and 30 are accepted (design review 2026-12-15). The cover of the bestiary The Five Faces of Corruption is also made and accepted, tracked apart from the 30.
@@ -221,13 +222,13 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 14 | Optional art decision: uncorrupted Nicholas portrait and generic elf token | Restored Nicholas token made (2026-12-12); portrait and elf token pending | Owner |
 | 15 | Shared map standard and specifications | Done 2026-12-12: [[VTT Map Standard]] (artwork shapes, map numbers and names, Lairs/ room notes, map setups, order of making, twelve-point acceptance gate for items 16–25); one-line generation specs for all 20 map assets (section 8; maps come before covers 09–30); Crown split into 16 Entrance, 17 Interior, 18 Throne; Library navigation map at 153 × 102 plus nine room maps; no extra final-state pictures (section 9) | Owner |
 | 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (top-down, roofless, no baked grid); set up for the opening session 2026-12-15 as map 00, with folded wall faces and pedestal fronts accepted as cosmetic exceptions (owner-approved design recommendation); final-encounter states pending | Owner |
-| 17 | Village overview | Concept only | Owner |
-| 18 | Library interior and battle maps (keep the established floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |
-| 19 | Hall of Silent Bells maps | Concept only | Owner |
-| 20 | House of the Hearth maps | Concept only | Owner |
-| 21 | Grand Workshop maps | Concept only | Owner |
-| 22 | Starlit Reindeer Barn maps (regenerate) | Concept regenerated 2026-12-12; top-down map pending | Owner |
-| 23 | Underground passage and Crown of Eternal Frost maps | Pending | Owner |
+| 17 | Village overview | Top-down travel overview made 2026-12-15 (no grid); setup pending | Owner |
+| 18 | Library interior and battle maps (keep the established floor plan and 153 × 91 grid) | Navigation map and all nine room maps made 2026-12-15 (top-down art, checked against the floor plan); setup pending | Owner |
+| 19 | Hall of Silent Bells maps | Top-down battle map made 2026-12-15 (26 × 26); setup pending | Owner |
+| 20 | House of the Hearth maps | Top-down battle map made 2026-12-15 (24 × 24); setup pending | Owner |
+| 21 | Grand Workshop maps | Top-down battle map made 2026-12-15 (24 × 24); setup pending | Owner |
+| 22 | Starlit Reindeer Barn maps (regenerate) | Top-down battle map made 2026-12-15 (36 × 24); setup pending | Owner |
+| 23 | Underground passage and Crown of Eternal Frost maps | Underground Passage and the three Crown maps (entrance, interior, throne) made 2026-12-15 (top-down art); setup pending | Owner |
 | 24 | Final encounter map states | Settled 2026-12-12: no extra pictures; every state uses map 00 with DM-controlled states ([[VTT Map Standard]] section 9); setup pending | Owner |
 | 25 | Environmental markers and overlays inventory | Pending | Owner |
 | 26 | DM and Player documentation reconciliation | In progress: master DM Guide navigation, advancement, area gates and readiness reconciled; Player Guide and deeper cross-document review pending | Final acceptance (owner) |
@@ -255,7 +256,7 @@ Owner-approved planning recommendation 2026-12-15 (text first; the artwork began
 | Bestiary manuscript | [[The Five Faces of Corruption]], [[The Five Faces of Corruption - DM Reference]] | Drafted; manuscript 31 outside the 30, Eldrivar's guaranteed gift, DC 12 and reading reward confirmed in the design review (2026-12-15); no extra stage rewards; research procedure still to settle |
 | Challenge Rating, encounter difficulty, combat testing | [[Corrupted Elf Scaling]] | Pending: Challenge Rating not calculated (spell DC, attack bonus and damage caps unset; target 1/4 at level 1 kept); encounter difficulty and testing not done |
 | Six card images, six tokens, six designs | [[Monster index]] | Pending (artwork on hold) |
-| Route maps and elemental boundary configuration | [[Map index]] | To make: eleven route maps (five outer, five inner, one central; access points as markers), appended after the original approved map queue, confirmed in the design review (2026-12-15) |
+| Route maps and elemental boundary configuration | [[Map index]] | Art made 2026-12-15 for all eleven route maps (five outer, five inner, one central; access points as star-marked footpaths at the crossings); Map Builder setup and elemental boundary configuration still to do |
 | First-time DM instructions | [[Corrupted Elf Encounters]], [[DM Guide]] | Drafted; to review with the other pages |
 | Map Builder regions, automatic transformation, token switching, combat log | None yet | Pending (VTT) |
 

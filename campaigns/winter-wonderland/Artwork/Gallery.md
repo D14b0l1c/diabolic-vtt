@@ -403,3 +403,97 @@ Show each only when its scene happens.
 
 ### Nicholas Restored
 ![[Nicholas Restored - Token.png|160]]
+
+## Battle maps (DM-controlled reveal)
+
+Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
+
+### Winter Wonderland Village - Travel Map
+![[Winter Wonderland Village - Travel Map.png|400]]
+
+### Entrance Courtyard - Battle Map
+![[Entrance Courtyard - Battle Map.png|400]]
+
+### Archives of Eternal Winter - Navigation Map
+![[Archives of Eternal Winter - Navigation Map.png|400]]
+
+### Grand Reception - Battle Map
+![[Grand Reception - Battle Map.png|400]]
+
+### Hall of Chronicles - Battle Map
+![[Hall of Chronicles - Battle Map.png|400]]
+
+### Arcane Athenaeum - Battle Map
+![[Arcane Athenaeum - Battle Map.png|400]]
+
+### Bestiary Chambers - Battle Map
+![[Bestiary Chambers - Battle Map.png|400]]
+
+### Hall of Sacred Relics - Battle Map
+![[Hall of Sacred Relics - Battle Map.png|400]]
+
+### Eldrivar's Study - Battle Map
+![[Eldrivar's Study - Battle Map.png|400]]
+
+### Restricted Archives - Battle Map
+![[Restricted Archives - Battle Map.png|400]]
+
+### Celestial Vault - Battle Map
+![[Celestial Vault - Battle Map.png|400]]
+
+### Hall of Silent Bells - Battle Map
+![[Hall of Silent Bells - Battle Map.png|400]]
+
+### House of the Hearth - Battle Map
+![[House of the Hearth - Battle Map.png|400]]
+
+### Grand Workshop - Battle Map
+![[Grand Workshop - Battle Map.png|400]]
+
+### Starlit Reindeer Barn - Battle Map
+![[Starlit Reindeer Barn - Battle Map.png|400]]
+
+### Underground Passage - Battle Map
+![[Underground Passage - Battle Map.png|400]]
+
+### Crown of Eternal Frost - Entrance Battle Map
+![[Crown of Eternal Frost - Entrance Battle Map.png|400]]
+
+### Crown of Eternal Frost - Interior Battle Map
+![[Crown of Eternal Frost - Interior Battle Map.png|400]]
+
+### Throne of the First Winter - Battle Map
+![[Throne of the First Winter - Battle Map.png|400]]
+
+### Outer Route - Archives to Hall of Silent Bells - Battle Map
+![[Outer Route - Archives to Hall of Silent Bells - Battle Map.png|400]]
+
+### Outer Route - Hall of Silent Bells to House of the Hearth - Battle Map
+![[Outer Route - Hall of Silent Bells to House of the Hearth - Battle Map.png|400]]
+
+### Outer Route - House of the Hearth to Grand Workshop - Battle Map
+![[Outer Route - House of the Hearth to Grand Workshop - Battle Map.png|400]]
+
+### Outer Route - Grand Workshop to Starlit Reindeer Barn - Battle Map
+![[Outer Route - Grand Workshop to Starlit Reindeer Barn - Battle Map.png|400]]
+
+### Outer Route - Starlit Reindeer Barn to Archives - Battle Map
+![[Outer Route - Starlit Reindeer Barn to Archives - Battle Map.png|400]]
+
+### Inner Star Route - Archives to House of the Hearth - Battle Map
+![[Inner Star Route - Archives to House of the Hearth - Battle Map.png|400]]
+
+### Inner Star Route - Archives to Grand Workshop - Battle Map
+![[Inner Star Route - Archives to Grand Workshop - Battle Map.png|400]]
+
+### Inner Star Route - Hall of Silent Bells to Grand Workshop - Battle Map
+![[Inner Star Route - Hall of Silent Bells to Grand Workshop - Battle Map.png|400]]
+
+### Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn - Battle Map
+![[Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn - Battle Map.png|400]]
+
+### Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map
+![[Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map.png|400]]
+
+### Central Convergence - Battle Map
+![[Central Convergence - Battle Map.png|400]]

@@ -4,7 +4,7 @@ type: location-dashboard
 ---
 # Elf Routes
 
-The roads where the [[Corrupted Elf]] roams: the [[Outer Circular Route]] and the [[Inner Star Routes]], with the central region between them. Status: proposed design (owner-approved planning recommendation 2026-12-15). The route maps are not made yet (see [[Map index]]); everything here is a text note for the table. The route-map count is settled as eleven (see Maps still to make).
+The roads where the [[Corrupted Elf]] roams: the [[Outer Circular Route]] and the [[Inner Star Routes]], with the central region between them. Status: proposed design (owner-approved planning recommendation 2026-12-15). The art for the eleven route maps was made on 2026-12-15 (see [[Map index]]); their Map Builder setup is still to do. The route-map count is settled as eleven (see Maps still to make).
 
 ## The village roads
 
@@ -45,11 +45,11 @@ The roads add no new check. The checks that matter are the countermeasures of th
 
 ## Maps still to make
 
-All text, no artwork yet: eleven route maps in all (five outer, five inner star, and one for the central region), plus the elemental boundary setup for each route. Access routes to the center are shown as markers on the route maps, with no extra access maps (confirmed in the design review (2026-12-15)). Full list with status: [[Map index]].
+Art made 2026-12-15, setup still to do: eleven route maps in all (five outer, five inner star, and one for the central region), plus the elemental boundary setup for each route. Access routes to the center are shown as markers on the route maps, with no extra access maps (confirmed in the design review (2026-12-15)). Full list with status: [[Map index]].
 
 Order of making (confirmed in the design review (2026-12-15)): the eleven route maps are appended after the original approved map queue ([[VTT Map Standard]] section 5), in this order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated.
 
 ## Not yet settled
 
-- Route geometry: the five district pairs are kept from the compass in the [[VTT Map Standard]] (confirmed in the design review (2026-12-15)). The joins are still to be verified against the labelled village overview, before the route maps are generated.
-- Whether any route needs more than one map (long segments, crossings). The working count stays eleven.
+- Route geometry: the five district pairs are kept from the compass in the [[VTT Map Standard]] (confirmed in the design review (2026-12-15)). The joins were verified against the labelled village overview before the route maps were generated (design review (2026-12-15)).
+- Settled in the design review (2026-12-15): no route needs more than one map. Each road map is one 36 × 24 tactical stretch around its elemental boundary and the central region is one 28 × 28 map; the joins were checked against the labelled village overview and the art for all eleven is made ([[Map index]]). Map Builder setup and the boundary configuration are still to do.
