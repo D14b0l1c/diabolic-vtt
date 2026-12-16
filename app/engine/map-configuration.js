@@ -2,6 +2,7 @@
 const Vision = require("./vision.js");
 const OneWay = require("./one-way.js");
 const Terrain = require("./terrain.js");
+const MapRegions = require("./map-regions.js");
 const MAX_BYTES = 128 * 1024;
 function object(v, required, optional, label) {
   if (!v || typeof v !== "object" || Array.isArray(v) || ![Object.prototype,null].includes(Object.getPrototypeOf(v))) throw new TypeError(label+" must be an object");
@@ -27,7 +28,7 @@ function finite(v,min,max,label) {
   return v;
 }
 function validateEnvelope(v, expectedMap) {
-  object(v,["version","map","vision","doorIds","lightIds"],["grid","terrain"],"map configuration");
+  object(v,["version","map","vision","doorIds","lightIds"],["grid","terrain","regions"],"map configuration");
   if (v.version !== 1) throw new RangeError("Unsupported map configuration version");
   const map = mapURL(v.map);
   if (expectedMap !== undefined && map !== expectedMap) throw new Error("Configuration map URL does not match selected map");
@@ -46,6 +47,10 @@ function validateEnvelope(v, expectedMap) {
   if (Object.hasOwn(v,"terrain")) {
     const terrain=Terrain.validate(v.terrain);
     if(terrain.length)out.terrain=terrain;
+  }
+  if (Object.hasOwn(v,"regions")) { // named regions for creature forms (engine/map-regions.js); the DM's only
+    const regions=MapRegions.validate(v.regions);
+    if(regions.length)out.regions=regions;
   }
   return out;
 }

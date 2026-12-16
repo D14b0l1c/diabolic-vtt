@@ -331,6 +331,14 @@ While initiative is running, the server counts the active hero's accepted moveme
 
 During the turn of the owned hero you are playing, or of that hero's owned companion with a usable speed, choose **Movement left?** beside the initiative controls to ask how much movement remains. Only your screen receives the answer in its log. It uses the same difficult-ground cost as the warning, rounds to two decimal places and reports zero when the allowance is exhausted. Asking does not spend movement, advance initiative or enforce a limit. The button is separate from **End my turn**. Choose **Dash** once on your turn (or have the DM declare it for the active token) to double that turn's movement allowance, including **Movement left?** and movement reminders; Dash is saved across a restart and resets on the next turn. A request for a different hero's turn, another room, a hidden token or a turn that has ended receives no answer.
 
+## Regions for creature forms
+
+A campaign can have creatures with several forms (`campaign.json` `creatureForms`, see [campaign authoring](campaign-authoring.md#creatures-with-forms)), such as the Corrupted Elf of Winter Wonderland. Regions tell the tabletop which form belongs where. They are part of the room setup, like walls and terrain areas, and players never see them.
+
+Open the Map tab in **Build** and the **Regions** fold under the sketch tools. Type a **Name** (such as Hearth approach) and a **Tag** (the form's tag, such as `fire`; the list offers the campaign's tags), choose **Draw a region** and drag a rectangle on the map: it covers the whole squares from where you press to where you let go, and is saved at once. Escape cancels. The list names every region of the map with its tag; **Delete** takes one away. **Show on the map** draws them as dotted outlines on your screen only. A region that overlaps a region with another tag is flagged in the list: a creature standing in the overlap keeps its form. The map needs its grid lined up first.
+
+In play, a token of a creature with forms that ends a move in a region, coming from outside it, takes the form of the region's tag when that is another of its forms; a new token put down in a region takes its form at once. Moving inside one region, onto unmarked ground or onto a boundary line changes nothing. The token keeps its hit points, conditions, effects and initiative place. Its token card shows **Form** (choose one by hand; it holds until the creature next enters a region), **Change form by region** (untick to keep the form) and the form's powers. A road with a boundary across it is two regions side by side, each as tall as the map, so that a push off the road follows the same boundary.
+
 ## See the map as a hero
 
 In the **Map** tab, under the vision checkbox, the list **See the map as** holds **Everyone (DM view)** and every hero with a token in the room you are viewing. A hero whose token is hidden or in another room is not listed.

@@ -1567,9 +1567,9 @@ test("a player cannot open the editor, sees no markers and never asks for the co
   d.panel.roomShown(URL_START);
   assert.equal(d.panel.session, null); assert.equal(d.open, false);
   assert.equal(srv.requests.length, count);
-  // the only client files that name the DM's endpoint are the DM's three tools
+  // the only client files that name the DM's endpoint are the DM's four tools (creature-forms.js: regions)
   const users = fs.readdirSync(path.join(app, "client")).filter(f => f.endsWith(".js") && read("client/" + f).includes("/api/map-configuration"));
-  assert.deepEqual(users.sort(), ["grid-alignment.js", "map-configuration.js", "map-editor.js"]);
+  assert.deepEqual(users.sort(), ["creature-forms.js", "grid-alignment.js", "map-configuration.js", "map-editor.js"]);
 });
 
 // ---------- the page ----------

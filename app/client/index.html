@@ -406,6 +406,15 @@
           <form id="sketchLabelForm" hidden><label>Label <input id="sketchLabelText" maxlength="40" autocomplete="off"></label> <button id="sketchLabelAdd" class="mini" type="submit">Add label</button> <button id="sketchLabelCancel" class="mini" type="button">Cancel</button></form>
           <small id="sketchStatus" role="status"></small>
           <div><button id="sketchUndo" class="mini" type="button" disabled>Remove last</button> <button id="sketchClear" class="mini" type="button" disabled>Clear all</button> <button id="sketchRemove" class="mini" type="button" disabled>Remove selected</button></div></div>
+        <!-- regions for creatures with forms (creature-forms.js): the DM's alone, never shown to players -->
+        <details id="formRegionTools" hidden><summary><b>Regions</b> <small>(creature forms)</small></summary>
+          <small>A creature with forms (campaign.json "creatureForms") that ends a move in a region takes the form of the region's tag. Players never see regions.</small>
+          <div><label>Name <input id="formRegionName" maxlength="60" autocomplete="off" placeholder="Hearth approach"></label>
+            <label>Tag <input id="formRegionTag" maxlength="40" autocomplete="off" list="formRegionTags" placeholder="fire"></label><datalist id="formRegionTags"></datalist></div>
+          <div><button id="formRegionDraw" class="mini" type="button" aria-pressed="false" title="Then drag a rectangle of whole squares on the map.">Draw a region</button>
+            <label><input type="checkbox" id="formRegionShow" checked> Show on the map</label></div>
+          <small id="formRegionStatus" role="status"></small>
+          <ul id="formRegionList"></ul></details>
         <!-- the DM's wall, door and light editor (map-editor.js) -->
         <div id="mapEditor">
           <div id="mapEditorControls">
@@ -746,6 +755,7 @@
 <script src="room-light-controls.js"></script>
 <script src="ruler.js"></script>
 <script src="reveal-areas.js"></script>
+<script src="creature-forms.js"></script>
 <script src="map-pins-view.js"></script>
 <script src="map-setups.js"></script>
 <script src="/engine/exploration.js"></script>

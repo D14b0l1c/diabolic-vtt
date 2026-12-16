@@ -360,6 +360,7 @@ function renderTokens() {
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
   if (typeof RevealAreasPanel === "object") RevealAreasPanel.render(); // the DM's hand-made areas: the list and the outlines (reveal-areas.js)
+  if (typeof FormRegionsPanel === "object") FormRegionsPanel.render(); // the DM's regions for creature forms (creature-forms.js)
   if (typeof MapPinsView === "object") MapPinsView.render(); // the map pins this screen was sent (map-pins-view.js)
   if (typeof MapDrawingsView === "object") MapDrawingsView.render(); // the sketches this screen was sent (map-drawings-view.js)
 }
@@ -730,6 +731,7 @@ function renderTokCard() {
   card.querySelector("b").textContent = t.name;
   const hpBar = card.querySelector(".bar i"); if (hpBar) hpBar.style.width = hpPct(t) + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
   if (typeof ActiveEffects === "object") ActiveEffects.decorate(card, t); // the DM's Effects fold under Conditions (active-effects.js)
+  if (typeof FormRegionsPanel === "object") FormRegionsPanel.decorate(card, t); // a creature with forms: its form, region switch and powers (creature-forms.js)
   if (typeof TokenQuickActions === "object") TokenQuickActions.decorate(card, t, sh); // a player's own hero: ready attacks and Roll a check (token-quick-actions.js)
   if (wasOpen !== null) card.querySelector(".tc-fold").open = wasOpen;
   card.scrollTop = scroll;

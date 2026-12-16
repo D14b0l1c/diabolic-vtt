@@ -129,7 +129,8 @@ function normalizeManifest(v, warn = () => {}) {
   if (!record(v.features)) throw new TypeError("Expected feature configuration");
   for (const [k,x] of Object.entries(v.features)) if (!FEATURES.includes(k) || typeof x !== "boolean") throw new TypeError("Invalid campaign feature: " + k);
   return {version:1, ruleset:v.ruleset, id:v.id, title:v.title.trim(), features:Object.fromEntries(FEATURES.map(k=>[k,v.features[k]===true])),
-    extraNotes:extraNotes(v.extraNotes, warn), navigationMaps:navigationMaps(v.navigationMaps, warn), library:library(v.library, warn)};
+    extraNotes:extraNotes(v.extraNotes, warn), navigationMaps:navigationMaps(v.navigationMaps, warn), library:library(v.library, warn),
+    creatureForms:require("./creature-forms.js").normalize(v.creatureForms, warn)}; // creatures with forms (engine/creature-forms.js)
 }
 function loadManifest(root, warn) {
   const filename = path.join(root,"campaign.json");
