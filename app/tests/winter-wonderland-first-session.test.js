@@ -138,7 +138,8 @@ async function catalogPart(f) {
   assert.equal(st.map, SANCTUM);
   // (the pack also places creatures on later maps as their setups are made; the opening is checked for its own two maps)
   assert.deepEqual(st.tokens.filter(k => k.map === SANCTUM || k.map === COURT).map(k => [k.name, k.map, k.hidden]), [["Eldrivar", SANCTUM, false], ["Hollow Spirit", COURT, true], ["Hollow Spirit", COURT, true]]);
-  assert.deepEqual(st.pins[SANCTUM].map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
+  assert.deepEqual(st.pins[SANCTUM].slice(0, 2).map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
+  assert.ok(st.pins[SANCTUM].slice(2).every(p => !p.shown), "any other note pinned in the Sanctum is the DM's");
   // a player's catalog: the room the party is in and no other, the Player Guide, and nothing of the DM's
   const player = await f.screen("player", "Player One"), mine = player.hello.catalog;
   assert.deepEqual(mine.maps.map(m => m.name), ["00 Sanctum of the First Star"]);
@@ -434,7 +435,7 @@ async function refusalsPart(f) {
   assert.equal(await f.status(THRONE), 404);
   // nothing above changed the game
   const st = dm.state();
-  assert.deepEqual([st.map, st.tokens.filter(k => k.name === "Hollow Spirit" && k.map === COURT).length, st.pins[SANCTUM].length, st.sheets.some(s => s.id === "eldrivar-first-keeper"), st.init], [SANCTUM, 2, 2, true, {}]);
+  assert.deepEqual([st.map, st.tokens.filter(k => k.name === "Hollow Spirit" && k.map === COURT).length, st.pins[SANCTUM].filter(p => ["The Last Christmas Wish", "Five Relics, One Hope"].includes(p.title)).length, st.sheets.some(s => s.id === "eldrivar-first-keeper"), st.init], [SANCTUM, 2, 2, true, {}]);
   assert.doesNotMatch(one.text(), /Throne|Crown of Eternal Frost|Underground Passage|Morvanna|Forsaken|Hollow Spirit|Corrupted Elf|Five Relics/);
   for (const k of st.tokens.filter(k => k.name === "Peek")) await f.ok(dm, { type: "remove", id: k.id });
   await f.sync(dm, one);
