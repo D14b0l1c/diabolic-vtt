@@ -47,6 +47,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Inner star route, Archives to Grand Workshop, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - Archives to Grand Workshop - Battle Map.png\|200]] |
 | Inner star route, Hall of Silent Bells to Grand Workshop, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - Hall of Silent Bells to Grand Workshop - Battle Map.png\|200]] |
 | Inner star route, Hall of Silent Bells to Starlit Reindeer Barn, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn - Battle Map.png\|200]] |
+| Inner star route, House of the Hearth to Starlit Reindeer Barn, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
@@ -65,7 +66,7 @@ Listed in the order of making.
 | Inner star route: Archives to Grand Workshop | Art made 2026-12-15 (36 × 24); setup pending |
 | Inner star route: Hall of Silent Bells to Grand Workshop | Art made 2026-12-15 (36 × 24); setup pending |
 | Inner star route: Hall of Silent Bells to Starlit Reindeer Barn | Art made 2026-12-15 (36 × 24); setup pending |
-| Inner star route: House of the Hearth to Starlit Reindeer Barn | To make |
+| Inner star route: House of the Hearth to Starlit Reindeer Barn | Art made 2026-12-15 (36 × 24); setup pending |
 | Central Convergence region (one map, made last; its access points are marked on the route maps) | To make |
 | Elemental boundary configuration for every route | To configure |
 
