@@ -675,6 +675,22 @@
           0.1875
         ]
       }
+    },
+    "16 Crown of Eternal Frost - Entrance": {
+      "player": "Monumental pillars ring a courtyard of frozen stone. Old silver inscriptions run under black ice toward enormous ceremonial doors. A spectral protector stands motionless by the entrance, guarding a palace long lost from the histories of the world above. Tell the DM what you do.",
+      "dm": "The entrance courtyard of the Crown of Eternal Frost. Heroes arrive from the Underground Passage at the head of the south stair (columns 15-16, rows 24-25); the stair is always open, in a fight too. Play The Gates of the First Winter once, from the Crown of Eternal Frost area events: the read-aloud is pinned for the players at the head of the stair. The palace gates (north wall, columns 13-18) start closed and locked: the lock is the entrance ward. It is released at either ward stone, (12,6) or (19,6), from a square beside it: the instructions are free to read, then 5 minutes and the one check under Room-specific checks; a failure and 5 more minutes releases it anyway, or 10 minutes with no check. When it is released, unlock and open the gates: they stay open for good. One spectral ward keeper, a Fallen Star Sentinel, stands in plain view at (15,6); a second is prepared hidden at (16,6) for five heroes only: show it when the heroes first see the courtyard, or delete it for a smaller party. Both are set to the level 1 card (17 hit points, armor class 13): apply Spirit Creature Scaling at initiative. The keepers watch and let the heroes read, touch and work the ward. They turn hostile only if the heroes try to force or get past the sealed gates or attack a keeper. Releasing the ward makes them stand down and fade, in the middle of a fight too. They never follow the heroes out of the courtyard and are never replaced. Light: dim, with no fixed lights. The twelve pillars block movement and sight; the two ward stones block movement, not sight, and give half cover. No difficult terrain or hazard. Rests are taken at the Sanctum. Past the gates the party moves to the palace interior with the map list. Record that the Crown's entrance ward is released, and the encounter's outcome.",
+      "arrival": {
+        "x": [
+          0.48333,
+          0.51667,
+          0.45,
+          0.55
+        ],
+        "y": [
+          0.81667,
+          0.78333
+        ]
+      }
     }
   }
 }

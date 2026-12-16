@@ -323,6 +323,32 @@
       "hp": 62,
       "hpMax": 62,
       "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": false,
+      "x": 0.48333,
+      "y": 0.18333,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.51667,
+      "y": 0.18333,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
     }
   ],
   "pins": [
@@ -1813,6 +1839,78 @@
       "shown": false,
       "title": "The return with the ashes",
       "note": "Kept for the DM. The party comes back this way after the Mother of Winter is resolved, carrying the ashes and all five relics (Crown of Eternal Frost area events, The Ashes of the First Winter). Place them by this arch (columns 34-35, rows 15-16) and let them walk west to the stair.\n\nNothing changes in the passage on the return, with or without the ashes: no creature, no check, no event. Chapter V ends when the party reaches the Sanctum, not at her defeat. Then continue with Ashes of the First Winter at the Sanctum."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.48333,
+      "y": 0.78333,
+      "shown": true,
+      "title": "The Gates of the First Winter",
+      "note": "Monumental pillars ring a courtyard of frozen stone. Old silver inscriptions run under black ice toward enormous ceremonial doors. A spectral protector stands motionless by the entrance, guarding a palace long lost from the histories of the world above."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.51667,
+      "y": 0.91667,
+      "shown": true,
+      "title": "Return to the Underground Passage",
+      "note": "The stair goes back down to the passage beneath the village, and from there to the Sanctum. The way stays open: tell the DM when you want to go back."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.51667,
+      "y": 0.11667,
+      "shown": true,
+      "title": "The ceremonial doors",
+      "note": "Enormous doors of frozen stone and old silver, far older than anything in the village above. They are shut. A standing stone carved with silver letters waits to either side of the step."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.38333,
+      "y": 0.21667,
+      "shown": false,
+      "title": "The west ward stone",
+      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.61667,
+      "y": 0.21667,
+      "shown": false,
+      "title": "The east ward stone",
+      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.41667,
+      "y": 0.18333,
+      "shown": false,
+      "title": "Releasing the entrance ward",
+      "note": "Kept for the DM. Required, once (Crown of Eternal Frost area events, The Gates of the First Winter). The palace gates (columns 13-18) start closed and locked; the lock stands for the entrance ward. No key, lockpicking or force opens them.\n\nThe two ward stones, (12,6) and (19,6), are two access points to the one ward: either gives the full instructions and the release, from a square beside it. One hero is enough; no second check and no second hero. When a hero examines a stone, show the players its pinned note.\n\nThe instructions are free to read. Then:\n- 5 minutes and Intelligence (Arcana or Investigation) DC 12, under Room-specific checks;\n- on a failure, 5 more minutes following the revealed sequence releases it with no check;\n- or a deliberate 10 minutes, with no check at all.\nNo resources, no damage and no lockout for mistakes. No relic or lethal win is needed.\n\nWhen it is released: unlock and open the gates on the map. They stay open and unlocked for good and the ward never resets. The keepers stand down and fade: remove their tokens. Record that the Crown's entrance ward is released."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.48333,
+      "y": 0.21667,
+      "shown": false,
+      "title": "The spectral ward keepers",
+      "note": "Kept for the DM. Fallen Star Sentinels with a primordial look, shown as spectral ward keepers; stats unchanged. One for two, three or four heroes, at (15,6), in plain view from the start. Two for five heroes: the second is prepared hidden at (16,6); show it when the heroes first see the courtyard, or delete it for a smaller party.\n\nBoth tokens carry the level 1 card: 17 hit points, armor class 13. Apply Spirit Creature Scaling when initiative begins.\n\nSeeing a keeper starts nothing. They are neutral and protective: they watch the approach and let the heroes read, touch and work the ward. Talking to them needs no check.\n\nThey turn hostile only if the heroes try to force or get past the sealed gates, or attack a keeper.\n\nReleasing the ward makes them stand down and fade, and ends a fight already under way: the survivors fade too. Resolving the courtyard without a fight satisfies the encounter.\n\nThey never follow the heroes out of the courtyard, there are no reinforcements and no replacements, and a keeper defeated or dismissed never comes back. The fight is optional and always has a real way to avoid it or to retreat."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.55,
+      "y": 0.88333,
+      "shown": false,
+      "title": "Retreat, rest and the way back",
+      "note": "Kept for the DM. The south stair (columns 14-17, rows 26-30) leads back to the Underground Passage and is always open, in a fight too. The tabletop's stairs and gates do not lead to other maps: move the party with the map list. Heroes coming up from the passage arrive on columns 15-16, rows 24-25.\n\nIf the heroes retreat from hostile keepers, the keepers stay as they were left: hit points, positions and hostility are kept, and a rest elsewhere resets nothing here.\n\nRests: short and long rests are taken at the Sanctum, not in the courtyard.\n\nLight: dim, with no fixed lights. Ground: all ordinary, the stair included; no hazard. The twelve pillars block movement and sight (total cover). The two ward stones block movement, not sight (half cover). The step before the gates and the inscriptions block nothing."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.55,
+      "y": 0.11667,
+      "shown": false,
+      "title": "Once the gates are open",
+      "note": "Kept for the DM. With the entrance ward released the gates stand open for good. Past them the party moves to the palace interior with the map list; heroes coming back out of the palace are placed on columns 15-16, row 5.\n\nNothing here repeats: the event plays once, and no new keeper appears on later visits.\n\nThe return: after the Mother of Winter is resolved the party crosses the courtyard again with the ashes, on its way to the passage and the Sanctum. Nothing changes here: the gates stay open, no creature returns and no check is asked."
     }
   ]
 }

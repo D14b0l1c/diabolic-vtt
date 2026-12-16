@@ -3828,6 +3828,22 @@
         "failure": "No harm; the 20-minute route with no check still stabilizes it",
         "fixedAbility": true
       }
+    ],
+    "16 Crown of Eternal Frost - Entrance": [
+      {
+        "label": "Entrance ward: release the palace gates",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero beside either ward stone spends 5 minutes working the ward from its instructions",
+        "success": "The entrance ward is released: unlock and open the palace gates; they stay open for good, and the ward keepers stand down and fade",
+        "failure": "The sequence is revealed: 5 more minutes following it releases the ward with no check. No damage, lockout or reset; 10 deliberate minutes release it with no check at all",
+        "fixedAbility": true
+      }
     ]
   }
 }
