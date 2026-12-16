@@ -422,3 +422,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Hall of Chronicles - Battle Map
 ![[Hall of Chronicles - Battle Map.png|400]]
+
+### Arcane Athenaeum - Battle Map
+![[Arcane Athenaeum - Battle Map.png|400]]
