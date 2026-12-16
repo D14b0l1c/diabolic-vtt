@@ -19,9 +19,9 @@ Overhead art only, each checked against its location notes (design review (2026-
 
 | Map | Grid | Status |
 |---|---|---|
-| Winter Wonderland Village, travel overview map | none | Made 2026-12-15: ![[Winter Wonderland Village - Travel Map.png\|200]] |
-| Entrance Courtyard (Archives of Eternal Winter), battle map | 16 × 16 (the 16 × 14 courtyard plus one wall row north and south) | Made 2026-12-15: ![[Entrance Courtyard - Battle Map.png\|200]] |
-| Archives of Eternal Winter, navigation map | 153 × 102 (the 153 × 91 plan plus 11 rows outside the south wall; no offset) | Made 2026-12-15: ![[Archives of Eternal Winter - Navigation Map.png\|200]] |
+| Winter Wonderland Village, travel overview map | none | Made 2026-12-15: ![[Winter Wonderland Village - Travel Map.png\|200]] In the tabletop as map 01 (navigation, no room note), design review (2026-12-15); setup pending |
+| Entrance Courtyard (Archives of Eternal Winter), battle map | 16 × 16 (the 16 × 14 courtyard plus one wall row north and south) | Made 2026-12-15: ![[Entrance Courtyard - Battle Map.png\|200]] In the tabletop as map 02 with its room note [[02 Entrance Courtyard]], design review (2026-12-15); setup pending |
+| Archives of Eternal Winter, navigation map | 153 × 102 (the 153 × 91 plan plus 11 rows outside the south wall; no offset) | Made 2026-12-15: ![[Archives of Eternal Winter - Navigation Map.png\|200]] In the tabletop as the unnumbered Archives navigation map (no room note; its grid is wider than the 120 columns the tabletop accepts), design review (2026-12-15); setup pending |
 | Grand Reception (Archives of Eternal Winter), battle map | 21 × 14 (the 18 × 14 room in picture columns 2–19; one padding column west, two east) | Made 2026-12-15: ![[Grand Reception - Battle Map.png\|200]] |
 | Hall of Chronicles (Archives of Eternal Winter), battle map | 20 × 20 (the 20 × 18 room in picture rows 2–19; one padding row north and south) | Made 2026-12-15: ![[Hall of Chronicles - Battle Map.png\|200]] |
 | Arcane Athenaeum (Archives of Eternal Winter), battle map | 27 × 18 (the 24 × 18 room in picture columns 3–26; two padding columns west, one east) | Made 2026-12-15: ![[Arcane Athenaeum - Battle Map.png\|200]] |

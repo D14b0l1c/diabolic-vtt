@@ -135,9 +135,21 @@ Owner-approved in the design review (2026-12-15): the ordered list of what remai
 Known state, 2026-12-15:
 
 - Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made; Hall of Chronicles made; Arcane Athenaeum made; Bestiary Chambers made; Hall of Sacred Relics made; Eldrivar's Study made; Restricted Archives made; Celestial Vault made; Hall of Silent Bells made; House of the Hearth made; Grand Workshop made; Starlit Reindeer Barn made; Underground Passage made; Crown of Eternal Frost entrance made; Crown of Eternal Frost interior made; Throne of the First Winter made; outer route Archives to Hall of Silent Bells made; outer route Hall of Silent Bells to House of the Hearth made; outer route House of the Hearth to Grand Workshop made; outer route Grand Workshop to Starlit Reindeer Barn made; outer route Starlit Reindeer Barn to Archives made; inner star route Archives to House of the Hearth made; inner star route Archives to Grand Workshop made; inner star route Hall of Silent Bells to Grand Workshop made; inner star route Hall of Silent Bells to Starlit Reindeer Barn made; inner star route House of the Hearth to Starlit Reindeer Barn made; central Convergence region made.
-- The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack; every other Winter Wonderland map is still to make.
+- The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack, and since the first catalog batch below also the village travel overview (map 01), the Archives navigation map and the Entrance Courtyard (map 02). Every other Winter Wonderland map is still to register.
 - Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
 - Covers: the repository holds 30 cover files and 30 are accepted (design review 2026-12-15). The cover of the bestiary The Five Faces of Corruption is also made and accepted, tracked apart from the 30.
+
+### Tabletop catalog, first batch (design review (2026-12-15))
+
+Done 2026-12-15, so the opening session (Sanctum, then the village, then the Entrance Courtyard) runs from the tabletop's menus:
+
+- **Maps:** the village travel overview as map 01 and the Archives navigation map, both without a room note or grid size, which is how the map list tells navigation maps from tactical ones; the Entrance Courtyard as map 02 with its room note [[02 Entrance Courtyard]] at 16 × 16. The pictures are runtime copies of the art in `Artwork/Scenes/`. Map Builder setup (walls, doors, lights) is still to do for all three.
+- **Tokens:** the six Corrupted Elf form tokens (Air, Convergence, Earth, Fire, Spirit, Water), copies of the 512-pixel tokens, ready before the first road playtest.
+- **Player package:** the Knowledge Progression Record is now in the player package, with a short rule reference of its own in place of the link to the balance note.
+- **Not done, needs a tabletop change:** the DM menu lists notes only from the pack root, `Player Guide/`, `DM Secrets/`, `Story & Rules/`, `Handouts/`, `NPCs/` and `Villain/`. The [[Map index]], [[Sanctum of the First Star]], [[Opening scene]], [[Elf Routes]] and [[Corrupted Elf Encounters]] live elsewhere and are not moved, so they wait for the tabletop to read extra notes from the campaign.
+- **Grid limits found:** the tabletop draws its default 30-column grid on a map without a grid size (the village overview has none by design), and accepts at most 120 columns, so the Archives navigation grid (153 columns by 102 rows) stays in the [[Map index]] only.
+
+Next batches, in this order: the remaining Archives rooms (Grand Reception, Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics, Eldrivar's Study, Restricted Archives, Celestial Vault); the districts (Hall of Silent Bells, House of the Hearth, Grand Workshop, Starlit Reindeer Barn) and the ten elf roads with the central Convergence region; then the Crown maps (Underground Passage, Crown of Eternal Frost entrance and interior, Throne of the First Winter) and the finale.
 
 ## Finishing pass
 
