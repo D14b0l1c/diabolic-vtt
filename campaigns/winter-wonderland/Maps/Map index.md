@@ -39,6 +39,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Crown of Eternal Frost, interior battle map | 36 × 24 (rooms and galleries; solid rock around them) | Made 2026-12-15: ![[Crown of Eternal Frost - Interior Battle Map.png\|200]] |
 | Throne of the First Winter (Crown of Eternal Frost), battle map | 26 × 26 (no padding) | Made 2026-12-15: ![[Throne of the First Winter - Battle Map.png\|200]] |
 | Outer route, Archives to Hall of Silent Bells, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Outer Route - Archives to Hall of Silent Bells - Battle Map.png\|200]] |
+| Outer route, Hall of Silent Bells to House of the Hearth, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Outer Route - Hall of Silent Bells to House of the Hearth - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
@@ -49,7 +50,7 @@ Listed in the order of making.
 | Map | Status |
 |---|---|
 | Outer route: Archives to Hall of Silent Bells | Art made 2026-12-15 (36 × 24); setup pending |
-| Outer route: Hall of Silent Bells to House of the Hearth | To make |
+| Outer route: Hall of Silent Bells to House of the Hearth | Art made 2026-12-15 (36 × 24); setup pending |
 | Outer route: House of the Hearth to Grand Workshop | To make |
 | Outer route: Grand Workshop to Starlit Reindeer Barn | To make |
 | Outer route: Starlit Reindeer Barn to Archives (closes the circle) | To make |
