@@ -21,7 +21,7 @@ For standard profiles without overrides, HP = 15 + 10L, attack = 3 + ceil(L/2), 
 | 8 | 95 | 380 | 17.5 | 2 | 140 |
 | 9 | 105 | 420 | 18.5 | 2 | 148 |
 
-Level five is a major pressure breakpoint: standard attacks double while HP and damage per hit also increase. At L1 a four-monster solo encounter has 100 baseline hostile HP and four attacks per round; the sole hero may have only one attack and one Shadeclaw aid. A low-level hero in a higher-level party faces the locked higher stats. These are substantial risks, not evidence of guaranteed defeat. Test class-specific survivability, movement, trap counterplay and resource depletion. Profile overrides must be applied individually.
+Level five is a major pressure breakpoint: standard attacks double while HP and damage per hit also increase. At L1 a four-monster solo encounter has 100 baseline hostile HP and four attacks per round; the sole hero may have only one attack and one Shadeclaw aid. A low-level hero in a higher-level party faces the locked higher stats. These are substantial risks, not evidence of guaranteed defeat; the Dungeon Master is told to signal the danger early and keep the hint, puzzle, retreat and rescue options clear. The collection figures below assume the fights are won, so a split party does worse than they suggest. Test class-specific survivability, movement, trap counterplay and resource depletion. Profile overrides must be applied individually.
 
 ## Collection probability
 

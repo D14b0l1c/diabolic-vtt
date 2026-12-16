@@ -45,7 +45,13 @@ Read the entrance, relevant lairs, monster profiles and final encounter privatel
 
 ## 03 — Session Zero and Party Setup
 
-Confirm starting levels 1–4, permitted 2014 race, class and background options, equipment, optional rules and costume concepts. Check character sheets, ability modifiers, proficiency, HP, AC, movement, attacks, spell slots and tokens. Agree on horror boundaries, a way to pause or adjust uncomfortable scenes, session duration and breaks. Explain that splitting changes exposure to danger but never reduces the individual monster statistics. Give players the [[Player's Guide]] and introduce mansion rules during the opening scene, without revealing hidden rewards or future clues.
+Confirm starting levels 1–4, permitted 2014 race, class and background options, equipment, optional rules and costume concepts. Check character sheets, ability modifiers, proficiency, HP, AC, movement, attacks, spell slots and tokens. Agree on horror boundaries, a way to pause or adjust uncomfortable scenes, session duration and breaks. Explain that splitting changes exposure to danger but never reduces the individual monster statistics; it is a risk the heroes may choose, never something the story pushes, and two groups that arrive at the same door combine their encounters into one larger fight.
+
+**Starting levels.** Ask every player to start at the same level, or within one level of each other. The highest hero level sets the scaling of every monster and of Umbraeth, so a party with a wide spread (for example one hero at level 4 and the rest at level 1) faces monsters built for the strongest hero and often loses ordinary lairs. Tell the players this plainly at Session Zero.
+
+**Lone heroes.** A level 1 hero who goes alone can lose to three or four monsters by fighting. The roll stays as it is. Signal the danger early, and keep the lair's hint, its puzzle, the retreat and Shadeclaw's rescue clear to the player.
+
+**Midnight.** About half of parties fail to bottle five types in ten rounds, because containment is a difficulty 15 Wisdom save. Tell the players plainly that this ending is normal. Show them early the ways to improve the save: a collector with a high Wisdom bonus, help from spells such as guidance and bless, inspiration, and any permitted extra die. Any living eligible hero in the hall may be the collector, so a split party can still send its best saver. Give players the [[Player's Guide]] and introduce mansion rules during the opening scene, without revealing hidden rewards or future clues.
 
 ## 04 — Campaign Structure and Progression
 
@@ -86,7 +92,7 @@ Use [[Essence Collection and Corruption]] for collector eligibility, the separat
 
 ### Candy
 
-Use the mandatory opening and optional successful-lair sequences in [[Player's Guide]] and the original tables in [[Tricks-or-Treats]]. Rolls grant held candy, not immediate modifiers. Track held inventory separately from eaten Treats and the shared ledger of crushed Tricks. Treats benefit their eater; Tricks apply once per eligible hostile after scaling in later encounters, including final hostile summons, never the fight already running, excluding friendly NPCs. Follow the authoritative passing and Restoration procedures in [[Tricks-or-Treats]]. Resolve earned opportunities after advancement and before rests. A merged encounter grants one ordinary opportunity per eligible living participant, not per monster or originating group. See [[Candy Adjudication]] for the recorded numerical rulings.
+Use the mandatory opening and optional successful-lair sequences in [[Player's Guide]] and the original tables in [[Tricks-or-Treats]]. Rolls grant held candy, not immediate modifiers. Track held inventory separately from eaten Treats and the shared ledger of crushed Tricks. Treats benefit their eater; Tricks apply once per eligible hostile after scaling in later encounters, including final hostile summons, never the fight already running, excluding friendly NPCs. Follow the authoritative passing and Restoration procedures in [[Tricks-or-Treats]]. Resolve earned opportunities after advancement and before rests. Pooling candy on one hero is allowed and is an earned reward for finding the hidden discovery and playing well; it is something to watch in live play, not a reason to change the rules. A merged encounter grants one ordinary opportunity per eligible living participant, not per monster or originating group. See [[Candy Adjudication]] for the recorded numerical rulings.
 
 ### Hidden opening reward — DM only
 
@@ -136,6 +142,8 @@ Use [[NPC Assistance and Trust]] and [[Essence Collection and Corruption]] for e
 ## 13 — Final Encounters and Campaign Endings
 
 At midnight follow [[Umbraeth Final Encounter]], [[Umbraeth Scaling]] and [[Umbraeth Essence Powers]], exactly five distinct selected bottled types. Apply the shared cross-power limits and phase rules; the twelve-round dawn countdown is approved and the tabletop runs it (see [[Umbraeth Final Encounter#Dawn deadline (approved)]]). Consumed and duplicate Essences do not empower him. Bottles and absorbed hero powers remain; smash a bottle of a summoning type as an action to suppress its power until end of boss's next turn. Trust determines Alistair's support or compelled attacks. Shadeclaw once saves a hero from dropping to 0 HP, leaving 1 HP. Apply shared Tricks and surviving personal Treats. Victory releases souls and ends corruption; failure to summon or defeat before dawn traps heroes forever.
+
+**Pacing the finale.** A short finale is expected and fine: a fresh, full party often wins in a few rounds, and Umbraeth's hit points and the dawn countdown stay as written. The finale is hardest for a small party with no spell slots left, especially against defensive powers. Plan the session break around the existing long rest before the finale: if the fifth bottle arrives late in a session, stop before the summoning and run the finale at the start of the next session. This is the first thing to recheck in live play.
 
 At the Fifth Toll follow the entrance runbook after reunion, with no extra time or reward. Confirm the party's ritual decision and selected five types; lock living hero level and trust at summoning. Use the final runbook's single HP pool, threshold flags, initiative support, suppression and shared budgets. The approved dawn countdown ends the night in failure when round twelve ends with Umbraeth still standing. Resolve victory or permanent failure through [[Narrative and Endings]] and [[Story & Rules/Storyline|Storyline]].
 

@@ -63,7 +63,7 @@ If any hero asks about their existing Halloween candy before the first expeditio
 **Alistair's warning (say it the first time anyone suggests splitting up):**
 > "A word of caution, honored guests. The house measures you by your **strongest**. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
 
-This is on purpose: the campaign **pushes the party to team up**. A lower-level hero who goes alone faces monsters built for the highest-level hero (L), with no level catch-up. Individual monster stats do not decrease for solo heroes; Shadeclaw's one use applies only to actual solo encounters.
+This is on purpose: the house warns heroes about splitting but never pushes them either way. Splitting is a risk the heroes may choose, not something the story asks of them. A lower-level hero who goes alone faces monsters built for the highest-level hero (L), with no level catch-up. Individual monster stats do not decrease for solo heroes; Shadeclaw's one use applies only to actual solo encounters.
 
 **How they tell him matters (play it in character):**
 
@@ -76,7 +76,8 @@ This is on purpose: the campaign **pushes the party to team up**. A lower-level 
 | They try to swap rolls, reroll, or change the plan after rolling | The house won't allow it: the doors slam and drag the heroes through as rolled. **No short rest** after that lair, and **trust −1**. |
 | They won't decide | The clock ticks. After a minute of real-time arguing, Alistair rolls the die himself and sends **everyone** through as one team. |
 
-- **Splitting** gets more lairs done per expedition round but is riskier (fewer heroes means less help and more independent D4 quantity rolls). **Teaming up** is safer.
+- **Splitting** gets more lairs done per expedition round but is riskier (fewer heroes means less help and more independent D4 quantity rolls). **Teaming up** is safer. If two groups arrive at the same door, their encounters combine into one larger fight, so warn the players before they commit that matching doors are possible.
+- **Lone hero guidance (Dungeon Master).** A hero who goes alone, especially at level 1, can lose to three or four monsters by fighting alone. Keep the roll and the numbers as they are. Signal the danger early (Alistair's warning, the look of the door, what the hero can hear), and make the lair's hint, its puzzle, the option to retreat and Shadeclaw's rescue easy to see and easy to use.
 - **Running a split:** play each group's lair in turns of 15–20 minutes, cutting away on a cliffhanger. Groups meet back in the hall when all are done; the clock advances 30 minutes per completed expedition round.
 
 ### Two groups roll the same lair (at the same time)
@@ -160,10 +161,16 @@ If the tenth round resolves without five distinct bottled types, the heroes are 
 | Night | What happens |
 |---|---|
 | 1 | Act 1 + first lair (together) |
-| 2 | Lairs 2–3 (try a split night) |
+| 2 | Lairs 2–3 (together is safest; the heroes may choose to split, at their own risk) |
 | 3 | Lairs 4–5 |
 | 4 | Midnight: Umbraeth + ending |
-| (5–6) | Extra if lairs run long or the group wants a split night per hero |
+| (5–6) | Extra if lairs run long; a split night is something the heroes may choose, never a default |
+
+**Planning the break before midnight.** The finale is the hardest fight for a party that is small or has spent its spells. Plan the session break around the long rest that is granted between sessions, so the party starts Umbraeth fresh. If the fifth bottle arrives late in a session, end the night before the summoning and begin the next session with the finale. This is the first thing to recheck in live play.
+
+**A short finale is expected.** A fresh, full party usually beats Umbraeth in a few rounds, well inside the dawn countdown. That is fine and intended: the real danger of the night is the lairs and the race for five bottles, and the finale is the payoff. Do not raise his hit points or shorten the countdown.
+
+**Midnight failure is a normal outcome.** About half of parties finish the ten rounds with fewer than five bottled types. Tell the players so at Session Zero, so a failure feels like part of the story and not a mistake.
 
 ## Next: lair scenes
 Session counts above are illustrative only; extra lairs are required for consumed and duplicate Essences. Release the five ordered clues at unique bottled progress milestones, not raw lair clears. If several new types arrive together, reveal their clues in order before midnight.
