@@ -53,7 +53,9 @@ test("heroes arrive on the dais, Eldrivar stands north of it, and Solstice is no
 test("the pinned notes: the opening is shown, the five-relic mission waits for the DM, and neither gives a secret away", { skip }, () => {
   const start = readJson("content", "game-start.json"), own = start.pins.filter(p => p.map === MAP); // later maps pin their own notes
   const pins = MapPins.validate(own.map((p, i) => ({ id: "p" + i, x: p.x, y: p.y, title: p.title, note: p.note, shown: p.shown })));
-  assert.deepEqual(pins.map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
+  // the two opening notes come first; any other note pinned here is the DM's
+  assert.deepEqual(pins.slice(0, 2).map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
+  assert.ok(pins.slice(2).every(p => p.shown === false));
   assert.ok(start.pins.every(p => typeof p.map === "string" && p.map.startsWith("/content/")));
   const mission = pins[1].note;
   for (const pair of [["Star of Hope", "Archives of Eternal Winter"], ["Bell of Joy", "Hall of Silent Bells"], ["Lantern of Warmth", "House of the Hearth"],
@@ -67,13 +69,35 @@ test("the pinned notes: the opening is shown, the five-relic mission waits for t
 
 test("the final scenes, the bosses, the corrupted relics and the monsters are kept for the DM; the opening's pictures are not", { skip }, () => {
   const file = readJson("content", "dm-only-pictures.json"), dmOnly = Authz.dmOnlyPictures(file);
-  assert.equal(dmOnly.length, file.paths.length);
-  for (const p of file.paths) assert.ok(there(...p.split("/")), p);
+  const arrival = (file.arrival || []).flatMap(e => e.paths); // pictures kept only until the party has been on a map
+  assert.equal(dmOnly.length, new Set([...file.paths, ...arrival]).size);
+  for (const p of [...file.paths, ...arrival]) assert.ok(there(...p.split("/")), p);
+  for (const e of file.arrival || []) assert.ok(there("Lairs", "images", e.map + " map.webp"), "the arrival map " + e.map);
   const need = rel => Authz.contentNeed("/content/" + encodeURI(rel), { dmOnly });
   for (const rel of ["Artwork/Scenes/The Rite.png", "Artwork/Scenes/The Awakening.png", "Artwork/Morvanna.png", "Artwork/Cursed Santa.png",
     "Artwork/Relics/Star of Despair.png", "Artwork/Tokens/Characters/Morvanna - Token - 512.webp"]) assert.equal(need(rel), "dm", rel);
-  for (const rel of ["Artwork/Tokens/Characters/Eldrivar - Token - 512.webp", "Artwork/Tokens/Characters/Solstice - Token - 512.webp",
-    "Artwork/Relics/Star of Hope.png", "Artwork/Scenes/Sanctum of the First Star - Concept.png"]) assert.equal(need(rel), "player", rel);
+  // Eldrivar stands in the Sanctum when the game begins: his pictures and the Sanctum's are the players' from the start
+  for (const rel of ["Artwork/Tokens/Characters/Eldrivar - Token - 512.webp", "Artwork/Head Elf summoning.png",
+    "Artwork/Scenes/Sanctum of the First Star - Concept.png"]) assert.equal(need(rel), "player", rel);
+  // once the pack classifies its remaining artwork (an "arrival" list): the uncorrupted relics and Solstice wait for the DM,
+  // the village's navigation pictures and each district's concept art for the party's arrival
+  if (file.arrival) {
+    for (const rel of ["Artwork/Relics/Star of Hope.png", "Artwork/Solstice.png", "Artwork/Tokens/Characters/Solstice - Token - 512.webp",
+      "Artwork/Village overview labeled.png", "Artwork/Library concept.png"]) assert.equal(need(rel), "dm", rel);
+    const village = Authz.arrivalPictures(file).find(e => e.map === "01 winter wonderland village");
+    assert.ok(village && village.paths.includes("artwork/village overview labeled.png"), "the village overview opens on arrival in the village");
+    assert.equal(Authz.contentNeed("/content/" + encodeURI("Artwork/Village overview labeled.png"), { dmOnly, shown: new Set(village.paths) }), "player");
+  }
+});
+
+test("the Opening scene is a handout the DM shows: listed with reveal \"dm\" once the pack says so, and player-open by its own front matter", { skip }, () => {
+  const entry = Manifest.normalizeManifest(readJson("campaign.json")).extraNotes.find(e => e.path === "Storyline/Opening scene.md");
+  assert.ok(entry, "the Opening scene is an extra note");
+  assert.equal(entry.audience, "dm", "never the players' from the start");
+  const note = fs.readFileSync(path.join(pack, "Storyline", "Opening scene.md"), "utf8");
+  assert.match(note, /^visibility: player-open\r?$/m, "so the DM can show it");
+  assert.doesNotMatch(note, /Morvanna|Forsaken|Cursed Santa/i);
+  assert.ok(entry.reveal === undefined || entry.reveal === "dm");
 });
 
 test("the winter game has no Halloween clock, Devil's Die, candy, Essences or final progression", { skip }, () => {

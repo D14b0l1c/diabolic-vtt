@@ -7,6 +7,11 @@
 // On the board the form lives on the token: t.form = { creature, tag, auto }. A change of form swaps the token's picture, the
 // form name at the end of its name and t.form.tag, and nothing else: its id, hit points, conditions, effects (kept by token
 // id), initiative place and position stay as they were. The server sends t.form to the DM alone.
+//
+// A defeated creature (0 hit points) keeps the form it fell in: a move across a boundary changes nothing. A form's entry roll
+// is rolled when the form is taken and again at the start of each of the creature's turns in initiative while it wears the
+// form (turnRoll; "eachTurn": false keeps it to the entry alone). The last result is kept on the token, t.form.rolled, for the
+// DM; players who can see the creature are told the result's name (never the die), without anything written in brackets.
 const fs = require("node:fs");
 const path = require("node:path");
 const MapRegions = require("./map-regions.js");
@@ -45,11 +50,12 @@ function form(f) {
   }
   if (f.entryRoll !== undefined) {
     const r = f.entryRoll;
-    if (!record(r) || Object.keys(r).some(k => !["die", "label", "results"].includes(k))) return "its entryRoll is not { die, label, results }";
+    if (!record(r) || Object.keys(r).some(k => !["die", "label", "results", "eachTurn"].includes(k))) return "its entryRoll is not { die, label, results }";
+    if (r.eachTurn !== undefined && typeof r.eachTurn !== "boolean") return "its entryRoll eachTurn is not true or false";
     if (!Number.isInteger(r.die) || r.die < 2 || r.die > MAX_DIE) return "its entryRoll die is not 2 to 20";
     if (!plain(r.label, 60)) return "its entryRoll label is not a short plain label";
     if (r.results !== undefined && (!Array.isArray(r.results) || r.results.length !== r.die || !r.results.every(x => plain(x, 80)))) return "its entryRoll results are not one short label per face";
-    out.entryRoll = { die: r.die, label: r.label.trim(), ...(r.results ? { results: r.results.map(x => x.trim()) } : {}) };
+    out.entryRoll = { die: r.die, label: r.label.trim(), ...(r.results ? { results: r.results.map(x => x.trim()) } : {}), ...(r.eachTurn === false ? { eachTurn: false } : {}) };
   }
   return out;
 }
@@ -143,9 +149,19 @@ function renamed(name, from, to) {
 // What a move does: the form the token takes when it ends a move at `to` coming from `from` (points in fractions of the
 // picture), or null. It changes only when the region tag at `to` names one of its forms, differs from the tag at `from` (a
 // crossing: moving inside one region changes nothing) and is not the form it already wears; never when automatic change is
-// off for the token. from null: the token was just placed (the destination decides).
+// off for the token, and never for a defeated creature (it stays in the form it fell in). from null: the token was just placed
+// (the destination decides).
+const defeated = t => Number.isFinite(t.hp) && t.hp <= 0;
+// What players are told of a roll: the result's name without anything in brackets ("Perfect Convergence (the DM chooses...)"
+// -> "Perfect Convergence"), or "" when the roll has no named results. Never the number.
+const shown = rolled => rolled && rolled.result ? rolled.result.replace(/\s*\([^)]*\)/g, "").trim() : "";
+function rollOf(r, roll) {
+  const n = roll(r.die);
+  return { n, die: r.die, label: r.label, ...(r.results ? { result: r.results[n - 1] } : {}) };
+}
 function onMove(t, from, to, regions, list) {
   const who = identify(t, list); if (!who) return null;
+  if (defeated(t)) return null;
   if (record(t.form) && t.form.auto === false) return null;
   const tag = MapRegions.tagAt(regions, to); if (!tag) return null;
   if (from && MapRegions.tagAt(regions, from) === tag) return null;
@@ -161,14 +177,21 @@ function apply(t, change, roll) {
   t.name = renamed(t.name, from, to);
   t.form = { creature: creature.creature, tag: to.tag, auto: !(record(t.form) && t.form.auto === false) };
   let rolled = null;
-  if (to.entryRoll && typeof roll === "function") {
-    const n = roll(to.entryRoll.die);
-    rolled = { n, die: to.entryRoll.die, label: to.entryRoll.label, ...(to.entryRoll.results ? { result: to.entryRoll.results[n - 1] } : {}) };
-  }
+  if (to.entryRoll && typeof roll === "function") { rolled = rollOf(to.entryRoll, roll); t.form.rolled = { n: rolled.n, ...(rolled.result ? { result: rolled.result } : {}) }; }
   const where = change.region ? ` entering ${change.region.name}` : change.manual ? " (set by the DM)" : "";
   const hp = Number.isFinite(t.hpMax) ? ` HP ${t.hp}/${t.hpMax} kept.` : "";
   const dm = `${before} changes form${where}: ${from ? from.name : "no form"} to ${to.name}, now ${t.name}.${hp}` +
     (rolled ? ` ${rolled.label}: d${rolled.die} ${rolled.n}${rolled.result ? " (" + rolled.result + ")" : ""}.` : "");
-  return { dm, players: `${creature.creature} changes into its ${to.name}.`, ...(rolled ? { rolled } : {}) };
+  return { dm, players: `${creature.creature} changes into its ${to.name}${shown(rolled) ? " (" + shown(rolled) + ")" : ""}.`, ...(rolled ? { rolled } : {}) };
 }
-module.exports = { MAX_CREATURES, MAX_FORMS, normalize, checked, catalogEntries, identify, renamed, onMove, apply, pathProblem };
+// The start of the creature's turn in initiative: a living creature whose form has an entry roll rolls it again (unless the
+// form says "eachTurn": false). Answers what the log says of it, { dm, players, rolled }, or null when nothing is rolled.
+function turnRoll(t, list, roll) {
+  const who = identify(t, list); if (!who || !who.form || !who.form.entryRoll || who.form.entryRoll.eachTurn === false) return null;
+  if (defeated(t) || typeof roll !== "function") return null;
+  const rolled = rollOf(who.form.entryRoll, roll);
+  t.form = { creature: who.creature.creature, tag: who.form.tag, auto: !(record(t.form) && t.form.auto === false), rolled: { n: rolled.n, ...(rolled.result ? { result: rolled.result } : {}) } };
+  return { dm: `${t.name} starts its turn in its ${who.form.name}: d${rolled.die} ${rolled.n}${rolled.result ? " (" + rolled.result + ")" : ""}.`,
+    players: shown(rolled) ? `${t.name} now shows ${shown(rolled)}.` : "", rolled };
+}
+module.exports = { MAX_CREATURES, MAX_FORMS, normalize, checked, catalogEntries, identify, renamed, onMove, apply, turnRoll, defeated, pathProblem };

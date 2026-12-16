@@ -20,7 +20,7 @@ Reward identity: magical investigation, tracking and recovering residual knowled
 
 ## Feat benefits
 
-Increase Intelligence or Wisdom by 1.
+Increase Intelligence or Wisdom by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Echo of Origin (prepared).** Spend 1 minute examining a touched object or fixed surface bearing evidence of past magic. The DM reveals one useful, perceptible or magically discernible fact about its earlier magical use, original function or an existing residual connection — no check needed. Once per long rest; minimum level 1; no concentration (the minute of examination is not concentration) (owner-approved planning recommendation 2026-12-12). If no relevant evidence exists, the DM says so. It does not name an unknown culprit, expose unrevealed story secrets, reconstruct a whole event or pierce magic that conceals against it. A non-spell ability; no knowledge casting budget.
 

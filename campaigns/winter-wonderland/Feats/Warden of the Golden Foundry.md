@@ -20,7 +20,7 @@ Reward identity: material protection, construct knowledge and equipment support.
 
 ## Feat benefits
 
-Increase Strength or Intelligence by 1.
+Increase Strength or Intelligence by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Mechanism Breaker (prepared).** No action: when you make a check to escape or free someone from a construct's mechanical restraint, interrupt an animated mechanism, or reclaim magically confiscated equipment, add 1d4 after rolling but before the outcome. Once per long rest; minimum level 1. It creates no new countermeasure, does not remove the action cost, and cannot share a roll with another manuscript bonus die.
 

@@ -2,6 +2,7 @@
 visibility: player-open
 audience: player
 type: handout
+reveal: shown by the DM after it is read aloud (design decision 2026-12-16)
 ---
 # The Last Christmas Wish
 

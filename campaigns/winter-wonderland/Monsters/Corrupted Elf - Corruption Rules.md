@@ -156,6 +156,13 @@ Each item below is confirmed in the design review (2026-12-15).
 - **Held spells.** Chain Lightning, Sunbeam, Otiluke's Freezing Sphere, Stone Shape, Stoneskin, Wall of Stone and Move Earth exceed their form's spell-level cap and stay excluded from the lists. No substitute spells are added, so the Earth list ends at Meld into Stone (level 5), the Air list at Telekinesis (13), the Fire list at Flame Strike (13) and the Water list at Cone of Cold (13).
 - **Powers and points.** Signature powers cost corruption charges only and never spell points; spell points pay for spells only.
 
+Each item below is a design decision of the design review (2026-12-16).
+
+- **Spent stays spent.** A surviving elf's spent corruption charges, spell points and limited-use powers stay spent at every later meeting with it. Hero rests, days passing and leaving the village roads restore nothing. Persistence overrides the per-encounter wording of both pools: a pool is set once, when initiative is first rolled for the group, and is never set again.
+- **The pools follow the lock.** The pools are sized by the L locked at that first initiative roll and do not grow if the heroes gain levels before a later meeting ([[Corrupted Elf#Defeat, rewards and persistence]]).
+- **Temporary hit points.** Temporary HP (from Armor of Agathys, for one) are kept through a transformation with their source effect and its end conditions; a transformation neither refills them nor reactivates the source.
+- **Effects already imposed.** An effect a signature power or spell has already imposed runs to its written end after the elf changes form, and its countermeasure still works.
+
 ## Not yet settled
 
 - The name of each monster-specific variant of the destructive spells. Spell attack bonus, spell save DC and the damage caps are settled (see Spell attacks, saves and damage caps).

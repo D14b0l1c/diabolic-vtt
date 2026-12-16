@@ -37,7 +37,7 @@ Anyone may carry or eat a provision. Uneaten provisions vanish; they cannot be s
 
 ## Renewal of Abundance (Understood)
 
-Action, touch, one willing living creature (including yourself). 2 charges, and once per long rest per relic; no concentration. Choose one: restore expended Hit Dice, or restore one expended spell slot (ordinary or Pact Magic).
+Action, touch, one willing living creature (including yourself). 2 charges, and once per long rest per relic; no concentration. Choose one: restore expended Hit Dice, or restore one expended spell slot (ordinary or Pact Magic). Design decision (design review 2026-12-16): a slot above the level limit below is not eligible, and that includes a Pact Magic slot, whose level is fixed by the warlock's level; the power never restores part of a higher slot, never makes an extra slot and never restores a slot that is not expended. Giving back a class's own resource is accepted under the balancing standard, because it supports ordinary class progression rather than replacing it.
 
 | Bearer level | 1–4 | 5–10 | 11–16 | 17–20 |
 |---|---|---|---|---|
@@ -61,3 +61,5 @@ One blessing per creature per activation; unused blessings expire. Only one bles
 Resources and cooperation, not damage. The Bell grants extra dice; the Gift lets companions grant each other advantage. Four charges buy four provisions, or one renewal and two provisions, or one blessing and one provision. The Gift can never recharge itself or another relic.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].
+
+**Class progression check (design decision, design review 2026-12-16).** Renewal of Abundance stands as written in full, both the Hit Dice and the spell slot choice (one of the two for each use, never both). Giving back a character's own resources supports class progression and adds no class feature or separate casting.

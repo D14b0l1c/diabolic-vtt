@@ -136,7 +136,8 @@ async function catalogPart(f) {
   // the game starts in the Sanctum with what the pack brings: Eldrivar shown, the courtyard's spirits hidden, the opening pinned
   const st = dm.hello.state;
   assert.equal(st.map, SANCTUM);
-  assert.deepEqual(st.tokens.map(k => [k.name, k.map, k.hidden]), [["Eldrivar", SANCTUM, false], ["Hollow Spirit", COURT, true], ["Hollow Spirit", COURT, true]]);
+  // (the pack also places creatures on later maps as their setups are made; the opening is checked for its own two maps)
+  assert.deepEqual(st.tokens.filter(k => k.map === SANCTUM || k.map === COURT).map(k => [k.name, k.map, k.hidden]), [["Eldrivar", SANCTUM, false], ["Hollow Spirit", COURT, true], ["Hollow Spirit", COURT, true]]);
   assert.deepEqual(st.pins[SANCTUM].map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
   // a player's catalog: the room the party is in and no other, the Player Guide, and nothing of the DM's
   const player = await f.screen("player", "Player One"), mine = player.hello.catalog;
@@ -200,7 +201,8 @@ async function openingPart(f) {
   await f.sync(dm, one, two);
   assert.deepEqual(one.catalog().maps.map(m => [m.name, m.grid]), [["00 Sanctum of the First Star", undefined], ["01 Winter Wonderland Village", false]], "a visited map is named to the players; the overview has no grid");
   assert.deepEqual(one.state().pins[VILLAGE].map(p => p.title), ["A Wonderland Forgotten"]);
-  const places = dm.state().pins[VILLAGE].filter(p => !p.shown && p.title !== "The road to the Archives");
+  const DESTINATIONS = ["Sanctum of the First Star", "Archives of Eternal Winter", "Hall of Silent Bells", "House of the Hearth", "Grand Workshop", "Starlit Reindeer Barn"]; // (the village pins other notes too)
+  const places = dm.state().pins[VILLAGE].filter(p => !p.shown && DESTINATIONS.includes(p.title));
   assert.equal(places.length, 6, "the Sanctum and the five districts");
   for (const p of places) await f.ok(dm, { type: "pinUpdate", map: VILLAGE, id: p.id, changes: { shown: true } });
   await until("the destinations are shown", () => one.state().pins[VILLAGE].length === 7);
@@ -256,7 +258,7 @@ async function openingPart(f) {
   await until("and lit again", () => one.state().playerLights.markers.every(l => l.lit));
 
   // ----- The Wandering Guide: hidden until the DM shows it, then initiative, attacks, damage, a save and the end of the fight -----
-  const spirits = dm.state().tokens.filter(k => k.name === "Hollow Spirit");
+  const spirits = dm.state().tokens.filter(k => k.name === "Hollow Spirit" && k.map === COURT);
   assert.deepEqual(spirits.map(k => [square(k, 16), k.hp, k.hpMax]), [[[6, 8], 12, 12], [[12, 6], 12, 12]]);
   for (const p of [one, two]) assert.ok(!p.text().includes("Hollow Spirit"), "nothing of a hidden spirit is sent to " + p.name);
   assert.equal(await f.status(SPIRIT_TOKEN), 404, "nor its picture");
@@ -355,7 +357,8 @@ async function elfPart(f) {
   await f.ok(dm, { type: "map", url: ROAD });
   await f.ok(dm, { type: "add", map: ROAD, url: spirit.url, name: "Corrupted Elf - Spirit Form", kind: "monster", x: at(10, 36), y: 0.5, hpMax: 11, hidden: true });
   await f.sync(dm, one);
-  const elf = () => dm.state().tokens.find(k => /^Corrupted Elf/.test(k.name)), id = elf().id;
+  // the elf just put down: the last of the road's elves (the pack may place its own there)
+  const id = dm.state().tokens.filter(k => k.map === ROAD && /^Corrupted Elf/.test(k.name)).pop().id, elf = () => dm.state().tokens.find(k => k.id === id);
   const walk = async (sc, col) => { await f.act(sc, { type: "move", id, x: at(col, 36), y: 0.5 }); await f.sync(dm, one); return elf(); };
   // hidden: it changes for the DM, and the players hear and are sent nothing
   assert.deepEqual([(await walk(dm, 30)).name, elf().url], ["Corrupted Elf - Air Form", air.url]);
@@ -431,7 +434,7 @@ async function refusalsPart(f) {
   assert.equal(await f.status(THRONE), 404);
   // nothing above changed the game
   const st = dm.state();
-  assert.deepEqual([st.map, st.tokens.filter(k => k.name === "Hollow Spirit").length, st.pins[SANCTUM].length, st.sheets.some(s => s.id === "eldrivar-first-keeper"), st.init], [SANCTUM, 2, 2, true, {}]);
+  assert.deepEqual([st.map, st.tokens.filter(k => k.name === "Hollow Spirit" && k.map === COURT).length, st.pins[SANCTUM].length, st.sheets.some(s => s.id === "eldrivar-first-keeper"), st.init], [SANCTUM, 2, 2, true, {}]);
   assert.doesNotMatch(one.text(), /Throne|Crown of Eternal Frost|Underground Passage|Morvanna|Forsaken|Hollow Spirit|Corrupted Elf|Five Relics/);
   for (const k of st.tokens.filter(k => k.name === "Peek")) await f.ok(dm, { type: "remove", id: k.id });
   await f.sync(dm, one);

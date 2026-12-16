@@ -21,9 +21,10 @@ function notePathProblem(p) {
   if (parts.length > 2 && parts[0].toLowerCase() === "content" && parts[1].toLowerCase() === "map-configs") return "it is in a private folder";
   return "";
 }
-// campaign.json "extraNotes": [{ path, group?, audience? }]. A bad entry is left out with one warning, never an error.
+// campaign.json "extraNotes": [{ path, group?, audience?, reveal? }]. A bad entry is left out with one warning, never an error.
 // audience is "dm" (the default) or "players"; "players" opens a note to players only where its own front matter already says
 // visibility: player-open (the server checks that), so the list never widens who may read a note.
+// reveal "dm" (the only value) makes such a note a handout: the DM's until the DM shows it to the players, then theirs.
 function extraNotes(list, warn) {
   if (list === undefined) return [];
   if (!Array.isArray(list)) { warn("extraNotes is not a list; no extra notes were used."); return []; }
@@ -40,8 +41,9 @@ function extraNotes(list, warn) {
     }
     const audience = e.audience === undefined ? "dm" : e.audience;
     if (!AUDIENCES.includes(audience)) return say('its audience is neither "dm" nor "players"');
+    if (e.reveal !== undefined && e.reveal !== "dm") return say('its reveal is not "dm"');
     const key = e.path.toLowerCase(); if (seen.has(key)) return say("it is listed twice"); seen.add(key);
-    out.push(Object.freeze({ path: e.path, group, audience }));
+    out.push(Object.freeze({ path: e.path, group, audience, ...(e.reveal ? { reveal: "dm" } : {}) }));
   });
   return out;
 }

@@ -20,10 +20,12 @@ Reward identity: elemental protection, team support and advanced magical control
 
 ## Feat benefits
 
-Increase Intelligence or Wisdom by 1.
+Increase Intelligence or Wisdom by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Harmonic Intercession (prepared).** When you or a creature you can see within 30 feet takes acid, cold, fire, lightning or thunder damage, you can use your reaction to reduce that damage by 2d6 + your proficiency bonus (applied before resistance and vulnerability, the standard 2014 order; not below 0) (owner-approved planning recommendation 2026-12-12). Once per long rest; minimum level 1 (owner-approved planning recommendation 2026-12-12). A non-spell ability: no concentration, no knowledge casting budget. It never combines with another manuscript, relic or blessing damage reduction against the same damage instance (owner-approved planning recommendation 2026-12-12).
 
 Rarity: a Rare book gives a third-level protective spell and a reaction that can shield an ally — strength through team support and versatility, not permanent resistance.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
+
+Harmonic Intercession stays a flat 2d6 + PB at every level; the Common Shelter of the Primordial Winter ([[Primordial Attunement]]) is capped at the same 2d6 + PB and reaches it only at levels 17–20 (design decision, design review 2026-12-16).

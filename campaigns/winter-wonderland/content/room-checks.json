@@ -187,6 +187,2064 @@
         "fixedAbility": true
       }
     ],
+    "03 Grand Reception": [
+      {
+        "label": "Locate the public directory",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "A hero searches the catalog desk; the basic directory is given freely either way",
+        "success": "Finds the public directory at once and how to use it",
+        "failure": "The directory is still found by looking at the desk; nothing is withheld"
+      },
+      {
+        "label": "How the collection is organized",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the catalog or the cabinets",
+        "success": "How the five collections are organized",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Where a named manuscript is shelved",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero looks up a manuscript by name",
+        "success": "The collection and shelf where that manuscript is kept",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The mosaic's five symbols",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the celestial mosaic",
+        "success": "Recognizes the five elemental symbols of the mosaic",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The symbols as connected forces",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the celestial mosaic",
+        "success": "The five symbols stand for connected magical forces",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Records locating Eldrivar's Study",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero searches the historical records",
+        "success": "Finds where Eldrivar's Study is: show its note on the Archives navigation map",
+        "failure": "Not found here; Eldrivar can still tell the party"
+      },
+      {
+        "label": "Chambers that need authorization",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the catalog's protective marks",
+        "success": "Some chambers require magical authorization to enter",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Celestial Directory: hint",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "History",
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero studies the five rotating symbols or the engraving around the mosaic",
+        "success": "The order follows the engraving: purpose (Spirit) first, then breath (Air), flame (Fire), form (Earth) and waters (Water)",
+        "failure": "No hint; wrong orders do nothing and never lock the directory, and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "04 Hall of Chronicles": [
+      {
+        "label": "An older northern realm",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the chronicles or the mosaic",
+        "success": "Winter Wonderland grew from an older northern realm",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Magic older than Christmas",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the chronicles",
+        "success": "The magic of Winter Wonderland predates Christmas",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five sacred virtues",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies shelf bank B or the mosaic",
+        "success": "The five sacred virtues: Hope, Joy, Warmth, Generosity and Love",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Nicholas and Morvanna in the histories",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies the chronicles of the founders",
+        "success": "The historical contributions of Nicholas and of Morvanna to the village",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five guardians' duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the guardian plaques or the mosaic",
+        "success": "The original duties of the five guardians",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Elemental foundations of the architecture",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the mosaic or the architectural records",
+        "success": "The elemental foundations of the village's sacred architecture",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "An older magical convergence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 18,
+        "trigger": "A hero compares the architectural records",
+        "success": "Links between the village and an older magical convergence; never where anything is hidden",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Eldrivar, the First Keeper",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies shelf bank C",
+        "success": "Eldrivar's role as First Keeper of Christmas",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Chronicle puzzle: a guardian's title",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies the plaques by the mosaic",
+        "success": "One guardian's historical title and the element it belongs to",
+        "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Chronicle puzzle: a guardian's virtue",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero studies the mosaic's emblems",
+        "success": "The virtue one guardian served, which points to its element",
+        "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Chronicle puzzle: an elemental position",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero studies the mosaic's five empty places",
+        "success": "Which element one of the five places belongs to",
+        "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Broken Oath: erase a Sentinel's mark",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero next to one of the two marks of Fractured Constellation uses an action",
+        "success": "That mark is erased and the line does not fire",
+        "failure": "The mark stays; the hero can still step out of the line",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle the Spark: return captured healing",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "Only if the optional Wraith is in play: a hero within 5 feet of the Wraith uses an action while it holds a healing spark",
+        "success": "The captured healing returns to the hero it was meant for",
+        "failure": "The spark stays with the Wraith; it also returns when the Wraith is destroyed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "05 Arcane Athenaeum": [
+      {
+        "label": "A center of magical research",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the hall or its records",
+        "success": "The Athenaeum was a center of magical research",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five elemental forces",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the platform's inscriptions",
+        "success": "The five fundamental elemental forces",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "What the apparatus is for",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 13,
+        "trigger": "A hero examines the convergence apparatus",
+        "success": "It is a teaching instrument that shows how the elements relate, not a gateway",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Enchantments that share links",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 14,
+        "trigger": "A hero traces the crystal conduits",
+        "success": "Separate enchantments can interact through shared links",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Sacred geometry and convergence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the platform's geometry",
+        "success": "Sacred geometry and elemental convergence",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Physical and dimensional passage",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 16,
+        "trigger": "A hero studies the realmwalking records",
+        "success": "The difference between physical and dimensional passage",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Realmwalking experiments",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 17,
+        "trigger": "A hero searches the northern lectern's records",
+        "success": "Records of ancient realmwalking experiments",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Combined elemental resonance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the apparatus and its records",
+        "success": "Combined elemental resonance can reveal hidden magical links",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "A link does not guarantee passage",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 20,
+        "trigger": "A hero studies the dimensional research",
+        "success": "Why an existing link does not guarantee passage",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Convergence puzzle: a spiritual role",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies one inscription",
+        "success": "One element's spiritual role, which gives its function",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Convergence puzzle: one relationship",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero studies how two inscriptions connect",
+        "success": "One correct match of element and function",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Convergence puzzle: a wrong connection",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 14,
+        "trigger": "Optional hint: a hero inspects the misrouted channels",
+        "success": "Spots one inscription that is wrongly connected",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Convergence puzzle: all five",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero studies the whole mechanism",
+        "success": "How all five elements relate: the order of the full arrangement, without placing the inscriptions",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle the Spark: return captured healing",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero within 5 feet of the Wraith uses an action while it holds a healing spark",
+        "success": "The captured healing returns to the hero it was meant for",
+        "failure": "The spark stays with the Wraith; it also returns when the Wraith is destroyed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "06 Bestiary Chambers": [
+      {
+        "label": "Purpose of the collections",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the exhibits or their records",
+        "success": "The collections were made to understand creatures before confronting them",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five collections' environments",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Nature"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the symbolic habitats",
+        "success": "The environmental traits of the five collections",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The guardians' historical duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the guardian exhibition from outside its guarded area",
+        "success": "The historical duties of the elemental guardians",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Recognize a creature",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero compares an illustration with a creature the party has met",
+        "success": "Recognizes that creature from its illustration and behavior",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Affinity and a creature's own magic",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies a collection's records",
+        "success": "The difference between elemental affinity and a creature's own magic",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Changed behavior and old duties",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 15,
+        "trigger": "A hero compares the records with the creatures now",
+        "success": "How a creature's changed behavior relates to its original protective duty",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Warning signs before an attack",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies one creature's record",
+        "success": "The documented warning signs before that creature's attack",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Interpret a countermeasure",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies a documented magical countermeasure",
+        "success": "How to use one documented countermeasure",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Creatures and the northern kingdoms",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the oldest records",
+        "success": "How the creatures relate to the ancient northern kingdoms",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Bestiary puzzle: a habitat",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Nature"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies one figure",
+        "success": "That creature's habitat, which points to its collection",
+        "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Bestiary puzzle: an original duty",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero studies one figure's record",
+        "success": "That creature's original duty",
+        "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Bestiary puzzle: the right collection",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero compares one figure with the plaques",
+        "success": "The right collection for that one figure",
+        "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Bestiary puzzle: a magical threat",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero studies one figure's magic",
+        "success": "That creature's magical threat",
+        "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Bestiary puzzle: a cooperative answer",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero thinks through how allies could respond",
+        "success": "A useful cooperative response for one element",
+        "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Broken Oath: erase a Sentinel's mark",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero next to one of the two marks of a Sentinel's Fractured Constellation uses an action",
+        "success": "That mark is erased and that Sentinel's line does not fire; another Sentinel's line is not affected",
+        "failure": "The mark stays; the hero can still step out of the line",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "07 Hall of Sacred Relics": [
+      {
+        "label": "The relics' historical purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the exhibits",
+        "success": "The historical purpose of the five relics",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Each relic's virtue",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies an exhibit's inscriptions",
+        "success": "The original virtue entrusted to each relic",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Which manuscript belongs to which relic",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero compares the lecterns and the replicas",
+        "success": "Which manuscript belongs to which relic",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Relics and their elemental powers",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies a replica and its element",
+        "success": "How the relics relate to their elemental powers",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Acts of virtue and mastery",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the central lectern's instructions",
+        "success": "How acts of virtue lead to relic mastery",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Possession and knowledge",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the activation records",
+        "success": "Holding a relic is not the same as knowing how to awaken it",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Read an exhibit's sacred inscriptions",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 16,
+        "trigger": "A hero works through one exhibit's inscriptions",
+        "success": "The full sacred inscriptions of that one exhibit",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The relics and the Sanctum",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the mosaic's design",
+        "success": "How the five relics relate to the Sanctum of the First Star",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "A vessel's original purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 20,
+        "trigger": "A hero studies the oldest inscriptions",
+        "success": "How a vessel's original purpose governs its deepest enchantments",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Testament puzzle: a relic's purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies one replica",
+        "success": "What that relic was made for",
+        "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Testament puzzle: virtue to relic",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero studies the inscriptions",
+        "success": "Which virtue belongs to one relic",
+        "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Testament puzzle: a meaningful expression",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 13,
+        "trigger": "Optional hint: a hero reflects on one virtue",
+        "success": "One meaningful way to live that virtue",
+        "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Testament puzzle: the elemental link",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero studies the mosaic's five places",
+        "success": "Which element one relic belongs to",
+        "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Broken Oath: erase a Sentinel's mark",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero next to one of the two marks of a Sentinel's Fractured Constellation uses an action",
+        "success": "That mark is erased and that Sentinel's line does not fire; another Sentinel's line is not affected",
+        "failure": "The mark stays; the hero can still step out of the line",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle the Spark: return captured healing",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero within 5 feet of the Wraith uses an action while it holds a healing spark",
+        "success": "The captured healing returns to the hero it was meant for",
+        "failure": "The spark stays with the Wraith; it also returns when the Wraith is destroyed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "08 Eldrivar's Study": [
+      {
+        "label": "Eldrivar's role in the Archives",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the room and its records",
+        "success": "Eldrivar's role in the Archives",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The study's collections",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "A hero looks over the shelves",
+        "success": "How the study's collections are organized and where each is",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "His bond with the founders",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero reads the Remembrances of the Founders",
+        "success": "His scholarly bond with Nicholas and Morvanna; nothing of any later plan",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The guardians' historical duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero reads the Chronicles of the Guardians",
+        "success": "The five guardians' historical titles and duties, not their current powers",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "His former disciplines",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 14,
+        "trigger": "A hero reads the Records of the First Keeper",
+        "success": "The range of his former magical disciplines; it grants no access to them",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "References for a found book",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero cross-checks a manuscript the party has found",
+        "success": "References linking that book to further research",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The cost of the summoning",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero reads the Records of the Summoning",
+        "success": "How much magic it cost him to summon the heroes",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Gaps in the historical record",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 16,
+        "trigger": "A hero compares conflicting accounts",
+        "success": "Gaps and inconsistencies in the historical record",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Several vessels, one convergence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the Studies of Sacred Enchantment",
+        "success": "How several elemental vessels can feed one convergence",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Architecture and village findings",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 18,
+        "trigger": "A hero compares the architectural records with what the party has seen",
+        "success": "Where the records and the party's own village findings agree or differ",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Advanced links from evidence in hand",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 20,
+        "trigger": "A hero works through the evidence the party already holds",
+        "success": "An advanced link the evidence in hand supports; nothing beyond what the records contain",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Reconstruction: relevant history",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero looks for the record that fits an observation",
+        "success": "Which historical record is relevant",
+        "failure": "No hint; a supported explanation still needs no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Reconstruction: link an observation",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero links something seen to a source",
+        "success": "One observation and the source it belongs with",
+        "failure": "No hint; a supported explanation still needs no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Reconstruction: supported or not",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 13,
+        "trigger": "Optional hint: a hero weighs a proposed link",
+        "success": "Whether the proposed link is reasonable or unsupported",
+        "failure": "No hint; a supported explanation still needs no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Reconstruction: a magical relationship",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero studies an observed magical effect",
+        "success": "The magical relationship behind one observation",
+        "failure": "No hint; a supported explanation still needs no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Reconstruction: sacred purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero considers a relic or sacred vessel",
+        "success": "How sacred purpose bears on one observation",
+        "failure": "No hint; a supported explanation still needs no roll",
+        "fixedAbility": true
+      }
+    ],
+    "09 Restricted Archives": [
+      {
+        "label": "Entrance ward: open the Restricted Archives",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion",
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "10 minutes outside combat at the two inscription panels. Not needed after Eldrivar's 30-minute entrance lesson: then the doors open with no check",
+        "success": "The ward opens and stays open: unlock and open the doors",
+        "failure": "The doors stay shut. No lockout, damage, curse or fight; the party may try again or ask Eldrivar",
+        "fixedAbility": true
+      },
+      {
+        "label": "Manuscript ward: safe release",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "10 minutes outside combat at one warded display. Not needed after Eldrivar's 10-minute lesson on that book",
+        "success": "That book's ward is stabilized for the whole party",
+        "failure": "One Library of Whispers event: roll its d6. Once resolved the ward is inert and the book can be read",
+        "fixedAbility": true
+      },
+      {
+        "label": "Why a restricted collection",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the entrance or the northern inscription",
+        "success": "Why the scholars kept a restricted collection rather than destroy it",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five disciplines",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero looks over the five collections",
+        "success": "The five disciplines represented here",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Purpose of the entrance inscriptions",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero reads the entrance inscriptions",
+        "success": "The ethical purpose of the entrance inscriptions",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Entrance ward and manuscript wards",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies the wards",
+        "success": "The entrance ward and each manuscript's ward are separate protections",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Signs of an unstable ward",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero watches a display before touching it",
+        "success": "The visible signs that a book's ward is unstable",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Residual magic in diagrams",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 16,
+        "trigger": "A hero studies the enchanted diagrams",
+        "success": "Enchanted diagrams can keep residual magic",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Intrusive spiritual enchantment",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 17,
+        "trigger": "A hero studies the spiritual inversion collection",
+        "success": "The historical principles of intrusive spiritual enchantment",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Suppression, containment, severance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the containment pillars and the lectern",
+        "success": "The differences between suppression, containment and permanent severance",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Documented connections and outside evidence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 19,
+        "trigger": "A hero compares the records with evidence found elsewhere",
+        "success": "Links between the documented connections and evidence the party already holds",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Vessels, enchantments and boundaries",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 20,
+        "trigger": "A hero works through the most advanced records",
+        "success": "Advanced links between sacred vessels, persistent enchantments and dimensional boundaries",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Five Principles: an example's purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies one inscription",
+        "success": "What one historical example was meant to solve",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: restoration or defense",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero compares two inscriptions",
+        "success": "The difference between emotional restoration and psychic defense",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: a sustaining connection",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 14,
+        "trigger": "Optional hint: a hero studies one problem closely",
+        "success": "Spots the sustaining connection in one problem",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: anchoring or severance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero compares two inscriptions",
+        "success": "The difference between dimensional anchoring and severance",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: several disciplines",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "Optional hint: a hero studies the whole lectern",
+        "success": "How several disciplines tackle one complex problem",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Broken Oath: erase a Sentinel's mark",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero next to one of the two marks of a Sentinel's Fractured Constellation uses an action",
+        "success": "That mark is erased and that Sentinel's line does not fire; another Sentinel's line is not affected",
+        "failure": "The mark stays; the hero can still step out of the line",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle the Spark: return captured healing",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero within 5 feet of a Wraith uses an action while it holds a healing spark",
+        "success": "The captured healing returns to the hero it was meant for and cannot be captured again",
+        "failure": "The spark stays with that Wraith; it also returns when the Wraith is destroyed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "10 Celestial Vault": [
+      {
+        "label": "Seal of Elemental Harmony: Spirit first",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint, before the door: a hero studies the inscription",
+        "success": "Spirit, the soul, comes first",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Seal of Elemental Harmony: Air and Fire",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the door: a hero studies the symbols",
+        "success": "Air follows Spirit and Fire follows Air: the breath feeds the flame",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Seal of Elemental Harmony: Fire, Earth, Water",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Nature"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the door: a hero studies the symbols",
+        "success": "Fire, then Earth, then Water: the flame shapes the earth and the earth guides the waters",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Seal of Elemental Harmony: the whole sequence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint, before the door: a hero recalls the old rites",
+        "success": "The whole order: Spirit, Air, Fire, Earth, Water. A hint, not an opening: the symbols must still be turned",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Purify a brazier (Arcana or Religion)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of a brazier uses an action. Advantage on a hero's first purification check of the encounter if they finished Stage III of Spirits Beyond the Veil or The Testament of the First Star",
+        "success": "The flame turns gold: apply that brazier's effect at once, and Astravex loses one tenth of his starting maximum HP, rounded up",
+        "failure": "One failed attempt is recorded, with no damage or penalty. The next completed purification action on that brazier, by any hero, succeeds with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Purify a brazier (Insight)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Insight",
+        "success": "The flame turns gold: apply that brazier's effect at once, and Astravex loses one tenth of his starting maximum HP, rounded up",
+        "failure": "One failed attempt is recorded, with no damage or penalty. The next completed purification action on that brazier, by any hero, succeeds with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "A sanctuary of Hope",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the altar or the wall inscriptions",
+        "success": "The sanctuary is dedicated to Hope",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The guardian's original duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the wall inscriptions",
+        "success": "Astravex's original duties as the Light of Eternity",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Braziers and the guardian",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero watches the braziers",
+        "success": "The braziers are connected to the guardian",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Stable and unstable flames",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies a brazier's flame",
+        "success": "The difference between a stable celestial flame and these unstable ones",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The braziers' original purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies the inscriptions beneath a brazier",
+        "success": "The braziers once reinforced his protective oath",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Purification interrupts his enchantments",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the threads between a brazier and the guardian",
+        "success": "Purifying a brazier interrupts the enchantments that support him",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Which brazier feeds what",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 16,
+        "trigger": "A hero watches one brazier while he uses a power",
+        "success": "Which manifestation that brazier feeds",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The combined braziers",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies all five flames",
+        "success": "How the combined braziers feed his strongest powers",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Restoring the sanctuary",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 20,
+        "trigger": "A hero studies the altar's oldest inscription",
+        "success": "Restoring the sanctuary may free him from the altered oath",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      }
+    ],
+    "19 Outer Route - Archives to Hall of Silent Bells": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "The Flickering Road Runes",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "A hero spends 1 minute examining the runic road marker under the snow at the road's edge (its stability is free to see)",
+        "success": "Gives the marker's element and direction",
+        "failure": "One more minute gives them anyway",
+        "fixedAbility": true
+      }
+    ],
+    "20 Outer Route - Hall of Silent Bells to House of the Hearth": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "The Silent Decorations",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Arcana"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once in the campaign: the party spends 5 minutes examining the frozen wind-chimes and abandoned decorations beside the road",
+        "success": "The village's ordinary enchantments are losing stability, not simply running down",
+        "failure": "The interrupted work and obvious disturbances are still seen",
+        "fixedAbility": true
+      }
+    ],
+    "21 Outer Route - House of the Hearth to Grand Workshop": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "The Stranded Courier",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once in the campaign: 5 minutes freeing the courier's supplies from the overturned handcart beside the road",
+        "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
+        "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success"
+      }
+    ],
+    "22 Outer Route - Grand Workshop to Starlit Reindeer Barn": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      }
+    ],
+    "23 Outer Route - Starlit Reindeer Barn to Archives": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      },
+      {
+        "label": "A Light in the Snow",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Survival"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once in the campaign: 5 minutes repairing the damaged communal lantern by the barn-side lamps (a fitting tool check also works)",
+        "success": "The lantern gives ordinary light again and stays in place",
+        "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair"
+      }
+    ],
+    "24 Inner Star Route - Archives to House of the Hearth": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "25 Inner Star Route - Archives to Grand Workshop": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "26 Inner Star Route - Hall of Silent Bells to Grand Workshop": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "29 Central Convergence": [
+      {
+        "label": "Corrupted Elf sign at the center",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Center d20 of 9-12: any hero studies the environmental sign; the DM picks one influence the sign shows",
+        "success": "Links the sign to that influence and reveals its countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of a Corrupted Elf using its Air powers uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Break the Chains: Earth countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by a Corrupted Elf's Earth power, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle Compassion: Water countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Corrupted Elf's Water power uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      }
+    ],
     "11 Hall of Silent Bells": [
       {
         "label": "Ceremonial Bell Sequence: Voice begins",

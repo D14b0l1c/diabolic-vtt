@@ -20,7 +20,7 @@ Reward identity: magical equipment enhancement and practical enchantment. No rac
 
 ## Feat benefits
 
-Increase Intelligence or Dexterity by 1.
+Increase Intelligence or Dexterity by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Runic Precision (prepared).** When you make a weapon attack, you can add your proficiency bonus to that attack roll, declared after rolling but before the hit is announced. Once per long rest; minimum level 1 (owner-approved planning recommendation 2026-12-12). Works with magical and nonmagical weapons; adds no damage, grants no proficiency and does not change the natural die for critical hits. A non-spell ability: no action, concentration or knowledge casting budget.
 

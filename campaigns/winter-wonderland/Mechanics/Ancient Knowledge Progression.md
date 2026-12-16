@@ -6,7 +6,7 @@ ruleset: dnd-5e-2014
 ---
 # Ancient Knowledge Progression
 
-Knowledge is a second path of character advancement in Winter Wonderland. Every hero can learn from all thirty manuscripts, irrespective of race, class, background, alignment, ability scores, or existing spellcasting. This campaign-specific homebrew supplements, rather than replaces, normal experience, levels, feats and class features.
+Knowledge is a second path of character advancement in Winter Wonderland. Every hero can learn from all thirty shelf manuscripts and the one supplemental gift manuscript ([[The Five Faces of Corruption]], manuscript 31, which has no stages or feat and counts toward no cap, preparation slot or mastery total; design decision, design review 2026-12-16), irrespective of race, class, background, alignment, ability scores, or existing spellcasting. This campaign-specific homebrew supplements, rather than replaces, normal experience, levels, feats and class features.
 
 ## Five stages
 

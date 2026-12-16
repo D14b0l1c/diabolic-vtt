@@ -20,7 +20,7 @@ Reward identity: survival, environmental protection and shelter. No race, subrac
 
 ## Feat benefits
 
-Increase Constitution or Wisdom by 1.
+Increase Constitution or Wisdom by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Shelter from the Storm (prepared).** Reaction, when a creature you can see within 30 feet (including you) takes fire or cold damage: reduce that damage by 1d8 + your proficiency bonus, applied before resistance and vulnerability (the standard 2014 order (owner-approved planning recommendation 2026-12-12)), never below 0. Once per long rest; minimum level 1; no concentration. A non-spell ability, independent of the relic. It never combines with another manuscript, relic or blessing damage reduction against the same damage instance (owner-approved planning recommendation 2026-12-12).
 

@@ -15,7 +15,7 @@ The elf is deliberately a little less durable than the district creatures ([[Spi
 | L | Highest character level among the heroes in the encounter when initiative is rolled |
 | PB | Monster proficiency bonus by L: 1–4 +2, 5–8 +3, 9–12 +4, 13–16 +5, 17–20 +6 |
 
-**Encounter lock.** Set the scaling when initiative is rolled. Maximum HP, AC, attack modifier and save DC stay fixed until the encounter ends, the same rule as every district creature. A transformation never changes the lock.
+**Encounter lock.** Set the scaling when initiative is rolled. Maximum HP, AC, attack modifier and save DC stay fixed until the encounter ends, the same rule as every district creature. A transformation never changes the lock. Design review (2026-12-16): the lock is set once for a group, by the highest-level hero present on that map when initiative is first rolled for it, and it is permanent. Heroes elsewhere and heroes who arrive during the fight do not change it, and a group met again after a retreat keeps its first L, maximum HP, AC, attack, DCs and level unlocks even if the heroes have gained levels.
 
 ## Shared statistics
 

@@ -25,14 +25,16 @@ Increase Constitution or Wisdom by 1 (maximum 20).
 
 While prepared, you have advantage on noncombat Nature checks about primordial elemental phenomena.
 
-**Shelter of the Primordial Winter (prepared).** Reaction when you or a willing creature you can see within 30 feet takes acid, cold, fire, lightning or thunder damage. Reduce that damage instance by a number of d6 set by your character level, plus your proficiency bonus:
+**Shelter of the Primordial Winter (prepared).** Reaction when you or a willing creature you can see within 30 feet takes acid, cold, fire, lightning or thunder damage. Reduce that damage instance by a die roll set by your character level, plus your proficiency bonus:
 
 | Character level | Reduction |
 |---|---|
 | 1–4 | 1d6 + PB |
-| 5–10 | 2d6 + PB |
-| 11–16 | 3d6 + PB |
-| 17–20 | 4d6 + PB |
+| 5–10 | 1d8 + PB |
+| 11–16 | 1d8 + PB |
+| 17–20 | 2d6 + PB |
+
+The reduction is capped at 2d6 + PB so that this Common reward never passes the Rare Harmonic Intercession of [[Master of Five Currents]], which stays a flat 2d6 + PB at every level and so protects more at low levels. Earlier values were 2d6, 3d6 and 4d6 + PB at levels 5–10, 11–16 and 17–20 (design decision, design review 2026-12-16).
 
 Once per long rest; no concentration, no saving throw, does not use the shared casting budget; available from character level 1.
 

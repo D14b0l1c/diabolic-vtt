@@ -53,6 +53,10 @@ Cannot raise the dead, restore limbs or exceed maximum hit points; normal uncons
 
 ## Balance
 
+Design decision (design review 2026-12-16): Courage of the Star stays check-free, whatever the strength or spell level of the effect it ends. The relic's four shared charges are its limit, and a sacred relic is meant to be stronger than a manuscript ability; the spell-level threshold and check of [[Guardian of the Unbroken Spirit]] stay on that feat and are not extended to the relic, nor the relic's freedom to the feat.
+
 The charge pool forces choices between fear removal, psychic protection and emergency recovery: four single-charge uses, or Light of Restoration plus two single-charge uses, per long rest. Guiding Light is free because light is exploration, not a combat resource.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].
+
+**Class progression check (design decision, design review 2026-12-16).** Light of Restoration ([[Star of Hope]]), Promise of the Sacred Heart ([[Heart of Love]]) and Unyielding Hope ([[Bearer of the First Light]]) all stand as written and share no further limit. They answer different moments (a hero already at 0 hit points, a hero about to fall, a failed death saving throw) and each is held by its own mastery requirement, action, charges or recharge. None raises the dead.
