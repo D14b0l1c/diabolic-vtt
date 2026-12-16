@@ -51,7 +51,7 @@ Confirm starting levels 1–4, permitted 2014 race, class and background options
 
 **Lone heroes.** A level 1 hero who goes alone can lose to three or four monsters by fighting. The roll stays as it is. Signal the danger early, and keep the lair's hint, its puzzle, the retreat and Shadeclaw's rescue clear to the player.
 
-**Midnight.** About half of parties fail to bottle five types in ten rounds, because containment is a difficulty 15 Wisdom save. Tell the players plainly that this ending is normal. Show them early the ways to improve the save: a collector with a high Wisdom bonus, help from spells such as guidance and bless, inspiration, and any permitted extra die. Any living eligible hero in the hall may be the collector, so a split party can still send its best saver. Give players the [[Player's Guide]] and introduce mansion rules during the opening scene, without revealing hidden rewards or future clues.
+**Midnight.** About half of parties fail to bottle five types in ten rounds, because containment is a difficulty 15 Wisdom save. Tell the players plainly that this ending is normal. Show them early the ways to improve the save: a collector with a high Wisdom bonus, help from spells such as the resistance cantrip (under the 2014 rules it adds 1d4 to one saving throw, here the designated collector's Wisdom save) and bless, inspiration, and any permitted extra die. Any living eligible hero in the hall may be the collector, so a split party can still send its best saver. Give players the [[Player's Guide]] and introduce mansion rules during the opening scene, without revealing hidden rewards or future clues.
 
 ## 04 — Campaign Structure and Progression
 

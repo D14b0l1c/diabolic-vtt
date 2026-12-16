@@ -38,7 +38,7 @@ The 2014 Dungeon Master's Guide introduction and chapter 8 describe the DM's rol
 ## Before the first session
 
 - Read [[Story & Rules/Storyline|Storyline]], [[00 Start]], [[Dungeon Master's Guide]] and [[Lair Scaling]]. Review the ending and [[Umbraeth Final Encounter]] privately.
-- At Session Zero tell the players: splitting up is a risk they may choose, never something the story pushes; two groups that arrive at the same door fight together as one larger encounter; and about half of parties do not bottle five types before midnight, which is a normal ending. Show them early how to improve the containment save (a high Wisdom collector, guidance, bless, inspiration, any permitted extra die).
+- At Session Zero tell the players: splitting up is a risk they may choose, never something the story pushes; two groups that arrive at the same door fight together as one larger encounter; and about half of parties do not bottle five types before midnight, which is a normal ending. Show them early how to improve the containment save (a high Wisdom collector, the resistance cantrip (+1d4 to one saving throw under the 2014 rules, here the collector's Wisdom save), bless, inspiration, any permitted extra die).
 - Agree on horror boundaries and a way to stop or adjust uncomfortable scenes. Confirm the 2014 rules, starting levels 1–4, available character options and optional rules.
 - Give players [[Player's Guide]] only; do not distribute this guide or the full vault. Agree on a session duration and breaks.
 - Help players check HP, AC, ability modifiers, proficiencies, attacks, spells and tokens. Use [[Session]] to record starting state.
