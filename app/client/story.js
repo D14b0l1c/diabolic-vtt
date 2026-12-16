@@ -225,13 +225,18 @@ let refUrl = "";
 async function openRefNote(url) {
   const box = $("#refNotes"); refUrl = url || "";
   if (!url) { box.innerHTML = ""; return; }
-  const text = await getNote(url), secs = sections(text, 2), o = { base: url };
+  const text = await getNote(url);
   if (refUrl !== url) return;
-  const top = secs.length ? md(noteIntro(text), o) : ""; // the lines above the first section
-  box.innerHTML = (top ? `<div class="note-body note-intro">${top}</div>` : "") + (secs.length ? secs.map(s => `<details class="stage"><summary>${inline(s.title, o)}</summary><div class="note-body">${md(s.body, o)}</div></details>`).join("")
-    : `<div class="note-body">${md(text, o)}</div>`);
+  box.innerHTML = refNoteHtml(text, url);
 }
 $("#refPick").onchange = e => openRefNote(e.target.value);
+// a [[#Heading]] link in the open note: open that section and scroll to its heading
+$("#refNotes").addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button.hjump[data-jump]");
+  if (!b) return;
+  e.preventDefault();
+  jumpToHeading(b, $("#refNotes"));
+});
 // a link to another note the app can open (a [[wikilink]]) shows that note under Reference
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a.wl[data-note]");

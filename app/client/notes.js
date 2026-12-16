@@ -79,6 +79,9 @@ function noteLink(target) {
 // the reference menu leaves out notes the server marks as housekeeping; they stay openable by link
 function menuNotes(notes) { return (notes || []).filter(n => !n.hidden); }
 
+// how a [[#Heading]] link names a heading: its text, case-insensitive, spacing collapsed (as Obsidian matches it)
+function headingKey(s) { return String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase(); }
+
 // the "(target)" or "(target &quot;title&quot;)" of a Markdown link or image, in escaped text; a target may hold one level of brackets
 const TARGET = "\\(((?:[^()\\s]|\\([^()\\s]*\\))+)(?:\\s+&quot;[^()]*&quot;)?\\)";
 // bold/italic, `code`, [text](url), ![alt](path), [[wikilinks]]. opts.base = the URL of the note the text comes from.
@@ -102,6 +105,13 @@ function inline(s, opts) {
     return hold(`<a href="${esc(inside ? (typeof ContentKey === "object" ? ContentKey.src(inside) : inside) : raw)}" target="_blank" rel="noopener noreferrer">${fmt(label)}</a>`);
   });
   t = t.replace(/\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g, (_, target, label) => {
+    // [[#Heading]] or [[#Heading|Label]]: a heading of this same note. It jumps there only when opts.headings (the note's
+    // rendered headings, by headingKey) has it; otherwise it is plain text, never a dead link.
+    if (/^\s*#/.test(target)) {
+      const parts = target.split("#").map(p => p.trim()).filter(Boolean), key = parts.length ? headingKey(unesc(parts[parts.length - 1])) : "";
+      const text = fmt(label || parts.join(" > "));
+      return key && !key.startsWith("^") && opts && opts.headings && opts.headings.has(key) ? hold(`<button type="button" class="hjump" data-jump="${esc(key)}">${text}</button>`) : text;
+    }
     const url = noteLink(unesc(target)), text = fmt(label || target);
     return url ? noteA(url, text) : text;
   });
@@ -154,7 +164,7 @@ function md(text, opts) {
       html += listHtml(it, il); continue;
     }
     const h = l.match(/^(#{1,4})\s+(.*)/);
-    if (h) html += `<h5>${il(h[2])}</h5>`;
+    if (h) html += opts.headings ? `<h5 data-heading="${esc(headingKey(h[2]))}">${il(h[2])}</h5>` : `<h5>${il(h[2])}</h5>`;
     else if (l.trim()) { const p = il(l); if (p.trim()) html += `<p>${p}</p>`; }
     i++;
   }
@@ -179,4 +189,27 @@ function sceneStages(body) {
   // the stage is already titled "Read aloud": a plain "Read aloud:" label at the start of the quote is not shown a second time
   if (quote.length) stages.unshift({ title: "Read aloud", body: quote.join("\n").replace(/^(>\s?)(?:[*_]{1,2}Read aloud:?[*_]{1,2}:?|Read aloud:)\s*/i, "$1"), readAloud: true });
   return { intro: intro.join("\n").trim(), stages, outro: outro.join("\n").trim() };
+}
+
+// ---------- the reference reader: a note as one collapsible section per "##" heading ----------
+// opts.headings collects every heading the reader shows, so a [[#Heading]] link to one of them becomes a jump control
+// and a link to any other heading stays plain text
+function refNoteHtml(text, url) {
+  const secs = sections(text, 2), headings = new Set(), o = { base: url, headings };
+  const add = t => { for (const l of normNote(t).split("\n")) { const m = l.match(/^#{1,4}\s+(.*)/); if (m) headings.add(headingKey(m[1])); } };
+  if (!secs.length) { add(stripFront(text)); return `<div class="note-body">${md(text, o)}</div>`; }
+  const intro = noteIntro(text);
+  add(intro); for (const s of secs) { headings.add(headingKey(s.title)); add(s.body); }
+  const top = md(intro, o); // the lines above the first section
+  return (top ? `<div class="note-body note-intro">${top}</div>` : "") +
+    secs.map(s => `<details class="stage"><summary data-heading="${esc(headingKey(s.title))}">${inline(s.title, o)}</summary><div class="note-body">${md(s.body, o)}</div></details>`).join("");
+}
+// a [[#Heading]] control was clicked: open the first heading of that name in root (and every section around it) and scroll to it
+function jumpToHeading(control, root) {
+  const key = control && control.dataset ? control.dataset.jump : "";
+  const target = key && [...root.querySelectorAll("[data-heading]")].find(el => el.dataset.heading === key);
+  if (!target) return false;
+  for (let d = target.closest("details"); d; d = d.parentElement ? d.parentElement.closest("details") : null) d.open = true;
+  target.scrollIntoView({ block: "start" });
+  return true;
 }
