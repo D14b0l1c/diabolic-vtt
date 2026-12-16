@@ -307,6 +307,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Gildrath, the Hoarder
 ![[Gildrath, the Hoarder - Token.png|160]]
 
+### Corrupted Elf - Earth Form
+![[Corrupted Elf - Earth Form - Token.png|160]]
+
 ### Crysalith, the Heartless
 ![[Crysalith, the Heartless - Token.png|160]]
 
