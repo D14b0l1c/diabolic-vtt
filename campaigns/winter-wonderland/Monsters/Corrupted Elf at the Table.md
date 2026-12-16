@@ -82,6 +82,16 @@ When an elf crosses a boundary (walking, pushed, pulled or teleported: the desti
 
 A change never gives a free turn or a new pool. Pushing or luring an elf across the line is a fair tactic for the heroes.
 
+Rulings of the design review (2026-12-16):
+
+- A defeated elf (0 HP) stays in the form it fell in, wherever its body is moved.
+- What the old form already did to a hero (frightened, grappled, burning, slowed) runs to its written end, and that power's countermeasure still works.
+- Resistance and passive features switch at the instant of the change, on anyone's turn. Nothing already resolved is recalculated, and no attack is added.
+- Temporary HP are kept like HP; nothing refills them.
+- The entry d6 into the center is the elf's influence at once: for its own turn if it entered on it, otherwise until its next turn starts, when it rolls again. Coming back into the center rolls a fresh d6. An entry roll does not use Elemental Convergence or Unstable Affinity.
+- Players whose heroes can see the elf may be told its current influence (its uppermost colour); the die and the numbers stay yours.
+- A crossing does nothing to the heroes, and a living elf may cross as often as movement allows.
+
 ## 6. The six forms
 
 Numbers for every form (locked when initiative is rolled; L is the highest participating hero's level): HP 7 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), signature DC 10 + PB + floor(L/8), speed 30 ft., initiative +2. Basic damage 1d6 + 2 (L1–4), 1d8 + 2 with two attacks (L5–10), 2d6 + 3 (L11–16), 2d8 + 4 (L17–20). Signature damage 1d8, 2d8, 3d8, 4d8 in the same bands. Corruption charges per encounter: 1 at L1–4, 2 from L5. Full level table: [[Corrupted Elf Scaling]].
@@ -108,6 +118,7 @@ Powers from level 9, 13 and 17, the spell lists and spell points: [[Corrupted El
 
 - Defeated groups stay defeated: mark the segment cleared.
 - A group the party retreats from keeps its HP, spent charges and spell points, used powers and position; resume it on a later trip.
+- Design review (2026-12-16): a group never follows the party onto another map. On a later meeting keep its first locked L and all its numbers even if the heroes have gained levels, and restore nothing: no rest, day or absence gives an elf back HP, charges, spell points or powers. L is the highest-level hero on that map when initiative was first rolled; the d4 cap counts the heroes who entered the segment then.
 - No item drops and no experience per elf: the campaign advances by milestones.
 
 ## Elf record (copy one line per elf)

@@ -20,7 +20,7 @@ Reward identity: mobility, reading the environment and resisting forced movement
 
 ## Feat benefits
 
-Increase Dexterity or Wisdom by 1.
+Increase Dexterity or Wisdom by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Anchored Footing (prepared).** Reaction, when an effect would forcibly move you and you have a surface or stable support to brace against: reduce the distance by up to 10 feet. Resolve before the movement. Once per long rest; minimum level 1; no concentration. It does not negate the effect's damage or conditions, and cannot stop teleportation, voluntary movement or falling. A non-spell ability.
 

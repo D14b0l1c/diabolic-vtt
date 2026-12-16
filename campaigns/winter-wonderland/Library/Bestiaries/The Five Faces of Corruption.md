@@ -2,7 +2,7 @@
 type: manuscript
 category: bestiary
 visibility: player-discoverable
-status: proposed (text drafted from an owner-approved planning recommendation 2026-12-15; number, shelf, author, rarity, award and reward confirmed in the design review (2026-12-15))
+status: established (design review 2026-12-16; text drafted from an owner-approved planning recommendation 2026-12-15; number, shelf, author, rarity, award and reward confirmed in the design review (2026-12-15))
 manuscript_number: 31
 discovery_roll: none (awarded by Eldrivar, not rolled)
 rarity: common

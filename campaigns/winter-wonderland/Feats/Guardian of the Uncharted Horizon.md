@@ -22,7 +22,7 @@ Reward identity: advanced magical travel, dimensional protection and keeping spa
 
 ## Feat benefits
 
-Increase Intelligence, Wisdom or Charisma by 1.
+Increase Intelligence, Wisdom or Charisma by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Anchor of the Present Realm (prepared).** Reaction, before it resolves, when you or a willing ally you can see within range would be involuntarily teleported or magically sent to another plane: the creature stays where it is. Other damage or effects of the triggering ability still apply. Once per long rest; minimum level 1; no concentration. A non-spell ability.
 

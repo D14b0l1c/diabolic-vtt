@@ -22,7 +22,7 @@ Reward identity: magical diagnosis, curse removal and temporary containment. No 
 
 ## Feat benefits
 
-Increase Intelligence, Wisdom or Constitution by 1.
+Increase Intelligence, Wisdom or Constitution by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Seal of Containment (prepared).** Action, 30 ft., one willing living creature you can see (including you): suppress one ongoing manifestation of a known curse on that creature, from these kinds: a curse-imposed speed reduction; curse-imposed disadvantage on attacks, checks or saves; recurring curse damage; reduced healing from a curse. It resumes when containment ends if the curse remains. Once per long rest; minimum level 1; concentration (as a spell). A non-spell ability; no casting budget.
 

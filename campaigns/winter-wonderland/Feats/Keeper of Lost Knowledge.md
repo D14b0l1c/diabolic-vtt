@@ -17,7 +17,7 @@ Reward type: knowledge — skill proficiency, spellcasting, ability score improv
 | IV — Practiced | Identify a surviving symbol, tradition or architectural feature from a lost kingdom. | **Old Craft Sight:** learn *Identify* (level 1, minimum character level 1, once per long rest; manuscript must be prepared; uses the shared knowledge casting budget; no ritual casting). |
 | V — Mastered | Connect all five kingdoms to their modern legacies using a map, oral explanation or written record, then 30 minutes of reflection. | Keeper of Lost Knowledge feat; benefits below |
 
-*Identify* keeps its normal priced material component, which a focus or component pouch cannot replace; the party must find it through ordinary equipment and treasure. It never reveals curses that resist identification, future corrupted transformations or unrevealed story, never replaces the relic mastery stages, and identifying a manuscript does not grant its rewards.
+*Identify* keeps its normal priced material component, which a focus or component pouch cannot replace. The party's shared stock holds one such pearl, in the Library research supplies ([[Magic System - Rules Reference]]): it is not consumed, it is shared by every hero who learns the spell, and another can only come through ordinary equipment and treasure (design decision, design review 2026-12-16). It never reveals curses that resist identification, future corrupted transformations or unrevealed story, never replaces the relic mastery stages, and identifying a manuscript does not grant its rewards.
 
 ## Feat benefits
 
