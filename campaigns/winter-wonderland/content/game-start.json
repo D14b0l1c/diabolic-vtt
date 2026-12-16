@@ -267,6 +267,94 @@
       "shown": false,
       "title": "The Resonant Leystone",
       "note": "Kept for the DM. Restore the Eternal Harmony (optional). The control assembly lies beneath the Hall and has no map: run it by narration from here. The lectern only marks the scene; it is not a way down and not a control.\n\nDiagnose: 10 minutes, no check. After Vaeloria is resolved: a 10-minute attempt, Arcana, Investigation or Performance 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Resonant Leystone: its designated wind and sound hazards end, golden markers show, the party gains the Blessing of Joy and the Air contribution to Stage III. Her movements are not the leystone controls; the Bell is neither needed nor spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.395833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "Regulate the Hearths: the answer",
+      "note": "Kept for the DM. Required, once (House of the Hearth area events). The party meets the regulated entrance to the sanctum before it is on this map: three Flamekeeper mechanisms stand by the doors. Sacred fire pours into the system faster than it can escape, the distribution channels are out of line and the safety indicators flicker under soot.\n\nThe answer, in any order: the supply shutter balances the incoming flame; the relief valve releases the built-up pressure; the distribution selector sends warmth into the shelter channels. Each is an ordinary interaction. Correct settings need no check; wrong ones cost nothing; the diagrams and their feedback are visible. The four hint checks are under Room-specific checks; Eldrivar or the full instruction panel gives the answer if needed.\n\nWhen it is solved: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 11-14, rows 24 and 23). The doors stay open for good, through the fight and on every later visit: the entrance never resets and Ignarok cannot reseal it. Regulating the entrance restores none of his five objectives, does not weaken him and is not the Ember Leystone. Record that the entrance hearths are regulated."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.645833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer House: before the sanctum",
+      "note": "Kept for the DM. This map is the Sanctum of the Eternal Hearth only. The rest of the House is played before the party is on this map, by narration and dice (House of the Hearth area events): keep the party on the village map until Regulate the Hearths is solved.\n\nThe Home Without Warmth: on the first approach; no check to notice the cold house above a working furnace. Record that the Fire district is introduced.\nThe Christmas That Once Was (once): 5 minutes among the family rooms; History 10, Insight 12.\nThe Uncontained Heat: 5 minutes; Arcana, Investigation or Survival 12; a failure still shows the disruption.\nThe Flamekeeper's Instructions (once): 5 minutes at the brass panel; Investigation 10 or Arcana 12; 5 more minutes following the diagrams gives it anyway. It teaches Extinguish the Spark and Quench the Hearth.\nThe Keeper of the Hearth (once): a 30-minute research block at his relief; his title and that his strength was meant to protect.\nScriptures of the Eternal Hearth: guaranteed access to The Scriptures of the Eternal Hearth; no discovery roll here.\nA Place Beside the Fire (once): 5 minutes relighting and preparing the shelter; no check.\nThe Safety of the Flame: the controls and their warning signs are explained with no check.\n\nThe checks are under Room-specific checks. No ambient heat damage anywhere. None of these is needed to reach the sanctum."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.729167,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer House: optional fights",
+      "note": "Kept for the DM. Optional fights in the outer House. They are never fought on this map, never chained and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Restless Ember (once, a household hearth): 1 Ember Imp for three or four heroes, 2 for five.\nThe Burning Household Guard: pick one composition for a guard chamber; they are candidates, not eight required fights. For three or four heroes, then for five:\nThe Household Watch: 1 Soldier; 2 Soldiers.\nThe Restless Hearthkeeper: 1 Wrath Elemental; 2.\nThe Angry Hearth: 2 Imps; 3.\nThe Burning Household Guard: 1 Imp, 1 Soldier; 2 Imps, 1 Soldier.\nThe Kindling of Wrath: 1 Imp, 1 Elemental; 2 Imps, 1 Elemental.\nThe Scorched Procession: 2 Soldiers; 2 Soldiers, 1 Imp.\nThe Wrathful Guard: 1 Soldier, 1 Elemental; 2 Soldiers, 1 Elemental.\nCombined, high threat, never the introduction: 1 of each; 2 Imps, 1 Soldier, 1 Elemental.\n\nLevel 1 cards: Ember Imp AC 11, HP 12, fly 30 ft. Molten Toy Soldier AC 13, HP 17. Wrath Elemental AC 12, HP 19. Above level 1 lock each stat line from its level table at initiative (Fire Creature Scaling).\n\nCounters, all an action with no check: Extinguish the Spark on an ember mark; Quench the Hearth at an ordinary hearth's control; Douse the Trail on a heated square; Vent the Hearth at a pressure control linked to that Elemental. Predict the March is positioning.\n\nOn the temporary map mark each hearth with its control, a pressure control and a safe route. Winning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.895833,
+      "shown": true,
+      "title": "The Sanctum of the Eternal Hearth",
+      "note": "The room opens into an immense hearth hall, its walls blackened by generations of unnatural heat. Thick metal conduits run beneath the floor, carrying molten light toward an enormous furnace at the far end. Before it stands a towering figure in black armor, a massive maul built around a burning lantern in his hands. Beyond him, sheltered in an old alcove, rests a smaller golden lantern.\n\nThe guardian slowly turns. \"This hearth was entrusted to me. Every family, every shelter, every sleeping child depended upon its flame.\" His weapon ignites. \"I will not allow anyone to threaten it again.\""
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.3125,
+      "shown": false,
+      "title": "Ignarok, the Black Hearth",
+      "note": "Kept for the DM. The guardian encounter (Ignarok, the Black Hearth). He is Large and stands on the open floor between the Sanctuary Hearth console and the grates, columns 12-13, rows 9-10, in plain view on entering. No token is placed at the start of a game: place his from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 14; HP 55 for two or three heroes, 67 for four, 79 for five. Above level 1: 45 + 10 per level for three heroes, 55 + 12 for four, 65 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players Let Everything Burn.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. The Eternal Hearth is never put out to win.\nCombat ending: \"I was meant to protect them. When did I forget what that meant?\"\nRestoration ending: \"A shelter. A place where no one needs to fear the cold.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending Decree squares and conduit lanes end when the fight ends; no healing or reset on a rest. He is grounded and fights head-on with 10-foot reach. Stat block, phases and powers: his creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.4375,
+      "y": 0.3125,
+      "shown": false,
+      "title": "Let Everything Burn",
+      "note": "Ignarok strikes the floor with the butt of his maul. The conduits surge with crimson fire, patches of floor begin to glow, and old pressure mechanisms tremble under the strain. \"If destruction is the price of protection, then let everything burn.\""
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5625,
+      "y": 0.3125,
+      "shown": false,
+      "title": "Restoring the Eternal Hearth",
+      "note": "\"Feed the flame, but never its hunger. Release the pressure before it breaks the hearth. Carry warmth toward those who need shelter. Temper strength so that it protects rather than destroys. When all are restored, open the hearth to those it was made to serve.\"\n\nThe four machines in the corners can be restored in any order: the intake, the pressure regulator, the distribution manifold and the tempering chamber. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that machine, by any hero, restores it.\n\nWhen all four are restored, open the hearth at the console before the furnace and restore the shelter at the console near the doors: one action each, no check, and one hero may do both.\n\nNone of it needs a spell, a tool or putting the fire out."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.645833,
+      "shown": false,
+      "title": "The five objectives",
+      "note": "Kept for the DM. Show the players Restoring the Eternal Hearth as soon as they have the method: the instruction panel at (10,22), the diagram and inscription, the machines themselves, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth has advantage on their first restoration check of the fight.\n\nFurnace Intake (columns 4-5, rows 5-6): Arcana or Investigation. Fire immunity becomes resistance; Hearthforged Strike loses its fire; disables Cinder Hurl and Furnace Exhalation.\nPressure Regulator (20-21, 5-6): Athletics or Arcana. Cancels pending Decree squares; disables Black Hearth Decree and Release Pressure.\nHeat Distribution Manifold (20-21, 18-19): Investigation or Survival. Cancels a pending or active Scalding Conduit; disables Scalding Conduit and Furnace Advance.\nTempering Chamber (4-5, 18-19): Arcana or Sleight of Hand. His AC drops by 1; removes frightened immunity and remaining Legendary Resistance; disables Wrathbound Maul.\nSanctuary Hearth, after the other four, two actions with no check, either order, one hero may do both: Open the Hearth at the north console (12-13, 6-7) and Restore the Shelter at the south console (12-13, 17-18). Cancels Rupture, ends Oath of Wrath and all hostile furnace effects, and ends the fight at once.\n\nEach completed objective costs him one tenth of his starting maximum HP, rounded up (6 of 55, 7 of 67, 8 of 79), as direct loss. He cannot undo or reset one. Say at once what changed."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.145833,
+      "y": 0.5625,
+      "shown": false,
+      "title": "Vents, supports, conduits and hearths",
+      "note": "Kept for the DM. Vent the Decree: an action within 5 feet of a working floor vent, no check, cancels one marked Decree square. The four vents: (3,9), (22,9), (3,15), (22,15). They work by default and he cannot destroy them.\n\nBrace Against Wrath (Wrathbound Maul, from level 3): a reaction beside a fixed support before the Strength save gives advantage against the push. The four supports: (7,8), (18,8), (7,17), (18,17). They block movement and sight.\n\nScalding Conduit (from level 7) runs along one grate for a round. Isolate the Conduit: an action within 5 feet of that grate's lever, no check. West grate, columns 6-9, row 12, lever at (5,12). East grate, columns 16-19, row 12, lever at (20,12). Centre grate, columns 11-14, row 14, lever at (15,14). The grates are dormant, ordinary floor until his power starts one: then mark its four squares as a hazard area in the room's terrain, and remove the area when the power ends. Mark Decree squares the same way.\n\nThe two household fireplaces (column 1 and column 24, rows 12-13) are lit ordinary hearths: Quench the Hearth, an action within 5 feet, no check, puts one out; switch off its light in the room's light controls. The furnace is not an ordinary hearth and is never put out.\n\nRemember the Hearth (Oath of Wrath, from level 9): an ally's action within 5 feet, audible reassurance, no check.\n\nNo difficult terrain, no hazard at the start and no ambient heat damage. The machines and consoles block movement, not sight, and give half cover; the vents, grates, levers and panel do not block."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.75,
+      "y": 0.104167,
+      "shown": false,
+      "title": "The Lantern of Warmth",
+      "note": "Kept for the DM. The Lantern rests on the pedestal in the alcove beside the furnace (columns 18-19, rows 1-2), protected until Ignarok is resolved. The pipe rail around the alcove blocks movement, not sight; it has no gate and the alcove is never entered. Track the protection yourself: there is no lock, check or puzzle.\n\nAfter any victory, play The Lantern of Warmth: the enchantment over the alcove fades and the inscription lights: \"Let no traveler be abandoned to the cold. Let no hearth burn only for itself.\" A hero in a square beside the rail takes the Lantern with an ordinary object interaction. Four charges, Discovered: no protection or power until its manuscript is studied. No manuscript reward, no leystone, nothing about the binding. The lantern in his maul is not the relic.\n\nThen Let the Hearth Shelter Again: the crimson glow begins to fade and golden light flickers inside the furnace. Describe the district by the real route: combat ends his hostile influence, with unrepaired heating left as separate work; restoration returns the Eternal Hearth to its protective purpose; a mix acknowledges both. Regular creatures left in the outer House do not vanish. The party may study what it found, return to the Sanctum or move on: move it to the village with the map list.\n\nRecord the resolution route, the Lantern's bearer and charges, and the Ember Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.708333,
+      "shown": false,
+      "title": "The Ember Leystone",
+      "note": "Kept for the DM. Restore the Eternal Hearth Current (optional). The control assembly lies beneath the House and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Ignarok is resolved: a 10-minute attempt, Arcana, Investigation or Survival 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Ember Leystone: its designated hazards end, golden markers show, the party gains the Blessing of Warmth and the Fire contribution to Stage III. His furnace controls are not the leystone; restoring the Sanctuary Hearth does not stabilize it; no relic charges or fuel are spent; the binding is not released."
     }
   ]
 }

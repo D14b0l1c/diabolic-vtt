@@ -70,6 +70,22 @@
           0.903846
         ]
       }
+    },
+    "12 House of the Hearth": {
+      "player": "The room opens into an immense hearth hall, its walls blackened by generations of unnatural heat. Thick metal conduits run beneath the floor, carrying molten light toward an enormous furnace at the far end. Before it stands a towering figure in black armor, a massive maul built around a burning lantern in his hands. Beyond him, sheltered in an old alcove, rests a smaller golden lantern. Tell the DM what you do.",
+      "dm": "The Sanctum of the Eternal Hearth: Ignarok and the Lantern of Warmth. This map is the sanctum only. The outer House's events and its optional fights are played before the party is here, by narration and dice, with a temporary tactical map for a fight; the two DM's notes pinned inside the doors list them, and no regular creature belongs on this map. The south doors (columns 11-14) start closed and locked: the lock is Regulate the Hearths, met outside; its answer is on the DM's pinned note by the doors. When it is solved, unlock and open the doors and move the party here with the map list; heroes arrive inside the doors (columns 11-14, rows 24 and 23). The doors then stay open for good: the way out is always available, Ignarok never follows and no power seals it. The entering read-aloud is pinned for the players inside the doors. Light: dim, lit by ten lanterns (bright 20 feet, dim 20 more), the furnace (bright 30, dim 30 more) and the two household fireplaces (bright 10, dim 10 more). The furnace (columns 9-16, rows 1-3) and the four supports at (7,8), (18,8), (7,17) and (18,17) block movement and sight. The four machines, Furnace Intake (columns 4-5, rows 5-6), Pressure Regulator (20-21, 5-6), Heat Distribution Manifold (20-21, 18-19) and Tempering Chamber (4-5, 18-19), and the two consoles on the centre line (12-13, rows 6-7 and rows 17-18) block movement, not sight, and give half cover. The floor vents, the three grates and their levers do not block. No difficult terrain, no hazard at the start and no ambient heat damage: a conduit or a Decree is marked as a hazard area only while his power runs. Ignarok is Large and stands at columns 12-13, rows 9-10, in plain view: no token is placed at the start of a game, so place his there, shown, before the party enters; the DM's pinned note north of that spot has his hit points by party size, the talk before hostility, the three ways to win and retreat. The five objectives: the DM's pinned note above the south console has each control's check and what it ends; the seven restoration checks are under Room-specific checks with the four entrance hints, the nine knowledge checks, the outer House's checks and the leystone attempt. The DM's pinned note in the west aisle has the vents, supports, conduit levers and fireplaces. Show the players Let Everything Burn at initiative and Restoring the Eternal Hearth once they have the method. The Lantern of Warmth: its alcove beside the furnace (columns 18-19, rows 1-2) is railed off and never entered; after any victory a hero beside the rail takes the Lantern, as the DM's pinned note south of it says, then play Let the Hearth Shelter Again. The Ember Leystone beneath the House has no map: the DM's pinned note on the south console runs it by narration. Record the entrance, the encounter's state, each subsystem, the resolution route, the relic and the leystone.",
+      "arrival": {
+        "x": [
+          0.479167,
+          0.520833,
+          0.4375,
+          0.5625
+        ],
+        "y": [
+          0.979167,
+          0.9375
+        ]
+      }
     }
   }
 }

@@ -598,6 +598,366 @@
         "failure": "No harm; the 20-minute route with no check still stabilizes it",
         "fixedAbility": true
       }
+    ],
+    "12 House of the Hearth": [
+      {
+        "label": "Regulate the Hearths: the supply shutter",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint, before the doors: a hero examines the three mechanisms",
+        "success": "The supply shutter balances the incoming flame",
+        "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Regulate the Hearths: pressure release",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the doors: a hero studies the pressure indicators",
+        "success": "The relief valve releases the built-up pressure",
+        "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Regulate the Hearths: safe distribution",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the doors: a hero follows the heating channels",
+        "success": "The distribution selector sends warmth into the shelter channels",
+        "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Regulate the Hearths: the whole arrangement",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint, before the doors: a hero studies the whole entrance",
+        "success": "All three settings. A hint, not an opening: the controls must still be set",
+        "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Furnace Intake",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Furnace Intake uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+        "success": "The Furnace Intake is restored: his fire immunity becomes resistance, Hearthforged Strike loses its fire damage and Cinder Hurl and Furnace Exhalation are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Pressure Regulator (Athletics)",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Pressure Regulator uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+        "success": "The Pressure Regulator is restored: pending Decree squares are cancelled and Black Hearth Decree and Release Pressure are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Pressure Regulator (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Arcana",
+        "success": "The Pressure Regulator is restored: pending Decree squares are cancelled and Black Hearth Decree and Release Pressure are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Heat Distribution Manifold (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Heat Distribution Manifold uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+        "success": "The Heat Distribution Manifold is restored: a pending or active Scalding Conduit is cancelled and Scalding Conduit and Furnace Advance are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Heat Distribution Manifold (Survival)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Survival",
+        "success": "The Heat Distribution Manifold is restored: a pending or active Scalding Conduit is cancelled and Scalding Conduit and Furnace Advance are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Tempering Chamber (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Tempering Chamber uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+        "success": "The Tempering Chamber is restored: his AC drops by 1, he loses frightened immunity and remaining Legendary Resistance, and Wrathbound Maul is disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Tempering Chamber (Sleight of Hand)",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Sleight of Hand"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Sleight of Hand",
+        "success": "The Tempering Chamber is restored: his AC drops by 1, he loses frightened immunity and remaining Legendary Resistance, and Wrathbound Maul is disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "He is the Keeper of the Hearth",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the sanctum, the inscription or the guardian",
+        "success": "He is the Keeper of the Hearth",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "His celestial duty",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the sanctum's symbols",
+        "success": "His celestial duty",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Furnace pressure and the marked eruptions",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the glowing floor or the pressure mechanisms",
+        "success": "Furnace pressure and the marked eruptions",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "What the hearth vents do",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero examines a floor vent",
+        "success": "What the hearth vents do",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How warmth was once carried to the homes",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "A hero follows the conduits under the floor",
+        "success": "How warmth was once carried to the homes",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five-part restoration",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the machines and the consoles together",
+        "success": "The five-part restoration",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How tempering affects his defenses",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the Tempering Chamber and his armor",
+        "success": "How tempering affects his defenses",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How Wrath twisted his duty",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 15,
+        "trigger": "A hero listens to what he says",
+        "success": "How Wrath twisted his duty",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The Flamekeepers' ceremonial traditions",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the whole inscription",
+        "success": "The Flamekeepers' ceremonial traditions",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Outer House: The Christmas That Once Was (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes among the portraits, decorations, records or family furnishings",
+        "success": "The home's traditional role",
+        "failure": "The basic history is free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer House: The Christmas That Once Was (Insight)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes",
+        "success": "Its focus on welcoming and protecting others",
+        "failure": "The basic history is free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer House: The Uncontained Heat",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "5 minutes in an area touched by the unstable Ember Leystone or the disrupted hearth network",
+        "success": "The irregular flow of elemental warmth",
+        "failure": "The visible disruption is still seen",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer House: The Uncontained Heat (Survival)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes, for a hero who relies on Survival",
+        "success": "The irregular flow of elemental warmth",
+        "failure": "The visible disruption is still seen",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer House: The Flamekeeper's Instructions (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes at the maintenance inscriptions, fireplace controls or Flamekeeper records",
+        "success": "The safe ways to put out unstable embers and regulate hearths: Extinguish the Spark and Quench the Hearth",
+        "failure": "5 more minutes following the diagrams guarantees it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer House: The Flamekeeper's Instructions (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes, for a hero who relies on Arcana",
+        "success": "The safe ways to put out unstable embers and regulate hearths: Extinguish the Spark and Quench the Hearth",
+        "failure": "5 more minutes following the diagrams guarantees it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Ember Leystone: Restore the Eternal Hearth Current",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "After Ignarok is resolved: a 10-minute attempt at the control assembly beneath the House",
+        "success": "The current is turned; the guaranteed 10-minute correction then stabilizes the Ember Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Ember Leystone: Restore the Eternal Hearth Current (Survival)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "The same attempt, for a hero who relies on Survival",
+        "success": "The current is turned; the guaranteed 10-minute correction then stabilizes the Ember Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      }
     ]
   }
 }
