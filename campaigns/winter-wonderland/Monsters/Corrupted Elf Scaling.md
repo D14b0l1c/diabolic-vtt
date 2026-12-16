@@ -71,7 +71,7 @@ Spell points and the highest spell level are the proposed spellcasting layer ([[
 
 ## Level 1 card
 
-AC 12, HP 11 (2d8 + 2), speed 30 ft., initiative +2, Dexterity save +4, Wisdom save +2, Perception +2, Stealth +4, passive Perception 12, darkvision 60 ft., Common and Elvish. Corrupted Strike +4, 1d6 + 2 in the current form's damage type. Target Challenge Rating 1/4, pending validation (not calculated; see below).
+AC 12, HP 11 (2d8 + 2), speed 30 ft., initiative +2, Dexterity save +4, Wisdom save +2, Perception +2, Stealth +4, passive Perception 12, darkvision 60 ft., Common and Elvish. Corrupted Strike +4, 1d6 + 2 in the current form's damage type. Challenge Rating 1/4 (planning estimate; see Challenge Rating below).
 
 ## Level 20 card
 
@@ -83,7 +83,17 @@ Party size never changes an elf's own numbers; it changes how many appear (the d
 
 ## Challenge Rating
 
-Not calculated, for levels 1, 5, 10, 15 or 20. The Challenge Rating method and conventions in [[Consistency Audit]] needs a three-round damage routine, and the elf's spell save DC, spell attack bonus and the damage caps of its destructive spells are not set, so any CR figure would need invented numbers. The target 1/4 at level 1 stays as a target only; status: target, not calculated. Confirmed in the design review (2026-12-15): the 1/4 stays a target until it is calculated.
+Settled in the design review (2026-12-16) as planning estimates. Spell attack bonus = PB + casting ability modifier; spell save DC = 8 + PB + casting ability modifier (+1 for the Air and Fire forms, +0 for Spirit, Earth and Water; Convergence uses its current affinity). Destructive spells deal at most the cap below to each target per casting, counting every ray, burst and later damage of that casting, applied before halving on a successful save. Details: [[Corrupted Elf - Corruption Rules]].
+
+| Scaling level | PB | Damage cap per target per casting | Challenge Rating (planning estimate) |
+|---|---:|---:|---|
+| 1-4 | +2 | 5 | 1/4 |
+| 5-8 | +3 | 10 | 1 |
+| 9-12 | +4 | 10 | 2 |
+| 13-16 | +5 | 15 | 3 |
+| 17-20 | +6 | 20 | 5 |
+
+These Challenge Ratings stay planning estimates until each form's strongest legal three-round routine is checked against the method in [[Consistency Audit]]; nothing is marked Calculated before then.
 
 ## Rewards
 
@@ -91,4 +101,4 @@ None: Corrupted Elves drop no items, and the campaign advances by milestones, so
 
 ## Not yet established
 
-Challenge Rating (the target is 1/4 at level 1, not calculated, for the reason above), encounter difficulty against the 2014 budget, per-form damage caps for spells, and combat testing are all pending. Nothing here is marked Calculated until they are done ([[Development Tracker]]).
+Checking each form's strongest three-round routine against the Challenge Rating estimates, encounter difficulty against the 2014 budget, and combat testing are all pending. Nothing here is marked Calculated until they are done ([[Development Tracker]]).

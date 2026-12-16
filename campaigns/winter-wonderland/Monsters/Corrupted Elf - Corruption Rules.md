@@ -39,7 +39,7 @@ The highest spell level is also limited by the form (below).
 | 5th | 7 |
 | 6th | 9 |
 
-These are monster archetypes, not player classes: no class sheets, no class progression. Standard 2014 spells are kept where they fit; where a published spell is too strong for a regular enemy, a separately named, scaled variant is written and documented as a monster-specific variant. The destructive spells (Fireball, Chain Lightning and similar) are the ones in question, and the cap for each is not yet set.
+These are monster archetypes, not player classes: no class sheets, no class progression. Standard 2014 spells are kept where they fit; where a published spell is too strong for a regular enemy, a separately named, scaled variant is written and documented as a monster-specific variant. The destructive spells (Fireball, Lightning Bolt and similar) are held to the damage cap in Spell attacks, saves and damage caps below.
 
 ### Form archetypes
 
@@ -51,6 +51,24 @@ These are monster archetypes, not player classes: no class sheets, no class prog
 | Earth — Greed | Fighter | Wisdom | 3rd | Melee, defense, restraint; spells are seldom the main plan |
 | Water — Hatred | Druid | Wisdom | 5th | Ice, terrain and movement control; separates heroes |
 | Convergence | Hybrid | the current influence's | the current influence's limit | Draws on whichever influence its affinity roll gives; never all five lists at once |
+
+### Spell attacks, saves and damage caps
+
+Settled in the design review (2026-12-16).
+
+- **Spell attack bonus** = proficiency bonus + casting ability modifier. **Spell save DC** = 8 + proficiency bonus + casting ability modifier. The proficiency bonus is the PB column of [[Corrupted Elf Scaling]] (+2 at levels 1-4, +3 at 5-8, +4 at 9-12, +5 at 13-16, +6 at 17-20).
+- **Casting ability modifier** from the shared ability scores: +1 for the Air and Fire forms (Charisma 12), +0 for the Spirit form (Intelligence 10) and the Earth and Water forms (Wisdom 10). The Convergence form uses the modifier of its current affinity. The Corrupted Strike attack bonus and the signature power DC are separate and unchanged.
+- **Destructive-spell damage cap.** No single casting deals more than the cap to any one target, set by scaling level: levels 1-4 cap 5; levels 5-8 cap 10; levels 9-12 cap 10; levels 13-16 cap 15; levels 17-20 cap 20. All rays, bursts and later damage from the same casting count toward that target's cap. Apply the cap before halving on a successful save. This replaces the full dice of Fireball, Lightning Bolt and the other destructive spells whenever the dice would exceed the cap.
+
+| Scaling level | Proficiency bonus | Damage cap per target per casting | Challenge Rating (planning estimate) |
+|---|---:|---:|---|
+| 1-4 | +2 | 5 | 1/4 |
+| 5-8 | +3 | 10 | 1 |
+| 9-12 | +4 | 10 | 2 |
+| 13-16 | +5 | 15 | 3 |
+| 17-20 | +6 | 20 | 5 |
+
+The Challenge Ratings are planning estimates until each form's strongest legal three-round routine is checked.
 
 ### Spell lists by form (proposed)
 
@@ -82,7 +100,7 @@ The "Unlock" column is the scaling level at which the spell becomes available. S
 | 3 | Gust of Wind | Forced movement |
 | 3 | Silence | Suppresses sound |
 | 5 | Fly | Aerial movement |
-| 5 | Lightning Bolt | 8d6 lightning (damage cap pending) |
+| 5 | Lightning Bolt | 8d6 lightning (damage cap by scaling level, see Spell attacks, saves and damage caps) |
 | 9 | Greater Invisibility | Magical concealment |
 | 13 | Telekinesis | Movement and control |
 
@@ -97,7 +115,7 @@ Storm Sphere and Control Winds were considered and left out: they are not in the
 | 1 | Burning Hands | 3d6 fire |
 | 3 | Scorching Ray | Three rays, 2d6 fire each |
 | 3 | Flaming Sphere | 2d6 fire |
-| 5 | Fireball | 8d6 fire (damage cap pending) |
+| 5 | Fireball | 8d6 fire (damage cap by scaling level, see Spell attacks, saves and damage caps) |
 | 9 | Wall of Fire | 5d8 fire under the usual triggers |
 | 13 | Flame Strike | 4d6 fire and 4d6 radiant |
 
@@ -140,5 +158,5 @@ Each item below is confirmed in the design review (2026-12-15).
 
 ## Not yet settled
 
-- The per-spell damage cap for the destructive spells (Fireball, Lightning Bolt and similar) and the name of each monster-specific variant.
+- The name of each monster-specific variant of the destructive spells. Spell attack bonus, spell save DC and the damage caps are settled (see Spell attacks, saves and damage caps).
 - Verification of every listed spell against the 2014 Player's Handbook.

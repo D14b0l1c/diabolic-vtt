@@ -30,8 +30,8 @@ Ties the Spirit district's four creatures to their original duties and to Hope, 
 | Creature | Observable warning | Countermeasure (from the signature powers) |
 |---|---|---|
 | [[Hollow Spirit]] | The lantern catches a golden spark | An adjacent ally uses an action to return the spark, ending the fear |
-| [[Fallen Star Sentinel]] | Two violet star marks appear | Leave the line between them, or erase a mark: action, DC 12 Intelligence (History or Arcana), provisional until monster scaling |
-| [[Wraith of Despair]] | Healing shrinks; a spark of light gathers in it | **Rekindle the Spark:** action within 5 ft., DC 12 Wisdom (Medicine or Insight), provisional; returns the stored healing (no more than was lost) to its living recipient within 30 ft. |
+| [[Fallen Star Sentinel]] | Two violet star marks appear | Leave the line between them, or erase a mark: action, DC 12 Intelligence (History or Arcana), final at every level (design review 2026-12-16) |
+| [[Wraith of Despair]] | Healing shrinks; a spark of light gathers in it | **Rekindle the Spark:** action within 5 ft., DC 12 Wisdom (Medicine or Insight), final at every level (design review 2026-12-16); returns the stored healing (no more than was lost) to its living recipient within 30 ft. |
 | [[Astravex, the Hope Eater]] | Disturbed celestial flames, hostile spiritual phenomena | Investigate and purify the five braziers per the guardian encounter rules |
 
 Never reveal Astravex's phase thresholds, attack numbers or full powers through this book.

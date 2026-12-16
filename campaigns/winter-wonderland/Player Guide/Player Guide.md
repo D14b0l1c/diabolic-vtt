@@ -61,7 +61,7 @@ Manuscript learning uses five sequential stages:
 | Practiced | Demonstrate what you learned in a meaningful scene or exercise |
 | Mastered | Complete the mastery demonstration and 30 minutes of reflection or instruction |
 
-Study occurs outside combat and is not a short rest. Learners can study together but track their own stages. Failed comprehension does not erase progress: another 30 minutes with a tutor or two additional self-study blocks followed by explanation or demonstration can complete that stage without another roll. Practice and mastery can be retried in a new meaningful scene. Essential clues are not locked behind a mechanical reward.
+Study occurs outside combat and is not a short rest. Learners can study together but track their own stages. Failed comprehension does not erase progress: another 30 minutes with a tutor or two additional self-study blocks followed by explanation or demonstration can complete that stage without another roll. Practice and mastery can be retried in a new meaningful scene. If a roll is needed, the practice demonstration is DC 12 and the mastery demonstration is DC 15. Essential clues are not locked behind a mechanical reward.
 
 ## 09 — Items, Knowledge and Rewards
 

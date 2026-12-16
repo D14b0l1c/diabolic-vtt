@@ -53,14 +53,14 @@ A Stage III comprehension check also reveals that book's research entries the sa
 
 ## The Library of Whispers
 
-Rolled when a hero disturbs an enchanted manuscript, never just because a research block ends.
+Rolled when a hero disturbs an enchanted manuscript, never just because a research block ends. Results 2 and 4 are shared results: no roll and no per-book entry (design review 2026-12-16).
 
 | d6 | Event | Effect |
 |---|---|---|
 | 1 | Whispers of Despair | DC 12 Wisdom save or frightened for 1 minute; repeat the save at the end of each turn |
-| 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past |
+| 2 | Forgotten Memory | You see a lamplighter in the old village guide a lost traveler home through a snowstorm. |
 | 3 | Living Manuscript | The book lashes at its reader: Dexterity save, DC 10 + the scaled proficiency bonus (see [[Spirit Creature Scaling]]); on a failure, force damage 1d4 (scaling level 1–4), 2d4 (5–10), 3d4 (11–16) or 4d4 (17–20); no damage on a success. The book stays intact and readable. |
-| 4 | Ancient Revelation | Discover additional knowledge about a relic |
+| 4 | Ancient Revelation | The ward reveals one practical clue about a relic or location the party already knows. If none fits, it reveals that Eldrivar can teach a safe ward release. |
 | 5 | Spiritual Disturbance | One [[Hollow Spirit]] manifests within 15 ft. of the book |
 | 6 | Blessing of the First Star | Advantage on your next research check |
 

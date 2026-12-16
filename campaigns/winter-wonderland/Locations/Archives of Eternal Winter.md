@@ -92,9 +92,9 @@ Roll to determine what happens when a hero disturbs an enchanted manuscript.
 | Roll d6 | Event | Effect |
 |---|---|---|
 | 1 | Whispers of Despair | A DC 12 Wisdom save or frightened for 1 minute, with repeat saves at the end of each turn. |
-| 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past. |
+| 2 | Forgotten Memory | You see a lamplighter in the old village guide a lost traveler home through a snowstorm. |
 | 3 | Living Manuscript | An enchanted book lashes at its reader (Dexterity save, scaled force damage; see [[Research Mechanics]]). |
-| 4 | Ancient Revelation | Discover additional knowledge about a relic. |
+| 4 | Ancient Revelation | The ward reveals one practical clue about a relic or location the party already knows. If none fits, it reveals that Eldrivar can teach a safe ward release. |
 | 5 | Spiritual Disturbance | A nearby Hollow Spirit manifests. |
 | 6 | Blessing of the First Star | Gain advantage on your next research check. |
 

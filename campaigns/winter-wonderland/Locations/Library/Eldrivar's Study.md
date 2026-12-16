@@ -47,7 +47,7 @@ None of the 30 catalogued manuscripts is shelved here; these are supporting sour
 
 | Record collection | Contents and limits |
 |---|---|
-| Records of the First Keeper | His life and service; describes his former powers but grants no access to them |
+| Records of the First Keeper | His life and service; describes his former powers but grants no access to them. He may point readers to [[The Chronicles of the First Keeper]], which is shelved on shelf C of the [[Hall of Chronicles]], not here |
 | Remembrances of the Founders | Nicholas's and Morvanna's contributions; their relationship changed over time, but nothing explains her final plan |
 | Chronicles of the Guardians | The five guardians' historical titles and duties (as in [[Hall of Chronicles]]); not their current powers, which he can interpret from the party's observations and bestiary research |
 | Studies of Sacred Enchantment | Why understanding and virtue awaken the relics; no substitute for holding or mastering one |

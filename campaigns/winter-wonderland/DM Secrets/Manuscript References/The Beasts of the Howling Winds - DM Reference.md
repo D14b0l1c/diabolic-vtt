@@ -28,7 +28,7 @@ Gives the Air district creatures' original duties and practical knowledge of sou
 
 | Creature | Observable warning | Countermeasure (from the signature powers) |
 |---|---|---|
-| [[Screaming Caroller]] | A rising, distorting cry | Don't gather in front of it. **Countermelody:** action within 30 ft., DC 12 Charisma (Performance) or Intelligence (History), provisional; suppresses its next sonic attack |
+| [[Screaming Caroller]] | A rising, distorting cry | Don't gather in front of it. **Countermelody:** action within 30 ft., DC 12 Charisma (Performance) or Intelligence (History), final at every level (design review 2026-12-16); suppresses its next sonic attack |
 | [[Frostwind Specter]] | Snow and debris gathering along a current | Avoid exposed spots. **Anchor the Draft:** reaction when adjacent to a fixed post or bell support, advantage on the forced-movement save |
 | [[Weeping Harpy]] | An overwhelming lament aimed at a companion | **Answer the Lament:** an ally within 5 ft. uses an action to speak or sing, ending the effect |
 | [[Vaeloria, the Silent Song]] | Local silence; a marked, trembling bell | Leave silenced areas; an adjacent creature uses an action to dampen a marked bell before its delayed thunder pulse |

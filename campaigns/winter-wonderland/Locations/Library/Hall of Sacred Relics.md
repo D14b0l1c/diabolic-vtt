@@ -108,6 +108,8 @@ Normal study, practice and reflection still apply. Brought-back relics can be de
 
 ## Puzzle — The Testament of the Five Virtues (optional)
 
+This puzzle only shares its name with the manuscript [[The Testament of the Five Virtues]], which is shelved on shelf B of the [[Hall of Chronicles]], not in this hall.
+
 Five mosaic positions each take a relic symbol, a virtue and an element:
 
 | Element | Virtue | Relic |
