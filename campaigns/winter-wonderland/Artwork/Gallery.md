@@ -81,6 +81,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Avarice Golem
 ![[Avarice Golem.png|400]]
 
+### Corrupted Elf - Air Form
+![[Corrupted Elf - Air Form.png|400]]
+
 ### Corrupted Elf - Spirit Form
 ![[Corrupted Elf - Spirit Form.png|400]]
 

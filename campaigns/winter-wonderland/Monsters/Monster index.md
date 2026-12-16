@@ -70,9 +70,9 @@ Virtue Love, corruption Hatred. Bestiary: [[Creatures of the Frozen Depths]].
 
 ## Roaming — the village roads
 
-One creature with six elemental forms, met on the roads between the districts rather than in a room. Proposed design (owner-approved planning recommendation 2026-12-15); not part of the 22 profiles above, not CR-calculated, the Spirit Form card is made and accepted (design review 2026-12-15); the other five cards and the six tokens are not made yet.
+One creature with six elemental forms, met on the roads between the districts rather than in a room. Proposed design (owner-approved planning recommendation 2026-12-15); not part of the 22 profiles above, not CR-calculated, art status: cards made and accepted: Spirit Form, Air Form; tokens made: none.
 
-![[Corrupted Elf - Spirit Form.png|120]]
+![[Corrupted Elf - Spirit Form.png|120]] ![[Corrupted Elf - Air Form.png|120]]
 
 | Monster | Powers | Stat block | Scaling | Encounters | Role | CR | Bestiary |
 |---|---|---|---|---|---|---|---|
