@@ -288,7 +288,7 @@ Confirmed with them:
 
 None of the six above is left. Raised by the decisions and still to settle or to do:
 
-1. **The village map's own data still describes the old way.** The DM's pinned note The road to the Archives and the village's room scene say a road fight is run on a temporary map or by narration. They are to be reworded to the decision above when the two road maps are set up.
+1. **The village map's own data.** Done 2026-12-16: the DM's pinned note The road to the Archives and the village's room scene said a road fight is run on a temporary map or by narration. Both now give the decision above: the fight is fought on its road battle map, and the default opening walk is the Central Convergence, then the star road Archives to House of the Hearth.
 2. **The two road maps are not played yet.** The Central Convergence and the star road Archives to House of the Hearth need their setup accepted and one road encounter played on each with the dice and the saved state.
 3. **Vision switched on automatically.** Asked for as tabletop work to follow: a new game would start with vision on for every map whose setup has one.
 4. **Showing handouts and pictures.** The Opening scene and the kept pictures can be shown to players only once the tabletop change for it is merged; until then they stay with the DM.
