@@ -22,7 +22,7 @@ Archives of Eternal Winter — Ancient Manuscript 05
 
 Campaign: Winter Wonderland: A Not So Silent Night
 Classification: Historical Lore and Arcane Scholarship
-Location: Head Elf's Private Study
+Location: Hall of Chronicles, shelf C
 Author: [[Eldrivar]], the First Keeper of Christmas
 Associated magic: Conjuration, divination, elemental magic, ancient enchantments
 

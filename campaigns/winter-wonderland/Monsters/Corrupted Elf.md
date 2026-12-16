@@ -27,7 +27,7 @@ type: monster
 
 ![[Corrupted Elf - Fire Form - Token.png|200]]
 
-Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions confirmed in the design review (2026-12-15); art status: cards made and accepted: Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form; tokens made: Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form, Air Form, Fire Form, Earth Form, Water Form, Air Form, Fire Form, Earth Form, Air Form, Fire Form, Air Form, and no Challenge Rating has been calculated.
+Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions confirmed in the design review (2026-12-15); art status: cards made and accepted for all six forms (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) and tokens made for all six forms; Challenge Ratings are planning estimates (design review 2026-12-16).
 
 ## Backstory
 
@@ -61,7 +61,7 @@ A change of form is visible: appearance and token change at once when the elf cr
 - **Resistances** none at levels 1–4; from level 5 the current form's resistance (Spirit psychic, Air thunder, Fire fire, Earth force, Water cold). Convergence takes the resistance of its current influence.
 - **Senses** darkvision 60 ft., passive Perception 10 + PB (level 1: 12).
 - **Languages** Common, Elvish.
-- **Challenge** target 1/4 at level 1, kept as a target; not calculated for any level (see Challenge Rating below).
+- **Challenge** by scaling level, planning estimates: 1/4 (levels 1-4), 1 (5-8), 2 (9-12), 3 (13-16), 5 (17-20); see Challenge Rating below.
 
 L = highest participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
 
@@ -78,7 +78,7 @@ L = highest participating hero level when initiative begins (encounter lock). PB
 - **Corrupted Strike.** Melee weapon attack, reach 5 ft., one creature; damage by the level table, in the damage type of the current form (the form's basic attack: Soul Claw, Wailing Slash, Ember Claw, Gilded Fist, Frost Claw or Convergent Strike).
 - **Multiattack (L5+).** Two Corrupted Strikes.
 - **Signature powers.** Each form has two to five by level, all spending corruption charges from one shared pool ([[Corrupted Elf - Powers]], [[Corrupted Elf - Corruption Rules]]).
-- **Spells (proposed).** Spell points shared across forms; the current form's list ([[Corrupted Elf - Corruption Rules]]).
+- **Spells (proposed).** Spell points shared across forms; the current form's list ([[Corrupted Elf - Corruption Rules]]). Spell attack bonus PB + casting modifier, spell save DC 8 + PB + casting modifier (+1 Air and Fire, +0 Spirit, Earth and Water; Convergence by its current affinity). Destructive spells deal at most 5 (levels 1-4), 10 (5-8), 10 (9-12), 15 (13-16) or 20 (17-20) to each target per casting, counting every ray, burst and later damage of that casting, applied before halving on a successful save.
 
 | L | Corrupted Strike damage | Attacks | Signature damage |
 |---|---|---|---|
@@ -163,7 +163,7 @@ Defeated patrols stay defeated: they do not respawn when the heroes use the road
 
 ## Challenge Rating
 
-Not calculated. The Consistency Audit's Challenge Rating method and conventions (defensive and offensive CR averaged) needs a legal three-round damage routine, and the elf's best routine depends on numbers that are not set: the spell save DC and spell attack bonus (the shared ability scores give Intelligence, Wisdom and Charisma modifiers of +0 or +1, unlike the signature DC), the damage caps for Fireball, Lightning Bolt and the other destructive spells, and which spell each form casts in which round. Choosing them here would be inventing numbers. The target 1/4 at level 1 therefore stays as the target, and no level 5, 10, 15 or 20 value is given. Status: target only, not calculated; the 1/4 at level 1 stays a target until it is calculated (confirmed in the design review (2026-12-15)), and the calculation waits for the spell numbers.
+Settled in the design review (2026-12-16) as planning estimates: 1/4 at levels 1-4, 1 at levels 5-8, 2 at levels 9-12, 3 at levels 13-16 and 5 at levels 17-20. They stay estimates until each form's strongest legal three-round routine is checked against the method in the Consistency Audit; nothing is marked Calculated before then. The spell numbers behind them (spell attack bonus, spell save DC, damage caps) are in [[Corrupted Elf - Corruption Rules]] and [[Corrupted Elf Scaling]].
 
 ## Tracking per elf
 
@@ -179,8 +179,8 @@ Proposed design, not validated.
 | Scaling | HP 7 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), DC 10 + PB + floor(L/8); all 20 rows in [[Corrupted Elf Scaling]] follow the formulas |
 | Forms | Six, one creature; state preserved across changes |
 | Powers | Listed per form with unlock levels and countermeasures ([[Corrupted Elf - Powers]]) |
-| Spellcasting | Proposed; spell verification and damage caps pending |
-| CR | Not calculated: target 1/4 at level 1; method blocked by unset spell numbers (see Challenge Rating) |
+| Spellcasting | Proposed; spell attack bonus, spell save DC and damage caps settled (design review 2026-12-16); spell verification pending |
+| CR | Planning estimates 1/4, 1, 2, 3, 5 by level band (design review 2026-12-16); each form's strongest three-round routine still to be checked (see Challenge Rating) |
 | Combat testing | Not done |
 | Looks of the five other forms | Written as text, confirmed in the design review (2026-12-15); the cards and tokens made so far are in the Art row |
 | Rewards | None (no drops, milestone advancement), confirmed in the design review (2026-12-15) |

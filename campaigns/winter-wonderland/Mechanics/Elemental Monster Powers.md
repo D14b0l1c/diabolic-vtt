@@ -19,7 +19,7 @@ Each creature has a unique campaign-specific power package tied to its original 
 
 - Signature powers replace an action unless explicitly marked bonus action, reaction or passive. They do not grant extra actions or attacks by default.
 - Unless otherwise stated, a named active power is usable once per encounter; passive triggers follow their own limits. Countermeasures can be attempted again on subsequent turns while relevant.
-- Saving throw DC, attack modifiers and damage dice are assigned in future level-scaled stat blocks. Provisional countermeasure DC 12 is a design starting point, not a final scaling rule. No encounter is mechanically complete until these numbers are specified.
+- Saving throw DC, attack modifiers and damage dice are assigned in future level-scaled stat blocks. Countermeasure DC 12 at every level is final (design review 2026-12-16), matching the monster scaling notes. No encounter is mechanically complete until these numbers are specified.
 - A successful save negates nondamage effects unless otherwise stated. Identical named conditions and effects do not stack; normal condition immunities apply. Damage remains subject to ordinary resistances and immunities.
 - Telegraph delayed hazards before resolution. Countermeasures use normal action economy and do not require a particular race, class, manuscript, or spell. Relevant bestiary knowledge may reveal them but does not automatically execute them.
 - Do not force players to attack allies or surrender permanent character resources. Suppressed or seized resources return as specified; no permanent item loss through these powers.

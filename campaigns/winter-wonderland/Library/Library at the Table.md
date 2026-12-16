@@ -43,8 +43,8 @@ Rarity tiers: Common (results 9 to 21), Uncommon (5 to 8 and 22 to 25), Rare (3,
 | 10 | [[The Codex of the Five Realms]] | Arcane Athenaeum | Common | 10 of 200 |
 | 11 | [[The Chronicles of the First Winter]] | Hall of Chronicles | Common | 10 of 200 |
 | 12 | [[Before the First Christmas]] | Hall of Chronicles | Common | 10 of 200 |
-| 13 | [[The Testament of the Five Virtues]] | Hall of Chronicles | Common | 10 of 200 |
-| 14 | [[The Chronicles of the First Keeper]] | Hall of Chronicles | Common | 10 of 200 |
+| 13 | [[The Testament of the Five Virtues]] | Hall of Chronicles, shelf B | Common | 10 of 200 |
+| 14 | [[The Chronicles of the First Keeper]] | Hall of Chronicles, shelf C | Common | 10 of 200 |
 | 15 | [[The Forgotten Kingdoms of Winter]] | Hall of Chronicles | Common | 10 of 200 |
 | 16 | [[The Legacy of Saint Nicholas]] | Hall of Chronicles | Common | 10 of 200 |
 | 17 | [[Spirits Beyond the Veil]] | Bestiary Chambers | Common | 10 of 200 |
@@ -73,7 +73,7 @@ Rarity tiers: Common (results 9 to 21), Uncommon (5 to 8 and 22 to 25), Rare (3,
 | V · Mastered | The mastery demonstration, then 30 minutes of reflection or instruction | The mastery feat: a +1 ability increase and the named ability |
 
 - **Failed comprehension** never erases progress: another 30 minutes with a tutor, or two more 30-minute self-study blocks, then the hero explains or demonstrates the idea and the stage succeeds with no new roll. A tutor (or a fitting proficient helper) may give advantage; advantage does not stack.
-- **Practice and mastery** are resolved by roleplay, or by a relevant check if the outcome is uncertain; a failure can be retried in a new meaningful scene.
+- **Practice and mastery** are resolved by roleplay, or by a relevant check if the outcome is uncertain: practice demonstration DC 12, mastery demonstration DC 15, for every rarity (design review 2026-12-16). Roll only when the outcome is uncertain. Each book's comprehension DC is unchanged. A failure can be retried in a new meaningful scene.
 - **Limits:** each book rewards a hero once; manuscript ability increases total at most +4 (at most +2 before character level 5), no score above 20; at most two new skill proficiencies. A reward that cannot be received becomes the shared research fallback (advantage on one noncombat research check per long rest). At the end of a long rest each hero prepares two understood books (three at level 9, four at level 17). Details: [[Knowledge Rewards and Balancing]], [[Universal Knowledge Spellcasting]].
 - **Knowledge checks** (other research) use a 30-minute research block: the player says what they want to learn, you choose the skill, and the result reveals the entries it reaches in the book's list below ([[Research Mechanics]]).
 
@@ -87,14 +87,14 @@ The five restricted books (results 1, 2, 28, 29, 30) share one procedure. Their 
 | Release a book's ward | Each restricted book shows a disturbance before it is handled. 10 minutes out of combat, DC 12 Intelligence (Arcana, Religion or Investigation). Success stabilizes it. Failure, or handling the book without releasing it, triggers one Library of Whispers event (below), once only. Guaranteed: 10 minutes of Eldrivar's instruction, then release it with no check |
 | Afterwards | The ward is inert; rereading or sharing never triggers it again. Reading and mastering a restricted book carries no curse, corruption or penalty |
 
-**Library of Whispers (d6).** Roll only when a hero disturbs an enchanted manuscript, never after an ordinary search.
+**Library of Whispers (d6).** Roll only when a hero disturbs an enchanted manuscript, never after an ordinary search. Results 2 and 4 are shared results: no roll and no per-book entry (design review 2026-12-16).
 
 | d6 | Event | Effect |
 |---|---|---|
 | 1 | Whispers of Despair | DC 12 Wisdom save or frightened for 1 minute; repeat the save at the end of each turn |
-| 2 | Forgotten Memory | Witness a historical event from Winter Wonderland's past |
+| 2 | Forgotten Memory | You see a lamplighter in the old village guide a lost traveler home through a snowstorm. |
 | 3 | Living Manuscript | Dexterity save, DC 10 + the scaled proficiency bonus; on a failure force damage 1d4 (scaling level 1–4), 2d4 (5–10), 3d4 (11–16) or 4d4 (17–20). The book stays readable |
-| 4 | Ancient Revelation | Discover additional knowledge about a relic |
+| 4 | Ancient Revelation | The ward reveals one practical clue about a relic or location the party already knows. If none fits, it reveals that Eldrivar can teach a safe ward release. |
 | 5 | Spiritual Disturbance | One [[Hollow Spirit]] manifests within 15 ft. of the book |
 | 6 | Blessing of the First Star | Advantage on your next research check |
 
@@ -266,7 +266,7 @@ Each entry: the cover to show the players, where it is shelved, its discovery nu
 
 | | |
 |---|---|
-| Shelf | Hall of Chronicles · Ancient lore collection |
+| Shelf | Hall of Chronicles, shelf B · Ancient lore collection |
 | Discovery | Roll 13 · Common |
 | Lore | How the five virtues shaped the sacred relics. |
 | Reading reward | Stage II: the book's lore. Stage III: Virtue's Light (Intelligence (Religion) or Wisdom (Insight) DC 12). Stage IV: Sacred Resolve. Stage V: [[Bearer of the Sacred Virtues]] · Covenant of the Five Virtues (temporary HP and protection against specified conditions) |
@@ -279,7 +279,7 @@ Each entry: the cover to show the players, where it is shelved, its discovery nu
 
 | | |
 |---|---|
-| Shelf | Hall of Chronicles · Ancient lore collection |
+| Shelf | Hall of Chronicles, shelf C · Ancient lore collection |
 | Discovery | Roll 14 · Common |
 | Lore | Eldrivar's history and responsibilities. Use his current scene for what he reveals about the summoning. |
 | Reading reward | Stage II: the book's lore. Stage III: Archivist (Intelligence (Investigation) or Intelligence (History) DC 13). Stage IV: Keeper's Tongue (*Comprehend Languages*). Stage V: [[Ancient Scholar]] · Counsel of the First Keeper (lets an ally reroll an eligible failed lore check) |

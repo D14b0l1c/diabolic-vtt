@@ -29,8 +29,8 @@ Ties the Grand Workshop's four creatures to the ancient kingdom of Terravorn and
 | Creature | Observable warning | Countermeasure (from the signature powers) |
 |---|---|---|
 | [[Gift Mimic]] | Moving ribbons, a hidden opening | **Covetous Wrapping:** an ally adjacent to the grappled creature uses an action and a Strength (Athletics) check against the Mimic's escape DC to free it |
-| [[Corrupted Nutcracker]] | Jaws aligning, gears tightening | **Jammed Mechanism:** adjacent creature, action, DC 12 Dexterity with thieves' or tinker's tools or Strength (Athletics), provisional; cancels its follow-up crush. Moving out of reach first also avoids it |
-| [[Avarice Golem]] | Confiscation magic, a storage chest | **Reclaim the Hoard:** adjacent creature, action, DC 12 Strength (Athletics) or Dexterity with thieves' tools, provisional; recovers one item |
+| [[Corrupted Nutcracker]] | Jaws aligning, gears tightening | **Jammed Mechanism:** adjacent creature, action, DC 12 Dexterity with thieves' or tinker's tools or Strength (Athletics), final at every level (design review 2026-12-16); cancels its follow-up crush. Moving out of reach first also avoids it |
+| [[Avarice Golem]] | Confiscation magic, a storage chest | **Reclaim the Hoard:** adjacent creature, action, DC 12 Strength (Athletics) or Dexterity with thieves' tools, final at every level (design review 2026-12-16); recovers one item |
 | [[Gildrath, the Hoarder]] | Golden inscriptions, treasure seals | **Hoardbound Treasury:** a hero adjacent to a visible seal uses an action to break it before his next turn, denying its temporary hit points |
 
 Standing rulings: a Gift Mimic holds only one grapple at a time; Avarice Golems cannot take sacred relics or accessibility equipment, and everything confiscated returns when the encounter ends; Gildrath's suppression of a prepared manuscript erases no knowledge, spends no resources and removes no permanent advancement, and characters with nothing prepared face his alternative movement reduction instead. Research reveals these interactions, never full stat blocks.

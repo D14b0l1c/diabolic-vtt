@@ -22,7 +22,7 @@ Archives of Eternal Winter — Ancient Manuscript 04
 
 Campaign: Winter Wonderland: A Not So Silent Night
 Classification: Sacred Lore and Elemental Enchantment
-Location: Hall of Sacred Relics
+Location: Hall of Chronicles, shelf B
 Authors: Nicholas and [[Morvanna]]
 Associated magic: Elemental enchantment, emotional resonance, sacred artifacts
 

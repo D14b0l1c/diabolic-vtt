@@ -97,6 +97,13 @@ Numbers for every form (locked when initiative is rolled; L is the highest parti
 
 Powers from level 9, 13 and 17, the spell lists and spell points: [[Corrupted Elf - Powers]] and [[Corrupted Elf - Corruption Rules]]. Say what a power does before it is used, and telegraph delayed hazards. Players learn the countermeasures from the signs, from observation, or from [[The Five Faces of Corruption]], Eldrivar's gift after the first actual elf encounter (reading it gives advantage on the DC 12 form recognition checks).
 
+**Spell numbers (design review 2026-12-16).** Spell attack bonus = PB + casting modifier; spell save DC = 8 + PB + casting modifier, where the modifier is +1 for the Air and Fire forms and +0 for Spirit, Earth and Water (Convergence: its current affinity). A destructive spell (Fireball, Lightning Bolt and the like) deals at most this much to each target per casting, counting every ray, burst and later damage of that casting, applied before halving on a successful save:
+
+| Scaling level | 1-4 | 5-8 | 9-12 | 13-16 | 17-20 |
+|---|---:|---:|---:|---:|---:|
+| Damage cap | 5 | 10 | 10 | 15 | 20 |
+| Challenge Rating (planning estimate) | 1/4 | 1 | 2 | 3 | 5 |
+
 ## 7. After the fight
 
 - Defeated groups stay defeated: mark the segment cleared.
