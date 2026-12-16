@@ -35,6 +35,7 @@ const RevealAreas = require("./engine/reveal-areas.js");
 const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
 const LocalAi = require("./engine/local-ai.js");
+const CreatureForms = require("./engine/creature-forms.js"), MapRegions = require("./engine/map-regions.js");
 const CampaignManifest = require("./engine/campaign-manifest.js");
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
@@ -77,6 +78,7 @@ let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); //
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let mapNames = {};
+let CREATURE_FORMS = []; // campaign.json "creatureForms" checked on the disk (engine/creature-forms.js)
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
 // what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
 // One that cannot be read is reported once and treated the same way.
@@ -103,6 +105,7 @@ function bindGame(rec) {
   fs.mkdirSync(MAP_UPLOADS, { recursive: true });
   fs.mkdirSync(MAP_CONFIGS, { recursive: true });
   fs.mkdirSync(BACKUPS, { recursive: true });
+  CREATURE_FORMS = CreatureForms.checked(MANIFEST ? MANIFEST.creatureForms : [], CONTENT, m => console.error(m));
 }
 bindGame(GAME_RECORD);
 
@@ -444,6 +447,7 @@ function catalog() {
   }
   catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}), ...(typeof THEME !== "undefined" && THEME ? { theme: { colors: { ...THEME.colors } } } : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: libraryCatalog() } : {}) }; // (tests run this function on its own, without MANIFEST)
   catTime = Date.now();
+  if (typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length) catCache.forms = CreatureForms.catalogEntries(CREATURE_FORMS); // the DM's alone (catalogFor)
   return catCache;
 }
 
@@ -1116,7 +1120,7 @@ function playerSheets(sight) {
 function catalogFor(c) {
   const cat = catalog();
   if (c && c.dm) return cat;
-  const { doors, library: _dmLibrary, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const { doors, library: _dmLibrary, forms, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
   const maps = rest.maps.filter(m => !hidden.has(m.url));
   const titled = maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
@@ -1745,7 +1749,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(), openKeys = o => Object.fromEntries(Object.entries(o || {}).filter(([url]) => !hidden.has(url)));
   base.grid = openKeys(base.grid); if (base.gridStyle) base.gridStyle = openKeys(base.gridStyle);
-  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t);
+  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, form: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if (!hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
@@ -2812,7 +2816,9 @@ function act(a) {
       if (sh) { t.name = sh.name; t.url = heroUrl(sh); Object.assign(t, freeSquare(t.map, t.x, t.y, state.tokens.filter(o => o.map === t.map))); }
       // a picture the tabletop does not serve itself is never stored: the token gets a lettered one instead
       else if (!t.url) t.url = Pictures.letterUrl(t.name);
-      state.tokens.push(t); break;
+      state.tokens.push(t);
+      if (dm && typeof formMoved === "function") formMoved(t, null); // a creature with forms put down in a region takes its form
+      break;
     }
     case "move": {
       const t = state.tokens.find(t => t.id === a.id);
@@ -2828,7 +2834,8 @@ function act(a) {
           if(sealed){reply={message:sealed};break;}
           const message=dm?null:playerTerrainMessage(t,to,who);
           if(message)reply={message};
-          Object.assign(t,to);
+          const was = { x: t.x, y: t.y }; Object.assign(t,to);
+          if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
         }
       }
       break; // even a refusal broadcasts the unchanged position
@@ -2850,6 +2857,9 @@ function act(a) {
       if ((dm || t.kind === "player") && Array.isArray(a.conds)) t.conds = tokenConds(a.conds);
       break;
     }
+    // creatureForm { id, form?, auto? }: the DM sets a creature's form by hand (form: a form tag) or turns its automatic change
+    // on or off (engine/creature-forms.js)
+    case "creatureForm": { if (!dm) throw dmRequired(); reply = formAction(a); break; }
     case "remove": { // the DM removes any token; a player only a player token, as the player's screen offers
       const gone = state.tokens.filter(t => t.id === a.id);
       if (!dm && gone.some(t => t.kind !== "player")) throw dmRequired();
@@ -4028,6 +4038,41 @@ function moveHero(sh, map) {
     Object.assign(t, { map }, freeSquare(map, Number.isFinite(ht.x) ? ht.x : 0.5, Number.isFinite(ht.y) ? ht.y : 0.5, state.tokens.filter(o => o !== t && o.map === map)));
   }
 }
+// ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
+// campaign.json "creatureForms" names a creature's forms; the DM marks regions with tags on a map in the Map Builder (the map's
+// room setup, "regions", the DM's alone). A token of such a creature that ends a move, or is put down, in a region whose tag
+// names another of its forms changes form on the same token: picture, name and form, nothing else. Its hit points,
+// conditions, effects (kept by token id), concentration and initiative place stay as they are; its initiative entry takes
+// the new name. The DM is told in the log; the players, only when the token is shown and their hero can see it.
+DM_ACTIONS.add("creatureForm");
+function formRegions(map) { try { return resolvedMapConfig(map).configuration?.regions || []; } catch { return []; } }
+function formChanged(t, said) {
+  for (const it of Object.values(state.init || {})) for (const o of it.order || []) if (o.tokenId === t.id) o.name = t.name;
+  chat({ sys: true, secret: true, text: "🔒 " + said.dm });
+  if (!t.hidden) chat({ sys: true, text: said.players }, { parts: [[[t.id]]] });
+}
+function formMoved(t, from) {
+  if (typeof CREATURE_FORMS === "undefined" || !CREATURE_FORMS.length) return; // (tests run act on its own)
+  const regions = formRegions(t.map); if (!regions.length) return;
+  const change = CreatureForms.onMove(t, from, { x: t.x, y: t.y }, regions, CREATURE_FORMS);
+  if (change) return formChanged(t, CreatureForms.apply(t, change, n => crypto.randomInt(1, n + 1)));
+  // regions with different tags overlap where it stopped: no change, and the DM is told
+  if (CreatureForms.identify(t, CREATURE_FORMS) && !(t.form && t.form.auto === false) && MapRegions.overlapAt(regions, { x: t.x, y: t.y }))
+    chat({ sys: true, secret: true, text: `🔒 ${t.name} stands where regions of different elements overlap: its form was not changed.` });
+}
+function formAction(a) {
+  const t = state.tokens.find(t => t.id === a.id); if (!t) throw Error("That token is no longer on the map.");
+  if (Object.keys(a).some(k => !["type", "id", "form", "auto", "role", "who", "connection"].includes(k))) throw Error("creatureForm takes id, form and auto.");
+  const who = typeof CREATURE_FORMS === "undefined" ? null : CreatureForms.identify(t, CREATURE_FORMS); if (!who) throw Error(`${t.name} is not a creature with forms in this campaign.`);
+  if (a.auto !== undefined && typeof a.auto !== "boolean") throw Error("auto is true or false.");
+  if (a.form === undefined && a.auto === undefined) throw Error("Give a form or auto.");
+  let next = null;
+  if (a.form !== undefined) { next = who.creature.forms.find(f => f.tag === a.form); if (!next) throw Error(`${who.creature.creature} has no form "${String(a.form).slice(0, 40)}".`); }
+  if (next && !(who.form && who.form.tag === next.tag)) formChanged(t, CreatureForms.apply(t, { creature: who.creature, from: who.form, to: next, manual: true }, n => crypto.randomInt(1, n + 1)));
+  if (!t.form || t.form.creature !== who.creature.creature) t.form = { creature: who.creature.creature, tag: (next || who.form || who.creature.forms[0]).tag, auto: true };
+  if (a.auto !== undefined) t.form.auto = a.auto;
+  return { message: `${t.name}: ${t.form.auto ? "changes form by region" : "automatic form change is off"}.` };
+}
 // ----- monsters left behind -----
 // A campaign monster's token: placed from the monster list or by an encounter. Never a hero, an NPC, a companion or any token with a sheet.
 function isFoeToken(t) { return !t.sheetId && (t.kind === "monster" || t.kind === "villain"); }
@@ -4153,7 +4198,7 @@ function mapConfigChanged(url,gridBefore,cleared) {
 }
 function mapConfigAction(a) {
   if (!a || typeof a!=="object" || Array.isArray(a) || !validMap(a.url)) throw new Error("Unknown map");
-  const keys = a.type==="save" ? ["type","url","configuration","revision"] : a.type==="toggle" ? ["type","url","enabled"] : ["type","url"];
+  const keys = a.type==="save" ? ["type","url","configuration","revision"] : a.type==="toggle" ? ["type","url","enabled"] : a.type==="regions" ? ["type","url","regions","revision"] : ["type","url"];
   if(Object.keys(a).some(k=>!keys.includes(k))) throw new Error("Unknown map configuration action field");
   const gridBefore=mapGridText(a.url);
   if(a.type==="save") {
@@ -4171,8 +4216,22 @@ function mapConfigAction(a) {
       const terrain=resolvedMapConfig(a.url).configuration?.terrain;
       if(terrain?.length)configuration={...configuration,terrain};
     }
+    // The wall editor does not send the regions (engine/map-regions.js): the saved ones are kept.
+    if(configuration && typeof configuration==="object" && !Object.hasOwn(configuration,"regions")){
+      const regions=resolvedMapConfig(a.url).configuration?.regions;
+      if(regions?.length)configuration={...configuration,regions};
+    }
     writeMapConfiguration(a.url,checkedMapSave(a.url,configuration));
     // Publishing configuration never enables vision.
+  } else if(a.type==="regions") {
+    // the DM's regions for creature forms, drawn in the Map Builder: the whole list, the rest of the setup unchanged
+    if(Object.hasOwn(a,"revision")&&a.revision!==mapConfigRevision(resolvedMapConfig(a.url))){
+      const e=new Error("This room was changed elsewhere. Reopen it before changing its regions.");e.code="ROOM_REVISION_CONFLICT";throw e;
+    }
+    const regions=MapRegions.validate(a.regions), current=resolvedMapConfig(a.url).configuration;
+    const next={...(current||{version:1,map:a.url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]})};
+    if(regions.length) next.regions=regions; else delete next.regions;
+    writeMapConfiguration(a.url,next);
   } else if(a.type==="clear") {
     const file=mapConfigFile(a.url);
     try { fs.unlinkSync(file); } catch(e) { if(e.code!=="ENOENT") throw e; }
@@ -4186,8 +4245,8 @@ function mapConfigAction(a) {
       const defaults=MapConfiguration.resolveConfiguration(a.url,()=>null,()=>name?readMapConfigFile(path.join(CONTENT,"content","map-configs",name)):null).configuration;
       const next={...current};
       if(defaults?.grid) next.grid=defaults.grid; else delete next.grid;
-      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain]);
-      if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length)) {
+      const sameVision=defaults && JSON.stringify([next.vision,next.doorIds,next.lightIds,next.terrain,next.regions])===JSON.stringify([defaults.vision,defaults.doorIds,defaults.lightIds,defaults.terrain,defaults.regions]);
+      if(sameVision || (!defaults && !hasVisionSetup(next) && !next.grid && !next.terrain?.length && !next.regions?.length)) {
         fs.unlinkSync(mapConfigFile(a.url));
         if(!resolvedMapConfig(a.url).configuration) { delete state.visionEnabled[a.url]; save(true); }
       } else writeMapConfiguration(a.url,next);

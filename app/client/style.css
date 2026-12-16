@@ -188,6 +188,15 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 #areaMarks span { background: var(--overlay); padding: 0 .4em; }
 #areaReveal.on, #areaHide.on { background: var(--accent); color: var(--accent-ink); }
 #areaTools { margin-top: 6px; } #areaTools small { display: block; margin: 4px 0; }
+/* regions for creatures with forms (creature-forms.js): Build only, outlines for the DM */
+.tab[data-mode="play"] #formRegionTools { display: none !important; }
+#formRegionTools { margin-top: 6px; } #formRegionTools small { display: block; margin: 4px 0; } #formRegionTools input:not([type=checkbox]) { width: 9em; }
+#formRegionList { margin: 4px 0; padding-left: 1.2em; font-size: 12px; }
+#formRegionMarks { position: absolute; inset: 0; pointer-events: none; }
+#formRegionMarks div { position: absolute; box-sizing: border-box; border: 2px dotted #7fd4ff; color: #7fd4ff; font-size: 12px; line-height: 1.4; overflow: hidden; white-space: nowrap; }
+#formRegionMarks div.draft { border-style: dashed; }
+#formRegionMarks span { background: var(--overlay); padding: 0 .4em; }
+.tc-forms .tc-powers .note-body { max-height: 220px; overflow: auto; font-size: 12px; }
 #rulerOverlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 #rulerOverlay line { stroke: var(--accent); stroke-width: 3px; } #rulerOverlay circle { fill: var(--accent); }
 #rulerLabel { position: absolute; z-index: 4; pointer-events: none; white-space: nowrap; background: var(--overlay); color: var(--ink); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 13px; }

@@ -1677,6 +1677,27 @@
                       "type",
                       "url"
                     ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "regions"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "regions": {
+                        "type": "array",
+                        "description": "The map's whole list of regions for creature forms: { name, tag, x, y, w, h } in fractions of the picture, at most 64. The rest of the room setup is kept."
+                      },
+                      "revision": {}
+                    },
+                    "required": [
+                      "type",
+                      "url",
+                      "regions"
+                    ]
                   }
                 ],
                 "discriminator": {
@@ -4753,6 +4774,9 @@
             "$ref": "#/components/schemas/Action_update"
           },
           {
+            "$ref": "#/components/schemas/Action_creatureForm"
+          },
+          {
             "$ref": "#/components/schemas/Action_remove"
           },
           {
@@ -5017,6 +5041,7 @@
             "playerLight": "#/components/schemas/Action_playerLight",
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
+            "creatureForm": "#/components/schemas/Action_creatureForm",
             "remove": "#/components/schemas/Action_remove",
             "playing": "#/components/schemas/Action_playing",
             "team": "#/components/schemas/Action_team",
@@ -5393,6 +5418,38 @@
         ],
         "x-who": "any (DM: hidden, hit points; size, conds: DM or a player token)",
         "x-dm-only": false
+      },
+      "Action_creatureForm": {
+        "title": "creatureForm",
+        "description": "Sets the form of a creature with forms (campaign.json `creatureForms`) by hand, or turns its automatic change by region on or off. The token keeps its id, hit points, conditions, effects and initiative place; its picture, name and form change.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 unknown token, a token that is no creature with forms, an unknown form or a bad field; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "creatureForm"
+          },
+          "id": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string",
+            "description": "A form tag of the creature, such as fire."
+          },
+          "auto": {
+            "type": "boolean",
+            "description": "false: the token keeps its form when it crosses a region."
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       },
       "Action_remove": {
         "title": "remove",

@@ -61,7 +61,7 @@ Prebuilt and custom campaigns use one layout: the campaign pack the tabletop alr
 
 ### campaign.json
 
-The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields. The manifest loader ignores them, except `extraNotes`, `navigationMaps` and `library`, whose bad entries it leaves out:
+The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields. The manifest loader ignores them, except `extraNotes`, `navigationMaps`, `library` and `creatureForms`, whose bad entries it leaves out:
 
 | Field | Meaning |
 | --- | --- |
@@ -73,6 +73,7 @@ The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with
 | `extraNotes` | Notes kept outside the folders the catalog reads, listed in the DM's reference menu: `[{ "path", "group", "audience" }]`. See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
 | `navigationMaps` | Names of maps drawn without a grid (travel or navigation overviews). See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
 | `library` | The DM's Library: book covers to choose the book the players' roll found, each book's notes and rolls in one panel, and a Found books shelf for the players. See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
+| `creatureForms` | Creatures with several forms (`[{ "creature", "forms": [{ "tag", "name", "token", "powers", "entryRoll" }] }]`) that change form when they cross a region the DM tagged in the Map Builder. See [campaign authoring](campaign-authoring.md#creatures-with-forms). |
 | `createdAt`, `updatedAt` | ISO times written by Create and Save to library. |
 
 ### game.json
