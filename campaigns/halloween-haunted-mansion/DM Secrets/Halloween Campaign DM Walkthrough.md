@@ -362,7 +362,7 @@ Use the portraits, clock, altar, candy bowl and carved portals as recurring poin
 
 Stage Umbraeth on the original entrance map using his card and token, with suggested Large footprint C14–15 R12–13 and nonblocking altar marker C14 R13 after manifestation. Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
 
-**Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Ordinary once-per-day Essence recovery remains a separate pending definition.
+**Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Once-per-day absorbed Essence powers do not refresh at midnight; they refresh at the permitted between-session long rest (see [[Essence Collection and Corruption]]).
 
 #### 9. DM continuity checklist
 
@@ -5776,6 +5776,8 @@ Use the original 28-by-28 entrance hall map; no new arena or artwork. C/R are on
 
 After all groups reconcile, deliver any earned missing clues in order, including the fifth note at the clock. Allow final questions about Alistair, Mara, the contract and former guests without additional checks or trust gates; do not invent Mara's fate. Keep trust private.
 
+The toll and midnight boxes below narrate the same two moments as the boxes in [[00 Start#8b. The Fifth Toll — return with the final Essence]]. Read each moment once, from either note.
+
 > The chandelier stops swaying. Every candle leans toward the altar. The clock tolls. Alistair looks at the vials. “Five. After all these years... five.”
 
 If any committed group remains unresolved, this is foreshadowing only. Complete body recovery, resurrection sacrifices, milestones, candy and eligible rests; close the round once. If fewer than five distinct types remain, resume expeditions only when remaining slots permit. Otherwise select exactly five, record physical bottle ownership/counts, surviving absorbed powers, personal Treats, shared Tricks, living hero levels, trust and Shadeclaw. Record actual current/max HP, spent class and Essence resources; no automatic recharge, extra rest or candy at midnight. Advance directly to midnight if early. DM confirmation is bookkeeping, not a new check. Lock highest active living hero L and H, trust and five types; apply shared Tricks once to boss and each hostile summon, not NPCs.
@@ -5992,6 +5994,8 @@ At dawn surviving heroes wake on the porch of a burnt-out ruin in their costumes
 These are alternate presentations of the established permanent trapped-souls ending. Do not grant a retry, extra expedition, free resurrection or continued player control as monsters. The new guests are a sequel hook only. Preserve prior deaths; no additional mechanical consequences are introduced by the narration.
 
 ### Expanded ending runbook
+
+The boxes in this runbook are longer versions of the short boxes under Outcome decision. For each outcome read one version, not both. Longer version for victory: Liberation, Alistair's fate, Shadeclaw, then Dawn awakening. For a failure: the matching Midnight failure, Dawn failure or Confirmed total party death box, then the Eternal portrait closing scene. Finish with the Final DM record.
 
 #### Outcome order
 

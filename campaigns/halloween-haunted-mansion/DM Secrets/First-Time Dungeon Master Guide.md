@@ -61,7 +61,7 @@ Session one, in order (everything below is in [[00 Start]]):
 4. Read the tour box. He explains the goal: bottle five different Essences, wake the master by midnight, beat him before dawn.
 5. He hands over five empty vials: bottle an Essence with a DC 15 Wisdom save, or absorb it for a power.
 6. Candy: every hero rolls 1d4 (odd = Trick, even = Treat), then 1d20 on the matching table. Write the held result on that hero's candy ledger; it does not activate yet. Use [[Tricks-or-Treats]] for delivery and the secret opening discovery, if triggered.
-7. Ask for the plan: together or split, and who rolls. Then roll the Devil's Die (in the tabletop: Expedition steps 1–3).
+7. Ask for the plan: together or split, and who rolls. Then each group rolls the Devil's Die (d20) for its door, one d4 for the number of monsters and one d6 for the lair's twist (in the tabletop: Expedition steps 1–3).
 8. The die gives the door. Open that lair (the lair whose number matches the die; the door table in [[Monster-List]] lists them) and read its read-aloud box.
 9. Run the chosen lair's actual sequence: describe visible features, let players choose routes and actions, resolve triggered hazards and hostilities, and follow the specific Essence release procedure. Puzzles are not universally mandatory, and releasing an Essence does not permit an early exit.
 10. When every group has resolved, follow the walkthrough's reunion decision card in order: recover bodies, resolve containment and resurrection sacrifices, reconcile distinct bottles, award new highest milestones and clues, offer held candy, resolve eligible rests and advance the clock 30 minutes once.

@@ -86,7 +86,7 @@ Use [[Essence Collection and Corruption]] for collector eligibility, the separat
 
 ### Candy
 
-Use the mandatory opening and optional successful-lair sequences in [[Player's Guide]] and the original tables in [[Tricks-or-Treats]]. Rolls grant held candy, not immediate modifiers. Track held inventory separately from eaten Treats and the shared ledger of crushed Tricks. Treats benefit their eater; Tricks apply once per eligible hostile after scaling in later encounters, including final hostile summons, never the fight already running, excluding friendly NPCs. Follow the authoritative passing and Restoration procedures in [[Tricks-or-Treats]]. Resolve earned opportunities after advancement and before rests. A merged encounter grants one ordinary opportunity per eligible living participant, not per monster or originating group. See [[Candy Adjudication]] for numerical boundaries that still require approval.
+Use the mandatory opening and optional successful-lair sequences in [[Player's Guide]] and the original tables in [[Tricks-or-Treats]]. Rolls grant held candy, not immediate modifiers. Track held inventory separately from eaten Treats and the shared ledger of crushed Tricks. Treats benefit their eater; Tricks apply once per eligible hostile after scaling in later encounters, including final hostile summons, never the fight already running, excluding friendly NPCs. Follow the authoritative passing and Restoration procedures in [[Tricks-or-Treats]]. Resolve earned opportunities after advancement and before rests. A merged encounter grants one ordinary opportunity per eligible living participant, not per monster or originating group. See [[Candy Adjudication]] for the recorded numerical rulings.
 
 ### Hidden opening reward — DM only
 
@@ -204,7 +204,7 @@ The former Outstanding review items remain active here and in [[Campaign Release
 
 | Outstanding item | Disposition |
 |---|---|
-| Final combat timing | Approved: the twelve-round dawn countdown, the final-fight staging squares, and no recovery of spent resources at midnight. The tabletop runs the countdown. The ordinary recovery of once-per-day Essence powers remains a separate decision. See [[Umbraeth Final Encounter]] and [[Campaign Clock and Progression]]. |
+| Final combat timing | Approved: the twelve-round dawn countdown, the final-fight staging squares, and no recovery of spent resources at midnight. The tabletop runs the countdown. Once-per-day absorbed Essence powers refresh at the permitted between-session long rest, not at midnight. See [[Umbraeth Final Encounter]] and [[Campaign Clock and Progression]]. |
 | Candy boundaries | Resolved tabletop interpretations in [[Candy Adjudication]]; preserve original effects and use the recorded numerical boundaries. |
 | Essence powers | Resolved spell access, activation and daily-use recovery in [[Essence Collection and Corruption]]; refresh once-per-day powers at the permitted between-session long rest. |
 | NPC and reunion procedures | Operational references exist in [[NPC Assistance and Trust]] and [[Campaign Clock and Progression]]; validate during play. |

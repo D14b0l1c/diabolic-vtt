@@ -284,7 +284,7 @@ Use the portraits, clock, altar, candy bowl and carved portals as recurring poin
 
 Stage Umbraeth on the original entrance map using his card and token, with suggested Large footprint C14–15 R12–13 and nonblocking altar marker C14 R13 after manifestation. Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
 
-**Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Ordinary once-per-day Essence recovery remains a separate pending definition.
+**Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Once-per-day absorbed Essence powers do not refresh at midnight; they refresh at the permitted between-session long rest (see [[Essence Collection and Corruption]]).
 
 ### 9. DM continuity checklist
 
