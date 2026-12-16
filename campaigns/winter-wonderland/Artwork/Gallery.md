@@ -479,3 +479,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Outer Route - Starlit Reindeer Barn to Archives - Battle Map
 ![[Outer Route - Starlit Reindeer Barn to Archives - Battle Map.png|400]]
+
+### Inner Star Route - Archives to House of the Hearth - Battle Map
+![[Inner Star Route - Archives to House of the Hearth - Battle Map.png|400]]

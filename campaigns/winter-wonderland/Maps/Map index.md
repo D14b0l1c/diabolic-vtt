@@ -43,6 +43,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Outer route, House of the Hearth to Grand Workshop, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Outer Route - House of the Hearth to Grand Workshop - Battle Map.png\|200]] |
 | Outer route, Grand Workshop to Starlit Reindeer Barn, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Outer Route - Grand Workshop to Starlit Reindeer Barn - Battle Map.png\|200]] |
 | Outer route, Starlit Reindeer Barn to Archives, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Outer Route - Starlit Reindeer Barn to Archives - Battle Map.png\|200]] |
+| Inner star route, Archives to House of the Hearth, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - Archives to House of the Hearth - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
@@ -57,7 +58,7 @@ Listed in the order of making.
 | Outer route: House of the Hearth to Grand Workshop | Art made 2026-12-15 (36 × 24); setup pending |
 | Outer route: Grand Workshop to Starlit Reindeer Barn | Art made 2026-12-15 (36 × 24); setup pending |
 | Outer route: Starlit Reindeer Barn to Archives (closes the circle) | Art made 2026-12-15 (36 × 24); setup pending |
-| Inner star route: Archives to House of the Hearth | To make |
+| Inner star route: Archives to House of the Hearth | Art made 2026-12-15 (36 × 24); setup pending |
 | Inner star route: Archives to Grand Workshop | To make |
 | Inner star route: Hall of Silent Bells to Grand Workshop | To make |
 | Inner star route: Hall of Silent Bells to Starlit Reindeer Barn | To make |
