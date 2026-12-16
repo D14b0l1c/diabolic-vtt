@@ -446,3 +446,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### House of the Hearth - Battle Map
 ![[House of the Hearth - Battle Map.png|400]]
+
+### Grand Workshop - Battle Map
+![[Grand Workshop - Battle Map.png|400]]

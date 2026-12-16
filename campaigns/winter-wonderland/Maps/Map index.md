@@ -32,6 +32,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Celestial Vault (Archives of Eternal Winter), battle map | 24 × 24 (no padding) | Made 2026-12-15: ![[Celestial Vault - Battle Map.png\|200]] |
 | Hall of Silent Bells, battle map | 26 × 26 (no padding) | Made 2026-12-15: ![[Hall of Silent Bells - Battle Map.png\|200]] |
 | House of the Hearth, battle map | 24 × 24 (no padding) | Made 2026-12-15: ![[House of the Hearth - Battle Map.png\|200]] |
+| Grand Workshop, battle map | 24 × 24 (no padding) | Made 2026-12-15: ![[Grand Workshop - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
