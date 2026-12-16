@@ -15,14 +15,14 @@ Each table below has one row per event: its area, its name, its source note, whe
 |---|---|---|---|---|---|---|
 | Sanctum of the First Star | 14 | 14 | 1 | 1 | 0 | 9 |
 | Winter Wonderland Village | 12 | 12 | 5 | 5 | 1 | 12 |
-| Archives of Eternal Winter | 16 | 0 | 0 | 0 | 0 | 0 |
+| Archives of Eternal Winter | 16 | 16 | 12 | 41 | 3 | 15 |
 | Hall of Silent Bells | 16 | 0 | 0 | 0 | 0 | 0 |
 | House of the Hearth | 16 | 0 | 0 | 0 | 0 | 0 |
 | Grand Workshop | 16 | 0 | 0 | 0 | 0 | 0 |
 | Starlit Reindeer Barn | 16 | 0 | 0 | 0 | 0 | 0 |
 | Crown of Eternal Frost | 12 | 0 | 0 | 0 | 0 | 0 |
 | Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 26 | 6 | 6 | 1 | 21 |
+| Total | 128 | 42 | 18 | 47 | 4 | 36 |
 
 ## Sanctum of the First Star
 
@@ -64,9 +64,31 @@ Source note: [[Winter Wonderland Village - Area Events]].
 | Winter Wonderland Village | The Circle Remembers | [[Winter Wonderland Village - Area Events]] | Yes | Fires only after the binding restoration's last stage. When it may fire, or fire again, is judged by the DM |
 | Winter Wonderland Village | A Wonderland Remembered | [[Winter Wonderland Village - Area Events]] | Yes | Described from the recorded guardian, environment and leystone states; epilogue choices per hero. When it may fire, or fire again, is judged by the DM |
 
+## Archives of Eternal Winter
+
+Source note: [[Archives of Eternal Winter - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| Archives of Eternal Winter | The Forgotten Knowledge | [[Archives of Eternal Winter - Area Events]] | Yes |  |
+| Archives of Eternal Winter | The Guiding Lanterns | [[Archives of Eternal Winter - Area Events]] | Yes | The four lanterns' orientation and the unused advantage |
+| Archives of Eternal Winter | The Celestial Directory | [[Archives of Eternal Winter - Area Events]] | Yes | The five rotating symbols and the catalog reference counter |
+| Archives of Eternal Winter | The Chronicle of the Five Guardians | [[Archives of Eternal Winter - Area Events]] | Yes | The five matches and the puzzle's solved state |
+| Archives of Eternal Winter | The Convergence of Five Currents | [[Archives of Eternal Winter - Area Events]] | Yes | The five movable inscriptions and the puzzle's solved state |
+| Archives of Eternal Winter | The Five Keepers of the Natural Order | [[Archives of Eternal Winter - Area Events]] | Yes | The exhibits' matches and the countermeasure the party chose |
+| Archives of Eternal Winter | The Testament of the Five Virtues | [[Archives of Eternal Winter - Area Events]] | Yes | The five relationships and the virtue explanation |
+| Archives of Eternal Winter | The Scholar's Refuge | [[Archives of Eternal Winter - Area Events]] | Yes | Eldrivar's recorded location, copies made, the finite component stock, the first Reconstruction reward. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Archives of Eternal Winter | The Library of Whispers | [[Archives of Eternal Winter - Area Events]] | Yes | The d6 table is rolled with the room's dice; each manuscript's ward state; the Living Manuscript's save number rises with level. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Archives of Eternal Winter | The Guardians of Forgotten Knowledge | [[Archives of Eternal Winter - Area Events]] | Yes | One encounter record per guarded room; the room notes give each fight's warning signs and countermeasures. The read-aloud is in the linked note, not in this file. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. When it may fire, or fire again, is judged by the DM |
+| Archives of Eternal Winter | The Search for Ancient Knowledge | [[Archives of Eternal Winter - Area Events]] | Yes | The d20 and d10 discovery roll and the book it finds (the library picker shows the book); references and discoveries. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Archives of Eternal Winter | Beyond the Forbidden Seal | [[Archives of Eternal Winter - Area Events]] | Yes | The entrance ward, the five book wards and the puzzle's solved state. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Archives of Eternal Winter | The Seal of Elemental Harmony | [[Archives of Eternal Winter - Area Events]] | Yes | The five symbols' order; the DM opens the vault door |
+| Archives of Eternal Winter | Astravex, the Hope Eater | [[Archives of Eternal Winter - Area Events]] | Yes | The five braziers' states, his hit point loss per purification, phases, signature uses and legendary actions; the Star of Hope's four charges. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Archives of Eternal Winter | Restore the Celestial Current | [[Archives of Eternal Winter - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Its checks are asked with a typed check request (they are not in a room's check list). Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Archives of Eternal Winter | The Light Endures | [[Archives of Eternal Winter - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
+
 ## Still to add
 
-- Archives of Eternal Winter: 16 events, in the runtime data with name, trigger and read-aloud only
 - Hall of Silent Bells: 16 events, not in the runtime data yet
 - House of the Hearth: 16 events, not in the runtime data yet
 - Grand Workshop: 16 events, not in the runtime data yet

@@ -663,118 +663,1336 @@
       "id": "archives-of-eternal-winter",
       "title": "Archives of Eternal Winter",
       "source": "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md",
+      "summary": "Area 03, the Spirit district (Hope / Despair): guardian Astravex, the Star of Hope, the Celestial Leystone; Chapters III–IV, with research and restoration through Chapter VIII. Shared rules and register: Area Events Index. These events organize the established Library design (the nine Library rooms, Library Master Floor Plan, Library Discovery Roll, Research Mechanics); they never add competing encounters, puzzles or research rules, and the room notes stay authoritative. The sixteen events are not a sequence: the Library is freely explorable with a guaranteed path, and a party may research deeply or go almost straight to the Vault with Eldrivar's or the inscriptions' instructions.",
+      "places": {
+        "columns": [
+          "Room",
+          "Events"
+        ],
+        "rows": [
+          [
+            "Entrance Courtyard",
+            "The Forgotten Knowledge, The Guiding Lanterns, The Guardians of Forgotten Knowledge"
+          ],
+          [
+            "Grand Reception",
+            "The Celestial Directory, The Library of Whispers, The Search for Ancient Knowledge"
+          ],
+          [
+            "Hall of Chronicles",
+            "The Chronicle of the Five Guardians, The Library of Whispers, The Guardians of Forgotten Knowledge, The Search for Ancient Knowledge"
+          ],
+          [
+            "Arcane Athenaeum",
+            "The Convergence of Five Currents, The Library of Whispers, The Guardians of Forgotten Knowledge, The Search for Ancient Knowledge"
+          ],
+          [
+            "Bestiary Chambers",
+            "The Five Keepers of the Natural Order, The Library of Whispers, The Guardians of Forgotten Knowledge, The Search for Ancient Knowledge"
+          ],
+          [
+            "Hall of Sacred Relics",
+            "The Testament of the Five Virtues, The Library of Whispers, The Guardians of Forgotten Knowledge, The Search for Ancient Knowledge"
+          ],
+          [
+            "Eldrivar's Study",
+            "The Scholar's Refuge, The Search for Ancient Knowledge"
+          ],
+          [
+            "Restricted Archives",
+            "The Library of Whispers, The Guardians of Forgotten Knowledge, The Search for Ancient Knowledge, Beyond the Forbidden Seal"
+          ],
+          [
+            "Celestial Vault",
+            "The Seal of Elemental Harmony, Astravex, the Hope Eater"
+          ],
+          [
+            "Foundation and aftermath",
+            "Restore the Celestial Current, The Light Endures"
+          ]
+        ]
+      },
       "events": [
         {
           "id": "the-forgotten-knowledge",
           "title": "The Forgotten Knowledge",
           "context": "Arrival · Entrance Courtyard · Chapters III–VIII · Once",
+          "type": "Arrival",
+          "where": "Entrance Courtyard",
+          "chapters": "III–VIII",
+          "frequency": "Once",
           "trigger": "The heroes first approach the Archives.",
-          "readAloud": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
+          "readAloud": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\"",
+          "play": "Introduce the courtyard, memorials, fountain, guiding lanterns and public entrance; no check to enter the Grand Reception by its ordinary doors.",
+          "record": "The Spirit district is introduced.",
+          "limits": "No manuscript discovery, automatic combat, mandatory puzzle or knowledge prerequisite; the Wandering Guide is The Guardians of Forgotten Knowledge.",
+          "tabletop": "Reveal Entrance Courtyard and the entrance to Grand Reception."
         },
         {
           "id": "the-guiding-lanterns",
           "title": "The Guiding Lanterns",
           "context": "Environmental puzzle · Entrance Courtyard · Once · Optional",
+          "type": "Environmental puzzle",
+          "where": "Entrance Courtyard",
+          "frequency": "Once",
+          "required": false,
           "trigger": "A hero examines the four flickering courtyard lanterns.",
-          "readAloud": "The lanterns alternate between warm gold and an unnatural violet glow. Their engraved housings look made to turn toward something."
+          "readAloud": "The lanterns alternate between warm gold and an unnatural violet glow. Their engraved housings look made to turn toward something.",
+          "play": "The established puzzle (Entrance Courtyard): turn all four toward the main entrance. Hints: DC 10 Intelligence (Investigation) or DC 12 Intelligence (Arcana or Religion); correct reasoning needs no check. One action per lantern in combat.",
+          "checks": [
+            {
+              "label": "Guiding Lanterns: historical engravings",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint: a hero examines the engravings on the four flickering lanterns",
+              "success": "Each lantern should be turned so its light points at the main doors",
+              "failure": "No hint; the players may still work it out with no check, and failing never blocks entry",
+              "fixedAbility": true,
+              "room": "02 Entrance Courtyard"
+            },
+            {
+              "label": "Guiding Lanterns: celestial inscriptions",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero reads the celestial inscriptions on the lanterns",
+              "success": "Each lantern should be turned so its light points at the main doors",
+              "failure": "No hint; the players may still work it out with no check, and failing never blocks entry",
+              "fixedAbility": true,
+              "room": "02 Entrance Courtyard"
+            }
+          ],
+          "reward": "Advantage on the party's first later check about the entrance or its guiding enchantments.",
+          "record": "The guiding lanterns puzzle is solved and whether the advantage is used.",
+          "limits": "No leystone, manuscript or combat effect; solved before hostility, use the courtyard's peaceful-passage option.",
+          "tabletop": "Four lanterns with saved orientation and light.",
+          "byHand": [
+            "The four lanterns' orientation and the unused advantage"
+          ],
+          "notes": [
+            "Locations/Library/Entrance Courtyard.md"
+          ]
         },
         {
           "id": "the-celestial-directory",
           "title": "The Celestial Directory",
           "context": "Orientation and optional puzzle · Grand Reception · Once",
+          "type": "Orientation and optional puzzle",
+          "where": "Grand Reception",
+          "frequency": "Once",
           "trigger": "The heroes examine the Grand Reception's central directory.",
-          "readAloud": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star."
+          "readAloud": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star.",
+          "play": "The basic directory of all thirty manuscripts is free. The optional puzzle (Grand Reception) uses the order Spirit, Air, Fire, Earth, Water; DC 12 Intelligence (Arcana, History or Religion) gives a hint. Wrong orders do nothing and never lock the directory.",
+          "checks": [
+            {
+              "label": "Celestial Directory: hint",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "History",
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero studies the five rotating symbols or the engraving around the mosaic",
+              "success": "The order follows the engraving: purpose (Spirit) first, then breath (Air), flame (Fire), form (Earth) and waters (Water)",
+              "failure": "No hint; wrong orders do nothing and never lock the directory, and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "03 Grand Reception"
+            }
+          ],
+          "reward": "One catalog reference toward the three-reference targeted search, and the elemental order clue.",
+          "record": "The Celestial Directory is discovered, the Directory puzzle is solved, reference awarded.",
+          "limits": "No original manuscript is recovered here; seeing a title is not Stage I; not needed for the public collections.",
+          "tabletop": "Directory, collection navigation, five rotating symbols.",
+          "byHand": [
+            "The five rotating symbols and the catalog reference counter"
+          ],
+          "notes": [
+            "Locations/Library/Grand Reception.md"
+          ]
         },
         {
           "id": "the-chronicle-of-the-five-guardians",
           "title": "The Chronicle of the Five Guardians",
           "context": "Historical exploration · Hall of Chronicles · Once · Optional",
+          "type": "Historical exploration",
+          "where": "Hall of Chronicles",
+          "frequency": "Once",
+          "required": false,
           "trigger": "The party studies the Hall of Chronicles mosaic.",
-          "readAloud": "Five ancient figures stand around a celestial settlement. Their names have faded, but their emblems still show beneath centuries of frost."
+          "readAloud": "Five ancient figures stand around a celestial settlement. Their names have faded, but their emblems still show beneath centuries of frost.",
+          "play": "The established puzzle (Hall of Chronicles): match each guardian to element, original title and duty (Spirit, Astravex, the Light of Eternity; Air, Vaeloria, the Eternal Melody; Fire, Ignarok, the Keeper of the Hearth; Earth, Gildrath, the Guardian of Abundance; Water, Crysalith, the Heart of Winter). Hints: DC 10 History, DC 12 Religion or DC 15 Arcana (Intelligence); correct reasoning needs no check; wrong placements are harmless.",
+          "checks": [
+            {
+              "label": "Chronicle puzzle: a guardian's title",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint: a hero studies the plaques by the mosaic",
+              "success": "One guardian's historical title and the element it belongs to",
+              "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "04 Hall of Chronicles"
+            },
+            {
+              "label": "Chronicle puzzle: a guardian's virtue",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero studies the mosaic's emblems",
+              "success": "The virtue one guardian served, which points to its element",
+              "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "04 Hall of Chronicles"
+            },
+            {
+              "label": "Chronicle puzzle: an elemental position",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero studies the mosaic's five empty places",
+              "success": "Which element one of the five places belongs to",
+              "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "04 Hall of Chronicles"
+            }
+          ],
+          "reward": "The annotated reference to The Architects of the Sacred Star (or its architectural clarification if already recovered) and the guardians' history.",
+          "record": "The Chronicle puzzle is solved.",
+          "limits": "No manuscript, purification or Vault access; the Broken Celestial Oath encounter is The Guardians of Forgotten Knowledge.",
+          "tabletop": "Five matches and a saved completion state.",
+          "byHand": [
+            "The five matches and the puzzle's solved state"
+          ],
+          "notes": [
+            "Locations/Library/Hall of Chronicles.md",
+            "Library/Ancient lore/The Architects of the Sacred Star.md"
+          ]
         },
         {
           "id": "the-convergence-of-five-currents",
           "title": "The Convergence of Five Currents",
           "context": "Elemental research puzzle · Arcane Athenaeum · Once · Optional",
+          "type": "Elemental research puzzle",
+          "where": "Arcane Athenaeum",
+          "frequency": "Once",
+          "required": false,
           "trigger": "The heroes study the Arcane Athenaeum's convergence apparatus.",
-          "readAloud": "Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly."
+          "readAloud": "Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly.",
+          "play": "Match each element to its function (Arcane Athenaeum): Spirit gives identity and purpose, Air carries intention, Fire provides energy, Earth gives form and stability, Water guides transformation and passage. Hints: DC 10 Religion, DC 12 Arcana, DC 14 Investigation or DC 15 Arcana; manuscript research can also supply answers. One action per inscription in combat; wrong arrangements are harmless.",
+          "checks": [
+            {
+              "label": "Convergence puzzle: a spiritual role",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint: a hero studies one inscription",
+              "success": "One element's spiritual role, which gives its function",
+              "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "05 Arcane Athenaeum"
+            },
+            {
+              "label": "Convergence puzzle: one relationship",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero studies how two inscriptions connect",
+              "success": "One correct match of element and function",
+              "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "05 Arcane Athenaeum"
+            },
+            {
+              "label": "Convergence puzzle: a wrong connection",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 14,
+              "trigger": "Optional hint: a hero inspects the misrouted channels",
+              "success": "Spots one inscription that is wrongly connected",
+              "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "05 Arcane Athenaeum"
+            },
+            {
+              "label": "Convergence puzzle: all five",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero studies the whole mechanism",
+              "success": "How all five elements relate: the order of the full arrangement, without placing the inscriptions",
+              "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "05 Arcane Athenaeum"
+            }
+          ],
+          "reward": "An annotated elemental resonance reference, one catalog reference, and the knowledge that matching elemental vessels can reveal hidden magical connections.",
+          "record": "The Convergence puzzle is solved.",
+          "limits": "Doesn't weaken the Wraith, open the Crown or replace uniting the five relics.",
+          "tabletop": "Five movable inscriptions and a saved state.",
+          "byHand": [
+            "The five movable inscriptions and the puzzle's solved state"
+          ],
+          "notes": [
+            "Locations/Library/Arcane Athenaeum.md"
+          ]
         },
         {
           "id": "the-five-keepers-of-the-natural-order",
           "title": "The Five Keepers of the Natural Order",
           "context": "Bestiary research · Bestiary Chambers · Once · Optional",
+          "type": "Bestiary research",
+          "where": "Bestiary Chambers",
+          "frequency": "Once",
+          "required": false,
           "trigger": "The heroes examine the Bestiary Chambers' classification table and guardian exhibits.",
-          "readAloud": "Illustrations of creatures from the five elemental realms surround a celestial classification table. Each display keeps clues to how its magic may be understood and opposed."
+          "readAloud": "Illustrations of creatures from the five elemental realms surround a celestial classification table. Each display keeps clues to how its magic may be understood and opposed.",
+          "play": "The established classification puzzle (Bestiary Chambers): match creatures to habitat, original duty, threat and countermeasure. Hints: DC 10 Nature; DC 12 History or Investigation; DC 15 Arcana or Insight. Reading the matching bestiary gives its answer with no check.",
+          "checks": [
+            {
+              "label": "Bestiary puzzle: a habitat",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Nature"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint: a hero studies one figure",
+              "success": "That creature's habitat, which points to its collection",
+              "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "06 Bestiary Chambers"
+            },
+            {
+              "label": "Bestiary puzzle: an original duty",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero studies one figure's record",
+              "success": "That creature's original duty",
+              "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "06 Bestiary Chambers"
+            },
+            {
+              "label": "Bestiary puzzle: the right collection",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero compares one figure with the plaques",
+              "success": "The right collection for that one figure",
+              "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "06 Bestiary Chambers"
+            },
+            {
+              "label": "Bestiary puzzle: a magical threat",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero studies one figure's magic",
+              "success": "That creature's magical threat",
+              "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "06 Bestiary Chambers"
+            },
+            {
+              "label": "Bestiary puzzle: a cooperative answer",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero thinks through how allies could respond",
+              "success": "A useful cooperative response for one element",
+              "failure": "No hint; wrong answers do nothing and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "06 Bestiary Chambers"
+            }
+          ],
+          "reward": "One catalog reference, the consolidated guardian index, and one unknown countermeasure of the party's choice from the collection.",
+          "record": "The Bestiary puzzle is solved and the countermeasure.",
+          "limits": "No automatic success against a monster, combat bonus, proficiency or advancement; element doesn't decide creature type, resistance or immunity.",
+          "tabletop": "Exhibits and a countermeasure ledger.",
+          "byHand": [
+            "The exhibits' matches and the countermeasure the party chose"
+          ],
+          "notes": [
+            "Locations/Library/Bestiary Chambers.md"
+          ]
         },
         {
           "id": "the-testament-of-the-five-virtues",
           "title": "The Testament of the Five Virtues",
           "context": "Virtue and relic research · Hall of Sacred Relics · Once · Optional",
+          "type": "Virtue and relic research",
+          "where": "Hall of Sacred Relics",
+          "frequency": "Once",
+          "required": false,
           "trigger": "The party examines the Hall of Sacred Relics' lectern and five exhibits.",
-          "readAloud": "Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic."
+          "readAloud": "Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic.",
+          "play": "Match each element to its virtue and relic (Spirit, Hope, Star of Hope; Air, Joy, Bell of Joy; Fire, Warmth, Lantern of Warmth; Earth, Generosity, Gift of Generosity; Water, Love, Heart of Love) and describe one real expression of that virtue (Hall of Sacred Relics). Hints: DC 10 History, DC 12 Religion, DC 13 Insight or DC 15 Arcana; in combat, one relationship per action beside the lectern.",
+          "checks": [
+            {
+              "label": "Testament puzzle: a relic's purpose",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint: a hero studies one replica",
+              "success": "What that relic was made for",
+              "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "07 Hall of Sacred Relics"
+            },
+            {
+              "label": "Testament puzzle: virtue to relic",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero studies the inscriptions",
+              "success": "Which virtue belongs to one relic",
+              "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "07 Hall of Sacred Relics"
+            },
+            {
+              "label": "Testament puzzle: a meaningful expression",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 13,
+              "trigger": "Optional hint: a hero reflects on one virtue",
+              "success": "One meaningful way to live that virtue",
+              "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "07 Hall of Sacred Relics"
+            },
+            {
+              "label": "Testament puzzle: the elemental link",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero studies the mosaic's five places",
+              "success": "Which element one relic belongs to",
+              "failure": "No hint; wrong arrangements stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "07 Hall of Sacred Relics"
+            }
+          ],
+          "reward": "One catalog reference, the relics' shared history, and confirmation that the five authentic relics must one day be united at the Sanctum.",
+          "record": "The Sacred Testament puzzle is solved.",
+          "limits": "Explaining a virtue solves the puzzle but completes no personal mastery; replicas have no relic powers; no sacrifice, alignment test or permanent cost.",
+          "tabletop": "Five relationships and a virtue explanation.",
+          "byHand": [
+            "The five relationships and the virtue explanation"
+          ],
+          "notes": [
+            "Locations/Library/Hall of Sacred Relics.md"
+          ]
         },
         {
           "id": "the-scholars-refuge",
           "title": "The Scholar's Refuge",
           "context": "NPC help, recovery and supplies · Eldrivar's Study · Repeatable",
+          "type": "NPC help, recovery and supplies",
+          "where": "Eldrivar's Study",
+          "frequency": "Repeatable",
           "trigger": "The party reaches Eldrivar's Study by an accessible route.",
-          "readAloud": "Golden lanterns light neatly kept journals, translations and celestial diagrams. A gentle fire warms the room. Here, at last, the whispers of the Archives fall silent."
+          "readAloud": "Golden lanterns light neatly kept journals, translations and celestial diagrams. A gentle fire warms the room. Here, at last, the whispers of the Archives fall silent.",
+          "play": "The Study's established procedures (Eldrivar's Study): instruction, research, authenticated copying (30 minutes per accessible manuscript with ordinary supplies) and the optional Scholar's Reconstruction. Resting follows Rest, Death and Defeat.",
+          "checks": [
+            {
+              "label": "Reconstruction: relevant history",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint: a hero looks for the record that fits an observation",
+              "success": "Which historical record is relevant",
+              "failure": "No hint; a supported explanation still needs no roll",
+              "fixedAbility": true,
+              "room": "08 Eldrivar's Study"
+            },
+            {
+              "label": "Reconstruction: link an observation",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero links something seen to a source",
+              "success": "One observation and the source it belongs with",
+              "failure": "No hint; a supported explanation still needs no roll",
+              "fixedAbility": true,
+              "room": "08 Eldrivar's Study"
+            },
+            {
+              "label": "Reconstruction: supported or not",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 13,
+              "trigger": "Optional hint: a hero weighs a proposed link",
+              "success": "Whether the proposed link is reasonable or unsupported",
+              "failure": "No hint; a supported explanation still needs no roll",
+              "fixedAbility": true,
+              "room": "08 Eldrivar's Study"
+            },
+            {
+              "label": "Reconstruction: a magical relationship",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero studies an observed magical effect",
+              "success": "The magical relationship behind one observation",
+              "failure": "No hint; a supported explanation still needs no roll",
+              "fixedAbility": true,
+              "room": "08 Eldrivar's Study"
+            },
+            {
+              "label": "Reconstruction: sacred purpose",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero considers a relic or sacred vessel",
+              "success": "How sacred purpose bears on one observation",
+              "failure": "No hint; a supported explanation still needs no roll",
+              "fixedAbility": true,
+              "room": "08 Eldrivar's Study"
+            }
+          ],
+          "reward": "Earned manuscript progress, authenticated copies, interpretations, the finite spell component stock of Magic System - Rules Reference, and the single catalog reference for the first successful Reconstruction.",
+          "record": "Manuscript stages, copies, component stock, the first Reconstruction reward is given.",
+          "limits": "Eldrivar is here only when his recorded location says so (otherwise his services are at the Sanctum); no collectible original manuscript, secret palace entrance or standing encounter; study is not rest, and an unsafe approach can compromise the room.",
+          "tabletop": "Safe-base eligibility, NPC location, study services, finite stock.",
+          "byHand": [
+            "Eldrivar's recorded location, copies made, the finite component stock, the first Reconstruction reward",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Locations/Library/Eldrivar's Study.md",
+            "Mechanics/Rest, Death and Defeat.md",
+            "Mechanics/Magic System - Rules Reference.md"
+          ]
         },
         {
           "id": "the-library-of-whispers",
           "title": "The Library of Whispers",
           "context": "Supernatural disturbance · Accessible collections · Conditional",
+          "type": "Supernatural disturbance",
+          "where": "Accessible collections",
+          "frequency": "Conditional",
           "trigger": "A hero disturbs an actively enchanted manuscript before its ward is safely released.",
-          "readAloud": "The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes."
+          "readAloud": "The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.",
+          "play": "Roll 1d6 on the table in Research Mechanics: 1 Whispers of Despair (DC 12 Wisdom save or frightened for 1 minute, repeating the save at the end of each turn); 2 Forgotten Memory (shared result, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"); 3 Living Manuscript (Dexterity save, DC 10 + scaled proficiency bonus, 1d4 force at levels 1–4, 2d4 at 5–10, 3d4 at 11–16, 4d4 at 17–20, none on a success); 4 Ancient Revelation (shared result, no roll: the ward reveals one practical clue about a relic or location the party already knows; if none fits, it reveals that Eldrivar can teach a safe ward release); 5 Spiritual Disturbance (one Hollow Spirit within 15 feet of the book); 6 Blessing of the First Star (advantage on that hero's next research check).",
+          "checks": [
+            {
+              "label": "Library of Whispers: Whispers of Despair",
+              "kind": "save",
+              "ability": "wis",
+              "skills": [],
+              "dc": 12,
+              "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+              "success": "The whispers fade; no effect",
+              "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success",
+              "room": "03 Grand Reception"
+            },
+            {
+              "label": "Library of Whispers: Living Manuscript",
+              "kind": "save",
+              "ability": "dex",
+              "skills": [],
+              "dc": 12,
+              "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+              "success": "No damage; the book stays readable",
+              "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable",
+              "room": "03 Grand Reception"
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Hollow Spirit",
+              "note": "Monsters/Hollow Spirit.md"
+            }
+          ],
+          "record": "The manuscript's ward state, the resolved disturbance, any surviving creature or unused advantage.",
+          "limits": "Never roll after every search or study block; a resolved disturbance doesn't recur through rereading, copying, sharing or resting; memories and revelations keep to chapter limits and never give away the twist.",
+          "tabletop": "The d6 table, per-manuscript ward state, conditional creature.",
+          "byHand": [
+            "The d6 table is rolled with the room's dice; each manuscript's ward state; the Living Manuscript's save number rises with level",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Research Mechanics.md"
+          ]
         },
         {
           "id": "the-guardians-of-forgotten-knowledge",
           "title": "The Guardians of Forgotten Knowledge",
           "context": "Regular encounters · Entrance Courtyard, Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics, Restricted Archives · Conditional",
-          "trigger": "The heroes meet a guarded room's established hostility conditions."
+          "type": "Regular encounters",
+          "where": "Entrance Courtyard, Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics, Restricted Archives",
+          "frequency": "Conditional",
+          "trigger": "The heroes meet a guarded room's established hostility conditions.",
+          "readAloudFrom": "The room's own manifestations and warning signs.",
+          "play": "Run that room's approved encounter; this event creates none of its own. H = Hollow Spirit, S = Fallen Star Sentinel, W = Wraith of Despair.\nFull individual hit points, the locked encounter scale and the approved abilities. Hall of Chronicles's optional Forgotten Manuscript stays a separate one-Wraith encounter, not a reinforcement; Grand Reception and Eldrivar's Study have none.",
+          "tables": [
+            {
+              "with": "play",
+              "columns": [
+                "Room",
+                "Encounter",
+                "3 heroes",
+                "4 heroes",
+                "5 heroes"
+              ],
+              "rows": [
+                [
+                  "Entrance Courtyard",
+                  "The Wandering Guide",
+                  "1 H",
+                  "1 H",
+                  "2 H"
+                ],
+                [
+                  "Hall of Chronicles",
+                  "The Broken Celestial Oath",
+                  "1 S, 1 H",
+                  "1 S, 1 H",
+                  "1 S, 2 H"
+                ],
+                [
+                  "Arcane Athenaeum",
+                  "The Stolen Restoration",
+                  "1 W, 1 H",
+                  "1 W, 1 H",
+                  "1 W, 2 H"
+                ],
+                [
+                  "Bestiary Chambers",
+                  "The Keeper of the Lost Records",
+                  "1 S, 1 H",
+                  "1 S, 1 H",
+                  "2 S, 1 H"
+                ],
+                [
+                  "Hall of Sacred Relics",
+                  "Guardians of the Sacred Testament",
+                  "1 S, 1 W, 1 H",
+                  "2 S, 1 W",
+                  "2 S, 1 W, 1 H"
+                ],
+                [
+                  "Restricted Archives",
+                  "Guardians of Forbidden Knowledge",
+                  "1 S, 2 W",
+                  "2 S, 1 W",
+                  "2 S, 2 W"
+                ]
+              ]
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Wandering Guide",
+              "room": "Entrance Courtyard",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Broken Celestial Oath",
+              "room": "Hall of Chronicles",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Stolen Restoration",
+              "room": "Arcane Athenaeum",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Keeper of the Lost Records",
+              "room": "Bestiary Chambers",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Guardians of the Sacred Testament",
+              "room": "Hall of Sacred Relics",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Guardians of Forbidden Knowledge",
+              "room": "Restricted Archives",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 2
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Fallen Star Sentinel",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Wraith of Despair",
+                    "count": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Hollow Spirit",
+              "note": "Monsters/Hollow Spirit.md"
+            },
+            {
+              "name": "Fallen Star Sentinel",
+              "note": "Monsters/Fallen Star Sentinel.md"
+            },
+            {
+              "name": "Wraith of Despair",
+              "note": "Monsters/Wraith of Despair.md"
+            }
+          ],
+          "reward": "Ordinary encounter credit and the access the room's resolution allows.",
+          "record": "One encounter record per activated room.",
+          "limits": "No random reinforcements, reduced hit points, respawns, automatic hostility from research or need to kill every creature; keep telegraphs, countermeasures and retreat routes.",
+          "tabletop": "Reference the room encounters; never a second creature population.",
+          "byHand": [
+            "One encounter record per guarded room; the room notes give each fight's warning signs and countermeasures",
+            "The read-aloud is in the linked note, not in this file",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
         },
         {
           "id": "the-search-for-ancient-knowledge",
           "title": "The Search for Ancient Knowledge",
           "context": "Exploration and manuscript discovery · Library-wide · Repeatable",
+          "type": "Exploration and manuscript discovery",
+          "where": "Library-wide",
+          "frequency": "Repeatable",
           "trigger": "A hero searches an accessible collection, catalog or supporting source.",
-          "readAloud": "Rows of manuscripts, catalog references and annotated shelf marks offer fragments of what the Archives preserve."
+          "readAloud": "Rows of manuscripts, catalog references and annotated shelf marks offer fragments of what the Archives preserve.",
+          "play": "The Library Discovery Roll: each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers (the d10's 0 counts as 0 unless the d20 shows 20, then 10). In the current room: recover it. In another accessible room: record the reference, then a targeted 30-minute recovery. Behind an unresolved ward or obstacle: located, not reachable. Duplicate: an extra readable copy where useful, or a catalog reference. Three references: a targeted 30-minute search for one accessible undiscovered manuscript. The thirteen guaranteed recoveries stay: Hall of Chronicles Before the First Christmas, The Testament of the Five Virtues, The Architects of the Sacred Star; Arcane Athenaeum The Codex of the Five Realms, The Laws of Elemental Harmony, The Ashen Covenant, The Book of Shattered Bonds; Bestiary Chambers Spirits Beyond the Veil; Hall of Sacred Relics all five relic manuscripts.",
+          "record": "Original locations, discoveries, copies and references.",
+          "limits": "Discovery is not comprehension or mastery; originals never respawn; reading and study keep their own times; ordinary searches don't trigger The Library of Whispers.",
+          "tabletop": "The d20 + d10 lookup, reference counter and discovery records.",
+          "byHand": [
+            "The d20 and d10 discovery roll and the book it finds (the library picker shows the book); references and discoveries",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Library/Library Discovery Roll.md"
+          ]
         },
         {
           "id": "beyond-the-forbidden-seal",
           "title": "Beyond the Forbidden Seal",
           "context": "Restricted exploration · Restricted Archives · Conditional · Optional",
+          "type": "Restricted exploration",
+          "where": "Restricted Archives",
+          "frequency": "Conditional",
+          "required": false,
           "trigger": "The heroes find the Restricted Archives and study its entrance.",
-          "readAloud": "Ancient protective inscriptions surround a sealed doorway. Beyond it lie records of magic once thought too dangerous to leave unguarded."
+          "readAloud": "Ancient protective inscriptions surround a sealed doorway. Beyond it lie records of magic once thought too dangerous to leave unguarded.",
+          "play": "The established entrance (Restricted Archives): 10 minutes outside combat and DC 15 Intelligence (Arcana, Religion or Investigation); failure leaves it closed with no damage or lockout; Eldrivar's 30-minute instruction guarantees it. Inside, each warded manuscript takes its own 10-minute DC 12 release or Eldrivar's guaranteed 10-minute lesson; disturbing an unreleased ward is The Library of Whispers. The optional Five Principles of Forbidden Knowledge puzzle uses its room definition.",
+          "checks": [
+            {
+              "label": "Entrance ward: open the Restricted Archives",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Religion",
+                "Investigation"
+              ],
+              "dc": 15,
+              "trigger": "10 minutes outside combat at the two inscription panels. Not needed after Eldrivar's 30-minute entrance lesson: then the doors open with no check",
+              "success": "The ward opens and stays open: unlock and open the doors",
+              "failure": "The doors stay shut. No lockout, damage, curse or fight; the party may try again or ask Eldrivar",
+              "fixedAbility": true,
+              "room": "09 Restricted Archives"
+            },
+            {
+              "label": "Manuscript ward: safe release",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Religion",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "10 minutes outside combat at one warded display. Not needed after Eldrivar's 10-minute lesson on that book",
+              "success": "That book's ward is stabilized for the whole party",
+              "failure": "One Library of Whispers event: roll its d6. Once resolved the ward is inert and the book can be read",
+              "fixedAbility": true,
+              "room": "09 Restricted Archives"
+            },
+            {
+              "label": "Entrance ward and manuscript wards",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 14,
+              "trigger": "A hero studies the wards",
+              "success": "The entrance ward and each manuscript's ward are separate protections",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "09 Restricted Archives"
+            },
+            {
+              "label": "Five Principles: an example's purpose",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint: a hero studies one inscription",
+              "success": "What one historical example was meant to solve",
+              "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "09 Restricted Archives"
+            },
+            {
+              "label": "Five Principles: restoration or defense",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint: a hero compares two inscriptions",
+              "success": "The difference between emotional restoration and psychic defense",
+              "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "09 Restricted Archives"
+            },
+            {
+              "label": "Five Principles: a sustaining connection",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 14,
+              "trigger": "Optional hint: a hero studies one problem closely",
+              "success": "Spots the sustaining connection in one problem",
+              "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "09 Restricted Archives"
+            },
+            {
+              "label": "Five Principles: anchoring or severance",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint: a hero compares two inscriptions",
+              "success": "The difference between dimensional anchoring and severance",
+              "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "09 Restricted Archives"
+            },
+            {
+              "label": "Five Principles: several disciplines",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 18,
+              "trigger": "Optional hint: a hero studies the whole lectern",
+              "success": "How several disciplines tackle one complex problem",
+              "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+              "fixedAbility": true,
+              "room": "09 Restricted Archives"
+            }
+          ],
+          "reward": "Access to located restricted manuscripts and, for the puzzle, one catalog reference, the scholarly explanation and one research clue.",
+          "record": "The Restricted Archives entrance is open, each ward, discoveries, the forbidden principles puzzle is solved.",
+          "limits": "No restricted manuscript is required; opening the door doesn't resolve the guardians, release book wards or open the Vault; reading safely accessed forbidden knowledge causes no corruption or alignment change.",
+          "tabletop": "Entrance ward, five book wards, the puzzle and the guarded-room encounter.",
+          "byHand": [
+            "The entrance ward, the five book wards and the puzzle's solved state",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Locations/Library/Restricted Archives.md"
+          ]
         },
         {
           "id": "the-seal-of-elemental-harmony",
           "title": "The Seal of Elemental Harmony",
           "context": "Guardian approach · Celestial Vault · Once · Required",
+          "type": "Guardian approach",
+          "where": "Celestial Vault",
+          "frequency": "Once",
+          "required": true,
           "trigger": "The heroes reach the Celestial Vault entrance.",
-          "readAloud": "Five ancient symbols surround the sealed entrance. Above them a celestial inscription remains untouched by the corruption: \"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters.\""
+          "readAloud": "Five ancient symbols surround the sealed entrance. Above them a celestial inscription remains untouched by the corruption: \"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters.\"",
+          "play": "Rotate the five symbols from their starting order (Fire, Water, Spirit, Air, Earth) into Spirit, Air, Fire, Earth, Water (Celestial Vault). Hints: DC 10 Religion, DC 12 Arcana or Nature, DC 15 History; Eldrivar can give the guaranteed explanation. The correct order opens it with no check.",
+          "checks": [
+            {
+              "label": "Seal of Elemental Harmony: Spirit first",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint, before the door: a hero studies the inscription",
+              "success": "Spirit, the soul, comes first",
+              "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+              "fixedAbility": true,
+              "room": "10 Celestial Vault"
+            },
+            {
+              "label": "Seal of Elemental Harmony: Air and Fire",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the door: a hero studies the symbols",
+              "success": "Air follows Spirit and Fire follows Air: the breath feeds the flame",
+              "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+              "fixedAbility": true,
+              "room": "10 Celestial Vault"
+            },
+            {
+              "label": "Seal of Elemental Harmony: Fire, Earth, Water",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Nature"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the door: a hero studies the symbols",
+              "success": "Fire, then Earth, then Water: the flame shapes the earth and the earth guides the waters",
+              "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+              "fixedAbility": true,
+              "room": "10 Celestial Vault"
+            },
+            {
+              "label": "Seal of Elemental Harmony: the whole sequence",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint, before the door: a hero recalls the old rites",
+              "success": "The whole order: Spirit, Air, Fire, Earth, Water. A hint, not an opening: the symbols must still be turned",
+              "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+              "fixedAbility": true,
+              "room": "10 Celestial Vault"
+            }
+          ],
+          "record": "The Celestial Seal is open; it stays open.",
+          "limits": "Wrong orders cause no damage, cost, creatures or resets elsewhere.",
+          "tabletop": "Five rotating symbols and an unlocked-door state.",
+          "byHand": [
+            "The five symbols' order; the DM opens the vault door"
+          ],
+          "notes": [
+            "Locations/Library/Celestial Vault.md"
+          ]
         },
         {
           "id": "astravex-the-hope-eater",
           "title": "Astravex, the Hope Eater",
           "context": "Guardian encounter and relic recovery · Celestial Vault · Once · Required",
+          "type": "Guardian encounter and relic recovery",
+          "where": "Celestial Vault",
+          "frequency": "Once",
+          "required": true,
           "trigger": "The heroes enter and meet Astravex's established initiative conditions.",
-          "readAloud": "Five corrupted celestial flames surround a towering figure in ancient armor. Violet light spills from its fractured star emblem. Beyond it, a sacred pedestal holds the last surviving light of Hope."
+          "readAloud": "Five corrupted celestial flames surround a towering figure in ancient armor. Violet light spills from its fractured star emblem. Beyond it, a sacred pedestal holds the last surviving light of Hope.",
+          "play": "The approved Astravex, the Hope Eater stat block and Celestial Vault procedure, keeping the locked scale, phases, signature limits and legendary action rules. Any hero may purify an adjacent brazier with an action and DC 12 Intelligence (Arcana or Religion) or Wisdom (Insight); a failure prepares it for a guaranteed second action. The Stage III advantage from Spirits Beyond the Veil or The Testament of the First Star applies to a hero's first purification check, once per encounter. Brazier effects: Spirit disables Devour Hope, ends its fear, removes psychic resistance and remaining Legendary Resistance; Air ends and disables Extinguish the Light; Fire removes the fixed radiant strike damage and cancels and disables Celestial Collapse; Earth ends and disables Chains of Despair and lowers AC by 1; Water ends and disables Shattered Resolve and Echoes of Failure. Each purification also applies its established hit point loss and adjustments. Five purifications resolve him by restoration; 0 hit points resolves the combat route; combined resolution follows the existing rules.",
+          "checks": [
+            {
+              "label": "Purify a brazier (Arcana or Religion)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of a brazier uses an action. Advantage on a hero's first purification check of the encounter if they finished Stage III of Spirits Beyond the Veil or The Testament of the First Star",
+              "success": "The flame turns gold: apply that brazier's effect at once, and Astravex loses one tenth of his starting maximum HP, rounded up",
+              "failure": "One failed attempt is recorded, with no damage or penalty. The next completed purification action on that brazier, by any hero, succeeds with no roll",
+              "fixedAbility": true,
+              "room": "10 Celestial Vault"
+            },
+            {
+              "label": "Purify a brazier (Insight)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Insight",
+              "success": "The flame turns gold: apply that brazier's effect at once, and Astravex loses one tenth of his starting maximum HP, rounded up",
+              "failure": "One failed attempt is recorded, with no damage or penalty. The next completed purification action on that brazier, by any hero, succeeds with no roll",
+              "fixedAbility": true,
+              "room": "10 Celestial Vault"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "Astravex, the Hope Eater",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Astravex, the Hope Eater",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Astravex, the Hope Eater",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Astravex, the Hope Eater",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Astravex, the Hope Eater",
+              "note": "Monsters/Astravex, the Hope Eater.md"
+            }
+          ],
+          "reward": "After any valid victory, the Star of Hope by an ordinary object interaction, with four charges and Discovered status.",
+          "record": "Encounter state, purified braziers, resolution route, relic recovery.",
+          "limits": "No lethal requirement, manuscript gate, automatic mastery or leystone stabilization; retreat keeps progress; the Star stays protected until he is resolved.",
+          "tabletop": "The guardian encounter, five braziers, a relic recovery control.",
+          "byHand": [
+            "The five braziers' states, his hit point loss per purification, phases, signature uses and legendary actions; the Star of Hope's four charges",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Astravex, the Hope Eater.md",
+            "Library/Bestiaries/Spirits Beyond the Veil.md",
+            "Library/Relic manuscripts/The Testament of the First Star.md",
+            "Relics/Star of Hope.md"
+          ]
         },
         {
           "id": "restore-the-celestial-current",
           "title": "Restore the Celestial Current",
           "context": "Foundation restoration · Celestial Leystone · Chapters III–VIII · Conditional · Optional",
+          "type": "Foundation restoration",
+          "where": "Celestial Leystone",
+          "chapters": "III–VIII",
+          "frequency": "Conditional",
+          "required": false,
           "trigger": "The heroes find the Celestial Leystone's control assembly beneath the Archives.",
-          "readAloud": "Violet energy moves unevenly through ancient celestial inscriptions. Beneath the corruption, a golden star pattern is still partly visible."
+          "readAloud": "Violet energy moves unevenly through ancient celestial inscriptions. Beneath the corruption, a golden star pattern is still partly visible.",
+          "play": "Leyline Restoration, the Celestial Leystone: diagnose (10 minutes, no check) at any time; after Astravex is resolved, attempt (10 minutes, DC 12 Intelligence (Arcana, Investigation or Religion)), then the guaranteed 10-minute correction on a failure, or the 20-minute check-free route.",
+          "checks": [
+            {
+              "label": "Celestial Leystone: Restore the Celestial Current",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation",
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "After Astravex is resolved: a 10-minute attempt at the Celestial Leystone's control assembly (the 10-minute diagnosis needs no check)",
+              "success": "The Celestial Leystone is Stabilized: its designated hazards end, the road markers turn golden and the party gains the Blessing of Hope",
+              "failure": "A guaranteed 10-minute correction stabilizes it; the 20-minute check-free route also works"
+            }
+          ],
+          "reward": "A Stabilized Celestial Leystone, removal of its designated hazards, golden road markers, the Blessing of Hope, and the Spirit contribution to Stage III of the Restoration.",
+          "record": "Celestial Leystone state, the tracker, blessing assignment and use.",
+          "limits": "Investigation before the guardian, stabilization only after; the Vault braziers are not the leystone; no Star recharge, research advantage or release of the binding.",
+          "tabletop": "The foundation interaction, four-state record, blessing acquisition. Control assembly placement waits for the battle map.",
+          "byHand": [
+            "The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet",
+            "Its checks are asked with a typed check request (they are not in a room's check list)",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Leyline Restoration.md"
+          ]
         },
         {
           "id": "the-light-endures",
           "title": "The Light Endures",
           "context": "District aftermath · Chapters III–VIII · State transition",
+          "type": "District aftermath",
+          "chapters": "III–VIII",
+          "frequency": "State transition",
           "trigger": "The Star of Hope is recovered after Astravex is resolved.",
-          "readAloud": "The oppressive violet light draws back from the Celestial Vault, and the ancient inscriptions regain some of their old brilliance. For the first time, the silence of the Archives feels less like despair and more like remembrance."
+          "readAloud": "The oppressive violet light draws back from the Celestial Vault, and the ancient inscriptions regain some of their old brilliance. For the first time, the silence of the Archives feels less like despair and more like remembrance.",
+          "play": "Update the district's guardian and relic state and describe the outcome by the real resolution route and the objectives done: a restored Astravex returns to his old protective duty; a defeated one's corrupted influence ends. The heroes may return to earlier collections, research, visit Eldrivar or choose another district.",
+          "reward": "District progress, the relic and any newly secured areas.",
+          "record": "Spirit district resolution, relic recovery, guardian outcome, and the separate environment and leystone states.",
+          "limits": "No level outside the advancement schedule, no return of unresolved regular encounters, and no need to find all thirty manuscripts, solve every puzzle or stabilize the foundation before leaving.",
+          "tabletop": "District state change, room availability, the shared relic ledger.",
+          "byHand": [
+            "District state: guardian outcome, relic ledger, environment and leystone kept separately",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
         }
+      ],
+      "notes": [
+        "Locations/Area Events Index.md",
+        "Locations/Library/Library Master Floor Plan.md",
+        "Library/Library Discovery Roll.md",
+        "Mechanics/Research Mechanics.md"
       ]
     }
   ]
