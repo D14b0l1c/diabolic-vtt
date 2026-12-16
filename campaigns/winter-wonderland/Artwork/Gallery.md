@@ -476,3 +476,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Outer Route - Grand Workshop to Starlit Reindeer Barn - Battle Map
 ![[Outer Route - Grand Workshop to Starlit Reindeer Barn - Battle Map.png|400]]
+
+### Outer Route - Starlit Reindeer Barn to Archives - Battle Map
+![[Outer Route - Starlit Reindeer Barn to Archives - Battle Map.png|400]]
