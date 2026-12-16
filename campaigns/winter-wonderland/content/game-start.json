@@ -1757,6 +1757,62 @@
       "shown": false,
       "title": "The Glacial Leystone",
       "note": "Kept for the DM. Restore the Waters of Compassion (optional). The control assembly lies beneath the Barn and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Crysalith is resolved: a 10-minute attempt, Arcana, Investigation or Medicine 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Glacial Leystone: its designated freezing and corrupted-water hazards end, golden markers show, the party gains the Blessing of Love and the Water contribution to Stage III. It is separate from her controls and from the reindeer rescue; no relic charge, healing spell or heat is spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.15278,
+      "y": 0.22917,
+      "shown": true,
+      "title": "Beneath the Sacred Star",
+      "note": "The passage descends beneath Winter Wonderland's foundations. Festive ornament gives way to ancient stone and silver inscriptions. The deeper you go, the older the stonework becomes, until the familiar magic of Christmas is replaced by something far older."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.04167,
+      "y": 0.1875,
+      "shown": true,
+      "title": "Return to the Sanctum",
+      "note": "The stair climbs back to the Sanctum of the First Star. The way stays open: tell the DM when you want to go back up."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.95833,
+      "y": 0.60417,
+      "shown": true,
+      "title": "The arch at the end of the passage",
+      "note": "The passage ends at an open arch between two ancient posts. No door stands in it. Cold air moves from beyond, and the stone past the arch is older still. Tell the DM when you step through."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.06944,
+      "y": 0.22917,
+      "shown": false,
+      "title": "The way down: before the party is here",
+      "note": "Kept for the DM. This passage does not exist for the party until Resonance Beneath the Star is complete at the Sanctum (Sanctum of the First Star area events): the five relics' resonance reveals it. Keep the party on the Sanctum map until then; afterwards the way is open for good and needs no check, charge or ritual.\n\nMove the party here with the map list; heroes arrive at the foot of the stair (columns 5-6, rows 5-6). The tabletop's stairs and arches do not lead to other maps: every change of map is made with the map list.\n\nNo door object stands at the west stair or the east arch. Nothing in the campaign closes either end."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.31944,
+      "y": 0.1875,
+      "shown": false,
+      "title": "Beneath the Sacred Star: for the DM",
+      "note": "Kept for the DM. Required, once (Crown of Eternal Frost area events). It plays the first time the party comes down: show the read-aloud pinned at the foot of the stair, then let the heroes walk the passage. No navigation check, no charge and no ritual. Introduce the palace's underground approach as they near the east arch.\n\nThe party is still inside the binding: no leystone, planar travel or Rite of Five Realms here. Eldrivar and Solstice stay at the Sanctum.\n\nNothing waits in the passage, now or later: no creature, hidden token, trap, ambush, secret door or encounter roll, and Corrupted Elves never enter. The silver rings on the two landings and the inscriptions along the walls are decoration and story only: there is nothing to solve and no check anywhere in the passage.\n\nRecord that the Crown is entered. The event does not repeat on later crossings."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.34722,
+      "y": 0.22917,
+      "shown": false,
+      "title": "Light, rest and retreat",
+      "note": "Kept for the DM. Light: the passage is dark. The four lanterns at the corners of the west corridor and the two on the first landing each give bright light for 15 feet and dim light for 15 more. East and south of the first landing there is no light but what the heroes carry. The rings and inscriptions shed none.\n\nGround: all of it is ordinary, the stair included. The frost is decoration: no difficult ground, slipping, cold damage or save.\n\nRest: the passage is a way through, not a resting place. Short and long rests are taken at the Sanctum, under the normal recovery rules; going back resets nothing in the Crown.\n\nRetreat: both ends are always open in both directions. West: the Sanctum of the First Star. East: the entrance courtyard of the Crown of Eternal Frost. A party arriving from the Crown is placed by the east arch (columns 34-35, rows 15-16)."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.93056,
+      "y": 0.64583,
+      "shown": false,
+      "title": "The return with the ashes",
+      "note": "Kept for the DM. The party comes back this way after the Mother of Winter is resolved, carrying the ashes and all five relics (Crown of Eternal Frost area events, The Ashes of the First Winter). Place them by this arch (columns 34-35, rows 15-16) and let them walk west to the stair.\n\nNothing changes in the passage on the return, with or without the ashes: no creature, no check, no event. Chapter V ends when the party reaches the Sanctum, not at her defeat. Then continue with Ashes of the First Winter at the Sanctum."
     }
   ]
 }

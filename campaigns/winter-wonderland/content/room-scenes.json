@@ -659,6 +659,22 @@
           0.9375
         ]
       }
+    },
+    "15 Underground Passage": {
+      "player": "The passage descends beneath Winter Wonderland's foundations. Festive ornament gives way to ancient stone and silver inscriptions. The deeper you go, the older the stonework becomes, until the familiar magic of Christmas is replaced by something far older. Tell the DM how you go down.",
+      "dm": "The concealed way from the Sanctum of the First Star to the Crown of Eternal Frost, opened by the five relics' resonance. Do not move the party here before Resonance Beneath the Star is complete. Heroes arrive at the foot of the west stair (columns 5-6, rows 5-6) and play Beneath the Sacred Star once, from the Crown of Eternal Frost area events: the read-aloud is pinned for the players at the foot of the stair. The passage is one walkable floor 4 squares wide with two ringed landings: west stair, north-west landing, a leg south, a run east, the south-east landing and the east corridor to an open arch. No door stands at either end and nothing ever closes them. The room is dark; six lanterns on the west corridor and the first landing give bright light for 15 feet and dim light for 15 more, and the rest of the way needs the heroes' own light or darkvision. The silver rings and inscriptions are decoration and give no light. No creature, trap, secret door, hazard, difficult ground or check: the passage is crossed by walking, with no navigation check, charge or ritual. Corrupted Elves never enter. Eldrivar and Solstice stay at the Sanctum. It is a way through, not a place to rest: short and long rests are taken at the Sanctum. Both ends work in both directions for good: the west stair returns to the Sanctum and the east arch leads to the Crown's entrance courtyard, each by the map list. A party coming back from the Crown is placed by the east arch (columns 34-35, rows 15-16). Record that the Crown is entered.",
+      "arrival": {
+        "x": [
+          0.125,
+          0.15278,
+          0.18056,
+          0.20833
+        ],
+        "y": [
+          0.22917,
+          0.1875
+        ]
+      }
     }
   }
 }
