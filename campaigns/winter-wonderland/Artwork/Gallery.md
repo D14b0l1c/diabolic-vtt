@@ -470,3 +470,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Outer Route - Hall of Silent Bells to House of the Hearth - Battle Map
 ![[Outer Route - Hall of Silent Bells to House of the Hearth - Battle Map.png|400]]
+
+### Outer Route - House of the Hearth to Grand Workshop - Battle Map
+![[Outer Route - House of the Hearth to Grand Workshop - Battle Map.png|400]]
