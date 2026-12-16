@@ -1383,6 +1383,393 @@
         "failure": "No harm; the 20-minute route with no check still stabilizes it",
         "fixedAbility": true
       }
+    ],
+    "14 Starlit Reindeer Barn": [
+      {
+        "label": "Rescue the Starlit Reindeer: Clear the Shelter (Athletics)",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "Before the doors: 5 minutes removing the fallen gear and opening a safe path. A deliberate 10 minutes needs no check",
+        "success": "The shelter is cleared",
+        "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rescue the Starlit Reindeer: Clear the Shelter (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes, for a hero who relies on Investigation",
+        "success": "The shelter is cleared",
+        "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rescue the Starlit Reindeer: Restore the Basin (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Before the doors: 5 minutes reopening the local healing channel. A deliberate 10 minutes needs no check",
+        "success": "The basin is restored",
+        "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rescue the Starlit Reindeer: Restore the Basin (Medicine)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes, for a hero who relies on Medicine",
+        "success": "The basin is restored",
+        "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rescue the Starlit Reindeer: Reassure the Reindeer",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Animal Handling",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "Before the doors: 5 minutes calming the reindeer and guiding them into shelter. A deliberate 10 minutes needs no check",
+        "success": "The reindeer are reassured",
+        "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Restorative Wellspring (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Restorative Wellspring uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+        "success": "The Restorative Wellspring is restored: her cold immunity becomes resistance, Heartfrost Scepter loses its cold damage, Winter's Tear is disabled and Shattered Heart Confluence is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Restorative Wellspring (Medicine)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Medicine",
+        "success": "The Restorative Wellspring is restored: her cold immunity becomes resistance, Heartfrost Scepter loses its cold damage, Winter's Tear is disabled and Shattered Heart Confluence is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Circulation Channels (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Circulation Channels console uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+        "success": "The Circulation Channels are restored: her AC drops by 1, pending and active Frozen Paths and their slowing end, and Frozen Paths and Flowing Passage are disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Circulation Channels (Survival)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Survival",
+        "success": "The Circulation Channels are restored: her AC drops by 1, pending and active Frozen Paths and their slowing end, and Frozen Paths and Flowing Passage are disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Sanctuary of Care",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the care station uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+        "success": "The Sanctuary of Care is restored: her psychic resistance is removed, Burden of Solitude ends and is disabled and Crystalline Shelter is disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Covenant of Fellowship (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Covenant of Fellowship uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+        "success": "The Covenant of Fellowship is restored: she loses charm immunity and remaining Legendary Resistance, Sever the Fellowship ends and is disabled and Covenant of Abandonment is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Covenant of Fellowship (Persuasion)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Persuasion"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Persuasion",
+        "success": "The Covenant of Fellowship is restored: she loses charm immunity and remaining Legendary Resistance, Sever the Fellowship ends and is disabled and Covenant of Abandonment is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "She is the Heart of Winter",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the sanctuary, the covenant or the guardian",
+        "success": "She is the Heart of Winter",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Her celestial protective duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the sanctuary's symbols",
+        "success": "Her celestial protective duties",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The old restorative basins",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "A hero examines a basin",
+        "success": "The old restorative basins",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Her corrupted fellowship enchantments",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the crimson cracks in the ice",
+        "success": "Her corrupted fellowship enchantments",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Interrupting an eruption at a basin",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero examines a basin's control post",
+        "success": "Interrupting an eruption at a basin",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Isolation as distorted protection",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 15,
+        "trigger": "A hero listens to what she says",
+        "success": "Isolation as distorted protection",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Restorative currents versus destructive cold",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the channels in the floor",
+        "success": "Restorative currents versus destructive cold",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The Covenant of Living Waters",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the covenant carved by the entrance",
+        "success": "The Covenant of Living Waters",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Its five restoration objectives",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the stations and the consoles together",
+        "success": "Its five restoration objectives",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The original link between Love and preservation",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the whole sanctuary",
+        "success": "The original link between Love and preservation",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Outer Barn: The Bonds That Carried Christmas (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes with the harnesses, caretaker records, illustrations or sleigh gear",
+        "success": "The old travel preparations",
+        "failure": "The basics are free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Barn: The Bonds That Carried Christmas (care)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Animal Handling",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes",
+        "success": "The focus on care and protective companionship",
+        "failure": "The basics are free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Barn: The Frozen Living Current",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "5 minutes in an area touched by the unstable Glacial Leystone",
+        "success": "The broken healing circulation is identified",
+        "failure": "The blockage is still seen",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Barn: The Frozen Living Current (Medicine)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes, for a hero who relies on Medicine",
+        "success": "The broken healing circulation is identified",
+        "failure": "The blockage is still seen",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Barn: The Caretakers of Nivareth (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes with the caretaker inscriptions and healing-water diagrams",
+        "success": "The old maintenance methods: the principle of Clear the Ice",
+        "failure": "5 more minutes following the diagrams guarantees them",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Barn: The Caretakers of Nivareth (Medicine)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes, for a hero who relies on Medicine",
+        "success": "The old maintenance methods: the principle of Clear the Ice",
+        "failure": "5 more minutes following the diagrams guarantees them",
+        "fixedAbility": true
+      },
+      {
+        "label": "Glacial Leystone: Restore the Waters of Compassion",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "After Crysalith is resolved: a 10-minute attempt at the control assembly beneath the Barn",
+        "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Glacial Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Glacial Leystone: Restore the Waters of Compassion (Medicine)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "The same attempt, for a hero who relies on Medicine",
+        "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Glacial Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      }
     ]
   }
 }

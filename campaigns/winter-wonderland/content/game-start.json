@@ -443,6 +443,110 @@
       "shown": false,
       "title": "The Foundation Leystone",
       "note": "Kept for the DM. Restore the Foundation of Abundance (optional). The control assembly lies beneath the Workshop and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Gildrath is resolved: a 10-minute attempt, Arcana, Investigation or Athletics 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Foundation Leystone: its designated machinery and structural hazards end, golden markers show, the party gains the Blessing of Generosity and the Earth contribution to Stage III. His controls are not the leystone; no personal resources or Gift charges are spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.569444,
+      "y": 0.979167,
+      "shown": false,
+      "title": "Rescue the Starlit Reindeer: the procedure",
+      "note": "Kept for the DM. Required, once (Starlit Reindeer Barn area events). The party meets the endangered reindeer in the failing care rooms on the sanctuary approach, before it is on this map: frightened reindeer huddle in a half-blocked shelter, their basin frozen solid, the protective inscriptions flickering crimson; a caretaker panel shows how the old protections can be restored.\n\nThree objectives, any order, 5 minutes each out of combat:\nClear the Shelter: Athletics or Investigation 12.\nRestore the Basin: Arcana or Medicine 12.\nReassure the Reindeer: Animal Handling or Insight 12.\nA failed check is fixed by 5 more minutes following the instructions; or a hero takes a deliberate 10-minute approach with no check. 15 minutes if all succeed, up to 30 by the guaranteed routes. A failure never hurts a reindeer, costs resources or fails the rescue. The checks are under Room-specific checks.\n\nWhen all three are done: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 22-25, rows 24 and 23). The doors stay open for good, through the fight and on every later visit: the entrance never resets and Crysalith cannot seal it or the archway.\n\nThe party also gains Starlit Companionship, one party-wide use in the Crysalith encounter only, with no reset on retreat: a conscious hero's bonus action gives self or a visible willing ally within 30 feet advantage on its next saving throw against one of her signature powers, until the end of that target's next turn or until used. It is spent when activated, even if no save comes.\n\nThe rescue restores none of her five objectives, does not lower her hit points and is not the Glacial Leystone. Record the shelter, the basin, the reindeer, the rescue and the use of Starlit Companionship."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.736111,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Barn: before the sanctuary",
+      "note": "Kept for the DM. This map is the Sanctum of the Living Waters with the stable wing beside it. The rest of the Barn is played before the party is on this map, by narration and dice (Starlit Reindeer Barn area events): keep the party on the village map until Rescue the Starlit Reindeer is done.\n\nThe Forgotten Starlit Grounds: on the first approach; no check to see the care systems are failing. Record that the Water district is introduced.\nThe Bonds That Carried Christmas (once): 5 minutes; History 10, Animal Handling or Insight 12.\nThe Frozen Living Current: 5 minutes; Arcana, Investigation or Medicine 12; a failure still shows the blockage.\nThe Caretakers of Nivareth (once): 5 minutes; Investigation 10 or Medicine 12; 5 more minutes following the diagrams gives it anyway. It teaches the principle of Clear the Ice.\nThe Heart of Winter (once): a 30-minute research block; her protective duty and how corruption made companionship look like weakness. No character must share personal experiences.\nChronicles of the Sacred Heart: guaranteed access to The Chronicles of the Sacred Heart; the supply station holds two 100 gp portions of diamond dust, no more.\nNo One Left Behind (once): 5 minutes clearing an ordinary blockage and preparing shelter; no check. Separate from the rescue.\nStand Beside Your Companions: the Water counters are explained with no check.\n\nThe checks are under Room-specific checks. No automatic cold damage, exhaustion or slipping anywhere. Only the rescue is needed to reach the sanctuary."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.791667,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Barn: optional fights",
+      "note": "Kept for the DM. Optional fights in the outer Barn. They are never fought on this map, never chained and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Disturbed Spring (once, a restorative spring): 1 Frostbound Nymph for three or four heroes, 2 for five.\nThe Frozen Watch: pick one composition; they are candidates, not nine required fights. For three, four, then five heroes:\nThe Frozen Basin: 1 Elemental; 1; 2.\nThe Forgotten Protector: 1 Revenant; 1; 2.\nThe Fractured Fellowship: 2 Nymphs; 2; 3.\nThe Waters of Distrust: 1 Nymph, 1 Elemental; the same; 2 Nymphs, 1 Elemental.\nThe Broken Promise: 1 Nymph, 1 Revenant; the same; 2 Nymphs, 1 Revenant.\nThe Silent Reservoir: 1 Elemental, 1 Revenant; 2 Elementals; 2 Elementals, 1 Nymph.\nThe Unforgiven: 2 Revenants; 2; 2 Revenants, 1 Nymph.\nThe Frozen Watch: 1 Elemental, 1 Revenant; the same; 2 Revenants, 1 Elemental.\nCombined, high threat, optional: 1 of each; 1 of each; 2 Nymphs, 1 Elemental, 1 Revenant.\n\nLevel 1 cards: Frostbound Nymph AC 11, HP 13. Frozen Heart Elemental AC 12, HP 19. Ice Revenant AC 13, HP 17. Above level 1: Nymph 9 + 4 per level, Elemental 14 + 5, Revenant 12 + 5, locked at initiative.\n\nCounters, all with no check: Mend the Bond (the paired companion's action within 30 feet); Avoid the Gathering Cold (stay out of the 10-foot radius); Clear the Ice (an action within 5 feet of or inside a Frozen Basin); Demonstrate Solidarity (a different ally's action within 5 feet of the marked hero).\n\nWinning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.895833,
+      "shown": true,
+      "title": "The Sanctum of the Living Waters",
+      "note": "The frozen sanctuary opens before you. Old basins ring a central chamber, their water held under layers of unnatural ice, and pale blue currents move weakly through channels cut in the floor. At the center stands a towering figure in crystalline robes and silver armor, a crown of frozen water on her head. In her chest a fractured crimson heart pulses beneath the ice. Behind her, in a protected alcove, rests a separate crystalline vessel.\n\nShe watches you approach together. \"You still believe they will remain beside you.\" Her frost scepter rises. \"How unfortunate.\""
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.180556,
+      "y": 0.520833,
+      "shown": true,
+      "title": "The Starlit Reindeer",
+      "note": "Through the archway lies the timber stable. The rescued reindeer rest in their stalls and in the hay pen, calmer now that their shelter is cleared and their basin runs again. A sleigh waits under a rack of harnesses. The reindeer watch the archway to the frozen sanctuary and keep well away from it."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.236111,
+      "y": 0.4375,
+      "shown": false,
+      "title": "The stable wing",
+      "note": "Kept for the DM. The stable wing (columns 1-10) is where the rescued reindeer shelter. It is reached from the sanctuary through the open archway in the dividing wall, rows 12-13; the archway has no door and is never closed. The stable has no outside door: the south doors of the sanctuary are the only way in and out of this map.\n\nThe seven stalls along the west wall (columns 1-3, rows 2-15) and the hay pen (columns 5-9, rows 2-8) are the reindeer's: their partitions, gates and fence block movement, not sight, and give half cover, and heroes do not enter them. No stall gate or pen gate is a door on the map. The sleigh (columns 3-6, rows 18-20) and the bench (columns 2-4, rows 22-23) block movement, not sight. The harness rack does not block.\n\nThere are no reindeer tokens: describe the reindeer. They are not combatants, take no turns, are never targets or objectives in Crysalith's fight and give no actions; heroes may tend them from the squares beside a stall or the pen. They give no mount, companion or way through the village binding.\n\nCrysalith never enters the stable wing and never leaves the sanctuary. Heroes may withdraw here, but that does not end initiative, restore anything or reset her encounter; her powers keep their ranges and still need sight through the archway. Only leaving by the south doors is a retreat from the map."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Crysalith, the Heartless",
+      "note": "Kept for the DM. The guardian encounter (Crysalith, the Heartless). She is Large and stands in the middle of the confluence platform, columns 23-24, rows 12-13, in plain view on entering. No token is placed at the start of a game: place hers from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures and no reindeer in the fight by default.\n\nLevel 1: AC 13; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock her stat line from her level table at initiative, from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the subsystem states. At initiative show the players Every Promise Ends. If the rescue was completed, the party has its one Starlit Companionship (the DM's pinned note by the doors).\n\nThree equal ways to win: she reaches 0 HP; all five objectives are restored, and she stops at once whatever her HP; or a mix of both. No hero has to declare a relationship, share anything personal or take damage to win.\nCombat ending: \"I thought that if nothing remained... nothing could be lost.\"\nRestoration ending: \"I believed that caring was the beginning of suffering. I had forgotten that it was also how we endured.\"\n\nRetreat: the south doors stay open, no power seals them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; restrictions, a pending Confluence, Frozen Paths, marks and a pending eruption end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: her creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.597222,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Every Promise Ends",
+      "note": "The restorative channels darken as crimson fractures spread through the ice. She raises her scepter, and the water in the basins begins to run against its old current. \"Every promise ends.\" Her gaze moves from one companion to the next. \"Every bond becomes another wound.\" The frozen waters answer her. \"I shall spare you the suffering of discovering it yourselves.\""
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.680556,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Restoring the Covenant of Living Waters",
+      "note": "\"Preserve the waters that sustain life. Reopen the paths connecting those in need. Restore shelter for the vulnerable. Remember that protection is not possession. Let the waters flow wherever care is required.\"\n\nThe four stations toward the corners can be restored in any order: the wellspring, the circulation channels, the sanctuary of care and the covenant of fellowship. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that station, by any hero, restores it.\n\nWhen all four are restored, restore the living current at the console north of the platform and affirm the protective bond at the console near the doors: one action each, no check, by one hero or two.\n\nNone of it needs a spell, a tool, magical heat or anything personal: a plain word of protective intent is enough."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.569444,
+      "y": 0.645833,
+      "shown": false,
+      "title": "The five objectives",
+      "note": "Kept for the DM. Show the players Restoring the Covenant of Living Waters as soon as they have the method: the instruction panel at (20,22), the covenant carved by the entrance, the controls themselves, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart has advantage on their first restoration check of the fight; Sever the Fellowship cannot block that.\n\nRestorative Wellspring (the round basin, columns 14-15, rows 5-6): Arcana or Medicine. Her cold immunity becomes resistance; Heartfrost Scepter loses its cold damage; disables Winter's Tear; cancels and disables Shattered Heart Confluence.\nCirculation Channels (the gauge console, 32-33, 5-6): Investigation or Survival. Her AC drops by 1; ends pending and active Frozen Paths and their slowing; disables Frozen Paths and Flowing Passage.\nSanctuary of Care (the care station, 14-15, 18-19): Medicine or Insight. Removes her psychic resistance; ends and disables Burden of Solitude; disables Crystalline Shelter.\nCovenant of Fellowship (the engraved slab, 32-33, 18-19): History or Persuasion. Removes charm immunity and remaining Legendary Resistance; ends and disables Sever the Fellowship; cancels and disables Covenant of Abandonment.\nConfluence of Living Bonds, after the other four, two actions with no check, either order, one hero or shared: Restore the Living Current at the north console (23-24, 6-7) and Affirm the Protective Bond at the south console (23-24, 19-20). Cancels Heart of Endless Winter, ends her hostile Water effects, ice and legendary actions, and ends the fight at once.\n\nEach completed objective costs her one tenth of her starting maximum HP, rounded up (5 of 50, 7 of 62, 8 of 74), as direct loss. Say at once what changed."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.458333,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Basins, channels and counters",
+      "note": "Kept for the DM. Renew the Fellowship (Sever the Fellowship, level 1): the affected hero's action, or an ally's action within 5 feet of either of the pair, no check; ends both directions. Tell the player before they commit healing or Help it would block.\n\nRelease the Confluence (Shattered Heart Confluence, from level 3): an action within 5 feet of any connected basin, no check, cancels the whole eruption. The four connected basins stand by the side walls: columns 12-13, rows 9-10 and rows 14-15 in the west; columns 34-35, rows 9-10 and rows 14-15 in the east. Never mark an eruption that covers all four.\n\nFrozen Paths (from level 5) ices one pool for its duration. Reopen the Channel: an action within 5 feet of that pool's control post, no check. West pool, columns 16-19, rows 12-13, post at (15,11). East pool, columns 28-31, rows 12-13, post at (32,11). South pool, columns 22-25, rows 16-17, post at (27,17). The pools are dormant, ordinary floor until her power starts one: then mark its eight squares as difficult terrain and a hazard area in the room's terrain, and remove the area when the power ends. Every pool can be walked around.\n\nStand Together (Burden of Solitude, from level 7): an ally moves within 5 feet and takes an action, no check; staying within 10 feet of a conscious ally avoids it.\n\nStay Beside Them or Keep the Promise (Covenant of Abandonment, from level 9): a conscious ally adjacent when it resolves, no action; or a companion's action within 5 feet, no check.\n\nThe basins, the three stations, the two consoles and the Heart's plinth block movement, not sight, and give half cover. The control posts, the panel and the floor channels do not block. No difficult terrain, no water rules and no hazard at the start; the frost along the walls is decoration."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.104167,
+      "shown": false,
+      "title": "The Heart of Love",
+      "note": "Kept for the DM. The Heart rests on the raised plinth against the north wall (columns 23-24, rows 1-2), protected until Crysalith is resolved. The plinth blocks movement, not sight; it has no rail or gate. Heroes may walk up to it before victory but cannot take the Heart: track the protection yourself. There is no lock or check, and she cannot use the Heart.\n\nAfter any victory, play The Heart of Love: the enchantment over the alcove fades and an inscription appears beneath the pedestal: \"No life is without worth. Let those who protect others remember that they, too, deserve protection.\" A hero in a square beside the plinth takes the Heart with an ordinary object interaction. Four charges, Discovered: no healing or mastery until it is identified.\n\nThen No Creature Faces Winter Alone: the heavy stillness begins to lift, clear water moves through the restored channels and the frightened reindeer settle in their shelters. Describe the district by the real route: combat ends her hostile influence, with unfinished healing works left as separate work; restoration returns the Covenant of Living Waters to its protective purpose; a mix acknowledges both. The rescued reindeer stay safely sheltered in the stable wing. Regular creatures left in the outer Barn do not vanish. If this is the fifth relic, the party may go on to Resonance Beneath the Star. Move the party to the village with the map list when it leaves.\n\nRecord the resolution route, the Heart's bearer and charges, the reindeer and the Glacial Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.791667,
+      "shown": false,
+      "title": "The Glacial Leystone",
+      "note": "Kept for the DM. Restore the Waters of Compassion (optional). The control assembly lies beneath the Barn and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Crysalith is resolved: a 10-minute attempt, Arcana, Investigation or Medicine 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Glacial Leystone: its designated freezing and corrupted-water hazards end, golden markers show, the party gains the Blessing of Love and the Water contribution to Stage III. It is separate from her controls and from the reindeer rescue; no relic charge, healing spell or heat is spent; the binding is not released."
     }
   ]
 }

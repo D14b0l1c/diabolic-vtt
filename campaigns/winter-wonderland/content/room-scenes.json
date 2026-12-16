@@ -102,6 +102,22 @@
           0.9375
         ]
       }
+    },
+    "14 Starlit Reindeer Barn": {
+      "player": "The frozen sanctuary opens before you. Old basins ring a central chamber, their water held under layers of unnatural ice, and pale blue currents move weakly through channels cut in the floor. At the center stands a towering figure in crystalline robes and silver armor, a crown of frozen water on her head. In her chest a fractured crimson heart pulses beneath the ice. Behind her, in a protected alcove, rests a separate crystalline vessel. Through an archway to the west lies the timber stable where the rescued reindeer shelter. Tell the DM what you do.",
+      "dm": "The Sanctum of the Living Waters, with the stable wing beside it: Crysalith and the Heart of Love. The picture shows two rooms: the stable wing in columns 1-10 and the sanctuary in columns 11-36, joined by an open archway in the dividing wall at rows 12-13. The outer Barn's events and its optional fights are played before the party is here, by narration and dice, with a temporary tactical map for a fight; the two DM's notes pinned inside the doors list them, and no regular creature belongs on this map. The south doors of the sanctuary (columns 22-25) are the only way in or out and start closed and locked: the lock is Rescue the Starlit Reindeer, done outside; its procedure is on the DM's pinned note by the doors. When the rescue is done, unlock and open the doors and move the party here with the map list; heroes arrive inside the doors (columns 22-25, rows 24 and 23). The doors then stay open for good, and Crysalith can seal neither them nor the archway. The entering read-aloud is pinned for the players inside the doors, and a second players' note in the stable describes the reindeer. Light: dim in both rooms, with no fixed lights; nothing drawn sheds light. The stable wing is the reindeer's shelter: the seven stalls (columns 1-3, rows 2-15) and the hay pen (columns 5-9, rows 2-8) are fenced, not entered, and no gate is a door; the sleigh (columns 3-6, rows 18-20) and the bench (columns 2-4, rows 22-23) block movement, not sight. There are no reindeer tokens; the DM's pinned note in the stable has the rest. Crysalith never enters the stable and never leaves the sanctuary; withdrawing into the stable ends nothing. In the sanctuary the five basins, the gauge console, the care station, the covenant slab, the two consoles on the centre line (columns 23-24, rows 6-7 and rows 19-20) and the Heart's plinth block movement, not sight, and give half cover. The confluence platform in the middle (columns 22-25, rows 11-14 and half a square more each way) is ordinary floor, entered from any side. The three frozen pools (columns 16-19 and 28-31, rows 12-13; columns 22-25, rows 16-17) are dormant, ordinary floor, marked as difficult terrain and a hazard area only while Frozen Paths runs. No difficult terrain, water rules or hazard at the start; the frost is decoration. Crysalith is Large and stands on the platform at columns 23-24, rows 12-13, in plain view: no token is placed at the start of a game, so place hers there, shown, before the party enters; the DM's pinned note north of the platform has her hit points by party size, the talk before hostility, the three ways to win and retreat. The five objectives: the DM's pinned note southwest of the platform has each control's check and what it ends; the seven restoration checks are under Room-specific checks with the five rescue checks, the ten knowledge checks, the outer Barn's checks and the leystone attempt. The DM's pinned note west of the platform has the basins, channel posts and counters. Show the players Every Promise Ends at initiative and Restoring the Covenant of Living Waters once they have the method. The Heart of Love rests on its plinth against the north wall (columns 23-24, rows 1-2); after any victory a hero beside the plinth takes it, as the DM's pinned note south of it says, and No Creature Faces Winter Alone follows. The Glacial Leystone beneath the Barn has no map: the DM's pinned note on the south console runs it by narration. Record the rescue, the encounter's state, each subsystem, Starlit Companionship, the resolution route, the relic, the reindeer and the leystone.",
+      "arrival": {
+        "x": [
+          0.625,
+          0.652778,
+          0.597222,
+          0.680556
+        ],
+        "y": [
+          0.979167,
+          0.9375
+        ]
+      }
     }
   }
 }
