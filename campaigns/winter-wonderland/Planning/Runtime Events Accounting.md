@@ -16,13 +16,13 @@ Each table below has one row per event: its area, its name, its source note, whe
 | Sanctum of the First Star | 14 | 14 | 1 | 1 | 0 | 9 |
 | Winter Wonderland Village | 12 | 12 | 5 | 5 | 1 | 12 |
 | Archives of Eternal Winter | 16 | 16 | 12 | 41 | 3 | 15 |
-| Hall of Silent Bells | 16 | 0 | 0 | 0 | 0 | 0 |
+| Hall of Silent Bells | 16 | 16 | 9 | 26 | 3 | 15 |
 | House of the Hearth | 16 | 0 | 0 | 0 | 0 | 0 |
 | Grand Workshop | 16 | 0 | 0 | 0 | 0 | 0 |
 | Starlit Reindeer Barn | 16 | 0 | 0 | 0 | 0 | 0 |
 | Crown of Eternal Frost | 12 | 0 | 0 | 0 | 0 | 0 |
 | Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 42 | 18 | 47 | 4 | 36 |
+| Total | 128 | 58 | 27 | 73 | 7 | 51 |
 
 ## Sanctum of the First Star
 
@@ -87,9 +87,31 @@ Source note: [[Archives of Eternal Winter - Area Events]].
 | Archives of Eternal Winter | Restore the Celestial Current | [[Archives of Eternal Winter - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Its checks are asked with a typed check request (they are not in a room's check list). Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
 | Archives of Eternal Winter | The Light Endures | [[Archives of Eternal Winter - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
 
+## Hall of Silent Bells
+
+Source note: [[Hall of Silent Bells - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| Hall of Silent Bells | Where the Bells Fell Silent | [[Hall of Silent Bells - Area Events]] | Yes |  |
+| Hall of Silent Bells | The Songs We Once Shared | [[Hall of Silent Bells - Area Events]] | Yes | Time spent is counted by the DM |
+| Hall of Silent Bells | The Broken Resonance | [[Hall of Silent Bells - Area Events]] | Yes | Which areas the unstable leystone touches; its effects end when it is stabilized. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Hall of Silent Bells | The Abandoned Instruments | [[Hall of Silent Bells - Area Events]] | Yes | That the party knows the traditional melody. Time spent is counted by the DM |
+| Hall of Silent Bells | The Eternal Melody | [[Hall of Silent Bells - Area Events]] | Yes | Time spent is counted by the DM |
+| Hall of Silent Bells | Hymns of Forgotten Joy | [[Hall of Silent Bells - Area Events]] | Yes | Manuscript access, reading and study follow each hero's own knowledge record. When it may fire, or fire again, is judged by the DM |
+| Hall of Silent Bells | An Answer in the Silence | [[Hall of Silent Bells - Area Events]] | Yes | A roleplayed call and response between two heroes; no roll |
+| Hall of Silent Bells | The Supports of the Procession | [[Hall of Silent Bells - Area Events]] | Yes | The fixed anchors are not marked on the map yet. When it may fire, or fire again, is judged by the DM |
+| Hall of Silent Bells | The Ceremonial Bell Sequence | [[Hall of Silent Bells - Area Events]] | Yes | The five symbols' order; the DM opens the sanctuary entrance |
+| Hall of Silent Bells | The Broken Carol | [[Hall of Silent Bells - Area Events]] | Yes | Discordant Noel's once-per-encounter use and its Constitution save, whose number scales with level. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Hall of Silent Bells | The Lost Procession and Unanswered Choir | [[Hall of Silent Bells - Area Events]] | Yes | Which of the three encounters stands where (rooms are provisional); Anchor the Draft and Answer the Lament need no roll. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. When it may fire, or fire again, is judged by the DM |
+| Hall of Silent Bells | Before the Eternal Melody | [[Hall of Silent Bells - Area Events]] | Yes | That the party knows the restoration method. When it may fire, or fire again, is judged by the DM |
+| Hall of Silent Bells | Vaeloria, the Silent Song | [[Hall of Silent Bells - Area Events]] | Yes | The five mechanisms' states (restored, Prepared), Unity's two contributions, her hit point loss per movement, phases, signature uses and legendary actions; her two read-aloud passages are in her own note. The read-aloud is in the linked note, not in this file. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Hall of Silent Bells | The Bell of Joy Awakens | [[Hall of Silent Bells - Area Events]] | Yes | The Bell's bearer, four charges and each hero's mastery stage |
+| Hall of Silent Bells | Restore the Eternal Harmony | [[Hall of Silent Bells - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Hall of Silent Bells | Let Every Voice Be Heard | [[Hall of Silent Bells - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
+
 ## Still to add
 
-- Hall of Silent Bells: 16 events, not in the runtime data yet
 - House of the Hearth: 16 events, not in the runtime data yet
 - Grand Workshop: 16 events, not in the runtime data yet
 - Starlit Reindeer Barn: 16 events, not in the runtime data yet

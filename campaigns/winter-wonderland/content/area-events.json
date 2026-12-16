@@ -1994,6 +1994,997 @@
         "Library/Library Discovery Roll.md",
         "Mechanics/Research Mechanics.md"
       ]
+    },
+    {
+      "id": "hall-of-silent-bells",
+      "title": "Hall of Silent Bells",
+      "source": "Locations/Hall of Silent Bells/Hall of Silent Bells - Area Events.md",
+      "summary": "Area 04, the Air district (Joy / Sorrow): guardian Vaeloria, the Silent Song (originally the Eternal Melody), the Bell of Joy, the Resonant Leystone; Chapters III–IV, restoration through VIII. Combat identity: sound, displacement, positioning and cooperation. Shared rules and register: Area Events Index. The Hall has no established room definitions yet, so the zones below are functional, not fixed rooms; the map phase may merge or split them, and sixteen events never mean sixteen maps. Creature profiles, countermeasures and scaling (Air Creature Scaling) and Vaeloria's stat block are unchanged.",
+      "places": {
+        "columns": [
+          "Functional zone",
+          "Events"
+        ],
+        "rows": [
+          [
+            "Entrance and public approach",
+            "Where the Bells Fell Silent, The Songs We Once Shared"
+          ],
+          [
+            "Resonating corridors",
+            "The Broken Resonance, The Supports of the Procession"
+          ],
+          [
+            "Instrument storage and rehearsal",
+            "The Abandoned Instruments, An Answer in the Silence"
+          ],
+          [
+            "Memorial and musical archive",
+            "The Eternal Melody, Hymns of Forgotten Joy"
+          ],
+          [
+            "Public performance area",
+            "The Broken Carol"
+          ],
+          [
+            "Processional and choir areas",
+            "The Supports of the Procession, The Lost Procession and Unanswered Choir"
+          ],
+          [
+            "Sacred bell approach",
+            "The Ceremonial Bell Sequence, The Lost Procession and Unanswered Choir"
+          ],
+          [
+            "Sanctuary threshold",
+            "Before the Eternal Melody"
+          ],
+          [
+            "Sanctuary of the Eternal Melody",
+            "Vaeloria, the Silent Song, The Bell of Joy Awakens"
+          ],
+          [
+            "Resonant Leystone control assembly",
+            "Restore the Eternal Harmony"
+          ],
+          [
+            "District-wide",
+            "Let Every Voice Be Heard"
+          ]
+        ]
+      },
+      "events": [
+        {
+          "id": "where-the-bells-fell-silent",
+          "title": "Where the Bells Fell Silent",
+          "context": "Arrival · Entrance · Chapters III–VIII · Once",
+          "type": "Arrival",
+          "where": "Entrance",
+          "chapters": "III–VIII",
+          "frequency": "Once",
+          "trigger": "The heroes first approach the Hall.",
+          "readAloud": "Silver bell towers rise above frost-covered arches. Hundreds of bells hang motionless under the winter sky, and not one answers the wind. A faint, broken melody drifts from somewhere deep inside.",
+          "play": "Introduce the public entrance, ceremonial approach and abandoned decorations; no check to notice the unnatural silence. The Hall was the heart of the village's music and communication.",
+          "record": "The Air district is introduced.",
+          "limits": "No silence condition, hearing penalty, save or combat.",
+          "tabletop": "Reveal the entrance and first exploration area."
+        },
+        {
+          "id": "the-songs-we-once-shared",
+          "title": "The Songs We Once Shared",
+          "context": "Historical investigation · Ceremonial gallery · Once · Optional",
+          "type": "Historical investigation",
+          "where": "Ceremonial gallery",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes examine the reliefs, ceremonial instruments or inscriptions.",
+          "readAloud": "Silver engravings show communities gathered beneath ringing bells, their songs carried over distant mountains on streams of celestial light. At the center stands a silver-haired conductor ringed by five musical symbols.",
+          "play": "Basic history is free. Optional 5 minutes: DC 10 Intelligence (History) names her original title, the Eternal Melody; DC 12 Intelligence (Religion) explains her celestial duty of connecting distant communities.",
+          "checks": [
+            {
+              "label": "Outer Hall: The Songs We Once Shared (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes at the reliefs, ceremonial instruments or inscriptions",
+              "success": "Her original title, the Eternal Melody",
+              "failure": "The basic history is free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Outer Hall: The Songs We Once Shared (Religion)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "Optional, once: 5 minutes at the reliefs, ceremonial instruments or inscriptions",
+              "success": "Her celestial duty of connecting distant communities",
+              "failure": "The basic history is free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "record": "The Hall's original purpose is discovered and the clues.",
+          "limits": "No manuscript, relic mastery or hint of Santa's corruption.",
+          "byHand": [
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-broken-resonance",
+          "title": "The Broken Resonance",
+          "context": "Environmental investigation · Resonating corridors · Conditional",
+          "type": "Environmental investigation",
+          "where": "Resonating corridors",
+          "frequency": "Conditional",
+          "trigger": "Heroes enter an area touched by the unstable Resonant Leystone.",
+          "readAloud": "Loose ribbons rise against the wind. A bell trembles without ringing, and a faint vibration runs through the stone.",
+          "play": "5 minutes and DC 12 Intelligence (Arcana or Investigation) ties the disturbance to the damaged distribution network; failure still shows the visible effects.",
+          "checks": [
+            {
+              "label": "Outer Hall: The Broken Resonance",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "5 minutes in an area touched by the unstable Resonant Leystone",
+              "success": "The disturbance is tied to the damaged distribution network",
+              "failure": "The visible effects are still seen",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "record": "The resonance disturbance is discovered.",
+          "limits": "No thunder damage, forced movement, deafness or silence from this event; mechanical hazards only where separately designated.",
+          "tabletop": "Effects linked to the Resonant Leystone; designated ones end on stabilization.",
+          "byHand": [
+            "Which areas the unstable leystone touches; its effects end when it is stabilized",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "the-abandoned-instruments",
+          "title": "The Abandoned Instruments",
+          "context": "Exploration · Storage and rehearsal · Once · Optional",
+          "type": "Exploration",
+          "where": "Storage and rehearsal",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "The party investigates the abandoned ceremonial instruments.",
+          "readAloud": "Frost covers wooden music stands, silver chimes and carefully arranged instruments. An unfinished musical inscription lies beside an empty conductor's stand.",
+          "play": "5 minutes; DC 10 Intelligence (Investigation) or Charisma (Performance) finds the unfinished refrain; on a failure, another 5 minutes following the notation reveals it.",
+          "checks": [
+            {
+              "label": "Outer Hall: The Abandoned Instruments (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes among the abandoned ceremonial instruments",
+              "success": "The unfinished refrain: a traditional melody that supports Countermelody and later harmonic investigations",
+              "failure": "Another 5 minutes following the notation reveals it",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Outer Hall: The Abandoned Instruments (Performance)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 10,
+              "trigger": "The same 5 minutes, for a hero who relies on Performance",
+              "success": "The unfinished refrain: a traditional melody that supports Countermelody and later harmonic investigations",
+              "failure": "Another 5 minutes following the notation reveals it",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "reward": "A traditional melody that supports Countermelody and later harmonic investigations.",
+          "record": "The traditional melody is discovered.",
+          "limits": "No singing, instrument proficiency, bard or spell needed; knowing the melody is knowledge, not automatic success.",
+          "byHand": [
+            "That the party knows the traditional melody",
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-eternal-melody",
+          "title": "The Eternal Melody",
+          "context": "Guardian history · Memorial · Once · Optional",
+          "type": "Guardian history",
+          "where": "Memorial",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes study Vaeloria's memorial or historical accounts.",
+          "readAloud": "The inscription honors the Eternal Melody, whose songs once reached even those kept from their families by distance and winter.",
+          "play": "A normal 30-minute research block; DC 10 Intelligence (History), DC 12 Intelligence (Religion) or DC 15 Wisdom (Insight), as in her knowledge table.",
+          "checks": [
+            {
+              "label": "Outer Hall: The Eternal Melody (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: a 30-minute research block at Vaeloria's memorial or historical accounts",
+              "success": "Her former purpose",
+              "failure": "Failure never blocks the sanctuary's guaranteed restoration instructions",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Outer Hall: The Eternal Melody (Religion)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "The same research block",
+              "success": "Her former purpose as a celestial guardian",
+              "failure": "Failure never blocks the sanctuary's guaranteed restoration instructions",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Outer Hall: The Eternal Melody (Insight)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 15,
+              "trigger": "The same research block, where the evidence supports it",
+              "success": "How Sorrow twisted her belief into thinking silence protects others from loss",
+              "failure": "Failure never blocks the sanctuary's guaranteed restoration instructions",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "reward": "Her former purpose and, where the evidence supports it, how Sorrow twisted her belief into thinking silence protects others from loss.",
+          "limits": "No hit points, phase thresholds or stat block; failure never blocks the sanctuary's guaranteed restoration instructions.",
+          "byHand": [
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "hymns-of-forgotten-joy",
+          "title": "Hymns of Forgotten Joy",
+          "context": "Research · Musical archive · Conditional, repeatable",
+          "type": "Research",
+          "where": "Musical archive",
+          "frequency": "Conditional, repeatable",
+          "trigger": "Heroes search the Hall's surviving musical records.",
+          "readAloud": "Carefully kept pages describe ancient harmonies, protective songs and the emotional magic once entrusted to the Hall's celestial guardian.",
+          "play": "Guaranteed access to The Hymns of Eternal Joy (the Bell and sacred music) through an accessible manuscript or authenticated copy; related district sources are The Beasts of the Howling Winds (Air creatures and counters) and The Arcana of Emotion. Reading, study, practice and mastery keep their own requirements.",
+          "limits": "No duplicate rewards; the Library's discovery roll and Library of Whispers do not apply here; not all three originals need be stored here.",
+          "byHand": [
+            "Manuscript access, reading and study follow each hero's own knowledge record",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Library/Relic manuscripts/The Hymns of Eternal Joy.md",
+            "Library/Bestiaries/The Beasts of the Howling Winds.md",
+            "Library/Arcane magic/The Arcana of Emotion.md"
+          ]
+        },
+        {
+          "id": "an-answer-in-the-silence",
+          "title": "An Answer in the Silence",
+          "context": "Virtue demonstration · Rehearsal or memorial · Once · Optional",
+          "type": "Virtue demonstration",
+          "where": "Rehearsal or memorial",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes find an old call-and-response inscription.",
+          "readAloud": "Two figures are engraved on a silver panel. One stands alone beneath a silent bell; the other answers from across the chamber. Beneath them: \"No voice should remain unanswered.\"",
+          "play": "Two heroes perform a simple call and response by speech, song, gesture or instrument; ordinary roleplay, no check or proficiency.",
+          "reward": "The principle behind Answer the Lament; may count toward a Joy-based manuscript task.",
+          "record": "The call and response is learned.",
+          "limits": "Doesn't end a Harpy's Lament by itself (the real counter keeps its hearing, range and action rules); no forced emotion, Inspiration or relic mastery.",
+          "byHand": [
+            "A roleplayed call and response between two heroes; no roll"
+          ]
+        },
+        {
+          "id": "the-supports-of-the-procession",
+          "title": "The Supports of the Procession",
+          "context": "Environmental preparation · Processional routes · Repeatable",
+          "type": "Environmental preparation",
+          "where": "Processional routes",
+          "frequency": "Repeatable",
+          "trigger": "Heroes examine the bell supports, ceremonial posts or anchored railings.",
+          "readAloud": "Heavy supports are sunk deep into the stone floor, built so processions could go on even when strong winds swept the Hall.",
+          "play": "Designated fixed anchors are found with no check; optional study explains why they resist magical currents.",
+          "reward": "Anchor the Draft and where to brace.",
+          "limits": "In combat the hero still needs to be within 5 feet of an eligible anchor, able to brace and have a reaction. Anchor counts and spacing follow Frostwind Specter.",
+          "tabletop": "Anchor markers with position, elevation, bracing squares and state.",
+          "byHand": [
+            "The fixed anchors are not marked on the map yet",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Monsters/Frostwind Specter.md"
+          ]
+        },
+        {
+          "id": "the-ceremonial-bell-sequence",
+          "title": "The Ceremonial Bell Sequence",
+          "context": "Main environmental puzzle · Sanctuary entrance · Once · Required",
+          "type": "Main environmental puzzle",
+          "where": "Sanctuary entrance",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "The heroes reach the sealed entrance to the Sanctuary of the Eternal Melody.",
+          "readAloud": "Five ceremonial symbols surround the entrance, each linked to an old musical mechanism. The inscriptions tell how single notes became a shared melody: \"Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one.\"",
+          "play": "Set the order Voice (expression), Resonance (clarity), Procession (rhythm), Joy (purpose), Unity (cooperation). Hints: DC 10 Intelligence (Religion), Voice begins; DC 12 Intelligence (Arcana), Resonance follows Voice; DC 12 Charisma (Performance), Procession is rhythm; DC 15 Intelligence (Investigation), the whole relationship. The right order opens it with no check; wrong orders cost nothing; Eldrivar or the inscriptions give the full answer if needed.",
+          "checks": [
+            {
+              "label": "Ceremonial Bell Sequence: Voice begins",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint, before the doors: a hero studies the five symbols",
+              "success": "Voice comes first",
+              "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Ceremonial Bell Sequence: Resonance follows Voice",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the doors: a hero studies the mechanisms",
+              "success": "Resonance follows Voice",
+              "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Ceremonial Bell Sequence: Procession is rhythm",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the doors: a hero works through the inscription's rhythm",
+              "success": "Procession is the rhythm that carries the melody onward",
+              "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Ceremonial Bell Sequence: the whole relationship",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint, before the doors: a hero studies the whole entrance",
+              "success": "The whole order: Voice, Resonance, Procession, Joy, Unity. A hint, not an opening: the symbols must still be set",
+              "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "record": "The ceremonial bell sequence is solved.",
+          "limits": "This entrance completes none of Vaeloria's restoration movements; inside, the first four remain restorable in any order. the puzzle controls and hint DCs are new.",
+          "byHand": [
+            "The five symbols' order; the DM opens the sanctuary entrance"
+          ]
+        },
+        {
+          "id": "the-broken-carol",
+          "title": "The Broken Carol",
+          "context": "Introductory encounter · Performance area · Once · Optional",
+          "type": "Introductory encounter",
+          "where": "Performance area",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes approach the performance area and its Screaming Caroller turns hostile.",
+          "readAloud": "A lone figure stands beneath a motionless ceremonial bell. Fragments of an old Christmas melody leave its lips before twisting into a harsh, broken cry.",
+          "play": "Screaming Caroller: one for 3–4 heroes, two for 5. Discordant Noel stays once per encounter (15-foot cone, Constitution save, scaled thunder damage, reaction denial on a failure). Countermelody stays an action within 30 feet, DC 12 Charisma (Performance) or Intelligence (History), temporarily blocking an unspent Discordant Noel.",
+          "checks": [
+            {
+              "label": "Outer Hall: Countermelody (Performance)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 30 feet of a Screaming Caroller uses an action",
+              "success": "That Caroller's unspent Discordant Noel is temporarily blocked",
+              "failure": "Nothing is blocked; a resolved attack is never undone",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Outer Hall: Countermelody (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on History",
+              "success": "That Caroller's unspent Discordant Noel is temporarily blocked",
+              "failure": "Nothing is blocked; a resolved attack is never undone",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Broken Carol",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Screaming Caroller",
+              "note": "Monsters/Screaming Caroller.md"
+            }
+          ],
+          "record": "The Broken Carol encounter and creature states.",
+          "limits": "Full hit points and existing scaling; no extra monsters or reinforcements; winning isn't needed to enter the district; Countermelody never undoes a resolved attack.",
+          "byHand": [
+            "Discordant Noel's once-per-encounter use and its Constitution save, whose number scales with level",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Screaming Caroller.md"
+          ]
+        },
+        {
+          "id": "the-lost-procession-and-unanswered-choir",
+          "title": "The Lost Procession and Unanswered Choir",
+          "context": "Regular encounters · Processional and choir areas · Conditional · Optional",
+          "type": "Regular encounters",
+          "where": "Processional and choir areas",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes approach an occupied processional route, choir chamber or the sacred bell approach.",
+          "readAloud": "Broken melodies echo through the Hall as violet currents gather between the pillars. Further on, a mournful voice calls from the abandoned choir.",
+          "play": "C = Screaming Caroller, F = Frostwind Specter, H = Weeping Harpy. Each is a separate possible encounter, never a reinforcement wave.\nCounters: Countermelody (action, 30 feet, DC 12 Performance or History); Anchor the Draft (reaction beside a fixed anchor, advantage on the Strength save); Answer the Lament (an ally's action within 5 feet of the affected hero, who must hear; no check). The Specter's Procession of the Lost Wind keeps its 20 × 5-foot line, scaled cold damage and up to 10 feet of push; the Harpy's Lament keeps its Wisdom save, hearing requirement and incapacitation, ended early by damage, Answer the Lament or defeating that Harpy.",
+          "tables": [
+            {
+              "with": "play",
+              "columns": [
+                "Encounter",
+                "3–4 heroes",
+                "5 heroes"
+              ],
+              "rows": [
+                [
+                  "The Lost Procession",
+                  "1 C, 1 F",
+                  "2 C, 1 F"
+                ],
+                [
+                  "The Unanswered Choir",
+                  "1 C, 1 H",
+                  "1 C, 2 H"
+                ],
+                [
+                  "Sacred Bell Approach",
+                  "1 C, 1 F, 1 H",
+                  "2 C, 1 F, 1 H"
+                ]
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "label": "Outer Hall: Countermelody (Performance)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 30 feet of a Screaming Caroller uses an action",
+              "success": "That Caroller's unspent Discordant Noel is temporarily blocked",
+              "failure": "Nothing is blocked; a resolved attack is never undone",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Outer Hall: Countermelody (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on History",
+              "success": "That Caroller's unspent Discordant Noel is temporarily blocked",
+              "failure": "Nothing is blocked; a resolved attack is never undone",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Lost Procession",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Frostwind Specter",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Frostwind Specter",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Unanswered Choir",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Weeping Harpy",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Weeping Harpy",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Sacred Bell Approach",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Frostwind Specter",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Weeping Harpy",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Screaming Caroller",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Frostwind Specter",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Weeping Harpy",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Screaming Caroller",
+              "note": "Monsters/Screaming Caroller.md"
+            },
+            {
+              "name": "Frostwind Specter",
+              "note": "Monsters/Frostwind Specter.md"
+            },
+            {
+              "name": "Weeping Harpy",
+              "note": "Monsters/Weeping Harpy.md"
+            }
+          ],
+          "limits": "Never merge them into one oversized fight; keep reaction denial's interaction with Anchor the Draft and damage ending the Lament; no unavoidable lethal drops, unreachable fliers or blocked retreats. Room assignments stay provisional until the map.",
+          "byHand": [
+            "Which of the three encounters stands where (rooms are provisional); Anchor the Draft and Answer the Lament need no roll",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Monsters/Frostwind Specter.md",
+            "Monsters/Weeping Harpy.md"
+          ]
+        },
+        {
+          "id": "before-the-eternal-melody",
+          "title": "Before the Eternal Melody",
+          "context": "Guardian preparation · Sanctuary threshold · Once, preparation repeatable",
+          "type": "Guardian preparation",
+          "where": "Sanctuary threshold",
+          "frequency": "Once, preparation repeatable",
+          "trigger": "The entrance opens and heroes study the sanctuary before engaging Vaeloria.",
+          "readAloud": "Beyond the entrance lies an immense ceremonial chamber. Silver chimes, a great bell, a rhythm pedestal and an ancient harp surround a conductor's lectern, their violet glow tied to a figure standing on the performance floor.",
+          "play": "Reveal the restoration inscription, the five mechanisms and how they relate; examining the controls or Eldrivar's instruction guarantees knowledge of the procedure. Where possible let the party prepare, retreat or investigate before initiative.",
+          "record": "The Air restoration method is discovered.",
+          "limits": "Looking restores nothing; operating the controls needs no manuscript, instrument proficiency, hearing or relic.",
+          "tabletop": "Mechanism markers, bell dampening controls, anchors, instructions, retreat route.",
+          "byHand": [
+            "That the party knows the restoration method",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "vaeloria-the-silent-song",
+          "title": "Vaeloria, the Silent Song",
+          "context": "Guardian encounter · Sanctuary · Once · Required",
+          "type": "Guardian encounter",
+          "where": "Sanctuary",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Heroes engage Vaeloria or meet her initiative conditions.",
+          "readAloudFrom": "Use the Read-aloud (entering) and, at initiative, Read-aloud (initiative) passages in Vaeloria, the Silent Song. She believes ending music will spare others the sorrow that follows every celebration. Do not conflate her initial dialogue with initiative.",
+          "play": "Use Vaeloria, the Silent Song: locked scale, hit points, AC, attacks, signatures, phases and legendary actions; no supporting Air creatures by default.",
+          "tables": [
+            {
+              "with": "Restoration of the Eternal Melody",
+              "columns": [
+                "Movement",
+                "Mechanism",
+                "Check",
+                "Effect"
+              ],
+              "rows": [
+                [
+                  "Voice",
+                  "Silver Echo Chimes",
+                  "Charisma (Performance) or Intelligence (Arcana)",
+                  "Ends and disables Stolen Refrain and Severed Chorus"
+                ],
+                [
+                  "Resonance",
+                  "Grand Resonance Bell",
+                  "Intelligence (Arcana) or Wisdom (Perception)",
+                  "Removes thunder resistance; cancels and disables Bell of the Unheard; disables Gathering Chorus"
+                ],
+                [
+                  "Procession",
+                  "Ceremonial Rhythm Pedestal",
+                  "Charisma (Performance) or Dexterity (Sleight of Hand)",
+                  "Disables Shattered Harmony and Harmonic Drift; fly speed 30 feet"
+                ],
+                [
+                  "Joy",
+                  "Harmonic Harp",
+                  "Wisdom (Insight) or Charisma (Performance)",
+                  "Ends and disables Sorrowful Aria; removes fixed psychic damage and charm immunity"
+                ],
+                [
+                  "Unity",
+                  "Conductor's Lectern and a restored instrument",
+                  "None",
+                  "Cancels Final Elegy, removes legendary defenses, ends the encounter"
+                ]
+              ]
+            }
+          ],
+          "more": [
+            {
+              "label": "Restoration of the Eternal Melody",
+              "text": "The first four movements in any order, each one action within 5 feet and a DC 12 check (success restores, failure makes it Prepared, the next action restores a Prepared mechanism):\nUnity needs the other four. Two conscious heroes each use an action, one conducting at the lectern, one answering at a restored instrument, in either order and not necessarily on the same turn; a lone conscious hero may do both with two actions. Each completed movement costs her one tenth of her locked starting maximum hit points (rounded up) as direct loss, not damage. Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy gives advantage on a hero's first restoration check, once."
+            },
+            {
+              "label": "Arena (map inputs, from her specification)",
+              "text": "About 26 × 24 squares, 5-foot squares, 45–60-foot ceiling, south entrance at least 20 feet wide, five mechanisms 20–40 feet apart each with at least two reachable adjacent squares, at least six fixed anchors, two auxiliary bells, ground-level dampening controls, visible instructions that need no hearing, at least one clear retreat route, no supporting enemies. Every control is reachable without flying or climbing; Stolen Refrain never covers every route to a mechanism or the whole retreat entrance."
+            }
+          ],
+          "checks": [
+            {
+              "label": "Restore Voice: Silver Echo Chimes (Performance)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the chimes uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+              "success": "Voice is restored: Stolen Refrain and Severed Chorus end and cannot be used again, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Restore Voice: Silver Echo Chimes (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Arcana",
+              "success": "Voice is restored: Stolen Refrain and Severed Chorus end and cannot be used again, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Restore Resonance: Grand Resonance Bell (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Grand Resonance Bell uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+              "success": "Resonance is restored: she loses thunder resistance, Bell of the Unheard is cancelled and disabled, Gathering Chorus is disabled and the auxiliary bells lose their link to her, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Restore Resonance: Grand Resonance Bell (Perception)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Perception"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Perception",
+              "success": "Resonance is restored: she loses thunder resistance, Bell of the Unheard is cancelled and disabled, Gathering Chorus is disabled and the auxiliary bells lose their link to her, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Restore Procession: Rhythm Pedestal (Performance)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Ceremonial Rhythm Pedestal uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+              "success": "Procession is restored: Shattered Harmony and Harmonic Drift end and her fly speed drops to 30 feet, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Restore Procession: Rhythm Pedestal (Sleight of Hand)",
+              "kind": "check",
+              "ability": "dex",
+              "skills": [
+                "Sleight of Hand"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Sleight of Hand",
+              "success": "Procession is restored: Shattered Harmony and Harmonic Drift end and her fly speed drops to 30 feet, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Restore Joy: Harmonic Harp (Insight)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Harmonic Harp uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy",
+              "success": "Joy is restored: Sorrowful Aria and its penalties end, Resonant Strike loses its psychic damage and she loses charm immunity, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Restore Joy: Harmonic Harp (Performance)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Performance",
+              "success": "Joy is restored: Sorrowful Aria and its penalties end, Resonant Strike loses its psychic damage and she loses charm immunity, and Vaeloria loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The mechanism is Prepared, with no damage or penalty. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "Vaeloria, the Silent Song",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Vaeloria, the Silent Song",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Vaeloria, the Silent Song",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Vaeloria, the Silent Song",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Vaeloria, the Silent Song",
+              "note": "Monsters/Vaeloria, the Silent Song.md"
+            }
+          ],
+          "reward": "Combat, restoration or combined victory; any valid victory lets the Bell be recovered.",
+          "record": "Locked scale, hit points, signature uses, legendary resources, mechanism states, Unity contributions, resolution route.",
+          "limits": "No reset on rest or retreat; she cannot destroy or reset instruments; controls work without hearing; she stays in the sanctuary; no new powers or enemies.",
+          "byHand": [
+            "The five mechanisms' states (restored, Prepared), Unity's two contributions, her hit point loss per movement, phases, signature uses and legendary actions; her two read-aloud passages are in her own note",
+            "The read-aloud is in the linked note, not in this file",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Vaeloria, the Silent Song.md",
+            "Library/Bestiaries/The Beasts of the Howling Winds.md",
+            "Library/Relic manuscripts/The Hymns of Eternal Joy.md"
+          ]
+        },
+        {
+          "id": "the-bell-of-joy-awakens",
+          "title": "The Bell of Joy Awakens",
+          "context": "Relic recovery · Sanctuary pedestal · Once · Required",
+          "type": "Relic recovery",
+          "where": "Sanctuary pedestal",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Vaeloria is resolved by any valid victory.",
+          "readAloud": "The enchantment around the pedestal fades. A magnificent silver bell rests in the returning golden light, engraved with symbols of fellowship and celebration.",
+          "play": "Any hero takes the Bell with an ordinary object interaction: four charges, Discovered. Progression follows the Bell's specification (I Discovered, no power; II Identified, Hymn of Inspiration; III Understood, Hymn of Awakening; IV Mastered, Sacred Chorus).",
+          "record": "Recovery, bearer, charges, individual mastery.",
+          "limits": "No immediate mastery; its ordinary sound at Discovered grants nothing; no duplicate, recharge or knowledge reward.",
+          "byHand": [
+            "The Bell's bearer, four charges and each hero's mastery stage"
+          ]
+        },
+        {
+          "id": "restore-the-eternal-harmony",
+          "title": "Restore the Eternal Harmony",
+          "context": "Foundation restoration · Resonant Leystone · Conditional · Optional",
+          "type": "Foundation restoration",
+          "where": "Resonant Leystone",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes find the Resonant Leystone's control assembly beneath the Hall.",
+          "readAloud": "Ancient resonators ring a foundation of luminous stone. Their tones clash, breaking the golden current that once carried harmony through the village.",
+          "play": "Leyline Restoration, the Resonant Leystone: diagnose in 10 minutes with no check; after Vaeloria is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Charisma (Performance) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.",
+          "checks": [
+            {
+              "label": "Resonant Leystone: Restore the Eternal Harmony",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "After Vaeloria is resolved: a 10-minute attempt at the control assembly beneath the Hall",
+              "success": "The resonators are aligned; the guaranteed 10-minute correction then stabilizes the Resonant Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            },
+            {
+              "label": "Resonant Leystone: Restore the Eternal Harmony (Performance)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Performance"
+              ],
+              "dc": 12,
+              "trigger": "The same attempt, for a hero who relies on Performance",
+              "success": "The resonators are aligned; the guaranteed 10-minute correction then stabilizes the Resonant Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "11 Hall of Silent Bells"
+            }
+          ],
+          "reward": "A Stabilized Resonant Leystone, its designated wind and sound hazards gone, golden markers, the Blessing of Joy, and the Air contribution to Stage III.",
+          "limits": "Her movements are not the leystone controls; the Bell is neither needed nor spent; no release of the binding. Control placement waits for the map.",
+          "byHand": [
+            "The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Leyline Restoration.md"
+          ]
+        },
+        {
+          "id": "let-every-voice-be-heard",
+          "title": "Let Every Voice Be Heard",
+          "context": "District aftermath · Hall-wide · State transition",
+          "type": "District aftermath",
+          "where": "Hall-wide",
+          "frequency": "State transition",
+          "trigger": "Vaeloria is resolved and the Bell of Joy recovered.",
+          "readAloud": "The oppressive silence begins to lift. A distant bell lets out one clear, gentle note. For the first time, the Hall feels able to carry a melody instead of swallowing it.",
+          "play": "Describe the district by the real route: combat ends her hostile influence; restoration returns her original melody and protective purpose; a combined victory acknowledges the movements completed and the actual outcome. Remaining foundation work is Restore the Eternal Harmony.",
+          "record": "Air district resolution, Bell recovery, guardian outcome, environment, and the Resonant Leystone separately.",
+          "limits": "No automatic stabilization, despawn of regular creatures, extra level or compulsory cleanup; the party may research, return to the Sanctum or move on.",
+          "byHand": [
+            "District state: guardian outcome, relic ledger, environment and leystone kept separately",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        }
+      ],
+      "notes": [
+        "Monsters/Vaeloria, the Silent Song.md",
+        "Relics/Bell of Joy.md",
+        "Locations/Area Events Index.md",
+        "Monsters/Air Creature Scaling.md"
+      ]
     }
   ]
 }
