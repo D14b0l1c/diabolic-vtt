@@ -410,3 +410,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Winter Wonderland Village - Travel Map
 ![[Winter Wonderland Village - Travel Map.png|400]]
+
+### Entrance Courtyard - Battle Map
+![[Entrance Courtyard - Battle Map.png|400]]
