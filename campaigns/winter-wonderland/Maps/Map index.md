@@ -26,6 +26,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Hall of Chronicles (Archives of Eternal Winter), battle map | 20 × 20 (the 20 × 18 room in picture rows 2–19; one padding row north and south) | Made 2026-12-15: ![[Hall of Chronicles - Battle Map.png\|200]] |
 | Arcane Athenaeum (Archives of Eternal Winter), battle map | 27 × 18 (the 24 × 18 room in picture columns 3–26; two padding columns west, one east) | Made 2026-12-15: ![[Arcane Athenaeum - Battle Map.png\|200]] |
 | Bestiary Chambers (Archives of Eternal Winter), battle map | 22 × 22 (the 22 × 20 room in picture rows 2–21; one padding row north and south) | Made 2026-12-15: ![[Bestiary Chambers - Battle Map.png\|200]] |
+| Hall of Sacred Relics (Archives of Eternal Winter), battle map | 26 × 26 (the 26 × 22 room in picture rows 3–24; two padding rows north and south) | Made 2026-12-15: ![[Hall of Sacred Relics - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
