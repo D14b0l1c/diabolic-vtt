@@ -413,3 +413,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Entrance Courtyard - Battle Map
 ![[Entrance Courtyard - Battle Map.png|400]]
+
+### Archives of Eternal Winter - Navigation Map
+![[Archives of Eternal Winter - Navigation Map.png|400]]

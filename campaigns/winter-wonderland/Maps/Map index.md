@@ -21,6 +21,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 |---|---|---|
 | Winter Wonderland Village, travel overview map | none | Made 2026-12-15: ![[Winter Wonderland Village - Travel Map.png\|200]] |
 | Entrance Courtyard (Archives of Eternal Winter), battle map | 16 × 16 (the 16 × 14 courtyard plus one wall row north and south) | Made 2026-12-15: ![[Entrance Courtyard - Battle Map.png\|200]] |
+| Archives of Eternal Winter, navigation map | 153 × 102 (the 153 × 91 plan plus 11 rows outside the south wall; no offset) | Made 2026-12-15: ![[Archives of Eternal Winter - Navigation Map.png\|200]] |
 
 ## Elf route maps (to make)
 
