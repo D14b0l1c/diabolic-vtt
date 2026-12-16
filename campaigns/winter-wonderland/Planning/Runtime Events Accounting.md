@@ -21,8 +21,8 @@ Each table below has one row per event: its area, its name, its source note, whe
 | Grand Workshop | 16 | 16 | 9 | 33 | 4 | 16 |
 | Starlit Reindeer Barn | 16 | 16 | 7 | 27 | 3 | 16 |
 | Crown of Eternal Frost | 12 | 12 | 9 | 17 | 9 | 10 |
-| Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 118 | 59 | 176 | 26 | 109 |
+| Final Encounter and Recovery | 10 | 10 | 4 | 13 | 4 | 6 |
+| Total | 128 | 128 | 63 | 189 | 30 | 115 |
 
 ## Sanctum of the First Star
 
@@ -198,6 +198,19 @@ Source note: [[Crown of Eternal Frost - Area Events]].
 | Crown of Eternal Frost | Severance of the Primordial Ward Network | [[Crown of Eternal Frost - Area Events]] | Yes | The four wards' states, the two final operations, her hit point loss per objective, phases, signature uses, barriers, whiteouts, transposition markers and legendary resources; her scaled numbers are in the text. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
 | Crown of Eternal Frost | The Ashes of the First Winter | [[Crown of Eternal Frost - Area Events]] | Yes | Her defeat read-aloud and final words are in her stat block note; custody of the ashes and the relic ledger. The read-aloud is in the linked note, not in this file. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
 
-## Still to add
+## Final Encounter and Recovery
 
-- Final Encounter and Recovery: 10 events, not in the runtime data yet
+Source note: [[Final Encounter and Recovery - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| Final Encounter and Recovery | The Rite of Five Realms | [[Final Encounter and Recovery - Area Events]] | Yes | The six placements, the party's authorization and the 10-minute ceremony; the relics and ashes are not tabletop items |
+| Final Encounter and Recovery | The Awakening | [[Final Encounter and Recovery - Area Events]] | Yes | The read-aloud is in its own note; the five relic records change into the corrupted weapons by hand; scaling is locked and initiative rolled. The read-aloud is in the linked note, not in this file. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Final Encounter and Recovery | The Forsaken Claus | [[Final Encounter and Recovery - Area Events]] | Yes | His scaled numbers are in the text; phases, the five weapons' states, signature uses, legendary resources, Eldrivar's assistance uses and each hero's once-per-point advantage. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Final Encounter and Recovery | Restore the Five Virtues | [[Final Encounter and Recovery - Area Events]] | Yes | Each point's state (empowered, suppressed, Prepared, purified), the once-per-point suppression, his hit point loss per purification, the signatures' saves and scaled damage, the confiscated item. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list). When it may fire, or fire again, is judged by the DM |
+| Final Encounter and Recovery | The Fate of Saint Nicholas | [[Final Encounter and Recovery - Area Events]] | Yes | Which ending the real encounter state gives; the two redemption contributions; what persists on a retreat. No read-aloud: the DM narrates. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. When it may fire, or fire again, is judged by the DM |
+| Final Encounter and Recovery | The Connections Beneath the Star | [[Final Encounter and Recovery - Area Events]] | Yes | That the five connections are identified. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Final Encounter and Recovery | Silence the Corrupted Resonance | [[Final Encounter and Recovery - Area Events]] | Yes | Which connections remain after the chosen ending; custody of any sealed vessel. Its checks are asked with a typed check request (they are not in a room's check list). When it may fire, or fire again, is judged by the DM |
+| Final Encounter and Recovery | Rebalance the Five Forces | [[Final Encounter and Recovery - Area Events]] | Yes | The five one-minute contributions; each stabilized district leystone already satisfies its own. Time spent is counted by the DM |
+| Final Encounter and Recovery | Restore the Protective Circle | [[Final Encounter and Recovery - Area Events]] | Yes | The two one-minute steps of the last stage, in order; the read-aloud is narration inside the DM text. No read-aloud: the DM narrates. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Final Encounter and Recovery | The Future of Christmas | [[Final Encounter and Recovery - Area Events]] | Yes | Nicholas's fate, relic custody, village recovery and each hero's departure choice; the 10-minute banishment. No read-aloud: the DM narrates. When it may fire, or fire again, is judged by the DM |
