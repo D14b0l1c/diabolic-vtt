@@ -1,6 +1,6 @@
 // Encounter groups are derived from server-owned hero room assignments.
 let lairFormKey="",lairTabKey="",lairContextKey="",lairFormRound="";
-function lairMonster(url){const room=(catalog.maps||[]).find(m=>m.url===url);return room&&(catalog.monsters||[]).find(m=>!m.villain&&m.lair===room.note);}
+function lairMonster(url){const room=(catalog.maps||[]).find(m=>m.url===url);return room&&room.note&&(catalog.monsters||[]).find(m=>!m.villain&&m.lair===room.note);} // a map without a room note (a navigation map) is nobody's lair
 function lairGroups(){return (catalog.maps||[]).filter(m=>lairMonster(m.url)).map(m=>({map:m,monster:lairMonster(m.url),heroes:SheetRoles.heroes(state.sheets).filter(s=>s.room===m.url)})).filter(g=>g.heroes.length);}
 function renderLairGroups(){
  if(!isDM())return;

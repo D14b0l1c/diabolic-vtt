@@ -401,7 +401,7 @@ function catalog() {
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
     for (const f of listMd(dir)) {
       const text = read(`${dir}/${f}`);
-      if (!/^type:\s*"?(monster|villain)/m.test(text)) continue;
+      if (!/^type:\s*"?(monster|villain)"?\s*$/m.test(text)) continue;
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
       const tok = `${dir}/images/${name} token.png`;
