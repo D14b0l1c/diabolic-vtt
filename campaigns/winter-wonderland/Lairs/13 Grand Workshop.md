@@ -83,7 +83,7 @@ No windows, secret doors or other exits. The room fills the picture, so there is
 
 Level 1 card: AC 15; HP 50 for two or three heroes, 62 for four, 74 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks his stat line from his level table at initiative.
 
-No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so his token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with AC 15 and HP 62, when preparing the room, and adjusts the hit points for the party. The DM's pinned note north of the platform repeats this.
+No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so his token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with HP 62, when preparing the room, and adjusts the hit points for the party. A token placed by hand carries hit points but no armor class: AC 15 is read from the pinned note. The DM's pinned note north of the platform repeats this.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -141,6 +141,6 @@ Coordinate decisions made with the setup, 2026-12-16: the walls are set a little
 - Gildrath's token is placed by the DM, not at the start of a game (see Encounter start).
 - The five subsystems' states (Corrupted, Prepared, Restored), seals, chains, lanes and the Gift's protection have no map object: the DM tracks them, with temporary markers and hazard areas.
 - The outer Workshop has no map: its fights need a temporary tactical map.
-- [[Gildrath, the Hoarder]] has no creature sheet in the tabletop yet: his token carries hit points and armor only, and his stat block stays in his notes.
+- [[Gildrath, the Hoarder]] has no creature sheet in the tabletop yet: a token placed by hand carries hit points only, and his stat block stays in his notes.
 
 Size: 24 x 24 squares

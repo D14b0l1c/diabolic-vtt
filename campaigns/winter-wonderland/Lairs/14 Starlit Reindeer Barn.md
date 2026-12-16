@@ -95,7 +95,7 @@ The archway is open and has no door object: none is drawn, and none is to be add
 
 Level 1 card: AC 13; HP 50 for two or three heroes, 62 for four, 74 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks her stat line from her level table at initiative.
 
-No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so her token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with AC 13 and HP 62, when preparing the room, and adjusts the hit points for the party. The DM's pinned note north of the platform repeats this.
+No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so her token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with HP 62, when preparing the room, and adjusts the hit points for the party. A token placed by hand carries hit points but no armor class: AC 13 is read from the pinned note. The DM's pinned note north of the platform repeats this.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -103,7 +103,7 @@ No token is placed at the start of a new game. The tabletop's first-session test
 | The outer Barn: before the sanctuary | 27, 24 | Never: kept for the DM |
 | The outer Barn: optional fights | 29, 24 | Never: kept for the DM |
 | The Sanctum of the Living Waters (the entering read-aloud) | 23–24, 22 | From the start |
-| The Starlit Reindeer (the stable, in the players' words) | 7, 13 | From the start |
+| The Starlit Reindeer (the stable, in the players' words) | 7, 13 | Shown; a player's screen has it once a hero can see into the stable |
 | The stable wing (its rules, the reindeer, withdrawing) | 9, 11 | Never: kept for the DM |
 | Crysalith, the Heartless (her squares, hit points, the three ways to win, retreat) | 23–24, 9 | Never: kept for the DM |
 | Every Promise Ends (the read-aloud at initiative) | 22, 9 | At initiative |
@@ -155,6 +155,6 @@ Coordinate decisions made with the setup, 2026-12-16: the walls are set at the f
 - Crysalith's token is placed by the DM, not at the start of a game (see Encounter start).
 - The five subsystems' states (Corrupted, Prepared, Restored), pending eruptions, iced pools, marks, Starlit Companionship and the Heart's protection have no map object: the DM tracks them, with temporary areas for the pools.
 - The outer Barn and the rescue have no map: the fights need a temporary tactical map.
-- [[Crysalith, the Heartless]] has no creature sheet in the tabletop yet: her token carries hit points and armor only, and her stat block stays in her notes.
+- [[Crysalith, the Heartless]] has no creature sheet in the tabletop yet: a token placed by hand carries hit points only, and her stat block stays in her notes.
 
 Size: 36 x 24 squares

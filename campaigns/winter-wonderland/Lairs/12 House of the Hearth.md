@@ -89,7 +89,7 @@ The Lantern's pedestal and the dormant grates shed no light. A fireplace put out
 
 Level 1 card: AC 14; HP 55 for two or three heroes, 67 for four, 79 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks his stat line from his level table at initiative.
 
-No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so his token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with AC 14 and HP 67, when preparing the room, and adjusts the hit points for the party. The DM's pinned note north of that spot repeats this.
+No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so his token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with HP 67, when preparing the room, and adjusts the hit points for the party. A token placed by hand carries hit points but no armor class: AC 14 is read from the pinned note. The DM's pinned note north of that spot repeats this.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -147,6 +147,6 @@ Coordinate decisions made with the setup, 2026-12-16: the walls are set at the f
 - Ignarok's token is placed by the DM, not at the start of a game (see Encounter start).
 - The five subsystems' states (Corrupted, Prepared, Restored), Decree squares, conduit lanes and the alcove's protection have no map object: the DM tracks them, with temporary hazard areas for the squares.
 - The outer House has no map: its fights need a temporary tactical map.
-- [[Ignarok, the Black Hearth]] has no creature sheet in the tabletop yet: his token carries hit points and armor only, and his stat block stays in his notes.
+- [[Ignarok, the Black Hearth]] has no creature sheet in the tabletop yet: a token placed by hand carries hit points only, and his stat block stays in his notes.
 
 Size: 24 x 24 squares

@@ -78,7 +78,7 @@ No windows, secret doors or other exits. The room fills the picture, so there is
 
 Level 1 card: AC 12; HP 45 for two or three heroes, 57 for four, 69 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks her stat line from her level table at initiative.
 
-No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so her token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with AC 12 and HP 57, when preparing the room. The DM's pinned note beside that spot repeats this.
+No token is placed at the start of a new game. The tabletop's first-session test checks the exact list of starting tokens, so her token is not in the starting data yet: the DM places it from the token menu on those squares, size 2 and shown, with HP 57, when preparing the room. A token placed by hand carries hit points but no armor class: AC 12 is read from the pinned note. The DM's pinned note beside that spot repeats this.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -123,6 +123,6 @@ Coordinate decisions made with the setup, 2026-12-16: the walls are set at the f
 - Vaeloria's token is placed by the DM, not at the start of a game (see Encounter start).
 - The five mechanisms' states (Discordant, Prepared, Restored), the bells' pending pulses, the Unity parts and the pedestal's enchantment have no map object: the DM tracks them.
 - The outer Hall has no map: its fights need a temporary tactical map.
-- [[Vaeloria, the Silent Song]] has no creature sheet in the tabletop yet: her token carries hit points and armor only, and her stat block stays in her notes.
+- [[Vaeloria, the Silent Song]] has no creature sheet in the tabletop yet: a token placed by hand carries hit points only, and her stat block stays in her notes.
 
 Size: 26 x 26 squares
