@@ -20,6 +20,40 @@
         "x": 0.5,
         "y": 0.5
       }
+    },
+    "01 Winter Wonderland Village": {
+      "player": "Winter Wonderland lies under untouched snow. A ring road and five straight roads in the shape of a star join five great landmarks around the Sanctum at the centre. Choose where to go, and tell the DM how you travel.",
+      "dm": "The village travel overview: no grid and no fight on this map. When the heroes first leave the Sanctum, play A Wonderland Forgotten from the Winter Wonderland Village area events: its read-aloud is pinned for the players by the Sanctum stair. Let them pick out the five destinations, no check, then show the six destination notes pinned on the landmarks (they start hidden): the five landmarks with their purpose, element and relic, and the Sanctum. Eldrivar may suggest the Archives; the party chooses. Say nothing about the corrupted weapons or Morvanna's plan. The Five Crossroads: no navigation check on established roads, no destination roll and no forced order; the party arrives unless an established obstacle blocks the way, and may return to the Sanctum. The tabletop's doors do not lead to other maps: when the party sets off, move it with the map list (on the session 1 test path, to 02 Entrance Courtyard, where the heroes arrive at the village gate). Roads: roll the road d20 once when the party enters a new road segment (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter. For a patrol or ambush roll the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Near the Archives the elves take the Spirit form; in the centre they are Convergence. The road maps are not set up yet: run a road fight, or A Shadow at the Crossroads, on a temporary map or by narration, keep it apart from the courtyard's Wandering Guide and record its state if the party withdraws. The optional road events are on the DM's pinned note on the Archives road; their checks are under Room-specific checks. Record that the village is introduced, each road segment's roll and any group left alive.",
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "02 Entrance Courtyard": {
+      "player": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors, and a frozen fountain fills the centre of the courtyard. Tell the DM what you look at first.",
+      "dm": "The first room of the Archives of Eternal Winter and the end of the session 1 test path. Heroes arrive from the village at the open gate in the south wall (columns 7-10, rows 14-15); the way back to the village is always open. Play The Forgotten Knowledge from the Archives area events: introduce the courtyard, memorials, fountain, guiding lanterns and the public entrance; no check to enter. The inscriptions and memorials give the five knowledge checks under Room-specific checks; no manuscript is shelved here. The Guiding Lanterns (optional): the four lanterns flicker from gold to violet; turning each so its light points at the main doors steadies them, one action per lantern in combat. The two hint checks are under Room-specific checks, and correct reasoning needs no check. Solved, it gives advantage on the party's first later check about the entrance or its guiding enchantments, and solved before the spirits turn hostile it may let the party pass peacefully. The Wandering Guide: a violet lantern appears by the fountain, then a ragged spectral figure whispering to lone travellers; it starts when a spirit manifests while the party investigates, or when they approach one already visible. Two Hollow Spirit tokens wait hidden: by the fountain at (6,8) and by the eastern garden at (12,6). Use the first for three or four heroes and both for five; remove the one not used. They carry the level 1 card (AC 11, HP 12); for a higher-level party lock the full stat line from the Hollow Spirit level table at initiative, from the highest participating hero's level. The spirit goes for isolated heroes with Lantern of Lost Courage; describe the golden spark so companions can discover Borrowed Courage, and two spirits never stack fear on one hero. Defeat, withdrawal into the Grand Reception or another credible way past all resolve it; no reward depends on a fight. The snow beds of both gardens and the frozen fountain basin are difficult terrain; benches and low walls give half cover. The Library doors in the north wall are closed and unlocked and open with no key, manuscript or puzzle. Session 1 ends when the party reaches the Library doors: save positions, resources and any unfinished encounter; session 2 opens in the Grand Reception. Record that the Spirit district is introduced, whether the lanterns are solved and the advantage used, and the encounter's state.",
+      "arrival": {
+        "x": [
+          0.46875,
+          0.53125,
+          0.40625,
+          0.59375
+        ],
+        "y": [
+          0.90625,
+          0.84375
+        ]
+      }
     }
   }
 }

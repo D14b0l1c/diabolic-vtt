@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp",
+  "vision": {
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0.028,
+          "y": 0.0625
+        },
+        "b": {
+          "x": 0.375,
+          "y": 0.0625
+        }
+      },
+      {
+        "a": {
+          "x": 0.625,
+          "y": 0.0625
+        },
+        "b": {
+          "x": 0.972,
+          "y": 0.0625
+        }
+      },
+      {
+        "a": {
+          "x": 0.375,
+          "y": 0
+        },
+        "b": {
+          "x": 0.375,
+          "y": 0.0625
+        }
+      },
+      {
+        "a": {
+          "x": 0.625,
+          "y": 0
+        },
+        "b": {
+          "x": 0.625,
+          "y": 0.0625
+        }
+      },
+      {
+        "a": {
+          "x": 0.028,
+          "y": 0.9375
+        },
+        "b": {
+          "x": 0.375,
+          "y": 0.9375
+        }
+      },
+      {
+        "a": {
+          "x": 0.625,
+          "y": 0.9375
+        },
+        "b": {
+          "x": 0.972,
+          "y": 0.9375
+        }
+      },
+      {
+        "a": {
+          "x": 0.375,
+          "y": 0.9375
+        },
+        "b": {
+          "x": 0.375,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0.625,
+          "y": 0.9375
+        },
+        "b": {
+          "x": 0.625,
+          "y": 1
+        }
+      },
+      {
+        "a": {
+          "x": 0.028,
+          "y": 0.0625
+        },
+        "b": {
+          "x": 0.028,
+          "y": 0.9375
+        }
+      },
+      {
+        "a": {
+          "x": 0.972,
+          "y": 0.0625
+        },
+        "b": {
+          "x": 0.972,
+          "y": 0.9375
+        }
+      },
+      {
+        "a": {
+          "x": 0.125,
+          "y": 0.125
+        },
+        "b": {
+          "x": 0.25,
+          "y": 0.125
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.25,
+          "y": 0.125
+        },
+        "b": {
+          "x": 0.25,
+          "y": 0.25
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.25,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.125,
+          "y": 0.25
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.125,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.125,
+          "y": 0.125
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.75,
+          "y": 0.125
+        },
+        "b": {
+          "x": 0.875,
+          "y": 0.125
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.875,
+          "y": 0.125
+        },
+        "b": {
+          "x": 0.875,
+          "y": 0.25
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.875,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.75,
+          "y": 0.25
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.75,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.75,
+          "y": 0.125
+        },
+        "blocksSight": false
+      }
+    ],
+    "doors": [
+      {
+        "a": {
+          "x": 0.375,
+          "y": 0.0625
+        },
+        "b": {
+          "x": 0.625,
+          "y": 0.0625
+        },
+        "state": "closed"
+      },
+      {
+        "a": {
+          "x": 0.375,
+          "y": 0.9375
+        },
+        "b": {
+          "x": 0.625,
+          "y": 0.9375
+        },
+        "state": "open"
+      }
+    ],
+    "windows": [],
+    "lights": [
+      {
+        "position": {
+          "x": 0.34375,
+          "y": 0.09375
+        },
+        "brightFeet": 15,
+        "dimFeet": 30
+      },
+      {
+        "position": {
+          "x": 0.65625,
+          "y": 0.09375
+        },
+        "brightFeet": 15,
+        "dimFeet": 30
+      },
+      {
+        "position": {
+          "x": 0.34375,
+          "y": 0.90625
+        },
+        "brightFeet": 15,
+        "dimFeet": 30
+      },
+      {
+        "position": {
+          "x": 0.65625,
+          "y": 0.90625
+        },
+        "brightFeet": 15,
+        "dimFeet": 30
+      }
+    ]
+  },
+  "doorIds": [
+    "library-doors",
+    "village-gate"
+  ],
+  "lightIds": [
+    "library-lantern-west",
+    "library-lantern-east",
+    "entrance-lantern-west",
+    "entrance-lantern-east"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.0625,
+          "y": 0.25
+        },
+        {
+          "x": 0.3125,
+          "y": 0.25
+        },
+        {
+          "x": 0.3125,
+          "y": 0.625
+        },
+        {
+          "x": 0.0625,
+          "y": 0.625
+        }
+      ],
+      "label": "Western garden, deep snow",
+      "difficultTerrain": true,
+      "obscured": false,
+      "hazard": false
+    },
+    {
+      "points": [
+        {
+          "x": 0.6875,
+          "y": 0.25
+        },
+        {
+          "x": 0.9375,
+          "y": 0.25
+        },
+        {
+          "x": 0.9375,
+          "y": 0.625
+        },
+        {
+          "x": 0.6875,
+          "y": 0.625
+        }
+      ],
+      "label": "Eastern garden, deep snow",
+      "difficultTerrain": true,
+      "obscured": false,
+      "hazard": false
+    },
+    {
+      "points": [
+        {
+          "x": 0.375,
+          "y": 0.375
+        },
+        {
+          "x": 0.625,
+          "y": 0.375
+        },
+        {
+          "x": 0.625,
+          "y": 0.5625
+        },
+        {
+          "x": 0.375,
+          "y": 0.5625
+        }
+      ],
+      "label": "Frozen fountain basin",
+      "difficultTerrain": true,
+      "obscured": false,
+      "hazard": false
+    }
+  ]
+}
