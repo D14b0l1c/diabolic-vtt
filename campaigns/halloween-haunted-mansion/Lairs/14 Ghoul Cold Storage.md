@@ -23,6 +23,8 @@ audience: dm
 
 ![[14 Ghoul Cold Storage map.webp]]
 
+![[Ghoul.webp|320]] ![[Ghoul token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 14 leads here. The map is 24 squares across and 24 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The floor is columns 5–20, rows 5–22, plus the door passage at columns 12–13, rows 1–4. The drawer banks and stone outside it are the walls; nobody walks there. Place props in accessible positions; they are not necessarily printed on the map.

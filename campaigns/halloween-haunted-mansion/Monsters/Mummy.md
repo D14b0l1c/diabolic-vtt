@@ -26,7 +26,7 @@ audience: dm
 
 ![[Mummy.webp|320]]  ![[Mummy token.png|120]]
 
-**Lair:** [[04 Mummy Cursed Tomb]] · **Drops:** Essence of Decay (see [[Essence]])
+**Lair:** [[04 Mummy Cursed Tomb]] · **Drops:** Essence of Decay (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Mummy - Stat Blocks]]
 
 * Medium Undead, Lawful Evil*
 

@@ -23,6 +23,8 @@ audience: dm
 
 ![[17 Sinister Clown Tent map.jpg]]
 
+![[Sinister Clown.webp|320]] ![[Sinister Clown token.png|120]]
+
 ## Scene — DM runbook
 
 D20 result 17. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is roughly columns 2–23, rows 4–22; striped canvas walls it in. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).

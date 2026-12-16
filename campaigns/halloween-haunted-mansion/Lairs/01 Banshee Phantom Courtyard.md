@@ -23,6 +23,8 @@ audience: dm
 
 ![[01 Banshee Phantom Courtyard map.jpg]]
 
+![[Banshee.webp|320]] ![[Banshee token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 1 leads here. The map is 22 squares across and 22 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The courtyard floor is columns 3–20, rows 4–20; the arcade walls round it are solid. Place described props only in accessible locations; they need not be printed on the map.

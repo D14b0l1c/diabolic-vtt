@@ -23,6 +23,8 @@ audience: dm
 
 ![[19 Pumpkin-Headed Monster Patch map.jpg]]
 
+![[Pumpkin-Headed Monster.webp|320]] ![[Pumpkin-Headed Monster token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 19 leads here; the map is 22 squares across and 22 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The room is a fenced pumpkin patch under a moon; the fence is the edge of the room. The ground inside is columns 3–20, rows 4–18. Pumpkins crowd the corners and sides; the clear floor is the middle, columns 7–15, rows 7–16. Place props in accessible positions; they are not necessarily printed on the map.

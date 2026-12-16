@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Sinister Clown.webp|320]]  ![[Sinister Clown token.png|120]]
 
-**Lair:** [[17 Sinister Clown Tent]] · **Drops:** Essence of Deception (see [[Essence]])
+**Lair:** [[17 Sinister Clown Tent]] · **Drops:** Essence of Deception (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Sinister Clown - Stat Blocks]]
 
 
 *Medium Humanoid (Fiend), Chaotic Evil*

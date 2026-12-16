@@ -23,6 +23,8 @@ audience: dm
 
 ![[04 Mummy Cursed Tomb map.jpg]]
 
+![[Mummy.webp|320]] ![[Mummy token.png|120]]
+
 ## Scene — DM runbook
 
 D20 result 4 leads here. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 2–14, rows 3–14; the thick carved walls fill the rest. Place props in accessible locations; do not assume they are printed on the map. L is the locked highest active hero level and H = ceil(L/2).

@@ -26,7 +26,7 @@ audience: dm
 
 ![[Vampire.webp|320]]  ![[Vampire token.png|120]]
 
-**Lair:** [[02 Vampire Lair]] · **Drops:** Essence of Corruption (see [[Essence]])
+**Lair:** [[02 Vampire Lair]] · **Drops:** Essence of Corruption (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Vampire - Stat Blocks]]
 
 *Medium Undead (Shapechanger), Neutral Evil*
 

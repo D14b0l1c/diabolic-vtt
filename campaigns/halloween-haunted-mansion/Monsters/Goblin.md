@@ -26,7 +26,7 @@ max_level: 20
 
 ![[Goblin.webp|320]]  ![[Goblin token.png|120]]
 
-**Lair:** [[15 Goblin Barracks]] · **Drops:** Essence of Trickery (see [[Essence]])
+**Lair:** [[15 Goblin Barracks]] · **Drops:** Essence of Trickery (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Goblin - Stat Blocks]]
 
 
 *Small Humanoid (Goblinoid), Neutral Evil*

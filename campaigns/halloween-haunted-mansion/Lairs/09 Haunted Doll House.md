@@ -23,6 +23,8 @@ audience: dm
 
 ![[09 Haunted Doll House map.jpg]]
 
+![[Haunted Doll.webp|320]] ![[Haunted Doll token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 9 leads here; the map is 20 squares across and 20 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. Only the wooden floor is walkable: columns 3–18, rows 4–18. The walls, door and windows are painted around it, outside the floor. Place props in accessible positions; they are not necessarily printed on the map.

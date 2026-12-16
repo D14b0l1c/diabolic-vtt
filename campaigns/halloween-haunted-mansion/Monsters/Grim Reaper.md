@@ -26,7 +26,7 @@ audience: dm
 
 ![[Grim Reaper.webp|320]]  ![[Grim Reaper token.png|120]]
 
-**Lair:** [[08 Grim Reaper Crossroad]] · **Drops:** Essence of Mortality (see [[Essence]])
+**Lair:** [[08 Grim Reaper Crossroad]] · **Drops:** Essence of Mortality (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Grim Reaper - Stat Blocks]]
 
 *Large Undead, Neutral Evil*
 

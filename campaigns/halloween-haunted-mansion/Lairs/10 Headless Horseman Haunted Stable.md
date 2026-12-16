@@ -23,6 +23,8 @@ audience: dm
 
 ![[10 Headless Horseman Haunted Stable map.jpg]]
 
+![[Headless Horseman.webp|320]] ![[Headless Horseman token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 10 leads here. The map is 20 squares across and 20 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The stable fills columns 2–19, rows 2–18; column 1 is the cobbles and steps outside. Place props in accessible positions; they are not necessarily printed on the map.

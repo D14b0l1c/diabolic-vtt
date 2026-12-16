@@ -23,6 +23,8 @@ audience: dm
 
 ![[18 Black Cat Library map.jpg]]
 
+![[Black Cat.webp|320]] ![[Black Cat token.png|120]]
+
 ## Scene — DM runbook
 
 D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 3–24, rows 6–23; wall bookcases and stone surround it. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).

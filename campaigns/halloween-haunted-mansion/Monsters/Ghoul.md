@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Ghoul.webp|320]]  ![[Ghoul token.png|120]]
 
-**Lair:** [[14 Ghoul Cold Storage]] · **Drops:** Essence of Torment (see [[Essence]])
+**Lair:** [[14 Ghoul Cold Storage]] · **Drops:** Essence of Torment (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Ghoul - Stat Blocks]]
 
 
 *Medium Undead, Chaotic Evil*

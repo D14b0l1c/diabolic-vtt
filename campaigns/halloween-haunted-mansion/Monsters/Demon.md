@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Demon.webp|320]]  ![[Demon token.png|120]]
 
-**Lair:** [[11 Demon Inferno Pit]] · **Drops:** Essence of Annihilation (see [[Essence]])
+**Lair:** [[11 Demon Inferno Pit]] · **Drops:** Essence of Annihilation (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Demon - Stat Blocks]]
 
 
 *Large Fiend (Demon), Chaotic Evil*
