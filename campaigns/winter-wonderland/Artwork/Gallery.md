@@ -455,3 +455,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Underground Passage - Battle Map
 ![[Underground Passage - Battle Map.png|400]]
+
+### Crown of Eternal Frost - Entrance Battle Map
+![[Crown of Eternal Frost - Entrance Battle Map.png|400]]
