@@ -14,6 +14,178 @@
         "success": "Confirms his severe magical exhaustion",
         "failure": "His exhaustion is plain to see anyway; no essential information is withheld"
       }
+    ],
+    "01 Winter Wonderland Village": [
+      {
+        "label": "The Silent Decorations",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Arcana"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: the party spends 5 minutes examining abandoned decorations, work areas or gathering places",
+        "success": "The village's ordinary enchantments are losing stability, not simply running down",
+        "failure": "The interrupted work and obvious disturbances are still seen",
+        "fixedAbility": true
+      },
+      {
+        "label": "The Flickering Road Runes",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "A hero spends 1 minute examining a runic road marker (its stability is free to see)",
+        "success": "Gives the marker's element and direction",
+        "failure": "One more minute gives them anyway",
+        "fixedAbility": true
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      },
+      {
+        "label": "A Light in the Snow",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Survival"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes repairing the damaged communal lantern (a fitting tool check also works)",
+        "success": "The lantern gives ordinary light again and stays in place",
+        "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair"
+      },
+      {
+        "label": "The Stranded Courier",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes freeing the courier's supplies from the overturned handcart",
+        "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
+        "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success"
+      },
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      }
+    ],
+    "02 Entrance Courtyard": [
+      {
+        "label": "Memorials: age of the Archives",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the memorials or inscriptions",
+        "success": "The Archives are among the oldest structures in Winter Wonderland",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Celestial symbols at the entrance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the carvings around the entrance",
+        "success": "Understands the celestial symbolism around the entrance",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Signs of disturbance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero searches the paths, fountain or benches",
+        "success": "Finds signs of recent spiritual disturbance",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Enchanted lanterns",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the four lanterns",
+        "success": "The lanterns are tied to celestial enchantments",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Purpose of the courtyard",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the memorials or inscriptions",
+        "success": "The courtyard's purpose predates Christmas traditions",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Guiding Lanterns: historical engravings",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero examines the engravings on the four flickering lanterns",
+        "success": "Each lantern should be turned so its light points at the main doors",
+        "failure": "No hint; the players may still work it out with no check, and failing never blocks entry",
+        "fixedAbility": true
+      },
+      {
+        "label": "Guiding Lanterns: celestial inscriptions",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero reads the celestial inscriptions on the lanterns",
+        "success": "Each lantern should be turned so its light points at the main doors",
+        "failure": "No hint; the players may still work it out with no check, and failing never blocks entry",
+        "fixedAbility": true
+      }
     ]
   }
 }

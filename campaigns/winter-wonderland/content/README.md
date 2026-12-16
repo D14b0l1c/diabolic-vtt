@@ -81,4 +81,8 @@ These are reported to the tabletop side; nothing in the campaign is moved or ren
 - **Monster notes** are listed from `Monsters/` itself (not its subfolders) when they carry `type: monster`. All 20 district monsters do; the two boss stat blocks are in `Monsters/Bosses/`.
 - **Handouts and cover** come from `Handouts/`; the door table `Handouts/Monster-List.md` drives the Devil's Die, which this campaign switches off.
 
+### Session 1 path: village overview and Entrance Courtyard
+
+Set up 2026-12-16 for the first session's destination (finish list item 3). `map-configs/02-entrance-courtyard.json` holds the courtyard's walls, the closed Library doors and the open village gate, the two memorials (block movement, not sight), the four lanterns (bright 15 ft., dim 15 ft. more), dim ambient light and the difficult snow beds and fountain basin. `room-scenes.json` and `room-checks.json` now also hold the village overview (DM summary, road dice, the six village checks) and the courtyard (arrival at the gate, the five knowledge checks and the two Guiding Lanterns hints). `game-start.json` adds the two hidden Hollow Spirit tokens of the Wandering Guide and pinned notes: on the village, A Wonderland Forgotten (shown), the six destinations (shown by the DM during that scene) and the DM's note for the road to the Archives; in the courtyard, The Forgotten Knowledge (shown). `../campaign.json` lists the village and Archives area events and the courtyard location note as extra notes. The village overview has no map setup: it has no grid, and the tabletop's doors do not lead to other maps, so the DM moves the party with the map list.
+
 [Campaign Home](../00%20Campaign%20Home.md) · [Development Tracker](../Planning/Development%20Tracker.md)

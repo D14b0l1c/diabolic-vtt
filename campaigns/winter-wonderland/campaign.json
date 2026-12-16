@@ -35,6 +35,18 @@
     {
       "path": "Monsters/Corrupted Elf Encounters.md",
       "group": "Encounters"
+    },
+    {
+      "path": "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md",
+      "group": "Places"
+    },
+    {
+      "path": "Locations/Library/Entrance Courtyard.md",
+      "group": "Places"
+    },
+    {
+      "path": "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md",
+      "group": "Places"
     }
   ],
   "navigationMaps": [

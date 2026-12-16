@@ -63,6 +63,32 @@
       "x": 0.482143,
       "y": 0.375,
       "sheetId": "eldrivar-first-keeper"
+    },
+    {
+      "map": "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.34375,
+      "y": 0.46875,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
+      "map": "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.71875,
+      "y": 0.34375,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
     }
   ],
   "pins": [
@@ -81,6 +107,78 @@
       "shown": false,
       "title": "Five Relics, One Hope",
       "note": "Eldrivar, the First Keeper of Christmas, asks for your help. Santa has vanished and the magic of Winter Wonderland is fading. Christmas was founded on five sacred virtues, and their power was entrusted to five relics. To find him, recover what remains of that power.\n\nStar of Hope (Spirit, Hope): Archives of Eternal Winter\nBell of Joy (Air, Joy): Hall of Silent Bells\nLantern of Warmth (Fire, Warmth): House of the Hearth\nGift of Generosity (Earth, Generosity): Grand Workshop\nHeart of Love (Water, Love): Starlit Reindeer Barn\n\nRelics recovered: 0 of 5. You choose where to begin. Bring a recovered relic back to Eldrivar when you need guidance: finding a relic and learning to wield it are separate things."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.5,
+      "y": 0.57,
+      "shown": true,
+      "title": "A Wonderland Forgotten",
+      "note": "The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist.\n\nTell the DM where you want to go first."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.5,
+      "y": 0.5,
+      "shown": false,
+      "title": "Sanctum of the First Star",
+      "note": "The heart of the village and the centre of the pentacle, where Eldrivar summoned you. You can return here for his counsel; bring a recovered relic back to him when you need guidance."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.5,
+      "y": 0.07,
+      "shown": false,
+      "title": "Archives of Eternal Winter",
+      "note": "North. The Library: lore, ancient texts and magical research. Spirit, Hope. Its relic: the Star of Hope."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.894,
+      "y": 0.371,
+      "shown": false,
+      "title": "Hall of Silent Bells",
+      "note": "Northeast. Ritual bells and musical magic. Air, Joy. Its relic: the Bell of Joy."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.744,
+      "y": 0.842,
+      "shown": false,
+      "title": "House of the Hearth",
+      "note": "Southeast. Santa's house: warmth, family, memory and comfort. Fire, Warmth. Its relic: the Lantern of Warmth."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.239,
+      "y": 0.842,
+      "shown": false,
+      "title": "Grand Workshop",
+      "note": "Southwest. Santa's workshop, where the gifts were made. Earth, Generosity. Its relic: the Gift of Generosity."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.093,
+      "y": 0.356,
+      "shown": false,
+      "title": "Starlit Reindeer Barn",
+      "note": "Northwest. Santa's barn and stables: the reindeer, sleigh preparation and travel magic. Water, Love. Its relic: the Heart of Love."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.56,
+      "y": 0.27,
+      "shown": false,
+      "title": "The road to the Archives",
+      "note": "Kept for the DM. Optional events on the way (Winter Wonderland Village area events); checks under Room-specific checks.\n\nThe Five Crossroads: at a junction or a change of destination; no navigation check, no destination roll.\nThe Flickering Road Runes: a hero examines a road marker; 1 minute, DC 10 Intelligence (Arcana or Investigation).\nThe Silent Decorations: abandoned decorations or work areas; 5 minutes, DC 10 Intelligence (Investigation or Arcana); once.\nEchoes Along the Inner Star: an early trip on a star road; harmless pulse, optional DC 12 Intelligence (Arcana or Investigation); once.\nA Light in the Snow: a damaged lantern by the road; DC 10 Investigation, Survival or a tool; failure costs nothing; once.\nThe Stranded Courier: place it on a road if you wish; DC 10 Athletics or Investigation; once.\nA Shadow at the Crossroads: a lone violet figure near the Archives approach while Astravex is unresolved; one Hollow Spirit if the party investigates and fights; never blocks the Archives; once.\nCorrupted Elf road roll: once per new road segment (Corrupted Elf Encounters); Spirit form near the Archives, Convergence in the centre.\n\nThe road maps are not set up yet: run a fight on a temporary map or by narration and record its state."
+    },
+    {
+      "map": "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp",
+      "x": 0.5,
+      "y": 0.78125,
+      "shown": true,
+      "title": "The Forgotten Knowledge",
+      "note": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
     }
   ]
 }
