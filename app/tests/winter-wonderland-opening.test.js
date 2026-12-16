@@ -45,21 +45,24 @@ test("heroes arrive on the dais, Eldrivar stands north of it, and Solstice is no
   assert.deepEqual(scene.arrival.x.map(square).sort((a, b) => a - b), [13, 14, 15, 16]);
   assert.deepEqual(scene.arrival.y.map(square), [14, 15]);
   assert.deepEqual(start.sheets.map(s => [s.name, s.role]), [["Eldrivar", "npc"], ["Solstice", "npc"]]);
-  assert.deepEqual(start.tokens.map(t => [t.name, t.map, t.hidden, square(t.x), square(t.y)]), [["Eldrivar", MAP, false, 14, 11]]);
+  // the opening map's own tokens: later maps add theirs to the same file
+  assert.deepEqual(start.tokens.filter(t => t.map === MAP).map(t => [t.name, t.map, t.hidden, square(t.x), square(t.y)]), [["Eldrivar", MAP, false, 14, 11]]);
   for (const url of [...start.sheets.map(s => s.token), ...start.tokens.map(t => t.url)]) assert.ok(fs.existsSync(fileOf(url)), url);
 });
 
 test("the pinned notes: the opening is shown, the five-relic mission waits for the DM, and neither gives a secret away", { skip }, () => {
-  const start = readJson("content", "game-start.json");
-  const pins = MapPins.validate(start.pins.map((p, i) => ({ id: "p" + i, x: p.x, y: p.y, title: p.title, note: p.note, shown: p.shown })));
+  const start = readJson("content", "game-start.json"), own = start.pins.filter(p => p.map === MAP); // later maps pin their own notes
+  const pins = MapPins.validate(own.map((p, i) => ({ id: "p" + i, x: p.x, y: p.y, title: p.title, note: p.note, shown: p.shown })));
   assert.deepEqual(pins.map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
-  assert.ok(start.pins.every(p => p.map === MAP));
+  assert.ok(start.pins.every(p => typeof p.map === "string" && p.map.startsWith("/content/")));
   const mission = pins[1].note;
   for (const pair of [["Star of Hope", "Archives of Eternal Winter"], ["Bell of Joy", "Hall of Silent Bells"], ["Lantern of Warmth", "House of the Hearth"],
     ["Gift of Generosity", "Grand Workshop"], ["Heart of Love", "Starlit Reindeer Barn"]])
     assert.match(mission, new RegExp("^" + pair[0] + " \\([^)]*\\): " + pair[1] + "$", "m"));
   const players = pins.map(p => p.title + "\n" + p.note).join("\n") + "\n" + readJson("content", "room-scenes.json").rooms[NAME].player;
   assert.doesNotMatch(players, /Morvanna|Forsaken|Cursed|Despair|Sorrow|Wrath|Greed|Hatred|corrupt|Rite|Awakening|betray|ritual/i);
+  // a note any map shows the players from the start names neither the witch nor the true final enemy
+  assert.doesNotMatch(start.pins.filter(p => p.shown === true).map(p => p.title + "\n" + p.note).join("\n"), /Morvanna|Forsaken|Cursed Santa/i);
 });
 
 test("the final scenes, the bosses, the corrupted relics and the monsters are kept for the DM; the opening's pictures are not", { skip }, () => {
