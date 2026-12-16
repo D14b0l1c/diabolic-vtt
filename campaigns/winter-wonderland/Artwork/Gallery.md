@@ -449,3 +449,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Grand Workshop - Battle Map
 ![[Grand Workshop - Battle Map.png|400]]
+
+### Starlit Reindeer Barn - Battle Map
+![[Starlit Reindeer Barn - Battle Map.png|400]]

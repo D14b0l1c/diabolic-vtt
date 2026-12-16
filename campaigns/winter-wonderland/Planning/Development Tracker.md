@@ -134,7 +134,7 @@ Owner-approved in the design review (2026-12-15): the ordered list of what remai
 
 Known state, 2026-12-15:
 
-- Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made; Hall of Chronicles made; Arcane Athenaeum made; Bestiary Chambers made; Hall of Sacred Relics made; Eldrivar's Study made; Restricted Archives made; Celestial Vault made; Hall of Silent Bells made; House of the Hearth made; Grand Workshop made.
+- Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made; Hall of Chronicles made; Arcane Athenaeum made; Bestiary Chambers made; Hall of Sacred Relics made; Eldrivar's Study made; Restricted Archives made; Celestial Vault made; Hall of Silent Bells made; House of the Hearth made; Grand Workshop made; Starlit Reindeer Barn made.
 - The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack; every other Winter Wonderland map is still to make.
 - Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
 - Covers: the repository holds 30 cover files and 30 are accepted (design review 2026-12-15). The cover of the bestiary The Five Faces of Corruption is also made and accepted, tracked apart from the 30.
@@ -227,7 +227,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 19 | Hall of Silent Bells maps | Top-down battle map made 2026-12-15 (26 × 26); setup pending | Owner |
 | 20 | House of the Hearth maps | Top-down battle map made 2026-12-15 (24 × 24); setup pending | Owner |
 | 21 | Grand Workshop maps | Top-down battle map made 2026-12-15 (24 × 24); setup pending | Owner |
-| 22 | Starlit Reindeer Barn maps (regenerate) | Concept regenerated 2026-12-12; top-down map pending | Owner |
+| 22 | Starlit Reindeer Barn maps (regenerate) | Top-down battle map made 2026-12-15 (36 × 24); setup pending | Owner |
 | 23 | Underground passage and Crown of Eternal Frost maps | Pending | Owner |
 | 24 | Final encounter map states | Settled 2026-12-12: no extra pictures; every state uses map 00 with DM-controlled states ([[VTT Map Standard]] section 9); setup pending | Owner |
 | 25 | Environmental markers and overlays inventory | Pending | Owner |
