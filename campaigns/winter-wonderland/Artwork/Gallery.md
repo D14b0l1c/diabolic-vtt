@@ -419,3 +419,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Grand Reception - Battle Map
 ![[Grand Reception - Battle Map.png|400]]
+
+### Hall of Chronicles - Battle Map
+![[Hall of Chronicles - Battle Map.png|400]]

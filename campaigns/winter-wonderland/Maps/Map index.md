@@ -23,6 +23,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Entrance Courtyard (Archives of Eternal Winter), battle map | 16 × 16 (the 16 × 14 courtyard plus one wall row north and south) | Made 2026-12-15: ![[Entrance Courtyard - Battle Map.png\|200]] |
 | Archives of Eternal Winter, navigation map | 153 × 102 (the 153 × 91 plan plus 11 rows outside the south wall; no offset) | Made 2026-12-15: ![[Archives of Eternal Winter - Navigation Map.png\|200]] |
 | Grand Reception (Archives of Eternal Winter), battle map | 21 × 14 (the 18 × 14 room in picture columns 2–19; one padding column west, two east) | Made 2026-12-15: ![[Grand Reception - Battle Map.png\|200]] |
+| Hall of Chronicles (Archives of Eternal Winter), battle map | 20 × 20 (the 20 × 18 room in picture rows 2–19; one padding row north and south) | Made 2026-12-15: ![[Hall of Chronicles - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
