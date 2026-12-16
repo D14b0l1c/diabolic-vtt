@@ -83,19 +83,34 @@ def chapter(campaign, relative, title, checkpoint, room=False):
     )
 
 
-def slug(title):
-    return re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+# Characters that end or split an Obsidian heading link or wiki link ([[#Heading|text]]).
+LINK_BREAKERS = re.compile(r"[#|^\[\]:%\\]+")
+
+
+def heading(title):
+    """The chapter heading text, safe as both an Obsidian heading-link target and its display text."""
+    text = " ".join(LINK_BREAKERS.sub(" ", title).split())
+    if not text:
+        raise ValueError(f"Chapter title has no linkable text: {title!r}")
+    return text
+
+
+def door_directory(headings):
+    if len({h.casefold() for h in headings}) != len(headings):
+        raise ValueError("Door directory headings must be unique")
+    return "\n".join(f"- [[#{h}|{h}]]" for h in headings)
 
 
 def build(campaign=CAMPAIGN, template=TEMPLATE):
     names = doors(campaign)
-    titles = [ENTRANCE, *names, FINAL, ENDING]
-    directory = "\n".join(f"- [{title}](#{slug(title)})" for title in titles)
-    chapters = [chapter(campaign, "Lairs/00 Start.md", ENTRANCE, HALL_CHECKPOINT, room=True)]
-    chapters.extend(chapter(campaign, f"Lairs/{name}.md", name, ROOM_CHECKPOINT, room=True)
-                    for name in names)
-    chapters.append(chapter(campaign, "Villain/Umbraeth Final Encounter.md", FINAL, FINAL_CHECKPOINT))
-    chapters.append(chapter(campaign, "Story & Rules/Narrative and Endings.md", ENDING, ENDING_CHECKPOINT))
+    entrance, finale, ending = heading(ENTRANCE), heading(FINAL), heading(ENDING)
+    rooms = [heading(name) for name in names]
+    directory = door_directory([entrance, *rooms, finale, ending])
+    chapters = [chapter(campaign, "Lairs/00 Start.md", entrance, HALL_CHECKPOINT, room=True)]
+    chapters.extend(chapter(campaign, f"Lairs/{name}.md", title, ROOM_CHECKPOINT, room=True)
+                    for name, title in zip(names, rooms))
+    chapters.append(chapter(campaign, "Villain/Umbraeth Final Encounter.md", finale, FINAL_CHECKPOINT))
+    chapters.append(chapter(campaign, "Story & Rules/Narrative and Endings.md", ending, ENDING_CHECKPOINT))
     text = read(template)
     for marker, value in (("{{DOOR_DIRECTORY}}", directory), ("{{CHAPTERS}}", "".join(chapters))):
         if text.count(marker) != 1:
