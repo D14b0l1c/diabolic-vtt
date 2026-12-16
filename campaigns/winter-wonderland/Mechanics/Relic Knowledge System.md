@@ -1,6 +1,6 @@
 # Relic Knowledge System
 
-> **Design history.** This early proposal is superseded; the current relic stages, powers, charges and limits are in [[Relic Knowledge and Mastery]] › Shared sacred relic rules and each relic's own note.
+> **Design history.** This early proposal is superseded; the current relic stages, powers, charges and limits are in [[Relic Knowledge and Mastery]] › Shared sacred relic rules and each relic's own note. Where it says relic mastery is separate from character level, that is true of unlocking a stage only: the current powers scale with the bearer's total character level (design decision, design review 2026-12-16).
 
 > Established: the party can use Santa's relics but must learn their powers first. The stages, abilities and manuscript titles are proposed homebrew, not yet balanced.
 

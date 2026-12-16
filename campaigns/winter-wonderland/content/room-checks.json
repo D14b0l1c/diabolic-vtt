@@ -1760,6 +1760,490 @@
         "success": "Restoring the sanctuary may free him from the altered oath",
         "failure": "No discovery from this check; nothing essential depends on it"
       }
+    ],
+    "19 Outer Route - Archives to Hall of Silent Bells": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "The Flickering Road Runes",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "A hero spends 1 minute examining the runic road marker under the snow at the road's edge (its stability is free to see)",
+        "success": "Gives the marker's element and direction",
+        "failure": "One more minute gives them anyway",
+        "fixedAbility": true
+      }
+    ],
+    "20 Outer Route - Hall of Silent Bells to House of the Hearth": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "The Silent Decorations",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Arcana"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once in the campaign: the party spends 5 minutes examining the frozen wind-chimes and abandoned decorations beside the road",
+        "success": "The village's ordinary enchantments are losing stability, not simply running down",
+        "failure": "The interrupted work and obvious disturbances are still seen",
+        "fixedAbility": true
+      }
+    ],
+    "21 Outer Route - House of the Hearth to Grand Workshop": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "The Stranded Courier",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once in the campaign: 5 minutes freeing the courier's supplies from the overturned handcart beside the road",
+        "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
+        "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success"
+      }
+    ],
+    "22 Outer Route - Grand Workshop to Starlit Reindeer Barn": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      }
+    ],
+    "23 Outer Route - Starlit Reindeer Barn to Archives": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      },
+      {
+        "label": "A Light in the Snow",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Survival"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once in the campaign: 5 minutes repairing the damaged communal lantern by the barn-side lamps (a fitting tool check also works)",
+        "success": "The lantern gives ordinary light again and stays in place",
+        "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair"
+      }
+    ],
+    "24 Inner Star Route - Archives to House of the Hearth": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "25 Inner Star Route - Archives to Grand Workshop": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "26 Inner Star Route - Hall of Silent Bells to Grand Workshop": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Break the Chains: Earth form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air form countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn": [
+      {
+        "label": "Corrupted Elf road sign",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
+        "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Rekindle Compassion: Water form countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      },
+      {
+        "label": "Echoes Along the Inner Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+        "success": "The landmarks share one magical distribution network",
+        "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+        "fixedAbility": true
+      }
+    ],
+    "29 Central Convergence": [
+      {
+        "label": "Corrupted Elf sign at the center",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Center d20 of 9-12: any hero studies the environmental sign; the DM picks one influence the sign shows",
+        "success": "Links the sign to that influence and reveals its countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of a Corrupted Elf using its Air powers uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Break the Chains: Earth countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by a Corrupted Elf's Earth power, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle Compassion: Water countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Corrupted Elf's Water power uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      }
     ]
   }
 }

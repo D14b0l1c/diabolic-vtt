@@ -20,7 +20,7 @@ Reward identity: healing, recovery and compassion. No race, subrace, class, back
 
 ## Feat benefits
 
-Increase Wisdom or Constitution by 1.
+Increase Wisdom or Constitution by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Compassionate Renewal (prepared).** Reaction, when another living ally you can see within 30 feet regains at least 1 hit point from healing: that creature regains extra hit points equal to twice your proficiency bonus. Only the chosen creature benefits, even from multi-target healing. Once per long rest; minimum level 1; no concentration.
 
@@ -33,3 +33,5 @@ Cannot exceed maximum hit points, raise the dead or trigger another Compassionat
 Rarity: efficient out-of-combat healing and a modest healing boost, useful to martial characters and casters alike without replacing dedicated healers.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
+
+**Class progression check (design decision, design review 2026-12-16).** Waters of Renewal stands as written: *Prayer of Healing* with its 10-minute casting, six creatures, 2d8 + knowledge spellcasting modifier, minimum character level 3, once per long rest, on the shared knowledge casting budget. Limited healing outside combat adds to recovery without replacing healing classes or their healing in a fight.

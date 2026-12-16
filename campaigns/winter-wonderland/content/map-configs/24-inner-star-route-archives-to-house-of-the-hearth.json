@@ -2,14 +2,271 @@
   "version": 1,
   "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
   "vision": {
-    "ambient": "bright",
-    "walls": [],
+    "ambient": "dim",
+    "walls": [
+      {
+        "a": {
+          "x": 0.36431,
+          "y": 0.05625
+        },
+        "b": {
+          "x": 0.41347,
+          "y": 0.05625
+        }
+      },
+      {
+        "a": {
+          "x": 0.41347,
+          "y": 0.05625
+        },
+        "b": {
+          "x": 0.44306,
+          "y": 0.10063
+        }
+      },
+      {
+        "a": {
+          "x": 0.44306,
+          "y": 0.10063
+        },
+        "b": {
+          "x": 0.44306,
+          "y": 0.15979
+        }
+      },
+      {
+        "a": {
+          "x": 0.44306,
+          "y": 0.15979
+        },
+        "b": {
+          "x": 0.41347,
+          "y": 0.20417
+        }
+      },
+      {
+        "a": {
+          "x": 0.41347,
+          "y": 0.20417
+        },
+        "b": {
+          "x": 0.36431,
+          "y": 0.20417
+        }
+      },
+      {
+        "a": {
+          "x": 0.36431,
+          "y": 0.20417
+        },
+        "b": {
+          "x": 0.33472,
+          "y": 0.15979
+        }
+      },
+      {
+        "a": {
+          "x": 0.33472,
+          "y": 0.15979
+        },
+        "b": {
+          "x": 0.33472,
+          "y": 0.10063
+        }
+      },
+      {
+        "a": {
+          "x": 0.33472,
+          "y": 0.10063
+        },
+        "b": {
+          "x": 0.36431,
+          "y": 0.05625
+        }
+      },
+      {
+        "a": {
+          "x": 0.89028,
+          "y": 0.33542
+        },
+        "b": {
+          "x": 0.91528,
+          "y": 0.33542
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.91528,
+          "y": 0.33542
+        },
+        "b": {
+          "x": 0.91528,
+          "y": 0.37292
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.91528,
+          "y": 0.37292
+        },
+        "b": {
+          "x": 0.89028,
+          "y": 0.37292
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.89028,
+          "y": 0.37292
+        },
+        "b": {
+          "x": 0.89028,
+          "y": 0.33542
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.57917,
+          "y": 0.70833
+        },
+        "b": {
+          "x": 0.62917,
+          "y": 0.70833
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.62917,
+          "y": 0.70833
+        },
+        "b": {
+          "x": 0.62917,
+          "y": 0.77708
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.62917,
+          "y": 0.77708
+        },
+        "b": {
+          "x": 0.57917,
+          "y": 0.77708
+        },
+        "blocksSight": false
+      },
+      {
+        "a": {
+          "x": 0.57917,
+          "y": 0.77708
+        },
+        "b": {
+          "x": 0.57917,
+          "y": 0.70833
+        },
+        "blocksSight": false
+      }
+    ],
     "doors": [],
     "windows": [],
-    "lights": []
+    "lights": [
+      {
+        "position": {
+          "x": 0.06944,
+          "y": 0.39583
+        },
+        "brightFeet": 20,
+        "dimFeet": 40
+      },
+      {
+        "position": {
+          "x": 0.40278,
+          "y": 0.39583
+        },
+        "brightFeet": 20,
+        "dimFeet": 40
+      },
+      {
+        "position": {
+          "x": 0.23611,
+          "y": 0.60417
+        },
+        "brightFeet": 20,
+        "dimFeet": 40
+      },
+      {
+        "position": {
+          "x": 0.90278,
+          "y": 0.35417
+        },
+        "brightFeet": 10,
+        "dimFeet": 20
+      }
+    ]
   },
   "doorIds": [],
-  "lightIds": [],
+  "lightIds": [
+    "lantern-1",
+    "lantern-2",
+    "lantern-3",
+    "ember-4"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0.43056,
+          "y": 0
+        },
+        {
+          "x": 0.43056,
+          "y": 0.41667
+        },
+        {
+          "x": 0,
+          "y": 0.41667
+        }
+      ],
+      "label": "Deep snow north-west of the crossing",
+      "difficultTerrain": true,
+      "obscured": false,
+      "hazard": false
+    },
+    {
+      "points": [
+        {
+          "x": 0,
+          "y": 0.58333
+        },
+        {
+          "x": 0.43056,
+          "y": 0.58333
+        },
+        {
+          "x": 0.43056,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "label": "Deep snow south-west of the star footpath",
+      "difficultTerrain": true,
+      "obscured": false,
+      "hazard": false
+    }
+  ],
   "regions": [
     {
       "name": "Archives of Eternal Winter side of the boundary",

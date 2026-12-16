@@ -60,6 +60,74 @@
     "Artwork/Scenes/Starlit Reindeer Barn - Battle Map.png",
     "Artwork/Scenes/Throne of the First Winter - Battle Map.png",
     "Artwork/Scenes/Underground Passage - Battle Map.png",
-    "Artwork/Tokens/Convergence/"
+    "Artwork/Tokens/Convergence/",
+    "Artwork/House concept corrupted.png",
+    "Artwork/Relics/Bell of Joy.png",
+    "Artwork/Relics/Gift of Generosity.png",
+    "Artwork/Relics/Heart of Love.png",
+    "Artwork/Relics/Lantern of Warmth.png",
+    "Artwork/Relics/Star of Hope.png",
+    "Artwork/Solstice.png",
+    "Artwork/Tokens/Characters/Solstice - Token.png",
+    "Artwork/Tokens/Characters/Solstice - Token - 512.webp",
+    "Artwork/Scenes/The Village Boundary.png",
+    "Artwork/Village overview alternate.png",
+    "Artwork/Village overview labeled.png",
+    "Artwork/Village overview labeled - runtime.webp",
+    "Artwork/Scenes/Winter Wonderland Village - Travel Map.png",
+    "Artwork/Scenes/First Sight of Winter Wonderland.png",
+    "Artwork/Library concept.png",
+    "Artwork/Library concept - runtime.webp",
+    "Artwork/Bell hall concept.png",
+    "Artwork/Bell hall concept - runtime.webp",
+    "Artwork/House concept.png",
+    "Artwork/House concept - runtime.webp",
+    "Artwork/Workshop concept.png",
+    "Artwork/Scenes/Starlit Reindeer Barn.png"
+  ],
+  "arrival": [
+    {
+      "map": "01 Winter Wonderland Village",
+      "paths": [
+        "Artwork/Village overview alternate.png",
+        "Artwork/Village overview labeled.png",
+        "Artwork/Village overview labeled - runtime.webp",
+        "Artwork/Scenes/Winter Wonderland Village - Travel Map.png",
+        "Artwork/Scenes/First Sight of Winter Wonderland.png"
+      ]
+    },
+    {
+      "map": "02 Entrance Courtyard",
+      "paths": [
+        "Artwork/Library concept.png",
+        "Artwork/Library concept - runtime.webp"
+      ]
+    },
+    {
+      "map": "11 Hall of Silent Bells",
+      "paths": [
+        "Artwork/Bell hall concept.png",
+        "Artwork/Bell hall concept - runtime.webp"
+      ]
+    },
+    {
+      "map": "12 House of the Hearth",
+      "paths": [
+        "Artwork/House concept.png",
+        "Artwork/House concept - runtime.webp"
+      ]
+    },
+    {
+      "map": "13 Grand Workshop",
+      "paths": [
+        "Artwork/Workshop concept.png"
+      ]
+    },
+    {
+      "map": "14 Starlit Reindeer Barn",
+      "paths": [
+        "Artwork/Scenes/Starlit Reindeer Barn.png"
+      ]
+    }
   ]
 }

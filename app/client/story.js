@@ -224,10 +224,11 @@ $("#roomNotes").addEventListener("click", e => {
 let refUrl = "";
 async function openRefNote(url) {
   const box = $("#refNotes"); refUrl = url || "";
-  if (!url) { box.innerHTML = ""; return; }
+  if (!url) { box.innerHTML = ""; if (typeof Handouts === "object") Handouts.render(); return; }
   const text = await getNote(url);
   if (refUrl !== url) return;
   box.innerHTML = refNoteHtml(text, url);
+  if (typeof Handouts === "object") Handouts.render(); // what of this note the DM can show the players
 }
 $("#refPick").onchange = e => openRefNote(e.target.value);
 // a [[#Heading]] link in the open note: open that section and scroll to its heading

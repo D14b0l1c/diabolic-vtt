@@ -20,7 +20,7 @@ Reward identity: advanced psychic defense, mental resilience and protecting the 
 
 ## Feat benefits
 
-Increase Intelligence, Wisdom or Charisma by 1.
+Increase Intelligence, Wisdom or Charisma by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Black Star Aegis (prepared).** Reaction, when you or a creature you can see within 30 feet would take psychic damage: reduce that damage (applied before resistance and vulnerability, the standard 2014 order (owner-approved planning recommendation 2026-12-12); never below 0), and the creature has advantage on Intelligence, Wisdom and Charisma saves against magical effects until the start of your next turn. Once per long rest; minimum level 1; no concentration. It grants no extra save against an existing effect and heals nothing. Its reduction never combines with another manuscript, relic or blessing damage reduction against the same damage instance (owner-approved planning recommendation 2026-12-12). A non-spell ability.
 

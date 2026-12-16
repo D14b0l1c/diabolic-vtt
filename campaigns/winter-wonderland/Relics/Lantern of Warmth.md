@@ -45,7 +45,7 @@ Action, ranged magical attack, 60 ft., one creature you can see. Attack bonus = 
 
 ## Sanctuary of the Sacred Flame (Mastered)
 
-Action, 15-ft.-radius aura centered on you that moves with you: you and willing allies inside. Concentration (as a spell), up to 1 minute. 3 charges, and once per long rest per relic. Protected creatures have resistance to cold and fire damage, and reduce the first damage they take each round by your proficiency bonus (after resistance and vulnerability).
+Action, 15-ft.-radius aura centered on you that moves with you: you and willing allies inside. Concentration (as a spell), up to 1 minute. 3 charges, and once per long rest per relic. Protected creatures have resistance to cold and fire damage, and reduce the first damage they take each round by your proficiency bonus, applied before resistance and vulnerability (the standard order of [[Knowledge Rewards and Balancing]]; not below 0). Design decision (design review 2026-12-16): the reduction used to be applied after resistance and vulnerability; it now follows the campaign standard, so 10 cold damage with a +3 proficiency bonus and cold resistance becomes (10 - 3) halved and rounded down, 3. Nothing else about this power changes.
 
 | Bearer level | 1–4 | 5–8 | 9–12 | 13–16 | 17–20 |
 |---|---|---|---|---|---|

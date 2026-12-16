@@ -781,3 +781,4 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .tc-row input.fx-bonus { width: 4em; }
 .class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
 .wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }
+.ho-bar { margin: 4px 0; } .ho-list img.note-img { display: block; margin: 6px 0; }

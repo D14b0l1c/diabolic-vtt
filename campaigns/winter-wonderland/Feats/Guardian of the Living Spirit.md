@@ -20,7 +20,7 @@ Reward identity: mental protection, emotional restoration and party support. No 
 
 ## Feat benefits
 
-Increase Wisdom or Charisma by 1.
+Increase Wisdom or Charisma by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Spiritual Reassurance (prepared).** Reaction, when a creature you can see within 30 feet fails a saving throw against being charmed or frightened: it rerolls and must use the new result. Declare before the failure's consequences resolve. Once per long rest; minimum level 1; no concentration. It does not end an existing condition or grant immunity. A non-spell ability; no knowledge casting budget.
 

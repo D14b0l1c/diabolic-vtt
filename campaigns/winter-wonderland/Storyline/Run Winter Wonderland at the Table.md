@@ -9,10 +9,12 @@ visibility: dm-only
 
 ## Before the first session
 
-- Give players the [Player Guide](../Player%20Guide/Player%20Guide.md), a [Knowledge Progression Record](../Player%20Guide/Knowledge%20Progression%20Record.md) for each hero and one [Found Books Record](../Player%20Guide/Found%20Books%20Record.md) for the party. Use [Chapter I](Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md) for Session Zero. The default is three to five heroes starting at level 1. Record each hero's home realm for the ending.
+- Give players the [Player Guide](../Player%20Guide/Player%20Guide.md), a [Knowledge Progression Record](../Player%20Guide/Knowledge%20Progression%20Record.md) for each hero and one [Found Books Record](../Player%20Guide/Found%20Books%20Record.md) for the party. Use [Chapter I](Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md) for Session Zero. Heroes start at level 1. The opening session supports two to five heroes: a party of two uses the lowest established encounter quantity against monsters at their normal statistics (see the [first-session walkthrough](../DM%20Secrets/First-Time%20DM%20Guide%20-%20Winter%20Wonderland.md)); beyond the opening session the validated baseline is three to five. Record each hero's home realm for the ending.
 - Bring a character sheet for each player, dice, pencils and paper. For the first session, bring the opening read-aloud, the Sanctum and village notes, and the first district notes once the players choose where to go.
 - For each planned encounter, bring the event text, scaled stat blocks, signature powers, and any handouts the heroes can discover. The [encounter and advancement reference](../Mechanics/Campaign%20Encounter%20and%20Advancement%20Budget.md) helps you choose creature groups. The [area events index](../Locations/Area%20Events%20Index.md) helps you find a scene by name.
 - Describe free exploration aloud. For fights where range or positioning matters, sketch the area on paper or a dry-erase grid. Mark entrances, cover, hazards, starting spaces, and any controls heroes can use to resolve the encounter. Agree on distances before initiative. Coins, counters, miniatures or printed tokens all work.
+
+- Begin by reading the [Opening scene](Opening%20scene.md) aloud. When finished, reveal the Opening scene handout to the players so they may refer to it throughout the campaign.
 
 ## Follow the adventure
 
@@ -60,3 +62,14 @@ Copy these fields onto one sheet and update them when the party changes location
 | Finale | Ashes recovered, Rite completed, Santa's outcome, binding status, relic custody and each hero's ending |
 
 For read-aloud, detailed rulings and a fuller session record, use the [DM Guide](../DM%20Secrets/DM%20Guide.md) and [chapter outline](Chapters%20II-VIII%20-%20DM%20Outline.md).
+
+## Design decisions
+
+Decided 2026-12-16, after the first-session acceptance run. The full list and the sentences for the table are in the [first-session walkthrough](../DM%20Secrets/First-Time%20DM%20Guide%20-%20Winter%20Wonderland.md#design-decisions).
+
+- **Party size.** Two to five heroes are supported in the opening session. A party of two uses the lowest established encounter quantity, with monsters at full hit points and normal level-scaled statistics.
+- **Opening scene.** The DM reads it aloud and then reveals the handout; players do not open it before that.
+- **Village.** The whole travel overview is shown when the heroes arrive. Destination notes are revealed as their places come up.
+- **Roads.** A road fight is run on its road battle map, never on the village overview, and only when the road roll gives one. The default first walk to the Archives is the Central Convergence and then the star road Archives to House of the Hearth, one road roll each.
+- **Artwork.** A picture is the players' when its character, place, relic or scene is introduced.
+- **In the tabletop.** Vision is switched on by the DM for each tactical map; monster attacks are rolled by hand until the tabletop has their attack profiles; planning notes are not part of the DM's screen.

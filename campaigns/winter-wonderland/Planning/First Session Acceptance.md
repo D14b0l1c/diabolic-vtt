@@ -19,7 +19,7 @@ Two test heroes at level 1 were used, one per player.
 | A DM and two players join and play the opening through the Entrance Courtyard | Pass, with the things done by hand listed under Gaps |
 | A Corrupted Elf crossing a region boundary changes form, picture and powers, and changes back | Pass |
 | A player cannot read the DM's notes and guides, lair maps or monster tokens before they are revealed | Failed on the first run in three ways; all three are fixed in the tabletop (see Bugs found and fixed) and the second run passes |
-| Every step of the written first session can be carried out with what the tabletop offers | Pass for the session's path; ten gaps, none of which stops the session |
+| Every step of the written first session can be carried out with what the tabletop offers | Pass for the session's path; ten gaps, none of which stops the session; gaps 1, 2, 3 and 7 are answered under Decided 2026-12-16 |
 | Save and resume | Pass |
 | Everything in the campaign can be reached in the tabletop, not only what the first session uses | Failed on the first sweep (181 notes and 562 embedded pictures could not be reached from the DM's screen); fixed in the tabletop and in the pack, and the second sweep passes (see Everything reachable in the tabletop) |
 
@@ -153,7 +153,7 @@ None of these stops the session. Each says what the DM does instead.
 4. **The road is narration and dice.** The road maps have art and one of them has regions, but none has walls, lights or arrival squares yet. The road d20, d4 and d6 are rolled with plain dice; the room scene and the DM's pinned note give the tables. A Shadow at the Crossroads has no map of its own.
 5. **The Guiding Lanterns puzzle is narration.** A lantern can be put out and lit, not turned, and its flicker from gold to violet is described. Whether it is solved, and the advantage it gives, are the DM's to record.
 6. **Half cover from benches and low walls, the golden spark of Borrowed Courage and the duplicate-book rule** are applied by the DM; the tabletop reminds about the duplicate rule and does nothing more.
-7. **The Opening scene handout does not reach players through the tabletop.** Its note is marked open to players, but it is listed in the DM's menu only (as decided in the design review), so a player asking for it is refused. Its words reach players as the pinned note The Last Christmas Wish. See Open questions.
+7. **The Opening scene handout does not reach players through the tabletop.** Its note is marked open to players, but it is listed in the DM's menu only (as decided in the design review), so a player asking for it is refused. Its words reach players as the pinned note The Last Christmas Wish. Decided 2026-12-16, point 2: the DM reveals it.
 8. **There is no separate "show a handout" control.** Showing something to the players means showing a pinned note, showing a Library book, or revealing a token.
 9. **Map names shown to players carry their number,** as in "The whole party moves to 01 Winter Wonderland Village."
 10. **The area events data file labels its events with letter-and-number codes.** The tabletop does not read the file yet and no note shows the codes, but the campaign uses plain names; they should go before the file is wired in (item 6).
@@ -266,24 +266,39 @@ No monster has a profile for the tabletop's attack buttons yet (gap 2; item 6).
 
 **Found and fixed in the pack on this branch:** the full-size battle maps and the Archives navigation map under the artwork (30 pictures) and the two Convergence Form token pictures were open to anyone who typed their address, although the maps themselves are hidden until visited and the other five forms' art is kept for the DM. They are now in the pack's list of DM-only pictures.
 
-After that fix a player who types addresses can still open 31 artwork pictures: the concept art of the districts and the Sanctum, the five uncorrupted relics, Eldrivar and Solstice, the first sight of the village, the village boundary, and the village overviews and travel map. See Open questions.
+After that fix a player who types addresses can still open 31 artwork pictures: the concept art of the districts and the Sanctum, the five uncorrupted relics, Eldrivar and Solstice, the first sight of the village, the village boundary, and the village overviews and travel map. They are classified under Decided 2026-12-16, point 5.
+
+## Decided 2026-12-16
+
+The six questions this run left open, and two gaps confirmed, were settled as design decisions on 2026-12-16. Each is recorded in the note it changes; the sentences given for the DM are in the [First-Time DM Guide](../DM%20Secrets/First-Time%20DM%20Guide%20-%20Winter%20Wonderland.md#design-decisions).
+
+1. **Two heroes.** The opening session supports two to five heroes: a party of two faces one Hollow Spirit in the Entrance Courtyard (two to four heroes one, five heroes two) and the lowest established quantity elsewhere, with full hit points and normal statistics, no weaker variants and no extra companions. Applied in the guide, [[Entrance Courtyard]], [[02 Entrance Courtyard]], [[Hollow Spirit]], [[Chapter I - The Last Christmas Wish]], [[Campaign Chapters]] and the courtyard's room scene.
+2. **The Opening scene handout.** The DM reads it aloud and then reveals it; from then on players may open it, and not before. Applied in the guide, [[Opening scene]], [[Run Winter Wonderland at the Table]] and the pack's manifest (the note is marked as a handout the DM shows). Needs the tabletop change that lets the DM show a handout.
+3. **Vision on the village overview.** The whole travel overview is shown on arrival; it has no grid and no fog. Destination notes are revealed as their places come up. Applied in the guide and the village's [exploration hub](../Locations/Winter%20Wonderland%20Village/00%20Main.md).
+4. **The first road fight.** Fought on its road battle map when the road roll gives a fight; never on the village overview, never skipped, never forced. The default opening walk is two segments with one road roll each: the Central Convergence (Convergence Form), then the star road Archives to House of the Hearth, travelled west to the Archives (Spirit or Fire Form by starting square). Both maps must be set up before the first Christmas session; the star road Archives to Grand Workshop is not needed for it. The elves' attacks may be rolled by hand. Applied in the guide and the village's exploration hub.
+5. **Artwork open to players by address.** A picture is the players' when its character, place, relic or scene is introduced. The 31 pictures are classified one by one in the pack's list of DM-only pictures: 13 open on the party's arrival (the village pictures in the village, each district's concept art in its district), 10 wait for the DM (the five uncorrupted relics, Solstice, the village boundary, the corrupted House), 8 are open from the start (Eldrivar and the Sanctum concept). The table is in the pack's [data readme](../content/README.md).
+6. **The Development Tracker at the table.** Planning notes, this report included, stay out of the tabletop. The sixteen links to the tracker keep showing as plain words.
+
+Confirmed with them:
+
+- **Vision starts switched off** (gap 1): the guide now says to switch it on for each tactical map before the players can see it. Switching it on automatically from the pack's map setups is recorded as tabletop work to follow.
+- **Monster attacks are rolled by hand** (gaps 2 and 3): attack profiles in the tabletop are not required for the first Christmas session and stay required for the finished campaign (finish list item 6). The guide carries the Hollow Spirit's and the Corrupted Elf's numbers and the manual steps.
 
 ## Open questions
 
-Not settled by the notes; nothing was assumed for them in the run.
+None of the six above is left. Raised by the decisions and still to settle or to do:
 
-1. **Two heroes.** Chapter I plans for three to five heroes and says a party outside that needs explicit adjustments. The Entrance Courtyard gives one Hollow Spirit for three or four heroes and two for five, and nothing for two. The run used one spirit against two heroes. What should a table of two use here and on the road?
-2. **The Opening scene handout.** Should players be able to open it in the tabletop (it is marked open to players), or does it stay a page the DM reads or prints, with the pinned note carrying its words?
-3. **Vision on the village overview.** It has no setup by design. Should the guide say outright that the players see the whole village map from the moment they arrive?
-4. **Where the heroes stand on a road.** A road fight is run "on a temporary map or by narration". Now that the road art exists, should the first road fight use the road map before its walls and arrival squares are set up?
-5. **Artwork open to players by address.** Thirty-one pictures stay open to a player who knows where to look, among them the labelled village overview, the travel map and the concept art of every district. Nothing in the tabletop shows them to players before the DM does. Should the district concept art and the village overviews be kept for the DM until the party has left the Sanctum, or are they meant to be free to see?
-6. **The Development Tracker at the table.** Sixteen links in the DM's notes point at it and show as plain words, because planning notes are not read by the tabletop. Should it be readable from the DM's screen?
+1. **The village map's own data still describes the old way.** The DM's pinned note The road to the Archives and the village's room scene say a road fight is run on a temporary map or by narration. They are to be reworded to the decision above when the two road maps are set up.
+2. **The two road maps are not played yet.** The Central Convergence and the star road Archives to House of the Hearth need their setup accepted and one road encounter played on each with the dice and the saved state.
+3. **Vision switched on automatically.** Asked for as tabletop work to follow: a new game would start with vision on for every map whose setup has one.
+4. **Showing handouts and pictures.** The Opening scene and the kept pictures can be shown to players only once the tabletop change for it is merged; until then they stay with the DM.
 
 ## What is still to do
 
 - The same opening run from the notes with dice at a table, by a first-time DM: the second half of item 4. The written steps were read against the tabletop here; nobody has yet run them aloud.
 - A look at each step in a browser as a DM and as a player, for how the controls read.
 - Merging the tabletop fixes and this branch's pack fixes, then a short repeat of What a player is refused in the live game.
+- From the decisions of 2026-12-16: the setup of the two road maps the opening uses (the Central Convergence and the star road Archives to House of the Hearth) and a played road encounter on each; the tabletop change that lets the DM show the Opening scene handout and kept pictures and opens the arrival pictures; a repeat of the picture checks as a player once both are merged.
 
 ## Automated checks
 

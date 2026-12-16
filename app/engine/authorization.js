@@ -156,15 +156,33 @@ const stem = name => name.replace(/\.[^.]*$/, "");
 // The pictures a campaign keeps for the DM: content/dm-only-pictures.json, { "version": 1, "paths": [...] }, each path a picture
 // or, ending in "/", a folder inside the campaign pack. dmOnlyPictures reads the parsed file into the lower-case list
 // contentNeed takes; anything it cannot read as that gives an empty list. At most 500 paths.
-function dmOnlyPictures(file) {
-  if (!file || typeof file !== "object" || file.version !== 1 || !Array.isArray(file.paths)) return [];
+// The file may also say "arrival": [{ "map": "<a map's name>", "paths": [...] }]: pictures (files, not folders) kept for the DM
+// until the party has been on that map, and the players' from then on. They are in dmOnlyPictures' list too; arrivalPictures
+// gives [{ map (lower case), paths }] for the server to add to facts.shown once the map is visited. At most 50 maps.
+function listedPaths(list, folders) {
   const out = [];
-  for (const raw of file.paths.slice(0, 500)) {
+  for (const raw of (Array.isArray(list) ? list : []).slice(0, 500)) {
     if (typeof raw !== "string" || !raw.trim() || raw.length > 300) continue;
-    const rel = contentPath("/content/" + raw.split("/").map(encodeURIComponent).join("/"));
-    if (rel) out.push(/\/\s*$/.test(raw) ? rel + "/" : rel);
+    const rel = contentPath("/content/" + raw.split("/").map(encodeURIComponent).join("/")), folder = /\/\s*$/.test(raw);
+    if (rel && (folders || !folder)) out.push(folder ? rel + "/" : rel);
   }
   return out;
+}
+function arrivalPictures(file) {
+  if (!file || typeof file !== "object" || file.version !== 1 || !Array.isArray(file.paths) || !Array.isArray(file.arrival)) return [];
+  const out = [];
+  for (const e of file.arrival.slice(0, 50)) {
+    if (!e || typeof e !== "object" || typeof e.map !== "string" || !e.map.trim() || e.map.length > 200) continue;
+    const paths = listedPaths(e.paths, false);
+    if (paths.length) out.push({ map: e.map.trim().toLowerCase(), paths });
+  }
+  return out;
+}
+function dmOnlyPictures(file) {
+  if (!file || typeof file !== "object" || file.version !== 1 || !Array.isArray(file.paths)) return [];
+  const out = listedPaths(file.paths, true);
+  for (const e of arrivalPictures(file)) for (const p of e.paths) if (!out.includes(p)) out.push(p);
+  return out.slice(0, 500);
 }
 function dmOnlyPicture(rel, list) {
   return !!rel && Array.isArray(list) && list.some(e => typeof e === "string" && (e.endsWith("/") ? rel.startsWith(e) : rel === e));
@@ -185,9 +203,11 @@ function contentKind(rel) {
 // (contentPath of the map's address), creatures: Set of creature names }. Missing facts reveal nothing.
 // A campaign may also keep other pictures for the DM (dmOnlyPictures below): facts.dmOnly is its list and facts.shown the Set of
 // picture paths on tokens the players are shown, which are theirs to load. Without a list every other picture is everybody's.
+// facts.shown also holds the listed pictures the DM has shown by hand (the showContent action) and those whose map the party
+// has reached (arrivalPictures).
 // facts.openNotes: the Set of note paths a campaign lists for its players (campaign.json "extraNotes" with audience "players"
-// whose own front matter says visibility: player-open; the server works it out), and the manuscript notes of the Library's
-// books the DM has shared. Never one under "DM Secrets/".
+// whose own front matter says visibility: player-open; the server works it out), the handouts the DM has shown (extraNotes
+// with reveal "dm"), and the manuscript notes of the Library's books the DM has shared. Never one under "DM Secrets/".
 // facts.bookCovers: the Set of every Library book's cover path, and facts.shownCovers those of the books shown to the players;
 // a listed cover is the DM's until its book is shown, and then the players' (even when the DM-only picture list has it).
 function contentNeed(p, facts = {}) {
@@ -223,4 +243,4 @@ function mode(value) {
   return m;
 }
 
-module.exports = { MODES, NEEDS, ROUTES, requirement, routePath, decide, check, controlsSheet, matrix, mode, contentPath, contentKind, contentNeed, contentAccess, dmOnlyPictures };
+module.exports = { MODES, NEEDS, ROUTES, requirement, routePath, decide, check, controlsSheet, matrix, mode, contentPath, contentKind, contentNeed, contentAccess, dmOnlyPictures, dmOnlyPicture, arrivalPictures };

@@ -20,7 +20,7 @@ Reward identity: shared resources, group endurance and teamwork. No race, subrac
 
 ## Feat benefits
 
-Increase Intelligence or Charisma by 1.
+Increase Intelligence or Charisma by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Shared Opportunity (prepared).** Bonus action, one willing ally other than you within 30 feet who can see or hear you: it may immediately use its reaction to move up to half its speed or take the Help action. Movement provokes opportunity attacks normally; Help follows its usual reach rules. No benefit if the ally has no reaction available. It never grants an attack, extra spellcasting, a bonus action or an extra reaction. Once per long rest; minimum level 1; no concentration. A non-spell ability, independent of the relic.
 

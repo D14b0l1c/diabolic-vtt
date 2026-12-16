@@ -118,7 +118,7 @@ For example, the manuscript 06 *mending* has no lasting duration, but its 1-minu
 
 ## Spell components
 
-Knowledge spells use normal components, including priced ones, so the campaign supplies them without requiring a spellcasting class. Proposed starting stock, tracked and finite, not restocked on a rest:
+Knowledge spells use normal components, including priced ones, so the campaign supplies them without requiring a spellcasting class. Established starting stock, pending balance validation (design decision, design review 2026-12-16), tracked and finite, not restocked on a rest:
 
 | Where | Available |
 |---|---|
@@ -126,6 +126,9 @@ Knowledge spells use normal components, including priced ones, so the campaign s
 | Library research supplies | One reusable 100 gp pearl (for *identify*) |
 | [[Grand Workshop]] | Ordinary crafting components (two lodestones for *mending* among them) |
 | [[Starlit Reindeer Barn]] restorative stores | Two portions of 100 gp diamond dust (for *greater restoration*, consumed) |
+| [[Eldrivar's Study]] | Two portions of consecrated powdered silver (for *protection from evil and good*, one consumed by each casting) |
+
+Design decisions (design review 2026-12-16). The stock belongs to the whole party and nothing in it comes back on a rest. The two portions of diamond dust allow exactly two castings of *greater restoration* by the whole party in the whole campaign, and the two portions of powdered silver two castings of *protection from evil and good*, unless the heroes come by more of a component through play. The pearl is not consumed and is shared by every hero who learns *identify*. No component is waived for a knowledge casting.
 
 Without a component the spell may be unavailable, but progress always continues through the check-based and guaranteed no-check procedures. No ending ever needs *greater restoration*.
 
