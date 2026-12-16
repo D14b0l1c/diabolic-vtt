@@ -681,6 +681,14 @@
       "note": "Eldrivar, the First Keeper of Christmas, asks for your help. Santa has vanished and the magic of Winter Wonderland is fading. Christmas was founded on five sacred virtues, and their power was entrusted to five relics. To find him, recover what remains of that power.\n\nStar of Hope (Spirit, Hope): Archives of Eternal Winter\nBell of Joy (Air, Joy): Hall of Silent Bells\nLantern of Warmth (Fire, Warmth): House of the Hearth\nGift of Generosity (Earth, Generosity): Grand Workshop\nHeart of Love (Water, Love): Starlit Reindeer Barn\n\nRelics recovered: 0 of 5. You choose where to begin. Bring a recovered relic back to Eldrivar when you need guidance: finding a relic and learning to wield it are separate things."
     },
     {
+      "map": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
+      "x": 0.446429,
+      "y": 0.375,
+      "shown": false,
+      "title": "The hub, on later visits",
+      "note": "Kept for the DM. Five scenes of the Sanctum's area events are played here on later visits, each only when its own trigger is met; none starts by itself because the party walks in.\n\nThe Keeper's Counsel: any chapter, when the party asks for directions or help. Essential guidance, free: no check, trust requirement or spell.\nA Place of Refuge: when the party rests in a secured Sanctum. The standard short or long rest, nothing more.\nA Lesson from the First Keeper: from Chapter II, when a hero asks for translation, tutoring or supervised practice. Progress on that hero's own knowledge record.\nThe Relic Remembered: from Chapter III, when a recovered relic is brought to Eldrivar. Its purpose and its manuscript, no check; no charges refilled.\nThe Keeper's Gratitude: Chapters II to VI, when the party reports a meaningful act not yet scored. The trust ledger, once per act.\n\nThe hub adds no check, recovery benefit or encounter."
+    },
+    {
       "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
       "x": 0.5,
       "y": 0.57,
