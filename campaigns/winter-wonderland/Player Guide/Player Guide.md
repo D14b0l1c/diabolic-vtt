@@ -51,7 +51,7 @@ Common actions include Attack, Cast a Spell when applicable, Dash, Disengage, Do
 
 Knowledge is an additional path of advancement alongside ordinary character levels and class features. Every character can discover and study manuscripts regardless of race, class, background or existing spellcasting. Finding a magical object does not automatically teach its powers; investigation and instruction can matter.
 
-The current draft progression uses five sequential stages, subject to DM confirmation before play:
+Manuscript learning uses five sequential stages:
 
 | Stage | What you do |
 |---|---|
@@ -61,21 +61,21 @@ The current draft progression uses five sequential stages, subject to DM confirm
 | Practiced | Demonstrate what you learned in a meaningful scene or exercise |
 | Mastered | Complete the mastery demonstration and 30 minutes of reflection or instruction |
 
-Study occurs outside combat and is not a short rest. Learners can study together but track their own stages. Failed comprehension does not erase progress: under the draft rules, another 30 minutes with a tutor or two additional self-study blocks followed by explanation or demonstration can complete that stage without another roll. Practice and mastery can be retried in a new meaningful scene. Essential clues are not locked behind a mechanical reward.
+Study occurs outside combat and is not a short rest. Learners can study together but track their own stages. Failed comprehension does not erase progress: another 30 minutes with a tutor or two additional self-study blocks followed by explanation or demonstration can complete that stage without another roll. Practice and mastery can be retried in a new meaningful scene. Essential clues are not locked behind a mechanical reward.
 
 ## 09 — Items, Knowledge and Rewards
 
-Record items, who carries them, learned properties and remaining uses. Your DM reveals specific manuscript rewards only when earned. A book grants its rewards once per character; copying, rereading or teaching does not grant additional copies of a reward. Knowledge remains with you if you lose the physical book.
+Record items, who carries them, learned properties and remaining uses. Searching the Archives for books takes 30 minutes; after each search, every searching hero rolls the dice the DM asks for. The party lists its finds on the [[Found Books Record]]. Your DM reveals specific manuscript rewards only when earned. A book grants its rewards once per character; copying, rereading or teaching does not grant additional copies of a reward. Knowledge remains with you if you lose the physical book.
 
-Under the draft balance rules, knowledge-based ability increases total at most +4 (at most +2 before character level 5) and cannot raise a score above 20. At most two new skill proficiencies come from this system; an increase or proficiency that cannot be received because of a cap, the score maximum or a duplicate becomes the shared research fallback instead (advantage on one relevant noncombat research check per long rest, shared by all such fallbacks). At the end of a long rest prepare up to two understood or higher manuscripts (three at level 9, four at level 17). Only prepared books grant their active benefits; permanent earned ability increases and proficiencies remain. Changing preparation does not refresh uses.
+Knowledge-based ability increases total at most +4 (at most +2 before character level 5) and cannot raise a score above 20. At most two new skill proficiencies come from this system; an increase or proficiency that cannot be received because of a cap, the score maximum or a duplicate becomes the shared research fallback instead (advantage on one relevant noncombat research check per long rest, shared by all such fallbacks). At the end of a long rest prepare up to two understood or higher manuscripts (three at level 9, four at level 17). Only prepared books grant their active benefits; permanent earned ability increases and proficiencies remain. Changing preparation does not refresh uses.
 
-If you learn a knowledge spell, you can use it without a spellcasting class, subject to its approved preparation and level requirements. Choose Intelligence, Wisdom or Charisma when first learning one. Save DC is 8 + proficiency + chosen modifier; spell attack modifier is proficiency + chosen modifier. The draft shared budget for leveled knowledge spells is proficiency bonus castings per long rest, in addition to each spell's own limit. Cast at the lowest level without slots; normal casting restrictions, components and concentration apply. Level 2 and 3 spells require character levels 3 and 5 respectively; higher spell levels require DM approval and appropriate level gates. No automatic upcasting or ritual casting. Your DM provides exact earned abilities and confirms which draft limits apply.
+If you learn a knowledge spell, you can use it without a spellcasting class, subject to its approved preparation and level requirements. Choose Intelligence, Wisdom or Charisma when first learning one. Save DC is 8 + proficiency + chosen modifier; spell attack modifier is proficiency + chosen modifier. The shared budget for leveled knowledge spells is proficiency bonus castings per long rest, in addition to each spell's own limit. Cast at the lowest level without slots; normal casting restrictions, components and concentration apply. Level 2 and 3 spells require character levels 3 and 5 respectively; the few approved 4th- and 5th-level rewards need character levels 7 and 9. A spell learned before its level is recorded but cannot be cast until you reach it. No automatic upcasting or ritual casting. Your DM tells you each exact ability when you earn it.
 
 ## 10 — Health, Recovery and Death
 
 At zero HP, ordinary 2014 death saves apply unless your DM has explained an approved exception: natural 1 counts as two failures, 2–9 one failure, 10–19 one success, and natural 20 restores 1 HP. Three successes stabilize; three failures mean death. Damage at zero HP and massive damage follow the normal rules. Healing can return an unconscious living character to consciousness. Temporary HP is not healing.
 
-Use normal short and long rests as circumstances permit and your DM confirms. Track Hit Dice, spell slots and feature recovery. A returned-to-life character retains their own learned knowledge; a replacement character does not inherit another character's learning. Ask the DM about recovery and replacement options if needed.
+A short rest takes 1 hour; a long rest takes 8 hours, at most one per 24 hours, and you need at least 1 HP to start one. Rest only somewhere reasonably safe, such as the chamber where you first arrive, never where a threat remains; your DM confirms when a place is safe. Resting does not reset a fight you left: creatures keep their injuries and defeated creatures stay defeated, so withdrawing to recover is a fair choice. Reading a book can be light activity during a long rest, but study, practice and mastery need their own time outside any rest. Track Hit Dice, spell slots and feature recovery. A returned-to-life character retains their own learned knowledge; a replacement character does not inherit another character's learning. Ask the DM about recovery and replacement options if needed.
 
 ## 11 — Playing online with Diabolic VTT
 
@@ -94,7 +94,8 @@ Respect other players' choices and agreed content boundaries. Share the spotligh
 | Attack | d20 + attack modifier; compare with AC |
 | Your combat turn | Move, take an action, use an available bonus action if appropriate |
 | Discover something | Record it and ask what your character learns |
-| Learn a manuscript | Track your individual stage and approved reward |
+| Find a book | Note it on the party's [[Found Books Record]] |
+| Learn a manuscript | Track your individual stage and approved reward on your [[Knowledge Progression Record]] |
 | Take damage | Update HP and relevant conditions |
 | Finish a session | Record location, resources, inventory and next objective |
 

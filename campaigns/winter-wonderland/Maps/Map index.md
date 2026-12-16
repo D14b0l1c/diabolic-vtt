@@ -1,6 +1,6 @@
 # Map inventory
 
-Standard for all battle maps: [[VTT Map Standard]].
+Standard for all battle maps: [[VTT Map Standard]]. Running from notes and dice without the tabletop: [[Maps at the Table]].
 
 ![[Village overview labeled.png]]
 

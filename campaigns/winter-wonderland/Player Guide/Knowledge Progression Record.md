@@ -17,7 +17,7 @@ Prepared manuscripts (2; 3 at level 9; 4 at level 17):
 Shared leveled knowledge spell uses remaining / proficiency bonus:  
 Last long rest:  
 
-| Manuscript | Stage I–V | Study blocks / check | Practice and mastery evidence | Reward IDs and uses | Prepared? |
+| Manuscript | Stage I–V | Study blocks / check | Practice and mastery evidence | Rewards earned and uses | Prepared? |
 |---|---|---|---|---|---|
 | | | | | | |
 
