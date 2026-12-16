@@ -105,11 +105,11 @@ Declare all before rolling; retain first valid commitments. Merge identical door
 Reunion (check only after every group resolves):
 
 - [ ] Recover bodies; record confirmed deaths/stasis.
-- [ ] Contain earned Essences (eligible collector, DC15 Wisdom or voluntary absorption; bottle without save if no eligible collector). Record each physical bottle or absorbed type.
+- [ ] Contain earned Essences (one per cleared committed roll, whether or not the painted object was released; collector = any living eligible hero in the hall; DC15 Wisdom or voluntary absorption; bottle without save if no eligible collector). Record each physical bottle or absorbed type.
 - [ ] Resolve permitted pre-summoning resurrection sacrifices; confirm remaining distinct count.
 - [ ] Award newly achieved highest milestones in order; apply pending and newly earned levels before computing resurrection HP. Record ordered clues; no repeated milestones.
 - [ ] Offer optional candy to eligible living participants; record held results.
-- [ ] Resolve eligible short rests; no discretionary extra rests.
+- [ ] Resolve eligible short rests; no discretionary extra rests. A stable hero at 0 HP spends Hit Dice from 0; the rest adds no hit point.
 - [ ] Advance clock once; mark the round finalized.
 - [ ] Evaluate: five distinct types → Fifth Toll; ten rounds and fewer than five → midnight failure; otherwise next expedition. All confirmed dead → permanent failure.
 
@@ -160,8 +160,8 @@ Locked highest active living hero L: ____ H: ____ Tier: ____ Trust: ____
 Base/current/max HP: ____ / ____ / ____ AC: ____ Attack: ____ Save DC: ____ His saves: ____
 Claw damage: ____  Claws per Attack action: ____  Night's Grasp dice/radius: ____  Speed/fly: ____ Initiative: ____
 Legendary action points max/current: ____ / ____  Legendary resistance remaining: ____
-Shroud active/suppressed until: __________  Defenses: __________
-Shared Tricks applied once to base boss (and separately to each hostile summon): __________
+Shroud active/suppressed until: __________ (he starts in the chandelier's bright light, so the Shroud applies only once he stands in dim light or darkness)  Defenses: __________
+Shared Tricks applied once to base boss (and separately to each hostile summon, using the ledger as it stood when the finale began): __________
 
 | Selected type | Power / tier | Bottle IDs / holders | Uses remaining | Active or suppressed | Expiry at boss turn |
 |---|---|---|---|---|---|

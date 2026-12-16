@@ -81,9 +81,9 @@ Use each monster's level-gated profile rather than inventing damage or DCs. Base
 
 | When | Dice / check | Resolution |
 |---|---|---|
-| Eligible collector attempts containment | Wisdom saving throw DC 15 | Success bottles; failure absorbs. Voluntary absorption needs no roll. If no eligible collector remains, bottle without a save. Resolve allowed reroll before committing. |
+| Eligible collector attempts containment | Wisdom saving throw DC 15 | Any living eligible hero in the hall may collect, not only the group that earned the reward. Success bottles; failure absorbs. Voluntary absorption needs no roll. If no eligible collector remains, bottle without a save. Resolve allowed reroll before committing. |
 | Optional candy after successful lair | 1d4 then 1d20 per eligible participating hero | Decide before rolling. Record one held candy from the matching table per opportunity; activate it separately under [[Tricks-or-Treats]]. |
-| Eligible short rest | Available class Hit Dice + CON modifier | Spend dice, heal up to maximum HP, recover appropriate resources. |
+| Eligible short rest | Available class Hit Dice + CON modifier | Spend dice, heal up to maximum HP, recover appropriate resources. A stable hero at 0 HP may spend Hit Dice, healing from 0; the rest adds no hit point of its own (ruling, design review 2026-12-15). |
 | Newly earned highest milestone | Class HP die or approved fixed average | Apply class advancement; no duplicate milestone or full automatic heal. |
 
 Resolve all groups, recover bodies, reconcile bottles and resurrection, award new milestones/clues, resolve candy and rests, then advance clock once. No separate random roll for milestone clues, resurrection or clock advancement. See [[Essence Collection and Corruption]], [[Campaign Clock and Progression]] and [[Candy Adjudication]].
