@@ -299,6 +299,54 @@
       "shown": false,
       "title": "The safe route and the room encounters",
       "note": "Kept for the DM. The safe route to Eldrivar: Grand Reception, north passage, the long corridor east, Eldrivar's Study; 355 ft. from the Reception's north door, past every guarded room and through none. It counts as safe once the party has walked it, nothing hostile is following and the Study is open. It is not magically protected.\n\nRoom encounters (3, 4 or 5 heroes), each started only by its own room's conditions, never by research or by time passing, and never returning once resolved:\nEntrance Courtyard, The Wandering Guide: 1, 1 or 2 Hollow Spirits.\nHall of Chronicles, The Broken Celestial Oath: 1 Fallen Star Sentinel and 1, 1 or 2 Hollow Spirits.\nArcane Athenaeum, The Stolen Restoration: 1 Wraith of Despair and 1, 1 or 2 Hollow Spirits.\nBestiary Chambers, The Keeper of the Lost Records: 1, 1 or 2 Sentinels and 1 Hollow Spirit.\nHall of Sacred Relics, Guardians of the Sacred Testament: 1 Sentinel, 1 Wraith and 1 Hollow Spirit; or 2 Sentinels and 1 Wraith; or 2 Sentinels, 1 Wraith and 1 Hollow Spirit.\nRestricted Archives, Guardians of Forbidden Knowledge: 1 Sentinel and 2 Wraiths; or 2 Sentinels and 1 Wraith; or 2 Sentinels and 2 Wraiths.\nCelestial Vault: Astravex alone; he never leaves the Vault.\nGrand Reception and Eldrivar's Study: none."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.47619,
+      "y": 0.821429,
+      "shown": true,
+      "title": "The Grand Reception",
+      "note": "The enormous wooden doors creak open, releasing a breath of ancient, freezing air. Floating candles light a broad hall of abandoned reading tables and towering directory cabinets. Behind an ornate central desk, catalog pages turn slowly though no librarian stands there. A celestial mosaic spreads across the floor, five elemental symbols around a golden star. Beyond, passages lead into collections whose shelves vanish into darkness."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.47619,
+      "y": 0.464286,
+      "shown": false,
+      "title": "The Public Directory",
+      "note": "The catalog of the Archives of Eternal Winter lists thirty manuscripts in five collections.\n\nAncient Lore, 7 books: Hall of Chronicles\nArcane Magic, 8 books: Arcane Athenaeum\nCreature Bestiaries, 5 books: Bestiary Chambers\nSacred Relic Manuscripts, 5 books: Hall of Sacred Relics\nRestricted Manuscripts, 5 books: Restricted Archives (titles and shelf marks only)\n\nThe Celestial Vault is listed as a protected sacred chamber, not a collection.\n\nSeeing a title here is not reading the book: you must find it on its shelf."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.47619,
+      "y": 0.607143,
+      "shown": false,
+      "title": "The Celestial Directory",
+      "note": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star.\n\nEngraved around the mosaic: \"Let purpose awaken breath, let breath sustain flame, let flame shape form, and let form guide the flowing waters.\"\n\nThe five symbols can be turned into any order. Tell the DM the order you set."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.619048,
+      "y": 0.321429,
+      "shown": false,
+      "title": "The Celestial Directory: the answer",
+      "note": "Kept for the DM. Optional, once (Archives area events, The Celestial Directory). The basic directory of all thirty manuscripts is free: show the players The Public Directory when they look at the desk, and then show them the Archives navigation map.\n\nThe puzzle: the catalog's enchanted drawers are scrambled and five rotating symbols set their order. The answer is Spirit, Air, Fire, Earth, Water. Show the players The Celestial Directory when they examine the symbols or the mosaic. The hint check is under Room-specific checks (Intelligence 12: Arcana, History or Religion). Wrong orders do nothing and never lock the directory; correct reasoning needs no check.\n\nReward: one catalog reference toward the three-reference targeted search, and the order itself, which the party keeps as a clue. No door, plot book or public room depends on it. Record that the directory is discovered, the puzzle solved and the reference given."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.380952,
+      "y": 0.321429,
+      "shown": false,
+      "title": "Searching the catalog",
+      "note": "Kept for the DM. The Search for Ancient Knowledge (Library Discovery Roll): each searching hero spends 30 minutes and rolls d20 + d10 with no modifiers; the 0 on the d10 counts as 0 unless the d20 shows 20, then it is 10. Type the total into the Library panel to find the book.\n\nA book shelved in this room: recovered. A book in another room the party can reach: record the reference, then a targeted 30-minute search there. A book behind a ward or obstacle: located, not reachable. A book already found: an extra readable copy where useful, or one catalog reference. Three references buy one targeted 30-minute search for any reachable book not yet found.\n\nFinding a book is not reading it. An ordinary search never triggers The Library of Whispers.\n\nHere the roll is made against the whole catalog: no original manuscript is shelved in the Grand Reception, so every find is a reference to another room. Once the directory is found, the party can learn which collection holds any plot-critical book without rolling; obstacles, guardians and wards still govern reaching it.\n\nResearch base: once any threat is dealt with the party can search, read, study, teach, copy and take short rests here; a long rest if you judge it secure. Study is not rest."
+    },
+    {
+      "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
+      "x": 0.190476,
+      "y": 0.392857,
+      "shown": false,
+      "title": "The Library of Whispers",
+      "note": "Kept for the DM. Only when a hero disturbs an actively enchanted manuscript before its ward is safely released; never after an ordinary search or because a study block ended, and a resolved disturbance does not come back.\n\nRead: The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes.\n\nRoll 1d6 (the die is on the room's dice):\n1 Whispers of Despair: Wisdom save 12 or frightened for 1 minute, repeating the save at the end of each turn.\n2 Forgotten Memory, shared, no roll: \"You see a lamplighter in the old village guide a lost traveler home through a snowstorm.\"\n3 Living Manuscript: Dexterity save (12 at levels 1 to 4) or force damage, 1d4 at levels 1 to 4; none on a success.\n4 Ancient Revelation, shared, no roll: one practical clue about a relic or place the party already knows; if none fits, that Eldrivar can teach a safe ward release.\n5 Spiritual Disturbance: one Hollow Spirit within 15 feet of the book (level 1 card: AC 11, HP 12). Place its token from the monster list; it has no start square.\n6 Blessing of the First Star: advantage on that hero's next research check.\n\nRecord the book's ward state and any creature left alive or advantage unused."
     }
   ]
 }

@@ -58,6 +58,36 @@
     "Archives of Eternal Winter": {
       "player": "The floor plan of the Archives of Eternal Winter: the courtyard and the Grand Reception in the south, a long corridor running east and west beyond them, and the collections opening off it. Tell the DM where you want to go.",
       "dm": "The Archives navigation map: a floor plan with pinned notes, no grid, no walls, no fog and no fight. Hero tokens are not moved along its corridors: use it to agree a route, then move the party to the room's own map with the map list. Show it to the players once they find the public directory in the Grand Reception (free). Entrance Courtyard and Grand Reception are pinned for the players from the start; the other seven room notes start hidden: show the four public collections and the Celestial Vault when the directory is found, the Restricted Archives when the directory, an inscription or Eldrivar reveals it, and Eldrivar's Study on the Grand Reception's records check or when Eldrivar tells them. Three notes stay with the DM: how to use the map, the doors, wards and corridors, and the safe route with the room encounters. Corridors are bright, except the dim approaches to the Restricted Archives and the Celestial Vault, and hold no encounter, hazard or roll; ordinary travel is narrated without initiative. Choosing a map never passes the Restricted Archives ward or the Vault's seal. Record which rooms the party has found and which doors are open."
+    },
+    "03 Grand Reception": {
+      "player": "Floating candles light a broad hall of abandoned reading tables and towering directory cabinets. Behind an ornate central desk, catalog pages turn though no librarian stands there, and a celestial mosaic spreads across the floor. Passages lead west, east and north. Tell the DM what you look at first.",
+      "dm": "The public hall of the Archives and the party's main research base; session 2 opens here. No standing encounter, trap or hazard. Heroes arrive from the courtyard at the south doors (columns 9-12, row 14). The read-aloud is pinned for the players by the doors. Four doors, all unlocked: the courtyard doors (south), the corridor doors (north, to the long corridor and the safe route to Eldrivar's Study), the west passage toward the Hall of Chronicles and the east passage to the Arcane Athenaeum (columns 2 and 19, rows 4-6). The tabletop's doors do not lead to other maps: move the party with the map list. The catalog desk (columns 8-13, rows 4-6), the six directory cabinets and the four reading tables block movement; the cabinets also block sight. When the players look at the desk, give the directory freely: show the pinned note The Public Directory, then show them the Archives navigation map and its room notes. The seven knowledge checks add detail and never withhold the directory; they are under Room-specific checks. The Celestial Directory (optional, once): five rotating symbols over the mosaic (columns 9-12, rows 8-10); the answer and reward are on the DM's pinned note, the hint check under Room-specific checks. Searching: the discovery roll against the whole catalog, 30 minutes per hero; the d20 and d10 are on the room's dice and the procedure on the DM's pinned note. The Library of Whispers applies only if a hero disturbs an enchanted book brought here before its ward is released: its d6 and two saves are provided, and a Spiritual Disturbance result puts one Hollow Spirit within 15 feet of the book (no token waits on this map). Record that the directory is discovered, the puzzle and its reference, discoveries and references, and any rest.",
+      "arrival": {
+        "x": [
+          0.452381,
+          0.5,
+          0.404762,
+          0.547619
+        ],
+        "y": [
+          0.892857,
+          0.821429
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
     }
   }
 }
