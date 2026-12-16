@@ -13,6 +13,14 @@ Canonical overview concept; alternate positions differ.
 
 Barn concept: ![[Starlit Reindeer Barn.png|400]] (angled concept; a top-down barn battle map is still needed). Sanctum battle map: ![[Sanctum of the First Star - Battle Map.png|400]] (top-down, roofless, no baked grid; set up for play as map 00 with walls, the village doors, lights and arrival squares, see [[00 Sanctum of the First Star]]; final-encounter states still to do). Current maps are angled concept art, not calibrated orthographic maps. Need roofless top-down grids, walls, lighting, doors, fog, scale and spawn configuration. No VTT integration.
 
+## Battle map art
+
+Overhead art only, each checked against its location notes (design review (2026-12-15)). Pictures are in `Artwork/Scenes/`. Map Builder setup (walls, doors, lights) is still to do for every map.
+
+| Map | Grid | Status |
+|---|---|---|
+| Winter Wonderland Village, travel overview map | none | Made 2026-12-15: ![[Winter Wonderland Village - Travel Map.png\|200]] |
+
 ## Elf route maps (to make)
 
 Planned top-down battle maps for the roads where the [[Corrupted Elf]] roams ([[Elf Routes]]). None exists yet: no files are made or referenced, and artwork is on hold. Every map follows [[VTT Map Standard]]; each carries its elemental boundary as Map Builder configuration, not painted on the map.

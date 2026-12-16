@@ -403,3 +403,10 @@ Show each only when its scene happens.
 
 ### Nicholas Restored
 ![[Nicholas Restored - Token.png|160]]
+
+## Battle maps (DM-controlled reveal)
+
+Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
+
+### Winter Wonderland Village - Travel Map
+![[Winter Wonderland Village - Travel Map.png|400]]
