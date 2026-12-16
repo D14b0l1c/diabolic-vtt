@@ -44,9 +44,9 @@ This register lists every image and document asset tracked under `app/`, `assets
 | Folder | Files | Pattern | Subject | How it was made | License | First added |
 |---|---|---|---|---|---|---|
 | `campaigns/winter-wonderland/Artwork/` | 21 | `<subject>.png` (15), `<subject> - runtime.webp` (6) | Location concepts, village overviews, character art and comparison sheets | Original artwork created for this project; each `- runtime.webp` file is a copy of the `.png` of the same name, prepared for use in play | CC BY-NC 4.0 | 2026-12-09 to 2026-12-12 |
-| `campaigns/winter-wonderland/Artwork/Manuscript covers/` | 8 | `<title>.png` | Covers of the in-world manuscripts | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/Manuscript covers/` | 31 | `<title>.png` | Covers of the in-world manuscripts | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 to 2026-12-15 |
 | `campaigns/winter-wonderland/Artwork/Monster concepts/` | 5 | `<element>.png` | One concept sheet per element | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 |
-| `campaigns/winter-wonderland/Artwork/Monsters/` | 20 | `<monster>.png` | The twenty campaign monsters | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 |
+| `campaigns/winter-wonderland/Artwork/Monsters/` | 21 | `<monster>.png` | The twenty campaign monsters and the first Corrupted Elf form card | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 to 2026-12-15 |
 | `campaigns/winter-wonderland/Artwork/Relics/` | 10 | `<relic>.png` | The ten relics | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 |
 | `campaigns/winter-wonderland/Artwork/Scenes/` | 12 | `<scene>.png` | Scene art and battle maps | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-12 |
 | `campaigns/winter-wonderland/Artwork/Tokens/Air/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Air monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
@@ -57,7 +57,7 @@ This register lists every image and document asset tracked under `app/`, `assets
 | `campaigns/winter-wonderland/Artwork/Tokens/Water/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Water monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-12 |
 | `campaigns/winter-wonderland/Lairs/images/` | 1 | `<room> map.webp` | Room maps prepared for use in play | Original artwork created for this project; each file is a copy of a battle map in `Artwork/Scenes/`, prepared for use in play | CC BY-NC 4.0 | 2026-12-15 |
 
-Total: 241 files.
+Total: 265 files.
 
 ## Notes
 
