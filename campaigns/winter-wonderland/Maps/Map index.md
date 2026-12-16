@@ -30,6 +30,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Eldrivar's Study (Archives of Eternal Winter), battle map | 14 × 14 (the 14 × 12 room in picture rows 2–13; one padding row north and south) | Made 2026-12-15: ![[Eldrivar's Study - Battle Map.png\|200]] |
 | Restricted Archives (Archives of Eternal Winter), battle map | 24 × 24 (the 24 × 20 room in picture rows 3–22; two padding rows north and south) | Made 2026-12-15: ![[Restricted Archives - Battle Map.png\|200]] |
 | Celestial Vault (Archives of Eternal Winter), battle map | 24 × 24 (no padding) | Made 2026-12-15: ![[Celestial Vault - Battle Map.png\|200]] |
+| Hall of Silent Bells, battle map | 26 × 26 (no padding) | Made 2026-12-15: ![[Hall of Silent Bells - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 

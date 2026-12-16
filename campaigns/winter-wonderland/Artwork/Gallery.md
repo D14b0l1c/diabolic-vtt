@@ -440,3 +440,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Celestial Vault - Battle Map
 ![[Celestial Vault - Battle Map.png|400]]
+
+### Hall of Silent Bells - Battle Map
+![[Hall of Silent Bells - Battle Map.png|400]]
