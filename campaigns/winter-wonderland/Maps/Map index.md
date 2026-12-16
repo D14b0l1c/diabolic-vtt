@@ -37,6 +37,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Underground Passage (to the Crown of Eternal Frost), battle map | 36 × 24 (passage 4 squares wide; solid rock around it) | Made 2026-12-15: ![[Underground Passage - Battle Map.png\|200]] |
 | Crown of Eternal Frost, entrance courtyard battle map | 30 × 30 (courtyard in columns 3–28, rows 4–25; solid rock around it) | Made 2026-12-15: ![[Crown of Eternal Frost - Entrance Battle Map.png\|200]] |
 | Crown of Eternal Frost, interior battle map | 36 × 24 (rooms and galleries; solid rock around them) | Made 2026-12-15: ![[Crown of Eternal Frost - Interior Battle Map.png\|200]] |
+| Throne of the First Winter (Crown of Eternal Frost), battle map | 26 × 26 (no padding) | Made 2026-12-15: ![[Throne of the First Winter - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
