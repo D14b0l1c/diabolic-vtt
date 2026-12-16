@@ -322,6 +322,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Ice Revenant
 ![[Ice Revenant - Token.png|160]]
 
+### Corrupted Elf - Water Form
+![[Corrupted Elf - Water Form - Token.png|160]]
+
 ## Scenes
 
 ### Crown of Eternal Frost - Entrance

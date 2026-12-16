@@ -19,11 +19,13 @@ type: monster
 
 ![[Corrupted Elf - Air Form - Token.png|200]]
 
+![[Corrupted Elf - Water Form - Token.png|200]]
+
 ![[Corrupted Elf - Earth Form - Token.png|200]]
 
 ![[Corrupted Elf - Fire Form - Token.png|200]]
 
-Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions confirmed in the design review (2026-12-15); art status: cards made and accepted: Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form; tokens made: Spirit Form, Air Form, Fire Form, Earth Form, Air Form, Fire Form, Air Form, and no Challenge Rating has been calculated.
+Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions confirmed in the design review (2026-12-15); art status: cards made and accepted: Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form; tokens made: Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Air Form, Fire Form, Earth Form, Air Form, Fire Form, Air Form, and no Challenge Rating has been calculated.
 
 ## Backstory
 
@@ -180,4 +182,4 @@ Proposed design, not validated.
 | Combat testing | Not done |
 | Looks of the five other forms | Written as text, confirmed in the design review (2026-12-15); the cards and tokens made so far are in the Art row |
 | Rewards | None (no drops, milestone advancement), confirmed in the design review (2026-12-15) |
-| Art, card, token | In progress: 6 of 6 cards (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) made and accepted in the design review (2026-12-15), 4 of 6 tokens (Spirit Form, Air Form, Fire Form, Earth Form). Name plates read Corrupted Elf over the form (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) and files are named the same way |
+| Art, card, token | In progress: 6 of 6 cards (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) made and accepted in the design review (2026-12-15), 5 of 6 tokens (Spirit Form, Air Form, Fire Form, Earth Form, Water Form). Name plates read Corrupted Elf over the form (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) and files are named the same way |
