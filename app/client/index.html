@@ -191,6 +191,7 @@
     <section>
       <h3>Reference</h3>
       <select id="refPick" aria-label="Open a reference note"></select>
+      <div id="refShow"></div>
       <div id="refNotes"></div>
     </section>
     <!-- the campaign's Library (campaign.json "library", library-panel.js): shown only when the campaign has one -->
@@ -279,6 +280,7 @@
       <section id="playerCampaign" class="player-only" hidden></section>
       <section id="playerJournal" class="player-only" hidden></section>
       <section id="playerLibrary" class="player-only" hidden></section>
+      <section id="playerHandouts" class="player-only" hidden></section>
       <section class="player-only" id="howTo">
         <details>
           <summary><b>New to the game? Start here</b></summary>
@@ -738,6 +740,7 @@
 <script src="session-status.js"></script>
 <script src="player-journal.js"></script>
 <script src="library-panel.js"></script>
+<script src="handouts.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>
 <script src="room-check-controls.js"></script>

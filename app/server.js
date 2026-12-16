@@ -401,7 +401,7 @@ function playerOpenNote(text) {
   const m = String(text || "").match(/^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/);
   return !!m && /^visibility:[ \t]*["']?player-open["']?[ \t]*$/m.test(m[1]);
 }
-// The catalog's entries for the extra notes: { group, name, url, extra: true, players?: true }. A note gone from the disk since
+// The catalog's entries for the extra notes: { group, name, url, extra: true, players?: true, showable?: true }. A note gone from the disk since
 // the game was bound, or one the catalog already lists, is left out quietly.
 function extraNoteEntries(listed) {
   const have = new Set(listed.map(n => Authorization.contentPath(n.url))), out = [];
@@ -410,8 +410,9 @@ function extraNoteEntries(listed) {
     if (!rel || have.has(rel)) continue;
     let text; try { text = fs.readFileSync(path.join(CONTENT, e.path), "utf8"); } catch { continue; }
     have.add(rel);
-    const players = e.audience === "players" && rel.split("/")[0] !== "dm secrets" && playerOpenNote(text);
-    out.push({ group: e.group, name: path.posix.basename(e.path).slice(0, -3), url, extra: true, ...(players ? { players: true } : {}) });
+    const open = rel.split("/")[0] !== "dm secrets" && playerOpenNote(text);
+    const players = e.audience === "players" && !e.reveal && open, showable = e.reveal === "dm" && open; // showable: a handout, the players' once the DM shows it
+    out.push({ group: e.group, name: path.posix.basename(e.path).slice(0, -3), url, extra: true, ...(players ? { players: true } : {}), ...(showable ? { showable: true } : {}) });
   }
   return out;
 }
@@ -1158,16 +1159,43 @@ function playerSheets(sight) {
 // the guides under "Player Guide", and no monster list (its notes, lair links, Essences and profiles are the DM's).
 function catalogFor(c) {
   const cat = catalog();
-  if (c && c.dm) return cat;
+  if (c && c.dm) { // keptPictures: the pictures the campaign keeps for the DM (content/dm-only-pictures.json), which the DM may show by hand
+    const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
+    return kept.length ? { ...cat, keptPictures: kept } : cat;
+  }
   const { doors, library: _dmLibrary, forms, pictures: _dmPictures, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
+  const shown = typeof shownPaths === "function" && typeof Authorization !== "undefined" ? shownPaths("note") : new Set(); // the handouts the DM has shown
   const maps = rest.maps.filter(m => !hidden.has(m.url));
   const titled = maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
   let next = 0;
   return { ...rest, maps: maps.map(m => isLair(m) ? titled[next++] : m), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
-    notes: (rest.notes || []).filter(n => typeof n.url === "string" && (n.extra ? n.players === true : n.url.startsWith(PLAYER_GUIDE_URL))) };
+    notes: (rest.notes || []).filter(n => typeof n.url === "string" && (n.extra ? n.players === true || (n.showable === true && shown.has(Authorization.contentPath(n.url))) : n.url.startsWith(PLAYER_GUIDE_URL)))
+      .map(n => n.showable ? { group: n.group, name: n.name, url: n.url, extra: true, players: true } : n) };
 }
 const PLAYER_GUIDE_URL = "/content/" + encodeURI("Player Guide") + "/";
+// ----- what the DM has shown the players by hand (the showContent action) -----
+// state.shownContent [{ kind: "note" | "picture", name, url }], there only once something is shown: a handout (a note
+// campaign.json lists under "extraNotes" with reveal "dm", whose own front matter says visibility: player-open) or a picture
+// the campaign keeps for the DM (content/dm-only-pictures.json). Saved with the game and forgotten by a campaign reset.
+// A player's screen is told of them as state.handouts and may load them from then on (contentFacts).
+function shownContent() {
+  return (Array.isArray(state.shownContent) ? state.shownContent : []).filter(e => e && typeof e === "object" && (e.kind === "note" || e.kind === "picture") && typeof e.name === "string" && typeof e.url === "string" && e.url.startsWith("/content/")).slice(0, 200);
+}
+const shownPaths = kind => new Set(shownContent().filter(e => e.kind === kind).map(e => Authorization.contentPath(e.url)).filter(Boolean));
+function handoutsFor(c) {
+  const list = shownContent();
+  if (!list.length) return {};
+  if (c.dm) return { shownContent: list };
+  const notes = new Set(catalog().notes.filter(n => n.showable).map(n => n.url)); // a note no longer listed as a handout is not told
+  // a shown note's own pictures (those it embeds, found when it was shown) come with it where a player may load them
+  let facts = null; const may = u => Authorization.contentNeed(u, facts || (facts = contentFacts())) === "player";
+  const out = list.filter(e => e.kind === "picture" || notes.has(e.url)).map(({ kind, name, url, pictures }) => {
+    const pics = kind === "note" && Array.isArray(pictures) ? pictures.filter(u => typeof u === "string" && u.startsWith("/content/") && may(u)).slice(0, 12) : [];
+    return { kind, name, url, ...(pics.length ? { pictures: pics } : {}) };
+  });
+  return out.length ? { handouts: out } : {};
+}
 function broadcastCatalog() { for (const c of clients) send(c, { type: "catalog", catalog: catalogFor(c) }); }
 // ----- what the game has revealed to the players (docs/security-model.md, player information) -----
 // state.discovered { rooms: [map url], creatures: [name in lower case] }, saved with the game and forgotten by a campaign reset:
@@ -1213,23 +1241,33 @@ function hiddenRooms() {
 // The facts Authorization.contentAccess decides a player's file request by, all in lower case.
 // The pictures the campaign keeps for the DM (content/dm-only-pictures.json, engine/authorization.js), read again when the file
 // changes. A file that cannot be read keeps nothing back and is reported once.
-let dmOnlyFile = { at: -2, rel: "", list: [] };
+let dmOnlyFile = { at: -2, rel: "", list: [], arrivals: [] };
 function dmOnlyList() {
   const file = path.join(CONTENT, "content", "dm-only-pictures.json");
   let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
   if (at !== dmOnlyFile.at || file !== dmOnlyFile.rel) {
     let raw = null; try { raw = at < 0 ? null : JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { console.error("content/dm-only-pictures.json was not used: " + e.message); }
-    dmOnlyFile = { at, rel: file, list: Authorization.dmOnlyPictures(raw) };
+    dmOnlyFile = { at, rel: file, list: Authorization.dmOnlyPictures(raw), arrivals: Authorization.arrivalPictures(raw) };
   }
   return dmOnlyFile.list;
+}
+// The listed pictures that are the players' without a token wearing them: those the DM has shown by hand, and those the file
+// keeps only until the party has been on a map ("arrival") once that map is among the rooms the game has revealed.
+function openedPictures() {
+  const out = shownPaths("picture");
+  if (!dmOnlyFile.arrivals.length) return out;
+  const seen = new Set(discoveredLists().rooms), names = new Set(catalog().maps.filter(m => seen.has(m.url)).map(m => m.name.toLowerCase()));
+  for (const e of dmOnlyFile.arrivals) if (names.has(e.map)) for (const p of e.paths) out.add(p);
+  return out;
 }
 function contentFacts() {
   recordDiscoveries();
   const hidden = hiddenRooms(), rooms = new Set();
   for (const m of catalog().maps) if (!hidden.has(m.url) && typeof m.url === "string" && m.url.startsWith("/content/")) rooms.add(Authorization.contentPath(m.url));
   const dmOnly = dmOnlyList(); // a picture kept for the DM is the players' once a token they are shown wears it
-  const shown = dmOnly.length ? new Set(state.tokens.filter(t => !t.hidden && !hidden.has(t.map)).map(t => Authorization.contentPath(t.url)).filter(Boolean)) : null;
-  const openNotes = new Set(catalog().notes.filter(n => n.extra && n.players === true).map(n => Authorization.contentPath(n.url)).filter(Boolean)); // campaign.json "extraNotes" open to players
+  const shown = dmOnly.length ? new Set([...state.tokens.filter(t => !t.hidden && !hidden.has(t.map)).map(t => Authorization.contentPath(t.url)).filter(Boolean), ...openedPictures()]) : null;
+  const handouts = shownPaths("note"); // the handouts the DM has shown (campaign.json "extraNotes" with reveal "dm")
+  const openNotes = new Set(catalog().notes.filter(n => n.extra && (n.players === true || (n.showable === true && handouts.has(Authorization.contentPath(n.url))))).map(n => Authorization.contentPath(n.url)).filter(Boolean)); // campaign.json "extraNotes" open to players
   // the Library (campaign.json "library"): every cover is the DM's until its book is shown; a shared manuscript is the players'
   let books = {};
   if (typeof LIBRARY !== "undefined" && LIBRARY) {
@@ -1792,7 +1830,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
-    ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}),
+    ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
     ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
@@ -1803,7 +1841,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) if (!hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -3576,6 +3614,7 @@ function act(a) {
       delete state.visited; // the maps the heroes have been in (the Journal): a new night
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
+      delete state.shownContent; // the handouts and pictures the DM showed by hand
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
@@ -3627,6 +3666,43 @@ function act(a) {
         found.splice(at, 1);
       } else return;
       if (found.length) state.library = { found }; else delete state.library;
+      break;
+    }
+    // showContent { url, shown? }: the DM shows the players a handout (a note campaign.json lists under "extraNotes" with reveal
+    // "dm" and whose front matter says visibility: player-open) or a picture the campaign keeps for the DM
+    // (content/dm-only-pictures.json), or with shown false takes it back. From then on a player's screen may load it and lists
+    // it under Handouts. Anything else is refused with a message: a note is never opened to players by this alone.
+    case "showContent": {
+      if (!dm) return;
+      const rel = typeof a.url === "string" && a.url.length <= 600 ? Authorization.contentPath(a.url) : null, list = shownContent();
+      const at = rel ? list.findIndex(e => Authorization.contentPath(e.url) === rel) : -1;
+      if (a.shown === false) {
+        if (at < 0) return;
+        list.splice(at, 1);
+      } else {
+        if (at >= 0) { reply = { message: "The players already have it." }; break; }
+        const note = rel && catalog().notes.find(n => n.showable && Authorization.contentPath(n.url) === rel);
+        let entry = note ? { kind: "note", name: note.name, url: note.url } : null;
+        if (entry) { // the pictures the note embeds (![[Picture.png]]), by the catalog's names
+          let text = ""; try { text = fs.readFileSync(safeJoin(CONTENT, decodeURI(note.url.slice(9))), "utf8"); } catch {}
+          const names = [...text.matchAll(/!\[\[([^\]|#]+\.(?:png|jpe?g|webp|gif))\s*(?:\|[^\]]*)?\]\]/gi)].map(m => m[1].trim().split("/").pop().toLowerCase());
+          const pics = [...new Set(names)].map(n => (catalog().pictures || []).find(p => String(p.name).toLowerCase() === n)).filter(Boolean).map(p => p.url).slice(0, 12);
+          if (pics.length) entry.pictures = pics;
+        }
+        const cover = rel && typeof LIBRARY !== "undefined" && LIBRARY && LIBRARY.books.some(b => Authorization.contentPath(enc(b.cover)) === rel); // a book's cover is shown with its book
+        if (!entry && rel && !cover && Authorization.contentKind(rel).kind === "picture" && Authorization.dmOnlyPicture(rel, dmOnlyList())) {
+          let parts = null; try { parts = a.url.replace(/[?#].*$/, "").slice(9).split("/").map(decodeURIComponent); } catch {}
+          const file = parts && parts.every(p => p && p !== "." && p !== ".." && !/[\\/]/.test(p)) ? safeJoin(CONTENT, parts.join("/")) : null;
+          let there = false; try { there = !!file && fs.statSync(file).isFile(); } catch {}
+          if (there) entry = { kind: "picture", name: parts[parts.length - 1].replace(/\.[^.]*$/, "").slice(0, 120), url: enc(parts.join("/")) };
+        }
+        if (!entry) { reply = { message: "Only a handout the campaign lists for its players, or a picture it keeps for the DM, can be shown this way." }; break; }
+        if (list.length >= 200) { reply = { message: "At most 200 handouts and pictures can be shown. Take one back first." }; break; }
+        list.push(entry);
+        chat({ sys: true, text: entry.kind === "note" ? `📜 A handout for the players: ${entry.name}. It is under Handouts.` : `🖼 A picture for the players: ${entry.name}. It is under Handouts.` });
+      }
+      if (list.length) state.shownContent = list; else delete state.shownContent;
+      if (typeof broadcastCatalog === "function") broadcastCatalog(); // a shown handout joins the players' notes
       break;
     }
     // the DM has the heroes forget what they explored: on one map, for one hero, or (neither named) everywhere
@@ -3937,7 +4013,7 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook"]);
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
