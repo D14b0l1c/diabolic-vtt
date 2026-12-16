@@ -55,8 +55,9 @@ This register lists every image and document asset tracked under `app/`, `assets
 | `campaigns/winter-wonderland/Artwork/Tokens/Fire/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Fire monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
 | `campaigns/winter-wonderland/Artwork/Tokens/Spirit/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Spirit monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
 | `campaigns/winter-wonderland/Artwork/Tokens/Water/` | 8 | `<monster> - Token.png` (4), `<monster> - Token - 512.webp` (4) | Water monster tokens | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-12 |
+| `campaigns/winter-wonderland/Lairs/images/` | 1 | `<room> map.webp` | Room maps prepared for use in play | Original artwork created for this project; each file is a copy of a battle map in `Artwork/Scenes/`, prepared for use in play | CC BY-NC 4.0 | 2026-12-15 |
 
-Total: 240 files.
+Total: 241 files.
 
 ## Notes
 
