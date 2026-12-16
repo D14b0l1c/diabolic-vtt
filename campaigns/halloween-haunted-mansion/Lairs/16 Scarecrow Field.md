@@ -23,6 +23,8 @@ audience: dm
 
 ![[16 Scarecrow Field map.jpg]]
 
+![[Scarecrow.webp|320]] ![[Scarecrow token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 16 leads here. The map is 26 squares across and 26 rows tall. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked highest active hero level, H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props in accessible positions; most are not printed on the map.

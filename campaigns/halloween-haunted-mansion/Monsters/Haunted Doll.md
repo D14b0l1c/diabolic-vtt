@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Haunted Doll.webp|320]]  ![[Haunted Doll token.png|120]]
 
-**Lair:** [[09 Haunted Doll House]] · **Drops:** Essence of Madness (see [[Essence]])
+**Lair:** [[09 Haunted Doll House]] · **Drops:** Essence of Madness (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Haunted Doll - Stat Blocks]]
 
 
 *Small Undead, Chaotic Evil*

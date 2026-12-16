@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Pumpkin-Headed Monster.webp|320]]  ![[Pumpkin-Headed Monster token.png|120]]
 
-**Lair:** [[19 Pumpkin-Headed Monster Patch]] · **Drops:** Essence of Harvest (see [[Essence]])
+**Lair:** [[19 Pumpkin-Headed Monster Patch]] · **Drops:** Essence of Harvest (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Pumpkin-Headed Monster - Stat Blocks]]
 
 
 *Medium Plant, Neutral Evil*

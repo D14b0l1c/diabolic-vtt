@@ -26,7 +26,7 @@ max_level: 20
 
 ![[Scarecrow.webp|320]]  ![[Scarecrow token.png|120]]
 
-**Lair:** [[16 Scarecrow Field]] · **Drops:** Essence of Fear (see [[Essence]])
+**Lair:** [[16 Scarecrow Field]] · **Drops:** Essence of Fear (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Scarecrow - Stat Blocks]]
 
 
 *Medium Construct, Neutral Evil*

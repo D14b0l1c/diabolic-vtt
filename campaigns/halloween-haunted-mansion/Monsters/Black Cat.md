@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Black Cat.webp|320]]  ![[Black Cat token.png|120]]
 
-**Lair:** [[18 Black Cat Library]] · **Drops:** Essence of Mischief (see [[Essence]])
+**Lair:** [[18 Black Cat Library]] · **Drops:** Essence of Mischief (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Black Cat - Stat Blocks]]
 
 
 *Small Monstrosity, Neutral Evil*

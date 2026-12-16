@@ -23,6 +23,8 @@ audience: dm
 
 ![[13 Frankenstein Lab map.jpg]]
 
+![[Frankenstein's Monster.webp|320]] ![[Frankenstein's Monster token.png|120]]
+
 ## Scene — DM runbook
 
 D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).

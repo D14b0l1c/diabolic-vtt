@@ -23,6 +23,8 @@ audience: dm
 
 ![[08 Grim Reaper Crossroad map.jpg]]
 
+![[Grim Reaper.webp|320]] ![[Grim Reaper token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 8 leads here. The map is 26 squares across and 26 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map.

@@ -23,6 +23,8 @@ audience: dm
 
 ![[03 Werewolf Hunting Grounds map.webp]]
 
+![[Werewolf.webp|320]] ![[Werewolf token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition; H = ceil(L/2)). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].

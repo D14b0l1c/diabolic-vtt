@@ -23,6 +23,8 @@ audience: dm
 
 ![[05 Zombie Graveyard map.webp]]
 
+![[Zombie.webp|320]] ![[Zombie token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 5 leads here. The map is 24 squares across and 24 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.

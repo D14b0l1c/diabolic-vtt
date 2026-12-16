@@ -23,6 +23,8 @@ audience: dm
 
 ![[20 Troll Cave map.jpg]]
 
+![[Troll.webp|320]] ![[Troll token.png|120]]
+
 ## Scene — DM runbook
 
 **DM only.** D20 result 20 leads here. The map is 24 squares across and 24 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The open cave floor is roughly columns 3–22, rows 4–22, ringed by solid boulders. Place props in accessible positions; they are not necessarily printed on the map.

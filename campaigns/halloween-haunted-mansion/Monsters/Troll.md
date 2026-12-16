@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Troll.webp|320]]  ![[Troll token.png|120]]
 
-**Lair:** [[20 Troll Cave]] · **Drops:** Essence of Regeneration (see [[Essence]])
+**Lair:** [[20 Troll Cave]] · **Drops:** Essence of Regeneration (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Troll - Stat Blocks]]
 
 
 *Large Giant, Chaotic Evil*

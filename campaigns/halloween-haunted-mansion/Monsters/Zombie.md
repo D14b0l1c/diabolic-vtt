@@ -26,7 +26,7 @@ audience: dm
 
 ![[Zombie.webp|320]]  ![[Zombie token.png|120]]
 
-**Lair:** [[05 Zombie Graveyard]] · **Drops:** Essence of Suffering (see [[Essence]])
+**Lair:** [[05 Zombie Graveyard]] · **Drops:** Essence of Suffering (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Zombie - Stat Blocks]]
 
 *Medium Undead, Neutral Evil*
 

@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Frankenstein's Monster.webp|320]]  ![[Frankenstein's Monster token.png|120]]
 
-**Lair:** [[13 Frankenstein Lab]] · **Drops:** Essence of Malice (see [[Essence]])
+**Lair:** [[13 Frankenstein Lab]] · **Drops:** Essence of Malice (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Frankenstein's Monster - Stat Blocks]]
 
 
 *Large Construct, Neutral Evil*

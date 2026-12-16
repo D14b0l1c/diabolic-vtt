@@ -23,6 +23,8 @@ audience: dm
 
 ![[12 Skeleton Bone Crypt map.webp]]
 
+![[Skeleton.webp|320]] ![[Skeleton token.png|120]]
+
 ## Scene — DM runbook
 
 D20 result 12. The map is 18 squares across and 18 rows down; every position in this note uses that grid. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. Follow the steps in order with the map in front of you. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).

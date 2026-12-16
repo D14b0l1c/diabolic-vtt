@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Headless Horseman.webp|320]]  ![[Headless Horseman token.png|120]]
 
-**Lair:** [[10 Headless Horseman Haunted Stable]] · **Drops:** Essence of Despair (see [[Essence]])
+**Lair:** [[10 Headless Horseman Haunted Stable]] · **Drops:** Essence of Despair (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Headless Horseman - Stat Blocks]]
 
 
 *Large Undead, Lawful Evil*

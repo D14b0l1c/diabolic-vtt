@@ -26,7 +26,7 @@ audience: dm
 
 ![[Banshee.webp|320]]  ![[Banshee token.png|120]]
 
-**Lair:** [[01 Banshee Phantom Courtyard]] · **Drops:** Essence of Dread (see [[Essence]])
+**Lair:** [[01 Banshee Phantom Courtyard]] · **Drops:** Essence of Dread (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Banshee - Stat Blocks]]
 
 *Medium Undead, Chaotic Evil*
 

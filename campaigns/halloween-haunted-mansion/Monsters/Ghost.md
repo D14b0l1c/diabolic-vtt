@@ -26,7 +26,7 @@ audience: dm
 
 ![[Ghost.webp|320]]  ![[Ghost token.png|120]]
 
-**Lair:** [[06 Ghost Haunting Chamber]] · **Drops:** Essence of Terror (see [[Essence]])
+**Lair:** [[06 Ghost Haunting Chamber]] · **Drops:** Essence of Terror (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Ghost - Stat Blocks]]
 
 *Medium Undead, Neutral Evil*
 

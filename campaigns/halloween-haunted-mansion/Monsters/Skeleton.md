@@ -27,7 +27,7 @@ max_level: 20
 
 ![[Skeleton.webp|320]]  ![[Skeleton token.png|120]]
 
-**Lair:** [[12 Skeleton Bone Crypt]] · **Drops:** Essence of Undeath (see [[Essence]])
+**Lair:** [[12 Skeleton Bone Crypt]] · **Drops:** Essence of Undeath (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Skeleton - Stat Blocks]]
 
 
 *Medium Undead, Lawful Evil*

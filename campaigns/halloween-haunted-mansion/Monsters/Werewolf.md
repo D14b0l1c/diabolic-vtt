@@ -26,7 +26,7 @@ audience: dm
 
 ![[Werewolf.webp|320]]  ![[Werewolf token.png|120]]
 
-**Lair:** [[03 Werewolf Hunting Grounds]] · **Drops:** Essence of Frenzy (see [[Essence]])
+**Lair:** [[03 Werewolf Hunting Grounds]] · **Drops:** Essence of Frenzy (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Werewolf - Stat Blocks]]
 
 *Medium Humanoid (Human, Shapechanger), Chaotic Evil*
 

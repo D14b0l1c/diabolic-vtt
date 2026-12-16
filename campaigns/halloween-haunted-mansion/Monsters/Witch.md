@@ -26,7 +26,7 @@ audience: dm
 
 ![[Witch.webp|320]]  ![[Witch token.png|120]]
 
-**Lair:** [[07 Witch Ritual Chamber]] · **Drops:** Essence of Witchcraft (see [[Essence]])
+**Lair:** [[07 Witch Ritual Chamber]] · **Drops:** Essence of Witchcraft (see [[Essence]]) · **Printable stat blocks, levels 1–20:** [[Witch - Stat Blocks]]
 
 *Medium Humanoid (Spellcaster), Chaotic Evil*
 

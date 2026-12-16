@@ -425,6 +425,8 @@ Canonical source: [[01 Banshee Phantom Courtyard]].
 
 ![01 Banshee Phantom Courtyard map](../Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg)
 
+![[Banshee.webp|320]] ![[Banshee token.png|120]]
+
 ### Scene — DM runbook
 
 **DM only.** D20 result 1 leads here. The map is 22 squares across and 22 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The courtyard floor is columns 3–20, rows 4–20; the arcade walls round it are solid. Place described props only in accessible locations; they need not be printed on the map.
@@ -980,6 +982,8 @@ Canonical source: [[03 Werewolf Hunting Grounds]].
 
 ![03 Werewolf Hunting Grounds map](../Lairs/images/03%20Werewolf%20Hunting%20Grounds%20map.webp)
 
+![[Werewolf.webp|320]] ![[Werewolf token.png|120]]
+
 ### Scene — DM runbook
 
 **DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition; H = ceil(L/2)). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
@@ -1240,6 +1244,8 @@ Canonical source: [[04 Mummy Cursed Tomb]].
 
 ![04 Mummy Cursed Tomb map](../Lairs/images/04%20Mummy%20Cursed%20Tomb%20map.jpg)
 
+![[Mummy.webp|320]] ![[Mummy token.png|120]]
+
 ### Scene — DM runbook
 
 D20 result 4 leads here. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 2–14, rows 3–14; the thick carved walls fill the rest. Place props in accessible locations; do not assume they are printed on the map. L is the locked highest active hero level and H = ceil(L/2).
@@ -1461,6 +1467,8 @@ Canonical source: [[05 Zombie Graveyard]].
 **Monster:** [[Zombie]] · **Essence:** Essence of Suffering
 
 ![05 Zombie Graveyard map](../Lairs/images/05%20Zombie%20Graveyard%20map.webp)
+
+![[Zombie.webp|320]] ![[Zombie token.png|120]]
 
 ### Scene — DM runbook
 
@@ -1707,6 +1715,8 @@ Canonical source: [[06 Ghost Haunting Chamber]].
 **Monster:** [[Ghost]] · **Essence:** Essence of Terror
 
 ![06 Ghost Haunting Chamber map](../Lairs/images/06%20Ghost%20Haunting%20Chamber%20map.jpg)
+
+![[Ghost.webp|320]] ![[Ghost token.png|120]]
 
 ### Scene — DM runbook
 
@@ -1994,6 +2004,8 @@ Canonical source: [[07 Witch Ritual Chamber]].
 **Monster:** [[Witch]] · **Essence:** Essence of Witchcraft
 
 ![07 Witch Ritual Chamber map](../Lairs/images/07%20Witch%20Ritual%20Chamber%20map.jpg)
+
+![[Witch.webp|320]] ![[Witch token.png|120]]
 
 ### Scene — DM runbook
 
@@ -2288,6 +2300,8 @@ Canonical source: [[08 Grim Reaper Crossroad]].
 **Monster:** [[Grim Reaper]] · **Essence:** Essence of Mortality
 
 ![08 Grim Reaper Crossroad map](../Lairs/images/08%20Grim%20Reaper%20Crossroad%20map.jpg)
+
+![[Grim Reaper.webp|320]] ![[Grim Reaper token.png|120]]
 
 ### Scene — DM runbook
 
@@ -2639,6 +2653,8 @@ Canonical source: [[09 Haunted Doll House]].
 
 ![09 Haunted Doll House map](../Lairs/images/09%20Haunted%20Doll%20House%20map.jpg)
 
+![[Haunted Doll.webp|320]] ![[Haunted Doll token.png|120]]
+
 ### Scene — DM runbook
 
 **DM only.** D20 result 9 leads here; the map is 20 squares across and 20 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. Only the wooden floor is walkable: columns 3–18, rows 4–18. The walls, door and windows are painted around it, outside the floor. Place props in accessible positions; they are not necessarily printed on the map.
@@ -2907,6 +2923,8 @@ Canonical source: [[10 Headless Horseman Haunted Stable]].
 
 ![10 Headless Horseman Haunted Stable map](../Lairs/images/10%20Headless%20Horseman%20Haunted%20Stable%20map.jpg)
 
+![[Headless Horseman.webp|320]] ![[Headless Horseman token.png|120]]
+
 ### Scene — DM runbook
 
 **DM only.** D20 result 10 leads here. The map is 20 squares across and 20 rows down. Positions below are given as column, row: column 1 is the left edge, row 1 is the top. North is the top of the map. The stable fills columns 2–19, rows 2–18; column 1 is the cobbles and steps outside. Place props in accessible positions; they are not necessarily printed on the map.
@@ -3163,6 +3181,8 @@ Canonical source: [[11 Demon Inferno Pit]].
 
 ![11 Demon Inferno Pit map](../Lairs/images/11%20Demon%20Inferno%20Pit%20map.jpg)
 
+![[Demon.webp|320]] ![[Demon token.png|120]]
+
 ### Scene — DM runbook
 
 D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. A walled stone arena fills columns 8–23, rows 10–21, on a lake of lava; two stone arms cross the lava to doors at the west and east edges. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
@@ -3415,6 +3435,8 @@ Canonical source: [[12 Skeleton Bone Crypt]].
 **Monster:** [[Skeleton]] · **Essence:** Essence of Undeath
 
 ![12 Skeleton Bone Crypt map](../Lairs/images/12%20Skeleton%20Bone%20Crypt%20map.webp)
+
+![[Skeleton.webp|320]] ![[Skeleton token.png|120]]
 
 ### Scene — DM runbook
 
@@ -3677,6 +3699,8 @@ Canonical source: [[13 Frankenstein Lab]].
 
 ![13 Frankenstein Lab map](../Lairs/images/13%20Frankenstein%20Lab%20map.jpg)
 
+![[Frankenstein's Monster.webp|320]] ![[Frankenstein's Monster token.png|120]]
+
 ### Scene — DM runbook
 
 D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
@@ -3901,6 +3925,8 @@ Canonical source: [[14 Ghoul Cold Storage]].
 **Monster:** [[Ghoul]] · **Essence:** Essence of Torment
 
 ![14 Ghoul Cold Storage map](../Lairs/images/14%20Ghoul%20Cold%20Storage%20map.webp)
+
+![[Ghoul.webp|320]] ![[Ghoul token.png|120]]
 
 ### Scene — DM runbook
 
@@ -4163,6 +4189,8 @@ Canonical source: [[15 Goblin Barracks]].
 
 ![15 Goblin Barracks map](../Lairs/images/15%20Goblin%20Barracks%20map.webp)
 
+![[Goblin.webp|320]] ![[Goblin token.png|120]]
+
 ### Scene — DM runbook
 
 D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The hut fills columns 2–15, rows 2–14; outside it is dark paving. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
@@ -4409,6 +4437,8 @@ Canonical source: [[16 Scarecrow Field]].
 **Monster:** [[Scarecrow]] · **Essence:** Essence of Fear
 
 ![16 Scarecrow Field map](../Lairs/images/16%20Scarecrow%20Field%20map.jpg)
+
+![[Scarecrow.webp|320]] ![[Scarecrow token.png|120]]
 
 ### Scene — DM runbook
 
@@ -4693,6 +4723,8 @@ Canonical source: [[17 Sinister Clown Tent]].
 
 ![17 Sinister Clown Tent map](../Lairs/images/17%20Sinister%20Clown%20Tent%20map.jpg)
 
+![[Sinister Clown.webp|320]] ![[Sinister Clown token.png|120]]
+
 ### Scene — DM runbook
 
 D20 result 17. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is roughly columns 2–23, rows 4–22; striped canvas walls it in. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
@@ -4940,6 +4972,8 @@ Canonical source: [[18 Black Cat Library]].
 
 ![18 Black Cat Library map](../Lairs/images/18%20Black%20Cat%20Library%20map.jpg)
 
+![[Black Cat.webp|320]] ![[Black Cat token.png|120]]
+
 ### Scene — DM runbook
 
 D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 3–24, rows 6–23; wall bookcases and stone surround it. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
@@ -5177,6 +5211,8 @@ Canonical source: [[19 Pumpkin-Headed Monster Patch]].
 **Monster:** [[Pumpkin-Headed Monster]] · **Essence:** Essence of Harvest
 
 ![19 Pumpkin-Headed Monster Patch map](../Lairs/images/19%20Pumpkin-Headed%20Monster%20Patch%20map.jpg)
+
+![[Pumpkin-Headed Monster.webp|320]] ![[Pumpkin-Headed Monster token.png|120]]
 
 ### Scene — DM runbook
 
@@ -5430,6 +5466,8 @@ Canonical source: [[20 Troll Cave]].
 **Monster:** [[Troll]] · **Essence:** Essence of Regeneration
 
 ![20 Troll Cave map](../Lairs/images/20%20Troll%20Cave%20map.jpg)
+
+![[Troll.webp|320]] ![[Troll token.png|120]]
 
 ### Scene — DM runbook
 
