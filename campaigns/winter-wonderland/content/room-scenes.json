@@ -691,6 +691,22 @@
           0.78333
         ]
       }
+    },
+    "17 Crown of Eternal Frost - Interior": {
+      "player": "Beyond the gates the palace opens into a hall of monumental frozen stone, black ice and old silver. Nothing here is festive: no garland, no bell, no light but the pale sheen of the ice. A great carving is set in the floor, ringed by five symbols, and silent passages lead away on every side. Tell the DM where you go first.",
+      "dm": "The palace interior of the Crown of Eternal Frost. Heroes arrive from the entrance courtyard in the south corridor (columns 18-19, rows 23-24); that way is always open. The hall in the middle is the Historical Galleries, with the palace relief (columns 17-20, rows 12-15) and five sigils: Architecture Before Christmas, optional. Five chambers open off it through open archways, in any order: Spirit north, Air north-east, Fire south-east, Earth south-west, Water north-west. Each holds one approach ward, worked at its mechanism from a square beside it: 5 minutes and its check under Room-specific checks; a failure makes it Prepared and 5 more minutes resolve it; or 10 minutes with no check. The mechanisms: the star compass ring (Spirit), the two-wheel console (Air), the three valve wheels (Fire), the storage mechanism (Earth), any of the four basins (Water). The east door to the throne (column 36, rows 12-13) starts closed and locked: unlock and open it when all five chamber wards are resolved; it then stays open. The west door to the Forbidden Research Vault (between columns 8 and 9, rows 12-13) starts closed and locked, in plain sight: its own ward is optional and never counts toward the throne. Three optional fights, each creature prepared hidden in its chamber: Frostwind Specter in Air at (29,6), Wrath Elemental in Fire at (28,18), Avarice Golem in Earth at (4,17); a second of each at (32,6), (29,21) and (9,17) is for five heroes only. Show a chamber's creature when the heroes first enter it. It turns hostile when attacked or when the heroes begin working that chamber's ward, never leaves its chamber, and goes quiet and is removed when the ward is resolved. Spirit, Water, the galleries, the vault and the corridors hold no fight. Light: dim; the furnace gives bright light for 20 feet and dim for 20 more inside the Fire chamber. No difficult terrain or hazard. Rests are taken at the Sanctum. The DM's pinned notes in the hall carry the wards, the creatures, the ledger and the vault. Record each chamber resolved, the vault, the findings and every encounter's state.",
+      "arrival": {
+        "x": [
+          0.48611,
+          0.51389,
+          0.45833,
+          0.54167
+        ],
+        "y": [
+          0.97917,
+          0.9375
+        ]
+      }
     }
   }
 }

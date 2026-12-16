@@ -3844,6 +3844,172 @@
         "failure": "The sequence is revealed: 5 more minutes following it releases the ward with no check. No damage, lockout or reset; 10 deliberate minutes release it with no check at all",
         "fixedAbility": true
       }
+    ],
+    "17 Crown of Eternal Frost - Interior": [
+      {
+        "label": "Spirit chamber ward: the star compass ring",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion",
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero beside the star compass ring spends 5 minutes reconnecting the identity inscriptions to their celestial pattern",
+        "success": "The Spirit chamber is resolved, for good. When all five chambers are resolved, unlock and open the throne door",
+        "failure": "The ward is Prepared: 5 more minutes on it resolve it with no check. No damage, lockout or reset, and nothing is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Air chamber ward: the two-wheel console",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation",
+          "Perception"
+        ],
+        "dc": 12,
+        "trigger": "A hero beside the console spends 5 minutes realigning the vents: Intelligence (Arcana or Investigation) or Wisdom (Perception). The Bell's Hymn of Inspiration may aid the check at its normal cost",
+        "success": "The Air chamber is resolved, for good, and any Frostwind Specter here goes quiet and is removed. When all five chambers are resolved, unlock and open the throne door",
+        "failure": "The ward is Prepared: 5 more minutes on it resolve it with no check. No damage, lockout or reset, and nothing is spent"
+      },
+      {
+        "label": "Fire chamber ward: the valve wheels",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation",
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "A hero beside the valve wheels spends 5 minutes regulating the furnace's intake and pressure without putting out the original flame: Intelligence (Arcana or Investigation) or Wisdom (Survival)",
+        "success": "The Fire chamber is resolved, for good, and any Wrath Elemental here goes quiet and is removed. When all five chambers are resolved, unlock and open the throne door",
+        "failure": "The ward is Prepared: 5 more minutes on it resolve it with no check. No damage, lockout or reset, and nothing is spent"
+      },
+      {
+        "label": "Earth chamber ward: the storage mechanism",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Investigation",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero beside the storage mechanism spends 5 minutes releasing the retaining locks and reconnecting the structural channels: Strength (Athletics) or Intelligence (Investigation or Arcana)",
+        "success": "The Earth chamber is resolved, for good, and any Avarice Golem here goes quiet and is removed. When all five chambers are resolved, unlock and open the throne door",
+        "failure": "The ward is Prepared: 5 more minutes on it resolve it with no check. No damage, lockout or reset, and nothing is spent"
+      },
+      {
+        "label": "Water chamber ward: the basins",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Survival",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero beside any of the four basins spends 5 minutes reopening the circulation and its protective alignment: Wisdom (Medicine or Survival) or Intelligence (Arcana)",
+        "success": "The Water chamber is resolved, for good. When all five chambers are resolved, unlock and open the throne door",
+        "failure": "The ward is Prepared: 5 more minutes on it resolve it with no check. No damage, lockout or reset, and nothing is spent"
+      },
+      {
+        "label": "Forbidden Research Vault: the entrance ward",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion",
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "Optional: a hero at the vault door spends 10 minutes releasing its ward",
+        "success": "The vault's ward is released: unlock and open the vault door; it stays open for good. The five research extracts inside can be read",
+        "failure": "The instructions are exposed: 10 more minutes following them open the vault with no check. No damage, lockout or reset; 20 deliberate minutes open it with no check at all",
+        "fixedAbility": true
+      },
+      {
+        "label": "Architecture: the Mother of Winter's first duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: the 30-minute research block at the palace relief and its sigils",
+        "success": "Learns her original duties over winter",
+        "failure": "No discovery from this check; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Architecture: the palace's first roles",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "The same research block",
+        "success": "Learns that the palace was first a sanctuary and a place of research",
+        "failure": "No discovery from this check; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Architecture: the throne chamber's ward links",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "The same research block",
+        "success": "Learns that four wards link to the throne chamber",
+        "failure": "No discovery from this check; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Architecture: release controls exist",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "The same research block",
+        "success": "Learns that the wards have release controls",
+        "failure": "No discovery from this check; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Architecture: the full ward layout",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "The same research block",
+        "success": "Learns the full layout of the wards",
+        "failure": "No discovery from this check; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Architecture: the deeper convergence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 18,
+        "trigger": "The same research block",
+        "success": "Understands the deeper elemental convergence beneath the palace; it is not a sixth leystone",
+        "failure": "No discovery from this check; nothing essential depends on it",
+        "fixedAbility": true
+      }
     ]
   }
 }

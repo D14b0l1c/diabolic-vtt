@@ -349,6 +349,84 @@
       "hp": 17,
       "hpMax": 17,
       "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Air/Frostwind%20Specter%20-%20Token%20-%20512.webp",
+      "name": "Frostwind Specter",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.79167,
+      "y": 0.22917,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Air/Frostwind%20Specter%20-%20Token%20-%20512.webp",
+      "name": "Frostwind Specter",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.875,
+      "y": 0.22917,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Fire/Wrath%20Elemental%20-%20Token%20-%20512.webp",
+      "name": "Wrath Elemental",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.76389,
+      "y": 0.72917,
+      "hp": 19,
+      "hpMax": 19,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Fire/Wrath%20Elemental%20-%20Token%20-%20512.webp",
+      "name": "Wrath Elemental",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.79167,
+      "y": 0.85417,
+      "hp": 19,
+      "hpMax": 19,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Earth/Avarice%20Golem%20-%20Token%20-%20512.webp",
+      "name": "Avarice Golem",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.09722,
+      "y": 0.6875,
+      "hp": 21,
+      "hpMax": 21,
+      "ac": 14
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Earth/Avarice%20Golem%20-%20Token%20-%20512.webp",
+      "name": "Avarice Golem",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.23611,
+      "y": 0.6875,
+      "hp": 21,
+      "hpMax": 21,
+      "ac": 14
     }
   ],
   "pins": [
@@ -1911,6 +1989,182 @@
       "shown": false,
       "title": "Once the gates are open",
       "note": "Kept for the DM. With the entrance ward released the gates stand open for good. Past them the party moves to the palace interior with the map list; heroes coming back out of the palace are placed on columns 15-16, row 5.\n\nNothing here repeats: the event plays once, and no new keeper appears on later visits.\n\nThe return: after the Mother of Winter is resolved the party crosses the courtyard again with the ashes, on its way to the passage and the Sanctum. Nothing changes here: the gates stay open, no creature returns and no check is asked."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.89583,
+      "shown": true,
+      "title": "The palace before Christmas",
+      "note": "Beyond the gates the palace opens into a hall of monumental frozen stone, black ice and old silver. Nothing here is festive: no garland, no bell, no light but the pale sheen of the ice. A great carving is set in the floor, ringed by five symbols, and silent passages lead away on every side."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.97917,
+      "shown": true,
+      "title": "Return to the entrance courtyard",
+      "note": "The corridor leads back out through the palace gates to the courtyard, the passage and the Sanctum. The way stays open: tell the DM when you want to go back."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.89583,
+      "shown": true,
+      "title": "The five wards of the palace",
+      "note": "Five ancient wards bar the way deeper into the palace, one in each chamber off this hall. The DM marks each one here as it is laid to rest.\n\nSpirit: not yet\nAir: not yet\nFire: not yet\nEarth: not yet\nWater: not yet"
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.5625,
+      "shown": false,
+      "title": "Architecture Before Christmas",
+      "note": "Five ancient elemental symbols surround a carved image of the palace. Below them silver lines converge and run deep into the earth. The stonework is older than every festive symbol you have seen in the village."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.1875,
+      "shown": false,
+      "title": "The Chamber of Ancient Spirit",
+      "note": "Silent spectral figures surround an ancient celestial inscription. Silver light runs through the carved names of forgotten scholars, then gathers around a sealed archway."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.10417,
+      "shown": false,
+      "title": "The star compass ring",
+      "note": "The carved names around the great ring have come loose from the star pattern they belong to. The inscription shows what is asked: join each name to its place in the pattern again. It is patient work, a few minutes of it, for someone who knows old lore, the heavens or history. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.73611,
+      "y": 0.14583,
+      "shown": false,
+      "title": "The Chamber of Primordial Air",
+      "note": "Ancient vents carry pale currents between monumental pillars. Turning silver mechanisms struggle to keep the flow steady, and flakes of frost drift through the hanging inscriptions."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.84722,
+      "y": 0.22917,
+      "shown": false,
+      "title": "The two-wheel console",
+      "note": "Two silver wheels on a low console govern the four vents in the floor. The currents are out of step. The markings show what is asked: turn the wheels until the four flows run evenly. It takes a few minutes, and a sharp eye or a sound grasp of the mechanism. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.73611,
+      "y": 0.77083,
+      "shown": false,
+      "title": "The Chamber of the Primordial Flame",
+      "note": "An ancient furnace burns under layers of frozen stone. Its flame is older than the village hearths and once kept the palace's scholars and creatures alive. Corrupted currents now gather around its pressure works."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.84722,
+      "y": 0.85417,
+      "shown": false,
+      "title": "The valve wheels",
+      "note": "Three valve wheels below the furnace govern its intake and pressure. The markings show what is asked: bring the pressure down and steady the intake without putting out the old flame. It takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.26389,
+      "y": 0.77083,
+      "shown": false,
+      "title": "The Chamber of Ancient Foundations",
+      "note": "Enormous stone supports surround an ancient storage mechanism. Crystal inscriptions carry elemental power through the foundations, but several retaining locks are out of line."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.15278,
+      "y": 0.89583,
+      "shown": false,
+      "title": "The storage mechanism",
+      "note": "The retaining locks of the great mechanism sit out of line, and the crystal channels around it are broken. The markings show what is asked: free the locks and join the channels again, by strength or by working out the order. It takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.26389,
+      "y": 0.14583,
+      "shown": false,
+      "title": "The Chamber of Preserved Waters",
+      "note": "Ancient basins hold crystal water under clear layers of ice. Silver channels link them to inscriptions about preservation, recovery and life carried through the longest winters."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.15278,
+      "y": 0.1875,
+      "shown": false,
+      "title": "The four basins",
+      "note": "The silver channels between the four basins are closed and the water stands still under the ice. The inscriptions show what is asked: open the circulation again and set its protective pattern in line. Any basin will do. It takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.23611,
+      "y": 0.47917,
+      "shown": false,
+      "title": "The sealed vault door",
+      "note": "A heavy door of black ice and silver stands shut at the end of the west passage, in plain sight. Its ward is written on the frame: a longer and harder working than the others, ten minutes for someone who knows old lore, the heavens or careful method. Nothing says you must open it. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.18056,
+      "y": 0.47917,
+      "shown": false,
+      "title": "The Forbidden Research Vault",
+      "note": "Ancient research tables stand beneath hanging crystal structures. Diagrams show elemental forces crossing into unfamiliar realms, and sealed writings describe experiments abandoned long before Winter Wonderland was founded."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.6875,
+      "shown": false,
+      "title": "The five approach wards",
+      "note": "Kept for the DM. Required (Crown of Eternal Frost area events, the five elemental chambers). The archways are open and the chambers are done in any order. A chamber's ward is worked when the heroes choose to investigate it, at its mechanism, from a square beside it. Each chamber has one ward and one completion, however many controls are drawn.\n\nEach ward: 5 minutes and a DC 12 check; a failure makes it Prepared and 5 more minutes resolve it with no check; or 10 minutes with no check. No resources, damage or lockout; a resolved ward stays resolved.\n\nSpirit, the star compass ring (columns 17-20, rows 2-4): Intelligence (Arcana, Religion or History).\nAir, the two-wheel console (columns 30-32, row 5): Intelligence (Arcana or Investigation) or Wisdom (Perception).\nFire, the three valve wheels (columns 30-32, row 21), one mechanism: Intelligence (Arcana or Investigation) or Wisdom (Survival).\nEarth, the storage mechanism (columns 5-8, rows 18-21): Strength (Athletics) or Intelligence (Investigation or Arcana).\nWater, any of the four basins: Wisdom (Medicine or Survival) or Intelligence (Arcana).\n\nShow the players a chamber's read-aloud when they enter or look in, and its mechanism's note when they examine it. Mark each resolved ward on the players' note The five wards of the palace.\n\nMatching manuscripts and class abilities may help a check; a relic helps only where its existing power applies. These are not the Mother of Winter's objectives and disable none of her wards.\n\nWhen all five are resolved: unlock and open the east door (rows 12-13). The vault does not count."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.54167,
+      "y": 0.6875,
+      "shown": false,
+      "title": "Palace creatures",
+      "note": "Kept for the DM. Three optional fights, one per chamber, never merged. All six tokens start hidden. One creature for two, three or four heroes; two for five: delete the second token for a smaller party.\n\nAir: Frostwind Specter, (29,6); second (32,6). 14 hit points, armor class 12. The four round posts at (28,3), (33,3), (28,7) and (33,7) are the fixed anchors for Anchor the Draft.\nFire: Wrath Elemental, (28,18); second (29,21). 19 hit points, armor class 12. The three valve wheels are the one pressure control for Vent the Hearth: one use, not three.\nEarth: Avarice Golem, (4,17); second (9,17). 21 hit points, armor class 14. All equipment protections and the exactly-once return apply.\n\nThe tokens carry the level 1 cards: apply each creature's scaling at initiative. Profiles and powers are unchanged.\n\nShow a chamber's creatures when the heroes first enter it. They turn hostile when attacked, or when the heroes begin working that chamber's ward. The heroes may retreat, avoid them or hold them off while the ward is worked. Creatures never leave their chamber.\n\nResolving the chamber's ward ends the fight: survivors go quiet; remove their tokens. Defeating them is never required. No reinforcements, replacements or second rewards.\n\nSpirit, Water, the galleries, the vault and the corridors hold no fight."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.45833,
+      "y": 0.6875,
+      "shown": false,
+      "title": "Palace ledger",
+      "note": "Kept for the DM. Track here, and change nothing back:\n\nSpirit ward: unresolved / Prepared / resolved\nAir ward: unresolved / Prepared / resolved\nFire ward: unresolved / Prepared / resolved\nEarth ward: unresolved / Prepared / resolved\nWater ward: unresolved / Prepared / resolved\nThrone door: locked until all five are resolved, then open for good\nVault ward (optional): unreleased / instructions exposed / released\nArchitecture Before Christmas: findings\nAir, Fire and Earth creatures: hidden / met / hostile, hit points and place / quiet or defeated\n\nSolved wards never reset. A creature left behind keeps its hit points, its place and what it has spent. A creature defeated or gone quiet never returns. Research stays learned."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Architecture Before Christmas: for the DM",
+      "note": "Kept for the DM. Optional, once (Crown of Eternal Frost area events). It starts when a hero studies the palace relief (columns 17-20, rows 12-15), the five sigils or the inscriptions: show the players the read-aloud pinned on the relief. The sigils: Spirit north of the relief, Air north-east, Fire south-east, Earth south-west, Water north-west, each toward its chamber.\n\nThe basics are free. More takes the 30-minute research block and the six checks under Room-specific checks: History 10 and 12, Arcana 12, Investigation 12 and 15, Religion 18.\n\nIt disables none of her wards. The convergence is not a sixth leystone. Ordinary history never reveals who made the binding or what has become of Nicholas; real divination still answers truthfully.\n\nRecord that the Crown's architecture is discovered, and the findings."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.26389,
+      "y": 0.52083,
+      "shown": false,
+      "title": "The Forbidden Research Vault: for the DM",
+      "note": "Kept for the DM. Optional (Crown of Eternal Frost area events). The vault door (between columns 8 and 9, rows 12-13) starts closed and locked and is plainly visible, not secret. Its ward is worked at the door: 10 minutes and Intelligence (Arcana, Religion or Investigation) DC 15; on a failure 10 more minutes following the exposed instructions open it; or 20 minutes with no check. Released, unlock and open the door: it stays open for good. It never counts toward the throne door, and victory in the throne room does not open it.\n\nInside, on the four research tables, one research extract each of: The Grimoire of Eternal Frost (primordial winter enchantment), The Book of Shattered Bonds (breaking magical connections), The Ashen Covenant (connections that persist in remains), The Realm Beyond the Veil (realm boundaries and forbidden displacement) and The Anatomy of a Curse (persistent and distributed enchantments). An extract informs but does not count as acquiring the manuscript.\n\nNo Library discovery roll, no new forbidden spells, no corruption from reading, no extra creature. The records may explain how curses persist, how banishment links survive and how passage between realms works; they never name Nicholas as cursed, the ashes' hidden purpose or the corrupted weapon forms.\n\nRecord that the research vault is open, and what was learned."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.90278,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Retreat, rest and the throne door",
+      "note": "Kept for the DM. The south corridor leads back to the entrance courtyard and is always open. The east door (rows 12-13) leads to the Throne of the First Winter once all five chamber wards are resolved; it then stays open for good. The tabletop's doors do not lead to other maps: move the party with the map list. Heroes from the courtyard arrive on columns 18-19, rows 23-24; heroes coming back from the throne room are placed on columns 34-35, rows 12-13.\n\nRests: short and long rests are taken at the Sanctum. Neither the galleries nor the vault is a resting place. Going back to rest resets nothing: wards, research and encounters stay as they were.\n\nLight: dim. The furnace gives bright light for 20 feet and dim light for 20 more inside the Fire chamber only. Nothing else sheds light.\n\nGround: all ordinary. The furnace, vents, basins and crystals do no damage and ask for no save.\n\nBlocking: the furnace blocks movement and sight. The storage mechanism, the console, the four posts, the four basins and the vault's tables block movement, not sight, and give half cover. The valve wheels, grates, relief and sigils block nothing.\n\nAfter the Mother of Winter is resolved every opened area stays open to explore. An unopened vault still needs its own ward."
     }
   ]
 }
