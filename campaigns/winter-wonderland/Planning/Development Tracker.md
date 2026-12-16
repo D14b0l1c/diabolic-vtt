@@ -135,7 +135,7 @@ Owner-approved in the design review (2026-12-15): the ordered list of what remai
 Known state, 2026-12-15:
 
 - Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made; Hall of Chronicles made; Arcane Athenaeum made; Bestiary Chambers made; Hall of Sacred Relics made; Eldrivar's Study made; Restricted Archives made; Celestial Vault made; Hall of Silent Bells made; House of the Hearth made; Grand Workshop made; Starlit Reindeer Barn made; Underground Passage made; Crown of Eternal Frost entrance made; Crown of Eternal Frost interior made; Throne of the First Winter made; outer route Archives to Hall of Silent Bells made; outer route Hall of Silent Bells to House of the Hearth made; outer route House of the Hearth to Grand Workshop made; outer route Grand Workshop to Starlit Reindeer Barn made; outer route Starlit Reindeer Barn to Archives made; inner star route Archives to House of the Hearth made; inner star route Archives to Grand Workshop made; inner star route Hall of Silent Bells to Grand Workshop made; inner star route Hall of Silent Bells to Starlit Reindeer Barn made; inner star route House of the Hearth to Starlit Reindeer Barn made; central Convergence region made.
-- The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack, and since the first catalog batch below also the village travel overview (map 01), the Archives navigation map and the Entrance Courtyard (map 02). Every other Winter Wonderland map is still to register.
+- The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack, and since the first catalog batch below also the village travel overview (map 01), the Archives navigation map and the Entrance Courtyard (map 02). The second catalog batch below registers every remaining map.
 - Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
 - Covers: the repository holds 30 cover files and 30 are accepted (design review 2026-12-15). The cover of the bestiary The Five Faces of Corruption is also made and accepted, tracked apart from the 30.
 
@@ -149,7 +149,15 @@ Done 2026-12-15, so the opening session (Sanctum, then the village, then the Ent
 - **Notes in the DM menu (design review 2026-12-15):** the [[Map index]], [[Sanctum of the First Star]], [[Opening scene]], [[Elf Routes]] and [[Corrupted Elf Encounters]] stay where they are and are listed in `campaign.json` as extra notes, grouped as Maps, Places, Story and Encounters, so they are in the DM's menu and links to them open in the app. All five stay the DM's. Needs the matching tabletop change (extra notes from `campaign.json`).
 - **Navigation maps without a grid (design review 2026-12-15):** the village travel overview and the Archives navigation map are marked as navigation maps in `campaign.json`, so the tabletop draws no grid on them in place of its default 30-column grid. The tabletop accepts at most 120 columns, so the Archives navigation grid (153 columns by 102 rows) stays in the [[Map index]] only. Needs the matching tabletop change (navigation maps from `campaign.json`).
 
-Next batches, in this order: the remaining Archives rooms (Grand Reception, Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics, Eldrivar's Study, Restricted Archives, Celestial Vault); the districts (Hall of Silent Bells, House of the Hearth, Grand Workshop, Starlit Reindeer Barn) and the ten elf roads with the central Convergence region; then the Crown maps (Underground Passage, Crown of Eternal Frost entrance and interior, Throne of the First Winter) and the finale.
+### Tabletop catalog, second batch
+
+Done 2026-12-16:
+
+- **Maps:** the other 27 battle maps are registered, each with a room note in `Lairs/` and a runtime copy of its picture: Archives rooms 03 to 10, the four districts 11 to 14, the Underground Passage 15, the three Crown maps 16 to 18, the ten elf road maps 19 to 28 and the Central Convergence 29. The road maps and the Convergence took the numbers 19 to 29, in the order they were made. Room notes give converted squares only where the location notes give squares (the Archives rooms); the districts, the Crown and the roads are described by feature and size until the map setup reads the picture. All 30 maps are now in the tabletop's map list.
+- **Tokens:** the 20 district creatures and guardians and the five key characters now have tokens in the token menu.
+- **Still to do for every one of these maps:** Map Builder setup (walls, doors, lights, terrain, controls), room scenes and room checks; the road maps also need the elemental boundary configuration.
+
+Nothing else in the catalog is waiting: what remains is the Map Builder setup, room scenes and checks for these maps, and the finale.
 
 ## Finishing pass
 
