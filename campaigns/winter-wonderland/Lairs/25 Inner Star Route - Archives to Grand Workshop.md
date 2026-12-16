@@ -61,7 +61,7 @@ Start squares for a fresh group, checked against the picture so that none is ins
 | In ambush | (16,19), behind the snowy hedge south of the road | Spirit |
 | In ambush | (25,21), behind the broken handcart | Earth |
 
-No [[Corrupted Elf]] token is on the map at the start of a game. The design review (2026-12-16) asked for two hidden preparation tokens on every road; they are not seeded yet, because the tabletop's first-session acceptance checks fix the list of starting tokens and pick out the road's elf by its name. Until those checks allow for them, the DM takes the form tokens from the token menu when the dice call for elves and places them hidden on the squares above, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). Never more elves than the dice and the cap allow.
+Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a game, as the design review (2026-12-16) asked for every road (in the starting data since 2026-12-16): one on each guarding square above, in the form of the square it stands on, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). They do nothing until the road dice put them in play; the DM then moves them, still hidden, to the squares above for what the group is doing, and takes a further form token from the token menu only when the dice call for more. Never more elves than the dice and the cap allow.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
