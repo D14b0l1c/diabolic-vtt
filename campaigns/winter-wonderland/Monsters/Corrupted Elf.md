@@ -141,7 +141,7 @@ Not tied to a room: it patrols the roads between the districts. Its form follows
 | Reindeer Barn approaches | Water | Movement restriction and terrain control |
 | Central convergence | Convergence | Unpredictable elemental adaptation |
 
-Circular and direct routes use the same regional influences. Where and how often it appears, and how many come: [[Corrupted Elf Encounters]], [[Elf Routes]]. For first-time parties the first encounters are capped at two elves until the party reaches level 3. It stays away from any protected sanctuary.
+Circular and direct routes use the same regional influences. Where and how often it appears, and how many come: [[Corrupted Elf Encounters]], [[Elf Routes]]. The d4 gives one or two elves while the highest-level hero is level 1 or 2, then the number rolled from level 3 through 20, never more than one elf per hero. It stays away from any protected sanctuary.
 
 ## Tactics
 

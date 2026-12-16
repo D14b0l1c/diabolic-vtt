@@ -38,18 +38,23 @@ A sign, not a fight. The DM reads a short atmospheric clue that fits the form th
 
 ### Enhanced corruption encounter (d20 20)
 
-For a fresh encounter, run it as a patrol or ambush, rolling the d4 and d6 below as usual, with one extra elf added. Below level 3 the total stays within the cap of two elves. The group starts at full spell points ([[Corrupted Elf - Corruption Rules]]). A previously encountered patrol is not refreshed: it keeps its recorded spell points and other state. Nothing else changes: the numbers are those of [[Corrupted Elf Scaling]]. Confirmed in the design review (2026-12-15).
+For a fresh encounter, run it as a patrol or ambush, rolling the d4 and d6 below as usual, with one extra elf added, up to the cap in the d4 section. The group starts at full spell points ([[Corrupted Elf - Corruption Rules]]). A previously encountered patrol is not refreshed: it keeps its recorded spell points and other state. Nothing else changes: the numbers are those of [[Corrupted Elf Scaling]]. Confirmed in the design review (2026-12-15).
 
 ## d4: how many elves?
 
-| Roll | Elves |
-|---:|---:|
-| 1 | 1 |
-| 2 | 2 |
-| 3 | 3 |
-| 4 | 4 |
+Roll the d4 for each fresh patrol, ambush or enhanced encounter. How the roll becomes a number of elves depends on the highest-level hero in the party.
 
-For beginner parties cap the first encounters at two elves until the party reaches level 3 (an enhanced encounter's extra elf counts toward the cap). Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
+| Highest-level hero | Roll | Elves |
+|---|---:|---:|
+| Level 1 or 2 | 1 or 2 | 1 |
+| Level 1 or 2 | 3 or 4 | 2 |
+| Level 3 through 20 | 1, 2, 3 or 4 | the number rolled, capped at one elf per hero |
+
+A fresh road roll of 20 (the enhanced encounter) adds one more elf, up to the same cap: two elves while the highest-level hero is level 1 or 2, one per hero from level 3. Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
+
+Worked examples. Four heroes at level 5 roll a 4: four elves (the cap of four heroes allows it). Three heroes at level 5 roll a 4: three elves, because the cap is one per hero. Three heroes at level 1 roll a 4: two elves.
+
+The roll applies only to fresh patrols, ambushes and enhanced encounters. A scripted story scene keeps the number of elves it states; never replace it with this roll.
 
 ## d6: what are they doing?
 
@@ -112,8 +117,8 @@ The most magically advanced elves are around the Archives, where manuscripts and
 
 ## Running it (first-time DM)
 
-1. Roll the d20 when the party enters a new segment. On 9–12 read the clue and call for the DC 12 check; on 20, for a fresh encounter, add one elf and start the group at full spell points. On a later trip follow the rule under When to roll.
-2. On a patrol, ambush or enhanced encounter, roll the d4 for the number (cap two for a beginner party under level 3) and the d6 for behavior.
+1. Roll the d20 when the party enters a new segment. On 9–12 read the clue and call for the DC 12 check; on 20, for a fresh encounter, add one elf (up to the cap under the d4 table) and start the group at full spell points. On a later trip follow the rule under When to roll.
+2. On a patrol, ambush or enhanced encounter, roll the d4 for the number (one or two elves while the highest-level hero is level 1 or 2; the number rolled from level 3, capped at one per hero) and the d6 for behavior.
 3. Lock the scaling when initiative is rolled ([[Corrupted Elf Scaling]]) and set each elf's form from where it stands.
 4. Describe the elf's look before the fight; say what the powers do before they are used. Telegraph delayed hazards.
 5. Keep the countermeasures in view ([[Corrupted Elf - Powers]]): none needs a check, relic or manuscript except as stated.

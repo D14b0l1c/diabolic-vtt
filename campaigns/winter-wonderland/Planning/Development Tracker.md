@@ -251,7 +251,7 @@ Owner-approved planning recommendation 2026-12-15 (text first; the artwork began
 | Level 1–20 scaling (HP 7 + 4L, AC 12 + floor(L/5)) | [[Corrupted Elf Scaling]] | Drafted, proposed |
 | Powers per form and countermeasures | [[Corrupted Elf - Powers]] | Drafted, proposed |
 | Corruption charges and spell points, spell lists | [[Corrupted Elf - Corruption Rules]] | Drafted; excluded over-cap spells (no substitutes), charge-only signature powers and the separate shared spell-point pool confirmed in the design review (2026-12-15); spell verification and damage caps pending |
-| Encounter dice (d20, d4, d6, d6), boundaries, persistence | [[Corrupted Elf Encounters]] | Drafted; both table rows (d20 9–12 and 20) and the route d20 repeat rule confirmed in the design review (2026-12-15) |
+| Encounter dice (d20, d4, d6, d6), boundaries, persistence | [[Corrupted Elf Encounters]] | Drafted; both table rows (d20 9–12 and 20), the route d20 repeat rule and the elf quantity rule (d4 by highest hero level, one per hero cap from level 3) confirmed in the design review (2026-12-15); elf quantity item done, design review (2026-12-15) |
 | Route notes | [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]] | Drafted; eleven route maps and their order confirmed in the design review (2026-12-15); joins to be verified against the labelled village overview before generating |
 | Bestiary manuscript | [[The Five Faces of Corruption]], [[The Five Faces of Corruption - DM Reference]] | Drafted; manuscript 31 outside the 30, Eldrivar's guaranteed gift, DC 12 and reading reward confirmed in the design review (2026-12-15); no extra stage rewards; research procedure still to settle |
 | Challenge Rating, encounter difficulty, combat testing | [[Corrupted Elf Scaling]] | Pending: Challenge Rating not calculated (spell DC, attack bonus and damage caps unset; target 1/4 at level 1 kept); encounter difficulty and testing not done |
@@ -265,7 +265,7 @@ Decisions taken 2026-12-15, all confirmed in the design review (2026-12-15) (fir
 Corrections and additions from the design review (2026-12-15); where they differ from the paragraph above, these stand:
 
 - One creature with six forms; a shared corruption-charge pool for the signature powers and a separate shared spell-point pool for spells.
-- d20 20: for a fresh encounter, add one elf (two-elf cap below level 3) and the group starts at full spell points. A previously encountered patrol keeps its recorded spell points and other state.
+- d20 20: for a fresh encounter, add one elf (up to the cap: two elves while the highest-level hero is level 1 or 2, one per hero from level 3) and the group starts at full spell points. A previously encountered patrol keeps its recorded spell points and other state.
 - Challenge Rating 1/4 at level 1 stays a target until it is calculated.
 - [[The Five Faces of Corruption]]: Eldrivar's guaranteed gift after the first actual elf encounter, outside the 30-book discovery roll. The reading reward is the five countermeasures plus advantage on the DC 12 form recognition; no extra stage rewards.
 - d20 9–12 sign: it reveals the identified form's countermeasure. A successful DC 12 Perception or Investigation check links the sign to the form to expect there. In the central region the DM picks one influence evident in the sign and reveals its countermeasure. The sign is harmless, and essential progress never depends on the check.
