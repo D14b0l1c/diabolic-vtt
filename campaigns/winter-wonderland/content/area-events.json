@@ -4224,6 +4224,1478 @@
         "Locations/Area Events Index.md",
         "Monsters/Fire Creature Scaling.md"
       ]
+    },
+    {
+      "id": "grand-workshop",
+      "title": "Grand Workshop",
+      "source": "Locations/Grand Workshop/Grand Workshop - Area Events.md",
+      "summary": "Area 06, the Earth district (Generosity / Greed): guardian Gildrath, the Hoarder (originally the Guardian of Abundance), the Gift of Generosity, the Foundation Leystone; Chapters III–IV, restoration through VIII. Combat identity: ambush, grappling, delayed crushing, temporary confiscation and cooperative recovery. The Workshop stays Santa's enchanted gift-making and distribution center, not a treasure dungeon: corruption turned protection into possession, so gifts seize visitors, craftsmen confiscate materials and storehouses withhold what they were built to hand out. Generosity never costs a hero their own equipment, wealth or abilities. Shared rules and register: Area Events Index. Zones are functional, not fixed rooms; maps should run from production through storage and distribution to the central treasury, with no map per zone required. Creature profiles, signatures, equipment protections and counters (Earth Creature Scaling) and Gildrath's stat block are unchanged.\nRequired progression never depends on optional research, virtue scenes, regular victories or the leystone, whatever the party's makeup, level or relics: explore everything first, or take the guaranteed instructions, resolve Gildrath, take the Gift and move on.",
+      "places": {
+        "columns": [
+          "Functional zone",
+          "Events"
+        ],
+        "rows": [
+          [
+            "Workshop entrance",
+            "The Workshop That Stopped Giving"
+          ],
+          [
+            "Production gallery",
+            "Gifts for Every Home"
+          ],
+          [
+            "Distribution corridors",
+            "The Hoarded Current, The Workshop's Safety Instructions"
+          ],
+          [
+            "Gift storage",
+            "Not Every Gift Is What It Seems, The Unwanted Present"
+          ],
+          [
+            "Memorial and inventory records",
+            "The Guardian of Abundance"
+          ],
+          [
+            "Crafting archive and component supplies",
+            "The Knowledge of the Golden Kingdom"
+          ],
+          [
+            "Communal distribution preparation",
+            "Made to Be Shared"
+          ],
+          [
+            "Maintenance and assembly stations",
+            "The Workshop's Safety Instructions, The Hoard's Protectors"
+          ],
+          [
+            "Guarded production and storage",
+            "The Hoard's Protectors"
+          ],
+          [
+            "Distribution-controlled sanctuary entrance",
+            "Restore the Flow of Giving"
+          ],
+          [
+            "Sanctum threshold",
+            "Before the Golden Treasury"
+          ],
+          [
+            "Sanctum of the Golden Treasury",
+            "Gildrath, the Hoarder, The Gift of Generosity"
+          ],
+          [
+            "Foundation Leystone control assembly",
+            "Restore the Foundation of Abundance"
+          ],
+          [
+            "District-wide",
+            "Abundance Belongs to Everyone"
+          ]
+        ]
+      },
+      "events": [
+        {
+          "id": "the-workshop-that-stopped-giving",
+          "title": "The Workshop That Stopped Giving",
+          "context": "Arrival · Workshop entrance · Chapters III–VIII · Once",
+          "type": "Arrival",
+          "where": "Workshop entrance",
+          "chapters": "III–VIII",
+          "frequency": "Once",
+          "trigger": "The heroes first approach the Workshop.",
+          "readAloud": "Past the snowy entrance stands an enormous workshop of silent machinery, abandoned assembly tables and towering stacks of wrapped gifts. Golden light flickers along the distribution channels, but the conveyors carry nothing toward the doors.",
+          "play": "Introduce the entrance, production floors, storage and the distribution works below; no check to see that gift-making has stopped. Its purpose was making and sending gifts across the village.",
+          "record": "The Earth district is introduced.",
+          "limits": "Decorative presents are not automatically Mimics or treasure; entering starts no encounter."
+        },
+        {
+          "id": "gifts-for-every-home",
+          "title": "Gifts for Every Home",
+          "context": "Historical investigation · Production gallery · Once · Optional",
+          "type": "Historical investigation",
+          "where": "Production gallery",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes examine production records, illustrations or delivery manifests.",
+          "readAloud": "A huge illustrated register shows gifts leaving the workshop for distant homes. Each destination has its own symbol, but every shipment bears the same words: \"Made to be given.\"",
+          "play": "Basics are free. Optional 5 minutes: DC 10 Intelligence (History) gives the old distribution traditions; DC 12 Intelligence (Investigation) shows how making and sending were linked.",
+          "checks": [
+            {
+              "label": "Outer Workshop: Gifts for Every Home (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes with the production records, illustrations or delivery manifests",
+              "success": "The old distribution traditions",
+              "failure": "The basics are free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Outer Workshop: Gifts for Every Home (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes",
+              "success": "How making and sending were linked",
+              "failure": "The basics are free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "record": "The Workshop's original purpose is discovered.",
+          "limits": "No manuscript progress, valuables or magic items.",
+          "byHand": [
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-hoarded-current",
+          "title": "The Hoarded Current",
+          "context": "Environmental investigation · Distribution corridors · Conditional",
+          "type": "Environmental investigation",
+          "where": "Distribution corridors",
+          "frequency": "Conditional",
+          "trigger": "Heroes investigate machinery touched by the unstable Foundation Leystone.",
+          "readAloud": "Golden energy runs through the mechanisms, but instead of reaching the assembly stations it keeps turning back toward the central storehouse. Machines stand still beside all that power.",
+          "play": "5 minutes and DC 12 Intelligence (Arcana or Investigation) identifies the broken distribution network; failure still shows the energy piling up.",
+          "checks": [
+            {
+              "label": "Outer Workshop: The Hoarded Current",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "5 minutes at machinery touched by the unstable Foundation Leystone",
+              "success": "The broken distribution network is identified",
+              "failure": "The energy piling up is still seen",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "record": "The distribution disturbance is discovered.",
+          "limits": "No automatic damage, restraint, confiscation or movement penalty; any hazard needs its own location rule.",
+          "tabletop": "Indicators linked to the Foundation Leystone and designated machinery.",
+          "byHand": [
+            "Which machinery the unstable leystone touches; designated hazards only",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "not-every-gift-is-what-it-seems",
+          "title": "Not Every Gift Is What It Seems",
+          "context": "Exploration and identification · Gift storage · Repeatable",
+          "type": "Exploration and identification",
+          "where": "Gift storage",
+          "frequency": "Repeatable",
+          "trigger": "Heroes deliberately examine suspicious gifts.",
+          "readAloud": "Among the neat stacks, one package looks strangely misshapen. Its ribbon shifts with no breeze, and the wrapping seems to tighten around whatever is inside.",
+          "play": "Describe a designated Gift Mimic's established tells; heroes may examine, avoid or approach carefully. Optional DC 12 Wisdom (Perception) or Intelligence (Investigation) adds detail. A fight starts only under the creature's and room's hostility conditions.",
+          "checks": [
+            {
+              "label": "Outer Workshop: Not Every Gift Is What It Seems",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Perception"
+              ],
+              "dc": 12,
+              "trigger": "Optional: a hero deliberately examines suspicious gifts",
+              "success": "More detail about a designated Gift Mimic's tells",
+              "failure": "The visible tells are still described; no surprise and no fight from the failure",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Outer Workshop: Not Every Gift Is What It Seems (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "The same examination, for a hero who relies on Investigation",
+              "success": "More detail about a designated Gift Mimic's tells",
+              "failure": "The visible tells are still described; no surprise and no fight from the failure",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Gift Mimic",
+              "note": "Monsters/Gift Mimic.md"
+            }
+          ],
+          "reward": "How Mimics disguise themselves and the warning signs of Ribbon of Possession.",
+          "limits": "No random Mimic roll per gift; a failed check never hides visible tells or imposes surprise; ordinary gifts stay ordinary and safe containers stay safe.",
+          "tabletop": "Ordinary props, safe containers and hidden creatures kept separate.",
+          "byHand": [
+            "Which gifts are Mimics is the DM's record; ordinary gifts and safe containers stay separate",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Monsters/Gift Mimic.md"
+          ]
+        },
+        {
+          "id": "the-guardian-of-abundance",
+          "title": "The Guardian of Abundance",
+          "context": "Guardian history · Memorial and inventory records · Once · Optional",
+          "type": "Guardian history",
+          "where": "Memorial and inventory records",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes research Gildrath.",
+          "readAloud": "A golden relief shows a crowned guardian before open storehouses as craftsmen, travelers and families receive supplies under his gaze. The inscription names him their steward, not their owner.",
+          "play": "The normal 30-minute research block. Gives his original title, the Guardian of Abundance, and the difference between guarding shared stores and hoarding them; better results may give counters from his knowledge table.",
+          "checks": [
+            {
+              "label": "He is the Guardian of Abundance",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "A hero studies the sanctum, the inscription or the guardian",
+              "success": "He is the Guardian of Abundance",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "His celestial stewardship",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "A hero studies the sanctum's symbols",
+              "success": "His celestial stewardship",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "The corrupted distribution seals",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "A hero studies the channels or a seal",
+              "success": "The corrupted distribution seals",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "How to interrupt the treasure seals",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero examines a seal or the maintenance inscription",
+              "success": "How to interrupt the treasure seals",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Terravorn's distribution traditions",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 12,
+              "trigger": "A hero studies the storehouses and their markings",
+              "success": "Terravorn's distribution traditions",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "The five-part restoration",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 15,
+              "trigger": "A hero studies the machines and the consoles together",
+              "success": "The five-part restoration",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "How his knowledge suppression works",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "A hero studies the tribute seal",
+              "success": "How his knowledge suppression works",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "limits": "No statistics, manuscript targets, phase thresholds or unrevealed story.",
+          "byHand": [
+            "One 30-minute research block per attempt, counted by the DM",
+            "Time spent is counted by the DM"
+          ],
+          "notes": [
+            "Monsters/Gildrath, the Hoarder.md"
+          ]
+        },
+        {
+          "id": "the-knowledge-of-the-golden-kingdom",
+          "title": "The Knowledge of the Golden Kingdom",
+          "context": "Research · Crafting archive · Conditional, repeatable",
+          "type": "Research",
+          "where": "Crafting archive",
+          "frequency": "Conditional, repeatable",
+          "trigger": "Heroes study crafting records, enchanted production diagrams or distribution instructions.",
+          "readAloud": "Ordered diagrams describe enchanted containers, tireless craftsmen and machines that could share resources across the village. Beside them lie writings on the duties of those trusted with abundance.",
+          "play": "Guaranteed access to The Covenant of Giving (the Gift and stewardship) through an accessible original or authenticated copy; related sources are Constructs of the Golden Kingdom (Earth creatures and counters) and The Alchemy of Enchantment (material enchantment and magical storage). Ordinary spell components come from the approved Workshop stock. Reading, study, practice and mastery keep their procedures.",
+          "limits": "No duplicate rewards, unlimited or costly components; no Library discovery or disturbance rolls.",
+          "tabletop": "Finite component inventory.",
+          "byHand": [
+            "Manuscript access follows each hero's own knowledge record; the finite component stock",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Library/Relic manuscripts/The Covenant of Giving.md",
+            "Library/Bestiaries/Constructs of the Golden Kingdom.md",
+            "Library/Arcane magic/The Alchemy of Enchantment.md"
+          ]
+        },
+        {
+          "id": "made-to-be-shared",
+          "title": "Made to Be Shared",
+          "context": "Virtue demonstration · Distribution preparation · Once · Optional",
+          "type": "Virtue demonstration",
+          "where": "Distribution preparation",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes find communal supplies that never reached their destinations.",
+          "readAloud": "Crates sit beside an idle distribution machine. Their labels name homes, shelters and workshops, yet everything has been heaped into one forgotten store.",
+          "play": "5 minutes sorting the supplies by their labels, no check; heroes may cooperate or show a fitting act of Generosity, which may count for manuscript practice or mastery. The supplies return to their communal use.",
+          "record": "The communal supplies are sorted and any qualifying demonstrations.",
+          "limits": "Never requires giving up gear, coins, spell slots, Hit Dice or anything else of a hero's; no feat, mastery, Inspiration or treasure.",
+          "byHand": [
+            "A roleplayed act of Generosity; whether it counts for a manuscript is the DM's ruling",
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-workshops-safety-instructions",
+          "title": "The Workshop's Safety Instructions",
+          "context": "Environmental preparation · Maintenance and assembly · Repeatable",
+          "type": "Environmental preparation",
+          "where": "Maintenance and assembly",
+          "frequency": "Repeatable",
+          "trigger": "Heroes examine maintenance stations, construct diagrams or storage mechanisms.",
+          "readAloud": "Engraved panels explain how to free tangled wrapping, stop a faulty assembly arm and open enchanted retaining locks. They were plainly written to keep workers safe.",
+          "play": "The Earth counters, no manuscript needed: a Mimic's grapple (Escape the Ribbons), an ally held by a Mimic (Release the Wrapping), a Nutcracker's pending crush (Jammed Mechanism), a Golem's confiscated item (Reclaim the Hoard). Explain the difference between creature-attached effects, fixed marks, temporary item transfers and ordinary machinery.",
+          "limits": "Knowing a counter doesn't make it succeed; costs, positioning and checks unchanged; no control shuts down every construct at once.",
+          "byHand": [
+            "That the party knows the four Earth counters",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "restore-the-flow-of-giving",
+          "title": "Restore the Flow of Giving",
+          "context": "Main environmental puzzle · Distribution approach · Once · Required",
+          "type": "Main environmental puzzle",
+          "where": "Distribution approach",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "The heroes reach the distribution-controlled entrance to the Sanctum of the Golden Treasury.",
+          "readAloud": "An ancient distribution machine stands before the central storehouse. Four marked resource containers have all been turned toward one locked reservoir, though their true destinations are still engraved on the controls.",
+          "play": "Reconnect four channels, any order: nourishment to homes and travelers; raw materials to workshops and craftsmen; protective supplies to shelters and households; magical energy to enchanted mechanisms and communal protections. Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), one match; DC 12 Intelligence (History), the old practices; DC 12 Intelligence (Arcana), the energy route; DC 15 Intelligence (Investigation), all four. Correct settings need no check; wrong ones show feedback with no damage, loss or lockout; the diagram or Eldrivar guarantees the answer.",
+          "checks": [
+            {
+              "label": "Restore the Flow of Giving: one match",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint, before the doors: a hero examines the distribution machine",
+              "success": "One container's true destination",
+              "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Flow of Giving: the old practices",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the doors: a hero recalls how the Workshop once shared its stores",
+              "success": "The old distribution practices",
+              "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Flow of Giving: the energy route",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the doors: a hero studies the magical energy channel",
+              "success": "Magical energy goes to the enchanted mechanisms and communal protections",
+              "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Flow of Giving: all four",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint, before the doors: a hero studies the whole machine",
+              "success": "All four destinations. A hint, not an opening: the channels must still be set",
+              "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "record": "The distribution puzzle is solved.",
+          "limits": "The resources belong to the Workshop, never the heroes; this restores none of Gildrath's objectives, costs him no hit points and doesn't stabilize the Foundation Leystone. the four channels and hint DCs are new.",
+          "byHand": [
+            "The four channels' settings; the DM opens the treasury entrance"
+          ]
+        },
+        {
+          "id": "the-unwanted-present",
+          "title": "The Unwanted Present",
+          "context": "Introductory encounter · Gift storage · Once · Optional",
+          "type": "Introductory encounter",
+          "where": "Gift storage",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes approach a designated Gift Mimic and meet its hostility conditions.",
+          "readAloud": "The ribbons suddenly unravel. The package twists toward you, showing a mouth hidden under its wrapping as golden tendrils reach out to seize anything near.",
+          "play": "Gift Mimic: one for 3–4 heroes, two for 5. Ribbon of Possession, once per encounter: an action, magical melee weapon attack, 10-foot reach; on a hit bludgeoning damage (1d4+1 / 1d6+2 / 2d4+3 / 2d6+4 at levels 1–4 / 5–10 / 11–16 / 17–20) and, if eligible, grappled (escape DC 10 + PB + ⌊L/8⌋). Covetous Wrapping allows one check-free 5-foot pull as an action on its next turn only, if the grapple holds; no damage, no extra bite. Counters: Escape the Ribbons (captive's action, Strength (Athletics) or Dexterity (Acrobatics) against the escape DC); Release the Wrapping (ally's action within 5 feet, Strength (Athletics) against it); or defeat or incapacitate the Mimic, separate them beyond 10 feet, or use fitting ordinary magic.",
+          "checks": [
+            {
+              "label": "Escape the Ribbons",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics",
+                "Acrobatics"
+              ],
+              "dc": 12,
+              "trigger": "A hero grappled by a Gift Mimic's Ribbon of Possession uses an action. The number is the Mimic's escape DC, 10 + proficiency bonus + one per eight scaling levels: 12 at levels 1 to 4, 13 at 5 to 7, 14 at 8, 15 at 9 to 12, 16 at 13 to 15, 17 at 16, 18 at 17 to 20",
+              "success": "The hero is free of the grapple",
+              "failure": "The hero stays grappled; the action is spent"
+            },
+            {
+              "label": "Release the Wrapping",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "An ally within 5 feet of the grappled hero uses an action, against the same escape DC (12 at levels 1 to 4; see Escape the Ribbons)",
+              "success": "The grappled hero is freed",
+              "failure": "The hero stays grappled; the action is spent"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Unwanted Present",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Gift Mimic",
+              "note": "Monsters/Gift Mimic.md"
+            }
+          ],
+          "limits": "Grappled isn't restrained; one Ribbon grapple per Mimic and per hero; no swallowing, gear destruction or free attacks on the grappled; no hidden Mimics beyond the record.",
+          "byHand": [
+            "The escape DC scales with level; the grapple and the one check-free 5-foot pull",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Its checks are asked with a typed check request (they are not in a room's check list)"
+          ]
+        },
+        {
+          "id": "the-hoards-protectors",
+          "title": "The Hoard's Protectors",
+          "context": "Regular encounters · Assembly, storage and distribution · Conditional · Optional",
+          "type": "Regular encounters",
+          "where": "Assembly, storage and distribution",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes approach an occupied production line, storehouse or guarded mechanism.",
+          "readAloud": "Enchanted craftsmen go on with their old duties with unsettling precision. Wooden soldiers log everything as inventory, while huge storage guardians draw belongings toward their sealed chests.",
+          "play": "Pick a composition for the eventual room. M = Gift Mimic, N = Corrupted Nutcracker, G = Avarice Golem. Nine candidates, not nine required fights:\nScaling (L = highest hero level, locked at initiative): Mimic 10 + 4L hit points, AC 12 + ⌊L/5⌋, piercing; Nutcracker 12 + 5L, AC 13 + ⌊L/5⌋, bludgeoning; Golem 16 + 5L, AC 14 + ⌊L/5⌋, bludgeoning. Attack +PB + 2 + ⌊L/8⌋; signature DC 10 + PB + ⌊L/8⌋; basic damage 1d6+1 (one attack) / 1d8+2 (two) / 2d6+3 (two) / 2d8+4 (two) at levels 1–4 / 5–10 / 11–16 / 17–20. Signatures are never part of Multiattack.",
+          "tables": [
+            {
+              "with": "play",
+              "columns": [
+                "Encounter",
+                "3 heroes",
+                "4 heroes",
+                "5 heroes"
+              ],
+              "rows": [
+                [
+                  "The Unregistered Inventory",
+                  "1 N",
+                  "1 N",
+                  "2 N"
+                ],
+                [
+                  "The Unclaimed Collection",
+                  "1 G",
+                  "1 G",
+                  "2 G"
+                ],
+                [
+                  "The Possessive Gifts",
+                  "2 M",
+                  "2 M",
+                  "3 M"
+                ],
+                [
+                  "The Greedy Assembly",
+                  "1 M, 1 N",
+                  "1 M, 1 N",
+                  "2 M, 1 N"
+                ],
+                [
+                  "The Locked Collection",
+                  "1 M, 1 G",
+                  "1 M, 1 G",
+                  "2 M, 1 G"
+                ],
+                [
+                  "The Unfinished Production Line",
+                  "2 N",
+                  "2 N",
+                  "2 N, 1 M"
+                ],
+                [
+                  "The Guarded Storehouse",
+                  "1 M, 1 G",
+                  "2 G",
+                  "2 G, 1 M"
+                ],
+                [
+                  "The Hoard's Protectors",
+                  "1 N, 1 G",
+                  "1 N, 1 G",
+                  "2 N, 1 G"
+                ],
+                [
+                  "Combined (High threat)",
+                  "1 M, 1 N, 1 G",
+                  "1 M, 1 N, 1 G",
+                  "2 M, 1 N, 1 G"
+                ]
+              ]
+            }
+          ],
+          "more": [
+            {
+              "label": "Nutcracker",
+              "text": "Crushing Inventory, once per encounter, 5-foot reach: on a hit against a living target, normal Crushing Jaw damage plus a fixed Inventory Mark under the target. At the start of its next turn it crushes (1d6 / 2d6 / 3d6 / 4d6 bludgeoning, Strength save for none) only if the target is alive, within 5 feet of the mark and of the Nutcracker by a clear path, and the Nutcracker is active. Jammed Mechanism: action within 5 feet of it, DC 12 Strength (Athletics), or Dexterity with thieves' or tinker's tools; success cancels, failure just spends the action, retries allowed but no guaranteed second try. The mark is not a damage zone and doesn't follow the target."
+            },
+            {
+              "label": "Golem",
+              "text": "Confiscation Seal, once per encounter, action, one visible creature within 10 feet holding an eligible item: on a failed Strength save the player picks one eligible held item, which moves into the Golem's chest; no damage or movement limit. Reclaim the Hoard: action within 5 feet, DC 12 Strength (Athletics) or Dexterity with thieves' tools; success returns it, failure costs only the action, retries allowed. Never confiscated: Sacred Relics and campaign-critical objects, worn or attached gear, accessibility equipment, extradimensional or multi-item containers, class abilities, spell slots and manifested class-feature equipment. Taken items keep their properties, charges and attunement, can't be used or harmed by the Golem, and all return exactly once when the encounter ends, retreat or bypass included."
+            }
+          ],
+          "checks": [
+            {
+              "label": "Outer Workshop: Jammed Mechanism",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "On the temporary map: an action within 5 feet of a Corrupted Nutcracker with a pending crush. Dexterity with thieves' or tinker's tools also works",
+              "success": "The pending crush is cancelled",
+              "failure": "Only the action is spent; another try is allowed but not guaranteed",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Outer Workshop: Reclaim the Hoard",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "On the temporary map: an action within 5 feet of an Avarice Golem holding a confiscated item. Dexterity with thieves' tools also works",
+              "success": "The item is returned",
+              "failure": "Only the action is spent; another try is allowed, and every item returns when the fight ends",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Unregistered Inventory",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Unclaimed Collection",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Possessive Gifts",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 2
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 3
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Greedy Assembly",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Locked Collection",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Unfinished Production Line",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 2
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Guarded Storehouse",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Hoard's Protectors",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Combined (High threat)",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Gift Mimic",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Corrupted Nutcracker",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Avarice Golem",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Corrupted Nutcracker",
+              "note": "Monsters/Corrupted Nutcracker.md"
+            },
+            {
+              "name": "Avarice Golem",
+              "note": "Monsters/Avarice Golem.md"
+            },
+            {
+              "name": "Gift Mimic",
+              "note": "Monsters/Gift Mimic.md"
+            }
+          ],
+          "limits": "No permanent confiscation, duplicates, forced sacrifice or respawns; at levels 1–4 don't stack all three signatures on one hero when others are available; the combined fight is High threat and optional. Placements stay provisional until the map.",
+          "byHand": [
+            "Which composition stands where (rooms are provisional); the Inventory Mark, the confiscated item and its return; tool proficiency is added by the DM",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Monsters/Corrupted Nutcracker.md",
+            "Monsters/Avarice Golem.md"
+          ]
+        },
+        {
+          "id": "before-the-golden-treasury",
+          "title": "Before the Golden Treasury",
+          "context": "Guardian preparation · Sanctum threshold · Once, preparation repeatable",
+          "type": "Guardian preparation",
+          "where": "Sanctum threshold",
+          "frequency": "Once, preparation repeatable",
+          "trigger": "Heroes open the entrance and study Gildrath's sanctuary.",
+          "readAloud": "Beyond lies an immense distribution chamber. Golden conduits carry stored power to a raised treasury platform while the storehouses around it stay sealed. Old instructions tell how abundance was once entrusted to the guardian for the good of all.",
+          "play": "Reveal the four subsystems, two final controls, the destination indicators and how they connect, using Gildrath's established inscription; the first four in any order, the Covenant of Distribution only after all four.",
+          "record": "The Earth restoration method is discovered.",
+          "limits": "Looking restores nothing; no sacrifice, relic, spell, tool proficiency or manuscript needed; decorative treasure isn't wealth unless designated.",
+          "byHand": [
+            "That the party knows the restoration method",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "gildrath-the-hoarder",
+          "title": "Gildrath, the Hoarder",
+          "context": "Guardian encounter · Sanctum of the Golden Treasury · Once · Required",
+          "type": "Guardian encounter",
+          "where": "Sanctum of the Golden Treasury",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Heroes engage Gildrath or meet his initiative conditions.",
+          "readAloud": "A towering celestial guardian stands on the treasury platform in emerald robes and golden ceremonial armor. Streams of enchanted power flow into his crown and scepter, and the sealed storehouses around him pulse with the plenty he refuses to release.",
+          "play": "Use Gildrath, the Hoarder; no regular Earth creatures by default.",
+          "tables": [
+            {
+              "with": "Restoration of the Golden Distribution Network",
+              "columns": [
+                "Objective",
+                "Check",
+                "Effect"
+              ],
+              "rows": [
+                [
+                  "I Treasury Reservoir",
+                  "Intelligence (Arcana or Investigation)",
+                  "Removes force resistance and Scepter of Dominion's force damage; disables Golden Judgment and Hoardbound Treasury; cancels pending seals and their temporary hit points"
+                ],
+                [
+                  "II Storehouse Release",
+                  "Strength (Athletics) or Dexterity (Sleight of Hand)",
+                  "Ends and disables Chains of Ownership; disables Keeper's Advance"
+                ],
+                [
+                  "III Distribution Manifold",
+                  "Intelligence (Investigation) or Wisdom (Survival)",
+                  "AC −1; removes a pending or active Toll of Passage; disables Toll of Passage and Golden Interposition"
+                ],
+                [
+                  "IV Covenant of Stewardship",
+                  "Intelligence (History) or Charisma (Persuasion)",
+                  "Removes charm immunity and remaining Legendary Resistance; ends and disables Tribute of the Golden Vault and Edict of Possession"
+                ],
+                [
+                  "V Covenant of Distribution",
+                  "Two actions, no check",
+                  "Cancels Collapse of the Golden Hoard; ends hostile network effects, seals and legendary actions; resolves Gildrath"
+                ]
+              ]
+            },
+            {
+              "with": "Restoration of the Golden Distribution Network",
+              "columns": [
+                "Level",
+                "Signature (once per encounter)",
+                "Counter"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Tribute of the Golden Vault: pauses one eligible prepared manuscript benefit, or −10 feet speed",
+                  "Release the Tribute (ally's action within 5 feet, DC 12 Intelligence (Arcana) or Charisma (Persuasion))"
+                ],
+                [
+                  "3",
+                  "Hoardbound Treasury: up to two seals that grant temporary hit points (4 / 6 / 9 / 12 each at levels 3–4 / 5–10 / 11–16 / 17–20) at the start of his next turn",
+                  "Break the Treasury Seal (action within 5 feet of a pending seal, no check)"
+                ],
+                [
+                  "5",
+                  "Chains of Ownership: force damage and a temporary anchored grapple",
+                  "Sever the Claim (captive's Strength (Athletics) or Dexterity (Acrobatics) against his DC, or an adjacent ally's DC 12 Strength (Athletics) or Intelligence (Arcana))"
+                ],
+                [
+                  "7",
+                  "Toll of Passage: a delayed hazardous distribution lane",
+                  "Open the Passage (action within 5 feet of that lane's gate control, no check)"
+                ],
+                [
+                  "9",
+                  "Edict of Possession: psychic damage and a block on help from another hero's manuscript or relic",
+                  "Share Without Price (ally's action within 5 feet, no check or resource transfer)"
+                ],
+                [
+                  "11",
+                  "Collapse of the Golden Hoard: delayed area force damage",
+                  "Leave the area, break concentration, incapacitate, defeat or restore"
+                ]
+              ]
+            }
+          ],
+          "more": [
+            {
+              "label": "Restoration of the Golden Distribution Network",
+              "text": "Objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give him nothing):\nCovenant of Distribution, after I–IV: Release the Abundance (action within 5 feet of the central release) and Authorize the Giving (action within 5 feet of the recipient control), either order, no check, one hero may do both, the first stays recorded; only Workshop resources are given. Each objective costs him one tenth of his starting maximum hit points (rounded up) as direct loss, ignoring temporary hit points, resistance and Legendary Resistance; his maximum is unchanged. Stage III of Constructs of the Golden Kingdom or The Covenant of Giving gives advantage on a hero's first restoration check; it is earned knowledge, not a prepared benefit, so Tribute can't suppress it.\nTribute pauses only the prepared benefit the player picks, never knowledge, proficiency, ability increases, finished mastery, resources or class abilities. Edict blocks only new help from another hero's manuscript or relic; class abilities and healing, mundane help and a hero's own abilities still work; warn before a hero commits a resource it would block. Seal temporary hit points don't stack with others."
+            },
+            {
+              "label": "Arena (map inputs, from his specification)",
+              "text": "A corrupted communal distribution complex, not a treasure vault. About 24 × 24 squares, 5-foot squares, about 35-foot ceiling, south entrance 20 feet wide, a central raised platform reachable on foot, the Gift's protected north alcove, four subsystem controls and two final operations, at least three 20 × 5-foot distribution lanes each with one reachable gate control, four destination indicators, main lanes 15–20 feet wide, two standing squares per control where possible, at least one instruction panel, no default support enemies, a retreat route his powers can't seal. Every legal seal position is reachable on foot during its warning; Toll lanes are ordinary floor until activated; no obstruction or active lane cuts off every required control. The map marks decorative treasure (scenery), communal reserves (restoration resources), Workshop supplies (environment objects), optional treasure (only where placed and recorded) and heroes' possessions (protected) separately; restoration never creates collectible wealth."
+            }
+          ],
+          "checks": [
+            {
+              "label": "Restore the Treasury Reservoir",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Treasury Reservoir uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+              "success": "The Treasury Reservoir is restored: his force resistance and the Scepter's force damage are removed, Golden Judgment and Hoardbound Treasury are disabled and pending seals and their temporary hit points are cancelled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Storehouse Release (Athletics)",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Storehouse Release uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+              "success": "The Storehouse Release is restored: Chains of Ownership ends and is disabled and Keeper's Advance is disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Storehouse Release (Sleight of Hand)",
+              "kind": "check",
+              "ability": "dex",
+              "skills": [
+                "Sleight of Hand"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Sleight of Hand",
+              "success": "The Storehouse Release is restored: Chains of Ownership ends and is disabled and Keeper's Advance is disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Distribution Manifold (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Distribution Manifold uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+              "success": "The Distribution Manifold is restored: his AC drops by 1, a pending or active Toll of Passage is removed and Toll of Passage and Golden Interposition are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Distribution Manifold (Survival)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Survival"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Survival",
+              "success": "The Distribution Manifold is restored: his AC drops by 1, a pending or active Toll of Passage is removed and Toll of Passage and Golden Interposition are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Covenant of Stewardship (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Covenant of Stewardship uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+              "success": "The Covenant of Stewardship is restored: he loses charm immunity and remaining Legendary Resistance, and Tribute of the Golden Vault and Edict of Possession end and are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Restore the Covenant of Stewardship (Persuasion)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Persuasion"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Persuasion",
+              "success": "The Covenant of Stewardship is restored: he loses charm immunity and remaining Legendary Resistance, and Tribute of the Golden Vault and Edict of Possession end and are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Release the Tribute",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "An ally within 5 feet of a hero under Tribute of the Golden Vault uses an action",
+              "success": "The suppression or the speed loss ends at once",
+              "failure": "It lasts until the end of the affected hero's next turn; only the action is spent",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Release the Tribute (Persuasion)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Persuasion"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Persuasion",
+              "success": "The suppression or the speed loss ends at once",
+              "failure": "It lasts until the end of the affected hero's next turn; only the action is spent",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Sever the Claim: an ally's help",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "From level 5: an ally beside a hero held by Chains of Ownership uses an action",
+              "success": "The chain breaks and the grapple ends",
+              "failure": "The chain holds; only the action is spent. The captive's own attempt is Athletics or Acrobatics against his power DC",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Sever the Claim: an ally's help (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Arcana",
+              "success": "The chain breaks and the grapple ends",
+              "failure": "The chain holds; only the action is spent",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "Gildrath, the Hoarder",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Gildrath, the Hoarder",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Gildrath, the Hoarder",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Gildrath, the Hoarder",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Gildrath, the Hoarder",
+              "note": "Monsters/Gildrath, the Hoarder.md"
+            }
+          ],
+          "reward": "Combat, restoration or combined victory; any valid victory lets the Gift be recovered.",
+          "record": "Scale, starting, current and temporary hit points, signatures, legendary resources, seals, controls, suppression and sharing limits, final operations, outcome.",
+          "limits": "No reset on retreat or rest; no destroyed controls, confiscation by the restoration, unlimited wealth or lost knowledge.",
+          "byHand": [
+            "The four objectives' states, the two final operations, his hit point loss per objective, seals and their temporary hit points, lanes, phases, signature uses and legendary actions",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Gildrath, the Hoarder.md",
+            "Library/Bestiaries/Constructs of the Golden Kingdom.md",
+            "Library/Relic manuscripts/The Covenant of Giving.md"
+          ]
+        },
+        {
+          "id": "the-gift-of-generosity",
+          "title": "The Gift of Generosity",
+          "context": "Relic recovery · Protected north alcove · Once · Required",
+          "type": "Relic recovery",
+          "where": "Protected north alcove",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Gildrath is resolved by any valid victory.",
+          "readAloud": "The enchantment over the north alcove fades. Inside rests an ancient enchanted box decorated with golden symbols of plenty. Its light no longer flows to the treasury platform but outward, into the workshop's channels.",
+          "play": "Any hero takes it with an ordinary object interaction: four charges, Discovered. Progression and activation follow the Gift of Generosity note (I Discovered, nothing; II Identified, Gift of Provision, 1 charge; III Understood, Renewal of Abundance, 2 charges; IV Mastered, Blessing of Shared Fortune, 3 charges).",
+          "record": "Relic recovery, bearer/custody, four charges, and individual knowledge stages. Update the shared relic ledger and award only the eligible unique milestone at a calm pause (Campaign Chapters).",
+          "limits": "Not bottomless storage; makes no coins, permanent gear, costly components or magic items; Renewal can't restore manuscript resources, relic charges or other excluded abilities; no automatic mastery or duplicate.",
+          "byHand": [
+            "The Gift's bearer, four charges and each hero's knowledge stage; the milestone"
+          ],
+          "notes": [
+            "Relics/Gift of Generosity.md",
+            "Storyline/Campaign Chapters.md"
+          ]
+        },
+        {
+          "id": "restore-the-foundation-of-abundance",
+          "title": "Restore the Foundation of Abundance",
+          "context": "Foundation restoration · Foundation Leystone · Conditional · Optional",
+          "type": "Foundation restoration",
+          "where": "Foundation Leystone",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes find the Foundation Leystone's control assembly beneath the Workshop.",
+          "readAloud": "Ancient structural mechanisms surround a foundation lit with emerald and gold. Its power pools in a corrupted reservoir instead of reaching the workshop's production and distribution lines.",
+          "play": "Leyline Restoration, the Foundation Leystone: diagnose in 10 minutes with no check; after Gildrath is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Strength (Athletics) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.",
+          "checks": [
+            {
+              "label": "Foundation Leystone: Restore the Foundation of Abundance",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "After Gildrath is resolved: a 10-minute attempt at the control assembly beneath the Workshop",
+              "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Foundation Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            },
+            {
+              "label": "Foundation Leystone: Restore the Foundation of Abundance (Athletics)",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "The same attempt, for a hero who relies on Athletics",
+              "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Foundation Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "13 Grand Workshop"
+            }
+          ],
+          "reward": "A Stabilized Foundation Leystone, its designated machinery and structural hazards gone, golden markers, the Blessing of Generosity (action, one other visible willing living creature within 30 feet gains temporary hit points equal to twice the bearer's proficiency bonus, 4 / 6 / 8 / 10 / 12 at levels 1–4 / 5–8 / 9–12 / 13–16 / 17–20, for up to 10 minutes; one shared use per qualifying long-rest cycle) and the Earth contribution to Stage III.",
+          "limits": "His controls and the Foundation Leystone are separate; no personal resources or Gift charges; temporary hit points restore nothing else; the binding stays. Control placement waits for the map.",
+          "byHand": [
+            "The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Leyline Restoration.md"
+          ]
+        },
+        {
+          "id": "abundance-belongs-to-everyone",
+          "title": "Abundance Belongs to Everyone",
+          "context": "District aftermath · Workshop-wide · State transition",
+          "type": "District aftermath",
+          "where": "Workshop-wide",
+          "frequency": "State transition",
+          "trigger": "Gildrath is resolved and the Gift of Generosity recovered.",
+          "readAloud": "The golden light that once poured into the treasury begins to flow outward. Old machines fall quiet or, where restored, return to their work. For the first time since the corruption, the Workshop's stores may reach the people they were meant for.",
+          "play": "Describe the district by the real route: combat ends his hostile influence but unfinished repairs stay separate work; restoration returns the network to its communal purpose; a combined victory acknowledges the objectives completed and the actual outcome. Remaining foundation work is Restore the Foundation of Abundance.",
+          "record": "Earth district resolution, Gift recovery, outcome, environment, and the Foundation Leystone separately.",
+          "limits": "No despawn of regular creatures, unlimited wealth, extra level, automatic stabilization or compulsory cleanup; outstanding confiscations follow their own encounter rules.",
+          "byHand": [
+            "District state: guardian outcome, relic ledger, environment and leystone kept separately",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        }
+      ],
+      "reference": [
+        {
+          "title": "Earth counters at a glance",
+          "text": "Unlike Fire, Earth mixes scaling escape checks, fixed checks, positioning and teamwork. Tinker's tools work for Jammed Mechanism but not Reclaim the Hoard. Failed regular counters get no automatic second success; failed guardian subsystems do. Grappled heroes can still cast, check, save and act. Every essential checked counter has a tool-free option. Ending one source's effect doesn't end another's. Confiscation is never permanent. In a combined fight the Nutcracker's scheduled crush is usually the most urgent; the party need not recover every item or break every grapple before fighting on.",
+          "table": {
+            "columns": [
+              "Counter",
+              "Target",
+              "Cost",
+              "Check"
+            ],
+            "rows": [
+              [
+                "Escape the Ribbons",
+                "Own Mimic grapple",
+                "Action",
+                "Athletics or Acrobatics, scaling DC"
+              ],
+              [
+                "Release the Wrapping",
+                "Ally's Mimic grapple",
+                "Action",
+                "Athletics, scaling DC"
+              ],
+              [
+                "Avoid Crushing Inventory",
+                "Pending crush",
+                "Movement or positioning",
+                "None"
+              ],
+              [
+                "Jammed Mechanism",
+                "Nutcracker's pending crush",
+                "Action",
+                "DC 12, Athletics or tools"
+              ],
+              [
+                "Reclaim the Hoard",
+                "Golem-confiscated item",
+                "Action",
+                "DC 12, Athletics or thieves' tools"
+              ],
+              [
+                "Release the Tribute",
+                "Ally's suppression or speed loss",
+                "Action",
+                "DC 12 Arcana or Persuasion"
+              ],
+              [
+                "Break the Treasury Seal",
+                "One pending seal",
+                "Action",
+                "None"
+              ],
+              [
+                "Sever the Claim (self)",
+                "Own guardian grapple",
+                "Action",
+                "Athletics or Acrobatics, his DC"
+              ],
+              [
+                "Sever the Claim (ally)",
+                "Ally's guardian grapple",
+                "Action",
+                "DC 12 Athletics or Arcana"
+              ],
+              [
+                "Open the Passage",
+                "One distribution lane",
+                "Action",
+                "None"
+              ],
+              [
+                "Share Without Price",
+                "Ally's sharing block",
+                "Action",
+                "None"
+              ],
+              [
+                "Supporting subsystem",
+                "Restoration control",
+                "Action",
+                "DC 12, then guaranteed"
+              ],
+              [
+                "Covenant of Distribution",
+                "Two final controls",
+                "Two actions",
+                "None"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Monsters/Gildrath, the Hoarder.md",
+        "Relics/Gift of Generosity.md",
+        "Locations/Area Events Index.md",
+        "Monsters/Earth Creature Scaling.md"
+      ]
     }
   ]
 }

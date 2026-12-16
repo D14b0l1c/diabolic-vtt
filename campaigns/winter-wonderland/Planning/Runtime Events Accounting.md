@@ -18,11 +18,11 @@ Each table below has one row per event: its area, its name, its source note, whe
 | Archives of Eternal Winter | 16 | 16 | 12 | 41 | 3 | 15 |
 | Hall of Silent Bells | 16 | 16 | 9 | 26 | 3 | 15 |
 | House of the Hearth | 16 | 16 | 7 | 26 | 3 | 16 |
-| Grand Workshop | 16 | 0 | 0 | 0 | 0 | 0 |
+| Grand Workshop | 16 | 16 | 9 | 33 | 4 | 16 |
 | Starlit Reindeer Barn | 16 | 0 | 0 | 0 | 0 | 0 |
 | Crown of Eternal Frost | 12 | 0 | 0 | 0 | 0 | 0 |
 | Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 74 | 34 | 99 | 10 | 67 |
+| Total | 128 | 90 | 43 | 132 | 14 | 83 |
 
 ## Sanctum of the First Star
 
@@ -133,9 +133,31 @@ Source note: [[House of the Hearth - Area Events]].
 | House of the Hearth | Restore the Eternal Hearth Current | [[House of the Hearth - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
 | House of the Hearth | Let the Hearth Shelter Again | [[House of the Hearth - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
 
+## Grand Workshop
+
+Source note: [[Grand Workshop - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| Grand Workshop | The Workshop That Stopped Giving | [[Grand Workshop - Area Events]] | Yes |  |
+| Grand Workshop | Gifts for Every Home | [[Grand Workshop - Area Events]] | Yes | Time spent is counted by the DM |
+| Grand Workshop | The Hoarded Current | [[Grand Workshop - Area Events]] | Yes | Which machinery the unstable leystone touches; designated hazards only. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Grand Workshop | Not Every Gift Is What It Seems | [[Grand Workshop - Area Events]] | Yes | Which gifts are Mimics is the DM's record; ordinary gifts and safe containers stay separate. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. When it may fire, or fire again, is judged by the DM |
+| Grand Workshop | The Guardian of Abundance | [[Grand Workshop - Area Events]] | Yes | One 30-minute research block per attempt, counted by the DM. Time spent is counted by the DM |
+| Grand Workshop | The Knowledge of the Golden Kingdom | [[Grand Workshop - Area Events]] | Yes | Manuscript access follows each hero's own knowledge record; the finite component stock. When it may fire, or fire again, is judged by the DM |
+| Grand Workshop | Made to Be Shared | [[Grand Workshop - Area Events]] | Yes | A roleplayed act of Generosity; whether it counts for a manuscript is the DM's ruling. Time spent is counted by the DM |
+| Grand Workshop | The Workshop's Safety Instructions | [[Grand Workshop - Area Events]] | Yes | That the party knows the four Earth counters. When it may fire, or fire again, is judged by the DM |
+| Grand Workshop | Restore the Flow of Giving | [[Grand Workshop - Area Events]] | Yes | The four channels' settings; the DM opens the treasury entrance |
+| Grand Workshop | The Unwanted Present | [[Grand Workshop - Area Events]] | Yes | The escape DC scales with level; the grapple and the one check-free 5-foot pull. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Grand Workshop | The Hoard's Protectors | [[Grand Workshop - Area Events]] | Yes | Which composition stands where (rooms are provisional); the Inventory Mark, the confiscated item and its return; tool proficiency is added by the DM. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. When it may fire, or fire again, is judged by the DM |
+| Grand Workshop | Before the Golden Treasury | [[Grand Workshop - Area Events]] | Yes | That the party knows the restoration method. When it may fire, or fire again, is judged by the DM |
+| Grand Workshop | Gildrath, the Hoarder | [[Grand Workshop - Area Events]] | Yes | The four objectives' states, the two final operations, his hit point loss per objective, seals and their temporary hit points, lanes, phases, signature uses and legendary actions. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Grand Workshop | The Gift of Generosity | [[Grand Workshop - Area Events]] | Yes | The Gift's bearer, four charges and each hero's knowledge stage; the milestone |
+| Grand Workshop | Restore the Foundation of Abundance | [[Grand Workshop - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Grand Workshop | Abundance Belongs to Everyone | [[Grand Workshop - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
+
 ## Still to add
 
-- Grand Workshop: 16 events, not in the runtime data yet
 - Starlit Reindeer Barn: 16 events, not in the runtime data yet
 - Crown of Eternal Frost: 12 events, not in the runtime data yet
 - Final Encounter and Recovery: 10 events, not in the runtime data yet
