@@ -57,7 +57,7 @@ Files the tabletop reads from this campaign pack, laid out like the Halloween pa
 | `room-scenes.json` | Keyed by map name: one player line, a DM summary and arrival squares per room | The Sanctum only |
 | `room-checks.json` | Keyed by map name: the checks the notes give with a DC | The Sanctum only |
 | `game-start.json` | What a new game starts with: Eldrivar's and Solstice's sheets, Eldrivar's token, and two pinned notes for the players (the opening, shown; the five-relic mission, hidden until the DM shows it) | Present |
-| `dm-only-pictures.json` | The pictures kept from players' screens until a token wearing them is shown: the bosses, the corrupted relics, the monsters and the final scenes | Present |
+| `dm-only-pictures.json` | The pictures kept from players' screens: the bosses, the corrupted relics, the monsters, the final scenes, the battle maps, and since 2026-12-16 the uncorrupted relics, Solstice and the pictures that wait for the party's arrival (see Pictures kept for the DM below) | Present |
 
 ### Still to make, map by map
 
@@ -84,5 +84,25 @@ These are reported to the tabletop side; nothing in the campaign is moved or ren
 ### Session 1 path: village overview and Entrance Courtyard
 
 Set up 2026-12-16 for the first session's destination (finish list item 3). `map-configs/02-entrance-courtyard.json` holds the courtyard's walls, the closed Library doors and the open village gate, the two memorials (block movement, not sight), the four lanterns (bright 15 ft., dim 15 ft. more), dim ambient light and the difficult snow beds and fountain basin. `room-scenes.json` and `room-checks.json` now also hold the village overview (DM summary, road dice, the six village checks) and the courtyard (arrival at the gate, the five knowledge checks and the two Guiding Lanterns hints). `game-start.json` adds the two hidden Hollow Spirit tokens of the Wandering Guide and pinned notes: on the village, A Wonderland Forgotten (shown), the six destinations (shown by the DM during that scene) and the DM's note for the road to the Archives; in the courtyard, The Forgotten Knowledge (shown). `../campaign.json` lists the village and Archives area events and the courtyard location note as extra notes. The village overview has no map setup: it has no grid, and the tabletop's doors do not lead to other maps, so the DM moves the party with the map list.
+
+### Pictures kept for the DM
+
+Design decision 2026-12-16 (first-session acceptance): a picture is the players' when its character, place, relic or scene is introduced, and the DM's until then, also for a player who types its address. The 31 artwork pictures that were still open to players are classified below in `dm-only-pictures.json`. `paths` lists every picture kept for the DM, until a shown token wears it or the DM shows it by hand; `arrival` names those of them that open by themselves once the party has been on a map.
+
+| Pictures | Count | Players have them |
+|---|---|---|
+| Village overview labelled (two sizes), Village overview alternate, the village Travel Map, First Sight of Winter Wonderland | 5 | When the party arrives on the village overview. The labels name the six public destinations only |
+| Library concept (two sizes) | 2 | When the party arrives in the Entrance Courtyard |
+| Bell hall concept (two sizes) | 2 | When the party arrives in the Hall of Silent Bells |
+| House concept (two sizes) | 2 | When the party arrives in the House of the Hearth |
+| Workshop concept | 1 | When the party arrives in the Grand Workshop |
+| Starlit Reindeer Barn scene | 1 | When the party arrives in the Starlit Reindeer Barn |
+| The five uncorrupted relics | 5 | When the DM shows the relic, at its discovery |
+| Solstice's portrait and two tokens | 3 | When Solstice's token is shown on a map, or the DM shows the portrait |
+| The Village Boundary | 1 | When the DM shows it, as the heroes examine the boundary |
+| House concept corrupted | 1 | When the DM shows it; it gives away the corruption of the House |
+| Eldrivar: Head Elf portrait, full body (two sizes), summoning (two sizes), two tokens; the Sanctum concept | 8 | From the start: Eldrivar stands in the Sanctum when the game begins, and the summoning picture belongs to the opening scene |
+
+The DM can show a district's concept art earlier, when the district is first described in the village. Showing a picture by hand, the `arrival` list and showing the Opening scene handout (`"reveal": "dm"` on its entry in `../campaign.json`) need the matching tabletop change; until it is merged the tabletop keeps every picture listed here for the DM and the Opening scene stays in the DM's menu only.
 
 [Campaign Home](../00%20Campaign%20Home.md) · [Development Tracker](../Planning/Development%20Tracker.md)

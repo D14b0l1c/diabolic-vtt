@@ -72,9 +72,11 @@ Four lanterns flicker from gold to violet: their guiding link is unstable. Their
 
 Introduces the Hollow Spirit and the idea that understanding a creature's original purpose helps counter it. **Warning before initiative:** a violet lantern appears by the fountain, then a ragged spectral figure whispering to lone travelers. It starts when a spirit manifests while the party investigates, or when they approach one already visible.
 
-| Heroes | 3 | 4 | 5 |
-|---|---|---|---|
-| [[Hollow Spirit]] | 1 | 1 | 2 |
+| Heroes | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| [[Hollow Spirit]] | 1 | 1 | 1 | 2 |
+
+**Design decision 2026-12-16 (first-session acceptance):** a party of two is supported in the opening session and faces one Hollow Spirit here, at full hit points and its normal level-scaled statistics. No weaker variant, extra companion or automatic healing is added, and nothing the courtyard gives is reduced.
 
 Stats and level 1–20 scaling: [[Spirit Creature Scaling]] (locked at initiative). Start: first spirit at (6,7) by the fountain, second at (12,5) by the eastern garden; heroes stay where they are.
 

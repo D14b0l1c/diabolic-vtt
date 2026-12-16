@@ -10,13 +10,23 @@ ruleset: dnd-5e-2014
 
 ## Before people arrive
 
-- Share the [Player Guide](../Player%20Guide/Player%20Guide.md). Use [Session Zero](../Storyline/Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md#session-zero-owner-approved-planning-recommendation-2026-12-12) to agree on tone, boundaries, and character options. The default is three to five heroes starting at level 1.
+- Share the [Player Guide](../Player%20Guide/Player%20Guide.md). Use [Session Zero](../Storyline/Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md#session-zero-owner-approved-planning-recommendation-2026-12-12) to agree on tone, boundaries, and character options. Heroes start at level 1.
+- **Party size.** Winter Wonderland supports two to five heroes during the opening session. For a party of two, use the lowest established encounter quantity and retain the monsters' normal level-scaled statistics and abilities. The Archives Entrance Courtyard contains one Hollow Spirit for two to four heroes and two Hollow Spirits for five heroes. All existing encounter-specific limits remain applicable. A party of two meets no weaker monsters and gets no extra companions or automatic healing, and its rewards, relic requirements and knowledge progression stay the same. This covers the opening session, not the balance of the whole campaign.
 - Ask each player for their hero's name and home realm. Check that everyone can find their hit points, Armor Class, initiative modifier, and attacks on their sheet.
 - Sketch the Sanctum at the center of the village and five destinations around it. A rough route sketch is enough for this session. Keep the [Sanctum events](../Locations/00%20Sanctum%20of%20the%20First%20Star/Sanctum%20of%20the%20First%20Star%20-%20Area%20Events.md) and [village events](../Locations/Winter%20Wonderland%20Village/Winter%20Wonderland%20Village%20-%20Area%20Events.md) handy.
 
+## If you run it in the tabletop
+
+Start the game from the DM dashboard, so it begins with Eldrivar, the hidden spirits and the pinned notes. Then:
+
+- **Before displaying a tactical map:** Enable the map's vision and fog-of-war settings. Vision is disabled by default in a new game and must currently be enabled by the DM for each applicable map. Confirm that players can see only the areas intended for their characters before beginning exploration or combat. Navigation overview maps do not require tactical vision or fog of war. For this session the tactical maps are the Sanctum, the Entrance Courtyard and the road map of a road fight: tick "Switch vision on for this map" on each before the players can see it, and keep monsters hidden until they are met.
+- **Monster attacks:** Winter Wonderland monster attack profiles are not yet automated in the tabletop. Consult the applicable monster profile, apply its approved level-scaled statistics and roll attacks, damage and saving throws manually using the tabletop dice roller or physical dice. Apply the resulting HP changes, conditions and effects to the appropriate tokens. For Corrupted Elves, use the locked encounter level and fixed +2 initiative modifier, and maintain the individual Elf record sheet until native resource tracking is available. The numbers for this session are on this page: the [Hollow Spirit](../Monsters/Hollow%20Spirit.md) under Arrive at the Entrance Courtyard, the Corrupted Elf under On the road to the Archives, and the elf record in [Corrupted Elf at the Table](../Monsters/Corrupted%20Elf%20at%20the%20Table.md).
+- **Artwork:** Reveal campaign artwork when its associated character, location, relic or scene is introduced. Unrevealed artwork remains DM-only. Public navigation artwork becomes available when the heroes arrive in the village. The pictures kept back and what opens each one are listed in the [room and event data](../content/README.md) under Pictures kept for the DM.
+- **What the DM's screen holds:** The tabletop DM Library contains the campaign instructions, rules, encounters and reference materials necessary to run Winter Wonderland. Development trackers, engineering notes and acceptance reports are maintained separately from the playable campaign.
+
 ## Open in the Sanctum
 
-1. Read the [opening scene](../Storyline/Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md). If you want to begin from this page, read the three paragraphs below and then introduce Eldrivar.
+1. Begin by reading the [Opening scene](../Storyline/Opening%20scene.md) aloud. When finished, reveal the Opening scene handout to the players so they may refer to it throughout the campaign. Players do not open it before you reveal it. The scene's full text and Eldrivar's briefing are in [Chapter I](../Storyline/Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md). If you want to begin from this page, read the three paragraphs below and then introduce Eldrivar.
 2. Ask each player what the others see when their hero arrives, and what the hero does first. The arrival is safe. No roll, damage, or resource loss applies.
 3. Play Eldrivar as exhausted but willing to answer questions. Santa is missing, the village's magic is fading, and Eldrivar has spent his summoning power. Explain that the five sacred relics are needed to help find Santa. Give those facts freely. Solstice the owl is an optional introduction.
 4. Ask why the heroes would help and where they want to investigate. Keep the cause of the binding and the truth about Santa for their later reveals. Record the heroes' home realms and the party's initial relic count of 0/5.
@@ -28,6 +38,8 @@ ruleset: dnd-5e-2014
 > As your vision returns, you find yourself standing within an ancient ceremonial chamber. Five glowing points surround you, forming a pentacle carved into the frozen stone floor.
 
 ## Let the heroes investigate the village
+
+When the heroes arrive in Winter Wonderland Village, display the complete village travel overview. This map is a non-tactical navigation reference without a grid or fog of war. Players may see the village layout and available routes. Reveal destination notes as their associated locations or information are introduced. Do not reveal hidden encounters, relic locations or DM secrets.
 
 Describe the untouched snow, dim lanterns, silent bell towers, and roads to the five landmarks. Show the players the choices below once they can see the signs or ask Eldrivar. He can point them toward the Archives if they want a lead. They choose where to go. Travel along a known road needs no navigation roll.
 
@@ -58,9 +70,17 @@ Sketch positions and cover, roll initiative for each hero and the spirit, and ru
 
 The first time the party walks a road from the Sanctum toward any district, the [Corrupted Elf](../Monsters/Corrupted%20Elf.md) may be about. Use [Corrupted Elf at the Table](../Monsters/Corrupted%20Elf%20at%20the%20Table.md):
 
+When the heroes travel toward the Archives, resolve the applicable Corrupted Elf road encounter roll. If combat occurs, transfer the participating heroes to the corresponding road battle map, place the generated Elf group according to its behaviour roll, establish the scaling lock and roll initiative. Resolve combat using the approved regional transformation and encounter persistence rules. The village overview is used for navigation, not tactical combat.
+
+When the heroes leave the Sanctum of the First Star (Map 00) for the Archives, enter Central Convergence (Map 29) and resolve its encounter roll, then leave through the east road mouth onto Archives to House of the Hearth (Map 24), resolve that segment's encounter roll, and travel west toward the Archives Entrance Courtyard (Map 02), using Convergence Form for Elves generated in the center and the appropriate Spirit or Fire Form for Elves generated on the star road.
+
+That is two road rolls on the first uninterrupted walk, one for each segment, and neither guarantees a fight. Roll the d4 and the d6 only when a d20 result calls for them. Elves met in the center share the Convergence d6; elves on the star road take Spirit or Fire by the square they start on. The other star road to the Archives (Archives to Grand Workshop) is a valid way too, but it is not needed for this session.
+
+Do not force a fight when the roll gives none, and do not skip one it gives. Until the tabletop rolls their attacks, roll the elves' attacks and damage yourself (see Monster attacks above).
+
 1. When the party enters a new road segment, roll a d20 once for that segment: 1–8 nothing, 9–12 a harmless sign (any hero may make a DC 12 Wisdom (Perception) or Intelligence (Investigation) check to link it to the form ahead and learn its countermeasure), 13–16 a patrol, 17–19 an ambush, 20 an enhanced encounter.
 2. Only for a fresh patrol, ambush or enhanced encounter, roll a d4 for how many: with the highest-level hero at level 1 or 2, a 1 or 2 means one elf and a 3 or 4 means two. A 20 on the d20 adds one more, still no more than two at these levels. Roll a d6 for what they are doing. A group the party met and left earlier keeps its recorded state instead.
-3. The elf's form comes from where it stands: Spirit nearest the Archives, Convergence in the center around the Sanctum. At level 1 an elf has AC 12, 11 HP, +4 to hit, 1d6 + 2 damage and one corruption charge for its level 1 power.
+3. The elf's form comes from where it stands: Spirit nearest the Archives, Convergence in the center around the Sanctum. At level 1 an elf has AC 12, 11 HP, initiative +2, +4 to hit, 1d6 + 2 damage and one corruption charge for its level 1 power.
 4. If the party retreats, write down each elf's HP and spent charge; if the elves are defeated, the segment stays clear. After the first actual elf encounter Eldrivar gives the party [The Five Faces of Corruption](../Library/Bestiaries/The%20Five%20Faces%20of%20Corruption.md).
 
 ## Arrive at the Entrance Courtyard
@@ -70,7 +90,7 @@ The first room of the Archives: [Entrance Courtyard](../Locations/Library/Entran
 - **Free to see:** the frozen fountain, the four lanterns flickering from gold to violet, the memorials, odd tracks on the paths, and the inscription over the doors.
 - **Optional checks** on the inscriptions and memorials: History DC 10, Religion DC 12, Investigation DC 12, Arcana DC 15, History DC 18. Use the room note for what each reveals. These are not manuscripts and give no advancement.
 - **The Guiding Lanterns (optional).** Turning each lantern so its light points at the main doors steadies them; hints from DC 10 Investigation or DC 12 Arcana or Religion, or no check if the players work it out. Each lantern takes one action in combat. Reward: advantage on the party's first check about the Library entrance or its enchantments. Failing never blocks the doors.
-- **The Wandering Guide.** Warn first: a violet lantern appears by the fountain, then a ragged spectral figure. One [Hollow Spirit](../Monsters/Hollow%20Spirit.md) for three or four heroes, two for five. At level 1 each has AC 11, 12 HP, Spectral Touch +4 for 1d6 + 1 psychic, and Lantern of Lost Courage once per encounter (DC 12 Wisdom save or frightened until the end of the target's next turn, and a golden spark flies into the lantern). Describe the spark so an ally can try to return it. The heroes can fight, withdraw into the Grand Reception, or avoid the spirits; solving the lanterns first may let them pass peacefully.
+- **The Wandering Guide.** Warn first: a violet lantern appears by the fountain, then a ragged spectral figure. One [Hollow Spirit](../Monsters/Hollow%20Spirit.md) for two to four heroes, two for five. At level 1 each has AC 11, 12 HP, Spectral Touch +4 for 1d6 + 1 psychic, and Lantern of Lost Courage once per encounter (DC 12 Wisdom save or frightened until the end of the target's next turn, and a golden spark flies into the lantern). Describe the spark so an ally can try to return it. The heroes can fight, withdraw into the Grand Reception, or avoid the spirits; solving the lanterns first may let them pass peacefully.
 - **The doors** to the Grand Reception open with no key, puzzle or fight.
 - **Stopping point.** If the party chose the Archives, end the session at the north Library doors, even if the heroes bypassed both the lanterns and the Wandering Guide.
 - **Searching for books.** A 30-minute search here may use the discovery roll in [Library at the Table](../Library/Library%20at%20the%20Table.md), but it turns up a reference to a shelf, not a book in the snow.
@@ -78,3 +98,16 @@ The first room of the Archives: [Entrance Courtyard](../Locations/Library/Entran
 ## Stop at a clear decision
 
 The party can stop after choosing its first district or arriving at its entrance. Write down where the heroes are, what they learned, which relics they hold, HP and resources, and any unfinished encounters. If they reach the Archives and start looking for a book, use [Library at the Table](../Library/Library%20at%20the%20Table.md) for the discovery roll and what each book gives, and [Manuscripts at the Table](../Storyline/Manuscripts%20at%20the%20Table.md) for when each book matters in the story. Being summoned grants no milestone. Use [Campaign Chapters](../Storyline/Campaign%20Chapters.md) when the party earns its first level.
+
+## Design decisions
+
+Decided 2026-12-16, after the first-session acceptance run ([First Session Acceptance](../Planning/First%20Session%20Acceptance.md)). The sentences these decisions gave for this guide are used above as given.
+
+1. **Two to five heroes in the opening session.** A party of two faces one Hollow Spirit in the Entrance Courtyard (two, three or four heroes: one; five: two) and the lowest established quantity elsewhere in the opening, at full hit points and normal level-scaled statistics. No weaker variants, extra companions or automatic healing, and no change to rewards, relic requirements or knowledge progression. Not a balance approval for the whole campaign.
+2. **The Opening scene handout** is the players' once the DM has read it aloud and revealed it, and not before.
+3. **The village travel overview** is shown whole on arrival. Geography is public; lore, encounters and secrets come through the pinned notes.
+4. **The first road encounter** is fought on its road battle map when the road roll gives a fight, never on the village overview and never skipped. The default opening walk is two segments with one road roll each: the Central Convergence (Convergence Form), then the star road Archives to House of the Hearth, entered by its star footpath and travelled west to the Archives (Spirit or Fire Form by starting square). Both maps must be set up for the first Christmas session, with the Sanctum, the village overview and the Entrance Courtyard; the star road Archives to Grand Workshop is not needed for it. The elves' attacks may be rolled by hand.
+5. **Artwork** is the players' when its character, place, relic or scene is introduced, and the DM's until then; the navigation pictures open on arrival in the village.
+6. **Planning notes** (the development tracker, the acceptance report, engineering notes, superseded design history) stay out of the tabletop.
+7. **Vision** is off in a new game until the DM switches it on for each tactical map. Switching it on automatically is recorded as tabletop work to follow.
+8. **Monster attack profiles** in the tabletop are not needed for the first Christmas session and stay required for the finished campaign (finish list item 6). Until then the DM rolls monster attacks by hand from validated statistics.

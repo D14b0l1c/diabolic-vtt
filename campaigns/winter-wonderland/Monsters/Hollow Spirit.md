@@ -108,6 +108,10 @@ Party size never changes a Hollow Spirit's own numbers; it changes how many appe
 | [[Restricted Archives]] | 0 | 0 | 0 | Only on a Library of Whispers result 5; uses any active encounter's lock, at full HP |
 | [[Eldrivar's Study]], [[Celestial Vault]] | 0 | 0 | 0 | Never assigned; Astravex always fights alone |
 
+**Two heroes (design decision 2026-12-16, first-session acceptance).** The opening session supports a party of two: one Hollow Spirit in the [[Entrance Courtyard]], and the lowest quantity in the table for any other encounter of the opening session. The spirit keeps full hit points and its normal level-scaled statistics; there is no weaker variant. Beyond the opening session a party of two is still outside the validated baseline.
+
+**In the tabletop.** The tabletop has no attack profile for the Hollow Spirit yet, so its attack button answers that the profile is unavailable. Roll Spectral Touch, its damage and the Lantern of Lost Courage save by hand from the card above and apply the results to the tokens. An attack profile is not needed for the first Christmas session and stays required for the finished campaign (design decision 2026-12-16).
+
 **Courtyard.** It drifts around the fountain toward anyone separated from the group. This is where players first meet spectral movement, Wisdom saves, the frightened condition and the cooperative countermeasure. Give a low-level party the chance to notice the spark and discover Borrowed Courage. Finishing the Guiding Lanterns puzzle before hostility may avoid the fight under the room's rules. It cannot lock the Library doors.
 
 **Chronicles.** It pressures isolated heroes so the party coordinates around the shelves. It can't pass through bookcases and can't frighten anyone into the Sentinel's delayed constellation strike; the players keep control of positioning.

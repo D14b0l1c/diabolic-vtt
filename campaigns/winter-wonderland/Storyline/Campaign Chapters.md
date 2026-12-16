@@ -65,7 +65,7 @@ Optional content gives real choices, benefits and world restoration, but never b
 | District order | Players choose |
 | Campaign countdown | None |
 
-Parties outside three to five heroes need an explicit DM balance adjustment; they are outside the current baseline. The milestone schedule is the one in the [[Consistency Audit]], adopted as the adventure's table:
+Parties outside three to five heroes need an explicit DM balance adjustment; they are outside the current baseline. Design decision 2026-12-16: the opening session alone also supports a party of two, using the lowest established encounter quantity with monsters at full hit points and normal level-scaled statistics; this is not a balance approval for the rest of the campaign. The milestone schedule is the one in the [[Consistency Audit]], adopted as the adventure's table:
 
 | Accomplishment | Level after | Level gained? |
 |---|---|---|
