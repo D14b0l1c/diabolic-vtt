@@ -4,7 +4,7 @@ status: established (owner-approved 2026-12-10); fallback and preparation wordin
 ---
 # Knowledge Rewards and Balancing
 
-All thirty shelf manuscripts may be learned and mastered by every character. The one supplemental gift manuscript, [[The Five Faces of Corruption]] (manuscript 31), is outside these limits: it counts toward no cap, stage total, preparation slot or mastery total, and keeps only its own reading reward (design decision, design review 2026-12-16). To preserve distinct class identities and meaningful choices, use the following starting balance limits.
+All thirty shelf manuscripts may be learned and mastered by every character. The one supplemental gift manuscript, [[The Five Faces of Corruption]] (manuscript 31), is outside these limits: it counts toward no cap, stage total, preparation slot or mastery total, and keeps only its own reading reward (design decision, design review 2026-12-16). That reward is given for reading (10 minutes for each hero, no research check, no comprehension DC): each hero who has read it has permanent advantage on the DC 12 form recognition check of [[Corrupted Elf Encounters]], with no preparation, action cost, use limit or need to carry the book, and learns the five countermeasures as information only, with no bonus to carrying them out (design decision, design review 2026-12-16). To preserve distinct class identities and meaningful choices, use the following starting balance limits.
 
 ## Permanent rewards
 
@@ -12,7 +12,7 @@ A character may gain up to four total +1 ability score improvements from knowled
 
 A character may gain up to two new skill proficiencies from this system.
 
-**Shared fallback.** When an awarded ability increase or skill proficiency cannot be received because of a cap, the score maximum or a duplicate proficiency, the character gains the shared research fallback instead: advantage on one relevant noncombat research check per long rest, declared before rolling. All such fallbacks share that single use. It is not expertise, does not stack with other advantage and grants no further increases or proficiencies. Unreceived increases or proficiencies are not banked: they cannot later be exchanged, accumulated or redeemed beyond the caps. A fallback never stops later stages or the manuscript's prepared ability. Other proficiency types require explicit individual approval; no blanket saving throw proficiency or permanent damage resistance is granted by default. A prepared non-spell ability is not bound by the spell level gates of [[Universal Knowledge Spellcasting]]: it is usable from level 1 unless its own note sets a level, within its preparation, action, use and recharge rules (design decision, design review 2026-12-16).
+**Shared fallback.** When an awarded ability increase or skill proficiency cannot be received because of a cap, the score maximum or a duplicate proficiency, the character gains the shared research fallback instead: advantage on one relevant noncombat research check per long rest, declared before rolling. All such fallbacks share that single use. It is not expertise, does not stack with other advantage and grants no further increases or proficiencies. Unreceived increases or proficiencies are not banked: they cannot later be exchanged, accumulated or redeemed beyond the caps. A hero may decline an eligible ability increase or skill proficiency when it is offered; a declined reward gives the shared fallback, does not count toward its cap, and can never be claimed later. A reward cannot be deferred (design decision, design review 2026-12-16). A fallback never stops later stages or the manuscript's prepared ability. Other proficiency types require explicit individual approval; no blanket saving throw proficiency or permanent damage resistance is granted by default. A prepared non-spell ability is not bound by the spell level gates of [[Universal Knowledge Spellcasting]]: it is usable from level 1 unless its own note sets a level, within its preparation, action, use and recharge rules (design decision, design review 2026-12-16).
 
 ## Prepared knowledge
 
@@ -24,7 +24,7 @@ At the end of a long rest, choose up to two understood or higher manuscripts (th
 | Permanent skill proficiency or ability increase | No |
 | The shared fallback | No |
 | A research advantage the feat explicitly calls permanent | No |
-| An ordinary narrow research advantage | Yes |
+| An ordinary narrow research advantage (no use limit while prepared; its scope, noncombat checks only and the no-stacking rule for advantage are its limits; design decision, design review 2026-12-16) | Yes |
 | Learned cantrip or leveled spell | Yes |
 | Stage IV and Stage V active manuscript abilities | Yes |
 | Relic power | No manuscript preparation; the relic's own requirements apply |
@@ -43,3 +43,9 @@ Knowledge spells also use the shared budget in [[Universal Knowledge Spellcastin
 The framework of these balance limits is established; individual numerical values, rewards and resource allocations remain subject to balance validation and documented revision (design decision, design review 2026-12-16). They are not a change to base D&D. Evaluate at levels 1, 5, 11 and 17 using martial and spellcasting characters. Track damage, healing, action economy, survivability, study time, and whether knowledge rewards overshadow existing class features. Do not increase monster scaling merely because a character has read a book. Adjust only after playtesting and author review.
 
 Future manuscripts must specify study skill/DC, alternative route, practice task, mastery task, rewards, activation, target/range, duration, uses, level gates, stacking and spoiler handling where relevant. Restricted books may have clearly disclosed risks; never require a particular race, class or background.
+
+## Rarity, comprehension DC and fixed values
+
+Rarity reflects a manuscript's scarcity, significance and overall reward package; the Stage III comprehension DC reflects how hard its contents are to understand. The two overlap on purpose and no DC changes: Common and Uncommon books use DC 12–14, Rare books DC 14–15 and Legendary books DC 16–18 (design decision, design review 2026-12-16).
+
+The fourteen Stage V abilities with no level or proficiency scaling keep their fixed values at every level, including the d8 of Shared Celebration and the 1d4 of Mechanism Breaker and Steadfast Spirit. Not every manuscript ability scales; class progression supplies the growth. No scaling, extra dice, extra uses or faster recharge is added to them (design decision, design review 2026-12-16).

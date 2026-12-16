@@ -27,3 +27,5 @@ Increase Intelligence or Wisdom by 1, to a maximum of 20 (wording made uniform a
 Rarity: a Rare book gives a third-level protective spell and a reaction that can shield an ally — strength through team support and versatility, not permanent resistance.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
+
+Harmonic Intercession stays a flat 2d6 + PB at every level; the Common Shelter of the Primordial Winter ([[Primordial Attunement]]) is capped at the same 2d6 + PB and reaches it only at levels 17–20 (design decision, design review 2026-12-16).

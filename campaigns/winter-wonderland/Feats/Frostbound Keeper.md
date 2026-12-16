@@ -2,10 +2,11 @@
 type: knowledge-feat
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)
+rarity: uncommon
 ---
 # Frostbound Keeper
 
-Source: [[The Grimoire of Eternal Frost]]
+Source: [[The Grimoire of Eternal Frost]] (Uncommon; rarity stated to match the manuscript, design decision, design review 2026-12-16)
 
 Reward type: elemental survival, magical protection and frostcraft. No race, subrace, class, background, ability score or spellcasting prerequisite. Follow [[Ancient Knowledge Progression]] for study time and alternate comprehension routes; [[Knowledge Rewards and Balancing]] for limits and preparation; [[Universal Knowledge Spellcasting]] for spells.
 

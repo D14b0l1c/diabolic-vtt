@@ -2,10 +2,11 @@
 type: knowledge-feat
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)
+rarity: common
 ---
 # Keeper of Broken Chains
 
-Source: [[The Book of Shattered Bonds]]
+Source: [[The Book of Shattered Bonds]] (Common; rarity stated to match the manuscript, design decision, design review 2026-12-16)
 
 Reward type: magical recovery, protection and resistance to controlling effects. No race, subrace, class, background, ability score or spellcasting prerequisite. Follow [[Ancient Knowledge Progression]] for study time and alternate comprehension routes; [[Knowledge Rewards and Balancing]] for limits and preparation; [[Universal Knowledge Spellcasting]] for spells.
 

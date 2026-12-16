@@ -2,10 +2,11 @@
 type: knowledge-feat
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)
+rarity: uncommon
 ---
 # Celestial Wayfinder
 
-Source: [[The Celestial Atlas]]
+Source: [[The Celestial Atlas]] (Uncommon; rarity stated to match the manuscript, design decision, design review 2026-12-16)
 
 Reward type: navigation, exploration and tactical mobility. No race, subrace, class, background, ability score or spellcasting prerequisite. Follow [[Ancient Knowledge Progression]] for study time and alternate comprehension routes; [[Knowledge Rewards and Balancing]] for limits and preparation; [[Universal Knowledge Spellcasting]] for spells.
 
@@ -21,6 +22,6 @@ Reward type: navigation, exploration and tactical mobility. No race, subrace, cl
 
 Increase Intelligence or Dexterity by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
-**Guiding Constellation (prepared).** When you make an ability check to navigate, identify a route, follow a magical connection or overcome an environmental navigation obstacle, you can add your proficiency bonus. Declare it after rolling but before the outcome is announced. Once per long rest; minimum level 1; no concentration (owner-approved planning recommendation 2026-12-12). This is a limited magical bonus, not proficiency or expertise; it cannot reveal a route without supporting evidence, negate an established barrier or grant a movement mode you lack.
+**Guiding Constellation (prepared).** When you make an ability check to navigate, identify a route, follow a magical connection or overcome an environmental navigation obstacle, you can add your proficiency bonus. Declare it after rolling but before the outcome is announced; it takes no action, bonus action or reaction (design decision, design review 2026-12-16). Once per long rest; minimum level 1; no concentration (owner-approved planning recommendation 2026-12-12). This is a limited magical bonus, not proficiency or expertise; it cannot reveal a route without supporting evidence, negate an established barrier or grant a movement mode you lack.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
