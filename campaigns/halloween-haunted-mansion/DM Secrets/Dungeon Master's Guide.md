@@ -10,7 +10,7 @@ tags:
 ---
 # Halloween Haunted Mansion — Dungeon Master's Guide
 
-**DM only — spoilers and hidden mechanics. Do not distribute to players.**
+**DM only — spoilers and hidden mechanics. Do not distribute to players.** Return to the [Campaign Home](../00%20Campaign%20Home.md).
 
 
 ## 01 — Introduction and Campaign Overview

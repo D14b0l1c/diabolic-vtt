@@ -7,7 +7,7 @@ tags:
 ---
 # First-Time Dungeon Master Guide
 
-**DM only. Contains campaign spoilers.** Use alongside [[Dungeon Master's Guide]], not instead of it. When the players are ready, open [[Halloween Campaign DM Walkthrough]] for the step-by-step adventure, including all twenty lairs and the finale.
+**DM only. Contains campaign spoilers.** Use alongside [[Dungeon Master's Guide]], not instead of it. When the players are ready, open [[Halloween Campaign DM Walkthrough]] for the step-by-step adventure, including all twenty lairs and the finale. Return to the [Campaign Home](../00%20Campaign%20Home.md).
 
 ## Start here — no software required
 
