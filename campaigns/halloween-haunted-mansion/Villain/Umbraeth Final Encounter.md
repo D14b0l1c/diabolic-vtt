@@ -26,6 +26,8 @@ Use the original 28-by-28 entrance hall map; no new arena or artwork. C/R are on
 
 After all groups reconcile, deliver any earned missing clues in order, including the fifth note at the clock. Allow final questions about Alistair, Mara, the contract and former guests without additional checks or trust gates; do not invent Mara's fate. Keep trust private.
 
+The toll and midnight boxes below narrate the same two moments as the boxes in [[00 Start#8b. The Fifth Toll — return with the final Essence]]. Read each moment once, from either note.
+
 > The chandelier stops swaying. Every candle leans toward the altar. The clock tolls. Alistair looks at the vials. “Five. After all these years... five.”
 
 If any committed group remains unresolved, this is foreshadowing only. Complete body recovery, resurrection sacrifices, milestones, candy and eligible rests; close the round once. If fewer than five distinct types remain, resume expeditions only when remaining slots permit. Otherwise select exactly five, record physical bottle ownership/counts, surviving absorbed powers, personal Treats, shared Tricks, living hero levels, trust and Shadeclaw. Record actual current/max HP, spent class and Essence resources; no automatic recharge, extra rest or candy at midnight. Advance directly to midnight if early. DM confirmation is bookkeeping, not a new check. Lock highest active living hero L and H, trust and five types; apply shared Tricks once to boss and each hostile summon, not NPCs.

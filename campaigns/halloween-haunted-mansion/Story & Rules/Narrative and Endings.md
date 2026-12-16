@@ -108,6 +108,8 @@ These are alternate presentations of the established permanent trapped-souls end
 
 ## Expanded ending runbook
 
+The boxes in this runbook are longer versions of the short boxes under Outcome decision. For each outcome read one version, not both. Longer version for victory: Liberation, Alistair's fate, Shadeclaw, then Dawn awakening. For a failure: the matching Midnight failure, Dawn failure or Confirmed total party death box, then the Eternal portrait closing scene. Finish with the Final DM record.
+
 ### Outcome order
 
 Resolve events chronologically. During expeditions, complete eligible death recovery and full reunion before checking the midnight bottle requirement; never grant an eleventh expedition. At midnight fewer than five distinct bottled types, or failure to summon, means permanent entrapment. During the finale, resolve ordinary damage, death, Shadeclaw and eligible Undying Resilience (including Legendary Resistance) before declaring victory or advancing the clock. Confirmed total party death before victory ends the campaign; unconsciousness or stabilization alone does not. Victory during round twelve before its final advance succeeds; undefeated Umbraeth at 6 AM means permanent failure. No additional victory roll, ritual check, surprise attack or extension.
