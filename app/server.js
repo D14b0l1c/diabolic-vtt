@@ -1818,6 +1818,8 @@ function canSee(e, c) {
   if (e.toDM) return c.dm;
   if (e.to) return e.to.includes(c.name);
   if (e.group) { const g = state.groups.find(g => g.id === e.group); return !!g && g.members.includes(c.name); }
+  // a line about what happens in one room (e.at, a map): only the players whose hero is there (the table view: the party's room)
+  if (e.at && !c.dm) { const h = doorHero(c); if (((h && h.room) || state.map) !== e.at) return false; }
   return true;
 }
 // A line the server writes about tokens says which: named = { lead, parts: [[token ids, text]...], tail }, the text being lead +
@@ -3446,7 +3448,7 @@ function act(a) {
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(typeof CampaignLedger !== "undefined" ? { encounter: CampaignLedger.encounterBegins(state.campaign) } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
       if (typeof effectsNewFight === "function") effectsNewFight(a.map);
-      initAnnounce(entries); break;
+      initAnnounce(entries); formTurn(a.map); break;
     }
     // "Ask players to roll initiative": monsters, NPCs and companions are rolled now; each hero waits for its player's own roll
     // (initMine). The DM can roll for whoever is missing (initFill), type a value (initSet) or roll for everyone (initRoll).
@@ -3504,7 +3506,7 @@ function act(a) {
     }
     case "initNext": case "initPrev": {
       const it = state.init[a.map]; if (!dm || !it || !it.order.length || it.waiting) return; // no turns while rolls are awaited
-      initStep(it, a.type === "initNext" ? 1 : -1);
+      initStep(it, a.type === "initNext" ? 1 : -1); if (a.type === "initNext") formTurn(a.map);
       if (typeof dawnTick === "function") dawnTick(a.map);
       break;
     }
@@ -3541,7 +3543,7 @@ function act(a) {
       const it = state.init[a.map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId);
       const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
       if (!sh || sh.id !== a.sheetId) return;
-      initStep(it, 1); if (typeof dawnTick === "function") dawnTick(a.map); break;
+      initStep(it, 1); formTurn(a.map); if (typeof dawnTick === "function") dawnTick(a.map); break;
     }
     case "initEnd": if (!dm) return;
       // effects that last until the end of the fight end for every token in the room
@@ -4028,10 +4030,11 @@ function trackRound() {
   // a sent group is forgotten when none of its heroes is in that lair any more
   state.sent = (state.sent || []).map(x => ({ ...x, heroes: x.heroes.filter(id => ids.has(id)) })).filter(x => x.heroes.some(id => room(id) === x.map));
   // a tracker that was waiting for rolls starts as soon as nobody is waiting (the last roll came in, or that hero was taken out)
-  for (const it of Object.values(state.init || {})) {
+  for (const [where, it] of Object.entries(state.init || {})) {
     if (!it.waiting || it.order.some(o => o.pending)) continue;
     delete it.waiting; sortInit(it.order); it.turn = 0;
     if (it.order.length) chat({ sys: true, text: "Everyone has rolled initiative. The fight begins!" });
+    if (typeof formTurn === "function") formTurn(where); // the first turn starts now
   }
 }
 // The middle of the free grid square nearest a spot on a map (x and y as fractions of the map), given the tokens whose squares
@@ -4097,13 +4100,13 @@ function moveHero(sh, map) {
 // room setup, "regions", the DM's alone). A token of such a creature that ends a move, or is put down, in a region whose tag
 // names another of its forms changes form on the same token: picture, name and form, nothing else. Its hit points,
 // conditions, effects (kept by token id), concentration and initiative place stay as they are; its initiative entry takes
-// the new name. The DM is told in the log; the players, only when the token is shown and their hero can see it.
+// the new name. The DM is told in the log; the players, only when the token is shown, their hero is in that room and can see it.
 DM_ACTIONS.add("creatureForm");
 function formRegions(map) { try { return resolvedMapConfig(map).configuration?.regions || []; } catch { return []; } }
 function formChanged(t, said) {
   for (const it of Object.values(state.init || {})) for (const o of it.order || []) if (o.tokenId === t.id) o.name = t.name;
   chat({ sys: true, secret: true, text: "🔒 " + said.dm });
-  if (!t.hidden) chat({ sys: true, text: said.players }, { parts: [[[t.id]]] });
+  if (!t.hidden) chat({ sys: true, text: said.players, at: t.map }, { parts: [[[t.id]]] });
 }
 function formMoved(t, from) {
   if (typeof CREATURE_FORMS === "undefined" || !CREATURE_FORMS.length) return; // (tests run act on its own)
@@ -4113,6 +4116,15 @@ function formMoved(t, from) {
   // regions with different tags overlap where it stopped: no change, and the DM is told
   if (CreatureForms.identify(t, CREATURE_FORMS) && !(t.form && t.form.auto === false) && MapRegions.overlapAt(regions, { x: t.x, y: t.y }))
     chat({ sys: true, secret: true, text: `🔒 ${t.name} stands where regions of different elements overlap: its form was not changed.` });
+}
+// The start of a turn in a room's initiative: a living creature whose form has an entry roll rolls it again (the Convergence
+// form's influence for that turn). The DM is told the die; players who can see the token, the result's name alone.
+function formTurn(map) {
+  if (typeof CREATURE_FORMS === "undefined" || !CREATURE_FORMS.length) return;
+  const it = state.init && state.init[map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId && t.map === map);
+  const said = t && CreatureForms.turnRoll(t, CREATURE_FORMS, n => crypto.randomInt(1, n + 1)); if (!said) return;
+  chat({ sys: true, secret: true, text: "🔒 " + said.dm });
+  if (!t.hidden && said.players) chat({ sys: true, text: said.players, at: t.map }, { parts: [[[t.id]]] });
 }
 function formAction(a) {
   const t = state.tokens.find(t => t.id === a.id); if (!t) throw Error("That token is no longer on the map.");
