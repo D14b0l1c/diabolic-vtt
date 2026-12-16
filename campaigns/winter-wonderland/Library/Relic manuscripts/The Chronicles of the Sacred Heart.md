@@ -11,6 +11,8 @@ relic: Heart of Love
 ---
 # The Chronicles of the Sacred Heart
 
+![[The Chronicles of the Sacred Heart.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 20*
 
 **Classification:** Sacred Restoration and Protective Spiritual Bonds  

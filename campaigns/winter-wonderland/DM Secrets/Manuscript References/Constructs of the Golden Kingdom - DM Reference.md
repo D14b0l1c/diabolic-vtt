@@ -37,4 +37,4 @@ Standing rulings: a Gift Mimic holds only one grapple at a time; Avarice Golems 
 
 ## Artwork backlog
 
-- Constructs of the Golden Kingdom — cover pending.
+- Constructs of the Golden Kingdom — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

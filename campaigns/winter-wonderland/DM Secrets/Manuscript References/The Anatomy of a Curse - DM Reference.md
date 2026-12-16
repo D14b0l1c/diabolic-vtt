@@ -53,4 +53,4 @@ These show how to investigate; they never reveal a hidden curse that has left no
 
 ## Artwork backlog
 
-- The Anatomy of a Curse — cover pending.
+- The Anatomy of a Curse — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

@@ -11,6 +11,8 @@ relic: Lantern of Warmth
 ---
 # The Scriptures of the Eternal Hearth
 
+![[The Scriptures of the Eternal Hearth.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 18*
 
 **Classification:** Sacred Flame and Protective Elemental Enchantment  

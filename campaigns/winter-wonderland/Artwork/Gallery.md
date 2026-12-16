@@ -81,6 +81,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Avarice Golem
 ![[Avarice Golem.png|400]]
 
+### Corrupted Elf - Spirit Form
+![[Corrupted Elf - Spirit Form.png|400]]
+
 ### Corrupted Nutcracker
 ![[Corrupted Nutcracker.png|400]]
 
@@ -160,6 +163,75 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 
 ### The Legacy of Saint Nicholas
 ![[The Legacy of Saint Nicholas.png|400]]
+
+### The Grimoire of Eternal Frost
+![[The Grimoire of Eternal Frost.png|400]]
+
+### The Book of Shattered Bonds
+![[The Book of Shattered Bonds.png|400]]
+
+### The Celestial Atlas
+![[The Celestial Atlas.png|400]]
+
+### The Laws of Elemental Harmony
+![[The Laws of Elemental Harmony.png|400]]
+
+### The Ashen Covenant
+![[The Ashen Covenant.png|400]]
+
+### The Alchemy of Enchantment
+![[The Alchemy of Enchantment.png|400]]
+
+### The Arcana of Emotion
+![[The Arcana of Emotion.png|400]]
+
+### The Testament of the First Star
+![[The Testament of the First Star.png|400]]
+
+### The Hymns of Eternal Joy
+![[The Hymns of Eternal Joy.png|400]]
+
+### The Scriptures of the Eternal Hearth
+![[The Scriptures of the Eternal Hearth.png|400]]
+
+### The Covenant of Giving
+![[The Covenant of Giving.png|400]]
+
+### The Chronicles of the Sacred Heart
+![[The Chronicles of the Sacred Heart.png|400]]
+
+### Spirits Beyond the Veil
+![[Spirits Beyond the Veil.png|400]]
+
+### The Beasts of the Howling Winds
+![[The Beasts of the Howling Winds.png|400]]
+
+### Children of the Eternal Flame
+![[Children of the Eternal Flame.png|400]]
+
+### Constructs of the Golden Kingdom
+![[Constructs of the Golden Kingdom.png|400]]
+
+### Creatures of the Frozen Depths
+![[Creatures of the Frozen Depths.png|400]]
+
+### The Inversion of Virtue
+![[The Inversion of Virtue.png|400]]
+
+### The Grimoire of the Black Star
+![[The Grimoire of the Black Star.png|400]]
+
+### The Anatomy of a Curse
+![[The Anatomy of a Curse.png|400]]
+
+### The Realm Beyond the Veil
+![[The Realm Beyond the Veil.png|400]]
+
+### The Severance of Sacred Power
+![[The Severance of Sacred Power.png|400]]
+
+### The Five Faces of Corruption
+![[The Five Faces of Corruption.png|400]]
 
 ## Monster tokens
 

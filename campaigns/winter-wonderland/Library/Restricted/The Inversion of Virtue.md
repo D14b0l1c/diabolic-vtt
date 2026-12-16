@@ -10,6 +10,8 @@ author: Veyrathis
 ---
 # The Inversion of Virtue
 
+![[The Inversion of Virtue.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 26*
 
 **Classification:** Forbidden Emotional Enchantment and Spiritual Inversion  

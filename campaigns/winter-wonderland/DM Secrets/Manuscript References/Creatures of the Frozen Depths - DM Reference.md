@@ -37,4 +37,4 @@ Standing rulings: the Nymph blocks movement toward one companion but never force
 
 ## Artwork backlog
 
-- Creatures of the Frozen Depths — cover pending.
+- Creatures of the Frozen Depths — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

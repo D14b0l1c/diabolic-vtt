@@ -43,4 +43,4 @@ Access guarantee: targeted research in the Hall of Sacred Relics or Grand Worksh
 
 ## Artwork backlog
 
-- The Covenant of Giving — cover pending.
+- The Covenant of Giving — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

@@ -10,6 +10,8 @@ author: Neralveth
 ---
 # Creatures of the Frozen Depths
 
+![[Creatures of the Frozen Depths.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 25*
 
 **Classification:** Restorative Water Creatures and Frozen Spiritual Guardians  

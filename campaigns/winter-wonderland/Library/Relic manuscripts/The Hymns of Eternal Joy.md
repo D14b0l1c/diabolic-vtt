@@ -11,6 +11,8 @@ relic: Bell of Joy
 ---
 # The Hymns of Eternal Joy
 
+![[The Hymns of Eternal Joy.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 17*
 
 **Classification:** Celestial Resonance and Sacred Harmonic Enchantment  

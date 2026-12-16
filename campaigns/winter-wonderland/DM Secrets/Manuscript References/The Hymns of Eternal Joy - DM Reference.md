@@ -42,4 +42,4 @@ Access guarantee: a targeted discovery route exists through the Hall of Sacred R
 
 ## Artwork backlog
 
-- The Hymns of Eternal Joy — cover pending.
+- The Hymns of Eternal Joy — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

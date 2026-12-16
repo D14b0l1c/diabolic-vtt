@@ -41,4 +41,4 @@ The book gives useful clues but never grants cold immunity, bypasses a guardian 
 
 ## Artwork backlog
 
-- The Grimoire of Eternal Frost — cover pending.
+- The Grimoire of Eternal Frost — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

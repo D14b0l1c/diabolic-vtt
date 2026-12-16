@@ -47,6 +47,6 @@ Highly desirable but optional: essential purification knowledge must also come f
 
 ## Artwork backlog
 
-- The Inversion of Virtue — cover pending.
+- The Inversion of Virtue — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.
 
 **Ward disturbance name.** Established (owner-approved 2026-12-10): its first-discovery disturbance is **The Distorted Virtues** (five small virtue symbols fade and return in a strange order, with a faint whisper of dissonance). Shelf A of the [[Restricted Archives]].

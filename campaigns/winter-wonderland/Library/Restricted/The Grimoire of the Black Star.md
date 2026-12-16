@@ -10,6 +10,8 @@ author: Noctharyel
 ---
 # The Grimoire of the Black Star
 
+![[The Grimoire of the Black Star.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 27*
 
 **Classification:** Forbidden Spiritual Magic and Psychic Enchantment  

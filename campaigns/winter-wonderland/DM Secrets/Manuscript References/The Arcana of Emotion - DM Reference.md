@@ -42,4 +42,4 @@ Knowledge essential to the cleansing ending stays available through other discov
 
 ## Artwork backlog
 
-- The Arcana of Emotion — cover pending.
+- The Arcana of Emotion — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

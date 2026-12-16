@@ -51,4 +51,4 @@ Especially valuable to players seeking a restorative ending; reading it does not
 
 ## Artwork backlog
 
-- The Book of Shattered Bonds — cover pending.
+- The Book of Shattered Bonds — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

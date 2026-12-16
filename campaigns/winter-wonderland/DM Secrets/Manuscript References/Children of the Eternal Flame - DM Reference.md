@@ -37,4 +37,4 @@ Always make accumulating energy and marked spaces clear to players. The book nev
 
 ## Artwork backlog
 
-- Children of the Eternal Flame — cover pending.
+- Children of the Eternal Flame — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

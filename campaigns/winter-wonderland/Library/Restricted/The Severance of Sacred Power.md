@@ -10,6 +10,8 @@ author: Eryndhal
 ---
 # The Severance of Sacred Power
 
+![[The Severance of Sacred Power.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 30*
 
 **Classification:** Sacred Artifact Severance and Advanced Magical Disjunction  

@@ -106,7 +106,7 @@ Historical planning snapshot below; the later Finishing pass, Completion checkli
 | Monster scaling — levels 1–20 | 22 profiles established; source/CR review closed; remaining tactical validation and freeze pending |
 | Morvanna's domain and encounter | Established; tactical map and remaining validation pending |
 | Santa's final encounter and curse mechanics | Established; tactical map states and remaining validation pending |
-| Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; decisions confirmed in the design review (2026-12-15); unvalidated, no art |
+| Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; decisions confirmed in the design review (2026-12-15); unvalidated; art started: 1 of 6 cards (Spirit Form) made and accepted 2026-12-15, 0 of 6 tokens |
 | Battle maps and Map Builder configuration | The Sanctum overhead map is set up for the opening session (map 00); the other playable maps are pending |
 | Campaign testing and balancing | Pending |
 
@@ -127,7 +127,7 @@ Owner-approved in the design review (2026-12-15): the ordered list of what remai
 | 7 | Wire the finale and epilogue: Crown, ashes, relic placement, summoning, the Forsaken Claus outcomes, release of the binding; map 00 for the Sanctum's changing states | No | A test game goes from Morvanna through the Rite to an authored resolution, frees the village at the right trigger and resumes across a save | Pending |
 | 8 | Close the combat and reward findings: tactical coverage, the encounter difficulty finding, the manuscript reward playtest, environmental dependencies, the final mechanical regression | No | Findings are resolved or explicitly accepted, and the owner signs off the core roster freeze | Pending |
 | 9 | Finish and validate the Corrupted Elf rules before its assets: spell attack and save math, verify the 2014 spells and the destructive-spell caps, settle manuscript 31's research procedure | No | All six forms run from one stat block, Challenge Rating and budgets are recorded at sample levels, and tests cover the beginner cap, d20 20, transformation and retreat persistence | Pending |
-| 10 | Produce and integrate the Elf Routes and the six elf forms, with a reusable region trigger for form changes | 11 maps, six cards, six tokens | Each route matches the village geometry, and crossing a boundary changes form, art, powers and log while keeping HP, spent resources and ongoing effects | Pending |
+| 10 | Produce and integrate the Elf Routes and the six elf forms, with a reusable region trigger for form changes | 11 maps, six cards (1 made: Spirit Form), six tokens (none made) | Each route matches the village geometry, and crossing a boundary changes form, art, powers and log while keeping HP, spent resources and ongoing effects | Pending |
 | 11 | Close the manuscript covers and the art review: resume cover 07, The Forgotten Kingdoms of Winter, then 08, then 09–30; the cover of manuscript 31 is tracked separately | Yes | All 30 core covers are individually accepted, player-facing art is spoiler-safe, and the gallery and the art ledger agree | In progress |
 | 12 | Standalone editions of both campaigns: DM guides, player guides, room links, dice tables, rewards, tracking sheets, usable maps | No | From each campaign's Home a fresh DM can run the opening, a representative encounter and the finale with notes and dice; links resolve | Pending |
 | 13 | Verify both campaigns together in the tabletop and close release acceptance: recheck the Halloween entrance, lairs, split and merged groups, the clock, the Devil's Die, candy, Essences and Umbraeth | No | Both launch from one library with independent saves, themes, assets and progression, and the release records match the tested revision | Pending |
@@ -136,7 +136,7 @@ Known state, 2026-12-15:
 
 - The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack; every other Winter Wonderland map is still to make.
 - Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
-- Covers: the repository holds eight cover files and six are accepted; cover 07 is the next for review.
+- Covers: the repository holds 30 cover files and 30 are accepted (design review 2026-12-15). The cover of the bestiary The Five Faces of Corruption is also made and accepted, tracked apart from the 30.
 
 ## Finishing pass
 
@@ -205,7 +205,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 
 | # | Work package | Status | Gate |
 |---|---|---|---|
-| 01 | Manuscript covers 08–30, one at a time in Library Catalog order (restricted covers must not reveal protected contents) | In progress (8 of 30 made; 09–30 continue when image generation is available again) | Individual artwork acceptance |
+| 01 | Manuscript covers 08–30, one at a time in Library Catalog order (restricted covers must not reveal protected contents) | Done 2026-12-15 (30 of 30 made and accepted) | Individual artwork acceptance |
 | 02 | Claus burst review and the Chain Strike damage review | Done: Calculated, closed with no change | Mechanical findings |
 | 03 | Tactical coverage (footprints, signature activation, countermeasures, control effects, delayed hazards, boss objective exceptions, manuscript benefits, the six Claus routes, relic custody, retreat, defeat, rewards) | In progress: scope approved 2026-12-12 in two parts: a matched-seed simulation (closing the guardian and boss abstractions, 1,000 fights per cell; deviations outside the baseline 95% interval are investigation flags) and a rules walkthrough from trigger to record; findings only | Mechanical findings |
 | 04 | Recovery-policy sensitivity | Done: Calculated, accepted and closed 2026-12-12 with no mechanical change; precautionary level 1 sentence added to the DM Guide | Mechanical findings |
@@ -242,7 +242,7 @@ Outside this checklist: VTT engine features, Map Builder runtime configuration a
 
 ## Corrupted Elf (roaming creature, proposed)
 
-Owner-approved planning recommendation 2026-12-15 (text only; artwork is on hold). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated. Decisions added on 2026-12-15 were first recorded as provisional recommendations and are now confirmed in the design review (2026-12-15), with the corrections listed below the table. Order of the remaining work: the Corrupted Elf rules and then the Elf Routes and forms, in the Finish list above.
+Owner-approved planning recommendation 2026-12-15 (text first; the artwork began in the design review 2026-12-15 with the Spirit Form card). One creature with six elemental forms that changes with the region, patrolling the outer circular and inner star roads. Nothing below is Done; the design is written down but unvalidated. Decisions added on 2026-12-15 were first recorded as provisional recommendations and are now confirmed in the design review (2026-12-15), with the corrections listed below the table. Order of the remaining work: the Corrupted Elf rules and then the Elf Routes and forms, in the Finish list above.
 
 | Item | Note | Status |
 |---|---|---|

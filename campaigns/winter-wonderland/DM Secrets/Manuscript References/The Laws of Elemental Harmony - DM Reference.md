@@ -42,4 +42,4 @@ Rarity affects random discovery and character rewards only; the essential narrat
 
 ## Artwork backlog
 
-- The Laws of Elemental Harmony — cover pending.
+- The Laws of Elemental Harmony — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

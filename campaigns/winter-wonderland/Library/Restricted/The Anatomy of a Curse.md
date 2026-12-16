@@ -10,6 +10,8 @@ author: Malverith
 ---
 # The Anatomy of a Curse
 
+![[The Anatomy of a Curse.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 28*
 
 **Classification:** Persistent Curses, Magical Affliction and Counter-Enchantment  

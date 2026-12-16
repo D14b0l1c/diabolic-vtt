@@ -10,6 +10,8 @@ author: Eldrivar
 ---
 # The Five Faces of Corruption
 
+![[The Five Faces of Corruption.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 31 (outside the 30-book shelf)*
 
 **Classification:** Corrupted Inhabitants and Elemental Adaptation  

@@ -44,4 +44,4 @@ No automatic immunity to illusions, no access to others' thoughts, and no unreve
 
 ## Artwork backlog
 
-- The Grimoire of the Black Star — cover pending.
+- The Grimoire of the Black Star — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

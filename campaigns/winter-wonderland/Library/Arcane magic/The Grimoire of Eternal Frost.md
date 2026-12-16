@@ -10,6 +10,8 @@ author: Iskavren
 ---
 # The Grimoire of Eternal Frost
 
+![[The Grimoire of Eternal Frost.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 09*
 
 **Classification:** Elemental Magic and Winter Enchantments  

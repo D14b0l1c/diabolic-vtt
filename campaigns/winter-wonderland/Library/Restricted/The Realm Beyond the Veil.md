@@ -10,6 +10,8 @@ author: Vaeltheryn
 ---
 # The Realm Beyond the Veil
 
+![[The Realm Beyond the Veil.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 29*
 
 **Classification:** Forbidden Realmwalking and Dimensional Boundaries  
