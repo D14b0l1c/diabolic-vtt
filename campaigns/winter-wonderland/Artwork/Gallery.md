@@ -262,6 +262,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Wraith of Despair
 ![[Wraith of Despair - Token.png|160]]
 
+### Corrupted Elf - Spirit Form
+![[Corrupted Elf - Spirit Form - Token.png|160]]
+
 ### Frostwind Specter
 ![[Frostwind Specter - Token.png|160]]
 
