@@ -42,4 +42,4 @@ Access guarantee: the book must be obtainable by targeted research or an establi
 
 ## Artwork backlog
 
-- The Testament of the First Star — cover pending.
+- The Testament of the First Star — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

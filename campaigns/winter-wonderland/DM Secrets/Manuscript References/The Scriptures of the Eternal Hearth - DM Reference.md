@@ -43,4 +43,4 @@ Access guarantee: targeted research in the Hall of Sacred Relics or records in t
 
 ## Artwork backlog
 
-- The Scriptures of the Eternal Hearth — cover pending.
+- The Scriptures of the Eternal Hearth — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

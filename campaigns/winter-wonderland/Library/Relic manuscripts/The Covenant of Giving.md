@@ -11,6 +11,8 @@ relic: Gift of Generosity
 ---
 # The Covenant of Giving
 
+![[The Covenant of Giving.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 19*
 
 **Classification:** Sacred Creation and Resource Enchantment  

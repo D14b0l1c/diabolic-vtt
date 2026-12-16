@@ -10,6 +10,8 @@ author: Vaesoryn
 ---
 # The Celestial Atlas
 
+![[The Celestial Atlas.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 11*
 
 **Classification:** Celestial Cartography and Dimensional Navigation  

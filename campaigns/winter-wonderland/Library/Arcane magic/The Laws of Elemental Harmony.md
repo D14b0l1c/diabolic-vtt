@@ -10,6 +10,8 @@ author: Theryndral
 ---
 # The Laws of Elemental Harmony
 
+![[The Laws of Elemental Harmony.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 12*
 
 **Classification:** Elemental Theory and Magical Equilibrium  

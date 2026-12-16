@@ -48,4 +48,4 @@ No check grants unrestricted planar travel, automatic detection of secret passag
 
 ## Artwork backlog
 
-- The Celestial Atlas — cover pending.
+- The Celestial Atlas — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

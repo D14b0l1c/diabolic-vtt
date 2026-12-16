@@ -10,6 +10,8 @@ author: Velathrien
 ---
 # Spirits Beyond the Veil
 
+![[Spirits Beyond the Veil.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 21*
 
 **Classification:** Spiritual Entities and Celestial Guardians  

@@ -10,6 +10,8 @@ author: Serathiel
 ---
 # The Book of Shattered Bonds
 
+![[The Book of Shattered Bonds.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 10*
 
 **Classification:** Magical Bonds, Persistent Enchantments and Severance  

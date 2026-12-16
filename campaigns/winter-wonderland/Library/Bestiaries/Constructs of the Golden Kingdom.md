@@ -10,6 +10,8 @@ author: Dhoravell
 ---
 # Constructs of the Golden Kingdom
 
+![[Constructs of the Golden Kingdom.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 24*
 
 **Classification:** Enchanted Constructs, Animated Vessels and Sacred Earth Guardians  

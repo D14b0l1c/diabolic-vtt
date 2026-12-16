@@ -10,6 +10,8 @@ author: Elyndrius
 ---
 # The Arcana of Emotion
 
+![[The Arcana of Emotion.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 15*
 
 **Classification:** Emotional Resonance and Spiritual Enchantment  

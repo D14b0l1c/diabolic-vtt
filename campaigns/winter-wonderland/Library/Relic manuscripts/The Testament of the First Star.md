@@ -11,6 +11,8 @@ relic: Star of Hope
 ---
 # The Testament of the First Star
 
+![[The Testament of the First Star.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 16*
 
 **Classification:** Celestial Enchantment and Sacred Relic Instruction  

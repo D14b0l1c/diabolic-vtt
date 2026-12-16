@@ -43,4 +43,4 @@ Access guarantee: targeted research in the Hall of Sacred Relics or Starlit Rein
 
 ## Artwork backlog
 
-- The Chronicles of the Sacred Heart — cover pending.
+- The Chronicles of the Sacred Heart — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

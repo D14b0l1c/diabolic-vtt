@@ -43,4 +43,4 @@ Supplements [[The Codex of the Five Realms]] rather than replacing it. [[Eldriva
 
 ## Artwork backlog
 
-- The Ashen Covenant — cover pending.
+- The Ashen Covenant — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

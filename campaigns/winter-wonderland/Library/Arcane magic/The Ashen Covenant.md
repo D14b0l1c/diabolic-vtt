@@ -10,6 +10,8 @@ author: Ashalvyr
 ---
 # The Ashen Covenant
 
+![[The Ashen Covenant.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 13*
 
 **Classification:** Residual Enchantments and Magical Connections  

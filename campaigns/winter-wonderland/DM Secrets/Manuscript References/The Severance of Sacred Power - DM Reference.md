@@ -67,4 +67,4 @@ Useful knowledge, never automatic success. No check reveals Santa's condition, t
 
 ## Artwork backlog
 
-- The Severance of Sacred Power — cover pending.
+- The Severance of Sacred Power — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

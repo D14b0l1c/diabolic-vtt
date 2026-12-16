@@ -38,4 +38,4 @@ Never reveal Astravex's phase thresholds, attack numbers or full powers through 
 
 ## Artwork backlog
 
-- Spirits Beyond the Veil — cover pending.
+- Spirits Beyond the Veil — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

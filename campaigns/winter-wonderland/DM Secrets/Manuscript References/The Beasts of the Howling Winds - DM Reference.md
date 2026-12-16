@@ -37,4 +37,4 @@ These are open to anyone who discovers them, not book-only rewards. Further uses
 
 ## Artwork backlog
 
-- The Beasts of the Howling Winds — cover pending.
+- The Beasts of the Howling Winds — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

@@ -10,6 +10,8 @@ author: Ignatheris
 ---
 # Children of the Eternal Flame
 
+![[Children of the Eternal Flame.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 23*
 
 **Classification:** Elemental Flame Creatures and Sacred Hearth Guardians  

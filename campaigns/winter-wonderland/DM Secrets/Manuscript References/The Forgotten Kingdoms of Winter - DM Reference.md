@@ -39,7 +39,7 @@ The five ancient ruins could become optional exploration locations or future cam
 
 ## Artwork backlog
 
-- The Forgotten Kingdoms of Winter — cover pending.
+- The Forgotten Kingdoms of Winter — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.
 - Observatory of Fallen Stars — proposed.
 - Towers of the Eternal Song — proposed.
 - Citadel of the Undying Flame — proposed.

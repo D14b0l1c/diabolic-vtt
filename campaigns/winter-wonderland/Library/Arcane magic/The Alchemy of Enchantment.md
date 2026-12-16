@@ -10,6 +10,8 @@ author: Orvandrel
 ---
 # The Alchemy of Enchantment
 
+![[The Alchemy of Enchantment.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 14*
 
 **Classification:** Magical Artifice and Artifact Enchantment  

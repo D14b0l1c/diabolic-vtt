@@ -44,4 +44,4 @@ Does not replace the five relic manuscripts, which keep each relic's abilities, 
 
 ## Artwork backlog
 
-- The Alchemy of Enchantment — cover pending.
+- The Alchemy of Enchantment — cover made and accepted (design review 2026-12-15); it is in `Artwork/Manuscript covers/`.

@@ -10,6 +10,8 @@ author: Aeroveth
 ---
 # The Beasts of the Howling Winds
 
+![[The Beasts of the Howling Winds.png|400]]
+
 *Archives of Eternal Winter — Ancient Manuscript 22*
 
 **Classification:** Aeromantic Creatures and Harmonic Guardians  
