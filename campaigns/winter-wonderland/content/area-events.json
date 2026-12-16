@@ -3,92 +3,389 @@
   "visibility": "dm-only",
   "areas": [
     {
+      "id": "sanctum-of-the-first-star",
+      "title": "Sanctum of the First Star",
+      "source": "Locations/00 Sanctum of the First Star/Sanctum of the First Star - Area Events.md",
+      "summary": "Area 02: the central chamber, Eldrivar, Solstice, research help, recovery and ritual preparation; Chapters I–VIII. Shared rules and the register: Area Events Index. No extra combat here. Events support Eldrivar's established role without adding combat power or bypassing Eldrivar Assistance and Trust. The final encounter itself is Area 09; this note covers the way into and out of it.",
+      "events": [
+        {
+          "id": "the-last-christmas-wish",
+          "title": "The Last Christmas Wish",
+          "context": "Opening · Chapter I · Once · Required",
+          "type": "Opening",
+          "chapters": "I",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "The campaign begins.",
+          "readAloudFrom": "Use Chapter I - The Last Christmas Wish.",
+          "play": "Introduce the summoned heroes and their surroundings and let them react; no check. They arrive safely through the inward summoning.",
+          "record": "Each hero's identity, original realm and summoning connection, for the Rite of Returning Stars. Eldrivar's summoning reserves are spent.",
+          "limits": "No summoning damage, save or resource loss, and heroes need not share a realm.",
+          "byHand": [
+            "Each hero's identity, original realm and summoning connection are written down by the DM",
+            "The read-aloud is in the linked note, not in this file"
+          ],
+          "notes": [
+            "Storyline/Chapter I - The Last Christmas Wish.md",
+            "Storyline/Final Chapters - DM Procedure.md"
+          ]
+        },
+        {
+          "id": "the-first-keeper",
+          "title": "The First Keeper",
+          "context": "NPC introduction · Chapter I · Once · Required",
+          "type": "NPC introduction",
+          "chapters": "I",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "The heroes approach or question Eldrivar after arriving, or Eldrivar introduces himself as they gather their bearings. His introduction and essential information do not depend on a player asking the right question.",
+          "readAloud": "The elderly elf steadies himself on his staff. His voice is quiet, but his face carries the resolve of someone who has outlasted many winters. \"My name is Eldrivar. I am the First Keeper of Christmas.\"",
+          "play": "Introductions, questions about the summons, his condition, offers of help. No check for essential information; optional DC 10 Wisdom (Medicine) confirms his severe magical exhaustion (it is obvious either way). Establish him as the scholarly guide who cannot retrieve Santa himself.",
+          "more": [
+            {
+              "label": "Trust",
+              "text": "Meaningful help may count on the ledger; introductions alone don't."
+            }
+          ],
+          "checks": [
+            {
+              "label": "Eldrivar's exhaustion",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine"
+              ],
+              "dc": 10,
+              "trigger": "Optional: a hero examines Eldrivar after the summoning",
+              "success": "Confirms his severe magical exhaustion",
+              "failure": "His exhaustion is plain to see anyway; no essential information is withheld",
+              "room": "00 Sanctum of the First Star"
+            }
+          ],
+          "limits": "Healing and rest never restore his spent summoning reserves.",
+          "byHand": [
+            "Eldrivar's trust ledger"
+          ]
+        },
+        {
+          "id": "solstice-the-silent-companion",
+          "title": "Solstice, the Silent Companion",
+          "context": "NPC introduction · Chapters I–VIII · Once, later meetings repeatable",
+          "type": "NPC introduction",
+          "chapters": "I–VIII",
+          "frequency": "Once, later meetings repeatable",
+          "trigger": "Solstice has lawfully returned at Returning Strength or later under Eldrivar Assistance and Trust (Solstice) and the heroes notice or approach it. At the Exhausted and First Rekindling stages it is dismissed; Eldrivar may mention it, but do not run the physical introduction or place its token. If it vanishes at 0 HP, the recall restriction still applies.",
+          "readAloud": "A snowy owl watches you from above the chamber with pale-blue eyes, a small golden star glowing on its breast. It bows its head toward Eldrivar.",
+          "play": "Observe, greet or gently interact; no check. Solstice is Eldrivar's companion and a familiar presence in the Sanctum; narrative only.",
+          "limits": "Solstice is never a player companion, scout, Help resource, spell carrier or extra combatant for scaling; statistics and recovery stay in Solstice - NPC and the Eldrivar notes.",
+          "byHand": [
+            "Whether Solstice has returned (Eldrivar's recovery stage) is judged by the DM; its token is placed by hand",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Eldrivar Assistance and Trust.md",
+            "Locations/00 Sanctum of the First Star/NPCs/Solstice - NPC.md"
+          ]
+        },
+        {
+          "id": "five-relics-one-hope",
+          "title": "Five Relics, One Hope",
+          "context": "Quest briefing · Chapters I–II · Once · Required",
+          "type": "Quest briefing",
+          "chapters": "I–II",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "The party asks how Santa can be found or gets ready to explore; if they do not ask, Eldrivar volunteers the mission briefing before they choose a district. Do not force them to accept the mission or make acceptance a skill check.",
+          "readAloud": "Eldrivar points to the five points carved in the chamber floor. \"Christmas was founded on five sacred virtues. Their power was entrusted to five relics. If we are to find Nicholas, we must recover what remains of that power.\"",
+          "play": "Learn the district objectives, the relic names and their elements; no check. Recovering a relic and understanding how to wield it are separate accomplishments.",
+          "record": "The shared 0/5 relic recovery ledger. If Eldrivar is unavailable, use the written mission and relic records in the Sanctum; essential briefing information remains accessible without a check.",
+          "limits": "Nothing about the corrupted weapon forms, the ashes' hidden role or Santa's true condition.",
+          "byHand": [
+            "The shared 0/5 relic recovery ledger"
+          ]
+        },
+        {
+          "id": "the-keepers-counsel",
+          "title": "The Keeper's Counsel",
+          "context": "Essential guidance · Chapters I–VIII · Repeatable",
+          "type": "Essential guidance",
+          "chapters": "I–VIII",
+          "frequency": "Repeatable",
+          "trigger": "The party asks for directions, clarification or help with its current objectives.",
+          "play": "Ask about known landmarks, evidence, manuscripts, accessible wards, relics or established procedures. Ordinary conversation; specialized instruction keeps its normal duration. Essential information follows the current chapter and discoveries.",
+          "limits": "Essential guidance costs nothing: no trust requirement, spell slot or Persuasion check. Optional tactical hints and utility magic stay under Eldrivar Assistance and Trust; this event adds no uses.",
+          "byHand": [
+            "What Eldrivar may say follows the chapter and discoveries, judged by the DM",
+            "No read-aloud: the DM narrates",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Eldrivar Assistance and Trust.md"
+          ]
+        },
+        {
+          "id": "a-place-of-refuge",
+          "title": "A Place of Refuge",
+          "context": "Recovery · Chapters I–VI and after Santa's resolution · Repeatable",
+          "type": "Recovery",
+          "chapters": "I–VI and after Santa's resolution",
+          "frequency": "Repeatable",
+          "trigger": "The party is in a secured Sanctum and chooses to rest, before first departure or on a later return. Eligibility and recovery follow Rest, Death and Defeat.",
+          "readAloud": "The chamber's remaining lanterns throw a steady light across the old stone. For a while, the dangers outside feel far away.",
+          "play": "Short rest 1 hour, long rest 8 hours, under the once-per-24-hours limit and the normal 2014 rules (Rest, Death and Defeat). Normal recovery, knowledge preparation and eligible recharges apply.",
+          "limits": "No free restoration, encounter reset, return of Eldrivar's summoning reserves or guaranteed rest during the final encounter.",
+          "tabletop": "Use the standard rest procedure, not a separate Sanctum recharge.",
+          "byHand": [
+            "The once-per-24-hours long rest limit",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Rest, Death and Defeat.md"
+          ]
+        },
+        {
+          "id": "a-lesson-from-the-first-keeper",
+          "title": "A Lesson from the First Keeper",
+          "context": "Knowledge progression · Chapters II–VIII · Repeatable",
+          "type": "Knowledge progression",
+          "chapters": "II–VIII",
+          "frequency": "Repeatable",
+          "trigger": "A hero seeks translation, tutoring, comprehension help or supervised practice.",
+          "play": "Study an accessible manuscript or authenticated copy, take instruction, demonstrate practice or complete mastery reflection, using Ancient Knowledge Progression, Research Mechanics and the manuscript's own requirements. A failure uses the tutor-assisted or self-study recovery route.",
+          "limits": "Eldrivar cannot grant unearned stages, replace manuscript access, complete another hero's demonstration or award duplicates. Essential instruction is free at every trust tier.",
+          "tabletop": "Update that hero's own knowledge record, not a shared party tracker.",
+          "byHand": [
+            "Each hero's own knowledge record (manuscript stages, practice, mastery)",
+            "No read-aloud: the DM narrates",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Ancient Knowledge Progression.md",
+            "Mechanics/Research Mechanics.md"
+          ]
+        },
+        {
+          "id": "the-relic-remembered",
+          "title": "The Relic Remembered",
+          "context": "Relic interpretation · Chapters III–VIII · Conditional, repeatable",
+          "type": "Relic interpretation",
+          "chapters": "III–VIII",
+          "frequency": "Conditional, repeatable",
+          "trigger": "The party brings a recovered Sacred Relic to Eldrivar.",
+          "readAloud": "Eldrivar studies the artifact in silence. Recognition crosses his face as he traces the familiar inscriptions. \"Its power remembers the purpose for which it was made.\"",
+          "play": "Learn the relic's original purpose, its dedicated manuscript and guidance on its powers; no check for the essentials. Study and mastery use their normal requirements and time (Relic Knowledge and Mastery).",
+          "record": "Relic information and each hero's own mastery, where earned.",
+          "limits": "Recovery never grants understanding or mastery by itself; interpretation doesn't refill charges or activate powers.",
+          "byHand": [
+            "Relic information and each hero's own mastery",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Relic Knowledge and Mastery.md"
+          ]
+        },
+        {
+          "id": "the-keepers-gratitude",
+          "title": "The Keeper's Gratitude",
+          "context": "NPC relationship · Chapters II–VI · Conditional",
+          "type": "NPC relationship",
+          "chapters": "II–VI",
+          "frequency": "Conditional",
+          "trigger": "The party reports a distinct meaningful accomplishment, offers real help, or discusses a significant act Eldrivar witnessed.",
+          "play": "No check. Apply the trust ledger when that act has not already been scored; the reward is only the trust-tier benefit already defined.",
+          "limits": "Guardian victories, ordinary relic recovery, failed research and required objectives don't raise trust by themselves; retelling, repeated talks and staged kindness give nothing more.",
+          "tabletop": "Cite the original event or incident to prevent double scoring.",
+          "byHand": [
+            "Eldrivar's trust ledger, with the original act cited to prevent double scoring",
+            "No read-aloud: the DM narrates",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "resonance-beneath-the-star",
+          "title": "Resonance Beneath the Star",
+          "context": "Palace discovery · Chapter IV · Once · Required",
+          "type": "Palace discovery",
+          "chapters": "IV",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "All five Sacred Relics are recovered and brought to the Sanctum for the five-relic resonance investigation.",
+          "readAloud": "As the five relics near the central chamber, threads of elemental light sink into the stone beneath your feet. Eldrivar studies the pattern, and his curiosity turns to recognition.",
+          "play": "Examine the resonance and follow Eldrivar's reading; no added mandatory check (optional investigation and manuscript benefits as in the Chapter IV procedure). The hidden passage to the Crown of Eternal Frost is revealed.",
+          "record": "The palace is discovered; the route opens.",
+          "limits": "This is not the Rite: no ashes, charges, mastery or leystones needed; the route stays inside the binding.",
+          "byHand": [
+            "The five-relic condition and the opened palace route"
+          ],
+          "notes": [
+            "Locations/Crown of Eternal Frost.md"
+          ]
+        },
+        {
+          "id": "ashes-of-the-first-winter",
+          "title": "Ashes of the First Winter",
+          "context": "Return and reunion · Chapters V–VI · Once · Required",
+          "type": "Return and reunion",
+          "chapters": "V–VI",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Morvanna is resolved and the party returns with her ashes and all five relics.",
+          "readAloud": "Eldrivar rises as you approach. His eyes settle on the relics and the vessel holding Morvanna's ashes, and for the first time the weight of centuries seems to lift from him.",
+          "play": "Recount the confrontation, present the components, discuss the retrieval and decide when to proceed; no check for recognizing the components or for essential ritual instruction. Run the reunion and preparation in the Final Chapters - DM Procedure.",
+          "record": "Confirm that Morvanna is resolved and the ashes are recovered.",
+          "limits": "Bringing the components never starts the ritual; Eldrivar spends no charges, performs no Rite and reveals nothing he doesn't know.",
+          "byHand": [
+            "Custody of the ashes and the five relics"
+          ],
+          "notes": [
+            "Storyline/Final Chapters - DM Procedure.md"
+          ]
+        },
+        {
+          "id": "the-last-moment-of-preparation",
+          "title": "The Last Moment of Preparation",
+          "context": "Ritual preparation · Chapter VI · Conditional · Required",
+          "type": "Ritual preparation",
+          "chapters": "VI",
+          "frequency": "Conditional",
+          "required": true,
+          "trigger": "The party holds the components and means to retrieve Santa.",
+          "play": "Check the five relics and the ashes, review the placement sequence, prepare abilities, take any permitted rest, then explicitly authorize the Rite, all per the Final Chapters procedure. Record that the ritual is ready once the real requirements are met; continue in Area 09.",
+          "limits": "No extra preparation buff, guaranteed mastery, free recharge or random ritual failure, and no Rite without the party's authorization.",
+          "tabletop": "A component check and a confirmation control; bringing relics into the room never starts initiative.",
+          "byHand": [
+            "The component check and the party's explicit authorization of the Rite",
+            "No read-aloud: the DM narrates",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "silence-after-the-storm",
+          "title": "Silence After the Storm",
+          "context": "Aftermath · Chapters VII–VIII · Once · Required",
+          "type": "Aftermath",
+          "chapters": "VII–VIII",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Santa is killed, cleansed or contained.",
+          "readAloud": "The chamber falls quiet. The light under the five points slowly settles, but the inscriptions along the outer circle stay troubled. Eldrivar looks toward the sacred star. \"There is still something we must put right.\"",
+          "play": "Take stock of the outcome, the survivors, relic states and the binding that still holds; no check to recognize the remaining problem. Continue with the Restoration of the Sacred Star (Area 09).",
+          "record": "The actual ending, relic records, spent resources and completed purifications.",
+          "limits": "Resolving Santa never releases the binding; containment is not a finished banishment.",
+          "byHand": [
+            "The actual ending, relic records, spent resources and completed purifications"
+          ]
+        },
+        {
+          "id": "farewell-to-the-first-keeper",
+          "title": "Farewell to the First Keeper",
+          "context": "Departure and epilogue · Chapter VIII · Once per hero",
+          "type": "Departure and epilogue",
+          "chapters": "VIII",
+          "frequency": "Once per hero",
+          "trigger": "Every requirement of the Rite of Returning Stars is met, including banishing Nicholas first if that ending was chosen.",
+          "readAloud": "Eldrivar watches the restored connections light the chamber. \"When I brought you here, I could not promise that I would find a way to return you. You found that way yourselves.\"",
+          "play": "Each hero chooses: go home, stay, delay, or travel by another valid connection. A delay is recorded as that player's choice; the hero may leave later through another ten-minute activation while the network remains operational (owner-approved planning recommendation 2026-12-12). The Rite takes 10 minutes to prepare, with no roll for a valid destination. Record each choice, and that the campaign is resolved when the conclusion requirements are met.",
+          "limits": "No unanimous departure, five stabilized leystones, new ashes, relic destruction or return of Eldrivar's original reserves required.",
+          "byHand": [
+            "Each hero's own choice (go home, stay, delay, another connection)",
+            "Time spent is counted by the DM"
+          ]
+        }
+      ],
+      "notes": [
+        "Locations/Area Events Index.md",
+        "Mechanics/Eldrivar Assistance and Trust.md"
+      ]
+    },
+    {
       "id": "winter-wonderland-village",
       "title": "Winter Wonderland Village",
       "source": "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md",
       "events": [
         {
-          "id": "AE-01-01",
+          "id": "a-wonderland-forgotten",
           "title": "A Wonderland Forgotten",
           "context": "Introduction · Chapter II · Once · Required",
-          "trigger": "the heroes first leave the Sanctum.",
+          "trigger": "The heroes first leave the Sanctum.",
           "readAloud": "The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist."
         },
         {
-          "id": "AE-01-02",
+          "id": "the-five-crossroads",
           "title": "The Five Crossroads",
           "context": "Navigation · Chapters II–VIII · Repeatable",
-          "trigger": "the party reaches a junction or picks another destination.",
+          "trigger": "The party reaches a junction or picks another destination.",
           "readAloud": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads."
         },
         {
-          "id": "AE-01-03",
+          "id": "beyond-the-circle",
           "title": "Beyond the Circle",
           "context": "Boundary investigation · Chapters II–VIII · Conditional",
-          "trigger": "a hero tries to pass outward through the Outer Circle or deliberately studies it.",
+          "trigger": "A hero tries to pass outward through the Outer Circle, deliberately studies it, or receives reliable information about the barrier from Eldrivar or another established source.",
           "readAloud": "Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you."
         },
         {
-          "id": "AE-01-04",
+          "id": "the-silent-decorations",
           "title": "The Silent Decorations",
           "context": "Environmental investigation · Chapters II–IV · Once · Optional",
-          "trigger": "the party examines abandoned decorations, work areas or gathering places.",
+          "trigger": "The party examines abandoned decorations, work areas or gathering places.",
           "readAloud": "A string of enchanted lights pulses weakly above snow-covered gift boxes. On an abandoned workbench, tools lie as if their owner stepped away mid-task."
         },
         {
-          "id": "AE-01-05",
+          "id": "the-flickering-road-runes",
           "title": "The Flickering Road Runes",
           "context": "Magical infrastructure · Chapters II–VIII · Repeatable",
-          "trigger": "a hero examines a runic road marker.",
+          "trigger": "A hero examines a runic road marker.",
           "readAloud": "Beneath the snow an engraved stone flickers with uneven elemental light; between the corrupted pulses, traces of its old golden glow remain."
         },
         {
-          "id": "AE-01-06",
+          "id": "echoes-along-the-inner-star",
           "title": "Echoes Along the Inner Star",
           "context": "Magical disturbance · Chapters II–IV · Once · Optional",
-          "trigger": "an early trip along an Inner Star road, ideally when the players first wonder at its geometry.",
+          "trigger": "An early trip along an Inner Star road, ideally when the players first wonder at its geometry.",
           "readAloud": "A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent."
         },
         {
-          "id": "AE-01-07",
+          "id": "a-light-in-the-snow",
           "title": "A Light in the Snow",
           "context": "Virtue demonstration · Chapters II–IV · Once · Optional",
-          "trigger": "the party finds a damaged communal lantern beside a road.",
+          "trigger": "The party finds a damaged communal lantern beside a road.",
           "readAloud": "A small lantern lies half-buried in the snow, its frame bent, the last of its magic light straining against the dark."
         },
         {
-          "id": "AE-01-08",
+          "id": "the-stranded-courier",
           "title": "The Stranded Courier",
           "context": "NPC help · Chapters II–IV · Once · Optional",
-          "trigger": "the DM places this on a road during an early expedition.",
+          "trigger": "The DM places this on a road during an early expedition.",
           "readAloud": "Beside an overturned handcart, a frightened village courier struggles to free a bundle of supplies pinned under its frame."
         },
         {
-          "id": "AE-01-09",
+          "id": "a-shadow-at-the-crossroads",
           "title": "A Shadow at the Crossroads",
           "context": "Optional encounter · Chapters II–IV · Once",
-          "trigger": "the party investigates a lone spectral disturbance near the Archives approach while Astravex is unresolved.",
+          "trigger": "The party investigates a lone spectral disturbance near the Archives approach while Astravex is unresolved.",
           "readAloud": "A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you."
         },
         {
-          "id": "AE-01-10",
+          "id": "the-returning-golden-current",
           "title": "The Returning Golden Current",
           "context": "Leystone feedback · Chapters III–VIII · State transition",
-          "trigger": "any district leystone becomes Stabilized (up to five times, once each).",
+          "trigger": "Any district leystone becomes Stabilized (up to five times, once each).",
           "readAloud": "Golden light flows through the nearby inscriptions. The flickering fades, and a steady glow follows the restored current toward the heart of the village."
         },
         {
-          "id": "AE-01-11",
+          "id": "the-circle-remembers",
           "title": "The Circle Remembers",
           "context": "Village restoration · Chapter VIII · Once · State transition",
-          "trigger": "Stage V of the Restoration of the Sacred Star is complete (VILLAGE_FREE).",
+          "trigger": "Stage V of the Restoration of the Sacred Star is complete (the village is free).",
           "readAloud": "Light runs around the village's outer road. The frost-bound boundary shimmers one last time and dissolves into a gentle golden glow. Beyond the circle, the winter land lies open again."
         },
         {
-          "id": "AE-01-12",
+          "id": "a-wonderland-remembered",
           "title": "A Wonderland Remembered",
           "context": "Epilogue · Chapter VIII · Conditional",
-          "trigger": "Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (owner-approved planning recommendation 2026-12-12).",
+          "trigger": "Santa's fate is settled (killed, cleansed or banished; see Final Chapters - DM Procedure › The Rite of Returning Stars) and the binding is released (owner-approved planning recommendation 2026-12-12).",
           "readAloud": "For the first time since you arrived, Winter Wonderland feels alive. Some streets glow brightly; others still carry the marks of the long corruption. Slowly, the village returns to the traditions it once knew."
         }
       ]
@@ -99,114 +396,114 @@
       "source": "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md",
       "events": [
         {
-          "id": "AE-03-01",
+          "id": "the-forgotten-knowledge",
           "title": "The Forgotten Knowledge",
           "context": "Arrival · Entrance Courtyard · Chapters III–VIII · Once",
-          "trigger": "the heroes first approach the Archives.",
+          "trigger": "The heroes first approach the Archives.",
           "readAloud": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
         },
         {
-          "id": "AE-03-02",
+          "id": "the-guiding-lanterns",
           "title": "The Guiding Lanterns",
           "context": "Environmental puzzle · Entrance Courtyard · Once · Optional",
-          "trigger": "a hero examines the four flickering courtyard lanterns.",
+          "trigger": "A hero examines the four flickering courtyard lanterns.",
           "readAloud": "The lanterns alternate between warm gold and an unnatural violet glow. Their engraved housings look made to turn toward something."
         },
         {
-          "id": "AE-03-03",
+          "id": "the-celestial-directory",
           "title": "The Celestial Directory",
           "context": "Orientation and optional puzzle · Grand Reception · Once",
-          "trigger": "the heroes examine the Grand Reception's central directory.",
+          "trigger": "The heroes examine the Grand Reception's central directory.",
           "readAloud": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star."
         },
         {
-          "id": "AE-03-04",
+          "id": "the-chronicle-of-the-five-guardians",
           "title": "The Chronicle of the Five Guardians",
           "context": "Historical exploration · Hall of Chronicles · Once · Optional",
-          "trigger": "the party studies the Hall of Chronicles mosaic.",
+          "trigger": "The party studies the Hall of Chronicles mosaic.",
           "readAloud": "Five ancient figures stand around a celestial settlement. Their names have faded, but their emblems still show beneath centuries of frost."
         },
         {
-          "id": "AE-03-05",
+          "id": "the-convergence-of-five-currents",
           "title": "The Convergence of Five Currents",
           "context": "Elemental research puzzle · Arcane Athenaeum · Once · Optional",
-          "trigger": "the heroes study the Arcane Athenaeum's convergence apparatus.",
+          "trigger": "The heroes study the Arcane Athenaeum's convergence apparatus.",
           "readAloud": "Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly."
         },
         {
-          "id": "AE-03-06",
+          "id": "the-five-keepers-of-the-natural-order",
           "title": "The Five Keepers of the Natural Order",
           "context": "Bestiary research · Bestiary Chambers · Once · Optional",
-          "trigger": "the heroes examine the Bestiary Chambers' classification table and guardian exhibits.",
+          "trigger": "The heroes examine the Bestiary Chambers' classification table and guardian exhibits.",
           "readAloud": "Illustrations of creatures from the five elemental realms surround a celestial classification table. Each display keeps clues to how its magic may be understood and opposed."
         },
         {
-          "id": "AE-03-07",
+          "id": "the-testament-of-the-five-virtues",
           "title": "The Testament of the Five Virtues",
           "context": "Virtue and relic research · Hall of Sacred Relics · Once · Optional",
-          "trigger": "the party examines the Hall of Sacred Relics' lectern and five exhibits.",
+          "trigger": "The party examines the Hall of Sacred Relics' lectern and five exhibits.",
           "readAloud": "Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic."
         },
         {
-          "id": "AE-03-08",
+          "id": "the-scholars-refuge",
           "title": "The Scholar's Refuge",
           "context": "NPC help, recovery and supplies · Eldrivar's Study · Repeatable",
-          "trigger": "the party reaches Eldrivar's Study by an accessible route.",
+          "trigger": "The party reaches Eldrivar's Study by an accessible route.",
           "readAloud": "Golden lanterns light neatly kept journals, translations and celestial diagrams. A gentle fire warms the room. Here, at last, the whispers of the Archives fall silent."
         },
         {
-          "id": "AE-03-09",
+          "id": "the-library-of-whispers",
           "title": "The Library of Whispers",
           "context": "Supernatural disturbance · Accessible collections · Conditional",
-          "trigger": "a hero disturbs an actively enchanted manuscript before its ward is safely released.",
+          "trigger": "A hero disturbs an actively enchanted manuscript before its ward is safely released.",
           "readAloud": "The inscriptions shift as the book is disturbed. A faint whisper rises from its pages, and the celestial light around you changes."
         },
         {
-          "id": "AE-03-10",
+          "id": "the-guardians-of-forgotten-knowledge",
           "title": "The Guardians of Forgotten Knowledge",
           "context": "Regular encounters · Entrance Courtyard, Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics, Restricted Archives · Conditional",
-          "trigger": "the heroes meet a guarded room's established hostility conditions."
+          "trigger": "The heroes meet a guarded room's established hostility conditions."
         },
         {
-          "id": "AE-03-11",
+          "id": "the-search-for-ancient-knowledge",
           "title": "The Search for Ancient Knowledge",
           "context": "Exploration and manuscript discovery · Library-wide · Repeatable",
-          "trigger": "a hero searches an accessible collection, catalog or supporting source.",
+          "trigger": "A hero searches an accessible collection, catalog or supporting source.",
           "readAloud": "Rows of manuscripts, catalog references and annotated shelf marks offer fragments of what the Archives preserve."
         },
         {
-          "id": "AE-03-12",
+          "id": "beyond-the-forbidden-seal",
           "title": "Beyond the Forbidden Seal",
           "context": "Restricted exploration · Restricted Archives · Conditional · Optional",
-          "trigger": "the heroes find the Restricted Archives and study its entrance.",
+          "trigger": "The heroes find the Restricted Archives and study its entrance.",
           "readAloud": "Ancient protective inscriptions surround a sealed doorway. Beyond it lie records of magic once thought too dangerous to leave unguarded."
         },
         {
-          "id": "AE-03-13",
+          "id": "the-seal-of-elemental-harmony",
           "title": "The Seal of Elemental Harmony",
           "context": "Guardian approach · Celestial Vault · Once · Required",
-          "trigger": "the heroes reach the Celestial Vault entrance.",
+          "trigger": "The heroes reach the Celestial Vault entrance.",
           "readAloud": "Five ancient symbols surround the sealed entrance. Above them a celestial inscription remains untouched by the corruption: \"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters.\""
         },
         {
-          "id": "AE-03-14",
+          "id": "astravex-the-hope-eater",
           "title": "Astravex, the Hope Eater",
           "context": "Guardian encounter and relic recovery · Celestial Vault · Once · Required",
-          "trigger": "the heroes enter and meet Astravex's established initiative conditions.",
+          "trigger": "The heroes enter and meet Astravex's established initiative conditions.",
           "readAloud": "Five corrupted celestial flames surround a towering figure in ancient armor. Violet light spills from its fractured star emblem. Beyond it, a sacred pedestal holds the last surviving light of Hope."
         },
         {
-          "id": "AE-03-15",
+          "id": "restore-the-celestial-current",
           "title": "Restore the Celestial Current",
           "context": "Foundation restoration · Celestial Leystone · Chapters III–VIII · Conditional · Optional",
-          "trigger": "the heroes find the Celestial Leystone's control assembly beneath the Archives.",
+          "trigger": "The heroes find the Celestial Leystone's control assembly beneath the Archives.",
           "readAloud": "Violet energy moves unevenly through ancient celestial inscriptions. Beneath the corruption, a golden star pattern is still partly visible."
         },
         {
-          "id": "AE-03-16",
+          "id": "the-light-endures",
           "title": "The Light Endures",
           "context": "District aftermath · Chapters III–VIII · State transition",
-          "trigger": "the Star of Hope is recovered after Astravex is resolved.",
+          "trigger": "The Star of Hope is recovered after Astravex is resolved.",
           "readAloud": "The oppressive violet light draws back from the Celestial Vault, and the ancient inscriptions regain some of their old brilliance. For the first time, the silence of the Archives feels less like despair and more like remembrance."
         }
       ]
