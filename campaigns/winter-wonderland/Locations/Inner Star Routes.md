@@ -57,4 +57,4 @@ The Sanctum of the First Star stands at the center of the pentacle. Around it th
 - One roll on entering each segment, and one when the party enters the central region, once per trip; the result stands on a backtrack or a boundary crossing. Later trips: [[Corrupted Elf Encounters#When to roll]].
 - A star road crosses other roads; crossings are good places for guarding groups.
 - Convergence elves are met only in the central region, where the "dominant element" d6 applies.
-- Route map status: art made for all five and for the central region; each star road map shows one real crossing with a star-marked footpath as its access point to the center; Map Builder setup and boundary configuration still to do ([[Map index]]).
+- Route map status: art made for all five and for the central region; each star road map shows one real crossing with another star road and a star-marked footpath as its access point to the center; map setup and boundary configuration made 2026-12-16 ([[Map index]]; the rulings are in each map's room note).

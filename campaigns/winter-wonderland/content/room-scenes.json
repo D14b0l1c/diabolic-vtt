@@ -54,6 +54,320 @@
           0.84375
         ]
       }
+    },
+    "19 Outer Route - Archives to Hall of Silent Bells": {
+      "player": "A quiet, lantern-lit road leaves the Library gate and bends toward the bell towers, where the wind picks up. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the ring road between the Archives and the Hall of Silent Bells around its elemental boundary. Heroes coming from the Archives arrive at the left edge on the road, rows 11-14; coming from the Hall of Silent Bells they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Spirit form to its left and Air form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (20,10) and (21,11); on the move (14,10) and (12,11); in ambush (18,4) and (27,18)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Spirit: no check; Air: a DC 12 check under Room-specific checks. Light: dim everywhere; 3 lit lanterns or lamps (bright 20 ft., dim 20 more). Deep snow lies everywhere off the road and is difficult terrain. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: The Flickering Road Runes, at the Archives side of the road, by the boundary approach (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Hall of Silent Bells), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "20 Outer Route - Hall of Silent Bells to House of the Hearth": {
+      "player": "Frozen wind-chimes line the road away from the bells; ahead the snow turns to slush and the ground glows in scorched patches. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the ring road between the Hall of Silent Bells and the House of the Hearth around its elemental boundary. Heroes coming from the Hall of Silent Bells arrive at the left edge on the road, rows 11-14; coming from the House of the Hearth they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Air form to its left and Fire form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (20,10) and (21,11); on the move (14,10) and (12,11); in ambush (16,3) and (25,22)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Air: a DC 12 check under Room-specific checks; Fire: no check. Light: dim everywhere; no lit lantern and 1 ember pit (bright 10 ft., dim 10 more). Off the road, deep snow (columns 1-18) and slush (columns 19-30) are difficult terrain; the bare warm earth from column 31 on is normal ground. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: The Silent Decorations, at the frozen wind-chimes on the bell side (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "21 Outer Route - House of the Hearth to Grand Workshop": {
+      "player": "Ember-scorched stones lead away from the Hearth onto hard, cold ground scattered with gilded scraps and stray tools. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the ring road between the House of the Hearth and the Grand Workshop around its elemental boundary. Heroes coming from the House of the Hearth arrive at the left edge on the road, rows 11-14; coming from the Grand Workshop they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Fire form to its left and Earth form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (20,10) and (21,11); on the move (14,10) and (12,11); in ambush (16,17) and (24,3)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Fire: no check; Earth: a DC 12 check under Room-specific checks. Light: dim everywhere; 1 lit lantern or lamp (bright 20 ft., dim 20 more) and 1 ember pit (bright 10 ft., dim 10 more). No difficult terrain: the bare scorched earth and the hard, cold ground are normal ground. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: The Stranded Courier, at the handcart on the Hearth side (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "22 Outer Route - Grand Workshop to Starlit Reindeer Barn": {
+      "player": "Cart tracks and chain-marked ground give way to open winter fields under clear stars, with ice rimming every puddle. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the ring road between the Grand Workshop and the Starlit Reindeer Barn around its elemental boundary. Heroes coming from the Grand Workshop arrive at the left edge on the road, rows 11-14; coming from the Starlit Reindeer Barn they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Earth form to its left and Water form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (20,10) and (21,11); on the move (14,10) and (12,11); in ambush (14,4) and (27,21)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Earth: a DC 12 check under Room-specific checks; Water: a DC 12 check under Room-specific checks. Light: dim everywhere; 2 lit lanterns or lamps (bright 20 ft., dim 20 more). The hard ground on the Workshop side is normal. From column 19 on, the deep snow off the road, the snow-covered ruts of the road itself and the frozen ponds are difficult terrain. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Ways off the map: the two road ends, column 1 (to the Grand Workshop) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "23 Outer Route - Starlit Reindeer Barn to Archives": {
+      "player": "Frost-hardened snow rises toward the Library; the barn lamps fall behind and pale violet lanterns show the way. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the ring road between the Starlit Reindeer Barn and the Archives around its elemental boundary. Heroes coming from the Starlit Reindeer Barn arrive at the left edge on the road, rows 11-14; coming from the Archives they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Water form to its left and Spirit form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (20,10) and (21,11); on the move (14,10) and (12,11); in ambush (17,5) and (30,4)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Water: a DC 12 check under Room-specific checks; Spirit: no check. Light: dim everywhere; 5 lit lanterns or lamps (bright 20 ft., dim 20 more). Deep snow lies everywhere off the road and is difficult terrain, and so are the snow-covered ruts of the road on columns 1-17 and the two frozen ponds; the cleared cobbles from column 18 on are normal ground. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: A Light in the Snow, at the lit lamps on the barn side (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the Starlit Reindeer Barn) and column 36 (to the Archives), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "24 Inner Star Route - Archives to House of the Hearth": {
+      "player": "A straight, pale-lit road runs from the Library gate toward the glow of the Hearth, and another road of the star cuts across it. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the star road between the Archives and the House of the Hearth around its elemental boundary. Heroes coming from the Archives arrive at the left edge on the road, rows 11-14; coming from the House of the Hearth they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Spirit form to its left and Fire form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (27,12) and (29,13); on the move (14,12) and (12,13); in ambush (17,4) and (22,20)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Spirit: no check; Fire: no check. Light: dim everywhere; 3 lit lanterns or lamps (bright 20 ft., dim 20 more) and 1 ember pit (bright 10 ft., dim 10 more). Deep snow off the road on columns 1-16 is difficult terrain; the bare warm earth beyond it is normal ground. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: Echoes Along the Inner Star, at the crossing of the two star roads (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the Archives) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its east mouth (east edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "25 Inner Star Route - Archives to Grand Workshop": {
+      "player": "Past the Library's outer gardens the road runs straight and hard toward the Workshop, with wheel ruts in the frost and gilded scraps blown across it. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the star road between the Archives and the Grand Workshop around its elemental boundary. Heroes coming from the Archives arrive at the left edge on the road, rows 11-14; coming from the Grand Workshop they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Spirit form to its left and Earth form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (8,12) and (10,13); on the move (14,12) and (12,13); in ambush (16,19) and (25,21)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Spirit: no check; Earth: a DC 12 check under Room-specific checks. Light: dim everywhere; 4 lit lanterns or lamps (bright 20 ft., dim 20 more). Deep snow off the road on columns 1-19 is difficult terrain; the hard, frosted ground beyond it is normal ground. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: Echoes Along the Inner Star, at the crossing of the two star roads (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 7-10; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "26 Inner Star Route - Hall of Silent Bells to Grand Workshop": {
+      "player": "A long, windswept road crosses the village from the bell towers to the Workshop, and another road of the star cuts across it. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the star road between the Hall of Silent Bells and the Grand Workshop around its elemental boundary. Heroes coming from the Hall of Silent Bells arrive at the left edge on the road, rows 11-14; coming from the Grand Workshop they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Air form to its left and Earth form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (27,12) and (29,13); on the move (14,12) and (12,13); in ambush (15,3) and (31,6)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Air: a DC 12 check under Room-specific checks; Earth: a DC 12 check under Room-specific checks. Light: dim everywhere; 1 lit lantern or lamp (bright 20 ft., dim 20 more). Deep snow off the road on columns 1-18 is difficult terrain; the hard ground beyond it is normal ground. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: Echoes Along the Inner Star, at the crossing of the two star roads (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its south mouth (south edge, columns 13-16); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the House of the Hearth to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn": {
+      "player": "A straight road runs from the bells to the barn fields, drifted high and glittering, and another road of the star cuts across it. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the star road between the Hall of Silent Bells and the Starlit Reindeer Barn around its elemental boundary. Heroes coming from the Hall of Silent Bells arrive at the left edge on the road, rows 11-14; coming from the Starlit Reindeer Barn they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Air form to its left and Water form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (8,12) and (10,13); on the move (14,12) and (12,13); in ambush (3,4) and (32,6)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Air: a DC 12 check under Room-specific checks; Water: a DC 12 check under Room-specific checks. Light: dim everywhere; 1 lit lantern or lamp (bright 20 ft., dim 20 more). Deep snow lies everywhere off the roads and is difficult terrain, with the two snow drifts and the three frozen ponds. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: Echoes Along the Inner Star, at the crossing of the two star roads (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 19-22; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to House of the Hearth road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn": {
+      "player": "From the warmth of the Hearth to the open winter grounds of the barn, steam and slush give way to clean, hard ice, and another road of the star cuts across the way. Tell the DM how you travel and what you watch for.",
+      "dm": "The stretch of the star road between the House of the Hearth and the Starlit Reindeer Barn around its elemental boundary. Heroes coming from the House of the Hearth arrive at the left edge on the road, rows 11-14; coming from the Starlit Reindeer Barn they arrive at the right edge, rows 11-14 (move them there by hand). The road's read-aloud is pinned for the players at the left end. When the party first enters, roll the road d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many (one elf on 1-2 and two on 3-4 while the highest-level hero is level 1 or 2) and the d6 for what they are doing. Keep the result on a backtrack; never roll over a cleared road or a surviving group. The boundary runs between columns 20 and 21 and is never shown: an elf is in Fire form to its left and Water form to its right, and its token changes by itself when it ends a move across the line. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares listed in the DM's pinned note at the foot of the boundary line (guarding (27,12) and (29,13); on the move (14,12) and (12,13); in ambush (14,21) and (21,21)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Countermeasures: Fire: no check; Water: a DC 12 check under Room-specific checks. Light: dim everywhere; 1 lit lantern or lamp (bright 20 ft., dim 20 more) and 1 ember pit (bright 10 ft., dim 10 more). The bare warm earth on columns 1-19 is normal ground. From column 20 on, the deep snow off the roads and the three frozen ponds are difficult terrain. Trees and boulders block movement and sight; crates, carts, log piles, bells and the like block movement only and give half cover; low walls, fences and benches give half cover and block nothing. No hazards. Optional event: Echoes Along the Inner Star, at the crossing of the two star roads (DM's pinned note; check under Room-specific checks). Ways off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its west mouth (west edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map. Record the road's roll, the event if played, and any group left alive with its squares, hit points, forms and spent powers.",
+      "arrival": {
+        "x": [
+          0.01389,
+          0.04167
+        ],
+        "y": [
+          0.4375,
+          0.5625
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Road d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Road d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Road d6 behavior",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "29 Central Convergence": {
+      "player": "Five paths meet on a broad stone plaza around the Sanctum of the First Star, under violet and amber lanterns. Tell the DM where you go and what you watch for.",
+      "dm": "The center of the village: the plaza around the Sanctum of the First Star, where the five star footpaths meet. The round building in the middle is the Sanctum seen from above: solid, nobody stands on its roof, and its only way in is the door at the head of the short south stair (columns 14-15, row 20). Heroes coming out of the Sanctum arrive at the foot of that stair; heroes coming by a star footpath arrive at its road mouth (move them there by hand): north edge columns 7-10 from the Archives to Grand Workshop road, north edge columns 19-22 from the Hall of Silent Bells to Starlit Reindeer Barn road, east edge rows 16-19 from the Archives to House of the Hearth road, south edge columns 13-16 from the Hall of Silent Bells to Grand Workshop road, west edge rows 16-19 from the House of the Hearth to Starlit Reindeer Barn road. The read-aloud, the five paths and the Sanctum's door are pinned for the players. When the party first enters the center on a trip, by a road mouth or out of the Sanctum, roll the d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many, the d6 for what they are doing and one d6 for the group's dominant element. Not again on the same trip; never over a cleared center or a surviving group. The whole map is one region, never shown: every elf here is in Convergence form. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares in the DM's pinned note at the south edge (guarding (11,21) and (18,21); on the move (7,17) and (22,17); in ambush (4,25) and (24,25)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Use the shared dominant element as each new elf's first influence, not the first-influence line the tabletop logs for each token. Elves fight anywhere outside but never enter the Sanctum; heroes may leave by the door or any road mouth at any time by legal movement, and the survivors keep their state. Countermeasures are on the DM's pinned note at the east edge; three have a DC 12 check under Room-specific checks. Light: dim everywhere; five lit lanterns (bright 20 ft., dim 20 more); the gold star gives no light. The plaza, the stair and the road mouths are normal ground; the deep snow between them is difficult terrain. The Sanctum and the five tree clumps block movement and sight; the two curved benches give half cover and block nothing; the star marker stones block nothing. No hazards. Record the center's roll, the dominant element, and any group left alive with its squares, hit points and spent powers.",
+      "arrival": {
+        "x": [
+          0.48214,
+          0.51786,
+          0.44643,
+          0.55357
+        ],
+        "y": [
+          0.73214,
+          0.76786
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Center d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Center d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Center d6 behavior",
+          "dice": "1d6"
+        },
+        {
+          "label": "Center d6 dominant element",
+          "dice": "1d6"
+        }
+      ]
     }
   }
 }

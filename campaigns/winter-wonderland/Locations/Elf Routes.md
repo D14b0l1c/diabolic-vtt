@@ -45,7 +45,7 @@ The roads add no new check. The checks that matter are the countermeasures of th
 
 ## Maps still to make
 
-Art made 2026-12-15, setup still to do: eleven route maps in all (five outer, five inner star, and one for the central region), plus the elemental boundary setup for each route. Access routes to the center are shown as markers on the route maps, with no extra access maps (confirmed in the design review (2026-12-15)). Full list with status: [[Map index]].
+Art made 2026-12-15; map setup and elemental boundary configuration made 2026-12-16: eleven route maps in all (five outer, five inner star, and one for the central region). Access routes to the center are shown as markers on the route maps, with no extra access maps (confirmed in the design review (2026-12-15)). Full list with status: [[Map index]].
 
 Order of making (confirmed in the design review (2026-12-15)): the eleven route maps are appended after the original approved map queue ([[VTT Map Standard]] section 5), in this order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated.
 
