@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+  "vision": {
+    "ambient": "bright",
+    "walls": [],
+    "doors": [],
+    "windows": [],
+    "lights": []
+  },
+  "doorIds": [],
+  "lightIds": [],
+  "regions": [
+    {
+      "name": "Central Convergence",
+      "tag": "convergence",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+    }
+  ]
+}
