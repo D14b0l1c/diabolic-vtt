@@ -20,9 +20,9 @@ Each table below has one row per event: its area, its name, its source note, whe
 | House of the Hearth | 16 | 16 | 7 | 26 | 3 | 16 |
 | Grand Workshop | 16 | 16 | 9 | 33 | 4 | 16 |
 | Starlit Reindeer Barn | 16 | 16 | 7 | 27 | 3 | 16 |
-| Crown of Eternal Frost | 12 | 0 | 0 | 0 | 0 | 0 |
+| Crown of Eternal Frost | 12 | 12 | 9 | 17 | 9 | 10 |
 | Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 106 | 50 | 159 | 17 | 99 |
+| Total | 128 | 118 | 59 | 176 | 26 | 109 |
 
 ## Sanctum of the First Star
 
@@ -179,7 +179,25 @@ Source note: [[Starlit Reindeer Barn - Area Events]].
 | Starlit Reindeer Barn | Restore the Waters of Compassion | [[Starlit Reindeer Barn - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
 | Starlit Reindeer Barn | No Creature Faces Winter Alone | [[Starlit Reindeer Barn - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment, reindeer and leystone kept separately. When it may fire, or fire again, is judged by the DM |
 
+## Crown of Eternal Frost
+
+Source note: [[Crown of Eternal Frost - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| Crown of Eternal Frost | Beneath the Sacred Star | [[Crown of Eternal Frost - Area Events]] | Yes | The passage opens only after the five-relic resonance; the DM moves the party with the map list |
+| Crown of Eternal Frost | The Gates of the First Winter | [[Crown of Eternal Frost - Area Events]] | Yes | The ward's released state; the DM opens the gates; the courtyard fight is optional. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list). Time spent is counted by the DM |
+| Crown of Eternal Frost | Architecture Before Christmas | [[Crown of Eternal Frost - Area Events]] | Yes | One 30-minute research block per attempt, counted by the DM. Its checks are asked with a typed check request (they are not in a room's check list). Time spent is counted by the DM |
+| Crown of Eternal Frost | The Chamber of Ancient Spirit | [[Crown of Eternal Frost - Area Events]] | Yes | The ward's state (unresolved, Prepared, resolved); the fight is optional and placed by the DM. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Crown of Eternal Frost | The Chamber of Primordial Air | [[Crown of Eternal Frost - Area Events]] | Yes | The ward's state; the fight is optional and placed by the DM; fixed anchors are not marked on the map. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Crown of Eternal Frost | The Chamber of the Primordial Flame | [[Crown of Eternal Frost - Area Events]] | Yes | The ward's state; the fight is optional and placed by the DM; each Elemental needs a reachable pressure control. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Crown of Eternal Frost | The Chamber of Ancient Foundations | [[Crown of Eternal Frost - Area Events]] | Yes | The ward's state; the fight is optional and placed by the DM; a confiscated item and its return. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Crown of Eternal Frost | The Chamber of Preserved Waters | [[Crown of Eternal Frost - Area Events]] | Yes | The ward's state; the fight is optional and placed by the DM (an Ice Revenant instead only if assigned at map time). Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Crown of Eternal Frost | The Forbidden Research Vault | [[Crown of Eternal Frost - Area Events]] | Yes | The vault's open state and which extracts were read; an extract is not the manuscript. Its checks are asked with a typed check request (they are not in a room's check list). Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Crown of Eternal Frost | Audience with the Mother of Winter | [[Crown of Eternal Frost - Area Events]] | Yes | Her read-aloud passages and question-and-answer table are in her stat block note; what was revealed. The read-aloud is in the linked note, not in this file. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Crown of Eternal Frost | Severance of the Primordial Ward Network | [[Crown of Eternal Frost - Area Events]] | Yes | The four wards' states, the two final operations, her hit point loss per objective, phases, signature uses, barriers, whiteouts, transposition markers and legendary resources; her scaled numbers are in the text. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. Its checks are asked with a typed check request (they are not in a room's check list) |
+| Crown of Eternal Frost | The Ashes of the First Winter | [[Crown of Eternal Frost - Area Events]] | Yes | Her defeat read-aloud and final words are in her stat block note; custody of the ashes and the relic ledger. The read-aloud is in the linked note, not in this file. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+
 ## Still to add
 
-- Crown of Eternal Frost: 12 events, not in the runtime data yet
 - Final Encounter and Recovery: 10 events, not in the runtime data yet
