@@ -134,4 +134,4 @@ Confirmed in the design review (2026-12-15): Corrupted Elves drop no items, and 
 
 ## Not yet settled
 
-- A Challenge Rating and encounter difficulty for each group size and level ([[Corrupted Elf Scaling]]: the Challenge Rating could not be calculated without inventing numbers).
+- Encounter difficulty for each group size and level, and a check of each form's strongest three-round routine against the Challenge Rating planning estimates in [[Corrupted Elf Scaling]] (design review (2026-12-16)).
