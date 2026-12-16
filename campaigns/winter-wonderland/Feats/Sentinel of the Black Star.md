@@ -1,5 +1,4 @@
 ---
-id: sentinel-of-the-black-star
 type: knowledge-feat
 visibility: player-discoverable
 status: established (owner-approved 2026-12-10)

@@ -1,7 +1,6 @@
 ---
-id: LIB-07
 type: location
-parent: archives-of-eternal-winter
+parent: Archives of Eternal Winter
 visibility: dm-only
 status: established (owner-approved 2026-12-10)
 threat: low

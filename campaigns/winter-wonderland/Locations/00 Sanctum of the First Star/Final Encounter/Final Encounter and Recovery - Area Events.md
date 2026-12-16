@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: area-events
-area: AE-09
+area: 9
 element: all-five
 ruleset: dnd-5e-2014
 status: established (owner-approved planning recommendation 2026-12-12)
@@ -31,27 +31,21 @@ All three endings lead to the same binding restoration, and containment may stil
 
 ### The Rite of Five Realms
 
-<!-- Event ID: AE-09-01 -->
-
 *Retrieval ritual · Chapter VI · Once · Required*
 **Trigger:** **Ashes of the First Winter** and **The Last Moment of Preparation** are done: Morvanna resolved, all five relics and her ashes present, and the party explicitly authorizes the Rite.
 **Read-aloud:** Eldrivar stands by the ancient inscriptions as the five relics light their ceremonial points. Golden light runs along the pentacle toward its center, and Morvanna's ashes begin to rise from the circle around it.
 **Play:** place the components on the village pentacle's orientation: Star of Hope at Spirit, Bell of Joy at Air, Lantern of Warmth at Fire, Gift of Generosity at Earth, Heart of Love at Water, the ashes in the outer circle, Nicholas's manifestation at the center. Eldrivar interprets and directs; the heroes place, prepare the ash circle and authorize. The relics give the power, the ashes the link to the original banishment, the Sanctum channels it. Ten minutes of ceremony after correct placement and authorization; no check: correct assembly guarantees retrieval, Eldrivar corrects misplacements, and missing components simply prevent activation with nothing spent. See [[The Rite of Five Realms]].
-**Reward:** Nicholas is retrieved through the inward gateway; his original banishment ends. **Record:** RITUAL_READY, RITE_ACTIVATED, placement, the ashes absorbed into the network. **Limits:** no spellcaster or mastery needed; no charges, slots, Hit Dice, gear or knowledge spent; ordinary durations and concentration keep running; components can be taken back before final activation; interrupting the invocation returns the Rite to Prepared; final activation leads to **The Awakening**; neither the curse nor the binding is removed.
+**Reward:** Nicholas is retrieved through the inward gateway; his original banishment ends. **Record:** the ritual is ready, the Rite is activated, placement, the ashes absorbed into the network. **Limits:** no spellcaster or mastery needed; no charges, slots, Hit Dice, gear or knowledge spent; ordinary durations and concentration keep running; components can be taken back before final activation; interrupting the invocation returns the Rite to Prepared; final activation leads to **The Awakening**; neither the curse nor the binding is removed.
 
 ### The Awakening
-
-<!-- Event ID: AE-09-02 -->
 
 *Narrative transformation · Chapter VI · Once · Required*
 **Trigger:** final activation of the Rite.
 **Read-aloud:** use [[The Awakening]] exactly as written: the relics rise in golden light and Eldrivar weeps with relief that Santa is coming home; the light turns crimson, the chamber shakes, frost spreads and the bells distort; a massive figure steps from the portal, the relics fly to him and change, chains wrap his arms and his eyes ignite; Eldrivar stumbles back, horrified at what they have done, and Santa raises his head to tell them they have all been very naughty.
 **Play:** the five relic objects transform: Star of Hope to Star of Despair (Spirit), Bell of Joy to Bell of Sorrow (Air), Lantern of Warmth to Lantern of Wrath (Fire), Gift of Generosity to Chains of Greed (Earth), Heart of Love to Heart of Hatred (Water); see [[Corrupted Weapons]] and [[The Five Corrupted Weapons]]. Each keeps its own identity and charge record; the heroes lose access to the relics but keep all earned knowledge. Nicholas stands at the center with all five weapons empowered, and the corrupted connections become visible. Confirm real hero and NPC positions, lock scaling and roll initiative.
-**Record:** SANTA_MANIFESTED, RELICS_CORRUPTED, FINAL_ENCOUNTER_ACTIVE. **Limits:** the Rite succeeded; no failed roll caused this; no damage, Chain Strike, signature, surprise round or extra hero action before initiative; no loss of manuscript stages, mastery, feats, proficiencies or ability increases; no moving heroes into set dangerous positions; no weapon handouts before this moment. **VTT:** transform the existing relic records rather than creating new items.
+**Record:** Santa has manifested, the relics are corrupted, the final encounter is active. **Limits:** the Rite succeeded; no failed roll caused this; no damage, Chain Strike, signature, surprise round or extra hero action before initiative; no loss of manuscript stages, mastery, feats, proficiencies or ability increases; no moving heroes into set dangerous positions; no weapon handouts before this moment. **VTT:** transform the existing relic records rather than creating new items.
 
 ### The Forsaken Claus
-
-<!-- Event ID: AE-09-03 -->
 
 *Final boss encounter · Chapter VII · Once · Required*
 **Trigger:** **The Awakening** ends and initiative begins.
@@ -64,8 +58,6 @@ All three endings lead to the same binding restoration, and containment may stil
 **Record:** scale, hit points, phase, weapon states, passives, signatures, legendary resources, NPC support, temporary effects, and at each point whether each hero has used their once-per-point manuscript advantage (owner-approved planning recommendation 2026-12-12). **Limits:** no reinforcements, autonomous weapon turns, spell list, lair actions, hero relic activations in the fight or summoning by Eldrivar.
 
 ### Restore the Five Virtues
-
-<!-- Event ID: AE-09-04 -->
 
 *Countermeasures and purification · Pentacle of Corruption · Conditional, repeatable*
 **Trigger:** heroes study a weapon connection, answer a signature or use a pentacle control in the fight.
@@ -121,14 +113,12 @@ Each purification cancels that weapon's pending and ongoing effects, removes its
 
 ### The Fate of Saint Nicholas
 
-<!-- Event ID: AE-09-05 -->
-
 *Encounter resolution · Chapter VII · Conditional · Required*
 **Trigger:** a valid lethal defeat, nonlethal defeat, environmental containment or fifth purification.
 **Play:** decide by the real encounter state; never force a preferred ending.
-**Route A, The Last Gift (kill):** ordinary lethal damage takes him to 0. He dies; hostility and temporary effects end, pending signatures cancel, gear returns; purified relics stay restored and unpurified weapons become Dormant-corrupted. *Read-aloud:* Nicholas falls beneath the ancient pentacle; the weapons stop and his chains go still; Eldrivar approaches slowly, saying they brought him home, then lowers his head and admits he had hoped that would be enough. Record SANTA_KILLED. The binding remains, and leftover relic resonance is handled in Chapter VIII. A valid ending, not a failure.
-**Route B, The Christmas Restored (cleanse):** all five points purified. He stops all hostile actions and enters suspended redemption; every hostile temporary effect ends. Then Reconnect the Sacred Virtues (action within 5 feet of the central control) and Sever the Forsaken Curse (action within 5 feet of the ash-circle release), either order, no check, one hero on separate turns or shared, no further hit point loss, after fighting has stopped. He returns to himself, the curse ends, all five relics stay restored and gear returns. *Read-aloud:* the relics light their true places; the chains loosen and their darkness pulls away; he falls to his knees, and when he looks up the unnatural light has left his eyes; he says Eldrivar's name, and the Head Elf steps forward to welcome his old friend home. Record SANTA_CLEANSED and both contributions. The binding remains.
-**Route C, The Winter Yet to Come (contain, maybe later banish):** a nonlethal defeat (an eligible melee attack takes him to 0 and the attacker chooses to knock him out) or environmental containment (hit points at or below the Phase III threshold, at least three points purified, every other weapon suppressed or purified, then one check-free action within 5 feet of the central control). A purification that takes him to 0 before the fifth leaves him held by the network rather than dead (record SANTA_CONTAINED, containment type held; purification may continue and the banishment route is open) (owner-approved planning recommendation 2026-12-12); if the fifth would take him to 0, he enters suspended redemption instead. He lives, contained: hostility ends, weapons go dormant, gear returns; he can't heal naturally, escape, use signatures or re-empower when suppressions expire. *Read-aloud:* the pentacle closes around him and his chains fall silent; Eldrivar watches the boundary steady and says they have stopped him, then, studying the remaining corruption, that they have not freed him. Record SANTA_CONTAINED. Containment isn't banishment: the party may still purify and redeem him, keep him contained while preparing outbound banishment, or reach another lawful ending.
+**Route A, The Last Gift (kill):** ordinary lethal damage takes him to 0. He dies; hostility and temporary effects end, pending signatures cancel, gear returns; purified relics stay restored and unpurified weapons become Dormant-corrupted. *Read-aloud:* Nicholas falls beneath the ancient pentacle; the weapons stop and his chains go still; Eldrivar approaches slowly, saying they brought him home, then lowers his head and admits he had hoped that would be enough. Record that Santa is killed. The binding remains, and leftover relic resonance is handled in Chapter VIII. A valid ending, not a failure.
+**Route B, The Christmas Restored (cleanse):** all five points purified. He stops all hostile actions and enters suspended redemption; every hostile temporary effect ends. Then Reconnect the Sacred Virtues (action within 5 feet of the central control) and Sever the Forsaken Curse (action within 5 feet of the ash-circle release), either order, no check, one hero on separate turns or shared, no further hit point loss, after fighting has stopped. He returns to himself, the curse ends, all five relics stay restored and gear returns. *Read-aloud:* the relics light their true places; the chains loosen and their darkness pulls away; he falls to his knees, and when he looks up the unnatural light has left his eyes; he says Eldrivar's name, and the Head Elf steps forward to welcome his old friend home. Record that Santa is cleansed and both contributions. The binding remains.
+**Route C, The Winter Yet to Come (contain, maybe later banish):** a nonlethal defeat (an eligible melee attack takes him to 0 and the attacker chooses to knock him out) or environmental containment (hit points at or below the Phase III threshold, at least three points purified, every other weapon suppressed or purified, then one check-free action within 5 feet of the central control). A purification that takes him to 0 before the fifth leaves him held by the network rather than dead (record "Santa is contained", containment type held; purification may continue and the banishment route is open) (owner-approved planning recommendation 2026-12-12); if the fifth would take him to 0, he enters suspended redemption instead. He lives, contained: hostility ends, weapons go dormant, gear returns; he can't heal naturally, escape, use signatures or re-empower when suppressions expire. *Read-aloud:* the pentacle closes around him and his chains fall silent; Eldrivar watches the boundary steady and says they have stopped him, then, studying the remaining corruption, that they have not freed him. Record that Santa is contained. Containment isn't banishment: the party may still purify and redeem him, keep him contained while preparing outbound banishment, or reach another lawful ending.
 
 | Event | Result |
 |---|---|
@@ -148,56 +138,46 @@ The following events cover the five-stage binding restoration. They begin only o
 
 ### The Connections Beneath the Star
 
-<!-- Event ID: AE-09-06 -->
-
 *Binding restoration, Stage I · Chapter VIII · Once · Required*
 **Trigger:** Nicholas is no longer fighting and the party turns to the binding.
 **Read-aloud:** The lines of the sacred star light beneath the chamber, each reaching toward one of Winter Wonderland's landmarks. Eldrivar studies the original inscriptions as they surface under the corrupted pattern, saying the circle was never made to imprison them; someone changed what it was meant to protect.
 **Play:** identify the five connections (Spirit, Archives of Eternal Winter; Air, Hall of Silent Bells; Fire, House of the Hearth; Earth, Grand Workshop; Water, Starlit Reindeer Barn), joined through the Sanctum's Inner Star and Outer Circle. DC 12 Intelligence (Arcana, Investigation or History), with manuscript benefits; on a failure Eldrivar explains, no further roll. This is when the whole truth of the binding comes out: Morvanna turned the protective network into a one-way prison.
-**Record:** CONNECTIONS_IDENTIFIED. **Limits:** no purification, stabilization, release or outward travel yet.
+**Record:** the connections are identified. **Limits:** no purification, stabilization, release or outward travel yet.
 
 ### Silence the Corrupted Resonance
-
-<!-- Event ID: AE-09-07 -->
 
 *Binding restoration, Stage II · Chapter VIII · Conditional · Required*
 **Trigger:** Stage I is complete.
 **Read-aloud:** The five connections answer the restored inscriptions. Where corruption remains, their light breaks into unstable crimson currents; the old network can't find its balance while those hostile links stay active.
 **Play:** neutralize each remaining corrupted connection by ending: after a kill, purify the Dormant-corrupted weapons by their pentacle procedure; after a cleanse, already done; after containment, purify the remaining weapons or isolate their corruption and recover the elemental power. Already purified or restored relics satisfy their connections. Each remaining connection uses the same DC 12 pentacle check as **Restore the Five Virtues**, with a guaranteed second attempt; no combat, damage, hit point loss, charges or permanent cost. Isolation may satisfy a connection without restoring the sacred form; record any sealed vessel's custody; recovered power never makes a second relic.
-**Record:** each connection, vessel custody, RESONANCE_NEUTRALIZED. **Limits:** suppression never counts; purified points aren't repeated; no boss or resurrection; this doesn't cleanse a contained Nicholas; the binding remains.
+**Record:** each connection, vessel custody, the resonance is neutralized. **Limits:** suppression never counts; purified points aren't repeated; no boss or resurrection; this doesn't cleanse a contained Nicholas; the binding remains.
 
 ### Rebalance the Five Forces
-
-<!-- Event ID: AE-09-08 -->
 
 *Binding restoration, Stage III · Chapter VIII · Once · Required*
 **Trigger:** all five connections are identified and neutralized.
 **Read-aloud:** The corrupted currents fall silent. Five streams of elemental light wait beneath the Sanctum to be returned to their old balance.
 **Play:** five ceremonial contributions, one minute each, no check, any hero, any order: steady the celestial resonance (Spirit), restore the harmonic frequency (Air), re-establish the protective warm current (Fire), restore the resource and structural foundation (Earth), restore the life-giving current (Water). During the restoration, each stabilized district leystone already satisfies its contribution, so 0 to 5 stabilized leystones leave 5 to 0 minutes of ceremony. See [[Leyline Restoration]].
-**Record:** five contributions, ELEMENTS_REBALANCED. **Limits:** Rebalanced and Stabilized stay separate; the ceremony doesn't physically stabilize a district leystone; no revisits, destruction, charges or sacrifice; even five stabilized leystones skip no other stage.
+**Record:** five contributions, the elements are rebalanced. **Limits:** Rebalanced and Stabilized stay separate; the ceremony doesn't physically stabilize a district leystone; no revisits, destruction, charges or sacrifice; even five stabilized leystones skip no other stage.
 
 ### Restore the Protective Circle
 
-<!-- Event ID: AE-09-09 -->
-
 *Binding restoration, Stages IV–V · Chapter VIII · Once · Required*
 **Trigger:** Stages I–III are complete.
-**Stage IV, Sever Morvanna's Enchantment.** *Read-aloud:* five streams of light meet beneath the Sanctum, and a separate pattern pulls away from the original inscriptions, its dark lines reaching for the village boundary; Eldrivar points at the central seal: that was never part of the sacred star. *Play:* the central severance control, DC 12 Intelligence (Arcana or Religion); a failure makes it Prepared and the second attempt is guaranteed; no cost. Record BINDING_ENCHANTMENT_SEVERED; the boundary holds until Stage V.
+**Stage IV, Sever Morvanna's Enchantment.** *Read-aloud:* five streams of light meet beneath the Sanctum, and a separate pattern pulls away from the original inscriptions, its dark lines reaching for the village boundary; Eldrivar points at the central seal: that was never part of the sacred star. *Play:* the central severance control, DC 12 Intelligence (Arcana or Religion); a failure makes it Prepared and the second attempt is guaranteed; no cost. Record that the binding enchantment is severed; the boundary holds until Stage V.
 **Stage V, Restore the Outer Circle.** In order, one minute each, check-free, one hero or several: Restore the Protective Pattern, then Release the Containment Boundary. *Read-aloud:* the five connections light together; beyond the Sanctum golden light runs along the village's old roads and the dark inscriptions peel from the Outer Circle; for the first time since the heroes arrived, the weight over Winter Wonderland lifts; Eldrivar watches the light settle into the stone, says the circle remembers what it was made to protect, and tells them they are no longer prisoners here.
-**Reward:** the original circle restored and the binding released for good. **Record:** PROTECTIVE_CIRCLE_RESTORED, VILLAGE_FREE; outward walking, teleportation, planar travel and summoning work normally; trigger **The Circle Remembers**. **Limits:** no confirmation roll, restored summoning reserves, physical stabilization, forced district cleanup or combat; a contained Nicholas stays contained until his fate is settled.
+**Reward:** the original circle restored and the binding released for good. **Record:** the protective circle is restored, the village is free; outward walking, teleportation, planar travel and summoning work normally; trigger **The Circle Remembers**. **Limits:** no confirmation roll, restored summoning reserves, physical stabilization, forced district cleanup or combat; a contained Nicholas stays contained until his fate is settled.
 
 ### The Future of Christmas
 
-<!-- Event ID: AE-09-10 -->
-
 *Final disposition, relic custody and return authorization · Chapter VIII · Conditional · Required*
-**Trigger:** VILLAGE_FREE is set.
+**Trigger:** the village is free.
 **Nicholas's fate:** after The Last Gift, honor his remains and finish the village's recovery decisions; after The Christmas Restored, Nicholas and Eldrivar reunite and the restored relics' custody is decided; after The Winter Yet to Come, finish redemption if chosen or perform the authorized outbound banishment. Containment alone doesn't complete the campaign.
-**Outbound banishment:** requires Nicholas validly contained, the binding removed, resonance neutralized, the five forces rebalanced, the ritual architecture restored, a suitable sanctuary realm identified and the heroes' authorization. The destination is a separate prepared sanctuary realm for magical isolation, never the forbidden realm that corrupted him; its identity and any later adventure stay open. Ten uninterrupted minutes, no check, no new ashes, relic destruction or Eldrivar reserves; it may be aborted before final activation. He goes, containment ends and the village stays free. *Read-aloud:* the restored pentacle lights once more, and this time its light holds steady; as the gateway forms around Nicholas, Eldrivar says they could not restore him today, then looks to the heroes: but they have not abandoned him. Record SANTA_BANISHED.
+**Outbound banishment:** requires Nicholas validly contained, the binding removed, resonance neutralized, the five forces rebalanced, the ritual architecture restored, a suitable sanctuary realm identified and the heroes' authorization. The destination is a separate prepared sanctuary realm for magical isolation, never the forbidden realm that corrupted him; its identity and any later adventure stay open. Ten uninterrupted minutes, no check, no new ashes, relic destruction or Eldrivar reserves; it may be aborted before final activation. He goes, containment ends and the village stays free. *Read-aloud:* the restored pentacle lights once more, and this time its light holds steady; as the gateway forms around Nicholas, Eldrivar says they could not restore him today, then looks to the heroes: but they have not abandoned him. Record that Santa is banished.
 **Relic custody** (recovery, mastery and final ownership stay separate): village custody (default; returned to rightful keepers or a safe repository), foundation-bound (given its village infrastructure role), sealed (leftover neutralized corruption isolated) or entrusted (exceptional, story-approved gift to a hero, only if its sacred form is fully restored, hostile resonance gone, the rightful keepers agree and its village foundation stays stable without it). No replacement relics; charges and cooldowns stay as they are.
 **Village recovery:** apply **A Wonderland Remembered** from the district records: guardian resolution, environmental restoration where completed, and any optional leystone stabilization. No ending requires revisiting all five districts.
-**Rite of Returning Stars authorization:** requires Nicholas's fate settled (killed, cleansed or banished, as defined in [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) (owner-approved planning recommendation 2026-12-12), the binding removed, the Sanctum restored, the forces rebalanced through Stage III, Nicholas banished first if that was chosen, valid destinations for each hero and each departing hero's consent. It runs on the restored Sanctum and network, not Eldrivar's exhausted reserves, and doesn't need five physically stabilized leystones. Record RETURN_RITUAL_AVAILABLE, then go to **Farewell to the First Keeper**, which runs the ten-minute preparation and each hero's choice to leave, stay or wait; don't duplicate it here.
-**Campaign rewards:** all three endings earn equal completion credit; heroes keep earned advancement, manuscripts, knowledge, mastery feats, ability increases, proficiencies and ordinary gear; the narrative title Keeper of the Five Virtues carries no mechanical benefit. **Record:** Nicholas's fate, relic custody, village recovery, each hero's departure choice, milestones, then CAMPAIGN_RESOLVED once every applicable requirement is met. **Limits:** no forced departure, unanimous vote, automatic relic ownership, repeat rewards or extra required adventure.
+**Rite of Returning Stars authorization:** requires Nicholas's fate settled (killed, cleansed or banished, as defined in [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) (owner-approved planning recommendation 2026-12-12), the binding removed, the Sanctum restored, the forces rebalanced through Stage III, Nicholas banished first if that was chosen, valid destinations for each hero and each departing hero's consent. It runs on the restored Sanctum and network, not Eldrivar's exhausted reserves, and doesn't need five physically stabilized leystones. Record that the return ritual is available, then go to **Farewell to the First Keeper**, which runs the ten-minute preparation and each hero's choice to leave, stay or wait; don't duplicate it here.
+**Campaign rewards:** all three endings earn equal completion credit; heroes keep earned advancement, manuscripts, knowledge, mastery feats, ability increases, proficiencies and ordinary gear; the narrative title Keeper of the Five Virtues carries no mechanical benefit. **Record:** Nicholas's fate, relic custody, village recovery, each hero's departure choice, milestones, then that the campaign is resolved once every applicable requirement is met. **Limits:** no forced departure, unanimous vote, automatic relic ownership, repeat rewards or extra required adventure.
 
 ## Final encounter arena (map inputs)
 

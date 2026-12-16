@@ -1,5 +1,4 @@
 ---
-id: anatomy-of-a-curse
 type: manuscript
 category: restricted
 visibility: player-discoverable

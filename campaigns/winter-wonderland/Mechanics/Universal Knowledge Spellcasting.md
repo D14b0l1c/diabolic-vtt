@@ -1,5 +1,4 @@
 ---
-id: universal-knowledge-spellcasting
 visibility: player-open
 status: established (owner-approved planning recommendation 2026-12-12)
 ruleset: dnd-5e-2014

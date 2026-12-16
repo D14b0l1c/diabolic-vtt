@@ -94,7 +94,7 @@ Players choose destinations, optional content, when to retreat, when to rest and
 
 **Running a scene.** 1 confirm its entry requirements; 2 read aloud or describe the visible scene; 3 point out obvious interactive features; 4 ask what the heroes do; 5 apply the established checks, actions or time costs; 6 resolve success, failure and recovery; 7 award eligible discoveries or progress; 8 update the records; 9 present the next choices. Don't roll for what players can plainly see. Read-aloud sets the scene; it never dictates the heroes' feelings or actions.
 
-**Ending a session.** Good stops: a secured location, a finished objective, a recovered relic, a major discovery or a resolved encounter. A combat may be suspended; keep initiative order, turn, round, HP, effects, concentration, resources, positions and pending actions exactly. Ending a session is not a rest or a reset. Checklist: positions; active chapter and event IDs; encounter state; relic custody and charges; manuscript progress and prepared abilities; foundation states and blessings; Eldrivar's trust and NPC conditions; in-game time and rest eligibility; milestones and rewards recorded once; next intended objective.
+**Ending a session.** Good stops: a secured location, a finished objective, a recovered relic, a major discovery or a resolved encounter. A combat may be suspended; keep initiative order, turn, round, HP, effects, concentration, resources, positions and pending actions exactly. Ending a session is not a rest or a reset. Checklist: positions; active chapter and events; encounter state; relic custody and charges; manuscript progress and prepared abilities; foundation states and blessings; Eldrivar's trust and NPC conditions; in-game time and rest eligibility; milestones and rewards recorded once; next intended objective.
 
 ### Recovery checkpoints
 
@@ -199,7 +199,7 @@ Copies of district manuscripts may be found in the district as well as catalogue
 - **Grand Workshop.** Production halls → malfunctioning machines and enchanted gifts → constructs hoarding materials → redistribute enchanted materials to restart the intended process (no permanent sacrifice of a hero's gear) → Gildrath in the central storeroom → Gift of Generosity.
 - **Starlit Reindeer Barn.** Frozen stable grounds → disrupted restorative enchantments and signs of Santa's bond with the reindeer → icy paths and frozen springs → rescue and restore endangered reindeer (success grants help in the guardian fight) → Crysalith → Heart of Love. The water creatures are adapted to the barn without renaming them.
 
-**NPC beats:** Eldrivar interprets inscriptions between districts. Guardians have discoverable former identities and duties ([[Campaign Lore - Canon Reference]]); their restoration and nonviolent routes are in each district's events note (AE-03 to AE-07).
+**NPC beats:** Eldrivar interprets inscriptions between districts. Guardians have discoverable former identities and duties ([[Campaign Lore - Canon Reference]]); their restoration and nonviolent routes are in each district's Area Events note.
 **To move on:** keep a shared relic ledger (0/5). A district counts as resolved when its relic is recovered; not every creature, book or puzzle is required.
 **Exit:** the party holds all five relics.
 

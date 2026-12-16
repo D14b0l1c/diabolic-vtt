@@ -1,5 +1,4 @@
 ---
-id: chronicles-of-the-first-winter
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable

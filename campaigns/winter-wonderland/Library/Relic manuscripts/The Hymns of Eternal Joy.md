@@ -1,5 +1,4 @@
 ---
-id: hymns-of-eternal-joy
 type: manuscript
 category: relic-manuscript
 visibility: player-discoverable

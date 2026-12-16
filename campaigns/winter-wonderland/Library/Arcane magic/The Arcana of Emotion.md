@@ -1,5 +1,4 @@
 ---
-id: arcana-of-emotion
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable

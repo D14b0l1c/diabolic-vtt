@@ -1,5 +1,4 @@
 ---
-id: library-discovery-roll
 type: mechanic
 visibility: dm-only
 status: established (owner-approved 2026-12-10; the owner's dice rule)

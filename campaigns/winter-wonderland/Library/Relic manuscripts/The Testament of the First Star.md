@@ -1,5 +1,4 @@
 ---
-id: testament-of-the-first-star
 type: manuscript
 category: relic-manuscript
 visibility: player-discoverable

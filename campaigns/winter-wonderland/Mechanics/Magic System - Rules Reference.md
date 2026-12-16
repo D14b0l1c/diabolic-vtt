@@ -1,5 +1,4 @@
 ---
-id: magic-system-rules-reference
 type: mechanic
 visibility: dm-only
 status: established (owner-approved planning recommendation 2026-12-12)

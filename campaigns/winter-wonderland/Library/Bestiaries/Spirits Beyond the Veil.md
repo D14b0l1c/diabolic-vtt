@@ -1,5 +1,4 @@
 ---
-id: spirits-beyond-the-veil
 type: manuscript
 category: bestiary
 visibility: player-discoverable

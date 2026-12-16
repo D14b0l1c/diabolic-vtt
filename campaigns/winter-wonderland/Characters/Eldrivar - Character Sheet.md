@@ -137,20 +137,20 @@ Recovery is tied to story milestones, not rest or time, and never makes him able
 
 | Stage | Trigger | HP cap | Hit Dice unlocked (total) | Slots by level (1st/2nd/3rd) | Also unlocked |
 |---|---|---|---|---|---|
-| R0 Exhausted | Heroes summoned (Chapter I) | 42 | 0 | 0/0/0 | Scholarship only |
-| R1 First Rekindling | First distinct relic presented | 62 | 0 | 1/0/0 | Light, Prestidigitation; may cast Alarm, Comprehend Languages, Detect Magic, Identify |
-| R2 Returning Strength | Three distinct relics presented | 82 | 4 | 2/1/0 | Mage Hand, Mending; self-only Arcane Ward max 10; Mage Armor, Shield, Arcane Lock, See Invisibility; [[Eldrivar Assistance and Trust#Solstice|Solstice]] can return |
-| R3 Sacred Convergence | All five relics united at the Sanctum | 102 | 8 | 3/2/1 | Ward max 20; Locate Object, Mirror Image, Tiny Hut, Protection from Energy (emergencies at the Sanctum or Study only) |
-| R4 Keeper's Resolve | Rite of Five Realms completed and Santa manifests | 122 | 10 | 3/2/1 (no new slots) | Ward max 30; restricted Keeper's Protection |
-| R5 Christmas Restored | Final threat resolved **and** the pentacle binding reversed | 142 | normal | 4/3/3/3/3/2/2/1/1 after his next long rest | Keeper's Exhaustion ends; all features return |
+| Exhausted | Heroes summoned (Chapter I) | 42 | 0 | 0/0/0 | Scholarship only |
+| First Rekindling | First distinct relic presented | 62 | 0 | 1/0/0 | Light, Prestidigitation; may cast Alarm, Comprehend Languages, Detect Magic, Identify |
+| Returning Strength | Three distinct relics presented | 82 | 4 | 2/1/0 | Mage Hand, Mending; self-only Arcane Ward max 10; Mage Armor, Shield, Arcane Lock, See Invisibility; [[Eldrivar Assistance and Trust#Solstice|Solstice]] can return |
+| Sacred Convergence | All five relics united at the Sanctum | 102 | 8 | 3/2/1 | Ward max 20; Locate Object, Mirror Image, Tiny Hut, Protection from Energy (emergencies at the Sanctum or Study only) |
+| Keeper's Resolve | Rite of Five Realms completed and Santa manifests | 122 | 10 | 3/2/1 (no new slots) | Ward max 30; restricted Keeper's Protection |
+| Christmas Restored | Final threat resolved **and** the pentacle binding reversed | 142 | normal | 4/3/3/3/3/2/2/1/1 after his next long rest | Keeper's Exhaustion ends; all features return |
 
-At each new stage: raise the HP cap, add the same amount (20) to current HP up to the new cap, add only the newly unlocked slots and Hit Dice, and keep spent resources spent. Example: if he spends his R1 slot, R2 adds one 1st and one 2nd slot, not a replacement for the spent one. Before R5, rests do not refill slots or Hit Dice; he can spend unlocked Hit Dice on short rests. At R5 Hit Dice recover by normal rest rules, not all at once.
+At each new stage: raise the HP cap, add the same amount (20) to current HP up to the new cap, add only the newly unlocked slots and Hit Dice, and keep spent resources spent. Example: if he spends his First Rekindling slot, Returning Strength adds one 1st and one 2nd slot, not a replacement for the spent one. Before Christmas Restored, rests do not refill slots or Hit Dice; he can spend unlocked Hit Dice on short rests. At Christmas Restored Hit Dice recover by normal rest rules, not all at once.
 
-**Morvanna's defeat gives no recovery.** He recognises the ashes as the ritual's last component but cannot sense the curse they carry. At R3 he reads the combined relic resonance (with [[Before the First Christmas]], [[The Architects of the Sacred Star]] and [[The Forgotten Kingdoms of Winter]]) to reveal the hidden route to the [[Crown of Eternal Frost]]; that grants no teleport and no escort past its defenses. The relics turning into corrupted weapons at R4 does not undo earned stages and does not let him draw on the weapons.
+**Morvanna's defeat gives no recovery.** He recognises the ashes as the ritual's last component but cannot sense the curse they carry. At Sacred Convergence he reads the combined relic resonance (with [[Before the First Christmas]], [[The Architects of the Sacred Star]] and [[The Forgotten Kingdoms of Winter]]) to reveal the hidden route to the [[Crown of Eternal Frost]]; that grants no teleport and no escort past its defenses. The relics turning into corrupted weapons at Keeper's Resolve does not undo earned stages and does not let him draw on the weapons.
 
-At R4 he keeps his established reaction: "No... What have we done?" The ritual worked as intended; the curse, not the instructions, is the unforeseen consequence.
+At Keeper's Resolve he keeps his established reaction: "No... What have we done?" The ritual worked as intended; the curse, not the instructions, is the unforeseen consequence.
 
-The ending's return gateway is powered by the restored ceremonial gateway at the Sanctum, not by Eldrivar, so the ending never depends on his survival or on his casting Gate. After R5 he remains a DM-run NPC.
+The ending's return gateway is powered by the restored ceremonial gateway at the Sanctum, not by Eldrivar, so the ending never depends on his survival or on his casting Gate. After Christmas Restored he remains a DM-run NPC.
 
 ## Quick reference (start of campaign)
 

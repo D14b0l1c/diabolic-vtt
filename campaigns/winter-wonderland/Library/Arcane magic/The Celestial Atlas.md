@@ -1,5 +1,4 @@
 ---
-id: celestial-atlas
 type: manuscript
 category: arcane-magic
 visibility: player-discoverable

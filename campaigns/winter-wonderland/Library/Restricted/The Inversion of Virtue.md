@@ -1,5 +1,4 @@
 ---
-id: inversion-of-virtue
 type: manuscript
 category: restricted
 visibility: player-discoverable

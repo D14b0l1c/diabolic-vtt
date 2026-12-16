@@ -1,5 +1,4 @@
 ---
-id: grimoire-of-the-black-star
 type: manuscript
 category: restricted
 visibility: player-discoverable

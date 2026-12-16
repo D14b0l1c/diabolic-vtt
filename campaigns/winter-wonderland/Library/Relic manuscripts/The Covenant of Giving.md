@@ -1,5 +1,4 @@
 ---
-id: covenant-of-giving
 type: manuscript
 category: relic-manuscript
 visibility: player-discoverable

@@ -1,7 +1,7 @@
 ---
 visibility: dm-only
 type: area-events
-area: AE-01
+area: 1
 status: established (owner-approved planning recommendation 2026-12-12)
 ---
 # Winter Wonderland Village - Area Events
@@ -10,19 +10,15 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ### A Wonderland Forgotten
 
-<!-- Event ID: AE-01-01 -->
-
 *Introduction · Chapter II · Once · Required*
 **Trigger:** the heroes first leave the Sanctum.
 **Read-aloud:** The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist.
 
 ![[First Sight of Winter Wonderland.png|500]]
 **Play:** observe the settlement and pick out the five destinations; no check. Reveal the five landmark names, their original purposes and the routes. Eldrivar may suggest the Archives; the party chooses.
-**Record:** VILLAGE_INTRODUCED. **Limits:** nothing about the corrupted weapons or Morvanna's plan.
+**Record:** the village is introduced. **Limits:** nothing about the corrupted weapons or Morvanna's plan.
 
 ### The Five Crossroads
-
-<!-- Event ID: AE-01-02 -->
 
 *Navigation · Chapters II–VIII · Repeatable*
 **Trigger:** the party reaches a junction or picks another destination.
@@ -32,21 +28,17 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ### Beyond the Circle
 
-<!-- Event ID: AE-01-03 -->
-
 *Boundary investigation · Chapters II–VIII · Conditional*
 **Trigger:** a hero tries to pass outward through the Outer Circle, deliberately studies it, or receives reliable information about the barrier from Eldrivar or another established source.
 **Read-aloud (at the boundary):** Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.
 
-**If explained instead:** describe the same one-way restriction without narrating a crossing the heroes have not attempted. Record BOUNDARY_DISCOVERED once they have reliable information; physical testing is optional.
+**If explained instead:** describe the same one-way restriction without narrating a crossing the heroes have not attempted. Record that the boundary is discovered once they have reliable information; physical testing is optional.
 
 ![[The Village Boundary.png|500]]
 **Play:** examine the barrier, try to pass, or tell Eldrivar; no check to discover the imprisonment. Inward passage works; outward passage does not. A failed crossing causes no damage, exhaustion or other penalty; spells follow [[Magic System - Rules Reference]].
-**Record:** BOUNDARY_DISCOVERED; the boundary stays until the Restoration of the Sacred Star releases it. **Limits:** teleporting inside the village still works; don't reveal Morvanna's part yet.
+**Record:** the boundary is discovered; the boundary stays until the Restoration of the Sacred Star releases it. **Limits:** teleporting inside the village still works; don't reveal Morvanna's part yet.
 
 ### The Silent Decorations
-
-<!-- Event ID: AE-01-04 -->
 
 *Environmental investigation · Chapters II–IV · Once · Optional*
 **Trigger:** the party examines abandoned decorations, work areas or gathering places.
@@ -56,8 +48,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ### The Flickering Road Runes
 
-<!-- Event ID: AE-01-05 -->
-
 *Magical infrastructure · Chapters II–VIII · Repeatable*
 **Trigger:** a hero examines a runic road marker.
 **Read-aloud:** Beneath the snow an engraved stone flickers with uneven elemental light; between the corrupted pulses, traces of its old golden glow remain.
@@ -65,8 +55,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 **Limits:** examining a marker never diagnoses or stabilizes the leystone. Marker appearance always matches the real leystone state.
 
 ### Echoes Along the Inner Star
-
-<!-- Event ID: AE-01-06 -->
 
 *Magical disturbance · Chapters II–IV · Once · Optional*
 **Trigger:** an early trip along an Inner Star road, ideally when the players first wonder at its geometry.
@@ -76,8 +64,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ### A Light in the Snow
 
-<!-- Event ID: AE-01-07 -->
-
 *Virtue demonstration · Chapters II–IV · Once · Optional*
 **Trigger:** the party finds a damaged communal lantern beside a road.
 **Read-aloud:** A small lantern lies half-buried in the snow, its frame bent, the last of its magic light straining against the dark.
@@ -85,8 +71,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 **Reward:** the lantern gives ordinary light again and stays in place; a chance to show Hope or Warmth for a manuscript or relic requirement that allows it. **Limits:** no free power, Inspiration, relic charge or mastery stage; *mending* fixes the physical break, not lost enchantment.
 
 ### The Stranded Courier
-
-<!-- Event ID: AE-01-08 -->
 
 *NPC help · Chapters II–IV · Once · Optional*
 **Trigger:** the DM places this on a road during an early expedition.
@@ -96,8 +80,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ### A Shadow at the Crossroads
 
-<!-- Event ID: AE-01-09 -->
-
 *Optional encounter · Chapters II–IV · Once*
 **Trigger:** the party investigates a lone spectral disturbance near the Archives approach while Astravex is unresolved.
 **Read-aloud:** A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you.
@@ -105,8 +87,6 @@ status: established (owner-approved planning recommendation 2026-12-12)
 **Reward:** ordinary encounter credit under the advancement rules; no guaranteed item or manuscript. **Guardian:** if Astravex is resolved before it starts, the disturbance fades without a fight; a fight already started keeps its state. **Limits:** never blocks the Archives or the main roads; no respawn. **VTT:** one optional combat trigger, one spawn point, a persistent encounter record.
 
 ### The Returning Golden Current
-
-<!-- Event ID: AE-01-10 -->
 
 *Leystone feedback · Chapters III–VIII · State transition*
 **Trigger:** any district leystone becomes Stabilized (up to five times, once each).
@@ -116,17 +96,13 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 ### The Circle Remembers
 
-<!-- Event ID: AE-01-11 -->
-
 *Village restoration · Chapter VIII · Once · State transition*
-**Trigger:** Stage V of the Restoration of the Sacred Star is complete (VILLAGE_FREE).
+**Trigger:** Stage V of the Restoration of the Sacred Star is complete (the village is free).
 **Read-aloud:** Light runs around the village's outer road. The frost-bound boundary shimmers one last time and dissolves into a gentle golden glow. Beyond the circle, the winter land lies open again.
 **Play:** no check. Walking, teleporting, planar travel and summoning outward all work normally. The binding stays released and the Outer Circle protects again.
 **Limits:** this shows the finished restoration; it never triggers it. Unstabilized leystones stay optional.
 
 ### A Wonderland Remembered
-
-<!-- Event ID: AE-01-12 -->
 
 *Epilogue · Chapter VIII · Conditional*
 **Trigger:** Santa's fate is settled (killed, cleansed or banished; see [[Final Chapters - DM Procedure]] › The Rite of Returning Stars) and the binding is released (owner-approved planning recommendation 2026-12-12).

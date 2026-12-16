@@ -1,7 +1,6 @@
 ---
-id: LIB-MASTER
 type: location
-parent: archives-of-eternal-winter
+parent: Archives of Eternal Winter
 visibility: dm-only
 status: established (owner-approved 2026-12-10)
 ---
@@ -31,24 +30,24 @@ Sectors: southern public (Courtyard, Reception); historical and arcane wings (Ch
 
 ## Corridors
 
-| ID | Corridor | Global X | Global Y | Size | Connects |
-|---|---|---|---|---|---|
-| COR-01 | Entrance Passage | 47–50 | 74–77 | 4 × 4 | Courtyard north door ↔ Reception south door; joins COR-07 |
-| COR-02A | Western Historical Passage | 16–39 | 63–66 | 24 × 4 | Reception west door, westward |
-| COR-02B | Historical Approach | 16–19 | 58–62 | 4 × 5 | North to the Chronicles south door |
-| COR-03 | Eastern Arcane Passage | 58–61 | 63–66 | 4 × 4 | Reception east door ↔ Athenaeum west door (the 15-ft. doors leave the fourth corridor square walled) |
-| COR-04 | Reception Northern Passage | 47–50 | 39–59 | 4 × 21 | Reception north door ↔ main corridor; start of the safe route |
-| COR-05 | Main Celestial Corridor | 16–143 | 35–38 | 128 × 4 | The principal east–west route; junctions below |
-| COR-06 | Chronicles Northern Connection | 16–19 | 39 | 4 × 1 | Chronicles north door ↔ main corridor |
-| COR-07 | Southern Arcane Return | 51–75 | 74–77 | 25 × 4 | Athenaeum south door ↔ COR-01 |
-| COR-08 | Bestiary Approach | 37–40 | 32–34 | 4 × 3 | Bestiary south door |
-| COR-09 | Sacred Relic Approach | 65–68 | 32–34 | 4 × 3 | Relic Hall south door (no relic or mastery needed) |
-| COR-10 | Keeper's Approach | 89–92 | 32–34 | 4 × 3 | Study door |
-| COR-11 | Restricted Approach | 112–115 | 32–34 | 4 × 3 | Restricted Archives warded door; the corridor itself is open, so the ward's inscriptions can be studied from outside |
-| COR-12 | Celestial Processional | 140–143 | 32–34 | 4 × 3 | Vault sealed door; open without solving the Seal |
-| COR-13A | Northern Scholarly Corridor | 37–68 | 4–7 | 32 × 4 | Secondary route between Bestiary and Relic Hall |
-| COR-13B | Bestiary Northern Connection | 37–40 | 8–11 | 4 × 4 | Bestiary north door |
-| COR-13C | Sacred Relic Northern Connection | 65–68 | 8–9 | 4 × 2 | Relic Hall north door |
+| Corridor | Global X | Global Y | Size | Connects |
+|---|---|---|---|---|
+| Entrance Passage | 47–50 | 74–77 | 4 × 4 | Courtyard north door ↔ Reception south door; joins the Southern Arcane Return |
+| Western Historical Passage | 16–39 | 63–66 | 24 × 4 | Reception west door, westward |
+| Historical Approach | 16–19 | 58–62 | 4 × 5 | North to the Chronicles south door |
+| Eastern Arcane Passage | 58–61 | 63–66 | 4 × 4 | Reception east door ↔ Athenaeum west door (the 15-ft. doors leave the fourth corridor square walled) |
+| Reception Northern Passage | 47–50 | 39–59 | 4 × 21 | Reception north door ↔ main corridor; start of the safe route |
+| Main Celestial Corridor | 16–143 | 35–38 | 128 × 4 | The principal east–west route; junctions below |
+| Chronicles Northern Connection | 16–19 | 39 | 4 × 1 | Chronicles north door ↔ main corridor |
+| Southern Arcane Return | 51–75 | 74–77 | 25 × 4 | Athenaeum south door ↔ the Entrance Passage |
+| Bestiary Approach | 37–40 | 32–34 | 4 × 3 | Bestiary south door |
+| Sacred Relic Approach | 65–68 | 32–34 | 4 × 3 | Relic Hall south door (no relic or mastery needed) |
+| Keeper's Approach | 89–92 | 32–34 | 4 × 3 | Study door |
+| Restricted Approach | 112–115 | 32–34 | 4 × 3 | Restricted Archives warded door; the corridor itself is open, so the ward's inscriptions can be studied from outside |
+| Celestial Processional | 140–143 | 32–34 | 4 × 3 | Vault sealed door; open without solving the Seal |
+| Northern Scholarly Corridor | 37–68 | 4–7 | 32 × 4 | Secondary route between Bestiary and Relic Hall |
+| Bestiary Northern Connection | 37–40 | 8–11 | 4 × 4 | Bestiary north door |
+| Sacred Relic Northern Connection | 65–68 | 8–9 | 4 × 2 | Relic Hall north door |
 
 Main corridor junctions (X): Chronicles 16–19, Bestiary 37–40, Reception 47–50, Relic Hall 65–68, Study 89–92, Restricted Archives 112–115, Vault 140–143. Corridors hold no assigned creatures or manuscripts and are not a tenth encounter area; decoration never narrows the 20-ft. passage. Walls are on the corridor boundaries, not extra squares.
 
@@ -56,25 +55,25 @@ Main corridor junctions (X): Chronicles 16–19, Bestiary 37–40, Reception 47�
 
 Coordinates are the door's squares inside the room; the corridor is just outside.
 
-| Door | Wall | Local | Global | Leads to | State |
-|---|---|---|---|---|---|
-| D01-S | Courtyard south | X7–10, Y14 | X47–50, Y91 | Village | Open; the only external exit (still inside the pentacle prison) |
-| D01-N | Courtyard north | X7–10, Y1 | X47–50, Y78 | COR-01 | Unlocked; the lantern puzzle and Hollow Spirits don't control it |
-| D02-S | Reception south | X8–11, Y14 | X47–50, Y73 | COR-01 | Unlocked |
-| D02-W | Reception west | X1, Y4–6 | X40, Y63–65 | COR-02A | Unlocked |
-| D02-E | Reception east | X18, Y4–6 | X57, Y63–65 | COR-03 | Unlocked |
-| D02-N | Reception north | X8–11, Y1 | X47–50, Y60 | COR-04 | Unlocked; the Directory puzzle doesn't control any door |
-| D03-S | Chronicles south | X9–12, Y18 | X16–19, Y57 | COR-02B | Unlocked |
-| D03-N | Chronicles north | X9–12, Y1 | X16–19, Y40 | COR-06 | Unlocked; the Sentinel can block movement but locks nothing |
-| D04-W | Athenaeum west | X1, Y8–10 | X62, Y63–65 | COR-03 | Unlocked |
-| D04-S | Athenaeum south | X11–14, Y18 | X72–75, Y73 | COR-07 | Unlocked; the Convergence puzzle controls its apparatus, not exits |
-| D05-S | Bestiary south | X10–13, Y20 | X37–40, Y31 | COR-08 | Unlocked |
-| D05-N | Bestiary north | X10–13, Y1 | X37–40, Y12 | COR-13B | Unlocked |
-| D06-S | Relic Hall south | X12–15, Y22 | X65–68, Y31 | COR-09 | Unlocked |
-| D06-N | Relic Hall north | X12–15, Y1 | X65–68, Y10 | COR-13C | Unlocked |
-| D07-S | Study south | X6–9, Y12 | X89–92, Y31 | COR-10 | Unlocked; can be barred from inside with an ordinary bar (mundane, not invulnerable) |
-| D08-S | Restricted Archives south | X11–14, Y20 | X112–115, Y31 | COR-11 | **Warded**: DC 15 Int (Arcana, Religion or Investigation), 10 minutes, or 30 minutes of Eldrivar's instruction; stays open once opened; never traps anyone inside |
-| D09-S | Vault south | X11–14, Y24 | X140–143, Y31 | COR-12 | **Sealed**: Seal of Elemental Harmony (Spirit → Air → Fire → Earth → Water); stays open once solved; exit always available during the Astravex fight |
+| Door | Local | Global | Leads to | State |
+|---|---|---|---|---|
+| Courtyard south | X7–10, Y14 | X47–50, Y91 | Village | Open; the only external exit (still inside the pentacle prison) |
+| Courtyard north | X7–10, Y1 | X47–50, Y78 | Entrance Passage | Unlocked; the lantern puzzle and Hollow Spirits don't control it |
+| Reception south | X8–11, Y14 | X47–50, Y73 | Entrance Passage | Unlocked |
+| Reception west | X1, Y4–6 | X40, Y63–65 | Western Historical Passage | Unlocked |
+| Reception east | X18, Y4–6 | X57, Y63–65 | Eastern Arcane Passage | Unlocked |
+| Reception north | X8–11, Y1 | X47–50, Y60 | Reception Northern Passage | Unlocked; the Directory puzzle doesn't control any door |
+| Chronicles south | X9–12, Y18 | X16–19, Y57 | Historical Approach | Unlocked |
+| Chronicles north | X9–12, Y1 | X16–19, Y40 | Chronicles Northern Connection | Unlocked; the Sentinel can block movement but locks nothing |
+| Athenaeum west | X1, Y8–10 | X62, Y63–65 | Eastern Arcane Passage | Unlocked |
+| Athenaeum south | X11–14, Y18 | X72–75, Y73 | Southern Arcane Return | Unlocked; the Convergence puzzle controls its apparatus, not exits |
+| Bestiary south | X10–13, Y20 | X37–40, Y31 | Bestiary Approach | Unlocked |
+| Bestiary north | X10–13, Y1 | X37–40, Y12 | Bestiary Northern Connection | Unlocked |
+| Relic Hall south | X12–15, Y22 | X65–68, Y31 | Sacred Relic Approach | Unlocked |
+| Relic Hall north | X12–15, Y1 | X65–68, Y10 | Sacred Relic Northern Connection | Unlocked |
+| Study south | X6–9, Y12 | X89–92, Y31 | Keeper's Approach | Unlocked; can be barred from inside with an ordinary bar (mundane, not invulnerable) |
+| Restricted Archives south | X11–14, Y20 | X112–115, Y31 | Restricted Approach | **Warded**: DC 15 Int (Arcana, Religion or Investigation), 10 minutes, or 30 minutes of Eldrivar's instruction; stays open once opened; never traps anyone inside |
+| Vault south | X11–14, Y24 | X140–143, Y31 | Celestial Processional | **Sealed**: Seal of Elemental Harmony (Spirit → Air → Fire → Earth → Water); stays open once solved; exit always available during the Astravex fight |
 
 17 doors: 14 public and unlocked, the Study (unlocked, barrable), one warded, one sealed. The five manuscript wards and the Star's pedestal enchantment are inside rooms, not doors. No room must be cleared before the main corridor can be used, and there are no hidden progression locks.
 
@@ -100,17 +99,17 @@ Anchors: Courtyard S (48,91), N (48,78); Reception S (48,73), W (40,64), E (57,6
 | Study | Vault | 305 ft. |
 | Chronicles N | Reception N | 295 ft. |
 
-From the Reception north door via COR-04 and COR-05: Bestiary 195 ft., Relic Hall 235 ft., Chronicles north door 295 ft., **Study 355 ft.**, **Restricted Archives 470 ft.**, **Vault 610 ft.** (add 105 ft. if starting at the Reception south door: around the catalog desk via (48,66), (52,66), (52,62), (48,62)).
+From the Reception north door via the Reception Northern Passage and the Main Celestial Corridor: Bestiary 195 ft., Relic Hall 235 ft., Chronicles north door 295 ft., **Study 355 ft.**, **Restricted Archives 470 ft.**, **Vault 610 ft.** (add 105 ft. if starting at the Reception south door: around the catalog desk via (48,66), (52,66), (52,62), (48,62)).
 
 **Village gate to Reception:** 110 ft. (85 ft. around the courtyard fountain via (48,86), (46,86), (46,82), (48,82), (48,78), plus the 25-ft. passage). From the village gate: Reception north door 215 ft., Bestiary 410 ft., Relic Hall 450 ft., Study 570 ft., Restricted Archives 685 ft., Vault 825 ft.
 
 Movement turns at speed 30 without Dashing: gate to Reception 4; Reception north to Study 12, to Restricted Archives 16, to Vault 21; Study to Restricted Archives 6, to Vault 11; Restricted Archives to Vault 7. Use exact distances for VTT movement, retreats and timed effects; narrate ordinary travel without initiative. No campaign clock is added.
 
-## Safe route SR-01
+## Safe route
 
-Reception → COR-04 → COR-05 → COR-10 → Study, 355 ft. from the Reception north door. No permanent enemies, puzzles, wards, manuscripts, relics or guardian defeats along it; it bypasses Chronicles, Athenaeum, Bestiary, Relic Hall, Restricted Archives and Vault, so the heroes can reach Eldrivar without clearing every room.
+Reception → Reception Northern Passage → Main Celestial Corridor → Keeper's Approach → Study, 355 ft. from the Reception north door. No permanent enemies, puzzles, wards, manuscripts, relics or guardian defeats along it; it bypasses Chronicles, Athenaeum, Bestiary, Relic Hall, Restricted Archives and Vault, so the heroes can reach Eldrivar without clearing every room.
 
-It counts as safe once the heroes have reached the Reception, explored COR-04 and the relevant part of COR-05, nothing hostile is pursuing them on it, and the Study is open. It stays safe under Library persistence (no respawns) unless a later story event changes it. Eldrivar can start using the Study once the gate–Reception–Study route is reasonably secure; he never needs an escort through hostile rooms and may travel between the Study and the Sanctum when the story suits. Solstice can come with him from R2 (see [[Eldrivar Assistance and Trust]]). Neither clears rooms. The route is not magically protected: pursued heroes can be chased into corridors. Astravex never leaves the Vault.
+It counts as safe once the heroes have reached the Reception, explored the Reception Northern Passage and the relevant part of the Main Celestial Corridor, nothing hostile is pursuing them on it, and the Study is open. It stays safe under Library persistence (no respawns) unless a later story event changes it. Eldrivar can start using the Study once the gate–Reception–Study route is reasonably secure; he never needs an escort through hostile rooms and may travel between the Study and the Sanctum when the story suits. Solstice can come with him from Returning Strength (see [[Eldrivar Assistance and Trust]]). Neither clears rooms. The route is not magically protected: pursued heroes can be chased into corridors. Astravex never leaves the Vault.
 
 ## Loops and exits
 
@@ -148,7 +147,7 @@ Rooms 3,504 squares (87,600 sq. ft.); corridors 1,060 squares (26,500 sq. ft.); 
 
 ## Consistency check
 
-All nine footprints kept with no rotation and no changed coordinates; no room–room or room–corridor overlaps; all 17 original doors connected (Chronicles' south door and the Reception's west door are reconciled by the L-shaped COR-02); 2 magical entrances preserved; 3 secondary loops; no change to relic locations, shelving or guardian mechanics; no new required fights. This is a coordinate review, not a rendered or path-tested map; check shelf-level paths when the battle map is built.
+All nine footprints kept with no rotation and no changed coordinates; no room–room or room–corridor overlaps; all 17 original doors connected (Chronicles' south door and the Reception's west door are reconciled by the L-shaped Western Historical Passage and Historical Approach); 2 magical entrances preserved; 3 secondary loops; no change to relic locations, shelving or guardian mechanics; no new required fights. This is a coordinate review, not a rendered or path-tested map; check shelf-level paths when the battle map is built.
 
 ## Map implementation
 

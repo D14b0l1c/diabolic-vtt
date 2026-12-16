@@ -2,7 +2,7 @@
 
 ![[Library concept.png|400]]
 
-> Location 01. Spirit · Hope · Despair. Established district (LR32); the 30-book inventory, research mechanics and interior layout are established ([[Library Catalog]], [[Library Master Floor Plan]]).
+> Location 01. Spirit · Hope · Despair. Established district; the 30-book inventory, research mechanics and interior layout are established ([[Library Catalog]], [[Library Master Floor Plan]]).
 
 The Archives of Eternal Winter
 Spirit · Hope · Despair

@@ -1,5 +1,4 @@
 ---
-id: forgotten-kingdoms-of-winter
 type: manuscript
 category: ancient-lore
 visibility: player-discoverable

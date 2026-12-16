@@ -63,7 +63,7 @@ After Morvanna, Eldrivar offers a safe place to rest, with no deadline. The part
 
 **Spells already running** keep their real durations and concentration; the Rite doesn't dispel them. Placing a relic removes access to that object; ongoing relic effects follow their own rules unless they need continued custody. Any exception goes to the audit.
 
-**Readiness ledger** (so the transformation never erases progress): participating heroes and their levels; current, maximum and temporary HP; spell slots; class resources; prepared knowledge abilities; manuscript stages; each relic's ID, bearer, charges, cooldowns and running effects; the ashes present; Eldrivar's trust and assistance state; Solstice's state.
+**Readiness ledger** (so the transformation never erases progress): participating heroes and their levels; current, maximum and temporary HP; spell slots; class resources; prepared knowledge abilities; manuscript stages; each relic's identity, bearer, charges, cooldowns and running effects; the ashes present; Eldrivar's trust and assistance state; Solstice's state.
 
 **Scaling** uses the formulas in [[The Forsaken Claus - Stat Block]] (55 + 12L / 65 + 14L / 75 + 16L), locked when Santa's initiative is rolled, not when the first relic is placed. Eldrivar, Solstice and summoned companions don't count; an unconscious hero who is still a real party member does. Party sizes outside 3–5 go to the audit.
 
@@ -134,7 +134,7 @@ Use the numbers from [[The Forsaken Claus - Stat Block]]. **Start state:** HP at
 
 **Four kinds of action stay separate:** ordinary combat (HP), a signature counter (ends one effect), a suppression (pauses one weapon), a purification (permanently restores one virtue). Countering Aura of Lost Hope doesn't purify Spirit; cancelling Black Hearth doesn't restore the Lantern.
 
-**Resolution priority:** lethal damage to 0 HP is the kill ending; an eligible nonlethal attack to 0 HP is containment; purification loss to 0 before the fifth point is containment with purification still possible (record SANTA_CONTAINED, containment type held; the banishment route is open) (owner-approved planning recommendation 2026-12-12); the fifth point suspends his hostility; both redemption actions are the cleanse ending; meeting the environmental containment conditions is containment. Record what actually happened; never relabel a deliberate kill as redemption.
+**Resolution priority:** lethal damage to 0 HP is the kill ending; an eligible nonlethal attack to 0 HP is containment; purification loss to 0 before the fifth point is containment with purification still possible (record "Santa is contained", containment type held; the banishment route is open) (owner-approved planning recommendation 2026-12-12); the fifth point suspends his hostility; both redemption actions are the cleanse ending; meeting the environmental containment conditions is containment. Record what actually happened; never relabel a deliberate kill as redemption.
 
 ## Eldrivar and Solstice in the finale
 
@@ -142,7 +142,7 @@ Use the numbers from [[The Forsaken Claus - Stat Block]]. **Start state:** HP at
 
 **Trust** (E-series) runs separately from the ending: returning with the components and real protective acts follow the existing trust rules; fighting, redeeming or containing carries no automatic penalty or betrayal; disagreement is roleplay; learning the truth is a revelation, not a trust reset; no repeated trust gain per purification unless an existing rule gives it.
 
-**Solstice** is Eldrivar's companion, not a sixth relic or a guardian; no new finale abilities. It observes, communicates, moves and assists within its approved limits; it adds nothing to boss scaling and never purifies, resurrects or takes extra turns. Exact limits (verified by the [[Consistency Audit]]): Eldrivar has 1 / 1 / 1 / 2 / 3 assistance uses at trust Estranged / Wary / Neutral / Trusted / Devoted, frozen when Santa manifests and not restored by rest or retreat; he acts on initiative 10 (losing ties), moves up to 15 ft., makes no attacks or bonus-action spells, uses at most one intervention a round (Keeper's Guidance, Keeper's Protection at R4+ with a 1st-level slot, Keeper's Reassurance) and one reaction between support turns; at 0 HP he makes death saves on initiative 10 instead. Solstice is a Tiny celestial owl (AC 11, HP 1) with no attacks, Help, initiative or charges, vanishing at 0 HP. Neither NPC solves the fight for the party; they make the heroes' knowledge usable.
+**Solstice** is Eldrivar's companion, not a sixth relic or a guardian; no new finale abilities. It observes, communicates, moves and assists within its approved limits; it adds nothing to boss scaling and never purifies, resurrects or takes extra turns. Exact limits (verified by the [[Consistency Audit]]): Eldrivar has 1 / 1 / 1 / 2 / 3 assistance uses at trust Estranged / Wary / Neutral / Trusted / Devoted, frozen when Santa manifests and not restored by rest or retreat; he acts on initiative 10 (losing ties), moves up to 15 ft., makes no attacks or bonus-action spells, uses at most one intervention a round (Keeper's Guidance, Keeper's Protection at Keeper's Resolve or later with a 1st-level slot, Keeper's Reassurance) and one reaction between support turns; at 0 HP he makes death saves on initiative 10 instead. Solstice is a Tiny celestial owl (AC 11, HP 1) with no attacks, Help, initiative or charges, vanishing at 0 HP. Neither NPC solves the fight for the party; they make the heroes' knowledge usable.
 
 ## The three endings
 
@@ -242,7 +242,7 @@ The heroes came through Eldrivar's inward summoning, which spent his reserves fo
 
 ## Conclusion and rewards
 
-Advancement stays separate from manuscript and relic progress. Default: milestone advancement (experience points if the DM sets that up before play); the level schedule is the adopted one in [[Campaign Chapters]] › Default party and advancement (from the [[Consistency Audit]]), which shows which of these milestones grant a level. **Milestones:** first district, further relics, all five relics, finding the Crown, defeating Morvanna with the ashes, resolving the Forsaken Claus, removing the binding (checkpoints, not seven automatic levels). The Chapter VIII milestone is awarded once, when the binding is removed (VILLAGE_FREE), on every successful ending route (owner-approved planning recommendation 2026-12-12).
+Advancement stays separate from manuscript and relic progress. Default: milestone advancement (experience points if the DM sets that up before play); the level schedule is the adopted one in [[Campaign Chapters]] › Default party and advancement (from the [[Consistency Audit]]), which shows which of these milestones grant a level. **Milestones:** first district, further relics, all five relics, finding the Crown, defeating Morvanna with the ashes, resolving the Forsaken Claus, removing the binding (checkpoints, not seven automatic levels). The Chapter VIII milestone is awarded once, when the binding is removed (the village is free), on every successful ending route (owner-approved planning recommendation 2026-12-12).
 
 **Kept for good:** manuscript knowledge, mastery feats, earned proficiencies, ability increases, ordinary equipment, levels, discoveries, learned knowledge abilities (by their rules); relic ownership is decided separately; nothing learned is taken away on returning home. **Recognition:** the narrative title **Keeper of the Five Virtues**, with no mechanical benefit unless separately approved. **Equal credit:** all three endings complete the campaign; none gives extra levels; moving from containment to redemption doesn't award the fight twice.
 
@@ -250,43 +250,43 @@ Advancement stays separate from manuscript and relic progress. Default: mileston
 
 ## Campaign state
 
-| State | Reached when |
-|---|---|
-| PALACE_DISCOVERED | The relics reveal the underground route |
-| MORVANNA_RESOLVED | Morvanna validly defeated |
-| ASHES_RECOVERED | The component collected |
-| RITUAL_READY | Components and the party's authorization confirmed |
-| RITE_ACTIVATED | Retrieval ceremony complete |
-| SANTA_MANIFESTED | Nicholas returns |
-| RELICS_CORRUPTED | The five objects transformed |
-| FINAL_ENCOUNTER_ACTIVE | Santa's initiative begins |
-| SANTA_KILLED / SANTA_CLEANSED / SANTA_CONTAINED | The recorded resolution |
-| SANTA_HELD_BY_NETWORK | Purification loss takes him to 0 before the fifth point; recorded with SANTA_CONTAINED, containment type held |
-| SANTA_SUSPENDED_REDEMPTION | Fifth point purified; hostility suspended until both redemption contributions are made (then SANTA_CLEANSED) |
-| CONNECTIONS_IDENTIFIED | Stage I of the Restoration of the Sacred Star |
-| RESONANCE_NEUTRALIZED | Stage II |
-| ELEMENTS_REBALANCED | Stage III |
-| BINDING_ENCHANTMENT_SEVERED | Stage IV |
-| PROTECTIVE_CIRCLE_RESTORED | Stage V |
-| VILLAGE_FREE | Outward passage restored |
-| SANTA_BANISHED | Outbound ritual complete, if chosen |
-| RETURN_RITUAL_AVAILABLE | Return ritual requirements met |
-| CAMPAIGN_RESOLVED | Ending and each hero's choice recorded |
+The DM records each of these lines when it happens, in these words:
 
-Neutral labels, not an app spec. **Containment type** (recorded with SANTA_CONTAINED): nonlethal, environmental or held (owner-approved planning recommendation 2026-12-12). **Dependencies:** ashes need Morvanna resolved; the Rite needs the five relics and the ashes; transformation needs a successful retrieval; final combat needs the Awakening; binding restoration needs Santa killed, cleansed or contained; rebalancing needs the resonance neutralized; severance needs rebalancing; releasing the boundary needs severance and the protective pattern; banishment needs the village free and Nicholas contained; the return needs the village free and the chosen ending resolved. No state is reached just by changing a visual or moving an item.
+- The palace is discovered: the relics reveal the underground route
+- Morvanna is resolved: Morvanna validly defeated
+- The ashes are recovered: the component collected
+- The ritual is ready: components and the party's authorization confirmed
+- The Rite is activated: retrieval ceremony complete
+- Santa has manifested: Nicholas returns
+- The relics are corrupted: the five objects transformed
+- The final encounter is active: Santa's initiative begins
+- Santa is killed, Santa is cleansed or Santa is contained: the recorded resolution
+- Santa is held by the network: purification loss takes him to 0 before the fifth point; recorded with "Santa is contained", containment type held
+- Santa's redemption is suspended: fifth point purified; hostility suspended until both redemption contributions are made (then "Santa is cleansed")
+- The connections are identified: Stage I of the Restoration of the Sacred Star
+- The resonance is neutralized: Stage II
+- The elements are rebalanced: Stage III
+- The binding enchantment is severed: Stage IV
+- The protective circle is restored: Stage V
+- The village is free: outward passage restored
+- Santa is banished: outbound ritual complete, if chosen
+- The return ritual is available: return ritual requirements met
+- The campaign is resolved: ending and each hero's choice recorded
 
-**Persistent records** (campaign level, separate from map state): party (identities, levels, health, status); relics (IDs, forms, custody, charges, cooldowns); knowledge (stages, rewards); encounters (locked scale, HP, powers, objectives); NPCs (Eldrivar's trust, Solstice, surviving characters); the ashes' lifecycle; the five-stage binding restoration; the ending; village restoration and leystones; each hero's departure choice; milestones awarded.
+Plain record lines, not an app spec. **Containment type** (recorded with "Santa is contained"): nonlethal, environmental or held (owner-approved planning recommendation 2026-12-12). **Dependencies:** ashes need Morvanna resolved; the Rite needs the five relics and the ashes; transformation needs a successful retrieval; final combat needs the Awakening; binding restoration needs Santa killed, cleansed or contained; rebalancing needs the resonance neutralized; severance needs rebalancing; releasing the boundary needs severance and the protective pattern; banishment needs the village free and Nicholas contained; the return needs the village free and the chosen ending resolved. No state is reached just by changing a visual or moving an item.
+
+**Persistent records** (campaign level, separate from map state): party (identities, levels, health, status); relics (identities, forms, custody, charges, cooldowns); knowledge (stages, rewards); encounters (locked scale, HP, powers, objectives); NPCs (Eldrivar's trust, Solstice, surviving characters); the ashes' lifecycle; the five-stage binding restoration; the ending; village restoration and leystones; each hero's departure choice; milestones awarded.
 
 ## Completion checklist
 
 - **Chapter V:** Morvanna resolved; ashes recovered; five relics kept; back at the Sanctum.
 - **Chapter VI:** Eldrivar interprets the findings; preparation and rest offered; components verified; Rite complete; transformation recorded; initiative established.
-- **Chapter VII:** Santa resolved; outcome recorded; temporary effects cleared; relic IDs and charges reconciled.
+- **Chapter VII:** Santa resolved; outcome recorded; temporary effects cleared; relic identities and charges reconciled.
 - **Chapter VIII:** connections identified; resonance neutralized; five elements rebalanced; Morvanna's enchantment severed; protective circle restored; banishment done if chosen; relic custody recorded; village recovery decided; each hero's return choice recorded; rewards and conclusion recorded.
 
 ## Next: the consistency audit
 
-Before maps: check the actual notes, not summaries; find discrepancies, work out their effects and propose explicit corrections for owner approval, never silently. Work packages: note precedence (current versus superseded), the 22 profiles and IDs, scaling math (HP, AC, PB, attack, DC), damage math (dice, modifiers, criticals, expected damage), signatures (unlocks, costs, durations, cancellation), conditions (stacking, immunity, resistance, spells), boss action economy (Multiattack, phases, legendary actions and resistance), environmental objectives (checks, action costs, HP loss), relics (charges, transformation, mastery, custody), manuscripts (learning, preparation, rewards, limits), Eldrivar and Solstice limits, rest, retreat, death and party defeat, chapters, prerequisites, endings and spoiler limits, Challenge Ratings and encounter budgets, map requirements for the arenas.
+Before maps: check the actual notes, not summaries; find discrepancies, work out their effects and propose explicit corrections for owner approval, never silently. Work packages: note precedence (current versus superseded), the 22 profiles, scaling math (HP, AC, PB, attack, DC), damage math (dice, modifiers, criticals, expected damage), signatures (unlocks, costs, durations, cancellation), conditions (stacking, immunity, resistance, spells), boss action economy (Multiattack, phases, legendary actions and resistance), environmental objectives (checks, action costs, HP loss), relics (charges, transformation, mastery, custody), manuscripts (learning, preparation, rewards, limits), Eldrivar and Solstice limits, rest, retreat, death and party defeat, chapters, prerequisites, endings and spoiler limits, Challenge Ratings and encounter budgets, map requirements for the arenas.
 
 **Known findings:** (1) the shared guardian melee bands are 1d6 + 2 / 1d8 + 3 / 2d6 + 4 / 2d8 + 5 plus fixed 2 / 3 / 4 / 5 elemental damage with 1 / 2 / 2 / 3 attacks; the Gildrath and Crysalith cards omit the primary modifiers, so their descriptions, tables, level 1 and 20 cards, Multiattack totals, environmental reductions, expected damage and balance conclusions all need rechecking. (2) All-hit averages for guardians and Morvanna versus Santa are 7.5 vs 8.5 (L1–4), 21 vs 19 (5–10), 30 vs 24 (11–16), 57 vs 41 (17–20); Santa still has more accuracy, reach, HP and five removable defenses, so his overall threat may still be higher. Options to weigh, none approved: keep the numbers (differentiate by defenses, reach and signatures), raise Santa's high-level modifiers, raise his weapon-linked bonus damage (making purification worth more), lower some guardian secondary damage, or change attack counts; consider the first three before touching the guardian baseline.
 
