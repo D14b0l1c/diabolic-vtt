@@ -55,7 +55,7 @@ These are the campaign's current tabletop interpretations. Retain raw totals eve
 - Two independent successful lairs in a split round: each eligible participant receives their own opportunity; the shared Trick ledger updates at reunion, not halfway through another group's fight.
 - A hero rolls a quantity of 20 in the hidden discovery: resolve exactly twenty Treat results in addition to their mandatory opening sequence.
 - A dead hero returns through an Essence sacrifice: prior Treat totals stay erased; other heroes and the shared ledger are unchanged.
-- A new summoned hostile enters the final encounter: apply the current shared ledger once to its base statistics.
+- A new summoned hostile enters the final encounter: apply the shared ledger once to its base statistics, as it stood when the encounter was built; a Trick crushed during the fight waits for the next encounter (ruling, design review 2026-12-15).
 
 ## Balance and implementation
 

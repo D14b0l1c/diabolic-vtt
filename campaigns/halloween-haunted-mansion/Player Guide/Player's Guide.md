@@ -27,7 +27,7 @@ Bring an approved character sheet, a token, dice or the tabletop dice roller, an
 
 ## 03 — Creating Your Character
 
-Bring a level 1–4 character, character sheet, token and Halloween costume concept. Confirm starting level with the DM and discuss horror boundaries.
+Bring a level 1–4 character, character sheet, token and Halloween costume concept. Confirm starting level with the DM and discuss horror boundaries. Start at the same level as the other heroes, or within one level: the highest hero level sets the difficulty of every monster, so a wide spread makes ordinary lairs much harder for the lower-level heroes.
 
 Choose a permitted race, class and background with the DM. Confirm equipment, ability scores, optional rules and any multiclassing. Give your character a reason to cooperate with the group. Record HP, AC, movement, attacks, proficiencies, features, equipment and spells if applicable.
 
@@ -55,7 +55,7 @@ Common actions include Attack, Cast a Spell when applicable, Dash, Disengage, Do
 
 ### Expedition rounds
 
-Declare all groups and designated rollers before rolling. Each group rolls one Devil's Die (d20); solo heroes roll for themselves. Valid results bind the groups to their numbered doors. No swapping or voluntary rerolls. After the d20, each independently declared group rolls one d4 for monster quantity (not a candy roll). A group of any size rolls once. Matching destinations combine their quantities into one encounter, with one Essence per successful committed group roll, not per monster. Repeat visits are possible and more dangerous.
+Declare all groups and designated rollers before rolling. Each group rolls one Devil's Die (d20); solo heroes roll for themselves. Valid results bind the groups to their numbered doors. No swapping or voluntary rerolls. After the d20, each independently declared group rolls one d4 for monster quantity (not a candy roll). A group of any size rolls once. Matching destinations combine their quantities into one encounter, with one Essence per successful committed group roll, not per monster. Splitting up is a risk you may choose, never something the story requires: it never lowers the monsters' statistics, and a hero who goes alone faces every monster the group's roll brings. Repeat visits are possible and more dangerous.
 
 Each expedition round costs 30 minutes total, even if the party splits or fails. All groups resolve their encounters before the next round starts. Ten rounds are available; individual dice rolls have no separate cap. Stop launching rounds at five distinct bottled types or midnight. The tenth round may complete the objective. Early completion permits preparation until midnight, not further expeditions. Individual monster difficulty scales to the highest-level active hero in the campaign, even if in another lair. A higher-level hero joining, the highest-level hero leaving, or a level increase changes the next round's scaling. Lock the level for each expedition round. Splitting does not reduce individual monster statistics.
 
@@ -67,7 +67,7 @@ Each expedition round costs 30 minutes total, even if the party splits or fails.
 
 ### Candy
 
-Every hero rolls d4 then d20 at the entrance. Odd d4 = Trick; even = Treat. After clearing a lair, participating heroes may accept or decline another sequence, plus earned bonus opportunities. No voluntary rerolls. You keep your candy until you use it. Eat a Treat, or hand it to another hero within 5 feet to eat, as a bonus action in combat; it helps whoever eats it. Crush a Trick in your hand as a bonus action in combat to release its purple dust; it weakens hostile monsters from the next encounter on. Outside combat, using candy is free. To use Candy of Restoration on a hero at 0 HP, another hero within 5 feet feeds it to them with an action. Modifiers stack across encounters. Candy rolls cost no clock time.
+Every hero rolls d4 then d20 at the entrance. Odd d4 = Trick; even = Treat. After clearing a lair, participating heroes may accept or decline another sequence, plus earned bonus opportunities. No voluntary rerolls. You keep your candy until you use it. Eat a Treat, or hand it to another hero within 5 feet to eat, as a bonus action in combat; it helps whoever eats it. Crush a Trick in your hand as a bonus action in combat to release its purple dust; it weakens hostile monsters from the next encounter on. Outside combat, using candy is free. To use Candy of Restoration on a hero at 0 HP, another hero within 5 feet feeds it to them with an action. A hero alone at 0 HP cannot use it, because someone else must feed it; this is intended. Modifiers stack across encounters. Candy rolls cost no clock time.
 
 Here’s the complete list of Tricks or Treats :
 
@@ -167,7 +167,7 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 ### Evil Essences
 
-Alistair, the mansion's butler, gives the party empty vials. Choose a collector: voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
+Alistair, the mansion's butler, gives the party empty vials. Choose a collector: any living hero in the hall who has not absorbed that type, not only one from the group that earned it, so the party can send its best Wisdom saver. About half of parties do not bottle five types before midnight; that is a normal ending of the night. A high Wisdom saving throw bonus and help such as *bless*, inspiration or another permitted bonus die improve the save. The collector may voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
 
 Keep a record of filled vials, holders, acquired powers and remaining uses. An absorbed reward is not a physical bottle. Share discovered clues and ask the DM what your character knows. Specific powers are explained when acquired; do not assume that an undiscovered item grants a benefit.
 
@@ -175,7 +175,7 @@ Keep a record of filled vials, holders, acquired powers and remaining uses. An a
 
 - Starting characters are levels 1–4. Each newly achieved highest unique bottled Essence milestone (1–5) grants every hero one level, up to five increases. Consumed Essences, duplicates and replacement bottles for previously achieved milestones do not grant levels.
 - Apply advancement only after all simultaneous groups resolve and reunite. Follow 2014 class advancement for maximum HP, Hit Dice, proficiency, features and spellcasting. For a living hero, increase current HP by the increase in maximum HP (not a full heal); this does not revive a dead hero. Newly gained spell slots and class abilities are available; previously expended resources remain expended until their normal recovery condition. An increase to a resource's capacity grants the additional capacity, not a refill of spent uses.
-- Each participating living hero receives one short rest after a successful lair, unless forfeited. Resolve it at reunion; no extra clock cost. Spend available Hit Dice and recover short-rest resources according to the class rules. No repeated discretionary rests in the hall, including while waiting for midnight.
+- Each participating living hero receives one short rest after a successful lair, unless forfeited. Resolve it at reunion; no extra clock cost. Spend available Hit Dice and recover short-rest resources according to the class rules. A stable hero at 0 hit points also takes this rest and may spend Hit Dice, healing from 0; the rest gives no extra hit point of its own. No repeated discretionary rests in the hall, including while waiting for midnight.
 - A long rest is granted between real-world game sessions, not on demand. It costs no mansion clock time; apply 2014 recovery rules (full HP, spent Hit Dice up to half total, minimum one, and appropriate class resources). These are campaign-specific exceptions to normal rest durations. Dead heroes cannot rest.
 - Personal Treats, shared Tricks and absorbed Essence powers persist through rests, subject to their original usage limits. Confirmed death still removes the Treats a hero has eaten, absorbed powers and marks; candy the hero still holds stays with them and the DM can hand it to living heroes.
 - Heroes who die retain earned level milestones and receive any additional pending milestones when revived. The DM explains the revival procedure when relevant.

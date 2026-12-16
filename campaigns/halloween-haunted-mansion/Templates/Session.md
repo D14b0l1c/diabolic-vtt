@@ -70,7 +70,7 @@ audience: dm
 ## Advancement and recovery tracking
 - Highest unique milestone before/after · levels granted · pending levels for dead heroes:
 - Hero · old/new maximum HP · current HP increase · new Hit Dice/slots/features:
-- Short rest eligibility / forfeiture · Hit Dice spent · resources recovered:
+- Short rest eligibility / forfeiture · Hit Dice spent (a stable hero at 0 HP heals from 0, no extra hit point) · resources recovered:
 - Between-session long rest recorded (no clock cost):
 ## Candy ledger
 - Hero identifier / reward identifier / source / D4 (if applicable) / D20 / effect:
