@@ -425,3 +425,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Arcane Athenaeum - Battle Map
 ![[Arcane Athenaeum - Battle Map.png|400]]
+
+### Bestiary Chambers - Battle Map
+![[Bestiary Chambers - Battle Map.png|400]]
