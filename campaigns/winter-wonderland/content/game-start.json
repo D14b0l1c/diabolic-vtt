@@ -325,6 +325,58 @@
       "ac": 13
     },
     {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "url": "/content/Artwork/Tokens/Air/Vaeloria,%20the%20Silent%20Song%20-%20Token%20-%20512.webp",
+      "name": "Vaeloria, the Silent Song",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.5,
+      "y": 0.423077,
+      "hp": 57,
+      "hpMax": 57,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "url": "/content/Artwork/Tokens/Fire/Ignarok,%20the%20Black%20Hearth%20-%20Token%20-%20512.webp",
+      "name": "Ignarok, the Black Hearth",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.5,
+      "y": 0.375,
+      "hp": 67,
+      "hpMax": 67,
+      "ac": 14
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "url": "/content/Artwork/Tokens/Earth/Gildrath,%20the%20Hoarder%20-%20Token%20-%20512.webp",
+      "name": "Gildrath, the Hoarder",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.5,
+      "y": 0.5,
+      "hp": 62,
+      "hpMax": 62,
+      "ac": 15
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Artwork/Tokens/Water/Crysalith,%20the%20Heartless%20-%20Token%20-%20512.webp",
+      "name": "Crysalith, the Heartless",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.638889,
+      "y": 0.5,
+      "hp": 62,
+      "hpMax": 62,
+      "ac": 13
+    },
+    {
       "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
       "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Spirit%20Form%20token.webp",
       "name": "Corrupted Elf - Spirit Form",
