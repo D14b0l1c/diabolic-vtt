@@ -45,29 +45,29 @@ The door chapters are a reference directory, not a fixed adventure order: follow
 
 Open the matching numbered chapter in this document. In GitHub or a Markdown viewer with heading navigation, use the chapter links below; in Obsidian use the Outline or these links. In the VTT, use the active room's scene panel as the short runbook and this guide as the complete reference. The canonical notes are linked at the start of every chapter.
 
-- [00 — Main Entrance, invitation and reunion](#00--main-entrance-invitation-and-reunion)
-- [01 Banshee Phantom Courtyard](#01-banshee-phantom-courtyard)
-- [02 Vampire Lair](#02-vampire-lair)
-- [03 Werewolf Hunting Grounds](#03-werewolf-hunting-grounds)
-- [04 Mummy Cursed Tomb](#04-mummy-cursed-tomb)
-- [05 Zombie Graveyard](#05-zombie-graveyard)
-- [06 Ghost Haunting Chamber](#06-ghost-haunting-chamber)
-- [07 Witch Ritual Chamber](#07-witch-ritual-chamber)
-- [08 Grim Reaper Crossroad](#08-grim-reaper-crossroad)
-- [09 Haunted Doll House](#09-haunted-doll-house)
-- [10 Headless Horseman Haunted Stable](#10-headless-horseman-haunted-stable)
-- [11 Demon Inferno Pit](#11-demon-inferno-pit)
-- [12 Skeleton Bone Crypt](#12-skeleton-bone-crypt)
-- [13 Frankenstein Lab](#13-frankenstein-lab)
-- [14 Ghoul Cold Storage](#14-ghoul-cold-storage)
-- [15 Goblin Barracks](#15-goblin-barracks)
-- [16 Scarecrow Field](#16-scarecrow-field)
-- [17 Sinister Clown Tent](#17-sinister-clown-tent)
-- [18 Black Cat Library](#18-black-cat-library)
-- [19 Pumpkin-Headed Monster Patch](#19-pumpkin-headed-monster-patch)
-- [20 Troll Cave](#20-troll-cave)
-- [Final — The Fifth Toll and Umbraeth](#final--the-fifth-toll-and-umbraeth)
-- [Campaign endings — read aloud and close](#campaign-endings--read-aloud-and-close)
+- [[#00 — Main Entrance, invitation and reunion|00 — Main Entrance, invitation and reunion]]
+- [[#01 Banshee Phantom Courtyard|01 Banshee Phantom Courtyard]]
+- [[#02 Vampire Lair|02 Vampire Lair]]
+- [[#03 Werewolf Hunting Grounds|03 Werewolf Hunting Grounds]]
+- [[#04 Mummy Cursed Tomb|04 Mummy Cursed Tomb]]
+- [[#05 Zombie Graveyard|05 Zombie Graveyard]]
+- [[#06 Ghost Haunting Chamber|06 Ghost Haunting Chamber]]
+- [[#07 Witch Ritual Chamber|07 Witch Ritual Chamber]]
+- [[#08 Grim Reaper Crossroad|08 Grim Reaper Crossroad]]
+- [[#09 Haunted Doll House|09 Haunted Doll House]]
+- [[#10 Headless Horseman Haunted Stable|10 Headless Horseman Haunted Stable]]
+- [[#11 Demon Inferno Pit|11 Demon Inferno Pit]]
+- [[#12 Skeleton Bone Crypt|12 Skeleton Bone Crypt]]
+- [[#13 Frankenstein Lab|13 Frankenstein Lab]]
+- [[#14 Ghoul Cold Storage|14 Ghoul Cold Storage]]
+- [[#15 Goblin Barracks|15 Goblin Barracks]]
+- [[#16 Scarecrow Field|16 Scarecrow Field]]
+- [[#17 Sinister Clown Tent|17 Sinister Clown Tent]]
+- [[#18 Black Cat Library|18 Black Cat Library]]
+- [[#19 Pumpkin-Headed Monster Patch|19 Pumpkin-Headed Monster Patch]]
+- [[#20 Troll Cave|20 Troll Cave]]
+- [[#Final — The Fifth Toll and Umbraeth|Final — The Fifth Toll and Umbraeth]]
+- [[#Campaign endings — read aloud and close|Campaign endings — read aloud and close]]
 
 
 ## E. Reunion decision card
