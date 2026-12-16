@@ -488,3 +488,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Inner Star Route - Hall of Silent Bells to Grand Workshop - Battle Map
 ![[Inner Star Route - Hall of Silent Bells to Grand Workshop - Battle Map.png|400]]
+
+### Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn - Battle Map
+![[Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn - Battle Map.png|400]]
