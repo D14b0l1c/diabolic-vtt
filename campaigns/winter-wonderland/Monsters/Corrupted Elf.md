@@ -128,6 +128,23 @@ A transformation does not create a new monster, does not reset the encounter and
 
 **Changes with the form:** appearance and token; basic attack and elemental attacks; signature powers and passive features; spellcasting options; resistances; combat behavior.
 
+### Transformation rulings (design review 2026-12-16)
+
+Design decisions of the Corrupted Elf rules validation, dated 2026-12-16. They add no healing, regeneration, corruption or extra transformation.
+
+| Question | Decision |
+|---|---|
+| A defeated elf (0 HP) moved across a boundary | It stays in the form it fell in: no transformation, no affinity roll and nothing told to the players |
+| Effects the old form already imposed on heroes (frightened, grappled, burning, slowed and the like) | They run to their written end. The countermeasure of the power that imposed them still works. A transformation ends no effect and resets no duration |
+| Passive features and the form's resistance | They switch at the instant of the change, on anyone's turn. Attacks and damage already resolved are not recalculated; attacks still to come in a Multiattack use the new form and no attack is added or given back |
+| Convergence: the entry d6 | It sets the affinity at once. Entering on the elf's own turn, it serves for that turn; entering on another creature's turn, it holds until the elf's next turn starts and is rolled again then. Leaving the center and coming back rolls a fresh entry d6. Elemental Convergence and Unstable Affinity are not triggered by an entry roll alone |
+| Convergence: the roll at the start of each turn | Each living Convergence elf rolls it at the start of each of its turns. The tabletop rolls it by itself for an elf in initiative and writes it in the DM's log |
+| Who sees the current influence | Players whose heroes can see the elf: its uppermost colour shows the influence. The die result, the statistics and powers not yet revealed stay the DM's |
+| Temporary hit points | Kept through a change with their source effect and its end conditions; a change neither refills them nor reactivates their source |
+| What a crossing does to the heroes, and how often an elf may cross | Nothing: no corruption, save, damage, reward or extra action. A living elf may change form several times in one round, under the ordinary rules for movement, forced movement and teleportation |
+
+A transformation changes the elf's current form, never its accumulated combat state or history.
+
 ## Where it appears
 
 Not tied to a room: it patrols the roads between the districts. Its form follows geography; the regional threat follows the district it is nearest.
@@ -159,6 +176,16 @@ Every form has an answer that needs no manuscript, relic or spell, in the style 
 
 ## Defeat, rewards and persistence
 
+**Continuity rulings (design review 2026-12-16).** Each group of elves is one persistent encounter bound to its place, with a scaling lock that never changes and resources that never come back:
+
+- **No pursuit across maps.** A group stays on its own road segment or in the Central Convergence. It may chase heroes within that map and never follows them into a district, onto another road or onto another map.
+- **The lock is for good.** L is the highest level among the heroes present on that map when initiative is first rolled for the group. Heroes elsewhere never count, and heroes who arrive during the fight do not change it. Survivors keep that L, their maximum HP, AC, attack, DCs and level unlocks at every later meeting, even after the heroes gain levels. Rolling initiative again on a return is not a new encounter.
+- **Nothing comes back.** HP, corruption charges, spell points and limited-use powers spent stay spent at every later meeting. Hero rests, days passing and leaving the village roads restore nothing to a surviving elf. This persistence overrides the per-encounter wording of the pools. Timed effects still end as written.
+- **Group size is set once.** The d4 is capped by the number of heroes who enter the segment when the encounter is generated; later arrivals and departures do not change the group.
+- **Who is told of a change.** Every player whose hero can see the elf gets the same single notice for each change; players whose heroes cannot see it, or are on another map, get none. The DM is always told.
+
+Example: heroes of levels 4, 5 and 6 meet a group, so L is 6 and each elf has 31 maximum HP and two corruption charges. An elf left at 12 HP with one charge spent is met again when the heroes are level 10: L is still 6, maximum HP 31, current HP 12, one charge left, initiative +2.
+
 Defeated patrols stay defeated: they do not respawn when the heroes use the road again, so clearing a route is meaningful. A group the heroes have already met keeps its state (current HP, spent charges, spell points and powers) if the heroes retreat and meet the same group later. Corrupted Elves drop no items and give no per-kill XP: the campaign advances by milestones (confirmed in the design review (2026-12-15)).
 
 ## Challenge Rating
@@ -181,6 +208,8 @@ Proposed design, not validated.
 | Powers | Listed per form with unlock levels and countermeasures ([[Corrupted Elf - Powers]]) |
 | Spellcasting | Proposed; spell attack bonus, spell save DC and damage caps settled (design review 2026-12-16); spell verification pending |
 | CR | Planning estimates 1/4, 1, 2, 3, 5 by level band (design review 2026-12-16); each form's strongest three-round routine still to be checked (see Challenge Rating) |
+| Transformation and continuity rules | Settled in the design review (2026-12-16): see Transformation rulings and the continuity rulings under Defeat, rewards and persistence. In the tabletop, automated tests cover the ten validation scenarios on the campaign's own regions and forms |
+| Tabletop tracking | The tabletop keeps each elf token's HP, conditions, effects, initiative place, position, form and current Convergence influence across a change and across a saved game. Locked L, corruption charges, spell points and used powers are kept by the DM on the elf record ([[Corrupted Elf at the Table]]); that is accepted for the first sessions only (design review 2026-12-16). Before the full release the tabletop must hold the elf's level 1-20 profile, its fixed +2 initiative, the locked L of each group and each elf's charges, spell points and used powers, as part of the runtime creature profiles ([[Development Tracker]]). Until then the DM applies the numbers of [[Corrupted Elf Scaling]] and the +2 initiative by hand |
 | Combat testing | Not done |
 | Looks of the five other forms | Written as text, confirmed in the design review (2026-12-15); the cards and tokens made so far are in the Art row |
 | Rewards | None (no drops, milestone advancement), confirmed in the design review (2026-12-15) |

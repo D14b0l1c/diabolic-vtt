@@ -50,7 +50,7 @@ Roll the d4 for each fresh patrol, ambush or enhanced encounter. How the roll be
 | Level 1 or 2 | 3 or 4 | 2 |
 | Level 3 through 20 | 1, 2, 3 or 4 | the number rolled, capped at one elf per hero |
 
-A fresh road roll of 20 (the enhanced encounter) adds one more elf, up to the same cap: two elves while the highest-level hero is level 1 or 2, one per hero from level 3. Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
+The cap counts the heroes who enter that segment when the encounter is generated; heroes elsewhere do not count, and later arrivals or departures do not change the group (design review 2026-12-16). A fresh road roll of 20 (the enhanced encounter) adds one more elf, up to the same cap: two elves while the highest-level hero is level 1 or 2, one per hero from level 3. Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
 
 Worked examples. Four heroes at level 5 roll a 4: four elves (the cap of four heroes allows it). Three heroes at level 5 roll a 4: three elves, because the cap is one per hero. Three heroes at level 1 roll a 4: two elves.
 
@@ -95,7 +95,7 @@ During a fight each Convergence elf rolls its own affinity d6 at the start of it
 
 Use the district's element for the form of an elf that is nearer that district than any boundary: Spirit by the Archives, Air by the Hall of Silent Bells, Fire by the House of the Hearth, Earth by the Grand Workshop, Water by the Starlit Reindeer Barn.
 
-In the tabletop the boundaries are regions of each road map (between columns 20 and 21; the whole Central Convergence map is Convergence). An elf token that ends a move across one changes form by itself on the same token, keeping its hit points, conditions and effects; the DM's log gets the change and, for Convergence, the d6. On the elf's token card the DM can pick a form by hand or untick **Change form by region**, and move a boundary in the Map Builder's Regions.
+In the tabletop the boundaries are regions of each road map (between columns 20 and 21; the whole Central Convergence map is Convergence). An elf token that ends a move across one changes form by itself on the same token, keeping its hit points, conditions and effects; the DM's log gets the change and, for Convergence, the d6. A defeated elf (0 hit points) keeps the form it fell in. For a Convergence elf in initiative the tabletop rolls the affinity d6 at the start of each of its turns and writes it in the DM's log; players whose heroes are on that map and can see the elf read the change and the influence by name, never the die (design review 2026-12-16). On the elf's token card the DM can pick a form by hand or untick **Change form by region**, and move a boundary in the Map Builder's Regions.
 
 ## Regional threat
 
@@ -115,6 +115,7 @@ The most magically advanced elves are around the Archives, where manuscripts and
 - Defeated patrols stay defeated. They do not respawn when the heroes return to the road, so clearing a route matters.
 - A group the heroes retreat from keeps its state (current HP, spent charges and spell points, used powers, position on the route) if they meet it again.
 - A form change never heals an elf or restores anything it has used.
+- Design review (2026-12-16): a group never leaves its own road segment or the Central Convergence to follow the heroes onto another map. Its scaling lock is the one set when initiative was first rolled for it (the highest-level hero present on that map then) and never changes, even if the heroes return at a higher level. Nothing restores a surviving elf's HP, charges, spell points or used powers: not a hero rest, not days passing, not leaving the roads. Details: [[Corrupted Elf#Defeat, rewards and persistence]].
 - Record each group on the route sheet: segment, elves, their current HP and form, and status.
 
 ## Running it (first-time DM)
