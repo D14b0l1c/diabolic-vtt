@@ -458,3 +458,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Crown of Eternal Frost - Entrance Battle Map
 ![[Crown of Eternal Frost - Entrance Battle Map.png|400]]
+
+### Crown of Eternal Frost - Interior Battle Map
+![[Crown of Eternal Frost - Interior Battle Map.png|400]]
