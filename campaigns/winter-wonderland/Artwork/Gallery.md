@@ -437,3 +437,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Restricted Archives - Battle Map
 ![[Restricted Archives - Battle Map.png|400]]
+
+### Celestial Vault - Battle Map
+![[Celestial Vault - Battle Map.png|400]]

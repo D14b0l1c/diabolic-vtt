@@ -134,7 +134,7 @@ Owner-approved in the design review (2026-12-15): the ordered list of what remai
 
 Known state, 2026-12-15:
 
-- Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made; Hall of Chronicles made; Arcane Athenaeum made; Bestiary Chambers made; Hall of Sacred Relics made; Eldrivar's Study made; Restricted Archives made.
+- Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made; Hall of Chronicles made; Arcane Athenaeum made; Bestiary Chambers made; Hall of Sacred Relics made; Eldrivar's Study made; Restricted Archives made; Celestial Vault made.
 - The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack; every other Winter Wonderland map is still to make.
 - Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
 - Covers: the repository holds 30 cover files and 30 are accepted (design review 2026-12-15). The cover of the bestiary The Five Faces of Corruption is also made and accepted, tracked apart from the 30.
@@ -223,7 +223,7 @@ Owner-approved planning recommendation 2026-12-12: the complete, ordered list of
 | 15 | Shared map standard and specifications | Done 2026-12-12: [[VTT Map Standard]] (artwork shapes, map numbers and names, Lairs/ room notes, map setups, order of making, twelve-point acceptance gate for items 16–25); one-line generation specs for all 20 map assets (section 8; maps come before covers 09–30); Crown split into 16 Entrance, 17 Interior, 18 Throne; Library navigation map at 153 × 102 plus nine room maps; no extra final-state pictures (section 9) | Owner |
 | 16 | Sanctum of the First Star overhead map (regenerate) | Regenerated 2026-12-12 (top-down, roofless, no baked grid); set up for the opening session 2026-12-15 as map 00, with folded wall faces and pedestal fronts accepted as cosmetic exceptions (owner-approved design recommendation); final-encounter states pending | Owner |
 | 17 | Village overview | Top-down travel overview made 2026-12-15 (no grid); setup pending | Owner |
-| 18 | Library interior and battle maps (keep the established floor plan and 153 × 91 grid) | Concept and established floor plan | Owner |
+| 18 | Library interior and battle maps (keep the established floor plan and 153 × 91 grid) | Navigation map and all nine room maps made 2026-12-15 (top-down art, checked against the floor plan); setup pending | Owner |
 | 19 | Hall of Silent Bells maps | Concept only | Owner |
 | 20 | House of the Hearth maps | Concept only | Owner |
 | 21 | Grand Workshop maps | Concept only | Owner |
