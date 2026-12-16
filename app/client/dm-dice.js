@@ -21,12 +21,8 @@ function renderDMDiceGuide() {
     box.textContent = url ? "Loading room checks..." : "No current room reference.";
     if (url) getNote(url).then(text => {
       if (!isDM() || dmDiceMap !== url) return;
-      // Show original lines with their nearest heading, never infer a DC.
-      let heading = "", found = [];
-      for (const line of stripFront(text).split(/\r?\n/)) {
-        if (/^#{1,4}\s/.test(line)) { heading = line.replace(/^#+\s*/, ""); continue; }
-        if (/\b(?:DC\s*\d|(?:easy|medium|hard)\s+DC|saving throw|\b(?:str|dex|con|int|wis|cha|strength|dexterity|constitution|intelligence|wisdom|charisma)\s+(?:save|check)|\b(?:roll|rolls)\b.*\bd\d+|\d*d(?:4|6|8|10|12|20|100)\b|\bH\s*d(?:4|6|8|10|12)\b)/i.test(line)) found.push({heading,line});
-      }
+      // Show original lines with their nearest heading, never infer a DC (notes.js diceLines).
+      const found = diceLines(text);
       box.innerHTML = '<details><summary>Current room: ' + esc(map.name) + ' — dice and checks</summary><p class="hint">Extracted from the room note; read This room for complete triggers, twists and consequences.</p>' + (found.length ? found.map(x=>'<p><b>'+esc(x.heading)+'</b><br>'+inline(x.line)+'</p>').join("") : '<p>No matching dice or check lines. Consult the full room note.</p>') + '</details>';
     });
   }

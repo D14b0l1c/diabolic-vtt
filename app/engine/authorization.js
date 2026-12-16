@@ -132,6 +132,7 @@ function matrix() {
 //   creature  a picture under "Monsters/", "NPCs/" or "Villain/" (art and tokens): once a token of that creature has been
 //             shown on a board
 //   note      a note the campaign opens to players (facts.openNotes, see contentNeed)
+//   book      a book cover of the campaign's Library (campaign.json "library"): once the DM has shown that book to the players
 // and nothing else: notes, the Monster List, lair notes, campaign data files (counterplay, room scenes, room checks, candy,
 // map setups) and anything under "DM Secrets/" are the DM's. A refusal is a 404, the same answer as a file that is not there,
 // so asking never tells a player that an undiscovered file exists.
@@ -185,9 +186,14 @@ function contentKind(rel) {
 // A campaign may also keep other pictures for the DM (dmOnlyPictures below): facts.dmOnly is its list and facts.shown the Set of
 // picture paths on tokens the players are shown, which are theirs to load. Without a list every other picture is everybody's.
 // facts.openNotes: the Set of note paths a campaign lists for its players (campaign.json "extraNotes" with audience "players"
-// whose own front matter says visibility: player-open; the server works it out). Never one under "DM Secrets/".
+// whose own front matter says visibility: player-open; the server works it out), and the manuscript notes of the Library's
+// books the DM has shared. Never one under "DM Secrets/".
+// facts.bookCovers: the Set of every Library book's cover path, and facts.shownCovers those of the books shown to the players;
+// a listed cover is the DM's until its book is shown, and then the players' (even when the DM-only picture list has it).
 function contentNeed(p, facts = {}) {
   const rel = contentPath(p), { kind, key } = contentKind(rel), has = set => !!set && typeof set.has === "function" && set.has(key);
+  const isSet = set => !!set && typeof set.has === "function";
+  if (kind === "picture" && isSet(facts.bookCovers) && facts.bookCovers.has(rel)) return isSet(facts.shownCovers) && facts.shownCovers.has(rel) ? "player" : "dm";
   if (kind === "dm" && rel && rel.split("/")[0] !== "dm secrets" && /\.md$/.test(rel) && facts.openNotes && typeof facts.openNotes.has === "function" && facts.openNotes.has(rel)) return "player";
   if (kind === "picture" && dmOnlyPicture(rel, facts.dmOnly) && !(facts.shown && typeof facts.shown.has === "function" && facts.shown.has(rel))) return "dm";
   if (kind === "guide" || kind === "picture") return "player";

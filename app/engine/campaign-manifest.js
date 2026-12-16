@@ -57,7 +57,71 @@ function navigationMaps(list, warn) {
   });
   return out;
 }
-// warn(message): told of each extra note or navigation map entry left out (the rest of the manifest is all or nothing).
+// A picture path as campaign.json may give it (a book's cover): the same rules as a note path, but a .png, .jpg, .jpeg, .webp
+// or .gif file, and never under "DM Secrets/" (a cover is shown to players once its book is). "" when it is fine.
+const PICTURE = /\.(png|jpe?g|webp|gif)$/i;
+function picturePathProblem(p) {
+  const problem = notePathProblem(typeof p === "string" && PICTURE.test(p) ? p.replace(PICTURE, ".md") : p);
+  if (problem && problem !== "it is not a .md note") return problem;
+  if (!PICTURE.test(p)) return "it is not a .png, .jpg, .webp or .gif picture";
+  if (p.split("/")[0].toLowerCase() === "dm secrets") return "a cover players may be shown cannot be under DM Secrets";
+  return "";
+}
+// campaign.json "library": { title?, rules?: [note path], books: [{ title, cover, id?, discovery?, rarity?, source?, manuscript?,
+// reference?, reward?, rules? }] }. The DM's Library (client/library-panel.js): a gallery of book covers, the book the players'
+// roll found chosen by its cover, and that book's notes in one panel. id is the book's lasting key in a saved game (its title
+// when not given); discovery the roll result that finds it (a whole number, each used once); rarity and source short labels
+// (source stands where a book has no discovery number, such as a gift). manuscript is the note players may be given to read
+// (never under "DM Secrets/"); reference and reward the DM's notes; rules the rule notes shown with every book (the library's)
+// or with this one. A bad book is left out with one warning; a bad note path leaves out that note only. Absent: null.
+const MAX_BOOKS = 200, MAX_RULES = 10;
+const label = (v, n) => typeof v === "string" && v.trim() && v.trim().length <= n && !/[\u0000-\u001f<>]/.test(v);
+function libraryRules(list, where, warn) {
+  if (list === undefined) return [];
+  if (!Array.isArray(list)) { warn(`library: ${where} rules is not a list; no rule notes were used there.`); return []; }
+  const out = [];
+  list.forEach((p, i) => {
+    if (i >= MAX_RULES) return warn(`library: ${where} rule note ${i + 1} was left out: at most ${MAX_RULES} rule notes.`);
+    const problem = notePathProblem(p); if (problem) return warn(`library: ${where} rule note ${i + 1} was left out: ${problem}.`);
+    if (!out.some(x => x.toLowerCase() === p.toLowerCase())) out.push(p);
+  });
+  return out;
+}
+function library(v, warn) {
+  if (v === undefined) return null;
+  if (!record(v) || !Array.isArray(v.books)) { warn("library is not an object with a list of books; no Library was used."); return null; }
+  let title = "Library";
+  if (v.title !== undefined) { if (label(v.title, 80)) title = v.title.trim(); else warn("library: its title is not a short plain label; it is called Library."); }
+  const books = [], ids = new Set(), rolls = new Set();
+  v.books.forEach((b, i) => {
+    const say = why => warn(`library book ${i + 1}${record(b) && typeof b.title === "string" ? ` ("${b.title.slice(0, 80)}")` : ""} was left out: ${why}.`);
+    if (i >= MAX_BOOKS) return say(`at most ${MAX_BOOKS} books`);
+    if (!record(b)) return say("it is not an object with a title and a cover");
+    if (!label(b.title, 120)) return say("its title is not a short plain label");
+    const cover = picturePathProblem(b.cover); if (cover) return say("its cover: " + cover);
+    const id = b.id === undefined ? b.title.trim().toLowerCase() : typeof b.id === "string" && label(b.id, 120) ? b.id.trim().toLowerCase() : null;
+    if (!id) return say("its id is not a short plain label");
+    if (ids.has(id)) return say("another book has the same id (or title)");
+    let discovery = null;
+    if (b.discovery !== undefined && b.discovery !== null) {
+      if (!Number.isInteger(b.discovery) || b.discovery < 1 || b.discovery > 1000) return say("its discovery number is not a whole number from 1 to 1000");
+      if (rolls.has(b.discovery)) return say(`another book has discovery number ${b.discovery}`);
+      discovery = b.discovery;
+    }
+    const opt = (k, n) => { if (b[k] === undefined) return null; if (label(b[k], n)) return b[k].trim(); warn(`library book ${i + 1} ("${b.title.slice(0, 80)}"): its ${k} is not a short plain label and was left out.`); return null; };
+    const rarity = opt("rarity", 30), source = opt("source", 60), notes = {};
+    for (const k of ["manuscript", "reference", "reward"]) {
+      if (b[k] === undefined) continue;
+      let problem = notePathProblem(b[k]);
+      if (!problem && k === "manuscript" && b[k].split("/")[0].toLowerCase() === "dm secrets") problem = "a note players may be given cannot be under DM Secrets";
+      if (problem) warn(`library book ${i + 1} ("${b.title.slice(0, 80)}"): its ${k} note was left out: ${problem}.`); else notes[k] = b[k];
+    }
+    ids.add(id); if (discovery !== null) rolls.add(discovery);
+    books.push(Object.freeze({ id, title: b.title.trim(), cover: b.cover, discovery, rarity, source, ...notes, rules: Object.freeze(libraryRules(b.rules, `book ${i + 1}`, warn)) }));
+  });
+  return Object.freeze({ title, rules: Object.freeze(libraryRules(v.rules, "the library's", warn)), books: Object.freeze(books) });
+}
+// warn(message): told of each extra note, navigation map or library entry left out (the rest of the manifest is all or nothing).
 function normalizeManifest(v, warn = () => {}) {
   if (!record(v) || v.version !== 1 || v.ruleset !== "5e-2014") throw new TypeError("Unsupported campaign manifest");
   if (typeof v.id !== "string" || !slug.test(v.id)) throw new TypeError("Invalid campaign id");
@@ -65,7 +129,7 @@ function normalizeManifest(v, warn = () => {}) {
   if (!record(v.features)) throw new TypeError("Expected feature configuration");
   for (const [k,x] of Object.entries(v.features)) if (!FEATURES.includes(k) || typeof x !== "boolean") throw new TypeError("Invalid campaign feature: " + k);
   return {version:1, ruleset:v.ruleset, id:v.id, title:v.title.trim(), features:Object.fromEntries(FEATURES.map(k=>[k,v.features[k]===true])),
-    extraNotes:extraNotes(v.extraNotes, warn), navigationMaps:navigationMaps(v.navigationMaps, warn)};
+    extraNotes:extraNotes(v.extraNotes, warn), navigationMaps:navigationMaps(v.navigationMaps, warn), library:library(v.library, warn)};
 }
 function loadManifest(root, warn) {
   const filename = path.join(root,"campaign.json");
@@ -74,4 +138,4 @@ function loadManifest(root, warn) {
   if(raw.length>65536) throw new RangeError("Campaign manifest too large");
   return normalizeManifest(JSON.parse(raw.toString("utf8")), warn);
 }
-module.exports = {FEATURES, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, normalizeManifest, loadManifest};
+module.exports = {FEATURES, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};

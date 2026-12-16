@@ -76,6 +76,17 @@ function noteLink(target) {
   const hit = notes.find(n => String(n.name).toLowerCase() === name);
   return hit ? hit.url : null;
 }
+// The lines of a note that name a check, a save, a DC or dice, each with its nearest heading: [{ heading, line }]. The lines as
+// written, never a DC worked out (the DM's room dice guide, dm-dice.js, and the Library's rolls, library-panel.js).
+const DICE_LINE = /\b(?:DC\s*\d|(?:easy|medium|hard)\s+DC|saving throw|\b(?:str|dex|con|int|wis|cha|strength|dexterity|constitution|intelligence|wisdom|charisma)\s+(?:save|check)|\b(?:roll|rolls)\b.*\bd\d+|\d*d(?:4|6|8|10|12|20|100)\b|\bH\s*d(?:4|6|8|10|12)\b)/i;
+function diceLines(text) {
+  let heading = ""; const found = [];
+  for (const line of stripFront(text).split(/\r?\n/)) {
+    if (/^#{1,4}\s/.test(line)) { heading = line.replace(/^#+\s*/, ""); continue; }
+    if (DICE_LINE.test(line)) found.push({ heading, line });
+  }
+  return found;
+}
 // the reference menu leaves out notes the server marks as housekeeping; they stay openable by link
 function menuNotes(notes) { return (notes || []).filter(n => !n.hidden); }
 

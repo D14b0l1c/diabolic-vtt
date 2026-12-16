@@ -25,7 +25,7 @@ Omitted features default to false for explicit manifests. Legacy packs remain un
 
 ## Campaign library
 
-A pack is also a template in the campaign library ([DM dashboard](dm-dashboard.md)): the mounted `CONTENT_DIR` pack, `data/campaigns/prebuilt/<id>/` and `data/campaigns/custom/<id>/` all use this layout. campaign.json may add `description`, `schemaVersion`, `templateVersion`, `status`, `theme`, `extraNotes` and `navigationMaps`, and `content/game-start.json` holds what a new game starts with. Each game reads a pinned copy of its campaign, so the switches above are read for the running game's pack whenever the server changes game.
+A pack is also a template in the campaign library ([DM dashboard](dm-dashboard.md)): the mounted `CONTENT_DIR` pack, `data/campaigns/prebuilt/<id>/` and `data/campaigns/custom/<id>/` all use this layout. campaign.json may add `description`, `schemaVersion`, `templateVersion`, `status`, `theme`, `extraNotes`, `navigationMaps` and `library`, and `content/game-start.json` holds what a new game starts with. Each game reads a pinned copy of its campaign, so the switches above are read for the running game's pack whenever the server changes game.
 
 ## Runtime paths and authoring folders
 
@@ -38,7 +38,7 @@ Everything else is an authoring folder the author may organise freely. The one e
 | Folders (Halloween, Winter Wonderland) | notes directly in `Player Guide/` and `DM Secrets/` | `Campaign Release Review`, `Campaign Search Index`, `Vault Validation` in `Planning/` |
 | Original (older campaigns) | Markdown notes at the campaign root, except `README.md` | the same three notes at the root |
 
-A campaign.json may also list notes kept in other folders for the DM's menu (`extraNotes`) and mark maps that are drawn without a grid (`navigationMaps`); see [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). An extra note is the DM's unless the list says `audience: "players"` and its own front matter already says `visibility: player-open`. A pack without campaign.json reads exactly the folders above.
+A campaign.json may also list notes kept in other folders for the DM's menu (`extraNotes`) and mark maps that are drawn without a grid (`navigationMaps`); see [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). An extra note is the DM's unless the list says `audience: "players"` and its own front matter already says `visibility: player-open`. A campaign.json may also give the DM a Library of book covers (`library`): see [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). A pack without campaign.json reads exactly the folders above.
 
 Both layouts can be mixed. The bundled campaigns are packs inside the repository's master vault, each also usable as a vault on its own, and both follow the same vault layout: guides in `Player Guide/` and `DM Secrets/`, private and housekeeping material in `Planning/` (the Obsidian views in `Planning/Views/`), heroes in `Characters/Heroes/`. Nothing else is read from `Planning/`, and nothing from `Characters/Heroes/`, `Planning/Sessions/` or a raw-sources folder. Wiki links with a folder path (`[[DM Secrets/DM Guide]]`) and relative Markdown links between nested guides resolve in the app. Publication from a private vault is described in [campaign publication](campaign-publication.md).
 

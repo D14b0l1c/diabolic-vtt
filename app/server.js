@@ -75,7 +75,7 @@ const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, tit
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
-let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set();
+let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
 let mapNames = {};
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
 // what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
@@ -93,6 +93,7 @@ function bindGame(rec) {
   MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT, m => console.error("campaign.json: " + m)); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
   EXTRA_NOTES = checkedExtraNotes(MANIFEST ? MANIFEST.extraNotes : []); // campaign.json "extraNotes", checked on the disk once
   NAVIGATION_MAPS = new Set(((MANIFEST && MANIFEST.navigationMaps) || []).map(n => n.toLowerCase()));
+  LIBRARY = checkedLibrary(MANIFEST ? MANIFEST.library : null); // campaign.json "library", its files checked on the disk once
   // the campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json "theme"), sent with the catalog
   THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
@@ -283,19 +284,77 @@ function placementGrid(room,cols) {
 // audience "players" and its own front matter already says visibility: player-open (never under "DM Secrets/"): the list
 // never opens a note its own front matter keeps back. Everything else is the DM's, as every note outside "Player Guide" is.
 function checkedExtraNotes(list) {
-  const out = [], within = (inner, outer) => { const a = process.platform === "win32" ? inner.toLowerCase() : inner, b = process.platform === "win32" ? outer.toLowerCase() : outer; return a.startsWith(b + path.sep); };
-  let root; try { root = fs.realpathSync(CONTENT); } catch { root = CONTENT; }
+  const out = [];
   for (const e of list || []) {
-    const skip = why => console.error(`campaign.json: extra note "${e.path.slice(0, 120)}" was left out: ${why}.`);
-    const full = safeJoin(CONTENT, e.path), blocked = path.join(CONTENT, "content", "map-configs");
-    if (!full) { skip("it is outside the campaign folder"); continue; }
-    if (full.toLowerCase() === blocked.toLowerCase() || full.toLowerCase().startsWith(blocked.toLowerCase() + path.sep)) { skip("it is in a private folder"); continue; }
-    let real; try { real = fs.realpathSync(full); } catch { skip("there is no such file"); continue; }
-    if (!within(real, root)) { skip("it leads outside the campaign folder"); continue; }
-    try { if (!fs.statSync(real).isFile()) { skip("it is not a file"); continue; } } catch { skip("there is no such file"); continue; }
+    const why = campaignFileProblem(e.path);
+    if (why) { console.error(`campaign.json: extra note "${e.path.slice(0, 120)}" was left out: ${why}.`); continue; }
     out.push(e);
   }
   return out;
+}
+// Why a file campaign.json names cannot be used, or "": safeJoin inside the campaign folder, not the private map setups folder,
+// and its real path (a link followed) still inside the folder and a file.
+function campaignFileProblem(rel) {
+  const within = (inner, outer) => { const a = process.platform === "win32" ? inner.toLowerCase() : inner, b = process.platform === "win32" ? outer.toLowerCase() : outer; return a.startsWith(b + path.sep); };
+  let root; try { root = fs.realpathSync(CONTENT); } catch { root = CONTENT; }
+  const full = safeJoin(CONTENT, rel), blocked = path.join(CONTENT, "content", "map-configs");
+  if (!full) return "it is outside the campaign folder";
+  if (full.toLowerCase() === blocked.toLowerCase() || full.toLowerCase().startsWith(blocked.toLowerCase() + path.sep)) return "it is in a private folder";
+  let real; try { real = fs.realpathSync(full); } catch { return "there is no such file"; }
+  if (!within(real, root)) return "it leads outside the campaign folder";
+  try { if (!fs.statSync(real).isFile()) return "it is not a file"; } catch { return "there is no such file"; }
+  return "";
+}
+// ----- campaign.json "library" (engine/campaign-manifest.js checks its shape; client/library-panel.js draws it) -----
+// The DM's Library: book covers to choose the book the players' roll found, and each book's notes in one panel. Each file is
+// checked on the disk as an extra note is: a book whose cover cannot be used is left out, a note that cannot be used leaves
+// out that note, each with one line in the log. null without the key: no Library anywhere.
+// state.library { found: [{ id, located, text, at }] }, there only once a book has been shown: the books shown to the players
+// (cover and title; located: found but not yet reachable, so its text cannot be shared), and text: its manuscript note is
+// shared with them. Saved with the game and forgotten by a campaign reset.
+function checkedLibrary(lib) {
+  if (!lib) return null;
+  const say = m => console.error("campaign.json: " + m), books = [];
+  const rules = list => list.filter(p => { const why = campaignFileProblem(p); if (why) say(`library rule note "${p.slice(0, 120)}" was left out: ${why}.`); return !why; });
+  for (const b of lib.books) {
+    const why = campaignFileProblem(b.cover);
+    if (why) { say(`library book "${b.title.slice(0, 80)}" was left out: its cover: ${why}.`); continue; }
+    const book = { ...b, rules: rules(b.rules) };
+    for (const k of ["manuscript", "reference", "reward"]) if (book[k]) { const w = campaignFileProblem(book[k]); if (w) { say(`library book "${b.title.slice(0, 80)}": its ${k} note "${book[k].slice(0, 120)}" was left out: ${w}.`); delete book[k]; } }
+    books.push(book);
+  }
+  return { title: lib.title, rules: rules(lib.rules), books };
+}
+// The DM's catalog of the Library: { title, rules: [note url], books: [{ id, title, cover, discovery, rarity, source,
+// manuscript, reference, reward, rules }] } with addresses for paths. Never sent to a player.
+function libraryCatalog() {
+  if (!LIBRARY) return null;
+  const nul = v => v === undefined ? null : v;
+  return { title: LIBRARY.title, rules: LIBRARY.rules.map(enc), books: LIBRARY.books.map(b => ({ id: b.id, title: b.title, cover: enc(b.cover), discovery: b.discovery, rarity: b.rarity, source: b.source,
+    manuscript: b.manuscript ? enc(b.manuscript) : null, reference: b.reference ? enc(b.reference) : null, reward: b.reward ? enc(b.reward) : null, rules: b.rules.map(enc) })).map(b => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, nul(v)]))) };
+}
+// The Library's notes as catalog notes (group "Library", hidden from the reference menu), so a [[link]] to one opens in the app.
+function libraryNoteEntries(listed) {
+  if (!LIBRARY) return [];
+  const have = new Set(listed.map(n => Authorization.contentPath(n.url))), out = [];
+  const add = p => { const url = enc(p), rel = Authorization.contentPath(url); if (!rel || have.has(rel)) return; have.add(rel); out.push({ group: "Library", name: path.posix.basename(p).slice(0, -3), url, extra: true, hidden: true }); };
+  for (const p of LIBRARY.rules) add(p);
+  for (const b of LIBRARY.books) { for (const k of ["manuscript", "reference", "reward"]) if (b[k]) add(b[k]); for (const p of b.rules) add(p); }
+  return out;
+}
+// The saved shelf, read safely: [{ id, located, text, at }] of books the Library still has, each once.
+function libraryFound() {
+  const raw = state.library && typeof state.library === "object" && Array.isArray(state.library.found) ? state.library.found : [];
+  const known = new Set(LIBRARY ? LIBRARY.books.map(b => b.id) : []), seen = new Set(), out = [];
+  for (const e of raw) if (e && typeof e.id === "string" && known.has(e.id) && !seen.has(e.id)) { seen.add(e.id); out.push({ id: e.id, located: e.located === true, text: e.text === true && e.located !== true, at: Number(e.at) || 0 }); }
+  return out;
+}
+// What a player's screen is told of the shelf: { libraryShelf: { title, books: [{ title, cover, located, text? }] } }, text being the
+// manuscript note's address once shared. Nothing without a Library or before a book is shown.
+function libraryShelfFor() {
+  const found = libraryFound(); if (!found.length) return {};
+  const by = new Map(LIBRARY.books.map(b => [b.id, b]));
+  return { libraryShelf: { title: LIBRARY.title, books: found.map(e => { const b = by.get(e.id); return { title: b.title, cover: enc(b.cover), located: e.located, ...(e.text && b.manuscript ? { text: enc(b.manuscript) } : {}) }; }) } };
 }
 // The front matter (between the first two "---" lines) says visibility: player-open.
 function playerOpenNote(text) {
@@ -355,6 +414,7 @@ function catalog() {
   for (const [dir, group] of [["Story & Rules", "Story & rules"], ["Handouts", "Handouts"], ["NPCs", "NPCs"], ["Villain", "Villain"]])
     for (const f of listMd(dir)) notes.push({ group, name: f.slice(0, -3), url: enc(`${dir}/${f}`) });
   notes.push(...extraNoteEntries(notes)); // campaign.json "extraNotes"
+  if (typeof LIBRARY !== "undefined" && LIBRARY) notes.push(...libraryNoteEntries(notes)); // campaign.json "library"
   const tokens = [];
   for (const [dir, kind] of [["Monsters/images", "monster"], ["NPCs/images", "npc"], ["Villain/images", "villain"]])
     for (const i of listImages(dir).filter(i => / token\./i.test(i.file)))
@@ -382,7 +442,7 @@ function catalog() {
       if (g.lastCol >= 0 && g.lastRow >= 0) map.calibration = grid;
     }
   }
-  catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}), ...(typeof THEME !== "undefined" && THEME ? { theme: { colors: { ...THEME.colors } } } : {}) }; // (tests run this function on its own, without MANIFEST)
+  catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}), ...(typeof THEME !== "undefined" && THEME ? { theme: { colors: { ...THEME.colors } } } : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: libraryCatalog() } : {}) }; // (tests run this function on its own, without MANIFEST)
   catTime = Date.now();
   return catCache;
 }
@@ -1056,7 +1116,7 @@ function playerSheets(sight) {
 function catalogFor(c) {
   const cat = catalog();
   if (c && c.dm) return cat;
-  const { doors, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const { doors, library: _dmLibrary, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
   const maps = rest.maps.filter(m => !hidden.has(m.url));
   const titled = maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
@@ -1117,7 +1177,14 @@ function contentFacts() {
   const dmOnly = dmOnlyList(); // a picture kept for the DM is the players' once a token they are shown wears it
   const shown = dmOnly.length ? new Set(state.tokens.filter(t => !t.hidden && !hidden.has(t.map)).map(t => Authorization.contentPath(t.url)).filter(Boolean)) : null;
   const openNotes = new Set(catalog().notes.filter(n => n.extra && n.players === true).map(n => Authorization.contentPath(n.url)).filter(Boolean)); // campaign.json "extraNotes" open to players
-  return { rooms, creatures: new Set(discoveredLists().creatures), ...(dmOnly.length ? { dmOnly, shown } : {}), ...(openNotes.size ? { openNotes } : {}),
+  // the Library (campaign.json "library"): every cover is the DM's until its book is shown; a shared manuscript is the players'
+  let books = {};
+  if (typeof LIBRARY !== "undefined" && LIBRARY) {
+    const rel = p => Authorization.contentPath(enc(p)), by = new Map(LIBRARY.books.map(b => [b.id, b])), shownCovers = new Set();
+    for (const e of libraryFound()) { const b = by.get(e.id); shownCovers.add(rel(b.cover)); if (e.text && b.manuscript) openNotes.add(rel(b.manuscript)); }
+    books = { bookCovers: new Set(LIBRARY.books.map(b => rel(b.cover))), shownCovers };
+  }
+  return { rooms, creatures: new Set(discoveredLists().creatures), ...(dmOnly.length ? { dmOnly, shown } : {}), ...(openNotes.size ? { openNotes } : {}), ...books,
     awarded: new Set((Array.isArray(state.campaign.essenceLedger) ? state.campaign.essenceLedger : []).map(e => String(e && e.type || "").toLowerCase()).filter(Boolean)) };
 }
 // ----- the DM's content key for campaign files in trusted-table mode -----
@@ -1672,6 +1739,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+    ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}),
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
     ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
@@ -1682,7 +1750,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) if (!hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}),
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -3441,6 +3509,7 @@ function act(a) {
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
       delete state.visited; // the maps the heroes have been in (the Journal): a new night
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
+      delete state.library; // the books shown to the players (campaign.json "library")
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
@@ -3465,6 +3534,33 @@ function act(a) {
       state.chat = [];
       broadcast({ type: "chatReset" });
       chat({ sys: true, text: "🕰 A new night begins. The Grandfather Clock reads 7:00 PM." });
+      break;
+    }
+    // the Library (campaign.json "library"): the DM shows a book to the players, cover and title (show), or only as found but not
+    // yet reachable (locate); shares its manuscript note (share) or takes that back (unshare); or takes the book off the shelf
+    // (hide). A book already on the shelf is not added twice: the sender is told, and applies the campaign's duplicate rule.
+    case "libraryBook": {
+      if (!dm) return;
+      const book = LIBRARY && LIBRARY.books.find(b => b.id === (typeof a.book === "string" ? a.book.toLowerCase() : ""));
+      if (!book) { reply = { message: "That book is not in the campaign's Library." }; break; }
+      const found = libraryFound(), at = found.findIndex(e => e.id === book.id), entry = found[at];
+      if (a.op === "show" || a.op === "locate") {
+        const located = a.op === "locate";
+        if (entry && entry.located === located) { reply = { message: `${book.title} is already on the players' shelf${located ? " as located" : ""}. Use the duplicate rule.` }; break; }
+        if (entry) { entry.located = located; if (located) entry.text = false; }
+        else found.push({ id: book.id, located, text: false, at: Date.now() });
+        chat({ sys: true, text: located ? `📖 A book is located: ${book.title}. It cannot be reached yet.` : `📖 A book is found: ${book.title}.` });
+      } else if (a.op === "share" || a.op === "unshare") {
+        if (!entry) { reply = { message: `Show ${book.title} to the players first.` }; break; }
+        if (a.op === "share" && entry.located) { reply = { message: `${book.title} is only located: the players cannot read it until it is recovered.` }; break; }
+        if (a.op === "share" && !book.manuscript) { reply = { message: `${book.title} has no manuscript note to share.` }; break; }
+        entry.text = a.op === "share";
+        if (entry.text) chat({ sys: true, text: `📖 The text of ${book.title} can be read in the Journal.` });
+      } else if (a.op === "hide") {
+        if (!entry) return;
+        found.splice(at, 1);
+      } else return;
+      if (found.length) state.library = { found }; else delete state.library;
       break;
     }
     // the DM has the heroes forget what they explored: on one map, for one hero, or (neither named) everywhere
@@ -3775,7 +3871,7 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow"]);
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
