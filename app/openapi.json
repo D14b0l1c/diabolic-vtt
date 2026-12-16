@@ -4990,6 +4990,9 @@
             "$ref": "#/components/schemas/Action_libraryBook"
           },
           {
+            "$ref": "#/components/schemas/Action_showContent"
+          },
+          {
             "$ref": "#/components/schemas/Action_essenceAdd"
           },
           {
@@ -5113,6 +5116,7 @@
             "concentrationSave": "#/components/schemas/Action_concentrationSave",
             "concentrationShow": "#/components/schemas/Action_concentrationShow",
             "libraryBook": "#/components/schemas/Action_libraryBook",
+            "showContent": "#/components/schemas/Action_showContent",
             "essenceAdd": "#/components/schemas/Action_essenceAdd",
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "candy": "#/components/schemas/Action_candy",
@@ -7660,6 +7664,35 @@
           "type",
           "book",
           "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_showContent": {
+        "title": "showContent",
+        "description": "Shows the players a handout (a note campaign.json lists under `extraNotes` with `\"reveal\": \"dm\"` whose front matter says `visibility: player-open`) or a picture the campaign keeps for the DM (`content/dm-only-pictures.json`), or with `shown` false takes it back. From then on a player's screen may load it and is told of it in `state.handouts`. Saved with the game; a campaign reset clears it.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when nothing changed (already shown, or not a handout or a kept picture); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "showContent"
+          },
+          "url": {
+            "type": "string",
+            "description": "A campaign file's /content/... address."
+          },
+          "shown": {
+            "type": "boolean",
+            "description": "false takes it back."
+          }
+        },
+        "required": [
+          "type",
+          "url"
         ],
         "x-who": "DM",
         "x-dm-only": true

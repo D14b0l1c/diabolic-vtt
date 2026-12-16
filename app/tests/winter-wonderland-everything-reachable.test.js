@@ -26,8 +26,11 @@ const top = f => (f.includes("/") ? f.split("/")[0] : "");
 const url = rel => "/content/" + encodeURI(rel);
 const relOf = u => decodeURI(u).replace(/^\/content\//, "");
 const key = s => String(s).replace(/\s+/g, " ").trim().toLowerCase();
-const dmOnlyList = skip ? [] : JSON.parse(fs.readFileSync(path.join(pack, "content", "dm-only-pictures.json"), "utf8")).paths;
+const dmOnlyFile = skip ? { paths: [] } : JSON.parse(fs.readFileSync(path.join(pack, "content", "dm-only-pictures.json"), "utf8"));
+const dmOnlyList = dmOnlyFile.paths;
 const dmOnly = f => dmOnlyList.some(p => (p.endsWith("/") ? f.startsWith(p) : f === p));
+// a picture the pack keeps only until the party has been on a map ("arrival"): refused while that map is not among the given ones
+const keptUntilArrival = (f, maps) => (dmOnlyFile.arrival || []).some(e => e.paths.includes(f) && !maps.some(m => m.name === e.map));
 
 function screen(s, query) {
   return s.connect(s.base + "/api/events?" + query, (res, done) => {
@@ -135,7 +138,7 @@ test("everything in the Winter Wonderland pack can be reached in the tabletop", 
     const wrong = [];
     for (const f of files) {
       const guide = top(f) === "Player Guide", r = await open(url(f), false);
-      const refused = f.endsWith(".md") ? !guide : f.endsWith(".json") || ["Monsters", "NPCs"].includes(top(f)) || dmOnly(f);
+      const refused = f.endsWith(".md") ? !guide : f.endsWith(".json") || ["Monsters", "NPCs"].includes(top(f)) || dmOnly(f) || keptUntilArrival(f, pcat.maps);
       if (guide && (r.status !== 200 || !r.size)) wrong.push(f + " should open: " + r.status);
       if (refused && r.status !== 404 && r.status !== 403) wrong.push(f + " should be refused: " + r.status);
     }
