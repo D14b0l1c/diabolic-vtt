@@ -121,15 +121,16 @@
     },
     "05 Arcane Athenaeum": {
       "player": "Enchanted crystals cast shifting light across a vast chamber of ancient books and abandoned instruments. Streams of magic run between five inscriptions on a circular platform, flickering violet, and books lie open on the tables, their pages turning untouched. Tell the DM where you go.",
-      "dm": "Arcane Magic: eight books, a puzzle and the Wraith's introduction. Heroes arrive just inside the west passage (columns 4-5, rows 8-10; the passage is in column 3) from the Grand Reception; the south doors (columns 13-16, row 18) lead to the southern corridor and back to the entrance passage. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the west passage. Twelve tall shelves in four banks block movement and sight; the apparatus (columns 14-15, rows 9-10), the two research tables, the northern lectern, the ward station and the four crystal conduits block movement only (the tables and the apparatus give half cover). The platform is flush with the floor. The conduits never deal damage. The Stolen Restoration: the Wraith stands in plain view by the apparatus and two Hollow Spirits wait hidden; seeing the Wraith starts nothing. The DM's pinned note by the apparatus has the start squares, party sizes and countermeasures. The Convergence of Five Currents (optional, once): the answer and reward are on the DM's pinned note, the four hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; shelf list and the four guaranteed books on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; nothing here reveals Santa's condition, the nature of the ashes or the relics' future. Leaving needs neither the puzzle nor every creature defeated. Record the encounter's state, the puzzle, discoveries and references.",
+      "dm": "Arcane Magic: eight books, a puzzle and the Wraith's introduction. Heroes arrive just inside the west passage (columns 4-6, rows 10 and 11, beside the western research table; the passage is in column 3, rows 8-10) from the Grand Reception; the south doors (columns 13-16, row 18) lead to the southern corridor and back to the entrance passage. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the west passage. Twelve tall shelves in four banks block movement and sight; the apparatus (columns 14-15, rows 9-10), the two research tables, the northern lectern, the ward station and the four crystal conduits block movement only (the tables and the apparatus give half cover). The platform is flush with the floor. The conduits never deal damage. The Stolen Restoration: the Wraith stands in plain view by the apparatus and two Hollow Spirits wait hidden; seeing the Wraith starts nothing. The DM's pinned note by the apparatus has the start squares, party sizes and countermeasures. The Convergence of Five Currents (optional, once): the answer and reward are on the DM's pinned note, the four hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; shelf list and the four guaranteed books on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; nothing here reveals Santa's condition, the nature of the ashes or the relics' future. Leaving needs neither the puzzle nor every creature defeated. Record the encounter's state, the puzzle, discoveries and references.",
       "arrival": {
         "x": [
           0.12963,
-          0.166667
+          0.166667,
+          0.203704
         ],
         "y": [
-          0.416667,
-          0.527778
+          0.527778,
+          0.583333
         ]
       },
       "rolls": [

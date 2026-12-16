@@ -76,7 +76,7 @@ The Wraith is visible and the spirits hidden by the design review (2026-12-16), 
 | Shelves and manuscripts (the eight books, the four guaranteed searches, the discovery roll) | 7–8, 11–12 | Never: kept for the DM |
 | The Library of Whispers (the d6 table) | 21–22, 11–12 | Never: kept for the DM |
 
-The room scene and sixteen room checks (the nine knowledge checks, the four puzzle hints, Rekindle the Spark and the two Library of Whispers saves) are in the campaign's room data, with the discovery roll's d20 and d10 and the Library of Whispers d6 on the room's dice. Heroes arrive just inside the west passage, columns 4–5, rows 8–10.
+The room scene and sixteen room checks (the nine knowledge checks, the four puzzle hints, Rekindle the Spark and the two Library of Whispers saves) are in the campaign's room data, with the discovery roll's d20 and d10 and the Library of Whispers d6 on the room's dice. Heroes arrive just inside the west passage, columns 4–6, rows 10 and 11, clear of the western research table.
 
 ## Still to do
 
