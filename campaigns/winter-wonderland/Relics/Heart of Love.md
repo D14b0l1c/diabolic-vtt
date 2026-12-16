@@ -54,6 +54,8 @@ It cannot: revive the dead; help a creature already at 0 hit points; undo failed
 
 ## Balance
 
+Design decision (design review 2026-12-16): Purifying Embrace stays check-free, whatever the strength or spell level of the effect it ends; the four shared charges are its limit.
+
 Sustained healing, condition removal and last-moment protection. The Star restores an ally who has fallen; the Heart keeps them from falling. Holding three of four charges for the Promise forces a choice between healing now and saving a life later.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].

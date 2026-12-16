@@ -16,7 +16,7 @@ A character chooses Intelligence, Wisdom or Charisma as their knowledge spellcas
 - Cantrips from prepared manuscripts may be cast at will and scale with total character level as normal for D&D 5e (2014).
 - Leveled knowledge spells are cast at their lowest level without spell slots, using the listed per-spell limit and the shared knowledge casting budget.
 - The shared budget is proficiency bonus leveled castings per long rest across all prepared knowledge manuscripts. One casting consumes one use, in addition to any per-spell limit; neither pool resets when a different manuscript is prepared, and the budget is kept as a safeguard for future books (owner-approved planning recommendation 2026-12-12).
-- Normal casting time, range, targeting, components (including costs), duration, concentration and interruption rules apply. A character can use a component pouch or provide the required components; a class-specific focus is not automatically granted.
+- Normal casting time, range, targeting, components (including costs), duration, concentration and interruption rules apply. A character can use a component pouch or provide the required components; a class-specific focus is not automatically granted. No priced or consumed component is waived for a knowledge casting; the party's shared, finite stock is in [[Magic System - Rules Reference]] (design decision, design review 2026-12-16).
 - No spell slots may be spent on knowledge spells unless another feature independently permits that spell. Knowledge spells cannot be upcast through this system.
 - Restrictions on casting and concentration, including Rage, still apply. Class features that require a class spell do not automatically apply to a knowledge spell.
 - A ritual tag does not grant ritual casting. A manuscript must explicitly teach a ritual and specify its casting requirements. Campaign rituals are separate from the standard spell list.
@@ -32,7 +32,7 @@ A character chooses Intelligence, Wisdom or Charisma as their knowledge spellcas
 | 5th | 9 | Specifically approved rewards only |
 | 6th–9th | 11, 13, 15, 17 | Future approval required |
 
-This table authorizes no new spells; each approved reward keeps its own gate (for example *resilient sphere* and *dimension door* at 7, *greater restoration* at 9). A spell learned before its gate is recorded but cannot be cast through this system until the gate is met.
+This table authorizes no new spells; each approved reward keeps its own gate (for example *resilient sphere* and *dimension door* at 7, *greater restoration* at 9). A spell learned before its gate is recorded but cannot be cast through this system until the gate is met. The gates bind knowledge spells only; a manuscript's prepared non-spell ability follows its own note (design decision, design review 2026-12-16).
 
 ## Example
 

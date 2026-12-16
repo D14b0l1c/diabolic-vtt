@@ -20,7 +20,7 @@ Reward identity: adapting to the environment, recovery awareness and protecting 
 
 ## Feat benefits
 
-Increase Wisdom or Constitution by 1.
+Increase Wisdom or Constitution by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Unbroken Fellowship (prepared).** Bonus action, one willing ally other than you within 30 feet that you can see: remove one temporary speed reduction caused by cold or ice (such as a Frozen Heart Elemental's pulse). Once per long rest; minimum level 1; no concentration. It does not end grappled, restrained or paralyzed, clear difficult terrain, restore spent movement, stop a hazard reapplying, or affect restrictions not caused by cold or ice. A non-spell ability.
 

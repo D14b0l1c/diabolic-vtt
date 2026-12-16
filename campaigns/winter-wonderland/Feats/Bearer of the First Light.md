@@ -20,7 +20,7 @@ Reward identity: courage, mental resilience and support for fallen companions. N
 
 ## Feat benefits
 
-Increase Wisdom or Constitution by 1.
+Increase Wisdom or Constitution by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Unyielding Hope (prepared).** Reaction, when you or a living ally you can see within 30 feet fails a death saving throw: the creature rerolls and uses the new result. Declare before the failure is recorded or causes death. Once per long rest; minimum level 1. You cannot react while incapacitated, so it normally cannot save yourself while unconscious. It does not revive the dead. A non-spell ability, independent of the relic.
 

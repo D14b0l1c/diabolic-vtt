@@ -39,7 +39,7 @@ This creates opportunities for roleplaying and magical discovery outside combat.
 
 ## Virtue mastery
 
-Proposed gameplay mechanic — Virtue mastery
+Established gameplay mechanic — Virtue mastery. The framework is established; individual numerical values, rewards and resource allocations remain subject to balance validation and documented revision (design decision, design review 2026-12-16).
 
 Each relic maintains its own knowledge progression.
 
@@ -73,7 +73,7 @@ Established (owner-approved 2026-12-10) for all five relics; full per-relic spec
 | Nature | Magic item abilities, not spells unless stated; concentration only where stated |
 | Stacking | Identical named effects do not stack |
 | Multiple relics | A character may understand all five; normal action economy and handling apply |
-| Level scaling | Uses the activating bearer's total character level |
+| Level scaling | Uses the activating bearer's total character level, never one class's level. Unlocking a stage is separate: it needs the knowledge and demonstrations above and no character level, so level alone neither grants nor prevents a stage (design decision, design review 2026-12-16) |
 | Attack or save modifier | Proficiency bonus + the character's knowledge spellcasting ability (INT, WIS or CHA); a character without one chooses it on gaining such a relic power and keeps it for the whole knowledge system |
 | Ending | Effects needing concentration or a held relic end when that stops; provisions, blessings and instantaneous effects already given keep their own durations |
 | Loss of possession | Personal knowledge and feats remain; relic powers become unavailable |
@@ -93,6 +93,8 @@ Mastery demonstrations (any class, race or alignment; never a romance, permanent
 Discovered alone unlocks no active power. Every relic keeps the four-charge standard; a manuscript's rarity affects its personal reward, never the relic's strength.
 
 ## Earlier version
+
+> **Superseded — design history (design decision, design review 2026-12-16).** Everything from here to the end of this note is kept for reference only. It is not an active rule and is left out of the [[Mechanical Inventory]]. The current powers are in each relic's own note ([[Star of Hope]], [[Bell of Joy]], [[Lantern of Warmth]], [[Gift of Generosity]], [[Heart of Love]]), which are authoritative: the Star's Understood powers are Courage of the Star and Celestial Protection, and the older "remove fear" entry is not a further power.
 
 That makes the five sacred relics more than just quest items. The heroes can wield Santa's relics throughout the campaign, but they must discover how to unlock their magical properties.
 

@@ -52,6 +52,8 @@ Action, 30-ft. radius centered on you: you and willing allied party members in r
 
 ## Balance
 
+Design decisions (design review 2026-12-16): Hymn of Awakening stays check-free, whatever the strength or spell level of the charm it ends; the four shared charges are its limit. A creature benefits from at most one manuscript or relic numerical bonus on any one d20 roll ([[Knowledge Rewards and Balancing]]), so a Hymn or Chorus die never shares a roll with a manuscript bonus die or flat bonus, or with another relic die; the stricter rule above about Bardic Inspiration stays.
+
 Sacred Chorus is powerful but costs three charges: per long rest the bearer chooses Chorus plus one single-charge use, or four individual supports. It grants no extra attacks, permanent bonuses or recurring temporary hit points.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].

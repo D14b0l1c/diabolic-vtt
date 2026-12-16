@@ -20,7 +20,7 @@ Reward identity: fire awareness, an elemental attack and environmental defense. 
 
 ## Feat benefits
 
-Increase Constitution or Intelligence by 1.
+Increase Constitution or Intelligence by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Extinguishing Hand (prepared).** Bonus action, touch, yourself or a willing creature in reach: put out one visible ongoing ignition effect that an action could normally put out (such as an Ember Imp's ember mark). Once per long rest; minimum level 1; no concentration. It does not remove every fire effect, undo damage taken, grant resistance, end a spell unless its rules allow it, or cancel hazards that need their own countermeasure (such as Ignarok's marked eruptions). A non-spell ability.
 

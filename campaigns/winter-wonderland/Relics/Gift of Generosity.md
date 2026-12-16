@@ -37,7 +37,7 @@ Anyone may carry or eat a provision. Uneaten provisions vanish; they cannot be s
 
 ## Renewal of Abundance (Understood)
 
-Action, touch, one willing living creature (including yourself). 2 charges, and once per long rest per relic; no concentration. Choose one: restore expended Hit Dice, or restore one expended spell slot (ordinary or Pact Magic).
+Action, touch, one willing living creature (including yourself). 2 charges, and once per long rest per relic; no concentration. Choose one: restore expended Hit Dice, or restore one expended spell slot (ordinary or Pact Magic). Design decision (design review 2026-12-16): a slot above the level limit below is not eligible, and that includes a Pact Magic slot, whose level is fixed by the warlock's level; the power never restores part of a higher slot, never makes an extra slot and never restores a slot that is not expended. Giving back a class's own resource is accepted under the balancing standard, because it supports ordinary class progression rather than replacing it.
 
 | Bearer level | 1–4 | 5–10 | 11–16 | 17–20 |
 |---|---|---|---|---|

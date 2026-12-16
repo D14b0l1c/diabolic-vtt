@@ -20,7 +20,7 @@ Reward identity: healing, recovery and compassion. No race, subrace, class, back
 
 ## Feat benefits
 
-Increase Wisdom or Constitution by 1.
+Increase Wisdom or Constitution by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Compassionate Renewal (prepared).** Reaction, when another living ally you can see within 30 feet regains at least 1 hit point from healing: that creature regains extra hit points equal to twice your proficiency bonus. Only the chosen creature benefits, even from multi-target healing. Once per long rest; minimum level 1; no concentration.
 

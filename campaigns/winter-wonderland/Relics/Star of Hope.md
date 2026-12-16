@@ -53,6 +53,8 @@ Cannot raise the dead, restore limbs or exceed maximum hit points; normal uncons
 
 ## Balance
 
+Design decision (design review 2026-12-16): Courage of the Star stays check-free, whatever the strength or spell level of the effect it ends. The relic's four shared charges are its limit, and a sacred relic is meant to be stronger than a manuscript ability; the spell-level threshold and check of [[Guardian of the Unbroken Spirit]] stay on that feat and are not extended to the relic, nor the relic's freedom to the feat.
+
 The charge pool forces choices between fear removal, psychic protection and emergency recovery: four single-charge uses, or Light of Restoration plus two single-charge uses, per long rest. Guiding Light is free because light is exploration, not a combat resource.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].

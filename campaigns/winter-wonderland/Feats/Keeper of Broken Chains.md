@@ -19,7 +19,7 @@ Reward type: magical recovery, protection and resistance to controlling effects.
 
 ## Feat benefits
 
-Increase Intelligence or Wisdom by 1.
+Increase Intelligence or Wisdom by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Severing Resolve (prepared).** When you fail a saving throw against an effect that would impose the charmed, frightened, paralyzed or restrained condition, you can use your reaction to reroll it and must use the new result. Declare it before the failure's consequences are resolved. Once per long rest; minimum level 1; no concentration (owner-approved planning recommendation 2026-12-12). It grants no immunity, no save against an effect that allows none, and does not end an existing condition.
 

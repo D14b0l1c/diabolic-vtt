@@ -20,7 +20,7 @@ Reward identity: group inspiration, emotional protection and teamwork. No race, 
 
 ## Feat benefits
 
-Increase Charisma or Wisdom by 1.
+Increase Charisma or Wisdom by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Shared Celebration (prepared).** Bonus action: one willing ally within 30 feet who can hear you gains a d8 inspiration die for up to 1 minute, added to one ability check, attack roll or saving throw after the roll but before the outcome is announced. Once per long rest; minimum level 1; no concentration. It cannot be added to the same roll as Bardic Inspiration, the Bell's Hymn of Inspiration or Sacred Chorus die. A non-spell ability, available without the relic.
 

@@ -19,7 +19,7 @@ Reward type: navigation, exploration and tactical mobility. No race, subrace, cl
 
 ## Feat benefits
 
-Increase Intelligence or Dexterity by 1.
+Increase Intelligence or Dexterity by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Guiding Constellation (prepared).** When you make an ability check to navigate, identify a route, follow a magical connection or overcome an environmental navigation obstacle, you can add your proficiency bonus. Declare it after rolling but before the outcome is announced. Once per long rest; minimum level 1; no concentration (owner-approved planning recommendation 2026-12-12). This is a limited magical bonus, not proficiency or expertise; it cannot reveal a route without supporting evidence, negate an established barrier or grant a movement mode you lack.
 

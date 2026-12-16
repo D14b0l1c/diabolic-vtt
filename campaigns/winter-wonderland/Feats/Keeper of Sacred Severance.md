@@ -22,7 +22,7 @@ Reward identity: advanced magical disruption, artifact suppression and precise c
 
 ## Feat benefits
 
-Increase Intelligence, Wisdom or Charisma by 1.
+Increase Intelligence, Wisdom or Charisma by 1, to a maximum of 20 (wording made uniform across the thirty feats; design decision, design review 2026-12-16).
 
 **Sever the Sacred Bond (prepared).** Action: choose one visible magical item producing an observable ongoing effect, one *known* property of it (from evidence, not guesswork) and the creature it affects. If the item has an unwilling bearer, the bearer makes a Charisma save (DC 8 + proficiency bonus + knowledge spellcasting modifier); unattended items and willing bearers need no save. On a failure, or with no save, that property is suppressed for that creature; it resumes afterwards if still valid. Once per long rest (spent even on a failed attempt); minimum level 1; concentration (as a spell). A non-spell ability; no casting budget. If you have not yet chosen a knowledge spellcasting ability, choose Intelligence, Wisdom or Charisma now; it applies from then on.
 

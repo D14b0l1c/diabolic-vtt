@@ -40,6 +40,8 @@ Formed from crystalline waters infused with restorative energy. It heals wounds,
 
 ## Powers by mastery
 
+> **Superseded — design history (design decision, design review 2026-12-16).** This early summary is kept for reference only and is not an active rule. Each relic's own note is authoritative for its powers: [[Star of Hope]], [[Bell of Joy]], [[Lantern of Warmth]], [[Gift of Generosity]], [[Heart of Love]]. The Star's Understood powers are Courage of the Star and Celestial Protection; "remove fear" below is not a further power.
+
 The Five Sacred Relics
 
 | Relic | Basic power | Advanced power | Mastered power |
