@@ -30,7 +30,8 @@
     },
     {
       "path": "Storyline/Opening scene.md",
-      "group": "Story"
+      "group": "Story",
+      "reveal": "dm"
     },
     {
       "path": "Monsters/Corrupted Elf Encounters.md",
