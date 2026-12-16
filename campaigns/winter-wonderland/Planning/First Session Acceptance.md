@@ -156,7 +156,7 @@ None of these stops the session. Each says what the DM does instead.
 7. **The Opening scene handout does not reach players through the tabletop.** Its note is marked open to players, but it is listed in the DM's menu only (as decided in the design review), so a player asking for it is refused. Its words reach players as the pinned note The Last Christmas Wish. Decided 2026-12-16, point 2: the DM reveals it.
 8. **There is no separate "show a handout" control.** Showing something to the players means showing a pinned note, showing a Library book, or revealing a token.
 9. **Map names shown to players carry their number,** as in "The whole party moves to 01 Winter Wonderland Village."
-10. **The area events data file labels its events with letter-and-number codes.** The tabletop does not read the file yet and no note shows the codes, but the campaign uses plain names; they should go before the file is wired in (item 6).
+10. **The area events data file labels its events with letter-and-number codes.** The tabletop does not read the file yet and no note shows the codes, but the campaign uses plain names; they should go before the file is wired in (item 6). Done 2026-12-16: the file holds all 128 events under their names, each with a plain key made from its name ([[Runtime Events Accounting]]).
 
 On the first run the links from the First-Time DM Guide to the table sheets and to Chapter I opened as raw text, and links in the room notes showed as plain words. That is bug 4 above, fixed.
 

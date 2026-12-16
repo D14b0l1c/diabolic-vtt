@@ -1,13 +1,96 @@
 ---
 visibility: dm-only
 type: validation
-status: in progress 2026-12-16
+status: data complete and checked on a test server 2026-12-16; not yet played at a table
 ---
 # Runtime Events Accounting
 
 Date: 2026-12-16. Item 6 of the finish list in the [[Development Tracker]]: the 128 authored area events, accounted for one by one against the campaign's runtime data file `content/area-events.json`. The area notes stay authoritative ([[Area Events Index]]); the data file only repeats what they say.
 
-Each table below has one row per event: its area, its name, its source note, whether it is in the runtime data, and what the data cannot do by itself and the DM therefore runs by hand.
+Each area table below has one row per event: its area, its name, its source note, whether it is in the runtime data, and what the data cannot do by itself and the DM therefore runs by hand.
+
+## Result
+
+All 128 events are in the runtime data, in the approved order and count: Sanctum of the First Star 14, Winter Wonderland Village 12, Archives of Eternal Winter 16, Hall of Silent Bells 16, House of the Hearth 16, Grand Workshop 16, Starlit Reindeer Barn 16, Crown of Eternal Frost 12, Final Encounter and Recovery 10. The names and their order are the same as the register in the [[Area Events Index]].
+
+The file carries 189 checks and saves with their DCs. Every DC was compared with the text of the event's own note (or the guardian's knowledge table the event points to); none disagrees. Every creature named resolves to the [[Monster index]] (22 profiles are used: the 20 district creatures and guardians, Morvanna and the Forsaken Claus). Every linked note and picture exists in the campaign.
+
+## What an event carries
+
+| Field | What it holds |
+|---|---|
+| Key and name | The event's name, and a plain key made from it (lower case, hyphens). No letter-and-number codes |
+| Context | The note's own line: type, place, chapters, frequency, required or optional; each also as its own field |
+| Trigger | When the event applies |
+| Read-aloud | The words for the players, where the note has them. Where the note points to another note for them, the file says which note and does not copy the words |
+| Play, tables and further paragraphs | The DM's text of the note, with its tables (objectives, signatures, damage by level, counters) kept as tables |
+| Checks | Label, check or save, ability, skills, DC, trigger, success and failure, in the same shape as the room check list. A check that the room check list also offers names its room |
+| Encounters and creatures | Each encounter by party size, and each creature by its Monster index name with its note |
+| Reward, record, limits | As the note gives them |
+| Run by hand | What the data cannot do by itself (the last column of the tables below) |
+| Notes and pictures | The notes the event links to and the pictures it embeds |
+
+Each area also carries its summary, its table of places, and its reference sections (counters at a glance, arena inputs, encounter difficulty).
+
+## Design decisions 2026-12-16
+
+All were settled from the campaign's own notes; no event was left without a DC, a trigger or an outcome.
+
+1. **Plain keys.** The letter-and-number event codes of the first data file are gone. An event's key is its name in lower case with hyphens (The Silent Decorations is `the-silent-decorations`). No saved game used the old codes: the tabletop never read them.
+2. **The Chamber of Ancient Spirit has its own heading.** In [[Crown of Eternal Frost - Area Events]] its text stood under the shared paragraph on the five approach chambers, without a title of its own; the register and the table of places both name it. The shared paragraph stays as it was; in the data it is a reference section, and its shared trigger and procedure are repeated on each of the five chambers.
+3. **Restoration of the Sacred Star is an introduction, not an event.** That heading in [[Final Encounter and Recovery - Area Events]] opens the four binding-restoration events; the data keeps it as a reference section, which leaves the ten events of the register.
+4. **Guardian history uses the guardian's knowledge table.** The Keeper of the Hearth, The Guardian of Abundance and The Heart of Winter give no DC of their own and point to the guardian's knowledge table; their checks are the seven rows of that table in each guardian's note. The Eternal Melody keeps the three checks its own text names.
+5. **The Gates of the First Winter is a required step.** Its context line says neither required nor optional; the chapter outline lists courtyard access between the underground arrival and the five chambers ([[Chapters II-VIII - DM Outline]]). The ward always opens by its guaranteed route.
+6. **Scaled DCs are written for levels 1 to 4.** Where a note gives a formula (the Living Manuscript's save, the Gift Mimic's escape), the check carries the number for levels 1 to 4 and its trigger gives the number at each later level.
+7. **One wording for one check.** A check that the room check list already offers is repeated word for word, so the DM reads the same line in both places.
+8. **Two code-like labels left the notes.** The Archives note said "LIB rooms" and the Final Encounter note "E-series rules"; they now say "Library rooms" and "established rules".
+
+## Test-server check 2026-12-16
+
+A new game of the pack was started from the library on a test server, with one DM screen and two player screens (two test heroes, level 1). The screens were driven through the tabletop's own addresses, as its pages use them; no browser was used.
+
+| Checked | Result |
+|---|---|
+| The server starts with the pack and its log holds no error | Pass |
+| The DM is served `content/area-events.json` | Pass |
+| A player is refused the file: without a key, with a wrong key, from the player's own connection | Pass (refused each time) |
+| This note is the DM's only | Pass |
+| Each of the nine areas: its events served to the DM, the same names in the same order as the register | Pass, nine of nine; 128 events |
+| Every creature's note and every linked note is served to the DM | Pass (22 creatures; 74 linked notes, 56 of them in the note menu and the other 18 monster notes in the monster list) |
+| All nine area events notes are in the DM's note menu | Pass |
+| One event per area played: the read-aloud shown to both players as a pinned note, its check asked of one hero and rolled by that hero's player, the outcome kept on a pinned note only the DM sees | Pass, nine of nine (below) |
+| The other player cannot roll a check asked of someone else | Pass (refused each time) |
+| A creature of an event put on its map hidden, by its Monster index name | Pass (a Fallen Star Sentinel on the Crown's entrance map; the players are sent nothing of it) |
+| Nothing of the file on a player's screen | Pass: 1,354 DM-only passages of the file (triggers, play text, check results, records, limits, unshown read-aloud) were looked for in everything the two players were sent; none was there, apart from the two read-alouds the pack's own starting notes already show (A Wonderland Forgotten, The Forgotten Knowledge) |
+| A player's note list has no area events note | Pass |
+
+| Area | Event played | Map | Check asked | Roll |
+|---|---|---|---|---|
+| Sanctum of the First Star | The First Keeper | 00 Sanctum of the First Star | Eldrivar's exhaustion, DC 10 (room check list) | 13, success |
+| Winter Wonderland Village | The Silent Decorations | 01 Winter Wonderland Village | The Silent Decorations, DC 10 (room check list) | 12, success |
+| Archives of Eternal Winter | The Guiding Lanterns | 02 Entrance Courtyard | Guiding Lanterns: historical engravings, DC 10 (room check list) | 18, success |
+| Hall of Silent Bells | The Ceremonial Bell Sequence | 11 Hall of Silent Bells | Ceremonial Bell Sequence: Voice begins, DC 10 (room check list) | 19, success |
+| House of the Hearth | Regulate the Hearths | 12 House of the Hearth | Regulate the Hearths: the supply shutter, DC 10 (room check list) | 8, failure |
+| Grand Workshop | Restore the Flow of Giving | 13 Grand Workshop | Restore the Flow of Giving: one match, DC 10 (room check list) | 3, failure |
+| Starlit Reindeer Barn | Rescue the Starlit Reindeer | 14 Starlit Reindeer Barn | Clear the Shelter (Athletics), DC 12 (room check list) | 5, failure |
+| Crown of Eternal Frost | The Gates of the First Winter | 16 Crown of Eternal Frost - Entrance | The Gates of the First Winter: entrance ward, DC 12 (typed request) | 17, success |
+| Final Encounter and Recovery | The Connections Beneath the Star | 00 Sanctum of the First Star | The Connections Beneath the Star, DC 12 (typed request) | 20, success |
+
+Not checked: the DM's screen in a browser, a fight of any event, and a session at a table with dice.
+
+## What the data cannot do
+
+These hold for every event and are not repeated in each row.
+
+1. **The tabletop has no event list.** It serves the file and does nothing else with it. The DM reads an event in its area note (all nine are in the note menu) or in the file, and runs it with the tabletop's general tools: a pinned note to show the read-aloud, a requested check, tokens, dice.
+2. **No event state.** Available, active, resolved, deferred and declined are not kept by the tabletop. The DM keeps them on a pinned note of the map that players do not see, or on the session record. Nothing stops an event marked Once from being run again.
+3. **Checks outside the room check list are typed.** 156 of the 189 checks are also in a room's check list and can be picked there; the other 33 (the Celestial Leystone, the Gift Mimic's grapple, all of the Crown, the pentacle purifications and the binding restoration) are typed into the check request: label, ability and DC.
+4. **The player who rolls reads the check's label.** A label such as "Ceremonial Bell Sequence: Voice begins" tells that player what the hint is about. The DM retypes the label when that matters.
+5. **Tool checks and help.** A check made with thieves' or tinker's tools, a manuscript's advantage and a relic's help are added by the DM; the check row carries ability, skill and DC only.
+6. **Fights.** Creature tokens are put on the map by the DM. Attacks, signature powers, saves against them, scaling by level and party size, phases and legendary resources are run from the monster notes: the pack has no creature attack profiles for the tabletop yet (design decision 2026-12-16 in the [[Development Tracker]]). Morvanna and the Forsaken Claus are not in the tabletop's monster list (their stat blocks are in `Monsters/Bosses/`); their notes open from the note menu and their tokens come from the token menu.
+7. **Puzzles and restorations.** Rotating symbols, lanterns that turn, controls, braziers, mechanisms and the Prepared state of a failed attempt have no tabletop object. The DM narrates them and keeps their state.
+8. **Time, dice tables and ledgers.** Minutes spent, the Library of Whispers d6, the discovery roll, the relic ledger, relic charges and mastery, Eldrivar's trust, the leystone tracker and its blessings, and each hero's knowledge record are kept by hand (the Library's book picker and the room dice help with two of them).
+9. **Places without a map.** The districts' functional zones, the leystone control assemblies and the Crown's chambers are described, not drawn as separate maps; an event's place inside a district map is the DM's to choose until the map setup marks it.
 
 ## Totals
 
