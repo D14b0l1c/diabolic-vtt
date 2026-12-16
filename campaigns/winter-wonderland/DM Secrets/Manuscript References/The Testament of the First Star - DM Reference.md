@@ -9,7 +9,7 @@ Manuscript: [[The Testament of the First Star]] · Reward: [[Bearer of the First
 
 ## Hidden significance
 
-The dedicated instruction book for the Star of Hope; it supplies the knowledge needed to move the relic past Discovered. [[Astravex]] is the spiritual inversion of the Star's purpose, so the book's history helps the heroes read his former guardianship and the celestial braziers in his encounter. At the final summoning the Star becomes the [[Corrupted Weapons|Star of Despair]]: heroes keep their personal knowledge and earned rewards but lose the physical Star's powers once it leaves their hands. The book's principles support knowledge-based counters to fear and psychic damage in the final fight.
+The dedicated instruction book for the Star of Hope; it supplies the knowledge needed to move the relic past Discovered. [[Astravex, the Hope Eater|Astravex]] is the spiritual inversion of the Star's purpose, so the book's history helps the heroes read his former guardianship and the celestial braziers in his encounter. At the final summoning the Star becomes the [[Corrupted Weapons|Star of Despair]]: heroes keep their personal knowledge and earned rewards but lose the physical Star's powers once it leaves their hands. The book's principles support knowledge-based counters to fear and psychic damage in the final fight.
 
 ## Discoverable knowledge
 
@@ -31,7 +31,7 @@ These checks give information, not relic unlocks; the manuscript stages and the 
 |---|---|
 | [[Archives of Eternal Winter]] | Celestial inscriptions and spiritual wards |
 | Celestial Vault | The guardian's magical environment |
-| [[Astravex]] | Counters involving hope and celestial resonance |
+| [[Astravex, the Hope Eater\|Astravex]] | Counters involving hope and celestial resonance |
 | Village exploration | Light in dark places once the relic is recovered |
 | Other district encounters | Steadying frightened companions; psychic protection |
 | [[Morvanna]] | Defensive and restorative help |

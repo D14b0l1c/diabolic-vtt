@@ -49,11 +49,11 @@ Instead of automatically knowing a monster's statistics, players can research cr
 
 | Bestiary | Creatures documented |
 |---|---|
-| Spirits Beyond the Veil | Hollow Spirit, Fallen Star Sentinel, Wraith of Despair, [[Astravex]] |
-| The Beasts of the Howling Winds | Screaming Caroller, Frostwind Specter, Weeping Harpy, [[Vaeloria]] |
-| Children of the Eternal Flame | Ember Imp, Molten Toy Soldier, Wrath Elemental, [[Ignarok]] |
-| Constructs of the Golden Kingdom | Gift Mimic, Corrupted Nutcracker, Avarice Golem, [[Gildrath]] |
-| Creatures of the Frozen Depths | Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, [[Crysalith]] |
+| Spirits Beyond the Veil | Hollow Spirit, Fallen Star Sentinel, Wraith of Despair, [[Astravex, the Hope Eater\|Astravex]] |
+| The Beasts of the Howling Winds | Screaming Caroller, Frostwind Specter, Weeping Harpy, [[Vaeloria, the Silent Song\|Vaeloria]] |
+| Children of the Eternal Flame | Ember Imp, Molten Toy Soldier, Wrath Elemental, [[Ignarok, the Black Hearth\|Ignarok]] |
+| Constructs of the Golden Kingdom | Gift Mimic, Corrupted Nutcracker, Avarice Golem, [[Gildrath, the Hoarder\|Gildrath]] |
+| Creatures of the Frozen Depths | Frostbound Nymph, Frozen Heart Elemental, Ice Revenant, [[Crysalith, the Heartless\|Crysalith]] |
 | [[The Five Faces of Corruption]] (outside the 30; manuscript 31) | [[Corrupted Elf]]: all six forms, why they change, the pentacle, countermeasures |
 
 Outside the 30: a sixth bestiary, [[The Five Faces of Corruption]], manuscript 31, for the roaming [[Corrupted Elf]]. It is shelved with the Bestiaries, written by Eldrivar, common, not on the discovery roll, and not counted in the inventory below; it is Eldrivar's guaranteed gift after the first actual elf encounter, and reading it gives the five countermeasures and advantage on the DC 12 form recognition checks, with no extra stage rewards. Confirmed in the design review (2026-12-15) ([[The Five Faces of Corruption - DM Reference]]).

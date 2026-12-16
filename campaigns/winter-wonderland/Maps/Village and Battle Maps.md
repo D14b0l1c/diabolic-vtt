@@ -34,7 +34,7 @@ This gives the village meaningful interactive features rather than making its ro
 | Hall of Sacred Relics | Knowledge of Santa's five items | High |
 | Head Elf's Study | Private research and historical clues | Low |
 | Forbidden Archives | Restricted magic and ancient curses | High |
-| Celestial Vault | [[Star of Hope]] and [[Astravex]] | Extreme |
+| Celestial Vault | [[Star of Hope]] and [[Astravex, the Hope Eater\|Astravex]] | Extreme |
 
 Functional zone overview only. [[Library Master Floor Plan]] is the established 153 × 91 grid, with room offsets, corridors, doors and the safe route. Follow each Library room's authoritative note for encounters and furniture.
 

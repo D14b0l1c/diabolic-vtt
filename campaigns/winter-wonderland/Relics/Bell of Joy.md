@@ -4,7 +4,7 @@
 
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript | Guardian | Location |
 |---|---|---|---|---|---|
-| Air | Joy | [[Corrupted Weapons\|Bell of Sorrow]] | [[The Hymns of Eternal Joy]] | [[Vaeloria]] | [[Hall of Silent Bells]] |
+| Air | Joy | [[Corrupted Weapons\|Bell of Sorrow]] | [[The Hymns of Eternal Joy]] | [[Vaeloria, the Silent Song\|Vaeloria]] | [[Hall of Silent Bells]] |
 
 Forged from enchanted celestial silver. Its sound carries happiness, courage, and inspiration beyond physical boundaries.
 
@@ -16,7 +16,7 @@ Tracked per character. Powers are cumulative.
 
 | Relic stage | Unlock requirement | Powers |
 |---|---|---|
-| I — Discovered | Recover the Bell after resolving the [[Vaeloria]] encounter by any valid victory | None (it rings with ordinary sound) |
+| I — Discovered | Recover the Bell after resolving the [[Vaeloria, the Silent Song\|Vaeloria]] encounter by any valid victory | None (it rings with ordinary sound) |
 | II — Identified | Hold the Bell and complete manuscript Stage III | Hymn of Inspiration (inspire an ally) |
 | III — Understood | Complete manuscript Stage IV and demonstrate the activation instructions | Hymn of Awakening (remove charm) |
 | IV — Mastered | Complete manuscript Stage V and demonstrate Joy while holding the Bell | Sacred Chorus (empower the entire party) |

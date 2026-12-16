@@ -68,7 +68,7 @@ Charge cost in brackets. The relics complement each other rather than match: onl
 
 7. Reward — Star of Hope
 
-The Star of Hope becomes available once [[Astravex]] is defeated.
+The Star of Hope becomes available once [[Astravex, the Hope Eater|Astravex]] is defeated.
 
 Its magical abilities depend on how much the party has learned from The Testament of the First Star.
 
