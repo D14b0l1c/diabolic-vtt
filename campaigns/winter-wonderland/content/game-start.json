@@ -1389,6 +1389,374 @@
       "shown": false,
       "title": "Countermeasures by influence",
       "note": "Kept for the DM, and from the players until discovered. The countermeasure is the one of the power in use; an effect already on a hero keeps its own countermeasure when the elf's influence changes.\n\nSpirit: Restore Hope. An ally within 5 ft. of an affected hero uses an action to end fear the elf imposed. No check.\nAir: Restore Joy. A creature within 5 ft. of the elf uses an action and a DC 12 Charisma (Performance) check: Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn.\nFire: Extinguish Wrath. The burning creature or an adjacent ally uses an action to put the burning out. No check.\nEarth: Break the Chains. A grappled or restrained creature, or an adjacent ally, uses an action and a DC 12 Strength (Athletics) check to end the effect early.\nWater: Rekindle Compassion. An adjacent ally uses an action and a DC 12 Strength (Athletics) or Wisdom (Medicine) check to free an icebound creature."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.403846,
+      "y": 0.942308,
+      "shown": false,
+      "title": "The Ceremonial Bell Sequence: the answer",
+      "note": "Kept for the DM. Required, once (Hall of Silent Bells area events). The party meets the sealed sanctuary doors before it is on this map: five ceremonial symbols surround the entrance, each linked to an old musical mechanism. The inscription: \"Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one.\"\n\nThe answer: Voice, Resonance, Procession, Joy, Unity. The right order opens the doors with no check. Wrong orders cost nothing. The four hint checks are under Room-specific checks; Eldrivar or the inscriptions give the full answer if needed.\n\nWhen it is solved: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 12-15, rows 25 and 24). The doors stay open for good, through the fight and on every later visit: the sequence never resets and Vaeloria cannot reseal the entrance. Solving it completes none of her five movements. Record that the ceremonial bell sequence is solved."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.634615,
+      "y": 0.942308,
+      "shown": false,
+      "title": "The outer Hall: before the sanctuary",
+      "note": "Kept for the DM. This map is the Sanctuary of the Eternal Melody only. The rest of the Hall is played before the party is on this map, by narration and dice (Hall of Silent Bells area events): keep the party on the village map until the Ceremonial Bell Sequence is solved.\n\nWhere the Bells Fell Silent: on the first approach; no check to notice the silence. Record that the Air district is introduced.\nThe Songs We Once Shared (once): 5 minutes at the reliefs; History 10, Religion 12.\nThe Broken Resonance: 5 minutes; Arcana or Investigation 12; a failure still shows the effects.\nThe Abandoned Instruments (once): 5 minutes; Investigation or Performance 10; 5 more minutes following the notation gives the refrain anyway. It supports Countermelody.\nThe Eternal Melody (once): a 30-minute research block at her memorial; History 10, Religion 12, Insight 15.\nHymns of Forgotten Joy: guaranteed access to The Hymns of Eternal Joy; no discovery roll here.\nAn Answer in the Silence (once): two heroes perform a simple call and response; no check. It teaches Answer the Lament.\nThe Supports of the Procession: the fixed anchors are found with no check. It teaches Anchor the Draft.\n\nThe checks are under Room-specific checks. None of these is needed to reach the sanctuary."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.711538,
+      "y": 0.942308,
+      "shown": false,
+      "title": "The outer Hall: optional fights",
+      "note": "Kept for the DM. Four separate optional fights in the outer Hall. They are never fought on this map, never merged and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Broken Carol (once, the performance area): 1 Screaming Caroller for three or four heroes, 2 for five.\nThe Lost Procession: 1 Caroller and 1 Frostwind Specter; for five heroes 2 Carollers and 1 Specter.\nThe Unanswered Choir: 1 Caroller and 1 Weeping Harpy; for five heroes 1 Caroller and 2 Harpies.\nSacred Bell Approach: 1 Caroller, 1 Specter and 1 Harpy; for five heroes 2 Carollers, 1 Specter and 1 Harpy.\n\nLevel 1 cards: Screaming Caroller AC 11, HP 12. Frostwind Specter AC 12, HP 14, fly 40 ft. Weeping Harpy AC 12, HP 16, fly 40 ft. Above level 1 lock each stat line from its level table at initiative (Air Creature Scaling).\n\nCounters: Countermelody, an action within 30 feet, Performance or History 12 (Room-specific checks), blocks an unspent Discordant Noel. Anchor the Draft, a reaction beside a fixed anchor, gives advantage on the Strength save. Answer the Lament, an ally's action within 5 feet of the stricken hero, who must hear; no check.\n\nOn the temporary map mark the fixed anchors a Specter fight needs and keep a retreat open; nothing may need flight or climbing. Winning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.865385,
+      "shown": true,
+      "title": "The Sanctuary of the Eternal Melody",
+      "note": "You enter a vast ceremonial chamber beneath frost-covered silver arches. Ancient bells hang everywhere, yet none makes a sound. At the center stands a regal silver-haired figure, surrounded by floating ornaments and drifting fragments of violet light; behind her, on a sacred pedestal, rests a magnificent silver bell.\n\nShe raises her head. \"Once, every voice in this realm could be heard.\" Her expression darkens. \"Every melody eventually ended. Every celebration became a memory. Every joyful voice was followed by silence.\" She extends one hand. \"I will spare you the sorrow that follows.\""
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.365385,
+      "shown": false,
+      "title": "Vaeloria, the Silent Song",
+      "note": "Kept for the DM. The guardian encounter (Vaeloria, the Silent Song). She is Large and stands north of the lectern, columns 13-14, rows 11-12, in plain view on entering. No token is placed at the start of a game: place hers from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures at any party size.\n\nLevel 1: AC 12; HP 45 for two or three heroes, 57 for four, 69 for five. Above level 1: 35 + 10 per level for three heroes, 45 + 12 for four, 55 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the mechanism states. At initiative show the players The Silence Takes Hold.\n\nThree equal ways to win: she reaches 0 HP; all five movements are restored, and she stops at once whatever her HP; or a mix of both.\nCombat ending: \"Perhaps... silence was never the answer.\"\nRestoration ending: \"A song may end, but that does not make its Joy meaningless.\"\n\nRetreat: the south doors stay open, her powers never seal them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared mechanisms, a recorded Unity part and spent powers all persist; no healing or reset on a rest. Her best damage needs 10-foot reach, so she comes down to fight. Stat block, phases and powers: her creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.442308,
+      "y": 0.365385,
+      "shown": false,
+      "title": "The Silence Takes Hold",
+      "note": "The instruments around the sanctuary tremble; a low resonance rolls through the chamber and abruptly vanishes. Fractured musical symbols appear across the floor and her silver ornaments glow violet. Something in this chamber is sustaining the silence."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.557692,
+      "y": 0.365385,
+      "shown": false,
+      "title": "Restoring the Eternal Melody",
+      "note": "\"Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one.\"\n\nThe chimes, the great bell, the rhythm pedestal and the harp can be restored in any order. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that instrument, by any hero, restores it.\n\nWhen all four sound again, one hero conducts at the lectern and another answers at a restored instrument: one action each, no check.\n\nNone of it needs hearing, an instrument or magic."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.596154,
+      "shown": false,
+      "title": "The five movements",
+      "note": "Kept for the DM. Show the players Restoring the Eternal Melody as soon as they have the method: the inscription panel at (10,24), which needs no hearing, the markings on a mechanism, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of The Beasts of the Howling Winds or The Hymns of Eternal Joy has advantage on their first restoration check of the fight.\n\nVoice, Silver Echo Chimes (columns 8-9, rows 8-9): Performance or Arcana. Ends and disables Stolen Refrain and Severed Chorus.\nResonance, Grand Resonance Bell (18-19, 8-9): Arcana or Perception. Removes thunder resistance; cancels and disables Bell of the Unheard; disables Gathering Chorus; the auxiliary bells lose their link to her.\nProcession, Ceremonial Rhythm Pedestal (18-19, 18-19): Performance or Sleight of Hand. Ends Shattered Harmony and Harmonic Drift; her fly speed drops to 30 feet.\nJoy, Harmonic Harp (8-9, 18-19): Insight or Performance. Ends Sorrowful Aria; Resonant Strike loses its psychic damage; removes charm immunity.\nUnity, Conductor's Lectern (13-14, 13-14), after the other four: two conscious heroes, one action each, no check, one conducting at the lectern and one answering at a restored instrument, in either order; a lone conscious hero may do both. It ends the fight at once.\n\nEach completed movement costs her one tenth of her starting maximum HP, rounded up (5 of 45, 6 of 57, 7 of 69), as direct loss. She cannot undo or reset a movement. Say at once what weakened."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.173077,
+      "y": 0.596154,
+      "shown": false,
+      "title": "Bells, anchors and dampening",
+      "note": "Kept for the DM. Bells she can mark for Bell of the Unheard (from level 3: a 15-foot radius around the bell, pulsing at the start of her next turn): the Grand Resonance Bell (columns 18-19, rows 8-9) and the two auxiliary bells, west (3-4, 13-14) and east (23-24, 13-14). Dampen the Bell: an action within 5 feet of the marked bell or its ground control, no check; it cancels the pulse and restores nothing. The auxiliary bells' controls are the levers just south of them in row 15; the Grand Resonance Bell is dampened at its own plinth. The auxiliary bells are extra targets, not objectives.\n\nFixed anchors, the six posts: (5,5), (22,5), (6,14), (21,14), (5,22), (22,22). A hero within 5 feet of a post braces with a reaction, as Anchor the Draft works for the Frostwind Specter. Her powers cannot destroy them.\n\nThe mechanisms, the auxiliary bells, the posts and the Bell of Joy's pedestal block movement, not sight, and give half cover; the rail gives none; the levers and the inscription panel do not block. Stolen Refrain is a 10-foot-radius sphere until the start of her next turn: step out of it. It never covers the whole entrance.\n\nNo difficult terrain or hazard is set: the frost along the walls is decoration. The room is dim with no fixed lights."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.173077,
+      "shown": false,
+      "title": "The Bell of Joy",
+      "note": "Kept for the DM. The Bell rests on the pedestal (columns 13-14, rows 2-3) inside the rail, protected until Vaeloria is resolved. The rail blocks movement, not sight. Its gate, at the west end of the south side (column 12, between rows 3 and 4), starts closed and locked: there is no key and no check, and it is not picked or forced.\n\nAfter any victory, unlock and open the gate; it stays open. Play The Bell of Joy Awakens: the enchantment around the pedestal fades and the inscription lights: \"Let no voice be forgotten, and no Joy be kept for oneself alone.\" Any hero beside the pedestal takes the Bell with an ordinary object interaction. Four charges, Discovered: no power until its manuscript is studied. No manuscript reward, no leystone, nothing about the binding.\n\nThen Let Every Voice Be Heard: the oppressive silence begins to lift and a distant bell lets out one clear, gentle note. Describe the district by the real route: combat ends her hostile influence; restoration returns her melody and protective purpose; a mix acknowledges both. Regular creatures left in the outer Hall do not vanish. The party may research, return to the Sanctum or move on: move it to the village with the map list.\n\nRecord the resolution route, the Bell's bearer and charges, and the Resonant Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.5,
+      "y": 0.5,
+      "shown": false,
+      "title": "The Resonant Leystone",
+      "note": "Kept for the DM. Restore the Eternal Harmony (optional). The control assembly lies beneath the Hall and has no map: run it by narration from here. The lectern only marks the scene; it is not a way down and not a control.\n\nDiagnose: 10 minutes, no check. After Vaeloria is resolved: a 10-minute attempt, Arcana, Investigation or Performance 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Resonant Leystone: its designated wind and sound hazards end, golden markers show, the party gains the Blessing of Joy and the Air contribution to Stage III. Her movements are not the leystone controls; the Bell is neither needed nor spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.395833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "Regulate the Hearths: the answer",
+      "note": "Kept for the DM. Required, once (House of the Hearth area events). The party meets the regulated entrance to the sanctum before it is on this map: three Flamekeeper mechanisms stand by the doors. Sacred fire pours into the system faster than it can escape, the distribution channels are out of line and the safety indicators flicker under soot.\n\nThe answer, in any order: the supply shutter balances the incoming flame; the relief valve releases the built-up pressure; the distribution selector sends warmth into the shelter channels. Each is an ordinary interaction. Correct settings need no check; wrong ones cost nothing; the diagrams and their feedback are visible. The four hint checks are under Room-specific checks; Eldrivar or the full instruction panel gives the answer if needed.\n\nWhen it is solved: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 11-14, rows 24 and 23). The doors stay open for good, through the fight and on every later visit: the entrance never resets and Ignarok cannot reseal it. Regulating the entrance restores none of his five objectives, does not weaken him and is not the Ember Leystone. Record that the entrance hearths are regulated."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.645833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer House: before the sanctum",
+      "note": "Kept for the DM. This map is the Sanctum of the Eternal Hearth only. The rest of the House is played before the party is on this map, by narration and dice (House of the Hearth area events): keep the party on the village map until Regulate the Hearths is solved.\n\nThe Home Without Warmth: on the first approach; no check to notice the cold house above a working furnace. Record that the Fire district is introduced.\nThe Christmas That Once Was (once): 5 minutes among the family rooms; History 10, Insight 12.\nThe Uncontained Heat: 5 minutes; Arcana, Investigation or Survival 12; a failure still shows the disruption.\nThe Flamekeeper's Instructions (once): 5 minutes at the brass panel; Investigation 10 or Arcana 12; 5 more minutes following the diagrams gives it anyway. It teaches Extinguish the Spark and Quench the Hearth.\nThe Keeper of the Hearth (once): a 30-minute research block at his relief; his title and that his strength was meant to protect.\nScriptures of the Eternal Hearth: guaranteed access to The Scriptures of the Eternal Hearth; no discovery roll here.\nA Place Beside the Fire (once): 5 minutes relighting and preparing the shelter; no check.\nThe Safety of the Flame: the controls and their warning signs are explained with no check.\n\nThe checks are under Room-specific checks. No ambient heat damage anywhere. None of these is needed to reach the sanctum."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.729167,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer House: optional fights",
+      "note": "Kept for the DM. Optional fights in the outer House. They are never fought on this map, never chained and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Restless Ember (once, a household hearth): 1 Ember Imp for three or four heroes, 2 for five.\nThe Burning Household Guard: pick one composition for a guard chamber; they are candidates, not eight required fights. For three or four heroes, then for five:\nThe Household Watch: 1 Soldier; 2 Soldiers.\nThe Restless Hearthkeeper: 1 Wrath Elemental; 2.\nThe Angry Hearth: 2 Imps; 3.\nThe Burning Household Guard: 1 Imp, 1 Soldier; 2 Imps, 1 Soldier.\nThe Kindling of Wrath: 1 Imp, 1 Elemental; 2 Imps, 1 Elemental.\nThe Scorched Procession: 2 Soldiers; 2 Soldiers, 1 Imp.\nThe Wrathful Guard: 1 Soldier, 1 Elemental; 2 Soldiers, 1 Elemental.\nCombined, high threat, never the introduction: 1 of each; 2 Imps, 1 Soldier, 1 Elemental.\n\nLevel 1 cards: Ember Imp AC 11, HP 12, fly 30 ft. Molten Toy Soldier AC 13, HP 17. Wrath Elemental AC 12, HP 19. Above level 1 lock each stat line from its level table at initiative (Fire Creature Scaling).\n\nCounters, all an action with no check: Extinguish the Spark on an ember mark; Quench the Hearth at an ordinary hearth's control; Douse the Trail on a heated square; Vent the Hearth at a pressure control linked to that Elemental. Predict the March is positioning.\n\nOn the temporary map mark each hearth with its control, a pressure control and a safe route. Winning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.895833,
+      "shown": true,
+      "title": "The Sanctum of the Eternal Hearth",
+      "note": "The room opens into an immense hearth hall, its walls blackened by generations of unnatural heat. Thick metal conduits run beneath the floor, carrying molten light toward an enormous furnace at the far end. Before it stands a towering figure in black armor, a massive maul built around a burning lantern in his hands. Beyond him, sheltered in an old alcove, rests a smaller golden lantern.\n\nThe guardian slowly turns. \"This hearth was entrusted to me. Every family, every shelter, every sleeping child depended upon its flame.\" His weapon ignites. \"I will not allow anyone to threaten it again.\""
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.3125,
+      "shown": false,
+      "title": "Ignarok, the Black Hearth",
+      "note": "Kept for the DM. The guardian encounter (Ignarok, the Black Hearth). He is Large and stands on the open floor between the Sanctuary Hearth console and the grates, columns 12-13, rows 9-10, in plain view on entering. No token is placed at the start of a game: place his from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 14; HP 55 for two or three heroes, 67 for four, 79 for five. Above level 1: 45 + 10 per level for three heroes, 55 + 12 for four, 65 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players Let Everything Burn.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. The Eternal Hearth is never put out to win.\nCombat ending: \"I was meant to protect them. When did I forget what that meant?\"\nRestoration ending: \"A shelter. A place where no one needs to fear the cold.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending Decree squares and conduit lanes end when the fight ends; no healing or reset on a rest. He is grounded and fights head-on with 10-foot reach. Stat block, phases and powers: his creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.4375,
+      "y": 0.3125,
+      "shown": false,
+      "title": "Let Everything Burn",
+      "note": "Ignarok strikes the floor with the butt of his maul. The conduits surge with crimson fire, patches of floor begin to glow, and old pressure mechanisms tremble under the strain. \"If destruction is the price of protection, then let everything burn.\""
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5625,
+      "y": 0.3125,
+      "shown": false,
+      "title": "Restoring the Eternal Hearth",
+      "note": "\"Feed the flame, but never its hunger. Release the pressure before it breaks the hearth. Carry warmth toward those who need shelter. Temper strength so that it protects rather than destroys. When all are restored, open the hearth to those it was made to serve.\"\n\nThe four machines in the corners can be restored in any order: the intake, the pressure regulator, the distribution manifold and the tempering chamber. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that machine, by any hero, restores it.\n\nWhen all four are restored, open the hearth at the console before the furnace and restore the shelter at the console near the doors: one action each, no check, and one hero may do both.\n\nNone of it needs a spell, a tool or putting the fire out."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.645833,
+      "shown": false,
+      "title": "The five objectives",
+      "note": "Kept for the DM. Show the players Restoring the Eternal Hearth as soon as they have the method: the instruction panel at (10,22), the diagram and inscription, the machines themselves, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth has advantage on their first restoration check of the fight.\n\nFurnace Intake (columns 4-5, rows 5-6): Arcana or Investigation. Fire immunity becomes resistance; Hearthforged Strike loses its fire; disables Cinder Hurl and Furnace Exhalation.\nPressure Regulator (20-21, 5-6): Athletics or Arcana. Cancels pending Decree squares; disables Black Hearth Decree and Release Pressure.\nHeat Distribution Manifold (20-21, 18-19): Investigation or Survival. Cancels a pending or active Scalding Conduit; disables Scalding Conduit and Furnace Advance.\nTempering Chamber (4-5, 18-19): Arcana or Sleight of Hand. His AC drops by 1; removes frightened immunity and remaining Legendary Resistance; disables Wrathbound Maul.\nSanctuary Hearth, after the other four, two actions with no check, either order, one hero may do both: Open the Hearth at the north console (12-13, 6-7) and Restore the Shelter at the south console (12-13, 17-18). Cancels Rupture, ends Oath of Wrath and all hostile furnace effects, and ends the fight at once.\n\nEach completed objective costs him one tenth of his starting maximum HP, rounded up (6 of 55, 7 of 67, 8 of 79), as direct loss. He cannot undo or reset one. Say at once what changed."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.145833,
+      "y": 0.5625,
+      "shown": false,
+      "title": "Vents, supports, conduits and hearths",
+      "note": "Kept for the DM. Vent the Decree: an action within 5 feet of a working floor vent, no check, cancels one marked Decree square. The four vents: (3,9), (22,9), (3,15), (22,15). They work by default and he cannot destroy them.\n\nBrace Against Wrath (Wrathbound Maul, from level 3): a reaction beside a fixed support before the Strength save gives advantage against the push. The four supports: (7,8), (18,8), (7,17), (18,17). They block movement and sight.\n\nScalding Conduit (from level 7) runs along one grate for a round. Isolate the Conduit: an action within 5 feet of that grate's lever, no check. West grate, columns 6-9, row 12, lever at (5,12). East grate, columns 16-19, row 12, lever at (20,12). Centre grate, columns 11-14, row 14, lever at (15,14). The grates are dormant, ordinary floor until his power starts one: then mark its four squares as a hazard area in the room's terrain, and remove the area when the power ends. Mark Decree squares the same way.\n\nThe two household fireplaces (column 1 and column 24, rows 12-13) are lit ordinary hearths: Quench the Hearth, an action within 5 feet, no check, puts one out; switch off its light in the room's light controls. The furnace is not an ordinary hearth and is never put out.\n\nRemember the Hearth (Oath of Wrath, from level 9): an ally's action within 5 feet, audible reassurance, no check.\n\nNo difficult terrain, no hazard at the start and no ambient heat damage. The machines and consoles block movement, not sight, and give half cover; the vents, grates, levers and panel do not block."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.75,
+      "y": 0.104167,
+      "shown": false,
+      "title": "The Lantern of Warmth",
+      "note": "Kept for the DM. The Lantern rests on the pedestal in the alcove beside the furnace (columns 18-19, rows 1-2), protected until Ignarok is resolved. The pipe rail around the alcove blocks movement, not sight; it has no gate and the alcove is never entered. Track the protection yourself: there is no lock, check or puzzle.\n\nAfter any victory, play The Lantern of Warmth: the enchantment over the alcove fades and the inscription lights: \"Let no traveler be abandoned to the cold. Let no hearth burn only for itself.\" A hero in a square beside the rail takes the Lantern with an ordinary object interaction. Four charges, Discovered: no protection or power until its manuscript is studied. No manuscript reward, no leystone, nothing about the binding. The lantern in his maul is not the relic.\n\nThen Let the Hearth Shelter Again: the crimson glow begins to fade and golden light flickers inside the furnace. Describe the district by the real route: combat ends his hostile influence, with unrepaired heating left as separate work; restoration returns the Eternal Hearth to its protective purpose; a mix acknowledges both. Regular creatures left in the outer House do not vanish. The party may study what it found, return to the Sanctum or move on: move it to the village with the map list.\n\nRecord the resolution route, the Lantern's bearer and charges, and the Ember Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.5,
+      "y": 0.708333,
+      "shown": false,
+      "title": "The Ember Leystone",
+      "note": "Kept for the DM. Restore the Eternal Hearth Current (optional). The control assembly lies beneath the House and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Ignarok is resolved: a 10-minute attempt, Arcana, Investigation or Survival 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Ember Leystone: its designated hazards end, golden markers show, the party gains the Blessing of Warmth and the Fire contribution to Stage III. His furnace controls are not the leystone; restoring the Sanctuary Hearth does not stabilize it; no relic charges or fuel are spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.395833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "Restore the Flow of Giving: the answer",
+      "note": "Kept for the DM. Required, once (Grand Workshop area events). The party meets the distribution-controlled entrance to the sanctum before it is on this map: an ancient distribution machine stands before the central storehouse, its four marked resource containers all turned toward one locked reservoir, though their true destinations are still engraved on the controls.\n\nThe answer, in any order: nourishment to homes and travelers; raw materials to workshops and craftsmen; protective supplies to shelters and households; magical energy to enchanted mechanisms and communal protections. Each is an ordinary interaction. Correct settings need no check; wrong ones show feedback with no damage, loss or lockout. The four hint checks are under Room-specific checks; the diagram or Eldrivar gives the answer if needed.\n\nWhen it is solved: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 11-14, rows 24 and 23). The doors stay open for good, through the fight and on every later visit: the entrance never resets and Gildrath cannot reseal it. The resources belong to the Workshop, never the heroes. Solving it restores none of his objectives, costs him no hit points and is not the Foundation Leystone. Record that the distribution puzzle is solved."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.645833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Workshop: before the sanctum",
+      "note": "Kept for the DM. This map is the Sanctum of the Golden Treasury only. The rest of the Workshop is played before the party is on this map, by narration and dice (Grand Workshop area events): keep the party on the village map until Restore the Flow of Giving is solved.\n\nThe Workshop That Stopped Giving: on the first approach; no check to see that gift-making has stopped. Record that the Earth district is introduced.\nGifts for Every Home (once): 5 minutes with the records; History 10, Investigation 12.\nThe Hoarded Current: 5 minutes; Arcana or Investigation 12; a failure still shows the energy piling up.\nNot Every Gift Is What It Seems: Perception or Investigation 12 adds detail about a designated Mimic's tells; a failure never hides visible tells or gives surprise; ordinary gifts stay ordinary.\nThe Guardian of Abundance (once): a 30-minute research block; his title and the difference between guarding shared stores and hoarding them.\nThe Knowledge of the Golden Kingdom: guaranteed access to The Covenant of Giving; no discovery roll here.\nMade to Be Shared (once): 5 minutes sorting the supplies by their labels; no check; never costs a hero anything.\nThe Workshop's Safety Instructions: the Earth counters are explained with no check.\n\nThe checks are under Room-specific checks. Decorative presents are not Mimics or treasure. None of these is needed to reach the sanctum."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.729167,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Workshop: optional fights",
+      "note": "Kept for the DM. Optional fights in the outer Workshop. They are never fought on this map, never chained and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Unwanted Present (once, gift storage): 1 Gift Mimic for three or four heroes, 2 for five.\nThe Hoard's Protectors: pick one composition; they are candidates, not nine required fights. For three, four, then five heroes:\nThe Unregistered Inventory: 1 Nutcracker; 1; 2.\nThe Unclaimed Collection: 1 Golem; 1; 2.\nThe Possessive Gifts: 2 Mimics; 2; 3.\nThe Greedy Assembly: 1 Mimic, 1 Nutcracker; the same; 2 Mimics, 1 Nutcracker.\nThe Locked Collection: 1 Mimic, 1 Golem; the same; 2 Mimics, 1 Golem.\nThe Unfinished Production Line: 2 Nutcrackers; 2; 2 Nutcrackers, 1 Mimic.\nThe Guarded Storehouse: 1 Mimic, 1 Golem; 2 Golems; 2 Golems, 1 Mimic.\nThe Hoard's Protectors: 1 Nutcracker, 1 Golem; the same; 2 Nutcrackers, 1 Golem.\nCombined, high threat, optional: 1 of each; 1 of each; 2 Mimics, 1 Nutcracker, 1 Golem.\n\nLevel 1 cards: Gift Mimic AC 12, HP 14. Corrupted Nutcracker AC 13, HP 17. Avarice Golem AC 14, HP 21. Above level 1: Mimic 10 + 4 per level, Nutcracker 12 + 5, Golem 16 + 5, locked at initiative.\n\nCounters: Escape the Ribbons and Release the Wrapping (Athletics, or Acrobatics for the captive, against the Mimic's escape DC); Jammed Mechanism and Reclaim the Hoard (an action within 5 feet, DC 12, under Room-specific checks). Confiscated items always return when the fight ends.\n\nWinning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.895833,
+      "shown": true,
+      "title": "The Sanctum of the Golden Treasury",
+      "note": "The chamber opens into an enormous treasury of towering shelves, sealed storehouses and ancient distribution mechanisms. Golden streams of magical energy flow through channels carved in the floor, all converging on a raised platform. On it stands a towering figure in emerald and gold, a crown on his head and a brilliant gem lighting the scepter in his hand. Behind him, in an old ceremonial alcove, rests an enchanted golden vessel.\n\nThe guardian turns toward you. \"Everything within these walls was entrusted to my protection.\" Golden chains begin forming around his scepter. \"Nothing shall leave my possession again.\""
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.395833,
+      "shown": false,
+      "title": "Gildrath, the Hoarder",
+      "note": "Kept for the DM. The guardian encounter (Gildrath, the Hoarder). He is Large and stands in the middle of the treasury platform, columns 12-13, rows 12-13, in plain view on entering. No token is placed at the start of a game: place his from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 15; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock his stat line from his level table at initiative, from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players The Price of Taking It.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. Nobody gives up gear, coin, charges or anything else of their own to win.\nCombat ending: \"I protected everything. And yet... I gave nothing.\"\nRestoration ending: \"It was never mine. I was entrusted with abundance so that others might have enough.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending seals and their temporary hit points, suppression, chains and lanes end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: his creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.4375,
+      "y": 0.395833,
+      "shown": false,
+      "title": "The Price of Taking It",
+      "note": "He raises his scepter. The distribution channels light up, drawing their stored energy toward him, and enchanted seals appear around the chamber. \"You seek what belongs to me.\" His crown blazes with corrupted light. \"Then you shall discover the price of taking it.\""
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5625,
+      "y": 0.395833,
+      "shown": false,
+      "title": "Restoring the Golden Distribution Network",
+      "note": "\"Preserve abundance for those who need it. Release what has been entrusted to your care. Guide every resource toward its intended purpose. Remember that stewardship is not ownership. When all is restored, let generosity complete the journey.\"\n\nThe four machines in the corners can be restored in any order: the reservoir, the storehouse release, the distribution manifold and the covenant of stewardship. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that machine, by any hero, restores it.\n\nWhen all four are restored, release the abundance at the console north of the platform and authorize the giving at the console near the doors: one action each, no check, and one hero may do both.\n\nNone of it needs a spell, a tool or anything of your own: what is given already belongs to the Workshop."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.645833,
+      "shown": false,
+      "title": "The five objectives",
+      "note": "Kept for the DM. Show the players Restoring the Golden Distribution Network as soon as they have the method: the instruction panel at (10,22), the diagram and inscription, the controls themselves, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving has advantage on their first restoration check of the fight; Tribute cannot suppress that.\n\nTreasury Reservoir (columns 4-5, rows 5-6): Arcana or Investigation. Removes his force resistance and the Scepter's force damage; disables Golden Judgment and Hoardbound Treasury; cancels pending seals and their temporary hit points.\nStorehouse Release (20-21, 5-6): Athletics or Sleight of Hand. Ends and disables Chains of Ownership; disables Keeper's Advance.\nDistribution Manifold (4-5, 18-19): Investigation or Survival. His AC drops by 1; removes a pending or active Toll of Passage; disables Toll of Passage and Golden Interposition.\nCovenant of Stewardship (20-21, 18-19): History or Persuasion. Removes charm immunity and remaining Legendary Resistance; ends and disables Tribute of the Golden Vault and Edict of Possession.\nCovenant of Distribution, after the other four, two actions with no check, either order, one hero may do both: Release the Abundance at the north console (12-13, 6-7) and Authorize the Giving at the south console (12-13, 19-20). Cancels Collapse, ends all hostile network effects, seals and legendary actions, and ends the fight at once.\n\nEach completed objective costs him one tenth of his starting maximum HP, rounded up (5 of 50, 7 of 62, 8 of 74), as direct loss. He cannot reclaim one. Say at once what changed."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.145833,
+      "y": 0.854167,
+      "shown": false,
+      "title": "Lanes, seals and counters",
+      "note": "Kept for the DM. Release the Tribute (Tribute of the Golden Vault, level 1): an ally's action within 5 feet of the affected hero, DC 12 Arcana or Persuasion (Room-specific checks). Tribute pauses only the one prepared manuscript benefit the player picks, or costs 10 feet of speed if there is none.\n\nBreak the Treasury Seal (Hoardbound Treasury, from level 3): an action within 5 feet of a pending seal, no check. Mark each seal with a temporary marker on open floor the heroes can reach on foot; remove it when it is broken or resolves.\n\nSever the Claim (Chains of Ownership, from level 5): the captive's Athletics or Acrobatics against his DC, or an adjacent ally's DC 12 Athletics or Arcana.\n\nToll of Passage (from level 7) runs along one distribution lane for a round. Open the Passage: an action within 5 feet of that lane's lever, no check. West lane, column 7, rows 10-13, lever at (6,9). East lane, column 18, rows 10-13, lever at (19,9). South lane, columns 11-14, row 17, lever at (15,17). The lanes are dormant, ordinary floor: when the power starts one, mark its four squares as a hazard area in the room's terrain, and remove the area when the power ends. It never seals the entrance.\n\nShare Without Price (Edict of Possession, from level 9): an ally's action within 5 feet, no check, nothing handed over.\n\nThe four dome indicators at (9,4), (16,4), (9,22) and (16,22) show where the resources go; they have no action of their own. They, the machines, the consoles and the conveyor lines by the south wall block movement, not sight, and give half cover. The wall shelving blocks both. No difficult terrain and no hazard at the start."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.104167,
+      "shown": false,
+      "title": "The Gift of Generosity",
+      "note": "Kept for the DM. The Gift rests on the pedestal in the north alcove (columns 12-13, rows 1-2), protected until Gildrath is resolved. The alcove is open to the south and may be walked into; its west and east frames block movement and sight and the pedestal blocks movement only. Heroes may approach the pedestal before victory but cannot take the Gift: track the protection yourself. There is no gate, lock or check.\n\nAfter any victory, play The Gift of Generosity: the enchantment over the alcove fades and an inscription appears beneath the vessel: \"Abundance is not measured by what remains in your hands. It is measured by what others may achieve because you shared.\" Any hero beside the pedestal takes the Gift with an ordinary object interaction. Four charges, Discovered: nothing until it is identified. It is not bottomless storage and makes no coins, permanent gear or magic items.\n\nThen Abundance Belongs to Everyone: the golden light that once poured into the treasury begins to flow outward. Describe the district by the real route: combat ends his hostile influence, with unfinished repairs left as separate work; restoration returns the network to its communal purpose; a mix acknowledges both. Regular creatures left in the outer Workshop do not vanish. Gold and valuables drawn in this room are scenery, not coin. Move the party to the village with the map list when it leaves.\n\nRecord the resolution route, the Gift's bearer and charges, and the Foundation Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.791667,
+      "shown": false,
+      "title": "The Foundation Leystone",
+      "note": "Kept for the DM. Restore the Foundation of Abundance (optional). The control assembly lies beneath the Workshop and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Gildrath is resolved: a 10-minute attempt, Arcana, Investigation or Athletics 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Foundation Leystone: its designated machinery and structural hazards end, golden markers show, the party gains the Blessing of Generosity and the Earth contribution to Stage III. His controls are not the leystone; no personal resources or Gift charges are spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.569444,
+      "y": 0.979167,
+      "shown": false,
+      "title": "Rescue the Starlit Reindeer: the procedure",
+      "note": "Kept for the DM. Required, once (Starlit Reindeer Barn area events). The party meets the endangered reindeer in the failing care rooms on the sanctuary approach, before it is on this map: frightened reindeer huddle in a half-blocked shelter, their basin frozen solid, the protective inscriptions flickering crimson; a caretaker panel shows how the old protections can be restored.\n\nThree objectives, any order, 5 minutes each out of combat:\nClear the Shelter: Athletics or Investigation 12.\nRestore the Basin: Arcana or Medicine 12.\nReassure the Reindeer: Animal Handling or Insight 12.\nA failed check is fixed by 5 more minutes following the instructions; or a hero takes a deliberate 10-minute approach with no check. 15 minutes if all succeed, up to 30 by the guaranteed routes. A failure never hurts a reindeer, costs resources or fails the rescue. The checks are under Room-specific checks.\n\nWhen all three are done: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 22-25, rows 24 and 23). The doors stay open for good, through the fight and on every later visit: the entrance never resets and Crysalith cannot seal it or the archway.\n\nThe party also gains Starlit Companionship, one party-wide use in the Crysalith encounter only, with no reset on retreat: a conscious hero's bonus action gives self or a visible willing ally within 30 feet advantage on its next saving throw against one of her signature powers, until the end of that target's next turn or until used. It is spent when activated, even if no save comes.\n\nThe rescue restores none of her five objectives, does not lower her hit points and is not the Glacial Leystone. Record the shelter, the basin, the reindeer, the rescue and the use of Starlit Companionship."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.736111,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Barn: before the sanctuary",
+      "note": "Kept for the DM. This map is the Sanctum of the Living Waters with the stable wing beside it. The rest of the Barn is played before the party is on this map, by narration and dice (Starlit Reindeer Barn area events): keep the party on the village map until Rescue the Starlit Reindeer is done.\n\nThe Forgotten Starlit Grounds: on the first approach; no check to see the care systems are failing. Record that the Water district is introduced.\nThe Bonds That Carried Christmas (once): 5 minutes; History 10, Animal Handling or Insight 12.\nThe Frozen Living Current: 5 minutes; Arcana, Investigation or Medicine 12; a failure still shows the blockage.\nThe Caretakers of Nivareth (once): 5 minutes; Investigation 10 or Medicine 12; 5 more minutes following the diagrams gives it anyway. It teaches the principle of Clear the Ice.\nThe Heart of Winter (once): a 30-minute research block; her protective duty and how corruption made companionship look like weakness. No character must share personal experiences.\nChronicles of the Sacred Heart: guaranteed access to The Chronicles of the Sacred Heart; the supply station holds two 100 gp portions of diamond dust, no more.\nNo One Left Behind (once): 5 minutes clearing an ordinary blockage and preparing shelter; no check. Separate from the rescue.\nStand Beside Your Companions: the Water counters are explained with no check.\n\nThe checks are under Room-specific checks. No automatic cold damage, exhaustion or slipping anywhere. Only the rescue is needed to reach the sanctuary."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.791667,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Barn: optional fights",
+      "note": "Kept for the DM. Optional fights in the outer Barn. They are never fought on this map, never chained and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Disturbed Spring (once, a restorative spring): 1 Frostbound Nymph for three or four heroes, 2 for five.\nThe Frozen Watch: pick one composition; they are candidates, not nine required fights. For three, four, then five heroes:\nThe Frozen Basin: 1 Elemental; 1; 2.\nThe Forgotten Protector: 1 Revenant; 1; 2.\nThe Fractured Fellowship: 2 Nymphs; 2; 3.\nThe Waters of Distrust: 1 Nymph, 1 Elemental; the same; 2 Nymphs, 1 Elemental.\nThe Broken Promise: 1 Nymph, 1 Revenant; the same; 2 Nymphs, 1 Revenant.\nThe Silent Reservoir: 1 Elemental, 1 Revenant; 2 Elementals; 2 Elementals, 1 Nymph.\nThe Unforgiven: 2 Revenants; 2; 2 Revenants, 1 Nymph.\nThe Frozen Watch: 1 Elemental, 1 Revenant; the same; 2 Revenants, 1 Elemental.\nCombined, high threat, optional: 1 of each; 1 of each; 2 Nymphs, 1 Elemental, 1 Revenant.\n\nLevel 1 cards: Frostbound Nymph AC 11, HP 13. Frozen Heart Elemental AC 12, HP 19. Ice Revenant AC 13, HP 17. Above level 1: Nymph 9 + 4 per level, Elemental 14 + 5, Revenant 12 + 5, locked at initiative.\n\nCounters, all with no check: Mend the Bond (the paired companion's action within 30 feet); Avoid the Gathering Cold (stay out of the 10-foot radius); Clear the Ice (an action within 5 feet of or inside a Frozen Basin); Demonstrate Solidarity (a different ally's action within 5 feet of the marked hero).\n\nWinning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.895833,
+      "shown": true,
+      "title": "The Sanctum of the Living Waters",
+      "note": "The frozen sanctuary opens before you. Old basins ring a central chamber, their water held under layers of unnatural ice, and pale blue currents move weakly through channels cut in the floor. At the center stands a towering figure in crystalline robes and silver armor, a crown of frozen water on her head. In her chest a fractured crimson heart pulses beneath the ice. Behind her, in a protected alcove, rests a separate crystalline vessel.\n\nShe watches you approach together. \"You still believe they will remain beside you.\" Her frost scepter rises. \"How unfortunate.\""
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.180556,
+      "y": 0.520833,
+      "shown": true,
+      "title": "The Starlit Reindeer",
+      "note": "Through the archway lies the timber stable. The rescued reindeer rest in their stalls and in the hay pen, calmer now that their shelter is cleared and their basin runs again. A sleigh waits under a rack of harnesses. The reindeer watch the archway to the frozen sanctuary and keep well away from it."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.236111,
+      "y": 0.4375,
+      "shown": false,
+      "title": "The stable wing",
+      "note": "Kept for the DM. The stable wing (columns 1-10) is where the rescued reindeer shelter. It is reached from the sanctuary through the open archway in the dividing wall, rows 12-13; the archway has no door and is never closed. The stable has no outside door: the south doors of the sanctuary are the only way in and out of this map.\n\nThe seven stalls along the west wall (columns 1-3, rows 2-15) and the hay pen (columns 5-9, rows 2-8) are the reindeer's: their partitions, gates and fence block movement, not sight, and give half cover, and heroes do not enter them. No stall gate or pen gate is a door on the map. The sleigh (columns 3-6, rows 18-20) and the bench (columns 2-4, rows 22-23) block movement, not sight. The harness rack does not block.\n\nThere are no reindeer tokens: describe the reindeer. They are not combatants, take no turns, are never targets or objectives in Crysalith's fight and give no actions; heroes may tend them from the squares beside a stall or the pen. They give no mount, companion or way through the village binding.\n\nCrysalith never enters the stable wing and never leaves the sanctuary. Heroes may withdraw here, but that does not end initiative, restore anything or reset her encounter; her powers keep their ranges and still need sight through the archway. Only leaving by the south doors is a retreat from the map."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Crysalith, the Heartless",
+      "note": "Kept for the DM. The guardian encounter (Crysalith, the Heartless). She is Large and stands in the middle of the confluence platform, columns 23-24, rows 12-13, in plain view on entering. No token is placed at the start of a game: place hers from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures and no reindeer in the fight by default.\n\nLevel 1: AC 13; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock her stat line from her level table at initiative, from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the subsystem states. At initiative show the players Every Promise Ends. If the rescue was completed, the party has its one Starlit Companionship (the DM's pinned note by the doors).\n\nThree equal ways to win: she reaches 0 HP; all five objectives are restored, and she stops at once whatever her HP; or a mix of both. No hero has to declare a relationship, share anything personal or take damage to win.\nCombat ending: \"I thought that if nothing remained... nothing could be lost.\"\nRestoration ending: \"I believed that caring was the beginning of suffering. I had forgotten that it was also how we endured.\"\n\nRetreat: the south doors stay open, no power seals them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; restrictions, a pending Confluence, Frozen Paths, marks and a pending eruption end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: her creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.597222,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Every Promise Ends",
+      "note": "The restorative channels darken as crimson fractures spread through the ice. She raises her scepter, and the water in the basins begins to run against its old current. \"Every promise ends.\" Her gaze moves from one companion to the next. \"Every bond becomes another wound.\" The frozen waters answer her. \"I shall spare you the suffering of discovering it yourselves.\""
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.680556,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Restoring the Covenant of Living Waters",
+      "note": "\"Preserve the waters that sustain life. Reopen the paths connecting those in need. Restore shelter for the vulnerable. Remember that protection is not possession. Let the waters flow wherever care is required.\"\n\nThe four stations toward the corners can be restored in any order: the wellspring, the circulation channels, the sanctuary of care and the covenant of fellowship. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that station, by any hero, restores it.\n\nWhen all four are restored, restore the living current at the console north of the platform and affirm the protective bond at the console near the doors: one action each, no check, by one hero or two.\n\nNone of it needs a spell, a tool, magical heat or anything personal: a plain word of protective intent is enough."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.569444,
+      "y": 0.645833,
+      "shown": false,
+      "title": "The five objectives",
+      "note": "Kept for the DM. Show the players Restoring the Covenant of Living Waters as soon as they have the method: the instruction panel at (20,22), the covenant carved by the entrance, the controls themselves, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart has advantage on their first restoration check of the fight; Sever the Fellowship cannot block that.\n\nRestorative Wellspring (the round basin, columns 14-15, rows 5-6): Arcana or Medicine. Her cold immunity becomes resistance; Heartfrost Scepter loses its cold damage; disables Winter's Tear; cancels and disables Shattered Heart Confluence.\nCirculation Channels (the gauge console, 32-33, 5-6): Investigation or Survival. Her AC drops by 1; ends pending and active Frozen Paths and their slowing; disables Frozen Paths and Flowing Passage.\nSanctuary of Care (the care station, 14-15, 18-19): Medicine or Insight. Removes her psychic resistance; ends and disables Burden of Solitude; disables Crystalline Shelter.\nCovenant of Fellowship (the engraved slab, 32-33, 18-19): History or Persuasion. Removes charm immunity and remaining Legendary Resistance; ends and disables Sever the Fellowship; cancels and disables Covenant of Abandonment.\nConfluence of Living Bonds, after the other four, two actions with no check, either order, one hero or shared: Restore the Living Current at the north console (23-24, 6-7) and Affirm the Protective Bond at the south console (23-24, 19-20). Cancels Heart of Endless Winter, ends her hostile Water effects, ice and legendary actions, and ends the fight at once.\n\nEach completed objective costs her one tenth of her starting maximum HP, rounded up (5 of 50, 7 of 62, 8 of 74), as direct loss. Say at once what changed."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.458333,
+      "y": 0.354167,
+      "shown": false,
+      "title": "Basins, channels and counters",
+      "note": "Kept for the DM. Renew the Fellowship (Sever the Fellowship, level 1): the affected hero's action, or an ally's action within 5 feet of either of the pair, no check; ends both directions. Tell the player before they commit healing or Help it would block.\n\nRelease the Confluence (Shattered Heart Confluence, from level 3): an action within 5 feet of any connected basin, no check, cancels the whole eruption. The four connected basins stand by the side walls: columns 12-13, rows 9-10 and rows 14-15 in the west; columns 34-35, rows 9-10 and rows 14-15 in the east. Never mark an eruption that covers all four.\n\nFrozen Paths (from level 5) ices one pool for its duration. Reopen the Channel: an action within 5 feet of that pool's control post, no check. West pool, columns 16-19, rows 12-13, post at (15,11). East pool, columns 28-31, rows 12-13, post at (32,11). South pool, columns 22-25, rows 16-17, post at (27,17). The pools are dormant, ordinary floor until her power starts one: then mark its eight squares as difficult terrain and a hazard area in the room's terrain, and remove the area when the power ends. Every pool can be walked around.\n\nStand Together (Burden of Solitude, from level 7): an ally moves within 5 feet and takes an action, no check; staying within 10 feet of a conscious ally avoids it.\n\nStay Beside Them or Keep the Promise (Covenant of Abandonment, from level 9): a conscious ally adjacent when it resolves, no action; or a companion's action within 5 feet, no check.\n\nThe basins, the three stations, the two consoles and the Heart's plinth block movement, not sight, and give half cover. The control posts, the panel and the floor channels do not block. No difficult terrain, no water rules and no hazard at the start; the frost along the walls is decoration."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.104167,
+      "shown": false,
+      "title": "The Heart of Love",
+      "note": "Kept for the DM. The Heart rests on the raised plinth against the north wall (columns 23-24, rows 1-2), protected until Crysalith is resolved. The plinth blocks movement, not sight; it has no rail or gate. Heroes may walk up to it before victory but cannot take the Heart: track the protection yourself. There is no lock or check, and she cannot use the Heart.\n\nAfter any victory, play The Heart of Love: the enchantment over the alcove fades and an inscription appears beneath the pedestal: \"No life is without worth. Let those who protect others remember that they, too, deserve protection.\" A hero in a square beside the plinth takes the Heart with an ordinary object interaction. Four charges, Discovered: no healing or mastery until it is identified.\n\nThen No Creature Faces Winter Alone: the heavy stillness begins to lift, clear water moves through the restored channels and the frightened reindeer settle in their shelters. Describe the district by the real route: combat ends her hostile influence, with unfinished healing works left as separate work; restoration returns the Covenant of Living Waters to its protective purpose; a mix acknowledges both. The rescued reindeer stay safely sheltered in the stable wing. Regular creatures left in the outer Barn do not vanish. If this is the fifth relic, the party may go on to Resonance Beneath the Star. Move the party to the village with the map list when it leaves.\n\nRecord the resolution route, the Heart's bearer and charges, the reindeer and the Glacial Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.638889,
+      "y": 0.791667,
+      "shown": false,
+      "title": "The Glacial Leystone",
+      "note": "Kept for the DM. Restore the Waters of Compassion (optional). The control assembly lies beneath the Barn and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Crysalith is resolved: a 10-minute attempt, Arcana, Investigation or Medicine 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Glacial Leystone: its designated freezing and corrupted-water hazards end, golden markers show, the party gains the Blessing of Love and the Water contribution to Stage III. It is separate from her controls and from the reindeer rescue; no relic charge, healing spell or heat is spent; the binding is not released."
     }
   ]
 }
