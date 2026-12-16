@@ -86,6 +86,22 @@
           0.9375
         ]
       }
+    },
+    "13 Grand Workshop": {
+      "player": "The chamber opens into an enormous treasury of towering shelves, sealed storehouses and ancient distribution mechanisms. Golden streams of magical energy flow through channels carved in the floor, all converging on a raised platform. On it stands a towering figure in emerald and gold, a crown on his head and a brilliant gem lighting the scepter in his hand. Behind him, in an old ceremonial alcove, rests an enchanted golden vessel. Tell the DM what you do.",
+      "dm": "The Sanctum of the Golden Treasury: Gildrath and the Gift of Generosity. This map is the sanctum only. The outer Workshop's events and its optional fights are played before the party is here, by narration and dice, with a temporary tactical map for a fight; the two DM's notes pinned inside the doors list them, and no regular creature belongs on this map. The south doors (columns 11-14) start closed and locked: the lock is Restore the Flow of Giving, met outside; its answer is on the DM's pinned note by the doors. When it is solved, unlock and open the doors and move the party here with the map list; heroes arrive inside the doors (columns 11-14, rows 24 and 23). The doors then stay open for good: the way out is always available, Gildrath never follows and no power seals it. The entering read-aloud is pinned for the players inside the doors. Light: dim, lit by ten wall lanterns (bright 20 feet, dim 20 more); the golden channels, the platform, the indicators and the Gift shed none. The storage shelving on the west and east walls (columns 1-2 and 23-24, rows 8-16) blocks movement and sight. The four machines, Treasury Reservoir (columns 4-5, rows 5-6), Storehouse Release (20-21, 5-6), Distribution Manifold (4-5, 18-19) and Covenant of Stewardship (20-21, 18-19), the two consoles on the centre line (12-13, rows 6-7 and rows 19-20), the four dome indicators at (9,4), (16,4), (9,22) and (16,22) and the conveyor lines by the south wall (row 24, columns 2-8 and 17-23) block movement, not sight, and give half cover. The treasury platform in the middle (columns 11-14, rows 11-14 and half a square more each way) is ordinary floor, entered from any side: no height, cover or movement cost. The three distribution lanes and their levers do not block: the lanes are dormant, ordinary floor, marked as a hazard area only while Toll of Passage runs. No difficult terrain and no hazard at the start. Gildrath is Large and stands on the platform at columns 12-13, rows 12-13, in plain view: no token is placed at the start of a game, so place his there, shown, before the party enters; the DM's pinned note north of the platform has his hit points by party size, the talk before hostility, the three ways to win and retreat. The five objectives: the DM's pinned note south of the platform has each control's check and what it ends; the seven restoration checks are under Room-specific checks with the four entrance hints, his counters' checks, the nine knowledge checks, the outer Workshop's checks and the leystone attempt. The DM's pinned note in the southwest has the lanes, seals and counters. Show the players The Price of Taking It at initiative and Restoring the Golden Distribution Network once they have the method. The Gift of Generosity: its alcove in the north wall (columns 12-13, rows 1-2) is open and may be entered, but the Gift cannot be taken until Gildrath is resolved; then any hero beside the pedestal takes it, as the DM's pinned note south of the alcove says, and Abundance Belongs to Everyone follows. Gold and valuables drawn here are scenery, not coin. The Foundation Leystone beneath the Workshop has no map: the DM's pinned note on the south console runs it by narration. Record the entrance, the encounter's state, each subsystem, the resolution route, the relic and the leystone.",
+      "arrival": {
+        "x": [
+          0.479167,
+          0.520833,
+          0.4375,
+          0.5625
+        ],
+        "y": [
+          0.979167,
+          0.9375
+        ]
+      }
     }
   }
 }

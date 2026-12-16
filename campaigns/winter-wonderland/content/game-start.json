@@ -355,6 +355,94 @@
       "shown": false,
       "title": "The Ember Leystone",
       "note": "Kept for the DM. Restore the Eternal Hearth Current (optional). The control assembly lies beneath the House and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Ignarok is resolved: a 10-minute attempt, Arcana, Investigation or Survival 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Ember Leystone: its designated hazards end, golden markers show, the party gains the Blessing of Warmth and the Fire contribution to Stage III. His furnace controls are not the leystone; restoring the Sanctuary Hearth does not stabilize it; no relic charges or fuel are spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.395833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "Restore the Flow of Giving: the answer",
+      "note": "Kept for the DM. Required, once (Grand Workshop area events). The party meets the distribution-controlled entrance to the sanctum before it is on this map: an ancient distribution machine stands before the central storehouse, its four marked resource containers all turned toward one locked reservoir, though their true destinations are still engraved on the controls.\n\nThe answer, in any order: nourishment to homes and travelers; raw materials to workshops and craftsmen; protective supplies to shelters and households; magical energy to enchanted mechanisms and communal protections. Each is an ordinary interaction. Correct settings need no check; wrong ones show feedback with no damage, loss or lockout. The four hint checks are under Room-specific checks; the diagram or Eldrivar gives the answer if needed.\n\nWhen it is solved: on this map unlock and open the south doors, then move the party here with the map list; heroes arrive inside the doors (columns 11-14, rows 24 and 23). The doors stay open for good, through the fight and on every later visit: the entrance never resets and Gildrath cannot reseal it. The resources belong to the Workshop, never the heroes. Solving it restores none of his objectives, costs him no hit points and is not the Foundation Leystone. Record that the distribution puzzle is solved."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.645833,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Workshop: before the sanctum",
+      "note": "Kept for the DM. This map is the Sanctum of the Golden Treasury only. The rest of the Workshop is played before the party is on this map, by narration and dice (Grand Workshop area events): keep the party on the village map until Restore the Flow of Giving is solved.\n\nThe Workshop That Stopped Giving: on the first approach; no check to see that gift-making has stopped. Record that the Earth district is introduced.\nGifts for Every Home (once): 5 minutes with the records; History 10, Investigation 12.\nThe Hoarded Current: 5 minutes; Arcana or Investigation 12; a failure still shows the energy piling up.\nNot Every Gift Is What It Seems: Perception or Investigation 12 adds detail about a designated Mimic's tells; a failure never hides visible tells or gives surprise; ordinary gifts stay ordinary.\nThe Guardian of Abundance (once): a 30-minute research block; his title and the difference between guarding shared stores and hoarding them.\nThe Knowledge of the Golden Kingdom: guaranteed access to The Covenant of Giving; no discovery roll here.\nMade to Be Shared (once): 5 minutes sorting the supplies by their labels; no check; never costs a hero anything.\nThe Workshop's Safety Instructions: the Earth counters are explained with no check.\n\nThe checks are under Room-specific checks. Decorative presents are not Mimics or treasure. None of these is needed to reach the sanctum."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.729167,
+      "y": 0.979167,
+      "shown": false,
+      "title": "The outer Workshop: optional fights",
+      "note": "Kept for the DM. Optional fights in the outer Workshop. They are never fought on this map, never chained and never run as waves: use a temporary tactical map, not a road map. No regular creature token is placed here.\n\nThe Unwanted Present (once, gift storage): 1 Gift Mimic for three or four heroes, 2 for five.\nThe Hoard's Protectors: pick one composition; they are candidates, not nine required fights. For three, four, then five heroes:\nThe Unregistered Inventory: 1 Nutcracker; 1; 2.\nThe Unclaimed Collection: 1 Golem; 1; 2.\nThe Possessive Gifts: 2 Mimics; 2; 3.\nThe Greedy Assembly: 1 Mimic, 1 Nutcracker; the same; 2 Mimics, 1 Nutcracker.\nThe Locked Collection: 1 Mimic, 1 Golem; the same; 2 Mimics, 1 Golem.\nThe Unfinished Production Line: 2 Nutcrackers; 2; 2 Nutcrackers, 1 Mimic.\nThe Guarded Storehouse: 1 Mimic, 1 Golem; 2 Golems; 2 Golems, 1 Mimic.\nThe Hoard's Protectors: 1 Nutcracker, 1 Golem; the same; 2 Nutcrackers, 1 Golem.\nCombined, high threat, optional: 1 of each; 1 of each; 2 Mimics, 1 Nutcracker, 1 Golem.\n\nLevel 1 cards: Gift Mimic AC 12, HP 14. Corrupted Nutcracker AC 13, HP 17. Avarice Golem AC 14, HP 21. Above level 1: Mimic 10 + 4 per level, Nutcracker 12 + 5, Golem 16 + 5, locked at initiative.\n\nCounters: Escape the Ribbons and Release the Wrapping (Athletics, or Acrobatics for the captive, against the Mimic's escape DC); Jammed Mechanism and Reclaim the Hoard (an action within 5 feet, DC 12, under Room-specific checks). Confiscated items always return when the fight ends.\n\nWinning is never needed to go on. Record each fight's state and any creature left alive."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.895833,
+      "shown": true,
+      "title": "The Sanctum of the Golden Treasury",
+      "note": "The chamber opens into an enormous treasury of towering shelves, sealed storehouses and ancient distribution mechanisms. Golden streams of magical energy flow through channels carved in the floor, all converging on a raised platform. On it stands a towering figure in emerald and gold, a crown on his head and a brilliant gem lighting the scepter in his hand. Behind him, in an old ceremonial alcove, rests an enchanted golden vessel.\n\nThe guardian turns toward you. \"Everything within these walls was entrusted to my protection.\" Golden chains begin forming around his scepter. \"Nothing shall leave my possession again.\""
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.395833,
+      "shown": false,
+      "title": "Gildrath, the Hoarder",
+      "note": "Kept for the DM. The guardian encounter (Gildrath, the Hoarder). He is Large and stands in the middle of the treasury platform, columns 12-13, rows 12-13, in plain view on entering. No token is placed at the start of a game: place his from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 15; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock his stat line from his level table at initiative, from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players The Price of Taking It.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. Nobody gives up gear, coin, charges or anything else of their own to win.\nCombat ending: \"I protected everything. And yet... I gave nothing.\"\nRestoration ending: \"It was never mine. I was entrusted with abundance so that others might have enough.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending seals and their temporary hit points, suppression, chains and lanes end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: his creature notes."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.4375,
+      "y": 0.395833,
+      "shown": false,
+      "title": "The Price of Taking It",
+      "note": "He raises his scepter. The distribution channels light up, drawing their stored energy toward him, and enchanted seals appear around the chamber. \"You seek what belongs to me.\" His crown blazes with corrupted light. \"Then you shall discover the price of taking it.\""
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5625,
+      "y": 0.395833,
+      "shown": false,
+      "title": "Restoring the Golden Distribution Network",
+      "note": "\"Preserve abundance for those who need it. Release what has been entrusted to your care. Guide every resource toward its intended purpose. Remember that stewardship is not ownership. When all is restored, let generosity complete the journey.\"\n\nThe four machines in the corners can be restored in any order: the reservoir, the storehouse release, the distribution manifold and the covenant of stewardship. To restore one: stand within 5 feet of it and use your action; the DM calls for a check. If it fails, the next action on that machine, by any hero, restores it.\n\nWhen all four are restored, release the abundance at the console north of the platform and authorize the giving at the console near the doors: one action each, no check, and one hero may do both.\n\nNone of it needs a spell, a tool or anything of your own: what is given already belongs to the Workshop."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.645833,
+      "shown": false,
+      "title": "The five objectives",
+      "note": "Kept for the DM. Show the players Restoring the Golden Distribution Network as soon as they have the method: the instruction panel at (10,22), the diagram and inscription, the controls themselves, or Eldrivar.\n\nEach of the first four: an action within 5 feet, DC 12 (Room-specific checks). A failure makes it Prepared; the next completed action on it, by anyone, restores it. A hero who finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving has advantage on their first restoration check of the fight; Tribute cannot suppress that.\n\nTreasury Reservoir (columns 4-5, rows 5-6): Arcana or Investigation. Removes his force resistance and the Scepter's force damage; disables Golden Judgment and Hoardbound Treasury; cancels pending seals and their temporary hit points.\nStorehouse Release (20-21, 5-6): Athletics or Sleight of Hand. Ends and disables Chains of Ownership; disables Keeper's Advance.\nDistribution Manifold (4-5, 18-19): Investigation or Survival. His AC drops by 1; removes a pending or active Toll of Passage; disables Toll of Passage and Golden Interposition.\nCovenant of Stewardship (20-21, 18-19): History or Persuasion. Removes charm immunity and remaining Legendary Resistance; ends and disables Tribute of the Golden Vault and Edict of Possession.\nCovenant of Distribution, after the other four, two actions with no check, either order, one hero may do both: Release the Abundance at the north console (12-13, 6-7) and Authorize the Giving at the south console (12-13, 19-20). Cancels Collapse, ends all hostile network effects, seals and legendary actions, and ends the fight at once.\n\nEach completed objective costs him one tenth of his starting maximum HP, rounded up (5 of 50, 7 of 62, 8 of 74), as direct loss. He cannot reclaim one. Say at once what changed."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.145833,
+      "y": 0.854167,
+      "shown": false,
+      "title": "Lanes, seals and counters",
+      "note": "Kept for the DM. Release the Tribute (Tribute of the Golden Vault, level 1): an ally's action within 5 feet of the affected hero, DC 12 Arcana or Persuasion (Room-specific checks). Tribute pauses only the one prepared manuscript benefit the player picks, or costs 10 feet of speed if there is none.\n\nBreak the Treasury Seal (Hoardbound Treasury, from level 3): an action within 5 feet of a pending seal, no check. Mark each seal with a temporary marker on open floor the heroes can reach on foot; remove it when it is broken or resolves.\n\nSever the Claim (Chains of Ownership, from level 5): the captive's Athletics or Acrobatics against his DC, or an adjacent ally's DC 12 Athletics or Arcana.\n\nToll of Passage (from level 7) runs along one distribution lane for a round. Open the Passage: an action within 5 feet of that lane's lever, no check. West lane, column 7, rows 10-13, lever at (6,9). East lane, column 18, rows 10-13, lever at (19,9). South lane, columns 11-14, row 17, lever at (15,17). The lanes are dormant, ordinary floor: when the power starts one, mark its four squares as a hazard area in the room's terrain, and remove the area when the power ends. It never seals the entrance.\n\nShare Without Price (Edict of Possession, from level 9): an ally's action within 5 feet, no check, nothing handed over.\n\nThe four dome indicators at (9,4), (16,4), (9,22) and (16,22) show where the resources go; they have no action of their own. They, the machines, the consoles and the conveyor lines by the south wall block movement, not sight, and give half cover. The wall shelving blocks both. No difficult terrain and no hazard at the start."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.104167,
+      "shown": false,
+      "title": "The Gift of Generosity",
+      "note": "Kept for the DM. The Gift rests on the pedestal in the north alcove (columns 12-13, rows 1-2), protected until Gildrath is resolved. The alcove is open to the south and may be walked into; its west and east frames block movement and sight and the pedestal blocks movement only. Heroes may approach the pedestal before victory but cannot take the Gift: track the protection yourself. There is no gate, lock or check.\n\nAfter any victory, play The Gift of Generosity: the enchantment over the alcove fades and an inscription appears beneath the vessel: \"Abundance is not measured by what remains in your hands. It is measured by what others may achieve because you shared.\" Any hero beside the pedestal takes the Gift with an ordinary object interaction. Four charges, Discovered: nothing until it is identified. It is not bottomless storage and makes no coins, permanent gear or magic items.\n\nThen Abundance Belongs to Everyone: the golden light that once poured into the treasury begins to flow outward. Describe the district by the real route: combat ends his hostile influence, with unfinished repairs left as separate work; restoration returns the network to its communal purpose; a mix acknowledges both. Regular creatures left in the outer Workshop do not vanish. Gold and valuables drawn in this room are scenery, not coin. Move the party to the village with the map list when it leaves.\n\nRecord the resolution route, the Gift's bearer and charges, and the Foundation Leystone separately."
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.5,
+      "y": 0.791667,
+      "shown": false,
+      "title": "The Foundation Leystone",
+      "note": "Kept for the DM. Restore the Foundation of Abundance (optional). The control assembly lies beneath the Workshop and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Gildrath is resolved: a 10-minute attempt, Arcana, Investigation or Athletics 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Foundation Leystone: its designated machinery and structural hazards end, golden markers show, the party gains the Blessing of Generosity and the Earth contribution to Stage III. His controls are not the leystone; no personal resources or Gift charges are spent; the binding is not released."
     }
   ]
 }

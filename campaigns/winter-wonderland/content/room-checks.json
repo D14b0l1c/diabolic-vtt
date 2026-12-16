@@ -958,6 +958,431 @@
         "failure": "No harm; the 20-minute route with no check still stabilizes it",
         "fixedAbility": true
       }
+    ],
+    "13 Grand Workshop": [
+      {
+        "label": "Restore the Flow of Giving: one match",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint, before the doors: a hero examines the distribution machine",
+        "success": "One container's true destination",
+        "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Flow of Giving: the old practices",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the doors: a hero recalls how the Workshop once shared its stores",
+        "success": "The old distribution practices",
+        "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Flow of Giving: the energy route",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the doors: a hero studies the magical energy channel",
+        "success": "Magical energy goes to the enchanted mechanisms and communal protections",
+        "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Flow of Giving: all four",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint, before the doors: a hero studies the whole machine",
+        "success": "All four destinations. A hint, not an opening: the channels must still be set",
+        "failure": "No hint; wrong settings cost nothing, and the diagram or Eldrivar gives the answer",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Treasury Reservoir",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Treasury Reservoir uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+        "success": "The Treasury Reservoir is restored: his force resistance and the Scepter's force damage are removed, Golden Judgment and Hoardbound Treasury are disabled and pending seals and their temporary hit points are cancelled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Storehouse Release (Athletics)",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Storehouse Release uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+        "success": "The Storehouse Release is restored: Chains of Ownership ends and is disabled and Keeper's Advance is disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Storehouse Release (Sleight of Hand)",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Sleight of Hand"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Sleight of Hand",
+        "success": "The Storehouse Release is restored: Chains of Ownership ends and is disabled and Keeper's Advance is disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Distribution Manifold (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Distribution Manifold uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+        "success": "The Distribution Manifold is restored: his AC drops by 1, a pending or active Toll of Passage is removed and Toll of Passage and Golden Interposition are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Distribution Manifold (Survival)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Survival",
+        "success": "The Distribution Manifold is restored: his AC drops by 1, a pending or active Toll of Passage is removed and Toll of Passage and Golden Interposition are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Covenant of Stewardship (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Covenant of Stewardship uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Constructs of the Golden Kingdom or The Covenant of Giving",
+        "success": "The Covenant of Stewardship is restored: he loses charm immunity and remaining Legendary Resistance, and Tribute of the Golden Vault and Edict of Possession end and are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Restore the Covenant of Stewardship (Persuasion)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Persuasion"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Persuasion",
+        "success": "The Covenant of Stewardship is restored: he loses charm immunity and remaining Legendary Resistance, and Tribute of the Golden Vault and Edict of Possession end and are disabled, and Gildrath loses one tenth of his starting maximum HP, rounded up",
+        "failure": "The subsystem is Prepared, with no damage, no power flowing to him and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Release the Tribute",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "An ally within 5 feet of a hero under Tribute of the Golden Vault uses an action",
+        "success": "The suppression or the speed loss ends at once",
+        "failure": "It lasts until the end of the affected hero's next turn; only the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Release the Tribute (Persuasion)",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Persuasion"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Persuasion",
+        "success": "The suppression or the speed loss ends at once",
+        "failure": "It lasts until the end of the affected hero's next turn; only the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Sever the Claim: an ally's help",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "From level 5: an ally beside a hero held by Chains of Ownership uses an action",
+        "success": "The chain breaks and the grapple ends",
+        "failure": "The chain holds; only the action is spent. The captive's own attempt is Athletics or Acrobatics against his power DC",
+        "fixedAbility": true
+      },
+      {
+        "label": "Sever the Claim: an ally's help (Arcana)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Arcana",
+        "success": "The chain breaks and the grapple ends",
+        "failure": "The chain holds; only the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "He is the Guardian of Abundance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the sanctum, the inscription or the guardian",
+        "success": "He is the Guardian of Abundance",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "His celestial stewardship",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the sanctum's symbols",
+        "success": "His celestial stewardship",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The corrupted distribution seals",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the channels or a seal",
+        "success": "The corrupted distribution seals",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How to interrupt the treasure seals",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero examines a seal or the maintenance inscription",
+        "success": "How to interrupt the treasure seals",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Terravorn's distribution traditions",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the storehouses and their markings",
+        "success": "Terravorn's distribution traditions",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five-part restoration",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the machines and the consoles together",
+        "success": "The five-part restoration",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "How his knowledge suppression works",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the tribute seal",
+        "success": "How his knowledge suppression works",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Possession as the distortion of Generosity",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 15,
+        "trigger": "A hero listens to what he says",
+        "success": "Possession as the distortion of Generosity",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The original Covenant of Stewardship",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the whole covenant",
+        "success": "The original Covenant of Stewardship",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Outer Workshop: Gifts for Every Home (History)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional, once: 5 minutes with the production records, illustrations or delivery manifests",
+        "success": "The old distribution traditions",
+        "failure": "The basics are free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Workshop: Gifts for Every Home (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "The same 5 minutes",
+        "success": "How making and sending were linked",
+        "failure": "The basics are free; nothing essential depends on it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Workshop: The Hoarded Current",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "5 minutes at machinery touched by the unstable Foundation Leystone",
+        "success": "The broken distribution network is identified",
+        "failure": "The energy piling up is still seen",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Workshop: Not Every Gift Is What It Seems",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception"
+        ],
+        "dc": 12,
+        "trigger": "Optional: a hero deliberately examines suspicious gifts",
+        "success": "More detail about a designated Gift Mimic's tells",
+        "failure": "The visible tells are still described; no surprise and no fight from the failure",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Workshop: Not Every Gift Is What It Seems (Investigation)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "The same examination, for a hero who relies on Investigation",
+        "success": "More detail about a designated Gift Mimic's tells",
+        "failure": "The visible tells are still described; no surprise and no fight from the failure",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Workshop: Jammed Mechanism",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "On the temporary map: an action within 5 feet of a Corrupted Nutcracker with a pending crush. Dexterity with thieves' or tinker's tools also works",
+        "success": "The pending crush is cancelled",
+        "failure": "Only the action is spent; another try is allowed but not guaranteed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Outer Workshop: Reclaim the Hoard",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "On the temporary map: an action within 5 feet of an Avarice Golem holding a confiscated item. Dexterity with thieves' tools also works",
+        "success": "The item is returned",
+        "failure": "Only the action is spent; another try is allowed, and every item returns when the fight ends",
+        "fixedAbility": true
+      },
+      {
+        "label": "Foundation Leystone: Restore the Foundation of Abundance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "After Gildrath is resolved: a 10-minute attempt at the control assembly beneath the Workshop",
+        "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Foundation Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      },
+      {
+        "label": "Foundation Leystone: Restore the Foundation of Abundance (Athletics)",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "The same attempt, for a hero who relies on Athletics",
+        "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Foundation Leystone",
+        "failure": "No harm; the 20-minute route with no check still stabilizes it",
+        "fixedAbility": true
+      }
     ]
   }
 }
