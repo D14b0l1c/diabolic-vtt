@@ -56,10 +56,11 @@ This register lists every image and document asset tracked under `app/`, `assets
 | `campaigns/winter-wonderland/Artwork/Tokens/Fire/` | 10 | `<monster> - Token.png` (5), `<monster> - Token - 512.webp` (5) | Fire monster tokens, with the Corrupted Elf in that form | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
 | `campaigns/winter-wonderland/Artwork/Tokens/Spirit/` | 10 | `<monster> - Token.png` (5), `<monster> - Token - 512.webp` (5) | Spirit monster tokens, with the Corrupted Elf in that form | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-11 to 2026-12-12 |
 | `campaigns/winter-wonderland/Artwork/Tokens/Water/` | 10 | `<monster> - Token.png` (5), `<monster> - Token - 512.webp` (5) | Water monster tokens, with the Corrupted Elf in that form | Original artwork created for this project; each `- 512.webp` file is a 512-pixel copy of the `.png` token of the same name | CC BY-NC 4.0 | 2026-12-12 |
-| `campaigns/winter-wonderland/Lairs/images/` | 4 | `<room> map.webp` | Room maps prepared for use in play: tactical battle maps, the village travel overview and the Archives navigation map | Original artwork created for this project; each file is a copy of a map in `Artwork/Scenes/`, prepared for use in play | CC BY-NC 4.0 | 2026-12-15 |
-| `campaigns/winter-wonderland/Monsters/images/` | 6 | `<monster> token.webp` | The six Corrupted Elf form tokens, prepared for use in play | Original artwork created for this project; each file is a copy of the `- Token - 512.webp` token of the same form in `Artwork/Tokens/` | CC BY-NC 4.0 | 2026-12-15 |
+| `campaigns/winter-wonderland/Lairs/images/` | 31 | `<room> map.webp` | Room maps prepared for use in play: tactical battle maps, the village travel overview and the Archives navigation map | Original artwork created for this project; each file is a copy of a map in `Artwork/Scenes/`, prepared for use in play | CC BY-NC 4.0 | 2026-12-15 to 2026-12-16 |
+| `campaigns/winter-wonderland/Monsters/images/` | 26 | `<monster> token.webp` | The six Corrupted Elf form tokens and the 20 district creature and guardian tokens, prepared for use in play | Original artwork created for this project; each file is a copy of the `- Token - 512.webp` token of the same name in `Artwork/Tokens/` | CC BY-NC 4.0 | 2026-12-15 to 2026-12-16 |
+| `campaigns/winter-wonderland/NPCs/images/` | 5 | `<character> token.webp` | The five key character tokens, prepared for use in play | Original artwork created for this project; each file is a copy of the `- Token - 512.webp` token of the same name in `Artwork/Tokens/Characters/` | CC BY-NC 4.0 | 2026-12-16 |
 
-Total: 321 files.
+Total: 373 files.
 
 ## Notes
 
