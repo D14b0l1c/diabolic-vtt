@@ -277,6 +277,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Weeping Harpy
 ![[Weeping Harpy - Token.png|160]]
 
+### Corrupted Elf - Air Form
+![[Corrupted Elf - Air Form - Token.png|160]]
+
 ### Ember Imp
 ![[Ember Imp - Token.png|160]]
 
