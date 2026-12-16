@@ -334,6 +334,40 @@
           "dice": "1d6"
         }
       ]
+    },
+    "29 Central Convergence": {
+      "player": "Five paths meet on a broad stone plaza around the Sanctum of the First Star, under violet and amber lanterns. Tell the DM where you go and what you watch for.",
+      "dm": "The center of the village: the plaza around the Sanctum of the First Star, where the five star footpaths meet. The round building in the middle is the Sanctum seen from above: solid, nobody stands on its roof, and its only way in is the door at the head of the short south stair (columns 14-15, row 20). Heroes coming out of the Sanctum arrive at the foot of that stair; heroes coming by a star footpath arrive at its road mouth (move them there by hand): north edge columns 7-10 from the Archives to Grand Workshop road, north edge columns 19-22 from the Hall of Silent Bells to Starlit Reindeer Barn road, east edge rows 16-19 from the Archives to House of the Hearth road, south edge columns 13-16 from the Hall of Silent Bells to Grand Workshop road, west edge rows 16-19 from the House of the Hearth to Starlit Reindeer Barn road. The read-aloud, the five paths and the Sanctum's door are pinned for the players. When the party first enters the center on a trip, by a road mouth or out of the Sanctum, roll the d20 once (Corrupted Elf Encounters): 1-8 nothing, 9-12 an environmental sign (DC 12 check under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many, the d6 for what they are doing and one d6 for the group's dominant element. Not again on the same trip; never over a cleared center or a surviving group. The whole map is one region, never shown: every elf here is in Convergence form. No elf token starts on the map: place hidden Corrupted Elf tokens from the token menu on the squares in the DM's pinned note at the south edge (guarding (11,21) and (18,21); on the move (7,17) and (22,17); in ambush (4,25) and (24,25)), with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Use the shared dominant element as each new elf's first influence, not the first-influence line the tabletop logs for each token. Elves fight anywhere outside but never enter the Sanctum; heroes may leave by the door or any road mouth at any time by legal movement, and the survivors keep their state. Countermeasures are on the DM's pinned note at the east edge; three have a DC 12 check under Room-specific checks. Light: dim everywhere; five lit lanterns (bright 20 ft., dim 20 more); the gold star gives no light. The plaza, the stair and the road mouths are normal ground; the deep snow between them is difficult terrain. The Sanctum and the five tree clumps block movement and sight; the two curved benches give half cover and block nothing; the star marker stones block nothing. No hazards. Record the center's roll, the dominant element, and any group left alive with its squares, hit points and spent powers.",
+      "arrival": {
+        "x": [
+          0.48214,
+          0.51786,
+          0.44643,
+          0.55357
+        ],
+        "y": [
+          0.73214,
+          0.76786
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Center d20 encounter",
+          "dice": "1d20"
+        },
+        {
+          "label": "Center d4 quantity",
+          "dice": "1d4"
+        },
+        {
+          "label": "Center d6 behavior",
+          "dice": "1d6"
+        },
+        {
+          "label": "Center d6 dominant element",
+          "dice": "1d6"
+        }
+      ]
     }
   }
 }

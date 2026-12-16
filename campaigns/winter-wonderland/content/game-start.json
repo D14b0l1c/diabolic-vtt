@@ -531,6 +531,86 @@
       "shown": true,
       "title": "The star footpath",
       "note": "A narrow footpath set with small stars leaves the road here, beside a carved star stone. It leads toward the grounds around the Sanctum of the First Star, at the centre of the village."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.51786,
+      "y": 0.76786,
+      "shown": true,
+      "title": "Where the five paths meet",
+      "note": "The five paths of Winter Wonderland converge upon a broad stone plaza, its pale paving surrounded by deep, untouched snow. Violet and amber lanterns cast gentle pools of light across the frozen grounds.\n\nAt the heart of the plaza stands the Sanctum of the First Star. A golden four-pointed star crowns its dark circular roof, while a short stair leads to the doorway on its southern side.\n\nStar-marked stones stand beside the five roads, guiding travelers between the surrounding districts. Here, at the center of the village, the paths of Winter Wonderland meet beneath the silent winter sky."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.30357,
+      "y": 0.05357,
+      "shown": true,
+      "title": "To the Archives - Grand Workshop road",
+      "note": "A star-marked footpath leads from here to the straight road between the Archives of Eternal Winter and the Grand Workshop."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.73214,
+      "y": 0.05357,
+      "shown": true,
+      "title": "To the Hall of Silent Bells - Starlit Reindeer Barn road",
+      "note": "A star-marked footpath leads from here to the straight road between the Hall of Silent Bells and the Starlit Reindeer Barn."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.94643,
+      "y": 0.625,
+      "shown": true,
+      "title": "To the Archives - House of the Hearth road",
+      "note": "A star-marked footpath leads from here to the straight road between the Archives of Eternal Winter and the House of the Hearth."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.51786,
+      "y": 0.94643,
+      "shown": true,
+      "title": "To the Hall of Silent Bells - Grand Workshop road",
+      "note": "A star-marked footpath leads from here to the straight road between the Hall of Silent Bells and the Grand Workshop."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.05357,
+      "y": 0.625,
+      "shown": true,
+      "title": "To the House of the Hearth - Starlit Reindeer Barn road",
+      "note": "A star-marked footpath leads from here to the straight road between the House of the Hearth and the Starlit Reindeer Barn."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.5,
+      "y": 0.73214,
+      "shown": true,
+      "title": "The Sanctum of the First Star",
+      "note": "The short stair and the doorway on the south side of the round building lead into the Sanctum of the First Star. The door is not locked."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.51786,
+      "y": 0.05357,
+      "shown": false,
+      "title": "Corrupted Elf at the center",
+      "note": "Kept for the DM. The whole map outside the Sanctum is one region, never shown: every elf here is in Convergence form, and an elf token put down or moved onto this map takes that form by itself.\n\nDice, rolled once when the party first enters the center on a trip, by a road mouth or out of the Sanctum (the rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks; pick one influence the sign shows and reveal its countermeasure), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. Coming back by another road mouth or out of the Sanctum on the same trip is not a new roll. A cleared center stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nDominant element, one d6 for a new group: 1 Spirit, 2 Air, 3 Fire, 4 Earth, 5 Water, 6 the DM chooses. It is the first influence of every elf of that group. The tabletop also logs a first-influence d6 for each elf token as it is put down: for a new group use the shared roll and ignore those lines. In a fight each elf rolls its own d6 at the start of its turn."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.51786,
+      "y": 0.91643,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu (any form: they turn to the Convergence form here), hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding, watching the Sanctum's door: (11,21) and (18,21).\nOn the move, around the edge of the plaza: (7,17) and (22,17).\nIn ambush, by the tree clumps in the south corners: (4,25) and (24,25). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nElves move and fight anywhere on this map, the plaza and the stair too, but never go into the Sanctum: when the heroes go in, the survivors stay out here with their squares, hit points and spent powers. Going in heals nothing by itself.\n\nWays off, all two-way and open at any time by legal movement, in a fight too: the Sanctum's door at the head of the stair (columns 14-15, row 20) to the Sanctum of the First Star, arriving inside its village doors; and the five road mouths, each to the star footpath of the road named on its pinned note. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow."
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "x": 0.94643,
+      "y": 0.48214,
+      "shown": false,
+      "title": "Countermeasures by influence",
+      "note": "Kept for the DM, and from the players until discovered. The countermeasure is the one of the power in use; an effect already on a hero keeps its own countermeasure when the elf's influence changes.\n\nSpirit: Restore Hope. An ally within 5 ft. of an affected hero uses an action to end fear the elf imposed. No check.\nAir: Restore Joy. A creature within 5 ft. of the elf uses an action and a DC 12 Charisma (Performance) check: Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn.\nFire: Extinguish Wrath. The burning creature or an adjacent ally uses an action to put the burning out. No check.\nEarth: Break the Chains. A grappled or restrained creature, or an adjacent ally, uses an action and a DC 12 Strength (Athletics) check to end the effect early.\nWater: Rekindle Compassion. An adjacent ally uses an action and a DC 12 Strength (Athletics) or Wisdom (Medicine) check to free an icebound creature."
     }
   ]
 }

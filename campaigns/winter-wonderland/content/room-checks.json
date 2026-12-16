@@ -616,6 +616,60 @@
         "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
         "fixedAbility": true
       }
+    ],
+    "29 Central Convergence": [
+      {
+        "label": "Corrupted Elf sign at the center",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Perception",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "Center d20 of 9-12: any hero studies the environmental sign; the DM picks one influence the sign shows",
+        "success": "Links the sign to that influence and reveals its countermeasure",
+        "failure": "Nothing more is revealed; the sign is harmless"
+      },
+      {
+        "label": "Restore Joy: Air countermeasure",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance"
+        ],
+        "dc": 12,
+        "trigger": "A creature within 5 ft. of a Corrupted Elf using its Air powers uses an action (Corrupted Elf - Powers)",
+        "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
+        "failure": "Nothing is suppressed; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Break the Chains: Earth countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A creature grappled or restrained by a Corrupted Elf's Earth power, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
+        "success": "The grapple or restraint ends early",
+        "failure": "The effect runs on to its written end; the action is spent",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle Compassion: Water countermeasure",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Medicine"
+        ],
+        "dc": 12,
+        "trigger": "An ally adjacent to a creature icebound by a Corrupted Elf's Water power uses an action (Corrupted Elf - Powers)",
+        "success": "The icebound creature is freed",
+        "failure": "The creature stays icebound; the action is spent"
+      }
     ]
   }
 }
