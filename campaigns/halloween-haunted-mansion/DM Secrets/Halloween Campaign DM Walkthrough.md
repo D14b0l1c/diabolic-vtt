@@ -5759,6 +5759,8 @@ DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Story 
 
 ### Midnight preparation
 
+Dungeon Master guidance: a short finale is expected and fine for a fresh, full party; Umbraeth's hit points and the dawn countdown do not change. If the fifth bottle arrives late in a session, plan the session break around the existing long rest and start this encounter at the next session. This is the first thing to recheck in live play.
+
 - Resolve the final expedition, body recovery, resurrection sacrifices, milestones, clues, candy and eligible short rests before the midnight ritual, including the full tenth-round reunion. Five distinct bottled types are required at summoning. If fewer, permanent trapped-souls ending. If more, party selects exactly five. No extra expeditions or free rest after objective reached.
 - Record selected types and bottle counts, absorbed powers, shared Tricks and surviving personal Treats, highest active living hero level L, H, trust snapshot and Shadeclaw availability. Lock L and trust. Do not count NPCs. Apply shared Tricks once to boss and any hostile summon.
 - Build base HP, AC, damage, saves and resources from [[Umbraeth Scaling]]. Prepare five named power cards (active/suppressed, expiry and limited uses). Record actual damage dealt and healing spent per round. No bonus HP or abilities for duplicate or consumed Essences.

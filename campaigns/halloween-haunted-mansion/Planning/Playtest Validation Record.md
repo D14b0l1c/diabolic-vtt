@@ -239,6 +239,22 @@ The generated [[Halloween Campaign DM Walkthrough]] was rebuilt from its sources
 19. **The finale is short for a full fresh party and the dawn clock does not bind** (medium). Scenario 8. [[Gameplay Balance Review]] line 51 already calls its figure a lower bound. A fresh party of four wins in about three rounds at 87 to 100%. Options: (a) accept: the night's real danger is the lairs and the collection race, and the finale is the reward; (b) raise his hit points; (c) shorten the countdown. **Recommendation: (a)**; do not change approved scaling during the freeze.
 20. **Defensive powers against a small, spent party are unwinnable** (medium). Scenario 8. [[Umbraeth Essence Powers]] line 37 (Suffering) with Regeneration, and [[Lair Scaling]] line 90 (no long rest on demand). Three heroes with no spell slots win 0.1% at level 6 and 0.0% at level 9. Options: (a) advise the Dungeon Master to end the night before the summoning when the fifth bottle arrives late in a session, so the finale starts after the between-session long rest (the session plan already puts it on its own night); (b) treat weapons as magical while a hero carries a bottled Essence; (c) leave as is. **Recommendation: (a)**.
 
+### Resolution of the design choices (design review, 2026-12-15)
+
+Each balance finding above is addressed by Dungeon Master guidance only. No rule, number, statistic, difficulty or hit point changed. The recommended option (a) was taken in every case.
+
+| Finding | Addressed by | Where |
+|---|---|---|
+| 8. Lone low-level hero | Keep the roll; signal danger early, make the hint, puzzle, retreat and rescue clear | [[Story & Rules/Storyline\|Storyline]], [[Dungeon Master's Guide]] Session Zero, [[First-Time Dungeon Master Guide]], [[Gameplay Balance Review]] |
+| 9. Splitting the party | Storyline reworded: splitting is a risk the heroes may choose; two groups at one door combine their encounters | [[Story & Rules/Storyline\|Storyline]], [[Dungeon Master's Guide]] Session Zero, [[First-Time Dungeon Master Guide]], [[Gameplay Balance Review]] |
+| 10. Mixed starting levels | Session Zero: start at the same level or within one; the highest hero level sets scaling | [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]] |
+| 11. Midnight failure | Difficulty 15 kept; about half of parties fail, normal outcome; ways to improve the save shown early | [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]], [[Story & Rules/Storyline\|Storyline]] |
+| 12. Candy pooling | Kept as an earned reward; to be watched in live play | [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]] |
+| 19. Short finale | Accepted; hit points and dawn countdown kept; a short finale is expected and fine | [[Umbraeth Final Encounter]], [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]], [[Story & Rules/Storyline\|Storyline]] |
+| 20. Defensive Umbraeth against a spent party | Plan the session break around the existing long rest before the finale; first thing to recheck in live play | [[Umbraeth Final Encounter]], [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]], [[Story & Rules/Storyline\|Storyline]] |
+
+The live-play gate in [[Campaign Release Review]] stays open; the long rest before the finale is the first item to recheck.
+
 ### Open rule questions (undefined order or wording; nothing changed)
 
 13. **Does a group have to release the Essence object to earn the reward?** (low) The lair notes list "Essence released for successful reward" (for example [[10 Headless Horseman Haunted Stable]] line 208) while [[Essence Collection and Corruption]] line 14 says releasing "does not change the award". Attempts are unlimited once the monsters are gone, so play is unaffected. Recommendation: the rules note wins; the award follows the cleared lair.
