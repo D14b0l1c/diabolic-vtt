@@ -37,7 +37,7 @@ Without `--profile` the built-in profile for the Halloween Haunted Mansion is us
 | `Lairs/`, `Monsters/`, `Villain/`, `NPCs/`, `Handouts/`, `content/` | the same folders |
 | `Player Guide/`, `DM Secrets/` | the same folders |
 | `Planning/Views/Lairs.base`, `Planning/Views/Monsters.base` | `Planning/Views/` (`Planning/Views/Heroes.base` stays private) |
-| `Planning/Campaign Release Review.md`, `Campaign Search Index.md`, `Vault Validation.md` | `Planning/` (each optional) |
+| `Planning/Campaign Release Review.md`, `Campaign Search Index.md`, `Vault Validation.md`, `Playtest Validation Record.md` | `Planning/` (each optional) |
 | the listed story and rules notes in `Planning/` (`Storyline.md`, `Campaign Rules.md`, `Lair Scaling.md`, ...) | `Story & Rules/` |
 | `Locations/`, `Storyline/`, `Maps/`, `Mechanics/`, `Artwork/` (the master-vault sections: location hubs and index notes) | the same folders |
 | `Characters/00 Haunted Mansion Characters.md` (only the index note: `Characters/` also holds the heroes) | `Characters/` |
