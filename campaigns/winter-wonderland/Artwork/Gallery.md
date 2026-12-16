@@ -464,3 +464,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Throne of the First Winter - Battle Map
 ![[Throne of the First Winter - Battle Map.png|400]]
+
+### Outer Route - Archives to Hall of Silent Bells - Battle Map
+![[Outer Route - Archives to Hall of Silent Bells - Battle Map.png|400]]

@@ -38,16 +38,17 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Crown of Eternal Frost, entrance courtyard battle map | 30 × 30 (courtyard in columns 3–28, rows 4–25; solid rock around it) | Made 2026-12-15: ![[Crown of Eternal Frost - Entrance Battle Map.png\|200]] |
 | Crown of Eternal Frost, interior battle map | 36 × 24 (rooms and galleries; solid rock around them) | Made 2026-12-15: ![[Crown of Eternal Frost - Interior Battle Map.png\|200]] |
 | Throne of the First Winter (Crown of Eternal Frost), battle map | 26 × 26 (no padding) | Made 2026-12-15: ![[Throne of the First Winter - Battle Map.png\|200]] |
+| Outer route, Archives to Hall of Silent Bells, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Outer Route - Archives to Hall of Silent Bells - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
-Planned top-down battle maps for the roads where the [[Corrupted Elf]] roams ([[Elf Routes]]). None exists yet: no files are made or referenced, and artwork is on hold. Every map follows [[VTT Map Standard]]; each carries its elemental boundary as Map Builder configuration, not painted on the map.
+Planned top-down battle maps for the roads where the [[Corrupted Elf]] roams ([[Elf Routes]]). The art is being made in the recorded order; each finished picture is listed under Battle map art above. Every map follows [[VTT Map Standard]]; each carries its elemental boundary as Map Builder configuration, not painted on the map.
 
 Listed in the order of making.
 
 | Map | Status |
 |---|---|
-| Outer route: Archives to Hall of Silent Bells | To make |
+| Outer route: Archives to Hall of Silent Bells | Art made 2026-12-15 (36 × 24); setup pending |
 | Outer route: Hall of Silent Bells to House of the Hearth | To make |
 | Outer route: House of the Hearth to Grand Workshop | To make |
 | Outer route: Grand Workshop to Starlit Reindeer Barn | To make |
@@ -63,5 +64,7 @@ Listed in the order of making.
 Eleven route maps in all: five outer circular, five inner star and one for the central region. Access routes are shown as markers on the route maps, with no extra access maps. This supersedes the older 13-map checklist figure (6 + 7). Confirmed in the design review (2026-12-15).
 
 Order of making (confirmed in the design review (2026-12-15)): the eleven route maps are appended after the original approved map queue ([[VTT Map Standard]] section 5: Sanctum, village, Archives navigation and the nine Library rooms, Bells, Hearth, Workshop, Barn, Underground Passage, the three Crown maps), in this order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated.
+
+Route map format (design review (2026-12-15)): each of the ten roads is one 36 × 24 tactical map (1536 × 1024) of the stretch around its elemental boundary, not the whole road; the village travel map shows the full network. The district a party leaves is at the left edge and the district ahead at the right edge; the road is 4 squares wide and meets both edges at rows 11–14 (outer roads curve gently, star roads run straight). The elemental boundary lies between columns 20 and 21 and is never painted. On a star road map one real crossing with another star road is shown, and it is that road's access point to the centre: Archives to Hearth shows its crossing with the Bells to Workshop road, Archives to Workshop its crossing with the Bells to Barn road, Bells to Workshop its crossing with the Hearth to Barn road, Bells to Barn its crossing with the Archives to Hearth road, and Hearth to Barn its crossing with the Archives to Workshop road. The central Convergence region is one 28 × 28 map (1024 × 1024) centred on the Sanctum's exterior plaza with five road mouths 4 squares wide, one for each of those crossings: north edge columns 7–10 (Archives to Workshop access) and columns 19–22 (Bells to Barn access), west edge rows 16–19 (Hearth to Barn access), east edge rows 16–19 (Archives to Hearth access) and south edge columns 13–16 (Bells to Workshop access). No road needs a second map.
 
 Route descriptions: [[Outer Circular Route]], [[Inner Star Routes]]. Encounter placement and boundaries: [[Corrupted Elf Encounters]]. The five district pairs are kept from the [[VTT Map Standard]] compass (confirmed in the design review (2026-12-15)); the joins are verified against the labelled village overview before the route maps are generated.
