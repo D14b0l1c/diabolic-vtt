@@ -147,6 +147,94 @@
           "dice": "1d6"
         }
       ]
+    },
+    "06 Bestiary Chambers": {
+      "player": "An immense exhibition hall divided into five collections. Spectral illustrations hover above ancient lecterns, and along the north wall five imposing figures stand beneath engraved titles. Between the displays an armored celestial figure stands motionless, its fractured star emblem flickering violet. Tell the DM where you go.",
+      "dm": "Creature Bestiaries: five books, a puzzle and the keeper of the guardian records. Heroes arrive just inside the south doors (row 20, columns 9-14; the doors stand in row 21, columns 10-13) from the long corridor; the north doors (columns 10-13, row 2) lead to the northern corridor and the Hall of Sacred Relics. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the south doors. The guardian exhibition along the north wall (columns 8-15, rows 3-5) is solid and blocks movement and sight; the display cases of the five collections, the two examination tables, the classification table (columns 11-12, rows 11-12) and the two celestial displays at (7,10) and (16,10) block movement only (transparent displays; the tables give half cover). The central floor is normal ground. Exhibits never release creatures or deal damage. The Keeper of the Lost Records: one Sentinel stands in plain view before the guardian exhibition and starts nothing by being seen, a second Sentinel and a Hollow Spirit wait hidden; the DM's pinned note before the guardian exhibition has the start squares, party sizes and warning. The outer exhibits need no fight. The Five Keepers of the Natural Order (optional, once): the answer and reward are on the DM's pinned note, the five hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; collections and the guaranteed bestiary on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; exhibits never reveal hit points, armor or full statistics. Done when the party has the creature knowledge and books it wanted. Record the encounter's state, the puzzle and its countermeasure, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.477273,
+          0.522727,
+          0.431818,
+          0.568182,
+          0.386364,
+          0.613636
+        ],
+        "y": [
+          0.886364,
+          0.886364
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "07 Hall of Sacred Relics": {
+      "player": "Five glowing exhibits surround an immense celestial mosaic: a golden star to the north, a silver bell and a burning lantern to the east, an ornamented gift and a crystalline heart to the west. Each holds an old manuscript. Two armored alcoves overlook the mosaic, violet light crawling over their guardians. Tell the DM where you go.",
+      "dm": "Sacred Relic Manuscripts: five books, a puzzle and the hall's guardians. Heroes arrive at the south doors (columns 12-15, row 24) from the long corridor; the north doors (columns 12-15, row 3) lead to the northern corridor and the Bestiary Chambers and do not bypass the Celestial Vault's seal. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the south doors. The five replica plinths with their manuscript lecterns, the central lectern (columns 13-14, rows 13-14) and the seating blocks by the south doors block movement only; nothing in the hall blocks sight. The mosaic (columns 9-18, rows 10-17) is normal ground and does nothing by itself. The exhibits mirror the village: Spirit north, Air upper east, Fire lower east, Earth lower west, Water upper west. Guardians of the Sacred Testament: one Sentinel stands in plain view below the west alcove and starts nothing by being seen, the second Sentinel, a Wraith and a Hollow Spirit wait hidden; the DM's pinned note north of the mosaic has the start squares, the three party sizes, the countermeasures and the safeguards. The Testament of the Five Virtues (optional, once): the answer and reward are on the DM's pinned note, the four hints under Room-specific checks. The five relic manuscripts are recovered by guaranteed targeted searches once their exhibits are safe (the DM's pinned note west of the mosaic); searching otherwise uses the discovery roll (dice provided). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; no check grants mastery or an undocumented power. Show only the relics' original forms. Done when the party has the relic knowledge it came for. Record the encounter's state, the puzzle, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.480769,
+          0.519231,
+          0.442308,
+          0.557692
+        ],
+        "y": [
+          0.865385,
+          0.826923
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "08 Eldrivar's Study": {
+      "player": "A quiet room unlike the vast halls behind you. Golden lanterns light shelves of handwritten journals, a gentle fire warms an enormous desk, and a broad table ringed with chairs stands at the center. Here, at last, the whispers of the Archives fall silent. Tell the DM what you do.",
+      "dm": "Eldrivar's workroom and the Archives' safest research base: no encounter, hazard or required check. Heroes arrive at the south door (columns 6-9, row 13), the only entrance, off the long corridor; it is unlocked and can be barred from inside with an ordinary bar. Move the party with the map list. The read-aloud, The Scholar's Refuge, is pinned for the players by the door. The four tall shelves (columns 2-4 and 11-13, rows 3-6) block movement and sight; the desk, the instruction table, the copying station, the records cabinet, the armchair and the translation desk block movement only. The fireplace in the north wall is a light, not a hazard. Eldrivar's token is not on the map at the start: place it from his sheet when his recorded location is the Study (the DM's pinned note by the desk lists his services and limits). Copies: the DM's pinned note by the copying station. The Scholar's Reconstruction (optional): at the instruction table; the answer and reward are on the DM's pinned note, the five hints under Room-specific checks. Searching his references uses the discovery roll (dice provided; the DM's pinned note by the door). The eleven knowledge checks are under Room-specific checks: give essential information directly; checks reward extra digging. There is no secret passage from this room, and nothing here refills Eldrivar's reserves. No Library of Whispers roll here unless an unstable book is carried in and disturbed. Record his location, manuscript stages, copies, the component stock and the first Reconstruction reward.",
+      "arrival": {
+        "x": [
+          0.464286,
+          0.535714,
+          0.392857,
+          0.607143
+        ],
+        "y": [
+          0.821429,
+          0.75
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        }
+      ]
     }
   }
 }
