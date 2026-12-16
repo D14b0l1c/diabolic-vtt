@@ -16,6 +16,8 @@ Christmas here is a fictional magical tradition shared across many realms; heroe
 
 [Run Winter Wonderland at the table](Storyline/Run%20Winter%20Wonderland%20at%20the%20Table.md) for the Session Zero checklist, chapter-by-chapter route, district encounters, and a paper campaign record. Begin with that guide when preparing to play.
 
+Playing without the tabletop app: the [first-session walkthrough](DM%20Secrets/First-Time%20DM%20Guide%20-%20Winter%20Wonderland.md) (Sanctum, village, first road and Entrance Courtyard), [[Library at the Table]] (searching and every manuscript), [[Corrupted Elf at the Table]] (road encounters and form changes), [[Maps at the Table]] (every map picture) and, for the players, the [[Player Guide]], [[Opening scene]], [[Knowledge Progression Record]] and [[Found Books Record]].
+
 ## Premise
 
 Christmas is approaching, but Santa Claus has mysteriously vanished. The inhabitants of the North Pole believe he has been kidnapped, unaware that a powerful witch has cursed him and banished him to an unknown realm.
@@ -60,15 +62,15 @@ This is a lore-heavy, high-magic campaign. Halloween Haunted Mansion focuses on 
 | Characters | [[Eldrivar]] ([[Eldrivar - Character Sheet|sheet]], [[Eldrivar Assistance and Trust|assistance and trust]]) · [[Morvanna]] · [[The Forsaken Claus]] · [[Vaelthorin]] · [[Manuscript Authors]] |
 | DM Secrets | [[DM Guide]] · [[Hidden Truths]] · [[Corrupted Weapons]] · [[Cursed Santa]] |
 | Feats | Listed with their manuscripts in [[Manuscript Mastery]] |
-| Library | [[Library index]] · [[Library Catalog]] · [[Library Discovery Roll]] |
+| Library | [[Library index]] · [[Library Catalog]] · [[Library Discovery Roll]] · [[Library at the Table]] |
 | Locations | [[Winter Wonderland Village]] · [[Village Layout]] · [[Archives of Eternal Winter]] (rooms: [[Entrance Courtyard]], [[Grand Reception]], [[Hall of Chronicles]], [[Arcane Athenaeum]], [[Bestiary Chambers]], [[Hall of Sacred Relics]], [[Eldrivar's Study]], [[Restricted Archives]], [[Celestial Vault]]; [[Library Master Floor Plan]]) · [[Hall of Silent Bells]] · [[House of the Hearth]] · [[Grand Workshop]] · [[Starlit Reindeer Barn]] · [[Sanctum of the First Star]] · [[Crown of Eternal Frost]] |
 | Magic | [[Magic System - Rules Reference]] · [[The Pentacle of Christmas]] · [[The Rite of Five Realms]] · [[Emotional Resonance and Forbidden Magic]] · [[Leystones and the Ley Line Network]] · [[Leyline Restoration]] |
 | Room and event data | [Winter Wonderland Room & Event Data](content/README.md) |
-| Maps | [[Map index]] · [[Village and Battle Maps]] · [[Elf Routes]] |
+| Maps | [[Map index]] · [[Maps at the Table]] · [[Village and Battle Maps]] · [[Elf Routes]] |
 | Mechanics | [[Ancient Knowledge Progression]] · [[Research Mechanics]] · [[Relic Knowledge and Mastery]] · [[Universal Knowledge Spellcasting]] · [[Elemental Monster Powers]] |
-| Monsters | [[Monster index]] (current roster) · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[Corrupted Elf]] (proposed roaming creature: [[Corrupted Elf Scaling]], [[Corrupted Elf Encounters]]) · [[The Forsaken Claus - Stat Block]] |
+| Monsters | [[Monster index]] (current roster) · [[Spirit Creature Scaling]] · [[Air Creature Scaling]] · [[Fire Creature Scaling]] · [[Earth Creature Scaling]] · [[Water Creature Scaling]] · [[Corrupted Elf]] (proposed roaming creature: [[Corrupted Elf Scaling]], [[Corrupted Elf Encounters]], [[Corrupted Elf at the Table]]) · [[The Forsaken Claus - Stat Block]] |
 | Planning | [[Development Tracker]] |
-| Player Guide | [[Player Guide]] · [[Knowledge Progression Record]] |
+| Player Guide | [[Player Guide]] · [[Knowledge Progression Record]] · [[Found Books Record]] · [[Opening scene]] |
 | Relics | [[The Five Sacred Relics]] · [[Star of Hope]] · [[Bell of Joy]] · [[Lantern of Warmth]] · [[Gift of Generosity]] · [[Heart of Love]] · [[The Five Corrupted Weapons]] (DM only) |
 | Storyline | [[Storyline/Storyline\|Storyline]] · [[Campaign Structure]] · [[Campaign Chapters]] · [[Chapters II-VIII - DM Outline]] · [[Opening scene]] |
 

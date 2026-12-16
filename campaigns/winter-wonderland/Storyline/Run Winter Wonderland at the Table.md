@@ -9,7 +9,7 @@ visibility: dm-only
 
 ## Before the first session
 
-- Give players the [Player Guide](../Player%20Guide/Player%20Guide.md). Use [Chapter I](Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md) for Session Zero. The default is three to five heroes starting at level 1. Record each hero's home realm for the ending.
+- Give players the [Player Guide](../Player%20Guide/Player%20Guide.md), a [Knowledge Progression Record](../Player%20Guide/Knowledge%20Progression%20Record.md) for each hero and one [Found Books Record](../Player%20Guide/Found%20Books%20Record.md) for the party. Use [Chapter I](Chapter%20I%20-%20The%20Last%20Christmas%20Wish.md) for Session Zero. The default is three to five heroes starting at level 1. Record each hero's home realm for the ending.
 - Bring a character sheet for each player, dice, pencils and paper. For the first session, bring the opening read-aloud, the Sanctum and village notes, and the first district notes once the players choose where to go.
 - For each planned encounter, bring the event text, scaled stat blocks, signature powers, and any handouts the heroes can discover. The [encounter and advancement reference](../Mechanics/Campaign%20Encounter%20and%20Advancement%20Budget.md) helps you choose creature groups. The [area events index](../Locations/Area%20Events%20Index.md) helps you find a scene by name.
 - Describe free exploration aloud. For fights where range or positioning matters, sketch the area on paper or a dry-erase grid. Mark entrances, cover, hazards, starting spaces, and any controls heroes can use to resolve the encounter. Agree on distances before initiative. Coins, counters, miniatures or printed tokens all work.
@@ -27,7 +27,7 @@ visibility: dm-only
 | VII · A Not So Silent Night | [The Forsaken Claus](../Locations/00%20Sanctum%20of%20the%20First%20Star/Final%20Encounter/00%20The%20Forsaken%20Claus.md). Run the boss with the corrupted weapon controls in reach. | The party kills, cleanses, or contains him. |
 | VIII · The Fate of Christmas | [Final chapters procedure](Final%20Chapters%20-%20DM%20Procedure.md). Restore the Sacred Star, break the binding, settle Santa's fate, and handle relic custody and each hero's choice to stay or leave. | The binding is gone, the chosen ending is settled, and the epilogue and any returns are resolved. If the party chose banishment, complete it before any hero returns home. |
 
-For the books that matter in each part of the story, what lore to reveal, and which abilities heroes can earn, use [Manuscripts at the Table](Manuscripts%20at%20the%20Table.md).
+For the books that matter in each part of the story, what lore to reveal, and which abilities heroes can earn, use [Manuscripts at the Table](Manuscripts%20at%20the%20Table.md). For the search procedure, the discovery table and each book's rolls and rewards, use [Library at the Table](../Library/Library%20at%20the%20Table.md). On the roads between districts, use [Corrupted Elf at the Table](../Monsters/Corrupted%20Elf%20at%20the%20Table.md). Every map picture with its grid and what happens there: [Maps at the Table](../Maps/Maps%20at%20the%20Table.md).
 
 Use the [milestone table](Campaign%20Chapters.md) for level awards. A guardian resolution and its relic recovery form one checkpoint. Follow the [final chapters procedure](Final%20Chapters%20-%20DM%20Procedure.md#completion-checklist) to close out the adventure.
 

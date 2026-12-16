@@ -1,6 +1,6 @@
 # Map inventory
 
-Standard for all battle maps: [[VTT Map Standard]].
+Standard for all battle maps: [[VTT Map Standard]]. Running from notes and dice without the tabletop: [[Maps at the Table]].
 
 ![[Village overview labeled.png]]
 
@@ -11,7 +11,7 @@ Canonical overview concept; alternate positions differ.
 - ![[Workshop concept.png]]
 - ![[Bell hall concept.png]]
 
-Barn concept: ![[Starlit Reindeer Barn.png|400]] (angled concept; a top-down barn battle map is still needed). Sanctum battle map: ![[Sanctum of the First Star - Battle Map.png|400]] (top-down, roofless, no baked grid; set up for play as map 00 with walls, the village doors, lights and arrival squares, see [[00 Sanctum of the First Star]]; final-encounter states still to do). Current maps are angled concept art, not calibrated orthographic maps. Need roofless top-down grids, walls, lighting, doors, fog, scale and spawn configuration. No VTT integration.
+Barn concept: ![[Starlit Reindeer Barn.png|400]] (angled concept; the top-down battle map is in the table below). Sanctum battle map: ![[Sanctum of the First Star - Battle Map.png|400]] (top-down, roofless, no baked grid; set up for play as map 00 with walls, the village doors, lights and arrival squares, see [[00 Sanctum of the First Star]]; final-encounter states still to do). The pictures above the table are angled concept art; the top-down battle maps are listed below and all are in the tabletop's map list. Walls, lighting, doors and fog are set up for the Sanctum so far.
 
 ## Battle map art
 
@@ -50,7 +50,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Inner star route, House of the Hearth to Starlit Reindeer Barn, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map.png\|200]] In the tabletop as map 28 with its room note [[28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn]] (registered 2026-12-16); setup pending |
 | Central Convergence region, battle map | 28 × 28 (five road mouths 4 squares wide) | Made 2026-12-15: ![[Central Convergence - Battle Map.png\|200]] In the tabletop as map 29 with its room note [[29 Central Convergence]] (registered 2026-12-16); setup pending |
 
-## Elf route maps (to make)
+## Elf route maps
 
 Planned top-down battle maps for the roads where the [[Corrupted Elf]] roams ([[Elf Routes]]). The art is being made in the recorded order; each finished picture is listed under Battle map art above. Every map follows [[VTT Map Standard]]; each carries its elemental boundary as Map Builder configuration, not painted on the map.
 
