@@ -93,6 +93,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Corrupted Elf - Spirit Form
 ![[Corrupted Elf - Spirit Form.png|400]]
 
+### Corrupted Elf - Water Form
+![[Corrupted Elf - Water Form.png|400]]
+
 ### Corrupted Nutcracker
 ![[Corrupted Nutcracker.png|400]]
 
