@@ -122,10 +122,37 @@ Flags, which are printed but only stop an export with `--strict`. The rule of th
 
 Notes under a `Templates` folder are not checked for links or scrub damage, because templates hold placeholders. Code spans and fenced code blocks are not checked either.
 
+## Stand-alone packages
+
+`tools/package_campaign.py` builds a copy of a published pack to hand to people who do not use the repository: one for the Dungeon Master and one, without spoilers, for the players. A package opens as an Obsidian vault or in any Markdown reader and needs neither the tabletop application nor the network.
+
+```sh
+python -I tools/package_campaign.py campaigns/<slug> --audience dm     --out <folder outside the repository> --zip
+python -I tools/package_campaign.py campaigns/<slug> --audience player --out <folder outside the repository> --zip \
+       [--scrub <private file with one forbidden word per line>] [--heroes-dir <folder of hero notes>] [--strict]
+```
+
+Each run writes the folder `<out>/<slug>-<audience>/` and, with `--zip`, the file `<out>/<slug>-<audience>.zip` (one top folder of the same name inside). The report gives the number of files and the sizes. Packages are build outputs: write them outside the repository and never commit them.
+
+| Audience | What the package holds |
+|---|---|
+| `dm` | Every file of the pack, unchanged: the campaign home, guides, lairs, maps, monsters and their stat blocks, handouts, worksheets, templates and the runtime `content/`. The licence notices `LICENSE-CONTENT` and `LICENSE-SRD.md` are added in `Licenses/`. |
+| `player` | Only the notes whose front matter says `audience: player`, the pictures those notes show, the cover the pack's `README.md` shows, a start page (`README.md`) written by the tool that lists the player notes, and the licence notices in `Licenses/`. |
+
+Rules that hold for both:
+
+- The pack is read as the repository holds it: its tracked files when it lies in a git work tree (an untracked local file is never packaged), otherwise every file of the folder.
+- The names in [Never published](#never-published) are left out of a package too.
+- The finished folder is checked with `validate_public.py` (`--scrub`, `--heroes-dir` and `--strict` mean the same as there). A package that fails is deleted and no ZIP is written; the exit code is 1 and the report starts with `PACKAGE FAILED`.
+- An existing package of the same name in `--out` is never overwritten: remove it first or choose another folder.
+- The ZIP holds the same bytes for the same files (sorted names, fixed dates), so two builds of one commit can be compared by checksum.
+
+The player package is built by audience, not by folder. A player note that links to a note of another audience, or to nothing, stops the build with the file and line: a spoiler is never copied to make a link work, and a link is never left dangling. To give players another note, set `audience: player` in its front matter and keep its links among the player notes. A note without an `audience` line is not a player note. Pictures are copied only when a player note shows them, so a handout picture the DM reveals during play stays in the DM package.
+
 ## Tests
 
 ```sh
 python -I -m unittest discover -s tools/tests
 ```
 
-The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (no Obsidian settings are written). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file. Other tests export the same vault twice and require 0 files written and 0 removed the second time, and check that a profile without the master-vault sections is refused instead of deleting them.
+The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (no Obsidian settings are written). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file. Other tests export the same vault twice and require 0 files written and 0 removed the second time, and check that a profile without the master-vault sections is refused instead of deleting them. `test_package_campaign.py` builds both packages from a synthetic pack and from the Halloween Haunted Mansion pack, and requires that the player package of that pack holds no DM note, map, token or monster or lair name.
