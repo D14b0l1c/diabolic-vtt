@@ -100,11 +100,11 @@ Five powerful beings were appointed to protect the sacred relics.
 
 | Original guardian title | Protected virtue |
 |---|---|
-| [[Astravex]], the Light of Eternity | Hope |
-| [[Vaeloria]], the Eternal Melody | Joy |
-| [[Ignarok]], the Keeper of the Hearth | Warmth |
-| [[Gildrath]], the Guardian of Abundance | Generosity |
-| [[Crysalith]], the Heart of Winter | Love |
+| [[Astravex, the Hope Eater\|Astravex]], the Light of Eternity | Hope |
+| [[Vaeloria, the Silent Song\|Vaeloria]], the Eternal Melody | Joy |
+| [[Ignarok, the Black Hearth\|Ignarok]], the Keeper of the Hearth | Warmth |
+| [[Gildrath, the Hoarder\|Gildrath]], the Guardian of Abundance | Generosity |
+| [[Crysalith, the Heartless\|Crysalith]], the Heart of Winter | Love |
 
 Each guardian was connected to its respective relic through elemental magic.
 

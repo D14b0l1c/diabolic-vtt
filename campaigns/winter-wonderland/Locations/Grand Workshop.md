@@ -2,7 +2,7 @@
 
 ![[Workshop concept.png|400]]
 
-> One of the five pentacle points (approved). Established alignment: Earth, [[Gift of Generosity]], guardian [[Gildrath]]. The playable design is in the location dashboard and [[Grand Workshop - Area Events]].
+> One of the five pentacle points (approved). Established alignment: Earth, [[Gift of Generosity]], guardian [[Gildrath, the Hoarder|Gildrath]]. The playable design is in the location dashboard and [[Grand Workshop - Area Events]].
 
 4. The Grand Workshop
 

@@ -9,7 +9,7 @@ Manuscript: [[The Hymns of Eternal Joy]] · Reward: [[Keeper of Eternal Joy]] ·
 
 ## Hidden significance
 
-The dedicated instruction book for the Bell of Joy. It ties elemental Air, magical sound and emotional resonance together: the Bell was made to inspire companions, free them from unwanted emotional influence and strengthen groups acting together. [[Vaeloria]]'s history with sacred music gives the party things to investigate before facing her, and the book's harmonic principles support the [[Hall of Silent Bells]] puzzle. At the final summoning the Bell becomes the [[Corrupted Weapons|Bell of Sorrow]]; its original resonance hints at ways to interrupt or counter the transformed powers. Heroes keep earned personal knowledge. Do not reveal the transformation or Santa's condition before the established reveal.
+The dedicated instruction book for the Bell of Joy. It ties elemental Air, magical sound and emotional resonance together: the Bell was made to inspire companions, free them from unwanted emotional influence and strengthen groups acting together. [[Vaeloria, the Silent Song|Vaeloria]]'s history with sacred music gives the party things to investigate before facing her, and the book's harmonic principles support the [[Hall of Silent Bells]] puzzle. At the final summoning the Bell becomes the [[Corrupted Weapons|Bell of Sorrow]]; its original resonance hints at ways to interrupt or counter the transformed powers. Heroes keep earned personal knowledge. Do not reveal the transformation or Santa's condition before the established reveal.
 
 ## Discoverable knowledge
 
@@ -30,7 +30,7 @@ Musical proficiency is never required to understand or wield the relic.
 | Location or encounter | Application |
 |---|---|
 | [[Hall of Silent Bells]] | Ceremonial music and harmonic puzzles |
-| [[Vaeloria]] | The original purpose of sacred sound |
+| [[Vaeloria, the Silent Song\|Vaeloria]] | The original purpose of sacred sound |
 | Screaming Caroller | Harmful magical resonance |
 | Weeping Harpy | Magically influenced emotions |
 | Village exploration | Enchanted bells and ceremonial inscriptions |

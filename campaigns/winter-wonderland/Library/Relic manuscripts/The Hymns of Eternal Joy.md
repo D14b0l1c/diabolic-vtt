@@ -20,7 +20,7 @@ relic: Bell of Joy
 **Discovery roll:** 4 (Rare) — see [[Library Discovery Roll]]  
 **Author:** Melovaryn, the Keeper of the Sacred Chorus  
 **Associated magic:** Air, magical resonance, harmonic enchantment, inspiration and emotional restoration  
-**Associated relic:** [[Bell of Joy]] (Air · Joy) — guardian [[Vaeloria]], [[Hall of Silent Bells]]
+**Associated relic:** [[Bell of Joy]] (Air · Joy) — guardian [[Vaeloria, the Silent Song|Vaeloria]], [[Hall of Silent Bells]]
 
 Reading reward: [[Keeper of Eternal Joy]], and the relic activation stages in [[Bell of Joy]]. DM notes: [[The Hymns of Eternal Joy - DM Reference]].
 

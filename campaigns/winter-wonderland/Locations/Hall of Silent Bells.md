@@ -2,7 +2,7 @@
 
 ![[Bell hall concept.png|400]]
 
-> One of the five pentacle points (approved). Established alignment: Air, [[Bell of Joy]], guardian [[Vaeloria]]. The playable design is in the location dashboard and [[Hall of Silent Bells - Area Events]].
+> One of the five pentacle points (approved). Established alignment: Air, [[Bell of Joy]], guardian [[Vaeloria, the Silent Song|Vaeloria]]. The playable design is in the location dashboard and [[Hall of Silent Bells - Area Events]].
 
 2. The Hall of Silent Bells
 

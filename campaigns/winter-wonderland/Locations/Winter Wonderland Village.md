@@ -95,11 +95,11 @@ The original elemental districts were changed into recognizable North Pole landm
 
 | Location | Element | Sacred relic | Guardian |
 |---|---|---|---|
-| Library | Spirit | [[Star of Hope]] | [[Astravex]] |
-| Bell Hall | Air | [[Bell of Joy]] | [[Vaeloria]] |
-| Santa's House | Fire | [[Lantern of Warmth]] | [[Ignarok]] |
-| Workshop | Earth | [[Gift of Generosity]] | [[Gildrath]] |
-| Reindeer Barn | Water | [[Heart of Love]] | [[Crysalith]] |
+| Library | Spirit | [[Star of Hope]] | [[Astravex, the Hope Eater\|Astravex]] |
+| Bell Hall | Air | [[Bell of Joy]] | [[Vaeloria, the Silent Song\|Vaeloria]] |
+| Santa's House | Fire | [[Lantern of Warmth]] | [[Ignarok, the Black Hearth\|Ignarok]] |
+| Workshop | Earth | [[Gift of Generosity]] | [[Gildrath, the Hoarder\|Gildrath]] |
+| Reindeer Barn | Water | [[Heart of Love]] | [[Crysalith, the Heartless\|Crysalith]] |
 
 The Reindeer Barn represents love through Santa's bond with his reindeer, with water and ice providing its elemental environment. Some existing water creatures may need to be redesigned to better fit the barn.
 

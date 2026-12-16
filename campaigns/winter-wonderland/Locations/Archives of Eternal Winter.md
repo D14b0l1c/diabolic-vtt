@@ -29,7 +29,7 @@ Location specs are established (owner-approved 2026-12-10) one note per zone in 
 | [[Hall of Sacred Relics]] | The five relic manuscripts (knowledge only; relics come from their guardians) | High |
 | [[Eldrivar's Study]] | Tutoring, copies, records; the safest research base | Low |
 | [[Restricted Archives]] (historically the Forbidden Archives) | The five Legendary manuscripts; access in [[Library Discovery Roll#Restricted Archives access]] | High |
-| [[Celestial Vault]] | [[Star of Hope]] and [[Astravex]]; Seal of Elemental Harmony and five braziers | Extreme |
+| [[Celestial Vault]] | [[Star of Hope]] and [[Astravex, the Hope Eater\|Astravex]]; Seal of Elemental Harmony and five braziers | Extreme |
 
 How the rooms connect (global grid, corridors, doors, distances, safe route): [[Library Master Floor Plan]].
 

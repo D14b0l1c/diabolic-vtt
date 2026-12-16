@@ -20,7 +20,7 @@ relic: Star of Hope
 **Discovery roll:** 3 (Rare) — see [[Library Discovery Roll]]  
 **Author:** Asterionel, the Watcher of the First Light  
 **Associated magic:** Spirit, celestial illumination, courage, mental protection and spiritual restoration  
-**Associated relic:** [[Star of Hope]] (Spirit · Hope) — guardian [[Astravex]], [[Archives of Eternal Winter]]
+**Associated relic:** [[Star of Hope]] (Spirit · Hope) — guardian [[Astravex, the Hope Eater|Astravex]], [[Archives of Eternal Winter]]
 
 Reading reward: [[Bearer of the First Light]], and the relic activation stages in [[Star of Hope]]. DM notes: [[The Testament of the First Star - DM Reference]].
 

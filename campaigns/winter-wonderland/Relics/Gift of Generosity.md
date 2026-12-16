@@ -4,7 +4,7 @@
 
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript | Guardian | Location |
 |---|---|---|---|---|---|
-| Earth | Generosity | [[Corrupted Weapons\|Chains of Greed]] | [[The Covenant of Giving]] | [[Gildrath]] | [[Grand Workshop]] |
+| Earth | Generosity | [[Corrupted Weapons\|Chains of Greed]] | [[The Covenant of Giving]] | [[Gildrath, the Hoarder\|Gildrath]] | [[Grand Workshop]] |
 
 An enchanted container capable of manifesting limited physical and magical resources. Its greatest power is awakened when its contents are shared.
 
@@ -16,7 +16,7 @@ Tracked per character. Powers are cumulative.
 
 | Relic stage | Unlock requirement | Powers |
 |---|---|---|
-| I — Discovered | Recover the Gift after resolving the [[Gildrath]] encounter by any valid victory | None (a recognizable enchanted container; never bottomless storage or a treasure source) |
+| I — Discovered | Recover the Gift after resolving the [[Gildrath, the Hoarder\|Gildrath]] encounter by any valid victory | None (a recognizable enchanted container; never bottomless storage or a treasure source) |
 | II — Identified | Hold the Gift and complete manuscript Stage III | Gift of Provision (produce a magical resource) |
 | III — Understood | Complete manuscript Stage IV and demonstrate the activation instructions | Renewal of Abundance (restore limited resources) |
 | IV — Mastered | Complete manuscript Stage V and demonstrate Generosity while holding the Gift | Blessing of Shared Fortune (distribute magical blessings) |

@@ -4,7 +4,7 @@
 
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript | Guardian | Location |
 |---|---|---|---|---|---|
-| Water | Love | [[Corrupted Weapons\|Heart of Hatred]] | [[The Chronicles of the Sacred Heart]] | [[Crysalith]] | [[Starlit Reindeer Barn]] |
+| Water | Love | [[Corrupted Weapons\|Heart of Hatred]] | [[The Chronicles of the Sacred Heart]] | [[Crysalith, the Heartless\|Crysalith]] | [[Starlit Reindeer Barn]] |
 
 Formed from crystalline waters infused with restorative energy. It heals wounds, strengthens bonds, and protects those whose lives are threatened.
 
@@ -16,7 +16,7 @@ Tracked per character. Powers are cumulative.
 
 | Relic stage | Unlock requirement | Powers |
 |---|---|---|
-| I — Discovered | Recover the Heart after resolving the [[Crysalith]] encounter by any valid victory | None (its crystal and faint restorative resonance can be described) |
+| I — Discovered | Recover the Heart after resolving the [[Crysalith, the Heartless\|Crysalith]] encounter by any valid victory | None (its crystal and faint restorative resonance can be described) |
 | II — Identified | Hold the Heart and complete manuscript Stage III | Healing Waters (heal wounds) |
 | III — Understood | Complete manuscript Stage IV and demonstrate the activation instructions | Purifying Embrace (remove harmful conditions) |
 | IV — Mastered | Complete manuscript Stage V and demonstrate Love while holding the Heart | Promise of the Sacred Heart (prevent otherwise fatal damage) |

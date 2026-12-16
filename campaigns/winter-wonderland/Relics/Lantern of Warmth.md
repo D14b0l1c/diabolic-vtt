@@ -4,7 +4,7 @@
 
 | Element | Virtue | Corrupted form (DM only) | Relic manuscript | Guardian | Location |
 |---|---|---|---|---|---|
-| Fire | Warmth | [[Corrupted Weapons\|Lantern of Wrath]] | [[The Scriptures of the Eternal Hearth]] | [[Ignarok]] | [[House of the Hearth]] |
+| Fire | Warmth | [[Corrupted Weapons\|Lantern of Wrath]] | [[The Scriptures of the Eternal Hearth]] | [[Ignarok, the Black Hearth\|Ignarok]] | [[House of the Hearth]] |
 
 Contains an eternal flame that requires no fuel. It shelters living beings against the cruelty of winter and provides warmth where ordinary fire cannot survive.
 
@@ -16,7 +16,7 @@ Tracked per character. Powers are cumulative.
 
 | Relic stage | Unlock requirement | Powers |
 |---|---|---|
-| I — Discovered | Recover the Lantern after resolving the [[Ignarok]] encounter by any valid victory | None (the flame is visible but gives no mechanical protection, damage or cold resistance) |
+| I — Discovered | Recover the Lantern after resolving the [[Ignarok, the Black Hearth\|Ignarok]] encounter by any valid victory | None (the flame is visible but gives no mechanical protection, damage or cold resistance) |
 | II — Identified | Hold the Lantern and complete manuscript Stage III | Hearthward (protect against cold) |
 | III — Understood | Complete manuscript Stage IV and demonstrate the activation instructions | Flame of the Eternal Hearth (project magical fire) |
 | IV — Mastered | Complete manuscript Stage V and demonstrate Warmth while holding the Lantern | Sanctuary of the Sacred Flame (protective sanctuary) |

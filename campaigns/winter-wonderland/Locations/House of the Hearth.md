@@ -2,7 +2,7 @@
 
 ![[House concept.png|400]]
 
-> One of the five pentacle points (approved). Established alignment: Fire, [[Lantern of Warmth]], guardian [[Ignarok]]. The playable design is in the location dashboard and [[House of the Hearth - Area Events]].
+> One of the five pentacle points (approved). Established alignment: Fire, [[Lantern of Warmth]], guardian [[Ignarok, the Black Hearth|Ignarok]]. The playable design is in the location dashboard and [[House of the Hearth - Area Events]].
 
 3. The House of the Hearth
 
