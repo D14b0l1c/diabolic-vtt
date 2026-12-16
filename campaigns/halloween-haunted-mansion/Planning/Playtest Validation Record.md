@@ -150,7 +150,7 @@ Desk run of every case asked for: maximum stacking, Candy of Restoration, death 
 
 Defined once and consistent: no cap on stacked candy ([[Candy Adjudication]] line 38); candy effects survive lairs, rests and death (line 18); Tricks are one shared ledger applied once to each later hostile creature (line 17); Restoration only works on a living hero at zero hit points (line 43); one reward per successful group roll; duplicates and absorbed Essences never give a level; the reunion order is fixed; the resurrection sacrifice is taken before milestones are counted, so spending the last bottle of a type removes the milestone type but not a level already awarded.
 
-Contradictions found and corrected: findings 1 and 2. Undefined order or wording, left as open questions: findings 13 to 18.
+Contradictions found and corrected: findings 1 and 2. Undefined order or wording: findings 13 to 18, now settled as rulings (see Settled rule rulings).
 
 Numbers (seeds in the table):
 
@@ -255,7 +255,7 @@ Each balance finding above is addressed by Dungeon Master guidance only. No rule
 
 The live-play gate in [[Campaign Release Review]] stays open; the long rest before the finale is the first item to recheck.
 
-### Open rule questions (undefined order or wording; nothing changed)
+### Rule questions as recorded (undefined order or wording)
 
 13. **Does a group have to release the Essence object to earn the reward?** (low) The lair notes list "Essence released for successful reward" (for example [[10 Headless Horseman Haunted Stable]] line 208) while [[Essence Collection and Corruption]] line 14 says releasing "does not change the award". Attempts are unlimited once the monsters are gone, so play is unaffected. Recommendation: the rules note wins; the award follows the cleared lair.
 14. **Who may be the collector?** (low) [[Essence Collection and Corruption]] line 16 allows any living eligible hero, not only one from the group that earned the reward. Recommendation: play it as written (any living hero in the hall); it is what makes a high-Wisdom collector possible for a split party.
@@ -263,6 +263,23 @@ The live-play gate in [[Campaign Release Review]] stays open; the long rest befo
 16. **A Trick crushed during a fight and a creature summoned later in that fight.** (low) [[Candy Adjudication]] lines 16 and 17: the ledger applies to "later encounters", but a late summon is a "later hostile creature". Recommendation: use the ledger as it stood when the encounter was built.
 17. **Bad Luck Aura: first attack each round, or each enemy's first?** (low) [[Umbraeth Essence Powers]] line 73. Recommendation: one attack per round in total (the simulations used this reading).
 18. **Smaller gaps.** (low) (a) Restoration cannot be used by a lone hero at zero hit points, since someone else must feed it ([[Tricks-or-Treats]] line 35); intended, worth one sentence to players. (b) A stable hero at zero hit points at reunion: may they spend Hit Dice in the short rest ([[Campaign Clock and Progression]] line 57)? Recommendation: yes, the short rest brings them to one hit point first. (c) His suggested starting squares ([[Umbraeth Final Encounter]] line 25) are under the chandelier's bright light, where Shroud of Shadow ([[Umbraeth Scaling]] line 82) does not apply; recommendation: say whether that is the intended opening or move him to dim floor. (d) "Successful committed group roll" ([[Essence Collection and Corruption]] line 15) is not in the glossary. (e) [[Campaign Release Review]] line 17 still describes the countdown as awaiting approval; it is a dated history paragraph and was left alone.
+
+### Settled rule rulings (design review, 2026-12-15)
+
+These were open rule questions (undefined order or wording). Each is now settled on paper by the most conservative reading of the written rules: the reading that follows the existing text most literally and changes the least, taking the recommendation above where it matched the text and the reading the simulations used, and otherwise the reading that adds no power to heroes or monsters beyond what is written. No statistic, number, difficulty, table or hit point changed. Each ruling is written as one or two sentences in the note where a Dungeon Master looks for it, marked as a ruling from the design review (2026-12-15). Use the rulings consistently at the table; reopen one only if live play exposes a material problem.
+
+| Finding | Ruling | Written in |
+|---|---|---|
+| 13. Releasing the Essence object | The reward follows the cleared lair; releasing the painted object is not a separate condition, and the lair notes' "Essence released for successful reward" is read that way. | [[Essence Collection and Corruption]] (Inventory and collection), [[Dungeon Master's Guide]] section 06 |
+| 14. Who may be the collector | Any living eligible hero in the hall, not only a member of the group that earned the reward. | [[Essence Collection and Corruption]] (Inventory and collection), [[Dungeon Master's Guide]] section 06 |
+| 15. Candy of Restoration and halved healing | Restoration sets hit points to the full maximum and is not halved by Rotting Touch. | [[Candy Adjudication]] (Restoration row), [[Umbraeth Essence Powers]] (Rotting Touch) |
+| 16. A creature that joins a fight after a Trick is crushed | It uses the shared ledger as it stood when the encounter was built; a Trick crushed during the fight waits for the next encounter. | [[Candy Adjudication]] (shared ledger rule), [[Dungeon Master's Guide]] section 06 Candy |
+| 17. Bad Luck Aura | One attack roll per round in total, the first made by any enemy within the aura (the simulations used this reading). | [[Umbraeth Essence Powers]] (Bad Luck Aura) |
+| 18a. Restoration for a lone hero at zero hit points | Cannot be used, because someone else must feed it; intended, and now said to players. | [[Tricks-or-Treats]] (Candy of Restoration) |
+| 18b. A stable hero at zero hit points at reunion | The hero is living, takes the short rest and may spend Hit Dice under the class rules, healing from zero; the rest grants no extra hit point of its own. This is stricter than the earlier recommendation, which added one hit point the text does not give. | [[Campaign Clock and Progression]] (Clock-free activity), [[Dungeon Master's Guide]] section 10 |
+| 18c. Umbraeth's starting squares | The written squares are the intended opening; he starts in the chandelier's bright light, so Shroud of Shadow does not apply until he stands in dim light or darkness, and he is not moved. | [[Umbraeth Final Encounter]] (Expanded final battle staging) |
+| 18d. "Successful committed group roll" | A committed group's door roll whose destination lair was cleared of all its rolled monsters (the "cleared roll" of [[Lair Scaling]]); in a merged encounter each group's roll counts once. | [[Essence Collection and Corruption]] (Inventory and collection) |
+| 18e. Countdown paragraph in the release review | Left as a dated history paragraph; the countdown's current status (approved) is stated elsewhere in that review. | [[Campaign Release Review]] (unchanged) |
 
 ## Corrections made in this validation
 
