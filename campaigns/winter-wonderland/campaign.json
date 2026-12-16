@@ -40,5 +40,292 @@
   "navigationMaps": [
     "01 Winter Wonderland Village",
     "Archives of Eternal Winter"
-  ]
+  ],
+  "library": {
+    "title": "Archives of Eternal Winter",
+    "rules": [
+      "Library/Library Discovery Roll.md",
+      "Mechanics/Ancient Knowledge Progression.md"
+    ],
+    "books": [
+      {
+        "title": "The Inversion of Virtue",
+        "cover": "Artwork/Manuscript covers/The Inversion of Virtue.png",
+        "discovery": 1,
+        "rarity": "Legendary",
+        "manuscript": "Library/Restricted/The Inversion of Virtue.md",
+        "reference": "DM Secrets/Manuscript References/The Inversion of Virtue - DM Reference.md",
+        "reward": "Feats/Guardian of the Unbroken Spirit.md"
+      },
+      {
+        "title": "The Grimoire of the Black Star",
+        "cover": "Artwork/Manuscript covers/The Grimoire of the Black Star.png",
+        "discovery": 2,
+        "rarity": "Legendary",
+        "manuscript": "Library/Restricted/The Grimoire of the Black Star.md",
+        "reference": "DM Secrets/Manuscript References/The Grimoire of the Black Star - DM Reference.md",
+        "reward": "Feats/Sentinel of the Black Star.md"
+      },
+      {
+        "title": "The Testament of the First Star",
+        "cover": "Artwork/Manuscript covers/The Testament of the First Star.png",
+        "discovery": 3,
+        "rarity": "Rare",
+        "manuscript": "Library/Relic manuscripts/The Testament of the First Star.md",
+        "reference": "DM Secrets/Manuscript References/The Testament of the First Star - DM Reference.md",
+        "reward": "Feats/Bearer of the First Light.md"
+      },
+      {
+        "title": "The Hymns of Eternal Joy",
+        "cover": "Artwork/Manuscript covers/The Hymns of Eternal Joy.png",
+        "discovery": 4,
+        "rarity": "Rare",
+        "manuscript": "Library/Relic manuscripts/The Hymns of Eternal Joy.md",
+        "reference": "DM Secrets/Manuscript References/The Hymns of Eternal Joy - DM Reference.md",
+        "reward": "Feats/Keeper of Eternal Joy.md"
+      },
+      {
+        "title": "The Scriptures of the Eternal Hearth",
+        "cover": "Artwork/Manuscript covers/The Scriptures of the Eternal Hearth.png",
+        "discovery": 5,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Relic manuscripts/The Scriptures of the Eternal Hearth.md",
+        "reference": "DM Secrets/Manuscript References/The Scriptures of the Eternal Hearth - DM Reference.md",
+        "reward": "Feats/Keeper of the Eternal Hearth.md"
+      },
+      {
+        "title": "The Covenant of Giving",
+        "cover": "Artwork/Manuscript covers/The Covenant of Giving.png",
+        "discovery": 6,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Relic manuscripts/The Covenant of Giving.md",
+        "reference": "DM Secrets/Manuscript References/The Covenant of Giving - DM Reference.md",
+        "reward": "Feats/Steward of Abundance.md"
+      },
+      {
+        "title": "The Chronicles of the Sacred Heart",
+        "cover": "Artwork/Manuscript covers/The Chronicles of the Sacred Heart.png",
+        "discovery": 7,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Relic manuscripts/The Chronicles of the Sacred Heart.md",
+        "reference": "DM Secrets/Manuscript References/The Chronicles of the Sacred Heart - DM Reference.md",
+        "reward": "Feats/Guardian of Sacred Bonds.md"
+      },
+      {
+        "title": "The Ashen Covenant",
+        "cover": "Artwork/Manuscript covers/The Ashen Covenant.png",
+        "discovery": 8,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Arcane magic/The Ashen Covenant.md",
+        "reference": "DM Secrets/Manuscript References/The Ashen Covenant - DM Reference.md",
+        "reward": "Feats/Keeper of Lingering Echoes.md"
+      },
+      {
+        "title": "The Book of Shattered Bonds",
+        "cover": "Artwork/Manuscript covers/The Book of Shattered Bonds.png",
+        "discovery": 9,
+        "rarity": "Common",
+        "manuscript": "Library/Arcane magic/The Book of Shattered Bonds.md",
+        "reference": "DM Secrets/Manuscript References/The Book of Shattered Bonds - DM Reference.md",
+        "reward": "Feats/Keeper of Broken Chains.md"
+      },
+      {
+        "title": "The Codex of the Five Realms",
+        "cover": "Artwork/Manuscript covers/The Codex of the Five Realms.png",
+        "discovery": 10,
+        "rarity": "Common",
+        "manuscript": "Library/Arcane magic/The Codex of the Five Realms.md",
+        "reference": "DM Secrets/Manuscript References/The Codex of the Five Realms - DM Reference.md",
+        "reward": "Feats/Realmwalker.md"
+      },
+      {
+        "title": "The Chronicles of the First Winter",
+        "cover": "Artwork/Manuscript covers/The Chronicles of the First Winter.png",
+        "discovery": 11,
+        "rarity": "Common",
+        "manuscript": "Library/Ancient lore/The Chronicles of the First Winter.md",
+        "reference": "DM Secrets/Manuscript References/The Chronicles of the First Winter - DM Reference.md",
+        "reward": "Feats/Keeper of History.md"
+      },
+      {
+        "title": "Before the First Christmas",
+        "cover": "Artwork/Manuscript covers/Before the First Christmas.png",
+        "discovery": 12,
+        "rarity": "Common",
+        "manuscript": "Library/Ancient lore/Before the First Christmas.md",
+        "reference": "DM Secrets/Manuscript References/Before the First Christmas - DM Reference.md",
+        "reward": "Feats/Primordial Attunement.md"
+      },
+      {
+        "title": "The Testament of the Five Virtues",
+        "cover": "Artwork/Manuscript covers/The Testament of the Five Virtues.png",
+        "discovery": 13,
+        "rarity": "Common",
+        "manuscript": "Library/Ancient lore/The Testament of the Five Virtues.md",
+        "reference": "DM Secrets/Manuscript References/The Testament of the Five Virtues - DM Reference.md",
+        "reward": "Feats/Bearer of the Sacred Virtues.md"
+      },
+      {
+        "title": "The Chronicles of the First Keeper",
+        "cover": "Artwork/Manuscript covers/The Chronicles of the First Keeper.png",
+        "discovery": 14,
+        "rarity": "Common",
+        "manuscript": "Library/Ancient lore/The Chronicles of the First Keeper.md",
+        "reference": "DM Secrets/Manuscript References/The Chronicles of the First Keeper - DM Reference.md",
+        "reward": "Feats/Ancient Scholar.md"
+      },
+      {
+        "title": "The Forgotten Kingdoms of Winter",
+        "cover": "Artwork/Manuscript covers/The Forgotten Kingdoms of Winter.png",
+        "discovery": 15,
+        "rarity": "Common",
+        "manuscript": "Library/Ancient lore/The Forgotten Kingdoms of Winter.md",
+        "reference": "DM Secrets/Manuscript References/The Forgotten Kingdoms of Winter - DM Reference.md",
+        "reward": "Feats/Keeper of Lost Knowledge.md"
+      },
+      {
+        "title": "The Legacy of Saint Nicholas",
+        "cover": "Artwork/Manuscript covers/The Legacy of Saint Nicholas.png",
+        "discovery": 16,
+        "rarity": "Common",
+        "manuscript": "Library/Ancient lore/The Legacy of Saint Nicholas.md",
+        "reference": "DM Secrets/Manuscript References/The Legacy of Saint Nicholas - DM Reference.md",
+        "reward": "Feats/Champion of Christmas.md"
+      },
+      {
+        "title": "Spirits Beyond the Veil",
+        "cover": "Artwork/Manuscript covers/Spirits Beyond the Veil.png",
+        "discovery": 17,
+        "rarity": "Common",
+        "manuscript": "Library/Bestiaries/Spirits Beyond the Veil.md",
+        "reference": "DM Secrets/Manuscript References/Spirits Beyond the Veil - DM Reference.md",
+        "reward": "Feats/Warden of the Veil.md"
+      },
+      {
+        "title": "The Beasts of the Howling Winds",
+        "cover": "Artwork/Manuscript covers/The Beasts of the Howling Winds.png",
+        "discovery": 18,
+        "rarity": "Common",
+        "manuscript": "Library/Bestiaries/The Beasts of the Howling Winds.md",
+        "reference": "DM Secrets/Manuscript References/The Beasts of the Howling Winds - DM Reference.md",
+        "reward": "Feats/Warden of the Northern Winds.md"
+      },
+      {
+        "title": "Children of the Eternal Flame",
+        "cover": "Artwork/Manuscript covers/Children of the Eternal Flame.png",
+        "discovery": 19,
+        "rarity": "Common",
+        "manuscript": "Library/Bestiaries/Children of the Eternal Flame.md",
+        "reference": "DM Secrets/Manuscript References/Children of the Eternal Flame - DM Reference.md",
+        "reward": "Feats/Warden of Sacred Embers.md"
+      },
+      {
+        "title": "Constructs of the Golden Kingdom",
+        "cover": "Artwork/Manuscript covers/Constructs of the Golden Kingdom.png",
+        "discovery": 20,
+        "rarity": "Common",
+        "manuscript": "Library/Bestiaries/Constructs of the Golden Kingdom.md",
+        "reference": "DM Secrets/Manuscript References/Constructs of the Golden Kingdom - DM Reference.md",
+        "reward": "Feats/Warden of the Golden Foundry.md"
+      },
+      {
+        "title": "Creatures of the Frozen Depths",
+        "cover": "Artwork/Manuscript covers/Creatures of the Frozen Depths.png",
+        "discovery": 21,
+        "rarity": "Common",
+        "manuscript": "Library/Bestiaries/Creatures of the Frozen Depths.md",
+        "reference": "DM Secrets/Manuscript References/Creatures of the Frozen Depths - DM Reference.md",
+        "reward": "Feats/Warden of the Living Waters.md"
+      },
+      {
+        "title": "The Grimoire of Eternal Frost",
+        "cover": "Artwork/Manuscript covers/The Grimoire of Eternal Frost.png",
+        "discovery": 22,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Arcane magic/The Grimoire of Eternal Frost.md",
+        "reference": "DM Secrets/Manuscript References/The Grimoire of Eternal Frost - DM Reference.md",
+        "reward": "Feats/Frostbound Keeper.md"
+      },
+      {
+        "title": "The Celestial Atlas",
+        "cover": "Artwork/Manuscript covers/The Celestial Atlas.png",
+        "discovery": 23,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Arcane magic/The Celestial Atlas.md",
+        "reference": "DM Secrets/Manuscript References/The Celestial Atlas - DM Reference.md",
+        "reward": "Feats/Celestial Wayfinder.md"
+      },
+      {
+        "title": "The Alchemy of Enchantment",
+        "cover": "Artwork/Manuscript covers/The Alchemy of Enchantment.png",
+        "discovery": 24,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Arcane magic/The Alchemy of Enchantment.md",
+        "reference": "DM Secrets/Manuscript References/The Alchemy of Enchantment - DM Reference.md",
+        "reward": "Feats/Master of Living Runes.md"
+      },
+      {
+        "title": "The Architects of the Sacred Star",
+        "cover": "Artwork/Manuscript covers/The Architects of the Sacred Star.png",
+        "discovery": 25,
+        "rarity": "Uncommon",
+        "manuscript": "Library/Ancient lore/The Architects of the Sacred Star.md",
+        "reference": "DM Secrets/Manuscript References/The Architects of the Sacred Star - DM Reference.md",
+        "reward": "Feats/Architect of Harmony.md"
+      },
+      {
+        "title": "The Arcana of Emotion",
+        "cover": "Artwork/Manuscript covers/The Arcana of Emotion.png",
+        "discovery": 26,
+        "rarity": "Rare",
+        "manuscript": "Library/Arcane magic/The Arcana of Emotion.md",
+        "reference": "DM Secrets/Manuscript References/The Arcana of Emotion - DM Reference.md",
+        "reward": "Feats/Guardian of the Living Spirit.md"
+      },
+      {
+        "title": "The Laws of Elemental Harmony",
+        "cover": "Artwork/Manuscript covers/The Laws of Elemental Harmony.png",
+        "discovery": 27,
+        "rarity": "Rare",
+        "manuscript": "Library/Arcane magic/The Laws of Elemental Harmony.md",
+        "reference": "DM Secrets/Manuscript References/The Laws of Elemental Harmony - DM Reference.md",
+        "reward": "Feats/Master of Five Currents.md"
+      },
+      {
+        "title": "The Anatomy of a Curse",
+        "cover": "Artwork/Manuscript covers/The Anatomy of a Curse.png",
+        "discovery": 28,
+        "rarity": "Legendary",
+        "manuscript": "Library/Restricted/The Anatomy of a Curse.md",
+        "reference": "DM Secrets/Manuscript References/The Anatomy of a Curse - DM Reference.md",
+        "reward": "Feats/Examiner of Enduring Afflictions.md"
+      },
+      {
+        "title": "The Realm Beyond the Veil",
+        "cover": "Artwork/Manuscript covers/The Realm Beyond the Veil.png",
+        "discovery": 29,
+        "rarity": "Legendary",
+        "manuscript": "Library/Restricted/The Realm Beyond the Veil.md",
+        "reference": "DM Secrets/Manuscript References/The Realm Beyond the Veil - DM Reference.md",
+        "reward": "Feats/Guardian of the Uncharted Horizon.md"
+      },
+      {
+        "title": "The Severance of Sacred Power",
+        "cover": "Artwork/Manuscript covers/The Severance of Sacred Power.png",
+        "discovery": 30,
+        "rarity": "Legendary",
+        "manuscript": "Library/Restricted/The Severance of Sacred Power.md",
+        "reference": "DM Secrets/Manuscript References/The Severance of Sacred Power - DM Reference.md",
+        "reward": "Feats/Keeper of Sacred Severance.md"
+      },
+      {
+        "title": "The Five Faces of Corruption",
+        "cover": "Artwork/Manuscript covers/The Five Faces of Corruption.png",
+        "source": "Eldrivar's gift",
+        "rarity": "Common",
+        "manuscript": "Library/Bestiaries/The Five Faces of Corruption.md",
+        "reference": "DM Secrets/Manuscript References/The Five Faces of Corruption - DM Reference.md"
+      }
+    ]
+  }
 }

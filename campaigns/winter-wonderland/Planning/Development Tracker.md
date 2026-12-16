@@ -159,6 +159,10 @@ Done 2026-12-16:
 
 Nothing else in the catalog is waiting: what remains is the Map Builder setup, room scenes and checks for these maps, and the finale.
 
+### Library book picker (design review 2026-12-16)
+
+Done 2026-12-16: `campaign.json` lists the Library of the Archives of Eternal Winter for the tabletop: the 30 manuscripts in discovery-roll order, each with its accepted cover (used where it is in `Artwork/Manuscript covers/`, nothing copied or moved), rarity, manuscript, DM reference and reward feat, and [[The Five Faces of Corruption]] as Eldrivar's gift with no discovery number; [[Library Discovery Roll]] and [[Ancient Knowledge Progression]] are the shared rules shown with every book. At the table the DM types the players' d20 + d10 total, the book with that number is suggested, and the DM may still pick any cover; the chosen book opens for the DM alone with its lore, DM reference, reward feat and the rolls those notes name, exactly as written. Showing a book gives the players its cover and title only; a restricted book rolled before the Restricted Archives open is shown as located; its text is shared with the players as a separate step, and the DM references and feat notes are never shown by it. A second find of a book adds nothing, so the duplicate rule in the [[Library Discovery Roll]] still applies by hand. Needs the matching tabletop update.
+
 ## Finishing pass
 
 Work added during the finishing pass. Planning recommendations are established (owner-approved 2026-12-10); any fill-in not taken from those recommendations is marked proposed, not final.
