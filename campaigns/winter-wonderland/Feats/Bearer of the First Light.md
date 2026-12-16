@@ -27,3 +27,5 @@ Increase Wisdom or Constitution by 1, to a maximum of 20 (wording made uniform a
 Rarity: fear immunity, temporary hit points and a possible life-saving reroll, while ordinary recovery and death rules stay intact.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
+
+**Class progression check (design decision, design review 2026-12-16).** Light of Restoration ([[Star of Hope]]), Promise of the Sacred Heart ([[Heart of Love]]) and Unyielding Hope ([[Bearer of the First Light]]) all stand as written and share no further limit. They answer different moments (a hero already at 0 hit points, a hero about to fall, a failed death saving throw) and each is held by its own mastery requirement, action, charges or recharge. None raises the dead.

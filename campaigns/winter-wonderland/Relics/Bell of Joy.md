@@ -57,3 +57,5 @@ Design decisions (design review 2026-12-16): Hymn of Awakening stays check-free,
 Sacred Chorus is powerful but costs three charges: per long rest the bearer chooses Chorus plus one single-charge use, or four individual supports. It grants no extra attacks, permanent bonuses or recurring temporary hit points.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].
+
+**Class progression check (design decision, design review 2026-12-16).** Hymn of Inspiration stands as written: d4, d6, d8 or d10 by bearer level, 1 charge for each use from the relic's four shared charges, with its stacking limits. The shared charges make the bearer choose between inspiration and the Bell's other powers, which keeps the bard's own support role.

@@ -58,3 +58,5 @@ Design decision (design review 2026-12-16): Courage of the Star stays check-free
 The charge pool forces choices between fear removal, psychic protection and emergency recovery: four single-charge uses, or Light of Restoration plus two single-charge uses, per long rest. Guiding Light is free because light is exploration, not a combat resource.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].
+
+**Class progression check (design decision, design review 2026-12-16).** Light of Restoration ([[Star of Hope]]), Promise of the Sacred Heart ([[Heart of Love]]) and Unyielding Hope ([[Bearer of the First Light]]) all stand as written and share no further limit. They answer different moments (a hero already at 0 hit points, a hero about to fall, a failed death saving throw) and each is held by its own mastery requirement, action, charges or recharge. None raises the dead.

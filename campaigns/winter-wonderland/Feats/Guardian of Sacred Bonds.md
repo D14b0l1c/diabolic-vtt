@@ -33,3 +33,5 @@ Cannot exceed maximum hit points, raise the dead or trigger another Compassionat
 Rarity: efficient out-of-combat healing and a modest healing boost, useful to martial characters and casters alike without replacing dedicated healers.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
+
+**Class progression check (design decision, design review 2026-12-16).** Waters of Renewal stands as written: *Prayer of Healing* with its 10-minute casting, six creatures, 2d8 + knowledge spellcasting modifier, minimum character level 3, once per long rest, on the shared knowledge casting budget. Limited healing outside combat adds to recovery without replacing healing classes or their healing in a fight.

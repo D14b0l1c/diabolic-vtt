@@ -1,7 +1,7 @@
 ---
 type: mechanic
 visibility: dm-only
-status: inventory for the balance review, with the rulings of the design review 2026-12-16 recorded; the source notes stay authoritative
+status: established, balance reviewed (design review 2026-12-16); the source notes stay authoritative
 ruleset: dnd-5e-2014
 ---
 # Mechanical Inventory
@@ -318,4 +318,10 @@ Found while building the tables. Each item names the notes and quotes the values
 
 ### Class progression check
 
-25. Grants to weigh against class features under the balancing standard, each with its written limit: Shared Celebration ([[Keeper of Eternal Joy]]) gives a d8 die from level 1, once per long rest; Hymn of Inspiration ([[Bell of Joy]]) gives a d4 to d10 die for 1 charge, up to four times per long rest, as a bonus action; Embercraft ([[Warden of Sacred Embers]]) gives every class an at-will ranged attack of 1d10 to 4d10 from a Common book; Waters of Renewal ([[Guardian of Sacred Bonds]]) gives every class group healing of 2d8 + modifier to six creatures from level 3; Light of Restoration, Promise of the Sacred Heart and Unyielding Hope give three separate ways to undo a fall or a failed death save, none needing a spell slot; Renewal of Abundance returns Hit Dice or a spell slot. [[Combat Validation Record]] rates the thirty feats; no Mechanics note mentions these relic powers by name.
+25. Grants to weigh against class features under the balancing standard, each with its written limit: Shared Celebration ([[Keeper of Eternal Joy]]) gives a d8 die from level 1, once per long rest; Hymn of Inspiration ([[Bell of Joy]]) gives a d4 to d10 die for 1 charge, up to four times per long rest, as a bonus action; Embercraft ([[Warden of Sacred Embers]]) gives every class an at-will ranged attack of 1d10 to 4d10 from a Common book; Waters of Renewal ([[Guardian of Sacred Bonds]]) gives every class group healing of 2d8 + modifier to six creatures from level 3; Light of Restoration, Promise of the Sacred Heart and Unyielding Hope give three separate ways to undo a fall or a failed death save, none needing a spell slot; Renewal of Abundance returns Hit Dice or a spell slot. [[Combat Validation Record]] rates the thirty feats; no Mechanics note mentions these relic powers by name. **Ruling (design decision, design review 2026-12-16):** every grant named here stands as written. Shared Celebration keeps its fixed d8 once per long rest; Hymn of Inspiration keeps its d4 to d10 die for 1 of the four shared charges; Embercraft keeps at-will Fire Bolt with cantrip scaling; Waters of Renewal keeps its 10-minute group healing once per long rest; Light of Restoration, Promise of the Sacred Heart and Unyielding Hope stand together with no shared limit; Renewal of Abundance stands in full, one choice for each use. Recorded in each of those notes.
+
+### Outcome of the review
+
+Thirty rulings were given in four requests on 2026-12-16 (7, 7, 9 and 7); items 1 to 5, 7 to 24 each carry one, item 25 carries the seven of the last request (six grants and the closing of the review), and item 6 was a correction that needed none. The row count did not change: 173 grants (67 feat benefits, 28 skill proficiencies, 32 spells, 46 other abilities and relic powers), which the review approved as the baseline; the rulings changed cells, not rows. Changed values: the Shelter of the Primordial Winter cap (item 10), the Lantern's reduction order (item 1) and the powdered silver added to the party's stock (item 14). Everything else was a clarification. Further tuning waits for play, under the mechanical freeze in [[Knowledge Rewards and Balancing]].
+
+Still to bring up to date outside this review's notes: the DM Reference of [[The Five Faces of Corruption]], which still calls the research procedure for manuscript 31 unsettled (ruling 19 settles it).

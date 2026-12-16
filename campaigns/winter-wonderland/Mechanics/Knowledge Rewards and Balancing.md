@@ -49,3 +49,9 @@ Future manuscripts must specify study skill/DC, alternative route, practice task
 Rarity reflects a manuscript's scarcity, significance and overall reward package; the Stage III comprehension DC reflects how hard its contents are to understand. The two overlap on purpose and no DC changes: Common and Uncommon books use DC 12–14, Rare books DC 14–15 and Legendary books DC 16–18 (design decision, design review 2026-12-16).
 
 The fourteen Stage V abilities with no level or proficiency scaling keep their fixed values at every level, including the d8 of Shared Celebration and the 1d4 of Mechanism Breaker and Steadfast Spirit. Not every manuscript ability scales; class progression supplies the growth. No scaling, extra dice, extra uses or faster recharge is added to them (design decision, design review 2026-12-16).
+
+## Balance review baseline
+
+The balance review of the [[Mechanical Inventory]] closed in the design review of 2026-12-16 with thirty rulings, each recorded in the note it concerns and against its item in the inventory. The 173 grants listed there (67 feat benefits, 28 skill proficiencies, 32 spells, 46 other abilities and relic powers) are the approved baseline (design decision, design review 2026-12-16). This is approval on paper, not play: what remains is checked at the table, in this order of attention: encounter difficulty and survival for two heroes; the sum of manuscript benefits as heroes level; how relic charges are spent and recovered; knowledge spellcasting beside class spellcasting; manuscript, relic and class abilities used together against bosses; high-level combat and the finale.
+
+Mechanical freeze (design decision, design review 2026-12-16): no further number changes and no new mechanics without a defect found in play, a rules conflict or a documented exploit.

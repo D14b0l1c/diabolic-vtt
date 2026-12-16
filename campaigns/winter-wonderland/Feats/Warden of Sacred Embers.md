@@ -27,3 +27,5 @@ Increase Constitution or Intelligence by 1, to a maximum of 20 (wording made uni
 Rarity: a standard scaling cantrip plus a narrow, action-saving countermeasure; no lasting protection or high-level magic.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
+
+**Class progression check (design decision, design review 2026-12-16).** Embercraft stands as written: *Fire Bolt* at will while the manuscript is prepared, with the usual cantrip scaling (1d10, 2d10, 3d10, 4d10). One attack cantrip is comparable to ordinary character-building options and does not replace Extra Attack, martial features or a spellcaster's wider spell choice.

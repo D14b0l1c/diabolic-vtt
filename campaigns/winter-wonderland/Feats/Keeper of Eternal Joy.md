@@ -27,3 +27,5 @@ Increase Charisma or Wisdom by 1, to a maximum of 20 (wording made uniform acros
 Rarity: group-wide emotional suppression plus a strong but limited ally boost, useful to every class while leaving class support features their place.
 
 Prior stage rewards remain learned; their active use requires preparation where applicable. The feat is awarded once, does not consume a normal class feat choice, and grants no duplicate casting use. Ability score and proficiency rewards are subject to the global limits. Established (owner-approved 2026-12-10); not yet playtested.
+
+**Class progression check (design decision, design review 2026-12-16).** Shared Celebration stands as written: a fixed d8, bonus action, 30 feet, up to 1 minute, once per long rest, from level 1. One inspiration die a day supports the party without replacing a bard's far wider Bardic Inspiration.

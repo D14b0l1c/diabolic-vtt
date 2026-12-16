@@ -61,3 +61,5 @@ One blessing per creature per activation; unused blessings expire. Only one bles
 Resources and cooperation, not damage. The Bell grants extra dice; the Gift lets companions grant each other advantage. Four charges buy four provisions, or one renewal and two provisions, or one blessing and one provision. The Gift can never recharge itself or another relic.
 
 See [[The Five Sacred Relics]] and [[Relic Knowledge and Mastery]].
+
+**Class progression check (design decision, design review 2026-12-16).** Renewal of Abundance stands as written in full, both the Hit Dice and the spell slot choice (one of the two for each use, never both). Giving back a character's own resources supports class progression and adds no class feature or separate casting.
