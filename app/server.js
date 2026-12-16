@@ -75,6 +75,7 @@ const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, tit
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
+let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set();
 let mapNames = {};
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
 // what is switched off. No campaign.json (the Halloween pack): no switches are sent and everything shows, as it always has.
@@ -89,7 +90,9 @@ function bindGame(rec) {
   MAP_NAMES = path.join(GAME_DIR, "map-names.json");
   STATE_FILE = path.join(GAME_DIR, "state.json");
   BACKUPS = path.join(GAME_DIR, "backups"); // the DM's saved-game backups (/api/v1/game/backups)
-  MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
+  MANIFEST = (() => { try { return CampaignManifest.loadManifest(CONTENT, m => console.error("campaign.json: " + m)); } catch (e) { console.error("campaign.json was not used: " + e.message); return null; } })();
+  EXTRA_NOTES = checkedExtraNotes(MANIFEST ? MANIFEST.extraNotes : []); // campaign.json "extraNotes", checked on the disk once
+  NAVIGATION_MAPS = new Set(((MANIFEST && MANIFEST.navigationMaps) || []).map(n => n.toLowerCase()));
   // the campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json "theme"), sent with the catalog
   THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
@@ -273,6 +276,46 @@ function placementGrid(room,cols) {
   if (!Number.isInteger(cols)||cols<5||cols>120) return null;
   return MapGrid.createGrid(room.width,room.height,cols,room.calibration);
 }
+// ----- campaign.json "extraNotes" (engine/campaign-manifest.js checks their shape) -----
+// Notes a campaign keeps outside the folders the catalog reads, listed for the DM's reference menu. Each must be a .md file
+// inside the campaign folder (safeJoin, then its real path, so a link cannot lead out), never in the private map setups folder;
+// one that is not is left out with one line in the log when the game is bound. A note is everybody's only when the list says
+// audience "players" and its own front matter already says visibility: player-open (never under "DM Secrets/"): the list
+// never opens a note its own front matter keeps back. Everything else is the DM's, as every note outside "Player Guide" is.
+function checkedExtraNotes(list) {
+  const out = [], within = (inner, outer) => { const a = process.platform === "win32" ? inner.toLowerCase() : inner, b = process.platform === "win32" ? outer.toLowerCase() : outer; return a.startsWith(b + path.sep); };
+  let root; try { root = fs.realpathSync(CONTENT); } catch { root = CONTENT; }
+  for (const e of list || []) {
+    const skip = why => console.error(`campaign.json: extra note "${e.path.slice(0, 120)}" was left out: ${why}.`);
+    const full = safeJoin(CONTENT, e.path), blocked = path.join(CONTENT, "content", "map-configs");
+    if (!full) { skip("it is outside the campaign folder"); continue; }
+    if (full.toLowerCase() === blocked.toLowerCase() || full.toLowerCase().startsWith(blocked.toLowerCase() + path.sep)) { skip("it is in a private folder"); continue; }
+    let real; try { real = fs.realpathSync(full); } catch { skip("there is no such file"); continue; }
+    if (!within(real, root)) { skip("it leads outside the campaign folder"); continue; }
+    try { if (!fs.statSync(real).isFile()) { skip("it is not a file"); continue; } } catch { skip("there is no such file"); continue; }
+    out.push(e);
+  }
+  return out;
+}
+// The front matter (between the first two "---" lines) says visibility: player-open.
+function playerOpenNote(text) {
+  const m = String(text || "").match(/^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/);
+  return !!m && /^visibility:[ \t]*["']?player-open["']?[ \t]*$/m.test(m[1]);
+}
+// The catalog's entries for the extra notes: { group, name, url, extra: true, players?: true }. A note gone from the disk since
+// the game was bound, or one the catalog already lists, is left out quietly.
+function extraNoteEntries(listed) {
+  const have = new Set(listed.map(n => Authorization.contentPath(n.url))), out = [];
+  for (const e of (typeof EXTRA_NOTES !== "undefined" && EXTRA_NOTES) || []) {
+    const url = enc(e.path), rel = Authorization.contentPath(url);
+    if (!rel || have.has(rel)) continue;
+    let text; try { text = fs.readFileSync(path.join(CONTENT, e.path), "utf8"); } catch { continue; }
+    have.add(rel);
+    const players = e.audience === "players" && rel.split("/")[0] !== "dm secrets" && playerOpenNote(text);
+    out.push({ group: e.group, name: path.posix.basename(e.path).slice(0, -3), url, extra: true, ...(players ? { players: true } : {}) });
+  }
+  return out;
+}
 // The DM's guides. A campaign keeps them at its root (the original layout) or in a "Player Guide" and a "DM Secrets" folder;
 // both are read, each folder one level deep only. Vault housekeeping notes (release review, search index, vault validation),
 // at the root or in "Planning", are marked hidden: the reference menu leaves them out, a link to them still opens. Nothing
@@ -291,7 +334,9 @@ function catalog() {
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
     const name = i.file.replace(/ map\.\w+$/i, ""), note = read(`Lairs/${name}.md`);
     const g = note.match(/^[ \t]*Size:[ \t]*(\d{1,3})[ \t]*[x×][ \t]*\d{1,3}\b/im) || note.match(/(\d{1,3})\s*[x×]\s*\d{1,3}\s+map/i);
-    return { name, url: i.url, cols: g ? Number(g[1]) : null, ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
+    // campaign.json "navigationMaps": a travel overview, drawn with no grid
+    const nav = typeof NAVIGATION_MAPS !== "undefined" && NAVIGATION_MAPS.has(name.toLowerCase());
+    return { name, url: i.url, cols: g && !nav ? Number(g[1]) : null, ...(nav ? { navigation: true, grid: false } : {}), ...mapDimensions(path.join(CONTENT, "Lairs/images", i.file)), note: note ? enc(`Lairs/${name}.md`) : null };
   });
   const monsters = [];
   for (const [dir, villain] of [["Monsters", false], ["Villain", true]]) {
@@ -309,6 +354,7 @@ function catalog() {
   const notes = guideNotes(listMd, enc);
   for (const [dir, group] of [["Story & Rules", "Story & rules"], ["Handouts", "Handouts"], ["NPCs", "NPCs"], ["Villain", "Villain"]])
     for (const f of listMd(dir)) notes.push({ group, name: f.slice(0, -3), url: enc(`${dir}/${f}`) });
+  notes.push(...extraNoteEntries(notes)); // campaign.json "extraNotes"
   const tokens = [];
   for (const [dir, kind] of [["Monsters/images", "monster"], ["NPCs/images", "npc"], ["Villain/images", "villain"]])
     for (const i of listImages(dir).filter(i => / token\./i.test(i.file)))
@@ -1016,7 +1062,7 @@ function catalogFor(c) {
   const titled = maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
   let next = 0;
   return { ...rest, maps: maps.map(m => isLair(m) ? titled[next++] : m), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
-    notes: (rest.notes || []).filter(n => typeof n.url === "string" && n.url.startsWith(PLAYER_GUIDE_URL)) };
+    notes: (rest.notes || []).filter(n => typeof n.url === "string" && (n.extra ? n.players === true : n.url.startsWith(PLAYER_GUIDE_URL))) };
 }
 const PLAYER_GUIDE_URL = "/content/" + encodeURI("Player Guide") + "/";
 function broadcastCatalog() { for (const c of clients) send(c, { type: "catalog", catalog: catalogFor(c) }); }
@@ -1070,7 +1116,8 @@ function contentFacts() {
   for (const m of catalog().maps) if (!hidden.has(m.url) && typeof m.url === "string" && m.url.startsWith("/content/")) rooms.add(Authorization.contentPath(m.url));
   const dmOnly = dmOnlyList(); // a picture kept for the DM is the players' once a token they are shown wears it
   const shown = dmOnly.length ? new Set(state.tokens.filter(t => !t.hidden && !hidden.has(t.map)).map(t => Authorization.contentPath(t.url)).filter(Boolean)) : null;
-  return { rooms, creatures: new Set(discoveredLists().creatures), ...(dmOnly.length ? { dmOnly, shown } : {}),
+  const openNotes = new Set(catalog().notes.filter(n => n.extra && n.players === true).map(n => Authorization.contentPath(n.url)).filter(Boolean)); // campaign.json "extraNotes" open to players
+  return { rooms, creatures: new Set(discoveredLists().creatures), ...(dmOnly.length ? { dmOnly, shown } : {}), ...(openNotes.size ? { openNotes } : {}),
     awarded: new Set((Array.isArray(state.campaign.essenceLedger) ? state.campaign.essenceLedger : []).map(e => String(e && e.type || "").toLowerCase()).filter(Boolean)) };
 }
 // ----- the DM's content key for campaign files in trusted-table mode -----

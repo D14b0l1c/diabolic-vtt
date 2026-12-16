@@ -131,6 +131,7 @@ function matrix() {
 //             room the game has revealed (a room without a door number is always revealed)
 //   creature  a picture under "Monsters/", "NPCs/" or "Villain/" (art and tokens): once a token of that creature has been
 //             shown on a board
+//   note      a note the campaign opens to players (facts.openNotes, see contentNeed)
 // and nothing else: notes, the Monster List, lair notes, campaign data files (counterplay, room scenes, room checks, candy,
 // map setups) and anything under "DM Secrets/" are the DM's. A refusal is a 404, the same answer as a file that is not there,
 // so asking never tells a player that an undiscovered file exists.
@@ -183,8 +184,11 @@ function contentKind(rel) {
 // (contentPath of the map's address), creatures: Set of creature names }. Missing facts reveal nothing.
 // A campaign may also keep other pictures for the DM (dmOnlyPictures below): facts.dmOnly is its list and facts.shown the Set of
 // picture paths on tokens the players are shown, which are theirs to load. Without a list every other picture is everybody's.
+// facts.openNotes: the Set of note paths a campaign lists for its players (campaign.json "extraNotes" with audience "players"
+// whose own front matter says visibility: player-open; the server works it out). Never one under "DM Secrets/".
 function contentNeed(p, facts = {}) {
   const rel = contentPath(p), { kind, key } = contentKind(rel), has = set => !!set && typeof set.has === "function" && set.has(key);
+  if (kind === "dm" && rel && rel.split("/")[0] !== "dm secrets" && /\.md$/.test(rel) && facts.openNotes && typeof facts.openNotes.has === "function" && facts.openNotes.has(rel)) return "player";
   if (kind === "picture" && dmOnlyPicture(rel, facts.dmOnly) && !(facts.shown && typeof facts.shown.has === "function" && facts.shown.has(rel))) return "dm";
   if (kind === "guide" || kind === "picture") return "player";
   if (kind === "essence") return has(facts.awarded) ? "player" : "dm";
