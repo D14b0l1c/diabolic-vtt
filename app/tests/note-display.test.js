@@ -18,7 +18,7 @@ const scenes = JSON.parse(campText("content/room-scenes.json")).rooms;
 const { lairName, lairNote } = require("./halloween-lairs.js");
 const CRYPT = lairName("Skeleton Bone Crypt"), REAPER = lairName("Grim Reaper Crossroad");
 
-const NOTE_API = "({ esc, stripFront, normNote, section, sections, noteIntro, inline, md, sceneStages, noteLink, menuNotes, contentUrl, safeHref })";
+const NOTE_API = "({ esc, stripFront, normNote, section, sections, noteIntro, inline, md, sceneStages, noteLink, menuNotes, contentUrl, safeHref, headingKey, refNoteHtml, jumpToHeading })";
 // notes.js as the DM's browser has it: a catalog of notes it can open
 const dmCatalog = {
   notes: [{ group: "Story & rules", name: "Storyline", url: "/content/Story%20&%20Rules/Storyline.md" },
@@ -595,4 +595,132 @@ test("a folder-path wikilink picks the note at that path when two notes share a 
   assert.equal(twin.noteLink("Overview"), "/content/Player%20Guide/Overview.md");
   assert.equal(twin.noteLink("DM Secrets/Overview"), "/content/DM%20Secrets/Overview.md");
   assert.equal(twin.noteLink("dm secrets/overview.md#Truth"), "/content/DM%20Secrets/Overview.md");
+});
+
+// ---------- same-note heading links ([[#Heading]]) in the reference reader ----------
+const headingSet = (...h) => new Set(h.map(notes.headingKey));
+test("a [[#Heading]] link to a heading of the same note is a jump control, in both forms", () => {
+  const o = { headings: headingSet("02 Vampire Lair", "Campaign endings — read aloud and close") };
+  assert.equal(notes.inline("[[#02 Vampire Lair]]", o), '<button type="button" class="hjump" data-jump="02 vampire lair">02 Vampire Lair</button>');
+  assert.equal(notes.inline("See [[#02 Vampire Lair|the **vampire** chapter]].", o),
+    'See <button type="button" class="hjump" data-jump="02 vampire lair">the <b>vampire</b> chapter</button>.');
+  assert.equal(notes.inline("[[#Campaign endings — read aloud and close|Endings]]", o),
+    '<button type="button" class="hjump" data-jump="campaign endings — read aloud and close">Endings</button>');
+  // in a table, the label after an escaped pipe
+  assert.match(notes.md("| Go |\n|---|\n| [[#02 Vampire Lair\\|Vampires]] |", o), /<td><button type="button" class="hjump" data-jump="02 vampire lair">Vampires<\/button><\/td>/);
+  // links to other notes work as before, with or without a heading part
+  assert.equal(notes.inline("[[Storyline#Act 1|the story]]", o), '<a class="wl" href="/content/Story%20&amp;%20Rules/Storyline.md" data-note="/content/Story%20&amp;%20Rules/Storyline.md">the story</a>');
+  assert.equal(notes.inline("[[Storyline]]", o), notes.inline("[[Storyline]]"));
+});
+
+test("a [[#Heading]] link matches by heading text, case-insensitive, and an unknown heading stays plain text", () => {
+  const o = { headings: headingSet("02 Vampire Lair") };
+  for (const s of ["[[#02 vampire lair]]", "[[#02 VAMPIRE LAIR|x]]", "[[#  02   Vampire Lair ]]", "[[#Lairs#02 Vampire Lair]]"])
+    assert.match(notes.inline(s, o), /^<button type="button" class="hjump" data-jump="02 vampire lair">/, s);
+  assert.equal(notes.inline("[[#Nowhere|Somewhere]]", o), "Somewhere");
+  assert.equal(notes.inline("[[#Nowhere]]", o), "Nowhere");
+  assert.equal(notes.inline("[[#Lairs#Nowhere]]", o), "Lairs > Nowhere");
+  assert.equal(notes.inline("[[#^block-id|a block]]", { headings: headingSet("^block-id") }), "a block");
+  assert.equal(notes.inline("[[#]]", o), "");
+  // without the note's headings (room scenes, the dice reference) nothing becomes a control
+  assert.equal(notes.inline("[[#02 Vampire Lair|Vampires]]"), "Vampires");
+  assert.equal(notes.md("- [[#02 Vampire Lair|Vampires]]"), "<ul><li>Vampires</li></ul>");
+});
+
+test("a heading link cannot inject markup or leave its attribute", () => {
+  const odd = `Tom & "Jerry" <b>'s</b> den`;
+  const o = { headings: headingSet(odd) };
+  const html = notes.inline(`[[#${odd}|<img src=x onerror=alert(1)> & "go"]]`, o);
+  assert.equal(html, `<button type="button" class="hjump" data-jump="tom &amp; &quot;jerry&quot; &lt;b>'s&lt;/b> den">&lt;img src=x onerror=alert(1)> &amp; &quot;go&quot;</button>`);
+  // the target heading carries the same escaped key
+  const page = notes.refNoteHtml(`## ${odd}\ntext\n\n## Links\n[[#${odd}]]`, "/content/x.md");
+  assert.match(page, /<summary data-heading="tom &amp; &quot;jerry&quot; &lt;b>'s&lt;\/b> den">Tom &amp; &quot;Jerry&quot; &lt;b>'s&lt;\/b> den<\/summary>/);
+  assert.ok(!/<(img|script|b)\b/.test(page), page);
+  assert.ok(!/\son\w+=/.test(page.replace(/data-jump="[^"]*"|data-heading="[^"]*"/g, "")), page);
+});
+
+test("the reader marks every section heading and sub-heading it shows, and links only to those", () => {
+  const note = "---\ntype: guide\n---\n# Title\n\nGo to [[#Second]] or [[#Deep part|deep]] or [[#Title]].\n\n## First\nbody\n\n## Second\n### Deep part\nmore";
+  const html = notes.refNoteHtml(note, "/content/x.md");
+  assert.equal(html, '<div class="note-body note-intro"><p>Go to <button type="button" class="hjump" data-jump="second">Second</button> or ' +
+    '<button type="button" class="hjump" data-jump="deep part">deep</button> or Title.</p></div>' +
+    '<details class="stage"><summary data-heading="first">First</summary><div class="note-body"><p>body</p></div></details>' +
+    '<details class="stage"><summary data-heading="second">Second</summary><div class="note-body"><h5 data-heading="deep part">Deep part</h5><p>more</p></div></details>');
+  // a note without "##" sections is shown whole, its headings marked
+  assert.equal(notes.refNoteHtml("# Top\n[[#top|up]]", "/content/y.md"), '<div class="note-body"><h5 data-heading="top">Top</h5><p><button type="button" class="hjump" data-jump="top">up</button></p></div>');
+  // other renderers keep their plain headings
+  assert.equal(notes.md("### Deep part"), "<h5>Deep part</h5>");
+});
+
+// a tiny element tree: enough of the DOM for jumpToHeading
+function fakeTree() {
+  const all = [], mk = (tag, parent, data = {}) => {
+    const el = { tag, parentElement: parent, dataset: data, open: false, scrolled: 0,
+      closest(sel) { for (let e = this; e; e = e.parentElement) if (e.tag === sel) return e; return null; },
+      scrollIntoView(opts) { this.scrolled++; this.scrollOpts = opts; } };
+    all.push(el); return el;
+  };
+  const root = mk("div", null);
+  root.querySelectorAll = sel => { assert.equal(sel, "[data-heading]"); return all.filter(e => e.dataset.heading !== undefined); };
+  return { root, mk };
+}
+test("clicking a heading link opens its section, and the section around a sub-heading, and scrolls to the heading", () => {
+  const { root, mk } = fakeTree();
+  const d1 = mk("details", root), s1 = mk("summary", d1, { heading: "first" }), body1 = mk("div", d1), ctl = mk("button", body1, { jump: "deep part" });
+  const d2 = mk("details", root), s2 = mk("summary", d2, { heading: "second" }), body2 = mk("div", d2), h5 = mk("h5", body2, { heading: "deep part" });
+  d1.open = true;
+  assert.equal(notes.jumpToHeading(ctl, root), true);
+  assert.equal(d2.open, true); assert.equal(h5.scrolled, 1); assert.equal(h5.scrollOpts.block, "start");
+  assert.equal(notes.jumpToHeading({ dataset: { jump: "second" } }, root), true);
+  assert.equal(s2.scrolled, 1);
+  assert.equal(notes.jumpToHeading({ dataset: { jump: "missing" } }, root), false);
+  assert.equal(s1.scrolled, 0);
+});
+
+test("the reference reader wires heading links with a listener on the reader, not inline handlers", async () => {
+  const handlers = {}, boxes = {}, el = id => boxes[id] = boxes[id] || { id, innerHTML: "", value: "", options: [], addEventListener(type, fn) { (handlers[id] = handlers[id] || {})[type] = fn; } };
+  const url = "/content/DM%20Secrets/Halloween%20Campaign%20DM%20Walkthrough.md";
+  const context = vm.createContext({
+    $: el, document: { addEventListener() {}, querySelectorAll: () => [] }, localStorage: { getItem: () => null, setItem() {} },
+    state: { campaign: {} }, isDM: () => true, catalog: dmCatalog,
+    fetch: async u => ({ ok: true, text: async () => campText(decodeURI(u.replace(/^\/content\//, ""))) })
+  });
+  vm.runInContext(client("notes.js") + "\n" + client("story.js"), context);
+  await vm.runInContext(`openRefNote(${JSON.stringify(url)})`, context);
+  const html = el("#refNotes").innerHTML;
+  assert.match(html, /<button type="button" class="hjump" data-jump="02 vampire lair">02 Vampire Lair<\/button>/);
+  for (const tag of html.match(/<[a-z][^>]*>/gi)) assert.ok(!/\son[a-z]+\s*=/i.test(tag.replace(/"[^"]*"/g, '""')), `no inline handler attribute: ${tag}`);
+  // the click on a control reaches jumpToHeading with the reader as the root
+  const click = handlers["#refNotes"].click;
+  let prevented = false, asked = null;
+  const btn = { dataset: { jump: "02 vampire lair" } };
+  boxes["#refNotes"].querySelectorAll = sel => { asked = sel; return [{ dataset: { heading: "02 vampire lair" }, closest: () => null, scrollIntoView() { this.hit = true; } }]; };
+  click({ target: { closest: sel => sel === "button.hjump[data-jump]" ? btn : null }, preventDefault() { prevented = true; } });
+  assert.ok(prevented); assert.equal(asked, "[data-heading]");
+  // a click anywhere else is left alone
+  prevented = false;
+  click({ target: { closest: () => null }, preventDefault() { prevented = true; } });
+  assert.ok(!prevented);
+});
+
+test("the Halloween walkthrough: all 23 directory entries jump to exactly one section each", () => {
+  const text = campText("DM Secrets/Halloween Campaign DM Walkthrough.md");
+  const html = notes.refNoteHtml(text, "/content/DM%20Secrets/Halloween%20Campaign%20DM%20Walkthrough.md");
+  const dirStart = html.indexOf('<summary data-heading="d. door directory">'), dirEnd = html.indexOf("</details>", dirStart);
+  assert.ok(dirStart > 0, "the directory section is shown");
+  const directory = html.slice(dirStart, dirEnd);
+  const jumps = [...directory.matchAll(/<button type="button" class="hjump" data-jump="([^"]*)">([^<]*)<\/button>/g)];
+  assert.equal(jumps.length, 23);
+  assert.equal(count(directory, /\[\[/g), 0, "no link is left as raw text");
+  const sources = [...text.matchAll(/^- \[\[#([^|\]]+)\|([^\]]+)\]\]$/gm)];
+  assert.equal(sources.length, 23);
+  jumps.forEach(([, key, label], i) => {
+    assert.equal(key, notes.esc(sources[i][1].toLowerCase()), label);
+    assert.equal(label, notes.esc(sources[i][2]));
+    const targets = count(html, new RegExp(`data-heading="${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`, "g"));
+    assert.equal(targets, 1, `one heading for ${label}`);
+    assert.match(html, new RegExp(`<details class="stage"><summary data-heading="${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">`), `${label} is a section`);
+  });
+  assert.equal(jumps[0][2], "00 — Main Entrance, invitation and reunion");
+  assert.equal(jumps[22][2], "Campaign endings — read aloud and close");
 });
