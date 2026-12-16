@@ -14,7 +14,7 @@ Each table below has one row per event: its area, its name, its source note, whe
 | Area | Events authored | In runtime data | With checks | Checks | With creatures | With a read-aloud |
 |---|---|---|---|---|---|---|
 | Sanctum of the First Star | 14 | 14 | 1 | 1 | 0 | 9 |
-| Winter Wonderland Village | 12 | 0 | 0 | 0 | 0 | 0 |
+| Winter Wonderland Village | 12 | 12 | 5 | 5 | 1 | 12 |
 | Archives of Eternal Winter | 16 | 0 | 0 | 0 | 0 | 0 |
 | Hall of Silent Bells | 16 | 0 | 0 | 0 | 0 | 0 |
 | House of the Hearth | 16 | 0 | 0 | 0 | 0 | 0 |
@@ -22,7 +22,7 @@ Each table below has one row per event: its area, its name, its source note, whe
 | Starlit Reindeer Barn | 16 | 0 | 0 | 0 | 0 | 0 |
 | Crown of Eternal Frost | 12 | 0 | 0 | 0 | 0 | 0 |
 | Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 14 | 1 | 1 | 0 | 9 |
+| Total | 128 | 26 | 6 | 6 | 1 | 21 |
 
 ## Sanctum of the First Star
 
@@ -45,9 +45,27 @@ Source note: [[Sanctum of the First Star - Area Events]].
 | Sanctum of the First Star | Silence After the Storm | [[Sanctum of the First Star - Area Events]] | Yes | The actual ending, relic records, spent resources and completed purifications |
 | Sanctum of the First Star | Farewell to the First Keeper | [[Sanctum of the First Star - Area Events]] | Yes | Each hero's own choice (go home, stay, delay, another connection). Time spent is counted by the DM |
 
+## Winter Wonderland Village
+
+Source note: [[Winter Wonderland Village - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| Winter Wonderland Village | A Wonderland Forgotten | [[Winter Wonderland Village - Area Events]] | Yes | The five landmark names and routes are revealed by the DM (the village map's pinned notes carry them) |
+| Winter Wonderland Village | The Five Crossroads | [[Winter Wonderland Village - Area Events]] | Yes | Moving the party between maps is done with the map list; travel time follows the village map distances. When it may fire, or fire again, is judged by the DM |
+| Winter Wonderland Village | Beyond the Circle | [[Winter Wonderland Village - Area Events]] | Yes | The boundary is not a tabletop wall: the DM refuses outward passage by hand. When it may fire, or fire again, is judged by the DM |
+| Winter Wonderland Village | The Silent Decorations | [[Winter Wonderland Village - Area Events]] | Yes | Time spent is counted by the DM |
+| Winter Wonderland Village | The Flickering Road Runes | [[Winter Wonderland Village - Area Events]] | Yes | Marker appearance must match the real leystone state. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Winter Wonderland Village | Echoes Along the Inner Star | [[Winter Wonderland Village - Area Events]] | Yes | Time spent is counted by the DM |
+| Winter Wonderland Village | A Light in the Snow | [[Winter Wonderland Village - Area Events]] | Yes | A fitting tool check is asked as a typed request. Time spent is counted by the DM |
+| Winter Wonderland Village | The Stranded Courier | [[Winter Wonderland Village - Area Events]] | Yes | The courier has no token or sheet; trust only if Eldrivar learns of it. Time spent is counted by the DM |
+| Winter Wonderland Village | A Shadow at the Crossroads | [[Winter Wonderland Village - Area Events]] | Yes | Skipped without a fight if Astravex is already resolved. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Winter Wonderland Village | The Returning Golden Current | [[Winter Wonderland Village - Area Events]] | Yes | The leystone tracker (0 to 5) and each district's markers. When it may fire, or fire again, is judged by the DM |
+| Winter Wonderland Village | The Circle Remembers | [[Winter Wonderland Village - Area Events]] | Yes | Fires only after the binding restoration's last stage. When it may fire, or fire again, is judged by the DM |
+| Winter Wonderland Village | A Wonderland Remembered | [[Winter Wonderland Village - Area Events]] | Yes | Described from the recorded guardian, environment and leystone states; epilogue choices per hero. When it may fire, or fire again, is judged by the DM |
+
 ## Still to add
 
-- Winter Wonderland Village: 12 events, in the runtime data with name, trigger and read-aloud only
 - Archives of Eternal Winter: 16 events, in the runtime data with name, trigger and read-aloud only
 - Hall of Silent Bells: 16 events, not in the runtime data yet
 - House of the Hearth: 16 events, not in the runtime data yet

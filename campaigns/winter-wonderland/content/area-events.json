@@ -303,91 +303,360 @@
       "id": "winter-wonderland-village",
       "title": "Winter Wonderland Village",
       "source": "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md",
+      "summary": "Area 01: the village roads, the Outer Circle, the Inner Star, district approaches and outdoor common areas; Chapters II–VIII. Shared rules and the register: Area Events Index. The village is an exploration and travel hub: no village-wide random encounter table, one optional local encounter.",
       "events": [
         {
           "id": "a-wonderland-forgotten",
           "title": "A Wonderland Forgotten",
           "context": "Introduction · Chapter II · Once · Required",
+          "type": "Introduction",
+          "chapters": "II",
+          "frequency": "Once",
+          "required": true,
           "trigger": "The heroes first leave the Sanctum.",
-          "readAloud": "The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist."
+          "readAloud": "The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist.",
+          "play": "Observe the settlement and pick out the five destinations; no check. Reveal the five landmark names, their original purposes and the routes. Eldrivar may suggest the Archives; the party chooses.",
+          "record": "The village is introduced.",
+          "limits": "Nothing about the corrupted weapons or Morvanna's plan.",
+          "byHand": [
+            "The five landmark names and routes are revealed by the DM (the village map's pinned notes carry them)"
+          ],
+          "pictures": [
+            "Artwork/Scenes/First Sight of Winter Wonderland.png"
+          ]
         },
         {
           "id": "the-five-crossroads",
           "title": "The Five Crossroads",
           "context": "Navigation · Chapters II–VIII · Repeatable",
+          "type": "Navigation",
+          "chapters": "II–VIII",
+          "frequency": "Repeatable",
           "trigger": "The party reaches a junction or picks another destination.",
-          "readAloud": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads."
+          "readAloud": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads.",
+          "play": "Choose any accessible district, return to the Sanctum, or follow the Outer Circle or Inner Star. No navigation check on established roads; travel time follows the village map distances and normal movement. The party arrives unless an established local obstacle blocks the way.",
+          "limits": "No destination rolls, automatic encounters, countdown or forced district order.",
+          "tabletop": "Link each road destination to its location map.",
+          "byHand": [
+            "Moving the party between maps is done with the map list; travel time follows the village map distances",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
         },
         {
           "id": "beyond-the-circle",
           "title": "Beyond the Circle",
           "context": "Boundary investigation · Chapters II–VIII · Conditional",
+          "type": "Boundary investigation",
+          "chapters": "II–VIII",
+          "frequency": "Conditional",
           "trigger": "A hero tries to pass outward through the Outer Circle, deliberately studies it, or receives reliable information about the barrier from Eldrivar or another established source.",
-          "readAloud": "Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you."
+          "readAloud": "Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.",
+          "play": "Examine the barrier, try to pass, or tell Eldrivar; no check to discover the imprisonment. Inward passage works; outward passage does not. A failed crossing causes no damage, exhaustion or other penalty; spells follow Magic System - Rules Reference.",
+          "more": [
+            {
+              "label": "If explained instead",
+              "text": "Describe the same one-way restriction without narrating a crossing the heroes have not attempted. Record that the boundary is discovered once they have reliable information; physical testing is optional."
+            }
+          ],
+          "record": "The boundary is discovered; the boundary stays until the Restoration of the Sacred Star releases it.",
+          "limits": "Teleporting inside the village still works; don't reveal Morvanna's part yet.",
+          "byHand": [
+            "The boundary is not a tabletop wall: the DM refuses outward passage by hand",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Magic System - Rules Reference.md"
+          ],
+          "pictures": [
+            "Artwork/Scenes/The Village Boundary.png"
+          ]
         },
         {
           "id": "the-silent-decorations",
           "title": "The Silent Decorations",
           "context": "Environmental investigation · Chapters II–IV · Once · Optional",
+          "type": "Environmental investigation",
+          "chapters": "II–IV",
+          "frequency": "Once",
+          "required": false,
           "trigger": "The party examines abandoned decorations, work areas or gathering places.",
-          "readAloud": "A string of enchanted lights pulses weakly above snow-covered gift boxes. On an abandoned workbench, tools lie as if their owner stepped away mid-task."
+          "readAloud": "A string of enchanted lights pulses weakly above snow-covered gift boxes. On an abandoned workbench, tools lie as if their owner stepped away mid-task.",
+          "play": "5 minutes; optional DC 10 Intelligence (Investigation or Arcana). Success: the village's ordinary enchantments are losing stability, not simply running down. Failure: the interrupted work and obvious disturbances are still seen.",
+          "checks": [
+            {
+              "label": "The Silent Decorations",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation",
+                "Arcana"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: the party spends 5 minutes examining abandoned decorations, work areas or gathering places",
+              "success": "The village's ordinary enchantments are losing stability, not simply running down",
+              "failure": "The interrupted work and obvious disturbances are still seen",
+              "fixedAbility": true,
+              "room": "01 Winter Wonderland Village"
+            }
+          ],
+          "reward": "Evidence of the disrupted magical network; may count toward a research or practice task. Once only.",
+          "byHand": [
+            "Time spent is counted by the DM"
+          ]
         },
         {
           "id": "the-flickering-road-runes",
           "title": "The Flickering Road Runes",
           "context": "Magical infrastructure · Chapters II–VIII · Repeatable",
+          "type": "Magical infrastructure",
+          "chapters": "II–VIII",
+          "frequency": "Repeatable",
           "trigger": "A hero examines a runic road marker.",
-          "readAloud": "Beneath the snow an engraved stone flickers with uneven elemental light; between the corrupted pulses, traces of its old golden glow remain."
+          "readAloud": "Beneath the snow an engraved stone flickers with uneven elemental light; between the corrupted pulses, traces of its old golden glow remain.",
+          "play": "The road-marker procedure of Leyline Restoration: its stability is free to see; 1 minute and DC 10 Intelligence (Arcana or Investigation) gives its element and direction; one more minute gives them after a failure.",
+          "checks": [
+            {
+              "label": "The Flickering Road Runes",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "A hero spends 1 minute examining a runic road marker (its stability is free to see)",
+              "success": "Gives the marker's element and direction",
+              "failure": "One more minute gives them anyway",
+              "fixedAbility": true,
+              "room": "01 Winter Wonderland Village"
+            }
+          ],
+          "limits": "Examining a marker never diagnoses or stabilizes the leystone. Marker appearance always matches the real leystone state.",
+          "byHand": [
+            "Marker appearance must match the real leystone state",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Leyline Restoration.md"
+          ]
         },
         {
           "id": "echoes-along-the-inner-star",
           "title": "Echoes Along the Inner Star",
           "context": "Magical disturbance · Chapters II–IV · Once · Optional",
+          "type": "Magical disturbance",
+          "chapters": "II–IV",
+          "frequency": "Once",
+          "required": false,
           "trigger": "An early trip along an Inner Star road, ideally when the players first wonder at its geometry.",
-          "readAloud": "A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent."
+          "readAloud": "A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent.",
+          "play": "Optional 5-minute examination, DC 12 Intelligence (Arcana or Investigation). Success: the landmarks share one magical distribution network. Failure: the flashes are still seen, and Eldrivar can explain them in general terms without a check.",
+          "checks": [
+            {
+              "label": "Echoes Along the Inner Star",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "Optional, once: a 5-minute examination after the pulse on an early trip along an Inner Star road",
+              "success": "The landmarks share one magical distribution network",
+              "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
+              "fixedAbility": true,
+              "room": "01 Winter Wonderland Village"
+            }
+          ],
+          "reward": "Evidence toward the later discovery of the pentacle's purpose.",
+          "limits": "Harmless: no save, damage, forced movement, leystone change or early hint of the palace entrance. Implements Chapter II's harmless disturbance.",
+          "byHand": [
+            "Time spent is counted by the DM"
+          ]
         },
         {
           "id": "a-light-in-the-snow",
           "title": "A Light in the Snow",
           "context": "Virtue demonstration · Chapters II–IV · Once · Optional",
+          "type": "Virtue demonstration",
+          "chapters": "II–IV",
+          "frequency": "Once",
+          "required": false,
           "trigger": "The party finds a damaged communal lantern beside a road.",
-          "readAloud": "A small lantern lies half-buried in the snow, its frame bent, the last of its magic light straining against the dark."
+          "readAloud": "A small lantern lies half-buried in the snow, its frame bent, the last of its magic light straining against the dark.",
+          "play": "Repair the housing, shelter the flame, re-hang it or supply an ordinary light. 5 minutes; optional DC 10 Intelligence (Investigation), Wisdom (Survival) or a fitting tool check; another 5 minutes following the visible construction guarantees the physical repair. Failure costs nothing.",
+          "checks": [
+            {
+              "label": "A Light in the Snow",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation",
+                "Survival"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes repairing the damaged communal lantern (a fitting tool check also works)",
+              "success": "The lantern gives ordinary light again and stays in place",
+              "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair",
+              "room": "01 Winter Wonderland Village"
+            }
+          ],
+          "reward": "The lantern gives ordinary light again and stays in place; a chance to show Hope or Warmth for a manuscript or relic requirement that allows it.",
+          "limits": "No free power, Inspiration, relic charge or mastery stage; mending fixes the physical break, not lost enchantment.",
+          "byHand": [
+            "A fitting tool check is asked as a typed request",
+            "Time spent is counted by the DM"
+          ]
         },
         {
           "id": "the-stranded-courier",
           "title": "The Stranded Courier",
           "context": "NPC help · Chapters II–IV · Once · Optional",
+          "type": "NPC help",
+          "chapters": "II–IV",
+          "frequency": "Once",
+          "required": false,
           "trigger": "The DM places this on a road during an early expedition.",
-          "readAloud": "Beside an overturned handcart, a frightened village courier struggles to free a bundle of supplies pinned under its frame."
+          "readAloud": "Beside an overturned handcart, a frightened village courier struggles to free a bundle of supplies pinned under its frame.",
+          "play": "Lift the cart, recover the supplies, reassure the courier or escort them to safety. 5 minutes; optional DC 10 Strength (Athletics) or Intelligence (Investigation); careful unloading over another 5 minutes guarantees success. Failure causes no injury or loss.",
+          "checks": [
+            {
+              "label": "The Stranded Courier",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics",
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes freeing the courier's supplies from the overturned handcart",
+              "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
+              "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success",
+              "room": "01 Winter Wonderland Village"
+            }
+          ],
+          "reward": "Gratitude and a truthful account of ordinary conditions near one district; may count as a virtue demonstration. Use the trust ledger only if the act meets its criteria and Eldrivar learns of it.",
+          "limits": "No automatic trust, treasure, plot secrets or follow-up quest. The courier leaves for safety; it doesn't repeat.",
+          "byHand": [
+            "The courier has no token or sheet; trust only if Eldrivar learns of it",
+            "Time spent is counted by the DM"
+          ]
         },
         {
           "id": "a-shadow-at-the-crossroads",
           "title": "A Shadow at the Crossroads",
           "context": "Optional encounter · Chapters II–IV · Once",
+          "type": "Optional encounter",
+          "chapters": "II–IV",
+          "frequency": "Once",
           "trigger": "The party investigates a lone spectral disturbance near the Archives approach while Astravex is unresolved.",
-          "readAloud": "A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you."
+          "readAloud": "A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you.",
+          "play": "One Hollow Spirit with its campaign profile, normal initiative, full hit points and encounter scaling, no extra powers. The party may withdraw or go around where the ground allows; withdrawing keeps its current state. Defeating it resolves the event.",
+          "more": [
+            {
+              "label": "Guardian",
+              "text": "If Astravex is resolved before it starts, the disturbance fades without a fight; a fight already started keeps its state."
+            }
+          ],
+          "encounters": [
+            {
+              "name": "A Shadow at the Crossroads",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Hollow Spirit",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Hollow Spirit",
+              "note": "Monsters/Hollow Spirit.md"
+            }
+          ],
+          "reward": "Ordinary encounter credit under the advancement rules; no guaranteed item or manuscript.",
+          "limits": "Never blocks the Archives or the main roads; no respawn.",
+          "tabletop": "One optional combat trigger, one spawn point, a persistent encounter record.",
+          "byHand": [
+            "Skipped without a fight if Astravex is already resolved",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Hollow Spirit.md"
+          ]
         },
         {
           "id": "the-returning-golden-current",
           "title": "The Returning Golden Current",
           "context": "Leystone feedback · Chapters III–VIII · State transition",
+          "type": "Leystone feedback",
+          "chapters": "III–VIII",
+          "frequency": "State transition",
           "trigger": "Any district leystone becomes Stabilized (up to five times, once each).",
-          "readAloud": "Golden light flows through the nearby inscriptions. The flickering fades, and a steady glow follows the restored current toward the heart of the village."
+          "readAloud": "Golden light flows through the nearby inscriptions. The flickering fades, and a steady glow follows the restored current toward the heart of the village.",
+          "play": "No check. Update the leystone tracker and that district's markers and environment.",
+          "limits": "No extra blessing, relic recharge, healing or release of the binding.",
+          "byHand": [
+            "The leystone tracker (0 to 5) and each district's markers",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
         },
         {
           "id": "the-circle-remembers",
           "title": "The Circle Remembers",
           "context": "Village restoration · Chapter VIII · Once · State transition",
+          "type": "Village restoration",
+          "chapters": "VIII",
+          "frequency": "Once, State transition",
           "trigger": "Stage V of the Restoration of the Sacred Star is complete (the village is free).",
-          "readAloud": "Light runs around the village's outer road. The frost-bound boundary shimmers one last time and dissolves into a gentle golden glow. Beyond the circle, the winter land lies open again."
+          "readAloud": "Light runs around the village's outer road. The frost-bound boundary shimmers one last time and dissolves into a gentle golden glow. Beyond the circle, the winter land lies open again.",
+          "play": "No check. Walking, teleporting, planar travel and summoning outward all work normally. The binding stays released and the Outer Circle protects again.",
+          "limits": "This shows the finished restoration; it never triggers it. Unstabilized leystones stay optional.",
+          "byHand": [
+            "Fires only after the binding restoration's last stage",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
         },
         {
           "id": "a-wonderland-remembered",
           "title": "A Wonderland Remembered",
           "context": "Epilogue · Chapter VIII · Conditional",
+          "type": "Epilogue",
+          "chapters": "VIII",
+          "frequency": "Conditional",
           "trigger": "Santa's fate is settled (killed, cleansed or banished; see Final Chapters - DM Procedure › The Rite of Returning Stars) and the binding is released (owner-approved planning recommendation 2026-12-12).",
-          "readAloud": "For the first time since you arrived, Winter Wonderland feels alive. Some streets glow brightly; others still carry the marks of the long corruption. Slowly, the village returns to the traditions it once knew."
+          "readAloud": "For the first time since you arrived, Winter Wonderland feels alive. Some streets glow brightly; others still carry the marks of the long corruption. Slowly, the village returns to the traditions it once knew.",
+          "play": "Revisit districts, talk with inhabitants, help with repairs or prepare to leave; no check (optional extra restoration uses its own procedures). Describe recovery from the recorded guardian, environment and leystone states and the chosen ending (Final Chapters - DM Procedure).",
+          "reward": "Recognition and the established conclusion rewards.",
+          "record": "Epilogue decisions and each hero's choices.",
+          "limits": "No required return to the districts, extra level or compulsory leystone work.",
+          "byHand": [
+            "Described from the recorded guardian, environment and leystone states; epilogue choices per hero",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Storyline/Final Chapters - DM Procedure.md"
+          ]
         }
+      ],
+      "notes": [
+        "Locations/Area Events Index.md"
       ]
     },
     {
