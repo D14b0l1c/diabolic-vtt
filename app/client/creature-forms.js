@@ -31,6 +31,12 @@
     return null;
   }
   const listText=r=>r.name+" ("+r.tag+")";
+  // The last roll of a form with an entry roll, as the DM's token card says it: "Now: Fire — Wrath (d6 3)".
+  function rolledText(t,form){
+    const r=t&&t.form&&t.form.rolled,e=form&&form.entryRoll;
+    if(!r||!e||!Number.isInteger(r.n)||t.form.tag!==form.tag)return "";
+    return "Now: "+(r.result?r.result+" ":"")+"(d"+e.die+" "+r.n+")";
+  }
   // The places in the list of regions whose inside meets the inside of a region with another tag. Where they overlap a creature
   // keeps its form (engine/map-regions.js tagAt), so the Map Builder flags them.
   function overlaps(regions){
@@ -41,7 +47,7 @@
     }));
     return out;
   }
-  return Object.freeze({TAG,tags,cleanTag,identify,listText,overlaps});
+  return Object.freeze({TAG,tags,cleanTag,identify,listText,rolledText,overlaps});
 });
 
 // ---------- the page ----------
@@ -173,6 +179,7 @@
     const el=document.createElement("div");el.className="tc-forms";
     el.innerHTML=`<label class="tc-row">Form <select data-form="pick" aria-label="Form">${who.creature.forms.map(f=>`<option value="${esc(f.tag)}"${cur&&cur.tag===f.tag?" selected":""}>${esc(f.name)}</option>`).join("")}</select></label>
       <label class="tc-row"><input type="checkbox" data-form="auto"${auto?" checked":""}> Change form by region</label>
+      ${FormRegionsUI.rolledText(t,cur)?`<p class="tc-row tc-form-rolled">${esc(FormRegionsUI.rolledText(t,cur))}</p>`:""}
       ${cur&&cur.powers?`<details class="tc-powers"><summary>${esc(cur.name)} powers</summary><div class="note-body">Loading...</div></details>`:""}`;
     card.appendChild(el);
     el.addEventListener("change",e=>{
