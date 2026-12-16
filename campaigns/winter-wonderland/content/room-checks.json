@@ -4010,6 +4010,61 @@
         "failure": "No discovery from this check; nothing essential depends on it",
         "fixedAbility": true
       }
+    ],
+    "18 Throne of the First Winter": [
+      {
+        "label": "Sever the Winter Font",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Winter Font (columns 5-6, rows 7-8) uses an action: Intelligence (Arcana) or Wisdom (Survival). Advantage on a hero's first matching ward check of the fight at Stage III of a matching manuscript",
+        "success": "The Font is severed: her cold immunity becomes resistance, her staff's cold damage and Black Ice Shard are removed, and Edict of the First Winter ends and is disabled. She loses one tenth of her starting maximum hit points, rounded up, and Collapse of the First Winter loses 1d6",
+        "failure": "The ward is Prepared: the next action on it, by any hero, disables it with no check. A failure costs nothing, resets nothing and gives her nothing"
+      },
+      {
+        "label": "Break the Bastion Lattice",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Athletics"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Bastion Lattice (columns 21-22, rows 7-8) uses an action: Intelligence (Investigation) or Strength (Athletics). Advantage on a hero's first matching ward check of the fight at Stage III of a matching manuscript",
+        "success": "The Lattice is broken: her armor class drops by 1, Shattered Bastion and Whiteout Corridor are cancelled, removed and disabled, and Glacial Passage is disabled. She loses one tenth of her starting maximum hit points, rounded up, and Collapse of the First Winter loses 1d6",
+        "failure": "The ward is Prepared: the next action on it, by any hero, disables it with no check. A failure costs nothing, resets nothing and gives her nothing"
+      },
+      {
+        "label": "Disrupt the Rune Archive",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Rune Archive (columns 5-6, rows 19-20) uses an action: Intelligence (Arcana or History). Advantage on a hero's first matching ward check of the fight at Stage III of a matching manuscript",
+        "success": "The Archive is disrupted: her psychic resistance is removed, Rune of Silence ends and is disabled, and Rune Mantle and its unused benefit are disabled. She loses one tenth of her starting maximum hit points, rounded up, and Collapse of the First Winter loses 1d6",
+        "failure": "The ward is Prepared: the next action on it, by any hero, disables it with no check. A failure costs nothing, resets nothing and gives her nothing",
+        "fixedAbility": true
+      },
+      {
+        "label": "Break the Throne Seal",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion",
+          "Persuasion"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of the Throne Seal (columns 21-22, rows 19-20) uses an action: Intelligence (Religion) or Charisma (Persuasion). Persuasion invokes the seal's ceremonial principle, not her surrender. Advantage on a hero's first matching ward check of the fight at Stage III of a matching manuscript",
+        "success": "The Seal is broken: her charm immunity and remaining Legendary Resistance are removed, and Forbidden Transposition is cancelled and disabled. She loses one tenth of her starting maximum hit points, rounded up, and Collapse of the First Winter loses 1d6",
+        "failure": "The ward is Prepared: the next action on it, by any hero, disables it with no check. A failure costs nothing, resets nothing and gives her nothing"
+      }
     ]
   }
 }

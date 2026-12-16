@@ -707,6 +707,22 @@
           0.9375
         ]
       }
+    },
+    "18 Throne of the First Winter": {
+      "player": "The passage opens into a chamber unlike anything in Winter Wonderland. Frozen columns rise to a ceiling lost under ancient frost; silver inscriptions run across the floor, linking massive crystal structures around the room. At the far end stands a throne of black ice, and a regal figure rises before it, violet light gathering in the staff beside her. Tell the DM what you do.",
+      "dm": "The Throne of the First Winter: the Mother of Winter, the audience and the Severance of the Primordial Ward Network. Heroes arrive from the palace interior at the open south entrance (columns 12-15, rows 25 and 24); it has no door and nothing ever seals it, so retreat is always possible and she never follows. Her token stands at (14,4), on the dais before the throne, in plain view: it carries 73 hit points (four heroes) and armor class 14; set 61 for two or three heroes or 85 for five, and lock her stat line for the party's level, before initiative. Seeing her starts nothing: play Audience with the Mother of Winter first, then the fight when the heroes engage her. She is the only combatant. Show the players the pinned read-aloud at initiative and point out the controls. The four ward controls stand on 2 by 2 pedestals: Winter Font north-west (columns 5-6, rows 7-8), Bastion Lattice north-east (21-22, 7-8), Rune Archive south-west (5-6, 19-20), Throne Seal south-east (21-22, 19-20); an action within 5 feet and the check under Room-specific checks. After all four: one action at the central convergence control (13-14, 13-14) and one at the throne release (13-14, row 7), no check. The inscription tablet at (17,24) gives every instruction; show its pinned note when a hero reads it. The three Shattered Bastion and three Whiteout Corridor footprints, their levers and vents, the transposition disc at (19,16) and its three destination areas are drawn on the floor and listed on the DM's pinned notes: all are ordinary floor until she uses the power, and the DM sets and removes each effect by hand. Light: dim, with no fixed lights. The throne and the two broken bastions block movement and sight; the six controls block movement, not sight; the dais is ordinary ground from every side. No difficult terrain or hazard at the start. Any victory leaves the ashes where she falls: the DM's pinned note The Ashes of the First Winter has the recovery and the way back. Rests are taken at the Sanctum. Record her scale, hit points, phase, each ward, the final actions, the route to victory and the ashes.",
+      "arrival": {
+        "x": [
+          0.48077,
+          0.51923,
+          0.44231,
+          0.55769
+        ],
+        "y": [
+          0.94231,
+          0.90385
+        ]
+      }
     }
   }
 }
