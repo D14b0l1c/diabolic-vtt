@@ -431,3 +431,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Hall of Sacred Relics - Battle Map
 ![[Hall of Sacred Relics - Battle Map.png|400]]
+
+### Eldrivar's Study - Battle Map
+![[Eldrivar's Study - Battle Map.png|400]]
