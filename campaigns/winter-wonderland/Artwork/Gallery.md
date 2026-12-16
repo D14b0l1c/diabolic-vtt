@@ -292,6 +292,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Wrath Elemental
 ![[Wrath Elemental - Token.png|160]]
 
+### Corrupted Elf - Fire Form
+![[Corrupted Elf - Fire Form - Token.png|160]]
+
 ### Avarice Golem
 ![[Avarice Golem - Token.png|160]]
 
