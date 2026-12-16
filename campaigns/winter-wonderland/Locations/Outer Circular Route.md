@@ -4,7 +4,7 @@ type: location-dashboard
 ---
 # Outer Circular Route
 
-The ring road around the pentacle. Five segments join neighboring districts and the last closes the circle, so the heroes can go clockwise or counterclockwise without returning to the center. Overview: [[Elf Routes]]. Creature: [[Corrupted Elf]]. Encounters: [[Corrupted Elf Encounters]]. Status: proposed design, no route maps made yet. District order below runs clockwise from the Archives in the north, following the compass in the [[VTT Map Standard]].
+The ring road around the pentacle. Five segments join neighboring districts and the last closes the circle, so the heroes can go clockwise or counterclockwise without returning to the center. Overview: [[Elf Routes]]. Creature: [[Corrupted Elf]]. Encounters: [[Corrupted Elf Encounters]]. Status: proposed design; the art for the five route maps was made on 2026-12-15 ([[Map index]]). District order below runs clockwise from the Archives in the north, following the compass in the [[VTT Map Standard]].
 
 Each road is described from the district a party leaves to the district ahead. The boundary is the default: just past the midpoint toward the district ahead; the DM may move it on the map. Countermeasures are in [[Corrupted Elf - Powers]].
 
@@ -63,4 +63,4 @@ Each road is described from the district a party leaves to the district ahead. T
 - One roll on entering each segment, once per trip; the result stands on a backtrack or a boundary crossing. Later trips: [[Corrupted Elf Encounters#When to roll]].
 - Elves along a segment change form at its boundary; a group moving toward the next district (behavior 6) can be caught changing.
 - Heroes need not go all the way around: the star roads cut across the village ([[Inner Star Routes]]).
-- Route map status: five maps to make ([[Map index]]), the first five of the eleven route maps, made clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives) after the original approved map queue. The district pairs follow the compass in the [[VTT Map Standard]] (confirmed in the design review (2026-12-15)); the joins are verified against the labelled village overview before the route maps are generated.
+- Route map status: art made for all five, Map Builder setup and boundary configuration still to do ([[Map index]]), the first five of the eleven route maps, made clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives) after the original approved map queue. The district pairs follow the compass in the [[VTT Map Standard]] (confirmed in the design review (2026-12-15)); the joins are verified against the labelled village overview before the route maps are generated.

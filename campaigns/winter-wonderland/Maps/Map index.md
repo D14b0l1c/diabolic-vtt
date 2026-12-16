@@ -48,6 +48,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | Inner star route, Hall of Silent Bells to Grand Workshop, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - Hall of Silent Bells to Grand Workshop - Battle Map.png\|200]] |
 | Inner star route, Hall of Silent Bells to Starlit Reindeer Barn, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn - Battle Map.png\|200]] |
 | Inner star route, House of the Hearth to Starlit Reindeer Barn, battle map | 36 × 24 (road 4 squares wide; boundary between columns 20 and 21, not painted) | Made 2026-12-15: ![[Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map.png\|200]] |
+| Central Convergence region, battle map | 28 × 28 (five road mouths 4 squares wide) | Made 2026-12-15: ![[Central Convergence - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 
@@ -67,7 +68,7 @@ Listed in the order of making.
 | Inner star route: Hall of Silent Bells to Grand Workshop | Art made 2026-12-15 (36 × 24); setup pending |
 | Inner star route: Hall of Silent Bells to Starlit Reindeer Barn | Art made 2026-12-15 (36 × 24); setup pending |
 | Inner star route: House of the Hearth to Starlit Reindeer Barn | Art made 2026-12-15 (36 × 24); setup pending |
-| Central Convergence region (one map, made last; its access points are marked on the route maps) | To make |
+| Central Convergence region (one map, made last; its access points are marked on the route maps) | Art made 2026-12-15 (28 × 28); setup pending |
 | Elemental boundary configuration for every route | To configure |
 
 Eleven route maps in all: five outer circular, five inner star and one for the central region. Access routes are shown as markers on the route maps, with no extra access maps. This supersedes the older 13-map checklist figure (6 + 7). Confirmed in the design review (2026-12-15).

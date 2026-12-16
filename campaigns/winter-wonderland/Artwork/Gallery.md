@@ -494,3 +494,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map
 ![[Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map.png|400]]
+
+### Central Convergence - Battle Map
+![[Central Convergence - Battle Map.png|400]]
