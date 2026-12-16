@@ -3,7 +3,7 @@ visibility: dm-only
 type: vtt-room-note
 map: 26
 image: "[[26 Inner Star Route - Hall of Silent Bells to Grand Workshop map.webp]]"
-status: map registered in the tabletop 2026-12-16; map setup pending
+status: map registered in the tabletop 2026-12-16; map setup made 2026-12-16, following the VTT Map Standard
 ---
 # Inner Star Route - Hall of Silent Bells to Grand Workshop
 
@@ -33,12 +33,60 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 ## Creatures and encounter
 
-The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: Air, then Earth after the boundary. Countermeasures ([[Corrupted Elf - Powers]]): Air: DC 12 Charisma (Performance) against Drifting Sorrow and Windborne Escape. Earth: DC 12 Strength (Athletics) to break grapples and shackles. One roll is made on entering the segment ([[Corrupted Elf Encounters]], When to roll); a group guarding the route stands at the boundary or a crossing, a group on the move stands on the road heading for its boundary, and an ambush uses nearby cover. Tokens: the [[Corrupted Elf]] form tokens in the tabletop's token menu. Start squares are not fixed by the notes.
+The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: Air, then Earth after the boundary. Countermeasures ([[Corrupted Elf - Powers]]): Air: DC 12 Charisma (Performance) against Drifting Sorrow and Windborne Escape. Earth: DC 12 Strength (Athletics) to break grapples and shackles. One roll is made on entering the segment ([[Corrupted Elf Encounters]], When to roll); a group guarding the route stands at the boundary or a crossing, a group on the move stands on the road heading for its boundary, and an ambush uses nearby cover. Tokens: the [[Corrupted Elf]] form tokens in the tabletop's token menu. Start squares are under Encounter placement below.
 
-## Still to do
+## Map setup
 
-- Map setup in the Map Builder: walls, the road's edges, lights and the access marker, read from the picture.
-- The elemental boundary configuration between columns 20 and 21 (never painted on the map).
-- Room scene and room checks for the tabletop's room data.
+Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+
+**Roads and movement.** The road runs straight on rows 11–14 from edge to edge. The crossing road (the House of the Hearth to Starlit Reindeer Barn road) is 4 squares wide and runs on a slant from the top edge (columns 23–26) across the main road (columns 26–31) to the bottom edge (columns 31–34); it is normal ground on which heroes and elves can move and fight, and its two ends are not exits. The star footpath, a square and a half wide, leaves the south side of the main road at columns 27–28 beside the star marker stone at (25,16) and reaches the bottom edge at columns 19–20; it is normal ground and the way to the [[29 Central Convergence]], arriving at its south mouth (south edge, columns 13–16). The marker stone is a landmark only: it blocks nothing. All open ground beside the roads can be walked, to the picture's edge.
+
+**Walls and blocking terrain.** Boulder pile (14–15, 4–5): block movement and sight. Fallen bronze bell (6–7, 5–6); Stone block (4, 18); Crate (20, 5); Crates (20–21, 6); Tool bench (30–32, 7); Chain coil (34–35, 17); Cart wheel (35–36, 17–18): block movement, not sight, and give half cover. Low wall (10–13, 19): half cover only; not walls, nothing is blocked. Unlit bell posts at (3,10), (15,10), (9,15): scenery, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
+
+**Light.** Ambient dim. One lit amber lamp at (33,10): bright light for 20 feet and dim light for 20 feet more. The bell posts are unlit. Light does not pass through the trees and boulders.
+
+**Terrain.** Deep snow off the road on columns 1–18 is difficult terrain; the hard ground beyond it is normal ground. Scorched patches, where drawn, are scenery on normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+
+**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Hall of Silent Bells side of the boundary" on columns 1–20 (Air form) and the region "Grand Workshop side of the boundary" on columns 21–36 (Earth form); the crossing road takes the element of the side it is drawn on, Earth. Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+
+## Encounter placement
+
+Start squares for a fresh group, checked against the picture so that none is inside an obstacle. An elf wears the form of the square it stands on.
+
+| Group | Column, row | Form there |
+|---|---|---|
+| Guarding the route (on the crossing of the two roads) | (27,12) and (29,13) | Earth |
+| On the move, party coming from the Hall of Silent Bells | (14,12) and (12,13), heading for the boundary | Air |
+| On the move, party coming from the Grand Workshop | (23,12) and (25,13), heading for the boundary | Earth |
+| In ambush | (15,3), behind the boulder pile | Air |
+| In ambush | (31,6), behind the tool bench | Earth |
+
+No [[Corrupted Elf]] token is on the map at the start of a game. The design review (2026-12-16) asked for two hidden preparation tokens on every road; they are not seeded yet, because the tabletop's first-session acceptance checks fix the list of starting tokens and pick out the road's elf by its name. Until those checks allow for them, the DM takes the form tokens from the token menu when the dice call for elves and places them hidden on the squares above, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). Never more elves than the dice and the cap allow.
+
+| Pinned note | Column, row | Shown to players |
+|---|---|---|
+| Hall of Silent Bells to Grand Workshop (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
+| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
+| Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
+| Echoes Along the Inner Star (an eligible place for the event) | 29, 13 | No: kept for the DM |
+| The star footpath (where it leads) | 25, 16 | From the start, once a hero can see its square |
+
+## Design decisions (2026-12-16)
+
+- All open ground can be walked to the picture's edge. Deep snow, slush, frozen ponds and snow-covered road ruts are difficult terrain; the cleared road, bare scorched ground and hard, cold earth are normal ground.
+- Tree clumps and boulder piles block movement and sight. Crates, carts, log piles, fallen bells, tool chests, hay bales, anvils, troughs and the lectern block movement only and give half cover. Low walls, fences and benches give half cover and are not walls. Bell posts, wind-chimes and scattered scraps are scenery.
+- Ambient light is dim on every road. A lit lantern or lamp sheds bright light for 20 feet and dim light for 20 feet more; an ember pit 10 feet and 10 feet more; scorched patches and unlit bell posts shed none.
+- No new hazard: scorched patches are scenery, an ember pit is a blocked square that gives light, a frozen pond is difficult terrain. No save, fire damage, slipping or ice-breaking rule.
+- Two hidden preparation elves per road at levels 1 and 2, with the level 1 card (AC 12, HP 11) until the scaling lock; they do nothing until the road dice put them in play. The squares above are the review's standard squares moved onto this picture's road and cover.
+- Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
+- Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
+- The crossing road is normal ground of this map and its ends are not exits: a party changes road through the village overview or the Central Convergence. It takes the element of the side it is drawn on; there is still one boundary only, between columns 20 and 21.
+- The star footpath is normal ground and a two-way entrance to the Central Convergence, usable at any time, in a fight too; entering the center follows the center's own encounter rule. The star marker stone blocks nothing and carries no check; a pinned note tells the players where the footpath leads.
+- Guarding groups start on the crossing of the two roads, not at the boundary, and may stand on the crossing road.
+- Echoes Along the Inner Star has a place at the crossing on all five star roads (DC 12 Intelligence (Arcana or Investigation)). It is one event for the whole campaign: the first time it is played uses it up, whatever the check gives, here or on the village overview. It is not needed to find or use the footpath.
+- On this map the tool bench, the chain coil and the cart wheel block movement only and give half cover.
+- Players see the road's read-aloud and the footpath note from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
+
+The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, the Earth countermeasure, Echoes Along the Inner Star) are in the campaign's room data.
 
 Size: 36 x 24 squares

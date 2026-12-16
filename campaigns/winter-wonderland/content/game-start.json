@@ -179,6 +179,358 @@
       "shown": true,
       "title": "The Forgotten Knowledge",
       "note": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
+    },
+    {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Archives to Hall of Silent Bells",
+      "note": "Leaving the Library gate the road is quiet and lantern-lit; pale light hangs low over the snow and the whispering of the old stacks follows for a while. Farther on the wind picks up and the road bends toward the bell towers, whose silent bells hang motionless against the sky."
+    },
+    {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Spirit form on columns 1-20 and in Air form on columns 21-36, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Spirit: Restore Hope. An ally within 5 ft. of an affected hero uses an action to end fear the elf imposed. No check. Air: Restore Joy. A creature within 5 ft. of the elf uses an action and a DC 12 Charisma (Performance) check: Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn."
+    },
+    {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Spirit form) and (21,11) (Air form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Spirit form) when the party comes from the Archives, (23,10) and (25,11) (Air form) when it comes from the Hall of Silent Bells.\nIn ambush: (18,4) beside the snowy tree clump north of the road (Spirit form) and (27,18) behind the fallen great bell (Air form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Hall of Silent Bells), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.48611,
+      "y": 0.35417,
+      "shown": false,
+      "title": "The Flickering Road Runes",
+      "note": "Kept for the DM. A place for The Flickering Road Runes (Winter Wonderland Village area events); it is the same repeatable event, not a new one. A runic road marker lies under the snow at the road's edge here, on the Archives side of the road.\n\nTrigger: a hero examines the marker.\n\nRead aloud: Beneath the snow an engraved stone flickers with uneven elemental light; between the corrupted pulses, traces of its old golden glow remain.\n\nPlay: its stability is free to see; 1 minute and DC 10 Intelligence (Arcana or Investigation) gives its element and direction; one more minute gives them after a failure. Examining a marker never diagnoses or stabilizes the leystone. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Hall of Silent Bells to House of the Hearth",
+      "note": "Frozen wind-chimes line the road away from the bells and the air thins to a hush. Closer to the Hearth the snow turns to slush and the chill breaks into scorched, glowing patches."
+    },
+    {
+      "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Air form on columns 1-20 and in Fire form on columns 21-36, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Air: Restore Joy. A creature within 5 ft. of the elf uses an action and a DC 12 Charisma (Performance) check: Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn. Fire: Extinguish Wrath. The burning creature or an adjacent ally uses an action to put the burning out. No check."
+    },
+    {
+      "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Air form) and (21,11) (Fire form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Air form) when the party comes from the Hall of Silent Bells, (23,10) and (25,11) (Fire form) when it comes from the House of the Hearth.\nIn ambush: (16,3) behind the boulder pile north of the road (Air form) and (25,22) behind the firewood rack (Fire form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.34722,
+      "y": 0.3125,
+      "shown": false,
+      "title": "The Silent Decorations",
+      "note": "Kept for the DM. A place for The Silent Decorations (Winter Wonderland Village area events); it is the same once-only event as on the village overview, not a second one. Use the frozen wind-chimes on the bell side of the road.\n\nTrigger: the party examines the abandoned decorations.\n\nRead aloud: A string of enchanted lights pulses weakly above snow-covered gift boxes. On an abandoned workbench, tools lie as if their owner stepped away mid-task.\n\nPlay: 5 minutes; optional DC 10 Intelligence (Investigation or Arcana). Success: the village's ordinary enchantments are losing stability, not simply running down. Failure: the interrupted work and obvious disturbances are still seen. Reward: evidence of the disrupted magical network. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/21%20Outer%20Route%20-%20House%20of%20the%20Hearth%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "House of the Hearth to Grand Workshop",
+      "note": "Ember-scorched stones lead away from the Hearth; the warmth fades into hard, cold ground. Gilded fragments of gift-wrap, broken ornaments and stray tools show the Workshop is near."
+    },
+    {
+      "map": "/content/Lairs/images/21%20Outer%20Route%20-%20House%20of%20the%20Hearth%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Fire form on columns 1-20 and in Earth form on columns 21-36, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Fire: Extinguish Wrath. The burning creature or an adjacent ally uses an action to put the burning out. No check. Earth: Break the Chains. A grappled or restrained creature, or an adjacent ally, uses an action and a DC 12 Strength (Athletics) check to end the effect early."
+    },
+    {
+      "map": "/content/Lairs/images/21%20Outer%20Route%20-%20House%20of%20the%20Hearth%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Fire form) and (21,11) (Earth form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Fire form) when the party comes from the House of the Hearth, (23,10) and (25,11) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (16,17) behind the handcart (Fire form) and (24,3) behind the log pile north of the road (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/21%20Outer%20Route%20-%20House%20of%20the%20Hearth%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.45833,
+      "y": 0.60417,
+      "shown": false,
+      "title": "The Stranded Courier",
+      "note": "Kept for the DM. A place for The Stranded Courier (Winter Wonderland Village area events); it is the same once-only event as on the village overview, not a second one. Use the handcart south of the road on the Hearth side.\n\nTrigger: the DM places it on an early expedition.\n\nRead aloud: Beside an overturned handcart, a frightened village courier struggles to free a bundle of supplies pinned under its frame.\n\nPlay: lift the cart, recover the supplies, reassure the courier or escort them to safety. 5 minutes; optional DC 10 Strength (Athletics) or Intelligence (Investigation); careful unloading over another 5 minutes guarantees success. Failure causes no injury or loss. Reward: gratitude and a truthful account of ordinary conditions near one district. No treasure, plot secret or follow-up quest; the courier leaves for safety. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/22%20Outer%20Route%20-%20Grand%20Workshop%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Grand Workshop to Starlit Reindeer Barn",
+      "note": "Cart tracks and chain-marked ground leave the Workshop for open winter fields, where the snow lies unbroken and the stars show clear over the barn roof. Ice rims every puddle near the Barn."
+    },
+    {
+      "map": "/content/Lairs/images/22%20Outer%20Route%20-%20Grand%20Workshop%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Earth form on columns 1-20 and in Water form on columns 21-36, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Earth: Break the Chains. A grappled or restrained creature, or an adjacent ally, uses an action and a DC 12 Strength (Athletics) check to end the effect early. Water: Rekindle Compassion. An adjacent ally uses an action and a DC 12 Strength (Athletics) or Wisdom (Medicine) check to free an icebound creature."
+    },
+    {
+      "map": "/content/Lairs/images/22%20Outer%20Route%20-%20Grand%20Workshop%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Earth form) and (21,11) (Water form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Earth form) when the party comes from the Grand Workshop, (23,10) and (25,11) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (14,4) behind the log pile north of the road (Earth form) and (27,21) behind the hay bales (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Grand Workshop) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Starlit Reindeer Barn to Archives",
+      "note": "Frost-hardened snow rises toward the Library; the barn lanterns fall behind as pale violet light takes over, and the old guiding lanterns of the Archives show the way."
+    },
+    {
+      "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Water form on columns 1-20 and in Spirit form on columns 21-36, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Water: Rekindle Compassion. An adjacent ally uses an action and a DC 12 Strength (Athletics) or Wisdom (Medicine) check to free an icebound creature. Spirit: Restore Hope. An ally within 5 ft. of an affected hero uses an action to end fear the elf imposed. No check."
+    },
+    {
+      "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Water form) and (21,11) (Spirit form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Water form) when the party comes from the Starlit Reindeer Barn, (23,10) and (25,11) (Spirit form) when it comes from the Archives.\nIn ambush: (17,5) behind the sled north of the road (Water form) and (30,4) beside the snowy tree clump (Spirit form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Starlit Reindeer Barn) and column 36 (to the Archives), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
+      "x": 0.29167,
+      "y": 0.3125,
+      "shown": false,
+      "title": "A Light in the Snow",
+      "note": "Kept for the DM. A place for A Light in the Snow (Winter Wonderland Village area events); it is the same once-only event as on the village overview, not a second one. Use the lit lamps on the barn side of the road: the damaged lantern lies in the snow near this one.\n\nTrigger: the party finds a damaged communal lantern beside the road.\n\nRead aloud: A small lantern lies half-buried in the snow, its frame bent, the last of its magic light straining against the dark.\n\nPlay: repair the housing, shelter the flame, re-hang it or supply an ordinary light. 5 minutes; optional DC 10 Intelligence (Investigation), Wisdom (Survival) or a fitting tool check; another 5 minutes following the visible construction guarantees the physical repair. Failure costs nothing. Reward: the lantern gives ordinary light again and stays in place. No free power or relic charge. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Archives to House of the Hearth",
+      "note": "A straight, pale-lit road from the Library gate, running toward the glow of the Hearth; the violet lantern light fades and amber light takes over."
+    },
+    {
+      "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Spirit form on columns 1-20 and in Fire form on columns 21-36; the crossing road is Fire ground, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Spirit: Restore Hope. An ally within 5 ft. of an affected hero uses an action to end fear the elf imposed. No check. Fire: Extinguish Wrath. The burning creature or an adjacent ally uses an action to put the burning out. No check."
+    },
+    {
+      "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Fire form) and (29,13) (Fire form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Spirit form) when the party comes from the Archives, (23,12) and (25,13) (Fire form) when it comes from the House of the Hearth.\nIn ambush: (17,4) beside the snowy tree clump (Spirit form) and (22,20) behind the log pile by the star footpath (Fire form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its east mouth (east edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.79167,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Echoes Along the Inner Star",
+      "note": "Kept for the DM. A place for Echoes Along the Inner Star (Winter Wonderland Village area events), at the crossing of the two star roads. It is one event for the whole campaign: the first time it is played on any star road uses it up, whatever the check gives; do not offer it again on another star road or on the village overview.\n\nTrigger: an early trip along an Inner Star road, ideally when the players first wonder at its geometry.\n\nRead aloud: A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent.\n\nPlay: optional 5-minute examination, DC 12 Intelligence (Arcana or Investigation). Success: the landmarks share one magical distribution network. Failure: the flashes are still seen, and Eldrivar can explain them in general terms without a check. Harmless: no save, damage or forced movement. It is not needed to find or use the star footpath. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.68056,
+      "y": 0.64583,
+      "shown": true,
+      "title": "The star footpath",
+      "note": "A narrow footpath set with small stars leaves the road here, beside a carved star stone. It leads toward the grounds around the Sanctum of the First Star, at the centre of the village."
+    },
+    {
+      "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Archives to Grand Workshop",
+      "note": "Past the Library's outer gardens the road runs straight and hard toward the Workshop, with wheel ruts in the frost and gilded scraps blown across it."
+    },
+    {
+      "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Spirit form on columns 1-20 and in Earth form on columns 21-36; the crossing road is Spirit ground, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Spirit: Restore Hope. An ally within 5 ft. of an affected hero uses an action to end fear the elf imposed. No check. Earth: Break the Chains. A grappled or restrained creature, or an adjacent ally, uses an action and a DC 12 Strength (Athletics) check to end the effect early."
+    },
+    {
+      "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (8,12) (Spirit form) and (10,13) (Spirit form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Spirit form) when the party comes from the Archives, (23,12) and (25,13) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (16,19) behind the snowy hedge south of the road (Spirit form) and (25,21) behind the broken handcart (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 7-10; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.23611,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Echoes Along the Inner Star",
+      "note": "Kept for the DM. A place for Echoes Along the Inner Star (Winter Wonderland Village area events), at the crossing of the two star roads. It is one event for the whole campaign: the first time it is played on any star road uses it up, whatever the check gives; do not offer it again on another star road or on the village overview.\n\nTrigger: an early trip along an Inner Star road, ideally when the players first wonder at its geometry.\n\nRead aloud: A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent.\n\nPlay: optional 5-minute examination, DC 12 Intelligence (Arcana or Investigation). Success: the landmarks share one magical distribution network. Failure: the flashes are still seen, and Eldrivar can explain them in general terms without a check. Harmless: no save, damage or forced movement. It is not needed to find or use the star footpath. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.31944,
+      "y": 0.35417,
+      "shown": true,
+      "title": "The star footpath",
+      "note": "A narrow footpath set with small stars leaves the road here, beside a carved star stone. It leads toward the grounds around the Sanctum of the First Star, at the centre of the village."
+    },
+    {
+      "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Hall of Silent Bells to Grand Workshop",
+      "note": "A long road across the village from the bell towers to the Workshop, windswept and open, with the silent bells in view behind the traveler for a long time."
+    },
+    {
+      "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Air form on columns 1-20 and in Earth form on columns 21-36; the crossing road is Earth ground, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Air: Restore Joy. A creature within 5 ft. of the elf uses an action and a DC 12 Charisma (Performance) check: Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn. Earth: Break the Chains. A grappled or restrained creature, or an adjacent ally, uses an action and a DC 12 Strength (Athletics) check to end the effect early."
+    },
+    {
+      "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Earth form) and (29,13) (Earth form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Air form) when the party comes from the Hall of Silent Bells, (23,12) and (25,13) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (15,3) behind the boulder pile (Air form) and (31,6) behind the tool bench (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its south mouth (south edge, columns 13-16); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the House of the Hearth to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.79167,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Echoes Along the Inner Star",
+      "note": "Kept for the DM. A place for Echoes Along the Inner Star (Winter Wonderland Village area events), at the crossing of the two star roads. It is one event for the whole campaign: the first time it is played on any star road uses it up, whatever the check gives; do not offer it again on another star road or on the village overview.\n\nTrigger: an early trip along an Inner Star road, ideally when the players first wonder at its geometry.\n\nRead aloud: A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent.\n\nPlay: optional 5-minute examination, DC 12 Intelligence (Arcana or Investigation). Success: the landmarks share one magical distribution network. Failure: the flashes are still seen, and Eldrivar can explain them in general terms without a check. Harmless: no save, damage or forced movement. It is not needed to find or use the star footpath. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
+      "x": 0.68056,
+      "y": 0.64583,
+      "shown": true,
+      "title": "The star footpath",
+      "note": "A narrow footpath set with small stars leaves the road here, beside a carved star stone. It leads toward the grounds around the Sanctum of the First Star, at the centre of the village."
+    },
+    {
+      "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "Hall of Silent Bells to Starlit Reindeer Barn",
+      "note": "A straight road from the bells to the barn fields, drifted high and glittering; the wind is strong on the bell end and the cold hardens near the barn."
+    },
+    {
+      "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Air form on columns 1-20 and in Water form on columns 21-36; the crossing road is Air ground, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Air: Restore Joy. A creature within 5 ft. of the elf uses an action and a DC 12 Charisma (Performance) check: Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn. Water: Rekindle Compassion. An adjacent ally uses an action and a DC 12 Strength (Athletics) or Wisdom (Medicine) check to free an icebound creature."
+    },
+    {
+      "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (8,12) (Air form) and (10,13) (Air form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Air form) when the party comes from the Hall of Silent Bells, (23,12) and (25,13) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (3,4) beside the boulder pile, west of the crossing road (Air form) and (32,6) behind the hay bales (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 19-22; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to House of the Hearth road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.23611,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Echoes Along the Inner Star",
+      "note": "Kept for the DM. A place for Echoes Along the Inner Star (Winter Wonderland Village area events), at the crossing of the two star roads. It is one event for the whole campaign: the first time it is played on any star road uses it up, whatever the check gives; do not offer it again on another star road or on the village overview.\n\nTrigger: an early trip along an Inner Star road, ideally when the players first wonder at its geometry.\n\nRead aloud: A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent.\n\nPlay: optional 5-minute examination, DC 12 Intelligence (Arcana or Investigation). Success: the landmarks share one magical distribution network. Failure: the flashes are still seen, and Eldrivar can explain them in general terms without a check. Harmless: no save, damage or forced movement. It is not needed to find or use the star footpath. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.31944,
+      "y": 0.35417,
+      "shown": true,
+      "title": "The star footpath",
+      "note": "A narrow footpath set with small stars leaves the road here, beside a carved star stone. It leads toward the grounds around the Sanctum of the First Star, at the centre of the village."
+    },
+    {
+      "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.06944,
+      "y": 0.52083,
+      "shown": true,
+      "title": "House of the Hearth to Starlit Reindeer Barn",
+      "note": "From the warmth of the Hearth to the open winter grounds of the barn, steam and slush giving way to clean, hard ice."
+    },
+    {
+      "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.55556,
+      "y": 0.0625,
+      "shown": false,
+      "title": "Corrupted Elf on this road",
+      "note": "Kept for the DM. The elemental boundary is never shown on the map: it runs between columns 20 and 21. An elf is in Fire form on columns 1-20 and in Water form on columns 21-36; the crossing road is Water ground, and an elf token that ends a move across the line changes form by itself, keeping its hit points, conditions and effects.\n\nRoad dice, rolled once when the party first enters this road (the three rolls are in the room scene): d20 1-8 nothing, 9-12 a sign (the DC 12 check is under Room-specific checks), 13-16 a patrol, 17-19 an ambush, 20 an enhanced encounter; then the d4 for how many and the d6 for what they are doing. A cleared road stays cleared and a surviving group keeps its squares, hit points and spent powers: never roll a new group over either.\n\nCountermeasures, kept from the players until discovered. Fire: Extinguish Wrath. The burning creature or an adjacent ally uses an action to put the burning out. No check. Water: Rekindle Compassion. An adjacent ally uses an action and a DC 12 Strength (Athletics) or Wisdom (Medicine) check to free an icebound creature."
+    },
+    {
+      "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.55556,
+      "y": 0.9375,
+      "shown": false,
+      "title": "Where the elves stand, and the ways off",
+      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Water form) and (29,13) (Water form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Fire form) when the party comes from the House of the Hearth, (23,12) and (25,13) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (14,21) behind the log pile (Fire form) and (21,21) behind the hay bale by the star footpath (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its west mouth (west edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+    },
+    {
+      "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.79167,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Echoes Along the Inner Star",
+      "note": "Kept for the DM. A place for Echoes Along the Inner Star (Winter Wonderland Village area events), at the crossing of the two star roads. It is one event for the whole campaign: the first time it is played on any star road uses it up, whatever the check gives; do not offer it again on another star road or on the village overview.\n\nTrigger: an early trip along an Inner Star road, ideally when the players first wonder at its geometry.\n\nRead aloud: A faint pulse runs under your feet. For a moment several distant landmarks answer with flashes of coloured light, then the road falls silent.\n\nPlay: optional 5-minute examination, DC 12 Intelligence (Arcana or Investigation). Success: the landmarks share one magical distribution network. Failure: the flashes are still seen, and Eldrivar can explain them in general terms without a check. Harmless: no save, damage or forced movement. It is not needed to find or use the star footpath. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.68056,
+      "y": 0.64583,
+      "shown": true,
+      "title": "The star footpath",
+      "note": "A narrow footpath set with small stars leaves the road here, beside a carved star stone. It leads toward the grounds around the Sanctum of the First Star, at the centre of the village."
     }
   ]
 }
