@@ -416,3 +416,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Archives of Eternal Winter - Navigation Map
 ![[Archives of Eternal Winter - Navigation Map.png|400]]
+
+### Grand Reception - Battle Map
+![[Grand Reception - Battle Map.png|400]]

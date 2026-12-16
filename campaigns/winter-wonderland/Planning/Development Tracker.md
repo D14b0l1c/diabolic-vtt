@@ -134,7 +134,7 @@ Owner-approved in the design review (2026-12-15): the ordered list of what remai
 
 Known state, 2026-12-15:
 
-- Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made.
+- Battle map art (overhead pictures only; Map Builder setup pending), design review (2026-12-15): Winter Wonderland Village travel overview made; Entrance Courtyard made; Archives navigation map made; Grand Reception made.
 - The app catalog lists map 00, the Sanctum of the First Star, with the opening room's files in the pack; every other Winter Wonderland map is still to make.
 - Campaign-wide consistency validation: 18 of the consistency checks pass, six text corrections are made and the one deferred check is closed ([[Campaign Consistency Validation]]).
 - Covers: the repository holds 30 cover files and 30 are accepted (design review 2026-12-15). The cover of the bestiary The Five Faces of Corruption is also made and accepted, tracked apart from the 30.
