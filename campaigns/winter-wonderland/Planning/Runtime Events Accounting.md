@@ -19,10 +19,10 @@ Each table below has one row per event: its area, its name, its source note, whe
 | Hall of Silent Bells | 16 | 16 | 9 | 26 | 3 | 15 |
 | House of the Hearth | 16 | 16 | 7 | 26 | 3 | 16 |
 | Grand Workshop | 16 | 16 | 9 | 33 | 4 | 16 |
-| Starlit Reindeer Barn | 16 | 0 | 0 | 0 | 0 | 0 |
+| Starlit Reindeer Barn | 16 | 16 | 7 | 27 | 3 | 16 |
 | Crown of Eternal Frost | 12 | 0 | 0 | 0 | 0 | 0 |
 | Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 90 | 43 | 132 | 14 | 83 |
+| Total | 128 | 106 | 50 | 159 | 17 | 99 |
 
 ## Sanctum of the First Star
 
@@ -156,8 +156,30 @@ Source note: [[Grand Workshop - Area Events]].
 | Grand Workshop | Restore the Foundation of Abundance | [[Grand Workshop - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
 | Grand Workshop | Abundance Belongs to Everyone | [[Grand Workshop - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
 
+## Starlit Reindeer Barn
+
+Source note: [[Starlit Reindeer Barn - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| Starlit Reindeer Barn | The Forgotten Starlit Grounds | [[Starlit Reindeer Barn - Area Events]] | Yes |  |
+| Starlit Reindeer Barn | The Bonds That Carried Christmas | [[Starlit Reindeer Barn - Area Events]] | Yes | Time spent is counted by the DM |
+| Starlit Reindeer Barn | The Frozen Living Current | [[Starlit Reindeer Barn - Area Events]] | Yes | Which areas the unstable leystone touches; designated hazards only. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Starlit Reindeer Barn | The Caretakers of Nivareth | [[Starlit Reindeer Barn - Area Events]] | Yes | That the party knows Clear the Ice. Time spent is counted by the DM |
+| Starlit Reindeer Barn | The Heart of Winter | [[Starlit Reindeer Barn - Area Events]] | Yes | One 30-minute research block per attempt, counted by the DM. Time spent is counted by the DM |
+| Starlit Reindeer Barn | Chronicles of the Sacred Heart | [[Starlit Reindeer Barn - Area Events]] | Yes | Manuscript access follows each hero's own knowledge record; the two portions of diamond dust. When it may fire, or fire again, is judged by the DM |
+| Starlit Reindeer Barn | No One Left Behind | [[Starlit Reindeer Barn - Area Events]] | Yes | A roleplayed act of care; whether it counts for a manuscript is the DM's ruling. Time spent is counted by the DM |
+| Starlit Reindeer Barn | Stand Beside Your Companions | [[Starlit Reindeer Barn - Area Events]] | Yes | That the party knows the Water counters. When it may fire, or fire again, is judged by the DM |
+| Starlit Reindeer Barn | Rescue the Starlit Reindeer | [[Starlit Reindeer Barn - Area Events]] | Yes | The three objectives' states and the one party-wide use of Starlit Companionship; the reindeer have no tokens. Time spent is counted by the DM |
+| Starlit Reindeer Barn | The Disturbed Spring | [[Starlit Reindeer Barn - Area Events]] | Yes | Poisoned Affection's pair of heroes and its Wisdom save, whose number scales with level; Mend the Bond needs no roll. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Starlit Reindeer Barn | The Frozen Watch | [[Starlit Reindeer Barn - Area Events]] | Yes | Which composition stands where (rooms are provisional); the icy area, the Bitter Winter Mark and the pursuit reaction. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. When it may fire, or fire again, is judged by the DM |
+| Starlit Reindeer Barn | Before the Living Waters | [[Starlit Reindeer Barn - Area Events]] | Yes | That the party knows the restoration method. When it may fire, or fire again, is judged by the DM |
+| Starlit Reindeer Barn | Crysalith, the Heartless | [[Starlit Reindeer Barn - Area Events]] | Yes | The four objectives' states, the two final operations, her hit point loss per objective, basins, frozen footprints, delayed damage, phases, signature uses and legendary actions. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| Starlit Reindeer Barn | The Heart of Love | [[Starlit Reindeer Barn - Area Events]] | Yes | The Heart's bearer, four charges and each hero's knowledge stage; the milestone |
+| Starlit Reindeer Barn | Restore the Waters of Compassion | [[Starlit Reindeer Barn - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| Starlit Reindeer Barn | No Creature Faces Winter Alone | [[Starlit Reindeer Barn - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment, reindeer and leystone kept separately. When it may fire, or fire again, is judged by the DM |
+
 ## Still to add
 
-- Starlit Reindeer Barn: 16 events, not in the runtime data yet
 - Crown of Eternal Frost: 12 events, not in the runtime data yet
 - Final Encounter and Recovery: 10 events, not in the runtime data yet

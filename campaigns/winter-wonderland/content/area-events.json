@@ -5696,6 +5696,1450 @@
         "Locations/Area Events Index.md",
         "Monsters/Earth Creature Scaling.md"
       ]
+    },
+    {
+      "id": "starlit-reindeer-barn",
+      "title": "Starlit Reindeer Barn",
+      "source": "Locations/Starlit Reindeer Barn/Starlit Reindeer Barn - Area Events.md",
+      "summary": "Area 07, the Water district (Love / Hatred), tied to ancient Nivareth: guardian Crysalith, the Heartless (originally the Heart of Winter), the Heart of Love, the Glacial Leystone; Chapters III–IV, restoration through VIII. Combat identity: restricted approach, reduced movement, frozen terrain, pursuit and companionship. The Barn stays Santa's reindeer sanctuary, care station and sleigh grounds, not a generic ice or underwater dungeon; its Water comes from Nivareth's healing springs and channels. Love here means protection, compassion, companionship and not abandoning those in need, never romance, unwanted emotional roleplay or permanent sacrifice. The reindeer rescue gives bounded help in the guardian fight without adding combatants or changing her stat block. Shared rules and register: Area Events Index. Zones are functional, not fixed rooms; maps should keep the stable and reindeer-care feel, moving from outdoor paddocks and care rooms to the sacred healing works. Creature profiles and counters (Water Creature Scaling) and Crysalith's stat block are unchanged.\nDistricts stay open in any order, and none needs another finished first. Finishing the Barn doesn't mean all five relics are found: if the Heart is the fifth, the party may go on to Resonance Beneath the Star; otherwise it continues its chosen route. Optional research, regular fights and the leystone never gate progression.",
+      "places": {
+        "columns": [
+          "Functional zone",
+          "Events"
+        ],
+        "rows": [
+          [
+            "Stable entrance and winter paddocks",
+            "The Forgotten Starlit Grounds"
+          ],
+          [
+            "Sleigh preparation and caretaker memorial",
+            "The Bonds That Carried Christmas"
+          ],
+          [
+            "Restorative springs and channels",
+            "The Frozen Living Current, The Disturbed Spring"
+          ],
+          [
+            "Caretaker maintenance station",
+            "The Caretakers of Nivareth, Stand Beside Your Companions"
+          ],
+          [
+            "Sacred restorative memorial",
+            "The Heart of Winter"
+          ],
+          [
+            "Caretaker archive and component supplies",
+            "Chronicles of the Sacred Heart"
+          ],
+          [
+            "Shelter for travelers and animals",
+            "No One Left Behind"
+          ],
+          [
+            "Caretaker routes and stable corridors",
+            "Stand Beside Your Companions, The Frozen Watch"
+          ],
+          [
+            "Endangered reindeer care facilities",
+            "Rescue the Starlit Reindeer"
+          ],
+          [
+            "Frozen basins, paddocks and guarded reservoirs",
+            "The Frozen Watch"
+          ],
+          [
+            "Sanctuary threshold",
+            "Before the Living Waters"
+          ],
+          [
+            "Sanctum of the Living Waters",
+            "Crysalith, the Heartless, The Heart of Love"
+          ],
+          [
+            "Glacial Leystone control assembly",
+            "Restore the Waters of Compassion"
+          ],
+          [
+            "District-wide",
+            "No Creature Faces Winter Alone"
+          ]
+        ]
+      },
+      "events": [
+        {
+          "id": "the-forgotten-starlit-grounds",
+          "title": "The Forgotten Starlit Grounds",
+          "context": "Arrival · Stable entrance and paddocks · Chapters III–VIII · Once",
+          "type": "Arrival",
+          "where": "Stable entrance and paddocks",
+          "chapters": "III–VIII",
+          "frequency": "Once",
+          "trigger": "The heroes first approach the Barn.",
+          "readAloud": "Snow covers the open paddocks around an enormous timber stable. Empty sleigh harnesses hang under frozen lanterns, and enchanted drinking basins sit locked in ice. From inside comes the faint sound of frightened reindeer.",
+          "play": "Introduce the entrance, shelters, winter grounds, sleigh preparation and healing works; no check to see the care systems are failing. Its purpose was protecting reindeer, preparing journeys and caring for the vulnerable.",
+          "record": "The Water district is introduced.",
+          "limits": "No automatic cold damage, exhaustion, slippery checks or combat.",
+          "pictures": [
+            "Artwork/Scenes/Starlit Reindeer Barn.png"
+          ]
+        },
+        {
+          "id": "the-bonds-that-carried-christmas",
+          "title": "The Bonds That Carried Christmas",
+          "context": "Historical investigation · Caretaker memorial and sleigh preparation · Once · Optional",
+          "type": "Historical investigation",
+          "where": "Caretaker memorial and sleigh preparation",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes examine harnesses, caretaker records, illustrations or sleigh gear.",
+          "readAloud": "An engraved panel shows Nicholas beside his reindeer under a sky full of stars. The words say their journeys were made possible not by obedience but by trust between those who traveled together.",
+          "play": "Basics are free. Optional 5 minutes: DC 10 Intelligence (History) gives the old travel preparations; DC 12 Wisdom (Animal Handling or Insight) shows the focus on care and protective companionship.",
+          "checks": [
+            {
+              "label": "Outer Barn: The Bonds That Carried Christmas (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes with the harnesses, caretaker records, illustrations or sleigh gear",
+              "success": "The old travel preparations",
+              "failure": "The basics are free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Outer Barn: The Bonds That Carried Christmas (care)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Animal Handling",
+                "Insight"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes",
+              "success": "The focus on care and protective companionship",
+              "failure": "The basics are free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            }
+          ],
+          "record": "The Barn's original purpose is discovered.",
+          "limits": "No reindeer companion, mount, travel spell, mastery or hint of Santa's corruption.",
+          "byHand": [
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-frozen-living-current",
+          "title": "The Frozen Living Current",
+          "context": "Environmental investigation · Restorative springs and channels · Conditional",
+          "type": "Environmental investigation",
+          "where": "Restorative springs and channels",
+          "frequency": "Conditional",
+          "trigger": "Heroes investigate an area touched by the unstable Glacial Leystone.",
+          "readAloud": "Dark cracks spread under the surface of a frozen basin. Pale blue light runs along the old channels before vanishing into blackened ice. The waters that once kept the stable alive barely reach the creatures in its care.",
+          "play": "5 minutes and DC 12 Intelligence (Arcana or Investigation) or Wisdom (Medicine) identifies the broken healing circulation; failure still shows the blockage.",
+          "checks": [
+            {
+              "label": "Outer Barn: The Frozen Living Current",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "5 minutes in an area touched by the unstable Glacial Leystone",
+              "success": "The broken healing circulation is identified",
+              "failure": "The blockage is still seen",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Outer Barn: The Frozen Living Current (Medicine)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes, for a hero who relies on Medicine",
+              "success": "The broken healing circulation is identified",
+              "failure": "The blockage is still seen",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            }
+          ],
+          "record": "The restorative-water disturbance is discovered.",
+          "limits": "No automatic healing reduction, cold damage or exhaustion; ordinary ice is difficult terrain only where designated.",
+          "byHand": [
+            "Which areas the unstable leystone touches; designated hazards only",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "the-caretakers-of-nivareth",
+          "title": "The Caretakers of Nivareth",
+          "context": "Exploration and counters · Caretaker station · Once · Optional",
+          "type": "Exploration and counters",
+          "where": "Caretaker station",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes study caretaker inscriptions and healing-water diagrams.",
+          "readAloud": "Under the frost an old inscription survives: \"No creature entrusted to our care shall face the winter alone.\" Diagrams beside it show how to clear frozen channels and restore broken protective enchantments.",
+          "play": "5 minutes; DC 10 Intelligence (Investigation) or DC 12 Wisdom (Medicine) gives the old maintenance methods; on a failure, 5 more minutes following the diagrams guarantees them.",
+          "checks": [
+            {
+              "label": "Outer Barn: The Caretakers of Nivareth (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes with the caretaker inscriptions and healing-water diagrams",
+              "success": "The old maintenance methods: the principle of Clear the Ice",
+              "failure": "5 more minutes following the diagrams guarantees them",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Outer Barn: The Caretakers of Nivareth (Medicine)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes, for a hero who relies on Medicine",
+              "success": "The old maintenance methods: the principle of Clear the Ice",
+              "failure": "5 more minutes following the diagrams guarantees them",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            }
+          ],
+          "reward": "The principle of Clear the Ice; Frostbound Nymphs and Ice Revenants resist cold, Frozen Heart Elementals are immune.",
+          "record": "The caretaker's instructions are discovered.",
+          "limits": "No Fire relic, magical heat, healing spell or tool needed for the physical counters; no fire vulnerability implied.",
+          "byHand": [
+            "That the party knows Clear the Ice",
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-heart-of-winter",
+          "title": "The Heart of Winter",
+          "context": "Guardian history · Sacred memorial · Once · Optional",
+          "type": "Guardian history",
+          "where": "Sacred memorial",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes research Crysalith.",
+          "readAloud": "An ancient relief shows a celestial guardian beside shining waters, injured travelers and weary creatures gathered under her protection. Her original title is carved in the stone: the Heart of Winter.",
+          "play": "The normal 30-minute research block. Gives her protective duty, her tie to Nivareth, and how corruption made companionship look like weakness; better results may give counters.",
+          "checks": [
+            {
+              "label": "She is the Heart of Winter",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "A hero studies the sanctuary, the covenant or the guardian",
+              "success": "She is the Heart of Winter",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Her celestial protective duties",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "A hero studies the sanctuary's symbols",
+              "success": "Her celestial protective duties",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "The old restorative basins",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine"
+              ],
+              "dc": 12,
+              "trigger": "A hero examines a basin",
+              "success": "The old restorative basins",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Her corrupted fellowship enchantments",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "A hero studies the crimson cracks in the ice",
+              "success": "Her corrupted fellowship enchantments",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Interrupting an eruption at a basin",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero examines a basin's control post",
+              "success": "Interrupting an eruption at a basin",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Isolation as distorted protection",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 15,
+              "trigger": "A hero listens to what she says",
+              "success": "Isolation as distorted protection",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Restorative currents versus destructive cold",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "A hero studies the channels in the floor",
+              "success": "Restorative currents versus destructive cold",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "14 Starlit Reindeer Barn"
+            }
+          ],
+          "limits": "No hidden statistics or future story; no character must share personal experiences of loss, love or betrayal.",
+          "byHand": [
+            "One 30-minute research block per attempt, counted by the DM",
+            "Time spent is counted by the DM"
+          ],
+          "notes": [
+            "Monsters/Crysalith, the Heartless.md"
+          ]
+        },
+        {
+          "id": "chronicles-of-the-sacred-heart",
+          "title": "Chronicles of the Sacred Heart",
+          "context": "Research · Caretaker archive · Conditional, repeatable",
+          "type": "Research",
+          "where": "Caretaker archive",
+          "frequency": "Conditional, repeatable",
+          "trigger": "Heroes study healing writings, caretaker records or circulation diagrams.",
+          "readAloud": "Old manuscripts describe waters filled with protective magic and the traditions of those who tended injured travelers. They teach that recovery depends not only on magic but on others being willing to stay beside those in need.",
+          "play": "Guaranteed access to The Chronicles of the Sacred Heart (the Heart and protective companionship) through an accessible original or authenticated copy; related sources are Creatures of the Frozen Depths (Water creatures and counters) and The Laws of Elemental Harmony (healing circulation and elemental principles). The supply station holds the approved finite stock of two 100 gp portions of diamond dust. Reading, study, practice and mastery keep their procedures.",
+          "limits": "No automatic mastery, unlimited healing supplies or respawning costly components; Greater Restoration is never needed to finish the district; no Library discovery or disturbance rolls.",
+          "byHand": [
+            "Manuscript access follows each hero's own knowledge record; the two portions of diamond dust",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Library/Relic manuscripts/The Chronicles of the Sacred Heart.md",
+            "Library/Bestiaries/Creatures of the Frozen Depths.md",
+            "Library/Arcane magic/The Laws of Elemental Harmony.md"
+          ]
+        },
+        {
+          "id": "no-one-left-behind",
+          "title": "No One Left Behind",
+          "context": "Virtue demonstration · Shelter and care stations · Once · Optional",
+          "type": "Virtue demonstration",
+          "where": "Shelter and care stations",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes find a damaged shelter, abandoned blankets or preparations for vulnerable reindeer and travelers.",
+          "readAloud": "Several resting places were never finished. Blankets lie scattered beside a frozen trough, and fallen gear blocks the way into a sheltered stall.",
+          "play": "5 minutes clearing the ordinary blockage, preparing shelter and sorting caretaker supplies, no check; or an equivalent supervised act of protection or care under the manuscript rules.",
+          "record": "The care shelter is prepared and any qualifying demonstrations.",
+          "limits": "No need to take damage, give up gear, spend healing or form any relationship; the shelter isn't automatically safe to rest in. Separate from the Rescue the Starlit Reindeer rescue.",
+          "byHand": [
+            "A roleplayed act of care; whether it counts for a manuscript is the DM's ruling",
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "stand-beside-your-companions",
+          "title": "Stand Beside Your Companions",
+          "context": "Environmental preparation · Caretaker routes and corridors · Repeatable",
+          "type": "Environmental preparation",
+          "where": "Caretaker routes and corridors",
+          "frequency": "Repeatable",
+          "trigger": "Heroes study the protective inscriptions, warming controls or safe routes.",
+          "readAloud": "Caretaker pictures along the walls show companions crossing frozen passages together, helping the injured and clearing paths to isolated shelters.",
+          "play": "The Water counters, no check: Poisoned Affection (Mend the Bond), Crystalline Heart Pulse (Avoid the Gathering Cold), Frozen Basin (Clear the Ice), Bitter Winter Mark (Demonstrate Solidarity), Grudgebound Pursuit (positioning, solidarity and ordinary movement counters). Explain that emotional restrictions, speed loss, difficult terrain and pursuit are separate effects.",
+          "limits": "Knowing a counter doesn't trigger it; clearing ice doesn't restore speed and reassurance doesn't clear terrain.",
+          "byHand": [
+            "That the party knows the Water counters",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "rescue-the-starlit-reindeer",
+          "title": "Rescue the Starlit Reindeer",
+          "context": "Main environmental objective · Reindeer shelter and basin · Once · Required",
+          "type": "Main environmental objective",
+          "where": "Reindeer shelter and basin",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Heroes find endangered reindeer trapped in the failing care rooms on the sanctuary approach.",
+          "readAloud": "Frightened reindeer huddle in a half-blocked shelter. Their basin has frozen solid, and the protective inscriptions around their resting place flicker crimson. A caretaker panel nearby shows how the old protections can be restored.",
+          "play": "Three objectives, any order, 5 minutes each out of combat: Clear the Shelter (remove fallen gear and open a safe path; DC 12 Strength (Athletics) or Intelligence (Investigation)); Restore the Basin (reopen the local healing channel; DC 12 Intelligence (Arcana) or Wisdom (Medicine)); Reassure the Reindeer (calm them and guide them into shelter; DC 12 Wisdom (Animal Handling or Insight)). A failed check is fixed by 5 more minutes following the instructions, or a hero may take a deliberate 10-minute check-free approach for any objective: 15 minutes if all succeed, up to 30 by the guaranteed routes. Failures never hurt a reindeer, cost resources or fail the rescue.",
+          "more": [
+            {
+              "label": "Starlit Companionship (guardian help)",
+              "text": "Finishing all three restores a little of the sanctuary's old protection: one party-wide use in the Crysalith encounter only (no reset on retreat); any conscious hero uses a bonus action to give self or a visible willing ally within 30 feet advantage on its next saving throw against one of her signature powers, until the end of that target's next turn or until used; no concentration or scaling. It comes from the restored enchantment, not a reindeer in combat."
+            }
+          ],
+          "checks": [
+            {
+              "label": "Rescue the Starlit Reindeer: Clear the Shelter (Athletics)",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "Before the doors: 5 minutes removing the fallen gear and opening a safe path. A deliberate 10 minutes needs no check",
+              "success": "The shelter is cleared",
+              "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Rescue the Starlit Reindeer: Clear the Shelter (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes, for a hero who relies on Investigation",
+              "success": "The shelter is cleared",
+              "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Rescue the Starlit Reindeer: Restore the Basin (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "Before the doors: 5 minutes reopening the local healing channel. A deliberate 10 minutes needs no check",
+              "success": "The basin is restored",
+              "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Rescue the Starlit Reindeer: Restore the Basin (Medicine)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes, for a hero who relies on Medicine",
+              "success": "The basin is restored",
+              "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Rescue the Starlit Reindeer: Reassure the Reindeer",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Animal Handling",
+                "Insight"
+              ],
+              "dc": 12,
+              "trigger": "Before the doors: 5 minutes calming the reindeer and guiding them into shelter. A deliberate 10 minutes needs no check",
+              "success": "The reindeer are reassured",
+              "failure": "5 more minutes following the caretaker panel completes it. No reindeer is hurt, nothing is spent and the rescue cannot fail",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            }
+          ],
+          "record": "The Barn's shelter is cleared, the basin is restored, the reindeer are reassured, the reindeer are rescued, Starlit Companionship is used.",
+          "limits": "No reindeer turns, mounts, attacks or party members; no healing, temporary hit points, relic recharge or cut to her starting hit points; doesn't stack with other advantage; activating spends it even if no save comes; no Lantern, healing magic, food or Animal Handling proficiency needed; separate from her five objectives and the Glacial Leystone; always completable by the guaranteed procedures. the three tasks, checks, timing and Starlit Companionship are new and not yet playtested.",
+          "byHand": [
+            "The three objectives' states and the one party-wide use of Starlit Companionship; the reindeer have no tokens",
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-disturbed-spring",
+          "title": "The Disturbed Spring",
+          "context": "Introductory encounter · Restorative spring · Once · Optional",
+          "type": "Introductory encounter",
+          "where": "Restorative spring",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes approach a disturbed spring and its Frostbound Nymph turns hostile.",
+          "readAloud": "A pale figure rises from the cracked ice around the spring. Crimson threads of corrupted magic gather between her fingers as she turns toward the companions coming together.",
+          "play": "Frostbound Nymph: one for 3–4 heroes, two for 5. Poisoned Affection, once per encounter: an action naming two conscious allied creatures she can see within 30 feet, one affected and one paired companion. The affected creature makes a Wisdom save; on a failure it can't willingly move closer to its companion until the end of its next turn. Moving away or holding distance, the companion approaching, forced movement toward the companion, healing, attacks and other actions are all allowed; voluntary teleporting closer is not; no damage. Charm immunity prevents it, and fitting charm-ending effects remove it. Mend the Bond: the paired companion's action within 30 feet, perceivable reassurance, no check, speech, spell or resource; it ends at once.",
+          "encounters": [
+            {
+              "name": "The Disturbed Spring",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Frostbound Nymph",
+              "note": "Monsters/Frostbound Nymph.md"
+            }
+          ],
+          "limits": "One effect per affected creature; no reciprocal limits, forced attacks, forced movement away or real loyalty changes; it also ends on expiry or the source's defeat or incapacitation.",
+          "byHand": [
+            "Poisoned Affection's pair of heroes and its Wisdom save, whose number scales with level; Mend the Bond needs no roll",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Frostbound Nymph.md"
+          ]
+        },
+        {
+          "id": "the-frozen-watch",
+          "title": "The Frozen Watch",
+          "context": "Regular encounters · Basins, paddocks and caretaker routes · Conditional · Optional",
+          "type": "Regular encounters",
+          "where": "Basins, paddocks and caretaker routes",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes approach an occupied basin, frozen reservoir or guarded route.",
+          "readAloud": "Crystals rise out of the frozen channels as an elemental shape gathers cold around its cracked heart. Beyond it an armored figure watches the passage, its old protective oath twisted into a relentless hunt for anyone it calls a betrayer.",
+          "play": "Pick a composition for the eventual room. N = Frostbound Nymph, E = Frozen Heart Elemental, R = Ice Revenant. Nine candidates, not nine required fights:\nScaling (L = highest hero level, locked at initiative): Nymph 9 + 4L hit points, AC 11 + ⌊L/5⌋, cold; Elemental 14 + 5L, AC 12 + ⌊L/5⌋, cold; Revenant 12 + 5L, AC 13 + ⌊L/5⌋, magical slashing. Attack +PB + 2 + ⌊L/8⌋; signature DC 10 + PB + ⌊L/8⌋; basic damage 1d6+1 (one attack) / 1d8+2 (two) / 2d6+3 (two) / 2d8+4 (two) at levels 1–4 / 5–10 / 11–16 / 17–20. Signatures are never part of Multiattack.",
+          "tables": [
+            {
+              "with": "play",
+              "columns": [
+                "Encounter",
+                "3 heroes",
+                "4 heroes",
+                "5 heroes"
+              ],
+              "rows": [
+                [
+                  "The Frozen Basin",
+                  "1 E",
+                  "1 E",
+                  "2 E"
+                ],
+                [
+                  "The Forgotten Protector",
+                  "1 R",
+                  "1 R",
+                  "2 R"
+                ],
+                [
+                  "The Fractured Fellowship",
+                  "2 N",
+                  "2 N",
+                  "3 N"
+                ],
+                [
+                  "The Waters of Distrust",
+                  "1 N, 1 E",
+                  "1 N, 1 E",
+                  "2 N, 1 E"
+                ],
+                [
+                  "The Broken Promise",
+                  "1 N, 1 R",
+                  "1 N, 1 R",
+                  "2 N, 1 R"
+                ],
+                [
+                  "The Silent Reservoir",
+                  "1 E, 1 R",
+                  "2 E",
+                  "2 E, 1 N"
+                ],
+                [
+                  "The Unforgiven",
+                  "2 R",
+                  "2 R",
+                  "2 R, 1 N"
+                ],
+                [
+                  "The Frozen Watch",
+                  "1 E, 1 R",
+                  "1 E, 1 R",
+                  "2 R, 1 E"
+                ],
+                [
+                  "Combined (High threat)",
+                  "1 N, 1 E, 1 R",
+                  "1 N, 1 E, 1 R",
+                  "2 N, 1 E, 1 R"
+                ]
+              ]
+            }
+          ],
+          "more": [
+            {
+              "label": "Elemental",
+              "text": "Crystalline Heart Pulse (level 1, once per encounter, action): every other creature within 10 feet makes a Constitution save, 1d6 / 2d6 / 3d6 / 4d6 cold and −10 feet to all speeds until the end of its next turn on a failure, half and no slowing on a success; cold immunity stops the damage, not the slowing; identical slowing doesn't stack or refresh. Frozen Basin (level 3, once per encounter, action): one visible 10 × 10-foot area of four connected squares within 30 feet becomes icy difficult terrain until the end of its next turn; no damage, save, prone, restraint or concentration. Counters: Avoid the Gathering Cold (stay out of the radius); Clear the Ice (action within 5 feet of or inside the Basin, no check, removes all of it; it doesn't undo pulse slowing); movement protection, positioning and defeating it also work."
+            },
+            {
+              "label": "Revenant",
+              "text": "Vow of Bitter Winter (level 1, once per encounter, action, one 5-foot melee attack): 1d6+1 slashing and 1d4 cold / 1d8+2 and 1d6 / 2d6+3 and 2d6 / 2d8+4 and 2d8; a hit sets the Bitter Winter Mark, which follows the target until the end of the Revenant's next turn and imposes nothing itself. Grudgebound Pursuit (level 3): when a perceptible marked creature willingly moves farther away, it may use its reaction to move up to 10 feet toward it after that step, once per mark, within its speed and legal movement; no attack; forced movement and teleportation don't trigger it; its movement provokes opportunity attacks; Disengage doesn't stop it. Demonstrate Solidarity: a different ally's action within 5 feet of the marked target, no check, ends the mark and any unused pursuit."
+            },
+            {
+              "label": "Combined safeguards",
+              "text": "Poisoned Affection limits direction, the Pulse limits speed, the Basin raises cost, the Mark allows pursuit; none removes a hero's action. All three have Frostwalk (ignore icy difficult terrain, nothing else). At levels 1–4 don't stack every movement and relationship effect on one vulnerable hero when others are available."
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Frozen Basin",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Forgotten Protector",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Fractured Fellowship",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 2
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 3
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Waters of Distrust",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Broken Promise",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Silent Reservoir",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Unforgiven",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 2
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Frozen Watch",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Combined (High threat)",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Frostbound Nymph",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Frozen Heart Elemental",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Ice Revenant",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Frozen Heart Elemental",
+              "note": "Monsters/Frozen Heart Elemental.md"
+            },
+            {
+              "name": "Ice Revenant",
+              "note": "Monsters/Ice Revenant.md"
+            },
+            {
+              "name": "Frostbound Nymph",
+              "note": "Monsters/Frostbound Nymph.md"
+            }
+          ],
+          "limits": "No forced attacks on allies, lasting relationship changes, overlapping identical slowing, multiplied terrain costs or Fire district prerequisite; the combined fight is High threat and optional. Placements stay provisional until the map.",
+          "byHand": [
+            "Which composition stands where (rooms are provisional); the icy area, the Bitter Winter Mark and the pursuit reaction",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Monsters/Frozen Heart Elemental.md",
+            "Monsters/Ice Revenant.md"
+          ]
+        },
+        {
+          "id": "before-the-living-waters",
+          "title": "Before the Living Waters",
+          "context": "Guardian preparation · Sanctuary threshold · Once, preparation repeatable",
+          "type": "Guardian preparation",
+          "where": "Sanctuary threshold",
+          "frequency": "Once, preparation repeatable",
+          "trigger": "Heroes finish the rescue and study Crysalith's sanctuary before engaging.",
+          "readAloud": "Past the stable's protective chambers lies an ancient sanctuary of shining basins and frozen channels. Crimson cracks spread through the water around a central platform. The caretakers' covenant is still carved beside the entrance.",
+          "play": "Reveal the four subsystems, two final controls, the connected basins and the channel footprints, using her established inscription; the first four in any order, the Confluence of Living Bonds only after all four.",
+          "record": "The Water restoration method is discovered.",
+          "limits": "Looking restores nothing; no manuscript, healing spell, magical warmth, Fire relic, tool proficiency or declaration of love needed; the rescued reindeer stay outside the fight.",
+          "tabletop": "Subsystem and basin controls, instruction panel, channel links, retreat route.",
+          "byHand": [
+            "That the party knows the restoration method",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "crysalith-the-heartless",
+          "title": "Crysalith, the Heartless",
+          "context": "Guardian encounter · Sanctum of the Living Waters · Once · Required",
+          "type": "Guardian encounter",
+          "where": "Sanctum of the Living Waters",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Heroes engage Crysalith or meet her initiative conditions.",
+          "readAloud": "A towering celestial figure stands among the frozen healing waters. Pale crystal light surrounds her scepter, and crimson cracks spread across her heart and ceremonial armor. She watches the companions approach together, the guardian who once protected their bonds now set on proving none can last.",
+          "play": "Use Crysalith, the Heartless; no regular Water creatures or reindeer by default.",
+          "tables": [
+            {
+              "with": "Restoration of the Covenant of Living Waters",
+              "columns": [
+                "Objective",
+                "Check",
+                "Effect"
+              ],
+              "rows": [
+                [
+                  "I Restorative Wellspring",
+                  "Intelligence (Arcana) or Wisdom (Medicine)",
+                  "Cold immunity becomes resistance; Heartfrost Scepter loses its cold damage; disables Winter's Tear; cancels and disables Shattered Heart Confluence"
+                ],
+                [
+                  "II Circulation Channels",
+                  "Intelligence (Investigation) or Wisdom (Survival)",
+                  "AC −1; ends pending and active Frozen Paths and their slowing; disables Frozen Paths and Flowing Passage"
+                ],
+                [
+                  "III Sanctuary of Care",
+                  "Wisdom (Medicine or Insight)",
+                  "Removes psychic resistance; ends and disables Burden of Solitude; disables Crystalline Shelter"
+                ],
+                [
+                  "IV Covenant of Fellowship",
+                  "Intelligence (History) or Charisma (Persuasion)",
+                  "Removes charm immunity and remaining Legendary Resistance; ends and disables Sever the Fellowship; cancels and disables Covenant of Abandonment"
+                ],
+                [
+                  "V Confluence of Living Bonds",
+                  "Two actions, no check",
+                  "Cancels Heart of Endless Winter; ends her hostile Water effects, ice and legendary actions; resolves Crysalith"
+                ]
+              ]
+            },
+            {
+              "with": "Restoration of the Covenant of Living Waters",
+              "columns": [
+                "Level",
+                "Signature (once per encounter)",
+                "Counter"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Sever the Fellowship: two allies each make a Wisdom save; a failure stops that one benefiting from the other's healing or Help until the end of its own next turn",
+                  "Renew the Fellowship (the affected hero's action, or an ally's action within 5 feet of either, no check; ends both directions)"
+                ],
+                [
+                  "3",
+                  "Shattered Heart Confluence: delayed 15-foot-radius cold eruption",
+                  "Release the Confluence (action within 5 feet of any connected basin control, no check, cancels it all); spread out"
+                ],
+                [
+                  "5",
+                  "Frozen Paths: delayed icy terrain, cold damage and slowing",
+                  "Reopen the Channel (action within 5 feet of that footprint's channel control, no check); keep other routes"
+                ],
+                [
+                  "7",
+                  "Burden of Solitude: psychic damage and reaction denial on an isolated hero",
+                  "Stand Together (an ally moves within 5 feet and takes an action, no check); stay within 10 feet of a conscious ally"
+                ],
+                [
+                  "9",
+                  "Covenant of Abandonment: delayed psychic damage",
+                  "Stay Beside Them (a conscious ally adjacent when it resolves, no action) or Keep the Promise (a companion's action within 5 feet, no check)"
+                ],
+                [
+                  "11",
+                  "Heart of Endless Winter: large delayed cold eruption, concentration",
+                  "Leave the area, break concentration, incapacitate, defeat or restore"
+                ]
+              ]
+            }
+          ],
+          "more": [
+            {
+              "label": "Restoration of the Covenant of Living Waters",
+              "text": "Objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing and give her nothing):\nConfluence, after I–IV: Restore the Living Current (action within 5 feet of the central confluence control) and Affirm the Protective Bond (action within 5 feet of the caretaker control), either order, no check, one hero or shared, the first stays recorded. Affirming needs only a plain statement of protective intent, a small act of care or using the covenant as instructed, never a relationship, romantic declaration, personal disclosure, damage or unwanted oath. Each objective costs her one tenth of her starting maximum hit points (rounded up) as direct loss, ignoring temporary hit points, resistance, immunity and Legendary Resistance; her maximum is unchanged. Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart gives advantage on a hero's first restoration check, once per encounter; it is earned knowledge, not Help, so Sever the Fellowship can't block it. If Rescue the Starlit Reindeer is done, the party has its one Starlit Companionship; revisiting the reindeer gives no more.\nDelayed damage (save halves): Shattered Heart Confluence, Constitution, 2d6 / 3d6 / 4d6 / 5d6 cold at levels 3–4 / 5–10 / 11–16 / 17–20; Frozen Paths, Constitution, 2d6 / 3d6 / 4d6 cold at 5–10 / 11–16 / 17–20; Covenant of Abandonment, Wisdom, 3d6 / 4d6 / 5d6 psychic at 9–10 / 11–16 / 17–20; Heart of Endless Winter, Constitution, 4d6 / 5d6 / 6d6 cold at 11–12 / 13–16 / 17–20, minus 1d6 per completed objective just before it resolves (minimum zero dice). Sever the Fellowship never stops healing from another companion, self-healing, stabilizing or carrying a companion, temporary hit points, damage prevention, ordinary protection or Renew the Fellowship; tell the player before they commit a resource it would block. Her powers pull positioning in different directions on purpose: pairs and small groups should work, and the party is never forced to bunch up in one dangerous spot."
+            },
+            {
+              "label": "Arena (map inputs, from her specification)",
+              "text": "A healing complex tied to the barn's caretakers and reindeer, fully playable on foot with no swimming, flying or magical heat. About 26 × 24 squares, 5-foot squares, about 35-foot ceiling, south entrance 20 feet wide, central confluence platform, the Heart's protected north alcove, four subsystem controls and two final operations, four connected basin controls, at least three 20 × 10-foot (eight-square) Frozen Paths footprints each with one reachable channel control, main lanes 15–20 feet wide, two standing squares per control where possible, at least one instruction panel, deep water optional only, no default support enemies, a retreat that can't be sealed. At least one basin control reachable without entering a pending Confluence; every footprint has a practical way around; enough open floor for pairs or small groups; essential controls reachable from the ground; shallow water, permanent ice and difficult terrain marked explicitly, not read from the art; the rescued reindeer kept in a separate safe area, never inside her damaging areas."
+            }
+          ],
+          "checks": [
+            {
+              "label": "Restore the Restorative Wellspring (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Restorative Wellspring uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+              "success": "The Restorative Wellspring is restored: her cold immunity becomes resistance, Heartfrost Scepter loses its cold damage, Winter's Tear is disabled and Shattered Heart Confluence is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Restore the Restorative Wellspring (Medicine)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Medicine",
+              "success": "The Restorative Wellspring is restored: her cold immunity becomes resistance, Heartfrost Scepter loses its cold damage, Winter's Tear is disabled and Shattered Heart Confluence is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Restore the Circulation Channels (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Circulation Channels console uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+              "success": "The Circulation Channels are restored: her AC drops by 1, pending and active Frozen Paths and their slowing end, and Frozen Paths and Flowing Passage are disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Restore the Circulation Channels (Survival)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Survival"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Survival",
+              "success": "The Circulation Channels are restored: her AC drops by 1, pending and active Frozen Paths and their slowing end, and Frozen Paths and Flowing Passage are disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Restore the Sanctuary of Care",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine",
+                "Insight"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the care station uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+              "success": "The Sanctuary of Care is restored: her psychic resistance is removed, Burden of Solitude ends and is disabled and Crystalline Shelter is disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Restore the Covenant of Fellowship (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Covenant of Fellowship uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Creatures of the Frozen Depths or The Chronicles of the Sacred Heart",
+              "success": "The Covenant of Fellowship is restored: she loses charm immunity and remaining Legendary Resistance, Sever the Fellowship ends and is disabled and Covenant of Abandonment is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Restore the Covenant of Fellowship (Persuasion)",
+              "kind": "check",
+              "ability": "cha",
+              "skills": [
+                "Persuasion"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Persuasion",
+              "success": "The Covenant of Fellowship is restored: she loses charm immunity and remaining Legendary Resistance, Sever the Fellowship ends and is disabled and Covenant of Abandonment is cancelled and disabled, and Crysalith loses one tenth of her starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, nothing gained by her and no lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "Crysalith, the Heartless",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Crysalith, the Heartless",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Crysalith, the Heartless",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Crysalith, the Heartless",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Crysalith, the Heartless",
+              "note": "Monsters/Crysalith, the Heartless.md"
+            }
+          ],
+          "reward": "Combat, restoration or combined victory; any valid victory lets the Heart be recovered.",
+          "record": "Scale, starting and current hit points, signatures, legendary resources, paired limits, basins, frozen footprints, timed marks, objectives, final operations, outcome.",
+          "limits": "No reset on retreat or rest; no lasting loss of healing, forced attacks on allies, destroyed controls, reindeer used as resources or forced emotional roleplay; she can't use the Heart.",
+          "byHand": [
+            "The four objectives' states, the two final operations, her hit point loss per objective, basins, frozen footprints, delayed damage, phases, signature uses and legendary actions",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Crysalith, the Heartless.md",
+            "Library/Bestiaries/Creatures of the Frozen Depths.md",
+            "Library/Relic manuscripts/The Chronicles of the Sacred Heart.md"
+          ]
+        },
+        {
+          "id": "the-heart-of-love",
+          "title": "The Heart of Love",
+          "context": "Relic recovery · Protected north alcove · Once · Required",
+          "type": "Relic recovery",
+          "where": "Protected north alcove",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Crysalith is resolved by any valid victory.",
+          "readAloud": "The enchantment over the north alcove fades. Inside rests a crystal heart formed of shining healing water. Its gentle light spreads across the sanctuary, free at last of the crimson cracks that bound its guardian.",
+          "play": "Any hero takes it with an ordinary object interaction: four charges, Discovered. Progression and activation follow the Heart of Love note (I Discovered, nothing; II Identified, Healing Waters, 1 charge; III Understood, Purifying Embrace, 1 charge; IV Mastered, Promise of the Sacred Heart, 3 charges, once per long rest).",
+          "record": "Relic recovery, bearer/custody, four charges, and individual knowledge stages. Update the shared relic ledger and award only the eligible unique milestone at a calm pause (Campaign Chapters).",
+          "limits": "No immediate mastery or healing at Discovered; Healing Waters can't heal a creature at 0 hit points; Promise can't protect its bearer, revive the dead or undo failed death saves; the relic note governs the rest.",
+          "byHand": [
+            "The Heart's bearer, four charges and each hero's knowledge stage; the milestone"
+          ],
+          "notes": [
+            "Relics/Heart of Love.md",
+            "Storyline/Campaign Chapters.md"
+          ]
+        },
+        {
+          "id": "restore-the-waters-of-compassion",
+          "title": "Restore the Waters of Compassion",
+          "context": "Foundation restoration · Glacial Leystone · Conditional · Optional",
+          "type": "Foundation restoration",
+          "where": "Glacial Leystone",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes find the Glacial Leystone's control assembly beneath the Barn.",
+          "readAloud": "An ancient elemental foundation lies under a web of frozen healing channels. Darkened ice blocks its flow, but clear water still shows in the old return mechanisms.",
+          "play": "Leyline Restoration, the Glacial Leystone: diagnose in 10 minutes with no check; after Crysalith is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Wisdom (Medicine) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.",
+          "checks": [
+            {
+              "label": "Glacial Leystone: Restore the Waters of Compassion",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "After Crysalith is resolved: a 10-minute attempt at the control assembly beneath the Barn",
+              "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Glacial Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            },
+            {
+              "label": "Glacial Leystone: Restore the Waters of Compassion (Medicine)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Medicine"
+              ],
+              "dc": 12,
+              "trigger": "The same attempt, for a hero who relies on Medicine",
+              "success": "The flow is turned; the guaranteed 10-minute correction then stabilizes the Glacial Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "14 Starlit Reindeer Barn"
+            }
+          ],
+          "reward": "A Stabilized Glacial Leystone, its designated freezing and corrupted-water hazards gone, golden markers, the Blessing of Love (action, one other visible willing living creature within 30 feet with at least 1 hit point regains 1d6 / 2d6 / 3d6 / 4d6 + PB at levels 1–4 / 5–10 / 11–16 / 17–20; one shared use per qualifying long-rest cycle) and the Water contribution to Stage III.",
+          "limits": "Separate from her controls and the reindeer rescue; no relic charge, healing spell, heat or sacrifice; the Blessing can't heal at 0, resurrect, remove conditions or exceed maximum; the binding stays. Control placement waits for the map.",
+          "byHand": [
+            "The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Leyline Restoration.md"
+          ]
+        },
+        {
+          "id": "no-creature-faces-winter-alone",
+          "title": "No Creature Faces Winter Alone",
+          "context": "District aftermath · Barn and sanctuary · State transition",
+          "type": "District aftermath",
+          "where": "Barn and sanctuary",
+          "frequency": "State transition",
+          "trigger": "Crysalith is resolved and the Heart of Love recovered.",
+          "readAloud": "The heavy stillness begins to lift. Clear water moves through the restored channels, and the frightened reindeer settle in their shelters. The protective magic that once kept this place may serve its true purpose again.",
+          "play": "Describe the district by the real route: combat ends her hostile influence but unfinished healing works stay separate; restoration returns the Covenant of Living Waters to its protective purpose; a combined victory acknowledges the objectives completed and the actual outcome. The rescued reindeer stay safely sheltered. Remaining foundation work is Restore the Waters of Compassion. If this is the fifth relic, the party may go on to Resonance Beneath the Star.",
+          "record": "Water district resolution, Heart recovery, outcome, environment, reindeer, and the Glacial Leystone separately.",
+          "limits": "No despawn of regular creatures, unlimited healing, extra level or compulsory cleanup; the reindeer give no way through the village binding, and sleigh travel keeps its campaign restrictions.",
+          "byHand": [
+            "District state: guardian outcome, relic ledger, environment, reindeer and leystone kept separately",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        }
+      ],
+      "reference": [
+        {
+          "title": "Water counters at a glance",
+          "text": "All but the subsystems are check-free. Fire counters stop physical hazards and building energy; Water counters restore movement and cooperation between companions. Only the paired companion can Mend the Bond; only another ally, not the marked hero, can Demonstrate Solidarity. Clear the Ice removes a whole regular Basin but not pulse slowing and not her Frozen Paths (use Reopen the Channel). Renew the Fellowship ends both directions of that pair's limits. Release the Confluence cancels the whole eruption from any connected basin. Staying beside a Covenant of Abandonment target needs no action if the ally is conscious and adjacent when it resolves. No counter needs the Lantern of Warmth or any earlier relic.",
+          "table": {
+            "columns": [
+              "Counter",
+              "Target",
+              "Cost"
+            ],
+            "rows": [
+              [
+                "Mend the Bond",
+                "Poisoned Affection",
+                "Paired companion's action within 30 feet"
+              ],
+              [
+                "Avoid the Gathering Cold",
+                "Crystalline Heart Pulse",
+                "Positioning"
+              ],
+              [
+                "Clear the Ice",
+                "One regular Frozen Basin",
+                "Action within 5 feet or inside"
+              ],
+              [
+                "Demonstrate Solidarity",
+                "Bitter Winter Mark",
+                "A different ally's action within 5 feet"
+              ],
+              [
+                "Avoid Grudgebound Pursuit",
+                "Revenant's reaction move",
+                "Positioning, solidarity or movement"
+              ],
+              [
+                "Renew the Fellowship",
+                "Her pair restriction",
+                "Action, affected hero or nearby ally"
+              ],
+              [
+                "Release the Confluence",
+                "Pending cold eruption",
+                "Action at a connected basin"
+              ],
+              [
+                "Reopen the Channel",
+                "Pending or active Frozen Paths",
+                "Action at its control"
+              ],
+              [
+                "Stand Together",
+                "Burden of Solitude",
+                "Ally's action within 5 feet"
+              ],
+              [
+                "Stay Beside Them",
+                "Covenant of Abandonment",
+                "Conscious ally adjacent at resolution"
+              ],
+              [
+                "Keep the Promise",
+                "Covenant of Abandonment",
+                "Companion's action within 5 feet"
+              ],
+              [
+                "Supporting subsystem",
+                "Restoration control",
+                "Action, DC 12, then guaranteed"
+              ],
+              [
+                "Confluence of Living Bonds",
+                "Two final controls",
+                "Two actions"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "The five elemental districts",
+          "text": "Each keeps its own environment, regular behavior, entrance objective, restoration and optional foundation, and all keep combat, environmental and combined victory routes.",
+          "table": {
+            "columns": [
+              "Element",
+              "District",
+              "Guardian",
+              "Supporting objectives",
+              "Final resolution",
+              "Relic"
+            ],
+            "rows": [
+              [
+                "Spirit",
+                "Archives of Eternal Winter - Area Events",
+                "Astravex",
+                "Five braziers purified independently",
+                "The fifth purification",
+                "Star of Hope"
+              ],
+              [
+                "Air",
+                "Hall of Silent Bells - Area Events",
+                "Vaeloria",
+                "Four movements",
+                "Cooperative Unity",
+                "Bell of Joy"
+              ],
+              [
+                "Fire",
+                "House of the Hearth - Area Events",
+                "Ignarok",
+                "Four furnace subsystems",
+                "Open the Hearth, Restore the Shelter",
+                "Lantern of Warmth"
+              ],
+              [
+                "Earth",
+                "Grand Workshop - Area Events",
+                "Gildrath",
+                "Four distribution subsystems",
+                "Release the Abundance, Authorize the Giving",
+                "Gift of Generosity"
+              ],
+              [
+                "Water",
+                "Starlit Reindeer Barn",
+                "Crysalith",
+                "Four protective-water subsystems",
+                "Restore the Living Current, Affirm the Protective Bond",
+                "Heart of Love"
+              ]
+            ]
+          },
+          "notes": [
+            "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md",
+            "Locations/Hall of Silent Bells/Hall of Silent Bells - Area Events.md",
+            "Locations/House of the Hearth/House of the Hearth - Area Events.md",
+            "Locations/Grand Workshop/Grand Workshop - Area Events.md"
+          ]
+        }
+      ],
+      "notes": [
+        "Monsters/Crysalith, the Heartless.md",
+        "Relics/Heart of Love.md",
+        "Locations/Area Events Index.md",
+        "Monsters/Water Creature Scaling.md",
+        "Locations/00 Sanctum of the First Star/Sanctum of the First Star - Area Events.md"
+      ]
     }
   ]
 }
