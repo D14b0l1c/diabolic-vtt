@@ -53,7 +53,9 @@ test("heroes arrive on the dais, Eldrivar stands north of it, and Solstice is no
 test("the pinned notes: the opening is shown, the five-relic mission waits for the DM, and neither gives a secret away", { skip }, () => {
   const start = readJson("content", "game-start.json"), own = start.pins.filter(p => p.map === MAP); // later maps pin their own notes
   const pins = MapPins.validate(own.map((p, i) => ({ id: "p" + i, x: p.x, y: p.y, title: p.title, note: p.note, shown: p.shown })));
-  assert.deepEqual(pins.map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
+  // the two opening notes come first; any other note pinned here is the DM's
+  assert.deepEqual(pins.slice(0, 2).map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
+  assert.ok(pins.slice(2).every(p => p.shown === false));
   assert.ok(start.pins.every(p => typeof p.map === "string" && p.map.startsWith("/content/")));
   const mission = pins[1].note;
   for (const pair of [["Star of Hope", "Archives of Eternal Winter"], ["Bell of Joy", "Hall of Silent Bells"], ["Lantern of Warmth", "House of the Hearth"],
