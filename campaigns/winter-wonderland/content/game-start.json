@@ -173,12 +173,132 @@
       "note": "Kept for the DM. Optional events on the way (Winter Wonderland Village area events); checks under Room-specific checks.\n\nThe Five Crossroads: at a junction or a change of destination; no navigation check, no destination roll.\nThe Flickering Road Runes: a hero examines a road marker; 1 minute, DC 10 Intelligence (Arcana or Investigation).\nThe Silent Decorations: abandoned decorations or work areas; 5 minutes, DC 10 Intelligence (Investigation or Arcana); once.\nEchoes Along the Inner Star: an early trip on a star road; harmless pulse, optional DC 12 Intelligence (Arcana or Investigation); once.\nA Light in the Snow: a damaged lantern by the road; DC 10 Investigation, Survival or a tool; failure costs nothing; once.\nThe Stranded Courier: place it on a road if you wish; DC 10 Athletics or Investigation; once.\nA Shadow at the Crossroads: a lone violet figure near the Archives approach while Astravex is unresolved; one Hollow Spirit if the party investigates and fights; never blocks the Archives; once.\nCorrupted Elf road roll: once per new road segment (Corrupted Elf Encounters); Spirit form near the Archives, Convergence in the centre.\n\nThe road maps are not set up yet: run a fight on a temporary map or by narration and record its state."
     },
     {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.5,
+      "y": 0.64,
+      "shown": false,
+      "title": "The Five Crossroads",
+      "note": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads.\n\nChoose any landmark you can reach, return to the Sanctum, or follow the outer ring road or one of the star roads. Tell the DM where you go and how you travel."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.5,
+      "y": 0.93,
+      "shown": false,
+      "title": "Beyond the Circle",
+      "note": "Kept for the DM. Anywhere on the outer ring road: when a hero tries to pass outward, studies the ring, or learns of the barrier from Eldrivar or another reliable source (Winter Wonderland Village area events).\n\nRead at the boundary: Frost and golden light ripple through the air ahead. Beyond the shimmer the snowy wilderness looks perfectly ordinary, yet something unseen stops you.\n\nNo check to discover it. Inward passage works; outward passage does not. A failed crossing costs nothing: no damage, exhaustion or penalty. Teleporting inside the village still works. If it is only explained, describe the one-way restriction without narrating a crossing. Say nothing yet of who made it. Record that the boundary is discovered; it stays until the Restoration of the Sacred Star releases it."
+    },
+    {
+      "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
+      "x": 0.44,
+      "y": 0.19,
+      "shown": false,
+      "title": "A Shadow at the Crossroads",
+      "note": "Kept for the DM. Optional, once, Chapters II to IV, on the approach to the Archives while the Archives' guardian is unresolved: only if the party investigates a lone spectral disturbance (Winter Wonderland Village area events).\n\nRead: A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you.\n\nOne Hollow Spirit with its campaign profile: normal initiative, full hit points, the usual encounter scaling, no extra powers (level 1 card: AC 11, HP 12). Run it on a road map, a temporary map or by narration. The party may withdraw or go around; a group left alive keeps its state. Defeating it resolves the event; it never blocks the Archives or the main roads and never returns. If the guardian is resolved before it starts, the disturbance fades without a fight.\n\nThis is not a road roll and not the courtyard's Wandering Guide: do not also roll the road d20 for it, and do not run it twice."
+    },
+    {
       "map": "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp",
       "x": 0.5,
       "y": 0.78125,
       "shown": true,
       "title": "The Forgotten Knowledge",
       "note": "Beyond the snow-covered courtyard rises an ancient building of towering stone and celestial ornament. Golden lanterns flicker violet beside enormous wooden doors. Above the entrance an inscription reads: \"Knowledge illuminates the darkness, but not all darkness wishes to be illuminated.\""
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.317,
+      "y": 0.828,
+      "shown": true,
+      "title": "Entrance Courtyard",
+      "note": "The way in from the village, and the only way out of the Archives. Its great doors open on the Grand Reception."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.317,
+      "y": 0.681,
+      "shown": true,
+      "title": "Grand Reception",
+      "note": "The public hall of the Archives: the catalog desk, the directory cabinets and the reading tables. Passages lead west, east and north to the collections."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.114,
+      "y": 0.475,
+      "shown": false,
+      "title": "Hall of Chronicles",
+      "note": "Ancient Lore: seven books on the history of Winter Wonderland and the older northern realm. Reached by the western passage from the Grand Reception, or from the long corridor to the north."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.48,
+      "y": 0.632,
+      "shown": false,
+      "title": "Arcane Athenaeum",
+      "note": "Arcane Magic: eight books of magical research and elemental theory. Reached by the eastern passage from the Grand Reception; a southern corridor leads back toward the entrance."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.252,
+      "y": 0.211,
+      "shown": false,
+      "title": "Bestiary Chambers",
+      "note": "Creature Bestiaries: five books, one for each elemental realm. North of the long corridor; a second corridor behind it leads to the Hall of Sacred Relics."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.435,
+      "y": 0.201,
+      "shown": false,
+      "title": "Hall of Sacred Relics",
+      "note": "Sacred Relic Manuscripts: five books, one for each relic. North of the long corridor."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.925,
+      "y": 0.191,
+      "shown": false,
+      "title": "Celestial Vault",
+      "note": "A protected sacred chamber at the eastern end of the long corridor. The directory lists it as a sanctuary, not a collection."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.742,
+      "y": 0.211,
+      "shown": false,
+      "title": "Restricted Archives",
+      "note": "Restricted Manuscripts: five books, listed by title and shelf mark only. A sealed collection on the eastern stretch of the long corridor."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.592,
+      "y": 0.25,
+      "shown": false,
+      "title": "Eldrivar's Study",
+      "note": "The First Keeper's private workroom, off the long corridor between the Hall of Sacred Relics and the Restricted Archives."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.654,
+      "y": 0.931,
+      "shown": false,
+      "title": "Using this map",
+      "note": "Kept for the DM. A floor plan for finding the way, not a battle map: no grid, walls or fog, and hero tokens are not moved along its corridors. Move the party between the room maps with the map list (02 Entrance Courtyard, then 03 to 10); a split party may stand on different room maps. Choosing a map never passes a locked door, a ward or a seal.\n\nShow this map to the players once they find the public directory at the Grand Reception's catalog desk (free, no check). The picture shows the whole building; the pinned notes carry the names. Entrance Courtyard and Grand Reception are shown from the start. Show the Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers, Hall of Sacred Relics and the Celestial Vault (as a protected sacred chamber) when the directory is found; the Restricted Archives when the directory, an inscription or Eldrivar reveals it; Eldrivar's Study on the Grand Reception's records check (Investigation 15) or when Eldrivar tells them. Knowing a room exists reveals nothing of its contents, doors, wards or guardians."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.654,
+      "y": 0.49,
+      "shown": false,
+      "title": "Doors, wards and corridors",
+      "note": "Kept for the DM (Library Master Floor Plan). Seventeen doors. Fourteen public doors are unlocked: both courtyard doors, the Grand Reception's four, and two each for the Hall of Chronicles, Arcane Athenaeum, Bestiary Chambers and Hall of Sacred Relics. No puzzle or guardian controls a door.\n\nEldrivar's Study: unlocked; it can be barred from inside with an ordinary bar.\nRestricted Archives: warded. 10 minutes outside combat and Intelligence (Arcana, Religion or Investigation) DC 15, or Eldrivar's 30-minute lesson with no check. It stays open once opened and never traps anyone inside.\nCelestial Vault: sealed by the Seal of Elemental Harmony. The right order opens it with no check and it stays open; the way out is always available.\n\nCorridors are 20 feet wide and brightly lit, except the short approaches to the Restricted Archives and the Celestial Vault, which are dim. No corridor holds a creature, hazard, manuscript or wandering-monster roll.\n\nLoops: Grand Reception, Hall of Chronicles, long corridor, Grand Reception. Grand Reception, Arcane Athenaeum, southern corridor, entrance passage. Long corridor, Bestiary Chambers, northern corridor, Hall of Sacred Relics, long corridor. The Study, the Restricted Archives and the Vault have one door each.\n\nWalking distances from the Grand Reception's north door: Bestiary Chambers 195 ft., Hall of Sacred Relics 235 ft., Hall of Chronicles north door 295 ft., Eldrivar's Study 355 ft., Restricted Archives 470 ft., Celestial Vault 610 ft. Village gate to the Grand Reception: 110 ft."
+    },
+    {
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.458,
+      "y": 0.431,
+      "shown": false,
+      "title": "The safe route and the room encounters",
+      "note": "Kept for the DM. The safe route to Eldrivar: Grand Reception, north passage, the long corridor east, Eldrivar's Study; 355 ft. from the Reception's north door, past every guarded room and through none. It counts as safe once the party has walked it, nothing hostile is following and the Study is open. It is not magically protected.\n\nRoom encounters (3, 4 or 5 heroes), each started only by its own room's conditions, never by research or by time passing, and never returning once resolved:\nEntrance Courtyard, The Wandering Guide: 1, 1 or 2 Hollow Spirits.\nHall of Chronicles, The Broken Celestial Oath: 1 Fallen Star Sentinel and 1, 1 or 2 Hollow Spirits.\nArcane Athenaeum, The Stolen Restoration: 1 Wraith of Despair and 1, 1 or 2 Hollow Spirits.\nBestiary Chambers, The Keeper of the Lost Records: 1, 1 or 2 Sentinels and 1 Hollow Spirit.\nHall of Sacred Relics, Guardians of the Sacred Testament: 1 Sentinel, 1 Wraith and 1 Hollow Spirit; or 2 Sentinels and 1 Wraith; or 2 Sentinels, 1 Wraith and 1 Hollow Spirit.\nRestricted Archives, Guardians of Forbidden Knowledge: 1 Sentinel and 2 Wraiths; or 2 Sentinels and 1 Wraith; or 2 Sentinels and 2 Wraiths.\nCelestial Vault: Astravex alone; he never leaves the Vault.\nGrand Reception and Eldrivar's Study: none."
     }
   ]
 }

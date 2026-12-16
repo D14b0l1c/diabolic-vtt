@@ -41,6 +41,20 @@ Eldrivar points to the five pedestals and gives the mission freely: play **Five 
 
 **The Keeper's Counsel** answers questions; **A Place of Refuge** covers a rest. Both are in [[Sanctum of the First Star - Area Events]].
 
+### 6. The hub, on later visits
+
+The Sanctum is also where the party returns before the finale. Five scenes of [[Sanctum of the First Star - Area Events]] are played here on later visits, each only when its own trigger is met; none starts by itself because the party walks in (design review (2026-12-16)).
+
+| Scene | When | What it gives |
+|---|---|---|
+| The Keeper's Counsel | Any chapter; the party asks for directions or help | Essential guidance, free: no check, trust requirement or spell |
+| A Place of Refuge | The party rests in a secured Sanctum | The standard short or long rest, nothing more |
+| A Lesson from the First Keeper | From Chapter II; a hero asks for translation, tutoring or supervised practice | Progress on that hero's own knowledge record |
+| The Relic Remembered | From Chapter III; a recovered relic is brought to Eldrivar | Its purpose and its manuscript, no check; no charges refilled |
+| The Keeper's Gratitude | Chapters II to VI; the party reports a meaningful act not yet scored | The trust ledger, once per act |
+
+The lights, the doors, Eldrivar's token, the two pinned notes and the one optional check stay as they are: the hub adds no check, recovery benefit or encounter (design review (2026-12-16)). The DM's reference to these five scenes is in the room scene's DM text. The design review also asked for it as a pinned note kept for the DM; that waits for the tabletop's check of this map's two pinned notes to allow a third (a tabletop follow-up, not a campaign change).
+
 ### 5. Leaving for the village
 
 The doors at the head of the south stair (columns 13–16, between rows 25 and 26) are closed and unlocked. Any hero beside them can open them; no roll. When the heroes first go down the stair, show the village and play **A Wonderland Forgotten** from [[Winter Wonderland Village - Area Events]].
