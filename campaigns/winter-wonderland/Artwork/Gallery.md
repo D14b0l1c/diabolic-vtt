@@ -81,8 +81,23 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Avarice Golem
 ![[Avarice Golem.png|400]]
 
+### Corrupted Elf - Air Form
+![[Corrupted Elf - Air Form.png|400]]
+
+### Corrupted Elf - Convergence Form
+![[Corrupted Elf - Convergence Form.png|400]]
+
+### Corrupted Elf - Earth Form
+![[Corrupted Elf - Earth Form.png|400]]
+
+### Corrupted Elf - Fire Form
+![[Corrupted Elf - Fire Form.png|400]]
+
 ### Corrupted Elf - Spirit Form
 ![[Corrupted Elf - Spirit Form.png|400]]
+
+### Corrupted Elf - Water Form
+![[Corrupted Elf - Water Form.png|400]]
 
 ### Corrupted Nutcracker
 ![[Corrupted Nutcracker.png|400]]
@@ -247,6 +262,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Wraith of Despair
 ![[Wraith of Despair - Token.png|160]]
 
+### Corrupted Elf - Spirit Form
+![[Corrupted Elf - Spirit Form - Token.png|160]]
+
 ### Frostwind Specter
 ![[Frostwind Specter - Token.png|160]]
 
@@ -258,6 +276,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 
 ### Weeping Harpy
 ![[Weeping Harpy - Token.png|160]]
+
+### Corrupted Elf - Air Form
+![[Corrupted Elf - Air Form - Token.png|160]]
 
 ### Ember Imp
 ![[Ember Imp - Token.png|160]]
@@ -271,6 +292,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Wrath Elemental
 ![[Wrath Elemental - Token.png|160]]
 
+### Corrupted Elf - Fire Form
+![[Corrupted Elf - Fire Form - Token.png|160]]
+
 ### Avarice Golem
 ![[Avarice Golem - Token.png|160]]
 
@@ -283,6 +307,9 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 ### Gildrath, the Hoarder
 ![[Gildrath, the Hoarder - Token.png|160]]
 
+### Corrupted Elf - Earth Form
+![[Corrupted Elf - Earth Form - Token.png|160]]
+
 ### Crysalith, the Heartless
 ![[Crysalith, the Heartless - Token.png|160]]
 
@@ -294,6 +321,12 @@ Element concept sheets: the group sheets the individual monster cards were cut f
 
 ### Ice Revenant
 ![[Ice Revenant - Token.png|160]]
+
+### Corrupted Elf - Water Form
+![[Corrupted Elf - Water Form - Token.png|160]]
+
+### Corrupted Elf - Convergence Form
+![[Corrupted Elf - Convergence Form - Token.png|160]]
 
 ## Scenes
 
