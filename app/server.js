@@ -345,6 +345,43 @@ function libraryNoteEntries(listed) {
   for (const b of LIBRARY.books) { for (const k of ["manuscript", "reference", "reward"]) if (b[k]) add(b[k]); for (const p of b.rules) add(p); }
   return out;
 }
+// Every other note of a campaign pack (a folder with a campaign.json), for the DM: left out of the reference menu, but a
+// [[link]] to one opens in the app like any listed note, so a pack's authoring folders (Storyline, Locations, Mechanics...) can
+// be read at the table. Not read: README.md and other notes at the root that are not guides, folders whose name starts with a
+// dot, content/, Planning/, Templates/ and Characters/Heroes/. A player's catalog never has them (catalogFor).
+const PACK_NOTE_SKIP = new Set(["content", "planning", "templates"]), PACK_FILE_MAX = 2000;
+// the files of the pack's folders (not its root) that pass the test, in a steady order: [path with "/"]
+function packFiles(test) {
+  const out = [];
+  const walk = (dir, depth) => {
+    let entries; try { entries = fs.readdirSync(path.join(CONTENT, dir), { withFileTypes: true }); } catch { return; }
+    for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      if (e.name.startsWith(".")) continue;
+      const rel = dir ? dir + "/" + e.name : e.name;
+      if (e.isDirectory()) { if (depth < 8 && !(dir === "" && PACK_NOTE_SKIP.has(e.name.toLowerCase())) && rel.toLowerCase() !== "characters/heroes") walk(rel, depth + 1); }
+      else if (e.isFile() && dir && out.length < PACK_FILE_MAX && test(e.name)) out.push(rel);
+    }
+  };
+  walk("", 0);
+  return out;
+}
+function packNoteEntries(listed) {
+  if (typeof MANIFEST === "undefined" || !MANIFEST) return [];
+  const have = new Set(listed.map(n => Authorization.contentPath(n.url))), out = [];
+  for (const rel of packFiles(f => f.endsWith(".md"))) {
+    const url = enc(rel), key = Authorization.contentPath(url);
+    if (key && !have.has(key)) { have.add(key); out.push({ group: "Campaign notes", name: path.posix.basename(rel).slice(0, -3), url, extra: true, hidden: true }); }
+  }
+  return out;
+}
+// The pictures of a campaign pack by file name, for the DM's note reader: a note's ![[Picture.png]] is drawn from here
+// (client/notes.js). The same folders as packNoteEntries; a name two pictures share goes to the first. The DM's alone (catalogFor).
+function packPictureEntries() {
+  if (typeof MANIFEST === "undefined" || !MANIFEST) return [];
+  const seen = new Set(), out = [];
+  for (const rel of packFiles(f => IMG.test(f))) { const name = path.posix.basename(rel), k = name.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push({ name, url: enc(rel) }); } }
+  return out;
+}
 // The saved shelf, read safely: [{ id, located, text, at }] of books the Library still has, each once.
 function libraryFound() {
   const raw = state.library && typeof state.library === "object" && Array.isArray(state.library.found) ? state.library.found : [];
@@ -407,10 +444,10 @@ function catalog() {
       if (!/^type:\s*"?(monster|villain)"?\s*$/m.test(text)) continue;
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
-      const tok = `${dir}/images/${name} token.png`;
+      const pic = listImages(`${dir}/images`).find(i => i.file.replace(/\.\w+$/, "").toLowerCase() === (name + " token").toLowerCase());
       const pr = profileOf(name);
       monsters.push({ name, villain, essence, note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
-        token: fs.existsSync(path.join(CONTENT, tok)) ? enc(tok) : null, profile: pr ? "/monster-profiles/" + pr.file : null });
+        token: pic ? pic.url : null, profile: pr ? "/monster-profiles/" + pr.file : null });
     }
   }
   const notes = guideNotes(listMd, enc);
@@ -418,6 +455,7 @@ function catalog() {
     for (const f of listMd(dir)) notes.push({ group, name: f.slice(0, -3), url: enc(`${dir}/${f}`) });
   notes.push(...extraNoteEntries(notes)); // campaign.json "extraNotes"
   if (typeof LIBRARY !== "undefined" && LIBRARY) notes.push(...libraryNoteEntries(notes)); // campaign.json "library"
+  notes.push(...packNoteEntries([...notes, ...monsters.map(m => ({ url: m.note })), ...maps.filter(m => m.note).map(m => ({ url: m.note }))])); // the rest of a pack's notes, by link
   const tokens = [];
   for (const [dir, kind] of [["Monsters/images", "monster"], ["NPCs/images", "npc"], ["Villain/images", "villain"]])
     for (const i of listImages(dir).filter(i => / token\./i.test(i.file)))
@@ -448,6 +486,7 @@ function catalog() {
   catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}), ...(typeof THEME !== "undefined" && THEME ? { theme: { colors: { ...THEME.colors } } } : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: libraryCatalog() } : {}) }; // (tests run this function on its own, without MANIFEST)
   catTime = Date.now();
   if (typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length) catCache.forms = CreatureForms.catalogEntries(CREATURE_FORMS); // the DM's alone (catalogFor)
+  const pictures = packPictureEntries(); if (pictures.length) catCache.pictures = pictures; // the DM's alone (catalogFor)
   return catCache;
 }
 
@@ -1120,7 +1159,7 @@ function playerSheets(sight) {
 function catalogFor(c) {
   const cat = catalog();
   if (c && c.dm) return cat;
-  const { doors, library: _dmLibrary, forms, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
   const maps = rest.maps.filter(m => !hidden.has(m.url));
   const titled = maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
@@ -1156,10 +1195,20 @@ function recordDiscoveries() {
   save();
   return true;
 }
-// The numbered lairs not yet revealed (their map urls). Without a Devil's Die table every room is open, as before.
+// A picture a token or a sheet may take from this sender: anybody's from the DM; from a player not a campaign picture the
+// players may not load yet (a monster's, a room's, one the campaign keeps for the DM), because a token shown on the board
+// reveals its picture to every player. Uploaded and built-in pictures are everybody's.
+function playerPicture(url, dm) {
+  if (dm || typeof url !== "string" || !url.startsWith("/content/") || typeof contentFacts !== "function") return true; // (tests run act on its own)
+  return Authorization.contentNeed(url, contentFacts()) === "player";
+}
+// The rooms not yet revealed (their map urls): the numbered lairs of a Devil's Die table, and, in a pack that has a campaign.json
+// and no such table, every map of the pack (a later map's name or picture gives the story away as a door number does).
+// A pack with neither (an older custom pack) keeps every room open, as before. A map the DM uploaded is never hidden.
 function hiddenRooms() {
   const cat = catalog(), lairs = new Set(cat.doors.map(d => d.lair)), seen = new Set(discoveredLists().rooms);
-  return new Set(cat.maps.filter(m => !m.custom && lairs.has(m.name) && !seen.has(m.url)).map(m => m.url));
+  const all = !cat.doors.length && typeof MANIFEST !== "undefined" && !!MANIFEST;
+  return new Set(cat.maps.filter(m => !m.custom && (all || lairs.has(m.name)) && !seen.has(m.url)).map(m => m.url));
 }
 // The facts Authorization.contentAccess decides a player's file request by, all in lower case.
 // The pictures the campaign keeps for the DM (content/dm-only-pictures.json, engine/authorization.js), read again when the file
@@ -1749,7 +1798,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(), openKeys = o => Object.fromEntries(Object.entries(o || {}).filter(([url]) => !hidden.has(url)));
   base.grid = openKeys(base.grid); if (base.gridStyle) base.gridStyle = openKeys(base.gridStyle);
-  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, form: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
+  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if (!hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
@@ -2816,6 +2865,8 @@ function act(a) {
       if (sh) { t.name = sh.name; t.url = heroUrl(sh); Object.assign(t, freeSquare(t.map, t.x, t.y, state.tokens.filter(o => o.map === t.map))); }
       // a picture the tabletop does not serve itself is never stored: the token gets a lettered one instead
       else if (!t.url) t.url = Pictures.letterUrl(t.name);
+      // nor, from a player, a campaign picture the players may not load yet: a token shown on the board would reveal it
+      else if (!playerPicture(t.url, dm)) t.url = Pictures.letterUrl(t.name);
       state.tokens.push(t);
       if (dm && typeof formMoved === "function") formMoved(t, null); // a creature with forms put down in a region takes its form
       break;
@@ -3132,6 +3183,7 @@ function act(a) {
           throw Error("Character build not saved: a hero has two hands. Untick In hand on " + over.join(" and ") + " (or on something else held) first.");
       }
       const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
+      if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
       // a built sheet whose level changed in the builder: the same note a level up gives
       if (old && s.build && old.level !== s.level) tellLevel([{ sheet: s, text: levelNote(s.name, { to: s.level, hpMaxFrom: old.hpMax, hpMaxTo: s.hpMax, proficiency: 2 + Math.floor((s.level - 1) / 4) }) }]);
@@ -3145,7 +3197,9 @@ function act(a) {
       if (!old) throw Error("That character sheet is no longer in the game.");
       const raw = require("./client/sheet-sync.js").applyPatch(old, a.patch, { dm });
       if (!Object.keys(a.patch).length && !(dm && clean(a.owner))) return;
-      putSheet(cleanSheet(raw), dm, dm ? clean(a.owner) : "", who);
+      const next = cleanSheet(raw);
+      if (next.token !== old.token && !playerPicture(next.token, dm)) next.token = old.token || "";
+      putSheet(next, dm, dm ? clean(a.owner) : "", who);
       break;
     }
     // sheetHp { id, mode: "damage" | "heal", amount }: hit points by amount, worked out here from the sheet as it is now, so

@@ -105,7 +105,15 @@ test("a picture address is one the tabletop serves itself, or it is not a pictur
 test("the server stores no token picture and no sheet picture that is not its own; good ones are kept as they are", async t => {
   const f = await fixture(t);
   const tokens = async () => (await f.hello("dm", "Test DM")).state.tokens;
+  // from a player: kept, but for a campaign picture the players may not load yet (a monster's or an NPC's not shown on a
+  // board), which a token would reveal: that one becomes a lettered token
+  const kept = url => url.startsWith("/content/Monsters/") || url.startsWith("/content/NPCs/") ? Pictures.letterUrl("Good") : url;
   for (const url of GOOD) await f.as("Player one", { type: "add", url, name: "Good", kind: "player" });
+  assert.deepEqual((await tokens()).map(x => x.url), GOOD.map(kept));
+  assert.equal(GOOD.filter(url => kept(url) !== url).length, 3);
+  for (const x of await tokens()) await f.dm({ type: "remove", id: x.id });
+  // from the DM: every one of them as it is
+  for (const url of GOOD) await f.dm({ type: "add", url, name: "Good", kind: "player" });
   assert.deepEqual((await tokens()).map(x => x.url), GOOD);
   for (const x of await tokens()) await f.dm({ type: "remove", id: x.id });
   const sendable = BAD.filter(u => u !== undefined);

@@ -18,6 +18,17 @@ Changes on `main` that are not yet in a release. 0.5.0 is the latest release; ch
 - **Shared interface, second pass (Phase 2).** Enter joins from the join screen and a reload keeps the join code; a browser shared by two players starts each on their own hero; a player's own token is drawn on top and named in bold; a refused move, door or light is said on the map; the map pans and zooms by keyboard (arrows, + and -, 0); bigger candy buttons and fold-outs on the hero panel. See [docs/ui-acceptance-plan.md](docs/ui-acceptance-plan.md).
 - **Heading links in the note reader.** A link to a heading of the same note, `[[#Heading]]` or `[[#Heading|Label]]` as Obsidian writes it, is a control under Scene > Reference: it opens the section with that heading and scrolls to it. Headings match by their text, ignoring case; a link to a heading the note does not have stays plain text. The DM walkthrough's door directory now jumps to each chapter.
 - **Stand-alone campaign packages.** `tools/package_campaign.py` builds a DM package (the whole pack with the licence notices) and a spoiler-free player package (the player notes and their pictures) of a campaign pack, as a folder and a ZIP, and checks each before it is kept. See [docs/campaign-publication.md](docs/campaign-publication.md#stand-alone-packages).
+- **Every note of a campaign pack opens from a link, and embedded pictures are drawn.** In a campaign with a `campaign.json`, the DM's catalog now also carries every other note in the campaign's folders (Storyline, Locations, Mechanics and the rest), left out of the reference menu, so a `[[link]]` to one opens in the note reader instead of staying plain words; and it carries the campaign's pictures by file name (`pictures`), so a note's `![[Picture.png]]` is drawn for the DM, with Obsidian's width, and an embedded note is shown as a link. `content/`, `Planning/`, `Templates/` and `Characters/Heroes/` are not read. Players are sent neither list. See [campaign authoring](docs/campaign-authoring.md#runtime-paths-and-authoring-folders).
+
+### Fixed
+
+- **A monster's page shows its token whatever the picture format.** The monster page and its Place button looked only for `<name> token.png`, so a campaign whose tokens are `.webp` (Winter Wonderland) had neither.
+
+### Security
+
+- **Maps of a campaign without a door table stay hidden until visited.** A pack with a `campaign.json` and no Devil's Die table (Winter Wonderland) named every one of its maps in a player's catalog and served every map picture to anyone who knew the address. Such a map is now a player's only once the table or a hero has been there, like a numbered lair; a pack with neither a `campaign.json` nor a door table is unchanged.
+- **A player cannot reveal a picture by wearing it.** A token put down from a player's screen, or a sheet picture set from one, with a campaign picture the players may not load yet (a creature not shown, a map not revealed, a picture the campaign keeps for the DM) made the server serve that picture to every player. It now gets a lettered token, or keeps the picture it had.
+- **A monster token's Armor Class is the DM's.** A token placed by `content/game-start.json` with an Armor Class carried it into the players' state; it is left out, like its hit points.
 
 ## [0.5.0] - 2026-12-12
 

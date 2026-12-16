@@ -103,7 +103,19 @@ function inline(s, opts) {
   const noteA = (url, label) => hold(`<a class="wl" href="${esc(url)}" data-note="${esc(url)}">${label}</a>`);
   let t = esc(String(s ?? "").replace(/\u0000/g, ""));
   t = t.replace(/`([^`]+)`/g, (_, c) => hold(`<code>${c}</code>`));
-  t = t.replace(/!\[\[[^\]]*\]\]/g, "");
+  // ![[Picture.png]] or ![[Picture.png|200]]: drawn when the catalog names the picture (the DM's, in a campaign pack); ![[Note]]
+  // becomes a link to a note this screen can open. Any other embed is dropped, as before.
+  t = t.replace(/!\[\[([^\]]*)\]\]/g, (_, body) => {
+    const [target, size] = unesc(body).split(/\\?\|/), name = target.split("#")[0].trim().split("/").pop().toLowerCase();
+    if (!name) return "";
+    if (/\.(png|jpe?g|webp|gif)$/.test(name)) {
+      const pic = typeof catalog !== "undefined" && catalog && (typeof isDM !== "function" || isDM()) && (catalog.pictures || []).find(x => String(x.name).toLowerCase() === name);
+      const url = pic && contentUrl(pic.url), width = /^\d{2,4}$/.test((size || "").trim()) ? ` width="${size.trim()}"` : "";
+      return url ? hold(`<img class="note-img" src="${esc((typeof ContentKey === "object" ? ContentKey.src(url) : url))}" alt="${esc(name.replace(/\.\w+$/, ""))}"${width} loading="lazy">`) : "";
+    }
+    const url = noteLink(target);
+    return url ? noteA(url, esc(target.split("#")[0].trim().split("/").pop())) : "";
+  });
   t = t.replace(new RegExp("!\\[([^\\]]*)\\]" + TARGET, "g"), (_, alt, src) => {
     const url = contentUrl(unesc(src), base);
     return url && /\.(png|jpe?g|webp|gif)$/i.test(url) ? hold(`<img class="note-img" src="${esc((typeof ContentKey === "object" ? ContentKey.src(url) : url))}" alt="${alt.replace(/\u0000\d+\u0000/g, "")}" loading="lazy">`) : "";
