@@ -34,6 +34,7 @@ Overhead art only, each checked against its location notes (design review (2026-
 | House of the Hearth, battle map | 24 × 24 (no padding) | Made 2026-12-15: ![[House of the Hearth - Battle Map.png\|200]] |
 | Grand Workshop, battle map | 24 × 24 (no padding) | Made 2026-12-15: ![[Grand Workshop - Battle Map.png\|200]] |
 | Starlit Reindeer Barn, battle map | 36 × 24 (no padding; stable wing in columns 1–10, sanctuary in columns 11–36) | Made 2026-12-15: ![[Starlit Reindeer Barn - Battle Map.png\|200]] |
+| Underground Passage (to the Crown of Eternal Frost), battle map | 36 × 24 (passage 4 squares wide; solid rock around it) | Made 2026-12-15: ![[Underground Passage - Battle Map.png\|200]] |
 
 ## Elf route maps (to make)
 

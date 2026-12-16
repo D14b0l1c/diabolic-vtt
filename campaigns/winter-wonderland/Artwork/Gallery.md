@@ -452,3 +452,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Starlit Reindeer Barn - Battle Map
 ![[Starlit Reindeer Barn - Battle Map.png|400]]
+
+### Underground Passage - Battle Map
+![[Underground Passage - Battle Map.png|400]]
