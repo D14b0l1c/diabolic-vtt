@@ -307,6 +307,387 @@
         "success": "No damage; the book stays readable",
         "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
       }
+    ],
+    "04 Hall of Chronicles": [
+      {
+        "label": "An older northern realm",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the chronicles or the mosaic",
+        "success": "Winter Wonderland grew from an older northern realm",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Magic older than Christmas",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the chronicles",
+        "success": "The magic of Winter Wonderland predates Christmas",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five sacred virtues",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies shelf bank B or the mosaic",
+        "success": "The five sacred virtues: Hope, Joy, Warmth, Generosity and Love",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Nicholas and Morvanna in the histories",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies the chronicles of the founders",
+        "success": "The historical contributions of Nicholas and of Morvanna to the village",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five guardians' duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the guardian plaques or the mosaic",
+        "success": "The original duties of the five guardians",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Elemental foundations of the architecture",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the mosaic or the architectural records",
+        "success": "The elemental foundations of the village's sacred architecture",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "An older magical convergence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 18,
+        "trigger": "A hero compares the architectural records",
+        "success": "Links between the village and an older magical convergence; never where anything is hidden",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Eldrivar, the First Keeper",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies shelf bank C",
+        "success": "Eldrivar's role as First Keeper of Christmas",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Chronicle puzzle: a guardian's title",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies the plaques by the mosaic",
+        "success": "One guardian's historical title and the element it belongs to",
+        "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Chronicle puzzle: a guardian's virtue",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero studies the mosaic's emblems",
+        "success": "The virtue one guardian served, which points to its element",
+        "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Chronicle puzzle: an elemental position",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero studies the mosaic's five empty places",
+        "success": "Which element one of the five places belongs to",
+        "failure": "No hint; wrong placements do no harm and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Broken Oath: erase a Sentinel's mark",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero next to one of the two marks of Fractured Constellation uses an action",
+        "success": "That mark is erased and the line does not fire",
+        "failure": "The mark stays; the hero can still step out of the line",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle the Spark: return captured healing",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "Only if the optional Wraith is in play: a hero within 5 feet of the Wraith uses an action while it holds a healing spark",
+        "success": "The captured healing returns to the hero it was meant for",
+        "failure": "The spark stays with the Wraith; it also returns when the Wraith is destroyed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "05 Arcane Athenaeum": [
+      {
+        "label": "A center of magical research",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the hall or its records",
+        "success": "The Athenaeum was a center of magical research",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five elemental forces",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the platform's inscriptions",
+        "success": "The five fundamental elemental forces",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "What the apparatus is for",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 13,
+        "trigger": "A hero examines the convergence apparatus",
+        "success": "It is a teaching instrument that shows how the elements relate, not a gateway",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Enchantments that share links",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 14,
+        "trigger": "A hero traces the crystal conduits",
+        "success": "Separate enchantments can interact through shared links",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Sacred geometry and convergence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the platform's geometry",
+        "success": "Sacred geometry and elemental convergence",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Physical and dimensional passage",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 16,
+        "trigger": "A hero studies the realmwalking records",
+        "success": "The difference between physical and dimensional passage",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Realmwalking experiments",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 17,
+        "trigger": "A hero searches the northern lectern's records",
+        "success": "Records of ancient realmwalking experiments",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Combined elemental resonance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the apparatus and its records",
+        "success": "Combined elemental resonance can reveal hidden magical links",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "A link does not guarantee passage",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 20,
+        "trigger": "A hero studies the dimensional research",
+        "success": "Why an existing link does not guarantee passage",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Convergence puzzle: a spiritual role",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies one inscription",
+        "success": "One element's spiritual role, which gives its function",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Convergence puzzle: one relationship",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero studies how two inscriptions connect",
+        "success": "One correct match of element and function",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Convergence puzzle: a wrong connection",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 14,
+        "trigger": "Optional hint: a hero inspects the misrouted channels",
+        "success": "Spots one inscription that is wrongly connected",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Convergence puzzle: all five",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero studies the whole mechanism",
+        "success": "How all five elements relate: the order of the full arrangement, without placing the inscriptions",
+        "failure": "No hint; wrong arrangements only flicker and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle the Spark: return captured healing",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero within 5 feet of the Wraith uses an action while it holds a healing spark",
+        "success": "The captured healing returns to the hero it was meant for",
+        "failure": "The spark stays with the Wraith; it also returns when the Wraith is destroyed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
     ]
   }
 }

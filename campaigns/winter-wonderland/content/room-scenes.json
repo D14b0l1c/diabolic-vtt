@@ -88,6 +88,64 @@
           "dice": "1d6"
         }
       ]
+    },
+    "04 Hall of Chronicles": {
+      "player": "Towering shelves rise toward a vaulted ceiling painted with ancient stars. A great mosaic shows five elemental symbols around a settlement beneath a celestial light, and armored statues with fractured star emblems stand between the shelves. Past the lectern, a violet glow flickers in an open book. Tell the DM where you go.",
+      "dm": "Ancient Lore: seven books, a puzzle and the first Sentinel. Heroes arrive at the south doors (columns 9-12, row 19) from the western passage of the Grand Reception; the north doors (columns 9-12, row 2) lead to the long corridor. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the south doors. Twelve tall shelves in four banks block movement and sight, with 5-foot aisles between them; the lectern (columns 9-12, rows 3-4) and the four round reading tables block movement only and give half cover. The fallen books at (5,9) and (5,16) are difficult terrain. The Broken Celestial Oath: the Sentinel stands in plain view by the lectern, still as a statue, and two Hollow Spirits wait hidden; seeing the Sentinel starts nothing. The DM's pinned note by the lectern has the start squares, party sizes, warning signs and the peaceful approach. The outer shelves can be searched before the fight; the lectern area is under the Sentinel's guard. The Chronicle of the Five Guardians (optional, once): the mosaic in the central aisle; the answer and reward are on the DM's pinned note, the three hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; shelf list and the three guaranteed books on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The eight knowledge checks are under Room-specific checks. Research here can establish that the Crown of Eternal Frost existed, never where its entrance is. Done when the party has the history it came for: no need to defeat every creature or find all seven books. Record the encounter's state, the puzzle, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.475,
+          0.525,
+          0.425,
+          0.575
+        ],
+        "y": [
+          0.925,
+          0.875
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "05 Arcane Athenaeum": {
+      "player": "Enchanted crystals cast shifting light across a vast chamber of ancient books and abandoned instruments. Streams of magic run between five inscriptions on a circular platform, flickering violet, and books lie open on the tables, their pages turning untouched. Tell the DM where you go.",
+      "dm": "Arcane Magic: eight books, a puzzle and the Wraith's introduction. Heroes arrive just inside the west passage (columns 4-5, rows 8-10; the passage is in column 3) from the Grand Reception; the south doors (columns 13-16, row 18) lead to the southern corridor and back to the entrance passage. Both are unlocked; move the party with the map list. The read-aloud is pinned for the players by the west passage. Twelve tall shelves in four banks block movement and sight; the apparatus (columns 14-15, rows 9-10), the two research tables, the northern lectern, the ward station and the four crystal conduits block movement only (the tables and the apparatus give half cover). The platform is flush with the floor. The conduits never deal damage. The Stolen Restoration: the Wraith stands in plain view by the apparatus and two Hollow Spirits wait hidden; seeing the Wraith starts nothing. The DM's pinned note by the apparatus has the start squares, party sizes and countermeasures. The Convergence of Five Currents (optional, once): the answer and reward are on the DM's pinned note, the four hints under Room-specific checks. Searching uses the discovery roll, 30 minutes per hero (dice provided; shelf list and the four guaranteed books on the DM's pinned note). The Library of Whispers applies only when an enchanted book is disturbed before its ward is released. The nine knowledge checks are under Room-specific checks; nothing here reveals Santa's condition, the nature of the ashes or the relics' future. Leaving needs neither the puzzle nor every creature defeated. Record the encounter's state, the puzzle, discoveries and references.",
+      "arrival": {
+        "x": [
+          0.12963,
+          0.166667
+        ],
+        "y": [
+          0.416667,
+          0.527778
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
     }
   }
 }
