@@ -107,7 +107,7 @@ For a DM-assisted release, disclose manual procedures and use the Session and La
 - [ ] Add coverage for matching door/Essence/boss power numbering, reward and milestone idempotency, duplicate inventory, death and revival, and expedition deadline enforcement when implemented.
 - [ ] Confirm player handbook and DM guide agree on public mechanics; never include hidden discovery or boss secrets in player handouts.
 - [x] Resolve candy boundaries and underspecified Essence powers for consistent tabletop adjudication. See [[Candy Adjudication]] and [[Essence Collection and Corruption]]. The final countdown is approved.
-- [ ] Complete the balance playtest matrix, including solo low-level maximum quantities, level five breakpoint, merged groups, hidden discovery, final defensive and control combinations.
+- [ ] Complete the balance playtest matrix, including solo low-level maximum quantities, level five breakpoint, merged groups, hidden discovery, final defensive and control combinations. Calculated desk runs and simulations are recorded in [[Playtest Validation Record]]; live table play is still open.
 - [ ] Rebuild the container and smoke-test DM and player views, map assets, initiative, encounter generation, save/reload and manual campaign workflow.
 - [ ] For public deployment, implement and verify server-side authentication, authorization and content access policy; otherwise restrict operation to a trusted environment.
 - [ ] Record final merged commit, test output, known manual procedures and release decision.

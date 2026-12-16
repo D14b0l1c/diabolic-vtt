@@ -33,8 +33,9 @@ Git commit and blob SHA hashes provide version identification, not search rankin
 
 ## Release verification
 - [[Campaign Release Review]] — integration gaps, manual VTT procedures and release gates.
+- [[Playtest Validation Record]] — calculated desk runs and simulations of the nine release playtest scenarios, with findings.
 - [[Essence Collection and Corruption]] — inventory and milestone adjudication.
-- [[Candy Adjudication]] — cumulative modifiers and pending numerical defaults.
+- [[Candy Adjudication]] — cumulative modifiers and the recorded numerical rulings.
 - [[Umbraeth Final Encounter]] — final combat procedure.
 
 ## Integrated campaign references (DM only)
