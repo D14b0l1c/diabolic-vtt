@@ -434,3 +434,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Eldrivar's Study - Battle Map
 ![[Eldrivar's Study - Battle Map.png|400]]
+
+### Restricted Archives - Battle Map
+![[Restricted Archives - Battle Map.png|400]]
