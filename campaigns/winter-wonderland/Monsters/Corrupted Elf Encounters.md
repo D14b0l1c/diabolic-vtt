@@ -95,6 +95,8 @@ During a fight each Convergence elf rolls its own affinity d6 at the start of it
 
 Use the district's element for the form of an elf that is nearer that district than any boundary: Spirit by the Archives, Air by the Hall of Silent Bells, Fire by the House of the Hearth, Earth by the Grand Workshop, Water by the Starlit Reindeer Barn.
 
+In the tabletop the boundaries are regions of each road map (between columns 20 and 21; the whole Central Convergence map is Convergence). An elf token that ends a move across one changes form by itself on the same token, keeping its hit points, conditions and effects; the DM's log gets the change and, for Convergence, the d6. On the elf's token card the DM can pick a form by hand or untick **Change form by region**, and move a boundary in the Map Builder's Regions.
+
 ## Regional threat
 
 | Region | Form | Primary threat |

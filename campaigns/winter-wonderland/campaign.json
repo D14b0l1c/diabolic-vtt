@@ -339,5 +339,60 @@
         "reference": "DM Secrets/Manuscript References/The Five Faces of Corruption - DM Reference.md"
       }
     ]
-  }
+  },
+  "creatureForms": [
+    {
+      "creature": "Corrupted Elf",
+      "forms": [
+        {
+          "tag": "spirit",
+          "name": "Spirit Form",
+          "token": "Monsters/images/Corrupted Elf - Spirit Form token.webp",
+          "powers": "Monsters/Signature Powers/Corrupted Elf - Powers.md#Spirit — Despair (Archives of Eternal Winter)"
+        },
+        {
+          "tag": "air",
+          "name": "Air Form",
+          "token": "Monsters/images/Corrupted Elf - Air Form token.webp",
+          "powers": "Monsters/Signature Powers/Corrupted Elf - Powers.md#Air — Sorrow (Hall of Silent Bells)"
+        },
+        {
+          "tag": "fire",
+          "name": "Fire Form",
+          "token": "Monsters/images/Corrupted Elf - Fire Form token.webp",
+          "powers": "Monsters/Signature Powers/Corrupted Elf - Powers.md#Fire — Wrath (House of the Hearth)"
+        },
+        {
+          "tag": "earth",
+          "name": "Earth Form",
+          "token": "Monsters/images/Corrupted Elf - Earth Form token.webp",
+          "powers": "Monsters/Signature Powers/Corrupted Elf - Powers.md#Earth — Greed (Grand Workshop)"
+        },
+        {
+          "tag": "water",
+          "name": "Water Form",
+          "token": "Monsters/images/Corrupted Elf - Water Form token.webp",
+          "powers": "Monsters/Signature Powers/Corrupted Elf - Powers.md#Water — Hatred (Starlit Reindeer Barn)"
+        },
+        {
+          "tag": "convergence",
+          "name": "Convergence Form",
+          "token": "Monsters/images/Corrupted Elf - Convergence Form token.webp",
+          "powers": "Monsters/Signature Powers/Corrupted Elf - Powers.md#Convergence — all five (the village center)",
+          "entryRoll": {
+            "die": 6,
+            "label": "First influence",
+            "results": [
+              "Spirit — Despair",
+              "Air — Sorrow",
+              "Fire — Wrath",
+              "Earth — Greed",
+              "Water — Hatred",
+              "Perfect Convergence (the DM chooses one of the five)"
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }

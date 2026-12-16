@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/22%20Outer%20Route%20-%20Grand%20Workshop%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+  "vision": {
+    "ambient": "bright",
+    "walls": [],
+    "doors": [],
+    "windows": [],
+    "lights": []
+  },
+  "doorIds": [],
+  "lightIds": [],
+  "regions": [
+    {
+      "name": "Grand Workshop side of the boundary",
+      "tag": "earth",
+      "x": 0,
+      "y": 0,
+      "w": 0.5555555555555556,
+      "h": 1
+    },
+    {
+      "name": "Starlit Reindeer Barn side of the boundary",
+      "tag": "water",
+      "x": 0.5555555555555556,
+      "y": 0,
+      "w": 0.4444444444444444,
+      "h": 1
+    }
+  ]
+}

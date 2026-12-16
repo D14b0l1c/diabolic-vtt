@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+  "vision": {
+    "ambient": "bright",
+    "walls": [],
+    "doors": [],
+    "windows": [],
+    "lights": []
+  },
+  "doorIds": [],
+  "lightIds": [],
+  "regions": [
+    {
+      "name": "Archives of Eternal Winter side of the boundary",
+      "tag": "spirit",
+      "x": 0,
+      "y": 0,
+      "w": 0.5555555555555556,
+      "h": 1
+    },
+    {
+      "name": "House of the Hearth side of the boundary",
+      "tag": "fire",
+      "x": 0.5555555555555556,
+      "y": 0,
+      "w": 0.4444444444444444,
+      "h": 1
+    }
+  ]
+}
