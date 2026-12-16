@@ -193,6 +193,18 @@
       <select id="refPick" aria-label="Open a reference note"></select>
       <div id="refNotes"></div>
     </section>
+    <!-- the campaign's Library (campaign.json "library", library-panel.js): shown only when the campaign has one -->
+    <section id="libraryBox" class="dm-only" hidden>
+      <h3>Library <small id="libraryTitle"></small></h3>
+      <details id="libraryGallery">
+        <summary>Book covers</summary>
+        <p class="hint">Type the players' roll to find its book, or choose any cover. Choosing opens the book here only; its buttons show it to the players.</p>
+        <label>Roll result <input id="libraryRoll" type="number" min="1" max="1000" inputmode="numeric"></label> <button id="libraryFind" class="mini" type="button">Find the book</button>
+        <p id="libraryStatus" role="status" class="hint"></p>
+        <div id="libraryCovers" class="lib-covers" role="group" aria-label="Book covers"></div>
+      </details>
+      <div id="libraryBook"><div id="libraryBookHead"></div><div id="libraryBookBody"></div></div>
+    </section>
   </aside>
   <button id="sceneShow" class="dm-only" type="button" hidden title="Show the scene panel" aria-controls="scene" aria-expanded="false">Scene ▶</button>
   <button id="menuShow" type="button" hidden title="Show the menu" aria-controls="sidePanel" aria-expanded="false">◀ Menu</button>
@@ -266,6 +278,7 @@
       <section id="playerCombat" class="player-only" aria-label="Combat" hidden></section>
       <section id="playerCampaign" class="player-only" hidden></section>
       <section id="playerJournal" class="player-only" hidden></section>
+      <section id="playerLibrary" class="player-only" hidden></section>
       <section class="player-only" id="howTo">
         <details>
           <summary><b>New to the game? Start here</b></summary>
@@ -715,6 +728,7 @@
 <script src="player-campaign.js"></script>
 <script src="session-status.js"></script>
 <script src="player-journal.js"></script>
+<script src="library-panel.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>
 <script src="room-check-controls.js"></script>

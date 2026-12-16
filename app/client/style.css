@@ -383,6 +383,23 @@ blockquote.readaloud { border-left-color: var(--accent); background: var(--accen
 aside#scene { order: -1; width: 340px; border-left: 0; border-right: 1px solid var(--line); overflow-y: auto; }
 aside#scene[hidden] { display: none; }
 #scene #refPick { width: 100%; margin-bottom: 4px; }
+/* the Library (library-panel.js): the DM's cover gallery and chosen book, the player's found books */
+.lib-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 4px; }
+.lib-cover { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 4px; text-align: left; background: var(--control); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); cursor: pointer; }
+.lib-cover img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; background: var(--line); }
+.lib-cover .lib-cap { display: flex; flex-direction: column; font-size: 11px; line-height: 1.25; } .lib-cover small { color: var(--dim); }
+.lib-cover:hover, .lib-cover:focus-visible { border-color: var(--accent); }
+.lib-cover[aria-pressed="true"] { border: 2px solid var(--accent); }
+.lib-cover.suggested { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.lib-book-head { display: flex; gap: 8px; margin: 8px 0 4px; } .lib-book-head h4 { margin: 0 0 2px; color: var(--accent); }
+.lib-book-cover { width: 96px; flex: none; align-self: flex-start; border-radius: 4px; }
+.lib-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.lib-rolls ul { margin: 2px 0 6px; padding-left: 18px; font-size: 12px; } .lib-rolls li { margin: 2px 0; } .lib-rolls small { color: var(--dim); }
+.lib-rolls h5 { margin: 6px 0 2px; }
+.lib-note { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 2px; }
+.lib-shelf-book { display: flex; gap: 8px; margin: 6px 0; font-size: 13px; }
+.lib-shelf-cover { width: 64px; flex: none; align-self: flex-start; border-radius: 4px; }
+.lib-read summary { cursor: pointer; }
 #sceneShow { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 7; writing-mode: vertical-rl; padding: 10px 4px; border-radius: 0 8px 8px 0; color: var(--accent); }
 #sceneShow[hidden] { display: none; }
 

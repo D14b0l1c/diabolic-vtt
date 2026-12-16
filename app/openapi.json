@@ -4963,6 +4963,9 @@
             "$ref": "#/components/schemas/Action_concentrationShow"
           },
           {
+            "$ref": "#/components/schemas/Action_libraryBook"
+          },
+          {
             "$ref": "#/components/schemas/Action_essenceAdd"
           },
           {
@@ -5084,6 +5087,7 @@
             "concentrationEnd": "#/components/schemas/Action_concentrationEnd",
             "concentrationSave": "#/components/schemas/Action_concentrationSave",
             "concentrationShow": "#/components/schemas/Action_concentrationShow",
+            "libraryBook": "#/components/schemas/Action_libraryBook",
             "essenceAdd": "#/components/schemas/Action_essenceAdd",
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "candy": "#/components/schemas/Action_candy",
@@ -7564,6 +7568,41 @@
           "type",
           "tokenId",
           "visibility"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_libraryBook": {
+        "title": "libraryBook",
+        "description": "The campaign's Library (campaign.json `library`): shows a book to the players (its cover and title), or shows it as located (found, not yet reachable); shares its manuscript note with them or stops sharing it; or takes it off their shelf (both go). A book already on the shelf is not added twice; its manuscript can be shared only once it is shown and not located.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when nothing changed (already on the shelf, only located, not in the Library, no manuscript); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "libraryBook"
+          },
+          "book": {
+            "type": "string",
+            "description": "A book's id from catalog.library."
+          },
+          "op": {
+            "enum": [
+              "show",
+              "locate",
+              "share",
+              "unshare",
+              "hide"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "book",
+          "op"
         ],
         "x-who": "DM",
         "x-dm-only": true
