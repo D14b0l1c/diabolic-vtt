@@ -3555,7 +3555,7 @@ function act(a) {
         if (a.op === "share" && entry.located) { reply = { message: `${book.title} is only located: the players cannot read it until it is recovered.` }; break; }
         if (a.op === "share" && !book.manuscript) { reply = { message: `${book.title} has no manuscript note to share.` }; break; }
         entry.text = a.op === "share";
-        if (entry.text) chat({ sys: true, text: `📖 The text of ${book.title} can be read in the Journal.` });
+        if (entry.text) chat({ sys: true, text: `📖 The text of ${book.title} can be read under Found books.` });
       } else if (a.op === "hide") {
         if (!entry) return;
         found.splice(at, 1);
