@@ -17,12 +17,12 @@ Each table below has one row per event: its area, its name, its source note, whe
 | Winter Wonderland Village | 12 | 12 | 5 | 5 | 1 | 12 |
 | Archives of Eternal Winter | 16 | 16 | 12 | 41 | 3 | 15 |
 | Hall of Silent Bells | 16 | 16 | 9 | 26 | 3 | 15 |
-| House of the Hearth | 16 | 0 | 0 | 0 | 0 | 0 |
+| House of the Hearth | 16 | 16 | 7 | 26 | 3 | 16 |
 | Grand Workshop | 16 | 0 | 0 | 0 | 0 | 0 |
 | Starlit Reindeer Barn | 16 | 0 | 0 | 0 | 0 | 0 |
 | Crown of Eternal Frost | 12 | 0 | 0 | 0 | 0 | 0 |
 | Final Encounter and Recovery | 10 | 0 | 0 | 0 | 0 | 0 |
-| Total | 128 | 58 | 27 | 73 | 7 | 51 |
+| Total | 128 | 74 | 34 | 99 | 10 | 67 |
 
 ## Sanctum of the First Star
 
@@ -110,9 +110,31 @@ Source note: [[Hall of Silent Bells - Area Events]].
 | Hall of Silent Bells | Restore the Eternal Harmony | [[Hall of Silent Bells - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
 | Hall of Silent Bells | Let Every Voice Be Heard | [[Hall of Silent Bells - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
 
+## House of the Hearth
+
+Source note: [[House of the Hearth - Area Events]].
+
+| Area | Event | Source note | In runtime data | Run by hand at the table |
+|---|---|---|---|---|
+| House of the Hearth | The Home Without Warmth | [[House of the Hearth - Area Events]] | Yes |  |
+| House of the Hearth | The Christmas That Once Was | [[House of the Hearth - Area Events]] | Yes | Time spent is counted by the DM |
+| House of the Hearth | The Uncontained Heat | [[House of the Hearth - Area Events]] | Yes | Which areas the unstable leystone touches; designated hazards only. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| House of the Hearth | The Flamekeeper's Instructions | [[House of the Hearth - Area Events]] | Yes | That the party knows Extinguish the Spark and Quench the Hearth. Time spent is counted by the DM |
+| House of the Hearth | The Keeper of the Hearth | [[House of the Hearth - Area Events]] | Yes | One 30-minute research block per attempt, counted by the DM. Time spent is counted by the DM |
+| House of the Hearth | Scriptures of the Eternal Hearth | [[House of the Hearth - Area Events]] | Yes | Manuscript access, reading and study follow each hero's own knowledge record. When it may fire, or fire again, is judged by the DM |
+| House of the Hearth | A Place Beside the Fire | [[House of the Hearth - Area Events]] | Yes | A roleplayed act of care; whether it counts for a manuscript is the DM's ruling. Time spent is counted by the DM |
+| House of the Hearth | The Safety of the Flame | [[House of the Hearth - Area Events]] | Yes | The hearth, lane and pressure controls are not marked on the map yet. When it may fire, or fire again, is judged by the DM |
+| House of the Hearth | Regulate the Hearths | [[House of the Hearth - Area Events]] | Yes | The three controls' settings; the DM opens the ceremonial entrance |
+| House of the Hearth | The Restless Ember | [[House of the Hearth - Area Events]] | Yes | The ember mark and its delayed damage at the end of the target's next turn; Spiteful Spark's once-per-encounter use. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| House of the Hearth | The Burning Household Guard | [[House of the Hearth - Area Events]] | Yes | Which composition stands where (rooms are provisional); heated squares, fury charges and the marked burst area. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes. When it may fire, or fire again, is judged by the DM |
+| House of the Hearth | Before the Black Hearth | [[House of the Hearth - Area Events]] | Yes | That the party knows the restoration method. When it may fire, or fire again, is judged by the DM |
+| House of the Hearth | Ignarok, the Black Hearth | [[House of the Hearth - Area Events]] | Yes | The four objectives' states (restored, Prepared), the two final operations, his hit point loss per objective, phases, signature uses, marked squares and conduits, legendary actions. Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes |
+| House of the Hearth | The Lantern of Warmth | [[House of the Hearth - Area Events]] | Yes | The Lantern's bearer, four charges and each hero's mastery stage |
+| House of the Hearth | Restore the Eternal Hearth Current | [[House of the Hearth - Area Events]] | Yes | The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet. Time spent is counted by the DM. When it may fire, or fire again, is judged by the DM |
+| House of the Hearth | Let the Hearth Shelter Again | [[House of the Hearth - Area Events]] | Yes | District state: guardian outcome, relic ledger, environment and leystone kept separately. When it may fire, or fire again, is judged by the DM |
+
 ## Still to add
 
-- House of the Hearth: 16 events, not in the runtime data yet
 - Grand Workshop: 16 events, not in the runtime data yet
 - Starlit Reindeer Barn: 16 events, not in the runtime data yet
 - Crown of Eternal Frost: 12 events, not in the runtime data yet

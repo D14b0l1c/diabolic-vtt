@@ -2985,6 +2985,1245 @@
         "Locations/Area Events Index.md",
         "Monsters/Air Creature Scaling.md"
       ]
+    },
+    {
+      "id": "house-of-the-hearth",
+      "title": "House of the Hearth",
+      "source": "Locations/House of the Hearth/House of the Hearth - Area Events.md",
+      "summary": "Area 05, the Fire district (Warmth / Wrath): guardian Ignarok, the Black Hearth (originally the Keeper of the Hearth), the Lantern of Warmth, the Ember Leystone; Chapters III–IV, restoration through VIII. Combat identity: delayed ignition, heated terrain, building fury and environmental regulation. The district stays Santa's home and the source of the village's protective warmth, not just a furnace dungeon: exploration moves from abandoned family rooms into the corrupted heating works and ends in Ignarok's furnace sanctuary. Shared rules and register: Area Events Index. Zones are functional, not fixed rooms; the map phase may combine them. Creature profiles, signatures and counters (Fire Creature Scaling) and Ignarok's stat block are unchanged.\nRequired progression never depends on optional study, regular victories or the leystone: a party may explore every room first, or learn the guaranteed procedure, face Ignarok, take the Lantern and move on.",
+      "places": {
+        "columns": [
+          "Functional zone",
+          "Events"
+        ],
+        "rows": [
+          [
+            "Residential entrance",
+            "The Home Without Warmth"
+          ],
+          [
+            "Family rooms and historical furnishings",
+            "The Christmas That Once Was, The Keeper of the Hearth"
+          ],
+          [
+            "Heating corridors",
+            "The Uncontained Heat, The Safety of the Flame"
+          ],
+          [
+            "Flamekeeper maintenance area",
+            "The Flamekeeper's Instructions, The Safety of the Flame"
+          ],
+          [
+            "Household archives",
+            "Scriptures of the Eternal Hearth"
+          ],
+          [
+            "Residential shelter",
+            "A Place Beside the Fire"
+          ],
+          [
+            "Household hearth area",
+            "The Restless Ember"
+          ],
+          [
+            "Guard chambers and furnace approaches",
+            "The Safety of the Flame, The Burning Household Guard"
+          ],
+          [
+            "Regulated ceremonial entrance",
+            "Regulate the Hearths"
+          ],
+          [
+            "Sanctum threshold",
+            "Before the Black Hearth"
+          ],
+          [
+            "Sanctum of the Eternal Hearth",
+            "Ignarok, the Black Hearth, The Lantern of Warmth"
+          ],
+          [
+            "Ember Leystone control assembly",
+            "Restore the Eternal Hearth Current"
+          ],
+          [
+            "District-wide",
+            "Let the Hearth Shelter Again"
+          ]
+        ]
+      },
+      "events": [
+        {
+          "id": "the-home-without-warmth",
+          "title": "The Home Without Warmth",
+          "context": "Arrival · Residential entrance · Chapters III–VIII · Once",
+          "type": "Arrival",
+          "where": "Residential entrance",
+          "chapters": "III–VIII",
+          "frequency": "Once",
+          "trigger": "The heroes first approach the House.",
+          "readAloud": "Snow-covered garlands hang above the entrance to an enormous timber-and-stone house. Through frosted windows, empty chairs circle dark fireplaces. Somewhere below, a deep furnace rumbles, yet the walls stay bitterly cold.",
+          "play": "Introduce the abandoned residence, entrance, family rooms and the hearth works beneath; no check to notice the cold house above a working furnace. It was a place of family, shelter and protective warmth.",
+          "record": "The Fire district is introduced.",
+          "limits": "No automatic extreme cold, ambient fire damage, exhaustion or combat."
+        },
+        {
+          "id": "the-christmas-that-once-was",
+          "title": "The Christmas That Once Was",
+          "context": "Historical investigation · Family rooms · Once · Optional",
+          "type": "Historical investigation",
+          "where": "Family rooms",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes examine portraits, decorations, handwritten records or family furnishings.",
+          "readAloud": "A long table is still set for a celebration that never came. Faded pictures nearby show Nicholas welcoming travelers into his home while golden light fills the rooms.",
+          "play": "Basic history is free. Optional 5 minutes: DC 10 Intelligence (History) gives the home's traditional role; DC 12 Wisdom (Insight) shows its focus on welcoming and protecting others.",
+          "checks": [
+            {
+              "label": "Outer House: The Christmas That Once Was (History)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes among the portraits, decorations, records or family furnishings",
+              "success": "The home's traditional role",
+              "failure": "The basic history is free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Outer House: The Christmas That Once Was (Insight)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Insight"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes",
+              "success": "Its focus on welcoming and protecting others",
+              "failure": "The basic history is free; nothing essential depends on it",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            }
+          ],
+          "record": "The House's original purpose is discovered.",
+          "limits": "No manuscript progress or hint of Santa's curse; furnishings are not magic items.",
+          "byHand": [
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-uncontained-heat",
+          "title": "The Uncontained Heat",
+          "context": "Environmental investigation · Heating corridors · Conditional",
+          "type": "Environmental investigation",
+          "where": "Heating corridors",
+          "frequency": "Conditional",
+          "trigger": "Heroes enter an area touched by the unstable Ember Leystone or the disrupted hearth network.",
+          "readAloud": "Crimson light flickers under the floor. One heating channel glows fiercely while the next lies frozen and silent. The old systems are sending heat everywhere it should not go.",
+          "play": "5 minutes and DC 12 Intelligence (Arcana or Investigation) or Wisdom (Survival) shows the irregular flow of elemental warmth; failure still shows the visible disruption.",
+          "checks": [
+            {
+              "label": "Outer House: The Uncontained Heat",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "5 minutes in an area touched by the unstable Ember Leystone or the disrupted hearth network",
+              "success": "The irregular flow of elemental warmth",
+              "failure": "The visible disruption is still seen",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Outer House: The Uncontained Heat (Survival)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Survival"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes, for a hero who relies on Survival",
+              "success": "The irregular flow of elemental warmth",
+              "failure": "The visible disruption is still seen",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            }
+          ],
+          "record": "The heat distribution is discovered.",
+          "limits": "Flames, conduits and glowing surfaces deal no damage unless designated hazards; the unstable leystone adds no new penalties.",
+          "tabletop": "Indicators linked to the Ember Leystone, separate hazard states.",
+          "byHand": [
+            "Which areas the unstable leystone touches; designated hazards only",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "the-flamekeepers-instructions",
+          "title": "The Flamekeeper's Instructions",
+          "context": "Exploration and counters · Hearth maintenance area · Once · Optional",
+          "type": "Exploration and counters",
+          "where": "Hearth maintenance area",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes study surviving maintenance inscriptions, fireplace controls or Flamekeeper records.",
+          "readAloud": "A brass panel beside a fireplace carries generations of Flamekeeper instructions. Under the diagrams: \"Warmth shelters. Anger consumes.\"",
+          "play": "5 minutes; DC 10 Intelligence (Investigation) or DC 12 Intelligence (Arcana) gives the safe ways to put out unstable embers and regulate hearths; on a failure, 5 more minutes following the diagrams guarantees it.",
+          "checks": [
+            {
+              "label": "Outer House: The Flamekeeper's Instructions (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "Optional, once: 5 minutes at the maintenance inscriptions, fireplace controls or Flamekeeper records",
+              "success": "The safe ways to put out unstable embers and regulate hearths: Extinguish the Spark and Quench the Hearth",
+              "failure": "5 more minutes following the diagrams guarantees it",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Outer House: The Flamekeeper's Instructions (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "The same 5 minutes, for a hero who relies on Arcana",
+              "success": "The safe ways to put out unstable embers and regulate hearths: Extinguish the Spark and Quench the Hearth",
+              "failure": "5 more minutes following the diagrams guarantees it",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            }
+          ],
+          "reward": "Extinguish the Spark and Quench the Hearth; Ember Imps and Wrath Elementals are immune to fire, Molten Toy Soldiers resist it.",
+          "record": "The Flamekeeper's instructions are discovered.",
+          "limits": "Knowing a counter doesn't trigger it; costs and targeting unchanged; no cold vulnerability implied.",
+          "byHand": [
+            "That the party knows Extinguish the Spark and Quench the Hearth",
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-keeper-of-the-hearth",
+          "title": "The Keeper of the Hearth",
+          "context": "Guardian history · Hearth memorial · Once · Optional",
+          "type": "Guardian history",
+          "where": "Hearth memorial",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes study depictions of Ignarok.",
+          "readAloud": "An ancient relief shows a towering armored guardian beside a radiant hearth, families and travelers gathered in its warmth. His great weapon is lowered, never raised against those he protects.",
+          "play": "The normal 30-minute research block with the sources at hand. Gives his original title, the Keeper of the Hearth, and that his strength was meant to protect; better results may give counters from his knowledge table.",
+          "checks": [
+            {
+              "label": "He is the Keeper of the Hearth",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "History"
+              ],
+              "dc": 10,
+              "trigger": "A hero studies the sanctum, the inscription or the guardian",
+              "success": "He is the Keeper of the Hearth",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "His celestial duty",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Religion"
+              ],
+              "dc": 12,
+              "trigger": "A hero studies the sanctum's symbols",
+              "success": "His celestial duty",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Furnace pressure and the marked eruptions",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "A hero studies the glowing floor or the pressure mechanisms",
+              "success": "Furnace pressure and the marked eruptions",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "What the hearth vents do",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero examines a floor vent",
+              "success": "What the hearth vents do",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "How warmth was once carried to the homes",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Survival"
+              ],
+              "dc": 12,
+              "trigger": "A hero follows the conduits under the floor",
+              "success": "How warmth was once carried to the homes",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "The five-part restoration",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 15,
+              "trigger": "A hero studies the machines and the consoles together",
+              "success": "The five-part restoration",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "How tempering affects his defenses",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 15,
+              "trigger": "A hero studies the Tempering Chamber and his armor",
+              "success": "How tempering affects his defenses",
+              "failure": "No discovery from this check; nothing essential depends on it",
+              "room": "12 House of the Hearth"
+            }
+          ],
+          "limits": "No hidden statistics, automatic restoration or required manuscript.",
+          "byHand": [
+            "One 30-minute research block per attempt, counted by the DM",
+            "Time spent is counted by the DM"
+          ],
+          "notes": [
+            "Monsters/Ignarok, the Black Hearth.md"
+          ]
+        },
+        {
+          "id": "scriptures-of-the-eternal-hearth",
+          "title": "Scriptures of the Eternal Hearth",
+          "context": "Research · Household archives · Conditional, repeatable",
+          "type": "Research",
+          "where": "Household archives",
+          "frequency": "Conditional, repeatable",
+          "trigger": "Heroes examine surviving Flamekeeper records and Nicholas's writings.",
+          "readAloud": "Carefully kept writings describe the sacred fire, the duties of those entrusted with it, and the traditions that made warmth more than protection from cold.",
+          "play": "Guaranteed access to The Scriptures of the Eternal Hearth (Lantern mastery and sacred warmth) through an accessible original or authenticated copy; related sources are Children of the Eternal Flame (Fire creatures and counters) and The Legacy of Saint Nicholas (compassion, protection and traditions). Reading, study, practice and mastery keep their procedures.",
+          "limits": "No duplicate rewards; no Library discovery roll or Library of Whispers here. Copy placement is a map and inventory task.",
+          "byHand": [
+            "Manuscript access, reading and study follow each hero's own knowledge record",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Library/Relic manuscripts/The Scriptures of the Eternal Hearth.md",
+            "Library/Bestiaries/Children of the Eternal Flame.md",
+            "Library/Ancient lore/The Legacy of Saint Nicholas.md"
+          ]
+        },
+        {
+          "id": "a-place-beside-the-fire",
+          "title": "A Place Beside the Fire",
+          "context": "Virtue demonstration · Residential shelter · Once · Optional",
+          "type": "Virtue demonstration",
+          "where": "Residential shelter",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes find an abandoned shelter with blankets, seats and a cold ordinary fireplace.",
+          "readAloud": "Chairs are drawn up around a cold fireplace. Folded blankets rest on a bench beneath the words: \"Let no traveler face the winter alone.\"",
+          "play": "5 minutes with ordinary gear and what's at hand: relight ordinary warmth, prepare the shelter, share supplies or show how they would protect a vulnerable companion. A suitable supervised exercise may count under the manuscript rules.",
+          "record": "The House's shelter is restored and any qualifying demonstrations.",
+          "limits": "No Inspiration, healing, spell recovery, mastery or relic charge; ordinary warmth gives no fire or cold resistance; a rest here needs the room secured.",
+          "byHand": [
+            "A roleplayed act of care; whether it counts for a manuscript is the DM's ruling",
+            "Time spent is counted by the DM"
+          ]
+        },
+        {
+          "id": "the-safety-of-the-flame",
+          "title": "The Safety of the Flame",
+          "context": "Environmental preparation · Maintenance and guard routes · Repeatable",
+          "type": "Environmental preparation",
+          "where": "Maintenance and guard routes",
+          "frequency": "Repeatable",
+          "trigger": "Heroes examine hearth controls, marching lanes, pressure controls or warning signs.",
+          "readAloud": "Heavy shutters ring the fireplaces and pressure wheels stand beside the heating channels. Worn marks show where the Flamekeepers once stood to tame the dangerous currents.",
+          "play": "Map-designated controls and their functions are revealed with no check: an ordinary active hearth (Quench the Hearth), a temporary heated square (Douse the Trail), a straight marching lane (Predict the March), a Flamekeeper pressure control (Vent the Hearth), a fixed support (Brace Against Wrath, where it applies). Explain the warning signs of ember marks, heated starting squares and fury charges.",
+          "limits": "Each control affects only its own mechanic; household controls never cancel Ignarok's powers or put out the Eternal Hearth.",
+          "tabletop": "Control markers, eligible source states, pressure-control links.",
+          "byHand": [
+            "The hearth, lane and pressure controls are not marked on the map yet",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "regulate-the-hearths",
+          "title": "Regulate the Hearths",
+          "context": "Main environmental puzzle · Guardian approach · Once · Required",
+          "type": "Main environmental puzzle",
+          "where": "Guardian approach",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "The heroes reach the regulated entrance to the Sanctum of the Eternal Hearth.",
+          "readAloud": "Three Flamekeeper mechanisms stand by the entrance. Sacred fire pours into the system faster than it can escape, the distribution channels are out of line, and the safety indicators flicker under layers of soot.",
+          "play": "Restore three controls in any order: the supply shutter (balance the incoming flame), the relief valve (release the built-up pressure), the distribution selector (send warmth into the shelter channels). Each is an ordinary interaction out of combat or an action within 5 feet in combat. Hints: DC 10 Intelligence (Investigation), the shutter; DC 12 Intelligence (Arcana), pressure release; DC 12 Wisdom (Survival), safe distribution; DC 15 Intelligence (Investigation), the whole arrangement. Diagrams and feedback are visible; correct settings need no check; wrong ones cost nothing. Eldrivar or the full instruction panel guarantees the answer.",
+          "checks": [
+            {
+              "label": "Regulate the Hearths: the supply shutter",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 10,
+              "trigger": "Optional hint, before the doors: a hero examines the three mechanisms",
+              "success": "The supply shutter balances the incoming flame",
+              "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Regulate the Hearths: pressure release",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the doors: a hero studies the pressure indicators",
+              "success": "The relief valve releases the built-up pressure",
+              "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Regulate the Hearths: safe distribution",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Survival"
+              ],
+              "dc": 12,
+              "trigger": "Optional hint, before the doors: a hero follows the heating channels",
+              "success": "The distribution selector sends warmth into the shelter channels",
+              "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Regulate the Hearths: the whole arrangement",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 15,
+              "trigger": "Optional hint, before the doors: a hero studies the whole entrance",
+              "success": "All three settings. A hint, not an opening: the controls must still be set",
+              "failure": "No hint; wrong settings cost nothing, and Eldrivar or the full instruction panel gives the answer",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            }
+          ],
+          "record": "The entrance hearths are regulated.",
+          "limits": "Separate from Ignarok's five objectives and from the Ember Leystone; doesn't put out the Eternal Hearth, weaken him or change his starting hit points. the three controls and hint DCs are new.",
+          "byHand": [
+            "The three controls' settings; the DM opens the ceremonial entrance"
+          ]
+        },
+        {
+          "id": "the-restless-ember",
+          "title": "The Restless Ember",
+          "context": "Introductory encounter · Household hearth area · Once · Optional",
+          "type": "Introductory encounter",
+          "where": "Household hearth area",
+          "frequency": "Once",
+          "required": false,
+          "trigger": "Heroes approach a disturbed fireplace and its Ember Imp turns hostile.",
+          "readAloud": "A small figure of molten stone and glowing embers climbs out of the hearth. Gathering fire between its claws, it hurls a burning spark at the nearest intruder.",
+          "play": "Ember Imp: one for 3–4 heroes, two for 5. Spiteful Spark stays once per encounter: a ranged magical attack dealing fire damage and leaving a visible ember mark that burns again at the end of the target's next turn unless removed.\nCounters: Extinguish the Spark (the marked hero or an ally within 5 feet, action, no check); Quench the Hearth (action within 5 feet of a source's control, no check; it can't be used for Hearth Scuttle); defeating the Imp clears its mark. Hearth Scuttle unlocks at level 3 with its existing rules.",
+          "tables": [
+            {
+              "with": "play",
+              "columns": [
+                "Scaling level",
+                "Immediate fire",
+                "Delayed fire"
+              ],
+              "rows": [
+                [
+                  "1–4",
+                  "1d6",
+                  "1d4"
+                ],
+                [
+                  "5–10",
+                  "2d6",
+                  "1d6"
+                ],
+                [
+                  "11–16",
+                  "3d6",
+                  "2d6"
+                ],
+                [
+                  "17–20",
+                  "4d6",
+                  "2d8"
+                ]
+              ]
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Restless Ember",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Ember Imp",
+              "note": "Monsters/Ember Imp.md"
+            }
+          ],
+          "limits": "One mark per target; marks don't spread or ignite gear; Hearth Scuttle isn't teleportation; no reinforcements; winning isn't needed to enter.",
+          "byHand": [
+            "The ember mark and its delayed damage at the end of the target's next turn; Spiteful Spark's once-per-encounter use",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Ember Imp.md"
+          ]
+        },
+        {
+          "id": "the-burning-household-guard",
+          "title": "The Burning Household Guard",
+          "context": "Regular encounters · Guard chambers and furnace approaches · Conditional · Optional",
+          "type": "Regular encounters",
+          "where": "Guard chambers and furnace approaches",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes approach occupied guard chambers or corrupted heating machinery.",
+          "readAloud": "Armored wooden soldiers stand among the abandoned household guards, sabers glowing with unnatural heat. Beyond them a larger elemental shape gathers burning fragments around its molten core.",
+          "play": "Pick a composition for the eventual room. I = Ember Imp, S = Molten Toy Soldier, W = Wrath Elemental. Candidates, not eight required fights:\nSoldier: March of the Burning Guard is up to 10 feet of straight walking then one enhanced Burning Saber attack; if it moved at least 5 feet, Scorched Command heats only its starting square, which burns the first creature to enter and then expires. Counters: Predict the March (positioning, no action) and Douse the Trail (action within 5 feet, no check). That square is never a Hearth Scuttle source and never feeds a Wrath Elemental. Elemental: Kindled Fury starts at 0 charges and gains one when another creature damages it, at most once per round, up to 3; Hearthburst spends all three on a fixed, marked 10-foot-radius area that goes off at the start of its next turn (2d6 / 3d6 / 4d6 / 5d6 fire at levels 1–4 / 5–10 / 11–16 / 17–20, Dexterity save for half). Vent the Hearth (action within 5 feet of a pressure control linked to that Elemental, no check) removes a committed charge and cancels the burst; its once-per-encounter use stays spent.",
+          "tables": [
+            {
+              "with": "play",
+              "columns": [
+                "Encounter",
+                "3–4 heroes",
+                "5 heroes"
+              ],
+              "rows": [
+                [
+                  "The Household Watch",
+                  "1 S",
+                  "2 S"
+                ],
+                [
+                  "The Restless Hearthkeeper",
+                  "1 W",
+                  "2 W"
+                ],
+                [
+                  "The Angry Hearth",
+                  "2 I",
+                  "3 I"
+                ],
+                [
+                  "The Burning Household Guard",
+                  "1 I, 1 S",
+                  "2 I, 1 S"
+                ],
+                [
+                  "The Kindling of Wrath",
+                  "1 I, 1 W",
+                  "2 I, 1 W"
+                ],
+                [
+                  "The Scorched Procession",
+                  "2 S",
+                  "2 S, 1 I"
+                ],
+                [
+                  "The Wrathful Guard",
+                  "1 S, 1 W",
+                  "2 S, 1 W"
+                ],
+                [
+                  "Combined (High threat)",
+                  "1 I, 1 S, 1 W",
+                  "2 I, 1 S, 1 W"
+                ]
+              ]
+            }
+          ],
+          "encounters": [
+            {
+              "name": "The Household Watch",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Restless Hearthkeeper",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 2
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Angry Hearth",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 3
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Burning Household Guard",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Kindling of Wrath",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Scorched Procession",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 2
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Ember Imp",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "The Wrathful Guard",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Combined (High threat)",
+              "groups": {
+                "3–4 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ember Imp",
+                    "count": 2
+                  },
+                  {
+                    "creature": "Molten Toy Soldier",
+                    "count": 1
+                  },
+                  {
+                    "creature": "Wrath Elemental",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Molten Toy Soldier",
+              "note": "Monsters/Molten Toy Soldier.md"
+            },
+            {
+              "name": "Wrath Elemental",
+              "note": "Monsters/Wrath Elemental.md"
+            },
+            {
+              "name": "Ember Imp",
+              "note": "Monsters/Ember Imp.md"
+            }
+          ],
+          "limits": "No chain reactions between Fire creatures, no furniture ignition, no reinforcement waves, no need to defeat every creature; the combined fight is never the introduction. Placements stay provisional until the map.",
+          "byHand": [
+            "Which composition stands where (rooms are provisional); heated squares, fury charges and the marked burst area",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Monsters/Molten Toy Soldier.md",
+            "Monsters/Wrath Elemental.md"
+          ]
+        },
+        {
+          "id": "before-the-black-hearth",
+          "title": "Before the Black Hearth",
+          "context": "Guardian preparation · Sanctum threshold · Once, preparation repeatable",
+          "type": "Guardian preparation",
+          "where": "Sanctum threshold",
+          "frequency": "Once, preparation repeatable",
+          "trigger": "Heroes open the ceremonial entrance and study the sanctum before engaging.",
+          "readAloud": "Beyond the entrance lies the enormous furnace that once warmed every home in Winter Wonderland. Crimson light runs under the floor, linking shutters, pressure wheels and distribution controls. Above them an ancient inscription sets out the Flamekeepers' duties.",
+          "play": "Reveal the five restoration objectives, their controls, the final safety interlock and their separate functions, using Ignarok's established inscription; the first four may be restored in any order, the Sanctuary Hearth only after all four.",
+          "record": "The Fire restoration method is discovered.",
+          "limits": "Looking restores nothing; no manuscript, spell, tool proficiency or relic needed; the Eternal Hearth is never put out to win.",
+          "tabletop": "Subsystem markers, instruction panel, vents, supports, conduit safety controls.",
+          "byHand": [
+            "That the party knows the restoration method",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        },
+        {
+          "id": "ignarok-the-black-hearth",
+          "title": "Ignarok, the Black Hearth",
+          "context": "Guardian encounter · Sanctum of the Eternal Hearth · Once · Required",
+          "type": "Guardian encounter",
+          "where": "Sanctum of the Eternal Hearth",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Heroes engage Ignarok or meet his initiative conditions.",
+          "readAloud": "A towering armored figure stands before the corrupted furnace, molten light running through the cracks in his armor. He lifts a massive ceremonial maul whose burning head lights the stone around him. The guardian who once protected this home is ready to destroy anyone he sees as a threat.",
+          "play": "Use Ignarok, the Black Hearth; no regular Fire creatures by default.",
+          "tables": [
+            {
+              "with": "Restoration of the Eternal Hearth",
+              "columns": [
+                "Objective",
+                "Check",
+                "Effect"
+              ],
+              "rows": [
+                [
+                  "I Furnace Intake",
+                  "Intelligence (Arcana or Investigation)",
+                  "Fire immunity becomes resistance; Hearthforged Strike loses its fire damage; disables Cinder Hurl and Furnace Exhalation"
+                ],
+                [
+                  "II Pressure Regulator",
+                  "Strength (Athletics) or Intelligence (Arcana)",
+                  "Cancels pending Decree squares; disables Black Hearth Decree and Release Pressure"
+                ],
+                [
+                  "III Heat Distribution Manifold",
+                  "Intelligence (Investigation) or Wisdom (Survival)",
+                  "Cancels a pending or active Scalding Conduit; disables Scalding Conduit and Furnace Advance"
+                ],
+                [
+                  "IV Tempering Chamber",
+                  "Intelligence (Arcana) or Dexterity (Sleight of Hand)",
+                  "AC −1; removes frightened immunity and remaining Legendary Resistance; disables Wrathbound Maul"
+                ],
+                [
+                  "V Sanctuary Hearth",
+                  "Two actions, no check",
+                  "Cancels Rupture; ends and disables Oath of Wrath; ends hostile furnace effects and legendary actions; resolves Ignarok"
+                ]
+              ]
+            },
+            {
+              "with": "Restoration of the Eternal Hearth",
+              "columns": [
+                "His power",
+                "Counter"
+              ],
+              "rows": [
+                [
+                  "Black Hearth Decree",
+                  "Vent the Decree (action within 5 feet of a working vent, no check, cancels one marked square); move off marked squares"
+                ],
+                [
+                  "Wrathbound Maul",
+                  "Brace Against Wrath (reaction beside a fixed support before the Strength save; advantage against the push)"
+                ],
+                [
+                  "Furnace Exhalation",
+                  "Positioning, cover, fire protection"
+                ],
+                [
+                  "Scalding Conduit",
+                  "Isolate the Conduit (action within 5 feet of that segment's safety control, no check)"
+                ],
+                [
+                  "Oath of Wrath",
+                  "Remember the Hearth (ally's action within 5 feet, audible reassurance, no check, ends the fear)"
+                ],
+                [
+                  "Rupture of the Black Hearth",
+                  "Leave the area, break concentration, incapacitate, defeat or restore"
+                ]
+              ]
+            }
+          ],
+          "more": [
+            {
+              "label": "Restoration of the Eternal Hearth",
+              "text": "Objectives I–IV in any order, each an action within 5 feet and a DC 12 check (failure makes it Prepared; the next action restores it; failures cost nothing):\nSanctuary Hearth, after I–IV: Open the Hearth (action within 5 feet of the final hearth controls) and Restore the Shelter (action within 5 feet of the warmth-distribution control), either order, no check; unlike Vaeloria's Unity one hero may do both, and the first stays recorded. Each completed objective costs him one tenth of his starting maximum hit points (rounded up) as direct loss, not damage: resistance, immunity and Legendary Resistance can't stop it and his maximum is unchanged. Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth gives advantage on a hero's first restoration check, once per encounter."
+            },
+            {
+              "label": "Arena (map inputs, from his specification)",
+              "text": "About 24 × 24 squares, 5-foot squares, about 40-foot ceiling, south entrance 20 feet wide, furnace and protected Lantern alcove north, four supporting controls and two final operations, at least four working vents, at least four fixed supports, at least three 20 × 5-foot conduit segments each with its own reachable safety control, main lanes 15–20 feet wide where possible, at least two standing squares per control, at least one instruction panel, no default ambient heat damage, no default support enemies, a retreat route always open. Conduits stay dormant until his ability starts them; no marked square, heated lane or obstacle may cut every route to a required control."
+            }
+          ],
+          "checks": [
+            {
+              "label": "Restore the Furnace Intake",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Furnace Intake uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+              "success": "The Furnace Intake is restored: his fire immunity becomes resistance, Hearthforged Strike loses its fire damage and Cinder Hurl and Furnace Exhalation are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Restore the Pressure Regulator (Athletics)",
+              "kind": "check",
+              "ability": "str",
+              "skills": [
+                "Athletics"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Pressure Regulator uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+              "success": "The Pressure Regulator is restored: pending Decree squares are cancelled and Black Hearth Decree and Release Pressure are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Restore the Pressure Regulator (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Arcana",
+              "success": "The Pressure Regulator is restored: pending Decree squares are cancelled and Black Hearth Decree and Release Pressure are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Restore the Heat Distribution Manifold (Investigation)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Heat Distribution Manifold uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+              "success": "The Heat Distribution Manifold is restored: a pending or active Scalding Conduit is cancelled and Scalding Conduit and Furnace Advance are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Restore the Heat Distribution Manifold (Survival)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Survival"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Survival",
+              "success": "The Heat Distribution Manifold is restored: a pending or active Scalding Conduit is cancelled and Scalding Conduit and Furnace Advance are disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Restore the Tempering Chamber (Arcana)",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana"
+              ],
+              "dc": 12,
+              "trigger": "A hero within 5 feet of the Tempering Chamber uses an action. Advantage on a hero's first restoration check of the fight if they finished Stage III of Children of the Eternal Flame or The Scriptures of the Eternal Hearth",
+              "success": "The Tempering Chamber is restored: his AC drops by 1, he loses frightened immunity and remaining Legendary Resistance, and Wrathbound Maul is disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Restore the Tempering Chamber (Sleight of Hand)",
+              "kind": "check",
+              "ability": "dex",
+              "skills": [
+                "Sleight of Hand"
+              ],
+              "dc": 12,
+              "trigger": "The same action, for a hero who relies on Sleight of Hand",
+              "success": "The Tempering Chamber is restored: his AC drops by 1, he loses frightened immunity and remaining Legendary Resistance, and Wrathbound Maul is disabled, and Ignarok loses one tenth of his starting maximum HP, rounded up",
+              "failure": "The subsystem is Prepared, with no damage, extra pressure or lost progress. The next completed action on it, by any hero, restores it with no roll",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            }
+          ],
+          "encounters": [
+            {
+              "name": "Ignarok, the Black Hearth",
+              "groups": {
+                "3 heroes": [
+                  {
+                    "creature": "Ignarok, the Black Hearth",
+                    "count": 1
+                  }
+                ],
+                "4 heroes": [
+                  {
+                    "creature": "Ignarok, the Black Hearth",
+                    "count": 1
+                  }
+                ],
+                "5 heroes": [
+                  {
+                    "creature": "Ignarok, the Black Hearth",
+                    "count": 1
+                  }
+                ]
+              }
+            }
+          ],
+          "creatures": [
+            {
+              "name": "Ignarok, the Black Hearth",
+              "note": "Monsters/Ignarok, the Black Hearth.md"
+            }
+          ],
+          "reward": "Combat, restoration or combined victory; any valid victory lets the Lantern be recovered.",
+          "record": "Scale, starting and current hit points, signatures, legendary resources, subsystem states, final operations, resolution route.",
+          "limits": "No reset on retreat or rest; no destroyed controls, spreading fire, extra creatures or required lethal win; he can't undo restored objectives.",
+          "byHand": [
+            "The four objectives' states (restored, Prepared), the two final operations, his hit point loss per objective, phases, signature uses, marked squares and conduits, legendary actions",
+            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+          ],
+          "notes": [
+            "Monsters/Ignarok, the Black Hearth.md",
+            "Library/Bestiaries/Children of the Eternal Flame.md",
+            "Library/Relic manuscripts/The Scriptures of the Eternal Hearth.md"
+          ]
+        },
+        {
+          "id": "the-lantern-of-warmth",
+          "title": "The Lantern of Warmth",
+          "context": "Relic recovery · Protected rear alcove · Once · Required",
+          "type": "Relic recovery",
+          "where": "Protected rear alcove",
+          "frequency": "Once",
+          "required": true,
+          "trigger": "Ignarok is resolved by any valid victory.",
+          "readAloud": "The enchantment over the rear alcove fades. Inside rests an ancient lantern holding a steady golden flame. Unlike the fire that filled the chamber, this light gives the quiet comfort of a welcoming hearth.",
+          "play": "Any hero takes it with an ordinary object interaction: four charges, Discovered. Progression and activation follow the Lantern of Warmth note (I Discovered, nothing; II Identified, Hearthward, 1 charge; III Understood, Flame of the Eternal Hearth, 1 charge; IV Mastered, Sanctuary of the Sacred Flame, 3 charges).",
+          "record": "Recovery, bearer, charges, individual mastery.",
+          "limits": "No protection at Discovered; no automatic mastery, duplicate, charge reset or manuscript reward; Ignarok's maul lantern is not the relic.",
+          "byHand": [
+            "The Lantern's bearer, four charges and each hero's mastery stage"
+          ],
+          "notes": [
+            "Relics/Lantern of Warmth.md"
+          ]
+        },
+        {
+          "id": "restore-the-eternal-hearth-current",
+          "title": "Restore the Eternal Hearth Current",
+          "context": "Foundation restoration · Ember Leystone · Conditional · Optional",
+          "type": "Foundation restoration",
+          "where": "Ember Leystone",
+          "frequency": "Conditional",
+          "required": false,
+          "trigger": "Heroes find the Ember Leystone's control assembly beneath the House.",
+          "readAloud": "Deep under the house an ancient elemental foundation glows through a web of heating channels. Its power is still strong, but destructive heat keeps flowing where protective warmth was meant to go.",
+          "play": "Leyline Restoration, the Ember Leystone: diagnose in 10 minutes with no check; after Ignarok is resolved, a 10-minute DC 12 Intelligence (Arcana or Investigation) or Wisdom (Survival) attempt, then the guaranteed 10-minute correction, or the 20-minute check-free route.",
+          "checks": [
+            {
+              "label": "Ember Leystone: Restore the Eternal Hearth Current",
+              "kind": "check",
+              "ability": "int",
+              "skills": [
+                "Arcana",
+                "Investigation"
+              ],
+              "dc": 12,
+              "trigger": "After Ignarok is resolved: a 10-minute attempt at the control assembly beneath the House",
+              "success": "The current is turned; the guaranteed 10-minute correction then stabilizes the Ember Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            },
+            {
+              "label": "Ember Leystone: Restore the Eternal Hearth Current (Survival)",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [
+                "Survival"
+              ],
+              "dc": 12,
+              "trigger": "The same attempt, for a hero who relies on Survival",
+              "success": "The current is turned; the guaranteed 10-minute correction then stabilizes the Ember Leystone",
+              "failure": "No harm; the 20-minute route with no check still stabilizes it",
+              "fixedAbility": true,
+              "room": "12 House of the Hearth"
+            }
+          ],
+          "reward": "A Stabilized Ember Leystone, its designated hazards gone, golden markers, the Blessing of Warmth (reaction when the bearer or a visible ally within 30 feet takes fire or cold damage: reduce it by 1d6 / 2d6 / 3d6 / 4d6 + PB at levels 1–4 / 5–10 / 11–16 / 17–20, before resistance and vulnerability; one shared use per qualifying long-rest cycle) and the Fire contribution to Stage III.",
+          "limits": "His furnace controls aren't the Ember Leystone; restoring the Sanctuary Hearth doesn't stabilize it; no relic charges, spells or fuel sacrifice; the binding stays until its own release. Control placement waits for the map.",
+          "byHand": [
+            "The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet",
+            "Time spent is counted by the DM",
+            "When it may fire, or fire again, is judged by the DM"
+          ],
+          "notes": [
+            "Mechanics/Leyline Restoration.md"
+          ]
+        },
+        {
+          "id": "let-the-hearth-shelter-again",
+          "title": "Let the Hearth Shelter Again",
+          "context": "District aftermath · House-wide · State transition",
+          "type": "District aftermath",
+          "where": "House-wide",
+          "frequency": "State transition",
+          "trigger": "Ignarok is resolved and the Lantern of Warmth recovered.",
+          "readAloud": "The crimson glow begins to fade from the house. Inside the ancient furnace, golden light flickers through the last of the smoke. The warmth that once welcomed travelers may finally return to Winter Wonderland.",
+          "play": "Describe the district by the real route: combat ends his hostile influence but unrepaired heating stays separate work; restoration returns the Eternal Hearth to its protective purpose; a combined victory acknowledges the subsystems restored and the actual outcome. Remaining foundation work is Restore the Eternal Hearth Current.",
+          "record": "Fire district resolution, Lantern recovery, guardian outcome, environment, and the Ember Leystone separately.",
+          "limits": "No automatic stabilization, despawn of regular creatures, extra level or compulsory cleanup; the party may return to the Sanctum, study what it found or move on.",
+          "byHand": [
+            "District state: guardian outcome, relic ledger, environment and leystone kept separately",
+            "When it may fire, or fire again, is judged by the DM"
+          ]
+        }
+      ],
+      "reference": [
+        {
+          "title": "Fire counters at a glance",
+          "text": "The regular counters are deliberately check-free: they cost actions and position, not repeated failures. A counter never gains extra functions just because another effect involves fire.",
+          "table": {
+            "columns": [
+              "Counter",
+              "Target",
+              "Cost"
+            ],
+            "rows": [
+              [
+                "Extinguish the Spark",
+                "One ember mark",
+                "Action"
+              ],
+              [
+                "Quench the Hearth",
+                "One ordinary hearth",
+                "Action"
+              ],
+              [
+                "Douse the Trail",
+                "One heated square",
+                "Action"
+              ],
+              [
+                "Predict the March",
+                "A Soldier's lane",
+                "Positioning"
+              ],
+              [
+                "Vent the Hearth",
+                "One Wrath Elemental charge",
+                "Action"
+              ],
+              [
+                "Vent the Decree",
+                "One Decree square",
+                "Action"
+              ],
+              [
+                "Brace Against Wrath",
+                "Ignarok's push save",
+                "Reaction (advantage)"
+              ],
+              [
+                "Isolate the Conduit",
+                "One pending or active conduit",
+                "Action"
+              ],
+              [
+                "Remember the Hearth",
+                "His fear effect",
+                "Action"
+              ],
+              [
+                "Supporting subsystem",
+                "Restoration objective",
+                "Action, DC 12, then guaranteed"
+              ],
+              [
+                "Sanctuary Hearth",
+                "Two final controls",
+                "Two actions"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "Monsters/Ignarok, the Black Hearth.md",
+        "Relics/Lantern of Warmth.md",
+        "Locations/Area Events Index.md",
+        "Monsters/Fire Creature Scaling.md"
+      ]
     }
   ]
 }
