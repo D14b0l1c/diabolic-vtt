@@ -235,6 +235,52 @@
           "dice": "1d10"
         }
       ]
+    },
+    "09 Restricted Archives": {
+      "player": "The corridor ends at dark wooden doors bound in celestial silver. Ancient inscriptions ring the doorway, their gold light broken now and then by violet, and a warning is cut into the stone above two small inscription panels. Tell the DM what you do.",
+      "dm": "Restricted Manuscripts: five warded books, a puzzle and the last regular guardians. All of it is optional. Heroes arrive in the corridor outside the doors (columns 11-14, rows 23-24). The doors (columns 11-14, row 22) are the only way in or out and start closed and locked: the lock is the entrance ward. The door read-aloud is pinned for the players in the corridor; the DM's pinned note beside it has the ward procedure (10 minutes and one check, or Eldrivar's lesson). When the ward opens, unlock and open the doors and show the pinned note The Restricted Archives; the ward never closes again and never traps anyone. Light is dim: ten lanterns along the walls. Ten tall shelves block movement and sight; the five manuscript displays, the central lectern (columns 12-13, rows 12-13), the four containment pillars and the two reading stations block movement only (the pillars and low furniture give half cover; the pillars do nothing to creatures). The Guardians of Forbidden Knowledge: one Sentinel is in plain view once the doors open and starts nothing by being seen, the second Sentinel and two Wraiths wait hidden; the DM's pinned note north of the lectern has the start squares, the three party sizes and the two-Wraith rule. Opening the entrance does not start the fight. The five manuscript wards: the DM's pinned note west of the lectern lists each display, its disturbance and the safe release; the release check is under Room-specific checks. Disturbing an unreleased ward is The Library of Whispers (its d6 and two saves are provided; a Spiritual Disturbance result puts one Hollow Spirit within 15 feet of the book, placed from the monster list). The Five Principles of Forbidden Knowledge (optional, once): the answer is on the DM's pinned note, the five hints under Room-specific checks. Searching uses the discovery roll (dice provided). The ten knowledge checks are under Room-specific checks; no result reveals Santa's condition, the nature of the ashes or the relics' later forms. Record that the entrance is open, each ward's state, the encounter's state, the puzzle and discoveries.",
+      "arrival": {
+        "x": [
+          0.479167,
+          0.520833,
+          0.4375,
+          0.5625
+        ],
+        "y": [
+          0.9375,
+          0.979167
+        ]
+      },
+      "rolls": [
+        {
+          "label": "Discovery roll d20",
+          "dice": "1d20"
+        },
+        {
+          "label": "Discovery roll d10",
+          "dice": "1d10"
+        },
+        {
+          "label": "Library of Whispers d6",
+          "dice": "1d6"
+        }
+      ]
+    },
+    "10 Celestial Vault": {
+      "player": "Five towering braziers burn violet, and streams of energy run between them over the engraved floor. A golden star rests on a raised pedestal at the far end. Between you and it stands an immense celestial guardian, fractured light across his armor and shadow at his wings. Tell the DM what you do.",
+      "dm": "The Celestial Vault: the Seal, Astravex and the Star of Hope. The room fills the map with no corridor outside, so the Seal of Elemental Harmony is met before the party is on this map: its note for the players is pinned at the Vault's door on the Archives navigation map, and the answer is on the DM's pinned note by the doors here. The south doors (columns 11-14, row 24) start closed and locked: the lock is the Seal. When it is solved, unlock and open them, then move the party here with the map list; heroes arrive in the assembly area (columns 11-14, rows 23 and 22). The doors then stay open: the way out is always available and Astravex never follows. The entering read-aloud is pinned for the players inside the doors. Light: the room is dim, lit by the five braziers. The four support pillars at (7,3), (18,3), (3,13) and (22,13) block movement and sight (total cover where they fully hide a creature); the five braziers and the Star's pedestal (columns 12-13, rows 2-3) block movement only. The mosaic is flush with the floor and does nothing by itself. Astravex's token stands on the mosaic (columns 12-13, rows 11-12) with the level 1 card for four heroes; the DM's pinned note beside him has the other party sizes, the conversation before hostility, the three ways to win and retreat. The five braziers at (12,5), (20,9), (18,18), (7,18) and (5,9): the DM's pinned note has the purification procedure and what each one ends; the two purification checks are under Room-specific checks, with the four Seal hints and the nine knowledge checks. Show the players The Five Flames at initiative and Restoring the flames once they have the method. After any victory, the Star of Hope: the DM's pinned note by the pedestal. Nothing here reveals Santa's fate or the relics' later forms. Record the Seal, the encounter's state, each brazier, the resolution route and the relic.",
+      "arrival": {
+        "x": [
+          0.479167,
+          0.520833,
+          0.4375,
+          0.5625
+        ],
+        "y": [
+          0.9375,
+          0.895833
+        ]
+      }
     }
   }
 }

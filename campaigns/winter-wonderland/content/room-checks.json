@@ -1306,6 +1306,460 @@
         "failure": "No hint; a supported explanation still needs no roll",
         "fixedAbility": true
       }
+    ],
+    "09 Restricted Archives": [
+      {
+        "label": "Entrance ward: open the Restricted Archives",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion",
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "10 minutes outside combat at the two inscription panels. Not needed after Eldrivar's 30-minute entrance lesson: then the doors open with no check",
+        "success": "The ward opens and stays open: unlock and open the doors",
+        "failure": "The doors stay shut. No lockout, damage, curse or fight; the party may try again or ask Eldrivar",
+        "fixedAbility": true
+      },
+      {
+        "label": "Manuscript ward: safe release",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion",
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "10 minutes outside combat at one warded display. Not needed after Eldrivar's 10-minute lesson on that book",
+        "success": "That book's ward is stabilized for the whole party",
+        "failure": "One Library of Whispers event: roll its d6. Once resolved the ward is inert and the book can be read",
+        "fixedAbility": true
+      },
+      {
+        "label": "Why a restricted collection",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the entrance or the northern inscription",
+        "success": "Why the scholars kept a restricted collection rather than destroy it",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The five disciplines",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero looks over the five collections",
+        "success": "The five disciplines represented here",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Purpose of the entrance inscriptions",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero reads the entrance inscriptions",
+        "success": "The ethical purpose of the entrance inscriptions",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Entrance ward and manuscript wards",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies the wards",
+        "success": "The entrance ward and each manuscript's ward are separate protections",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Signs of an unstable ward",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 15,
+        "trigger": "A hero watches a display before touching it",
+        "success": "The visible signs that a book's ward is unstable",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Residual magic in diagrams",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 16,
+        "trigger": "A hero studies the enchanted diagrams",
+        "success": "Enchanted diagrams can keep residual magic",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Intrusive spiritual enchantment",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 17,
+        "trigger": "A hero studies the spiritual inversion collection",
+        "success": "The historical principles of intrusive spiritual enchantment",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Suppression, containment, severance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies the containment pillars and the lectern",
+        "success": "The differences between suppression, containment and permanent severance",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Documented connections and outside evidence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 19,
+        "trigger": "A hero compares the records with evidence found elsewhere",
+        "success": "Links between the documented connections and evidence the party already holds",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Vessels, enchantments and boundaries",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 20,
+        "trigger": "A hero works through the most advanced records",
+        "success": "Advanced links between sacred vessels, persistent enchantments and dimensional boundaries",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Five Principles: an example's purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint: a hero studies one inscription",
+        "success": "What one historical example was meant to solve",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: restoration or defense",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint: a hero compares two inscriptions",
+        "success": "The difference between emotional restoration and psychic defense",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: a sustaining connection",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 14,
+        "trigger": "Optional hint: a hero studies one problem closely",
+        "success": "Spots the sustaining connection in one problem",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: anchoring or severance",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint: a hero compares two inscriptions",
+        "success": "The difference between dimensional anchoring and severance",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Five Principles: several disciplines",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "Optional hint: a hero studies the whole lectern",
+        "success": "How several disciplines tackle one complex problem",
+        "failure": "No hint; wrong matches stay dark and the players may still reason it out",
+        "fixedAbility": true
+      },
+      {
+        "label": "Broken Oath: erase a Sentinel's mark",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History",
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero next to one of the two marks of a Sentinel's Fractured Constellation uses an action",
+        "success": "That mark is erased and that Sentinel's line does not fire; another Sentinel's line is not affected",
+        "failure": "The mark stays; the hero can still step out of the line",
+        "fixedAbility": true
+      },
+      {
+        "label": "Rekindle the Spark: return captured healing",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "In the fight: a hero within 5 feet of a Wraith uses an action while it holds a healing spark",
+        "success": "The captured healing returns to the hero it was meant for and cannot be captured again",
+        "failure": "The spark stays with that Wraith; it also returns when the Wraith is destroyed",
+        "fixedAbility": true
+      },
+      {
+        "label": "Library of Whispers: Whispers of Despair",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 1, after a hero disturbs an enchanted manuscript before its ward is safely released",
+        "success": "The whispers fade; no effect",
+        "failure": "Frightened for 1 minute; the hero repeats the save at the end of each of their turns and ends it on a success"
+      },
+      {
+        "label": "Library of Whispers: Living Manuscript",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": 12,
+        "trigger": "Library of Whispers d6 result 3. The number is 10 + the proficiency bonus of the scaling level: 12 at levels 1 to 4, 13 at 5 to 8, 14 at 9 to 12, 15 at 13 to 16, 16 at 17 to 20",
+        "success": "No damage; the book stays readable",
+        "failure": "Force damage: 1d4 at levels 1 to 4, 2d4 at 5 to 10, 3d4 at 11 to 16, 4d4 at 17 to 20; the book stays readable"
+      }
+    ],
+    "10 Celestial Vault": [
+      {
+        "label": "Seal of Elemental Harmony: Spirit first",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 10,
+        "trigger": "Optional hint, before the door: a hero studies the inscription",
+        "success": "Spirit, the soul, comes first",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Seal of Elemental Harmony: Air and Fire",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the door: a hero studies the symbols",
+        "success": "Air follows Spirit and Fire follows Air: the breath feeds the flame",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Seal of Elemental Harmony: Fire, Earth, Water",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Nature"
+        ],
+        "dc": 12,
+        "trigger": "Optional hint, before the door: a hero studies the symbols",
+        "success": "Fire, then Earth, then Water: the flame shapes the earth and the earth guides the waters",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Seal of Elemental Harmony: the whole sequence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 15,
+        "trigger": "Optional hint, before the door: a hero recalls the old rites",
+        "success": "The whole order: Spirit, Air, Fire, Earth, Water. A hint, not an opening: the symbols must still be turned",
+        "failure": "No hint; wrong orders cost nothing and Eldrivar can always explain the order",
+        "fixedAbility": true
+      },
+      {
+        "label": "Purify a brazier (Arcana or Religion)",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero within 5 feet of a brazier uses an action. Advantage on a hero's first purification check of the encounter if they finished Stage III of Spirits Beyond the Veil or The Testament of the First Star",
+        "success": "The flame turns gold: apply that brazier's effect at once, and Astravex loses one tenth of his starting maximum HP, rounded up",
+        "failure": "One failed attempt is recorded, with no damage or penalty. The next completed purification action on that brazier, by any hero, succeeds with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "Purify a brazier (Insight)",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "The same action, for a hero who relies on Insight",
+        "success": "The flame turns gold: apply that brazier's effect at once, and Astravex loses one tenth of his starting maximum HP, rounded up",
+        "failure": "One failed attempt is recorded, with no damage or penalty. The next completed purification action on that brazier, by any hero, succeeds with no roll",
+        "fixedAbility": true
+      },
+      {
+        "label": "A sanctuary of Hope",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 10,
+        "trigger": "A hero studies the altar or the wall inscriptions",
+        "success": "The sanctuary is dedicated to Hope",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The guardian's original duties",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies the wall inscriptions",
+        "success": "Astravex's original duties as the Light of Eternity",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Braziers and the guardian",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 12,
+        "trigger": "A hero watches the braziers",
+        "success": "The braziers are connected to the guardian",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Stable and unstable flames",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 12,
+        "trigger": "A hero studies a brazier's flame",
+        "success": "The difference between a stable celestial flame and these unstable ones",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The braziers' original purpose",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 14,
+        "trigger": "A hero studies the inscriptions beneath a brazier",
+        "success": "The braziers once reinforced his protective oath",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Purification interrupts his enchantments",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 15,
+        "trigger": "A hero studies the threads between a brazier and the guardian",
+        "success": "Purifying a brazier interrupts the enchantments that support him",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Which brazier feeds what",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": 16,
+        "trigger": "A hero watches one brazier while he uses a power",
+        "success": "Which manifestation that brazier feeds",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "The combined braziers",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": 18,
+        "trigger": "A hero studies all five flames",
+        "success": "How the combined braziers feed his strongest powers",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      },
+      {
+        "label": "Restoring the sanctuary",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion"
+        ],
+        "dc": 20,
+        "trigger": "A hero studies the altar's oldest inscription",
+        "success": "Restoring the sanctuary may free him from the altered oath",
+        "failure": "No discovery from this check; nothing essential depends on it"
+      }
     ]
   }
 }
