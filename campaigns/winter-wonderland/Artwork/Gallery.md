@@ -443,3 +443,6 @@ Overhead maps for the tabletop; the DM reveals each when the heroes arrive.
 
 ### Hall of Silent Bells - Battle Map
 ![[Hall of Silent Bells - Battle Map.png|400]]
+
+### House of the Hearth - Battle Map
+![[House of the Hearth - Battle Map.png|400]]
