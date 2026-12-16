@@ -315,6 +315,8 @@ function drawGrid() {
     if (shift && box.backgroundImage === drawn) { const g = currentMapGrid(); box.backgroundPosition = `${g.offsetXPx + shift}px ${g.offsetYPx + shift}px`; }
   }
   $("#gridOn").checked = on;
+  // a navigation map (campaign.json "navigationMaps": a travel overview) is drawn with no grid, whatever the Grid box says
+  if (typeof catalog === "object" && catalog && (catalog.maps || []).some(m => m.url === viewMap() && m.grid === false)) box.backgroundImage = "none";
   const chosen = lines || GridStyle.defaults(); $("#gridColour").value = chosen.colour; $("#gridStrength").value = chosen.strength;
 }
 
@@ -525,7 +527,7 @@ function renderCatalog() {
   const bk = catalog.books || [];
   $("#booksBox").hidden = !bk.length;
   $("#books").innerHTML = bk.map(b => `<a class="book" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}</a>`).join("");
-  $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}</option>`).join("");
+  $("#maps").innerHTML = catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}${m.navigation ? " (navigation map)" : ""}</option>`).join("");
   $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
   $("#allHere").onclick = () => send({ type: "map", url: viewMap() });

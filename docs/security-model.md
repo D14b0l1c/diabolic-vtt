@@ -115,6 +115,8 @@ the event stream and `/api/catalog` send.
 | always (each player's own) | | other heroes' held candy, eaten Treats, bottles and absorbed powers |
 | a token wearing it is shown on a board | a picture the campaign lists in `content/dm-only-pictures.json` (`{ "version": 1, "paths": [...] }`, each a picture or, ending in `/`, a folder), however the address is spelled | |
 
+A note listed in `campaign.json` `extraNotes` (notes kept outside the folders the catalog reads) is in the DM's catalog and the DM's alone, like every other note outside the Player Guide. It is a player's, in the catalog and by its address, only when the entry says `"audience": "players"` and the note's own front matter already says `visibility: player-open`, and never under `DM Secrets/`; the list cannot open a note the note itself keeps back. An entry that leaves the campaign folder (`..`, an absolute path, a link that leads out) or names the private `content/map-configs/` folder is left out when the game is bound.
+
 A campaign without `content/dm-only-pictures.json` keeps its other pictures (art outside `Lairs/`, `Monsters/`, `NPCs/`, `Villain/` and the Essence cards) open to anyone who knows the address, as before; with the file, the listed ones are served to the DM alone, on the picture request itself.
 
 A player keeps: the maps of revealed rooms, the tokens on the board, the cards the game shows (an awarded Essence, every

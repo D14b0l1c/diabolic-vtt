@@ -61,7 +61,7 @@ Prebuilt and custom campaigns use one layout: the campaign pack the tabletop alr
 
 ### campaign.json
 
-The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields, which the manifest loader ignores:
+The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields. The manifest loader ignores them, except `extraNotes` and `navigationMaps`, whose bad entries it leaves out:
 
 | Field | Meaning |
 | --- | --- |
@@ -70,6 +70,8 @@ The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with
 | `templateVersion` | The revision of this campaign's content, as a whole number. Create writes 0, and every Save to library adds 1. A pack without it is versioned by fingerprint alone. |
 | `status` | `draft` or `published`. Only a custom campaign can be a draft. Create writes `draft`, and the first Save to library writes `published`. A draft can't be started, only opened in Create. |
 | `theme` | The campaign's colours: `{ "colors": { "accent": "#rrggbb", "bg": "#rrggbb", ... } }`. The names are the page's CSS variables without `--`. Only plain names and hex colours are kept, so a pack can't add other CSS. Without it, `content/theme.json` (the same shape) is read. The running game's theme goes to every screen as `catalog.theme`, and the page applies it once the screen has joined. The join screen and the dashboard keep the default palette. A pack without a theme uses the default palette too. |
+| `extraNotes` | Notes kept outside the folders the catalog reads, listed in the DM's reference menu: `[{ "path", "group", "audience" }]`. See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
+| `navigationMaps` | Names of maps drawn without a grid (travel or navigation overviews). See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
 | `createdAt`, `updatedAt` | ISO times written by Create and Save to library. |
 
 ### game.json
