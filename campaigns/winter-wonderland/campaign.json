@@ -14,5 +14,31 @@
     "tricksOrTreats": false,
     "essence": false,
     "finalProgression": false
-  }
+  },
+  "extraNotes": [
+    {
+      "path": "Maps/Map index.md",
+      "group": "Maps"
+    },
+    {
+      "path": "Locations/Sanctum of the First Star.md",
+      "group": "Places"
+    },
+    {
+      "path": "Locations/Elf Routes.md",
+      "group": "Places"
+    },
+    {
+      "path": "Storyline/Opening scene.md",
+      "group": "Story"
+    },
+    {
+      "path": "Monsters/Corrupted Elf Encounters.md",
+      "group": "Encounters"
+    }
+  ],
+  "navigationMaps": [
+    "01 Winter Wonderland Village",
+    "Archives of Eternal Winter"
+  ]
 }
