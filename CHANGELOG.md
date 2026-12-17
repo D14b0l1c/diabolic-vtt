@@ -14,6 +14,8 @@ Changes on `main` that are not yet in a release. 0.6.0 is the latest release, an
 
 - **Phone width: the Events panel's Area list, the token card and the map pins fit a fingertip.** At 360 to 390 px the Events Area list ran past the Scene panel and was cut off, a hero's room list ran a few pixels past the Characters tab, the token card's fold-outs (Conditions, Effects, a creature's powers) were about 17 px tall, its amount box showed "amo", and a map pin could be 10 to 18 px wide; each is now sized for touch, and a pin has a larger press area than it shows.
 
+- **Area events: the notes an event names are links.** An event's `notes` and `creatures` (a creature and its note) are kept and drawn under **Notes** in the DM's Events panel as links that open in the Reference, so an event that says its read-aloud is in a linked note now has the link. Every one of the Winter Wonderland pack's 128 events and 189 check rows was walked through the engine and a running game at party levels 1, 5, 11 and 17 (`area-events-every-event.test.js`).
+
 ## [0.6.0] - 2026-12-16
 
 The Winter Wonderland preview: the second shipped campaign plays in the tabletop from a new game to its endings, beside Halloween Haunted Mansion. This section holds every change merged since 0.5.0, checked against the release checklist ([docs/release-readiness-v0.6.0.md](docs/release-readiness-v0.6.0.md)); the release commit set the version in `app/package.json` and `docker-compose.yml` to `0.6.0`. Upgrading from 0.5.0: [docs/upgrade-guide.md](docs/upgrade-guide.md#050-to-060).
