@@ -57,7 +57,7 @@ Files the tabletop reads from this campaign pack, laid out like the Halloween pa
 | `room-scenes.json` | Keyed by map name: one player line, a DM summary and arrival squares per room | The Sanctum only |
 | `room-checks.json` | Keyed by map name: the checks the notes give with a DC | The Sanctum only |
 | `game-start.json` | What a new game starts with: Eldrivar's and Solstice's sheets, Eldrivar's token, and two pinned notes for the players (the opening, shown; the five-relic mission, hidden until the DM shows it) | Present |
-| `dm-only-pictures.json` | The pictures kept from players' screens: the bosses, the corrupted relics, the monsters, the final scenes, the battle maps, and since 2026-12-16 the uncorrupted relics, Solstice and the pictures that wait for the party's arrival (see Pictures kept for the DM below) | Present |
+| `dm-only-pictures.json` | The pictures kept from players' screens: the bosses, the corrupted relics, the monsters, the final scenes, the battle maps, and since 2026-12-16 the uncorrupted relics, Solstice the pictures that wait for the party's arrival, the five guardians' token pictures and the throne token's picture named by her title (see Pictures kept for the DM below) | Present |
 
 ### Still to make, map by map
 
