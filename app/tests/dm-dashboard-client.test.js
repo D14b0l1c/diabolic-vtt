@@ -59,7 +59,7 @@ test("the join screen has the code box and the dashboard's Start, Join and Creat
 
 test("the page: the DM's button opens the dashboard, a ?join=dm link goes straight in, a refusal never reconnects", () => {
   assert.match(app, /querySelectorAll\("#join \.row button\[data-role\]"\)/, "only the two join buttons, not the dashboard's");
-  assert.match(app, /role === "dm" && !direct && typeof Dashboard !== "undefined" \? Dashboard\.open\(/);
+  assert.match(app, /if \(role !== "dm" \|\| direct \|\| typeof Dashboard === "undefined"\) return joinAs\(name, role, guest\);[\s\S]{0,200}return Dashboard\.open\(enter\)/);
   assert.match(app, /joinButton\(j, true\)/);
   assert.match(app, /await runningKnown;[^\n]*joinButton\(j, true\)/, "the link waits until the page knows the running game: its DM key and whether it needs a join code");
   assert.match(app, /&gamekey=\$\{encodeURIComponent\(gameKey\)\}/);

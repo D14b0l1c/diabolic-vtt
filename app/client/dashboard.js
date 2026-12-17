@@ -59,12 +59,12 @@
     return { title: "Delete " + g.name + "?", intro: (c.open ? "This game is open. It is closed first, then deleted. " : "") + "This goes for good:", goes, stays: g.campaign && g.campaign.title ? "The campaign " + g.campaign.title + " stays in the library." : "", warn: "This cannot be undone.", ok: "Delete game", cancel: "Keep it", danger: true };
   }
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  // the codes of a saved game under More: the players' join code (a Create session has no players), and the DM key only where
+  // the codes of a saved game under More (with one code for everybody, the join code is the only one): the players' join code (a Create session has no players), and the DM key only where
   // this browser holds it, behind a button, as a screen may be seen by the players
-  function gameCodes(g, held) {
+  function gameCodes(g, held, oneCode) {
     const copy = (text, what) => `<button class="mini" data-copy="${esc(text)}">Copy ${what}</button>`;
     return [g.joinCode && g.mode !== "authoring" ? `<span class="dash-code">Code: <b class="code">${esc(g.joinCode)}</b> ${copy(g.joinCode, "code")}</span>` : "",
-      held ? `<span class="dash-code"><button class="mini" data-showkey>Show DM key</button><span hidden>DM key: <code>${esc(held)}</code> ${copy(held, "key")}</span></span>`
+      oneCode ? "" : held ? `<span class="dash-code"><button class="mini" data-showkey>Show DM key</button><span hidden>DM key: <code>${esc(held)}</code> ${copy(held, "key")}</span></span>`
       : g.protected ? `<small class="hint dash-code">This browser does not have this game's DM key. Copy it here under More in the browser that started the game.</small>` : ""].join("");
   }
   const usedBy = (games, ref) => (games || []).filter(g => g.campaign && g.campaign.ref === ref);
@@ -87,11 +87,13 @@
   const keyOf = id => allKeys()[id] || "";
   function forget(id) { const k = allKeys(); delete k[id]; localStorage.setItem(KEYS, JSON.stringify(k)); }
   function remember(id, key) { const k = allKeys(); k[id] = key; localStorage.setItem(KEYS, JSON.stringify(k)); }
+  const oneCode = () => !!(running && running.oneCode); // the server's ONE_CODE: the join code is the DM's code too
   let running = null, onEnter = null, saved = [], camps = []; // the saved games and the campaigns as last listed
   function headers(ids = []) {
     const h = { "Content-Type": "application/json" }, pass = sessionStorage.getItem("dvtt-dm-key") || "", ks = keysFor(allKeys(), ids);
     if (pass) h["x-dm-key"] = pass;
     if (ks.length) h["x-game-key"] = ks.join(",");
+    if (typeof deviceId === "function") h["x-device"] = deviceId(); // which browser asks: the DM's place is this browser's or somebody else's
     return h;
   }
   async function call(method, path, body, ids) {
@@ -120,6 +122,10 @@
   async function loadRunning() {
     try { running = await (await fetch("/api/games/running")).json(); } catch { running = null; }
     $("#joinCode").hidden = !(running && running.needsCode);
+    if (oneCode()) {
+      $("#joinCode").placeholder = "Game code"; $("#joinCode").setAttribute("aria-label", "Game code");
+      $("#dashOneGame").textContent = "One game is played at a time, with one DM. Starting or resuming another saves the game that is running and sends its players back to the join screen. You can resume it from Join whenever you like.";
+    }
     return running;
   }
   // A request the deployment's passphrase guards: ask for it, then try again; a phrase the server refuses is asked for again,
@@ -136,14 +142,21 @@
     return r;
   }
   // A request that needs a game's DM key this browser does not have: ask for it once, then try again. No id: the running game's.
+  const needsKey = r => r.code === "DM_KEY_REQUIRED" || r.code === "GAME_IN_PROGRESS";
   async function withGameKey(id, fn) {
     let r = await fn();
-    if (r.code === "DM_KEY_REQUIRED" || r.code === "GAME_IN_PROGRESS") {
+    // one code for everybody: the list already has each game's code, so nothing is asked
+    for (let i = 0; i < 2 && oneCode() && needsKey(r); i++) {
+      const which = r.code === "GAME_IN_PROGRESS" || !id || i ? running && running.id : id, g = saved.find(x => x.id === which);
+      if (!g || !g.joinCode) break;
+      remember(which, g.joinCode); r = await fn();
+    }
+    if (needsKey(r)) {
       const which = r.code === "GAME_IN_PROGRESS" || !id ? (running && running.id) : id;
-      const typed = which && await ask({ title: "DM key needed", intro: r.code === "GAME_IN_PROGRESS" ? "A game is being played. To leave it, type its DM key." : which !== id ? "Type the DM key of the game being played now." : "Type this game's DM key. It was shown once, when the game was started. The browser that started the game still has it.",
+      const typed = which && await ask(oneCode() ? { title: "Game code needed", intro: which === id ? "Type this game's code." : "A game is being played. Type its code.", field: { label: "Game code" }, ok: "Continue" } : { title: "DM key needed", intro: r.code === "GAME_IN_PROGRESS" ? "A game is being played. To leave it, type its DM key." : which !== id ? "Type the DM key of the game being played now." : "Type this game's DM key. It was shown once, when the game was started. The browser that started the game still has it.",
         field: { label: "DM key" }, ok: "Continue" });
       if (!typed) return r;
-      remember(which, typed.trim());
+      remember(which, oneCode() ? normalCode(typed) || typed.trim() : typed.trim());
       r = await fn();
     }
     return r;
@@ -166,7 +179,7 @@
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;
-    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id)))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
+    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode()))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
   function entered(game, dmKey) {
@@ -174,7 +187,8 @@
     if (dmKey) {
       remember(game.id, dmKey);
       const box = $("#dashKey");
-      box.innerHTML = `<p><b>${esc(game.name)}</b> is running.</p>${game.mode === "authoring" ? `<p class="hint">A Create session is yours alone: players join the games started from the campaign once it is saved.</p>` : `<p>Players' join code: <b class="code">${esc(game.joinCode)}</b></p>`}` +
+      if (oneCode() && game.mode !== "authoring") box.innerHTML = `<p><b>${esc(game.name)}</b> is running.</p><p>The game's code: <b class="code">${esc(game.joinCode)}</b><br><span class="hint">Players and the DM use the same code. You find it again under Join, More.</span></p><button id="dashEnter">Open the game</button>`;
+      else box.innerHTML = `<p><b>${esc(game.name)}</b> is running.</p>${game.mode === "authoring" ? `<p class="hint">A Create session is yours alone: players join the games started from the campaign once it is saved.</p>` : `<p>Players' join code: <b class="code">${esc(game.joinCode)}</b></p>`}` +
         `<p>Your DM key for this game: <code>${esc(dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now, and it is what lets you resume this game as its DM from another device.</span></p>` +
         `<button id="dashEnter">Open the game</button>`;
       box.hidden = false; box.scrollIntoView({ block: "center" }); // below a long library list it would be out of sight, and Create would seem to do nothing
@@ -182,6 +196,19 @@
       return;
     }
     onEnter(game);
+  }
+  // The join screen with one code for everybody: into the game of this code as its DM. Answers what went wrong, or "".
+  async function enterByCode(typed, enter) {
+    const code = normalCode(typed), r = await call("GET", "/api/join?code=" + encodeURIComponent(code));
+    if (!r.ok) return r.message;
+    remember(r.out.id, code);
+    const ids = [r.out.id, running && running.id], into = () => call("POST", "/api/games/" + encodeURIComponent(r.out.id) + "/resume", undefined, ids);
+    const went = await withPassphrase(into);
+    if (went.code === "GAME_IN_PROGRESS") return "Another game is being played now. Ask its DM to leave it first, or open it with its own code.";
+    if (!went.ok) return went.message;
+    running = { ...(running || {}), ...went.out.game };
+    enter();
+    return "";
   }
   async function start() {
     const ref = $("#dashCampaign").value;
@@ -240,7 +267,7 @@
       await listAgain("Copied. " + r.out.game.name + " is in the list.");
       const box = $("#dashKey");
       box.innerHTML = `<p><b>${esc(r.out.game.name)}</b> is ready. It is not open yet: choose Resume to play it.</p>${r.out.game.mode === "authoring" ? "" : `<p>Players' join code: <b class="code">${esc(r.out.game.joinCode)}</b></p>`}` +
-        `<p>Your DM key for this game: <code>${esc(r.out.dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now.</span></p>`;
+        (oneCode() ? "" : `<p>Your DM key for this game: <code>${esc(r.out.dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now.</span></p>`);
       box.hidden = false; box.scrollIntoView({ block: "center" });
       return;
     }
@@ -356,5 +383,5 @@
     const r = await call("POST", "/api/games/" + encodeURIComponent(game.id) + "/save-to-library", undefined, [game.id]);
     return r.ok ? { ok: true, text: "Saved to the library as version " + r.out.templateVersion + ": " + r.out.maps + " uploaded map(s), " + r.out.sheets + " monster and NPC sheet(s), " + r.out.tokens + " placed token(s). It is now under Start." } : { ok: false, text: r.message };
   }
-  return { ...pure, open, close, wire, loadRunning, keyOf, remember, running: () => running, saveToLibrary };
+  return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, running: () => running, saveToLibrary };
 });

@@ -350,6 +350,8 @@ test("More shows a game's join code to copy, and its DM key only where this brow
   assert.match(held, /data-showkey>Show DM key<\/button><span hidden>DM key: <code>key&lt;1&gt;<\/code>/);
   assert.match(Dashboard.gameCodes({ joinCode: "ABC234", mode: "play", protected: true }, ""), /This browser does not have this game's DM key/);
   assert.equal(Dashboard.gameCodes({ joinCode: "ABC234", mode: "authoring" }, ""), "", "a Create session has no players");
+  const one = Dashboard.gameCodes({ joinCode: "ABC234", mode: "play", protected: true }, "key1", true);
+  assert.match(one, /ABC234/); assert.doesNotMatch(one, /DM key/, "with one code for everybody there is no other");
   assert.equal(Dashboard.gameCodes({ joinCode: null, mode: "play" }, ""), "");
 });
 

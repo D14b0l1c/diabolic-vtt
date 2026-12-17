@@ -3575,6 +3575,10 @@
                     },
                     "dmProtected": {
                       "type": "boolean"
+                    },
+                    "oneCode": {
+                      "type": "boolean",
+                      "description": "ONE_CODE is on: the game's join code is its DM's code too, and one DM is in the game at a time."
                     }
                   }
                 }
@@ -4005,7 +4009,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "READ_ONLY_CAMPAIGN",
+            "description": "READ_ONLY_CAMPAIGN, DM_SEATED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4019,7 +4023,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "READ_ONLY_CAMPAIGN"
+                            "READ_ONLY_CAMPAIGN",
+                            "DM_SEATED"
                           ]
                         }
                       }
@@ -4209,7 +4214,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "BAD_CAMPAIGN",
+            "description": "BAD_CAMPAIGN, DM_SEATED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4223,7 +4228,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "BAD_CAMPAIGN"
+                            "BAD_CAMPAIGN",
+                            "DM_SEATED"
                           ]
                         }
                       }
@@ -4441,7 +4447,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "READ_ONLY_CAMPAIGN, CAMPAIGN_IN_USE",
+            "description": "READ_ONLY_CAMPAIGN, CAMPAIGN_IN_USE, DM_SEATED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4456,7 +4462,8 @@
                         "code": {
                           "enum": [
                             "READ_ONLY_CAMPAIGN",
-                            "CAMPAIGN_IN_USE"
+                            "CAMPAIGN_IN_USE",
+                            "DM_SEATED"
                           ]
                         }
                       }
@@ -4697,7 +4704,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "GAME_IN_PROGRESS, DRAFT_CAMPAIGN, READ_ONLY_CAMPAIGN",
+            "description": "GAME_IN_PROGRESS, DRAFT_CAMPAIGN, READ_ONLY_CAMPAIGN, DM_SEATED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4713,7 +4720,8 @@
                           "enum": [
                             "GAME_IN_PROGRESS",
                             "DRAFT_CAMPAIGN",
-                            "READ_ONLY_CAMPAIGN"
+                            "READ_ONLY_CAMPAIGN",
+                            "DM_SEATED"
                           ]
                         }
                       }
@@ -4863,7 +4871,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "GAME_IN_PROGRESS",
+            "description": "GAME_IN_PROGRESS, DM_SEATED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4877,7 +4885,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "GAME_IN_PROGRESS"
+                            "GAME_IN_PROGRESS",
+                            "DM_SEATED"
                           ]
                         }
                       }
@@ -5207,6 +5216,31 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           },
+          "409": {
+            "description": "DM_SEATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_SEATED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "413": {
             "$ref": "#/components/responses/TooLarge"
           },
@@ -5393,6 +5427,31 @@
           },
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "description": "DM_SEATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DM_SEATED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "413": {
             "$ref": "#/components/responses/TooLarge"
@@ -5611,7 +5670,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "GAME_OPEN, GAME_IN_USE, ROOT_GAME",
+            "description": "GAME_OPEN, GAME_IN_USE, ROOT_GAME, DM_SEATED",
             "content": {
               "application/json": {
                 "schema": {
@@ -5627,7 +5686,8 @@
                           "enum": [
                             "GAME_OPEN",
                             "GAME_IN_USE",
-                            "ROOT_GAME"
+                            "ROOT_GAME",
+                            "DM_SEATED"
                           ]
                         }
                       }

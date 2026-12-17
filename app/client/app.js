@@ -74,7 +74,14 @@ function joinButton(role, direct) {
   }
   // the players' join code typed on the join screen (or from a ?code= link): kept for this tab and sent when a player connects
   if (role !== "dm") sessionStorage.setItem("dvtt-join-code", ($("#joinCode").value || "").trim());
-  const go = (name, guest) => role === "dm" && !direct && typeof Dashboard !== "undefined" ? Dashboard.open(() => joinAs(name, "dm", guest)) : joinAs(name, role, guest);
+  // one code for everybody (the server's ONE_CODE): the code typed here and the DM's button go straight into that game
+  const oneCode = typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode, code = $("#joinCode").value.trim();
+  const go = (name, guest) => {
+    if (role !== "dm" || direct || typeof Dashboard === "undefined") return joinAs(name, role, guest);
+    const enter = () => joinAs(name, "dm", guest);
+    if (!oneCode || $("#joinCode").hidden || !code) return Dashboard.open(enter);
+    Dashboard.enterByCode(code, enter).then(message => { if (message) { $("#joinMsg").textContent = message; $("#joinMsg").classList.add("bad"); } });
+  };
   if (typed) return go(typed, typed === localStorage.getItem("dvtt-guest"));
   fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => go(n.trim() || "Adventurer", true));
 }
@@ -128,7 +135,7 @@ function connect() {
   // a game started from the DM dashboard: the DM's screen brings that game's key, a player's the join code (docs/dm-dashboard.md)
   const running = typeof Dashboard !== "undefined" && Dashboard.running(), gameKey = me.role === "dm" && running ? Dashboard.keyOf(running.id) : "";
   const code = me.role === "dm" ? "" : sessionStorage.getItem("dvtt-join-code") || "";
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? "&guest=1" : "") + (me.guest || me.role === "dm" ? `&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
@@ -141,6 +148,7 @@ function connect() {
       es.close();
       sessionStorage.setItem("dvtt-join-msg", m.type === "refused" ? m.message : "The DM has changed the game. Join again.");
       sessionStorage.removeItem("dvtt-join-code"); // not offered again on the join screen
+      if (m.code === "DM_KEY" && running && running.oneCode) Dashboard.forget(running.id); // a code that was not the game's is not kept
       location.href = location.pathname; return;
     }
     if (m.type === "hello") showGame(m.game);
@@ -179,6 +187,13 @@ function connect() {
   // protected mode: a stream the server refused (the session has ended) goes back to the sign-in screen
   es.onerror = () => { if (authMode === "protected") fetch("/api/auth/session").then(r => r.json()).then(s => { if (!s.signedIn) goHome(); }).catch(() => {}); };
 }
+
+// One code for everybody: the DM's page says that it is still there, so that the DM's place is freed when it is not
+function dmHere() {
+  if (isDM() && connection && typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode) fetch("/api/health", { cache: "no-store", headers: { "x-connection": connection } }).catch(() => {});
+}
+setInterval(dmHere, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) dmHere(); });
 
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.

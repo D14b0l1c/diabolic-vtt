@@ -110,7 +110,7 @@ The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). E
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | `/api/games/running` | none | - | 200 `{"id","name","title","mode","needsCode","dmProtected"}`. No code or key. |
+| GET | `/api/games/running` | none | - | 200 `{"id","name","title","mode","needsCode","dmProtected","oneCode"}`. No code or key. |
 | GET | `/api/join` | none | query `code` | 200 `{"id","name","title","running"}`. 404 `NO_GAME`; 429 `TOO_MANY` (20 wrong codes in 10 minutes from one address). Never switches the game. |
 | GET | `/api/library/campaigns` | dashboard | - | 200 `[{"ref","id","kind","source","title","description","schemaVersion","templateVersion","status","features","theme"}]` (`theme`: `{"colors":{...}}` or null). `ref` is `mounted/<id>`, `prebuilt/<id>` or `custom/<id>`. 403 `DM_REQUIRED`. |
 | POST | `/api/library/campaigns` | dashboard | `{"title","description"}` | 201 a new draft custom campaign. 400 `BAD_CAMPAIGN`. |
@@ -126,6 +126,8 @@ The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). E
 | POST | `/api/library/campaigns/rename` | dashboard + DM of the running game | `{"ref","title"}` | 200 `{"campaign"}`. Custom campaigns only: 409 `READ_ONLY_CAMPAIGN`. 400 `BAD_NAME`; 404 `NO_CAMPAIGN`. |
 | POST | `/api/library/campaigns/duplicate` | dashboard + DM of the running game | `{"ref","title"?}` | 201 `{"campaign"}`: a custom campaign with its own id, from any campaign of the library. 404 `NO_CAMPAIGN`; 409 `BAD_CAMPAIGN` (its campaign.json cannot be used). |
 | POST | `/api/library/campaigns/delete` | dashboard + DM of the running game | `{"ref"}` | 200 `{"deleted":{"ref","title"}}`. It cannot be undone. 409 `READ_ONLY_CAMPAIGN`, `CAMPAIGN_IN_USE` (the message says how many saved games use it, and their names); 404 `NO_CAMPAIGN`. |
+
+With `ONE_CODE=1` ([one code for everybody](dm-dashboard.md#one-code-for-everybody)) a game's join code is accepted wherever its DM key is, and Start, Resume, rename, duplicate and delete answer 409 `DM_SEATED` while another browser is the game's DM (`x-device` says which browser asks; on the event stream, `device=`). A second DM's event stream gets one `refused` message (`DM_SEATED`) and is closed.
 
 The routes that rename, duplicate or delete also refuse a request from a player's screen (`x-connection`) with 403 `DM_REQUIRED`, and answer 403 `DM_KEY_REQUIRED` without the DM key they need. The root game has no key of its own, so changing it needs the DM of the running game. A failure on the disk is 500 `LIBRARY_FAILED` (507 when the disk is full) and changes nothing.
 
