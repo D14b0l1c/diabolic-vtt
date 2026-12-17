@@ -6,11 +6,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
-Changes on `main` that are not yet in a release. 0.6.0 is the latest release, and the application version on `main` is `0.7.0-dev`; changes merged after 0.6.0 are listed here and move into the [0.7.0] section when it is released.
+Changes on `main` that are not yet in a release. 0.7.0 is the latest release; changes merged after it are listed here.
 
-## [0.7.0] - unreleased draft
+## [0.7.0] - 2026-12-17
 
-The next release.
+Make a campaign in the app, run every fight step by step, and keep the party's loot and goals on one screen. Everything runs in one container on one address. This section holds every change merged since 0.6.0, checked against the release checklist ([docs/release-readiness-v0.7.0.md](docs/release-readiness-v0.7.0.md)); the release commit set the version in `app/package.json` and `docker-compose.yml` to `0.7.0`. Upgrading from 0.6.0: [docs/upgrade-guide.md](docs/upgrade-guide.md#060-to-070).
 
 ### Added
 
@@ -210,7 +210,7 @@ Preview. Recorded in the commit history, not tagged.
 The tag `v0.1.0` (2026-12-05) predates this versioning policy and marks the first Halloween Haunted Mansion content pack, not an application release. It stays where it is.
 
 [Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
-[0.7.0]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
+[0.7.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.7.0
 [0.6.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.6.0
 [0.5.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.5.0
 [0.4.0]: https://github.com/D14b0l1c/diabolic-vtt/commit/79a2066
