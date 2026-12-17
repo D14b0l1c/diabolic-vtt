@@ -20,6 +20,10 @@ Explore a haunted mansion with 20 monster lairs, magical candy and secrets to un
 | [Read the Player's Guide](Player%20Guide/Player%27s%20Guide.md) | [Read the Dungeon Master's Guide (spoilers)](DM%20Secrets/Dungeon%20Master%27s%20Guide.md) |
 | [Join a game](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md#join-as-a-player) | [Start a game](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md#start-a-game) |
 
+## Play it in Diabolic VTT
+
+Start the tabletop with `docker compose up -d --build` and open `http://<host>:30000`. One container holds every campaign. Choose **Join as DM**, then **Start**, and pick Halloween Haunted Mansion. The [repository README](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md) has the full steps.
+
 ## Prepare the adventure
 
 Open the campaign folder or repository root in Obsidian and start at [Campaign Home (DM spoilers)](00%20Campaign%20Home.md).
