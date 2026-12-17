@@ -24,7 +24,7 @@ Let the heroes choose where to go. Open the location and use its events when the
 
 [Area event data](area-events.json) holds all 128 authored events in nine areas, in the order of the register: Sanctum of the First Star 14, Winter Wonderland Village 12, Archives of Eternal Winter 16, Hall of Silent Bells 16, House of the Hearth 16, Grand Workshop 16, Starlit Reindeer Barn 16, Crown of Eternal Frost 12, Final Encounter and Recovery 10. Each area points to its source note and repeats its summary, its table of places and its reference tables. Each event has a key (its name in lower case with hyphens), its name, context, type, place, chapters, frequency and whether it is required; the DM's trigger; the read-aloud where the note has one (`readAloudFrom` where the words are in another note); the DM's play text with its tables and further paragraphs; its checks in the shape of `room-checks.json` (label, ability, skills, DC, trigger, success, failure, and the room whose check list also offers the check); its encounters by party size and its creatures by their [[Monster index]] names; reward, what to record, limits, what the DM runs by hand, and its linked notes and pictures.
 
-This is campaign data for the DM: the tabletop serves the file to the DM, refuses it to players, and has no event list of its own yet. Show read-aloud to players only when the DM reveals the event. The source notes stay authoritative; [[Runtime Events Accounting]] lists every event and what is run by hand.
+This is campaign data for the DM: the tabletop serves the file to the DM, refuses it to players, and lists the events for the DM in the Events panel, where an event is marked resolved or deferred, its read-aloud is shown and its checks are asked. Show read-aloud to players only when the DM reveals the event. The source notes stay authoritative; [[Runtime Events Accounting]] lists every event and what is run by hand.
 
 ## Planned VTT data
 
@@ -58,7 +58,7 @@ Files the tabletop reads from this campaign pack, laid out like the Halloween pa
 | `room-scenes.json` | Keyed by map name: one player line, a DM summary and arrival squares per room | The Sanctum only |
 | `room-checks.json` | Keyed by map name: the checks the notes give with a DC | The Sanctum only |
 | `game-start.json` | What a new game starts with: Eldrivar's and Solstice's sheets, Eldrivar's token, and two pinned notes for the players (the opening, shown; the five-relic mission, hidden until the DM shows it) | Present |
-| `dm-only-pictures.json` | The pictures kept from players' screens: the bosses, the corrupted relics, the monsters, the final scenes, the battle maps, and since 2026-12-16 the uncorrupted relics, Solstice and the pictures that wait for the party's arrival (see Pictures kept for the DM below) | Present |
+| `dm-only-pictures.json` | The pictures kept from players' screens: the bosses, the corrupted relics, the monsters, the final scenes, the battle maps, and since 2026-12-16 the uncorrupted relics, Solstice the pictures that wait for the party's arrival, the five guardians' token pictures and the throne token's picture named by her title (see Pictures kept for the DM below) | Present |
 
 ### Still to make, map by map
 
