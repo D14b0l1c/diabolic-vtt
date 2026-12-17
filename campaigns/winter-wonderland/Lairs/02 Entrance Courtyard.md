@@ -57,7 +57,7 @@ The Wandering Guide, as [[Entrance Courtyard]] gives it: the first spirit starts
 |---|---|---|---|---|
 | Hollow Spirits used | 1 | 1 | 1 | 2 |
 
-Design decision 2026-12-16 (first-session acceptance): a party of two faces one spirit, with full hit points and normal statistics; no weaker variant and no extra companion. Vision is off in a new game: switch it on for this map before the heroes arrive, so the hidden spirits and the area behind the walls stay unseen. The tabletop does not roll the spirit's attacks yet: roll Spectral Touch and its damage by hand from the [[Hollow Spirit]] card.
+Design decision 2026-12-16 (first-session acceptance): a party of two faces one spirit, with full hit points and normal statistics; no weaker variant and no extra companion. Vision starts switched on for this map in a new game (since 2026-12-16; before that the DM switched it on by hand). The hidden spirits and the area behind the walls stay unseen. The tabletop does not roll the spirit's attacks yet: roll Spectral Touch and its damage by hand from the [[Hollow Spirit]] card.
 
 Both carry the level 1 card (AC 11, HP 12), the default encounter level; for a higher-level party the DM locks the full stat line from the [[Hollow Spirit]] level table at initiative.
 
