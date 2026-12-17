@@ -36,6 +36,7 @@ const MapPins = require("./engine/map-pins.js");
 const MapDrawings = require("./engine/map-drawings.js");
 const LocalAi = require("./engine/local-ai.js");
 const CreatureForms = require("./engine/creature-forms.js"), MapRegions = require("./engine/map-regions.js");
+const CreatureProfiles = require("./engine/creature-profiles.js"); // the pack's own creature profiles (content/monster-profiles)
 const CampaignManifest = require("./engine/campaign-manifest.js");
 const AreaEvents = require("./engine/area-events.js");
 const Authentication = require("./engine/authentication.js");
@@ -449,9 +450,9 @@ function catalog() {
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
       const pic = listImages(`${dir}/images`).find(i => i.file.replace(/\.\w+$/, "").toLowerCase() === (name + " token").toLowerCase());
-      const pr = profileOf(name);
+      const pr = profileOf(name), pack = typeof packProfiles === "function" ? packProfiles().by[Scaling.key(name)] : null; // the pack's own profile comes first
       monsters.push({ name, villain, essence, note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
-        token: pic ? pic.url : null, profile: pr ? "/monster-profiles/" + pr.file : null });
+        token: pic ? pic.url : null, profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true } : {}) });
     }
   }
   const notes = guideNotes(listMd, enc);
@@ -460,6 +461,7 @@ function catalog() {
   notes.push(...extraNoteEntries(notes)); // campaign.json "extraNotes"
   if (typeof LIBRARY !== "undefined" && LIBRARY) notes.push(...libraryNoteEntries(notes)); // campaign.json "library"
   notes.push(...packNoteEntries([...notes, ...monsters.map(m => ({ url: m.note })), ...maps.filter(m => m.note).map(m => ({ url: m.note }))])); // the rest of a pack's notes, by link
+  if (typeof packListed === "function") packListed(monsters); // creatures the pack gives a profile but no note in Monsters/ (after the notes: their stat blocks stay notes a link opens)
   const tokens = [];
   for (const [dir, kind] of [["Monsters/images", "monster"], ["NPCs/images", "npc"], ["Villain/images", "villain"]])
     for (const i of listImages(dir).filter(i => / token\./i.test(i.file)))
@@ -1841,7 +1843,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(), openKeys = o => Object.fromEntries(Object.entries(o || {}).filter(([url]) => !hidden.has(url)));
   base.grid = openKeys(base.grid); if (base.gridStyle) base.gridStyle = openKeys(base.gridStyle);
-  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
+  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if (!hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
@@ -2065,7 +2067,7 @@ const d = n => crypto.randomInt(1, n + 1);
 // derived initiative of a sheet with a build, the Dexterity modifier of any other.
 function tokenInitMod(t) {
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
-  return sh ? require("./client/hero-cues.js").initMod(sh) : Math.ceil(monsterL() / 2);
+  return sh ? require("./client/hero-cues.js").initMod(sh) : (typeof packInit === "function" ? packInit(t) : null) ?? Math.ceil(monsterL() / 2);
 }
 // ---------- conditions in play (engine/conditions-2014.js) ----------
 // (Source-extracting tests run this part without the module loaded at the top: it is required here then.)
@@ -2956,6 +2958,9 @@ function act(a) {
     // creatureForm { id, form?, auto? }: the DM sets a creature's form by hand (form: a form tag) or turns its automatic change
     // on or off (engine/creature-forms.js)
     case "creatureForm": { if (!dm) throw dmRequired(); reply = formAction(a); break; }
+    // monsterLevel { map, tokenId?, level? }, monsterPower { tokenId, power | spell, spellLevel?, undo? }, monsterTrack { tokenId,
+    // temp?, pools?, used?, influence? }: the DM's hand on a creature that has a profile in the pack (engine/creature-profiles.js)
+    case "monsterLevel": case "monsterPower": case "monsterTrack": { if (!dm) throw dmRequired(); reply = packAction(a, who); break; }
     case "remove": { // the DM removes any token; a player only a player token, as the player's screen offers
       const gone = state.tokens.filter(t => t.id === a.id);
       if (!dm && gone.some(t => t.kind !== "player")) throw dmRequired();
@@ -3089,9 +3094,10 @@ function act(a) {
       const t=state.tokens.find(t=>t.id===a.tokenId&&t.map===a.map&&!t.sheetId&&["monster","villain"].includes(t.kind));
       const sh=state.sheets.find(s=>s.id===a.sheetId&&s.room===a.map);
       if(!t||!sh||!(t.hp>0))throw Error("Select active monster and hero in room");
-      const p=profileOf(t.name)?.data, L=monsterL(), boss=t.kind==="villain";
-      if(!p&&!boss)throw Error("Monster profile unavailable");
-      const stats=boss?Scaling.umbraeth(L):Scaling.build(p,L);
+      const pack=typeof packAttack==="function"?packAttack(t,a):null; // a creature of the pack's own profiles (engine/creature-profiles.js)
+      const p=pack?null:profileOf(t.name)?.data, L=pack?pack.L:monsterL(), boss=!pack&&t.kind==="villain";
+      if(!pack&&!p&&!boss)throw Error("Monster profile unavailable");
+      const stats=pack||(boss?Scaling.umbraeth(L):Scaling.build(p,L));
       // acMode: "sheet" (the hero's sheet AC, then its active effects), "base" (the AC typed is the base: effects are added
       // once) or "final" (the AC typed is used as it is). Without acMode: "base" when ac is given, else "sheet", as before.
       const acMode=a.acMode??(a.ac==null?"sheet":"base");
@@ -3113,12 +3119,12 @@ function act(a) {
       const attack=roll("1d20"+Scaling.sign(bonus),rules.mode);
       const hit=attack.nat===20||(attack.nat!==1&&attack.total>=ac);
       const critical=attack.nat===20||(hit&&!!rules.critical);
-      const expr=boss?stats.claw:stats.dmg;
+      const expr=boss?stats.claw:stats.dmg, named=pack?t.name+": "+pack.name:t.name;
       const damage=hit?roll(critical?expr.replace(/(\d+)d(\d+)/g,(_,n,d)=>2*Number(n)+"d"+d):expr):null;
-      const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss",acMode,acBase,acReason,...(rules.why?{why:rules.why}:{})};
+      const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss",acMode,acBase,acReason,...(rules.why?{why:rules.why}:{}),...(pack?{attackName:pack.name,...(pack.type?{damageType:pack.type}:{})}:{})};
       state.monsterCombatRolls.push(rec);state.monsterCombatRolls=state.monsterCombatRolls.slice(-300);
-      chat({who,roll:attack,label:t.name+" vs "+sh.name+" (AC "+ac+")",why:[condWhy,acReason].filter(Boolean).join("; "),secret:true});
-      if(damage)chat({who,roll:damage,label:t.name+" baseline damage (before defenses)",secret:true});
+      chat({who,roll:attack,label:named+" vs "+sh.name+" (AC "+ac+")",why:[condWhy,acReason].filter(Boolean).join("; "),secret:true});
+      if(damage)chat({who,roll:damage,label:named+" baseline damage"+(pack&&pack.typeText?", "+pack.typeText:"")+" (before defenses)",secret:true});
       break;
     }
     case "monsterCombatResolve": {
@@ -3199,10 +3205,10 @@ function act(a) {
         target.hp=Math.min(target.hpMax,Math.max(0,target.hp)+amount);
         if(sh&&target.hp>0)sh.death={s:0,f:0};
       }else{
-        const absorbed=sh?Math.min(sh.temp||0,amount):0;
+        const absorbed=sh?Math.min(sh.temp||0,amount):typeof CreatureProfiles!=="undefined"?CreatureProfiles.absorb(t,amount):0; // a token's temporary hit points go first, as a sheet's do
         if(sh)sh.temp=(sh.temp||0)-absorbed;
         target.hp=Math.max(0,target.hp-(amount-absorbed));
-        if(t)monsterFalls(t,before);
+        if(t){monsterFalls(t,before);if(absorbed)chat({sys:true,secret:true,text:"🔒 "+t.name+": "+absorbed+" of the damage was taken by temporary hit points ("+(t.temp||0)+" left)."});}
       }
       if(sh){sh.rev=(sh.rev||0)+1;tellOwner(sh,a.mode,amount);}
       chat({sys:true,secret:true,text:target.name+": "+a.mode+" "+amount+"; HP "+before+" → "+target.hp+". Review death, concentration and other consequences."});
@@ -3448,7 +3454,7 @@ function act(a) {
       const ex = state.expedition, dest = ex && (groupOpen || !a.fresh) && ex.dest.find(x => x.monster === m.name && !x.built && (!groupOpen || x.map===map));
       const groups = dest ? dest.groups : [...Array(groupOpen ? 1 : num(a.groups, 1, 6, 1))].map((_, i) => ({ g: i + 1, d4: d(4), d6: d(6) }));
       if (dest) dest.built = true;
-      const qty = groups.reduce((s, g) => s + g.d4, 0), st = Scaling.build((profileOf(m.name) || {}).data, L);
+      const qty = groups.reduce((s, g) => s + g.d4, 0), st = (typeof packStats === "function" && packStats(m.name, map)) || Scaling.build((profileOf(m.name) || {}).data, L);
       const prev = state.visits[lairName], twists = lairTwists(m.lair), rowOf = r => twists.findIndex(x => r >= x.lo && r <= x.hi);
       const previousCount = prev?.count || 0;
       const newVisit = !previousCount || prev.open === false;
@@ -3488,6 +3494,7 @@ function act(a) {
       if (!dm || !validMap(a.map)) return;
       const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t));
       if (!entries.length) return;
+      if (typeof packFightStarts === "function") packFightStarts(a.map); // creatures with a pack profile take the fight's level
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(typeof CampaignLedger !== "undefined" ? { encounter: CampaignLedger.encounterBegins(state.campaign) } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
       if (typeof effectsNewFight === "function") effectsNewFight(a.map);
@@ -3499,6 +3506,7 @@ function act(a) {
       if (!dm || !validMap(a.map)) return;
       const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
       if (!entries.length) return;
+      if (typeof packFightStarts === "function") packFightStarts(a.map); // creatures with a pack profile take the fight's level
       const waiting = entries.filter(e => e.pending);
       state.init[a.map] = { round: 1, turn: 0, order: sortInit(entries), ...(waiting.length ? { waiting: true } : {}), ...(typeof CampaignLedger !== "undefined" ? { encounter: CampaignLedger.encounterBegins(state.campaign) } : {}) };
       (state.fought = state.fought || {})[a.map] = true;
@@ -3533,6 +3541,7 @@ function act(a) {
     case "initAdd": {
       const it = state.init[a.map], t = state.tokens.find(t => t.id === a.tokenId);
       if (!dm || !it || !t || it.order.some(o => o.tokenId === t.id)) return;
+      if (typeof packFightStarts === "function") packFightStarts(a.map, t);
       const cur = it.order[it.turn], e = initEntry(t); it.order.push(e); sortInit(it.order);
       it.turn = Math.max(0, it.order.indexOf(cur)); initAnnounce([e]); break;
     }
@@ -4215,6 +4224,7 @@ function moveHero(sh, map) {
 DM_ACTIONS.add("creatureForm");
 function formRegions(map) { try { return resolvedMapConfig(map).configuration?.regions || []; } catch { return []; } }
 function formChanged(t, said) {
+  if (t.stat) delete t.stat.influence; // (engine/creature-profiles.js) the influence the DM chose belongs to the form it left
   for (const it of Object.values(state.init || {})) for (const o of it.order || []) if (o.tokenId === t.id) o.name = t.name;
   chat({ sys: true, secret: true, text: "🔒 " + said.dm });
   if (!t.hidden) chat({ sys: true, text: said.players, at: t.map }, { parts: [[[t.id]]] });
@@ -4234,6 +4244,7 @@ function formTurn(map) {
   if (typeof CREATURE_FORMS === "undefined" || !CREATURE_FORMS.length) return;
   const it = state.init && state.init[map], o = it && !it.waiting && it.order[it.turn], t = o && state.tokens.find(t => t.id === o.tokenId && t.map === map);
   const said = t && CreatureForms.turnRoll(t, CREATURE_FORMS, n => crypto.randomInt(1, n + 1)); if (!said) return;
+  if (t.stat) delete t.stat.influence; // a new roll: the influence the DM chose for the last one is forgotten
   chat({ sys: true, secret: true, text: "🔒 " + said.dm });
   if (!t.hidden && said.players) chat({ sys: true, text: said.players, at: t.map }, { parts: [[[t.id]]] });
 }
@@ -4249,6 +4260,117 @@ function formAction(a) {
   if (!t.form || t.form.creature !== who.creature.creature) t.form = { creature: who.creature.creature, tag: (next || who.form || who.creature.forms[0]).tag, auto: true };
   if (a.auto !== undefined) t.form.auto = a.auto;
   return { message: `${t.name}: ${t.form.auto ? "changes form by region" : "automatic form change is off"}.` };
+}
+// ----- creature profiles of the pack (engine/creature-profiles.js) -----
+// A campaign pack may bring the statistics of its own creatures, content/monster-profiles/*.json: stat lines by level, attacks,
+// powers and, for a creature with forms, what each form changes. Such a creature is never built by client/scaling.js. Its
+// level is chosen when the fight starts in its room (initiative is rolled, or its first attack or power) and kept on the token
+// from then on, t.stat: the campaign's locked level when there is one (monsterL), else the highest level among the heroes in
+// that room, else the party's. A later level-up changes nothing for it; the DM may choose again (monsterLevel). The token's hit
+// points and armor class become the profile's then (damage already taken stays taken) and the DM is told in the log. t.stat and
+// t.temp (temporary hit points) are the DM's alone (viewFor). Files are read once per campaign folder; a bad one is left out.
+DM_ACTIONS.add("monsterLevel"); DM_ACTIONS.add("monsterPower"); DM_ACTIONS.add("monsterTrack");
+function packProfiles() {
+  if (typeof CONTENT === "undefined" || typeof path === "undefined") return { by: {}, list: [] }; // (tests run act on its own)
+  const kept = packProfiles.cache; // (a function's own field: the catalog is read before this part of the file runs)
+  if (kept && kept.content === CONTENT) return kept;
+  const by = {}, list = [], dir = path.join(CONTENT, "content", "monster-profiles");
+  let files = []; try { files = fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort().slice(0, 200); } catch {}
+  for (const f of files) {
+    try {
+      if (fs.statSync(path.join(dir, f)).size > 400000) throw Error("the file is too large");
+      const data = CreatureProfiles.check(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), m => console.error(`content/monster-profiles/${f}: ${m}`)); if (!data) continue;
+      for (const k of ["note", "powersNote", "token"]) if (data[k] && !safeJoin(CONTENT, data[k])) delete data[k];
+      const e = { file: f, url: enc("content/monster-profiles/" + f), data }; list.push(e);
+      for (const n of [data.name, ...data.tokenNames]) { const k = CreatureProfiles.key(n); if (!by[k]) by[k] = e; }
+    } catch (e) { console.error(`content/monster-profiles/${f} was not used: ${e.message}`); }
+  }
+  return packProfiles.cache = { content: CONTENT, by, list };
+}
+// creatures with a profile and no note in Monsters/ (a final boss kept elsewhere) join the DM's monster list
+function packListed(monsters) {
+  for (const e of packProfiles().list) {
+    const p = e.data; if (monsters.some(m => Scaling.key(m.name) === Scaling.key(p.name))) continue;
+    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : null, profile: e.url, pack: true,
+      ...(p.tokenNames[0] ? { tokenName: p.tokenNames[0] } : {}) });
+  }
+}
+// The profile of a campaign monster's token: by the creature it is a form of, else by its name ("Hollow Spirit 2"), else by
+// the longest creature name its own name begins with ("Corrupted Elf - Spirit Form" under a picture that is not a form's).
+function packProfileFor(t) {
+  if (!t || !isFoeToken(t)) return null;
+  const { by, list } = packProfiles(); if (!list.length) return null;
+  const who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(t, CREATURE_FORMS) : null;
+  let e = (who && by[CreatureProfiles.key(who.creature.creature)]) || by[CreatureProfiles.key(t.name)];
+  if (!e) {
+    const n = String(t.name || "").toLowerCase(); let best = 0;
+    for (const x of list) for (const c of [x.data.name, ...x.data.tokenNames].map(s => s.toLowerCase()))
+      if (c.length > best && n.startsWith(c) && !/[a-z]/.test(n[c.length] || "")) { best = c.length; e = x; }
+  }
+  return e ? e.data : null;
+}
+// The tag of the form a token is in (a token put down in a form it never changed carries no t.form): by its picture, else by
+// its name ("Corrupted Elf - Fire Form").
+function packForm(t) {
+  const forms = typeof CREATURE_FORMS !== "undefined" ? CREATURE_FORMS : [], who = forms.length ? CreatureForms.identify(t, forms) : null;
+  if (who && who.form) return who.form.tag;
+  const n = String(t.name || "").toLowerCase();
+  for (const c of forms) for (const f of c.forms) if (n === (c.creature + " - " + f.name).toLowerCase()) return f.tag;
+  return undefined;
+}
+// The level a fight in this room is played at, and how many heroes are in it.
+function fightLevel(map) {
+  const heroes = state.sheets.filter(s => !s.role), here = heroes.filter(s => (s.room || state.map) === map);
+  const top = list => Math.max(1, ...list.map(s => Number(s.level) || 1));
+  return { L: state.campaign.lockL || (here.length ? top(here) : partyL()), heroes: (here.length ? here : heroes).length };
+}
+function packLock(t, p, level) {
+  const f = fightLevel(t.map);
+  chat({ sys: true, secret: true, text: "🔒 " + CreatureProfiles.lock(t, p, { L: level || f.L, heroes: f.heroes }) });
+}
+// Initiative is rolled in a room (or one token joins it): each creature with a profile that has no level yet takes the fight's.
+function packFightStarts(map, only) {
+  if (!state.campaign.lockL && !state.sheets.some(s => !s.role)) return; // no hero in the game and no locked level: there is no level to take yet
+  for (const t of only ? [only] : state.tokens.filter(t => t.map === map)) { const p = packProfileFor(t); if (p && !CreatureProfiles.tracked(t)) packLock(t, p); }
+}
+function packInit(t) { const p = packProfileFor(t); return p ? CreatureProfiles.stats(p, 1).init : null; }
+// A monster of the list at the level a fight in this room would have (an encounter built before initiative).
+function packStats(name, map) {
+  const all = packProfiles(); if (!all.list.length) return null;
+  const e = all.by[CreatureProfiles.key(name)], f = fightLevel(map);
+  return e ? CreatureProfiles.stats(e.data, f.L, { heroes: f.heroes }) : null;
+}
+// The attack the DM rolls for a token (monsterCombatRoll { attack? }): null when the token has no pack profile.
+function packAttack(t, a) {
+  const p = packProfileFor(t); if (!p) return null;
+  if (!CreatureProfiles.tracked(t)) packLock(t, p);
+  const s = CreatureProfiles.tokenStats(t, p, undefined, packForm(t)), at = a.attack === undefined || a.attack === "" ? s.attackList[0] : s.attackList.find(x => x.name === a.attack);
+  if (!at) throw Error(`${t.name} has no attack "${String(a.attack).slice(0, 60)}".`);
+  if (!at.expr) throw Error(`${at.name} has no damage dice at level ${s.L} in the profile.`);
+  const typeText = [at.damageType, at.extraType ? "the added part " + at.extraType : ""].filter(Boolean).join(", ");
+  return { L: s.L, atk: at.bonus, dmg: at.expr, name: at.name, type: at.damageType, typeText };
+}
+function packAction(a, who) {
+  const say = text => { chat({ sys: true, secret: true, text: "🔒 " + text }); return { message: text }; };
+  if (a.type === "monsterLevel") {
+    if (a.level !== undefined && !(Number.isInteger(a.level) && a.level >= 1 && a.level <= 20)) throw Error("level is 1 to 20.");
+    const list = (a.tokenId ? state.tokens.filter(t => t.id === a.tokenId) : state.tokens.filter(t => t.map === a.map)).map(t => [t, packProfileFor(t)]).filter(x => x[1]);
+    if (!list.length) throw Error("No creature with a profile to choose a level for.");
+    for (const [t, p] of list) packLock(t, p, a.level);
+    return { message: `Level chosen for ${list.length} ${list.length > 1 ? "creatures" : "creature"}.` };
+  }
+  const t = state.tokens.find(t => t.id === a.tokenId); if (!t || !isFoeToken(t)) throw Error("That is not a monster token on the map.");
+  const p = packProfileFor(t);
+  if (a.type === "monsterTrack") {
+    if (!p && ["pools", "used", "influence"].some(k => a[k] !== undefined)) throw Error(`${t.name} has no creature profile: only its temporary hit points are kept.`);
+    return say(CreatureProfiles.adjust(t, p, a, packForm(t)));
+  }
+  if (!p) throw Error(`${t.name} has no creature profile.`);
+  if (!CreatureProfiles.tracked(t)) packLock(t, p);
+  if (a.spell !== undefined) return say(CreatureProfiles.castSpell(t, p, String(a.spell), { spellLevel: a.spellLevel, form: packForm(t) }).text);
+  const r = CreatureProfiles.usePower(t, p, String(a.power), { undo: a.undo === true, form: packForm(t) }), w = r.power, out = say(r.text);
+  if (a.undo !== true && w.expr) { const d = roll(w.expr); if (d) chat({ who, roll: d, label: `${t.name}: ${w.name} damage${w.damageType ? ", " + w.damageType : ""}${w.attack ? " (on a hit)" : ""}`, secret: true }); }
+  return out;
 }
 // ----- monsters left behind -----
 // A campaign monster's token: placed from the monster list or by an encounter. Never a hero, an NPC, a companion or any token with a sheet.
@@ -5013,6 +5135,7 @@ function route(req, res, url, p) {
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
+  if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
   if (p === "/engine/vision-check.js") {
