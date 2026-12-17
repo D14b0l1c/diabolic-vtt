@@ -38,7 +38,18 @@
     const first = ids.map(id => all[id]).filter(Boolean), rest = Object.entries(all).filter(([id]) => !ids.includes(id)).map(([, k]) => k);
     return [...new Set([...first, ...rest])].slice(0, 10);
   }
-  const pure = { lookup, normalCode, startGroups, gameLine, keysFor, CODE, GAME_ID };
+  // The campaign wizard (Create): colour choices and feature switches, and the request its answers make.
+  const THEMES = [["", "The standard colours", null], ["forest", "Forest", { accent: "#4c9a5b", bg: "#0f1a12" }], ["frost", "Frost", { accent: "#5aa9e6", bg: "#0e1620" }],
+    ["ember", "Ember", { accent: "#e0762a", bg: "#1a110c" }], ["royal", "Royal", { accent: "#9b6bd6", bg: "#150f1f" }]];
+  const FEATURES = [["dynamicLighting", "Dynamic lighting and vision", true], ["individualFog", "Fog of war for each hero", true], ["interactiveDoors", "Doors heroes can open", true],
+    ["dynamicScaling", "Monsters scale to the party's level", true], ["splitParty", "Heroes in different rooms", true], ["campaignClock", "A campaign clock", false],
+    ["devilsDie", "The Devil's Die lair table", false], ["tricksOrTreats", "Tricks and treats (candy)", false], ["essence", "Essences and clues", false], ["finalProgression", "A final progression (toll and dawn)", false]];
+  function wizardRequest({ title, description, theme, features, vision }) {
+    const t = THEMES.find(x => x[0] === theme);
+    return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: "5e-2014", features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
+      ...(t && t[2] ? { theme: { name: t[1], colors: { ...t[2] } } } : {}), ...(vision ? { visionAtStart: true } : {}) };
+  }
+  const pure = { lookup, normalCode, startGroups, gameLine, keysFor, wizardRequest, THEMES, FEATURES, CODE, GAME_ID };
   if (typeof document === "undefined") return pure;
 
   // ---------- the page ----------
@@ -101,7 +112,7 @@
     const lib = await withPassphrase(() => call("GET", "/api/library/campaigns"));
     if (!lib.ok) return say(lib.message, true);
     $("#dashCampaign").innerHTML = startGroups(lib.out).map(g => `<optgroup label="${esc(g.label)}">${g.campaigns.map(c => `<option value="${esc(c.ref)}">${esc(c.title)}</option>`).join("")}</optgroup>`).join("") || `<option value="">No campaign yet: use Create</option>`;
-    $("#dashDrafts").innerHTML = lib.out.filter(c => c.kind === "custom").map(c => `<li><span>${esc(c.title)}${c.status === "draft" ? " (draft)" : " (version " + esc(c.templateVersion) + ")"}</span> <button class="mini" data-edit="${esc(c.ref)}">Edit</button></li>`).join("");
+    $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : " (version " + esc(c.templateVersion) + ")"}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button></li>`).join("");
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
     $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button></li>`).join("") || `<li class="hint">No saved games yet.</li>`;
@@ -144,12 +155,43 @@
     }
     return resume(id);
   }
+  // the wizard: four steps, then the campaign is made and the Campaign Creator opens in a Create session
+  let step = 1;
+  const wizAnswers = () => ({ title: $("#dashTitle").value, description: $("#dashDesc").value, theme: $("#wizTheme").value, vision: $("#wizVision").checked,
+    features: Object.fromEntries([...document.querySelectorAll("#wizFeatures input")].map(i => [i.name, i.checked])) });
+  function wizShow(n) {
+    if (n === 2 && !$("#dashTitle").value.trim()) return say("Give the campaign a title first.", true);
+    step = n; say("");
+    document.querySelectorAll("#dashboard [data-wiz]").forEach(d => { d.hidden = Number(d.dataset.wiz) !== n; });
+    document.querySelectorAll("#wizSteps li").forEach((li, i) => li.classList.toggle("on", i + 1 === n));
+    $("#wizBack").hidden = n === 1; $("#wizNext").hidden = n === 4; $("#dashCreate").hidden = n !== 4;
+    if (n === 4) { const a = wizAnswers(), on = FEATURES.filter(([k]) => a.features[k]).map(f => f[1]); $("#wizReview").textContent = a.title.trim() + ". Rules: fifth edition (2014). Colours: " + (THEMES.find(t => t[0] === a.theme) || THEMES[0])[1] + ". Features: " + (on.join(", ") || "none") + "."; }
+  }
   async function create() {
-    const title = $("#dashTitle").value.trim();
-    if (!title) return say("Give the campaign a title.", true);
-    const c = await withPassphrase(() => call("POST", "/api/library/campaigns", { title, description: $("#dashDesc").value.trim() }));
+    const req = wizardRequest(wizAnswers());
+    if (!req.title) { wizShow(1); return say("Give the campaign a title.", true); }
+    const c = await withPassphrase(() => call("POST", "/api/library/campaigns", req));
     if (!c.ok) return say(c.message, true);
     return edit(c.out.ref);
+  }
+  async function download(ref) {
+    const r = await withPassphrase(async () => { const x = await fetch("/api/library/export?ref=" + encodeURIComponent(ref), { headers: headers() }); return { ok: x.ok, code: null, res: x, message: "That could not be exported." }; });
+    if (!r.ok) { let m = r.message; try { m = (await r.res.json()).error.message; } catch {} return say(m, true); }
+    const url = URL.createObjectURL(await r.res.blob()), a = document.createElement("a");
+    a.href = url; a.download = ref.split("/").pop() + ".zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    say("Exported " + ref.split("/").pop() + ".zip. Import it in another Diabolic VTT under Create.");
+  }
+  async function check(ref) {
+    const r = await withPassphrase(() => call("GET", "/api/library/validate?ref=" + encodeURIComponent(ref)));
+    if (!r.ok) return say(r.message, true);
+    const v = r.out; say((v.ok ? "Passes. " : "Does not pass. ") + v.errors.concat(v.warnings).slice(0, 6).join(" ") + " (" + v.summary.maps + " maps, " + v.summary.monsters + " monsters, " + v.summary.npcs + " NPCs.)", !v.ok);
+  }
+  async function importFile() {
+    const f = $("#dashImportFile").files[0];
+    if (!f) return say("Choose a campaign ZIP first.", true);
+    const r = await withPassphrase(async () => { const x = await fetch("/api/library/import", { method: "POST", headers: { ...headers(), "Content-Type": "application/zip" }, body: f }); let out = null; try { out = await x.json(); } catch {} return { ok: x.ok, status: x.status, out, code: out && out.error && out.error.code, message: (out && out.error && out.error.message) || "That could not be imported." }; });
+    if (!r.ok) return say(r.message + (r.out && r.out.error && r.out.error.details && r.out.error.details.length ? " " + r.out.error.details.slice(0, 4).join(" ") : ""), true);
+    say("Imported " + r.out.title + ". It is under Start."); $("#dashImportFile").value = ""; refresh().catch(() => {});
   }
   // Create (or Edit): a Create session on a custom campaign, in the tabletop's own builders
   async function edit(ref) {
@@ -160,7 +202,7 @@
   function open(enter) {
     onEnter = enter;
     $("#dashboard").hidden = false; $("#join .row").hidden = true; $("#dashKey").hidden = true;
-    show("start");
+    show("start"); wizShow(1);
     refresh().catch(e => say(e.message, true));
   }
   function close() { $("#dashboard").hidden = true; $("#join .row").hidden = false; }
@@ -169,9 +211,17 @@
     $("#dashStart").onclick = () => start().catch(e => say(e.message, true));
     $("#dashJoin").onclick = () => joinTyped().catch(e => say(e.message, true));
     $("#dashCreate").onclick = () => create().catch(e => say(e.message, true));
+    $("#wizNext").onclick = () => wizShow(step + 1); $("#wizBack").onclick = () => wizShow(step - 1);
+    $("#wizTheme").innerHTML = THEMES.map(t => `<option value="${esc(t[0])}">${esc(t[1])}</option>`).join("");
+    $("#wizFeatures").innerHTML = FEATURES.map(([k, label, on]) => `<label><input type="checkbox" name="${k}"${on ? " checked" : ""}> ${esc(label)}</label>`).join("");
+    $("#dashImport").onclick = () => importFile().catch(e => say(e.message, true));
     $("#dashBack").onclick = close;
     $("#dashGames").onclick = e => { const b = e.target.closest("[data-resume]"); if (b) resume(b.dataset.resume).catch(x => say(x.message, true)); };
-    $("#dashDrafts").onclick = e => { const b = e.target.closest("[data-edit]"); if (b) edit(b.dataset.edit).catch(x => say(x.message, true)); };
+    $("#dashDrafts").onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const fail = x => say(x.message, true);
+      if (b.dataset.edit) edit(b.dataset.edit).catch(fail); else if (b.dataset.check) check(b.dataset.check).catch(fail); else if (b.dataset.export) download(b.dataset.export).catch(fail);
+    };
     $("#joinCode").addEventListener("input", e => { e.target.value = normalCode(e.target.value); });
   }
   // In the tabletop: Save to library, for the DM of a Create session

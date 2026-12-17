@@ -6,6 +6,7 @@
 <title>Diabolic VTT</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="creator.css">
 </head>
 <body>
 <div id="join" class="banner-bg">
@@ -31,6 +32,7 @@
       </div>
       <section data-dash-panel="start" role="tabpanel">
         <p class="hint">A new game of a campaign: its own join code, fresh state and autosave. The campaign itself is not changed.</p>
+        <p class="hint" id="dashOneGame">One game is played at a time. Starting or resuming another saves the game that is running, sends its players back to the join screen and asks for the running game's DM key. You can resume it from Join whenever you like.</p>
         <label>Campaign <select id="dashCampaign"></select></label>
         <input id="dashGameName" aria-label="Game name" placeholder="Game name (for example: Friday group)" maxlength="80">
         <button id="dashStart">Start new game</button>
@@ -42,11 +44,25 @@
         <button id="dashJoin">Join game</button>
       </section>
       <section data-dash-panel="create" role="tabpanel" hidden>
-        <p class="hint">A campaign of your own, built in the tabletop: upload maps, set them up in the Map Builder, add monsters, NPCs and items, place encounters, then Save to library. It then appears under Start.</p>
-        <input id="dashTitle" aria-label="Campaign title" placeholder="Campaign title" maxlength="120">
-        <textarea id="dashDesc" aria-label="About the campaign" placeholder="One paragraph about it (optional)" maxlength="500" rows="2"></textarea>
-        <button id="dashCreate">Create campaign</button>
+        <p class="hint">Make a campaign of your own. The wizard names it and sets its look and its features; then the Campaign Creator opens, where you add maps, monsters, NPCs, handouts and events, place encounters, and Save to library. It then appears under Start.</p>
+        <ol id="wizSteps" class="wiz-steps"><li class="on">1 Name</li><li>2 Look</li><li>3 Features</li><li>4 Create</li></ol>
+        <div data-wiz="1">
+          <input id="dashTitle" aria-label="Campaign title" placeholder="Campaign title" maxlength="120">
+          <textarea id="dashDesc" aria-label="About the campaign" placeholder="One paragraph about it (optional)" maxlength="500" rows="2"></textarea>
+        </div>
+        <div data-wiz="2" hidden>
+          <label>Rules <select id="wizRuleset" aria-label="Rules"><option value="5e-2014">Fifth edition (2014 rules)</option></select></label>
+          <label>Colours <select id="wizTheme" aria-label="Colours"></select></label>
+          <label><input type="checkbox" id="wizVision"> Start every map with vision on (for maps that have a vision setup)</label>
+        </div>
+        <div data-wiz="3" hidden><p class="hint">Switch on what your campaign uses. Anything left off is hidden and closed in play.</p><div id="wizFeatures" class="wiz-features"></div></div>
+        <div data-wiz="4" hidden><p id="wizReview" class="hint"></p></div>
+        <div class="row"><button id="wizBack" class="ghost mini" hidden>Back</button> <button id="wizNext" class="mini">Next</button> <button id="dashCreate" hidden>Create campaign</button></div>
+        <h3>Campaigns in the library</h3>
         <ul id="dashDrafts" class="dash-list"></ul>
+        <h3>Import a campaign</h3>
+        <p class="hint">A campaign ZIP made by Export, from this or another Diabolic VTT. It is checked first and added under Start only if it passes.</p>
+        <input id="dashImportFile" type="file" accept=".zip,application/zip" aria-label="Campaign ZIP"> <button id="dashImport" class="mini">Import</button>
       </section>
       <div id="dashKey" hidden></div>
       <p id="dashMsg" role="status"></p>
@@ -55,6 +71,8 @@
     </div>
   </div>
 </div>
+
+<div id="creatorPanel" role="dialog" aria-modal="true" aria-label="Campaign Creator" hidden></div>
 
 <div id="app" hidden>
   <aside id="scene" class="dm-only" aria-label="Scene">
@@ -253,7 +271,7 @@
     </div>
   </div>
   <aside id="sidePanel" aria-label="Menu">
-    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <span id="gameCode" class="dm-only" title="The players' join code for this game" hidden></span> <button id="saveLibrary" class="mini dm-only" title="Write this Create session's campaign to the library" hidden>Save to library</button> <button id="leave" class="mini">Leave</button></span></header>
+    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <span id="gameCode" class="dm-only" title="The players' join code for this game" hidden></span> <button id="openCreator" class="mini dm-only" title="Open the Campaign Creator" hidden>Creator</button> <button id="saveLibrary" class="mini dm-only" title="Write this Create session's campaign to the library" hidden>Save to library</button> <button id="leave" class="mini">Leave</button></span></header>
     <!-- this screen's own settings, kept in this browser only (ui-settings.js) -->
     <details id="settingsBox">
       <summary>Settings</summary>
@@ -719,6 +737,7 @@
 <script src="/engine/map-grid.js"></script>
 <script src="grid-style.js"></script>
 <script src="dashboard.js"></script>
+<script src="creator.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
 <script src="ui-navigation.js"></script>
