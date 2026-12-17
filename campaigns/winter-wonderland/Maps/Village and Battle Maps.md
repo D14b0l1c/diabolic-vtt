@@ -42,6 +42,6 @@ Functional zone overview only. [[Library Master Floor Plan]] is the established 
 
 The shared standard for every battle map, its numbers, room notes, map setups and acceptance gate is [[VTT Map Standard]] (established 2026-12-12).
 
-The Sanctum overhead map was regenerated on 2026-12-12 and set up for the opening session on 2026-12-15 (walls, the village doors, lights, arrival squares and pinned notes; see [[00 Sanctum of the First Star]]); its final-encounter states remain pending. The Barn concept was regenerated, but its top-down map remains pending. Village and other district concepts are not calibrated tactical maps. Refer to the completion checklist for the remaining map and environmental gates; runtime configuration belongs to the playable tabletop phase.
+The Sanctum overhead map was regenerated on 2026-12-12 and set up for the opening session on 2026-12-15 (walls, the village doors, lights, arrival squares and pinned notes; see [[00 Sanctum of the First Star]]); its final-encounter states were set up on 2026-12-16 on the same picture (pinned notes kept for the DM, room checks and the room note's section The finale on this map). The Barn concept was regenerated, but its top-down map remains pending. Village and other district concepts are not calibrated tactical maps. Refer to the completion checklist for the remaining map and environmental gates; runtime configuration belongs to the playable tabletop phase.
 
 Images: see [[Gallery]].

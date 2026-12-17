@@ -13,6 +13,176 @@
         "trigger": "Optional: a hero examines Eldrivar after the summoning",
         "success": "Confirms his severe magical exhaustion",
         "failure": "His exhaustion is plain to see anyway; no essential information is withheld"
+      },
+      {
+        "label": "Purify the Spirit point: Rekindle the First Light",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "An action within 5 feet of the Spirit point of the pentacle (open from the start at any level)",
+        "success": "The point is purified and its relic returns to its sacred form. Removes psychic resistance, fear immunity, Aura of Lost Hope and all Legendary Resistance. He loses one tenth of his starting maximum hit points (rounded up)",
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+      },
+      {
+        "label": "Purify the Air point: Restore the Sacred Harmony",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance",
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "An action within 5 feet of the Air point of the pentacle (open from the start at any level)",
+        "success": "The point is purified and its relic returns to its sacred form. Removes thunder resistance, the speed bonus, Howling Blizzard and Chimney Walker. He loses one tenth of his starting maximum hit points (rounded up)",
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+      },
+      {
+        "label": "Purify the Fire point: Return the Protective Flame",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "An action within 5 feet of the Fire point of the pentacle (open from the start at any level)",
+        "success": "The point is purified and its relic returns to its sacred form. Removes fire resistance, Burning Resentment and Flames of the Black Hearth. He loses one tenth of his starting maximum hit points (rounded up)",
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+      },
+      {
+        "label": "Purify the Earth point: Release the Entrusted Gift",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Persuasion"
+        ],
+        "dc": 12,
+        "trigger": "An action within 5 feet of the Earth point of the pentacle (open from the start at any level)",
+        "success": "The point is purified and its relic returns to its sacred form. Removes force resistance, lowers AC by 1, cuts the Chain Strike bonus to +2, disables Chains of Avarice and Grasping Advance and returns confiscated gear. He loses one tenth of his starting maximum hit points (rounded up)",
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+      },
+      {
+        "label": "Purify the Water point: Restore the Living Bond",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "An action within 5 feet of the Water point of the pentacle (open from the start at any level)",
+        "success": "The point is purified and its relic returns to its sacred form. Removes cold resistance, Frostwalk, Frost Grasp and Frozen Heart. He loses one tenth of his starting maximum hit points (rounded up)",
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+      },
+      {
+        "label": "Break the Chains (self)",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Acrobatics"
+        ],
+        "dc": 12,
+        "trigger": "A hero restrained by Chains of Avarice uses their own action (an adjacent ally's action frees them with no check)",
+        "success": "The hero is free and the confiscated item returns",
+        "failure": "The hero stays restrained; the action is spent"
+      },
+      {
+        "label": "The Connections Beneath the Star",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Investigation",
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "The party turns to the binding and studies the five connections (manuscript benefits apply)",
+        "success": "The five connections are identified: each element to its landmark, joined through the Inner Star and Outer Circle",
+        "failure": "Eldrivar explains them; no further roll"
+      },
+      {
+        "label": "Neutralize the Spirit connection: Rekindle the First Light",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
+        "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
+        "failure": "A guaranteed second attempt neutralizes it; no cost"
+      },
+      {
+        "label": "Neutralize the Air connection: Restore the Sacred Harmony",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance",
+          "History"
+        ],
+        "dc": 12,
+        "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
+        "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
+        "failure": "A guaranteed second attempt neutralizes it; no cost"
+      },
+      {
+        "label": "Neutralize the Fire connection: Return the Protective Flame",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Survival"
+        ],
+        "dc": 12,
+        "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
+        "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
+        "failure": "A guaranteed second attempt neutralizes it; no cost"
+      },
+      {
+        "label": "Neutralize the Earth connection: Release the Entrusted Gift",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Persuasion"
+        ],
+        "dc": 12,
+        "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
+        "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
+        "failure": "A guaranteed second attempt neutralizes it; no cost"
+      },
+      {
+        "label": "Neutralize the Water connection: Restore the Living Bond",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Medicine",
+          "Insight"
+        ],
+        "dc": 12,
+        "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
+        "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
+        "failure": "A guaranteed second attempt neutralizes it; no cost"
+      },
+      {
+        "label": "Sever the binding enchantment",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": 12,
+        "trigger": "A hero works the central severance control once the first three stages are complete",
+        "success": "The binding enchantment is severed; the boundary holds until the outer circle is restored",
+        "failure": "The control is Prepared: the second attempt is guaranteed; no cost"
       }
     ],
     "01 Winter Wonderland Village": [

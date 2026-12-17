@@ -11,7 +11,7 @@ Canonical overview concept; alternate positions differ.
 - ![[Workshop concept.png]]
 - ![[Bell hall concept.png]]
 
-Barn concept: ![[Starlit Reindeer Barn.png|400]] (angled concept; the top-down battle map is in the table below). Sanctum battle map: ![[Sanctum of the First Star - Battle Map.png|400]] (top-down, roofless, no baked grid; set up for play as map 00 with walls, the village doors, lights and arrival squares, see [[00 Sanctum of the First Star]]; final-encounter states still to do). The pictures above the table are angled concept art; the top-down battle maps are listed below and all are in the tabletop's map list. Walls, lighting, doors and fog are set up for the Sanctum so far.
+Barn concept: ![[Starlit Reindeer Barn.png|400]] (angled concept; the top-down battle map is in the table below). Sanctum battle map: ![[Sanctum of the First Star - Battle Map.png|400]] (top-down, roofless, no baked grid; set up for play as map 00 with walls, the village doors, lights and arrival squares, see [[00 Sanctum of the First Star]]; final-encounter states set up 2026-12-16 on the same picture, as pinned notes kept for the DM and room checks). The pictures above the table are angled concept art; the top-down battle maps are listed below and all are in the tabletop's map list. Walls, lighting, doors and fog are set up for the Sanctum so far.
 
 ## Battle map art
 
