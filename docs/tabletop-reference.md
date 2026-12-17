@@ -40,7 +40,7 @@ In development or planned:
 
 **Preview (0.6.0):** a small self-hosted tabletop that loads a campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](../docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
 
-Each campaign runs as its own Docker Compose profile: `halloween` (port 30001) and `winter` (port 30002), each with its own container and data volume. See [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game; the Winter Wonderland section gives its own.
+Diabolic VTT runs as one Docker container on port 30000 with one data volume. Every campaign (Halloween Haunted Mansion, Winter Wonderland, the Starter Campaign and any made in the Campaign Creator) is picked under **Start** on the DM dashboard, and each game keeps its own saves. See [Run it in Docker](#run-it-in-docker) for the command, the address to open and how to reset everything.
 
 **DM dashboard: Start, Join, Create.** **Join as DM** opens the DM dashboard:
 
@@ -85,7 +85,7 @@ For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-onlin
 
 **Colours:** the join screen uses the banner's colours: crimson, antique gold, silver-grey and charcoal. A campaign can bring its own colours in `content/theme.json` (or a `theme` in `campaign.json`), and they show once you have joined. The Halloween Haunted Mansion keeps its pumpkin orange and purple. See [Start screen and colour themes](../docs/start-screen-and-themes.md).
 
-**Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) skips the join screen.
+**Phones and tablets:** on narrow screens the sidebar becomes a slide-up **☰ Menu** and the DM's scene panel slides in from the left. Pinch to zoom, drag with two fingers to pan, tap the map to teleport a selected token, and press and hold a token for its menu. A link like `http://<IP>:30000/?join=player&name=Hero` (or `join=dm`) skips the join screen.
 
 ## Map Builder and image uploads
 
@@ -141,14 +141,14 @@ Diabolic VTT includes a DM-only **Local AI** walkthrough and an optional Ollama 
 Add `OLLAMA_URL=http://ollama:11434` to a local `.env`, then:
 
 ```bash
-docker compose --profile halloween --profile local-ai up -d --build
+docker compose --profile local-ai up -d --build
 ```
 
 Join as DM and open **Party > Local AI (optional)**: five numbered steps check the connection, download a model (for example `qwen3:8b`), list installed models and run a timed test prompt, with plain help when a step fails. The internal service address is `http://ollama:11434`. No host API port is published. Models persist in the Compose model volume; avoid `down -v` if you want to keep downloaded models. Initial model downloads require internet access; after that it runs offline. CPU is the default; GPU acceleration requires host-specific configuration. The Ollama image is pinned to a tested release by tag and digest (currently 0.40.21); the walkthrough explains how to bump or roll it back, and models are kept when the image changes. Only the DM's typed test prompt is sent to the model: no game state, and players never see it. Map, token and campaign generation are future work. See the [local AI walkthrough](../docs/local-ai-walkthrough.md) for hardware guidance, verification, troubleshooting and privacy.
 
 ## Offline and online multiplayer — local or geographically distributed
 
-Run Diabolic VTT offline on a local LAN or home lab, online with geographically distributed players, or in a hybrid configuration. The same self-hosted Docker campaign supports browser-based local play and remote access over private networks such as Tailscale or ZeroTier. Remote players join the chosen private network, then open the host's VTT address on port 30001. No public port forwarding is normally necessary. See the [local LAN, Tailscale and ZeroTier setup guide](../docs/networking.md) for setup and security limitations.
+Run Diabolic VTT offline on a local LAN or home lab, online with geographically distributed players, or in a hybrid configuration. The same self-hosted Docker campaign supports browser-based local play and remote access over private networks such as Tailscale or ZeroTier. Remote players join the chosen private network, then open the host's VTT address on port 30000. No public port forwarding is normally necessary. See the [local LAN, Tailscale and ZeroTier setup guide](../docs/networking.md) for setup and security limitations.
 
 ### Official remote networking setup documentation
 
@@ -214,11 +214,11 @@ Room checks, room summaries and counterplay steps come from the campaign pack (`
 #### Run it in Docker
 
 ```
-docker compose --profile halloween up -d --build
+docker compose up -d --build
 ```
-Then open `http://<this computer's IP>:30001`.
+Then open `http://<this computer's IP>:30000`, choose **Join as DM**, then **Start**, and pick Halloween Haunted Mansion.
 
-Game state lives in the `diabolic-halloween-data` volume. `docker compose --profile halloween down -v` resets it.
+Game state lives in the `diabolic-vtt-data` volume, for every campaign. `docker compose down -v` resets all of it.
 
 #### Open the vault and guides
 
@@ -247,21 +247,17 @@ Christmas is approaching, but Santa has vanished. In a snow-covered village far 
 
 #### Run it in Docker (Winter Wonderland)
 
-```sh
-docker compose --profile winter up -d --build
-```
-
-Open `http://<host>:30002`, choose **Join as DM**, then **Start**, and pick Winter Wonderland. Game state lives in the `diabolic-winter-data` volume, apart from the Halloween game's; `docker compose --profile winter down -v` resets it.
+The same command as above (`docker compose up -d --build`). Open `http://<host>:30000`, choose **Join as DM**, then **Start**, and pick Winter Wonderland. Its games are saved in the same data volume as every other campaign's, each game apart.
 
 ## Development Roadmap
 
 - [x] v0.1.0: Halloween Haunted Mansion content pack
 - [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
 - [ ] Map Builder: grid alignment, lighting, walls and doors, line of sight and fog of war are in the preview; doors, windows and environmental interactions are being finished (in development)
-- [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
+- [x] `docker compose up -d` → play at `http://<host>:30000`
 - [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps have been redrawn and configured with the Map Builder. Automated room-setup tests pass; multiplayer browser revalidation and final map approval remain pending.
 - [ ] Campaign Creator with import and export
-- [x] `docker compose --profile winter up -d` → play Winter Wonderland at `http://<host>:30002`
+- [x] Winter Wonderland plays from the same address: pick it under Start
 - [x] Second campaign pack: Winter Wonderland: A Not So Silent Night, a playable preview ahead of 1.0: maps, room setups, area events, creature profiles and three endings under campaigns/winter-wonderland/. Creature balance and the remaining art stay open in Phase 15 of the roadmap.
 - [ ] More campaign packs
 

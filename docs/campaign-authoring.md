@@ -84,13 +84,13 @@ without permission. Ask for approval before major rule changes or merges.
 Install Git and Docker with the Compose plugin. From the root of your cloned repository:
 
 ```sh
-docker compose --profile halloween up -d --build
+docker compose up -d --build
 ```
 
-Open http://localhost:30001 on the host. Other players on your trusted local network can use the host's LAN address on port 30001. Stop the example without deleting its data:
+Open http://localhost:30000 on the host. Other players on your trusted local network can use the host's LAN address on port 30000. Stop it without deleting its data:
 
 ```sh
-docker compose --profile halloween down
+docker compose down
 ```
 
 See the [root README](../README.md) and [networking guide](networking.md) for more details. The current preview is an honor-system tabletop, not an authenticated public multiplayer service.
@@ -99,25 +99,15 @@ Open the repository root in Obsidian as the Diabolic VTT master vault and start 
 
 ## Build and run your own campaign
 
-Use the existing campaign directory as a reference and create a separate pack with its own maps, tokens, notes, monster definitions and guides. The Compose file has one service for each shipped pack (`halloween` on port 30001, `winter` on port 30002); each mounts its pack at /content and keeps saved state in a data volume of its own. For a custom campaign, use a distinct service/profile, title, content directory, host port and data volume. Do not reuse another game's data volume.
+The easiest way is the [Campaign Creator](campaign-creator.md), in the running Diabolic VTT: **Join as DM**, then **Create**. It saves the campaign in the library (the data volume), where it appears under **Start**, and exports it as a ZIP you can load into another Diabolic VTT.
 
-For example, add a second service to `docker-compose.yml` next to the two shipped ones, and add `diabolic-mygame-data:` under `volumes:` at the bottom:
+A campaign written by hand, as a folder (a pack) of notes and pictures in the layout described below, can be added to the library without touching the program: put the folder in a new subfolder of `campaigns/` and add one line under `volumes:` of the `diabolic-vtt` service in `docker-compose.yml`, next to the shipped campaigns (every folder mounted under `/packs` is a campaign in the library, read only):
 
 ```yaml
-  diabolic-mygame:
-    profiles: ["mygame"]
-    build: ./app
-    container_name: diabolic-mygame
-    restart: unless-stopped
-    ports: ["30003:3000"]
-    environment:
-      GAME_TITLE: "My Campaign"
-    volumes:
-      - ./campaigns/your-campaign-name:/content:ro
-      - diabolic-mygame-data:/data
+      - ./campaigns/your-campaign-name:/packs/your-campaign-name:ro
 ```
 
-Then start it with `docker compose --profile mygame up -d --build` and open http://localhost:30003.
+Then run `docker compose up -d` again. Its title comes from its `campaign.json`, or from the folder's name when it has none. Or zip the folder (with a `campaign.json`) and import it under **Create**.
 
 What the tabletop reads from a campaign pack today: lair notes and their map images under `Lairs/`, monster notes under `Monsters/`, the door table in `Handouts/Monster-List.md` (one row per door, linking a lair), the villain under `Villain/`, and the guides and `Story & Rules` notes for the DM's reference list. A monster's level 1-20 numbers come from a profile file named after it in `app/monster-profiles`; a monster without one gets baseline numbers.
 

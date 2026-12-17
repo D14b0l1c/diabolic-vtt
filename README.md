@@ -47,23 +47,23 @@ Only the host needs to install anything. Ask an adult for help if needed.
 
 [Download Diabolic VTT (ZIP)](https://github.com/D14b0l1c/diabolic-vtt/archive/refs/heads/main.zip) and unzip the folder.
 
-**Step 3 — Start the game**
+**Step 3 — Start Diabolic VTT**
 
-[Open a terminal in the downloaded folder](docs/getting-started.md#step-3-open-a-terminal-in-the-project-folder) (the folder containing `docker-compose.yml`). Copy this command, paste it into the terminal and press Enter.
+[Open a terminal in the downloaded folder](docs/getting-started.md#step-3-open-a-terminal-in-the-project-folder) (the folder containing `docker-compose.yml`). Copy this one command, paste it into the terminal and press Enter. The first start takes a few minutes.
 
 ```sh
-docker compose --profile halloween up -d --build
+docker compose up -d --build
 ```
 
 **Step 4 — Open Diabolic VTT**
 
-Open [http://localhost:30001](http://localhost:30001) on the host computer. Choose **Join as DM**, then **Start** and pick an adventure.
+Open [http://localhost:30000](http://localhost:30000) on the host computer. Choose **Join as DM**, then **Start** and pick a campaign: Halloween Haunted Mansion, Winter Wonderland, the small Starter Campaign, or one you made yourself under **Create**. Everything runs from this one address, and every game you start is saved in the one place Docker keeps for it.
 
-To host Winter Wonderland instead, use `docker compose --profile winter up -d --build` and open [http://localhost:30002](http://localhost:30002). Each adventure has its own address and its own saved games.
+To stop it, run `docker compose down`. Your games stay saved.
 
 **Step 5 — Invite your friends**
 
-Share your computer's game address and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-the-game) or [connect friends who live far away](docs/networking.md).
+Share your computer's game address (the same address with port 30000) and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-the-game) or [connect friends who live far away](docs/networking.md).
 
 [Full setup guide for Windows, Mac and Linux](docs/getting-started.md)
 

@@ -9,7 +9,7 @@ The first screen is one framed panel in the middle of the screen, like the cover
 - **The backdrop** is drawn in CSS from the banner's colours. A deep crimson glow in the middle fades to near-black at the edges, and one faint layer of embers drifts upward. The embers move with `transform` only, so they are cheap on old tablets, and they stay still when the device asks for reduced motion. No picture is stretched behind the panel.
 - The game's title is in the page as a heading for screen readers only, because the banner already shows it. The campaign's cover is not shown on the join screen.
 
-A link such as `http://<IP>:30001/?join=player&name=Hero` (or `join=dm`) still skips the join screen.
+A link such as `http://<IP>:30000/?join=player&name=Hero` (or `join=dm`) still skips the join screen.
 
 ### Where it lives
 

@@ -7,7 +7,7 @@ How to move a running Diabolic VTT server from one release to the next without l
 1. **Check what is running.** Open `http://<host>:<port>/api/version`. It names the application version, the build (commit) and the HTTP API version.
 2. **Read the notes.** Read every `CHANGELOG.md` section between the running version and the new one, and every section of this guide for those versions.
 3. **Back up the game.** In the DM screen, make a saved-game backup, or copy the data volume while the server is stopped. Never upgrade during a session.
-4. **Update and rebuild.** Fetch the release (`git fetch --tags` and `git switch --detach vX.Y.Z`), then `docker compose --profile <game> up -d --build`.
+4. **Update and rebuild.** Fetch the release (`git fetch --tags` and `git switch --detach vX.Y.Z`), then `docker compose up -d --build`.
 5. **Check it.** `/api/health` answers `"ok":true`, `/api/version` names the new version, and the DM and a player can join and see the saved game.
 6. **If it goes wrong,** switch back to the previous tag, rebuild, and restore the backup from step 3.
 
@@ -35,24 +35,44 @@ What stays the same:
 2. **Keep the previous image for rollback.** Rebuilding reuses the image name `diabolic-vtt:<version>`, so tag the image the container runs now before rebuilding:
 
    ```sh
-   docker image tag "$(docker inspect -f '{{.Image}}' diabolic-halloween)" diabolic-vtt:pre-node26
+   docker image tag "$(docker inspect -f '{{.Image}}' diabolic-vtt)" diabolic-vtt:pre-node26
    ```
 
-   Use your own container name if it is not `diabolic-halloween`. Also keep the backup from step 3.
-3. Rebuild and start: `docker compose --profile <game> up -d --build`.
-4. Check it: `/api/health` answers `"ok":true`; `/api/version` names the expected version and build; `docker exec diabolic-halloween node --version` prints `v26.15.0`; the saved game, maps and uploaded pictures load; in protected mode the DM and a player can sign in with their existing codes; and a change made on one screen (a token move or a dice roll) appears on another without reloading (the event stream).
+   Use your own container name if it is not `diabolic-vtt`. Also keep the backup from step 3.
+3. Rebuild and start: `docker compose up -d --build`.
+4. Check it: `/api/health` answers `"ok":true`; `/api/version` names the expected version and build; `docker exec diabolic-vtt node --version` prints `v26.15.0`; the saved game, maps and uploaded pictures load; in protected mode the DM and a player can sign in with their existing codes; and a change made on one screen (a token move or a dice roll) appears on another without reloading (the event stream).
 5. Keep `diabolic-vtt:pre-node26` and the backup until the new image has run at least one full session. Then remove the old image with `docker image rm diabolic-vtt:pre-node26`.
 
 ### Rollback
 
 Rolling back switches the container back to the kept image with the same data volume; no data needs converting, as long as the release did not also change the saved-game format (see the changelog).
 
-1. Stop the game: `docker compose --profile <game> stop`.
+1. Stop the game: `docker compose stop`.
 2. Point the image name back at the kept image: `docker image tag diabolic-vtt:pre-node26 diabolic-vtt:<version>` (the `image:` name in `docker-compose.yml`).
-3. Start it without rebuilding: `docker compose --profile <game> up -d --no-build --force-recreate`.
+3. Start it without rebuilding: `docker compose up -d --no-build --force-recreate`.
 4. Check `/api/health` and the saved game as in step 4 above. If the saved game is wrong, restore the backup.
 
 Later Node 26 patch and security updates come as weekly automated update pull requests that change the pinned tag and digest; a move to a new Node major line is never proposed automatically and gets its own section here.
+
+## 0.6.0 to 0.7.0
+
+Diabolic VTT 0.7.0 runs as **one container on one address**. What changes for a running server:
+
+- **One way to run it:** `docker compose up -d --build` starts a single service, `diabolic-vtt`, on port **30000**, with one data volume, `diabolic-vtt-data`. The Compose profiles `halloween` and `winter` and the ports 30001 and 30002 are gone: use no profile at all. The only profile left is the optional `local-ai`.
+- **Every campaign in one list:** Halloween Haunted Mansion, Winter Wonderland, the Starter Campaign and every campaign made in the Campaign Creator are chosen under **Start** on the DM dashboard. Each game keeps its own saves and its own copy of its campaign.
+- **Saved games start empty:** the 0.6.0 containers (`diabolic-halloween` and `diabolic-winter`) each had their own separate saved games, in the volumes `diabolic-halloween-data` and `diabolic-winter-data`. 0.7.0 does **not** import them: the new installation starts on its own volume and shows no saved games until you start one. Those old volumes are left as they are; nothing here deletes them.
+- **Bookmarks and links:** an address or a join link that named port 30001 or 30002 must name port 30000 now. A custom Compose service you added yourself keeps working as it was.
+- **Passphrase:** to ask for a DM passphrase, put `DVTT_PASSPHRASE=<8 or more characters>` in a `.env` file next to `docker-compose.yml` (see the [security model](security-model.md)).
+
+### Upgrade to 0.7.0
+
+1. Between sessions, open `/api/version` and note the version and build that run now.
+2. Fetch the release and rebuild: `git fetch --tags`, `git switch --detach v0.7.0`, then `docker compose up -d --build`.
+3. Check it: `/api/health` answers `"ok":true`, `/api/version` names 0.7.0, and the Start list on port 30000 shows the campaigns.
+
+### Rolling back to 0.6.0
+
+0.7.0 does not change any 0.6.0 container or volume. Stop it with `docker compose down`, switch back to `v0.6.0` and start the old profile as 0.6.0's own guide says.
 
 ## 0.5.0 to 0.6.0
 
@@ -68,7 +88,7 @@ Follow the general steps above. What 0.6.0 changes for a running server:
 
 1. Between sessions, open `/api/version` and note the version and build that run now.
 2. Make a backup: in the DM screen make a saved-game backup and download it, or stop the game and copy the data volume as in [0.4.0 to 0.5.0](#upgrade-1), step 2.
-3. Note the image the container runs now, for rollback: `docker inspect -f '{{.Config.Image}} {{.Image}}' diabolic-halloween`. From the 0.5.0 release it is `diabolic-vtt:0.5.0` and stays on the machine. A server built from `main` after the release also names its image `diabolic-vtt:0.5.0`: tag it first so the rollback finds exactly what ran, `docker image tag "$(docker inspect -f '{{.Image}}' diabolic-halloween)" diabolic-vtt:rollback-0.5.0`.
+3. Note the image the container runs now, for rollback: `docker inspect -f '{{.Config.Image}} {{.Image}}' diabolic-halloween`. From the 0.5.0 release it is `diabolic-vtt:0.5.0` and stays on the machine. A server built from `main` after the release also names its image `diabolic-vtt:0.5.0`: tag it first so the rollback finds exactly what ran, `docker image tag "$(docker inspect -f '{{.Image}}' diabolic-vtt)" diabolic-vtt:rollback-0.5.0`.
 4. Fetch the release and rebuild: `git fetch --tags`, `git switch --detach v0.6.0`, then `docker compose --profile halloween up -d --build`.
 5. Check it: `/api/health` answers `"ok":true`; `/api/version` reports `0.6.0` and the release commit as `build` (when built with `DVTT_GIT_COMMIT`); the saved game, maps and uploaded pictures load; the DM and a player can join; and a token move on one screen shows on another without reloading.
 6. Optional: start Winter Wonderland with `docker compose --profile winter up -d --build` and open port 30002.
@@ -102,7 +122,7 @@ Follow the general steps above. What 0.5.0 changes for a running server:
    docker run --rm -v diabolic-halloween-data:/data:ro -v "$PWD":/backup alpine tar czf /backup/diabolic-halloween-data.tgz -C /data .
    ```
 
-3. Note the image the container runs now, for rollback: `docker inspect -f '{{.Config.Image}} {{.Image}}' diabolic-halloween`. Coming from `main`, it is `diabolic-vtt:0.5.0-dev` and stays on the machine. Coming from a 0.4.0 image, or any image whose name the new build reuses, tag it first so the rebuild cannot take its name: `docker image tag "$(docker inspect -f '{{.Image}}' diabolic-halloween)" diabolic-vtt:rollback-0.4.0`.
+3. Note the image the container runs now, for rollback: `docker inspect -f '{{.Config.Image}} {{.Image}}' diabolic-halloween`. Coming from `main`, it is `diabolic-vtt:0.5.0-dev` and stays on the machine. Coming from a 0.4.0 image, or any image whose name the new build reuses, tag it first so the rebuild cannot take its name: `docker image tag "$(docker inspect -f '{{.Image}}' diabolic-vtt)" diabolic-vtt:rollback-0.4.0`.
 4. Fetch the release and rebuild: `git fetch --tags`, `git switch --detach v0.5.0`, then `docker compose --profile halloween up -d --build`.
 5. Check it: `/api/health` answers `"ok":true`; `/api/version` reports `0.5.0` and the release commit as `build` (when built with `DVTT_GIT_COMMIT`); the saved game, maps and uploaded pictures load; the DM and a player can join; and a token move on one screen shows on another without reloading.
 6. Keep the old image and the backup until 0.5.0 has run at least one full session.

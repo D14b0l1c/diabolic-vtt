@@ -7,11 +7,11 @@ Diabolic VTT supports self-hosted tabletop campaigns for local, geographically d
 With Docker and Docker Compose installed, from the repository root:
 
 ```sh
-docker compose --profile halloween up -d --build
-docker compose --profile halloween ps
+docker compose up -d --build
+docker compose ps
 ```
 
-The Halloween profile maps host TCP port 30001 to container port 3000. Open http://localhost:30001 on the host. Before a session, http://localhost:30001/api/health should answer `"ok":true` (503 means the game cannot be saved); `docker compose --profile halloween ps` shows the container as healthy from the same check. http://localhost:30001/api/version names the running build. Initial setup and image builds may require internet access; once built, local play does not require internet.
+The Compose file maps host TCP port 30000 to container port 3000. Open http://localhost:30000 on the host. Before a session, http://localhost:30000/api/health should answer `"ok":true` (503 means the game cannot be saved); `docker compose ps` shows the container as healthy from the same check. http://localhost:30000/api/version names the running build. Initial setup and image builds may require internet access; once built, local play does not require internet.
 
 ## Saved-game backups
 
@@ -19,7 +19,7 @@ The DM's **Party** tab has a **Saved-game backups** block: **Back up now** befor
 
 ## Offline: local LAN or home lab
 
-Find the host's LAN IP (Linux: `ip -br address`; Windows: `ipconfig`; macOS: network settings). Share a URL such as `http://192.168.1.50:30001` (substitute the actual host address) with players on the same trusted network. No overlay client is required. Check that guest Wi-Fi isolation and firewall settings do not block communication.
+Find the host's LAN IP (Linux: `ip -br address`; Windows: `ipconfig`; macOS: network settings). Share a URL such as `http://192.168.1.50:30000` (substitute the actual host address) with players on the same trusted network. No overlay client is required. Check that guest Wi-Fi isolation and firewall settings do not block communication.
 
 ## Online: geographically distributed or hybrid play
 
@@ -30,8 +30,8 @@ Host the same Docker instance at home or in a lab. Local participants can contin
 1. Install [Tailscale](https://tailscale.com/download) on the host and remote devices. On Linux follow the official instructions and authenticate with `sudo tailscale up`.
 2. Find the host overlay address with `tailscale ip -4`.
 3. In the [admin console](https://login.tailscale.com/admin/machines), share the host with specific players using machine sharing or invite them to a dedicated tailnet. Each player accepts the invitation with their own identity.
-4. Configure grants/ACLs to restrict access to the host's TCP port 30001; review existing broad grants too.
-5. Players open `http://<HOST_TAILSCALE_IP>:30001` in their browser.
+4. Configure grants/ACLs to restrict access to the host's TCP port 30000; review existing broad grants too.
+5. Players open `http://<HOST_TAILSCALE_IP>:30000` in their browser.
 
 Official documentation: [Quickstart](https://tailscale.com/docs/how-to/quickstart), [Installation](https://tailscale.com/docs/install), [Linux installation](https://tailscale.com/docs/install/linux), [Device sharing](https://tailscale.com/docs/features/sharing), [Access control grants](https://tailscale.com/docs/features/access-control/grants), and [Connecting to devices](https://tailscale.com/docs/how-to/connect-to-devices).
 
@@ -41,7 +41,7 @@ Official documentation: [Quickstart](https://tailscale.com/docs/how-to/quickstar
 2. Install [ZeroTier](https://www.zerotier.com/download/) on the host and remote devices.
 3. Join the network from each device; on Linux use `sudo zerotier-cli join <NETWORK_ID>`.
 4. Authorize each known device individually in Central. Obtain the host's managed IP in Central or with `sudo zerotier-cli listnetworks`.
-5. Players open `http://<HOST_ZEROTIER_IP>:30001`. Restrict access using flow rules and host firewall policy.
+5. Players open `http://<HOST_ZEROTIER_IP>:30000`. Restrict access using flow rules and host firewall policy.
 
 Official documentation: [Quickstart](https://docs.zerotier.com/quickstart/), [Network administration and device authorization](https://docs.zerotier.com/networks/), [CLI reference](https://docs.zerotier.com/cli/), and [Documentation home](https://docs.zerotier.com/).
 
@@ -53,6 +53,6 @@ In trusted-table mode the game has no player accounts. What the server enforces:
 
 What is still the honor system in trusted-table mode: player names are whatever a screen joins under, and anyone who can reach the service may read campaign content, edit sheets or join as DM, unless the optional `DM_PASSPHRASE` environment variable is set. With it, a screen joins as the DM only with that passphrase (the page asks for it; programs send `x-dm-key` or `key=`); without it the screen is connected as a player. After 20 wrong passphrases from one address in 15 minutes that address is connected as a player until the window passes. The passphrase is never saved or sent to screens, but it crosses ordinary LAN HTTP unencrypted. Only invite trusted players. Overlay encryption protects remote network traffic; ordinary LAN HTTP is not encrypted.
 
-The existing Compose port mapping publishes on host interfaces by default. Restrict TCP 30001 to trusted networks using appropriate Docker-aware firewall rules or bind to an intended host interface. Docker-published ports can bypass ordinary UFW rules; see https://docs.docker.com/engine/network/packet-filtering-firewalls/. Do not expose the preview directly to the public internet or enable public Funnel. Revoke departing players' network access.
+The existing Compose port mapping publishes on host interfaces by default. Restrict TCP 30000 to trusted networks using appropriate Docker-aware firewall rules or bind to an intended host interface. Docker-published ports can bypass ordinary UFW rules; see https://docs.docker.com/engine/network/packet-filtering-firewalls/. Do not expose the preview directly to the public internet or enable public Funnel. Revoke departing players' network access.
 
 If connections fail, check the container status, test localhost first, confirm the host IP and remote network membership, then inspect firewall and overlay rules. Online play requires internet connectivity. Local offline play and remote online play use the same campaign and persistent Docker volume. No application code changes are needed for these deployment options.
