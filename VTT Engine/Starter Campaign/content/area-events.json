@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "areas": [
+    {
+      "id": "cottage",
+      "title": "Cottage",
+      "events": [
+        {
+          "id": "a-knock-at-the-door",
+          "title": "A knock at the door",
+          "trigger": "The heroes settle in for the night.",
+          "readAloud": "Three slow knocks sound on the front door, and then nothing.",
+          "play": "Nobody is there. The goblin scout dropped from the roof and is hiding behind the woodpile. A Wisdom (Perception) check finds it.",
+          "checks": [
+            {
+              "label": "Spot the goblin",
+              "kind": "check",
+              "ability": "wis",
+              "skills": [],
+              "dc": "easy",
+              "trigger": "A hero looks around the woodpile.",
+              "success": "The hero sees the goblin before it strikes.",
+              "failure": "The goblin gets a free shot from the dark."
+            }
+          ]
+        }
+      ],
+      "summary": "The only room of the starter campaign."
+    }
+  ]
+}

@@ -149,4 +149,21 @@ function loadManifest(root, warn) {
   if(raw.length>65536) throw new RangeError("Campaign manifest too large");
   return normalizeManifest(JSON.parse(raw.toString("utf8")), warn);
 }
-module.exports = {FEATURES, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};
+// The actions of the tabletop that belong to one feature switch. A campaign.json that switches the feature off closes them on the
+// server, whatever a screen sends: the screens hide the controls (client/campaign-features.js) but are not what keeps them closed.
+// A campaign without campaign.json has no switches and nothing is closed (the Halloween pack).
+const FEATURE_LABELS = Object.freeze({ campaignClock: "the campaign clock", tricksOrTreats: "tricks and treats", essence: "Essences and clues", finalProgression: "the final progression" });
+const FEATURE_ACTIONS = Object.freeze({ essenceAdd: "essence", essenceChange: "essence", candy: "tricksOrTreats", candyUse: "tricksOrTreats", candyGive: "tricksOrTreats",
+  candyFeed: "tricksOrTreats", fifthToll: "finalProgression", dawnStep: "finalProgression", campaignEnd: "finalProgression" });
+// The feature an action needs, or null: the clock needs campaignClock only when the action sets the round.
+function featureOf(action) {
+  if (!record(action) || typeof action.type !== "string") return null;
+  if (action.type === "campaign" && "round" in action) return "campaignClock";
+  return Object.hasOwn(FEATURE_ACTIONS, action.type) ? FEATURE_ACTIONS[action.type] : null;
+}
+// null when the action may run, else { feature, label }.
+function switchedOff(manifest, action) {
+  const feature = featureOf(action);
+  return feature && manifest && record(manifest.features) && manifest.features[feature] !== true ? { feature, label: FEATURE_LABELS[feature] } : null;
+}
+module.exports = {FEATURES, featureOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};

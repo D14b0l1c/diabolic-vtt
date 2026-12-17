@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "Goblin Scout",
+  "note": "Monsters/Goblin Scout.md",
+  "type": "Small humanoid, neutral evil",
+  "speed": "30 ft.",
+  "senses": "darkvision 60 ft.",
+  "abilities": {
+    "str": 8,
+    "dex": 14,
+    "con": 10,
+    "int": 10,
+    "wis": 8,
+    "cha": 8
+  },
+  "attacks": [
+    {
+      "name": "Shortbow",
+      "kind": "ranged",
+      "fixedDamage": "1d6+2",
+      "damageType": "piercing",
+      "range": 80
+    },
+    {
+      "name": "Scimitar",
+      "kind": "melee",
+      "fixedDamage": "1d6+2",
+      "damageType": "slashing",
+      "reach": 5
+    }
+  ],
+  "powers": [
+    {
+      "name": "Nimble Escape",
+      "level": 1,
+      "kind": "action",
+      "text": "Disengage or Hide as a bonus action."
+    }
+  ],
+  "statLines": [
+    {
+      "levels": "1-20",
+      "pb": 2,
+      "hp": 9,
+      "ac": 13,
+      "attack": 4,
+      "dc": 10,
+      "attacksPerAction": 1
+    }
+  ]
+}

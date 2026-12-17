@@ -34,7 +34,7 @@ test("the image copies every notice to /app/licenses from the named context, kee
   assert.match(docker, /^COPY package\.json version\.js server\.js openapi\.json \.\/$/m, "the app files still come from ./app");
 
   const compose = read("docker-compose.yml");
-  const service = compose.slice(compose.indexOf("\n  diabolic-halloween:"), compose.indexOf("\nvolumes:"));
+  const service = compose.slice(compose.indexOf("\n  diabolic-vtt:"), compose.indexOf("\nvolumes:"));
   assert.match(service, /^ {4}build:\n {6}context: \.\/app\n/m, "the build context stays ./app");
   assert.match(service, /^ {6}additional_contexts:\n(?: {8}#.*\n)* {8}licenses: \.$/m, "compose names the repository root as the licenses context");
 });

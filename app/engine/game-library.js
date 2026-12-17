@@ -89,8 +89,8 @@ function copyPack(from, to) {
   } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
 }
 
-function create({ dataDir, contentDir, title = "Diabolic VTT", warn = () => {} }) {
-  const DATA = path.resolve(dataDir), CONTENT = path.resolve(contentDir);
+function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {} }) {
+  const DATA = path.resolve(dataDir), CONTENT = path.resolve(contentDir), PACKS = packsDir ? path.resolve(packsDir) : "";
   const GAMES = path.join(DATA, "games"), CAMPAIGNS = path.join(DATA, "campaigns"), ACTIVE = path.join(GAMES, "active.json");
   const warned = new Set(), warnOnce = m => { if (!warned.has(m)) { warned.add(m); warn(m); } };
 
@@ -104,7 +104,7 @@ function create({ dataDir, contentDir, title = "Diabolic VTT", warn = () => {} }
     try { const raw = readJson(path.join(dir, "campaign.json")); return record(raw) ? raw : {}; } catch { return {}; }
   }
   function entry(kind, source, dir, fallbackId, fallbackTitle) {
-    const m = manifestOf(dir, source === "deployment" ? "CONTENT_DIR" : kind + "/" + fallbackId);
+    const m = manifestOf(dir, source === "deployment" ? (dir === CONTENT ? "CONTENT_DIR" : "CONTENT_PACKS_DIR/" + path.basename(dir)) : kind + "/" + fallbackId);
     if (m === undefined && source !== "deployment") return null; // a library pack must have a usable campaign.json
     const x = extrasOf(dir), id = m ? m.id : fallbackId;
     if (!CAMPAIGN_ID.test(id)) return null;
@@ -123,6 +123,17 @@ function create({ dataDir, contentDir, title = "Diabolic VTT", warn = () => {} }
     if (fs.existsSync(CONTENT) && fs.statSync(CONTENT).isDirectory()) {
       const e = entry("prebuilt", "deployment", CONTENT, slug(title) || "campaign", text(title, 120) || "Campaign");
       if (e) { out.push(e); seen.add(e.ref); }
+    }
+    // CONTENT_PACKS_DIR: a folder of campaign packs, each a subfolder (a deployment that mounts several); each is listed like the
+    // deployment's own pack and read-only. Their id is the pack's campaign.json id, else the folder's name; a title without
+    // campaign.json is the folder's name in words.
+    if (PACKS) {
+      let dirs = []; try { dirs = fs.readdirSync(PACKS, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith(".")).map(d => d.name).sort(); } catch {}
+      for (const name of dirs) {
+        const words = name.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase());
+        const e = entry("prebuilt", "deployment", path.join(PACKS, name), slug(name), text(words, 120) || name);
+        if (e && !seen.has(e.ref)) { out.push(e); seen.add(e.ref); }
+      }
     }
     for (const kind of KINDS) {
       recoverPublish(path.join(CAMPAIGNS, kind));
@@ -153,7 +164,7 @@ function create({ dataDir, contentDir, title = "Diabolic VTT", warn = () => {} }
     }
   }
   // A new custom campaign: a pack with campaign.json and the folders the tabletop reads, templateVersion 0 until first saved.
-  function createCustomCampaign({ title: t, description = "" }) {
+  function createCustomCampaign({ title: t, description = "", ruleset, features, theme, visionAtStart }) {
     const name = text(t, 120);
     if (!name) throw new TypeError("A campaign needs a title.");
     const base = slug(name) || "campaign";
@@ -165,6 +176,14 @@ function create({ dataDir, contentDir, title = "Diabolic VTT", warn = () => {} }
     for (const sub of ["Lairs/images", "Monsters/images", "NPCs/images", "Handouts", "content/map-configs"]) fs.mkdirSync(path.join(tmp, ...sub.split("/")), { recursive: true });
     const manifest = { version: 1, ruleset: "5e-2014", id, title: name, description: text(description, 500), schemaVersion: SCHEMA_VERSION, templateVersion: 0, status: "draft", createdAt: isoNow(), updatedAt: isoNow(),
       features: { dynamicLighting: true, individualFog: true, interactiveDoors: true, dynamicScaling: true, splitParty: true } };
+    // the Campaign Creator's wizard: ruleset, feature switches and colours, checked as the manifest and the theme are everywhere
+    if (ruleset !== undefined && ruleset !== "5e-2014") throw new TypeError('The ruleset must be "5e-2014".');
+    if (features !== undefined) {
+      if (!record(features)) throw new TypeError("The features must be a list of switches.");
+      for (const [k, v] of Object.entries(features)) { if (!CampaignManifest.FEATURES.includes(k) || typeof v !== "boolean") throw new TypeError("Invalid campaign feature: " + text(k, 40)); manifest.features[k] = v; }
+    }
+    if (visionAtStart === true) manifest.visionAtStart = true;
+    if (theme !== undefined && theme !== null) { const t2 = CampaignTheme.normalizeTheme({ version: 1, name: theme.name, colors: theme.colors }); if (Object.keys(t2.colors).length) manifest.theme = t2; }
     CampaignManifest.normalizeManifest(manifest);
     writeJson(path.join(tmp, "campaign.json"), manifest);
     fs.writeFileSync(path.join(tmp, "00 Campaign Home.md"), "# " + name + "\n\n" + (manifest.description || "") + "\n");
@@ -198,7 +217,7 @@ function create({ dataDir, contentDir, title = "Diabolic VTT", warn = () => {} }
   function rootGame() {
     const have = readRecord(ROOT_ID);
     if (have) return have;
-    const deployment = campaigns().find(c => c.source === "deployment");
+    const deployment = campaigns().find(c => c.source === "deployment" && c.dir === CONTENT);
     let started = null;
     try { started = fs.statSync(path.join(DATA, "state.json")).birthtime.toISOString(); } catch {}
     const r = { version: 1, id: ROOT_ID, name: text(title, 80) || "Game", layout: "root", mode: "play",
