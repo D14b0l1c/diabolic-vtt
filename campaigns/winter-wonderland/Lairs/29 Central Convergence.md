@@ -70,7 +70,7 @@ Start squares for a fresh group, checked against the picture so that none is ins
 | On the move, around the edge of the plaza | (7,17) and (22,17), at the west and east road mouths |
 | In ambush | (4,25) beside the south-west tree clump and (24,25) beside the south-east one |
 
-No [[Corrupted Elf]] token is on the map at the start of a game. The design review (2026-12-16) asked for two hidden preparation tokens here; they are not seeded yet, because the tabletop's first-session acceptance checks fix the list of starting tokens. Until those checks allow for them, the DM takes the tokens from the token menu when the dice call for elves and places them hidden on the squares above, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). Never more elves than the dice and the cap allow.
+Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a game, as the design review (2026-12-16) asked here (in the starting data since 2026-12-16): one on each guarding square above, in Convergence form, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). They do nothing until the dice put them in play; the DM then moves them, still hidden, to the squares above for what the group is doing, and takes a further token from the token menu only when the dice call for more. Never more elves than the dice and the cap allow.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|

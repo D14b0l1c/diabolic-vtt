@@ -53,7 +53,7 @@ The Sanctum is also where the party returns before the finale. Five scenes of [[
 | The Relic Remembered | From Chapter III; a recovered relic is brought to Eldrivar | Its purpose and its manuscript, no check; no charges refilled |
 | The Keeper's Gratitude | Chapters II to VI; the party reports a meaningful act not yet scored | The trust ledger, once per act |
 
-The lights, the doors, Eldrivar's token, the two pinned notes and the one optional check stay as they are: the hub adds no check, recovery benefit or encounter (design review (2026-12-16)). The DM's reference to these five scenes is in the room scene's DM text. The design review also asked for it as a pinned note kept for the DM; that waits for the tabletop's check of this map's two pinned notes to allow a third (a tabletop follow-up, not a campaign change).
+The lights, the doors, Eldrivar's token, the two pinned notes and the one optional check stay as they are: the hub adds no check, recovery benefit or encounter (design review (2026-12-16)). The DM's reference to these five scenes is in the room scene's DM text and, as the design review also asked, on a pinned note kept for the DM: The hub, on later visits, in the starting data since 2026-12-16 as the map's third pinned note. The review named no square for it; it is pinned west of Eldrivar, at column 13, row 11, opposite the mission note.
 
 ### 5. Leaving for the village
 
@@ -93,6 +93,7 @@ The picture is 1024 × 1024 for 28 × 28 squares. The floor, scale and layout ar
 |---|---|---|
 | The Last Christmas Wish | the centre of the dais | From the start |
 | Five Relics, One Hope | 15, 11 | When the DM shows it, as Eldrivar gives the mission |
+| The hub, on later visits (the five scenes of later visits) | 13, 11 | Never: kept for the DM |
 
 A player only receives a pinned note while their hero is in this room and can see its square.
 
