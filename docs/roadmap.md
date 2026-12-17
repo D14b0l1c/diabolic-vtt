@@ -518,13 +518,13 @@ Done means built, covered by `app/tests/campaign-creator.test.js` or `content-pa
 
 - [x] Remove remaining Halloween-specific dependencies from the core engine. A test fails when an engine file names a shipped campaign, and a campaign built through the Creator plays.
 - [x] Complete campaign manifest integration. Settings, features, theme, vision at the start and extra notes are read and written through `campaign.json`.
-- [ ] Enforce campaign feature switches on the server. Done for essence, candy, the campaign clock and the final progression (409 `FEATURE_OFF`, tested). Open: the expedition, the Devil's Die and lair-group actions are not tied to a switch yet.
+- [x] Enforce campaign feature switches on the server: essence, candy, the campaign clock, the final progression, the Devil's Die and expedition rolls, lair groups, and doors players open (409 `FEATURE_OFF`, tested, with Halloween unchanged). The lighting, fog and scaling switches change nothing and are no longer offered.
 - [x] Build the campaign creation wizard.
 - [x] Add campaign-specific asset management: map, token and handout pictures, with size and type limits.
 - [x] Add custom monster and NPC creation, with the creature profile their attack buttons roll from.
 - [x] Add custom encounter creation: a group of a made creature placed hidden on a map, kept as the campaign's starting tokens.
-- [ ] Make campaign rules and mechanics configurable. Open: the rules a campaign can set are the ten feature switches and its custom rules entries; there is no editor for other mechanics, by design (no scripting).
-- [ ] Make objectives and progression configurable. Open: only what the manifest and the pack's `content/` files already express; the Creator has no objective editor.
+- [ ] Make campaign rules and mechanics configurable. Done: seven feature switches, house rules as text, and an editor for items, magic items, weapons, armor, spells, feats and abilities. Open: races, classes and backgrounds have no form, and no other mechanic can be changed from a campaign (no scripting, by design).
+- [ ] Make objectives and progression configurable. Done: the Goals tab writes goals by chapter, and the DM marks them in the Events panel. Open, because each needs a new engine concept: a goal list on the players' screens, and goals that open or resolve by themselves.
 - [x] Add event triggers, conditions and effects, as far as the area-events format goes: trigger, read-aloud, play text, checks, reward.
 - [x] Integrate the Map Builder into the Campaign Creator: the Maps tab uploads a map and opens it in the Map Builder; the setup is saved with the campaign.
 - [x] Complete campaign package validation (`validatePack`, shown in Check and run on every import).
