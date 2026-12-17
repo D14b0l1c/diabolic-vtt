@@ -86,6 +86,6 @@ The room scene and fifteen room checks (the four Seal hints, the two purificatio
 ## Still to do
 
 - The Seal's five rotating symbols, the five braziers' purification states and the pedestal's enchantment have no map object: the DM tracks them (the brazier lights can be put out or relit from the room's light controls if the DM wants the flames to show their state).
-- [[Astravex, the Hope Eater]] has no creature sheet in the tabletop yet: his token carries hit points and armor only, and his stat block stays in his notes.
+- Done 2026-12-16: [[Astravex, the Hope Eater]] has a creature profile in the tabletop. When initiative is rolled his token takes the hit points, Armor Class and attack for the party's level and size, and his attacks are rolled from the Combat tab. The effects of his powers, the saves against them, his phases and legendary resources stay with the DM, from his notes.
 
 Size: 24 x 24 squares

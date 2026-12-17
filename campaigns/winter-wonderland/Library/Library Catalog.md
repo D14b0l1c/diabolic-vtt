@@ -88,7 +88,7 @@ Every book should eventually have its own cover, visible title, readable campaig
 
 The library should contain genuine, discoverable knowledge that gives players meaningful advantages throughout the campaign—not just decorative bookshelves.
 
-Development status: the 30 manuscripts, their research stages and mastery feats ([[Manuscript Mastery]]) and the library floor plan ([[Library Master Floor Plan]]) are established. Still to make: the remaining manuscript covers and the calibrated library battle map.
+Development status: the 30 manuscripts, their research stages and mastery feats ([[Manuscript Mastery]]) and the library floor plan ([[Library Master Floor Plan]]) are established. The manuscript covers are all made (31 in `Artwork/Manuscript covers/`, one per manuscript, verified 2026-12-16), and the Library's nine rooms have their battle maps and map setups (maps 02 to 10, made 2026-12-16); play at a table is still to come.
 
 ## Earlier version
 

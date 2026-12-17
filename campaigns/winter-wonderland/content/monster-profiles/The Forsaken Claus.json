@@ -1,6 +1,7 @@
 {
  "version": 1,
  "name": "The Forsaken Claus",
+ "token": "Artwork/Tokens/Characters/Cursed Santa - Token - 512.webp",
  "note": "Monsters/Bosses/The Forsaken Claus - Stat Block.md",
  "powersNote": "Monsters/Signature Powers/The Forsaken Claus - Powers.md",
  "type": "Large humanoid (10 × 10 ft.), chaotic evil while cursed",

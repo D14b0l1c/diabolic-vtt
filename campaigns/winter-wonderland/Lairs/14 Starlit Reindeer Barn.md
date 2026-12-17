@@ -95,7 +95,7 @@ The archway is open and has no door object: none is drawn, and none is to be add
 
 Level 1 card: AC 13; HP 50 for two or three heroes, 62 for four, 74 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks her stat line from her level table at initiative.
 
-Her token is on those squares at the start of a new game (in the starting data since 2026-12-16): size 2 and shown, with HP 62, the four-hero value, and AC 13. When preparing the room the DM sets the hit points for the party. The DM's pinned note north of the platform repeats this.
+Her token is on those squares at the start of a new game (in the starting data since 2026-12-16): size 2 and shown, with HP 62, the four-hero value, and AC 13. When initiative is rolled the tabletop sets the hit points for the party's level and size from the creature profile. The DM's pinned note north of the platform repeats this.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -155,6 +155,6 @@ Coordinate decisions made with the setup, 2026-12-16: the walls are set at the f
 - Crysalith's token starts with the four-hero hit points: the DM sets them for the party (see Encounter start).
 - The five subsystems' states (Corrupted, Prepared, Restored), pending eruptions, iced pools, marks, Starlit Companionship and the Heart's protection have no map object: the DM tracks them, with temporary areas for the pools.
 - The outer Barn and the rescue have no map: the fights need a temporary tactical map.
-- [[Crysalith, the Heartless]] has no creature sheet in the tabletop yet: her token carries hit points and Armor Class only, and her stat block stays in her notes.
+- Done 2026-12-16: [[Crysalith, the Heartless]] has a creature profile in the tabletop. When initiative is rolled her token takes the hit points, Armor Class and attack for the party's level and size, and her attacks are rolled from the Combat tab. The effects of her powers, the saves against them, her phases and legendary resources stay with the DM, from her notes.
 
 Size: 36 x 24 squares
