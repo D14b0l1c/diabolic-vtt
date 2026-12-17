@@ -343,13 +343,31 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.match(z.headers.get("content-disposition"), /bog-tales\.zip/);
   const bytes = Buffer.from(await z.arrayBuffer());
   assert.ok(Package.readZip(bytes).some(e => e.name === "bog-tales/Monsters/Bog Wraith.md"));
-  assert.deepEqual(fs.readdirSync(f.data).filter(n => n.startsWith(".export")), [], "the temporary file is gone");
+  const exportsLeft = () => fs.readdirSync(f.data).filter(n => n.startsWith(".export"));
+  await until("the temporary file is gone", () => exportsLeft().length === 0); // removed just after the last byte is sent
   const imp = await fetch(f.base + "/api/library/import", { method: "POST", body: bytes, headers: { "content-type": "application/zip" } });
   assert.equal(imp.status, 201, await imp.clone().text());
   assert.equal((await imp.json()).campaign.ref, "custom/bog-tales-2");
   const bad = await fetch(f.base + "/api/library/import", { method: "POST", body: Buffer.from("junk junk junk junk junk junk"), headers: { "content-type": "application/zip" } });
   assert.equal(bad.status, 400);
   assert.equal((await json(await f.get("/api/library/campaigns"))).map(x => x.ref).sort().join(), "custom/bog-tales,custom/bog-tales-2,mounted/starter-campaign");
+});
+
+test("an export download cancelled halfway leaves no temporary file behind", async t => {
+  const f = await apiFixture(t, { env: {} });
+  const made = await json(await jpost(f, "/api/library/campaigns", { title: "Big Bog" }));
+  const images = path.join(f.data, "campaigns", "custom", made.ref.split("/")[1], "Handouts", "images");
+  fs.mkdirSync(images, { recursive: true });
+  fs.writeFileSync(path.join(images, "big.png"), require("node:crypto").randomBytes(30e6)); // more than the sockets can hold
+  const exportsLeft = () => fs.readdirSync(f.data).filter(n => n.startsWith(".export")).length;
+  await new Promise((ok, no) => {
+    const r = require("node:http").get(f.base + "/api/library/export?ref=" + made.ref, res => {
+      try { assert.equal(res.statusCode, 200); assert.equal(exportsLeft(), 1, "the download is still running"); } catch (e) { no(e); }
+      res.on("error", () => {}); res.destroy(); ok();
+    });
+    r.on("error", no);
+  });
+  await until("the temporary file is gone", () => exportsLeft() === 0);
 });
 
 test("creator routes belong to a Create session's DM only: nobody, a screen that is not the DM, and a played game are all refused", async t => {

@@ -5899,7 +5899,9 @@ function libraryPackageRoute(req, res, url, p) {
   catch (e) { try { fs.unlinkSync(tmp); } catch {} return e instanceof CampaignPackage.PackageError ? refuse(e.status, e.code, e.message) : (console.error("Campaign export failed", e), refuse(500, "SERVER", "The campaign could not be exported (" + e.message + ").")); }
   res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": fs.statSync(tmp).size, "Cache-Control": "no-store", "Content-Disposition": `attachment; filename="${c.id}.zip"`, "X-Content-Type-Options": "nosniff" });
   const done = () => { try { fs.unlinkSync(tmp); } catch {} };
-  fs.createReadStream(tmp).on("error", () => { res.destroy(); done(); }).on("close", done).pipe(res);
+  const file = fs.createReadStream(tmp).on("error", () => { res.destroy(); done(); }).on("close", done);
+  res.on("close", () => file.destroy()); // a download cancelled halfway must not leave the file behind
+  file.pipe(res);
 }
 
 // A campaign pack can have changed while the server was stopped (or since a backup was taken). True when something changed.
