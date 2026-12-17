@@ -41,7 +41,14 @@ const AreaEventsPanel = (() => {
   }
   // The open event. st: its status. heroes: [{ id, name }]. L: the encounter level (for an easy, medium or hard DC).
   // pick: { hero, adv, skills: { <row>: skill } }, what the DM chose before a redraw. asked: the roll requests made from this event, newest first.
-  function eventHtml(e, st, heroes, L, pick = {}, asked = []) {
+  // noteOf(path): { name, url } of a campaign note the app can open, or null (the notes an event names are links the Reference opens).
+  const baseName = path => String(path).split("/").pop().replace(/\.md$/i, "");
+  function noteLinks(e, noteOf) {
+    const paths = [...(e.notes || []), ...(e.creatures || []).map(c => c.note).filter(Boolean)].filter((p, i, all) => all.indexOf(p) === i);
+    if (!paths.length) return "";
+    return `<h5>Notes</h5><ul class="ev-plain">${paths.map(p => { const n = noteOf(p); return `<li>${n ? `<a class="wl" href="${h(n.url)}" data-note="${h(n.url)}">${h(n.name || baseName(p))}</a>` : h(baseName(p))}</li>`; }).join("")}</ul>`;
+  }
+  function eventHtml(e, st, heroes, L, pick = {}, asked = [], noteOf = () => null) {
     const head = e.context || [e.type, e.frequency, e.required ? "Required" : ""].filter(Boolean).join(" · ");
     let html = `<p class="hint">${h(head)}${e.where ? `${head ? " · " : ""}Where: ${h(e.where)}` : ""}</p>` +
       `<div class="ev-actions" role="group" aria-label="Status of this event">` + [["available", "Available"], ["resolved", "Resolved"], ["deferred", "Deferred"]].map(([v, t]) =>
@@ -58,6 +65,7 @@ const AreaEventsPanel = (() => {
     if (e.encounters) html += `<h5>Encounters</h5><ul class="ev-plain">${e.encounters.map(n => `<li><b>${h(n.name)}</b>${n.room ? " (" + h(n.room) + ")" : ""}: ${n.sizes.map(z => h(z.size + ": " + z.creatures)).join("; ")}</li>`).join("")}</ul>`;
     html += para("Reward", e.reward) + para("Record", e.record) + para("Limits", e.limits) + para("At the table", e.tabletop);
     if (e.byHand) html += `<h5>Run by hand</h5><ul class="ev-plain">${e.byHand.map(t => `<li>${h(t)}</li>`).join("")}</ul>`;
+    html += noteLinks(e, noteOf);
     return html + `<p data-say="1" role="status" class="hint"></p>`;
   }
 
@@ -97,8 +105,9 @@ const AreaEventsPanel = (() => {
     if (!heroes.some(s => s.id === pick.hero)) pick.hero = heroes.length ? heroes[0].id : "";
     // the roll requests this event made (named by its title), newest first
     const asked = (state.encounterRolls || []).filter(r => r.label === e.title).slice(-4).reverse().map(r => r.name + ": " + (r.status === "rolled" ? r.result.total + (r.dc === null ? "" : r.success ? ", success" : ", failure") : r.status));
+    const noteOf = path => { const url = "/content/" + encodeURI(path), c = typeof catalog === "object" && catalog ? catalog : {}, n = (c.notes || []).find(x => x && x.url === url) || (c.monsters || []).find(x => x && x.note === url); return n ? { name: n.name, url } : null; }; // a creature's note is the monster's, not a Reference note
     const sigB = JSON.stringify([e.id, statusOf(T, e.id), heroes, L, asked]);
-    if (sigB !== bodySig) { bodySig = sigB; body.innerHTML = eventHtml(e, statusOf(T, e.id), heroes, L, pick, asked); }
+    if (sigB !== bodySig) { bodySig = sigB; body.innerHTML = eventHtml(e, statusOf(T, e.id), heroes, L, pick, asked, noteOf); }
     if (row && row.nextSibling !== body) row.after(body);
   }
   async function act(action, done) {

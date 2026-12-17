@@ -40,7 +40,7 @@ test("a good file is kept as written: areas, events by key, their texts, tables,
   assert.equal(p.count, 3);
   assert.deepEqual(p.areas.map(a => [a.id, a.title, a.summary, a.events.map(e => e.id)]), [["old-mill", "The Old Mill", "The mill and its yard.", ["the-creaking-wheel", "the-millers-tale"]], ["the-cellar", "The Cellar", undefined, ["a-cold-draught"]]]);
   const e = p.areas[0].events[0];
-  assert.deepEqual(Object.keys(e).sort(), ["byHand", "checks", "context", "encounters", "frequency", "id", "limits", "more", "once", "play", "readAloud", "record", "required", "reward", "tables", "tabletop", "title", "trigger", "type", "where"]);
+  assert.deepEqual(Object.keys(e).sort(), ["byHand", "checks", "context", "encounters", "frequency", "id", "limits", "more", "notes", "once", "play", "readAloud", "record", "required", "reward", "tables", "tabletop", "title", "trigger", "type", "where"]);
   assert.equal(e.once, true); assert.equal(e.required, true);
   assert.deepEqual(e.tables, [{ columns: ["Roll", "Sound"], rows: [["1", "A creak"], ["2", "A groan"]] }]);
   assert.deepEqual(e.checks[1], { label: "Hold the wheel", kind: "save", ability: "str", skills: [], dc: "medium", trigger: "A hero searches the wall", success: "The latch is behind the third stone", failure: "Nothing but dust" });
