@@ -236,6 +236,57 @@
       <p class="hint">Choose an event to open it. Nothing here reaches the players until you show a read-aloud or ask for a check.</p>
       <div id="areaEventsList" class="ev-list" role="group" aria-label="Events of this area"></div>
     </section>
+    <!-- the party's things and coins, experience, goals and the DM's private session notes (party-ledger.js) -->
+    <section id="partyBox" class="dm-only">
+      <h3>Party</h3>
+      <details id="partyLootFold" data-fold><summary><b>Loot and coins</b> <small id="partyLootCount"></small></summary>
+        <form id="partyLootForm">
+          <label>Thing <input id="partyLootName" maxlength="80" autocomplete="off" required placeholder="Rope, hempen (50 feet)"></label>
+          <label>How many <input id="partyLootQty" type="number" min="1" max="9999" value="1"></label>
+          <label>Note <input id="partyLootNote" maxlength="200" autocomplete="off" placeholder="What the players may read with it"></label>
+          <label class="pl-tick"><input id="partyLootShown" type="checkbox"> Players see it at once</label>
+          <button class="mini" type="submit">Add to the list</button>
+        </form>
+        <p class="hint">A hidden thing stays yours until you show it or give it to a hero. A rules item written by its exact name (Longsword) works as that item on a hero made with the guided builder.</p>
+        <label id="partyHeroRow">Hero <select id="partyHero"></select></label>
+        <div id="partyItems"></div>
+        <h4>Coins</h4>
+        <p>Party's purse: <b id="partyPurse"></b></p>
+        <p id="partyStashRow" hidden>Hidden: <b id="partyStash"></b> <button type="button" class="mini" data-a="coinsShow">Show to players</button></p>
+        <div id="partyCoinForm"><div id="partyCoinFields"></div>
+          <label class="pl-tick"><input id="partyCoinsShown" type="checkbox"> Players see them at once</label>
+          <div class="pl-do"><button type="button" class="mini" data-a="coinsAdd">Add coins</button> <button type="button" class="mini" data-a="coinsRemove">Take out of the purse</button></div></div>
+        <div id="partySplitRow"><div id="partySplitHeroes" class="pl-ticks" role="group" aria-label="Heroes who share the coins"></div>
+          <button type="button" class="mini" data-a="split">Split the purse evenly</button> <small>What does not divide stays in the purse.</small></div>
+        <details><summary id="partyGearName"></summary><div id="partyGear"></div></details>
+        <p data-say="1" role="status" class="hint"></p>
+      </details>
+      <details id="partyXpFold" data-fold><summary><b>Experience (XP)</b></summary>
+        <p class="hint">Only for a table that counts points. With milestone levels, leave this closed. Nobody levels up by itself: the hero's sheet or "+1 level to all" does it.</p>
+        <div id="partyXpHeroes" class="pl-ticks" role="group" aria-label="Heroes who get the points"></div>
+        <label>Points <input id="partyXpAmount" type="number" step="1" min="-1000000" max="1000000" placeholder="300"></label>
+        <div class="pl-do"><button type="button" class="mini" data-a="xpEach">Give each hero this</button> <button type="button" class="mini" data-a="xpSplit">Split it evenly</button></div>
+        <p class="hint">A minus takes points back. A hero without points counts from the start of its level.</p>
+        <details><summary>Points for each level (2014 rules)</summary><div id="partyXpTable" class="pl-levels"></div></details>
+        <p data-say="1" role="status" class="hint"></p>
+      </details>
+      <details id="partyGoalsFold" data-fold hidden><summary><b>Goals</b> <small id="partyGoalsCount"></small></summary>
+        <p class="hint">Players see a goal once you show it here or send its read-aloud. You mark it resolved in its event.</p>
+        <div id="partyGoals"></div>
+        <p data-say="1" role="status" class="hint"></p>
+      </details>
+      <details id="partyNotesFold" data-fold><summary><b>Session notes</b> <small id="partyNotesCount"></small></summary>
+        <p class="hint">Only the DM ever sees these. They are saved with the game.</p>
+        <form id="partyNoteForm">
+          <label>Date <input id="partyNoteDate" type="date" required></label>
+          <label>Title <input id="partyNoteTitle" maxlength="80" autocomplete="off" placeholder="Optional"></label>
+          <label>Note <textarea id="partyNoteText" maxlength="4000" rows="5" required></textarea></label>
+          <button id="partyNoteSave" class="mini" type="submit">Save note</button> <button id="partyNoteCancel" class="mini" type="button" data-a="noteCancel" hidden>Cancel</button>
+        </form>
+        <p data-say="1" role="status" class="hint"></p>
+        <div id="partyNotes"></div>
+      </details>
+    </section>
   </aside>
   <button id="sceneShow" class="dm-only" type="button" hidden title="Show the scene panel" aria-controls="scene" aria-expanded="false">Scene ▶</button>
   <button id="menuShow" type="button" hidden title="Show the menu" aria-controls="sidePanel" aria-expanded="false">◀ Menu</button>
@@ -309,6 +360,7 @@
       <section id="myHero" class="player-only"></section>
       <!-- read only, while initiative runs in the hero's room (combat-tab.js) -->
       <section id="playerCombat" class="player-only" aria-label="Combat" hidden></section>
+      <section id="playerParty" class="player-only" hidden></section>
       <section id="playerCampaign" class="player-only" hidden></section>
       <section id="playerJournal" class="player-only" hidden></section>
       <section id="playerLibrary" class="player-only" hidden></section>
@@ -781,6 +833,8 @@
 <script src="player-journal.js"></script>
 <script src="library-panel.js"></script>
 <script src="area-events-panel.js"></script>
+<script src="/engine/party-ledger.js"></script>
+<script src="party-ledger.js"></script>
 <script src="handouts.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>

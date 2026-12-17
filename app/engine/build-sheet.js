@@ -71,7 +71,7 @@ const BAG = { acBonus: bonus, acBonusUnarmoredOnly: bool, attackBonus: bonus, da
   abilityBonus: abilityMap(-4, 4), abilitySet: abilityMap(1, 30), resistances: names(20, 20), immunities: names(20, 20), vulnerabilities: names(20, 20), expertise: names(20, 30),
   spells: list(20, id), proficiencies: shape({ armor: names(20, 60), weapons: names(20, 60), tools: names(20, 60), skills: names(20, 30), saves: list(6, ability), languages: names(20, 40) }),
   senses: table(word(30), int(0, 1000), 8), speeds: table(word(30), int(0, 1000), 8), unarmoredAc: shape({ base: int(0, 30), abilities: list(3, ability), allowShield: bool }) };
-const ITEM = { id, name: str(80), equipped: bool, attuned: bool, quantity: int(1, 9999), bonus, baseItemId: id, offHand: bool, proficient: bool,
+const ITEM = { id, name: str(80), note: str(200), equipped: bool, attuned: bool, quantity: int(1, 9999), bonus, baseItemId: id, offHand: bool, proficient: bool,
   kind: oneOf("weapon", "armor", "shield", "melee", "ranged"), category: oneOf("simple", "martial", "light", "medium", "heavy", "shield"), damage: dice, damageType: str(20), properties: names(10, 30),
   range: v => (Array.isArray(v) && v.length === 2 && v.every(x => int(0, 5000)(x) !== undefined) ? [v[0], v[1]] : undefined), versatile: dice, baseAc: int(0, 30),
   dex: any(oneOf("full", "none", "max2", false), v => (typeof v === "string" && /^max\d$/.test(v) ? v : undefined), int(0, 10)), strength: int(0, 30), stealthDisadvantage: bool,

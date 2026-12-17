@@ -169,7 +169,7 @@ function resolveItem(raw,cat,warn){
  const baseMissing=!isWeapon&&!isArmor&&["weapon","armor","shield"].includes(baseKind);
  if(baseMissing)warn("item-base-missing",name+": name the base item with baseItemId to use it as "+baseKind,{itemId:id});
  const requiresAttunement=stated("attunement")===true;
- const out={id:id||slug(name),name,kind:"item",quantity:whole(e.quantity,1,9999)?e.quantity:1,equipped:e.equipped!==false,attuned:e.attuned===true,requiresAttunement,attunementBy:stated("attunementBy")||null,offHand:e.offHand===true,weapon:null,armor:null,numbers,charges:stated("charges")||null,consumable:stated("consumable")===true};
+ const out={id:id||slug(name),name,kind:"item",quantity:whole(e.quantity,1,9999)?e.quantity:1,equipped:e.equipped!==false,attuned:e.attuned===true,requiresAttunement,attunementBy:stated("attunementBy")||null,offHand:e.offHand===true,weapon:null,armor:null,numbers,charges:stated("charges")||null,consumable:stated("consumable")===true,...(typeof e.note==="string"&&e.note.trim()?{note:e.note}:{})};
  out.active=out.equipped&&(!requiresAttunement||out.attuned);
  const own=key=>numbers[key]!==undefined?num(numbers[key]):null;
  out.saveBonus=own("saveBonus")??num(bonus.saves);
@@ -935,7 +935,7 @@ function deriveSheet(input,catalogs){
   resistances:[...defenses.resistance].sort(),immunities:[...defenses.immunity].sort(),vulnerabilities:[...defenses.vulnerability].sort(),
   conditions,rollNotes,
   attunement:{used:attunedItems.length,max:MAX_ATTUNED,items:attunedItems.map(i=>i.id),warnings:attunementWarnings},
-  equipment:items.map(i=>({id:i.id,name:i.name,kind:i.kind,quantity:i.quantity,equipped:i.equipped,attuned:i.attuned,requiresAttunement:i.requiresAttunement,active:i.active,...(i.handsFull?{handsFull:true}:{}),...(i.charges?{charges:i.charges}:{}),...(i.consumable?{consumable:true}:{})})),
+  equipment:items.map(i=>({id:i.id,name:i.name,kind:i.kind,quantity:i.quantity,equipped:i.equipped,attuned:i.attuned,requiresAttunement:i.requiresAttunement,active:i.active,...(i.handsFull?{handsFull:true}:{}),...(i.charges?{charges:i.charges}:{}),...(i.consumable?{consumable:true}:{}),...(i.note?{note:i.note}:{})})),
   hands,
   grants:fx.grants,limitedEffects:fx.limited,
   pending,warnings,overridden
@@ -1051,7 +1051,7 @@ function toLegacySheet(derived,build){
   spellLines.push((lvl===0?"Cantrips":ordinal(lvl)+" level")+": "+names.join(", "));
  }
  const first=Object.values(sc.classes)[0]||sc.racial;
- const inventory=derived.equipment.map(i=>(i.quantity>1?i.quantity+" x ":"")+i.name+(i.attuned?" (attuned)":i.equipped?"":i.handsFull?" (carried: no free hand)":" (carried)"));
+ const inventory=derived.equipment.map(i=>(i.quantity>1?i.quantity+" x ":"")+i.name+(i.note?" - "+i.note:"")+(i.attuned?" (attuned)":i.equipped?"":i.handsFull?" (carried: no free hand)":" (carried)"));
  if(typeof b.inventoryNotes==="string")inventory.push(b.inventoryNotes);
  return {
   cls:text(derived.classes.map(c=>c.name+" "+c.level).join(" / "),40),

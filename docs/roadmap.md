@@ -112,7 +112,7 @@ and the banner colours as the app's default. Ticking by the criteria that apply 
 | Chat | Player communication and dice results |
 | Settings | Game settings, backups, AI providers and configuration |
 
-- [ ] Every DM category above is in place and works.
+- [ ] Every DM category above is in place and works. The missing tools are in place: party loot and coins, experience, the goals list and session notes (`party-ledger`, `party-ledger-panel`; browser check passed 2026-12-17, DM and player, also at 390 and 360 px). Open until the other categories have had the same check in one pass.
 
 ### Operating modes
 
@@ -524,7 +524,7 @@ Done means built, covered by `app/tests/campaign-creator.test.js` or `content-pa
 - [x] Add custom monster and NPC creation, with the creature profile their attack buttons roll from.
 - [x] Add custom encounter creation: a group of a made creature placed hidden on a map, kept as the campaign's starting tokens.
 - [ ] Make campaign rules and mechanics configurable. Done: seven feature switches, house rules as text, and an editor for items, magic items, weapons, armor, spells, feats and abilities. Open: races, classes and backgrounds have no form, and no other mechanic can be changed from a campaign (no scripting, by design).
-- [ ] Make objectives and progression configurable. Done: the Goals tab writes goals by chapter, and the DM marks them in the Events panel. Open, because each needs a new engine concept: a goal list on the players' screens, and goals that open or resolve by themselves.
+- [ ] Make objectives and progression configurable. Done: the Goals tab writes goals by chapter, and the DM marks them in the Events panel. The players' screens list the goals the DM has shown. Open, because it needs a new engine concept: goals that open or resolve by themselves.
 - [x] Add event triggers, conditions and effects, as far as the area-events format goes: trigger, read-aloud, play text, checks, reward.
 - [x] Integrate the Map Builder into the Campaign Creator: the Maps tab uploads a map and opens it in the Map Builder; the setup is saved with the campaign.
 - [x] Complete campaign package validation (`validatePack`, shown in Check and run on every import).

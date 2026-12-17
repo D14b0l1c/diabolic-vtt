@@ -2490,6 +2490,31 @@
         }
       }
     },
+    "/engine/party-ledger.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
     "/engine/map-drawings.js": {
       "get": {
         "tags": [
@@ -6491,6 +6516,33 @@
             "$ref": "#/components/schemas/Action_areaEventCheck"
           },
           {
+            "$ref": "#/components/schemas/Action_partyLoot"
+          },
+          {
+            "$ref": "#/components/schemas/Action_partyCoins"
+          },
+          {
+            "$ref": "#/components/schemas/Action_partySplit"
+          },
+          {
+            "$ref": "#/components/schemas/Action_partyXp"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sessionNote"
+          },
+          {
+            "$ref": "#/components/schemas/Action_goalShow"
+          },
+          {
+            "$ref": "#/components/schemas/Action_partyTake"
+          },
+          {
+            "$ref": "#/components/schemas/Action_partyPut"
+          },
+          {
+            "$ref": "#/components/schemas/Action_partyPurse"
+          },
+          {
             "$ref": "#/components/schemas/Action_essenceAdd"
           },
           {
@@ -6623,6 +6675,15 @@
             "areaEvent": "#/components/schemas/Action_areaEvent",
             "areaEventReadAloud": "#/components/schemas/Action_areaEventReadAloud",
             "areaEventCheck": "#/components/schemas/Action_areaEventCheck",
+            "partyLoot": "#/components/schemas/Action_partyLoot",
+            "partyCoins": "#/components/schemas/Action_partyCoins",
+            "partySplit": "#/components/schemas/Action_partySplit",
+            "partyXp": "#/components/schemas/Action_partyXp",
+            "sessionNote": "#/components/schemas/Action_sessionNote",
+            "goalShow": "#/components/schemas/Action_goalShow",
+            "partyTake": "#/components/schemas/Action_partyTake",
+            "partyPut": "#/components/schemas/Action_partyPut",
+            "partyPurse": "#/components/schemas/Action_partyPurse",
             "essenceAdd": "#/components/schemas/Action_essenceAdd",
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "candy": "#/components/schemas/Action_candy",
@@ -7840,7 +7901,7 @@
       },
       "Action_sheet": {
         "title": "sheet",
-        "description": "Creates or replaces a whole sheet; a new hero's token goes on the map.\n\nWho: any (DM: `owner`, role).\n\nReply: 204; 200 `{stale, id, rev, kept}` when stale; 400 at the sheet limit.",
+        "description": "Creates or replaces a whole sheet; a new hero's token goes on the map.\n\nWho: any (DM: `owner`, role).\n\nReply: 204; 200 `{stale, id, rev, kept}` when stale; 200 `{message}` when the equipment was kept (`buildRev`); 400 at the sheet limit.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -7853,6 +7914,10 @@
           },
           "sheet": {
             "type": "object"
+          },
+          "buildRev": {
+            "type": "integer",
+            "description": "The sheet revision the guided builder began from. When things moved between the hero and the party since, the stored equipment is kept and the answer says so."
           },
           "owner": {
             "type": "string"
@@ -9474,6 +9539,380 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_partyLoot": {
+        "title": "partyLoot",
+        "description": "The party's list of things. A thing that is added is hidden until the DM shows it (`show`) or gives it to a hero (`partyTake`); `hide` hides it again, `edit` changes its name, number or note, `remove` takes it off the list. Players are told of a thing only when it is shown.\n\nWho: DM.\n\nReply: 204; 400 with the reason (200 things at most); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "partyLoot"
+          },
+          "op": {
+            "enum": [
+              "add",
+              "edit",
+              "show",
+              "hide",
+              "remove"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "The thing (every op but add)."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shown": {
+            "type": "boolean",
+            "description": "add: the players see it at once."
+          }
+        },
+        "required": [
+          "type",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_partyCoins": {
+        "title": "partyCoins",
+        "description": "The party's purse. Coins that are added are hidden until `show`, unless `shown` is true; `remove` takes coins out of the purse (`hidden` true: out of the hidden ones).\n\nWho: DM.\n\nReply: 204; 400 with the reason; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "partyCoins"
+          },
+          "op": {
+            "enum": [
+              "add",
+              "remove",
+              "show"
+            ]
+          },
+          "coins": {
+            "type": "object",
+            "description": "Whole numbers of coins.",
+            "properties": {
+              "cp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ep": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pp": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "shown": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_partySplit": {
+        "title": "partySplit",
+        "description": "Splits the party's purse evenly between the heroes, each kind of coin for itself; what does not divide stays in the purse.\n\nWho: DM.\n\nReply: 204; 400 with the reason (nothing to split); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "partySplit"
+          },
+          "heroes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Hero sheet ids."
+          }
+        },
+        "required": [
+          "type",
+          "heroes"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_partyXp": {
+        "title": "partyXp",
+        "description": "Awards experience points to each hero, or splits them evenly (`split`). A minus takes points back. A hero counts from at least the points its level starts at. No hero is levelled up: the sheet shows that it can be.\n\nWho: DM.\n\nReply: 204; 200 `{message}` (who can level up, what was left over); 400 with the reason; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "partyXp"
+          },
+          "heroes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Hero sheet ids."
+          },
+          "xp": {
+            "type": "integer",
+            "description": "Not 0."
+          },
+          "split": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "heroes",
+          "xp"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_sessionNote": {
+        "title": "sessionNote",
+        "description": "The DM's private session notes, saved with the game and kept through a campaign reset. Never sent to a player in any form.\n\nWho: DM.\n\nReply: 204; 400 with the reason (100 notes, 4000 characters each, 60000 in all); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sessionNote"
+          },
+          "op": {
+            "enum": [
+              "add",
+              "edit",
+              "remove"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "type",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_goalShow": {
+        "title": "goalShow",
+        "description": "Tells the players of one of the campaign's goals (an area event of the type `Goal`), or takes it back (`shown` false). `areaEventReadAloud` of a goal tells them as well. They see its title, its read-aloud and whether the DM marked it resolved.\n\nWho: DM.\n\nReply: 204; 400 when it is no goal of the campaign; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "goalShow"
+          },
+          "event": {
+            "type": "string"
+          },
+          "shown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "event"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_partyTake": {
+        "title": "partyTake",
+        "description": "Moves a thing, or `qty` of it, from the party's list to a hero's equipment: whole or not at all. A player can take only what is shown; the DM can give a hidden thing.\n\nWho: player (own hero), DM.\n\nReply: 204; 400 with the reason (no longer in the list, too few left); 403 `NOT_YOUR_CHARACTER` for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "partyTake"
+          },
+          "id": {
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "All of it when left out."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "sheetId"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_partyPut": {
+        "title": "partyPut",
+        "description": "Moves a thing, or `qty` of it, from a hero's equipment to the party's list. `index` and `key` name the row; it moves only while that row is still the same thing. On a sheet filled in by hand the rows are the things that came from the party (`sheet.carried`).\n\nWho: player (own hero), DM.\n\nReply: 204; 400 with the reason (no longer on the sheet, too few); 403 `NOT_YOUR_CHARACTER` for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "partyPut"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "key": {
+            "type": "string",
+            "description": "The row's entry id, or its name without one."
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "type",
+          "sheetId",
+          "index",
+          "key"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_partyPurse": {
+        "title": "partyPurse",
+        "description": "A hero's own purse (`sheet.coins`): takes coins from the party's purse, puts them in it, or spends them.\n\nWho: player (own hero), DM.\n\nReply: 204; 400 with the reason (too few coins); 403 `NOT_YOUR_CHARACTER` for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "partyPurse"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "take",
+              "put",
+              "spend"
+            ]
+          },
+          "coins": {
+            "type": "object",
+            "description": "Whole numbers of coins.",
+            "properties": {
+              "cp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ep": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pp": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "sheetId",
+          "op",
+          "coins"
+        ],
+        "x-who": "player (own hero), DM"
       },
       "Action_areaEventCheck": {
         "title": "areaEventCheck",
