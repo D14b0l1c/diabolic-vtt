@@ -3742,9 +3742,10 @@ function act(a) {
         }
         state.tokens.forEach(t => { t.conds = []; t.hidden = false; });
       }
+      if (typeof seedTokensAgain === "function") seedTokensAgain(); // what the campaign itself puts on its maps stands there again
       state.chat = [];
       broadcast({ type: "chatReset" });
-      chat({ sys: true, text: "🕰 A new night begins. The Grandfather Clock reads 7:00 PM." });
+      chat({ sys: true, text: typeof MANIFEST !== "undefined" && MANIFEST && MANIFEST.features && MANIFEST.features.campaignClock === false ? "The campaign starts over, from the beginning." : "🕰 A new night begins. The Grandfather Clock reads 7:00 PM." });
       break;
     }
     // ----- area events (content/area-events.json, engine/area-events.js): DM only, and a player is sent nothing of them -----
@@ -5718,6 +5719,8 @@ function dmOfGame(req, url, rec) {
 }
 // The dashboard itself (the library, the list of games, Start, Create): the passphrase when one is set, else anybody.
 const dashboardAllowed = req => PROTECTED ? (principalOf(req) || {}).role === "dm" : !process.env.DM_PASSPHRASE || dmKeyAccepted(req, new URL("http://x/"));
+// why not: no passphrase or a wrong one, or too many wrong ones, when the right one is not looked at either until the wait is over
+const dashboardRefusal = req => req.dmKeyWait ? [429, "TOO_MANY", "Too many wrong DM passphrases from this device. Wait " + Math.ceil(req.dmKeyWait / 60) + " minutes and try again."] : [403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase."];
 // A player's join code for the running game. A game started from the dashboard asks for it; the root game takes a player
 // without one, as it always has, but a code that is given must be its own.
 function joinCodeAccepted(url) {
@@ -5728,6 +5731,31 @@ function joinCodeAccepted(url) {
     return !root || root.joinCode === given;
   }
   return given === GAME_RECORD.joinCode;
+}
+// The creatures and people the campaign puts on its maps (content/game-start.json "tokens"): for a new game, and again when the
+// campaign starts over. known: the addresses of the campaign's maps.
+function seedTokens(list, known) {
+  for (const t of Array.isArray(list) ? list.slice(0, 500) : []) {
+    if (!t || typeof t !== "object" || !known.has(t.map) || !PictureUrl.pictureUrl(t.url)) continue;
+    const kind = ["monster", "villain", "npc"].includes(t.kind) ? t.kind : "monster";
+    const sheetId = typeof t.sheetId === "string" && state.sheets.some(s => s.id === t.sheetId) ? t.sheetId : undefined;
+    state.tokens.push({ id: crypto.randomUUID(), url: t.url, name: clean(t.name), kind, size: num(t.size, 1, 4, 1), hidden: t.hidden !== false,
+      map: t.map, x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5), ...(sheetId ? { sheetId } : {}),
+      ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}) });
+    // a creature with forms (campaign.json "creatureForms") starts in the form its picture names, as one put down from the menu does
+    const put = state.tokens[state.tokens.length - 1], who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(put, CREATURE_FORMS) : null;
+    if (who && who.form) put.form = { creature: who.creature.creature, tag: who.form.tag, auto: true };
+  }
+}
+// The campaign starts over: what it had on its maps in a new game stands there again (the reset has just cleared every other
+// token), each person with a sheet on their map. One whose sheet the DM deleted is not brought back. A pack without the file: nothing.
+function seedTokensAgain() {
+  let start = null; try { start = JSON.parse(read("content/game-start.json") || "null"); } catch { return; } // said when the game was made
+  if (!start || typeof start !== "object" || start.version !== 1 || !Array.isArray(start.tokens)) return;
+  const known = new Set(catalog().maps.map(m => m.url)), sheet = t => t && typeof t.sheetId === "string" ? state.sheets.find(s => s.id === t.sheetId) : null;
+  const list = start.tokens.filter(t => t && (!t.sheetId || sheet(t)));
+  seedTokens(list, known);
+  for (const t of list) { const sh = sheet(t); if (sh && known.has(t.map)) sh.room = t.map; }
 }
 // A new game's fresh state may start from what the campaign brings (content/game-start.json, written by the campaign
 // builder): its NPC and monster sheets, its encounter tokens, its map pins and its table content. A pack without the file
@@ -5743,17 +5771,7 @@ function seedNewGame() {
     if (typeof raw.room === "string" && known.has(raw.room)) sh.room = raw.room; else sh.room = state.map;
     healSheet(sh); state.sheets.push(sh);
   }
-  for (const t of Array.isArray(start.tokens) ? start.tokens.slice(0, 500) : []) {
-    if (!t || typeof t !== "object" || !known.has(t.map) || !PictureUrl.pictureUrl(t.url)) continue;
-    const kind = ["monster", "villain", "npc"].includes(t.kind) ? t.kind : "monster";
-    const sheetId = typeof t.sheetId === "string" && state.sheets.some(s => s.id === t.sheetId) ? t.sheetId : undefined;
-    state.tokens.push({ id: crypto.randomUUID(), url: t.url, name: clean(t.name), kind, size: num(t.size, 1, 4, 1), hidden: t.hidden !== false,
-      map: t.map, x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5), ...(sheetId ? { sheetId } : {}),
-      ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}) });
-    // a creature with forms (campaign.json "creatureForms") starts in the form its picture names, as one put down from the menu does
-    const put = state.tokens[state.tokens.length - 1], who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(put, CREATURE_FORMS) : null;
-    if (who && who.form) put.form = { creature: who.creature.creature, tag: who.form.tag, auto: true };
-  }
+  seedTokens(start.tokens, known);
   if (start.customContent) state.customContent = RulesCatalog.cleanStored(start.customContent);
   // The notes the campaign pins on its maps (engine/map-pins.js): { map, x, y, title, note, shown }. One with shown false stays
   // the DM's until the DM shows it. Each is checked as a pin the DM adds is; one that does not check is left out.
@@ -5856,7 +5874,7 @@ function dashboardRoute(req, res, url, p) {
     if (!g) { codeMissed(req); return refuse(404, "NO_GAME", "No game has that code. Check it with your DM."); }
     return json(200, { id: g.id, name: g.name, title: g.campaign.title, running: g.id === GAME_ID });
   }
-  if (!dashboardAllowed(req)) return refuse(403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase.");
+  if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req));
   if (LIBRARY_CHANGES.has(p) || /^\/api\/games\/[^/]+(\/(rename|duplicate|delete))?$/.test(p)) return manageRoute(req, res, url, p, post);
   if (p === "/api/library/campaigns") {
     if (req.method === "GET") return json(200, library.campaigns().map(GameLibrary.publicCampaign));
@@ -6058,7 +6076,7 @@ function creatorRoute(req, res, url, p) {
 // mode a signed-in DM). Export and import move a whole campaign as one ZIP (engine/campaign-package.js).
 function libraryPackageRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
-  if (!dashboardAllowed(req)) return refuse(403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase.");
+  if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req));
   const customDir = path.join(library.campaignsDir, "custom");
   if (p === "/api/library/import") {
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");

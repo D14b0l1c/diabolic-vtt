@@ -39,6 +39,13 @@ The next release.
 
 ### Fixed
 
+- **A dragged token stays with the pointer.** The screens redrew the tokens while one was being dragged, so a long drag was dropped part-way. A redraw now waits until the token is put down.
+- **Starting a campaign over puts the campaign's own creatures back.** A reset took every creature off the maps, also those the campaign places itself (Winter Wonderland, campaigns made in the Creator), so its fights were empty afterwards. A campaign without a clock is no longer told that the clock reads 7:00 PM.
+- **A `?join=dm` link to a started game uses the DM key this browser holds.** It could connect before the page knew which game was running, and was refused.
+- **DM dashboard: a wrong passphrase is asked for again, in words.** The window closed and left an empty dashboard. After too many wrong ones the dashboard says how long to wait.
+- **A hero at 0 hit points has "Roll a death save" on the turn banner**, and the DM's turn helper no longer offers that hero actions.
+- **The fight guide waits for a lair's monsters.** A fight could be started with only heroes on the map, and the checklist then counted it as fought. The guide also says how to take a monster off the map, and "Damage and healing" opens the tool itself with the most hurt hero chosen.
+- **A new player on a phone sees where to make a hero:** the menu opens once by itself. A refused party move is also said on the map.
 - **Campaign Creator: the creature form numbers its attacks from 1.** The rows read Attack 2, 3 and 4; they read Attack 1, 2 and 3, and an error message names the row it means. A row left blank no longer moves the ones after it, editing keeps the notes and any further attacks, and a refused form keeps what was typed.
 - **Campaign Creator: it says when a save is done.** The panel went on saying "Saving to the library..."; it now shows the result. Opened before the screen was connected, it waits instead of refusing, with a Try again button.
 - **DM dashboard: Create and Start bring the new game's key and Open the game into view.** They were below the library list, out of sight, so nothing seemed to happen.

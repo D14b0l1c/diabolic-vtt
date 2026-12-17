@@ -333,7 +333,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `turnMark` | owner or DM (or the screen playing the hero) | `map`, `sheetId`, `part` (`action`, `bonus`, `reaction`, `movement`, `dash`), `used`, `connection?` | The turn helper: marks a part of a hero's turn as used or as available again; `dash` with `used` false takes a Dash back. The action, bonus action and movement only on the hero's own turn. A guide: it stops no roll and no move. | 204; 200 `{message}` when the hero is not in a fight there or it is not its turn; 400 another player's hero or an unknown part |
 | `initEnd` | DM | `map`, `removeDefeated?` | Ends initiative on a map; active effects that end with the fight, and those waiting for a turn of a creature there, end for every token there. | 204; non-DM 403 `DM_REQUIRED` |
 | `removeDefeated` | DM | `map` | Removes defeated campaign monsters from a map. | 204 |
-| `campaignReset` | DM | `heroes?` (`"delete"`) | Backs the game up, then starts the campaign over (heroes kept and healed, or deleted); sends `chatReset`. | 204; 400 if the backup fails |
+| `campaignReset` | DM | `heroes?` (`"delete"`) | Backs the game up, then starts the campaign over (heroes kept and healed, or deleted); the tokens of `content/game-start.json` are put down again; sends `chatReset`. | 204; 400 if the backup fails |
 | `forgetExploration` | DM | `map?`, `heroId?` | Clears explored squares for a map, a hero or everything. | 204 |
 | `revealAreaAdd` | DM | `map`, `patch` | Adds an area the DM reveals or hides by hand. | 204; 400 |
 | `revealAreaRemove` | DM | `map`, `index` | Removes one such area. | 204; 400 |

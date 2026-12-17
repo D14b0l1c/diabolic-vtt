@@ -36,3 +36,12 @@ test("the page: the DM's Party box is in the Scene panel, the player's under My 
   assert.ok(at("app.js") < at("/engine/party-ledger.js") && at("sheet.js") < at("party-ledger.js") && at("/engine/party-ledger.js") < at("party-ledger.js") && at("area-events-panel.js") < at("party-ledger.js"));
   for (const id of ["partyLootForm", "partyItems", "partyCoinFields", "partySplitHeroes", "partyXpHeroes", "partyXpTable", "partyGoals", "partyNoteForm", "partyNotes"]) assert.ok(page.includes(`id="${id}"`), id);
 });
+
+test("a refused party move is also said on the player's map; a move that worked and the DM's own refusals are not", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "client", "party-ledger.js"), "utf8"), at = src.indexOf("  async function ask("), told = [];
+  let dm = false, ok = false;
+  const ask = require("node:vm").runInNewContext("let busy = false;" + src.slice(at, src.indexOf("finally { busy = false; }", at)) + "finally { busy = false; } }\nask",
+    { say() {}, isDM: () => dm, toast: (text, kind) => told.push([text, kind]), refusalText: async () => "You do not have that many coins.", send: async () => ({ ok, status: ok ? 204 : 400 }) });
+  assert.equal(await ask(null, {}), false); assert.deepEqual(told, [["You do not have that many coins.", "bad"]]);
+  dm = true; await ask(null, {}); dm = false; ok = true; assert.equal(await ask(null, {}, "Done."), true); assert.equal(told.length, 1);
+});

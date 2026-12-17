@@ -205,7 +205,7 @@ The Scene panel walks the DM through an encounter:
 - **Monster combat**: roll one monster's attack against a hero and apply the damage you confirm. The attacker list starts on the monster whose turn it is; a monster you pick yourself stays picked until the turn moves on, and on a hero's turn the list keeps its pick.
 - **Room-specific checks**: the campaign's own checks for the room on screen, with the difficulty worked out for the current level.
 - **Counterplay** (DM only, in the Story tab): for lairs that have one, the steps the heroes complete one at a time to blunt the lair's monsters, as tick boxes with an "n of m" count. A step can wait for the steps before it, or hold for the current round of the fight only. Once complete, the box shows what completing it does in the campaign's words; the DM applies it, the tabletop changes nothing. The ticks are kept for the lair's current visit and cleared by **Reset counterplay** or a campaign reset. Players never see it.
-- **Start the campaign over**: resets the clock and all progress; heroes are kept unless you choose to delete them.
+- **Start the campaign over**: resets the clock and all progress; heroes are kept unless you choose to delete them. Every creature you placed leaves the maps, and the creatures and people the campaign itself places stand where they stood in a new game.
 
 Room checks, room summaries and counterplay steps come from the campaign pack (`content/room-checks.json`, `content/room-scenes.json`, `content/counterplay.json`), so the tabletop itself contains no campaign-specific rooms.
 

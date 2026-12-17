@@ -16,6 +16,7 @@
     if (typeof sceneOpen === "function") sceneOpen(true);
     const fold = place.tagName === "DETAILS" ? place : place.querySelector(":scope > details");
     if (fold) fold.open = true;
+    for (let up = place.parentElement; up; up = up.parentElement) if (up.tagName === "DETAILS") up.open = true; // a place inside a closed fold
     if (place.scrollIntoView) place.scrollIntoView({ block: "start" });
     return true;
   }

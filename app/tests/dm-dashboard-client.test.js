@@ -61,6 +61,7 @@ test("the page: the DM's button opens the dashboard, a ?join=dm link goes straig
   assert.match(app, /querySelectorAll\("#join \.row button\[data-role\]"\)/, "only the two join buttons, not the dashboard's");
   assert.match(app, /role === "dm" && !direct && typeof Dashboard !== "undefined" \? Dashboard\.open\(/);
   assert.match(app, /joinButton\(j, true\)/);
+  assert.match(app, /await runningKnown;[^\n]*joinButton\(j, true\)/, "the link waits until the page knows the running game: its DM key and whether it needs a join code");
   assert.match(app, /&gamekey=\$\{encodeURIComponent\(gameKey\)\}/);
   assert.match(app, /&code=\$\{encodeURIComponent\(code\)\}/);
   assert.match(app, /const code = me\.role === "dm" \? "" : sessionStorage\.getItem\("dvtt-join-code"\) \|\| "";/, "connect() reads no page element");
@@ -88,4 +89,17 @@ test("the wizard offers only the switches that do something, and sends those", (
   const enforced = new Set([...Object.values(CampaignManifest.FEATURE_ACTIONS), "campaignClock"]);
   assert.deepEqual(Dashboard.FEATURES.map(f => f[0]).sort(), [...enforced].sort());
   assert.deepEqual(Object.keys(Dashboard.wizardRequest({ title: "A", features: {} }).features).sort(), [...enforced].sort());
+});
+
+test("a wrong DM passphrase is asked for again in words and not kept; cancelling stops asking", async () => {
+  const page = fs.readFileSync(path.join(__dirname, "..", "client", "dashboard.js"), "utf8"), at = page.indexOf("  async function withPassphrase(");
+  const kept = {}, asked = [], typed = ["worng", "right", null];
+  const withPassphrase = require("node:vm").runInNewContext(page.slice(at, page.indexOf("  // A request that needs a game's DM key", at)) + "\nwithPassphrase", {
+    sessionStorage: { setItem(k, v) { kept[k] = v; }, removeItem(k) { delete kept[k]; } }, ask: async q => { asked.push(q.intro); return typed.shift(); } });
+  const lib = async () => kept["dvtt-dm-key"] === "right" ? { ok: true } : { ok: false, code: "DM_REQUIRED" };
+  assert.deepEqual(await withPassphrase(lib), { ok: true });
+  assert.deepEqual(asked, ["This server asks for the DM passphrase.", "That is not this server's DM passphrase. Try again."]);
+  assert.equal(kept["dvtt-dm-key"], "right");
+  kept["dvtt-dm-key"] = "old"; // the server has a new phrase, and the DM closes the window
+  assert.equal((await withPassphrase(lib)).code, "DM_REQUIRED"); assert.equal(asked.length, 3); assert.deepEqual(kept, {});
 });

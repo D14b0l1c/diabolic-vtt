@@ -110,7 +110,7 @@
     const played = !was.length ? done.here : every.filter(e => was.includes(e.id) || (running && done.here.includes(e)));
     const own = lairMonster(catalog, map);
     const essence = own && own.essence && on(catalog, "essence") ? { essence: own.essence, essenceDone: ((st.campaign || {}).essences || []).includes(own.essence) } : null;
-    const hurt = heroes.filter(s => Number.isFinite(s.hp) && Number.isFinite(s.hpMax) && s.hp < s.hpMax).map(s => ({ name: s.name, hp: s.hp, hpMax: s.hpMax }));
+    const hurt = heroes.filter(s => Number.isFinite(s.hp) && Number.isFinite(s.hpMax) && s.hp < s.hpMax).map(s => ({ id: s.id, name: s.name, hp: s.hp, hpMax: s.hpMax }));
     const open = played.some(e => e.status !== "resolved") || (essence && !essence.essenceDone);
     const after = fought && (running || heroes.length || defeated) ? { fightOver: !running, defeated, standing: foes.reduce((s, f) => s + f.count, 0), hurt, heroes: heroes.map(s => s.name), events: played, open: !!open, essence, next: nextEvents(catalog, st, played.map(e => e.id)) } : null;
     const unresolved = [...fights.here, ...fights.area].some(e => e.status !== "resolved");

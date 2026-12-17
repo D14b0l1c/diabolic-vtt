@@ -262,6 +262,11 @@ test("the turn banners: one tap to the hero who is up elsewhere, no orders for a
   p.run("renderInit()");
   assert.match(p.turn.innerHTML, /<div class="cue down"><span>Your turn, but Hero B is down\. Roll a death save\.<\/span>/);
   assert.equal(p.turn.innerHTML.includes("Move, then do one thing"), false);
+  // its death save is on the banner too, once for this turn
+  assert.match(p.turn.innerHTML, /<button data-death="\/l16\|1\|0\|hb">Roll a death save<\/button><button data-end="hb"/);
+  p.clickTurn({ death: "/l16|1|0|hb" });
+  assert.deepEqual(p.sent.at(-1), { type: "roll", expr: "1d20", label: "Hero B: Death save" });
+  assert.equal(p.turn.innerHTML.includes("data-death"), false);
   // dismissed: gone until that hero's next turn
   p.clickTurn({ x: "/l19|2|0|ha" });
   assert.equal(p.turn.innerHTML.includes("Hero A"), false);
@@ -271,6 +276,7 @@ test("the turn banners: one tap to the hero who is up elsewhere, no orders for a
   st.init["/l16"].turn = 0; st.init["/l16"].round = 2; p.run("renderInit()");
   assert.equal(p.turn.hidden, false);
   assert.match(p.turn.innerHTML, /Hero B is down/);
+  assert.match(p.turn.innerHTML, /data-death/, "the next turn has its own death save");
   assert.equal(p.turn.innerHTML.includes("Hero A"), false, "still the same turn in lair 19: stays dismissed");
   // the banners live in the dock above the map, not on top of it, and the selection hint with them
   const html = read("client/index.html");

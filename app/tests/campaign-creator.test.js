@@ -554,6 +554,10 @@ test("with a DM passphrase the library, export, import and validation are refuse
   assert.equal((await f.get("/api/library/export?ref=mounted/starter-campaign", { "x-dm-key": "open sesame" })).status, 200);
   assert.equal((await json(await f.get("/api/library/validate?ref=mounted/starter-campaign", { "x-dm-key": "open sesame" }))).ok, true);
   assert.equal((await jpost(f, "/api/library/campaigns", { title: "Mine" }, { "x-dm-key": "open sesame" })).status, 201);
+  // after too many wrong ones the right one is not looked at either, and the DM is told to wait, not that the passphrase is wrong
+  let r; for (let i = 0; i < 21; i++) r = await f.get("/api/library/campaigns", { "x-dm-key": "guess " + i });
+  assert.deepEqual([r.status, (await json(r)).error.code], [429, "TOO_MANY"]);
+  r = await f.get("/api/library/campaigns", { "x-dm-key": "open sesame" }); assert.equal(r.status, 429); assert.match((await json(r)).error.message, /Too many wrong DM passphrases.*Wait 1[45] minutes/);
 });
 
 test("a feature that campaign.json switches off is closed on the server, and a campaign without switches is not", async t => {

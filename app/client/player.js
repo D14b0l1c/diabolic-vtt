@@ -147,6 +147,7 @@ function renderMyHero() {
   box.querySelector(".mh-hp .bar i").style.width = pct + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
 }
 
+const rollDeathSave = s => send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
 // at 0 health: the death saving throws, explained
 function downBox(s) {
   const d = s.death || { s: 0, f: 0 }, pips = (n, cls) => [0, 1, 2].map(i => `<i class="pip ${i < n ? cls : ""}"></i>`).join("");
@@ -179,7 +180,7 @@ $("#myHero").addEventListener("click", e => {
   if (a === "crit") { mhCrit = !mhCrit; return renderMyHero(); }
   if (a === "death") { // only for the hero shown, and only at 0 health
     if (!HeroCues.canDeathSave(s)) { toast("Death saves are only rolled at 0 health.", "bad"); return renderMyHero(); }
-    return send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });
+    return rollDeathSave(s);
   }
   if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the DM says you can.")) return;
     SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }
@@ -404,12 +405,14 @@ renderInit = function () { renderInitBase(); renderTurnCues(); };
 // in that group. One tap switches. It goes away when the group is back, or when I switch.
 // A third kind: the DM is waiting for the initiative roll of a hero of mine, in any room, with its own Roll button.
 // First of all: a roll the DM asks for, with its Roll button, until it is rolled (the pop-up of encounter-controls.js is soon gone).
-const cueGone = new Set(); let cueSeen = new Set();
+// A hero at 0 health has "Roll a death save" there as well, once for each of its turns (a phone has My hero behind the Menu button).
+const cueGone = new Set(), deathRolled = new Set(); let cueSeen = new Set();
 function renderTurnCues() {
   const b = $("#turn"); if (isDM()) { b.hidden = true; return; }
   const p = playing(), asked = (state.encounterRolls || []).map(r => ({ key: "roll:" + r.id, request: r, hero: state.sheets.find(s => s.id === r.sheetId) || { name: "Your hero" } }));
   const cues = [...asked, ...HeroCues.turnCues(state, me.name, p && p.id), ...HeroCues.askCues(state, me.name, p && p.id), ...HeroCues.sentCues(state, me.name, p && p.id)], live = new Set(cues.map(c => c.key));
   for (const k of [...cueGone]) if (!live.has(k)) cueGone.delete(k);
+  for (const k of [...deathRolled]) if (!live.has(k)) deathRolled.delete(k);
   const here = c => !!p && c.hero.id === p.id && c.map === viewMap(), room = c => HeroCues.roomName(catalog.maps, c.map);
   const fresh = cues.find(c => !c.request && !cueSeen.has(c.key)); cueSeen = live;
   if (fresh) toast(fresh.sent ? HeroCues.sentText(fresh) : fresh.ask ? HeroCues.askText(fresh, here(fresh)) : here(fresh) ? "It is your turn!" : `${fresh.hero.name}'s turn in ${room(fresh)}!`, "good");
@@ -418,7 +421,7 @@ function renderTurnCues() {
   b.innerHTML = rows.map(c => c.request ? `<div class="cue ask"><span>The DM asks ${esc(c.hero.name)} to roll: ${esc(c.request.label)}</span><button data-request="${esc(c.request.id)}">Roll</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : c.sent ? `<div class="cue other sent"><span>${esc(HeroCues.sentText(c))}</span><button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : c.ask ? `<div class="cue${here(c) ? "" : " other"} ask"><span>${esc(HeroCues.askText(c, here(c)))}</span><button data-roll="${esc(c.hero.id)}">Roll initiative</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
-    : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span><button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
+    : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span>${here(c) && HeroCues.canDeathSave(c.hero) && !deathRolled.has(c.key) ? `<button data-death="${esc(c.key)}">Roll a death save</button>` : ""}<button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
     here(c) ? "" : `<button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button>`}<button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button>${c.hero.hp > 0 && typeof TurnHelper === "object" ? TurnHelper.chips(TurnHelper.find(state, c.map, c.hero.id)) : ""}</div>`).join("");
 }
 $("#turn").addEventListener("click", e => {
@@ -426,6 +429,7 @@ $("#turn").addEventListener("click", e => {
   if (b.dataset.switch) return switchHero(b.dataset.switch);
   if (b.dataset.end) return endMyTurn(b.dataset.map, b.dataset.end);
   if (b.dataset.roll) return rollMyInitiative(b.dataset.roll);
+  if (b.dataset.death) { const s = playing(); if (!HeroCues.canDeathSave(s)) return renderTurnCues(); deathRolled.add(b.dataset.death); renderTurnCues(); return rollDeathSave(s); }
   if (b.dataset.request) return encounterSend({ type: "encounterRespond", id: b.dataset.request }, b);
   if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
 });

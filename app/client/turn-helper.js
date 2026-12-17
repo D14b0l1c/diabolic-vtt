@@ -73,6 +73,7 @@ const TurnHelper = (root => {
   function dmHtml(rows, sheets, esc = escape) {
     return rows.map(row => {
       const hero = (sheets || []).find(s => s.id === row.sheetId) || { name: "A hero" }, m = movement(row);
+      if (hero.hp <= 0) { const d = hero.death || {}; return `<div class="th-dm${row.up ? " now" : ""}"><b>${esc(hero.name)}</b>${row.up ? ` <small>(now)</small>` : ""} <small>${d.f >= 3 ? "dead" : d.s >= 3 ? "down, stable: nothing to do" : "down: a death save on each of its turns, nothing else"}</small></div>`; }
       return `<div class="th-dm${row.up ? " now" : ""}"><b>${esc(hero.name)}</b>${row.up ? ` <small>(now)</small>` : ""}${row.stuck ? ` <small>${esc(row.stuck)}: no actions</small>` : ""}<div class="th-chips">${
         row.up && m ? `<button type="button" class="th-chip${m.used ? " used" : ""}" data-turn="movement" data-sheet="${esc(row.sheetId)}" data-map="${esc(row.map)}" data-used="${m.used || Number.isFinite(row.move.left) && row.move.left < row.move.speed ? "1" : ""}" title="${m.used || row.move.left < row.move.speed ? "Give all the movement back" : "Mark the movement as used"}">Move: ${esc(m.text)}</button>` : ""}${
         row.up ? button(row, "action", "Action", row.action, esc) + button(row, "bonus", "Bonus action", row.bonus, esc) : ""}${button(row, "reaction", "Reaction", row.reaction, esc)}${
