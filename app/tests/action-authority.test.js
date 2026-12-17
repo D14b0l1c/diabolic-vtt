@@ -190,6 +190,7 @@ test("protected: a player cannot change, damage, rest, delete or move another pl
   for (const a of [{ type: "sheetPatch", id: "hero-rowan", patch: { name: "Mine now" } }, { type: "sheetHp", id: "hero-rowan", mode: "damage", amount: 5 },
     { type: "sheetRest", id: "hero-rowan" }, { type: "sheetDelete", id: "hero-rowan" }, { type: "carryLight", id: "hero-rowan", source: null },
     { type: "sheet", sheet: s.sheet("hero-rowan", "Stolen") }, { type: "move", id: oak.id, x: 0.9, y: 0.9 }, { type: "update", id: oak.id, size: 3 },
+    { type: "turnMark", map: "/content/x.png", sheetId: "hero-rowan", part: "action", used: true }, { type: "castSpell", id: "hero-rowan", spell: "light", way: "free" },
     { type: "remove", id: oak.id }, { type: "sheetHp", id: "wolf-rowan", mode: "damage", amount: 1 }, { type: "place", id: "hero-rowan" },
     { type: "add", name: "Oak", kind: "player", sheetId: "hero-rowan", x: 0.5, y: 0.5, url: "" }])
     assert.deepEqual(code(await s.act(brin.cookie, a)), NOT_YOURS, a.type);

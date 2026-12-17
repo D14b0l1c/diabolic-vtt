@@ -171,6 +171,16 @@ Test: `node --test app/tests/sheet-sync.test.js`.
 
 Test: `node --test app/tests/legacy-level.test.js`.
 
+## Spells of a quick-made hero
+
+A hero made with the three questions has no build. When one of its classes casts, its sheet has `casting: { spells: [{ id, classId, prepared? }] }` and `play: { used }`, and nothing else is different. `app/engine/hero-spells.js` reads its classes, levels and ability scores as a build record (`buildOf`, never stored), so the slots, the limits and the save DC come from the derived sheet, and the picker on the sheet is the builder's own (`client/builder-spells.js`).
+
+- `casting: { auto: true }` (the quick wizard, and "Add spell slots and spell buttons" on the sheet of an older hero) asks the server for the starter spells. Every save cleans `casting` by the rules a build's spells follow.
+- A quick-made hero saved before this has no `casting`: no slots, no spell buttons, its free-text spells as they were, until somebody taps that button.
+- `list` gives the spells under My hero (`client/spell-buttons.js`, also for a hero with a build) and the action `castSpell` spends the slot. The dice of a spell are read from its own text, where it has one roll; a spell that names dice for something else has no dice button.
+
+Test: `node --test app/tests/hero-spells.test.js`.
+
 ## Not covered
 
 See the test file for what is checked. Not derived: druid metal armour, magic ammunition, encumbrance, item numbers that the catalog holds only in prose (other than the five in `ITEM_NUMBERS`), spell attack lines above cantrip level, Thirsting Blade, tool check bonuses.

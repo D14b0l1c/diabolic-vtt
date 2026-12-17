@@ -302,6 +302,8 @@
 
     <div class="tab" data-tab="party">
       <section id="encounterRequests" class="player-only" hidden></section>
+      <!-- what the hero has left to do in a fight (turn-helper.js) -->
+      <section id="turnHelp" class="player-only" aria-label="Turn helper" hidden></section>
       <section id="myHero" class="player-only"></section>
       <!-- read only, while initiative runs in the hero's room (combat-tab.js) -->
       <section id="playerCombat" class="player-only" aria-label="Combat" hidden></section>
@@ -323,7 +325,7 @@
           <h4>How to play</h4>
           <p>Say what your hero wants to do. The DM tells you if you need to roll and which button to tap. A high roll is good.</p>
           <p>When the DM asks <i>you</i> for a roll, a box appears here with one <b>Roll</b> button. Tap it once.</p>
-          <p>In a fight everyone takes turns. When the DM asks for initiative, tap <b>Roll initiative</b> once. A green banner above the map tells you when it is your turn: move your token, then do one thing, like attack, then tap <b>End my turn</b>. If you play more than one hero, an orange banner tells you when another of your heroes is up in a different room.</p>
+          <p>In a fight everyone takes turns. When the DM asks for initiative, tap <b>Roll initiative</b> once. A green banner above the map tells you when it is your turn: move your token, then do one thing, like attack, then tap <b>End my turn</b>. The <b>Your turn</b> box here shows what you have left: your move, action, bonus action and reaction. If you play more than one hero, an orange banner tells you when another of your heroes is up in a different room.</p>
           <p>If you get hurt, type the number and tap <b>I got hurt</b>. At 0 health you are knocked out and the panel shows what to roll.</p>
           <p class="hint">The game uses the 2014 fifth edition rules. Free rules: <a href="https://www.dndbeyond.com/sources/dnd/basic-rules-2014" target="_blank" rel="noopener noreferrer">2014 basic rules</a>.</p>
         </details>
@@ -702,6 +704,8 @@
         <button class="mini" type="button" data-scene="monsterCombat" title="Open the Scene panel at Monster combat">Monster combat</button>
         <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll, damage and healing">Ask a hero to roll · damage and healing</button>
       </section>
+      <!-- what each hero in this room's fight has left this turn, with the DM's corrections (turn-helper.js) -->
+      <section id="combatTurns" hidden></section>
       <!-- the active effects in this room; each token's are put on, inspected and taken off on its token card (active-effects.js) -->
       <section id="combatEffects" hidden></section>
     </div>
@@ -766,6 +770,8 @@
 <script src="counterplay-panel.js"></script>
 <script src="story.js"></script>
 <script src="player.js"></script>
+<script src="turn-helper.js"></script>
+<script src="spell-buttons.js"></script>
 <script src="lookup-index.js"></script>
 <script src="token-quick-actions.js"></script>
 <script src="player-campaign.js"></script>

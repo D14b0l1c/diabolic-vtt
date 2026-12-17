@@ -63,6 +63,21 @@ function create({baseSpeed}={}){
     totals.set(token.map,{...now,feet:old?.feet??0,warnedAt:null,dashed:true});
     return "Dash used. You can move twice your speed this turn.";
   }
+  // The turn helper's correction (engine/turn-guide.js): what "used" counts all the movement as spent, "free" none of it, and
+  // "dash" takes a Dash back. False when it is not this token's turn.
+  function correct(state,token,what,speed){
+    reconcile(state);
+    const now=active(state,token.map);
+    if(!now||now.token!==token)return false;
+    const old=totals.get(token.map);restoredUnknown.delete(token.map);
+    const dashed=what!=="dash"&&old?.dashed===true;
+    totals.set(token.map,{...now,feet:what==="used"?Math.max(old?.feet??0,Math.max(0,speed)):what==="free"?0:old?.feet??0,warnedAt:null,dashed});
+    return true;
+  }
+  function dashed(state,token){
+    const now=active(state,token.map);
+    return !!now&&now.token===token&&matches(now,totals.get(token.map)||{})&&totals.get(token.map).dashed===true;
+  }
   function add(state,token,who,companionOwner,costFeet){
     reconcile(state);
     const now=allowance(state,token,who,companionOwner);
@@ -87,6 +102,6 @@ function create({baseSpeed}={}){
     const feet=old&&old.tracker===now.tracker&&old.entry===now.entry&&old.token===now.token&&old.round===now.round?old.feet:0;
     return Math.max(0,now.speed-feet);
   }
-  return Object.freeze({reconcile,allowance,add,remaining,restore,snapshot,dash});
+  return Object.freeze({reconcile,allowance,add,remaining,restore,snapshot,dash,correct,dashed});
 }
 module.exports=Object.freeze({create});

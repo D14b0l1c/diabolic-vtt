@@ -36,11 +36,28 @@ const Builder = (() => {
   }
   let lastDerived = { key: "", ctx: null, derived: null }; // the sheet asks for the same build many times while it draws
   function derivedOf(sheet) {
-    if (!data || !sheet || !sheet.build) return null;
+    if (!data || !sheet) return null;
+    if (!sheet.build) return quickDerived(sheet);
     const key = JSON.stringify(sheet.build);
     if (lastDerived.key !== key || lastDerived.ctx !== data.ctx) lastDerived = { key, ctx: data.ctx, derived: C.derive(sheet.build, data.ctx.catalogs).derived || null };
     return lastDerived.derived;
   }
+  // A quick-made hero's spells and slots (engine/hero-spells.js): the same engine on its classes, levels and ability scores.
+  // Only its magic is there; everything else on such a sheet stays hand-filled. null: a sheet without it.
+  let lastQuick = { key: "", ctx: null, derived: null };
+  function quickDerived(sheet) {
+    if (!sheet.casting) return null;
+    const build = engine().heroSpells.buildOf(sheet), key = JSON.stringify(build);
+    if (lastQuick.key !== key || lastQuick.ctx !== data.ctx) { let derived = null; try { derived = engine().heroSpells.derivedOf(sheet, data.ctx.catalogs); } catch {} lastQuick = { key, ctx: data.ctx, derived }; }
+    return lastQuick.derived;
+  }
+  // What a hero can cast now, for the buttons under My hero. null: no magic on the sheet, or the lists are not here yet (load()).
+  function spellsOf(sheet) {
+    const derived = derivedOf(sheet); if (!derived) return null;
+    return { counters: S.counters(derived, sheet.play).filter(t => t.group !== "feature"), spells: engine().heroSpells.list(derived, sheet.play, data.ctx.catalogs), open: sheet.build ? 0 : S.status(quickBuild(sheet), derived, data.ctx).todo };
+  }
+  const quickBuild = sheet => engine().heroSpells.buildOf(sheet);
+  const spellText = id => { const s = data && data.ctx.catalogs.spells.find(x => x.id === id); return s ? [...(s.description || []), ...(s.higherLevels ? ["At higher levels: " + s.higherLevels] : [])] : []; };
 
   // ---------- opening ----------
   // Quick or guided: asked whenever a new character is started. `quick` runs the flow that was there before, unchanged.
@@ -240,7 +257,7 @@ const Builder = (() => {
       box.innerHTML = `<div class="tm-card"><h2>${esc(e.name)}</h2><p class="hint">${esc([S.levelName(e.level || 0), e.school, e.castingTime, e.range, e.duration, (e.components || []).join(" ")].filter(Boolean).join(" · "))}</p>
         ${esc(e.text || "No description.").split("\n\n").map(p => `<p>${p}</p>`).join("")}<button type="button" class="go">Close</button></div>`;
       box.onclick = ev => { ev.stopPropagation(); if (ev.target.tagName === "BUTTON" || ev.target === box) box.remove(); };
-      document.querySelector("#bd").appendChild(box);
+      (document.querySelector("#bd") || document.body).appendChild(box);
     } catch { toast("That spell's text could not be loaded.", "bad"); }
   }
 
@@ -338,7 +355,7 @@ const Builder = (() => {
     if (!tools || !engine()) return;
     tools.insertAdjacentHTML("afterbegin", s.build ? `<button type="button" id="bdOpen" class="edit" title="Change race, class, level, skills, equipment and spells">Guided builder</button>`
       : `<button type="button" id="bdRebuild" class="edit" title="Choose everything from lists and have the numbers worked out. Nothing changes until you save there.">Rebuild with the guided builder</button>`);
-    if (!s.build) return;
+    if (!s.build) return drawQuick(s);
     body.querySelectorAll("[data-k]").forEach(el => { if (!FREE.has(el.dataset.k)) { el.disabled = true; el.classList.add("ro"); } });
     body.querySelectorAll("#addAtk, [data-del]").forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
     const head = body.querySelector(".sh-head");
@@ -349,8 +366,55 @@ const Builder = (() => {
     if (!data) load().then(() => { if (typeof cur !== "undefined" && cur && cur.id === s.id) { drawCounters(cur); computed(); } }).catch(() => {});
   }
   function drawCounters(s) {
+    if (!s.build) return drawQuick(s);
     const box = document.querySelector("#shTrack"), d = derivedOf(s);
     if (box) box.innerHTML = d ? S.countersHtml(d, s.play) : "";
+  }
+  // ----- the Spells section of a quick-made hero: slots with Use and Undo, and the spells, chosen with the builder's own picker -----
+  let quickPick = "", quickUi = {}, quickSaid = ""; // the sheet whose picker is open, its filters, and the last answer
+  function drawQuick(s) {
+    const sec = document.querySelector('#sheetBody [data-sec="spells"]'); if (!sec || !engine().heroSpells.canCast(s)) return;
+    let box = sec.querySelector("#quickSpells");
+    if (!box) { sec.querySelector("h4").insertAdjacentHTML("afterend", `<div id="quickSpells"></div>`); box = sec.querySelector("#quickSpells");
+      box.addEventListener("input", e => { const f = e.target.dataset.filter; if (f && cur) { (quickUi[f] = quickUi[f] || {}).filter = e.target.value; drawQuick(cur); const again = box.querySelector(`[data-filter="${f}"]`); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } } });
+      box.addEventListener("change", e => quickChange(e.target)); }
+    // a hero saved before quick-made heroes had spell buttons: nothing changes until this is tapped
+    if (!s.casting) { box.innerHTML = `<button type="button" class="mini" data-quick="start">Add spell slots and spell buttons</button><p class="hint">Fills in good spells for this hero's classes and levels. You can change them. Nothing else on the sheet changes.</p>`; return; }
+    const derived = derivedOf(s);
+    if (!derived) { box.innerHTML = `<p class="hint">${data ? "The spells could not be worked out." : "Loading the spells..."}</p>`; if (!data) load().then(() => { if (typeof cur !== "undefined" && cur && cur.id === s.id) drawQuick(cur); }).catch(() => { box.innerHTML = `<p class="hint">The spell lists could not be loaded.</p>`; }); return; }
+    const st = S.status(quickBuild(s), derived, data.ctx), picking = quickPick === s.id;
+    if (!st.views.length) { box.innerHTML = `<p class="hint">This hero casts no spells yet. Spells come at a higher level.</p>`; return; }
+    const names = st.views.map(v => { const mine = v.list.filter(x => x.chosen); return `<p class="qs-list"><b>${esc(v.name)}:</b> ${esc(mine.map(x => x.name + (v.mode === "spellbook" && x.level > 0 && !x.prepared ? " (in the book)" : "")).join(", ") || "no spells chosen")}</p>`; }).join("");
+    box.innerHTML = `<div id="shTrack">${S.countersHtml(derived, s.play)}</div>${names}
+      ${st.todo ? `<p class="hint"><b>You can still choose ${esc(st.todo)}.</b></p><button type="button" class="mini" data-quick="fill">Choose for me</button>` : ""}
+      <button type="button" class="mini" data-quick="pick" aria-expanded="${picking}">${picking ? "Done choosing" : "Choose spells"}</button>
+      <p class="hint">The Cast buttons are under <b>My hero</b>.</p>${quickSaid ? `<p class="bd-warn" role="status">${esc(quickSaid)}</p>` : ""}
+      ${picking ? `<div class="qs-pick">${st.views.map(v => S.castingHtml(v, quickUi[v.classId], data.ctx)).join("")}</div>` : ""}`;
+    box.querySelectorAll("[data-custom]").forEach(b => b.remove()); // a spell of the table's own needs the guided builder's form
+  }
+  function quickSet(out) {
+    quickSaid = (out && out.error) || "";
+    if (out && out.build && !out.error) { cur.casting = { spells: out.build.spells }; changed("casting"); }
+    drawQuick(cur);
+  }
+  function quickChange(t) {
+    const d = t.dataset || {}, derived = cur && derivedOf(cur); if (!derived) return;
+    const b = quickBuild(cur), id = d.class;
+    if (d.spell) return quickSet(S.toggleSpell(b, derived, data.ctx, id, d.spell));
+    if (d.ready) return quickSet(S.toggleSpell(b, derived, data.ctx, id, d.ready, { prepare: true }));
+    if (d.bonus && t.value) return quickSet(S.toggleBonus(b, derived, data.ctx, id, d.bonus, t.value));
+    if (d.other && t.value) return quickSet(S.toggleSpell(b, derived, data.ctx, d.other, t.value, { anyList: true }));
+  }
+  function quickClick(t, s) {
+    const d = t.dataset || {};
+    if (d.quick === "start") { s.casting = { auto: true }; changed("casting"); if (typeof flush === "function") flush(); s.casting = { spells: [] }; load().then(() => drawQuick(cur || s)).catch(() => {}); return true; }
+    if (!s.casting) return false;
+    if (d.quick === "pick") { quickPick = quickPick === s.id ? "" : s.id; quickSaid = ""; drawQuick(s); return true; }
+    if (d.quick === "fill") { quickSet({ build: { spells: engine().heroSpells.starter(s, data.ctx.catalogs, s.casting.spells || []) } }); return true; }
+    if (d.any) { const u = quickUi[d.any] = quickUi[d.any] || {}; u.any = !u.any; drawQuick(s); return true; }
+    if (d.bonusOff) { quickSet(S.toggleBonus(quickBuild(s), derivedOf(s), data.ctx, d.class, d.bonusKey, d.bonusOff)); return true; }
+    if (d.lookup) { lookup(d.lookup); return true; }
+    return false;
   }
   // typing into a derived number on a built sheet: stored as an override. True when the input was handled here.
   function sheetInput(s, k, el) {
@@ -372,7 +436,8 @@ const Builder = (() => {
     if (t.id === "bdOpen" || t.id === "bdRebuild") { if (typeof flush === "function") flush(); open(s); return true; }
     // on a built sheet the class levels live in the build: "Edit classes" opens the builder at its class step
     if (t.id === "editClasses" && s.build) { if (typeof flush === "function") flush(); open(s, { step: "class" }); return true; }
-    if (!s.build || !(d.trkUse || d.trkBack || d.trkRest)) return false;
+    if (!s.build && quickClick(t, s)) return true;
+    if (!(s.build || s.casting) || !(d.trkUse || d.trkBack || d.trkRest)) return false;
     // A long rest is the hero panel's long rest: full hit points, no temporary ones, death saves cleared and every counter
     // back. Sent as the rest itself, and worked out by the server on the sheet as it is at that moment.
     if (d.trkRest === "long") {
@@ -396,5 +461,5 @@ const Builder = (() => {
   const quickWizard = heroWizard;
   heroWizard = function (opts) { choose(() => quickWizard(opts), {}); }; // "Make a new hero" and the DM's "Build a character"
 
-  return { load, open, create, choose, close, catalogChanged, decorateSheet, sheetInput, sheetClick, derivedOf, bonus, refreshCounters: drawCounters };
+  return { load, open, create, choose, close, catalogChanged, decorateSheet, sheetInput, sheetClick, derivedOf, spellsOf, spellText, bonus, refreshCounters: drawCounters };
 })();

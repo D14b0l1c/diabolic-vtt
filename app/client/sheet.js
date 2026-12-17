@@ -108,7 +108,7 @@ function refreshOpen(srv) {
     if (el.type === "checkbox") el.checked = !!v; else if (el.value !== String(v ?? "")) el.value = v ?? "";
   }
   body.querySelectorAll("[data-skill]").forEach(el => { el.textContent = ["○", "●", "◆"][cur.skills[el.dataset.skill] || 0]; });
-  if (cur.build && typeof Builder !== "undefined") Builder.refreshCounters(cur);
+  if ((cur.build || cur.casting) && typeof Builder !== "undefined") Builder.refreshCounters(cur);
   computed();
 }
 // Draw the form again without losing the place: the field with the cursor keeps its text, its cursor and the focus, and the
@@ -272,7 +272,7 @@ function drawSheet() {
     <div class="stats"><label>Ability <select data-k="spellAbil">
       ${["", "int", "wis", "cha"].map(k => `<option value="${k}" ${s.spellAbil === k ? "selected" : ""}>${k ? k.toUpperCase() : "none"}</option>`).join("")}
       </select></label><label>Save DC <b data-c="dc"></b></label><label>Spell attack <button class="r" data-roll="spell"></button></label></div>
-    <div class="sh-notes one"><label>Spells ${area("spells", "Cantrips, prepared spells, slots...")}</label></div>
+    <div class="sh-notes one"><label>${s.casting ? "Spell notes" : "Spells"} ${area("spells", "Cantrips, prepared spells, slots...")}</label></div>
   </div>
   <div class="sh-sec sh-notes one" data-sec="equipment">
     <label>Inventory ${area("inventory", "Gear, gold, candy, bottled Essences...")}</label>
