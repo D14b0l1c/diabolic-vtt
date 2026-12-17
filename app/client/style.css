@@ -80,7 +80,7 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 /* a phone: the panel is the full width of the screen, and the name box sits above the buttons */
 @media (max-width: 640px) {
   #join { padding: 0; }
-  #join .card { width: 100vw; border-width: 2px 0; border-radius: 0; }
+  #join .card { width: 100%; border-width: 2px 0; border-radius: 0; }
   .join-strip { flex-direction: column; }
   #join input, #join .row { flex: none; }
   #join .row button { min-height: 64px; font-size: 20px; }
