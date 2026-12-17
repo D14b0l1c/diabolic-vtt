@@ -128,15 +128,15 @@ A first-time DM can run the campaign without reaching for an outside rulebook.
 
 - [ ] A sequential, ready-to-run campaign walkthrough.
 - [ ] Room-specific narration and instructions.
-- [ ] An encounter preparation checklist.
+- [x] An encounter preparation checklist.
 - [ ] Monster placement and reveal guidance.
 - [ ] When to ask for dice rolls.
 - [ ] Automatic DC and difficulty calculations.
-- [ ] Guidance for starting combat.
-- [ ] Turn-by-turn 5E combat guidance.
+- [x] Guidance for starting combat.
+- [x] Turn-by-turn 5E combat guidance.
 - [ ] Room-specific traps, puzzles and interactions.
 - [ ] Victory conditions and rewards.
-- [ ] Post-combat and departure instructions.
+- [x] Post-combat and departure instructions.
 - [ ] Repeat-visit guidance.
 - [ ] Campaign-specific mechanics shown only when enabled.
 

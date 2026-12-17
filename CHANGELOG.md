@@ -28,6 +28,8 @@ The next release.
 - **The `halloween` and `winter` Compose profiles and the ports 30001 and 30002 are removed.** There is one way to run Diabolic VTT. The only profile left is the optional `local-ai`. The README quick start, the getting-started guide, the upgrade guide and the other current guides say so.
 - **The old per-campaign containers had their own separate saved games** (`diabolic-halloween-data` and `diabolic-winter-data`). The all-in-one does not import them: it starts on its own volume with no saved games until one is started.
 
+- **Run this encounter works in every campaign.** The DM's checklist before a fight, the start-combat buttons and the steps after a fight showed only for creatures linked to a lair group. On any other map with monsters, or with a fight in the campaign's area events, they are now put together from what is there: the monsters on the map with the hidden ones marked, the event and what starts it, who is met at the party's size, then the hurt heroes, the reward, what to write down and the area's next events, so an ending is one click from its fight. No word of a clock, Essence or lair die appears where the campaign switches it off, and a campaign without lairs is told how to move its heroes instead of being offered an empty lair list. A campaign played by lairs is unchanged.
+
 ### Fixed
 
 - **Campaign Creator: the creature form numbers its attacks from 1.** The rows read Attack 2, 3 and 4; they read Attack 1, 2 and 3, and an error message names the row it means. A row left blank no longer moves the ones after it, editing keeps the notes and any further attacks, and a refused form keeps what was typed.

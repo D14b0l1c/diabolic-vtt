@@ -98,6 +98,7 @@
         <p id="lcRoom"></p>
         <div id="lcSetup">
           <h4>1. Before combat</h4>
+          <div id="lcPlan" hidden></div>
           <label><input type="checkbox" id="lcSurprise"> Determine surprise for each participant</label>
           <p class="hint">Compare hiding creatures' Stealth to opposing passive Perception when applicable. Identify who is surprised. No separate surprise round.</p>
           <label><input type="checkbox" id="lcPosition"> Place heroes and monsters; establish distances and terrain</label>
@@ -126,6 +127,7 @@
           </details>
           <button id="lcNext" class="enc">Finish turn / next participant</button>
           <button id="lcEnd" class="mini">End the fight</button>
+          <div id="lcFight" hidden></div>
         </div>
         <div id="afterFight"></div>
         <p id="lcStatus" role="status" class="hint"></p>
@@ -786,6 +788,7 @@
 <script src="room-check-controls.js"></script>
 <script src="monster-combat.js"></script>
 <script src="lair-groups.js"></script>
+<script src="fight-guide.js"></script>
 <script src="lair-combat-guide.js"></script>
 <script src="game-backups.js"></script>
 <script src="sign-ins.js"></script>
