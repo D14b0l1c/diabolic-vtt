@@ -57,6 +57,8 @@ const MATRIX = [
   ["/api/creator", 401, 403, 200],
   ["/api/creator/picture", 401, 403, 200],
   ["/api/creator/creature", 401, 403, 200],
+  ["/api/creator/goal", 401, 403, 200],
+  ["/api/creator/rule", 401, 403, 200],
   ["/api/library/campaigns", 401, 403, 200],
   ["/api/library/import", 401, 403, 200],
   ["/api/library/export", 401, 403, 200],

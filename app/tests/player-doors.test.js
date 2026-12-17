@@ -25,7 +25,7 @@ test("closing requires positive interior overlap, not edge or corner contact",()
   assert.equal(D.occupied(door,[token(.39,.3,2)],grid),false);
   assert.equal(D.occupied(door,[token(.5,.5)],grid),true);
 });
-function setup({doors=[door],walls=[],ambient="bright",lights=[],enabled=false,failed=false,hidden=false,heroX=.35,owner="Mover",selected="hero",tokens=[],companion=false,unreadable=false,unseen=[]}={}){
+function setup({doors=[door],walls=[],ambient="bright",lights=[],enabled=false,failed=false,hidden=false,heroX=.35,features=null,owner="Mover",selected="hero",tokens=[],companion=false,unreadable=false,unseen=[]}={}){
   const hero={id:"hero",owner,room:map},npc={id:"comp",role:"npc",companionOf:"hero",room:map};
   const state={map,sheets:[hero,npc],tokens:[{id:"hero-token",sheetId:hero.id,map,x:heroX,y:.5,size:1},...tokens],grid:{[map]:10},visionEnabled:{[map]:enabled}};
   if(companion)state.tokens.push({id:"comp-token",sheetId:npc.id,map,x:.35,y:.5,size:1});
@@ -33,12 +33,12 @@ function setup({doors=[door],walls=[],ambient="bright",lights=[],enabled=false,f
   let saved=C.validateEnvelope({version:1,map,vision:{ambient,walls,doors,windows:[],lights},doorIds:doors.map((_,i)=>"door-"+i),lightIds:lights.map((_,i)=>"light-"+i)});
   const resolve=()=>({configuration:saved,warnings:unreadable?["bad setup"]:[]});
   const vision=()=>failed?{failed:true}:{config:saved.vision,grid,engine:Runtime.prepare(saved.vision,grid)};
-  const api=new Function("state","clients","crypto","sightFor","DoorInteraction","resolvedMapConfig","catalog","placementGrid","companionOwner","companionHero","carriedVision","mapVision","inHiddenArea","areasFor","darkvisionFeet","mapGridText","writeMapConfiguration","checkedMapSave","mapConfigChanged","broadcastCatalog","broadcast","broadcastState",
+  const api=new Function("state","clients","crypto","sightFor","DoorInteraction","resolvedMapConfig","catalog","placementGrid","companionOwner","companionHero","carriedVision","mapVision","inHiddenArea","areasFor","darkvisionFeet","mapGridText","writeMapConfiguration","checkedMapSave","mapConfigChanged","broadcastCatalog","broadcast","broadcastState","MANIFEST",
     between("function doorHero(","function viewFor(")+"\nreturn {playerDoorsFor,playerDoorAction,doorHandle};")(
     state,clients,crypto,()=>({unseen:new Set(unseen)}),D,resolve,()=>({maps:[{url:map,width:1000,height:1000,cols:10}]}),(r,n)=>Grid.createGrid(r.width,r.height,n),
     t=>t.sheetId===npc.id?hero.owner:null,s=>s===npc?hero:null,(url,v)=>v,vision,()=>hidden,()=>null,()=>0,()=>"",
     (url,next)=>{saved=C.validateEnvelope(next,url);events.push("save");},(url,next)=>C.validateEnvelope(next,url),
-    ()=>events.push("refresh"),()=>events.push("catalog"),(msg,dmOnly)=>events.push([msg,dmOnly]),()=>events.push("state"));
+    ()=>events.push("refresh"),()=>events.push("catalog"),(msg,dmOnly)=>events.push([msg,dmOnly]),()=>events.push("state"),features&&{features});
   const action=(extra={},who="Mover")=>api.playerDoorAction({connection:c.id,map,handle:api.doorHandle(map,"door-0"),tokenId:"hero-token",state:"open",...extra},who);
   return {c,state,events,action,markers:()=>api.playerDoorsFor(c),saved:()=>saved,handle:(url,id)=>api.doorHandle(url,id)};
 }
@@ -47,6 +47,11 @@ test("visible nonsecret doors only expose midpoint, state, opaque handle and an 
   assert.deepEqual(h.markers(),{playerDoors:{map,markers:[{handle:h.handle(map,"door-0"),x:.5,y:.5,state:"closed",tokenId:"hero-token"},{handle:h.handle(map,"door-1"),x:.8,y:.5,state:"closed"}]}});
   assert.ok(!JSON.stringify(h.markers()).includes("secret"));
   assert.ok(!JSON.stringify(h.markers()).includes("locked"));
+});
+test("a campaign with its doors switched off shows them to the players, with nothing to open them with",()=>{
+  assert.equal(setup({features:{interactiveDoors:true}}).markers().playerDoors.markers[0].tokenId,"hero-token");
+  const off=setup({features:{interactiveDoors:false}}).markers().playerDoors.markers;
+  assert.equal(off.length,1);assert.equal(off[0].tokenId,undefined);
 });
 test("vision on withholds doors behind walls, in darkness or hidden by the DM, and fails closed",()=>{
   for(const opts of [{walls:[{a:p(.42,0),b:p(.42,1)}]},{ambient:"dark"},{hidden:true},{failed:true}]){

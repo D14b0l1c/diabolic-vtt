@@ -100,6 +100,29 @@ test("creature input that is wrong or hostile is refused, and names become plain
   assert.equal(Creator.fileName("..\\..", "x"), "x"); assert.equal(Creator.fileName(".hidden"), "hidden");
 });
 
+test("the creature form: rows are called Attack 1, 2 and 3, and a message names the row; nothing the form does not show is lost", t => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "client", "creator.js"), "utf8");
+  assert.match(html, /"Attack " \+ i, a\(i - 1\)\.name/); assert.match(html, /\$\{atk\(1\)\}\$\{atk\(2\)\}\$\{atk\(3\)\}/);
+  const dir = draft(t), { creatureFromForm } = require("../client/creator.js"), says = re => e => { assert.match(e.message, re); return true; };
+  const form = { role: "monster", name: "Ghoul", ac: "12", hp: "20", atk2Name: "Claw", atk2Kind: "melee", atk2Damage: "1d4", atk2Reach: "10" };
+  const c = Creator.putCreature(dir, creatureFromForm(form));
+  assert.deepEqual(c.attacks.map(a => [a.name, a.damage, a.reach]), [["Claw", "1d4", 10]], "an empty first row is passed over");
+  assert.throws(() => Creator.putCreature(dir, creatureFromForm({ ...form, atk3Damage: "1d6" })), says(/^Attack 3 needs a name/));
+  assert.throws(() => Creator.putCreature(dir, creatureFromForm({ ...form, atk1Damage: "1d6" })), says(/^Attack 1 needs a name/));
+  assert.throws(() => Creator.putCreature(dir, creatureFromForm({ ...form, powerText: "It howls." })), says(/^Power 1 needs a name/), "a power's text without its name is not dropped in silence");
+  // made with more than the form shows, then changed in the form
+  Creator.putCreature(dir, { role: "monster", name: "Hydra", type: "Huge monster", ac: 15, hp: 90, description: "Five heads.\n\nOne sleeps.", attacks: ["A", "B", "C", "D"].map((name, i) => ({ name, damage: "1d" + (4 + 2 * i), bonus: i })), powers: [{ name: "Regrow", text: "x" }, { name: "Hiss", text: "y" }] });
+  const was = Creator.listCreatures(dir).find(x => x.name === "Hydra"); assert.equal(was.description, "Five heads.\n\nOne sleeps.");
+  const f = { role: "monster", name: "Hydra", type: was.type, ac: "16", hp: "90", description: was.description, powerName: "Regrow", powerText: "x" };
+  was.attacks.slice(0, 3).forEach((a, i) => Object.assign(f, { ["atk" + (i + 1) + "Name"]: a.name, ["atk" + (i + 1) + "Damage"]: a.damage, ["atk" + (i + 1) + "Reach"]: String(a.reach) }));
+  const now = Creator.putCreature(dir, creatureFromForm(f, was));
+  assert.equal(now.ac, 16); assert.deepEqual(now.attacks, was.attacks); assert.deepEqual(now.powers, was.powers); assert.equal(now.description, was.description);
+  // a creature with nothing to roll keeps its numbers for the form
+  Creator.putCreature(dir, { role: "npc", name: "Old Tam", type: "Human, kind", speed: "25 ft.", ac: 11, hp: 4, description: "Knows the way." });
+  const tam = Creator.listCreatures(dir).find(x => x.name === "Old Tam");
+  assert.deepEqual([tam.profile, tam.ac, tam.hp, tam.type, tam.speed, tam.description], [false, 11, 4, "Human, kind", "25 ft.", "Knows the way."]);
+});
+
 // ---------- pictures and handouts ----------
 test("pictures: kinds, types and sizes are limited; a picture replaces the one of its name; removal is by name only", t => {
   const dir = draft(t);
@@ -151,6 +174,78 @@ test("area events: an area and its events are written in the format the Events p
   assert.ok(!fs.existsSync(path.join(dir, "content", "area-events.json")));
 });
 
+// ---------- goals ----------
+test("goals: each chapter is an area of the Events panel, a goal an event in it; changing, moving and removing one keeps the rest", t => {
+  const dir = draft(t), AreaEvents = require("../engine/area-events.js");
+  Creator.putEvent(dir, { area: "The Crypt", title: "Find the key", play: "It is under the stone." });
+  Creator.putGoal(dir, { chapter: "The road north", title: "Find the key", required: true, opens: "From the start.", tell: "Find the key to the crypt.", play: "Any key will do.", reward: "100 gp" });
+  Creator.putGoal(dir, { title: "Free the miller", required: false });
+  let goals = Creator.listGoals(dir);
+  assert.deepEqual(goals.map(g => [g.chapter, g.title, g.required]), [["The road north", "Find the key", true], ["Main story", "Free the miller", false]]);
+  assert.notEqual(goals[0].id, "find-the-key", "an id is used once in the whole file");
+  const pack = AreaEvents.load(dir, m => assert.fail(m)), hit = AreaEvents.find(pack, goals[0].id);
+  assert.equal(hit.area.title, "Goals: The road north"); assert.deepEqual([hit.event.type, hit.event.required, hit.event.once, hit.event.readAloud, hit.event.trigger], ["Goal", true, true, "Find the key to the crypt.", "From the start."]);
+  assert.equal(AreaEvents.setStatus({}, pack, goals[0].id, "resolved").status[goals[0].id], "resolved", "the Events panel marks it reached");
+  // changed: a field of the file the form does not have is kept, and a goal moves to another chapter with its id
+  const file = path.join(dir, "content", "area-events.json"), raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  raw.areas.flatMap(a => a.events).find(e => e.id === goals[0].id).record = "Who carries it."; fs.writeFileSync(file, JSON.stringify(raw));
+  goals = Creator.putGoal(dir, { id: goals[0].id, chapter: "Main story", title: "Find the old key", tell: "" });
+  assert.deepEqual(goals.map(g => [g.chapter, g.title, g.required, g.tell]), [["Main story", "Free the miller", false, ""], ["Main story", "Find the old key", true, ""]]);
+  const after = JSON.parse(fs.readFileSync(file, "utf8")); assert.deepEqual(after.areas.map(a => a.id), ["the-crypt", "goals-main-story"], "an empty chapter is gone");
+  assert.equal(after.areas[1].events[1].record, "Who carries it."); assert.equal(after.areas[1].events[1].id, hit.event.id);
+  assert.deepEqual([Creator.validatePack(dir).summary.events, Creator.validatePack(dir).summary.goals], [3, 2]);
+  const before = fs.readFileSync(file, "utf8");
+  throws(() => Creator.putGoal(dir, { title: "" })); throws(() => Creator.putGoal(dir, { title: "x".repeat(91) })); throws(() => Creator.putGoal(dir, { title: "x", chapter: "y".repeat(61) }));
+  throws(() => Creator.putGoal(dir, { title: "x", required: "yes" })); throws(() => Creator.putGoal(dir, { title: "x", tell: "y".repeat(2001) }), "BAD_EVENT");
+  throws(() => Creator.putGoal(dir, { id: "find-the-key", title: "An event is not a goal" }), "NOT_FOUND"); throws(() => Creator.putGoal(dir, { id: "__proto__", title: "x" }), "NOT_FOUND");
+  assert.equal(fs.readFileSync(file, "utf8"), before, "a refused goal changes nothing");
+  Creator.removeEvent(dir, { area: goals[0].area, id: goals[0].id }); assert.equal(Creator.listGoals(dir).length, 1);
+});
+
+// ---------- rules ----------
+test("house rules: a text rule is a handout of its own group, the DM's until shown, and never swaps places with a handout", t => {
+  const dir = draft(t);
+  Creator.putHandout(dir, { name: "Flanking", text: "# Not a heading of ours\nFlanking gives +2.", houseRule: true });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "campaign.json"), "utf8")).extraNotes, [{ path: "Handout Notes/Flanking.md", group: "House rules", audience: "players", reveal: "dm" }]);
+  assert.deepEqual(Creator.listHandouts(dir), [{ name: "Flanking", path: "Handout Notes/Flanking.md", text: "# Not a heading of ours\nFlanking gives +2.", houseRule: true }]);
+  throws(() => Creator.putHandout(dir, { name: "flanking", text: "A letter." }), "NAME_TAKEN");
+  Creator.putHandout(dir, { name: "flanking", text: "Changed.", houseRule: true }); assert.deepEqual(Creator.listHandouts(dir).map(h => [h.name, h.text]), [["Flanking", "Changed."]]);
+  Creator.putHandout(dir, { name: "Letter", text: "Hello." }); throws(() => Creator.putHandout(dir, { name: "Letter", text: "x", houseRule: true }), "NAME_TAKEN");
+  const s = Creator.validatePack(dir).summary; assert.deepEqual([s.handouts, s.houseRules], [1, 1]);
+});
+
+test("rules options: written in the rules catalog's format, checked as the tabletop checks it, DM-only kept from players", t => {
+  const dir = draft(t), RulesCatalog = require("../engine/rules-catalog.js"), { ruleFromForm } = require("../client/creator.js");
+  const form = k => Creator.RULE_FORM.find(x => x.kind === k), file = path.join(dir, "content", "rules-catalog.json");
+  assert.deepEqual(Creator.listRules(dir), { entries: [], problem: "" });
+  Creator.putRule(dir, ruleFromForm({ name: "Bone Club", text: "A femur.", "r:category": "simple", "r:weaponKind": "melee", "r:damage": "1d6 + 1", "r:damageType": "bludgeoning", "r:attackBonus": " 1 " }, form("weapon")));
+  Creator.putRule(dir, ruleFromForm({ name: "Crown of Mist", text: "Secret.", dmOnly: "on", "r:rarity": "rare", "r:attunement": "on", "r:acBonus": "1" }, form("magic-item")));
+  const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.deepEqual(raw.entries, [{ kind: "weapon", id: "bone-club", name: "Bone Club", text: "A femur.", category: "simple", weaponKind: "melee", damage: "1d6+1", damageType: "bludgeoning", attackBonus: 1 },
+    { kind: "magic-item", id: "crown-of-mist", name: "Crown of Mist", text: "Secret.", dmOnly: true, rarity: ["rare"], attunement: true, acBonus: 1 }]);
+  const cat = RulesCatalog.createRulesCatalog({ srd: {}, campaign: raw });
+  assert.equal(cat.list("magic-item", { role: "player" }).length, 0); assert.equal(cat.list("magic-item", { role: "dm" }).length, 1); assert.equal(cat.list("weapon")[0].id, "campaign:weapon:bone-club");
+  // every kind of the form is one the catalog takes, with every field filled
+  const value = f => f.type === "number" ? "1" : f.type === "flag" ? "on" : f.options ? f.options[0] : f.key === "damage" ? "1d8" : "word";
+  for (const r of Creator.RULE_FORM) { Creator.putRule(dir, ruleFromForm({ name: "Full " + r.kind, text: "x", ...Object.fromEntries(r.fields.map(f => ["r:" + f.key, value(f)])) }, r)); for (const f of r.fields) assert.ok(Creator.listRules(dir).entries.find(e => e.name === "Full " + r.kind)[f.key] !== undefined, r.kind + " " + f.key); }
+  // changed: shown to players, a field cleared, and one the form does not have kept
+  const now = JSON.parse(fs.readFileSync(file, "utf8")); now.entries[1].charges = { max: 3 }; fs.writeFileSync(file, JSON.stringify(now));
+  Creator.putRule(dir, ruleFromForm({ name: "Crown of Fog", text: "Open.", "r:rarity": "rare" }, form("magic-item"), "magic-item:crown-of-mist"));
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).entries[1], { kind: "magic-item", id: "crown-of-mist", name: "Crown of Fog", text: "Open.", rarity: ["rare"], charges: { max: 3 } });
+  const before = fs.readFileSync(file, "utf8"), ok = { kind: "weapon", name: "Axe" };
+  throws(() => Creator.putRule(dir, { ...ok, kind: "class" })); throws(() => Creator.putRule(dir, { ...ok, name: " " })); throws(() => Creator.putRule(dir, { ...ok, name: "bone club" }), "NAME_TAKEN");
+  throws(() => Creator.putRule(dir, { ...ok, damage: "lots" }), "BAD_RULE"); throws(() => Creator.putRule(dir, { ...ok, attackBonus: "99" }), "BAD_RULE"); throws(() => Creator.putRule(dir, { ...ok, attackBonus: "1.5" })); throws(() => Creator.putRule(dir, { ...ok, category: "silly" }));
+  throws(() => Creator.putRule(dir, { ...ok, dmOnly: "yes" })); throws(() => Creator.putRule(dir, { ...ok, key: "weapon:nothing" }), "NOT_FOUND"); throws(() => Creator.putRule(dir, { name: "x", kind: "item", key: "weapon:bone-club" }));
+  assert.equal(fs.readFileSync(file, "utf8"), before, "a refused option changes nothing");
+  assert.equal(Creator.validatePack(dir).summary.rules, 9);
+  // a file made by hand that the tabletop would reject: the check says so, and the form does not write over it
+  fs.writeFileSync(file, JSON.stringify({ version: 1, entries: [{ kind: "weapon", id: "x", name: "X", damage: "lots" }] }));
+  assert.ok(Creator.validatePack(dir).errors.some(e => /rules-catalog\.json cannot be used/.test(e))); assert.match(Creator.listRules(dir).problem, /rules-catalog\.json/);
+  throws(() => Creator.putRule(dir, ok), "BAD_RULES"); throws(() => Creator.removeRule(dir, { key: "weapon:x" }), "BAD_RULES");
+  fs.writeFileSync(file, before); for (const e of Creator.listRules(dir).entries) Creator.removeRule(dir, { key: e.key }); assert.ok(!fs.existsSync(file), "the last one gone, the file goes");
+  throws(() => Creator.removeRule(dir, { key: "weapon:bone-club" }), "NOT_FOUND");
+});
+
 // ---------- validation ----------
 test("validatePack names what is wrong: a broken manifest, a bad profile, a link, a program, a token on a missing map", t => {
   const dir = draft(t);
@@ -177,7 +272,16 @@ test("validatePack names what is wrong: a broken manifest, a bad profile, a link
 
 // ---------- feature switches are enforced on the server ----------
 test("feature switches: an action that belongs to a switched-off feature is closed; no switches, nothing closed", () => {
-  const off = { features: { essence: false, tricksOrTreats: true, campaignClock: false, finalProgression: false } };
+  const off = { features: { essence: false, tricksOrTreats: true, campaignClock: false, finalProgression: false, devilsDie: false, splitParty: false } };
+  for (const type of ["expedition", "embark"]) assert.equal(CampaignManifest.switchedOff(off, { type }).feature, "devilsDie");
+  for (const type of ["team", "teamsImport", "lairGroupOpen"]) assert.equal(CampaignManifest.switchedOff(off, { type }).feature, "splitParty");
+  assert.equal(CampaignManifest.switchedOff({ features: { splitParty: true } }, { type: "lairGroupOpen" }), null, "a group is sent in by hand where the Devil's Die is off and groups are on");
+  assert.equal(CampaignManifest.switchedOff(off, { type: "campaign", essences: ["x"] }).feature, "essence");
+  assert.equal(CampaignManifest.switchedOff(off, { type: "campaign", clues: [true] }).feature, "essence");
+  assert.equal(CampaignManifest.switchedOff({ features: { campaignClock: true } }, { type: "campaign", round: 2, clues: [] }).feature, "essence", "each part of the tracker's action needs its own switch");
+  assert.equal(CampaignManifest.switchedOff(off, { type: "campaign", trust: 1 }).feature, "finalProgression");
+  assert.equal(CampaignManifest.switchedOff(off, { type: "playerDoor" }).feature, "interactiveDoors");
+  for (const a of [{ type: "campaign", lock: false }, { type: "encounter" }, { type: "room" }]) assert.equal(CampaignManifest.switchedOff(off, a), null, JSON.stringify(a));
   assert.equal(CampaignManifest.switchedOff(off, { type: "essenceAdd" }).feature, "essence");
   assert.equal(CampaignManifest.switchedOff(off, { type: "essenceChange" }).feature, "essence");
   assert.equal(CampaignManifest.switchedOff(off, { type: "candyUse" }), null, "a switch that is on closes nothing");
@@ -306,6 +410,15 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.equal((await c("/api/creator/event", { area: "The Bog", title: "Mist rises", readAloud: "A white mist." })).status, 200);
   o = await json(await c("/api/creator", undefined, "GET"));
   assert.deepEqual([o.creatures.length, o.pictures.length, o.handouts.length, o.events.length], [1, 1, 1, 1]);
+  // a goal, a house rule and two rules options
+  assert.equal((await c("/api/creator/goal", { chapter: "Part one", title: "Drain the bog", required: true, tell: "The miller begs you to drain the bog." })).status, 200);
+  assert.equal((await c("/api/creator/handout", { name: "Slow mud", text: "Mud is difficult terrain.", houseRule: true })).status, 200);
+  assert.equal((await c("/api/creator/rule", { kind: "weapon", name: "Bog Spear", damage: "1d8", dmOnly: false })).status, 200);
+  assert.equal((await c("/api/creator/rule", { kind: "magic-item", name: "Wraith Lantern", dmOnly: true })).status, 200);
+  assert.equal((await c("/api/creator/rule", { kind: "weapon", name: "Broken", damage: "many" })).status, 400);
+  o = await json(await c("/api/creator", undefined, "GET"));
+  assert.deepEqual([o.goals.length, o.rules.entries.length, o.handouts.filter(h => h.houseRule).length, o.ruleForm.length > 0], [1, 2, 1, true]);
+  assert.ok((await json(await f.get("/api/rules-catalog?kind=weapon", {}))).options.some(x => x.name === "Bog Spear"), "offered at once, without a restart");
   assert.equal(o.maps.find(x => x.name === "Bog").uploaded, true);
   const v = await json(await c("/api/creator/validate", undefined, "GET"));
   assert.equal(v.ok, true, JSON.stringify(v));
@@ -337,6 +450,21 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   const rolled = (await json(await f.get("/api/v1/game/state?view=dm", { "x-connection": dm2.id }))).monsterCombatRolls.at(-1);
   assert.equal(rolled.monster, "Bog Wraith"); assert.equal(rolled.attack.total - rolled.attack.nat, 5, "the profile's attack bonus");
 
+  // the goal: in the DM's Events panel, kept from a player until the DM sends its words; the options and the house rule in the game
+  const pat = await f.screen("player", "Pat", "&code=" + game.game.joinCode), catOf = async s => JSON.stringify(await json(await f.get("/api/catalog", { "x-connection": s.id })));
+  const goal = (await json(await f.get("/api/catalog", { "x-connection": dm2.id }))).areaEvents.areas.find(a => a.title === "Goals: Part one").events[0];
+  const playerSees = async () => JSON.stringify(pat.messages) + await catOf(pat);
+  for (const secret of ["Drain the bog", "The miller begs", "Mist rises", "Slow mud", "Bog Wraith"]) assert.ok(!(await playerSees()).includes(secret), "a player is not sent: " + secret);
+  assert.equal((await f.get("/content/content/area-events.json", { "x-connection": pat.id })).status, 404);
+  const pact = await f.post("/api/action", { type: "areaEventReadAloud", event: goal.id }, { "content-type": "application/json", "x-connection": pat.id }); assert.equal(pact.status, 403);
+  assert.ok((await act2({ type: "areaEventReadAloud", event: goal.id })).status < 300);
+  await until("the goal's words reach the player", () => JSON.stringify(pat.messages).includes("The miller begs"));
+  assert.ok((await act2({ type: "areaEvent", event: goal.id, status: "resolved" })).status < 300);
+  const houseUrl = "/content/Handout%20Notes/Slow%20mud.md";
+  assert.equal((await f.get(houseUrl, { "x-connection": pat.id })).status, 404, "the house rule is the DM's until it is shown");
+  const lists = async role => (await json(await f.get("/api/rules-catalog?kind=magic-item" + role, {}))).options.some(x => x.name === "Wraith Lantern");
+  assert.equal(await lists(""), false); assert.equal(await lists("&role=dm"), true);
+
   // export from the library and import into the same library under a new id
   const z = await f.get("/api/library/export?ref=custom/bog-tales");
   assert.equal(z.status, 200); assert.equal(z.headers.get("content-type"), "application/zip");
@@ -348,6 +476,9 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   const imp = await fetch(f.base + "/api/library/import", { method: "POST", body: bytes, headers: { "content-type": "application/zip" } });
   assert.equal(imp.status, 201, await imp.clone().text());
   assert.equal((await imp.json()).campaign.ref, "custom/bog-tales-2");
+  const back = Creator.validatePack(path.join(f.data, "campaigns", "custom", "bog-tales-2"));
+  assert.deepEqual([back.ok, back.summary.goals, back.summary.houseRules, back.summary.rules], [true, 1, 1, 2], "goals and rules come back with the import");
+  for (const n of ["content/area-events.json", "content/rules-catalog.json", "Handout Notes/Slow mud.md"]) assert.ok(Package.readZip(bytes).some(e => e.name === "bog-tales/" + n), n);
   const bad = await fetch(f.base + "/api/library/import", { method: "POST", body: Buffer.from("junk junk junk junk junk junk"), headers: { "content-type": "application/zip" } });
   assert.equal(bad.status, 400);
   assert.equal((await json(await f.get("/api/library/campaigns"))).map(x => x.ref).sort().join(), "custom/bog-tales,custom/bog-tales-2,mounted/starter-campaign");
@@ -372,7 +503,7 @@ test("an export download cancelled halfway leaves no temporary file behind", asy
 
 test("creator routes belong to a Create session's DM only: nobody, a screen that is not the DM, and a played game are all refused", async t => {
   const f = await builder(t);
-  const routes = [["GET", "/api/creator"], ["POST", "/api/creator/settings", {}], ["POST", "/api/creator/creature", {}], ["POST", "/api/creator/picture?kind=monster&name=X", png], ["POST", "/api/creator/handout", {}], ["POST", "/api/creator/event", {}], ["GET", "/api/creator/validate"]];
+  const routes = [["GET", "/api/creator"], ["POST", "/api/creator/settings", {}], ["POST", "/api/creator/creature", {}], ["POST", "/api/creator/picture?kind=monster&name=X", png], ["POST", "/api/creator/handout", {}], ["POST", "/api/creator/event", {}], ["POST", "/api/creator/goal", {}], ["POST", "/api/creator/rule", {}], ["POST", "/api/creator/rule/remove", {}], ["GET", "/api/creator/validate"]];
   const call = (m, p, body, headers = {}) => m === "GET" ? f.get(p, headers) : Buffer.isBuffer(body) ? f.post(p, body, { "content-type": "image/png", ...headers }) : jpost(f, p, body, headers);
   // a played game (the root game): the DM's own screen is told the session is not a Create session; nobody and a player are refused first
   const player = await f.screen("player", "Pat"), dmRoot = await f.screen("dm", "Root DM");
@@ -431,7 +562,7 @@ test("a feature that campaign.json switches off is closed on the server, and a c
   await f.s.stop(); await f.s.start(); // campaign.json is read when the game is loaded
   const dm = await f.screen("dm", "DM");
   const act = a => f.post("/api/action", a, { "content-type": "application/json", "x-connection": dm.id });
-  for (const a of [{ type: "essenceAdd", essence: "Essence of Fear" }, { type: "candyUse", heroId: "x", id: "y" }, { type: "fifthToll" }, { type: "campaign", round: 3 }]) {
+  for (const a of [{ type: "essenceAdd", essence: "Essence of Fear" }, { type: "candyUse", heroId: "x", id: "y" }, { type: "fifthToll" }, { type: "campaign", round: 3 }, { type: "campaign", clues: [true] }, { type: "campaign", trust: 2 }, { type: "playerDoor" }, { type: "expedition" }, { type: "embark", n: 1 }, { type: "lairGroupOpen", map: "/x", monster: "M", members: ["h"], manual: true }, { type: "team", id: "h", group: 2 }, { type: "teamsImport", teams: {} }]) {
     const r = await act(a);
     assert.equal(r.status, 409, a.type); assert.equal((await r.json()).error.code, "FEATURE_OFF");
   }
@@ -439,8 +570,17 @@ test("a feature that campaign.json switches off is closed on the server, and a c
   const g = await apiFixture(t, {});
   fs.rmSync(path.join(g.content, "campaign.json"), { force: true });
   const dm2 = await g.screen("dm", "DM");
-  const r = await g.post("/api/action", { type: "campaign", round: 3 }, { "content-type": "application/json", "x-connection": dm2.id });
-  assert.notEqual((await r.clone().text()).includes("FEATURE_OFF"), true, "no campaign.json: nothing is closed");
+  for (const a of [{ type: "campaign", round: 3 }, { type: "expedition" }, { type: "embark", n: 1 }, { type: "lairGroupOpen", map: "/x", monster: "M", members: ["h"], manual: true }, { type: "team", id: "h", group: 2 }]) {
+    const r = await g.post("/api/action", a, { "content-type": "application/json", "x-connection": dm2.id });
+    assert.notEqual((await r.clone().text()).includes("FEATURE_OFF"), true, "no campaign.json: nothing is closed (" + a.type + ")");
+  }
+});
+
+test("Winter Wonderland's switches: no Devil's Die, and its groups still go into different rooms by hand", () => {
+  const m = CampaignManifest.loadManifest(path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"));
+  assert.equal(CampaignManifest.switchedOff(m, { type: "expedition" }).feature, "devilsDie");
+  for (const type of ["lairGroupOpen", "team", "encounter", "room", "playerDoor"]) assert.equal(CampaignManifest.switchedOff(m, { type }), null, type);
+  for (const k of ["essences", "clues", "trust"]) assert.ok(CampaignManifest.switchedOff(m, { type: "campaign", [k]: [] }), k);
 });
 
 test("a custom campaign runs on the unchanged engine: a game of it never reads a Halloween or Winter name from the engine", () => {
