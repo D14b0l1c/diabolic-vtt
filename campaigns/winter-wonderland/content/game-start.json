@@ -661,6 +661,123 @@
       "hp": 11,
       "hpMax": 11,
       "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": false,
+      "x": 0.48333,
+      "y": 0.18333,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
+      "name": "Fallen Star Sentinel",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.51667,
+      "y": 0.18333,
+      "hp": 17,
+      "hpMax": 17,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Air/Frostwind%20Specter%20-%20Token%20-%20512.webp",
+      "name": "Frostwind Specter",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.79167,
+      "y": 0.22917,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Air/Frostwind%20Specter%20-%20Token%20-%20512.webp",
+      "name": "Frostwind Specter",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.875,
+      "y": 0.22917,
+      "hp": 14,
+      "hpMax": 14,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Fire/Wrath%20Elemental%20-%20Token%20-%20512.webp",
+      "name": "Wrath Elemental",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.76389,
+      "y": 0.72917,
+      "hp": 19,
+      "hpMax": 19,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Fire/Wrath%20Elemental%20-%20Token%20-%20512.webp",
+      "name": "Wrath Elemental",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.79167,
+      "y": 0.85417,
+      "hp": 19,
+      "hpMax": 19,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Earth/Avarice%20Golem%20-%20Token%20-%20512.webp",
+      "name": "Avarice Golem",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.09722,
+      "y": 0.6875,
+      "hp": 21,
+      "hpMax": 21,
+      "ac": 14
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "url": "/content/Artwork/Tokens/Earth/Avarice%20Golem%20-%20Token%20-%20512.webp",
+      "name": "Avarice Golem",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.23611,
+      "y": 0.6875,
+      "hp": 21,
+      "hpMax": 21,
+      "ac": 14
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "url": "/content/Artwork/Tokens/Characters/Morvanna%20-%20Token%20-%20512.webp",
+      "name": "The Mother of Winter",
+      "kind": "villain",
+      "size": 1,
+      "hidden": false,
+      "x": 0.51923,
+      "y": 0.13462,
+      "hp": 73,
+      "hpMax": 73,
+      "ac": 14
     }
   ],
   "pins": [
@@ -2103,6 +2220,430 @@
       "shown": false,
       "title": "The Glacial Leystone",
       "note": "Kept for the DM. Restore the Waters of Compassion (optional). The control assembly lies beneath the Barn and has no map: run it by narration from here. This console only marks the scene; it is not a way down and not a leystone control.\n\nDiagnose: 10 minutes, no check. After Crysalith is resolved: a 10-minute attempt, Arcana, Investigation or Medicine 12 (Room-specific checks), then the guaranteed 10-minute correction; or the 20-minute route with no check (Leyline Restoration).\n\nA Stabilized Glacial Leystone: its designated freezing and corrupted-water hazards end, golden markers show, the party gains the Blessing of Love and the Water contribution to Stage III. It is separate from her controls and from the reindeer rescue; no relic charge, healing spell or heat is spent; the binding is not released."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.15278,
+      "y": 0.22917,
+      "shown": true,
+      "title": "Beneath the Sacred Star",
+      "note": "The passage descends beneath Winter Wonderland's foundations. Festive ornament gives way to ancient stone and silver inscriptions. The deeper you go, the older the stonework becomes, until the familiar magic of Christmas is replaced by something far older."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.04167,
+      "y": 0.1875,
+      "shown": true,
+      "title": "Return to the Sanctum",
+      "note": "The stair climbs back to the Sanctum of the First Star. The way stays open: tell the DM when you want to go back up."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.95833,
+      "y": 0.60417,
+      "shown": true,
+      "title": "The arch at the end of the passage",
+      "note": "The passage ends at an open arch between two ancient posts. No door stands in it. Cold air moves from beyond, and the stone past the arch is older still. Tell the DM when you step through."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.06944,
+      "y": 0.22917,
+      "shown": false,
+      "title": "The way down: before the party is here",
+      "note": "Kept for the DM. This passage does not exist for the party until Resonance Beneath the Star is complete at the Sanctum (Sanctum of the First Star area events): the five relics' resonance reveals it. Keep the party on the Sanctum map until then; afterwards the way is open for good and needs no check, charge or ritual.\n\nMove the party here with the map list; heroes arrive at the foot of the stair (columns 5-6, rows 5-6). The tabletop's stairs and arches do not lead to other maps: every change of map is made with the map list.\n\nNo door object stands at the west stair or the east arch. Nothing in the campaign closes either end."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.31944,
+      "y": 0.1875,
+      "shown": false,
+      "title": "Beneath the Sacred Star: for the DM",
+      "note": "Kept for the DM. Required, once (Crown of Eternal Frost area events). It plays the first time the party comes down: show the read-aloud pinned at the foot of the stair, then let the heroes walk the passage. No navigation check, no charge and no ritual. Introduce the palace's underground approach as they near the east arch.\n\nThe party is still inside the binding: no leystone, planar travel or Rite of Five Realms here. Eldrivar and Solstice stay at the Sanctum.\n\nNothing waits in the passage, now or later: no creature, hidden token, trap, ambush, secret door or encounter roll, and Corrupted Elves never enter. The silver rings on the two landings and the inscriptions along the walls are decoration and story only: there is nothing to solve and no check anywhere in the passage.\n\nRecord that the Crown is entered. The event does not repeat on later crossings."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.34722,
+      "y": 0.22917,
+      "shown": false,
+      "title": "Light, rest and retreat",
+      "note": "Kept for the DM. Light: the passage is dark. The four lanterns at the corners of the west corridor and the two on the first landing each give bright light for 15 feet and dim light for 15 more. East and south of the first landing there is no light but what the heroes carry. The rings and inscriptions shed none.\n\nGround: all of it is ordinary, the stair included. The frost is decoration: no difficult ground, slipping, cold damage or save.\n\nRest: the passage is a way through, not a resting place. Short and long rests are taken at the Sanctum, under the normal recovery rules; going back resets nothing in the Crown.\n\nRetreat: both ends are always open in both directions. West: the Sanctum of the First Star. East: the entrance courtyard of the Crown of Eternal Frost. A party arriving from the Crown is placed by the east arch (columns 34-35, rows 15-16)."
+    },
+    {
+      "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
+      "x": 0.93056,
+      "y": 0.64583,
+      "shown": false,
+      "title": "The return with the ashes",
+      "note": "Kept for the DM. The party comes back this way after the Mother of Winter is resolved, carrying the ashes and all five relics (Crown of Eternal Frost area events, The Ashes of the First Winter). Place them by this arch (columns 34-35, rows 15-16) and let them walk west to the stair.\n\nNothing changes in the passage on the return, with or without the ashes: no creature, no check, no event. Chapter V ends when the party reaches the Sanctum, not at her defeat. Then continue with Ashes of the First Winter at the Sanctum."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.48333,
+      "y": 0.78333,
+      "shown": true,
+      "title": "The Gates of the First Winter",
+      "note": "Monumental pillars ring a courtyard of frozen stone. Old silver inscriptions run under black ice toward enormous ceremonial doors. A spectral protector stands motionless by the entrance, guarding a palace long lost from the histories of the world above."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.51667,
+      "y": 0.91667,
+      "shown": true,
+      "title": "Return to the Underground Passage",
+      "note": "The stair goes back down to the passage beneath the village, and from there to the Sanctum. The way stays open: tell the DM when you want to go back."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.51667,
+      "y": 0.11667,
+      "shown": true,
+      "title": "The ceremonial doors",
+      "note": "Enormous doors of frozen stone and old silver, far older than anything in the village above. They are shut. A standing stone carved with silver letters waits to either side of the step."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.38333,
+      "y": 0.21667,
+      "shown": false,
+      "title": "The west ward stone",
+      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.61667,
+      "y": 0.21667,
+      "shown": false,
+      "title": "The east ward stone",
+      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.41667,
+      "y": 0.18333,
+      "shown": false,
+      "title": "Releasing the entrance ward",
+      "note": "Kept for the DM. Required, once (Crown of Eternal Frost area events, The Gates of the First Winter). The palace gates (columns 13-18) start closed and locked; the lock stands for the entrance ward. No key, lockpicking or force opens them.\n\nThe two ward stones, (12,6) and (19,6), are two access points to the one ward: either gives the full instructions and the release, from a square beside it. One hero is enough; no second check and no second hero. When a hero examines a stone, show the players its pinned note.\n\nThe instructions are free to read. Then:\n- 5 minutes and Intelligence (Arcana or Investigation) DC 12, under Room-specific checks;\n- on a failure, 5 more minutes following the revealed sequence releases it with no check;\n- or a deliberate 10 minutes, with no check at all.\nNo resources, no damage and no lockout for mistakes. No relic or lethal win is needed.\n\nWhen it is released: unlock and open the gates on the map. They stay open and unlocked for good and the ward never resets. The keepers stand down and fade: remove their tokens. Record that the Crown's entrance ward is released."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.48333,
+      "y": 0.21667,
+      "shown": false,
+      "title": "The spectral ward keepers",
+      "note": "Kept for the DM. Fallen Star Sentinels with a primordial look, shown as spectral ward keepers; stats unchanged. One for two, three or four heroes, at (15,6), in plain view from the start. Two for five heroes: the second is prepared hidden at (16,6); show it when the heroes first see the courtyard, or delete it for a smaller party.\n\nBoth tokens carry the level 1 card: 17 hit points, armor class 13. Apply Spirit Creature Scaling when initiative begins.\n\nSeeing a keeper starts nothing. They are neutral and protective: they watch the approach and let the heroes read, touch and work the ward. Talking to them needs no check.\n\nThey turn hostile only if the heroes try to force or get past the sealed gates, or attack a keeper.\n\nReleasing the ward makes them stand down and fade, and ends a fight already under way: the survivors fade too. Resolving the courtyard without a fight satisfies the encounter.\n\nThey never follow the heroes out of the courtyard, there are no reinforcements and no replacements, and a keeper defeated or dismissed never comes back. The fight is optional and always has a real way to avoid it or to retreat."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.55,
+      "y": 0.88333,
+      "shown": false,
+      "title": "Retreat, rest and the way back",
+      "note": "Kept for the DM. The south stair (columns 14-17, rows 26-30) leads back to the Underground Passage and is always open, in a fight too. The tabletop's stairs and gates do not lead to other maps: move the party with the map list. Heroes coming up from the passage arrive on columns 15-16, rows 24-25.\n\nIf the heroes retreat from hostile keepers, the keepers stay as they were left: hit points, positions and hostility are kept, and a rest elsewhere resets nothing here.\n\nRests: short and long rests are taken at the Sanctum, not in the courtyard.\n\nLight: dim, with no fixed lights. Ground: all ordinary, the stair included; no hazard. The twelve pillars block movement and sight (total cover). The two ward stones block movement, not sight (half cover). The step before the gates and the inscriptions block nothing."
+    },
+    {
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.55,
+      "y": 0.11667,
+      "shown": false,
+      "title": "Once the gates are open",
+      "note": "Kept for the DM. With the entrance ward released the gates stand open for good. Past them the party moves to the palace interior with the map list; heroes coming back out of the palace are placed on columns 15-16, row 5.\n\nNothing here repeats: the event plays once, and no new keeper appears on later visits.\n\nThe return: after the Mother of Winter is resolved the party crosses the courtyard again with the ashes, on its way to the passage and the Sanctum. Nothing changes here: the gates stay open, no creature returns and no check is asked."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.89583,
+      "shown": true,
+      "title": "The palace before Christmas",
+      "note": "Beyond the gates the palace opens into a hall of monumental frozen stone, black ice and old silver. Nothing here is festive: no garland, no bell, no light but the pale sheen of the ice. A great carving is set in the floor, ringed by five symbols, and silent passages lead away on every side."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.97917,
+      "shown": true,
+      "title": "Return to the entrance courtyard",
+      "note": "The corridor leads back out through the palace gates to the courtyard, the passage and the Sanctum. The way stays open: tell the DM when you want to go back."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.89583,
+      "shown": true,
+      "title": "The five wards of the palace",
+      "note": "Five ancient wards bar the way deeper into the palace, one in each chamber off this hall. The DM marks each one here as it is laid to rest.\n\nSpirit: not yet\nAir: not yet\nFire: not yet\nEarth: not yet\nWater: not yet"
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.5625,
+      "shown": false,
+      "title": "Architecture Before Christmas",
+      "note": "Five ancient elemental symbols surround a carved image of the palace. Below them silver lines converge and run deep into the earth. The stonework is older than every festive symbol you have seen in the village."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.1875,
+      "shown": false,
+      "title": "The Chamber of Ancient Spirit",
+      "note": "Silent spectral figures surround an ancient celestial inscription. Silver light runs through the carved names of forgotten scholars, then gathers around a sealed archway."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.10417,
+      "shown": false,
+      "title": "The star compass ring",
+      "note": "The carved names around the great ring have come loose from the star pattern they belong to. The inscription shows what is asked: join each name to its place in the pattern again. It is patient work, a few minutes of it, for someone who knows old lore, the heavens or history. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.73611,
+      "y": 0.14583,
+      "shown": false,
+      "title": "The Chamber of Primordial Air",
+      "note": "Ancient vents carry pale currents between monumental pillars. Turning silver mechanisms struggle to keep the flow steady, and flakes of frost drift through the hanging inscriptions."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.84722,
+      "y": 0.22917,
+      "shown": false,
+      "title": "The two-wheel console",
+      "note": "Two silver wheels on a low console govern the four vents in the floor. The currents are out of step. The markings show what is asked: turn the wheels until the four flows run evenly. It takes a few minutes, and a sharp eye or a sound grasp of the mechanism. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.73611,
+      "y": 0.77083,
+      "shown": false,
+      "title": "The Chamber of the Primordial Flame",
+      "note": "An ancient furnace burns under layers of frozen stone. Its flame is older than the village hearths and once kept the palace's scholars and creatures alive. Corrupted currents now gather around its pressure works."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.84722,
+      "y": 0.85417,
+      "shown": false,
+      "title": "The valve wheels",
+      "note": "Three valve wheels below the furnace govern its intake and pressure. The markings show what is asked: bring the pressure down and steady the intake without putting out the old flame. It takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.26389,
+      "y": 0.77083,
+      "shown": false,
+      "title": "The Chamber of Ancient Foundations",
+      "note": "Enormous stone supports surround an ancient storage mechanism. Crystal inscriptions carry elemental power through the foundations, but several retaining locks are out of line."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.15278,
+      "y": 0.89583,
+      "shown": false,
+      "title": "The storage mechanism",
+      "note": "The retaining locks of the great mechanism sit out of line, and the crystal channels around it are broken. The markings show what is asked: free the locks and join the channels again, by strength or by working out the order. It takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.26389,
+      "y": 0.14583,
+      "shown": false,
+      "title": "The Chamber of Preserved Waters",
+      "note": "Ancient basins hold crystal water under clear layers of ice. Silver channels link them to inscriptions about preservation, recovery and life carried through the longest winters."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.15278,
+      "y": 0.1875,
+      "shown": false,
+      "title": "The four basins",
+      "note": "The silver channels between the four basins are closed and the water stands still under the ice. The inscriptions show what is asked: open the circulation again and set its protective pattern in line. Any basin will do. It takes a few minutes. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.23611,
+      "y": 0.47917,
+      "shown": false,
+      "title": "The sealed vault door",
+      "note": "A heavy door of black ice and silver stands shut at the end of the west passage, in plain sight. Its ward is written on the frame: a longer and harder working than the others, ten minutes for someone who knows old lore, the heavens or careful method. Nothing says you must open it. Tell the DM who tries."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.18056,
+      "y": 0.47917,
+      "shown": false,
+      "title": "The Forbidden Research Vault",
+      "note": "Ancient research tables stand beneath hanging crystal structures. Diagrams show elemental forces crossing into unfamiliar realms, and sealed writings describe experiments abandoned long before Winter Wonderland was founded."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.48611,
+      "y": 0.6875,
+      "shown": false,
+      "title": "The five approach wards",
+      "note": "Kept for the DM. Required (Crown of Eternal Frost area events, the five elemental chambers). The archways are open and the chambers are done in any order. A chamber's ward is worked when the heroes choose to investigate it, at its mechanism, from a square beside it. Each chamber has one ward and one completion, however many controls are drawn.\n\nEach ward: 5 minutes and a DC 12 check; a failure makes it Prepared and 5 more minutes resolve it with no check; or 10 minutes with no check. No resources, damage or lockout; a resolved ward stays resolved.\n\nSpirit, the star compass ring (columns 17-20, rows 2-4): Intelligence (Arcana, Religion or History).\nAir, the two-wheel console (columns 30-32, row 5): Intelligence (Arcana or Investigation) or Wisdom (Perception).\nFire, the three valve wheels (columns 30-32, row 21), one mechanism: Intelligence (Arcana or Investigation) or Wisdom (Survival).\nEarth, the storage mechanism (columns 5-8, rows 18-21): Strength (Athletics) or Intelligence (Investigation or Arcana).\nWater, any of the four basins: Wisdom (Medicine or Survival) or Intelligence (Arcana).\n\nShow the players a chamber's read-aloud when they enter or look in, and its mechanism's note when they examine it. Mark each resolved ward on the players' note The five wards of the palace.\n\nMatching manuscripts and class abilities may help a check; a relic helps only where its existing power applies. These are not the Mother of Winter's objectives and disable none of her wards.\n\nWhen all five are resolved: unlock and open the east door (rows 12-13). The vault does not count."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.54167,
+      "y": 0.6875,
+      "shown": false,
+      "title": "Palace creatures",
+      "note": "Kept for the DM. Three optional fights, one per chamber, never merged. All six tokens start hidden. One creature for two, three or four heroes; two for five: delete the second token for a smaller party.\n\nAir: Frostwind Specter, (29,6); second (32,6). 14 hit points, armor class 12. The four round posts at (28,3), (33,3), (28,7) and (33,7) are the fixed anchors for Anchor the Draft.\nFire: Wrath Elemental, (28,18); second (29,21). 19 hit points, armor class 12. The three valve wheels are the one pressure control for Vent the Hearth: one use, not three.\nEarth: Avarice Golem, (4,17); second (9,17). 21 hit points, armor class 14. All equipment protections and the exactly-once return apply.\n\nThe tokens carry the level 1 cards: apply each creature's scaling at initiative. Profiles and powers are unchanged.\n\nShow a chamber's creatures when the heroes first enter it. They turn hostile when attacked, or when the heroes begin working that chamber's ward. The heroes may retreat, avoid them or hold them off while the ward is worked. Creatures never leave their chamber.\n\nResolving the chamber's ward ends the fight: survivors go quiet; remove their tokens. Defeating them is never required. No reinforcements, replacements or second rewards.\n\nSpirit, Water, the galleries, the vault and the corridors hold no fight."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.45833,
+      "y": 0.6875,
+      "shown": false,
+      "title": "Palace ledger",
+      "note": "Kept for the DM. Track here, and change nothing back:\n\nSpirit ward: unresolved / Prepared / resolved\nAir ward: unresolved / Prepared / resolved\nFire ward: unresolved / Prepared / resolved\nEarth ward: unresolved / Prepared / resolved\nWater ward: unresolved / Prepared / resolved\nThrone door: locked until all five are resolved, then open for good\nVault ward (optional): unreleased / instructions exposed / released\nArchitecture Before Christmas: findings\nAir, Fire and Earth creatures: hidden / met / hostile, hit points and place / quiet or defeated\n\nSolved wards never reset. A creature left behind keeps its hit points, its place and what it has spent. A creature defeated or gone quiet never returns. Research stays learned."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.51389,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Architecture Before Christmas: for the DM",
+      "note": "Kept for the DM. Optional, once (Crown of Eternal Frost area events). It starts when a hero studies the palace relief (columns 17-20, rows 12-15), the five sigils or the inscriptions: show the players the read-aloud pinned on the relief. The sigils: Spirit north of the relief, Air north-east, Fire south-east, Earth south-west, Water north-west, each toward its chamber.\n\nThe basics are free. More takes the 30-minute research block and the six checks under Room-specific checks: History 10 and 12, Arcana 12, Investigation 12 and 15, Religion 18.\n\nIt disables none of her wards. The convergence is not a sixth leystone. Ordinary history never reveals who made the binding or what has become of Nicholas; real divination still answers truthfully.\n\nRecord that the Crown's architecture is discovered, and the findings."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.26389,
+      "y": 0.52083,
+      "shown": false,
+      "title": "The Forbidden Research Vault: for the DM",
+      "note": "Kept for the DM. Optional (Crown of Eternal Frost area events). The vault door (between columns 8 and 9, rows 12-13) starts closed and locked and is plainly visible, not secret. Its ward is worked at the door: 10 minutes and Intelligence (Arcana, Religion or Investigation) DC 15; on a failure 10 more minutes following the exposed instructions open it; or 20 minutes with no check. Released, unlock and open the door: it stays open for good. It never counts toward the throne door, and victory in the throne room does not open it.\n\nInside, on the four research tables, one research extract each of: The Grimoire of Eternal Frost (primordial winter enchantment), The Book of Shattered Bonds (breaking magical connections), The Ashen Covenant (connections that persist in remains), The Realm Beyond the Veil (realm boundaries and forbidden displacement) and The Anatomy of a Curse (persistent and distributed enchantments). An extract informs but does not count as acquiring the manuscript.\n\nNo Library discovery roll, no new forbidden spells, no corruption from reading, no extra creature. The records may explain how curses persist, how banishment links survive and how passage between realms works; they never name Nicholas as cursed, the ashes' hidden purpose or the corrupted weapon forms.\n\nRecord that the research vault is open, and what was learned."
+    },
+    {
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.90278,
+      "y": 0.52083,
+      "shown": false,
+      "title": "Retreat, rest and the throne door",
+      "note": "Kept for the DM. The south corridor leads back to the entrance courtyard and is always open. The east door (rows 12-13) leads to the Throne of the First Winter once all five chamber wards are resolved; it then stays open for good. The tabletop's doors do not lead to other maps: move the party with the map list. Heroes from the courtyard arrive on columns 18-19, rows 23-24; heroes coming back from the throne room are placed on columns 34-35, rows 12-13.\n\nRests: short and long rests are taken at the Sanctum. Neither the galleries nor the vault is a resting place. Going back to rest resets nothing: wards, research and encounters stay as they were.\n\nLight: dim. The furnace gives bright light for 20 feet and dim light for 20 more inside the Fire chamber only. Nothing else sheds light.\n\nGround: all ordinary. The furnace, vents, basins and crystals do no damage and ask for no save.\n\nBlocking: the furnace blocks movement and sight. The storage mechanism, the console, the four posts, the four basins and the vault's tables block movement, not sight, and give half cover. The valve wheels, grates, relief and sigils block nothing.\n\nAfter the Mother of Winter is resolved every opened area stays open to explore. An unopened vault still needs its own ward."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.48077,
+      "y": 0.90385,
+      "shown": true,
+      "title": "The Throne of the First Winter",
+      "note": "The passage opens into a chamber unlike anything in Winter Wonderland. Frozen columns rise to a ceiling lost under ancient frost; silver inscriptions run across the floor, linking massive crystal structures around the room. At the far end stands a throne of black ice, and a regal figure rises before it: silver-white hair moving in the still air, a crown of twisted branches and frozen crystal, violet light gathering in the staff beside her. She studies the five relics you have brought into her domain.\n\n\"So Nicholas's little servant has finally found someone willing to finish his work.\" Calmly: \"Tell me. Has he remembered to explain who made his miracles possible?\""
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.51923,
+      "y": 0.94231,
+      "shown": true,
+      "title": "The way back",
+      "note": "The entrance behind you has no door. It leads back into the palace, and nothing in this chamber closes it."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.44231,
+      "y": 0.21154,
+      "shown": false,
+      "title": "What winter was",
+      "note": "She raises her staff. The inscriptions under your feet light one after another; the crystal structures answer her; frost spreads over the stone as violet light gathers. \"You have carried the powers of Christmas into my oldest sanctuary.\" Her staff strikes the floor. \"Now learn what winter was before Nicholas gave it a name.\"\n\nAround the chamber four great structures answer her: a font of winter, a lattice of braces, an archive of runes and a seal. At the centre a crystal stands in a silver ring, and a panel of three studs is set before the dais. Her hold on this place runs through them, and what is linked can be broken."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.63462,
+      "y": 0.94231,
+      "shown": false,
+      "title": "The inscription on the tablet",
+      "note": "\"Let winter flow within its appointed bounds. Let the bastion protect without imprisoning. Let knowledge endure without binding its bearer. Let authority serve the balance. When these principles are restored, let the ancient convergence stand free of its master.\"\n\nThe diagrams beside the words make it plain. Four structures hold the chamber's wards: the font, the lattice, the archive and the seal. Each can be set right by someone standing at it, in any order, and none depends on another. When all four are restored, the crystal at the centre and the panel before the throne finish the work."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.55769,
+      "y": 0.17308,
+      "shown": false,
+      "title": "The Ashes of the First Winter",
+      "note": "The magic around her fades and her staff fractures into pale crystal fragments. Black snow rises from the floor. She looks at the relics you carry and, despite her defeat, smiles.\n\n\"You believe you have saved Christmas?\"\n\"Then go. Gather your precious relics. Bring your beloved Santa home.\"\n\"Let him show you what Christmas has become.\"\n\nHer laughter echoes through the chamber; the crown breaks apart; her robes dissolve into drifting black snow. As the last violet light goes out, the snow settles into a small heap of enchanted black ashes, and the throne falls silent."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.55769,
+      "y": 0.13462,
+      "shown": false,
+      "title": "The Mother of Winter: card and scaling",
+      "note": "Kept for the DM. Morvanna, Medium, the only combatant; no supporting creatures at any party size. Her token stands at (14,4), shown: seeing her starts nothing.\n\nLevel 1 hit points: 61 for two or three heroes, 73 for four, 85 for five. Armor class 14. The token carries 73: set it for the party before initiative. For a higher level lock her line at initiative from her stat block: hit points 50 + 11L, 60 + 13L or 70 + 15L for three, four or five heroes, armor class 14 plus one per five levels.\n\nSignature saves, DC 12 at levels 1 to 4 and by her stat block above that: Edict, Constitution; Bastion, Dexterity; Whiteout, Constitution; Rune, Charisma; Transposition, Charisma; Collapse, Constitution. They are hers, not room checks. At levels 1 and 2 only Edict is unlocked, and it does no damage before level 5.\n\nShe never leaves the chamber and never follows a retreat. She cannot restore a disabled ward. No extra enemies, ward resets or relic confiscation.\n\nHer stat block and powers stay in her notes."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.44231,
+      "y": 0.13462,
+      "shown": false,
+      "title": "Audience with the Mother of Winter",
+      "note": "Kept for the DM. Required, once, before any fight (Crown of Eternal Frost area events). It starts when the heroes enter: the read-aloud is pinned for the players at the entrance. No surprise attack opens the scene.\n\nLet the heroes question her, with the question-and-answer table of her stat block. Her answers: she is winter, older than his celebrations; they built the traditions together; she banished him because centuries of gratitude went to him alone; the relics' oldest inscriptions show more than one hand; Nicholas is beyond this realm's boundaries; the relics were made for extraordinary things; she will not help, since they ask the forgotten to restore the one who forgot them. No check is needed for the history.\n\nThe heroes may examine the mechanisms, read the tablet, prepare and try to negotiate. No ordinary Persuasion redeems her and the audience does not remove the need to resolve her. She never claims Nicholas is unharmed; her full plan stays hidden.\n\nThe fight begins when the heroes engage her or meet her initiative conditions: then show the players What winter was, and point out the four ward controls and the central convergence.\n\nRecord that the audience is complete, and what was revealed."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.44231,
+      "y": 0.40385,
+      "shown": false,
+      "title": "The four ward controls",
+      "note": "Kept for the DM. Objectives I to IV, in any order: an action within 5 feet and a DC 12 check, under Room-specific checks. A failure makes the ward Prepared and the next action on it disables it. Each costs her one tenth of her starting maximum hit points, rounded up, as direct loss; if that takes her to 0 the encounter ends at once.\n\nWinter Font, the round font, columns 5-6, rows 7-8: Intelligence (Arcana) or Wisdom (Survival). Cold immunity becomes resistance; no staff cold damage or Black Ice Shard; Edict ends.\nBastion Lattice, the block of braces, columns 21-22, rows 7-8: Intelligence (Investigation) or Strength (Athletics). Armor class down 1; Shattered Bastion and Whiteout Corridor cancelled and removed; no Glacial Passage.\nRune Archive, the star rune disc, columns 5-6, rows 19-20: Intelligence (Arcana or History). No psychic resistance; Rune of Silence ends; no Rune Mantle.\nThrone Seal, the sealed tablet, columns 21-22, rows 19-20: Intelligence (Religion) or Charisma (Persuasion). No charm immunity or Legendary Resistance; Forbidden Transposition cancelled.\n\nEach pedestal blocks movement, not sight, and is worked from any square beside it. Her start by the throne is 35 feet or more from the two northern controls and about 75 feet from the southern ones."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.55769,
+      "y": 0.48077,
+      "shown": false,
+      "title": "The convergence and the throne release",
+      "note": "Kept for the DM. Objective V, Sever the Primordial Convergence: two actions, no check, only after objectives I to IV are done.\n\nStabilize the Elemental Convergence: an action within 5 feet of the central control, the crystal block on columns 13-14, rows 13-14.\nSever the Hostile Authority: an action within 5 feet of the throne release, the three-stud panel on columns 13-14, row 7.\n\nEither order; one hero on separate turns, or two heroes; the first stays recorded. Both together resolve her whatever her hit points: Collapse is cancelled, hostile effects and legendary actions end. She is defeated, not redeemed.\n\nNonlethal: if she is knocked out by an eligible melee attack she is held as a defeated manifestation; one check-free action at the central control then ends it and produces the ashes. Tell the party first that this dissolves her body.\n\nThe silver ring around the crystal is flush with the floor and blocks nothing."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.32692,
+      "y": 0.40385,
+      "shown": false,
+      "title": "Shattered Bastion: footprints and levers",
+      "note": "Kept for the DM. Three footprints, each 20 by 5 feet, drawn as pale slabs. All are ordinary floor until she uses Shattered Bastion (unlocked at level 3, Bastion Lattice active): entering one starts nothing.\n\nNorth-west: columns 7-10, row 10. Lever at (11,9).\nNorth-east: columns 17-20, row 10. Lever at (16,9).\nSouth: columns 12-15, row 19. Lever at (16,20).\n\nWhen the barrier forms, draw a wall over the footprint in the map setup, or mark it and rule it: it blocks movement and sight, 10 feet high. Remove it when the power ends, when the Lattice is broken, or when a hero uses Release the Bastion: an action within 5 feet of that footprint's lever, no check, on a pending line or a standing barrier.\n\nSafeguards: a barrier never seals every path to a control and never the south entrance; a creature on the footprint is pushed to a safe square beside it. The south footprint is 20 feet wide in a chamber 125 feet wide and leaves both sides open.\n\nKeep these places from the players until an effect can be seen."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.17308,
+      "y": 0.51923,
+      "shown": false,
+      "title": "Whiteout Corridor: footprints and vents",
+      "note": "Kept for the DM. Three footprints, each 20 by 10 feet, drawn as engraved panels. All are ordinary floor until she uses Whiteout Corridor (unlocked at level 5, Bastion Lattice active): entering one starts nothing.\n\nWest: columns 3-6, rows 12-13. Winter Vent at (2,14).\nEast: columns 21-24, rows 12-13. Winter Vent at (25,14).\nSouth-west: columns 8-11, rows 22-23. Winter Vent at (7,24).\n\nWhile it is active the footprint is difficult terrain and heavily obscured, 10 feet high: add a terrain area over it in the map setup with both switched on, and delete the area when it ends. It is temporary obscurement, not Fog of War.\n\nOpen the Winter Vent: an action within 5 feet of that footprint's vent, no check, on a pending or active whiteout. Breaking the Lattice removes every whiteout.\n\nNo whiteout hides every ward control at once: none of the three footprints covers a control.\n\nKeep these places from the players until an effect can be seen."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.71154,
+      "y": 0.63462,
+      "shown": false,
+      "title": "Forbidden Transposition",
+      "note": "Kept for the DM. Unlocked at level 9, with the Throne Seal active. The transposition control is the star disc set in the floor at (19,16); it blocks nothing.\n\nThe three relocation areas, each 10 by 10 feet of open floor:\nWest: columns 2-3, rows 16-17.\nEast: columns 24-25, rows 16-17.\nSouth: columns 13-14, rows 22-23.\n\nShe relocates a target only to an unoccupied, legal square in one of these areas: never into an obstacle, another creature, an active barrier, a hazard, a sealed area or past the binding. The areas do nothing by themselves.\n\nAnchor the Passage, no check: an action by the target, by a hero within 5 feet of the target, or by a hero at the star disc. Or invalidate the destination by standing in it or otherwise making it illegal.\n\nBreaking the Throne Seal cancels and disables the power."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.44231,
+      "y": 0.55769,
+      "shown": false,
+      "title": "Phases and objectives",
+      "note": "Kept for the DM. Phases, from her starting maximum hit points, rounded down; direct loss counts; a new phase refreshes nothing:\nI, Mistress of the Crown, above 66 percent: Edict of the First Winter, Shattered Bastion.\nII, Forbidden Winter, 66 percent or lower: Whiteout Corridor, Rune of Silence, Forbidden Transposition.\nIII, The Last Queen of Winter, 33 percent or lower: Collapse of the First Winter.\nA power also needs her level and its ward still active. Each signature is one action, once per encounter.\n\nAt 73 hit points: phase II at 48, phase III at 24; each objective costs her 8. At 61: 40, 20 and 7. At 85: 56, 28 and 9.\n\nCounters, all check-free: Break the Frost Seal (Edict; the target's action or an ally's within 5 feet); Release the Bastion (at its lever); Open the Winter Vent (at its vent); Unweave the Rune (the target's action or an ally's within 5 feet); Anchor the Passage or invalidate the destination; leave the area or break her concentration for Collapse.\n\nTell the players what they can see: the controls from the start of the fight, a pending effect when it forms, a counter when its instructions are found."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.55769,
+      "y": 0.55769,
+      "shown": false,
+      "title": "The Ashes of the First Winter: recovery",
+      "note": "Kept for the DM. She is resolved by any of: combat, at 0 hit points; all five objectives, whatever her hit points; some objectives and then 0 hit points; or knocked out and then ended at the central control. Every one leaves the ashes, once, at her last legal position. This map decides nothing else: the campaign's three endings are all played later, at the Sanctum.\n\nWhen she is resolved: remove her token and every barrier and whiteout, show the players The Ashes of the First Winter, and mark the ashes where she stood.\n\nA hero beside that square collects the ashes with an ordinary object interaction. No check, save, spell, relic charge or ritual. They are one complete ritual component, held by a named hero or the party, and cannot be recovered twice. Her staff, crown and robes leave no items.\n\nIf the party keeps her unconscious instead, the fight is won but there are no ashes yet: they never appear from anywhere else.\n\nThe party may explore what is left, then goes back through the palace interior, the entrance courtyard and the Underground Passage to the Sanctum. Leaving needs her resolved, the ashes recovered and all five relics held. Then continue with Ashes of the First Winter at the Sanctum.\n\nRecord that she is resolved, the route, that the ashes are recovered and who holds them."
+    },
+    {
+      "map": "/content/Lairs/images/18%20Throne%20of%20the%20First%20Winter%20map.webp",
+      "x": 0.44231,
+      "y": 0.90385,
+      "shown": false,
+      "title": "Retreat, rest and coming back",
+      "note": "Kept for the DM. The south entrance (columns 12-15) has no door and is always open. Heroes may leave during the fight by ordinary movement; neither she nor her barriers may seal it, and she never follows. Move the party to the palace interior with the map list; heroes arrive here on columns 12-15, row 25 and then row 24.\n\nIf the heroes retreat, everything stays as it was left: her hit points and phase, disabled and Prepared wards, the first final action if it was done, and powers already used. A rest elsewhere resets nothing, and no ward is restored.\n\nRests: short and long rests are taken at the Sanctum only, after victory too. The heroes may collect the ashes and look around without it being a rest.\n\nLight: dim, with no fixed lights; the font, the crystal, the ring, the runes and the throne shed none. Ground: all ordinary, the dais included, which is entered from every side at no cost. No cold damage, slipping or save beyond her own powers.\n\nBlocking: the throne and the two broken bastions in the north corners block movement and sight. The four ward controls, the central control and the throne release block movement, not sight, and give half cover. The levers, vents, star disc, tablet and footprints block nothing."
     }
   ]
 }

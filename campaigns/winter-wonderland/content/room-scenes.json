@@ -659,6 +659,70 @@
           0.9375
         ]
       }
+    },
+    "15 Underground Passage": {
+      "player": "The passage descends beneath Winter Wonderland's foundations. Festive ornament gives way to ancient stone and silver inscriptions. The deeper you go, the older the stonework becomes, until the familiar magic of Christmas is replaced by something far older. Tell the DM how you go down.",
+      "dm": "The concealed way from the Sanctum of the First Star to the Crown of Eternal Frost, opened by the five relics' resonance. Do not move the party here before Resonance Beneath the Star is complete. Heroes arrive at the foot of the west stair (columns 5-6, rows 5-6) and play Beneath the Sacred Star once, from the Crown of Eternal Frost area events: the read-aloud is pinned for the players at the foot of the stair. The passage is one walkable floor 4 squares wide with two ringed landings: west stair, north-west landing, a leg south, a run east, the south-east landing and the east corridor to an open arch. No door stands at either end and nothing ever closes them. The room is dark; six lanterns on the west corridor and the first landing give bright light for 15 feet and dim light for 15 more, and the rest of the way needs the heroes' own light or darkvision. The silver rings and inscriptions are decoration and give no light. No creature, trap, secret door, hazard, difficult ground or check: the passage is crossed by walking, with no navigation check, charge or ritual. Corrupted Elves never enter. Eldrivar and Solstice stay at the Sanctum. It is a way through, not a place to rest: short and long rests are taken at the Sanctum. Both ends work in both directions for good: the west stair returns to the Sanctum and the east arch leads to the Crown's entrance courtyard, each by the map list. A party coming back from the Crown is placed by the east arch (columns 34-35, rows 15-16). Record that the Crown is entered.",
+      "arrival": {
+        "x": [
+          0.125,
+          0.15278,
+          0.18056,
+          0.20833
+        ],
+        "y": [
+          0.22917,
+          0.1875
+        ]
+      }
+    },
+    "16 Crown of Eternal Frost - Entrance": {
+      "player": "Monumental pillars ring a courtyard of frozen stone. Old silver inscriptions run under black ice toward enormous ceremonial doors. A spectral protector stands motionless by the entrance, guarding a palace long lost from the histories of the world above. Tell the DM what you do.",
+      "dm": "The entrance courtyard of the Crown of Eternal Frost. Heroes arrive from the Underground Passage at the head of the south stair (columns 15-16, rows 24-25); the stair is always open, in a fight too. Play The Gates of the First Winter once, from the Crown of Eternal Frost area events: the read-aloud is pinned for the players at the head of the stair. The palace gates (north wall, columns 13-18) start closed and locked: the lock is the entrance ward. It is released at either ward stone, (12,6) or (19,6), from a square beside it: the instructions are free to read, then 5 minutes and the one check under Room-specific checks; a failure and 5 more minutes releases it anyway, or 10 minutes with no check. When it is released, unlock and open the gates: they stay open for good. One spectral ward keeper, a Fallen Star Sentinel, stands in plain view at (15,6); a second is prepared hidden at (16,6) for five heroes only: show it when the heroes first see the courtyard, or delete it for a smaller party. Both are set to the level 1 card (17 hit points, armor class 13): apply Spirit Creature Scaling at initiative. The keepers watch and let the heroes read, touch and work the ward. They turn hostile only if the heroes try to force or get past the sealed gates or attack a keeper. Releasing the ward makes them stand down and fade, in the middle of a fight too. They never follow the heroes out of the courtyard and are never replaced. Light: dim, with no fixed lights. The twelve pillars block movement and sight; the two ward stones block movement, not sight, and give half cover. No difficult terrain or hazard. Rests are taken at the Sanctum. Past the gates the party moves to the palace interior with the map list. Record that the Crown's entrance ward is released, and the encounter's outcome.",
+      "arrival": {
+        "x": [
+          0.48333,
+          0.51667,
+          0.45,
+          0.55
+        ],
+        "y": [
+          0.81667,
+          0.78333
+        ]
+      }
+    },
+    "17 Crown of Eternal Frost - Interior": {
+      "player": "Beyond the gates the palace opens into a hall of monumental frozen stone, black ice and old silver. Nothing here is festive: no garland, no bell, no light but the pale sheen of the ice. A great carving is set in the floor, ringed by five symbols, and silent passages lead away on every side. Tell the DM where you go first.",
+      "dm": "The palace interior of the Crown of Eternal Frost. Heroes arrive from the entrance courtyard in the south corridor (columns 18-19, rows 23-24); that way is always open. The hall in the middle is the Historical Galleries, with the palace relief (columns 17-20, rows 12-15) and five sigils: Architecture Before Christmas, optional. Five chambers open off it through open archways, in any order: Spirit north, Air north-east, Fire south-east, Earth south-west, Water north-west. Each holds one approach ward, worked at its mechanism from a square beside it: 5 minutes and its check under Room-specific checks; a failure makes it Prepared and 5 more minutes resolve it; or 10 minutes with no check. The mechanisms: the star compass ring (Spirit), the two-wheel console (Air), the three valve wheels (Fire), the storage mechanism (Earth), any of the four basins (Water). The east door to the throne (column 36, rows 12-13) starts closed and locked: unlock and open it when all five chamber wards are resolved; it then stays open. The west door to the Forbidden Research Vault (between columns 8 and 9, rows 12-13) starts closed and locked, in plain sight: its own ward is optional and never counts toward the throne. Three optional fights, each creature prepared hidden in its chamber: Frostwind Specter in Air at (29,6), Wrath Elemental in Fire at (28,18), Avarice Golem in Earth at (4,17); a second of each at (32,6), (29,21) and (9,17) is for five heroes only. Show a chamber's creature when the heroes first enter it. It turns hostile when attacked or when the heroes begin working that chamber's ward, never leaves its chamber, and goes quiet and is removed when the ward is resolved. Spirit, Water, the galleries, the vault and the corridors hold no fight. Light: dim; the furnace gives bright light for 20 feet and dim for 20 more inside the Fire chamber. No difficult terrain or hazard. Rests are taken at the Sanctum. The DM's pinned notes in the hall carry the wards, the creatures, the ledger and the vault. Record each chamber resolved, the vault, the findings and every encounter's state.",
+      "arrival": {
+        "x": [
+          0.48611,
+          0.51389,
+          0.45833,
+          0.54167
+        ],
+        "y": [
+          0.97917,
+          0.9375
+        ]
+      }
+    },
+    "18 Throne of the First Winter": {
+      "player": "The passage opens into a chamber unlike anything in Winter Wonderland. Frozen columns rise to a ceiling lost under ancient frost; silver inscriptions run across the floor, linking massive crystal structures around the room. At the far end stands a throne of black ice, and a regal figure rises before it, violet light gathering in the staff beside her. Tell the DM what you do.",
+      "dm": "The Throne of the First Winter: the Mother of Winter, the audience and the Severance of the Primordial Ward Network. Heroes arrive from the palace interior at the open south entrance (columns 12-15, rows 25 and 24); it has no door and nothing ever seals it, so retreat is always possible and she never follows. Her token stands at (14,4), on the dais before the throne, in plain view: it carries 73 hit points (four heroes) and armor class 14; set 61 for two or three heroes or 85 for five, and lock her stat line for the party's level, before initiative. Seeing her starts nothing: play Audience with the Mother of Winter first, then the fight when the heroes engage her. She is the only combatant. Show the players the pinned read-aloud at initiative and point out the controls. The four ward controls stand on 2 by 2 pedestals: Winter Font north-west (columns 5-6, rows 7-8), Bastion Lattice north-east (21-22, 7-8), Rune Archive south-west (5-6, 19-20), Throne Seal south-east (21-22, 19-20); an action within 5 feet and the check under Room-specific checks. After all four: one action at the central convergence control (13-14, 13-14) and one at the throne release (13-14, row 7), no check. The inscription tablet at (17,24) gives every instruction; show its pinned note when a hero reads it. The three Shattered Bastion and three Whiteout Corridor footprints, their levers and vents, the transposition disc at (19,16) and its three destination areas are drawn on the floor and listed on the DM's pinned notes: all are ordinary floor until she uses the power, and the DM sets and removes each effect by hand. Light: dim, with no fixed lights. The throne and the two broken bastions block movement and sight; the six controls block movement, not sight; the dais is ordinary ground from every side. No difficult terrain or hazard at the start. Any victory leaves the ashes where she falls: the DM's pinned note The Ashes of the First Winter has the recovery and the way back. Rests are taken at the Sanctum. Record her scale, hit points, phase, each ward, the final actions, the route to victory and the ashes.",
+      "arrival": {
+        "x": [
+          0.48077,
+          0.51923,
+          0.44231,
+          0.55769
+        ],
+        "y": [
+          0.94231,
+          0.90385
+        ]
+      }
     }
   }
 }
