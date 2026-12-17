@@ -58,4 +58,4 @@ Do not treat these cues as automatic curse removal, guaranteed successes, or add
 
 Eldrivar's authorship, Nicholas's early possessions, travel traditions, additional historical titles and the Winter of Empty Cupboards anecdote are established. Nicholas's birthplace is open by design; he is humanoid in play and "celestial traveler" names his tradition, not his type. Morvanna's ancient domain now lies beneath the village.
 
-The manuscript cover remains pending.
+The manuscript cover is made: `Artwork/Manuscript covers/The Legacy of Saint Nicholas.png`.

@@ -595,7 +595,7 @@
           "tabletop": "One optional combat trigger, one spawn point, a persistent encounter record.",
           "byHand": [
             "Skipped without a fight if Astravex is already resolved",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Hollow Spirit.md"
@@ -1283,7 +1283,7 @@
           "tabletop": "The d6 table, per-manuscript ward state, conditional creature.",
           "byHand": [
             "The d6 table is rolled with the room's dice; each manuscript's ward state; the Living Manuscript's save number rises with level",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Time spent is counted by the DM",
             "When it may fire, or fire again, is judged by the DM"
           ],
@@ -1592,7 +1592,7 @@
           "byHand": [
             "One encounter record per guarded room; the room notes give each fight's warning signs and countermeasures",
             "The read-aloud is in the linked note, not in this file",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "When it may fire, or fire again, is judged by the DM"
           ]
         },
@@ -1917,7 +1917,7 @@
           "tabletop": "The guardian encounter, five braziers, a relic recovery control.",
           "byHand": [
             "The five braziers' states, his hit point loss per purification, phases, signature uses and legendary actions; the Star of Hope's four charges",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Astravex, the Hope Eater.md",
@@ -1960,7 +1960,7 @@
           "tabletop": "The foundation interaction, four-state record, blessing acquisition. Control assembly placement waits for the battle map.",
           "byHand": [
             "The leystone's four-state record, the tracker and the Blessing's use; no map of the control assembly yet",
-            "Its checks are asked with a typed check request (they are not in a room's check list)",
+            "Its check is asked from the Events panel; it is in no room's check list, because the control assembly has no map yet",
             "Time spent is counted by the DM",
             "When it may fire, or fire again, is judged by the DM"
           ],
@@ -2466,7 +2466,7 @@
           "limits": "Full hit points and existing scaling; no extra monsters or reinforcements; winning isn't needed to enter the district; Countermelody never undoes a resolved attack.",
           "byHand": [
             "Discordant Noel's once-per-encounter use and its Constitution save, whose number scales with level",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Screaming Caroller.md"
@@ -2642,7 +2642,7 @@
           "limits": "Never merge them into one oversized fight; keep reaction denial's interaction with Anchor the Draft and damage ending the Lament; no unavoidable lethal drops, unreachable fliers or blocked retreats. Room assignments stay provisional until the map.",
           "byHand": [
             "Which of the three encounters stands where (rooms are provisional); Anchor the Draft and Answer the Lament need no roll",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "When it may fire, or fire again, is judged by the DM"
           ],
           "notes": [
@@ -2883,7 +2883,7 @@
           "byHand": [
             "The five mechanisms' states (restored, Prepared), Unity's two contributions, her hit point loss per movement, phases, signature uses and legendary actions; her two read-aloud passages are in her own note",
             "The read-aloud is in the linked note, not in this file",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Vaeloria, the Silent Song.md",
@@ -3527,7 +3527,7 @@
           "limits": "One mark per target; marks don't spread or ignite gear; Hearth Scuttle isn't teleportation; no reinforcements; winning isn't needed to enter.",
           "byHand": [
             "The ember mark and its delayed damage at the end of the target's next turn; Spiteful Spark's once-per-encounter use",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Ember Imp.md"
@@ -3795,7 +3795,7 @@
           "limits": "No chain reactions between Fire creatures, no furniture ignition, no reinforcement waves, no need to defeat every creature; the combined fight is never the introduction. Placements stay provisional until the map.",
           "byHand": [
             "Which composition stands where (rooms are provisional); heated squares, fury charges and the marked burst area",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "When it may fire, or fire again, is judged by the DM"
           ],
           "notes": [
@@ -4049,7 +4049,7 @@
           "limits": "No reset on retreat or rest; no destroyed controls, spreading fire, extra creatures or required lethal win; he can't undo restored objectives.",
           "byHand": [
             "The four objectives' states (restored, Prepared), the two final operations, his hit point loss per objective, phases, signature uses, marked squares and conduits, legendary actions",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Ignarok, the Black Hearth.md",
@@ -4443,7 +4443,7 @@
           "tabletop": "Ordinary props, safe containers and hidden creatures kept separate.",
           "byHand": [
             "Which gifts are Mimics is the DM's record; ordinary gifts and safe containers stay separate",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "When it may fire, or fire again, is judged by the DM"
           ],
           "notes": [
@@ -4760,8 +4760,8 @@
           "limits": "Grappled isn't restrained; one Ribbon grapple per Mimic and per hero; no swallowing, gear destruction or free attacks on the grappled; no hidden Mimics beyond the record.",
           "byHand": [
             "The escape DC scales with level; the grapple and the one check-free 5-foot pull",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
+            "Its two checks are asked from the Events panel at DC 12, the escape DC for levels 1 to 4. From level 5 the DM types the request with the number for the Mimic's locked level: a check row holds one number or the easy, medium or hard scale, and the escape DC (10 + proficiency bonus + one per eight levels) is neither"
           ]
         },
         {
@@ -5180,7 +5180,7 @@
           "limits": "No permanent confiscation, duplicates, forced sacrifice or respawns; at levels 1–4 don't stack all three signatures on one hero when others are available; the combined fight is High threat and optional. Placements stay provisional until the map.",
           "byHand": [
             "Which composition stands where (rooms are provisional); the Inventory Mark, the confiscated item and its return; tool proficiency is added by the DM",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "When it may fire, or fire again, is judged by the DM"
           ],
           "notes": [
@@ -5496,7 +5496,7 @@
           "limits": "No reset on retreat or rest; no destroyed controls, confiscation by the restoration, unlimited wealth or lost knowledge.",
           "byHand": [
             "The four objectives' states, the two final operations, his hit point loss per objective, seals and their temporary hit points, lanes, phases, signature uses and legendary actions",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Gildrath, the Hoarder.md",
@@ -6234,7 +6234,7 @@
           "limits": "One effect per affected creature; no reciprocal limits, forced attacks, forced movement away or real loyalty changes; it also ends on expiry or the source's defeat or incapacitation.",
           "byHand": [
             "Poisoned Affection's pair of heroes and its Wisdom save, whose number scales with level; Mend the Bond needs no roll",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Frostbound Nymph.md"
@@ -6630,7 +6630,7 @@
           "limits": "No forced attacks on allies, lasting relationship changes, overlapping identical slowing, multiplied terrain costs or Fire district prerequisite; the combined fight is High threat and optional. Placements stay provisional until the map.",
           "byHand": [
             "Which composition stands where (rooms are provisional); the icy area, the Bitter Winter Mark and the pursuit reaction",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "When it may fire, or fire again, is judged by the DM"
           ],
           "notes": [
@@ -6891,7 +6891,7 @@
           "limits": "No reset on retreat or rest; no lasting loss of healing, forced attacks on allies, destroyed controls, reindeer used as resources or forced emotional roleplay; she can't use the Heart.",
           "byHand": [
             "The four objectives' states, the two final operations, her hit point loss per objective, basins, frozen footprints, delayed damage, phases, signature uses and legendary actions",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Crysalith, the Heartless.md",
@@ -7260,7 +7260,7 @@
           "limits": "No lethal win or relic needed; any fight has a real way to avoid or retreat; no guardian-scale enemy, reinforcements or repeat encounter.",
           "byHand": [
             "The ward's released state; the DM opens the gates; the courtyard fight is optional",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the room check list of map 16, in the wording of that map's setup",
             "Time spent is counted by the DM"
           ],
@@ -7423,7 +7423,7 @@
           "limits": "No automatic fear, extra charge or required mastery; doesn't touch her Rune Archive.",
           "byHand": [
             "The ward's state (unresolved, Prepared, resolved); the fight is optional and placed by the DM",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
@@ -7488,7 +7488,7 @@
           "limits": "No automatic forced movement, silence, lethal drops or required Bell use; doesn't disable her Bastion Lattice.",
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM; fixed anchors are not marked on the map",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
@@ -7552,7 +7552,7 @@
           "limits": "No ambient fire damage, fuel sacrifice or required Lantern; this furnace is neither Ignarok's Eternal Hearth nor her Winter Font.",
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM; each Elemental needs a reachable pressure control",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
@@ -7617,7 +7617,7 @@
           "limits": "No gear sacrifice, unlimited treasure, permanent confiscation or damage to the foundations; doesn't disable her Throne Seal.",
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM; a confiscated item and its return",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
@@ -7686,7 +7686,7 @@
           "limits": "No swimming, magical heat, healing spell, Fire relic or sacrifice; basins give no unlimited healing; separate from Crysalith's covenant and the Glacial Leystone.",
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM (an Ice Revenant instead only if assigned at map time)",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
@@ -7759,7 +7759,7 @@
           "byHand": [
             "Her read-aloud passages and question-and-answer table are in her stat block note; what was revealed",
             "The read-aloud is in the linked note, not in this file",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Bosses/Morvanna - Stat Block.md"
@@ -8067,7 +8067,7 @@
           "limits": "No extra enemies, ward resets, lasting spell suppression, destroyed manuscripts or relic confiscation; she can't leave the chamber or restore disabled wards; her defeat doesn't break the binding, retrieve Nicholas or end his hidden curse.",
           "byHand": [
             "The four wards' states, the two final operations, her hit point loss per objective, phases, signature uses, barriers, whiteouts, transposition markers and legendary resources; her scaled numbers are in the text",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the room check list of map 18, in the wording of that map's setup"
           ],
           "notes": [
@@ -8109,7 +8109,7 @@
           "byHand": [
             "Her defeat read-aloud and final words are in her stat block note; custody of the ashes and the relic ledger",
             "The read-aloud is in the linked note, not in this file",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Bosses/Morvanna - Stat Block.md",
@@ -8418,7 +8418,7 @@
           "byHand": [
             "The read-aloud is in its own note; the five relic records change into the corrupted weapons by hand; scaling is locked and initiative rolled",
             "The read-aloud is in the linked note, not in this file",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Storyline/The Awakening.md",
@@ -8490,7 +8490,7 @@
           "limits": "No reinforcements, autonomous weapon turns, spell list, lair actions, hero relic activations in the fight or summoning by Eldrivar.",
           "byHand": [
             "His scaled numbers are in the text; phases, the five weapons' states, signature uses, legendary resources, Eldrivar's assistance uses and each hero's once-per-point advantage",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes"
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Bosses/The Forsaken Claus - Stat Block.md",
@@ -8838,7 +8838,7 @@
           "limits": "No permanent sacrifice, destroyed weapons, duplicate relics, charge restoration or use of a purified relic in the fight.",
           "byHand": [
             "Each point's state (empowered, suppressed, Prepared, purified), the once-per-point suppression, his hit point loss per purification, the signatures' saves and scaled damage, the confiscated item",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "Its checks are in the Sanctum's room check list, word for word",
             "When it may fire, or fire again, is judged by the DM"
           ],
@@ -8924,7 +8924,7 @@
           "byHand": [
             "Which ending the real encounter state gives; the two redemption contributions; what persists on a retreat",
             "No read-aloud: the DM narrates",
-            "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
+            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes",
             "When it may fire, or fire again, is judged by the DM"
           ],
           "notes": [

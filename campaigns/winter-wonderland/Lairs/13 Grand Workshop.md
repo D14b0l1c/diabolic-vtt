@@ -83,7 +83,7 @@ No windows, secret doors or other exits. The room fills the picture, so there is
 
 Level 1 card: AC 15; HP 50 for two or three heroes, 62 for four, 74 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks his stat line from his level table at initiative.
 
-His token is on those squares at the start of a new game (in the starting data since 2026-12-16): size 2 and shown, with HP 62, the four-hero value, and AC 15. When preparing the room the DM sets the hit points for the party. The DM's pinned note north of the platform repeats this.
+His token is on those squares at the start of a new game (in the starting data since 2026-12-16): size 2 and shown, with HP 62, the four-hero value, and AC 15. When initiative is rolled the tabletop sets the hit points for the party's level and size from the creature profile. The DM's pinned note north of the platform repeats this.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -141,6 +141,6 @@ Coordinate decisions made with the setup, 2026-12-16: the walls are set a little
 - Gildrath's token starts with the four-hero hit points: the DM sets them for the party (see Encounter start).
 - The five subsystems' states (Corrupted, Prepared, Restored), seals, chains, lanes and the Gift's protection have no map object: the DM tracks them, with temporary markers and hazard areas.
 - The outer Workshop has no map: its fights need a temporary tactical map.
-- [[Gildrath, the Hoarder]] has no creature sheet in the tabletop yet: his token carries hit points and Armor Class only, and his stat block stays in his notes.
+- Done 2026-12-16: [[Gildrath, the Hoarder]] has a creature profile in the tabletop. When initiative is rolled his token takes the hit points, Armor Class and attack for the party's level and size, and his attacks are rolled from the Combat tab. The effects of his powers, the saves against them, his phases and legendary resources stay with the DM, from his notes.
 
 Size: 24 x 24 squares

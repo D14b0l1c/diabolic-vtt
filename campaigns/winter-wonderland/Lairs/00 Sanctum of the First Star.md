@@ -3,7 +3,7 @@ visibility: dm-only
 type: vtt-room-note
 map: 0
 image: "[[00 Sanctum of the First Star map.webp]]"
-status: map setup made 2026-12-15, following the VTT Map Standard; finale setup made 2026-12-16
+status: map setup made 2026-12-15, following the VTT Map Standard; finale setup made 2026-12-16, with plain notes and a hidden token for the Forsaken Claus
 ---
 # Sanctum of the First Star
 
@@ -87,6 +87,7 @@ The picture is 1024 × 1024 for 28 × 28 squares. The floor, scale and layout ar
 |---|---|---|
 | Heroes | columns 14, 15, 13, 16 of rows 14–15, filled in that order | Yes |
 | Eldrivar | 14, 11 | Yes |
+| The Forsaken Claus (Large) | columns 27–28, rows 1–2, inside the north-east wall | No: hidden, kept for the finale. It waits where no hero can stand; the DM drags it onto the middle of the dais before the Rite |
 | Solstice | not on the map | Dismissed at the start. Its sheet comes with a new game; place its token from the sheet when it returns under [[Eldrivar Assistance and Trust#Solstice]]. |
 
 | Pinned note | Column, row | Shown to players |
@@ -96,9 +97,9 @@ The picture is 1024 × 1024 for 28 × 28 squares. The floor, scale and layout ar
 | The hub, on later visits (the five scenes of later visits) | 13, 11 | Never: kept for the DM |
 | The finale: order of play | 16, 11 | Never: kept for the DM |
 | Return with the ashes | 13, 17 | Never: kept for the DM |
-| The ceremony: placements and the word to begin | 16, 17 | Never: kept for the DM |
-| The one who returns: his token and his numbers | 13, 13 | Never: kept for the DM |
-| The fight: what to track and what to tell | 16, 13 | Never: kept for the DM |
+| The Rite of Five Realms: placements and the word | 16, 17 | Never: kept for the DM |
+| The Forsaken Claus: his token and his numbers | 13, 13 | Never: kept for the DM |
+| The Forsaken Claus: what to track and what to tell | 16, 13 | Never: kept for the DM |
 | Spirit point: the north pedestal | 13, 8 | Never: kept for the DM |
 | Air point: the north-east pedestal | 19, 12 | Never: kept for the DM |
 | Fire point: the south-east pedestal | 17, 18 | Never: kept for the DM |
@@ -109,12 +110,12 @@ The picture is 1024 × 1024 for 28 × 28 squares. The floor, scale and layout ar
 | Fire control: the north-east star of the circle | 19, 8 | Never: kept for the DM |
 | Fire control: the west star of the circle | 6, 15 | Never: kept for the DM |
 | Three endings: what decides each | 13, 16 | Never: kept for the DM |
-| Freeing the village: five stages | 14, 19 | Never: kept for the DM |
-| His fate, the relics and the way home | 15, 19 | Never: kept for the DM |
+| The Restoration of the Sacred Star: five stages | 14, 19 | Never: kept for the DM |
+| Nicholas's fate, the relics and the Returning Stars | 15, 19 | Never: kept for the DM |
 | Eldrivar's place in the finale | 14, 3 | Never: kept for the DM |
 | Leaving in the middle, and coming back | 14, 24 | Never: kept for the DM |
 
-A player only receives a pinned note while their hero is in this room and can see its square.
+A player only receives a pinned note that is shown, while their hero is in this room and can see its square. A hidden token and a note kept for the DM are never sent to a player's screen, whatever they say.
 
 ## The finale on this map
 
@@ -143,9 +144,9 @@ A pedestal is worked from any free square beside it. The dais, the star marks an
 
 ### What the tabletop holds for it
 
-- **Pinned notes kept for the DM** (19, never shown; listed under Starting tokens): one for each step and one on each place in the table above. They are written without the names of the enemy and the turned relics, so nothing in them gives the story away at a glance; this section has the plain names.
+- **Pinned notes kept for the DM** (19, never shown; listed under Starting tokens): one for each step and one on each place in the table above. Since 2026-12-16 they are written plainly, with the names this section uses (the Rite of Five Realms, the Awakening, the Forsaken Claus, the five corrupted weapons, the cleanse, containment and banishment): they are the DM's working notes and are never sent to a player.
 - **Room checks** (13, with the opening's one): the five purifications, Break the Chains (self), The Connections Beneath the Star, the five neutralizations and Sever the binding enchantment. Each is the check of [[Final Encounter and Recovery - Area Events]], word for word, at DC 12.
-- **Tokens:** none is placed by a new game. Before the Rite the DM puts down, hidden, the Cursed Santa token from the token menu on the middle of the dais, two squares wide, named The Forsaken Claus, and shows it when he steps from the gateway. At the cleanse the DM swaps it for the Nicholas Restored token. Eldrivar's token is moved to the alcove by hand.
+- **Tokens:** a new game places one token of the finale, hidden: The Forsaken Claus, with the Cursed Santa token picture, two squares wide, 79 hit points and armor class 15 (the level 1 card for four heroes). It waits inside the north-east wall, on columns 27–28, rows 1–2, where no hero can stand (design decision 2026-12-16, below). Before the Rite, once the middle of the dais is clear, the DM drags it onto columns 14–15, rows 14–15, still hidden, and shows it when he steps from the gateway. When initiative is rolled the tabletop takes his hit points, Armor Class and attacks for the party's level and size from his creature profile, and the Combat tab rolls Chain Strike and Frost Grasp. At the cleanse the DM swaps the token for the Nicholas Restored token from the token menu. Eldrivar's token is moved to the alcove by hand.
 - **Pictures:** The Rite, The Awakening, Winter Wonderland Restored, The Departure, the five corrupted weapons and the five relics are kept for the DM until the DM shows each one (see What the players are shown).
 - **Nothing else.** The tabletop keeps no state for the Rite, the points, the phases or the stages: the DM keeps them on the session record.
 
@@ -221,14 +222,18 @@ Design review, 2026-12-16:
 5. Stage I is one roll for the whole party, by one nominated hero, with Eldrivar supplying the rest on a failure. Purification, Stage II and Stage IV keep Prepared and the guaranteed second attempt. Break the Chains (self) may be tried once on each of that hero's turns, at its usual action cost.
 6. Eldrivar asks heroes to clear columns 14–15, rows 14–15 before activation, and the Rite cannot begin until all four squares are empty. No hero is moved by force or placed within his reach by the invocation.
 
-Decisions made with the setup, 2026-12-16: a pedestal is one control for both suppressing and purifying its point, worked from any free square beside it; each floor control is worked from within 5 feet; the DM's pinned notes stand on free squares beside the place they describe; no token of the finale is placed by a new game, so that the opening map starts with Eldrivar alone.
+Decisions made with the setup, 2026-12-16: a pedestal is one control for both suppressing and purifying its point, worked from any free square beside it; each floor control is worked from within 5 feet; the DM's pinned notes stand on free squares beside the place they describe.
+
+Design decision, 2026-12-16 (it replaces the setup's earlier choice to place no token of the finale): a new game carries the Forsaken Claus's token hidden, in an unused part of the north-east wall margin whose two-by-two footprint overlaps no square a hero can reach, and not on the dais, where the heroes arrive in the opening and stand on every later visit. It carries the name The Forsaken Claus, Large, 79 hit points and armor class 15, for the DM only. It stays hidden and takes no part in anything until the DM moves it onto the middle of the dais, after those four squares are cleared, and reveals it at the Awakening; his numbers for the party's level and size are applied before initiative locks them. The squares are columns 27–28, rows 1–2: the corner of the picture, outside every wall of the map setup.
+
+The Sanctum has no fight before the finale. If initiative is rolled here earlier for any reason, the hidden token is rolled with everything else on the map: take its entry out of the order.
 
 ### Run by hand
 
-- His token, its size, name and hit points; the swap to Nicholas Restored. A Large token of the finale cannot be seeded while the opening's checks expect Eldrivar alone on this map.
+- Moving his token from its waiting place onto the dais and showing it; the swap to Nicholas Restored.
 - The relics and the ashes are not tabletop items: their places, states and charges are on the session record.
 - Each point's state, his phase, spent powers, suppressions, each hero's one advantage per point, held gear, the two redemption actions, the five stages.
-- His attacks, powers, saves and legendary actions, from his stat block and powers notes.
+- The effects of his powers, the saves against them, his phases and his legendary actions, from his stat block and powers notes. His attack and damage rolls are made from the Combat tab, from his creature profile.
 - The read-aloud, and each picture shown to the players.
 
 Size: 28 x 28 squares

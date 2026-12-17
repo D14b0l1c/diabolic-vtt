@@ -116,4 +116,4 @@ This will establish the ancient civilizations surrounding Winter Wonderland, aba
 
 New additions: Vaelthorin (established), the elemental Leystones and the underground network (established lore), and the optional Leyline Restoration mechanic (established, unplaytested).
 
-Individual manuscript covers remain pending.
+The manuscript covers are made: this manuscript's is `Artwork/Manuscript covers/The Architects of the Sacred Star.png`.

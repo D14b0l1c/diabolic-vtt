@@ -89,7 +89,7 @@ The Lantern's pedestal and the dormant grates shed no light. A fireplace put out
 
 Level 1 card: AC 14; HP 55 for two or three heroes, 67 for four, 79 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks his stat line from his level table at initiative.
 
-His token is on those squares at the start of a new game (in the starting data since 2026-12-16): size 2 and shown, with HP 67, the four-hero value, and AC 14. When preparing the room the DM sets the hit points for the party. The DM's pinned note north of that spot repeats this.
+His token is on those squares at the start of a new game (in the starting data since 2026-12-16): size 2 and shown, with HP 67, the four-hero value, and AC 14. When initiative is rolled the tabletop sets the hit points for the party's level and size from the creature profile. The DM's pinned note north of that spot repeats this.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -147,6 +147,6 @@ Coordinate decisions made with the setup, 2026-12-16: the walls are set at the f
 - Ignarok's token starts with the four-hero hit points: the DM sets them for the party (see Encounter start).
 - The five subsystems' states (Corrupted, Prepared, Restored), Decree squares, conduit lanes and the alcove's protection have no map object: the DM tracks them, with temporary hazard areas for the squares.
 - The outer House has no map: its fights need a temporary tactical map.
-- [[Ignarok, the Black Hearth]] has no creature sheet in the tabletop yet: his token carries hit points and Armor Class only, and his stat block stays in his notes.
+- Done 2026-12-16: [[Ignarok, the Black Hearth]] has a creature profile in the tabletop. When initiative is rolled his token takes the hit points, Armor Class and attack for the party's level and size, and his attacks are rolled from the Combat tab. The effects of his powers, the saves against them, his phases and legendary resources stay with the DM, from his notes.
 
 Size: 24 x 24 squares
