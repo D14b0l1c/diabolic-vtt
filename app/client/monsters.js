@@ -138,7 +138,7 @@ $("#mpanel").addEventListener("click", e => {
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") dismissMonsterPanel();
   if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.tokenName || monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
-    hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.villain ? 2 : 1 });
+    hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.size || (monster.villain ? 2 : 1) }); // a pack creature its profile calls Large comes down two squares wide
   if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);
   if (t.id === "mEncDie" && monster) buildEncounter(monster.name);
 });

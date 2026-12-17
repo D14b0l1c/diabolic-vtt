@@ -452,7 +452,7 @@ function catalog() {
       const pic = listImages(`${dir}/images`).find(i => i.file.replace(/\.\w+$/, "").toLowerCase() === (name + " token").toLowerCase());
       const pr = profileOf(name), pack = typeof packProfiles === "function" ? packProfiles().by[Scaling.key(name)] : null; // the pack's own profile comes first
       monsters.push({ name, villain, essence, note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
-        token: pic ? pic.url : null, profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true } : {}) });
+        token: pic ? pic.url : null, profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
     }
   }
   const notes = guideNotes(listMd, enc);
@@ -4287,11 +4287,16 @@ function packProfiles() {
   }
   return packProfiles.cache = { content: CONTENT, by, list };
 }
+// how wide the monster list puts a pack creature down: a profile whose type starts Large, Huge or Gargantuan gives { size: 2, 3 or 4 }
+function packSize(p) {
+  const m = /^\s*(large|huge|gargantuan)\b/i.exec(String((p && p.type) || ""));
+  return m ? { size: { large: 2, huge: 3, gargantuan: 4 }[m[1].toLowerCase()] } : {};
+}
 // creatures with a profile and no note in Monsters/ (a final boss kept elsewhere) join the DM's monster list
 function packListed(monsters) {
   for (const e of packProfiles().list) {
     const p = e.data; if (monsters.some(m => Scaling.key(m.name) === Scaling.key(p.name))) continue;
-    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : null, profile: e.url, pack: true,
+    monsters.push({ name: p.name, villain: false, essence: null, note: p.note ? enc(p.note) : null, lair: null, token: p.token ? enc(p.token) : null, profile: e.url, pack: true, ...packSize(p),
       ...(p.tokenNames[0] ? { tokenName: p.tokenNames[0] } : {}) });
   }
 }

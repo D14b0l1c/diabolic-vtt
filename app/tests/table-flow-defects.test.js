@@ -268,6 +268,19 @@ test("the monster panel opens with a lair, but not again in a lair where the DM 
   p.go("/hall"); p.go("/lair");
   assert.equal(p.panel.hidden, false, "opened by hand: the dismissal is forgotten");
 });
+test("Place puts a creature down as wide as the catalog says: a Large one two squares, any other one", () => {
+  const p = dmPage(dmState()), sent = [];
+  p.ctx.sendTold = a => sent.push(plain(a));
+  const creature = p.ctx.catalog.monsters.find(m => m.name === "Creature");
+  creature.token = "/content/Monsters/images/Creature%20token.webp"; // (the shared catalog: put back below)
+  try {
+    p.go("/lair");
+    p.clickPanel("mPlace");
+    creature.size = 2;
+    p.clickPanel("mPlace");
+  } finally { delete creature.token; delete creature.size; }
+  assert.deepEqual(sent.map(a => [a.type, a.name, a.kind, a.hidden, a.size]), [["add", "Creature", "monster", true, 1], ["add", "Creature", "monster", true, 2]]);
+});
 test("the monster panel offers no second Build encounter once this round's encounter for the lair is built", () => {
   const dest = built => ({ round: 1, L: 3, groups: [], dest: [{ n: 9, lair: "16 Lair", monster: "Creature", map: "/lair", built, groups: [{ g: 1, d4: 3, heroes: ["a"] }] }] });
   const p = dmPage(dmState());
