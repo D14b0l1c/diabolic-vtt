@@ -135,7 +135,7 @@ function connect() {
   // a game started from the DM dashboard: the DM's screen brings that game's key, a player's the join code (docs/dm-dashboard.md)
   const running = typeof Dashboard !== "undefined" && Dashboard.running(), gameKey = me.role === "dm" && running ? Dashboard.keyOf(running.id) : "";
   const code = me.role === "dm" ? "" : sessionStorage.getItem("dvtt-join-code") || "";
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? "&guest=1" : "") + (me.guest || me.role === "dm" ? `&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? "&guest=1" : "") + (me.guest || (me.role === "dm" && running && running.oneCode) ? `&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
@@ -187,17 +187,6 @@ function connect() {
   // protected mode: a stream the server refused (the session has ended) goes back to the sign-in screen
   es.onerror = () => { if (authMode === "protected") fetch("/api/auth/session").then(r => r.json()).then(s => { if (!s.signedIn) goHome(); }).catch(() => {}); };
 }
-
-// One code for everybody: the DM's page says that it is still there, so that the DM's place is freed when it is not
-function dmHere() {
-  if (isDM() && connection && typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode) fetch("/api/health", { cache: "no-store", headers: { "x-connection": connection } }).catch(() => {});
-}
-setInterval(dmHere, 20000);
-// A browser keeps a page that was left for a while, with its connection: the game would still count it as there. So the page
-// disconnects when it is left, and one that comes back (the Back button) starts afresh.
-addEventListener("pagehide", () => { if (window.es) window.es.close(); });
-addEventListener("pageshow", e => { if (e.persisted && window.es) location.reload(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) dmHere(); });
 
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.
@@ -673,6 +662,16 @@ addEventListener("load", async () => {
   sessionStorage.removeItem("dvtt-games"); await runningKnown;
   if (typeof Dashboard !== "undefined" && authMode !== "protected") Dashboard.open(() => { const n = $("#name").value.trim() || localStorage.getItem("dvtt-name") || "DM"; joinAs(n, "dm", n === localStorage.getItem("dvtt-guest")); }, "join");
 });
+// One code for everybody: the DM's page says that it is still there, so that the DM's place is freed when it is not
+function dmHere() {
+  if (isDM() && connection && typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode) fetch("/api/health", { cache: "no-store", headers: { "x-connection": connection } }).catch(() => {});
+}
+setInterval(dmHere, 20000);
+// A browser keeps a page that was left for a while, with its connection: the game would still count it as there. So the page
+// disconnects when it is left, and one that comes back (the Back button) starts afresh.
+addEventListener("pagehide", () => { if (window.es) window.es.close(); });
+addEventListener("pageshow", e => { if (e.persisted && window.es) location.reload(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) dmHere(); });
 // back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in
 function goHome() { if (window.es) window.es.close(); location.href = location.pathname; }
 // protected mode: leaving signs this browser out, or the sign-in screen would walk straight back in
