@@ -51,6 +51,9 @@ const ROUTES = Object.freeze([
   { prefix: "/api/map-setups/", need: "dm" },
   { path: "/api/map-manage", need: "dm" },
   { path: "/api/map-upload", need: "dm" },
+  // the campaign library and the Campaign Creator (docs/campaign-creator.md): making, saving, uploading, exporting and importing
+  { prefix: "/api/creator", need: "dm" },
+  { prefix: "/api/library/", need: "dm" },
   { path: "/api/v1/game/state", need: "dm" },
   { path: "/api/v1/game/backups", need: "dm" },
   { prefix: "/api/v1/game/backups/", need: "dm" },

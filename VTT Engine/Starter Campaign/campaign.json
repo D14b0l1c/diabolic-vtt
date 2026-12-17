@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "ruleset": "5e-2014",
+  "id": "starter-campaign",
+  "title": "Starter Campaign",
+  "description": "A tiny example campaign: one cottage map, a goblin scout, an innkeeper, a lantern and a letter. Copy how it is built to make your own.",
+  "schemaVersion": 1,
+  "templateVersion": 1,
+  "status": "published",
+  "features": {
+    "dynamicLighting": true,
+    "individualFog": true,
+    "interactiveDoors": true,
+    "dynamicScaling": true,
+    "splitParty": true,
+    "campaignClock": false,
+    "devilsDie": false,
+    "tricksOrTreats": false,
+    "essence": false,
+    "finalProgression": false
+  },
+  "extraNotes": [
+    {
+      "path": "Handout Notes/Welcome letter.md",
+      "group": "Handouts",
+      "audience": "players",
+      "reveal": "dm"
+    }
+  ]
+}

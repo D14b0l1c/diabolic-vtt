@@ -204,6 +204,18 @@ Sent with every answer by `securityHeaders()` in `app/server.js`, before any rou
 
 The client is written for the policy: every script is a file (`<script src>`), handlers are set from script, and styles come from `style.css` or are set through `element.style`, never as a `style` attribute (Safari does not honour `style-src-attr`, so allowing attributes would mean `'unsafe-inline'` for all styles). The one inline `<style>` block, in `api-docs.html`, is allowed by its SHA-256 hash, which the server works out from the file when it starts. Pictures may be data: or blob: addresses (a picture being cut into a token in the browser). A new inline script, inline handler or style attribute breaks a test; campaign content is never given an inline allowance. Owner approved recommendation, 2026-12-11: the strict policy (no `'unsafe-inline'` for styles) and `same-origin` referrers.
 
+## Campaign Creator
+
+The Creator and the campaign packages write files, so they are for the DM only, in trusted mode and in protected mode:
+
+- **`/api/creator/...`** needs the DM's own connection of the running Create session (`mapDM`): a player, an unknown connection, a request without a connection, and, in protected mode, a request without a signed-in DM session are refused 403 `DM_REQUIRED`. A game that is not a Create session answers 409 `NOT_AUTHORING`, so a played game's campaign can't be changed. The authorization table lists `/api/creator` and `/api/library/` as DM routes, and an unlisted `/api/` path defaults to DM.
+- **`/api/library/validate`, `export`, `import`** need the dashboard's authority: the deployment's passphrase when it sets one, and a signed-in DM in protected mode. Without a passphrase in trusted mode anyone who reaches the dashboard can use them, which is the honor system of trusted mode; set `DVTT_PASSPHRASE` (or protected mode) when others can reach the server.
+- **Uploads** are limited and path-safe: a picture is 5 MB at most and must be PNG, JPEG, WebP or GIF with bytes that match; a handout note 20000 characters; a Creator JSON body 200 kB; a campaign 300 MB, 200 creatures, 100 handouts, 400 pictures, 60 areas. File names are made safe (no path separators, no dots at the start, no reserved names) and every write is checked to stay inside the campaign's folder. The campaign never holds a script: files are notes, pictures and JSON only.
+- **A ZIP import** is read by our own code and never extracted blindly: names with `..`, a drive, a leading slash, backslashes, links, encrypted or duplicate entries, more than 5000 entries, a size or checksum that doesn't match, a ZIP over 200 MB or one that expands past 300 MB are refused (400 or 413); only notes, JSON, text and pictures are kept; the pack is staged in a temporary folder, must pass the same checks as Save to library (422 `INVALID_CAMPAIGN` otherwise), and lands under a new id so it can't replace a campaign that exists.
+- **Feature switches** a campaign turns off are refused by the server (409 `FEATURE_OFF`), not only hidden by the client.
+
+Tests: `app/tests/campaign-creator.test.js` (players, an unknown connection and no connection refused in both modes; limits; hostile ZIPs) and the authorization matrix.
+
 ## Request bodies
 
 Every route that reads a body (actions, sign-in, the DM dashboard, local AI, backups, map and room setup routes, map and token picture uploads) reads it through `body()` in `app/server.js`, with the route's own limit: 100 kB for an action, 4 kB for sign-in, 10 kB for the dashboard and local AI, 10 MB for a saved game, 128 KiB for a map configuration, 5 MiB for a room setup file, 20 MB for a map picture and 5 MB for a token picture.

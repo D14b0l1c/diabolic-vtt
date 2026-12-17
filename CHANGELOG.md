@@ -10,6 +10,20 @@ Changes on `main` that are not yet in a release. 0.6.0 is the latest release, an
 
 ## [0.7.0] - unreleased draft
 
+The next release.
+
+### Added
+
+- **One container, one address, one data volume.** `docker compose up -d --build` (no profile) starts a single service, `diabolic-vtt`, on port 30000 with the data volume `diabolic-vtt-data`. The Start list shows every campaign in the library: Halloween Haunted Mansion and Winter Wonderland (shipped, mounted read only), the Starter Campaign, and every campaign made in the Campaign Creator. Each game keeps its own saves and its own copy of its campaign, and a game of one campaign cannot read another's content. New setting `CONTENT_PACKS_DIR`: every folder under it is a campaign of the library. `CONTENT_DIR` (a single campaign, as a bare `node app/server.js` uses it) works as before.
+- **Campaign Creator.** Create is a four-step wizard (title and description, rules and look, features, review). In a Create session the DM's Creator panel makes monsters and NPCs (with the creature profile their attack buttons roll from), token and handout pictures, text handouts, area events and maps (uploaded and set up in the Map Builder), and checks the campaign. A campaign is saved to the library, exported as a ZIP and imported from one (`/api/creator/...`, `/api/library/validate`, `/api/library/export`, `/api/library/import`). Uploads are limited in size and type, ZIPs are checked against hostile content, and every Creator route is for the DM only, in trusted and in protected mode.
+- **Starter Campaign.** `VTT Engine/Starter Campaign/`: a small, generic, valid campaign (one map, a monster with a profile, an NPC, a handout, area events and a rules entry) that shows the format.
+- **Campaign feature switches are enforced on the server.** A feature a campaign switches off (essence, candy, the clock, the final progression) is refused with 409 `FEATURE_OFF` whatever the client sends.
+
+### Changed
+
+- **The `halloween` and `winter` Compose profiles and the ports 30001 and 30002 are removed.** There is one way to run Diabolic VTT. The only profile left is the optional `local-ai`. The README quick start, the getting-started guide, the upgrade guide and the other current guides say so.
+- **The old per-campaign containers had their own separate saved games** (`diabolic-halloween-data` and `diabolic-winter-data`). The all-in-one does not import them: it starts on its own volume with no saved games until one is started.
+
 ### Fixed
 
 - **Phone width: the Events panel's Area list, the token card and the map pins fit a fingertip.** At 360 to 390 px the Events Area list ran past the Scene panel and was cut off, a hero's room list ran a few pixels past the Characters tab, the token card's fold-outs (Conditions, Effects, a creature's powers) were about 17 px tall, its amount box showed "amo", and a map pin could be 10 to 18 px wide; each is now sized for touch, and a pin has a larger press area than it shows.

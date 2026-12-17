@@ -89,10 +89,10 @@ The workflows are read-only: they ask only for `contents: read`, use no secrets,
 For application changes, also build and run the example service:
 
 ```sh
-docker compose --profile halloween up -d --build
+docker compose up -d --build
 ```
 
-Open http://localhost:30001 and smoke-test the affected DM and player workflows. Use a disposable game state or a separate test service and volume; do not delete a live game's data. Stop the service with docker compose --profile halloween down. Report only tests actually performed and their results. A successful build is not evidence of complete gameplay validation.
+Open http://localhost:30000 and smoke-test the affected DM and player workflows. Use a disposable game state or a separate test service and volume; do not delete a live game's data. Stop the service with docker compose down. Report only tests actually performed and their results. A successful build is not evidence of complete gameplay validation.
 
 ## Cleaning up branches
 

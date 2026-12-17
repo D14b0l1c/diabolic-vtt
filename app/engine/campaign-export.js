@@ -110,8 +110,10 @@ function exportCampaign({ base, gameDir, target, state, expectVersion }) {
     const start = { version: 1, sheets, tokens, ...(state.customContent ? { customContent: state.customContent } : {}) };
     fs.mkdirSync(path.join(staging, "content"), { recursive: true });
     fs.writeFileSync(path.join(staging, "content", "game-start.json"), JSON.stringify(start, null, 2) + "\n");
-    // the manifest: the library's, with the next version
-    const manifest = { ...current.raw, schemaVersion: Number.isSafeInteger(current.raw.schemaVersion) ? current.raw.schemaVersion : 1, templateVersion: expectVersion + 1, status: "published", updatedAt: new Date().toISOString() };
+    // the manifest: the session's (the Creator edits it), with the library's id and the next version
+    // what the Campaign Creator changed (title, description, features, colours, handout notes...) is in the session's own campaign.json
+    let own = {}; try { own = readManifest(base).raw; } catch {}
+    const manifest = { ...current.raw, ...own, id: current.raw.id, createdAt: current.raw.createdAt, schemaVersion: Number.isSafeInteger(current.raw.schemaVersion) ? current.raw.schemaVersion : 1, templateVersion: expectVersion + 1, status: "published", updatedAt: new Date().toISOString() };
     CampaignManifest.normalizeManifest(manifest);
     fs.writeFileSync(path.join(staging, "campaign.json"), JSON.stringify(manifest, null, 2) + "\n");
     // in its place in one step; the previous version is removed (games keep their own pinned copies)

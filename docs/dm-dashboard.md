@@ -38,7 +38,7 @@ The deployment's own pack (`CONTENT_DIR`, `/content`, mounted read-only) is list
 
 Every campaign is named by a source-qualified reference, so the same id in two places gives two entries, each shown with its source:
 
-- `mounted/<id>` is the deployment's pack. For the Halloween pack that is `mounted/halloween-haunted-mansion`.
+- `mounted/<id>` is a pack the deployment mounts: `CONTENT_DIR` (one pack) or every folder of `CONTENT_PACKS_DIR` (several; each subfolder is one campaign, its title from its `campaign.json`, or from the folder's name). The Compose file mounts Halloween Haunted Mansion, Winter Wonderland and the Starter Campaign under `/packs`, so one container offers all of them.
 - `prebuilt/<id>` is a pack in `data/campaigns/prebuilt/`.
 - `custom/<id>` is a pack in `data/campaigns/custom/`.
 
@@ -120,7 +120,7 @@ A game is switched in this order:
 
 Node handles one request at a time, so no action can run in the middle of a switch. A screen of the game that was left can't act in the next one. The server remembers the connection ids of every game it has left, so an action from one of them is refused with 409 `STALE_CONNECTION` in every game, and that screen must join again. Any other unknown connection id is still treated as nobody (a player), as before. In a game started from the dashboard, an action without a connection is refused with 403 `JOIN_REQUIRED`.
 
-The server runs **one game at a time**: the game in `active.json`. Running two tables at the same hour means two deployments, which are two compose services, each with its own data volume. A game that isn't running keeps everything on disk and comes back whole on Resume.
+The server runs **one game at a time**: the game in `active.json`. Running two tables at the same hour means two deployments, each with its own data volume. When the DM starts or resumes another game while one is running, the dashboard says so in plain words: the running game is saved first, its players are sent back to the join screen, and it can be resumed later; it asks for the running game's DM key (409 `GAME_IN_PROGRESS` without it). A game that isn't running keeps everything on disk and comes back whole on Resume.
 
 ## Migration
 
@@ -207,7 +207,7 @@ The library is never left without the campaign.
 - **Dashboard** (client/dashboard.js), with the default palette:
   - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
   - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once.
-  - **Create:** a title and description, then a Create session. The custom campaigns are listed with **Edit**.
+  - **Create:** a four-step wizard (title and description; rules and look; features; review), then a Create session where the DM's **Creator** panel makes the content ([Campaign Creator](campaign-creator.md)). Every campaign of the library is listed, with **Check** and **Export** (a ZIP); custom ones also with **Edit**. **Import** loads a ZIP.
   - The passphrase, when the deployment has one, is asked for once per tab.
 - **In the game.** The DM's menu header shows the players' join code (`Code ABC234`). In a Create session it shows **Save to library** instead, which reports what was written. When the DM changes game, every open screen returns to the join screen with a note.
 

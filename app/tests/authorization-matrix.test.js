@@ -54,6 +54,12 @@ const MATRIX = [
   ["/api/exit-seal", 401, 403, 200],
   ["/api/room-light-state", 401, 403, 200],
   ["/api/v1/room-light-state", 401, 403, 200],
+  ["/api/creator", 401, 403, 200],
+  ["/api/creator/picture", 401, 403, 200],
+  ["/api/creator/creature", 401, 403, 200],
+  ["/api/library/campaigns", 401, 403, 200],
+  ["/api/library/import", 401, 403, 200],
+  ["/api/library/export", 401, 403, 200],
   ["/api/something-new", 401, 403, 200],
 ];
 

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "license": "Original work",
+  "entries": [
+    {
+      "kind": "magic-item",
+      "id": "lantern-of-welcome",
+      "name": "Lantern of Welcome",
+      "text": "Its flame turns green when a friend is near the door.",
+      "rarity": [
+        "common"
+      ]
+    }
+  ]
+}

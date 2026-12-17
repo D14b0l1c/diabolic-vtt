@@ -45,10 +45,12 @@ const CampaignLedger = require("./engine/campaign-ledger.js");
 const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
+const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
+// CONTENT_PACKS_DIR (optional): a folder of campaign packs, one subfolder each, all listed in the library (docs/dm-dashboard.md)
 const DATA = path.resolve(process.env.DATA_DIR || "/data");          // the data volume: the game library and every game
 const CLIENT = path.join(__dirname, "client");
 const DEPLOYMENT_TITLE = process.env.GAME_TITLE || "Diabolic VTT";
@@ -74,7 +76,7 @@ const localAi = LocalAi.create({ env: process.env });
 // data/games/active.json names, else the root game (state.json and its folders at the root of the data folder, on the
 // deployment's pack read live: a deployment that never uses the DM dashboard runs exactly as before). Everything below that
 // names a game's files or its pack is bound to the running game, and useGame binds them to another one.
-const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, title: DEPLOYMENT_TITLE, warn: m => console.warn(m) });
+const library = GameLibrary.create({ dataDir: DATA, contentDir: CONTENT_DIR, packsDir: process.env.CONTENT_PACKS_DIR || "", title: DEPLOYMENT_TITLE, warn: m => console.warn(m) });
 let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
@@ -2890,6 +2892,8 @@ function act(a) {
   const who = sender.who || "Someone", dm = !!sender.dm;
   if (sender.connection) a.connection = sender.connection.id; // a screen speaks for its own connection only
   if (!dm && DM_ACTIONS.has(a.type)) throw dmRequired();
+  // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
+  if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
@@ -5114,6 +5118,9 @@ function route(req, res, url, p) {
   if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
   // The DM dashboard (docs/dm-dashboard.md): the campaign library, the games, Start, Resume; and a player's join code.
   if (p === "/api/games" || p.startsWith("/api/games/") || p === "/api/library/campaigns" || p === "/api/join") return dashboardRoute(req, res, url, p);
+  // The Campaign Creator (docs/campaign-creator.md): the draft being edited, and campaign packages (check, export, import).
+  if (p === "/api/creator" || p.startsWith("/api/creator/")) return creatorRoute(req, res, url, p);
+  if (p === "/api/library/validate" || p === "/api/library/export" || p === "/api/library/import") return libraryPackageRoute(req, res, url, p);
   // The game as it is now, read only (DM connection only): view=dm the whole game with exploration; view=player exactly the
   // state message a player's screen is sent, for the hero given (none: the table's view). Nothing is recorded or saved.
   if (p === "/api/v1/game/state") {
@@ -5747,7 +5754,7 @@ function dashboardRoute(req, res, url, p) {
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
     return post(input => {
       let c;
-      try { c = library.createCustomCampaign({ title: input.title, description: input.description }); }
+      try { c = library.createCustomCampaign({ title: input.title, description: input.description, ruleset: input.ruleset, features: input.features, theme: input.theme, visionAtStart: input.visionAtStart }); }
       catch (e) { if (e instanceof TypeError) return refuse(400, "BAD_CAMPAIGN", e.message); throw e; }
       return json(201, GameLibrary.publicCampaign(c));
     });
@@ -5755,7 +5762,9 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games") {
     if (req.method === "GET") {
       library.rootGame(); // the game from before game instances is always listed
-      return json(200, { running: GAME_ID, games: library.games().map(g => GameLibrary.publicGame(g, { withCode: true })) });
+      // a deployment that mounts only a folder of packs (CONTENT_PACKS_DIR) has no campaign of its own: its root game has nothing to play and is not listed
+      const bare = g => g.id === library.ROOT_ID && !fs.existsSync(CONTENT_DIR);
+      return json(200, { running: GAME_ID, games: library.games().filter(g => !bare(g)).map(g => GameLibrary.publicGame(g, { withCode: true })) });
     }
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
     // Start: a new game of a campaign in the library (mode "authoring": the campaign builder's working game, see Create)
@@ -5814,6 +5823,83 @@ function dashboardRoute(req, res, url, p) {
     return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
   }
   return refuse(404, "NOT_FOUND", "Not found.");
+}
+
+// ----- the Campaign Creator (docs/campaign-creator.md) -----
+// The routes of a Create session. The campaign being made is the Create session's own folder (CONTENT: the game's pinned copy of
+// the draft), so everything written here is in the game's data and is written to the library by Save to library. Only the DM of
+// the running Create session may use them (mapDM: the DM's own connection; in protected mode, a signed-in DM): a player, a screen
+// that has not joined and an anonymous request are refused, in both modes.
+const CREATOR_JSON_BYTES = 2e5;
+function creatorChanged() {
+  catCache = null; packProfiles.cache = null;
+  bindGame(GAME_RECORD); // campaign.json, the theme, the area events: read again
+  try { broadcastCatalog(); } catch (e) { console.error("Catalog broadcast failed", e); }
+}
+function creatorRoute(req, res, url, p) {
+  const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
+  if (!mapDM(req)) return refuse(403, "DM_REQUIRED", "Only the DM of a Create session can use the Campaign Creator.");
+  if (!GAME_RECORD || GAME_RECORD.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "The Campaign Creator works in a Create session. Open a draft campaign from Create on the DM dashboard.");
+  const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that (" + e.message + ")."); } };
+  const post = fn => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, CREATOR_JSON_BYTES, b => {
+    let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
+    guard(() => { const out = fn(input); creatorChanged(); return json(200, out); });
+  });
+  const overview = () => ({
+    campaign: Creator.getSettings(CONTENT), creatures: Creator.listCreatures(CONTENT), pictures: Creator.listPictures(CONTENT), handouts: Creator.listHandouts(CONTENT), events: Creator.listEvents(CONTENT),
+    maps: catalog().maps.map(m => { let setup = false; try { setup = !!resolvedMapConfig(m.url).configuration; } catch {} return { name: m.name, url: m.url, uploaded: !!m.custom, setup }; }),
+    limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(CONTENT),
+  });
+  if (p === "/api/creator") return req.method === "GET" ? guard(() => json(200, overview())) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input); return { campaign: Creator.getSettings(CONTENT) }; });
+  if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));
+  if (p === "/api/creator/creature/remove") return post(input => Creator.removeCreature(CONTENT, input));
+  if (p === "/api/creator/handout") return post(input => Creator.putHandout(CONTENT, input));
+  if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name));
+  if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));
+  if (p === "/api/creator/event/remove") return post(input => ({ events: Creator.removeEvent(CONTENT, input) }));
+  if (p === "/api/creator/picture/remove") return post(input => Creator.removePicture(CONTENT, input));
+  // a token or handout picture: the body is the picture, its Content-Type must name it and the bytes must be that whole picture
+  if (p === "/api/creator/picture") {
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    return body(req, res, Creator.LIMITS.tokenBytes, b => {
+      const checked = checkTokenUpload(req.headers["content-type"], b);
+      if (!checked.ext) return refuse(checked.status, "BAD_PICTURE", checked.text);
+      guard(() => { const out = Creator.putPicture(CONTENT, { kind: url.searchParams.get("kind"), name: url.searchParams.get("name"), ext: checked.ext, bytes: b }); creatorChanged(); return json(200, out); });
+    }, r => fail(r, 413, "TOO_LARGE", "A picture may be at most " + mb(Creator.LIMITS.tokenBytes) + " MB."));
+  }
+  return refuse(404, "NOT_FOUND", "Not found.");
+}
+// Check, export and import a campaign of the library (the DM dashboard's authority: the passphrase when there is one, in protected
+// mode a signed-in DM). Export and import move a whole campaign as one ZIP (engine/campaign-package.js).
+function libraryPackageRoute(req, res, url, p) {
+  const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
+  if (!dashboardAllowed(req)) return refuse(403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase.");
+  const customDir = path.join(library.campaignsDir, "custom");
+  if (p === "/api/library/import") {
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    return body(req, res, CampaignPackage.LIMITS.zipBytes, b => {
+      try {
+        const out = CampaignPackage.importZip(b, { customDir, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id) });
+        console.log("Campaign custom/" + out.id + " imported from a ZIP.");
+        return json(201, { ...out, campaign: GameLibrary.publicCampaign(library.campaign("custom/" + out.id)) });
+      } catch (e) {
+        if (e instanceof CampaignPackage.PackageError) return v1Json(res, e.status, { error: { code: e.code, message: e.message, details: e.details } });
+        console.error("Campaign import failed", e); return refuse(500, "SERVER", "The campaign could not be imported (" + e.message + ").");
+      }
+    }, r => fail(r, 413, "TOO_LARGE", "A campaign ZIP may be at most " + sizeText(CampaignPackage.LIMITS.zipBytes) + "."));
+  }
+  if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  const c = library.campaign(String(url.searchParams.get("ref") || ""));
+  if (!c) return refuse(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
+  if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir));
+  const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
+  try { CampaignPackage.exportZip(c.dir, tmp, { top: c.id }); }
+  catch (e) { try { fs.unlinkSync(tmp); } catch {} return e instanceof CampaignPackage.PackageError ? refuse(e.status, e.code, e.message) : (console.error("Campaign export failed", e), refuse(500, "SERVER", "The campaign could not be exported (" + e.message + ").")); }
+  res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": fs.statSync(tmp).size, "Cache-Control": "no-store", "Content-Disposition": `attachment; filename="${c.id}.zip"`, "X-Content-Type-Options": "nosniff" });
+  const done = () => { try { fs.unlinkSync(tmp); } catch {} };
+  fs.createReadStream(tmp).on("error", () => { res.destroy(); done(); }).on("close", done).pipe(res);
 }
 
 // A campaign pack can have changed while the server was stopped (or since a backup was taken). True when something changed.

@@ -23,25 +23,39 @@ test("package.json holds a SemVer version without build metadata", () => {
 });
 
 test("the Compose image tag, build argument and label of every game service are package.json's version", () => {
-  // one service per shipped campaign, each with its own profile, container, port, campaign pack and data volume
-  const GAMES = [["diabolic-halloween", "halloween", "30001", "halloween-haunted-mansion"], ["diabolic-winter", "winter", "30002", "winter-wonderland"]];
+  // one service for the whole application (every shipped campaign in it), with no profile: `docker compose up` starts it
+  const GAMES = [["diabolic-vtt", null, "30000", null]];
   const each = GAMES.map(() => VERSION);
   assert.deepEqual([...compose.matchAll(/^\s*image:\s*["']?diabolic-vtt:([^\s"']+)/gm)].map(m => m[1]), each, "image tag");
   assert.deepEqual([...compose.matchAll(/^\s*diabolic\.version:\s*"([^"]+)"/gm)].map(m => m[1]), each, "diabolic.version label");
   assert.deepEqual([...compose.matchAll(/\bAPP_VERSION:\s*"([^"]+)"/g)].map(m => m[1]), each, "APP_VERSION build argument");
   const starts = GAMES.map(([name]) => compose.indexOf("\n  " + name + ":"));
+  assert.ok(!/30001|30002|diabolic-halloween|diabolic-winter|profiles: \["(halloween|winter)"\]/.test(compose), "the per-campaign containers, ports and profiles are gone");
+  assert.deepEqual([...compose.matchAll(/^\s*profiles:\s*(\[.*\])/gm)].map(m => m[1]), ['["local-ai"]'], "the only profile left is the optional local AI");
+  const ports = GAMES.map(g => g[2]), names = GAMES.map(g => g[0]);
+  assert.equal(new Set(ports).size, ports.length, "every service has a port of its own"); assert.equal(new Set(names).size, names.length, "and a container of its own");
+  assert.deepEqual([...compose.matchAll(/^\s*container_name:\s*(\S+)/gm)].map(m => m[1]), names);
   GAMES.forEach(([name, profile, port, pack], i) => {
     assert.ok(starts[i] > 0, name + " is a service");
     const service = compose.slice(starts[i], starts[i + 1] > starts[i] ? starts[i + 1] : compose.indexOf("\n  ollama:"));
     assert.ok(service.length > 100, "found the " + name + " service");
     assert.match(service, /\bGIT_COMMIT:\s*"\$\{DVTT_GIT_COMMIT:-\}"/, name + ": the commit is passed when the environment names it");
-    assert.ok(service.includes(`profiles: ["${profile}"]`), name + ": its own profile");
+    if (profile) assert.ok(service.includes(`profiles: ["${profile}"]`), name + ": its own profile");
+    else assert.ok(!service.includes("profiles:"), name + ": the default service has no profile, so `docker compose up` starts it");
     assert.ok(service.includes(`container_name: ${name}`), name + ": its own container");
     assert.ok(service.includes(`ports: ["${port}:3000"]`), name + ": its own port");
-    assert.ok(service.includes(`- ./campaigns/${pack}:/content:ro`), name + ": its campaign pack, read only");
+    if (pack) {
+      assert.ok(service.includes(`- ./campaigns/${pack}:/content:ro`), name + ": its campaign pack, read only");
+      assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "campaigns", pack)), "campaigns/" + pack + " exists");
+    } else { // the default service mounts every shipped pack under /packs
+      assert.ok(service.includes("CONTENT_PACKS_DIR: /packs"), name + ": a folder of packs");
+      for (const [dir, slug] of [["campaigns/halloween-haunted-mansion", "halloween-haunted-mansion"], ["campaigns/winter-wonderland", "winter-wonderland"], ["VTT Engine/Starter Campaign", "starter-campaign"]]) {
+        assert.ok(service.includes(`- ./${dir}:/packs/${slug}:ro`), name + ": " + dir + " read only");
+        assert.ok(fs.existsSync(path.join(__dirname, "..", "..", ...dir.split("/"))), dir + " exists");
+      }
+    }
     assert.ok(service.includes(`- ${name}-data:/data`), name + ": its own data volume");
     assert.match(compose, new RegExp("^  " + name + "-data:\\n    name: " + name + "-data$", "m"), name + ": the volume is named, so a rebuilt container finds its game");
-    assert.ok(fs.existsSync(path.join(__dirname, "..", "..", "campaigns", pack)), "campaigns/" + pack + " exists");
     // no other hand-kept number for the app
     assert.deepEqual([...service.matchAll(/\b\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\b/g)].map(m => m[0]).filter(v => v !== VERSION), [], "another version in the " + name + " service");
   });

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sheets": [],
+  "tokens": [
+    {
+      "name": "Mara the Innkeeper",
+      "kind": "npc",
+      "url": "/content/NPCs/images/Mara%20the%20Innkeeper%20token.png",
+      "map": "/content/Lairs/images/Cottage%20map.png",
+      "x": 0.35,
+      "y": 0.6,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Goblin Scout",
+      "kind": "monster",
+      "url": "/content/Monsters/images/Goblin%20Scout%20token.png",
+      "map": "/content/Lairs/images/Cottage%20map.png",
+      "x": 0.72,
+      "y": 0.28,
+      "size": 1,
+      "hidden": true,
+      "hp": 9,
+      "hpMax": 9,
+      "ac": 13
+    }
+  ]
+}

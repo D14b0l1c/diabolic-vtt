@@ -626,6 +626,7 @@ function showGame(g) {
   code.hidden = !(isDM() && game && game.joinCode && game.mode !== "authoring");
   code.textContent = code.hidden ? "" : "Code " + game.joinCode;
   save.hidden = !(isDM() && game && game.mode === "authoring");
+  $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
 }
 $("#saveLibrary").onclick = async () => {
   if (!game || typeof Dashboard === "undefined") return;

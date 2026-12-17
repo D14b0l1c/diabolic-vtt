@@ -122,6 +122,27 @@ The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). E
 
 In a game started from the dashboard, `POST /api/action` takes actions only from a connected screen: 409 `STALE_CONNECTION` (in every game) for the connection of a screen of a game the server has left, 403 `JOIN_REQUIRED` without one.
 
+### Campaign Creator and campaign packages (JSON)
+
+The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON `{"error":{"code","message"}}`. The `/api/creator/...` routes belong to the DM of the running Create session (the DM's connection, `x-connection`; in protected mode a signed-in DM): nobody else is let in, in either mode (403 `DM_REQUIRED`), and a game that is not a Create session answers 409 `NOT_AUTHORING`. The library routes use the dashboard's authority (the passphrase when the deployment sets one, a signed-in DM in protected mode).
+
+| Method | Path | Auth | Request | Response |
+|---|---|---|---|---|
+| GET | `/api/creator` | Create session DM | - | 200 `{"campaign","creatures","pictures","handouts","events","maps","limits","packBytes"}`: the draft as it stands. |
+| GET | `/api/creator/validate` | Create session DM | - | 200 `{"ok","errors","warnings","summary","id","title"}`. |
+| POST | `/api/creator/settings` | Create session DM | `{"title","description","ruleset","features","visionAtStart","theme"}` (any of them) | 200 `{"campaign"}`. 400 `BAD_RULESET`, `BAD_THEME`. |
+| POST | `/api/creator/creature` | Create session DM | `{"role":"monster"\|"npc","name","ac","hp","attackBonus","saveDc","type","speed","senses","abilities","attacks":[{"name","kind","damage","damageType","reach"\|"range","bonus"}],"powers":[{"name","text"}],"description"}` | 200 `{"creature"}`: its note and, with an attack or a power, its profile. 409 `NAME_TAKEN`; 507 `TOO_MANY`, `PACK_FULL`. |
+| POST | `/api/creator/creature/remove` | Create session DM | `{"role","name"}` | 200 `{"removed"}`. 404 `NOT_FOUND`. |
+| POST | `/api/creator/picture` | Create session DM | query `kind` (`monster`, `npc` or `handout`) and `name`; body: the picture, its `Content-Type` naming it | 200 the stored picture. 400 `BAD_PICTURE`; 413 `TOO_LARGE` (5 MB); 415 `BAD_TYPE`. |
+| POST | `/api/creator/picture/remove` | Create session DM | `{"kind","name"}` | 200 `{"removed"}`. 404 `NOT_FOUND`. |
+| POST | `/api/creator/handout` | Create session DM | `{"name","text"}` | 200 `{"name","path"}`. 413 `TOO_LARGE`. |
+| POST | `/api/creator/handout/remove` | Create session DM | `{"name"}` | 200 `{"removed"}`. 404 `NOT_FOUND`. |
+| POST | `/api/creator/event` | Create session DM | `{"area","title","trigger","readAloud","play","reward","check"}` | 200 `{"events"}`. 400 `BAD_EVENT`. |
+| POST | `/api/creator/event/remove` | Create session DM | `{"area","id"?}` | 200 `{"events"}`. 404 `NOT_FOUND`. |
+| GET | `/api/library/validate` | dashboard | query `ref` | 200 as `/api/creator/validate`, for a campaign of the library. 404 `NO_CAMPAIGN`. |
+| GET | `/api/library/export` | dashboard | query `ref` | 200 `application/zip`: the campaign in a folder of its id. 404 `NO_CAMPAIGN`. |
+| POST | `/api/library/import` | dashboard | body: the ZIP (200 MB at most), `Content-Type: application/zip` | 201 `{"id","title","warnings","files","campaign"}`. 400 `BAD_PACKAGE`, `BAD_FILES`; 413 `TOO_LARGE`; 422 `INVALID_CAMPAIGN` (`details` lists why). |
+
 ### Join screen, catalogs and actions
 
 | Method | Path | Auth | Request | Response |

@@ -1,19 +1,23 @@
-# Diabolic VTT: one profile per game, each with its own container, port and data volume.
-#   docker compose --profile halloween up -d --build     (start Halloween Haunted Mansion, port 30001)
-#   docker compose --profile halloween down              (stop)
-#   docker compose --profile winter up -d --build        (start Winter Wonderland, port 30002)
-#   docker compose --profile winter down                 (stop)
-# Players open http://<this computer's IP>:<port>
-# Optional DM-only local AI (Ollama): put OLLAMA_URL=http://ollama:11434 in a local .env, then add --profile local-ai.
-#   docker compose --profile halloween --profile local-ai up -d --build
-# Without that line the feature stays off and the ollama service is not started. See docs/local-ai-walkthrough.md.
+# Diabolic VTT: one container runs everything.
+#   docker compose up -d --build     (start it)
+#   docker compose down              (stop it; your games are kept in the data volume)
+# Then open http://localhost:30000 on this computer (players: http://<this computer's IP>:30000), choose "Join as DM" and
+# pick a campaign. The one container, diabolic-vtt, lists Halloween Haunted Mansion, Winter Wonderland and a small Starter
+# Campaign (all mounted read only), and anything made in the Campaign Creator and saved to the library. All its games and
+# campaigns live in one data volume, diabolic-vtt-data. It plays one game at a time: starting another game first saves the
+# one being played, and every saved game can be resumed later.
+# Anyone who can reach the port can open the DM dashboard. Set DVTT_PASSPHRASE in a local .env (8 characters or more) to ask
+# for a passphrase.
+# Optional DM-only local AI (Ollama): put OLLAMA_URL=http://ollama:11434 in a local .env, then start with the extra profile:
+#   docker compose --profile local-ai up -d --build
+# That also starts the ollama service next to the app. Without that line the feature stays off and ollama is not started.
+# See docs/local-ai-walkthrough.md.
 services:
-  diabolic-halloween:
-    profiles: ["halloween"]
+  diabolic-vtt:
     # The version is app/package.json's; the three copies below (build argument, image tag, label) must match it.
     # python tools/release-version.py check and app/tests/version-consistency.test.js fail when they do not, and a wrong
     # build argument stops the image build. Optional: name the build by its commit, e.g.
-    #   DVTT_GIT_COMMIT=$(git rev-parse --short HEAD) docker compose --profile halloween up -d --build
+    #   DVTT_GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
     build:
       context: ./app
       # the licence notices at the repository root, copied to /app/licenses (see app/Dockerfile and .dockerignore)
@@ -21,48 +25,27 @@ services:
         licenses: .
       args: { APP_VERSION: "0.7.0-dev", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
     image: diabolic-vtt:0.7.0-dev
-    container_name: diabolic-halloween
+    container_name: diabolic-vtt
     restart: unless-stopped
-    ports: ["30001:3000"]
+    ports: ["30000:3000"]
     environment:
-      GAME_TITLE: "Halloween Haunted Mansion"
+      GAME_TITLE: "Diabolic VTT"
+      # every pack under /packs is a campaign in the library (a subfolder each, read only)
+      CONTENT_PACKS_DIR: /packs
+      # empty (the default) = anyone who reaches the port may use the DM dashboard; set DVTT_PASSPHRASE in .env to ask for one
+      DM_PASSPHRASE: ${DVTT_PASSPHRASE:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:
-      - ./campaigns/halloween-haunted-mansion:/content:ro
-      - diabolic-halloween-data:/data
+      - ./campaigns/halloween-haunted-mansion:/packs/halloween-haunted-mansion:ro
+      - ./campaigns/winter-wonderland:/packs/winter-wonderland:ro
+      - ./VTT Engine/Starter Campaign:/packs/starter-campaign:ro
+      - diabolic-vtt-data:/data
       # optional: your own rulebook PDFs, shown in Party > Rulebooks (set DVTT_BOOKS in a local .env; never commit books)
       - ${DVTT_BOOKS:-./books}:/books:ro
     labels:
-      diabolic.game: "halloween"
-      diabolic.title: "Halloween Haunted Mansion"
-      diabolic.version: "0.7.0-dev"
-
-  # Winter Wonderland: the same application image with its own campaign pack, port and saved games.
-  diabolic-winter:
-    profiles: ["winter"]
-    # the same image as the Halloween service: the version's three copies below must match app/package.json too
-    build:
-      context: ./app
-      additional_contexts:
-        licenses: .
-      args: { APP_VERSION: "0.7.0-dev", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
-    image: diabolic-vtt:0.7.0-dev
-    container_name: diabolic-winter
-    restart: unless-stopped
-    ports: ["30002:3000"]
-    environment:
-      GAME_TITLE: "Winter Wonderland: A Not So Silent Night"
-      # empty (the default) = local AI off; set in .env only when the local-ai profile is used
-      OLLAMA_URL: ${OLLAMA_URL:-}
-    volumes:
-      - ./campaigns/winter-wonderland:/content:ro
-      - diabolic-winter-data:/data
-      # optional: your own rulebook PDFs, shown in Party > Rulebooks (set DVTT_BOOKS in a local .env; never commit books)
-      - ${DVTT_BOOKS:-./books}:/books:ro
-    labels:
-      diabolic.game: "winter"
-      diabolic.title: "Winter Wonderland: A Not So Silent Night"
+      diabolic.game: "all"
+      diabolic.title: "Diabolic VTT"
       diabolic.version: "0.7.0-dev"
 
   # Optional local AI. Reachable only inside the compose network: no host port is published.
@@ -80,7 +63,5 @@ services:
 
 volumes:
   diabolic-ollama-models:
-  diabolic-halloween-data:
-    name: diabolic-halloween-data
-  diabolic-winter-data:
-    name: diabolic-winter-data
+  diabolic-vtt-data:
+    name: diabolic-vtt-data

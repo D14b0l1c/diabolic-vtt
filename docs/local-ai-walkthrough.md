@@ -37,7 +37,7 @@ OLLAMA_URL=http://ollama:11434
 Then start the tabletop together with Ollama:
 
 ```sh
-docker compose --profile halloween --profile local-ai up -d --build
+docker compose --profile local-ai up -d --build
 ```
 
 `http://ollama:11434` is the service's address inside the compose network. No host port is published, so Ollama is reachable only by the tabletop container. The walkthrough shows both lines with **Copy** buttons.
@@ -69,9 +69,9 @@ Type a short prompt and press **Run test**. The answer appears with the time it 
 ## How to verify from a terminal
 
 ```sh
-docker compose --profile halloween --profile local-ai ps           # both services running
+docker compose --profile local-ai ps           # both services running
 docker compose exec ollama ollama list                             # installed models
-docker compose exec diabolic-halloween printenv OLLAMA_URL         # http://ollama:11434
+docker compose exec diabolic-vtt printenv OLLAMA_URL         # http://ollama:11434
 docker compose logs --tail 50 ollama                               # what Ollama is doing
 ```
 

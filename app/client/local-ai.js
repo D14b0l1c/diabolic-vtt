@@ -8,7 +8,7 @@
   if(typeof module==="object"&&module.exports)module.exports=factory();
   else root.LocalAiUI=factory();
 })(typeof globalThis==="object"?globalThis:this,function(){
-  const COMPOSE_COMMAND="docker compose --profile halloween --profile local-ai up -d --build";
+  const COMPOSE_COMMAND="docker compose --profile local-ai up -d --build";
   const ENV_LINE="OLLAMA_URL=http://ollama:11434";
   const DEFAULT_MODEL="qwen3:8b";
   const DEFAULT_PROMPT="In one sentence, describe a creaky door in a haunted mansion.";

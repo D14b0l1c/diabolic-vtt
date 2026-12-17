@@ -126,46 +126,52 @@ All commands below run **inside the project folder** (the one containing `docker
 
 Check you are in the right place: `ls` (macOS, Linux) or `dir` (Windows) should list `docker-compose.yml`, `app` and `campaigns`.
 
-## Step 4: start the game
+## Step 4: start Diabolic VTT
 
-Make sure Docker is running, then:
+Make sure Docker is running, then run this one command:
 
 ```
-docker compose --profile halloween up -d --build
+docker compose up -d --build
 ```
 
 The first start downloads the base image and builds the tabletop; it takes a few minutes. Later starts take seconds.
 
-- **You (the DM):** open [http://localhost:30001](http://localhost:30001) on the same computer.
-- **Players:** open `http://<your computer's IP address>:30001` on their own device, on the same network. Find your IP address:
+- **You (the DM):** open [http://localhost:30000](http://localhost:30000) on the same computer, choose **Join as DM**, then **Start**, and pick a campaign from the list: Halloween Haunted Mansion, Winter Wonderland, the small Starter Campaign, or any campaign you made under **Create** and saved. Give the game a name and press **Start new game**. Write down the join code it shows.
+- **Players:** open `http://<your computer's IP address>:30000` on their own device, on the same network, choose **Join as Player**, type their name and the join code. Find your IP address:
   - **Windows:** `ipconfig` (the IPv4 Address of your Wi-Fi or Ethernet adapter, for example `192.168.1.20`).
   - **macOS:** System Settings > Wi-Fi > Details, or `ipconfig getifaddr en0` in Terminal.
   - **Linux:** `hostname -I` (the first address).
 
-If players can't connect, allow port 30001 through your computer's firewall (Windows usually asks the first time; accept for private networks).
+If players can't connect, allow port 30000 through your computer's firewall (Windows usually asks the first time; accept for private networks).
 
-Your games are saved in a Docker volume named `diabolic-halloween-data`, so they survive restarts, rebuilds and updates.
+Everything is in one container, `diabolic-vtt`, and every game, and every campaign you make, is saved in one Docker volume named `diabolic-vtt-data`, so they survive restarts, rebuilds and updates. A new installation starts with no saved games.
 
-### Winter Wonderland
+### One game at a time
 
-Winter Wonderland: A Not So Silent Night has a profile of its own. Use `winter` wherever this page says `halloween`:
+One Diabolic VTT plays **one game at a time**. You can keep as many saved games as you like (different campaigns or different groups): they are all listed under **Join**, and each keeps its own saves. When you start or resume another game while one is being played, the current game is **saved first**, every screen of it is told the game changed and goes back to the join screen, and the other game opens. Nothing of the first game is lost; resume it from **Join** whenever you want it back. To play two tables at the same hour you need two separate installations.
 
-```
-docker compose --profile winter up -d --build
-```
+### Making your own campaign
 
-It runs beside the Halloween game or without it: its address is [http://localhost:30002](http://localhost:30002) (players: `http://<your computer's IP address>:30002`), its container is `diabolic-winter` and its games are saved in their own volume, `diabolic-winter-data`. Choose **Join as DM**, then **Start**, and pick Winter Wonderland: a game started this way begins with the campaign's opening map, tokens and notes in place.
+Under **Create**, the wizard asks for a title, the look and the features, then opens the Campaign Creator. See [the Campaign Creator guide](campaign-creator.md).
+
+### Protecting the DM dashboard
+
+Anyone on your network who opens the address can choose **Join as DM**. To ask for a passphrase first, create a file named `.env` next to `docker-compose.yml` containing `DVTT_PASSPHRASE=` followed by a passphrase of 8 or more characters, then run `docker compose up -d` again. See the [security model](security-model.md).
+
+### Advanced: one container for one campaign
+
+You don't need this. The Compose file runs everything in one container. To run a single campaign on its own, without the others, see [Without Docker](#without-docker-run-it-with-nodejs) and set `CONTENT_DIR` to that campaign's folder.
 
 ## Everyday commands
 
 | What | Command |
 |---|---|
-| Stop the game | `docker compose --profile halloween down` |
-| Start it again | `docker compose --profile halloween up -d` |
-| Update after downloading a new version | `docker compose --profile halloween up -d --build` |
+| Stop it | `docker compose down` |
+| Start it again | `docker compose up -d` |
+| Update after downloading a new version | `docker compose up -d --build` |
 | See whether it is running | `docker ps` |
-| See its log | `docker logs diabolic-halloween` |
-| Erase every saved game and start fresh | `docker compose --profile halloween down -v` (this cannot be undone) |
+| See its log | `docker logs diabolic-vtt` |
+| Erase every saved game and every campaign you made, and start fresh | `docker compose down -v` (this cannot be undone) |
 
 Optional extras (rulebook PDFs, protected mode for games others can reach, local AI, playing over the internet) are in the [README](../README.md), the [security model](security-model.md), the [local AI walkthrough](local-ai-walkthrough.md) and [networking](networking.md).
 
@@ -190,7 +196,7 @@ $env:GAME_TITLE = "Halloween Haunted Mansion"
 node app/server.js
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) (players use `http://<your IP>:3000`). Press **Ctrl+C** in that window to stop. Games are saved in the `vtt-data` folder; keep it when you update. To use another port, set `PORT` the same way (for example `PORT=30001`).
+Then open [http://localhost:3000](http://localhost:3000) (players use `http://<your IP>:3000`). Press **Ctrl+C** in that window to stop. Games are saved in the `vtt-data` folder; keep it when you update. To use another port, set `PORT` the same way (for example `PORT=30000`).
 
 ## Troubleshooting
 
@@ -199,8 +205,8 @@ Then open [http://localhost:3000](http://localhost:3000) (players use `http://<y
 | `docker: command not found` or `'docker' is not recognized` | Docker isn't installed or the terminal was opened before installing. Install it, then open a new terminal. |
 | `Cannot connect to the Docker daemon` / `error during connect` | Docker isn't running. Start Docker Desktop (Windows, macOS) or `sudo systemctl start docker` (Linux). |
 | `no configuration file provided` | You are not in the project folder. Go to the folder that has `docker-compose.yml` (Step 3). |
-| `port is already allocated` / `address already in use` | Something else uses port 30001 (or 3000). Stop it, or change the left number in `ports: ["30001:3000"]` in `docker-compose.yml`. |
+| `port is already allocated` / `address already in use` | Something else uses port 30000 (or 3000). Stop it, or change the left number in `ports: ["30000:3000"]` in `docker-compose.yml`. |
 | `permission denied` on Linux | Put `sudo` before the command, or follow the non-root step in Step 1. |
 | Windows: WSL 2 errors when starting Docker Desktop | Run `wsl --update` in PowerShell as administrator, restart, and make sure virtualization is enabled in the BIOS. |
-| Players see nothing at your address | Same network? Right IP? Firewall allowing port 30001? Try the address on your own computer first. |
+| Players see nothing at your address | Same network? Right IP? Firewall allowing port 30000? Try the address on your own computer first. |
 | Node: `Unsupported engine` or syntax errors | Use Node.js 22, 24 or 26 (`node --version`). |

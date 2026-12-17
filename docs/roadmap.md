@@ -514,22 +514,24 @@ The Player's Handbook, attached locally, is the main reference for creation and 
 
 ## Phase 10: complete the Campaign Creator
 
-- [ ] Remove remaining Halloween-specific dependencies from the core engine.
-- [ ] Complete campaign manifest integration.
-- [ ] Enforce campaign feature switches on the server.
-- [ ] Build the campaign creation wizard.
-- [ ] Add campaign-specific asset management.
-- [ ] Add custom monster and NPC creation.
-- [ ] Add custom encounter creation.
-- [ ] Make campaign rules and mechanics configurable.
-- [ ] Make objectives and progression configurable.
-- [ ] Add event triggers, conditions and effects.
-- [ ] Integrate the Map Builder into the Campaign Creator.
-- [ ] Complete campaign package validation.
-- [ ] Complete campaign package import and export.
-- [ ] Verify independent campaign saves and configurations.
-- [ ] Create a generic starter campaign.
-- [ ] Verify that a custom campaign needs no core engine changes.
+Done means built, covered by `app/tests/campaign-creator.test.js` or `content-packs.test.js`, and walked through in a browser (wizard, a map uploaded, a monster made with a token, two hidden copies placed, Save to library, a game started from it, the campaign exported and imported again). The Creator is described in [campaign-creator.md](campaign-creator.md).
+
+- [x] Remove remaining Halloween-specific dependencies from the core engine. A test fails when an engine file names a shipped campaign, and a campaign built through the Creator plays.
+- [x] Complete campaign manifest integration. Settings, features, theme, vision at the start and extra notes are read and written through `campaign.json`.
+- [ ] Enforce campaign feature switches on the server. Done for essence, candy, the campaign clock and the final progression (409 `FEATURE_OFF`, tested). Open: the expedition, the Devil's Die and lair-group actions are not tied to a switch yet.
+- [x] Build the campaign creation wizard.
+- [x] Add campaign-specific asset management: map, token and handout pictures, with size and type limits.
+- [x] Add custom monster and NPC creation, with the creature profile their attack buttons roll from.
+- [x] Add custom encounter creation: a group of a made creature placed hidden on a map, kept as the campaign's starting tokens.
+- [ ] Make campaign rules and mechanics configurable. Open: the rules a campaign can set are the ten feature switches and its custom rules entries; there is no editor for other mechanics, by design (no scripting).
+- [ ] Make objectives and progression configurable. Open: only what the manifest and the pack's `content/` files already express; the Creator has no objective editor.
+- [x] Add event triggers, conditions and effects, as far as the area-events format goes: trigger, read-aloud, play text, checks, reward.
+- [x] Integrate the Map Builder into the Campaign Creator: the Maps tab uploads a map and opens it in the Map Builder; the setup is saved with the campaign.
+- [x] Complete campaign package validation (`validatePack`, shown in Check and run on every import).
+- [x] Complete campaign package import and export: a ZIP made and read by our own code, hostile archives refused. Open: ZIP64 (over 4 GB) is not supported.
+- [x] Verify independent campaign saves and configurations: each game keeps its own saves and pinned copy, and a game of one campaign cannot read another's content (`content-packs.test.js`).
+- [x] Create a generic starter campaign (`VTT Engine/Starter Campaign/`).
+- [x] Verify that a custom campaign needs no core engine changes: a campaign made and played through the routes, in the tests.
 
 ### Campaign library and game instances (DM dashboard)
 
@@ -593,4 +595,4 @@ Phase 15 has two parts. 15A, campaign data, started on 2026-12-12 and stays open
 - [x] Winter Wonderland: A Not So Silent Night plays in the tabletop from a new game to an ending: 31 maps (29 battle maps with room setups, two navigation overviews), 128 area events, 23 creature profiles, creatures with forms, the Library and the players' Guide, with the application changes they needed. Evidence: [release-readiness-v0.6.0.md](release-readiness-v0.6.0.md#11-winter-wonderland-pass).
 - [ ] Rebuild the pack with the Campaign Creator once Phase 10 completes it (the preview was made with the Map Builder and the pack's own `content/` files).
 
-The vault starts at [`00 Campaign Home`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). A host starts the game with `docker compose --profile winter up -d --build` ([getting started](getting-started.md#winter-wonderland)).
+The vault starts at [`00 Campaign Home`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). A host starts Diabolic VTT with `docker compose up -d --build`, opens port 30000 and picks Winter Wonderland under Start ([getting started](getting-started.md#step-4-start-diabolic-vtt)).
