@@ -333,14 +333,15 @@ const Builder = (() => {
     const play = live ? Object.fromEntries(["rev", ...SheetSync.PLAY_FIELDS].filter(k => live[k] !== undefined).map(k => [k, structuredClone(live[k])])) : {};
     const sheet = C.saveSheet({ opened: B.sheet, live, play, typed: document.querySelector("#bdName").value.trim(), fallback: isDM() ? "New character" : me.name,
       build: Q.settleHands(B.build, data.ctx), isNew: B.isNew, rebuild: B.rebuild }), name = sheet.name; // a weapon with no free hand is saved as carried
-    button.disabled = true;
+    button.disabled = true; let told = ""; // what the server says about the save, when it says anything
     try {
-      const r = await send({ type: "sheet", sheet });
+      const r = await send({ type: "sheet", sheet, ...(B.isNew ? {} : { buildRev: B.sheet.rev }) }); // the revision this build began from: things that came from the party since are kept
       if (!r.ok) { B.message = await r.text(); button.disabled = false; return render(); }
       if (typeof sheetReply === "function") sheetReply(r);
+      if (r.status === 200) told = (await r.clone().json().catch(() => ({}))).message || "";
     } catch { B.message = "Could not save. Check the connection and try again."; button.disabled = false; return render(); }
     const isNew = B.isNew; close();
-    toast(isNew ? `${name} is ready.` : `${name} is saved.`, "good");
+    toast(told || (isNew ? `${name} is ready.` : `${name} is saved.`), "good");
     if (isNew && !isDM()) { addSheetOnce(state.sheets = state.sheets || [], { ...sheet, owner: me.name }); switchHero(sheet.id); }
     else if (isNew) toast(`${name} is saved. Open the sheet to choose who it is for.`, "good");
   }

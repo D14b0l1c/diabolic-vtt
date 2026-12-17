@@ -43,6 +43,7 @@ const AreaEvents = require("./engine/area-events.js");
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
 const CampaignLedger = require("./engine/campaign-ledger.js");
+const PartyLedger = require("./engine/party-ledger.js"); // the party's list and coins, session notes, experience points and the goals the players know
 const LairCounterplay = require("./engine/lair-counterplay.js");
 const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
@@ -716,6 +717,7 @@ state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
 if (state.campaign && typeof state.campaign === "object") CampaignLedger.migrate(state.campaign); // candy saved before it was held: already used
+if (state.party !== undefined && typeof PartyLedger !== "undefined") { const party = PartyLedger.cleanStored(state.party, warn); if (party) state.party = party; else delete state.party; }
 // Older saved visits have no open flag; infer it from current hero occupancy once.
 for (const room of catalog().maps) {
   const visit = state.visits[room.name];
@@ -1835,9 +1837,22 @@ function visionOnView() {
   for (const [url, on] of Object.entries(state.visionEnabled || {})) if (on === true) { const v = mapVision(url); if (v) out[url] = v.failed ? "failed" : "on"; }
   return Object.keys(out).length ? { visionOn: out } : {};
 }
+// The party's list, coins and goals for a screen ({ party } or nothing): a player is never sent a hidden thing, hidden coins, a
+// session note or a goal it has not been told of (engine/party-ledger.js view).
+function partyView(c) {
+  if (typeof PartyLedger === "undefined" || !state.party) return {};
+  const events = typeof AREA_EVENTS !== "undefined" ? AREA_EVENTS : null;
+  return PartyLedger.view(state.party, { dm: c.dm, events, status: events ? AreaEvents.statusOf(state.areaEvents, events) : {} });
+}
+// The rules entry of exactly this name that players may see, as an equipment row of the builder names it, or null; and whether
+// an entry is ordinary gear, which is counted in one row.
+const PARTY_TOOLS = { match: name => partyEntry(o => o.name.toLowerCase() === name.toLowerCase(), ["weapon", "armor", "item", "magic-item"]), plain: id => !!partyEntry(o => partyRef(o) === id, ["item"]) };
+const partyRef = o => o.source === "srd" ? String(o.id).split(":").pop() : o.id;
+function partyEntry(test, kinds) { for (const kind of kinds) { const o = rulesCatalog().list(kind, { role: "player" }).find(test); if (o) return partyRef(o); } return null; }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
+  if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
@@ -2009,6 +2024,7 @@ function cleanSheet(a) {
   if (a.role === "npc" || a.role === "monster") s.role = a.role;
   // an NPC may be the companion of one hero: that hero's sheet id
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
+  if (typeof PartyLedger !== "undefined") Object.assign(s, PartyLedger.sheetFields(a)); // purse, experience points, things from the party's list (putSheet keeps the stored ones)
   // A sheet with a build record: the numbers above are worked out from the build (and its overrides) on every save, so the rest
   // of the tabletop keeps reading the same flat fields. A sheet without one is exactly the hand-filled sheet it always was.
   if (a.build != null) {
@@ -2030,6 +2046,7 @@ function healSheet(sh) {
   for (const k of ABIL) { sh.abil[k] = num(sh.abil[k], 1, 30, 10); sh.saves[k] = !!sh.saves[k]; }
   if (!Array.isArray(sh.attacks)) sh.attacks = [];
   sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
+  if (typeof PartyLedger !== "undefined") PartyLedger.healSheet(sh);
   if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
 }
@@ -3262,6 +3279,9 @@ function act(a) {
       const stored = typeof raw.id === "string" ? state.sheets.find(x => x.id === raw.id) : null;
       const stale = !!stored && Sync.isStale(raw.rev, stored.rev);
       if (stale) raw = Sync.keepPlay(raw, stored);
+      // things that moved between this hero and the party while the builder was open (buildRev) stay where they are now
+      const party = typeof PartyLedger !== "undefined" ? PartyLedger.mergeSave(raw, stored, a.buildRev, PARTY_TOOLS) : { raw, kept: false };
+      raw = party.raw;
       // Two hands (2014): a build that takes more weapons and shields in hand than two hands can hold is refused. A hero saved
       // before the rule and sent back with the same equipment is kept: its extra weapons count as carried (BuildSheet.overHands).
       if (raw.build != null) {
@@ -3276,6 +3296,7 @@ function act(a) {
       // a built sheet whose level changed in the builder: the same note a level up gives
       if (old && s.build && old.level !== s.level) tellLevel([{ sheet: s, text: levelNote(s.name, { to: s.level, hpMaxFrom: old.hpMax, hpMaxTo: s.hpMax, proficiency: 2 + Math.floor((s.level - 1) / 4) }) }]);
       if (stale) reply = { stale: true, id: s.id, rev: s.rev, kept: Sync.PLAY_FIELDS };
+      if (party.kept) reply = { ...reply, message: "Things moved between " + s.name + " and the party while you were working, so the equipment is kept as it is now. Everything else is saved." };
       break;
     }
     // sheetPatch { id, patch: { path: value }, owner? }: only the fields somebody changed, applied to the sheet as it is now and
@@ -3698,6 +3719,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
+      if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
@@ -3744,6 +3766,7 @@ function act(a) {
       if (a.type === "areaEventReadAloud") {
         if (!hit.event.readAloud) { reply = { message: `${hit.event.title} has no read-aloud text of its own.` }; break; }
         chat({ sys: true, text: "🗣 " + hit.event.readAloud });
+        if (typeof PartyLedger !== "undefined" && hit.event.type === PartyLedger.GOAL) state.party = PartyLedger.tell(state.party, hit.event.id); // from now on it is among the players' goals
         break;
       }
       const set = AreaEvents.setStatus(state.areaEvents, AREA_EVENTS, a.event, a.status);
@@ -3751,6 +3774,23 @@ function act(a) {
       if (!set.changed) { reply = { message: "Nothing changed." }; break; }
       if (Object.keys(set.status).length) state.areaEvents = { status: set.status }; else delete state.areaEvents;
       chat({ sys: true, secret: true, text: `🔒 Event ${a.status}: ${hit.event.title}.` });
+      break;
+    }
+    // ----- the party's list (engine/party-ledger.js act, which checks each request and works out the whole change first) -----
+    // The DM: partyLoot { op: "add" | "edit" | "show" | "hide" | "remove", id?, name?, qty?, note?, shown? } · partyCoins { op: "add" |
+    // "remove" | "show", coins?, shown?, hidden? } · partySplit { heroes } · partyXp { heroes, xp, split? } · sessionNote { op: "add" |
+    // "edit" | "remove", id?, date?, title?, text? } · goalShow { event, shown? }.
+    // A player for an own hero, and the DM: partyTake { id, sheetId, qty? } · partyPut { sheetId, index, key, qty? } · partyPurse
+    // { sheetId, op: "take" | "put" | "spend", coins }. A player's own hero is one it owns or plays on this screen, as for candy.
+    case "partyLoot": case "partyCoins": case "partySplit": case "partyXp": case "sessionNote": case "goalShow": case "partyTake": case "partyPut": case "partyPurse": {
+      const r = PartyLedger.act(a, { dm, party: state.party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS,
+        mine: sh => sh.owner === who || doorHero(clientsForDoor(a.connection, who) || {}) === sh,
+        derive: sh => { sh.build = BuildSheet.cleanBuild(sh.build); BuildSheet.applyBuild(sh, deriveCatalogs()); } });
+      // nothing was refused: the list and every changed sheet are stored together
+      if (r.party) state.party = r.party; else delete state.party;
+      for (const sh of r.sheets) state.sheets[state.sheets.findIndex(x => x.id === sh.id)] = sh;
+      for (const { text, secret } of r.chat) chat({ sys: true, ...(secret ? { secret: true } : {}), text });
+      if (r.message) reply = { message: r.message };
       break;
     }
     // the Library (campaign.json "library"): the DM shows a book to the players, cover and title (show), or only as found but not
@@ -4126,7 +4166,7 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
   "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent",
-  "areaEvent", "areaEventReadAloud", "areaEventCheck"]);
+  "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
@@ -4167,6 +4207,7 @@ function putSheet(s, dm, owner, who) {
   // Only the DM assigns a sheet: to a player (owner, when building for someone or handing a hero over), or as an NPC or monster.
   // From anyone else the stored assignment is kept, whatever the request says.
   if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
+  if (typeof PartyLedger !== "undefined") PartyLedger.keep(s, old); // these change only through the party actions
   s.rev = (old.rev || 0) + 1;
   if (i < 0) roomFor("sheets", state.sheets.length);
   if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
@@ -4825,7 +4866,7 @@ function heroOwnership(a, who) {
   switch (a.type) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": sh = sheet(a.id); break;
-    case "initMine": case "initDone": case "turnMark": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
+    case "initMine": case "initDone": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
     case "candyUse": case "candyGive": case "candyFeed": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": {
       const t = state.tokens.find(t => t.id === a.id);
@@ -5213,6 +5254,7 @@ function route(req, res, url, p) {
   }
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
+  if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify
   if (p === "/engine/vision.js") return sendFile(res,path.join(__dirname,"engine","vision.js")); // the DM's wall editor checks limits with the server's own engine
   if (p === "/engine/vision-check.js") {

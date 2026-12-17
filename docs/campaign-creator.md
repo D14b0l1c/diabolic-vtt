@@ -41,7 +41,7 @@ No script, no code and no program change is part of a campaign. `app/tests/campa
 
 In play each chapter is an area of the DM's Events panel. The DM marks a goal available, resolved or deferred there, the list counts what is left, and the marks are saved with the game. Players see nothing of a goal until the DM sends its "what the players are told" to the chat with **Show read-aloud to players**.
 
-Goals are kept by the DM, not by the program: "When it opens" is text for the DM, so a goal does not open or resolve by itself, and players have no goal list on their own screen.
+Goals are kept by the DM, not by the program: "When it opens" is text for the DM, so a goal does not open or resolve by itself. The Scene panel's **Party**, **Goals** fold lists every goal, open ones first, each with a button that opens its event and one that shows it to the players or takes it back. A player's **My hero** lists only the goals the DM showed or whose read-aloud was sent: the title, what the players are told, and whether it is done.
 
 ## Rules
 

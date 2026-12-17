@@ -23,12 +23,15 @@ test("a player's screen cannot reset the campaign, kick or end initiative by cla
   await f.dm({ type: "initRoll", map: HALL });
   const { one } = await f.players();
   const before = await f.saved();
-  for (const a of [{ type: "campaignReset" }, { type: "kick", name: "Player Two" }, { type: "initEnd", map: HALL }, { type: "map", url: HALL }])
+  for (const a of [{ type: "campaignReset" }, { type: "kick", name: "Player Two" }, { type: "initEnd", map: HALL }, { type: "map", url: HALL },
+    { type: "partyLoot", op: "add", name: "Crown", shown: true }, { type: "partyCoins", op: "add", coins: { gp: 5 }, shown: true }, { type: "partySplit", heroes: ["hero-00a"] }, { type: "partyXp", heroes: ["hero-00a"], xp: 300 },
+    { type: "sessionNote", op: "add", date: "2026-03-01", text: "Mine" }, { type: "goalShow", event: "goal-a" }])
     assert.deepEqual(await post(f, { ...a, role: "dm", who: "Test DM" }, one.id), DM_REQUIRED, a.type);
   const after = await f.saved();
   assert.equal(after.campaign.trust, 3);
   assert.ok(after.init[HALL]);
   assert.deepEqual(after.chat, before.chat);
+  assert.ok(!after.party, "nothing was put in the party's list");
   assert.deepEqual(backups(f), []);
   // and the DM's own screen still can
   assert.deepEqual((await post(f, { type: "campaignReset" }, f.watcher.id)).slice(0, 1), [204]);
@@ -192,7 +195,8 @@ test("protected: a player cannot change, damage, rest, delete or move another pl
     { type: "sheet", sheet: s.sheet("hero-rowan", "Stolen") }, { type: "move", id: oak.id, x: 0.9, y: 0.9 }, { type: "update", id: oak.id, size: 3 },
     { type: "turnMark", map: "/content/x.png", sheetId: "hero-rowan", part: "action", used: true }, { type: "castSpell", id: "hero-rowan", spell: "light", way: "free" },
     { type: "remove", id: oak.id }, { type: "sheetHp", id: "wolf-rowan", mode: "damage", amount: 1 }, { type: "place", id: "hero-rowan" },
-    { type: "add", name: "Oak", kind: "player", sheetId: "hero-rowan", x: 0.5, y: 0.5, url: "" }])
+    { type: "add", name: "Oak", kind: "player", sheetId: "hero-rowan", x: 0.5, y: 0.5, url: "" },
+    { type: "partyTake", id: "any", sheetId: "hero-rowan" }, { type: "partyPut", sheetId: "hero-rowan", index: 0, key: "Rope" }, { type: "partyPurse", sheetId: "hero-rowan", op: "take", coins: { gp: 1 } }])
     assert.deepEqual(code(await s.act(brin.cookie, a)), NOT_YOURS, a.type);
   const after = await sheetOf("hero-rowan");
   assert.deepEqual([after.name, after.hp], ["Oak", 20]);
