@@ -22,9 +22,11 @@ function renderLairCombatGuide(){
  lcOpenRoom(room);
  // after a fight has ended here, "1. Before combat" stays away until the group has left the lair
  $("#lcSetup").hidden=active||!linked||!!(after&&after.here&&after.here.fightOver&&!after.here.back);$("#lcBattle").hidden=!active;
- const count=(state.tokens||[]).filter(t=>t.map===key).length;
- $("#lcStart").disabled=$("#lcAsk").disabled=!count||!lcFields.every(id=>$("#"+id).checked);
- $("#lcWhy").textContent=active?"":lcWhy(count,lcFields.filter(id=>!$("#"+id).checked).length);
+ const here=(state.tokens||[]).filter(t=>t.map===key),count=here.length;
+ // a lair whose monsters are not on the map yet: a fight started now would have nobody to fight, and the checklist would count it as fought
+ const empty=count>0&&!here.some(t=>t.kind!=="player"&&t.kind!=="npc");
+ $("#lcStart").disabled=$("#lcAsk").disabled=!count||empty||!lcFields.every(id=>$("#"+id).checked);
+ $("#lcWhy").textContent=active?"":empty?"The buttons are off: no monster is on this map yet. Press Build the encounter in the Campaign tracker above, or place them from the Tokens tab.":lcWhy(count,lcFields.filter(id=>!$("#"+id).checked).length);
  lcTurn(fight,active);
 }
 // the ticks of the room that came on screen, and its name

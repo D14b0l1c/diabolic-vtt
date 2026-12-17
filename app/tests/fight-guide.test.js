@@ -142,6 +142,15 @@ test("a lair campaign that switches Essences off has the lair checklist without 
   assert.doesNotMatch(html, /essence/i);
 });
 
+test("a lair fight cannot be started before its monsters are on the map", () => {
+  const lair = { maps: [{ url: "/hall", name: "Hall", note: "h" }, { url: "/lair", name: "Lair", note: "l" }], monsters: [{ name: "X", lair: "l" }] };
+  const state = game({ map: "/hall", sheets: [hero("a", "/lair")], tokens: [{ id: "ta", map: "/lair", sheetId: "a", kind: "player" }] }), p = page(state, lair, "/lair");
+  p.draw(); p.tick();
+  assert.equal(p.$("#lcStart").disabled && p.$("#lcAsk").disabled, true); assert.match(p.$("#lcWhy").textContent, /no monster is on this map yet\. Press Build the encounter/);
+  state.tokens.push(foe("/lair", "X", { hidden: true })); p.draw();
+  assert.deepEqual([p.$("#lcStart").disabled, p.$("#lcAsk").disabled, p.$("#lcWhy").textContent], [false, false, ""]);
+});
+
 // a shipped pack's catalog, as far as the steps use it
 function packCatalog(root) {
   const maps = fs.readdirSync(path.join(root, "Lairs", "images")).filter(f => / map\./.test(f)).map(f => ({ name: f.replace(/ map\.\w+$/, ""), url: "/content/" + encodeURI("Lairs/images/" + f), note: "/content/Lairs/" + f })), manifest = json(path.join(root, "campaign.json"));
