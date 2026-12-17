@@ -1,0 +1,506 @@
+{
+ "visionEnabled": {},
+ "revealAreas": {},
+ "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+ "tokens": [
+  {
+   "id": "01b7cc2c-9817-4a15-8ca5-667be2ba17fc",
+   "url": "/letter/T-193.svg",
+   "name": "Test Hero A",
+   "kind": "player",
+   "owner": "Player One",
+   "sheetId": "hero-a",
+   "size": 1,
+   "hidden": false,
+   "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+   "x": 0.4807692307692308,
+   "y": 0.8653846153846154
+  },
+  {
+   "id": "ae4c5798-22f5-4a02-91d6-f9280cbd5d73",
+   "url": "/letter/T-194.svg",
+   "name": "Test Hero B",
+   "kind": "player",
+   "owner": "Player Two",
+   "sheetId": "hero-b",
+   "size": 1,
+   "hidden": false,
+   "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+   "x": 0.5192307692307693,
+   "y": 0.8653846153846154
+  },
+  {
+   "id": "b4d789db-d48a-41e4-888e-b5f71842209b",
+   "url": "/content/Monsters/images/Scarecrow%20token.png",
+   "name": "Scarecrow 1",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+   "x": 0.6153846153846154,
+   "y": 0.5,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 39,
+   "hp": 39
+  },
+  {
+   "id": "d9c4b671-8531-48ef-abde-852e6797f05d",
+   "url": "/content/Monsters/images/Scarecrow%20token.png",
+   "name": "Scarecrow 2",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+   "x": 0.44230769230769235,
+   "y": 0.5999260081289737,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 39,
+   "hp": 39
+  },
+  {
+   "id": "ea9dc28d-72a8-4b1b-9c20-a540363ca77c",
+   "url": "/content/Monsters/images/Scarecrow%20token.png",
+   "name": "Scarecrow 3",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+   "x": 0.44230769230769224,
+   "y": 0.4000739918710263,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 39,
+   "hp": 39
+  }
+ ],
+ "chat": [
+  {
+   "sys": true,
+   "text": "Test DM created the hero Test Hero A for Player One.",
+   "t": 1797475826306
+  },
+  {
+   "sys": true,
+   "text": "Test DM created the hero Test Hero B for Player Two.",
+   "t": 1797475826339
+  },
+  {
+   "sys": true,
+   "text": "🍬 Test Hero A: d4 2, d20 15 → Candy of Protection (held: eat it, or hand it to a hero within 5 ft).",
+   "t": 1797475826399
+  },
+  {
+   "sys": true,
+   "text": "🍬 Test Hero B: d4 1, d20 3 → Trick of Clumsiness (held: crush it to curse the monsters of later encounters).",
+   "t": 1797475826408
+  },
+  {
+   "sys": true,
+   "text": "🎲 The Devil's Die (expedition round 1 of 10): Group 1 → door 16.",
+   "t": 1797475826424
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Monster level locked at L 3 until the clock strikes. Door 16 16 Scarecrow Field: 3 = 3 Scarecrow (twist d6 3)",
+   "t": 1797475826425
+  },
+  {
+   "sys": true,
+   "text": "Test Hero A, Test Hero B step through door 16.",
+   "t": 1797475826477
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "Opened lair group: Test Hero A, Test Hero B → 16 Scarecrow Field (committed expedition)",
+   "t": 1797475826514
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Encounter in 16 Scarecrow Field (L 3): d4 = 3 × Scarecrow, each 39 HP, AC 12, +5 to hit ×1, 1d8+2, DC 12. Twist: Harvest moon: rolled Scarecrows start among ordinary props, revealed by movement, attack, lantern light or successful Investigation against scaled DC. All placed hidden: right-click to reveal.",
+   "t": 1797475826514
+  },
+  {
+   "sys": true,
+   "text": "The whole party moves to Scarecrow Field.",
+   "t": 1797475826541
+  },
+  {
+   "sys": true,
+   "text": "Initiative: Test Hero B 7 (d20 7+0), Test Hero A 3 (d20 3+0)",
+   "t": 1797475826578
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Monster initiative: Scarecrow 2 21 (d20 19+2), Scarecrow 3 10 (d20 8+2), Scarecrow 1 8 (d20 6+2)",
+   "t": 1797475826578
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Annihilation: bottled, carried by Test Hero A.",
+   "t": 1797475826649
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 New highest count of unique bottled Essences: 1. Reveal clue 1 and award the milestone level.",
+   "t": 1797475826649
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Corruption: bottled, carried by Test Hero B.",
+   "t": 1797475826654
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 New highest count of unique bottled Essences: 2. Reveal clue 2 and award the milestone level.",
+   "t": 1797475826655
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Essence of Decay: absorbed by Test Hero A.",
+   "t": 1797475826659
+  },
+  {
+   "who": "Test DM",
+   "text": "A save made on 0.5.0.",
+   "t": 1797475826665
+  }
+ ],
+ "sheets": [
+  {
+   "id": "hero-a",
+   "name": "Test Hero A",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 14,
+   "hp": 20,
+   "hpMax": 20,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "rev": 1,
+   "owner": "Player One",
+   "room": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg"
+  },
+  {
+   "id": "hero-b",
+   "name": "Test Hero B",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 14,
+   "hp": 15,
+   "hpMax": 21,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "rev": 2,
+   "owner": "Player Two",
+   "room": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg"
+  }
+ ],
+ "grid": {
+  "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg": 24
+ },
+ "gridStyle": {},
+ "groups": [],
+ "init": {
+  "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg": {
+   "round": 1,
+   "turn": 1,
+   "order": [
+    {
+     "id": "d350e91f",
+     "tokenId": "d9c4b671-8531-48ef-abde-852e6797f05d",
+     "name": "Scarecrow 2",
+     "value": 21,
+     "mod": 2,
+     "die": 19,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "8d586347",
+     "tokenId": "ea9dc28d-72a8-4b1b-9c20-a540363ca77c",
+     "name": "Scarecrow 3",
+     "value": 10,
+     "mod": 2,
+     "die": 8,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "ff95d6a2",
+     "tokenId": "b4d789db-d48a-41e4-888e-b5f71842209b",
+     "name": "Scarecrow 1",
+     "value": 8,
+     "mod": 2,
+     "die": 6,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "95a7a038",
+     "tokenId": "ae4c5798-22f5-4a02-91d6-f9280cbd5d73",
+     "name": "Test Hero B",
+     "value": 7,
+     "mod": 0,
+     "die": 7,
+     "hero": true,
+     "hidden": false
+    },
+    {
+     "id": "01ddde1c",
+     "tokenId": "01b7cc2c-9817-4a15-8ca5-667be2ba17fc",
+     "name": "Test Hero A",
+     "value": 3,
+     "mod": 0,
+     "die": 3,
+     "hero": true,
+     "hidden": false
+    }
+   ],
+   "encounter": 1
+  }
+ },
+ "progress": {},
+ "visits": {
+  "16 Scarecrow Field": {
+   "count": 1,
+   "twists": [
+    1
+   ],
+   "open": true
+  }
+ },
+ "expedition": {
+  "round": 1,
+  "L": 3,
+  "groups": [
+   {
+    "g": 1,
+    "d20": 16,
+    "d4": 3,
+    "d6": 3,
+    "heroes": [
+     "hero-a",
+     "hero-b"
+    ]
+   }
+  ],
+  "dest": [
+   {
+    "n": 16,
+    "lair": "16 Scarecrow Field",
+    "monster": "Scarecrow",
+    "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+    "groups": [
+     {
+      "g": 1,
+      "d20": 16,
+      "d4": 3,
+      "d6": 3,
+      "heroes": [
+       "hero-a",
+       "hero-b"
+      ]
+     }
+    ],
+    "built": true,
+    "sent": true,
+    "back": false
+   }
+  ]
+ },
+ "encounterRolls": [],
+ "monsterCombatRolls": [],
+ "teams": {},
+ "sent": [
+  {
+   "key": "eae4310d",
+   "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+   "lair": "16 Scarecrow Field",
+   "heroes": [
+    "hero-a",
+    "hero-b"
+   ]
+  }
+ ],
+ "fought": {
+  "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg": true
+ },
+ "liftedExitSeals": {},
+ "darknessDoorState": {},
+ "roomLightState": {},
+ "counterplay": {},
+ "carriedLights": {},
+ "campaign": {
+  "round": 0,
+  "trust": 0,
+  "essences": [
+   "Essence of Annihilation",
+   "Essence of Corruption"
+  ],
+  "clues": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "lockL": 3,
+  "candyLog": [
+   {
+    "id": "a0f31696-40b5-4f1f-9e84-688ee30bee57",
+    "heroId": "hero-a",
+    "source": "roll",
+    "d4": 2,
+    "d20": 15,
+    "kind": "treat",
+    "name": "Candy of Protection",
+    "stat": "ac",
+    "delta": 1,
+    "at": 1797475826398,
+    "state": "held",
+    "holder": "hero-a"
+   },
+   {
+    "id": "7da0cba8-a3ae-44ca-859d-fa0aeb599bf0",
+    "heroId": "hero-b",
+    "source": "roll",
+    "d4": 1,
+    "d20": 3,
+    "kind": "trick",
+    "name": "Trick of Clumsiness",
+    "stat": "dex",
+    "delta": -1,
+    "at": 1797475826408,
+    "state": "held",
+    "holder": "hero-b"
+   }
+  ],
+  "encounters": 1,
+  "essenceLedger": [
+   {
+    "id": "a1037435-eb7e-44fd-9372-88af796b9ea0",
+    "type": "Essence of Annihilation",
+    "status": "bottled",
+    "holder": "hero-a",
+    "at": 1797475826648
+   },
+   {
+    "id": "4e234165-ee9c-4fd8-81b7-5987ede49032",
+    "type": "Essence of Corruption",
+    "status": "bottled",
+    "holder": "hero-b",
+    "at": 1797475826654
+   },
+   {
+    "id": "0375a561-2cb8-4c35-ab63-fbdc2730450e",
+    "type": "Essence of Decay",
+    "status": "absorbed",
+    "holder": "hero-a",
+    "at": 1797475826659
+   }
+  ],
+  "essenceHigh": 2
+ },
+ "customContent": [],
+ "discovered": {
+  "rooms": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg"
+  ],
+  "creatures": []
+ },
+ "visited": {
+  "hero-a": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg"
+  ],
+  "hero-b": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg"
+  ]
+ },
+ "movementLedger": [
+  {
+   "map": "/content/Lairs/images/16%20Scarecrow%20Field%20map.jpg",
+   "tokenId": "ea9dc28d-72a8-4b1b-9c20-a540363ca77c",
+   "round": 1,
+   "feet": 0,
+   "warnedAt": null
+  }
+ ]
+}

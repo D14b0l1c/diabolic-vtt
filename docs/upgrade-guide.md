@@ -54,6 +54,35 @@ Rolling back switches the container back to the kept image with the same data vo
 
 Later Node 26 patch and security updates come as weekly automated update pull requests that change the pinned tag and digest; a move to a new Node major line is never proposed automatically and gets its own section here.
 
+## 0.5.0 to 0.6.0
+
+Follow the general steps above. What 0.6.0 changes for a running server:
+
+- **Saved games:** no action needed. A game saved by 0.5.0 loads as it was saved: `app/tests/upgrade-compatibility.test.js` loads a Halloween night written by the 0.5.0 release (rooms, the tracker, held candy, the Essence ledger, the rooms revealed to players), plays on and checks nothing is lost. What 0.6.0 adds to a saved game belongs to its new features (area event statuses, found books, a creature's form, level, pools and temporary hit points).
+- **The Halloween game:** same profile, container (`diabolic-halloween`), port (30001) and data volume (`diabolic-halloween-data`). The image name follows the version: `diabolic-vtt:0.6.0`; the `diabolic-vtt:0.5.0` image stays on the machine for a rollback.
+- **Winter Wonderland:** new, and optional. `docker compose --profile winter up -d --build` starts a second container (`diabolic-winter`) on port 30002 with its own data volume (`diabolic-winter-data`), from the same image. It never reads or writes the Halloween volume, and nothing changes for a host who does not start it. Allow port 30002 through the firewall if players cannot connect.
+- **What players are sent:** a campaign pack with a `campaign.json` and no door table (Winter Wonderland) now shows a player only the maps the table has reached, and a monster token's statistics stay with the DM. The Halloween pack has no `campaign.json` and plays as before.
+- **A custom service on port 30002:** a Compose service you added yourself on that port collides with the new `winter` service; move yours to another port.
+
+### Upgrade to 0.6.0
+
+1. Between sessions, open `/api/version` and note the version and build that run now.
+2. Make a backup: in the DM screen make a saved-game backup and download it, or stop the game and copy the data volume as in [0.4.0 to 0.5.0](#upgrade-1), step 2.
+3. Note the image the container runs now, for rollback: `docker inspect -f '{{.Config.Image}} {{.Image}}' diabolic-halloween`. From the 0.5.0 release it is `diabolic-vtt:0.5.0` and stays on the machine. A server built from `main` after the release also names its image `diabolic-vtt:0.5.0`: tag it first so the rollback finds exactly what ran, `docker image tag "$(docker inspect -f '{{.Image}}' diabolic-halloween)" diabolic-vtt:rollback-0.5.0`.
+4. Fetch the release and rebuild: `git fetch --tags`, `git switch --detach v0.6.0`, then `docker compose --profile halloween up -d --build`.
+5. Check it: `/api/health` answers `"ok":true`; `/api/version` reports `0.6.0` and the release commit as `build` (when built with `DVTT_GIT_COMMIT`); the saved game, maps and uploaded pictures load; the DM and a player can join; and a token move on one screen shows on another without reloading.
+6. Optional: start Winter Wonderland with `docker compose --profile winter up -d --build` and open port 30002.
+7. Keep the old image and the backup until 0.6.0 has run at least one full session.
+
+### Rollback to 0.5.0
+
+The data volumes are never removed by an upgrade or a rollback; never use `docker compose down -v`, which deletes them.
+
+1. Stop the game: `docker compose --profile halloween stop` (and `--profile winter stop` if it was started; its volume stays for the next upgrade).
+2. Go back to the release that was running: `git switch --detach v0.5.0`. Its Compose file names `diabolic-vtt:0.5.0`, which is still on the machine. For an image tagged away in step 3 of the upgrade, point the name at it: `docker image tag diabolic-vtt:rollback-0.5.0 diabolic-vtt:0.5.0`.
+3. Start the old image without rebuilding, on the same data volume: `docker compose --profile halloween up -d --no-build --force-recreate`.
+4. Check `/api/health`, `/api/version` and the saved game. An older build is not promised to read a game that 0.6.0 has saved since the upgrade: if anything is missing or wrong, restore the backup from step 2 of the upgrade. A Winter Wonderland game cannot be played on 0.5.0, whose Compose file has no `winter` profile.
+
 ## 0.4.0 to 0.5.0
 
 Follow the general steps above. What 0.5.0 changes for a running server:

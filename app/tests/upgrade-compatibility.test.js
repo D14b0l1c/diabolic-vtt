@@ -10,6 +10,9 @@
 //   before-die-rename-finale.json  the same night after the Fifth Toll with three final rounds of the dawn countdown done
 //   before-held-candy.json         after the renumbering, before candy was held (54ad483)
 //   before-discovered.json         before the rooms revealed to players were kept (5affd40): held candy, one Treat eaten
+//   v0.5.0.json                    0.5.0 (the tag v0.5.0, bfb9751): two heroes sent through one Devil's Die door, the lair's
+//                                  encounter and its tracker a turn on, a wounded hero, held candy (a Treat and a Trick), the
+//                                  Essence ledger (two bottled, one absorbed), a grid and the rooms revealed to the players
 // What each proves is in its test. The campaign renumbered its lairs in 564c944 ("01 Vampire Lair" is "02 Vampire Lair"); the
 // table below is that commit's renames, the oracle the tests build what each old save should have become from.
 "use strict";
@@ -245,6 +248,45 @@ test("before the revealed rooms were kept: every room a hero has been in, rolled
   assert.deepEqual(CampaignLedger.inventory(g.campaign, "hero-bram02").map(r => r.name), ["Trick of Frailty"]);
   assert.deepEqual(CampaignLedger.inventory(g.campaign, "hero-cora03").map(r => r.name), ["Candy of Dexterity"], "a fallen hero's held candy stays with the hero");
   assert.deepEqual(CampaignLedger.treatTotals(g.campaign, "hero-ash01"), { str: 1 });
+});
+
+test("0.5.0: a night saved by the 0.5.0 release loads as it was saved, plays on, and nothing is lost", async t => {
+  const old = fixture("v0.5.0"), s = await upgrade(t, "v0.5.0");
+  const dm = s.dmScreen.hello.state, lair = old.map;
+  // nothing in a 0.5.0 game carries an old name: the upgrade has nothing to rename
+  assert.deepEqual(upgraded(old), old);
+  assert.deepEqual(oldLeft(old), []);
+  assert.ok(/^\/content\/Lairs\/images\/\d\d%20/.test(lair) && !lair.includes("00%20Start"), "the party was saved in a lair");
+  assert.equal(dm.map, lair, "the party's room");
+  assert.deepEqual(dm.sheets.map(h => [h.id, h.room, h.hp, h.hpMax]), old.sheets.map(h => [h.id, h.room, h.hp, h.hpMax]), "the heroes, their room and their wounds");
+  assert.deepEqual(Object.keys(dm.init), [lair]);
+  assert.deepEqual([dm.init[lair].round, dm.init[lair].turn, dm.init[lair].order.map(o => o.name)], [old.init[lair].round, old.init[lair].turn, old.init[lair].order.map(o => o.name)], "the tracker");
+  assert.deepEqual(dm.tokens.map(k => [k.id, k.map, k.x, k.y]), old.tokens.map(k => [k.id, k.map, k.x, k.y]), "every token where it stood");
+  assert.deepEqual(dm.expedition.dest.map(x => [x.n, x.lair, x.map]), old.expedition.dest.map(x => [x.n, x.lair, x.map]), "the Devil's Die door");
+  assert.deepEqual(dm.campaign.candyLog, old.campaign.candyLog, "held candy stays held");
+  assert.equal(old.campaign.candyLog.filter(c => c.state === "held").length, 2);
+  assert.deepEqual(dm.campaign.essenceLedger, old.campaign.essenceLedger, "the Essence ledger");
+  assert.deepEqual(old.campaign.essenceLedger.map(e => e.status).sort(), ["absorbed", "bottled", "bottled"]);
+  // the rooms revealed to the players (kept in the saved game, checked below): a player is shown the party's lair and no other
+  assert.deepEqual(old.discovered.rooms.filter(u => u !== mapUrl("00 Start")), [lair]);
+  const one = await s.screen("player", "Player One", "hero-a");
+  assert.deepEqual(lairs(one.hello.catalog.maps).map(name => mapUrl(name)), [lair]);
+  // the game plays on: the tracker moves, held candy can be eaten once
+  await s.dm({ type: "initNext", map: lair });
+  await until("the next turn", () => s.dmScreen.state().init[lair].turn !== old.init[lair].turn || s.dmScreen.state().init[lair].round !== old.init[lair].round);
+  const treat = old.campaign.candyLog.find(c => c.kind === "treat");
+  await s.dm({ type: "candyUse", heroId: treat.holder, id: treat.id });
+  await until("the Treat is eaten", () => s.dmScreen.state().campaign.candyLog.find(c => c.id === treat.id).state !== "held");
+  const [status] = await s.action({ type: "candyUse", heroId: treat.holder, id: treat.id });
+  assert.ok(status >= 400, "never eaten twice");
+  const g = await s.saved();
+  assertRoomsResolve(s, g);
+  // what playing on changed: the tracker's turn, the eaten Treat and what eating it did to its hero
+  assertKept(old, g, "", ["init", "campaign.candyLog", "sheets", "movementLedger"]);
+  assertKept(old.init[lair].order, g.init[lair].order, ".init.order");
+  assert.deepEqual(g.campaign.candyLog.map(c => c.id), old.campaign.candyLog.map(c => c.id));
+  assert.deepEqual(g.discovered, old.discovered);
+  assert.deepEqual(g.sheets.map(h => [h.id, h.room, h.hpMax]), old.sheets.map(h => [h.id, h.room, h.hpMax]));
 });
 
 test("a backup of a 0.4.0 game: imported, restored and played, renumbered rooms and all; the screens get it at once", async t => {

@@ -21,7 +21,7 @@ async function night(t, state) {
   fs.copyFileSync(path.join(shipped, "content", "candy.json"), path.join(content, "content", "candy.json"));
   for (const f of fs.readdirSync(path.join(shipped, "Lairs", "images")).filter(f => /^00 Start/.test(f))) fs.copyFileSync(path.join(shipped, "Lairs", "images", f), path.join(content, "Lairs", "images", f));
   if (state) fs.writeFileSync(path.join(data, "state.json"), JSON.stringify(state));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   const s = await serve(t, { root, data, content });
   const dm = await s.screen("dm", "Test DM");
   return { s, dm, camp: () => dm.state().campaign };

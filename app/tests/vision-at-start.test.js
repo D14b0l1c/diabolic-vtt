@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const Manifest = require("../engine/campaign-manifest.js");
-const { server, fetchTimed: fetch } = require("./server-test-kit");
+const { server, fetchTimed: fetch, START_GAME_MS } = require("./server-test-kit");
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
 const base = { version: 1, ruleset: "5e-2014", id: "test-pack", title: "Test pack", features: {} };
@@ -44,7 +44,7 @@ async function table(t, manifest) {
 }
 async function start(s, data) {
   const [campaign] = await (await fetch(s.base + "/api/library/campaigns")).json();
-  const made = await fetch(s.base + "/api/games", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "Vision" }) });
+  const made = await fetch(s.base + "/api/games", { timeoutMs: START_GAME_MS, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "Vision" }) });
   assert.equal(made.status, 201, await made.clone().text());
   const game = await made.json(), f = { s, data, game, file: path.join(data, "games", game.game.id, "state.json") };
   f.saved = () => JSON.parse(fs.readFileSync(f.file, "utf8"));

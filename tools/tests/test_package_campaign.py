@@ -1,4 +1,4 @@
-"""tools/package_campaign.py on a synthetic pack, and on the repository's own Halloween pack. Run from the repository root:
+"""tools/package_campaign.py on a synthetic pack, and on the repository's own Halloween and Winter Wonderland packs. Run from the repository root:
 python -I -m unittest discover -s tools/tests
 
 A synthetic repository is laid out as <root>/campaigns/<slug>/ with the licence notices in <root>, as the real one is.
@@ -248,6 +248,55 @@ class HalloweenPack(unittest.TestCase):
         for rel in ("00 Campaign Home.md", "DM Secrets/First-Time Dungeon Master Guide.md", "Templates/Tabletop Play Sheets.md",
                     "DM Secrets/Monster Stat Blocks.md", "Player Guide/Player's Guide.md"):
             self.assertIn(rel, got)
+
+
+class WinterWonderlandPack(unittest.TestCase):
+    """The repository's Winter Wonderland pack: both packages build, the DM package holds what the tabletop plays, and the
+    player package is the player notes and the pictures they show."""
+    PACK = os.path.join(REPO, "campaigns", "winter-wonderland")
+
+    def setUp(self):
+        self.out = tempfile.mkdtemp(prefix="package-winter-")
+
+    def tearDown(self):
+        shutil.rmtree(self.out, ignore_errors=True)
+
+    def test_the_dm_package_is_the_whole_pack_with_the_notices(self):
+        r = pc.package(self.PACK, "dm", self.out, log=lambda *_: None, strict=True)
+        got = set(files_of(r["folder"]))
+        self.assertEqual(got - set(pc.public_files(self.PACK)), {"Licenses/" + n for n in pc.NOTICES})
+        self.assertEqual(set(pc.public_files(self.PACK)) - got, set())
+        for rel in ("00 Campaign Home.md", "README.md", "campaign.json", "content/area-events.json", "content/game-start.json",
+                    "content/room-checks.json", "content/room-scenes.json", "content/theme.json", "Player Guide/Player Guide.md",
+                    "DM Secrets/First-Time DM Guide - Winter Wonderland.md", "Maps/Map index.md"):
+            self.assertIn(rel, got)
+        # what a game of the pack needs: a room setup for every map but the two navigation overviews, the creature profiles
+        maps = [f for f in got if f.startswith("Lairs/images/") and f.endswith(" map.webp")]
+        setups = [f for f in got if f.startswith("content/map-configs/") and f.endswith(".json")]
+        profiles = [f for f in got if f.startswith("content/monster-profiles/") and f.endswith(".json")]
+        self.assertGreaterEqual(len(maps), 31)
+        self.assertEqual(len(setups), len(maps) - 2)
+        self.assertGreaterEqual(len(profiles), 23)
+        self.assertFalse([f for f in got if f.lower().endswith(".pdf")], "no rulebook file is packaged")
+
+    def test_the_player_package_has_no_dm_note_and_no_dm_picture(self):
+        r = pc.package(self.PACK, "player", self.out, log=lambda *_: None, strict=True)
+        got = files_of(r["folder"])
+        notes = [f for f in got if f.endswith(".md") and f != "README.md" and not f.startswith("Licenses/")]
+        self.assertIn("Player Guide/Player Guide.md", notes)
+        for rel in notes:
+            self.assertEqual(pc.audience_of(vp._read(os.path.join(self.PACK, rel))), "player", rel)
+        self.assertEqual(pc.spoilers(r["folder"]), [])
+        for rel in got:
+            self.assertNotRegex(rel, r"^(Lairs|Monsters|DM Secrets|NPCs|Locations|Library|Planning|Templates|Relics|Feats|Magic|Mechanics|content)/")
+            self.assertNotRegex(rel, r"(?i)map\.|token|campaign\.json")
+        # no creature of the pack is named to the players before the table meets it
+        names = [os.path.splitext(f)[0] for f in os.listdir(os.path.join(self.PACK, "content", "monster-profiles")) if f.endswith(".json")]
+        self.assertGreaterEqual(len(names), 23)
+        for rel in notes + ["README.md"]:
+            text = vp._read(os.path.join(r["folder"], rel))
+            for name in names:
+                self.assertNotIn(name, text, f"{rel} names {name}")
 
 
 if __name__ == "__main__":

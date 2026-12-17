@@ -7,7 +7,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
-const net = require("node:net");
 const path = require("node:path");
 const vm = require("node:vm");
 const { spawn } = require("node:child_process");
@@ -20,17 +19,17 @@ const SRD_DIR = path.join(app, "catalogs", "srd-5.1");
 const srd = Object.fromEntries(["weapons", "armor", "gear", "tools", "packs", "magic-items", "spells", "feats", "conditions"].map(f => [f, JSON.parse(fs.readFileSync(path.join(SRD_DIR, f + ".json"), "utf8"))]));
 const plain = v => JSON.parse(JSON.stringify(v));
 
-const freePort = () => new Promise((resolve, reject) => {
-  const s = net.createServer().once("error", reject).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => resolve(port)); });
-});
+// The server takes a free port itself (PORT=0) and says which; a port found free beforehand could be taken by another test
+// file before the server opened it. It is given twenty seconds to start, as the suite runs many servers at once.
 async function start() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "builder-server-")), port = await freePort();
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "builder-server-"));
   fs.mkdirSync(path.join(root, "content")); fs.mkdirSync(path.join(root, "data"));
-  const child = spawn(process.execPath, [path.join(app, "server.js")], { env: { ...process.env, PORT: String(port), CONTENT_DIR: path.join(root, "content"), DATA_DIR: path.join(root, "data"), BOOKS_DIR: path.join(root, "no-books") } });
+  const child = spawn(process.execPath, [path.join(app, "server.js")], { env: { ...process.env, PORT: "0", CONTENT_DIR: path.join(root, "content"), DATA_DIR: path.join(root, "data"), BOOKS_DIR: path.join(root, "no-books") } });
   const out = { text: "" };
   child.stdout.on("data", d => { out.text += d; }); child.stderr.on("data", d => { out.text += d; });
-  const base = "http://127.0.0.1:" + port;
-  for (let i = 0; i < 100 && !/ on :\d+/.test(out.text); i++) await new Promise(r => setTimeout(r, 50));
+  let base;
+  for (const end = Date.now() + 20000; Date.now() < end && !/ on :\d+/.test(out.text);) await new Promise(r => setTimeout(r, 50));
+  base = "http://127.0.0.1:" + (out.text.match(/ on :(\d+)/) || [])[1];
   const stop = async () => { await new Promise(r => { if (child.exitCode !== null) return r(); child.once("exit", r); child.kill(); }); fs.rmSync(root, { recursive: true, force: true }); };
   if (!/ on :\d+/.test(out.text)) { await stop(); throw new Error("the server did not start: " + out.text); }
   // the first message of the event stream carries the whole state

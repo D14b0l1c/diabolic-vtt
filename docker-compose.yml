@@ -1,6 +1,8 @@
-# Diabolic VTT: one profile per game.
-#   docker compose --profile halloween up -d --build     (start)
+# Diabolic VTT: one profile per game, each with its own container, port and data volume.
+#   docker compose --profile halloween up -d --build     (start Halloween Haunted Mansion, port 30001)
 #   docker compose --profile halloween down              (stop)
+#   docker compose --profile winter up -d --build        (start Winter Wonderland, port 30002)
+#   docker compose --profile winter down                 (stop)
 # Players open http://<this computer's IP>:<port>
 # Optional DM-only local AI (Ollama): put OLLAMA_URL=http://ollama:11434 in a local .env, then add --profile local-ai.
 #   docker compose --profile halloween --profile local-ai up -d --build
@@ -17,8 +19,8 @@ services:
       # the licence notices at the repository root, copied to /app/licenses (see app/Dockerfile and .dockerignore)
       additional_contexts:
         licenses: .
-      args: { APP_VERSION: "0.5.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
-    image: diabolic-vtt:0.5.0
+      args: { APP_VERSION: "0.6.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
+    image: diabolic-vtt:0.6.0
     container_name: diabolic-halloween
     restart: unless-stopped
     ports: ["30001:3000"]
@@ -34,7 +36,34 @@ services:
     labels:
       diabolic.game: "halloween"
       diabolic.title: "Halloween Haunted Mansion"
-      diabolic.version: "0.5.0"
+      diabolic.version: "0.6.0"
+
+  # Winter Wonderland: the same application image with its own campaign pack, port and saved games.
+  diabolic-winter:
+    profiles: ["winter"]
+    # the same image as the Halloween service: the version's three copies below must match app/package.json too
+    build:
+      context: ./app
+      additional_contexts:
+        licenses: .
+      args: { APP_VERSION: "0.6.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
+    image: diabolic-vtt:0.6.0
+    container_name: diabolic-winter
+    restart: unless-stopped
+    ports: ["30002:3000"]
+    environment:
+      GAME_TITLE: "Winter Wonderland: A Not So Silent Night"
+      # empty (the default) = local AI off; set in .env only when the local-ai profile is used
+      OLLAMA_URL: ${OLLAMA_URL:-}
+    volumes:
+      - ./campaigns/winter-wonderland:/content:ro
+      - diabolic-winter-data:/data
+      # optional: your own rulebook PDFs, shown in Party > Rulebooks (set DVTT_BOOKS in a local .env; never commit books)
+      - ${DVTT_BOOKS:-./books}:/books:ro
+    labels:
+      diabolic.game: "winter"
+      diabolic.title: "Winter Wonderland: A Not So Silent Night"
+      diabolic.version: "0.6.0"
 
   # Optional local AI. Reachable only inside the compose network: no host port is published.
   # Pinned to a tested release by tag and multi-arch digest; see docs/local-ai-walkthrough.md to bump or roll back.
@@ -53,3 +82,5 @@ volumes:
   diabolic-ollama-models:
   diabolic-halloween-data:
     name: diabolic-halloween-data
+  diabolic-winter-data:
+    name: diabolic-winter-data

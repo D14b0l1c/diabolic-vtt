@@ -99,9 +99,9 @@ Open the repository root in Obsidian as the Diabolic VTT master vault and start 
 
 ## Build and run your own campaign
 
-Use the existing campaign directory as a reference and create a separate pack with its own maps, tokens, notes, monster definitions and guides. The current Compose file mounts the Halloween pack at /content and keeps saved state in a separate data volume. For a custom campaign, use a distinct service/profile, title, content directory, host port and data volume. Do not reuse the Halloween data volume.
+Use the existing campaign directory as a reference and create a separate pack with its own maps, tokens, notes, monster definitions and guides. The Compose file has one service for each shipped pack (`halloween` on port 30001, `winter` on port 30002); each mounts its pack at /content and keeps saved state in a data volume of its own. For a custom campaign, use a distinct service/profile, title, content directory, host port and data volume. Do not reuse another game's data volume.
 
-For example, add a second service to `docker-compose.yml` next to the Halloween one, and add `diabolic-mygame-data:` under `volumes:` at the bottom:
+For example, add a second service to `docker-compose.yml` next to the two shipped ones, and add `diabolic-mygame-data:` under `volumes:` at the bottom:
 
 ```yaml
   diabolic-mygame:
@@ -109,7 +109,7 @@ For example, add a second service to `docker-compose.yml` next to the Halloween 
     build: ./app
     container_name: diabolic-mygame
     restart: unless-stopped
-    ports: ["30002:3000"]
+    ports: ["30003:3000"]
     environment:
       GAME_TITLE: "My Campaign"
     volumes:
@@ -117,7 +117,7 @@ For example, add a second service to `docker-compose.yml` next to the Halloween 
       - diabolic-mygame-data:/data
 ```
 
-Then start it with `docker compose --profile mygame up -d --build` and open http://localhost:30002.
+Then start it with `docker compose --profile mygame up -d --build` and open http://localhost:30003.
 
 What the tabletop reads from a campaign pack today: lair notes and their map images under `Lairs/`, monster notes under `Monsters/`, the door table in `Handouts/Monster-List.md` (one row per door, linking a lair), the villain under `Villain/`, and the guides and `Story & Rules` notes for the DM's reference list. A monster's level 1-20 numbers come from a profile file named after it in `app/monster-profiles`; a monster without one gets baseline numbers.
 

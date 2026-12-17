@@ -27,7 +27,7 @@ async function night(t, { heroes = 2 } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-reacc-")), data = path.join(root, "data"), content = path.join(root, "campaign");
   fs.mkdirSync(data);
   fs.cpSync(CAMPAIGN, content, { recursive: true });
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   const s = await serve(t, { root, data, content });
   let dm = await s.screen("dm", "Test DM");
   const ids = ["hero-a", "hero-b"].slice(0, heroes);
@@ -215,9 +215,11 @@ test("dawn: another room's fight never moves it; the hall's rounds bring dawn; c
   await toR(12);
   await until("eleven rounds", () => f.camp().finale.dawn === 11);
   assert.equal(f.camp().finale.stage, "summoned");
+  await s.sync(one); // the player's screen is another connection: every signal sent so far has reached it before they are counted
   for (const [n, text] of Object.entries(CampaignLedger.SIGNALS)) assert.equal(said(one, `🕰 ${CampaignLedger.dawnTime(n)}. ${text}`), Number(n) <= 11 ? 1 : 0, "signal " + n + " once");
   await toR(13);
   await until("dawn", () => f.camp().finale.stage === "dawn");
+  await s.sync(one);
   assert.equal(said(one, "🌄 6:00 AM. Dawn breaks with the villain still standing. The souls of the mansion stay trapped."), 1);
   await refused({ type: "campaignEnd", outcome: "victory" }, "over");
   await f.restart();

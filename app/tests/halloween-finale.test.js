@@ -15,7 +15,7 @@ const content = path.join(__dirname, "..", "..", "campaigns", "halloween-haunted
 test("a Halloween night from the first Essence to the victory, and the reset", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-finale-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   const s = await serve(t, { root, data, content });
   const dm = await s.screen("dm", "Test DM");
   const cat = dm.hello.catalog, hall = cat.maps.find(m => m.name === "00 Start"), lair = cat.maps.find(m => m.name.startsWith("05 "));
@@ -128,7 +128,7 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
 test("midnight with too few types: the DM confirms the failure", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-finale-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   const s = await serve(t, { root, data, content });
   const dm = await s.screen("dm", "Test DM");
   const [status, body] = await s.action({ type: "campaignEnd", outcome: "midnight" });

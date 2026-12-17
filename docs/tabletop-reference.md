@@ -1,6 +1,6 @@
 # Diabolic VTT — detailed reference
 
-[Back to the quick start](../../README.md)
+[Back to the quick start](../README.md)
 
 ![Diabolic VTT: Your World. Your Rules. Your Table.](../assets/diabolic-vtt-cover.webp)
 
@@ -9,10 +9,10 @@ A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 This README has two parts. The first describes **the Diabolic VTT platform**: the tabletop itself, which works the same for every campaign. The second, the [Campaign Library](#campaign-library), describes **what each campaign adds**: its story, maps, monsters and its own mechanics.
 
 - **Play offline** on your own network: players only need a browser.
-- **One Docker profile per campaign**: Halloween now, more to come.
-- **One Obsidian master vault, independent campaign packs**: open the repository root in [Obsidian](https://obsidian.md) and start at [Diabolic VTT Home](../00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop (Roll20, Foundry, or in person).
+- **One Docker profile per campaign**: `halloween` and `winter`, each with its own address and saved games.
+- **One Obsidian master vault, independent campaign packs**: open the repository root in [Obsidian](https://obsidian.md) and start at [Diabolic VTT Home](../00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop, or in person.
 
-> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.5.0 (tagged `v0.5.0`) is the first release checked against a [release checklist](../docs/release-readiness-v0.5.0.md). What changed is in the [changelog](../CHANGELOG.md).
+> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.6.0 (tagged `v0.6.0`) adds Winter Wonderland as the second playable campaign and is checked against its [release checklist](../docs/release-readiness-v0.6.0.md); 0.5.0 was the first release checked this way. What changed is in the [changelog](../CHANGELOG.md).
 
 ### Features at a glance
 
@@ -38,9 +38,9 @@ In development or planned:
 
 **New to GitHub or Docker?** Follow [Getting started](../docs/getting-started.md): installing Docker on Windows, macOS or Linux, downloading this project (ZIP, Git over HTTPS or SSH), starting a game and running it without Docker.
 
-**Preview (0.5.0):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](../docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
+**Preview (0.6.0):** a small self-hosted tabletop that loads a campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](../docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
 
-Each campaign runs as its own Docker Compose profile. Today that is the Halloween profile: see [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game.
+Each campaign runs as its own Docker Compose profile: `halloween` (port 30001) and `winter` (port 30002), each with its own container and data volume. See [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game; the Winter Wonderland section gives its own.
 
 **DM dashboard: Start, Join, Create.** **Join as DM** opens the DM dashboard:
 
@@ -234,16 +234,24 @@ Explore the [Halloween Haunted Mansion campaign](../campaigns/halloween-haunted-
 
 ![Winter Wonderland village overview](../campaigns/winter-wonderland/Artwork/Village%20overview%20alternate.png)
 
-*The upcoming Christmas-themed D&D campaign. Coming soon to Diabolic VTT.*
+*The Christmas-themed D&D campaign: a playable preview.*
 
 Christmas is approaching, but Santa has vanished. In a snow-covered village far from home, an elderly elf has spent the last of his magic calling adventurers from different realms to help: the village's magic is fading, and Christmas is in danger. The heroes soon discover that they are trapped within Winter Wonderland, and must find a way out.
 
-**Status:** In active campaign development; not yet playable in the VTT. The campaign vault now contains the expanded storyline and final chapters, DM procedures, player guidance, character and monster definitions, relic and knowledge progression mechanics, village and location concepts, and original campaign artwork and tokens. Runtime integration, battle map configuration, encounter setup and multiplayer acceptance testing will begin after the Campaign Creator and the required reusable VTT engine capabilities are complete.
+**Status:** Playable preview. The pack plays in the tabletop from a new game to one of its three endings: 31 maps (29 battle maps, each with its room setup and vision on from the start, the village travel overview and the Archives navigation map), 128 area events in the DM's Events panel, 23 creature profiles the attack buttons roll from, the Corrupted Elf's six forms by region, the Library's manuscripts and a Guide for the players. It also runs at a table with paper and dice. What was checked before the release is in the [release checklist](../docs/release-readiness-v0.6.0.md#11-winter-wonderland-pass).
 
 **Themes:** exploration, investigation and cooperation, with curiosity and learning rewarded as well as combat. Knowledge is an extra path of advancement: any character can discover and study manuscripts, regardless of race, class or background. Rules: D&D 5e (2014).
 
-- [Player's Guide (draft, spoiler-free)](../campaigns/winter-wonderland/Player%20Guide/Player%20Guide.md)
+- [Player's Guide (spoiler-free)](../campaigns/winter-wonderland/Player%20Guide/Player%20Guide.md)
 - [Campaign folder](../campaigns/winter-wonderland/) (contains DM material; players should read only the Player's Guide)
+
+#### Run it in Docker (Winter Wonderland)
+
+```sh
+docker compose --profile winter up -d --build
+```
+
+Open `http://<host>:30002`, choose **Join as DM**, then **Start**, and pick Winter Wonderland. Game state lives in the `diabolic-winter-data` volume, apart from the Halloween game's; `docker compose --profile winter down -v` resets it.
 
 ## Development Roadmap
 
@@ -253,7 +261,8 @@ Christmas is approaching, but Santa has vanished. In a snow-covered village far 
 - [x] `docker compose --profile halloween up -d` → play at `http://<host>:30001`
 - [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps have been redrawn and configured with the Map Builder. Automated room-setup tests pass; multiplayer browser revalidation and final map approval remain pending.
 - [ ] Campaign Creator with import and export
-- [ ] Next campaign pack: Winter Wonderland: A Not So Silent Night: campaign writing, rules, monster definitions and artwork are in active development under campaigns/winter-wonderland/; playable VTT integration is planned for Phase 15, following completion of the core platform and Campaign Creator.
+- [x] `docker compose --profile winter up -d` → play Winter Wonderland at `http://<host>:30002`
+- [x] Second campaign pack: Winter Wonderland: A Not So Silent Night, a playable preview ahead of 1.0: maps, room setups, area events, creature profiles and three endings under campaigns/winter-wonderland/. Creature balance and the remaining art stay open in Phase 15 of the roadmap.
 - [ ] More campaign packs
 
 The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. The checklist is in the [roadmap](../docs/roadmap.md).

@@ -16,7 +16,7 @@ const { CAMPAIGN, lairName } = require("./halloween-lairs.js");
 async function catalogs(t, content) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-die-lairs-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   if (typeof content === "function") { const dir = path.join(root, "campaign"); content(dir); content = dir; }
   const s = await serve(t, { root, data, content });
   const dm = await s.screen("dm", "Test DM"), first = await s.screen("player", "Player One");
