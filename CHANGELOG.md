@@ -10,7 +10,9 @@ Changes on `main` that are not yet in a release. 0.6.0 is the latest release, an
 
 ## [0.7.0] - unreleased draft
 
-The next release. Nothing is recorded for it yet.
+### Fixed
+
+- **Phone width: the Events panel's Area list, the token card and the map pins fit a fingertip.** At 360 to 390 px the Events Area list ran past the Scene panel and was cut off, a hero's room list ran a few pixels past the Characters tab, the token card's fold-outs (Conditions, Effects, a creature's powers) were about 17 px tall, its amount box showed "amo", and a map pin could be 10 to 18 px wide; each is now sized for touch, and a pin has a larger press area than it shows.
 
 ## [0.6.0] - 2026-12-16
 
