@@ -6,11 +6,11 @@ status: draft
 ---
 # Found Books Record
 
-One sheet for the whole party: every book you turn up in the Archives and where it is. Each hero tracks their own reading, study and rewards on their [[Knowledge Progression Record]]. How studying works: [[Player Guide]], section 08.
+One sheet for the whole party: every book you turn up in the Archives and where it is. Each hero tracks their own reading, study and rewards on their [[Knowledge Progression Record]]. How studying works: [[Player Guide]], sections 08 and 09.
 
 ## Searching
 
-- After 30 minutes of searching, each searching hero rolls the dice the DM asks for. Searching cannot be done during a fight, and no skill check is needed to find a book; checks come later, when you study it.
+- After 30 minutes of searching, each searching hero rolls a d20 and a d10 and tells the DM both dice. Searching cannot be done during a fight, and no skill check is needed to find a book; checks come later, when you study it.
 - A search may point to a shelf in another room. Write the book down as **located**; another 30-minute search in that room recovers it without rolling again.
 - A book you cannot reach yet stays **located** until you can.
 - Finding a book you already have gives either a spare copy for another hero or a **catalog reference**. Three catalog references let the party spend one 30-minute search to fetch a book of your choice that you can reach and have not yet found.
