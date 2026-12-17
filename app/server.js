@@ -37,6 +37,7 @@ const MapDrawings = require("./engine/map-drawings.js");
 const LocalAi = require("./engine/local-ai.js");
 const CreatureForms = require("./engine/creature-forms.js"), MapRegions = require("./engine/map-regions.js");
 const CampaignManifest = require("./engine/campaign-manifest.js");
+const AreaEvents = require("./engine/area-events.js");
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
 const CampaignLedger = require("./engine/campaign-ledger.js");
@@ -77,6 +78,7 @@ let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
+let AREA_EVENTS = null; // the pack's content/area-events.json, checked once (engine/area-events.js); null without the file
 let mapNames = {};
 let CREATURE_FORMS = []; // campaign.json "creatureForms" checked on the disk (engine/creature-forms.js)
 // The campaign pack's optional campaign.json: its feature switches go to every screen with the catalog, and the screens hide
@@ -96,6 +98,7 @@ function bindGame(rec) {
   EXTRA_NOTES = checkedExtraNotes(MANIFEST ? MANIFEST.extraNotes : []); // campaign.json "extraNotes", checked on the disk once
   NAVIGATION_MAPS = new Set(((MANIFEST && MANIFEST.navigationMaps) || []).map(n => n.toLowerCase()));
   LIBRARY = checkedLibrary(MANIFEST ? MANIFEST.library : null); // campaign.json "library", its files checked on the disk once
+  AREA_EVENTS = AreaEvents.load(CONTENT, m => console.error("content/area-events.json: " + m)); // the DM's Events panel
   // the campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json "theme"), sent with the catalog
   THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
@@ -488,6 +491,7 @@ function catalog() {
   catTime = Date.now();
   if (typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length) catCache.forms = CreatureForms.catalogEntries(CREATURE_FORMS); // the DM's alone (catalogFor)
   const pictures = packPictureEntries(); if (pictures.length) catCache.pictures = pictures; // the DM's alone (catalogFor)
+  if (typeof AREA_EVENTS !== "undefined" && AREA_EVENTS) catCache.areaEvents = AREA_EVENTS; // the DM's alone (catalogFor)
   return catCache;
 }
 
@@ -1163,7 +1167,7 @@ function catalogFor(c) {
     const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
     return kept.length ? { ...cat, keptPictures: kept } : cat;
   }
-  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
   const shown = typeof shownPaths === "function" && typeof Authorization !== "undefined" ? shownPaths("note") : new Set(); // the handouts the DM has shown
   const maps = rest.maps.filter(m => !hidden.has(m.url));
@@ -1831,6 +1835,7 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
+    ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
     ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
@@ -3615,6 +3620,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
+      delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
@@ -3639,6 +3645,34 @@ function act(a) {
       state.chat = [];
       broadcast({ type: "chatReset" });
       chat({ sys: true, text: "🕰 A new night begins. The Grandfather Clock reads 7:00 PM." });
+      break;
+    }
+    // ----- area events (content/area-events.json, engine/area-events.js): DM only, and a player is sent nothing of them -----
+    // areaEvent { event, status }: the DM marks an event available, resolved or deferred. state.areaEvents { status: { <event id>:
+    // "resolved" | "deferred" } }, there only while an event is marked; saved with the game and forgotten by a campaign reset.
+    // areaEventReadAloud { event }: the event's read-aloud text goes to everybody as a chat line, and only by this.
+    // areaEventCheck { event, check, sheetId, skill?, adv? }: asks a hero for check number `check` of the event, in the hero's
+    // own room, through the encounterRequest action. The request is named by the event's title and nothing else.
+    case "areaEvent": case "areaEventReadAloud": case "areaEventCheck": {
+      if (!dm) return;
+      const hit = AREA_EVENTS && AreaEvents.find(AREA_EVENTS, a.event);
+      if (!hit) { reply = { message: "That event is not in the campaign's events." }; break; }
+      if (a.type === "areaEventCheck") {
+        const sh = state.sheets.find(s => s.id === a.sheetId && !s.role);
+        if (!sh || !validMap(sh.room)) { reply = { message: "Choose a hero who is in a room." }; break; }
+        let ask; try { ask = AreaEvents.checkRequest(AREA_EVENTS, a, sh, monsterL()); } catch (e) { reply = { message: e.message }; break; }
+        return act({ type: "encounterRequest", map: sh.room, sheetId: sh.id, ...ask }, sender);
+      }
+      if (a.type === "areaEventReadAloud") {
+        if (!hit.event.readAloud) { reply = { message: `${hit.event.title} has no read-aloud text of its own.` }; break; }
+        chat({ sys: true, text: "🗣 " + hit.event.readAloud });
+        break;
+      }
+      const set = AreaEvents.setStatus(state.areaEvents, AREA_EVENTS, a.event, a.status);
+      if (!set) { reply = { message: "An event is available, resolved or deferred." }; break; }
+      if (!set.changed) { reply = { message: "Nothing changed." }; break; }
+      if (Object.keys(set.status).length) state.areaEvents = { status: set.status }; else delete state.areaEvents;
+      chat({ sys: true, secret: true, text: `🔒 Event ${a.status}: ${hit.event.title}.` });
       break;
     }
     // the Library (campaign.json "library"): the DM shows a book to the players, cover and title (show), or only as found but not
@@ -4013,7 +4047,8 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pin
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent"]);
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent",
+  "areaEvent", "areaEventReadAloud", "areaEventCheck"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
@@ -5485,6 +5520,17 @@ function seedNewGame() {
     catch (e) { console.warn("content/game-start.json: a pin was left out (" + e.message + ")."); }
   }
 }
+// campaign.json "visionAtStart": true: a new game starts with vision switched on for every map whose shipped room setup has a
+// vision setup (the test the DM's own switch uses), and off for the others (an overview, a navigation map). Only when a game
+// is first made: a saved game keeps what it has, and the DM switches any map as before. A setup that cannot be played is left
+// off and said. Without the switch (and for a pack with no campaign.json) every map starts off, as it always has.
+function visionAtStart() {
+  if (!MANIFEST || !MANIFEST.visionAtStart) return;
+  for (const m of catalog().maps) {
+    try { const config = resolvedMapConfig(m.url).configuration; if (!hasVisionSetup(config)) continue; MapConfiguration.validatePlay(config); state.visionEnabled[m.url] = true; }
+    catch (e) { console.warn("Vision was left switched off for " + m.name + " at the start: " + e.message); }
+  }
+}
 // The server leaves the running game and runs another: the one left is saved first, every screen is told the game changed
 // and disconnected (each goes back to its join screen), and the other game is loaded through the same checks as state.json
 // at start. A game that has never been played starts fresh from its pinned campaign. Nothing of the game left is changed.
@@ -5498,7 +5544,7 @@ function useGame(rec) {
   try {
     const stored = loadState();
     adoptGame(stored);
-    if (!stored) seedNewGame();
+    if (!stored) { seedNewGame(); visionAtStart(); }
     reconcileRoomStates();
   } catch (e) {
     bindGame(before);

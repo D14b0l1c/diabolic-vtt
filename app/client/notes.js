@@ -57,17 +57,19 @@ function safeHref(href) {
   return !u.startsWith("//") && !/^[^/?#]*:/.test(u);
 }
 const sameUrl = (a, b) => { try { return decodeURI(a) === decodeURI(b); } catch { return a === b; } };
-// the notes this screen can open: the DM's reference notes, monster pages and lair notes
-function openableNotes() {
+// the notes this screen can open: the DM's reference notes, monster pages and lair notes. A reader that names its own
+// (opts.notes: the player's Guide, player-guide.js) opens those and no other.
+function openableNotes(opts) {
+  if (opts && Array.isArray(opts.notes)) return opts.notes.filter(n => n && n.url);
   if (typeof catalog === "undefined" || !catalog || (typeof isDM === "function" && !isDM())) return [];
   return [...(catalog.notes || []), ...(catalog.monsters || []).map(m => ({ name: m.name, url: m.note })), ...(catalog.maps || []).map(m => ({ name: m.title || m.name, url: m.note }))].filter(n => n.url);
 }
 // where a [[wikilink]] leads when it names a note this screen can open; null otherwise. A link with a folder path
 // ([[DM Secrets/DM Guide]]) goes to the note at that path when there is one, otherwise to a note of that name, as before.
-function noteLink(target) {
+function noteLink(target, opts) {
   const path = String(target ?? "").split("#")[0].trim().replace(/\.md$/i, "").toLowerCase(), name = path.split("/").pop().trim();
   if (!name) return null;
-  const notes = openableNotes();
+  const notes = openableNotes(opts);
   if (path.includes("/")) {
     const tail = "/" + path.replace(/^\/+/, "") + ".md";
     const at = notes.find(n => { try { return decodeURI(String(n.url)).toLowerCase().endsWith(tail); } catch { return false; } });
@@ -96,11 +98,19 @@ function headingKey(s) { return String(s ?? "").replace(/\s+/g, " ").trim().toLo
 // the "(target)" or "(target &quot;title&quot;)" of a Markdown link or image, in escaped text; a target may hold one level of brackets
 const TARGET = "\\(((?:[^()\\s]|\\([^()\\s]*\\))+)(?:\\s+&quot;[^()]*&quot;)?\\)";
 // bold/italic, `code`, [text](url), ![alt](path), [[wikilinks]]. opts.base = the URL of the note the text comes from.
+// A reader for somebody who may not open everything says so: opts.notes (the notes a link may open), opts.pictures (the
+// pictures a ![[Picture.png]] may draw, [{ name, url }]) and opts.may(url) (whether a campaign file may be asked for at all:
+// a picture or a linked file it refuses is left out, the link's words stay).
 function inline(s, opts) {
   const base = opts && opts.base, keep = [], hold = h => "\u0000" + (keep.push(h) - 1) + "\u0000";
   const back = t => t.replace(/\u0000(\d+)\u0000/g, (_, n) => back(keep[n]));
   const fmt = t => t.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
-  const noteA = (url, label) => hold(`<a class="wl" href="${esc(url)}" data-note="${esc(url)}">${label}</a>`);
+  const allowed = u => !opts || typeof opts.may !== "function" || !!opts.may(u);
+  // [[Note#Heading]] in a reader that names its notes: the link also says which heading of that note to show (data-jump, by headingKey)
+  const noteA = (url, label, target) => {
+    const at = opts && Array.isArray(opts.notes) && String(target ?? "").includes("#") ? headingKey(String(target).split("#").pop()) : "";
+    return hold(`<a class="wl" href="${esc(url)}" data-note="${esc(url)}"${at && !at.startsWith("^") ? ` data-jump="${esc(at)}"` : ""}>${label}</a>`);
+  };
   let t = esc(String(s ?? "").replace(/\u0000/g, ""));
   t = t.replace(/`([^`]+)`/g, (_, c) => hold(`<code>${c}</code>`));
   // ![[Picture.png]] or ![[Picture.png|200]]: drawn when the catalog names the picture (the DM's, in a campaign pack); ![[Note]]
@@ -109,22 +119,24 @@ function inline(s, opts) {
     const [target, size] = unesc(body).split(/\\?\|/), name = target.split("#")[0].trim().split("/").pop().toLowerCase();
     if (!name) return "";
     if (/\.(png|jpe?g|webp|gif)$/.test(name)) {
-      const pic = typeof catalog !== "undefined" && catalog && (typeof isDM !== "function" || isDM()) && (catalog.pictures || []).find(x => String(x.name).toLowerCase() === name);
-      const url = pic && contentUrl(pic.url), width = /^\d{2,4}$/.test((size || "").trim()) ? ` width="${size.trim()}"` : "";
+      const known = opts && Array.isArray(opts.pictures) ? opts.pictures : typeof catalog !== "undefined" && catalog && (typeof isDM !== "function" || isDM()) ? catalog.pictures || [] : [];
+      const pic = known.find(x => x && String(x.name).toLowerCase() === name);
+      const url = pic && allowed(contentUrl(pic.url)) && contentUrl(pic.url), width = /^\d{2,4}$/.test((size || "").trim()) ? ` width="${size.trim()}"` : "";
       return url ? hold(`<img class="note-img" src="${esc((typeof ContentKey === "object" ? ContentKey.src(url) : url))}" alt="${esc(name.replace(/\.\w+$/, ""))}"${width} loading="lazy">`) : "";
     }
-    const url = noteLink(target);
-    return url ? noteA(url, esc(target.split("#")[0].trim().split("/").pop())) : "";
+    const url = noteLink(target, opts);
+    return url ? noteA(url, esc(target.split("#")[0].trim().split("/").pop()), target) : "";
   });
   t = t.replace(new RegExp("!\\[([^\\]]*)\\]" + TARGET, "g"), (_, alt, src) => {
     const url = contentUrl(unesc(src), base);
-    return url && /\.(png|jpe?g|webp|gif)$/i.test(url) ? hold(`<img class="note-img" src="${esc((typeof ContentKey === "object" ? ContentKey.src(url) : url))}" alt="${alt.replace(/\u0000\d+\u0000/g, "")}" loading="lazy">`) : "";
+    return url && /\.(png|jpe?g|webp|gif)$/i.test(url) && allowed(url) ? hold(`<img class="note-img" src="${esc((typeof ContentKey === "object" ? ContentKey.src(url) : url))}" alt="${alt.replace(/\u0000\d+\u0000/g, "")}" loading="lazy">`) : "";
   });
   t = t.replace(new RegExp("\\[([^\\]]+)\\]" + TARGET, "g"), (_, label, href) => {
     const raw = unesc(href);
     if (!safeHref(raw)) return fmt(label);
-    const inside = /^https?:/i.test(raw) ? "" : contentUrl(raw, base), note = inside && openableNotes().find(n => sameUrl(n.url, inside));
-    if (note) return noteA(note.url, fmt(label));
+    const inside = /^https?:/i.test(raw) ? "" : contentUrl(raw, base), note = inside && openableNotes(opts).find(n => sameUrl(n.url, inside));
+    if (note) return noteA(note.url, fmt(label), raw);
+    if (inside && !allowed(inside)) return fmt(label);
     return hold(`<a href="${esc(inside ? (typeof ContentKey === "object" ? ContentKey.src(inside) : inside) : raw)}" target="_blank" rel="noopener noreferrer">${fmt(label)}</a>`);
   });
   t = t.replace(/\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g, (_, target, label) => {
@@ -135,8 +147,8 @@ function inline(s, opts) {
       const text = fmt(label || parts.join(" > "));
       return key && !key.startsWith("^") && opts && opts.headings && opts.headings.has(key) ? hold(`<button type="button" class="hjump" data-jump="${esc(key)}">${text}</button>`) : text;
     }
-    const url = noteLink(unesc(target)), text = fmt(label || target);
-    return url ? noteA(url, text) : text;
+    const url = noteLink(unesc(target), opts), text = fmt(label || target);
+    return url ? noteA(url, text, unesc(target)) : text;
   });
   return back(fmt(t));
 }
@@ -216,9 +228,9 @@ function sceneStages(body) {
 
 // ---------- the reference reader: a note as one collapsible section per "##" heading ----------
 // opts.headings collects every heading the reader shows, so a [[#Heading]] link to one of them becomes a jump control
-// and a link to any other heading stays plain text
-function refNoteHtml(text, url) {
-  const secs = sections(text, 2), headings = new Set(), o = { base: url, headings };
+// and a link to any other heading stays plain text. more: what else the reader tells the renderer (inline: notes, pictures, may)
+function refNoteHtml(text, url, more) {
+  const secs = sections(text, 2), headings = new Set(), o = { ...more, base: url, headings };
   const add = t => { for (const l of normNote(t).split("\n")) { const m = l.match(/^#{1,4}\s+(.*)/); if (m) headings.add(headingKey(m[1])); } };
   if (!secs.length) { add(stripFront(text)); return `<div class="note-body">${md(text, o)}</div>`; }
   const intro = noteIntro(text);

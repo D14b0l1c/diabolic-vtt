@@ -61,7 +61,7 @@ Prebuilt and custom campaigns use one layout: the campaign pack the tabletop alr
 
 ### campaign.json
 
-The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields. The manifest loader ignores them, except `extraNotes`, `navigationMaps`, `library` and `creatureForms`, whose bad entries it leaves out:
+The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with these extra fields. The manifest loader ignores them, except `extraNotes`, `navigationMaps`, `library` and `creatureForms`, whose bad entries it leaves out, and `visionAtStart`:
 
 | Field | Meaning |
 | --- | --- |
@@ -74,6 +74,7 @@ The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with
 | `navigationMaps` | Names of maps drawn without a grid (travel or navigation overviews). See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
 | `library` | The DM's Library: book covers to choose the book the players' roll found, each book's notes and rolls in one panel, and a Found books shelf for the players. See [campaign authoring](campaign-authoring.md#runtime-paths-and-authoring-folders). |
 | `creatureForms` | Creatures with several forms (`[{ "creature", "forms": [{ "tag", "name", "token", "powers", "entryRoll" }] }]`) that change form when they cross a region the DM tagged in the Map Builder. See [campaign authoring](campaign-authoring.md#creatures-with-forms). |
+| `visionAtStart` | `true`: a new game starts with vision switched on for every map whose shipped room setup has a vision setup, and off for the others. Absent or `false`: every map starts with vision off. A game that is already saved is never changed by it. See [campaign authoring](campaign-authoring.md#vision-at-start). |
 | `createdAt`, `updatedAt` | ISO times written by Create and Save to library. |
 
 ### game.json
@@ -92,7 +93,7 @@ The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with
 
 ### content/game-start.json
 
-This optional file is what a new game of the campaign starts with: `{ "version": 1, "sheets": [...], "tokens": [...], "pins": [...], "customContent": {...} }`. `sheets` holds NPC and monster sheets (role `npc` or `monster`). `tokens` holds encounter tokens placed on the campaign's maps. Monsters always start hidden; an NPC keeps the visibility it was saved with. `pins` holds notes pinned on the campaign's maps (`map`, `x`, `y`, `title`, `note`, `shown`; see [map configuration](map-configuration.md), Map pins): a pin with `shown` false is the DM's alone until the DM shows it, so a campaign can bring a player-facing briefing that the DM reveals at the right moment. `customContent` holds the table's own rules-catalog entries. Each part is checked the way the same part of a saved game is, and anything that doesn't check is left out. A pack without the file starts empty, as a campaign reset does, so the Halloween pack starts exactly as it always has.
+This optional file is what a new game of the campaign starts with: `{ "version": 1, "sheets": [...], "tokens": [...], "pins": [...], "customContent": {...} }`. `sheets` holds NPC and monster sheets (role `npc` or `monster`). `tokens` holds encounter tokens placed on the campaign's maps. Monsters always start hidden; an NPC keeps the visibility it was saved with. `pins` holds notes pinned on the campaign's maps (`map`, `x`, `y`, `title`, `note`, `shown`; see [map configuration](map-configuration.md), Map pins): a pin with `shown` false is the DM's alone until the DM shows it, so a campaign can bring a player-facing briefing that the DM reveals at the right moment. `customContent` holds the table's own rules-catalog entries. Each part is checked the way the same part of a saved game is, and anything that doesn't check is left out. A new game also starts with vision switched on for the maps that have a vision setup when `campaign.json` says `"visionAtStart": true` (with or without this file). A pack without the file starts empty, as a campaign reset does, so the Halloween pack starts exactly as it always has.
 
 ## Lifecycle
 
