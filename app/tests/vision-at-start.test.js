@@ -3,6 +3,7 @@
 // vision setup, and off for a map without one (an overview). Only a game being made is touched: the DM switches any map as
 // before, and a game that is already saved keeps what it has. Without the switch, and for a pack with no campaign.json (the
 // Halloween pack, which ships room setups), every map starts off as it always has.
+// The games here are started from a small pack made for the test, so no large pack is copied.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -101,14 +102,11 @@ test("a game saved before the switch was added keeps vision as it was", async t 
   assert.deepEqual([(await f.status(dm, HALL)).enabled, (await f.status(dm, CAVE)).enabled], [false, false]);
   assert.deepEqual(f.saved().visionEnabled, {});
 });
-test("the Halloween pack ships room setups and has no campaign.json: a new game of it still starts with vision off everywhere", async t => {
+// The Halloween pack ships room setups and has no campaign.json, so it has no switch: a new game of it is the last case of
+// the test above (a pack with setups and no campaign.json), and starts with vision off everywhere.
+test("the Halloween pack ships room setups and has no campaign.json, so nothing asks for vision at the start", () => {
   const halloween = path.join(__dirname, "..", "..", "campaigns", "halloween-haunted-mansion");
-  assert.ok(!fs.existsSync(path.join(halloween, "campaign.json")));
   assert.ok(fs.readdirSync(path.join(halloween, "content", "map-configs")).some(n => n.endsWith(".json")), "it ships room setups");
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-vision-start-h-")), data = path.join(root, "data"); fs.mkdirSync(data);
-  const s = server(t, { root, data, content: halloween, books: path.join(data, "no-books") });
-  await s.start();
-  const f = await start(s, data), dm = await f.dm();
-  assert.deepEqual(f.saved().visionEnabled, {});
-  assert.ok(!("visionOn" in dm.state));
+  assert.ok(!fs.existsSync(path.join(halloween, "campaign.json")));
+  assert.equal(Manifest.loadManifest(halloween, () => {}), null);
 });

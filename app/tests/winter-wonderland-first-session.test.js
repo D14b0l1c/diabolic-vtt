@@ -162,8 +162,8 @@ async function openingPart(f) {
   assert.deepEqual(await f.act(one, { type: "pinUpdate", map: SANCTUM, id: mission.id, changes: { shown: true } }), [403, DM_REQUIRED]);
   await f.ok(dm, { type: "pinUpdate", map: SANCTUM, id: mission.id, changes: { shown: true } });
   await until("both players have the mission", () => [one, two].every(p => p.state().pins[SANCTUM].length === 2));
-  // vision is off until the DM switches the room's setup on; only the DM can
-  assert.equal(one.state().sight, undefined);
+  // vision is off until the DM switches the room's setup on (a pack with "visionAtStart" starts with it on); only the DM can
+  if (!manifest.visionAtStart) assert.equal(one.state().sight, undefined);
   assert.equal(await f.config(one, { type: "toggle", url: SANCTUM, enabled: true }), 403);
   assert.equal(await f.config(dm, { type: "toggle", url: SANCTUM, enabled: true }), 200);
   await until("Player One is sent what its hero sees", () => one.state().sight && one.state().sight.map === SANCTUM);
