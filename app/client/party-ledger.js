@@ -72,7 +72,9 @@ const PartyPanel = (() => {
     try {
       const r = await send(action), ok = r.ok;
       const reply = ok ? (r.status === 200 ? (await r.json().catch(() => ({}))).message : "") : (await refusalText(r)).trim() || "That could not be done.";
-      say(from, reply || (ok ? done : "")); return ok;
+      say(from, reply || (ok ? done : ""));
+      if (!ok && !isDM() && typeof toast === "function") toast(reply, "bad"); // the line is under a long list on a phone: a refusal is said on the map too
+      return ok;
     } catch { say(from, "Connection failed. Try again."); return false; } finally { busy = false; }
   }
   const coinsIn = root => { const out = {}; root.querySelectorAll("[data-coin]").forEach(i => { if (i.value.trim() !== "" && Number(i.value) !== 0) out[i.dataset.coin] = Number(i.value); }); return out; };

@@ -75,6 +75,24 @@ async function started(t) {
 const pinsOf = (sc, map) => ((sc.last("state") || sc.hello).state.pins || {})[map] || [];
 const titles = list => list.map(p => p.title).sort();
 
+test("the campaign starts over with the creatures it brings on its maps again, and the DM's own are gone", async t => {
+  const g = await started(t), beast = st => st.tokens.filter(k => k.name === "Beast").map(k => [k.kind, k.hidden, k.map, k.x, k.sheetId]), now = () => (g.dm.last("state") || g.dm.hello).state;
+  const fresh = beast(now()); assert.deepEqual(fresh, [["monster", true, ROOM, 0.2, "beast-1"]]);
+  const reset = heroes => g.act({ type: "campaignReset", heroes }, g.dm, "dm");
+  await g.act({ type: "add", map: ROOM, url: "/content/Artwork/Monsters/Beast.png", name: "Wolf", kind: "monster", x: 0.6, y: 0.6 }, g.dm, "dm");
+  await until("the wolf is there", () => now().tokens.some(k => k.name === "Wolf"));
+  for (const id of now().tokens.filter(k => k.name === "Beast").map(k => k.id)) await g.act({ type: "remove", id }, g.dm, "dm");
+  await until("the beast is gone", () => !beast(now()).length);
+  for (const heroes of ["keep", "delete"]) {
+    await reset(heroes);
+    await until("the beast is back after " + heroes, () => beast(now()).length === 1 && !now().tokens.some(k => k.name === "Wolf"));
+    assert.deepEqual(beast(now()), fresh, heroes); assert.equal(now().sheets.find(s => s.id === "beast-1").room, ROOM);
+  }
+  // a creature whose sheet the DM deleted is not brought back
+  await g.act({ type: "sheetDelete", id: "beast-1" }, g.dm, "dm"); await reset("keep");
+  await until("no sheet, no token", () => !now().sheets.some(s => s.id === "beast-1") && !beast(now()).length);
+});
+
 test("a new game starts with the pack's pins: the DM has them all, a player in the room the shown one, a hero elsewhere none", async t => {
   const g = await started(t);
   assert.deepEqual(titles(pinsOf(g.dm, ROOM)), ["No flag given", "The mission", "The opening"], "the pin off the picture and the one on no map are left out");

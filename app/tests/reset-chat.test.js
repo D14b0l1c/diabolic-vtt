@@ -9,11 +9,12 @@ const client = fs.readFileSync(path.join(__dirname, "../client/app.js"), "utf8")
 test("campaign reset clears server chat and broadcasts a reset before the new-night message in both reset modes", () => {
   const start = server.indexOf('case "campaignReset":');
   const end = server.indexOf('case "campaign":', start);
-  const run = vm.runInNewContext("(function(a, dm, state, broadcast, chat) { switch(a.type) {" + server.slice(start, end) + "} })", {
+  const page = vm.createContext({
     fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test",
     catalog: () => ({ maps: [{ url: "/first" }] }),
-    putSheetToken() {}
+    putSheetToken() {}, MANIFEST: null
   });
+  const run = vm.runInContext("(function(a, dm, state, broadcast, chat) { switch(a.type) {" + server.slice(start, end) + "} })", page);
   for (const heroes of ["keep", "delete"]) {
     const state = { chat: [{ text: "old message" }], sheets: [], tokens: [] }, events = [];
     const broadcast = (msg, dmOnly) => {
@@ -29,6 +30,9 @@ test("campaign reset clears server chat and broadcasts a reset before the new-ni
     assert.deepEqual(events, ["chatReset", "chat"]);
     assert.equal(state.chat.length, 1);
     assert.match(state.chat[0].text, /A new night begins/);
+    vm.runInContext("MANIFEST = { features: { campaignClock: false } }", page); // a campaign without the clock is not told of one
+    run({ type: "campaignReset", heroes }, true, state, () => {}, m => { state.chat.push(m); });
+    assert.equal(state.chat[0].text, "The campaign starts over, from the beginning."); vm.runInContext("MANIFEST = null", page);
   }
 });
 
