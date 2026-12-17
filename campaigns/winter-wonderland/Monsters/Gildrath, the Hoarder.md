@@ -132,7 +132,7 @@ Thresholds use starting maximum HP, rounded down; restoration loss can trigger t
 | 19 | +6 | 230 / 278 / 326 | 18 | +11 | 18 | 2d8+5 | 3 | 1/2/2 | 2 |
 | 20 | +6 | 240 / 290 / 340 | 19 | +11 | 18 | 2d8+5 | 3 | 1/2/2 | 2 |
 
-Scepter of Dominion is bludgeoning plus the fixed force (until the Treasury Reservoir). Golden Judgment: 1d6, 1d8, 2d6, 2d8 force. Saves and skills: Str save PB+4; Wis save, Insight and Perception PB+2; Cha save and Persuasion PB+5; Arcana, History and Investigation PB+3; passive Perception 12 + PB. All values are before restoration.
+Scepter of Dominion is bludgeoning plus the fixed force (until the Treasury Reservoir). Design decision 2026-12-16: the whole table value is bludgeoning, and the fixed force is a separate amount equal to the modifier, so the four bands are 1d6+2 plus 2 force, 1d8+3 plus 3, 2d6+4 plus 4 and 2d8+5 plus 5; defenses apply to each damage type on its own. Golden Judgment: 1d6, 1d8, 2d6, 2d8 force. Saves and skills: Str save PB+4; Wis save, Insight and Perception PB+2; Cha save and Persuasion PB+5; Arcana, History and Investigation PB+3; passive Perception 12 + PB. All values are before restoration.
 
 | L | Tribute | Treasury (THP per seal) | Chains | Toll | Edict (psychic) | Collapse |
 |---|---|---|---|---|---|---|

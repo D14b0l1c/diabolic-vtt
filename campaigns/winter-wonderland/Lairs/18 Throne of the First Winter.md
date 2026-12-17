@@ -122,7 +122,7 @@ Coordinate decisions made with the setup, 2026-12-16: the chamber wall is set a 
 
 ## Still to do
 
-- Her hit points are set by hand for a party that is not four heroes, and her line for a party above level 1.
+- Done 2026-12-16: her hit points, Armor Class and attack for the party's level and size come from her creature profile when initiative is rolled (a party of two uses the three-hero column); nothing is set by hand.
 - The wards' states (active, Prepared, disabled), the two final actions, her phase and her spent powers have no map object: the DM tracks them.
 - Bastion barriers and Whiteout areas are added and removed by hand in the map setup while the fight runs; pending effects and transposition markers are described or marked by the DM.
 - The ashes have no token: the DM marks the square where she falls.

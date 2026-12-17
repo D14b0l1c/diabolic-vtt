@@ -148,8 +148,8 @@ Found in the first run and fixed in the tabletop, on its branch `dev/winter-firs
 None of these stops the session. Each says what the DM does instead.
 
 1. **Vision starts switched off.** A new game has every room's vision setup off until the DM ticks "Switch vision on for this map" for that room. With it off, players see the whole map and every token that is not hidden. Neither the First-Time DM Guide nor the room notes say to switch it on for the Sanctum and the Entrance Courtyard. Add the step to the guide's preparation.
-2. **Hollow Spirit attacks are rolled by hand.** The pack has no creature profiles yet (item 6 of the finish list), so the tabletop's monster attack button answers that the profile is unavailable. The DM rolls Spectral Touch and its damage with the dice, in secret, and applies the damage. The same goes for a Corrupted Elf.
-3. **A Corrupted Elf token carries only its hit points.** Its Armor Class, attack, charge and the level it is locked at are read from [[Corrupted Elf at the Table]] and kept by the DM.
+2. **Hollow Spirit attacks are rolled by hand.** The pack has no creature profiles yet (item 6 of the finish list), so the tabletop's monster attack button answers that the profile is unavailable. The DM rolls Spectral Touch and its damage with the dice, in secret, and applies the damage. The same goes for a Corrupted Elf. Closed 2026-12-16: the pack now has a creature profile for every runtime creature (`content/monster-profiles/`), and the attack button rolls from it.
+3. **A Corrupted Elf token carries only its hit points.** Its Armor Class, attack, charge and the level it is locked at are read from [[Corrupted Elf at the Table]] and kept by the DM. Closed 2026-12-16: the elf's token card keeps its locked level, Armor Class, charges, spell points and used powers from its creature profile.
 4. **The road is narration and dice.** The road maps have art and one of them has regions, but none has walls, lights or arrival squares yet. The road d20, d4 and d6 are rolled with plain dice; the room scene and the DM's pinned note give the tables. A Shadow at the Crossroads has no map of its own.
 5. **The Guiding Lanterns puzzle is narration.** A lantern can be put out and lit, not turned, and its flicker from gold to violet is described. Whether it is solved, and the advantage it gives, are the DM's to record.
 6. **Half cover from benches and low walls, the golden spark of Borrowed Courage and the duplicate-book rule** are applied by the DM; the tabletop reminds about the duplicate rule and does nothing more.
@@ -282,7 +282,7 @@ The six questions this run left open, and two gaps confirmed, were settled as de
 Confirmed with them:
 
 - **Vision starts switched off** (gap 1): the guide now says to switch it on for each tactical map before the players can see it. Switching it on automatically from the pack's map setups is recorded as tabletop work to follow.
-- **Monster attacks are rolled by hand** (gaps 2 and 3): attack profiles in the tabletop are not required for the first Christmas session and stay required for the finished campaign (finish list item 6). The guide carries the Hollow Spirit's and the Corrupted Elf's numbers and the manual steps.
+- **Monster attacks are rolled by hand** (gaps 2 and 3): attack profiles in the tabletop are not required for the first Christmas session and stay required for the finished campaign (finish list item 6). The guide carries the Hollow Spirit's and the Corrupted Elf's numbers and the manual steps. Closed 2026-12-16 by the pack's creature profiles; the guide keeps the numbers as a reference.
 
 ## Open questions
 

@@ -1,0 +1,93 @@
+{
+ "version": 1,
+ "name": "Weeping Harpy",
+ "note": "Monsters/Weeping Harpy.md",
+ "powersNote": "Monsters/Signature Powers/Weeping Harpy - Powers.md",
+ "type": "Medium monstrosity, neutral evil",
+ "speed": "20 ft., fly 40 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 12,
+  "dex": 16,
+  "con": 14,
+  "int": 10,
+  "wis": 12,
+  "cha": 16
+ },
+ "defenses": {},
+ "attacks": [
+  {
+   "name": "Raking Talons",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "slashing",
+   "damage": "Raking Talons",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Raking Talons attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Lament of the Unanswered Bell",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "30 ft.",
+   "save": "wis",
+   "onSave": "none",
+   "text": "One creature that can hear it: on a failed save incapacitated until the end of its next turn. Ends early on damage or the harpy's defeat.",
+   "counter": "Answer the Lament: an ally's action within 5 ft., no check."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"dex": 5, "wis": 3} },
+  { "levels": "5-8", "pb": 3, "saves": {"dex": 6, "wis": 4} },
+  { "levels": "9-12", "pb": 4, "saves": {"dex": 7, "wis": 5} },
+  { "levels": "13-16", "pb": 5, "saves": {"dex": 8, "wis": 6} },
+  { "levels": "17-20", "pb": 6, "saves": {"dex": 9, "wis": 7} },
+  { "levels": "1", "hp": 16 },
+  { "levels": "2", "hp": 20 },
+  { "levels": "3", "hp": 24 },
+  { "levels": "4", "hp": 28 },
+  { "levels": "5", "hp": 32 },
+  { "levels": "6", "hp": 36 },
+  { "levels": "7", "hp": 40 },
+  { "levels": "8", "hp": 44 },
+  { "levels": "9", "hp": 48 },
+  { "levels": "10", "hp": 52 },
+  { "levels": "11", "hp": 56 },
+  { "levels": "12", "hp": 60 },
+  { "levels": "13", "hp": 64 },
+  { "levels": "14", "hp": 68 },
+  { "levels": "15", "hp": 72 },
+  { "levels": "16", "hp": 76 },
+  { "levels": "17", "hp": 80 },
+  { "levels": "18", "hp": 84 },
+  { "levels": "19", "hp": 88 },
+  { "levels": "20", "hp": 92 },
+  { "levels": "1-4", "ac": 12 },
+  { "levels": "5-9", "ac": 13 },
+  { "levels": "10-14", "ac": 14 },
+  { "levels": "15-19", "ac": 15 },
+  { "levels": "20", "ac": 16 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Raking Talons": "1d6+1"} },
+  { "levels": "5-10", "damage": {"Raking Talons": "1d8+2"} },
+  { "levels": "11-16", "damage": {"Raking Talons": "2d6+3"} },
+  { "levels": "17-20", "damage": {"Raking Talons": "2d8+4"} }
+ ]
+}

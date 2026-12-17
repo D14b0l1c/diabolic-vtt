@@ -1,0 +1,273 @@
+{
+ "version": 1,
+ "name": "The Forsaken Claus",
+ "note": "Monsters/Bosses/The Forsaken Claus - Stat Block.md",
+ "powersNote": "Monsters/Signature Powers/The Forsaken Claus - Powers.md",
+ "type": "Large humanoid (10 × 10 ft.), chaotic evil while cursed",
+ "speed": "30 ft. (35 ft. while the Bell of Sorrow is empowered)",
+ "senses": "darkvision 60 ft., passive Perception 13 + proficiency bonus",
+ "abilities": {
+  "str": 18,
+  "dex": 12,
+  "con": 14,
+  "int": 14,
+  "wis": 16,
+  "cha": 18
+ },
+ "defenses": {
+  "resistances": [
+   "psychic (while the Star of Despair is empowered)",
+   "thunder (while the Bell of Sorrow is empowered)",
+   "fire (while the Lantern of Wrath is empowered)",
+   "force (while the Chains of Greed are empowered)",
+   "cold (while the Heart of Hatred is empowered)"
+  ],
+  "conditionImmunities": [
+   "frightened (while the Star of Despair is empowered)"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Chain Strike",
+   "kind": "melee",
+   "reach": 10,
+   "damageType": "bludgeoning",
+   "damage": "Chain Strike",
+   "multiattack": true,
+   "note": "With Earth suppressed or purified the fixed bonus drops to +2 (1d8+2, 2d6+2, 2d8+2). From level 5, with the Lantern empowered, the first hit on each of his own turns adds 2 fire."
+  },
+  {
+   "name": "Frost Grasp",
+   "kind": "ranged",
+   "range": 60,
+   "damageType": "cold",
+   "note": "1d6 cold at levels 1–4, 1d8 at 5–10, 2d6 at 11–16, 2d8 at 17–20. One per action, never part of Multiattack. Only while the Heart of Hatred is empowered.",
+   "damage": "Frost Grasp"
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Chain Strikes at levels 5–16, three at levels 17–20, split as he likes. Frost Grasp or a signature power cannot replace a strike."
+  },
+  {
+   "name": "Unyielding Despair",
+   "level": 1,
+   "kind": "passive",
+   "text": "Star of Despair: immune to frightened. Lost while Spirit is suppressed or purified."
+  },
+  {
+   "name": "Mournful Passage",
+   "level": 1,
+   "kind": "passive",
+   "text": "Bell of Sorrow: speed 35 ft. Back to 30 ft. while Air is suppressed or purified."
+  },
+  {
+   "name": "Burning Resentment",
+   "level": 5,
+   "kind": "passive",
+   "text": "Lantern of Wrath: the first Chain Strike that hits on each of his own turns deals 2 extra fire; not on opportunity or legendary attacks. Lost while Fire is suppressed or purified."
+  },
+  {
+   "name": "Armor of Possession",
+   "level": 1,
+   "kind": "passive",
+   "text": "Chains of Greed: full Armor Class and full chain damage. While Earth is suppressed or purified, Armor Class −1 and the Chain Strike bonus drops to +2."
+  },
+  {
+   "name": "Frozen Compassion",
+   "level": 1,
+   "kind": "passive",
+   "text": "Heart of Hatred: ice-only difficult terrain costs him no extra movement, and he can use Frost Grasp. Both lost while Water is suppressed or purified."
+  },
+  {
+   "name": "Aura of Lost Hope",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "15-ft. radius around himself",
+   "save": "wis",
+   "onSave": "half",
+   "damage": "Aura of Lost Hope",
+   "damageType": "psychic",
+   "text": "Every hostile creature in the area: on a failed save it is frightened of him until the end of its next turn and takes the psychic damage (none at levels 1–4). A success means no fear. Needs the Star of Despair.",
+   "counter": "Rekindle Hope: an ally within 5 ft. of a frightened creature uses an action, no check, to end its fear."
+  },
+  {
+   "name": "Howling Blizzard",
+   "level": 3,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "20 × 5-ft. line from himself",
+   "save": "con",
+   "onSave": "half",
+   "damage": "Howling Blizzard",
+   "damageType": "thunder",
+   "text": "On a failed save a creature takes the damage and is incapacitated until the start of its next turn, losing reactions and concentration. A success means no incapacitation. Needs the Bell of Sorrow.",
+   "counter": "Restore the Harmony: an ally within 5 ft. of an affected creature uses an action, no check, to end the incapacitation."
+  },
+  {
+   "name": "Flames of the Black Hearth",
+   "level": 5,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "15-ft.-radius sphere at a point within 60 ft.",
+   "save": "dex",
+   "onSave": "half",
+   "damage": "Flames of the Black Hearth",
+   "damageType": "fire",
+   "text": "A marked area erupts once at the start of his next turn; nothing keeps burning afterwards. Phase II; needs the Lantern of Wrath.",
+   "counter": "Temper the Wrath: a hero within 5 ft. of any connected Fire control uses an action, no check, to cancel the eruption; or leave the area."
+  },
+  {
+   "name": "Chains of Avarice",
+   "level": 7,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "15 ft.",
+   "save": "str",
+   "onSave": "half",
+   "damage": "Chains of Avarice",
+   "damageType": "bludgeoning",
+   "text": "One hostile creature he can see, Large or smaller: on a failed save it takes the damage, is restrained until the end of its next turn, and picks one held item to be locked in a chain seal. Phase II; needs the Chains of Greed.",
+   "counter": "Break the Chains: the target uses an action and a DC 12 Strength (Athletics) or Dexterity (Acrobatics) check, or an adjacent ally uses an action with no check; the restraint ends and the item returns."
+  },
+  {
+   "name": "Frozen Heart",
+   "level": 9,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "15-ft. radius around himself",
+   "save": "con",
+   "onSave": "half",
+   "damage": "Frozen Heart",
+   "damageType": "cold",
+   "text": "Every hostile creature in the area: on a failed save it takes the damage and its speed drops by 10 ft. until the end of its next turn. A success means no slowing. Phase II; needs the Heart of Hatred.",
+   "counter": "Restore the Bond: an ally within 5 ft. of a slowed creature uses an action, no check, to end its slowing."
+  },
+  {
+   "name": "The Fivefold Curse",
+   "level": 11,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "20-ft.-radius sphere at a point within 60 ft.",
+   "save": "dex",
+   "onSave": "half",
+   "damage": "The Fivefold Curse, per empowered weapon",
+   "damageType": "psychic (Star), thunder (Bell), fire (Lantern), force (Chains), cold (Heart)",
+   "text": "He concentrates while it charges and it erupts at the start of his next turn. Each weapon still empowered then adds its own dice of its own type; roll each separately. Phase III; needs at least one empowered weapon.",
+   "counter": "Leave the area, break his concentration (Constitution +2), incapacitate or defeat him, or suppress or purify weapons during the warning; with every weapon neutralized it is cancelled."
+  },
+  {
+   "name": "Grasping Advance",
+   "level": 5,
+   "kind": "legendary",
+   "text": "Moves up to 15 ft. along the ground without provoking opportunity attacks. Needs speed above 0 and Earth empowered."
+  },
+  {
+   "name": "Chimney Walker",
+   "level": 9,
+   "kind": "legendary",
+   "uses": 1,
+   "per": "round",
+   "range": "20 ft.",
+   "text": "Teleports to a free space he can see inside the arena. Needs Air empowered."
+  },
+  {
+   "name": "Forsaken Chain",
+   "level": 11,
+   "kind": "legendary",
+   "uses": 1,
+   "per": "round",
+   "attack": true,
+   "range": "reach 10 ft.",
+   "damageType": "bludgeoning",
+   "text": "One reduced Chain Strike at his full attack bonus: 1d6 bludgeoning at levels 11–16, 1d8 at levels 17–20, with no fixed bonus or fire. Works whatever the state of Earth.",
+   "damage": "Forsaken Chain"
+  }
+ ],
+ "notes": [
+  "Purifying a point: an action within 5 ft. of its control and a DC 12 check; a failure marks it Prepared and the next completed action purifies it. All five points are open from the start, in any order.",
+  "Each purified point removes the 'Hit points lost per point' as direct loss and ends that weapon's resistance, passive, signature and share of the Fivefold Curse for good.",
+  "Suppressing a point: a check-free action within 5 ft., once per point per encounter. Until the end of his next turn that weapon gives nothing and its pending signature is cancelled.",
+  "Legendary Resistance never stops a purification, its hit point loss or a suppression. Purifying Spirit removes all of it; the third purified point lowers it and his legendary capacity by one.",
+  "Phase II at 66% of starting hit points, Phase III at 33% (rounded down). A phase only opens powers already unlocked by level; each signature is once per encounter and needs its weapon empowered.",
+  "When the fifth point is purified he stops fighting; two check-free actions, at the central ritual control and the ash-circle release control, then cleanse him. Purification loss on the fifth point never kills him."
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 6, "wis": 5, "cha": 6} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 7, "wis": 6, "cha": 7} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 8, "wis": 7, "cha": 8} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 9, "wis": 8, "cha": 9} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 10, "wis": 9, "cha": 10} },
+  { "levels": "1", "hp": {"3": 67, "4": 79, "5": 91}, "values": {"Hit points lost per point": {"3": 7, "4": 8, "5": 10}} },
+  { "levels": "2", "hp": {"3": 79, "4": 93, "5": 107}, "values": {"Hit points lost per point": {"3": 8, "4": 10, "5": 11}} },
+  { "levels": "3", "hp": {"3": 91, "4": 107, "5": 123}, "values": {"Hit points lost per point": {"3": 10, "4": 11, "5": 13}} },
+  { "levels": "4", "hp": {"3": 103, "4": 121, "5": 139}, "values": {"Hit points lost per point": {"3": 11, "4": 13, "5": 14}} },
+  { "levels": "5", "hp": {"3": 115, "4": 135, "5": 155}, "values": {"Hit points lost per point": {"3": 12, "4": 14, "5": 16}} },
+  { "levels": "6", "hp": {"3": 127, "4": 149, "5": 171}, "values": {"Hit points lost per point": {"3": 13, "4": 15, "5": 18}} },
+  { "levels": "7", "hp": {"3": 139, "4": 163, "5": 187}, "values": {"Hit points lost per point": {"3": 14, "4": 17, "5": 19}} },
+  { "levels": "8", "hp": {"3": 151, "4": 177, "5": 203}, "values": {"Hit points lost per point": {"3": 16, "4": 18, "5": 21}} },
+  { "levels": "9", "hp": {"3": 163, "4": 191, "5": 219}, "values": {"Hit points lost per point": {"3": 17, "4": 20, "5": 22}} },
+  { "levels": "10", "hp": {"3": 175, "4": 205, "5": 235}, "values": {"Hit points lost per point": {"3": 18, "4": 21, "5": 24}} },
+  { "levels": "11", "hp": {"3": 187, "4": 219, "5": 251}, "values": {"Hit points lost per point": {"3": 19, "4": 22, "5": 26}} },
+  { "levels": "12", "hp": {"3": 199, "4": 233, "5": 267}, "values": {"Hit points lost per point": {"3": 20, "4": 24, "5": 27}} },
+  { "levels": "13", "hp": {"3": 211, "4": 247, "5": 283}, "values": {"Hit points lost per point": {"3": 22, "4": 25, "5": 29}} },
+  { "levels": "14", "hp": {"3": 223, "4": 261, "5": 299}, "values": {"Hit points lost per point": {"3": 23, "4": 27, "5": 30}} },
+  { "levels": "15", "hp": {"3": 235, "4": 275, "5": 315}, "values": {"Hit points lost per point": {"3": 24, "4": 28, "5": 32}} },
+  { "levels": "16", "hp": {"3": 247, "4": 289, "5": 331}, "values": {"Hit points lost per point": {"3": 25, "4": 29, "5": 34}} },
+  { "levels": "17", "hp": {"3": 259, "4": 303, "5": 347}, "values": {"Hit points lost per point": {"3": 26, "4": 31, "5": 35}} },
+  { "levels": "18", "hp": {"3": 271, "4": 317, "5": 363}, "values": {"Hit points lost per point": {"3": 28, "4": 32, "5": 37}} },
+  { "levels": "19", "hp": {"3": 283, "4": 331, "5": 379}, "values": {"Hit points lost per point": {"3": 29, "4": 34, "5": 38}} },
+  { "levels": "20", "hp": {"3": 295, "4": 345, "5": 395}, "values": {"Hit points lost per point": {"3": 30, "4": 35, "5": 40}} },
+  { "levels": "1-4", "ac": 15 },
+  { "levels": "5-9", "ac": 16 },
+  { "levels": "10-14", "ac": 17 },
+  { "levels": "15-19", "ac": 18 },
+  { "levels": "20", "ac": 19 },
+  { "levels": "1-4", "attack": 6, "dc": 13 },
+  { "levels": "5-7", "attack": 7, "dc": 14 },
+  { "levels": "8", "attack": 8, "dc": 15 },
+  { "levels": "9-12", "attack": 9, "dc": 16 },
+  { "levels": "13-15", "attack": 10, "dc": 17 },
+  { "levels": "16", "attack": 11, "dc": 18 },
+  { "levels": "17-20", "attack": 12, "dc": 19 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-16", "attacksPerAction": 2 },
+  { "levels": "17-20", "attacksPerAction": 3 },
+  { "levels": "1-20", "saves": {"con": 2} },
+  { "levels": "1-4", "damage": {"Chain Strike": "1d8+4", "Frost Grasp": "1d6"}, "legendaryActions": {"3": 0, "4": 0, "5": 0} },
+  { "levels": "5-10", "damage": {"Chain Strike": "1d8+5", "Frost Grasp": "1d8"}, "legendaryActions": {"3": 0, "4": 1, "5": 1} },
+  { "levels": "11-16", "damage": {"Chain Strike": "2d6+7", "Frost Grasp": "2d6"}, "legendaryActions": {"3": 1, "4": 1, "5": 2} },
+  { "levels": "17-20", "damage": {"Chain Strike": "2d8+10", "Frost Grasp": "2d8"}, "legendaryActions": {"3": 1, "4": 2, "5": 2} },
+  { "levels": "3-4", "damage": {"Howling Blizzard": "1d6"} },
+  { "levels": "5-10", "damage": {"Howling Blizzard": "2d6"} },
+  { "levels": "11-16", "damage": {"Howling Blizzard": "3d6"} },
+  { "levels": "17-20", "damage": {"Howling Blizzard": "4d6"} },
+  { "levels": "5-10", "damage": {"Aura of Lost Hope": "1d6", "Flames of the Black Hearth": "3d6"} },
+  { "levels": "11-16", "damage": {"Aura of Lost Hope": "2d6", "Flames of the Black Hearth": "4d6"} },
+  { "levels": "17-20", "damage": {"Aura of Lost Hope": "3d6", "Flames of the Black Hearth": "5d6"} },
+  { "levels": "7-10", "damage": {"Chains of Avarice": "2d6"} },
+  { "levels": "11-16", "damage": {"Chains of Avarice": "3d6"} },
+  { "levels": "17-20", "damage": {"Chains of Avarice": "4d6"} },
+  { "levels": "9-10", "damage": {"Frozen Heart": "3d6"} },
+  { "levels": "11-16", "damage": {"Frozen Heart": "4d6"} },
+  { "levels": "17-20", "damage": {"Frozen Heart": "5d6"} },
+  { "levels": "11-12", "damage": {"The Fivefold Curse, per empowered weapon": "1d6"} },
+  { "levels": "13-16", "damage": {"The Fivefold Curse, per empowered weapon": "1d8"} },
+  { "levels": "17-20", "damage": {"The Fivefold Curse, per empowered weapon": "2d6"} },
+  { "levels": "11-16", "damage": {"Forsaken Chain": "1d6"} },
+  { "levels": "17-20", "damage": {"Forsaken Chain": "1d8"} },
+  { "levels": "1-10", "legendaryResistance": 0 },
+  { "levels": "11-16", "legendaryResistance": 1 },
+  { "levels": "17-20", "legendaryResistance": 2 }
+ ]
+}

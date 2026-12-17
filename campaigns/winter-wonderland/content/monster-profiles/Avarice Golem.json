@@ -1,0 +1,103 @@
+{
+ "version": 1,
+ "name": "Avarice Golem",
+ "note": "Monsters/Avarice Golem.md",
+ "powersNote": "Monsters/Signature Powers/Avarice Golem - Powers.md",
+ "type": "Medium construct, lawful evil",
+ "speed": "20 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 18,
+  "dex": 6,
+  "con": 18,
+  "int": 8,
+  "wis": 12,
+  "cha": 8
+ },
+ "defenses": {
+  "damageImmunities": [
+   "poison"
+  ],
+  "conditionImmunities": [
+   "charmed",
+   "exhaustion",
+   "frightened",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Hoardbound Slam",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "bludgeoning",
+   "damage": "Hoardbound Slam",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Hoardbound Slam attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Confiscation Seal",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "10 ft.",
+   "save": "str",
+   "onSave": "none",
+   "text": "One creature holding an eligible item: on a failed save it chooses one held item, which is drawn into the chest. Never relics, worn gear or protected items; no damage. The item returns when the Golem is defeated or the encounter ends.",
+   "counter": "Reclaim the Hoard: an action within 5 ft., DC 12 Athletics or Dexterity with thieves' tools."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 6, "con": 6} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 7, "con": 7} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 8, "con": 8} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 9, "con": 9} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 10, "con": 10} },
+  { "levels": "1", "hp": 21 },
+  { "levels": "2", "hp": 26 },
+  { "levels": "3", "hp": 31 },
+  { "levels": "4", "hp": 36 },
+  { "levels": "5", "hp": 41 },
+  { "levels": "6", "hp": 46 },
+  { "levels": "7", "hp": 51 },
+  { "levels": "8", "hp": 56 },
+  { "levels": "9", "hp": 61 },
+  { "levels": "10", "hp": 66 },
+  { "levels": "11", "hp": 71 },
+  { "levels": "12", "hp": 76 },
+  { "levels": "13", "hp": 81 },
+  { "levels": "14", "hp": 86 },
+  { "levels": "15", "hp": 91 },
+  { "levels": "16", "hp": 96 },
+  { "levels": "17", "hp": 101 },
+  { "levels": "18", "hp": 106 },
+  { "levels": "19", "hp": 111 },
+  { "levels": "20", "hp": 116 },
+  { "levels": "1-4", "ac": 14 },
+  { "levels": "5-9", "ac": 15 },
+  { "levels": "10-14", "ac": 16 },
+  { "levels": "15-19", "ac": 17 },
+  { "levels": "20", "ac": 18 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Hoardbound Slam": "1d6+1"} },
+  { "levels": "5-10", "damage": {"Hoardbound Slam": "1d8+2"} },
+  { "levels": "11-16", "damage": {"Hoardbound Slam": "2d6+3"} },
+  { "levels": "17-20", "damage": {"Hoardbound Slam": "2d8+4"} }
+ ]
+}

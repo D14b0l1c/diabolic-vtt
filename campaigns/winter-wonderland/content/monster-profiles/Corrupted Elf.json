@@ -1,0 +1,789 @@
+{
+ "version": 1,
+ "name": "Corrupted Elf",
+ "note": "Monsters/Corrupted Elf.md",
+ "powersNote": "Monsters/Signature Powers/Corrupted Elf - Powers.md",
+ "type": "Medium humanoid (elf), chaotic evil while corrupted",
+ "speed": "30 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 10,
+  "dex": 14,
+  "con": 12,
+  "int": 10,
+  "wis": 10,
+  "cha": 12
+ },
+ "initiative": 2,
+ "defenses": {
+  "resistances": [
+   "from level 5, the current form's damage type"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Corrupted Strike",
+   "kind": "melee",
+   "reach": 5,
+   "damage": "Corrupted Strike",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Corrupted Strikes."
+  }
+ ],
+ "spellcasting": {
+  "pool": "Spell points",
+  "costs": [
+   0,
+   2,
+   3,
+   5,
+   6,
+   7,
+   9
+  ],
+  "saveBase": 8,
+  "capValue": "Destructive spell damage cap"
+ },
+ "forms": {
+  "spirit": {
+   "attack": {
+    "name": "Soul Claw",
+    "damageType": "psychic"
+   },
+   "resistance": {
+    "type": "psychic",
+    "level": 5
+   },
+   "casting": {
+    "ability": "int",
+    "modifier": 0,
+    "maxSpellLevel": 6,
+    "archetype": "Wizard"
+   },
+   "powers": [
+    {
+     "name": "Whisper of Despair",
+     "level": 1,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "30 ft.",
+     "save": "wis",
+     "onSave": "none",
+     "text": "One creature: on a failed save frightened until the end of its next turn."
+    },
+    {
+     "name": "Shattered Hope",
+     "level": 5,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "30 ft.",
+     "save": "wis",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "psychic",
+     "text": "On a failed save the target also cannot take reactions until the start of the elf's next turn."
+    },
+    {
+     "name": "Lingering Despair",
+     "level": 9,
+     "kind": "passive",
+     "text": "Once per turn, Soul Claw deals 1d4 more psychic damage to a frightened target."
+    },
+    {
+     "name": "Fractured Memories",
+     "level": 13,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "10-ft. radius within 30 ft.",
+     "save": "wis",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "psychic",
+     "text": "On a failed save the creatures are also frightened until the end of their next turn."
+    },
+    {
+     "name": "Unyielding Despair",
+     "level": 17,
+     "kind": "passive",
+     "text": "Advantage on saving throws against being frightened."
+    },
+    {
+     "name": "Restore Hope",
+     "level": 1,
+     "kind": "passive",
+     "text": "The heroes' countermeasure: an ally within 5 ft. of an affected hero uses an action to end fear the elf imposed. No check."
+    }
+   ],
+   "spells": [
+    {
+     "level": 1,
+     "name": "Chill Touch",
+     "spellLevel": 0,
+     "note": "1d8 necrotic, prevents healing"
+    },
+    {
+     "level": 1,
+     "name": "Minor Illusion",
+     "spellLevel": 0
+    },
+    {
+     "level": 1,
+     "name": "Magic Missile",
+     "spellLevel": 1,
+     "note": "3 darts, 1d4 + 1 force each"
+    },
+    {
+     "level": 1,
+     "name": "Shield",
+     "spellLevel": 1,
+     "note": "+5 AC"
+    },
+    {
+     "level": 3,
+     "name": "Mirror Image",
+     "spellLevel": 2
+    },
+    {
+     "level": 3,
+     "name": "Phantasmal Force",
+     "spellLevel": 2,
+     "note": "1d6 psychic a round where it applies"
+    },
+    {
+     "level": 5,
+     "name": "Fear",
+     "spellLevel": 3,
+     "note": "Wisdom save"
+    },
+    {
+     "level": 5,
+     "name": "Counterspell",
+     "spellLevel": 3
+    },
+    {
+     "level": 9,
+     "name": "Phantasmal Killer",
+     "spellLevel": 4,
+     "note": "4d10 psychic on failed later saves"
+    },
+    {
+     "level": 13,
+     "name": "Hold Monster",
+     "spellLevel": 5,
+     "note": "Wisdom save"
+    },
+    {
+     "level": 17,
+     "name": "Eyebite",
+     "spellLevel": 6
+    }
+   ]
+  },
+  "air": {
+   "attack": {
+    "name": "Wailing Slash",
+    "damageType": "thunder"
+   },
+   "resistance": {
+    "type": "thunder",
+    "level": 5
+   },
+   "casting": {
+    "ability": "cha",
+    "modifier": 1,
+    "maxSpellLevel": 5,
+    "archetype": "Sorcerer"
+   },
+   "powers": [
+    {
+     "name": "Cry of Sorrow",
+     "level": 1,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "15-ft. cone",
+     "save": "con",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "thunder",
+     "text": "Thunder damage to every creature in the cone."
+    },
+    {
+     "name": "Sorrowful Gust",
+     "level": 5,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "15-ft. cone",
+     "save": "str",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "thunder",
+     "text": "On a failed save the target is also pushed 10 ft.; no push on a success."
+    },
+    {
+     "name": "Drifting Sorrow",
+     "level": 9,
+     "kind": "passive",
+     "text": "Once per turn after hitting with Wailing Slash it moves 5 ft. without provoking from the creature it hit, using its remaining movement."
+    },
+    {
+     "name": "Silent Procession",
+     "level": 13,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "10-ft. radius within 30 ft.",
+     "text": "A silenced area until the start of the elf's next turn."
+    },
+    {
+     "name": "Windborne Escape",
+     "level": 17,
+     "kind": "reaction",
+     "text": "When targeted by a melee attack, declared before the roll: the attack has disadvantage.",
+     "uses": 1,
+     "per": "round"
+    },
+    {
+     "name": "Restore Joy",
+     "level": 1,
+     "kind": "passive",
+     "text": "The heroes' countermeasure: a creature within 5 ft. of the elf uses an action, DC 12 Performance: Drifting Sorrow and Windborne Escape are held back until the end of the elf's next turn."
+    }
+   ],
+   "spells": [
+    {
+     "level": 1,
+     "name": "Shocking Grasp",
+     "spellLevel": 0,
+     "note": "1d8 lightning"
+    },
+    {
+     "level": 1,
+     "name": "Thunderwave",
+     "spellLevel": 1,
+     "note": "2d8 thunder, pushes"
+    },
+    {
+     "level": 1,
+     "name": "Fog Cloud",
+     "spellLevel": 1
+    },
+    {
+     "level": 3,
+     "name": "Gust of Wind",
+     "spellLevel": 2
+    },
+    {
+     "level": 3,
+     "name": "Silence",
+     "spellLevel": 2
+    },
+    {
+     "level": 5,
+     "name": "Fly",
+     "spellLevel": 3
+    },
+    {
+     "level": 5,
+     "name": "Lightning Bolt",
+     "spellLevel": 3,
+     "note": "8d6 lightning, held to the damage cap"
+    },
+    {
+     "level": 9,
+     "name": "Greater Invisibility",
+     "spellLevel": 4
+    },
+    {
+     "level": 13,
+     "name": "Telekinesis",
+     "spellLevel": 5
+    }
+   ]
+  },
+  "fire": {
+   "attack": {
+    "name": "Ember Claw",
+    "damageType": "fire"
+   },
+   "resistance": {
+    "type": "fire",
+    "level": 5
+   },
+   "casting": {
+    "ability": "cha",
+    "modifier": 1,
+    "maxSpellLevel": 5,
+    "archetype": "Battle Mage"
+   },
+   "powers": [
+    {
+     "name": "Wrathful Ember",
+     "level": 1,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "30 ft.",
+     "save": "dex",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "fire",
+     "text": "Fire damage to one creature."
+    },
+    {
+     "name": "Burning Rage",
+     "level": 5,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "15-ft. cone",
+     "save": "dex",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "fire",
+     "text": "On a failed save the target also takes 1d4 fire at the end of its next turn unless put out."
+    },
+    {
+     "name": "Fuelled by Wrath",
+     "level": 9,
+     "kind": "passive",
+     "text": "Once per turn, Ember Claw deals 1d4 more fire damage to a target that is already burning."
+    },
+    {
+     "name": "Scorched Ground",
+     "level": 13,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "a 10-ft. square within 30 ft.",
+     "save": "dex",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "fire",
+     "text": "The square is marked in plain sight; creatures inside at the start of the elf's next turn make the save."
+    },
+    {
+     "name": "Retributive Heat",
+     "level": 17,
+     "kind": "reaction",
+     "text": "When hit by a melee attack from within 5 ft.: the attacker takes 1d6 fire damage.",
+     "uses": 1,
+     "per": "round",
+     "fixedDamage": "1d6",
+     "damageType": "fire"
+    },
+    {
+     "name": "Extinguish Wrath",
+     "level": 1,
+     "kind": "passive",
+     "text": "The heroes' countermeasure: the burning creature or an adjacent ally uses an action to put the fire out. No check."
+    }
+   ],
+   "spells": [
+    {
+     "level": 1,
+     "name": "Fire Bolt",
+     "spellLevel": 0,
+     "note": "1d10 fire"
+    },
+    {
+     "level": 1,
+     "name": "Produce Flame",
+     "spellLevel": 0,
+     "note": "1d8 fire"
+    },
+    {
+     "level": 1,
+     "name": "Burning Hands",
+     "spellLevel": 1,
+     "note": "3d6 fire"
+    },
+    {
+     "level": 3,
+     "name": "Scorching Ray",
+     "spellLevel": 2,
+     "note": "three rays, 2d6 fire each"
+    },
+    {
+     "level": 3,
+     "name": "Flaming Sphere",
+     "spellLevel": 2,
+     "note": "2d6 fire"
+    },
+    {
+     "level": 5,
+     "name": "Fireball",
+     "spellLevel": 3,
+     "note": "8d6 fire, held to the damage cap"
+    },
+    {
+     "level": 9,
+     "name": "Wall of Fire",
+     "spellLevel": 4,
+     "note": "5d8 fire"
+    },
+    {
+     "level": 13,
+     "name": "Flame Strike",
+     "spellLevel": 5,
+     "note": "4d6 fire and 4d6 radiant"
+    }
+   ]
+  },
+  "earth": {
+   "attack": {
+    "name": "Gilded Fist",
+    "damageType": "bludgeoning"
+   },
+   "resistance": {
+    "type": "force",
+    "level": 5
+   },
+   "casting": {
+    "ability": "wis",
+    "modifier": 0,
+    "maxSpellLevel": 3,
+    "archetype": "Fighter"
+   },
+   "powers": [
+    {
+     "name": "Grasp of Greed",
+     "level": 1,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "10 ft.",
+     "save": "str",
+     "onSave": "none",
+     "text": "One creature: on a failed save grappled until the end of the elf's next turn."
+    },
+    {
+     "name": "Golden Shackles",
+     "level": 5,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "15 ft.",
+     "save": "str",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "force",
+     "text": "On a failed save the target is also restrained until the end of its next turn."
+    },
+    {
+     "name": "Hardened Avarice",
+     "level": 9,
+     "kind": "passive",
+     "text": "Once per round it lowers incoming bludgeoning, piercing or slashing damage by its proficiency bonus."
+    },
+    {
+     "name": "Hoard of Chains",
+     "level": 13,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "up to two creatures within 15 ft.",
+     "save": "str",
+     "onSave": "none",
+     "text": "On a failed save restrained until the end of their next turn."
+    },
+    {
+     "name": "Unbreakable Possession",
+     "level": 17,
+     "kind": "passive",
+     "text": "Advantage on checks and saves against forced movement and being knocked prone."
+    },
+    {
+     "name": "Break the Chains",
+     "level": 1,
+     "kind": "passive",
+     "text": "The heroes' countermeasure: the held creature or an adjacent ally uses an action, DC 12 Athletics, to end the effect early."
+    }
+   ],
+   "spells": [
+    {
+     "level": 1,
+     "name": "Shillelagh",
+     "spellLevel": 0
+    },
+    {
+     "level": 1,
+     "name": "Entangle",
+     "spellLevel": 1,
+     "note": "Strength save or restrained"
+    },
+    {
+     "level": 3,
+     "name": "Spike Growth",
+     "spellLevel": 2,
+     "note": "2d4 per 5 ft. traveled"
+    },
+    {
+     "level": 5,
+     "name": "Meld into Stone",
+     "spellLevel": 3
+    }
+   ]
+  },
+  "water": {
+   "attack": {
+    "name": "Frost Claw",
+    "damageType": "cold"
+   },
+   "resistance": {
+    "type": "cold",
+    "level": 5
+   },
+   "casting": {
+    "ability": "wis",
+    "modifier": 0,
+    "maxSpellLevel": 5,
+    "archetype": "Druid"
+   },
+   "powers": [
+    {
+     "name": "Frozen Hatred",
+     "level": 1,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "30 ft.",
+     "save": "con",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "cold",
+     "text": "On a failed save the target's speed is also 10 ft. less until the end of its next turn."
+    },
+    {
+     "name": "Icebound Heart",
+     "level": 5,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "15 ft.",
+     "save": "con",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "cold",
+     "text": "On a failed save the target is also restrained until the end of its next turn."
+    },
+    {
+     "name": "Frostwalk",
+     "level": 9,
+     "kind": "passive",
+     "text": "Ignores difficult terrain of nonmagical ice and snow."
+    },
+    {
+     "name": "Bitter Winter",
+     "level": 13,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "10-ft. radius within 30 ft.",
+     "save": "con",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "cold",
+     "text": "On a failed save speed is also 10 ft. less until the end of the target's next turn."
+    },
+    {
+     "name": "Frozen Resentment",
+     "level": 17,
+     "kind": "passive",
+     "text": "Once per turn, Frost Claw deals 1d4 more cold damage to a target whose speed its powers have lowered."
+    },
+    {
+     "name": "Rekindle Compassion",
+     "level": 1,
+     "kind": "passive",
+     "text": "The heroes' countermeasure: an adjacent ally uses an action, DC 12 Athletics or Medicine, to free an icebound creature."
+    }
+   ],
+   "spells": [
+    {
+     "level": 1,
+     "name": "Ray of Frost",
+     "spellLevel": 0,
+     "note": "1d8 cold, slows"
+    },
+    {
+     "level": 1,
+     "name": "Armor of Agathys",
+     "spellLevel": 1,
+     "note": "5 temporary hit points and 5 cold damage in return"
+    },
+    {
+     "level": 1,
+     "name": "Fog Cloud",
+     "spellLevel": 1
+    },
+    {
+     "level": 3,
+     "name": "Hold Person",
+     "spellLevel": 2,
+     "note": "Wisdom save or paralyzed"
+    },
+    {
+     "level": 5,
+     "name": "Sleet Storm",
+     "spellLevel": 3
+    },
+    {
+     "level": 9,
+     "name": "Ice Storm",
+     "spellLevel": 4,
+     "note": "2d8 bludgeoning and 4d6 cold"
+    },
+    {
+     "level": 9,
+     "name": "Control Water",
+     "spellLevel": 4
+    },
+    {
+     "level": 13,
+     "name": "Cone of Cold",
+     "spellLevel": 5,
+     "note": "8d8 cold"
+    }
+   ]
+  },
+  "convergence": {
+   "attack": {
+    "name": "Convergent Strike"
+   },
+   "influences": [
+    "spirit",
+    "air",
+    "fire",
+    "earth",
+    "water",
+    null
+   ],
+   "powers": [
+    {
+     "name": "Elemental Convergence",
+     "level": 5,
+     "kind": "passive",
+     "text": "Choose the current influence instead of rolling.",
+     "uses": 1,
+     "per": "encounter"
+    },
+    {
+     "name": "Unstable Affinity",
+     "level": 9,
+     "kind": "passive",
+     "text": "Reroll an affinity roll and keep the new result.",
+     "uses": 1,
+     "per": "encounter"
+    },
+    {
+     "name": "Convergence Burst",
+     "level": 13,
+     "kind": "action",
+     "cost": {
+      "Corruption charges": 1
+     },
+     "range": "10-ft. radius around itself",
+     "save": "dex",
+     "onSave": "half",
+     "damage": "Signature",
+     "damageType": "the current influence's type",
+     "text": "Signature damage of the current influence to every creature in the area."
+    },
+    {
+     "name": "Perfect Adaptation",
+     "level": 17,
+     "kind": "passive",
+     "text": "Roll 2d6 for the affinity and choose either result."
+    }
+   ]
+  }
+ },
+ "notes": [
+  "One creature in six forms: a change of form keeps its level, hit points, armor class, initiative, conditions, charges, spell points and used powers, and restores nothing.",
+  "A named active signature power costs one corruption charge; the pool is shared by all forms. Spells cost spell points only.",
+  "A surviving elf keeps its first locked level, its spent charges and spell points and its used powers at every later meeting.",
+  "A destructive spell deals at most the damage cap to each target per casting, applied before halving on a successful save."
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"dex": 4, "wis": 2} },
+  { "levels": "5-8", "pb": 3, "saves": {"dex": 5, "wis": 3} },
+  { "levels": "9-12", "pb": 4, "saves": {"dex": 6, "wis": 4} },
+  { "levels": "13-16", "pb": 5, "saves": {"dex": 7, "wis": 5} },
+  { "levels": "17-20", "pb": 6, "saves": {"dex": 8, "wis": 6} },
+  { "levels": "1", "hp": 11 },
+  { "levels": "2", "hp": 15 },
+  { "levels": "3", "hp": 19 },
+  { "levels": "4", "hp": 23 },
+  { "levels": "5", "hp": 27 },
+  { "levels": "6", "hp": 31 },
+  { "levels": "7", "hp": 35 },
+  { "levels": "8", "hp": 39 },
+  { "levels": "9", "hp": 43 },
+  { "levels": "10", "hp": 47 },
+  { "levels": "11", "hp": 51 },
+  { "levels": "12", "hp": 55 },
+  { "levels": "13", "hp": 59 },
+  { "levels": "14", "hp": 63 },
+  { "levels": "15", "hp": 67 },
+  { "levels": "16", "hp": 71 },
+  { "levels": "17", "hp": 75 },
+  { "levels": "18", "hp": 79 },
+  { "levels": "19", "hp": 83 },
+  { "levels": "20", "hp": 87 },
+  { "levels": "1-4", "ac": 12 },
+  { "levels": "5-9", "ac": 13 },
+  { "levels": "10-14", "ac": 14 },
+  { "levels": "15-19", "ac": 15 },
+  { "levels": "20", "ac": 16 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1, "pools": {"Corruption charges": 1} },
+  { "levels": "5-20", "attacksPerAction": 2, "pools": {"Corruption charges": 2} },
+  { "levels": "1-4", "damage": {"Corrupted Strike": "1d6+2", "Signature": "1d8"} },
+  { "levels": "5-10", "damage": {"Corrupted Strike": "1d8+2", "Signature": "2d8"} },
+  { "levels": "11-16", "damage": {"Corrupted Strike": "2d6+3", "Signature": "3d8"} },
+  { "levels": "17-20", "damage": {"Corrupted Strike": "2d8+4", "Signature": "4d8"} },
+  { "levels": "1-2", "pools": {"Spell points": 2}, "maxSpellLevel": 1 },
+  { "levels": "3-4", "pools": {"Spell points": 3}, "maxSpellLevel": 2 },
+  { "levels": "5-8", "pools": {"Spell points": 5}, "maxSpellLevel": 3 },
+  { "levels": "9-12", "pools": {"Spell points": 7}, "maxSpellLevel": 4 },
+  { "levels": "13-16", "pools": {"Spell points": 9}, "maxSpellLevel": 5 },
+  { "levels": "17-20", "pools": {"Spell points": 12}, "maxSpellLevel": 6 },
+  { "levels": "1-4", "values": {"Destructive spell damage cap": 5} },
+  { "levels": "5-12", "values": {"Destructive spell damage cap": 10} },
+  { "levels": "13-16", "values": {"Destructive spell damage cap": 15} },
+  { "levels": "17-20", "values": {"Destructive spell damage cap": 20} }
+ ]
+}
