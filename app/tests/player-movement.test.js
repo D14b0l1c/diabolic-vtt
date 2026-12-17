@@ -111,7 +111,7 @@ test("client sends player drags on release, keeps DM live updates and displays r
   const drag=between(client,"function dragToken(","function tokenMenu(");
   const place=between(client,"function placeAt(","function drawGrid(");
   assert.match(drag,/if \(isDM\(\) && Date\.now\(\) - last > 80\)/);
-  assert.match(drag,/if \(moved\) \{ sel = t\.id; placeAt\(/);
+  assert.match(drag,/if \(moved\) \{[^}]*sel = t\.id; placeAt\(/);
   assert.match(place,/refusedHere\(result\.message\)/);
   assert.match(client,/function refusedHere\(text\) \{ if \(typeof toast === "function"\) toast\(text, "bad"\); alertLog\(text\); \}/,"on the map and in Chat");
   assert.match(client,/if \(m\.type === "state"\).*state = m\.state; renderState\(changed\)/);

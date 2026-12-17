@@ -195,7 +195,7 @@
 <button id="encounterRequest" class="enc">Ask the player to roll</button>
 <p class="hint">The player gets one Roll button. The result and success or failure appear in the history below and in your chat only.</p>
 <details><summary>Roll history (current room)</summary><div id="encounterHistory"></div></details>
-<details><summary>Damage and healing</summary>
+<details id="encounterHPBox"><summary>Damage and healing</summary>
 <label>Target <select id="encounterHPTarget"></select></label>
 <label>Final amount <input id="encounterAmount" type="number" min="1" max="999" value="1"></label>
 <p class="hint">Resolve defenses, saves and other modifiers first. Review death saves and concentration separately.</p>
@@ -756,7 +756,8 @@
       <section>
         <h3>In the Scene panel</h3>
         <button class="mini" type="button" data-scene="monsterCombat" title="Open the Scene panel at Monster combat">Monster combat</button>
-        <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll, damage and healing">Ask a hero to roll · damage and healing</button>
+        <button class="mini" type="button" data-scene="encounterControls" title="Open the Scene panel at Ask a hero to roll">Ask a hero to roll</button>
+        <button class="mini" type="button" data-scene="encounterHPBox" title="Open the Scene panel at Damage and healing">Damage and healing</button>
       </section>
       <!-- what each hero in this room's fight has left this turn, with the DM's corrections (turn-helper.js) -->
       <section id="combatTurns" hidden></section>

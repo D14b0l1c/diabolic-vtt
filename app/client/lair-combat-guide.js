@@ -152,7 +152,7 @@ function lcPlanHtml(p){
   e.encounters.map(x=>'<p class="lc-line">'+(x.name===e.title?"":'<b>'+esc(x.name)+':</b> ')+(new Set(x.sizes.map(z=>z.creatures)).size===1?[{size:"Any party size",creatures:x.sizes[0].creatures}]:x.sizes).map(z=>z.fits?'<b>'+esc(z.size)+': '+esc(z.creatures)+' (your party)</b>':esc(z.size)+': '+esc(z.creatures)).join(" · ")+'</p>').join("")+
   lcEventButton(e,"Open this event")+'</div>';
  return (foes?'<p class="lc-line"><b>Monsters on this map:</b></p><ul class="lc-foes">'+foes+'</ul>':'<p class="lc-line">No monster is on this map yet. If a fight starts here, place its monsters from the Tokens tab.</p>')+
-  (p.hidden?'<p class="hint">Hidden monsters are yours alone. Take off the map any that this party does not meet: everything on it rolls initiative. When the heroes notice a hidden one, click its token, then Reveal to players.</p>':"")+
+  (p.hidden?'<p class="hint">Hidden monsters are yours alone. Take off the map any that this party does not meet: everything on it rolls initiative (right-click its token, or press and hold it on a touch screen, then Remove). When the heroes notice a hidden one, click its token, then Reveal to players.</p>':"")+
   p.here.map(fight).join("")+
   (p.area.length?'<details class="af-step"'+(p.here.length?"":" open")+'><summary>'+(p.here.length?"Other fights of this area":"Fights of this area")+'</summary>'+p.area.map(e=>lcEventButton(e,(e.status==="resolved"?"✓ ":"")+e.title)).join(" ")+'</details>':"")+
   (p.note?'<p class="lc-line"><button type="button" class="mini" data-fg="note">Read this room\'s note</button></p>':"");
@@ -194,7 +194,7 @@ function renderAfterRoom(p){
  let n=1;const step=(mark,title,body)=>'<div class="af-step">'+mark+' <b>'+(n++)+'. '+title+'</b><br>'+body+'</div>';
  let h='<h4>After the fight</h4>'+step(afMark(a.fightOver),"End the fight",(a.fightOver?"":'<button type="button" class="mini" data-af="end">End the fight</button> ')+
    (a.defeated?'<button type="button" class="mini" data-af="clear">Remove defeated ('+a.defeated+')</button>':"")+
-   (a.fightOver&&a.standing?'<small>'+a.standing+(a.standing>1?" monsters are":" monster is")+' still on this map. Take off the map what has no part in the story any more.</small> <button type="button" class="mini" data-fg="again">Prepare another fight here</button>':""))+
+   (a.fightOver&&a.standing?'<small>'+a.standing+(a.standing>1?" monsters are":" monster is")+' still on this map. Take off the map what has no part in the story any more: right-click the token (touch: press and hold), then Remove.</small> <button type="button" class="mini" data-fg="again">Prepare another fight here</button>':""))+
   step(afMark(a.fightOver&&!a.hurt.length),"Look after the heroes",(a.hurt.length?'<small>'+a.hurt.map(s=>esc(s.name)+(s.hp<=0?" is down":"")+" ("+s.hp+"/"+s.hpMax+")").join(", ")+'.</small><br>':'<small>'+(a.heroes.length?"Every hero here is at full health.":"No hero is in this room.")+'</small><br>')+
    '<button type="button" class="mini" data-af="heal">Damage and healing</button> <small>Say whether they can rest here.</small>');
  const told=a.events.map(e=>'<div class="lc-event"><b>'+esc(e.title)+'</b>'+(e.reward?'<p class="lc-line"><b>Reward:</b> '+esc(e.reward)+'</p>':"")+(e.record?'<p class="lc-line"><b>Write down:</b> '+esc(e.record)+'</p>':"")+
@@ -211,7 +211,11 @@ function roomFightClick(d){
  if(d.fg==="again"){lcAgain=viewMap();renderLairCombatGuide();$("#lairCombatGuide").scrollIntoView({block:"start"});return;}
  if(d.af==="end"){if(lcFight())$("#lcEnd").onclick();return;}
  if(d.af==="clear")return $("#removeDefeated").onclick();
- if(d.af==="heal")return UiNav.openScene("encounterControls");
+ if(d.af==="heal"){ // at the healing itself, with the hero who needs it most already chosen
+  const p=FightGuide.room(catalog,state,viewMap(),lcFought()[viewMap()]),worst=[...(p&&p.after?p.after.hurt:[])].sort((a,b)=>a.hp/a.hpMax-b.hp/b.hpMax)[0];
+  if(worst)$("#encounterHPTarget").value="sheet:"+worst.id;
+  return UiNav.openScene("encounterHPBox");
+ }
  if(d.af==="map"){showTab("map");if(phone())drawer(true);}
 }
 for(const id of ["lcPlan","lcFight"])$("#"+id).onclick=e=>{if(isDM())roomFightClick(e.target.dataset||{});};

@@ -102,7 +102,8 @@ test("a whole fight on the DM's page: before, start, each turn's text, the end a
   assert.match(after, /3\. The reward and what to write down.*Reward:<\/b> The miller's key\..*Write down:<\/b> Who was bitten\..*data-fg-done="rats"/s);
   assert.match(after, /4\. What comes next.*data-fg-event="ghost".*data-af="map"/s);
   p.press("#afterFight", { fgDone: "rats" }); assert.deepEqual(p.sent.at(-1), { type: "areaEvent", event: "rats", status: "resolved" });
-  for (const [data, call] of [[{ af: "heal" }, "scene encounterControls"], [{ af: "map" }, "tab map"], [{ fg: "note" }, "scroll to the parent of #roomNotes"]]) { p.press("#afterFight", data); assert.equal(p.calls.at(-1), call); }
+  for (const [data, call] of [[{ af: "heal" }, "scene encounterHPBox"], [{ af: "map" }, "tab map"], [{ fg: "note" }, "scroll to the parent of #roomNotes"]]) { p.press("#afterFight", data); assert.equal(p.calls.at(-1), call); }
+  assert.equal(p.$("#encounterHPTarget").value, "sheet:b", "the hurt hero is chosen, not the first of the list");
   state.areaEvents.status.rats = "resolved"; state.sheets[1].hp = 10; see();
   after = p.$("#afterFight").innerHTML;
   assert.equal((after.match(/✓ done/g) || []).length, 3);

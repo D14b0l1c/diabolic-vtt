@@ -85,7 +85,8 @@ for (const f of ["#name", "#joinCode"]) $(f).addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.isComposing || !$("#secret").hidden) return;
   e.preventDefault(); joinButton("player", false);
 });
-if (typeof Dashboard !== "undefined") { Dashboard.wire(); Dashboard.loadRunning(); }
+let runningKnown = null; // settled when the page knows which game is running: whether it needs a join code, and which DM key of this browser is its key
+if (typeof Dashboard !== "undefined") { Dashboard.wire(); runningKnown = Dashboard.loadRunning(); }
 // a link may carry the players' join code (?code=ABC234); a message from the last game is shown once (it ended, or refused us)
 // and a page reloaded in the same tab keeps the code typed before, so a player only presses Join again
 { const q = new URLSearchParams(location.search), code = q.get("code") || sessionStorage.getItem("dvtt-join-code"); if (code) $("#joinCode").value = code.toUpperCase().slice(0, 8);
@@ -114,10 +115,11 @@ function joinAs(name, role, guest) {
 }
 
 // a link like /?join=dm&name=DM (or join=player) skips the join screen
-addEventListener("load", () => { const q = new URLSearchParams(location.search), j = q.get("join");
-  if (j === "dm" || j === "player") { if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); joinButton(j, true); } });
+addEventListener("load", async () => { const q = new URLSearchParams(location.search), j = q.get("join");
+  if (j === "dm" || j === "player") { await runningKnown; if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); joinButton(j, true); } });
 
 // ---------- live connection ----------
+let menuOffered = false; // the menu opens by itself once, for a player on a phone who has no hero yet
 function connect() {
   // the hero this screen remembers goes with it, so the server's first answer is already that hero's view (the DM plays none)
   const hero = me.role === "dm" ? "" : rememberedHero();
@@ -171,6 +173,8 @@ function connect() {
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
     if (m.type === "state" || m.type === "hello") renderChannels();
+    // a player's first time here, on a phone: the menu is what they need ("Make a new hero" is in it), not a dark map
+    if (m.type === "hello" && !menuOffered) { menuOffered = true; if (!isDM() && phone() && !playing()) { showTab("party"); drawer(true); } }
   };
   // protected mode: a stream the server refused (the session has ended) goes back to the sign-in screen
   es.onerror = () => { if (authMode === "protected") fetch("/api/auth/session").then(r => r.json()).then(s => { if (!s.signedIn) goHome(); }).catch(() => {}); };
@@ -321,7 +325,11 @@ function drawGrid() {
 }
 
 // ---------- tokens ----------
+// The token this screen is dragging now. A state update that arrives meanwhile (the DM's own drag sends one after another) must
+// not draw the tokens again: that would take the dragged one out of the hand and leave it where it was last sent.
+let dragged = null;
 function renderTokens() {
+  if (typeof dragged === "string") { const t = state.tokens.find(t => t.id === dragged); if (t && t.map === viewMap()) return; dragged = null; } // drawn when it is let go
   const box = $("#tokens"), img = $("#map");
   box.innerHTML = ""; drawGrid();
   // a player's own hero (the one this screen plays) is drawn above the others and named in bold, so on a crowded start square
@@ -425,17 +433,20 @@ function dragToken(e, t, el) {
   el.onpointermove = ev => {
     if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
     if (held) return;
-    moved = true; clearTimeout(lp);
+    moved = true; clearTimeout(lp); dragged = t.id;
     const r = img.getBoundingClientRect();
     t.x = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1); t.y = Math.min(Math.max((ev.clientY - r.top) / r.height, 0), 1);
     el.style.left = t.x * W() + "px"; el.style.top = t.y * Hh() + "px";
     if (isDM() && Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y }); }
   };
-  el.onpointercancel = () => { clearTimeout(lp); el.onpointermove = null; if (!isDM() && moved) { Object.assign(t, start); renderTokens(); } };
+  el.onpointercancel = () => { clearTimeout(lp); el.onpointermove = null; dragged = null; if (moved) { if (!isDM()) Object.assign(t, start); renderTokens(); } };
   el.onpointerup = () => {
-    el.onpointermove = null; clearTimeout(lp);
+    el.onpointermove = null; clearTimeout(lp); dragged = null;
     if (held) return;
-    if (moved) { sel = t.id; placeAt(t, t.x * W(), t.y * Hh()); }
+    if (moved) { // dropped on the token as the game has it now: an update may have come in during the drag
+      const now = state.tokens.find(x => x.id === t.id); if (!now) return renderTokens();
+      sel = t.id; placeAt(now, t.x * W(), t.y * Hh());
+    }
     else { sel = sel === t.id ? null : t.id; renderTokens(); }
   };
 }

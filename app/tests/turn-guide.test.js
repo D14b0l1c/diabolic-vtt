@@ -114,6 +114,10 @@ test("the words: what is left, a hint from the hero's own class, down and stunne
   assert.deepEqual(Helper.guide({ ...row, up: false }, hero, null).steps.map(s => s.part), ["reaction"]);
   assert.match(Helper.guide(row, { ...hero, hp: 0 }, null).note, /Roll a death save/);
   assert.match(Helper.guide({ ...row, stuck: "stunned" }, hero, null).note, /You are stunned/);
+  // the DM's row of a hero at 0 health says so and offers no action to mark
+  const down = death => Helper.dmHtml([row], [{ ...hero, hp: 0, death }]);
+  assert.match(down({ s: 0, f: 1 }), /Ash<\/b> <small>\(now\)<\/small> <small>down: a death save/); assert.match(down({ s: 3, f: 0 }), /stable/); assert.match(down({ s: 0, f: 3 }), /dead/);
+  assert.equal(/<button/.test(down({ s: 0, f: 0 })), false); assert.match(Helper.dmHtml([row], [hero]), /data-turn="action"/);
   const html = Helper.boxHtml(row, { ...hero, name: "<img src=x>" }, null);
   assert.equal(html.includes("<img"), false);
   assert.match(Helper.chips(row), /Move: 20 ft left/); assert.equal(Helper.chips({ ...row, up: false }), "");
