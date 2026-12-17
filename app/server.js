@@ -3508,7 +3508,9 @@ function act(a) {
         if (state.sheets.some(sh=>!sh.role&&sh.room===map&&!a.members.includes(sh.id))) throw Error("Lair already contains another hero");
         if(typeof sealedDepartures==="function"&&sealedDepartures(selected,map)){reply={message:LairExitSeal.MESSAGE};break;}
         if (selected.some(sh=>sh.room!==map && state.init[sh.room]?.order?.length)) throw Error("A selected hero is in another active combat");
-        if (state.tokens.some(t=>t.map===map&&(!t.sheetId||!a.members.includes(t.sheetId)))) throw Error("Clear existing unrelated or prior encounter tokens before opening");
+        // the group's own tokens may already stand in the lair (sent in through its door first): the members' and their companions'
+        const party=new Set([...a.members,...state.sheets.filter(c=>selected.includes(companionHero(c))).map(c=>c.id)]);
+        if (state.tokens.some(t=>t.map===map&&(!t.sheetId||!party.has(t.sheetId)))) throw Error("Clear existing unrelated or prior encounter tokens before opening");
       }
       if (state.campaign.lockL == null) state.campaign.lockL = L;
       const encounterRoom=catalog().maps.find(x=>x.url===map)||{};
