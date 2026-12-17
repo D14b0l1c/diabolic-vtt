@@ -7261,7 +7261,7 @@
           "byHand": [
             "The ward's released state; the DM opens the gates; the courtyard fight is optional",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)",
+            "Its checks are in the room check list of map 16, in the wording of that map's setup",
             "Time spent is counted by the DM"
           ],
           "decisions": [
@@ -7360,7 +7360,7 @@
           "limits": "Disables none of her wards; the convergence is not a sixth leystone; ordinary history never reveals that she made the binding or that Nicholas is already cursed; real divination still answers truthfully.",
           "byHand": [
             "One 30-minute research block per attempt, counted by the DM",
-            "Its checks are asked with a typed check request (they are not in a room's check list)",
+            "Its checks are in the room check list of map 17, in the wording of that map's setup",
             "Time spent is counted by the DM"
           ],
           "pictures": [
@@ -7424,7 +7424,7 @@
           "byHand": [
             "The ward's state (unresolved, Prepared, resolved); the fight is optional and placed by the DM",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
             "Library/Arcane magic/The Codex of the Five Realms.md",
@@ -7489,7 +7489,7 @@
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM; fixed anchors are not marked on the map",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
             "Library/Bestiaries/The Beasts of the Howling Winds.md",
@@ -7553,7 +7553,7 @@
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM; each Elemental needs a reachable pressure control",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
             "Library/Bestiaries/Children of the Eternal Flame.md",
@@ -7618,7 +7618,7 @@
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM; a confiscated item and its return",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
             "Library/Ancient lore/The Architects of the Sacred Star.md",
@@ -7687,7 +7687,7 @@
           "byHand": [
             "The ward's state; the fight is optional and placed by the DM (an Ice Revenant instead only if assigned at map time)",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the room check list of map 17, in the wording of that map's setup"
           ],
           "notes": [
             "Library/Bestiaries/Creatures of the Frozen Depths.md",
@@ -7725,7 +7725,7 @@
           "limits": "No Library discovery roll or Library of Whispers, required mastery, new forbidden spells, duplicate originals, corruption from reading or extra boss. Its records may explain how curses persist, how banishment links survive and how passage between realms works, but never name Nicholas as already cursed, the ashes' hidden purpose or the corrupted weapon forms; real investigation stays truthful.",
           "byHand": [
             "The vault's open state and which extracts were read; an extract is not the manuscript",
-            "Its checks are asked with a typed check request (they are not in a room's check list)",
+            "Its checks are in the room check list of map 17, in the wording of that map's setup",
             "Time spent is counted by the DM",
             "When it may fire, or fire again, is judged by the DM"
           ],
@@ -8068,7 +8068,7 @@
           "byHand": [
             "The four wards' states, the two final operations, her hit point loss per objective, phases, signature uses, barriers, whiteouts, transposition markers and legendary resources; her scaled numbers are in the text",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the room check list of map 18, in the wording of that map's setup"
           ],
           "notes": [
             "Monsters/Bosses/Morvanna - Stat Block.md",
@@ -8755,7 +8755,8 @@
               "dc": 12,
               "trigger": "An action within 5 feet of the Spirit point of the pentacle (open from the start at any level)",
               "success": "The point is purified and its relic returns to its sacred form. Removes psychic resistance, fear immunity, Aura of Lost Hope and all Legendary Resistance. He loses one tenth of his starting maximum hit points (rounded up)",
-              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Purify the Air point: Restore the Sacred Harmony",
@@ -8768,7 +8769,8 @@
               "dc": 12,
               "trigger": "An action within 5 feet of the Air point of the pentacle (open from the start at any level)",
               "success": "The point is purified and its relic returns to its sacred form. Removes thunder resistance, the speed bonus, Howling Blizzard and Chimney Walker. He loses one tenth of his starting maximum hit points (rounded up)",
-              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Purify the Fire point: Return the Protective Flame",
@@ -8781,7 +8783,8 @@
               "dc": 12,
               "trigger": "An action within 5 feet of the Fire point of the pentacle (open from the start at any level)",
               "success": "The point is purified and its relic returns to its sacred form. Removes fire resistance, Burning Resentment and Flames of the Black Hearth. He loses one tenth of his starting maximum hit points (rounded up)",
-              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Purify the Earth point: Release the Entrusted Gift",
@@ -8794,7 +8797,8 @@
               "dc": 12,
               "trigger": "An action within 5 feet of the Earth point of the pentacle (open from the start at any level)",
               "success": "The point is purified and its relic returns to its sacred form. Removes force resistance, lowers AC by 1, cuts the Chain Strike bonus to +2, disables Chains of Avarice and Grasping Advance and returns confiscated gear. He loses one tenth of his starting maximum hit points (rounded up)",
-              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Purify the Water point: Restore the Living Bond",
@@ -8807,7 +8811,8 @@
               "dc": 12,
               "trigger": "An action within 5 feet of the Water point of the pentacle (open from the start at any level)",
               "success": "The point is purified and its relic returns to its sacred form. Removes cold resistance, Frostwalk, Frost Grasp and Frozen Heart. He loses one tenth of his starting maximum hit points (rounded up)",
-              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+              "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Break the Chains (self)",
@@ -8820,7 +8825,8 @@
               "dc": 12,
               "trigger": "A hero restrained by Chains of Avarice uses their own action (an adjacent ally's action frees them with no check)",
               "success": "The hero is free and the confiscated item returns",
-              "failure": "The hero stays restrained; the action is spent"
+              "failure": "The hero stays restrained; the action is spent",
+              "room": "00 Sanctum of the First Star"
             }
           ],
           "creatures": [
@@ -8833,7 +8839,7 @@
           "byHand": [
             "Each point's state (empowered, suppressed, Prepared, purified), the once-per-point suppression, his hit point loss per purification, the signatures' saves and scaled damage, the confiscated item",
             "Creature tokens are put on the map by the DM; attacks, powers and scaling are run from the monster notes",
-            "Its checks are asked with a typed check request (they are not in a room's check list)",
+            "Its checks are in the Sanctum's room check list, word for word",
             "When it may fire, or fire again, is judged by the DM"
           ],
           "notes": [
@@ -8949,14 +8955,15 @@
               "dc": 12,
               "trigger": "The party turns to the binding and studies the five connections (manuscript benefits apply)",
               "success": "The five connections are identified: each element to its landmark, joined through the Inner Star and Outer Circle",
-              "failure": "Eldrivar explains them; no further roll"
+              "failure": "Eldrivar explains them; no further roll",
+              "room": "00 Sanctum of the First Star"
             }
           ],
           "record": "The connections are identified.",
           "limits": "No purification, stabilization, release or outward travel yet.",
           "byHand": [
             "That the five connections are identified",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the Sanctum's room check list, word for word"
           ]
         },
         {
@@ -8982,7 +8989,8 @@
               "dc": 12,
               "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
               "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-              "failure": "A guaranteed second attempt neutralizes it; no cost"
+              "failure": "A guaranteed second attempt neutralizes it; no cost",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Neutralize the Air connection: Restore the Sacred Harmony",
@@ -8995,7 +9003,8 @@
               "dc": 12,
               "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
               "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-              "failure": "A guaranteed second attempt neutralizes it; no cost"
+              "failure": "A guaranteed second attempt neutralizes it; no cost",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Neutralize the Fire connection: Return the Protective Flame",
@@ -9008,7 +9017,8 @@
               "dc": 12,
               "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
               "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-              "failure": "A guaranteed second attempt neutralizes it; no cost"
+              "failure": "A guaranteed second attempt neutralizes it; no cost",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Neutralize the Earth connection: Release the Entrusted Gift",
@@ -9021,7 +9031,8 @@
               "dc": 12,
               "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
               "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-              "failure": "A guaranteed second attempt neutralizes it; no cost"
+              "failure": "A guaranteed second attempt neutralizes it; no cost",
+              "room": "00 Sanctum of the First Star"
             },
             {
               "label": "Neutralize the Water connection: Restore the Living Bond",
@@ -9034,14 +9045,15 @@
               "dc": 12,
               "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
               "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-              "failure": "A guaranteed second attempt neutralizes it; no cost"
+              "failure": "A guaranteed second attempt neutralizes it; no cost",
+              "room": "00 Sanctum of the First Star"
             }
           ],
           "record": "Each connection, vessel custody, the resonance is neutralized.",
           "limits": "Suppression never counts; purified points aren't repeated; no boss or resurrection; this doesn't cleanse a contained Nicholas; the binding remains.",
           "byHand": [
             "Which connections remain after the chosen ending; custody of any sealed vessel",
-            "Its checks are asked with a typed check request (they are not in a room's check list)",
+            "Its checks are in the Sanctum's room check list, word for word",
             "When it may fire, or fire again, is judged by the DM"
           ]
         },
@@ -9097,7 +9109,8 @@
               "dc": 12,
               "trigger": "A hero works the central severance control once the first three stages are complete",
               "success": "The binding enchantment is severed; the boundary holds until the outer circle is restored",
-              "failure": "The control is Prepared: the second attempt is guaranteed; no cost"
+              "failure": "The control is Prepared: the second attempt is guaranteed; no cost",
+              "room": "00 Sanctum of the First Star"
             }
           ],
           "reward": "The original circle restored and the binding released for good.",
@@ -9106,7 +9119,7 @@
           "byHand": [
             "The two one-minute steps of the last stage, in order; the read-aloud is narration inside the DM text",
             "No read-aloud: the DM narrates",
-            "Its checks are asked with a typed check request (they are not in a room's check list)"
+            "Its checks are in the Sanctum's room check list, word for word"
           ]
         },
         {
