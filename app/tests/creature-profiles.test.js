@@ -155,6 +155,7 @@ test("a pack's profiles on the server: the list, the attack, the kept level, the
   assert.deepEqual(cat.monsters.map(m => [m.name, m.pack, m.tokenName, m.profile]), [
     ["Snow Beast", true, undefined, "/content/content/monster-profiles/Snow%20Beast.json"],
     ["The Hidden One", true, "The Stranger", "/content/content/monster-profiles/The%20Hidden%20One.json"]], "a bad file is left out; a profile with no note joins the list");
+  assert.deepEqual(cat.monsters.map(m => m.size), [2, 2], "a profile whose type starts with Large is put down two squares wide");
   assert.match(f.s.output, /Broken\.json: A creature profile \("Broken"\) was left out: its version is not 1/);
   assert.match(f.s.output, /Not json\.json was not used/);
   await f.ok({ type: "sheet", owner: "Ann", sheet: { id: "hero-ann001", name: "Ash", cls: "Fighter", level: 2, hp: 20, hpMax: 20, ac: 15 } });

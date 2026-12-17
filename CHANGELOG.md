@@ -29,6 +29,7 @@ Changes on `main` that are not yet in a release. 0.5.0 is the latest release; ch
 
 ### Fixed
 
+- **Monster list: a Large creature is put down two squares wide.** A campaign creature whose profile `type` starts with Large, Huge or Gargantuan now comes down from the DM's monster list (Place) two, three or four squares wide; before, every such creature was put down one square wide and the DM had to resize it by hand.
 - **A creature with forms placed by the campaign starts in its form.** A token that `content/game-start.json` puts down with the picture of one of a creature's forms (`campaign.json` `creatureForms`) now carries that form from the start of the game, as one put down from the token menu does, so the DM's token card shows it and automatic change by region is on.
 - **A monster's page shows its token whatever the picture format.** The monster page and its Place button looked only for `<name> token.png`, so a campaign whose tokens are `.webp` (Winter Wonderland) had neither.
 
