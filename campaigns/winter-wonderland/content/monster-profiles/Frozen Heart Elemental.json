@@ -1,0 +1,121 @@
+{
+ "version": 1,
+ "name": "Frozen Heart Elemental",
+ "note": "Monsters/Frozen Heart Elemental.md",
+ "powersNote": "Monsters/Signature Powers/Frozen Heart Elemental - Powers.md",
+ "type": "Medium elemental, neutral evil",
+ "speed": "25 ft., swim 25 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 18,
+  "dex": 8,
+  "con": 18,
+  "int": 8,
+  "wis": 12,
+  "cha": 10
+ },
+ "defenses": {
+  "damageImmunities": [
+   "cold",
+   "poison"
+  ],
+  "conditionImmunities": [
+   "exhaustion",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Crystalline Slam",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "cold",
+   "damage": "Crystalline Slam",
+   "multiattack": true
+  },
+  {
+   "name": "Fractured Fist",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "bludgeoning",
+   "fixedDamage": "1d4",
+   "note": "For cold-immune targets. Never part of Multiattack."
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Crystalline Slam attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Crystalline Heart Pulse",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "10-ft. radius around itself",
+   "save": "con",
+   "onSave": "half",
+   "damage": "Crystalline Heart Pulse",
+   "damageType": "cold",
+   "text": "Every other creature in the area: a failed save also lowers speed by 10 ft. until the end of that creature's next turn; a success takes half damage and is not slowed."
+  },
+  {
+   "name": "Frozen Basin",
+   "level": 3,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "a 10 ft. by 10 ft. area within 30 ft.",
+   "text": "The area is difficult terrain until the end of its next turn. No damage, no save.",
+   "counter": "Clear the Ice: a creature within 5 ft. of or inside the area uses an action, no check."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 6, "con": 6} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 7, "con": 7} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 8, "con": 8} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 9, "con": 9} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 10, "con": 10} },
+  { "levels": "1", "hp": 19 },
+  { "levels": "2", "hp": 24 },
+  { "levels": "3", "hp": 29 },
+  { "levels": "4", "hp": 34 },
+  { "levels": "5", "hp": 39 },
+  { "levels": "6", "hp": 44 },
+  { "levels": "7", "hp": 49 },
+  { "levels": "8", "hp": 54 },
+  { "levels": "9", "hp": 59 },
+  { "levels": "10", "hp": 64 },
+  { "levels": "11", "hp": 69 },
+  { "levels": "12", "hp": 74 },
+  { "levels": "13", "hp": 79 },
+  { "levels": "14", "hp": 84 },
+  { "levels": "15", "hp": 89 },
+  { "levels": "16", "hp": 94 },
+  { "levels": "17", "hp": 99 },
+  { "levels": "18", "hp": 104 },
+  { "levels": "19", "hp": 109 },
+  { "levels": "20", "hp": 114 },
+  { "levels": "1-4", "ac": 12 },
+  { "levels": "5-9", "ac": 13 },
+  { "levels": "10-14", "ac": 14 },
+  { "levels": "15-19", "ac": 15 },
+  { "levels": "20", "ac": 16 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Crystalline Slam": "1d6+1", "Crystalline Heart Pulse": "1d6"} },
+  { "levels": "5-10", "damage": {"Crystalline Slam": "1d8+2", "Crystalline Heart Pulse": "2d6"} },
+  { "levels": "11-16", "damage": {"Crystalline Slam": "2d6+3", "Crystalline Heart Pulse": "3d6"} },
+  { "levels": "17-20", "damage": {"Crystalline Slam": "2d8+4", "Crystalline Heart Pulse": "4d6"} }
+ ]
+}

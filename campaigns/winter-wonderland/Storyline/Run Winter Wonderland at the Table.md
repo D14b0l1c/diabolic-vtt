@@ -72,4 +72,4 @@ Decided 2026-12-16, after the first-session acceptance run. The full list and th
 - **Village.** The whole travel overview is shown when the heroes arrive. Destination notes are revealed as their places come up.
 - **Roads.** A road fight is run on its road battle map, never on the village overview, and only when the road roll gives one. The default first walk to the Archives is the Central Convergence and then the star road Archives to House of the Hearth, one road roll each.
 - **Artwork.** A picture is the players' when its character, place, relic or scene is introduced.
-- **In the tabletop.** Vision is switched on by the DM for each tactical map; monster attacks are rolled by hand until the tabletop has their attack profiles; planning notes are not part of the DM's screen.
+- **In the tabletop.** Vision is switched on by the DM for each tactical map; monster attacks are rolled on the Combat tab from the pack's creature profiles; planning notes are not part of the DM's screen.

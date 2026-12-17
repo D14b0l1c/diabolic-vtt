@@ -1,0 +1,106 @@
+{
+ "version": 1,
+ "name": "Frostwind Specter",
+ "note": "Monsters/Frostwind Specter.md",
+ "powersNote": "Monsters/Signature Powers/Frostwind Specter - Powers.md",
+ "type": "Medium elemental, neutral evil",
+ "speed": "30 ft., fly 40 ft. (hover)",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 12,
+  "dex": 16,
+  "con": 12,
+  "int": 10,
+  "wis": 14,
+  "cha": 10
+ },
+ "defenses": {
+  "resistances": [
+   "cold"
+  ],
+  "damageImmunities": [
+   "poison"
+  ],
+  "conditionImmunities": [
+   "exhaustion",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Frostwind Touch",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "cold",
+   "damage": "Frostwind Touch",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Frostwind Touch attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Procession of the Lost Wind",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "20 ft. by 5 ft. line",
+   "save": "str",
+   "onSave": "half",
+   "damage": "Procession of the Lost Wind",
+   "damageType": "cold",
+   "text": "A failed save also pushes the target 10 ft.; a success takes half damage and no push.",
+   "counter": "Anchor the Draft: a reaction beside a fixed anchor gives advantage on the save."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 3, "dex": 5}, "values": {"Perception": 4} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 4, "dex": 6}, "values": {"Perception": 5} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 5, "dex": 7}, "values": {"Perception": 6} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 6, "dex": 8}, "values": {"Perception": 7} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 7, "dex": 9}, "values": {"Perception": 8} },
+  { "levels": "1", "hp": 14 },
+  { "levels": "2", "hp": 18 },
+  { "levels": "3", "hp": 22 },
+  { "levels": "4", "hp": 26 },
+  { "levels": "5", "hp": 30 },
+  { "levels": "6", "hp": 34 },
+  { "levels": "7", "hp": 38 },
+  { "levels": "8", "hp": 42 },
+  { "levels": "9", "hp": 46 },
+  { "levels": "10", "hp": 50 },
+  { "levels": "11", "hp": 54 },
+  { "levels": "12", "hp": 58 },
+  { "levels": "13", "hp": 62 },
+  { "levels": "14", "hp": 66 },
+  { "levels": "15", "hp": 70 },
+  { "levels": "16", "hp": 74 },
+  { "levels": "17", "hp": 78 },
+  { "levels": "18", "hp": 82 },
+  { "levels": "19", "hp": 86 },
+  { "levels": "20", "hp": 90 },
+  { "levels": "1-4", "ac": 12 },
+  { "levels": "5-9", "ac": 13 },
+  { "levels": "10-14", "ac": 14 },
+  { "levels": "15-19", "ac": 15 },
+  { "levels": "20", "ac": 16 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Frostwind Touch": "1d6+1", "Procession of the Lost Wind": "1d6"} },
+  { "levels": "5-10", "damage": {"Frostwind Touch": "1d8+2", "Procession of the Lost Wind": "2d6"} },
+  { "levels": "11-16", "damage": {"Frostwind Touch": "2d6+3", "Procession of the Lost Wind": "3d6"} },
+  { "levels": "17-20", "damage": {"Frostwind Touch": "2d8+4", "Procession of the Lost Wind": "4d6"} }
+ ]
+}

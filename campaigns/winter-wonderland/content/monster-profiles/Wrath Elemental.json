@@ -1,0 +1,122 @@
+{
+ "version": 1,
+ "name": "Wrath Elemental",
+ "note": "Monsters/Wrath Elemental.md",
+ "powersNote": "Monsters/Signature Powers/Wrath Elemental - Powers.md",
+ "type": "Medium elemental, chaotic evil",
+ "speed": "30 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 16,
+  "dex": 12,
+  "con": 18,
+  "int": 8,
+  "wis": 12,
+  "cha": 14
+ },
+ "defenses": {
+  "damageImmunities": [
+   "fire",
+   "poison"
+  ],
+  "conditionImmunities": [
+   "exhaustion",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Molten Slam",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "bludgeoning",
+   "damage": "Molten Slam",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Molten Slam attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Kindled Fury",
+   "level": 1,
+   "kind": "passive",
+   "uses": 1,
+   "per": "round",
+   "text": "When another creature damages it, it gains one fury charge: once per round, three at most."
+  },
+  {
+   "name": "Hearthburst",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "cost": {
+    "Fury charges": 3
+   },
+   "range": "10-ft. radius around itself",
+   "save": "dex",
+   "onSave": "half",
+   "damage": "Hearthburst",
+   "damageType": "fire",
+   "text": "It commits three fury charges and marks the area; the burst goes off at the start of its next turn.",
+   "counter": "Vent the Hearth: an action at a pressure control removes one charge, no check, once per encounter; removing a committed charge cancels the burst."
+  }
+ ],
+ "pools": [
+  {
+   "name": "Fury charges",
+   "start": 0,
+   "max": 3
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 5, "con": 6} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 6, "con": 7} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 7, "con": 8} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 8, "con": 9} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 9, "con": 10} },
+  { "levels": "1", "hp": 19 },
+  { "levels": "2", "hp": 24 },
+  { "levels": "3", "hp": 29 },
+  { "levels": "4", "hp": 34 },
+  { "levels": "5", "hp": 39 },
+  { "levels": "6", "hp": 44 },
+  { "levels": "7", "hp": 49 },
+  { "levels": "8", "hp": 54 },
+  { "levels": "9", "hp": 59 },
+  { "levels": "10", "hp": 64 },
+  { "levels": "11", "hp": 69 },
+  { "levels": "12", "hp": 74 },
+  { "levels": "13", "hp": 79 },
+  { "levels": "14", "hp": 84 },
+  { "levels": "15", "hp": 89 },
+  { "levels": "16", "hp": 94 },
+  { "levels": "17", "hp": 99 },
+  { "levels": "18", "hp": 104 },
+  { "levels": "19", "hp": 109 },
+  { "levels": "20", "hp": 114 },
+  { "levels": "1-4", "ac": 12 },
+  { "levels": "5-9", "ac": 13 },
+  { "levels": "10-14", "ac": 14 },
+  { "levels": "15-19", "ac": 15 },
+  { "levels": "20", "ac": 16 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Molten Slam": "1d6+1", "Hearthburst": "2d6"} },
+  { "levels": "5-10", "damage": {"Molten Slam": "1d8+2", "Hearthburst": "3d6"} },
+  { "levels": "11-16", "damage": {"Molten Slam": "2d6+3", "Hearthburst": "4d6"} },
+  { "levels": "17-20", "damage": {"Molten Slam": "2d8+4", "Hearthburst": "5d6"} }
+ ]
+}

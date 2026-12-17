@@ -1,0 +1,251 @@
+{
+ "version": 1,
+ "name": "Morvanna",
+ "tokenNames": [
+  "The Mother of Winter"
+ ],
+ "token": "Artwork/Tokens/Characters/Morvanna - Token - 512.webp",
+ "note": "Monsters/Bosses/Morvanna - Stat Block.md",
+ "powersNote": "Monsters/Signature Powers/Morvanna - Powers.md",
+ "type": "Medium fey (5 × 5 ft.), neutral evil",
+ "speed": "30 ft.",
+ "senses": "darkvision 120 ft., passive Perception 14 + proficiency bonus, telepathy 60 ft.",
+ "abilities": {
+  "str": 10,
+  "dex": 16,
+  "con": 16,
+  "int": 20,
+  "wis": 18,
+  "cha": 18
+ },
+ "defenses": {
+  "resistances": [
+   "psychic (until the Rune Archive is disrupted)"
+  ],
+  "damageImmunities": [
+   "cold (until the Winter Font is severed; then resistance)"
+  ],
+  "conditionImmunities": [
+   "charmed (while the Throne Seal is empowered)"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Staff of Eternal Frost",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "bludgeoning",
+   "damage": "Staff of Eternal Frost",
+   "multiattack": true,
+   "note": "The first part (dice + modifier) is bludgeoning, the second number is fixed cold; the cold is lost when the Winter Font is severed."
+  },
+  {
+   "name": "Black Ice Shard",
+   "kind": "ranged",
+   "range": 60,
+   "damageType": "cold",
+   "note": "1d6 cold at levels 1–4, 1d8 at 5–10, 2d6 at 11–16, 2d8 at 17–20. One per action, never part of Multiattack. Lost when the Winter Font is severed.",
+   "damage": "Black Ice Shard"
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Staff of Eternal Frost attacks at levels 5–16, three at levels 17–20. A signature power takes the whole action instead."
+  },
+  {
+   "name": "Ancient Frostwalk",
+   "level": 1,
+   "kind": "passive",
+   "text": "Ice-only difficult terrain, Whiteout Corridor included, costs her no extra movement. Black-ice walls still stop her."
+  },
+  {
+   "name": "Edict of the First Winter",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "30 ft.",
+   "save": "con",
+   "onSave": "half",
+   "damage": "Edict of the First Winter",
+   "damageType": "cold",
+   "text": "One hostile creature she can see: on a failed save it takes the cold damage (none at levels 1–4) and every speed drops by 10 ft. until the end of its next turn. A success means no slowing. Needs the Winter Font.",
+   "counter": "Break the Frost Seal: the target or an ally within 5 ft. uses an action, no check, to end the slowing."
+  },
+  {
+   "name": "Shattered Bastion",
+   "level": 3,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "20 × 5-ft. line within 60 ft.",
+   "save": "dex",
+   "onSave": "half",
+   "damage": "Shattered Bastion",
+   "damageType": "piercing",
+   "text": "A marked floor line erupts at the start of her next turn. Creatures in it then step to the nearest free adjacent square and a 10-ft.-high opaque ice barrier stands there until the start of her following turn. Needs the Bastion Lattice.",
+   "counter": "Release the Bastion: a hero within 5 ft. of the bastion control uses an action, no check, to cancel the pending line or remove the barrier."
+  },
+  {
+   "name": "Whiteout Corridor",
+   "level": 5,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "20 × 10-ft. area, 10 ft. high, within 60 ft.",
+   "save": "con",
+   "onSave": "half",
+   "damage": "Whiteout Corridor",
+   "damageType": "cold",
+   "text": "A marked area turns active at the start of her next turn until the start of her following turn: icy difficult terrain, heavily obscured, and each creature there saves once. Phase II; needs the Bastion Lattice.",
+   "counter": "Open the Winter Vent: a hero within 5 ft. of the vent control uses an action, no check, to cancel or clear it."
+  },
+  {
+   "name": "Rune of Silence",
+   "level": 7,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "60 ft.",
+   "save": "cha",
+   "onSave": "half",
+   "damage": "Rune of Silence",
+   "damageType": "psychic",
+   "text": "One hostile creature she can see: on a failed save it takes the damage and cannot speak or use verbal components until the end of its next turn. A success means no silence. Phase II; needs the Rune Archive.",
+   "counter": "Unweave the Rune: the target or an ally within 5 ft. uses an action, no check, to end the silence."
+  },
+  {
+   "name": "Forbidden Transposition",
+   "level": 9,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "60 ft.",
+   "save": "cha",
+   "onSave": "half",
+   "damage": "Forbidden Transposition",
+   "damageType": "force",
+   "text": "Marks one hostile creature and a fixed safe destination within 20 ft. of it. At the start of her next turn the target saves: a failure means the damage and a move to the destination, a success no move. Phase II; needs the Throne Seal.",
+   "counter": "Anchor the Passage: a hero within 5 ft. of the marked creature, or of the transposition control, uses an action, no check. Moving more than 20 ft. from the destination or occupying it also cancels the effect."
+  },
+  {
+   "name": "Collapse of the First Winter",
+   "level": 11,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "20-ft.-radius sphere at a point within 60 ft.",
+   "save": "con",
+   "onSave": "half",
+   "damage": "Collapse of the First Winter",
+   "damageType": "cold",
+   "text": "She concentrates while it charges and it erupts at the start of her next turn. Remove 1d6 for every objective completed before it resolves. Phase III; needs the Convergence not yet severed.",
+   "counter": "Leave the area, break her concentration (Constitution +3), incapacitate or defeat her, or complete more objectives; severing the Convergence cancels it."
+  },
+  {
+   "name": "Glacial Passage",
+   "level": 5,
+   "kind": "legendary",
+   "text": "Moves up to 15 ft. along the ground without provoking opportunity attacks. Needs speed above 0 and the Bastion Lattice active."
+  },
+  {
+   "name": "Winter's Rebuke",
+   "level": 11,
+   "kind": "legendary",
+   "uses": 1,
+   "per": "round",
+   "attack": true,
+   "range": "30 ft.",
+   "damageType": "force",
+   "text": "A ranged magical attack at her full attack bonus: 1d6 force at levels 11–16, 1d8 at levels 17–20, with no fixed bonus. Still available after the Winter Font is severed.",
+   "damage": "Winter's Rebuke"
+  },
+  {
+   "name": "Rune Mantle",
+   "level": 11,
+   "kind": "legendary",
+   "uses": 1,
+   "per": "round",
+   "text": "Advantage on her next Constitution save, concentration included, until used or until her next turn starts. Needs the Rune Archive active."
+  }
+ ],
+ "notes": [
+  "Disabling a ward: an action within 5 ft. of its control and a DC 12 check; a failure marks it Prepared and the next completed action disables it. The four wards in any order, the Convergence last (two check-free actions), which ends the fight.",
+  "Each completed objective removes the 'Hit points lost per objective' as direct loss, and each disabled ward takes 1d6 off Collapse of the First Winter.",
+  "Winter Font severed: cold immunity becomes resistance, the staff loses its cold, Black Ice Shard and Edict of the First Winter are lost. Bastion Lattice broken: Armor Class −1; Shattered Bastion, Whiteout Corridor and Glacial Passage are lost.",
+  "Rune Archive disrupted: psychic resistance, Rune of Silence and Rune Mantle are lost. Throne Seal broken: charmed immunity, all Legendary Resistance and Forbidden Transposition are lost.",
+  "Legendary Resistance never stops a ward disruption or its hit point loss. Legendary actions are used at the end of another creature's turn and return at the start of hers; capacity drops by one once three objectives are complete.",
+  "Phase II at 66% of starting hit points, Phase III at 33% (rounded down). A phase only opens powers already unlocked by level; each signature is once per encounter and needs its ward active."
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"int": 7, "wis": 6, "cha": 6} },
+  { "levels": "5-8", "pb": 3, "saves": {"int": 8, "wis": 7, "cha": 7} },
+  { "levels": "9-12", "pb": 4, "saves": {"int": 9, "wis": 8, "cha": 8} },
+  { "levels": "13-16", "pb": 5, "saves": {"int": 10, "wis": 9, "cha": 9} },
+  { "levels": "17-20", "pb": 6, "saves": {"int": 11, "wis": 10, "cha": 10} },
+  { "levels": "1", "hp": {"3": 61, "4": 73, "5": 85}, "values": {"Hit points lost per objective": {"3": 7, "4": 8, "5": 9}} },
+  { "levels": "2", "hp": {"3": 72, "4": 86, "5": 100}, "values": {"Hit points lost per objective": {"3": 8, "4": 9, "5": 10}} },
+  { "levels": "3", "hp": {"3": 83, "4": 99, "5": 115}, "values": {"Hit points lost per objective": {"3": 9, "4": 10, "5": 12}} },
+  { "levels": "4", "hp": {"3": 94, "4": 112, "5": 130}, "values": {"Hit points lost per objective": {"3": 10, "4": 12, "5": 13}} },
+  { "levels": "5", "hp": {"3": 105, "4": 125, "5": 145}, "values": {"Hit points lost per objective": {"3": 11, "4": 13, "5": 15}} },
+  { "levels": "6", "hp": {"3": 116, "4": 138, "5": 160}, "values": {"Hit points lost per objective": {"3": 12, "4": 14, "5": 16}} },
+  { "levels": "7", "hp": {"3": 127, "4": 151, "5": 175}, "values": {"Hit points lost per objective": {"3": 13, "4": 16, "5": 18}} },
+  { "levels": "8", "hp": {"3": 138, "4": 164, "5": 190}, "values": {"Hit points lost per objective": {"3": 14, "4": 17, "5": 19}} },
+  { "levels": "9", "hp": {"3": 149, "4": 177, "5": 205}, "values": {"Hit points lost per objective": {"3": 15, "4": 18, "5": 21}} },
+  { "levels": "10", "hp": {"3": 160, "4": 190, "5": 220}, "values": {"Hit points lost per objective": {"3": 16, "4": 19, "5": 22}} },
+  { "levels": "11", "hp": {"3": 171, "4": 203, "5": 235}, "values": {"Hit points lost per objective": {"3": 18, "4": 21, "5": 24}} },
+  { "levels": "12", "hp": {"3": 182, "4": 216, "5": 250}, "values": {"Hit points lost per objective": {"3": 19, "4": 22, "5": 25}} },
+  { "levels": "13", "hp": {"3": 193, "4": 229, "5": 265}, "values": {"Hit points lost per objective": {"3": 20, "4": 23, "5": 27}} },
+  { "levels": "14", "hp": {"3": 204, "4": 242, "5": 280}, "values": {"Hit points lost per objective": {"3": 21, "4": 25, "5": 28}} },
+  { "levels": "15", "hp": {"3": 215, "4": 255, "5": 295}, "values": {"Hit points lost per objective": {"3": 22, "4": 26, "5": 30}} },
+  { "levels": "16", "hp": {"3": 226, "4": 268, "5": 310}, "values": {"Hit points lost per objective": {"3": 23, "4": 27, "5": 31}} },
+  { "levels": "17", "hp": {"3": 237, "4": 281, "5": 325}, "values": {"Hit points lost per objective": {"3": 24, "4": 29, "5": 33}} },
+  { "levels": "18", "hp": {"3": 248, "4": 294, "5": 340}, "values": {"Hit points lost per objective": {"3": 25, "4": 30, "5": 34}} },
+  { "levels": "19", "hp": {"3": 259, "4": 307, "5": 355}, "values": {"Hit points lost per objective": {"3": 26, "4": 31, "5": 36}} },
+  { "levels": "20", "hp": {"3": 270, "4": 320, "5": 370}, "values": {"Hit points lost per objective": {"3": 27, "4": 32, "5": 37}} },
+  { "levels": "1-4", "ac": 14 },
+  { "levels": "5-9", "ac": 15 },
+  { "levels": "10-14", "ac": 16 },
+  { "levels": "15-19", "ac": 17 },
+  { "levels": "20", "ac": 18 },
+  { "levels": "1-4", "attack": 5, "dc": 12 },
+  { "levels": "5-7", "attack": 6, "dc": 13 },
+  { "levels": "8", "attack": 7, "dc": 14 },
+  { "levels": "9-12", "attack": 8, "dc": 15 },
+  { "levels": "13-15", "attack": 9, "dc": 16 },
+  { "levels": "16", "attack": 10, "dc": 17 },
+  { "levels": "17-20", "attack": 11, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-16", "attacksPerAction": 2 },
+  { "levels": "17-20", "attacksPerAction": 3 },
+  { "levels": "1-20", "saves": {"str": 0, "dex": 3, "con": 3} },
+  { "levels": "1-4", "damage": {"Staff of Eternal Frost": "1d6+2+2", "Black Ice Shard": "1d6"}, "legendaryActions": {"3": 0, "4": 0, "5": 0} },
+  { "levels": "5-10", "damage": {"Staff of Eternal Frost": "1d8+3+3", "Black Ice Shard": "1d8"}, "legendaryActions": {"3": 0, "4": 1, "5": 1} },
+  { "levels": "11-16", "damage": {"Staff of Eternal Frost": "2d6+4+4", "Black Ice Shard": "2d6"}, "legendaryActions": {"3": 1, "4": 1, "5": 2} },
+  { "levels": "17-20", "damage": {"Staff of Eternal Frost": "2d8+5+5", "Black Ice Shard": "2d8"}, "legendaryActions": {"3": 1, "4": 2, "5": 2} },
+  { "levels": "3-4", "damage": {"Shattered Bastion": "2d6"} },
+  { "levels": "5-10", "damage": {"Shattered Bastion": "3d6"} },
+  { "levels": "11-16", "damage": {"Shattered Bastion": "4d6"} },
+  { "levels": "17-20", "damage": {"Shattered Bastion": "5d6"} },
+  { "levels": "5-10", "damage": {"Edict of the First Winter": "1d6", "Whiteout Corridor": "2d6"} },
+  { "levels": "11-16", "damage": {"Edict of the First Winter": "2d6", "Whiteout Corridor": "3d6"} },
+  { "levels": "17-20", "damage": {"Edict of the First Winter": "3d6", "Whiteout Corridor": "4d6"} },
+  { "levels": "7-10", "damage": {"Rune of Silence": "2d6"} },
+  { "levels": "11-16", "damage": {"Rune of Silence": "3d6"} },
+  { "levels": "17-20", "damage": {"Rune of Silence": "4d6"} },
+  { "levels": "9-10", "damage": {"Forbidden Transposition": "2d6"} },
+  { "levels": "11-16", "damage": {"Forbidden Transposition": "3d6"} },
+  { "levels": "17-20", "damage": {"Forbidden Transposition": "4d6"} },
+  { "levels": "11-12", "damage": {"Collapse of the First Winter": "4d6"} },
+  { "levels": "13-16", "damage": {"Collapse of the First Winter": "5d6"} },
+  { "levels": "17-20", "damage": {"Collapse of the First Winter": "6d6"} },
+  { "levels": "11-16", "damage": {"Winter's Rebuke": "1d6"} },
+  { "levels": "17-20", "damage": {"Winter's Rebuke": "1d8"} },
+  { "levels": "1-10", "legendaryResistance": 0 },
+  { "levels": "11-16", "legendaryResistance": 1 },
+  { "levels": "17-20", "legendaryResistance": 2 }
+ ]
+}

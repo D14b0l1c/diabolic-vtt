@@ -105,3 +105,14 @@ The original group design sheets the individual cards were cut from. Each is kep
 ![[Boss comparison.png|200]]
 
 Scaling baselines: [[Spirit Creature Scaling]], [[Air Creature Scaling]], [[Fire Creature Scaling]], [[Earth Creature Scaling]], [[Water Creature Scaling]], [[Corrupted Elf Scaling]]. Primordial ancestry: [[Before the First Christmas]], Chapter III.
+
+## Creature profiles in the tabletop
+
+Every creature of this index, the [[Corrupted Elf]] and both final bosses have a creature profile in `content/monster-profiles/`, one file per creature, written from the creature's own level table and powers note. The notes stay authoritative: a profile only repeats them, and a value the notes do not give is left out of the profile.
+
+Design decisions 2026-12-16:
+
+- **Lock.** A creature takes the statistics of the highest hero level in its room when initiative is rolled and keeps them; the tabletop keeps the level on the creature's token until the DM chooses again.
+- **Party size.** A party of two uses the three-hero hit point column of a guardian or final boss. Six or more heroes are outside the approved party size of two to five and need their own balance review: the tabletop uses the five-hero column and tells the DM so, and the DM adjusts.
+- **Initiative.** Every creature rolls d20 plus its Dexterity modifier unless its profile says otherwise; the Corrupted Elf keeps its fixed +2.
+- **The Mother of Winter.** Morvanna's token and every log line carry her title only; her profile is found by that title.

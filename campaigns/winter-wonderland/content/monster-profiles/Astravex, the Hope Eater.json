@@ -1,0 +1,201 @@
+{
+ "version": 1,
+ "name": "Astravex, the Hope Eater",
+ "note": "Monsters/Astravex, the Hope Eater.md",
+ "powersNote": "Monsters/Signature Powers/Astravex, the Hope Eater - Powers.md",
+ "type": "Large celestial (10 × 10 ft.), lawful evil",
+ "speed": "30 ft., fly 30 ft. (hover)",
+ "senses": "darkvision 120 ft.; passive Perception 14 + PB; telepathy 60 ft.",
+ "abilities": {
+  "str": 18,
+  "dex": 14,
+  "con": 18,
+  "int": 14,
+  "wis": 18,
+  "cha": 16
+ },
+ "defenses": {
+  "resistances": [
+   "psychic (while the Spirit brazier is unstable)"
+  ],
+  "conditionImmunities": [
+   "frightened"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Celestial Strike",
+   "kind": "melee",
+   "reach": 10,
+   "damageType": "psychic",
+   "damage": "Celestial Strike",
+   "extraDamage": "Celestial Strike radiant",
+   "extraType": "radiant",
+   "extraNotDoubled": true,
+   "multiattack": true,
+   "note": "Purifying the Fire brazier removes the radiant part."
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "The listed number of Celestial Strikes, split freely between creatures in reach. Never combined with a signature power in the same action."
+  },
+  {
+   "name": "Devour Hope",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "60 ft.",
+   "save": "wis",
+   "onSave": "half",
+   "damageType": "psychic",
+   "text": "One creature he can see: psychic 1d8 (L1–4), 2d8 (L5–10), 3d8 (L11–16), 4d8 (L17–20) and frightened until the end of its next turn. A success halves the damage and avoids the fear.",
+   "counter": "Purifying the Spirit brazier ends the fear and disables the power.",
+   "damage": "Devour Hope"
+  },
+  {
+   "name": "Chains of Despair",
+   "level": 3,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "30 ft.",
+   "save": "str",
+   "onSave": "none",
+   "text": "One creature he can see is restrained until the end of its next turn. No damage.",
+   "counter": "Break the Chains: action by the restrained creature or an adjacent ally, DC 12 Strength (Athletics) or Intelligence (Arcana), can be retried. Purifying the Earth brazier ends the chains and disables the power."
+  },
+  {
+   "name": "Extinguish the Light",
+   "level": 5,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "15-ft.-radius sphere at a point within 60 ft.",
+   "text": "Fixed magical darkness for up to 1 minute (concentration). Darkvision and nonmagical light fail inside; only he sees through it. One retreat route always stays open.",
+   "counter": "Leave the area or break his concentration. Purifying the Air brazier ends it, disables it and removes his sight through it."
+  },
+  {
+   "name": "Shattered Resolve",
+   "level": 7,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "60 ft.",
+   "save": "cha",
+   "onSave": "none",
+   "text": "One creature he can see is marked until the end of his next turn: its next saving throw is reduced by 1d4 (1d6 at L17+), then the mark is spent. Does not stack.",
+   "counter": "Restore Resolve: action by an ally within 5 ft., DC 12 Wisdom (Insight) or Intelligence (Religion). Purifying the Water brazier removes all marks and disables the power."
+  },
+  {
+   "name": "Echoes of Failure",
+   "level": 9,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "unoccupied space within 30 ft.",
+   "text": "An illusory copy of himself for up to 1 minute (concentration). It cannot attack or deal damage; he may move it 15 ft. at the start of each of his turns, staying within 60 ft. of him.",
+   "counter": "Reveal it with an action and DC 12 Intelligence (Investigation), by touching it or by attacking it. Purifying the Water brazier dispels it and disables the power."
+  },
+  {
+   "name": "Celestial Collapse",
+   "level": 11,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "15-ft.-radius area at a point within 60 ft.",
+   "save": "wis",
+   "onSave": "half",
+   "damageType": "psychic",
+   "text": "The marked area erupts at the start of his next turn (concentration while charging): psychic 4d6 (L11–12), 5d6 (L13–16), 6d6 (L17–20), minus 1d6 per purified brazier counted just before it resolves.",
+   "counter": "Leave the area, break his concentration or purify more braziers. Purifying the Fire brazier cancels and disables it.",
+   "damage": "Celestial Collapse"
+  },
+  {
+   "name": "Celestial Drift",
+   "level": 5,
+   "kind": "legendary",
+   "text": "Costs 1 point. Moves up to 15 ft. without provoking opportunity attacks; not through barriers or occupied spaces, never out of the vault."
+  },
+  {
+   "name": "Fractured Strike",
+   "level": 11,
+   "kind": "legendary",
+   "uses": 1,
+   "per": "round",
+   "attack": true,
+   "damageType": "psychic",
+   "text": "Costs 1 point. One reduced Celestial Strike at his normal attack bonus: 1d6 psychic (L11–16) or 1d8 psychic (L17–20), no radiant.",
+   "damage": "Fractured Strike"
+  }
+ ],
+ "notes": [
+  "Legendary Resistance: none at L1–10, 1 per encounter at L11–16, 2 at L17–20. Purifying the Spirit brazier removes any uses left.",
+  "Each purified brazier removes one tenth of his starting HP.",
+  "Three or more purified braziers reduce his legendary points by one (minimum 0).",
+  "Purifying the Earth brazier lowers his AC by 1, once.",
+  "Phases by starting HP: above 66% Devour Hope and Chains of Despair; down to above 33% adds Extinguish the Light, Shattered Resolve and Echoes of Failure; 33% or lower adds Celestial Collapse. A phase never unlocks a power above his level.",
+  "Each signature power replaces his whole action and works once per encounter. He holds one concentration effect at a time."
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"con": 6, "wis": 6, "cha": 5} },
+  { "levels": "5-8", "pb": 3, "saves": {"con": 7, "wis": 7, "cha": 6} },
+  { "levels": "9-12", "pb": 4, "saves": {"con": 8, "wis": 8, "cha": 7} },
+  { "levels": "13-16", "pb": 5, "saves": {"con": 9, "wis": 9, "cha": 8} },
+  { "levels": "17-20", "pb": 6, "saves": {"con": 10, "wis": 10, "cha": 9} },
+  { "levels": "1", "hp": {"3": 50, "4": 62, "5": 74} },
+  { "levels": "2", "hp": {"3": 60, "4": 74, "5": 88} },
+  { "levels": "3", "hp": {"3": 70, "4": 86, "5": 102} },
+  { "levels": "4", "hp": {"3": 80, "4": 98, "5": 116} },
+  { "levels": "5", "hp": {"3": 90, "4": 110, "5": 130} },
+  { "levels": "6", "hp": {"3": 100, "4": 122, "5": 144} },
+  { "levels": "7", "hp": {"3": 110, "4": 134, "5": 158} },
+  { "levels": "8", "hp": {"3": 120, "4": 146, "5": 172} },
+  { "levels": "9", "hp": {"3": 130, "4": 158, "5": 186} },
+  { "levels": "10", "hp": {"3": 140, "4": 170, "5": 200} },
+  { "levels": "11", "hp": {"3": 150, "4": 182, "5": 214} },
+  { "levels": "12", "hp": {"3": 160, "4": 194, "5": 228} },
+  { "levels": "13", "hp": {"3": 170, "4": 206, "5": 242} },
+  { "levels": "14", "hp": {"3": 180, "4": 218, "5": 256} },
+  { "levels": "15", "hp": {"3": 190, "4": 230, "5": 270} },
+  { "levels": "16", "hp": {"3": 200, "4": 242, "5": 284} },
+  { "levels": "17", "hp": {"3": 210, "4": 254, "5": 298} },
+  { "levels": "18", "hp": {"3": 220, "4": 266, "5": 312} },
+  { "levels": "19", "hp": {"3": 230, "4": 278, "5": 326} },
+  { "levels": "20", "hp": {"3": 240, "4": 290, "5": 340} },
+  { "levels": "1-4", "ac": 13 },
+  { "levels": "5-9", "ac": 14 },
+  { "levels": "10-14", "ac": 15 },
+  { "levels": "15-19", "ac": 16 },
+  { "levels": "20", "ac": 17 },
+  { "levels": "1-4", "attack": 5, "dc": 12 },
+  { "levels": "5-7", "attack": 6, "dc": 13 },
+  { "levels": "8", "attack": 7, "dc": 14 },
+  { "levels": "9-12", "attack": 8, "dc": 15 },
+  { "levels": "13-15", "attack": 9, "dc": 16 },
+  { "levels": "16", "attack": 10, "dc": 17 },
+  { "levels": "17-20", "attack": 11, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1, "values": {"Legendary actions (4 heroes)": 0} },
+  { "levels": "5-16", "attacksPerAction": 2, "values": {"Legendary actions (4 heroes)": 1} },
+  { "levels": "17-20", "attacksPerAction": 3, "values": {"Legendary actions (4 heroes)": 2} },
+  { "levels": "1-20", "saves": {"str": 4, "dex": 2, "int": 2} },
+  { "levels": "1-4", "damage": {"Celestial Strike": "1d6", "Celestial Strike radiant": "2", "Devour Hope": "1d8"} },
+  { "levels": "5-10", "damage": {"Celestial Strike": "1d8", "Celestial Strike radiant": "3", "Devour Hope": "2d8"} },
+  { "levels": "11-16", "damage": {"Celestial Strike": "2d6", "Celestial Strike radiant": "4", "Devour Hope": "3d8"} },
+  { "levels": "17-20", "damage": {"Celestial Strike": "2d8", "Celestial Strike radiant": "5", "Devour Hope": "4d8"} },
+  { "levels": "11-12", "damage": {"Celestial Collapse": "4d6"} },
+  { "levels": "13-16", "damage": {"Celestial Collapse": "5d6"} },
+  { "levels": "17-20", "damage": {"Celestial Collapse": "6d6"} },
+  { "levels": "11-16", "damage": {"Fractured Strike": "1d6"} },
+  { "levels": "17-20", "damage": {"Fractured Strike": "1d8"} },
+  { "levels": "1-10", "values": {"Legendary actions (3 heroes)": 0} },
+  { "levels": "11-20", "values": {"Legendary actions (3 heroes)": 1} },
+  { "levels": "1-4", "values": {"Legendary actions (5 heroes)": 0} },
+  { "levels": "5-10", "values": {"Legendary actions (5 heroes)": 1} },
+  { "levels": "11-20", "values": {"Legendary actions (5 heroes)": 2} }
+ ]
+}

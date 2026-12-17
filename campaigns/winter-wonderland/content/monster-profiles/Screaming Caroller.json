@@ -1,0 +1,102 @@
+{
+ "version": 1,
+ "name": "Screaming Caroller",
+ "note": "Monsters/Screaming Caroller.md",
+ "powersNote": "Monsters/Signature Powers/Screaming Caroller - Powers.md",
+ "type": "Medium humanoid, neutral evil",
+ "speed": "30 ft.",
+ "abilities": {
+  "str": 8,
+  "dex": 14,
+  "con": 12,
+  "int": 10,
+  "wis": 12,
+  "cha": 16
+ },
+ "defenses": {},
+ "attacks": [
+  {
+   "name": "Discordant Note",
+   "kind": "ranged",
+   "range": 30,
+   "damageType": "thunder",
+   "damage": "Discordant Note",
+   "multiattack": true
+  },
+  {
+   "name": "Desperate Strike",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "bludgeoning",
+   "fixedDamage": "1",
+   "note": "Its only option when it cannot make sound, and its opportunity attack. Never part of Multiattack."
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Discordant Note attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Discordant Noel",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "15-ft. cone",
+   "save": "con",
+   "onSave": "half",
+   "damage": "Discordant Noel",
+   "damageType": "thunder",
+   "text": "A failed save also denies reactions until the target's next turn.",
+   "counter": "Countermelody: an action within 30 ft., DC 12 Performance or History, holds the power back until the end of the caroller's next turn."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"con": 3, "cha": 5}, "values": {"Perception": 3} },
+  { "levels": "5-8", "pb": 3, "saves": {"con": 4, "cha": 6}, "values": {"Perception": 4} },
+  { "levels": "9-12", "pb": 4, "saves": {"con": 5, "cha": 7}, "values": {"Perception": 5} },
+  { "levels": "13-16", "pb": 5, "saves": {"con": 6, "cha": 8}, "values": {"Perception": 6} },
+  { "levels": "17-20", "pb": 6, "saves": {"con": 7, "cha": 9}, "values": {"Perception": 7} },
+  { "levels": "1", "hp": 12 },
+  { "levels": "2", "hp": 16 },
+  { "levels": "3", "hp": 20 },
+  { "levels": "4", "hp": 24 },
+  { "levels": "5", "hp": 28 },
+  { "levels": "6", "hp": 32 },
+  { "levels": "7", "hp": 36 },
+  { "levels": "8", "hp": 40 },
+  { "levels": "9", "hp": 44 },
+  { "levels": "10", "hp": 48 },
+  { "levels": "11", "hp": 52 },
+  { "levels": "12", "hp": 56 },
+  { "levels": "13", "hp": 60 },
+  { "levels": "14", "hp": 64 },
+  { "levels": "15", "hp": 68 },
+  { "levels": "16", "hp": 72 },
+  { "levels": "17", "hp": 76 },
+  { "levels": "18", "hp": 80 },
+  { "levels": "19", "hp": 84 },
+  { "levels": "20", "hp": 88 },
+  { "levels": "1-4", "ac": 11 },
+  { "levels": "5-9", "ac": 12 },
+  { "levels": "10-14", "ac": 13 },
+  { "levels": "15-19", "ac": 14 },
+  { "levels": "20", "ac": 15 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Discordant Note": "1d6+1", "Discordant Noel": "1d6"} },
+  { "levels": "5-10", "damage": {"Discordant Note": "1d8+2", "Discordant Noel": "2d6"} },
+  { "levels": "11-16", "damage": {"Discordant Note": "2d6+3", "Discordant Noel": "3d6"} },
+  { "levels": "17-20", "damage": {"Discordant Note": "2d8+4", "Discordant Noel": "4d6"} }
+ ]
+}

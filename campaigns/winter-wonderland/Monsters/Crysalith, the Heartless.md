@@ -136,7 +136,7 @@ Thresholds use starting maximum HP, rounded down; restoration loss can trigger t
 | 19 | +6 | 230 / 278 / 326 | 16 | +11 | 18 | 2d8+5 | 3 | 1/2/2 | 2 | 23 / 28 / 33 |
 | 20 | +6 | 240 / 290 / 340 | 17 | +11 | 18 | 2d8+5 | 3 | 1/2/2 | 2 | 24 / 29 / 34 |
 
-AC before the Circulation Channels. Heartfrost Scepter is the bludgeoning dice plus the fixed number as cold, until the Wellspring removes the cold. Fixed at every level: speed 30 ft., swim 30 ft.; reach 10 ft.; Winter's Tear 60 ft.; Wis save, Insight, Medicine and Perception PB+5, Cha save and Persuasion PB+4, Arcana and Religion PB+3, Con +4; passive Perception 15 + PB.
+AC before the Circulation Channels. Heartfrost Scepter is the bludgeoning dice plus the fixed number as cold, until the Wellspring removes the cold. Design decision 2026-12-16: the whole table value is bludgeoning, and the fixed cold is a separate amount equal to the modifier, so the four bands are 1d6+2 plus 2 cold, 1d8+3 plus 3, 2d6+4 plus 4 and 2d8+5 plus 5; defenses apply to each damage type on its own. Fixed at every level: speed 30 ft., swim 30 ft.; reach 10 ft.; Winter's Tear 60 ft.; Wis save, Insight, Medicine and Perception PB+5, Cha save and Persuasion PB+4, Arcana and Religion PB+3, Con +4; passive Perception 15 + PB.
 
 | L | Sever | Confluence | Frozen Paths | Burden of Solitude | Covenant of Abandonment | Heart of Endless Winter |
 |---|---|---|---|---|---|---|

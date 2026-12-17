@@ -99,6 +99,13 @@ These Challenge Ratings stay planning estimates until each form's strongest lega
 
 None: Corrupted Elves drop no items, and the campaign advances by milestones, so there is no per-kill XP (confirmed in the design review (2026-12-15)).
 
+## Design decisions 2026-12-16 (creature profile)
+
+- **Spell levels.** The elf's spells keep their standard 2014 spell levels, and a spell's level sets its spell point cost (cantrip 0, 1st 2, 2nd 3, 3rd 5, 4th 6, 5th 7, 6th 9). The unlock levels of [[Corrupted Elf - Corruption Rules]] decide when a spell is available.
+- **Corruption charges.** Only the action powers unlocked at levels 1, 5 and 13, and Convergence Burst, cost one corruption charge each time they are used. Windborne Escape, Retributive Heat, Elemental Convergence and Unstable Affinity cost no charge and keep their own triggers and limits.
+- **Initiative.** The elf rolls initiative with its fixed +2 at every level and in every form.
+- **In the tabletop.** These numbers are the elf's creature profile (`content/monster-profiles/Corrupted Elf.json`). The level is locked on each elf when initiative is rolled and stays with it, with its spent charges, spell points and used powers, through every change of form.
+
 ## Not yet established
 
 Checking each form's strongest three-round routine against the Challenge Rating estimates, encounter difficulty against the 2014 budget, and combat testing are all pending. Nothing here is marked Calculated until they are done ([[Development Tracker]]).

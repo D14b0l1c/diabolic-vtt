@@ -1,0 +1,101 @@
+{
+ "version": 1,
+ "name": "Wraith of Despair",
+ "note": "Monsters/Wraith of Despair.md",
+ "powersNote": "Monsters/Signature Powers/Wraith of Despair - Powers.md",
+ "type": "Medium undead, neutral evil",
+ "speed": "30 ft., fly 30 ft. (hover)",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 8,
+  "dex": 14,
+  "con": 12,
+  "int": 12,
+  "wis": 14,
+  "cha": 13
+ },
+ "defenses": {
+  "damageImmunities": [
+   "poison"
+  ],
+  "conditionImmunities": [
+   "exhaustion",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Withering Touch",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "necrotic",
+   "damage": "Withering Touch",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Withering Touch attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Extinguished Recovery",
+   "level": 1,
+   "kind": "reaction",
+   "uses": 1,
+   "per": "round",
+   "range": "30 ft.",
+   "save": "wis",
+   "onSave": "none",
+   "text": "When a creature it can see would regain hit points: on a failed save the healing is cut by the Healing cut value and kept as a spark. Only while it holds no spark.",
+   "counter": "Rekindle the Spark: an action within 5 ft. of the wraith, DC 12 Medicine or Insight."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"wis": 4, "cha": 3}, "values": {"Passive Perception": 14, "Healing cut": 2} },
+  { "levels": "5-8", "pb": 3, "saves": {"wis": 5, "cha": 4}, "values": {"Passive Perception": 15, "Healing cut": 3} },
+  { "levels": "9-12", "pb": 4, "saves": {"wis": 6, "cha": 5}, "values": {"Passive Perception": 16, "Healing cut": 4} },
+  { "levels": "13-16", "pb": 5, "saves": {"wis": 7, "cha": 6}, "values": {"Passive Perception": 17, "Healing cut": 5} },
+  { "levels": "17-20", "pb": 6, "saves": {"wis": 8, "cha": 7}, "values": {"Passive Perception": 18, "Healing cut": 6} },
+  { "levels": "1", "hp": 14 },
+  { "levels": "2", "hp": 18 },
+  { "levels": "3", "hp": 22 },
+  { "levels": "4", "hp": 26 },
+  { "levels": "5", "hp": 30 },
+  { "levels": "6", "hp": 34 },
+  { "levels": "7", "hp": 38 },
+  { "levels": "8", "hp": 42 },
+  { "levels": "9", "hp": 46 },
+  { "levels": "10", "hp": 50 },
+  { "levels": "11", "hp": 54 },
+  { "levels": "12", "hp": 58 },
+  { "levels": "13", "hp": 62 },
+  { "levels": "14", "hp": 66 },
+  { "levels": "15", "hp": 70 },
+  { "levels": "16", "hp": 74 },
+  { "levels": "17", "hp": 78 },
+  { "levels": "18", "hp": 82 },
+  { "levels": "19", "hp": 86 },
+  { "levels": "20", "hp": 90 },
+  { "levels": "1-4", "ac": 12 },
+  { "levels": "5-9", "ac": 13 },
+  { "levels": "10-14", "ac": 14 },
+  { "levels": "15-19", "ac": 15 },
+  { "levels": "20", "ac": 16 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Withering Touch": "1d6+1"} },
+  { "levels": "5-10", "damage": {"Withering Touch": "1d8+2"} },
+  { "levels": "11-16", "damage": {"Withering Touch": "2d6+3"} },
+  { "levels": "17-20", "damage": {"Withering Touch": "2d8+4"} }
+ ]
+}
