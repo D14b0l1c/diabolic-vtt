@@ -5457,7 +5457,7 @@
           "DM dashboard"
         ],
         "summary": "Delete a saved game",
-        "description": "Needs DM authority over the game. It cannot be undone. The open game and the server's first game (main) are refused.",
+        "description": "Needs DM authority over the game. It cannot be undone. The server's first game (main) is refused. The open game is refused (GAME_OPEN) unless close is true: then the server goes back to its first game and the game is deleted, but not while a player is connected (GAME_IN_USE).",
         "security": [],
         "parameters": [
           {
@@ -5494,7 +5494,12 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {}
+                "properties": {
+                  "close": {
+                    "type": "boolean",
+                    "description": "Close the game first when it is the open one."
+                  }
+                }
               }
             }
           }
@@ -5606,7 +5611,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "GAME_OPEN, ROOT_GAME",
+            "description": "GAME_OPEN, GAME_IN_USE, ROOT_GAME",
             "content": {
               "application/json": {
                 "schema": {
@@ -5621,6 +5626,7 @@
                         "code": {
                           "enum": [
                             "GAME_OPEN",
+                            "GAME_IN_USE",
                             "ROOT_GAME"
                           ]
                         }
@@ -5649,6 +5655,32 @@
                       "properties": {
                         "code": {
                           "enum": [
+                            "LIBRARY_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "507": {
+            "description": "SAVE_FAILED, LIBRARY_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SAVE_FAILED",
                             "LIBRARY_FAILED"
                           ]
                         }

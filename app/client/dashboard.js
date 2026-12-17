@@ -56,7 +56,16 @@
     const goes = [c.heroes.length ? some(c.heroes.length, "hero", "heroes") + ": " + listed(c.heroes) : "No heroes: nobody has made one in this game", "Its maps as they were left, its chat and its progress"];
     if (also.length) goes.push("Its " + also.join(", "));
     goes.push(g.mode === "authoring" ? "Any work in it that was not saved to the library" : "Its join code and DM key, which stop working");
-    return { title: "Delete " + g.name + "?", intro: "This goes for good:", goes, stays: g.campaign && g.campaign.title ? "The campaign " + g.campaign.title + " stays in the library." : "", warn: "This cannot be undone.", ok: "Delete game", cancel: "Keep it", danger: true };
+    return { title: "Delete " + g.name + "?", intro: (c.open ? "This game is open. It is closed first, then deleted. " : "") + "This goes for good:", goes, stays: g.campaign && g.campaign.title ? "The campaign " + g.campaign.title + " stays in the library." : "", warn: "This cannot be undone.", ok: "Delete game", cancel: "Keep it", danger: true };
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // the codes of a saved game under More: the players' join code (a Create session has no players), and the DM key only where
+  // this browser holds it, behind a button, as a screen may be seen by the players
+  function gameCodes(g, held) {
+    const copy = (text, what) => `<button class="mini" data-copy="${esc(text)}">Copy ${what}</button>`;
+    return [g.joinCode && g.mode !== "authoring" ? `<span class="dash-code">Code: <b class="code">${esc(g.joinCode)}</b> ${copy(g.joinCode, "code")}</span>` : "",
+      held ? `<span class="dash-code"><button class="mini" data-showkey>Show DM key</button><span hidden>DM key: <code>${esc(held)}</code> ${copy(held, "key")}</span></span>`
+      : g.protected ? `<small class="hint dash-code">This browser does not have this game's DM key. Copy it here under More in the browser that started the game.</small>` : ""].join("");
   }
   const usedBy = (games, ref) => (games || []).filter(g => g.campaign && g.campaign.ref === ref);
   // the question before a campaign is deleted; summary is validate's count of what it holds (or null). When saved games use it,
@@ -69,12 +78,11 @@
     if (summary) goes.push(some(summary.maps, "map") + ", " + some(summary.monsters, "monster") + ", " + some(summary.npcs, "NPC"));
     return { title: "Delete " + c.title + "?", intro: "This goes for good:", goes, stays: "No saved game uses it. To keep a copy on your computer, close this and choose Export first.", warn: "This cannot be undone.", ok: "Delete campaign", cancel: "Keep it", danger: true };
   }
-  const pure = { lookup, normalCode, startGroups, gameLine, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, usedBy, THEMES, FEATURES, CODE, GAME_ID };
+  const pure = { lookup, normalCode, startGroups, gameLine, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, gameCodes, usedBy, THEMES, FEATURES, CODE, GAME_ID };
   if (typeof document === "undefined") return pure;
 
   // ---------- the page ----------
   const $ = s => document.querySelector(s);
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const allKeys = () => { try { const k = JSON.parse(localStorage.getItem(KEYS) || "{}"); return k && typeof k === "object" ? k : {}; } catch { return {}; } };
   const keyOf = id => allKeys()[id] || "";
   function forget(id) { const k = allKeys(); delete k[id]; localStorage.setItem(KEYS, JSON.stringify(k)); }
@@ -132,7 +140,7 @@
     let r = await fn();
     if (r.code === "DM_KEY_REQUIRED" || r.code === "GAME_IN_PROGRESS") {
       const which = r.code === "GAME_IN_PROGRESS" || !id ? (running && running.id) : id;
-      const typed = which && await ask({ title: "DM key needed", intro: r.code === "GAME_IN_PROGRESS" ? "A game is being played. To leave it, type its DM key." : which !== id ? "Type the DM key of the game being played now." : "Type this game's DM key. It was shown once, when the game was started.",
+      const typed = which && await ask({ title: "DM key needed", intro: r.code === "GAME_IN_PROGRESS" ? "A game is being played. To leave it, type its DM key." : which !== id ? "Type the DM key of the game being played now." : "Type this game's DM key. It was shown once, when the game was started. The browser that started the game still has it.",
         field: { label: "DM key" }, ok: "Continue" });
       if (!typed) return r;
       remember(which, typed.trim());
@@ -152,13 +160,13 @@
     const lib = await withPassphrase(() => call("GET", "/api/library/campaigns"));
     if (!lib.ok) return say(lib.message, true);
     $("#dashCampaign").innerHTML = startGroups(lib.out).map(g => `<optgroup label="${esc(g.label)}">${g.campaigns.map(c => `<option value="${esc(c.ref)}">${esc(c.title)}</option>`).join("")}</optgroup>`).join("") || `<option value="">No campaign yet: use Create</option>`;
-    const more = (name, kind, key, acts, note = "") => `<details class="dash-more"><summary aria-label="More for ${esc(name)}">More</summary><div>${acts.map(([a, label]) => `<button class="mini${a === "delete" ? " danger" : ""}" data-${kind}="${a}" data-key="${esc(key)}">${label}</button>`).join(" ")}${note ? `<small class="hint">${esc(note)}</small>` : ""}</div></details>`;
+    const more = (name, kind, key, acts, note = "", codes = "") => `<details class="dash-more"><summary aria-label="More for ${esc(name)}">More</summary><div>${codes}${acts.map(([a, label]) => `<button class="mini${a === "delete" ? " danger" : ""}" data-${kind}="${a}" data-key="${esc(key)}">${label}</button>`).join(" ")}${note ? `<small class="hint">${esc(note)}</small>` : ""}</div></details>`;
     camps = lib.out;
     $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : " (version " + esc(c.templateVersion) + ")"}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button> ${c.kind === "custom" ? more(c.title, "camp", c.ref, [["rename", "Rename"], ["duplicate", "Duplicate"], ["delete", "Delete"]]) : `<button class="mini" data-camp="duplicate" data-key="${esc(c.ref)}">Duplicate</button>`}</li>`).join("");
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;
-    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" || g.id === games.out.running ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : g.id === games.out.running ? "This game is open. To delete it, start or resume another game first." : "")}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
+    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id)))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
   function entered(game, dmKey) {
@@ -202,6 +210,16 @@
   // One at a time: a second press while the first is still being done does nothing.
   let busy = false;
   async function once(fn) { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } }
+  // Copies to the clipboard. A page opened over plain http on the home network has no clipboard of its own, so there the text is
+  // selected in a hidden box and copied as Ctrl+C does.
+  async function copyText(text) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch {}
+    const box = document.createElement("textarea"), back = document.activeElement;
+    box.value = text; box.style.cssText = "position:fixed;top:0;opacity:0"; document.body.append(box); box.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch {}
+    box.remove(); if (back) back.focus();
+    return ok;
+  }
   async function listAgain(text) { $("#dashKey").hidden = true; await refresh(); say(text); }
   async function manageGame(act, id) {
     const g = saved.find(x => x.id === id); if (!g) return;
@@ -230,7 +248,7 @@
     if (!c.ok) return say(c.message, true);
     const of = camps.find(x => x.ref === c.out.game.campaign.ref); // by its title in the library now; one no longer there is not said to stay
     if (!await ask(deleteGameQuestion({ ...c.out, game: { ...c.out.game, campaign: of } }))) return;
-    const r = await send("POST", at + "/delete", {});
+    const r = await send("POST", at + "/delete", c.out.open ? { close: true } : {});
     if (!r.ok) return say(r.message, true);
     forget(id);
     return listAgain("Deleted " + r.out.deleted.name + ".");
@@ -320,6 +338,8 @@
     $("#dashImport").onclick = () => importFile().catch(e => say(e.message, true));
     $("#dashBack").onclick = close;
     $("#dashGames").onclick = e => {
+      const k = e.target.closest("[data-showkey]"); if (k) { k.hidden = true; k.nextElementSibling.hidden = false; k.nextElementSibling.querySelector("button").focus(); return; }
+      const c = e.target.closest("[data-copy]"); if (c) return copyText(c.dataset.copy).then(ok => say(ok ? "Copied." : "This browser does not allow copying. Select the text and copy it.", !ok));
       const m = e.target.closest("[data-game]"); if (m) return once(() => manageGame(m.dataset.game, m.dataset.key)).catch(x => say(x.message, true));
       const b = e.target.closest("[data-resume]"); if (b) resume(b.dataset.resume).catch(x => say(x.message, true));
     };

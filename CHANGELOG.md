@@ -10,7 +10,15 @@ Changes on `main` that are not yet in a release. 0.7.0 is the latest release, an
 
 ## [0.8.0] - unreleased draft
 
-The next release. Nothing is recorded for it yet.
+The next release.
+
+### Added
+
+- **A game's codes under More.** Join, More shows the players' join code with a Copy button. In a browser that holds the game's DM key, **Show DM key** shows that too.
+
+### Fixed
+
+- **The open game can be deleted.** Join, More had no Delete for the game that is open, so a server with a single saved game had no way to remove it. Delete is there now: it says the game is open, closes it and deletes it. It is refused while a player is still connected.
 
 ## [0.7.0] - 2026-12-17
 

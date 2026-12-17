@@ -6002,7 +6002,22 @@ function manageRoute(req, res, url, p, post) {
   if (!what) return json(200, { game: GameLibrary.publicGame(g, { withCode: true }), open: g.id === GAME_ID, ...library.contents(g.id) });
   return change(input => {
     if (what === "delete") {
-      const gone = library.deleteGame(g.id, GAME_ID);
+      // The open game, when the DM asked for it to be closed: the server goes back to its first game, as it does when there is no
+      // other, and the game is deleted from there. Not while a player is in it.
+      const closing = input.close === true && g.id === GAME_ID && g.layout !== "root";
+      if (closing) {
+        const players = [...clients].filter(c => !c.dm).length;
+        if (players) return refuse(409, "GAME_IN_USE", (players === 1 ? "1 player is" : players + " players are") + " still connected to " + g.name + ". Ask them to leave first. Nothing was deleted.");
+        try { useGame(library.rootGame()); }
+        catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " Nothing was deleted."); throw e; }
+      }
+      let gone;
+      try { gone = library.deleteGame(g.id, GAME_ID); }
+      catch (e) {
+        if (!closing || e.refused) throw e;
+        console.error("The closed game could not be deleted", e);
+        return refuse(500, "LIBRARY_FAILED", g.name + " was closed but could not be deleted. It is still in the list. The server's log says why.");
+      }
       console.log("Game " + gone.id + " deleted.");
       return json(200, { deleted: { id: gone.id, name: gone.name } });
     }
