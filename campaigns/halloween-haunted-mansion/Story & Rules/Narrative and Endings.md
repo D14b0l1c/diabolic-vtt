@@ -34,18 +34,18 @@ The existing lair scenes take priority. The numbered column is the Devil's Die r
 | 5 | Zombie Graveyard | Mausoleum or crypt inscription | Costumed figures wander through the mist. |
 | 6 | Ghost Haunting Chamber | Drawing or music-box paper | A rocking horse moves without a rider. |
 | 7 | Witch Ritual Chamber | Spellbook or concealed marginalia | Labeled ingredients bubble beside a cauldron. |
-| 8 | Grim Reaper Crossroad | At the foot of the spectral hourglass | Four roads vanish into moonlit fog. |
-| 9 | Haunted Doll House | Beneath a tea saucer | Porcelain dolls turn toward an empty chair. |
-| 10 | Headless Horseman Haunted Stable | Folded paper beside a stall | Hooves echo from an apparently empty stable. |
+| 8 | Grim Reaper Crossroad | At the standing headstone in the south-east court | Four roads vanish into moonlit fog. |
+| 9 | Haunted Doll House | In the east cabinet | Porcelain dolls turn toward an empty chair. |
+| 10 | Headless Horseman Haunted Stable | Folded paper in the tack room | Hooves echo from an apparently empty stable. |
 | 11 | Demon Inferno Pit | A sheltered recess away from the flames | Embers rise through a cavern of glowing stone. |
-| 12 | Skeleton Bone Crypt | Beside a marked niche | Loose bones rattle in a silent crypt. |
+| 12 | Skeleton Bone Crypt | On the altar slab | Loose bones rattle in a silent crypt. |
 | 13 | Frankenstein Lab | A laboratory notebook | Instruments flicker and a shape stirs under a sheet. |
-| 14 | Ghoul Cold Storage | A tag on a discarded container | Frost covers the doors and a distant scrape echoes. |
+| 14 | Ghoul Cold Storage | A tag at the south station | Frost covers the doors and a distant scrape echoes. |
 | 15 | Goblin Barracks | A misplaced satchel | Small voices argue over a pile of trinkets. |
-| 16 | Scarecrow Field | A folded scrap at the field edge | Straw figures sway although the wind is still. |
-| 17 | Sinister Clown Tent | Behind a painted circus sign | A spotlight sweeps across an empty ring. |
+| 16 | Scarecrow Field | A folded scrap on the shed porch | Straw figures sway although the wind is still. |
+| 17 | Sinister Clown Tent | In the south-east prize booth | A spotlight sweeps across an empty ring. |
 | 18 | Black Cat Library | A loose page between books | Books turn their own pages as a cat watches. |
-| 19 | Pumpkin-Headed Monster Patch | Beside a glowing seed | Lanterns turn to follow the passing heroes. |
+| 19 | Pumpkin-Headed Monster Patch | On the west crate | Lanterns turn to follow the passing heroes. |
 | 20 | Troll Cave | Beneath an abandoned bundle | Heavy footsteps echo beyond the cavern bend. |
 
 On repeated visits describe one visible sign of recognition, such as a scar or an altered greeting. Do not add combatants, damage or penalties beyond approved repeat rules. For merged destinations narrate simultaneous arrivals without changing group membership or reward quantities.

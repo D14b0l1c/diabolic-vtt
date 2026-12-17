@@ -29,7 +29,7 @@ audience: dm
 
 D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> *Read aloud:* Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' A stitched giant rises and reaches toward the mask.
+> *Read aloud:* Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' Behind the machinery, straps creak and something heavy stirs.
 >
 > *Turn it down:* Instruments flicker and a shape stirs under a sheet.
 
@@ -62,7 +62,7 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
     - Two blue drums at column 19, rows 15–17, beside the mask table.
   - All painted bodies and specimens are inert, except the heart in the north-west tank (step 6). The strapped giant is only a place for a token (see above). No door in the laboratory is physically locked; both openings remain supernaturally sealed against departure until all Monsters are cleared.
   - Ask the heroes what they do. Do not start combat yet.
-- **3. Exploration and roleplay:** Describe the stitched giant stirring on its slab and reaching toward the mask. Let the heroes look around.
+- **3. Exploration and roleplay:** Describe straps creaking and something heavy stirring behind the central console; the giant on its slab is out of sight from the entry. Let the heroes look around.
   - Mask and note: on the small table at columns 20–22, rows 15–17. A hero reaches it across open floor from the south aisle.
   - Metal cabinet banks block movement and give cover where appropriate; leave aisles open.
   - Shallow water trough (columns 5–6, rows 21–22): a marked shallow water trough imposes disadvantage on the Monster's attacks/checks while it stands there. Tell the players the water is there when a hero looks at the south-west tank.
@@ -182,7 +182,7 @@ Contest switches through ordinary actions, pursue through side aisles, repositio
 
 > A copper heart floats within the northwest tank. Blue electricity travels across its surface, and every pulse makes the gauges twitch.
 
-Ground Switch 1 using existing action/check and backlash, then lift heart from adjacent accessible square at tank C2–4 R2–5. No additional release check. Other two switches remain optional. Release before, during or after combat; require all rolled Monsters cleared and Essence released for successful reward. One Essence per successful committed group roll.
+Ground Switch 1 using existing action/check and backlash, then lift heart from adjacent accessible square at tank C2–4 R2–5. No additional release check. Other two switches remain optional. Release before, during or after combat; require all rolled Monsters cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll.
 
 > The copper heart emerges. Its mechanical heartbeat grows stronger for a moment. This is the Essence of Malice.
 

@@ -198,7 +198,7 @@ Do not single out the west shelf before investigation. Beside C3–5 R11–13 sp
 
 > The shelf shifts, revealing a black paw print suspended in silver mist. It briefly vanishes and reappears. This is the Essence of Mischief.
 
-The recess is a compartment, not an exit. Release before, during or after combat; all rolled Cats including eligible returns and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on Sleight of Hand checks and subtle cat-like pupils. No automatic theft or advantage on all Dexterity checks/saves. Follow authoritative [[Essence]].
+The recess is a compartment, not an exit. Release before, during or after combat; all rolled Cats including eligible returns and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on Sleight of Hand checks and subtle cat-like pupils. No automatic theft or advantage on all Dexterity checks/saves. Follow authoritative [[Essence]].
 
 > *On final defeat:* The last Cat dissolves into violet mist. Four painted shadows remain motionless. The bell rings once. Near the southern stairs a bookcase slides aside, revealing the familiar hall.
 

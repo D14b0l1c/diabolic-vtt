@@ -225,7 +225,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 >
 > *Turn it down:* The matching door glows and opens, revealing the next challenge.
 
-If the number has already been played, the carved face grins. The door locks behind its assigned heroes until the Essence is taken.
+If the number has already been played, the carved face grins. The door locks behind its assigned heroes until every monster there is defeated.
 
 For the first commitment Alistair may say: “Twenty doors. Twenty possibilities. You may face these challenges together or choose separate paths. Once fortune has chosen your destination, the mansion will not permit you to reconsider. Who shall tempt fate first?” Describe the selected creature-face carving awakening and a sound, smell or supernatural sensation from the destination, using the destination's own runbook. For split groups describe each committed portal after the established rolls. No extra choice of destination or reroll is introduced.
 
@@ -302,13 +302,11 @@ Size: 28 x 28 squares
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Alistair Drevan | The host | objects | Column 5, row 14, at the foot of the west stair. Drag his token from the NPC tokens by hand; the game does not place him. |
+| Shadeclaw | The pseudodragon guide | objects | Column 7, row 13, beside the banister. Drag his token from the NPC tokens by hand. A narrative helper: no attacks and no stats in play. |
+| Altar | Five-hollow altar | objects | Column 14, row 13. No picture: use any marker. |
+| Devil's Die | The bone die | objects | On the altar, column 14, row 13. No picture: use any marker. |
+| Umbraeth | The villain | objects | Do not place him yourself. At the midnight summoning the game places his token hidden on the central rug; right-click it to reveal him. |
 | TRICK or TREAT | Candy bowl | objects | Follow [[Tricks-or-Treats]] and [[Candy Adjudication]] for the authoritative rolls, persistent modifiers and instantaneous Restoration. |
 
 ## Death, recall and resurrection

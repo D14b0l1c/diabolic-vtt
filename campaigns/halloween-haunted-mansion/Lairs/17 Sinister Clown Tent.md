@@ -208,7 +208,7 @@ Beside giant mask C5–8 R5–8, spend existing action and medium Performance or
 
 > The mask bursts into laughter. Its mouth drops a tiny cracked comedy mask. This is the Essence of Deception.
 
-Release before, during or after combat; all rolled Clowns including eligible False Finale and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, Deception proficiency if not already proficient, unnervingly wide smile. No expertise, doubled proficiency or automatic check success. Flag lack of added benefit for already proficient heroes for campaign-wide audit; preserve authoritative [[Essence]].
+Release before, during or after combat; all rolled Clowns including eligible False Finale and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, Deception proficiency if not already proficient, unnervingly wide smile. No expertise, doubled proficiency or automatic check success. Flag lack of added benefit for already proficient heroes for campaign-wide audit; preserve authoritative [[Essence]].
 
 > *On final defeat:* The last Clown attempts a bow. “You've been... a wonderful audience...” Confetti drifts across the silent ring. The north curtain parts, revealing the familiar entrance hall.
 

@@ -215,7 +215,7 @@ Use the accessible approaches around the altar to reach a square adjacent to the
 
 > *On release:* The bones scatter. An ivory-colored key rattles against the stone without being touched, pale energy flickering across its surface. This is the Essence of Undeath.
 
-Release before, during or after combat is permitted but is not victory. Ensure the Essence is released, every rolled Skeleton and applicable active hostile summoned sentry cleared, and pending reconstruction resolved before a successful reward. Award one Essence per successful committed group roll, never per creature. At reunion use the existing DC 15 Wisdom containment save or voluntary absorption. Preserve poison damage resistance (not automatic poisoned-condition immunity), bones crackling with energy, corruption and duplicate rules.
+Release before, during or after combat is permitted but is not victory. Ensure every rolled Skeleton and applicable active hostile summoned sentry is cleared and pending reconstruction resolved before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, never per creature. At reunion use the existing DC 15 Wisdom containment save or voluntary absorption. Preserve poison damage resistance (not automatic poisoned-condition immunity), bones crackling with energy, corruption and duplicate rules.
 
 ### Step 7 — Northern seal and return
 

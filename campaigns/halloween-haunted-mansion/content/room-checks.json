@@ -45,8 +45,7 @@
         "kind": "check",
         "ability": "wis",
         "skills": [
-          "Survival",
-          ""
+          "Survival"
         ],
         "dc": "medium",
         "trigger": "Choose to set trap before combat",

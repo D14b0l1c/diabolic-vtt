@@ -237,7 +237,7 @@ The heroes can discover the darkness riddle or deduce the solution, reveal the w
 
 > *On release:* The heavy lid slowly opens. Inside, an ornate silver goblet fills with dark crimson liquid that rises against gravity as though reaching toward your hand. A chill passes through you. This is the Essence of Corruption.
 
-Release may happen before, during or after combat. It is not victory by itself. Ensure the Essence is released and every Vampire, including applicable Misty Escape, is resolved before a successful reward. Award one Essence per successful committed group roll, not per Vampire. Resolve containment at reunion under the existing DC 15 Wisdom save or voluntary absorption procedure; preserve necrotic resistance, pale skin and dark veins, and all existing corruption and duplicate rules.
+Release may happen before, during or after combat. It is not victory by itself. Ensure every Vampire, including applicable Misty Escape, is resolved before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per Vampire. Resolve containment at reunion under the existing DC 15 Wisdom save or voluntary absorption procedure; preserve necrotic resistance, pale skin and dark veins, and all existing corruption and duplicate rules.
 
 ### 7. Clue and return
 
@@ -300,7 +300,7 @@ Build it with [[Vampire]] and [[Dynamic Monster Profiles]].
 |---|---|
 | 1–2 | **Feeding time:** one Vampire has just fed. It begins with L temporary HP and offers a deal first. |
 | 3–4 | **The coffins are open:** up to two already rolled Vampires begin concealed in coffins and emerge one per round for the first two rounds; at least one Vampire is initially present. No additional monsters. |
-| 5–6 | **Dawn draught:** a cracked window lets in a sliver of moonlight-turned-sunlight. Any creature pushed into it takes H d6 radiant. |
+| 5–6 | **Dawn draught:** a crack in the wall lets in a sliver of moonlight-turned-sunlight. Any creature pushed into it takes H d6 radiant. |
 
 Size: 34 x 34 squares
 Essence: columns 5–7, rows 4–9, behind a hidden door

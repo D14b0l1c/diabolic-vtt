@@ -289,7 +289,7 @@ Use the northwest court's stair approach and existing adjacent action at the lon
 
 > *On release:* The ashes spill into the mist. A single black grain hangs motionless inside a miniature hourglass. For a moment, the surrounding sounds seem to stop. This is the Essence of Mortality.
 
-The miniature hourglass is distinct from the central object. Release before, during or after combat is permitted, but is not victory. Ensure all rolled Reapers are cleared and Essence released for a successful reward. Award one Essence per successful committed group roll, not per creature. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve the once-per-day reaction to stabilize a dying creature within 30 ft. and subtle black mist corruption mark. Stabilization does not heal, resurrect or automatically restore consciousness; retain authoritative [[Essence]] rules.
+The miniature hourglass is distinct from the central object. Release before, during or after combat is permitted, but is not victory. Ensure all rolled Reapers are cleared for a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per creature. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve the once-per-day reaction to stabilize a dying creature within 30 ft. and subtle black mist corruption mark. Stabilization does not heal, resurrect or automatically restore consciousness; retain authoritative [[Essence]] rules.
 
 ### 7. Clue and return
 
@@ -359,6 +359,6 @@ Windows: 0
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Hourglass | The great hourglass | objects | Column 13, row 13, on the drawn hourglass. |
+| Seal | Three seals | objects | Column 8, row 7; column 18, row 6; column 8, row 21. |
+| Consecrated stones | Glowing protective circle | objects | Drawn on the map at column 20, row 19; a token is only needed as a reminder. |

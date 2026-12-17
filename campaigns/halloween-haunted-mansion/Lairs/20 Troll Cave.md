@@ -255,7 +255,7 @@ Do not single out the pot before investigation. At C18 R18–19, adjacent hero s
 
 > The clay pot breaks and its fragments remain scattered. Inside lies a green stone whose cracks slowly disappear. This is the Essence of Regeneration.
 
-Release before, during or after combat. Clear all rolled Trolls, pending returns and applicable active summoned enemies and release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, bonus action once/day to regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts closing. Follow authoritative [[Essence]]; no resurrection, Refuse to Die or inherited damage vulnerabilities.
+Release before, during or after combat. Clear all rolled Trolls, pending returns and applicable active summoned enemies for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, bonus action once/day to regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts closing. Follow authoritative [[Essence]]; no resurrection, Refuse to Die or inherited damage vulnerabilities.
 
 > *On final defeat:* The last Troll collapses. The cavern falls still. This time it does not rise. Green light spreads across the western steps, revealing the familiar entrance hall.
 

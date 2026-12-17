@@ -46,7 +46,7 @@ audience: dm
 
 Show the map. Put the heroes just inside the south plank threshold, on columns 10–12, rows 17–18. The threshold is the plank path through the gap in the south fence, columns 10–13, rows 19–21. It stands open. It is physically unlocked and does not lock behind them; both exterior openings remain supernaturally sealed against departure until all Monsters are cleared (step 6).
 
-> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
+> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. Something tall shifts among the tangled vines.
 >
 > *Turn it down:* Lanterns turn to follow the passing heroes.
 
@@ -218,7 +218,7 @@ Do not single out this pumpkin before investigation. Beside inner southeast gian
 
 > The rind gives way, revealing one black pumpkin seed glowing faintly orange. This is the Essence of Harvest.
 
-Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
+Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
 
 > *On final defeat:* The last Monster unravels into motionless vines. Its carved eyes fade. The surrounding pumpkins stop turning. Boards covering the northern harvest arch shift aside, revealing the familiar entrance hall.
 

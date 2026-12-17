@@ -210,7 +210,7 @@ Adjacent to the bowl at C9–10 R10–11, spend the existing action and make med
 
 > The coal emerges and surrounding flames recoil. Something within its shell continues burning. This is the Essence of Annihilation.
 
-Release before, during or after combat, but require all rolled Demons and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll, never per creature. At reunion preserve DC 15 Wisdom containment or voluntary absorption, once-per-day extra 2d6 fire damage on an attack and faint embers around hands; original [[Essence]] rules apply.
+Release before, during or after combat, but require all rolled Demons and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll, never per creature. At reunion preserve DC 15 Wisdom containment or voluntary absorption, once-per-day extra 2d6 fire damage on an attack and faint embers around hands; original [[Essence]] rules apply.
 
 > *On final defeat:* The final Demon collapses into drifting embers. The pentagram fades. Across the western bridge the obsidian doorway opens. “Everything burns... eventually.”
 

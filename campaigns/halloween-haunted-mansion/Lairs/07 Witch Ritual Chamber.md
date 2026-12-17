@@ -234,7 +234,7 @@ Use the existing action beside the globe at column 15, rows 8–9 and medium Arc
 
 > *On release:* The globe cracks, revealing the jar of swirling purple smoke. Arcane symbols seem to form within it. For a moment, unfamiliar magic seems understandable. This is the Essence of Witchcraft.
 
-Release before, during or after combat is permitted but does not constitute victory. Ensure every Witch is cleared (including applicable Cursed Resistance) and Essence released before a successful reward. Award one Essence per successful committed group roll, not per Witch. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve learning one additional spell from any school, first level or lower, and eyes sparkling with arcane energy. Do not infer unlimited castings, extra slots or unrestricted spellcasting; defer unresolved casting-resource interpretation to authoritative [[Essence]] rules.
+Release before, during or after combat is permitted but does not constitute victory. Ensure every Witch is cleared (including applicable Cursed Resistance) before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per Witch. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve learning one additional spell from any school, first level or lower, and eyes sparkling with arcane energy. Do not infer unlimited castings, extra slots or unrestricted spellcasting; defer unresolved casting-resource interpretation to authoritative [[Essence]] rules.
 
 ### 7. Clue and return
 

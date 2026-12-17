@@ -206,7 +206,7 @@ Distinct twists coexist; identical effects apply once.
 
 Discover and open the southwest secret door using darkness. Open chest C4 R13 from accessible adjacent position; no additional release check. On repeat, resolve the armed chest trap first. Opening reveals a tiny apparently empty pouch; opening the pouch reveals its fleeting shadow and a mischievous laugh. This is the Essence of Trickery.
 
-Release before, during or after combat. All rolled Goblins and applicable active summoned enemies must be cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, cast Invisibility once/day and mischievous grin. Use authoritative [[Essence]] and applicable spell rules; no permanent invisibility or automatic stealth.
+Release before, during or after combat. All rolled Goblins and applicable active summoned enemies must be cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, cast Invisibility once/day and mischievous grin. Use authoritative [[Essence]] and applicable spell rules; no permanent invisibility or automatic stealth.
 
 > *On final defeat:* The final Goblin drops its weapon. The alarm bell rings one last time. A painted wooden hatch appears within the southern doorway, opening onto the familiar hall.
 
@@ -222,7 +222,7 @@ Resolve Essence, candy, clues, advancement, resurrection and eligible rests in e
 
 Price is narrative only. Preserve original riddle on reverse, fixed doors, lamps, chest and clue. Rearrange eligible movable sacks on reachable squares, record positions and randomly designate safe sack again. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
 
-**The Last Laugh** is the thematic name for existing repeat-only Spring-loaded Candy Chest at C4 R13, not another trap. Telegraph rattling lid, protruding wrappers and faint ticking. Allow examination and legitimate disarming using ordinary trap rules; no additional mandatory check. If armed, first opening triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half/no prone on success. One activation per visit. Trap never destroys Essence, permanently locks chest or blocks progression.
+**Prank Chest** is the thematic name for existing repeat-only Spring-loaded Candy Chest at C4 R13, not another trap. Telegraph rattling lid, protruding wrappers and faint ticking. Allow examination and legitimate disarming using ordinary trap rules; no additional mandatory check. If armed, first opening triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half/no prone on success. One activation per visit. Trap never destroys Essence, permanently locks chest or blocks progression.
 
 ## Map — tactical staging
 

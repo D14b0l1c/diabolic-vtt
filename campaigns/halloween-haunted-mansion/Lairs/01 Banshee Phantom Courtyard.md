@@ -191,7 +191,7 @@ Return to [[00 Start]].
 
 > *On defeating the final Banshee:* The last spirit dissolves into ribbons of silver mist. For the first time, the courtyard falls silent. The haunted lantern fades and moonlight falls across the central statue. Beyond the north arch, the familiar entrance hall begins to take shape.
 
-Ensure the urn's release has been resolved for a successful reward. Reveal the next ordered clue at its earned milestone without requiring an additional check. If the milestone is confirmed only at reunion, deliver the clue then under the existing missed-clue procedure; do not disclose it prematurely.
+The reward follows the cleared lair; releasing the urn's Essence is not a separate condition (ruling, design review 2026-12-15). Reveal the next ordered clue at its earned milestone without requiring an additional check. If the milestone is confirmed only at reunion, deliver the clue then under the existing missed-clue procedure; do not disclose it prematurely.
 
 > *Alistair on return:* “The sorrow of the dead is a terrible thing to carry, honored guests. Consider carefully whether its power is worth embracing.”
 
@@ -247,6 +247,6 @@ Windows: 0
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Lantern | The haunted lantern | objects | Column 8, row 12. |
+| Locket | Lost locket | objects | Lost locket twist only: under the haunted lantern, column 8, row 12. Place it only when a hero finds it. |
+| Cracked lantern | Repeat-visit trap | objects | Repeat visits only: column 18, row 4. |

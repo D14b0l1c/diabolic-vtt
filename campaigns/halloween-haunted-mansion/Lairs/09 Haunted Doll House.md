@@ -110,7 +110,7 @@ Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + fl
 
 ### 4. Cut the Strings (puzzle / counterplay)
 
-Tell the players the dolls share one tether. While it holds, a defeated Doll can transfer to an empty vessel (Soulbound). The heroes can end that in three ways:
+Once the heroes have found the threads (step 3), tell them the dolls share one tether. Below level 7 the tether is dormant: describe it, but no Doll transfers. From level 7, while it holds, a defeated Doll can transfer to an empty vessel (Soulbound). The heroes can end that in three ways:
 
 1. **Sever the threads.** Three distinct medium Sleight of Hand or Arcana successes, one action each, one at each thread point (column 14, row 6; column 17, row 12; column 8, row 14). On a failure that thread remains.
 2. **Destroy the music box** at column 4, row 13 (AC 12, HP 10 + 2L).
@@ -219,7 +219,7 @@ From a legal adjacent interaction square, spend the existing action and make the
 
 > *On release:* The last thread parts. Inside rests a cracked porcelain heart containing a tiny moving marionette. For a moment its motions seem to mirror your own. This is the Essence of Madness.
 
-Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies, and Essence released before successful reward. One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
+Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies before successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
 
 ### 7. Clue and return
 

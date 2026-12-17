@@ -200,7 +200,7 @@ Describe the X-braced crate as unusually warm, with a faint heartbeat-like sound
 
 > *On release:* The lid breaks free. A glowing red ember hangs inside, pulsing like a heart. Your own heartbeat quickens as you approach. This is the Essence of Frenzy.
 
-Release before, during or after combat is permitted but is not victory. Ensure every Werewolf, including any temporarily retreating creature, is defeated and the Essence released before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the once-per-day failed-attack reroll, sharper teeth and nails, existing corruption and duplicate rules. Do not introduce a new daily recharge interpretation.
+Release before, during or after combat is permitted but is not victory, and it is not a separate condition for the reward (ruling, design review 2026-12-15). Ensure every Werewolf, including any temporarily retreating creature, is defeated before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the once-per-day failed-attack reroll, sharper teeth and nails, existing corruption and duplicate rules. Do not introduce a new daily recharge interpretation.
 
 ### 7. Clue and return
 

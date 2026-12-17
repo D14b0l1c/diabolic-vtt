@@ -187,7 +187,7 @@ Describe rainwater running down the northeastern sarcophagus and a rhythmic soun
 
 > *On release:* The heavy slab shifts aside. Inside lies a gray heart that continues beating despite its lifeless appearance. A faint greenish light pulses with each beat. This is the Essence of Suffering.
 
-The heart remains in its designated coffin even if Fresh Graves conceals a Zombie there. Releasing it before, during or after combat is permitted, but early release is not victory. Ensure every Zombie is defeated and the Essence released before a successful reward. Award one Essence per successful committed group roll, not per monster. At reunion resolve the existing DC 15 Wisdom containment save or voluntary absorption, retaining advantage on death saving throws, the faint sickly aura and all existing corruption and duplicate rules.
+The heart remains in its designated coffin even if Fresh Graves conceals a Zombie there. Releasing it before, during or after combat is permitted, but early release is not victory. Ensure every Zombie is defeated before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per monster. At reunion resolve the existing DC 15 Wisdom containment save or voluntary absorption, retaining advantage on death saving throws, the faint sickly aura and all existing corruption and duplicate rules.
 
 ### 7. Clue and return
 
