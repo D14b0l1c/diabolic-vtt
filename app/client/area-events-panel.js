@@ -139,7 +139,16 @@ const AreaEventsPanel = (() => {
       }
     });
   }
-  return { render, rowsOf, listHtml, eventHtml, statusWords };
+  // Opens one event by its key, from another part of the DM's screen (lair-combat-guide.js): its area, the event, and its place in the panel.
+  function open(id) {
+    const P = pack(), area = P && P.areas.find(a => a.events.some(e => e.id === id)); if (!area || !isDM()) return false;
+    areaId = area.id; openId = id; pick.skills = {}; areaSig = listSig = bodySig = ""; render();
+    if ($("#scene").hidden) sceneOpen(true);
+    const row = [...$("#areaEventsList").querySelectorAll("button[data-event]")].find(b => b.dataset.event === id);
+    if (row) { row.scrollIntoView({ block: "start" }); row.focus({ preventScroll: true }); }
+    return true;
+  }
+  return { render, open, rowsOf, listHtml, eventHtml, statusWords };
 })();
 // drawn with everything else a state update redraws (app.js renderAll)
 if (typeof renderAll === "function") renderAll = (base => function () { base(); AreaEventsPanel.render(); })(renderAll);

@@ -584,6 +584,7 @@ aside .tab[data-tab="party"] { flex-shrink: 0; } /* a long fold (the Guide, Star
 .mh-strip .mh-grp, .mh-pick .mh-grp { color: var(--accent); } .mh-init { margin: 4px 0; }
 .ini.wait { opacity: .75; } .ini .waiting { font-weight: normal; font-style: italic; color: var(--dim); }
 .af-step { border-top: 1px dashed var(--line); padding: 4px 0; } .af-mark { font-size: 12px; color: var(--dim); } .af-mark.ok { color: var(--ok); } .die .ok { color: var(--ok); }
+#lairCombatGuide a.wl { color: var(--accent); } .lc-line { margin: 4px 0; } .lc-foes { margin: 2px 0 6px; padding-left: 20px; } .lc-event { margin: 2px 0 6px; } #lcPlan, #lcFight { margin-bottom: 8px; }
 .roomrow { flex-wrap: wrap; } .roomrow .mini.go { background: none; color: var(--accent); border-color: var(--accent); font-weight: normal; }
 #wiz .hint { font-size: 14px; }
 .wz-tok { display: flex; align-items: center; gap: 12px; } .wz-tok .mh-pic { width: 72px; height: 72px; background-size: cover; background-position: center; font-size: 34px; }
