@@ -6,7 +6,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
-Changes on `main` that are not yet in a release. 0.6.0 is the latest release; changes merged after it are listed here.
+Changes on `main` that are not yet in a release. 0.6.0 is the latest release, and the application version on `main` is `0.7.0-dev`; changes merged after 0.6.0 are listed here and move into the [0.7.0] section when it is released.
+
+## [0.7.0] - unreleased draft
+
+The next release. Nothing is recorded for it yet.
 
 ## [0.6.0] - 2026-12-16
 
@@ -162,6 +166,7 @@ Preview. Recorded in the commit history, not tagged.
 The tag `v0.1.0` (2026-12-05) predates this versioning policy and marks the first Halloween Haunted Mansion content pack, not an application release. It stays where it is.
 
 [Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
+[0.7.0]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
 [0.6.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.6.0
 [0.5.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.5.0
 [0.4.0]: https://github.com/D14b0l1c/diabolic-vtt/commit/79a2066
