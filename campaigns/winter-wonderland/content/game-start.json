@@ -325,6 +325,344 @@
       "ac": 13
     },
     {
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "url": "/content/Artwork/Tokens/Air/Vaeloria,%20the%20Silent%20Song%20-%20Token%20-%20512.webp",
+      "name": "Vaeloria, the Silent Song",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.5,
+      "y": 0.423077,
+      "hp": 57,
+      "hpMax": 57,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "url": "/content/Artwork/Tokens/Fire/Ignarok,%20the%20Black%20Hearth%20-%20Token%20-%20512.webp",
+      "name": "Ignarok, the Black Hearth",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.5,
+      "y": 0.375,
+      "hp": 67,
+      "hpMax": 67,
+      "ac": 14
+    },
+    {
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "url": "/content/Artwork/Tokens/Earth/Gildrath,%20the%20Hoarder%20-%20Token%20-%20512.webp",
+      "name": "Gildrath, the Hoarder",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.5,
+      "y": 0.5,
+      "hp": 62,
+      "hpMax": 62,
+      "ac": 15
+    },
+    {
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Artwork/Tokens/Water/Crysalith,%20the%20Heartless%20-%20Token%20-%20512.webp",
+      "name": "Crysalith, the Heartless",
+      "kind": "monster",
+      "size": 2,
+      "hidden": false,
+      "x": 0.638889,
+      "y": 0.5,
+      "hp": 62,
+      "hpMax": 62,
+      "ac": 13
+    },
+    {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Spirit%20Form%20token.webp",
+      "name": "Corrupted Elf - Spirit Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.541667,
+      "y": 0.395833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Air%20Form%20token.webp",
+      "name": "Corrupted Elf - Air Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.569444,
+      "y": 0.4375,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Air%20Form%20token.webp",
+      "name": "Corrupted Elf - Air Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.541667,
+      "y": 0.395833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Fire%20Form%20token.webp",
+      "name": "Corrupted Elf - Fire Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.569444,
+      "y": 0.4375,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/21%20Outer%20Route%20-%20House%20of%20the%20Hearth%20to%20Grand%20Workshop%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Fire%20Form%20token.webp",
+      "name": "Corrupted Elf - Fire Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.541667,
+      "y": 0.395833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/21%20Outer%20Route%20-%20House%20of%20the%20Hearth%20to%20Grand%20Workshop%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Earth%20Form%20token.webp",
+      "name": "Corrupted Elf - Earth Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.569444,
+      "y": 0.4375,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/22%20Outer%20Route%20-%20Grand%20Workshop%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Earth%20Form%20token.webp",
+      "name": "Corrupted Elf - Earth Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.541667,
+      "y": 0.395833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/22%20Outer%20Route%20-%20Grand%20Workshop%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Water%20Form%20token.webp",
+      "name": "Corrupted Elf - Water Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.569444,
+      "y": 0.4375,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Water%20Form%20token.webp",
+      "name": "Corrupted Elf - Water Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.541667,
+      "y": 0.395833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Spirit%20Form%20token.webp",
+      "name": "Corrupted Elf - Spirit Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.569444,
+      "y": 0.4375,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Fire%20Form%20token.webp",
+      "name": "Corrupted Elf - Fire Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.736111,
+      "y": 0.479167,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Fire%20Form%20token.webp",
+      "name": "Corrupted Elf - Fire Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.791667,
+      "y": 0.520833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Spirit%20Form%20token.webp",
+      "name": "Corrupted Elf - Spirit Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.208333,
+      "y": 0.479167,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Spirit%20Form%20token.webp",
+      "name": "Corrupted Elf - Spirit Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.263889,
+      "y": 0.520833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Earth%20Form%20token.webp",
+      "name": "Corrupted Elf - Earth Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.736111,
+      "y": 0.479167,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Earth%20Form%20token.webp",
+      "name": "Corrupted Elf - Earth Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.791667,
+      "y": 0.520833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Air%20Form%20token.webp",
+      "name": "Corrupted Elf - Air Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.208333,
+      "y": 0.479167,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Air%20Form%20token.webp",
+      "name": "Corrupted Elf - Air Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.263889,
+      "y": 0.520833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Water%20Form%20token.webp",
+      "name": "Corrupted Elf - Water Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.736111,
+      "y": 0.479167,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Water%20Form%20token.webp",
+      "name": "Corrupted Elf - Water Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.791667,
+      "y": 0.520833,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Convergence%20Form%20token.webp",
+      "name": "Corrupted Elf - Convergence Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.375,
+      "y": 0.732143,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
+      "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
+      "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Convergence%20Form%20token.webp",
+      "name": "Corrupted Elf - Convergence Form",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.625,
+      "y": 0.732143,
+      "hp": 11,
+      "hpMax": 11,
+      "ac": 12
+    },
+    {
       "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
       "url": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp",
       "name": "Fallen Star Sentinel",
@@ -460,6 +798,14 @@
       "note": "Eldrivar, the First Keeper of Christmas, asks for your help. Santa has vanished and the magic of Winter Wonderland is fading. Christmas was founded on five sacred virtues, and their power was entrusted to five relics. To find him, recover what remains of that power.\n\nStar of Hope (Spirit, Hope): Archives of Eternal Winter\nBell of Joy (Air, Joy): Hall of Silent Bells\nLantern of Warmth (Fire, Warmth): House of the Hearth\nGift of Generosity (Earth, Generosity): Grand Workshop\nHeart of Love (Water, Love): Starlit Reindeer Barn\n\nRelics recovered: 0 of 5. You choose where to begin. Bring a recovered relic back to Eldrivar when you need guidance: finding a relic and learning to wield it are separate things."
     },
     {
+      "map": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
+      "x": 0.446429,
+      "y": 0.375,
+      "shown": false,
+      "title": "The hub, on later visits",
+      "note": "Kept for the DM. Five scenes of the Sanctum's area events are played here on later visits, each only when its own trigger is met; none starts by itself because the party walks in.\n\nThe Keeper's Counsel: any chapter, when the party asks for directions or help. Essential guidance, free: no check, trust requirement or spell.\nA Place of Refuge: when the party rests in a secured Sanctum. The standard short or long rest, nothing more.\nA Lesson from the First Keeper: from Chapter II, when a hero asks for translation, tutoring or supervised practice. Progress on that hero's own knowledge record.\nThe Relic Remembered: from Chapter III, when a recovered relic is brought to Eldrivar. Its purpose and its manuscript, no check; no charges refilled.\nThe Keeper's Gratitude: Chapters II to VI, when the party reports a meaningful act not yet scored. The trust ledger, once per act.\n\nThe hub adds no check, recovery benefit or encounter."
+    },
+    {
       "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
       "x": 0.5,
       "y": 0.57,
@@ -521,7 +867,7 @@
       "y": 0.27,
       "shown": false,
       "title": "The road to the Archives",
-      "note": "Kept for the DM. Optional events on the way (Winter Wonderland Village area events); checks under Room-specific checks.\n\nThe Five Crossroads: at a junction or a change of destination; no navigation check, no destination roll.\nThe Flickering Road Runes: a hero examines a road marker; 1 minute, DC 10 Intelligence (Arcana or Investigation).\nThe Silent Decorations: abandoned decorations or work areas; 5 minutes, DC 10 Intelligence (Investigation or Arcana); once.\nEchoes Along the Inner Star: an early trip on a star road; harmless pulse, optional DC 12 Intelligence (Arcana or Investigation); once.\nA Light in the Snow: a damaged lantern by the road; DC 10 Investigation, Survival or a tool; failure costs nothing; once.\nThe Stranded Courier: place it on a road if you wish; DC 10 Athletics or Investigation; once.\nA Shadow at the Crossroads: a lone violet figure near the Archives approach while Astravex is unresolved; one Hollow Spirit if the party investigates and fights; never blocks the Archives; once.\nCorrupted Elf road roll: once per new road segment (Corrupted Elf Encounters); Spirit form near the Archives, Convergence in the centre.\n\nThe road maps are not set up yet: run a fight on a temporary map or by narration and record its state."
+      "note": "Kept for the DM. Optional events on the way (Winter Wonderland Village area events); checks under Room-specific checks.\n\nThe Five Crossroads: at a junction or a change of destination; no navigation check, no destination roll.\nThe Flickering Road Runes: a hero examines a road marker; 1 minute, DC 10 Intelligence (Arcana or Investigation).\nThe Silent Decorations: abandoned decorations or work areas; 5 minutes, DC 10 Intelligence (Investigation or Arcana); once.\nEchoes Along the Inner Star: an early trip on a star road; harmless pulse, optional DC 12 Intelligence (Arcana or Investigation); once.\nA Light in the Snow: a damaged lantern by the road; DC 10 Investigation, Survival or a tool; failure costs nothing; once.\nThe Stranded Courier: place it on a road if you wish; DC 10 Athletics or Investigation; once.\nA Shadow at the Crossroads: a lone violet figure near the Archives approach while Astravex is unresolved; one Hollow Spirit if the party investigates and fights; never blocks the Archives; once.\nCorrupted Elf road roll: once per new road segment (Corrupted Elf Encounters); Spirit form near the Archives, Convergence in the centre.\n\nA road fight is fought on its road battle map when the road roll gives one, never on this overview and never skipped: move the heroes there with the map list and record its state. The default opening walk is two segments with one road roll each: the Central Convergence (Convergence Form), then the star road Archives to House of the Hearth, travelled west to the Archives (Spirit or Fire Form by starting square)."
     },
     {
       "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
@@ -1097,7 +1443,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Spirit form) and (21,11) (Air form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Spirit form) when the party comes from the Archives, (23,10) and (25,11) (Air form) when it comes from the Hall of Silent Bells.\nIn ambush: (18,4) beside the snowy tree clump north of the road (Spirit form) and (27,18) behind the fallen great bell (Air form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Hall of Silent Bells), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Spirit form) and (21,11) (Air form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Spirit form) when the party comes from the Archives, (23,10) and (25,11) (Air form) when it comes from the Hall of Silent Bells.\nIn ambush: (18,4) beside the snowy tree clump north of the road (Spirit form) and (27,18) behind the fallen great bell (Air form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Hall of Silent Bells), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
@@ -1129,7 +1475,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Air form) and (21,11) (Fire form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Air form) when the party comes from the Hall of Silent Bells, (23,10) and (25,11) (Fire form) when it comes from the House of the Hearth.\nIn ambush: (16,3) behind the boulder pile north of the road (Air form) and (25,22) behind the firewood rack (Fire form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Air form) and (21,11) (Fire form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Air form) when the party comes from the Hall of Silent Bells, (23,10) and (25,11) (Fire form) when it comes from the House of the Hearth.\nIn ambush: (16,3) behind the boulder pile north of the road (Air form) and (25,22) behind the firewood rack (Fire form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
@@ -1161,7 +1507,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Fire form) and (21,11) (Earth form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Fire form) when the party comes from the House of the Hearth, (23,10) and (25,11) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (16,17) behind the handcart (Fire form) and (24,3) behind the log pile north of the road (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Fire form) and (21,11) (Earth form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Fire form) when the party comes from the House of the Hearth, (23,10) and (25,11) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (16,17) behind the handcart (Fire form) and (24,3) behind the log pile north of the road (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/21%20Outer%20Route%20-%20House%20of%20the%20Hearth%20to%20Grand%20Workshop%20map.webp",
@@ -1193,7 +1539,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Earth form) and (21,11) (Water form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Earth form) when the party comes from the Grand Workshop, (23,10) and (25,11) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (14,4) behind the log pile north of the road (Earth form) and (27,21) behind the hay bales (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Grand Workshop) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Earth form) and (21,11) (Water form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Earth form) when the party comes from the Grand Workshop, (23,10) and (25,11) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (14,4) behind the log pile north of the road (Earth form) and (27,21) behind the hay bales (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Grand Workshop) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
@@ -1217,7 +1563,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Water form) and (21,11) (Spirit form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Water form) when the party comes from the Starlit Reindeer Barn, (23,10) and (25,11) (Spirit form) when it comes from the Archives.\nIn ambush: (17,5) behind the sled north of the road (Water form) and (30,4) beside the snowy tree clump (Spirit form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Starlit Reindeer Barn) and column 36 (to the Archives), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (20,10) (Water form) and (21,11) (Spirit form), either side of the boundary.\nOn the move, heading for the boundary: (14,10) and (12,11) (Water form) when the party comes from the Starlit Reindeer Barn, (23,10) and (25,11) (Spirit form) when it comes from the Archives.\nIn ambush: (17,5) behind the sled north of the road (Water form) and (30,4) beside the snowy tree clump (Spirit form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Starlit Reindeer Barn) and column 36 (to the Archives), rows 11-14, at any time by legal movement, in a fight too. The north and south edges lead nowhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/23%20Outer%20Route%20-%20Starlit%20Reindeer%20Barn%20to%20Archives%20map.webp",
@@ -1249,7 +1595,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Fire form) and (29,13) (Fire form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Spirit form) when the party comes from the Archives, (23,12) and (25,13) (Fire form) when it comes from the House of the Hearth.\nIn ambush: (17,4) beside the snowy tree clump (Spirit form) and (22,20) behind the log pile by the star footpath (Fire form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its east mouth (east edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Fire form) and (29,13) (Fire form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Spirit form) when the party comes from the Archives, (23,12) and (25,13) (Fire form) when it comes from the House of the Hearth.\nIn ambush: (17,4) beside the snowy tree clump (Spirit form) and (22,20) behind the log pile by the star footpath (Fire form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the House of the Hearth), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its east mouth (east edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/24%20Inner%20Star%20Route%20-%20Archives%20to%20House%20of%20the%20Hearth%20map.webp",
@@ -1289,7 +1635,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (8,12) (Spirit form) and (10,13) (Spirit form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Spirit form) when the party comes from the Archives, (23,12) and (25,13) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (16,19) behind the snowy hedge south of the road (Spirit form) and (25,21) behind the broken handcart (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 7-10; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (8,12) (Spirit form) and (10,13) (Spirit form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Spirit form) when the party comes from the Archives, (23,12) and (25,13) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (16,19) behind the snowy hedge south of the road (Spirit form) and (25,21) behind the broken handcart (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Archives) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 7-10; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Hall of Silent Bells to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/25%20Inner%20Star%20Route%20-%20Archives%20to%20Grand%20Workshop%20map.webp",
@@ -1329,7 +1675,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Earth form) and (29,13) (Earth form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Air form) when the party comes from the Hall of Silent Bells, (23,12) and (25,13) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (15,3) behind the boulder pile (Air form) and (31,6) behind the tool bench (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its south mouth (south edge, columns 13-16); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the House of the Hearth to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Earth form) and (29,13) (Earth form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Air form) when the party comes from the Hall of Silent Bells, (23,12) and (25,13) (Earth form) when it comes from the Grand Workshop.\nIn ambush: (15,3) behind the boulder pile (Air form) and (31,6) behind the tool bench (Earth form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Grand Workshop), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its south mouth (south edge, columns 13-16); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the House of the Hearth to Starlit Reindeer Barn road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/26%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Grand%20Workshop%20map.webp",
@@ -1369,7 +1715,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (8,12) (Air form) and (10,13) (Air form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Air form) when the party comes from the Hall of Silent Bells, (23,12) and (25,13) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (3,4) beside the boulder pile, west of the crossing road (Air form) and (32,6) behind the hay bales (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 19-22; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to House of the Hearth road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (8,12) (Air form) and (10,13) (Air form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Air form) when the party comes from the Hall of Silent Bells, (23,12) and (25,13) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (3,4) beside the boulder pile, west of the crossing road (Air form) and (32,6) behind the hay bales (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the Hall of Silent Bells) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The top edge where the star footpath leaves it (columns 17-18) leads to the Central Convergence, arriving at its north mouth on columns 19-22; coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to House of the Hearth road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/27%20Inner%20Star%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20Starlit%20Reindeer%20Barn%20map.webp",
@@ -1409,7 +1755,7 @@
       "y": 0.9375,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu, in the form named, hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Water form) and (29,13) (Water form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Fire form) when the party comes from the House of the Hearth, (23,12) and (25,13) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (14,21) behind the log pile (Fire form) and (21,21) behind the hay bale by the star footpath (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its west mouth (west edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the road dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu, in the form named and hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding the route: (27,12) (Water form) and (29,13) (Water form), on the crossing of the two roads.\nOn the move, heading for the boundary: (14,12) and (12,13) (Fire form) when the party comes from the House of the Hearth, (23,12) and (25,13) (Water form) when it comes from the Starlit Reindeer Barn.\nIn ambush: (14,21) behind the log pile (Fire form) and (21,21) behind the hay bale by the star footpath (Water form). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nWays off the map: the two road ends, column 1 (to the House of the Hearth) and column 36 (to the Starlit Reindeer Barn), rows 11-14, at any time by legal movement, in a fight too. The bottom edge where the star footpath leaves it (columns 19-20) leads to the Central Convergence, arriving at its west mouth (west edge, rows 16-19); coming back from that mouth the party arrives on the footpath. The two ends of the crossing road (the Archives to Grand Workshop road) are not exits: a party changes road through the village overview or the Central Convergence. No other edge leads anywhere. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow the heroes to another map."
     },
     {
       "map": "/content/Lairs/images/28%20Inner%20Star%20Route%20-%20House%20of%20the%20Hearth%20to%20Starlit%20Reindeer%20Barn%20map.webp",
@@ -1497,7 +1843,7 @@
       "y": 0.91643,
       "shown": false,
       "title": "Where the elves stand, and the ways off",
-      "note": "Kept for the DM. Where the elves stand (column, row). No elf token is on this map at the start of a game: when the dice call for elves, take Corrupted Elf tokens from the token menu (any form: they turn to the Convergence form here), hidden, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative. Never place more than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding, watching the Sanctum's door: (11,21) and (18,21).\nOn the move, around the edge of the plaza: (7,17) and (22,17).\nIn ambush, by the tree clumps in the south corners: (4,25) and (24,25). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nElves move and fight anywhere on this map, the plaza and the stair too, but never go into the Sanctum: when the heroes go in, the survivors stay out here with their squares, hit points and spent powers. Going in heals nothing by itself.\n\nWays off, all two-way and open at any time by legal movement, in a fight too: the Sanctum's door at the head of the stair (columns 14-15, row 20) to the Sanctum of the First Star, arriving inside its village doors; and the five road mouths, each to the star footpath of the road named on its pinned note. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow."
+      "note": "Kept for the DM. Where the elves stand (column, row). Two hidden preparation elves in Convergence form start on this map on the guarding squares, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative; they do nothing until the dice put them in play. When the dice call for elves, use them, moved to the squares below for what the group is doing, and take another from the token menu (any form: it turns to the Convergence form here), hidden, only if the dice call for more. Never put more in play than the dice and the cap allow (two while the highest-level hero is level 1 or 2).\nGuarding, watching the Sanctum's door: (11,21) and (18,21).\nOn the move, around the edge of the plaza: (7,17) and (22,17).\nIn ambush, by the tree clumps in the south corners: (4,25) and (24,25). Hiding is the ordinary contest of the elf's Dexterity (Stealth) against each hero's passive Perception, or a searching hero's Wisdom (Perception) check; an ambush is not automatic surprise.\n\nElves move and fight anywhere on this map, the plaza and the stair too, but never go into the Sanctum: when the heroes go in, the survivors stay out here with their squares, hit points and spent powers. Going in heals nothing by itself.\n\nWays off, all two-way and open at any time by legal movement, in a fight too: the Sanctum's door at the head of the stair (columns 14-15, row 20) to the Sanctum of the First Star, arriving inside its village doors; and the five road mouths, each to the star footpath of the road named on its pinned note. The tabletop's doors do not lead to other maps: move the party with the map list. Elves never follow."
     },
     {
       "map": "/content/Lairs/images/29%20Central%20Convergence%20map.webp",
@@ -1545,7 +1891,7 @@
       "y": 0.365385,
       "shown": false,
       "title": "Vaeloria, the Silent Song",
-      "note": "Kept for the DM. The guardian encounter (Vaeloria, the Silent Song). She is Large and stands north of the lectern, columns 13-14, rows 11-12, in plain view on entering. No token is placed at the start of a game: place hers from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures at any party size.\n\nLevel 1: AC 12; HP 45 for two or three heroes, 57 for four, 69 for five. Above level 1: 35 + 10 per level for three heroes, 45 + 12 for four, 55 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the mechanism states. At initiative show the players The Silence Takes Hold.\n\nThree equal ways to win: she reaches 0 HP; all five movements are restored, and she stops at once whatever her HP; or a mix of both.\nCombat ending: \"Perhaps... silence was never the answer.\"\nRestoration ending: \"A song may end, but that does not make its Joy meaningless.\"\n\nRetreat: the south doors stay open, her powers never seal them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared mechanisms, a recorded Unity part and spent powers all persist; no healing or reset on a rest. Her best damage needs 10-foot reach, so she comes down to fight. Stat block, phases and powers: her creature notes."
+      "note": "Kept for the DM. The guardian encounter (Vaeloria, the Silent Song). She is Large and stands north of the lectern, columns 13-14, rows 11-12, in plain view on entering. Her token is there at the start of a game, shown, with HP 57 and AC 12: set her hit points for the party when you prepare the room. No supporting creatures at any party size.\n\nLevel 1: AC 12; HP 45 for two or three heroes, 57 for four, 69 for five. Above level 1: 35 + 10 per level for three heroes, 45 + 12 for four, 55 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the mechanism states. At initiative show the players The Silence Takes Hold.\n\nThree equal ways to win: she reaches 0 HP; all five movements are restored, and she stops at once whatever her HP; or a mix of both.\nCombat ending: \"Perhaps... silence was never the answer.\"\nRestoration ending: \"A song may end, but that does not make its Joy meaningless.\"\n\nRetreat: the south doors stay open, her powers never seal them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared mechanisms, a recorded Unity part and spent powers all persist; no healing or reset on a rest. Her best damage needs 10-foot reach, so she comes down to fight. Stat block, phases and powers: her creature notes."
     },
     {
       "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
@@ -1633,7 +1979,7 @@
       "y": 0.3125,
       "shown": false,
       "title": "Ignarok, the Black Hearth",
-      "note": "Kept for the DM. The guardian encounter (Ignarok, the Black Hearth). He is Large and stands on the open floor between the Sanctuary Hearth console and the grates, columns 12-13, rows 9-10, in plain view on entering. No token is placed at the start of a game: place his from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 14; HP 55 for two or three heroes, 67 for four, 79 for five. Above level 1: 45 + 10 per level for three heroes, 55 + 12 for four, 65 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players Let Everything Burn.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. The Eternal Hearth is never put out to win.\nCombat ending: \"I was meant to protect them. When did I forget what that meant?\"\nRestoration ending: \"A shelter. A place where no one needs to fear the cold.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending Decree squares and conduit lanes end when the fight ends; no healing or reset on a rest. He is grounded and fights head-on with 10-foot reach. Stat block, phases and powers: his creature notes."
+      "note": "Kept for the DM. The guardian encounter (Ignarok, the Black Hearth). He is Large and stands on the open floor between the Sanctuary Hearth console and the grates, columns 12-13, rows 9-10, in plain view on entering. His token is there at the start of a game, shown, with HP 67 and AC 14: set his hit points for the party when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 14; HP 55 for two or three heroes, 67 for four, 79 for five. Above level 1: 45 + 10 per level for three heroes, 55 + 12 for four, 65 + 14 for five, locked at initiative from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players Let Everything Burn.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. The Eternal Hearth is never put out to win.\nCombat ending: \"I was meant to protect them. When did I forget what that meant?\"\nRestoration ending: \"A shelter. A place where no one needs to fear the cold.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending Decree squares and conduit lanes end when the fight ends; no healing or reset on a rest. He is grounded and fights head-on with 10-foot reach. Stat block, phases and powers: his creature notes."
     },
     {
       "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
@@ -1721,7 +2067,7 @@
       "y": 0.395833,
       "shown": false,
       "title": "Gildrath, the Hoarder",
-      "note": "Kept for the DM. The guardian encounter (Gildrath, the Hoarder). He is Large and stands in the middle of the treasury platform, columns 12-13, rows 12-13, in plain view on entering. No token is placed at the start of a game: place his from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 15; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock his stat line from his level table at initiative, from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players The Price of Taking It.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. Nobody gives up gear, coin, charges or anything else of their own to win.\nCombat ending: \"I protected everything. And yet... I gave nothing.\"\nRestoration ending: \"It was never mine. I was entrusted with abundance so that others might have enough.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending seals and their temporary hit points, suppression, chains and lanes end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: his creature notes."
+      "note": "Kept for the DM. The guardian encounter (Gildrath, the Hoarder). He is Large and stands in the middle of the treasury platform, columns 12-13, rows 12-13, in plain view on entering. His token is there at the start of a game, shown, with HP 62 and AC 15: set his hit points for the party when you prepare the room. No supporting creatures by default.\n\nLevel 1: AC 15; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock his stat line from his level table at initiative, from the highest participating hero's level.\n\nSeeing him starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, his HP and the subsystem states. At initiative show the players The Price of Taking It.\n\nThree equal ways to win: he reaches 0 HP; all five objectives are restored, and he stops at once whatever his HP; or a mix of both. Nobody gives up gear, coin, charges or anything else of their own to win.\nCombat ending: \"I protected everything. And yet... I gave nothing.\"\nRestoration ending: \"It was never mine. I was entrusted with abundance so that others might have enough.\"\n\nRetreat: the south doors stay open, no power seals them and he never leaves the sanctum. His HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; pending seals and their temporary hit points, suppression, chains and lanes end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: his creature notes."
     },
     {
       "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
@@ -1825,7 +2171,7 @@
       "y": 0.354167,
       "shown": false,
       "title": "Crysalith, the Heartless",
-      "note": "Kept for the DM. The guardian encounter (Crysalith, the Heartless). She is Large and stands in the middle of the confluence platform, columns 23-24, rows 12-13, in plain view on entering. No token is placed at the start of a game: place hers from the token menu on those squares, size 2, shown, when you prepare the room. No supporting creatures and no reindeer in the fight by default.\n\nLevel 1: AC 13; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock her stat line from her level table at initiative, from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the subsystem states. At initiative show the players Every Promise Ends. If the rescue was completed, the party has its one Starlit Companionship (the DM's pinned note by the doors).\n\nThree equal ways to win: she reaches 0 HP; all five objectives are restored, and she stops at once whatever her HP; or a mix of both. No hero has to declare a relationship, share anything personal or take damage to win.\nCombat ending: \"I thought that if nothing remained... nothing could be lost.\"\nRestoration ending: \"I believed that caring was the beginning of suffering. I had forgotten that it was also how we endured.\"\n\nRetreat: the south doors stay open, no power seals them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; restrictions, a pending Confluence, Frozen Paths, marks and a pending eruption end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: her creature notes."
+      "note": "Kept for the DM. The guardian encounter (Crysalith, the Heartless). She is Large and stands in the middle of the confluence platform, columns 23-24, rows 12-13, in plain view on entering. Her token is there at the start of a game, shown, with HP 62 and AC 13: set her hit points for the party when you prepare the room. No supporting creatures and no reindeer in the fight by default.\n\nLevel 1: AC 13; HP 50 for two or three heroes, 62 for four, 74 for five. Above level 1 lock her stat line from her level table at initiative, from the highest participating hero's level.\n\nSeeing her starts nothing: the heroes may talk, look around, prepare or leave first. Before initiative record the heroes taking part, the scaling level, her HP and the subsystem states. At initiative show the players Every Promise Ends. If the rescue was completed, the party has its one Starlit Companionship (the DM's pinned note by the doors).\n\nThree equal ways to win: she reaches 0 HP; all five objectives are restored, and she stops at once whatever her HP; or a mix of both. No hero has to declare a relationship, share anything personal or take damage to win.\nCombat ending: \"I thought that if nothing remained... nothing could be lost.\"\nRestoration ending: \"I believed that caring was the beginning of suffering. I had forgotten that it was also how we endured.\"\n\nRetreat: the south doors stay open, no power seals them and she never leaves the sanctuary. Her HP, locked level, restored and Prepared subsystems, a recorded final operation and spent powers all persist; restrictions, a pending Confluence, Frozen Paths, marks and a pending eruption end when the fight ends; no healing or reset on a rest. The platform is ordinary floor: no height, cover or movement cost. Stat block, phases and powers: her creature notes."
     },
     {
       "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",

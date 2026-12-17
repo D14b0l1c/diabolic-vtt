@@ -5472,6 +5472,9 @@ function seedNewGame() {
     state.tokens.push({ id: crypto.randomUUID(), url: t.url, name: clean(t.name), kind, size: num(t.size, 1, 4, 1), hidden: t.hidden !== false,
       map: t.map, x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5), ...(sheetId ? { sheetId } : {}),
       ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}) });
+    // a creature with forms (campaign.json "creatureForms") starts in the form its picture names, as one put down from the menu does
+    const put = state.tokens[state.tokens.length - 1], who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(put, CREATURE_FORMS) : null;
+    if (who && who.form) put.form = { creature: who.creature.creature, tag: who.form.tag, auto: true };
   }
   if (start.customContent) state.customContent = RulesCatalog.cleanStored(start.customContent);
   // The notes the campaign pins on its maps (engine/map-pins.js): { map, x, y, title, note, shown }. One with shown false stays
