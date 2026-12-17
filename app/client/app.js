@@ -34,7 +34,6 @@ function rememberedHero() { const by = localStorage.getItem("dvtt-play-by"); ret
 
 // ---------- join ----------
 $("#name").value = me.name;
-fetch("/api/catalog").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(c => { $("#title").textContent = c.title; document.title = c.title; }).catch(() => {}); // protected: signed in first
 // Protected mode (AUTH_MODE=protected on the server, docs/security-model.md): a player signs in with their name and the join
 // code the DM made for them, the DM with the DM passphrase, and a page that is still signed in goes straight back in. Trusted
 // mode (the default): the join screen is exactly as it always was.
@@ -160,7 +159,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;
