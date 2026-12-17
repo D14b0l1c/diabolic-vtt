@@ -1,6 +1,6 @@
 # Diabolic VTT — detailed reference
 
-[Back to the quick start](../../README.md)
+[Back to the quick start](../README.md)
 
 ![Diabolic VTT: Your World. Your Rules. Your Table.](../assets/diabolic-vtt-cover.webp)
 
