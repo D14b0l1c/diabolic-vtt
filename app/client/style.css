@@ -792,6 +792,22 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .fx-secret { color: var(--accent); }
 .fx-inspect { display: grid; grid-template-columns: auto 1fr; gap: 1px 6px; margin: 4px 0; font-size: 12px; } .fx-inspect dd { margin: 0; }
 .fx-apply textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 11px; }
+/* the turn helper (turn-helper.js): a box at the top of My hero, four words on the turn banner, and the DM's rows in Combat */
+#turnHelp { border: 1px solid var(--line); border-radius: 10px; padding: 10px; } #turnHelp.now { border: 2px solid var(--ok); } #turnHelp h3 { margin-top: 0; }
+.th-steps { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; } .th-step .hint { margin: 2px 0 0; }
+.th-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; } .th-line .mini { margin-left: auto; min-height: 36px; padding: 4px 10px; }
+.th-state { color: var(--ok); font-weight: 700; } .th-step.used .th-state, .th-step.used b { color: var(--dim); } .th-step.used .th-state { font-weight: 400; }
+.th-next { font-weight: 700; } .th-foot { display: flex; flex-direction: column; gap: 6px; } .th-foot .mini { min-height: 40px; }
+.th-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 4px; flex: 1 1 100%; }
+.th-chip { font-size: 13px; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; min-height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.cue span.th-chip { flex: none; } .cue .th-chip { background: #ffffffa6; border-color: #0006; } .cue .th-chip.used, .th-chip.used { text-decoration: line-through; } .cue .th-chip.used { background: none; border-style: dashed; } #combatTurns .th-chip.used { color: var(--dim); }
+.cue .th-chips { margin-right: -38px; }
+.th-dm { border-top: 1px solid var(--line); padding: 6px 0; } .th-dm.now b { color: var(--accent); }
+/* the Spells block under My hero (spell-buttons.js) and the spells of a quick-made hero on its sheet (builder.js) */
+.mh-spell { border-top: 1px solid var(--line); padding: 8px 0; display: flex; flex-direction: column; gap: 6px; } .mh-spell b small { font-weight: 400; color: var(--dim); } .mh-spell select { min-height: 40px; max-width: 100%; }
+.mh-cast { display: flex; flex-wrap: wrap; gap: 6px; } .mh-cast button { flex: 1 1 100px; min-height: 44px; } .mh-spell-text { font-size: 14px; overflow-wrap: anywhere; } .mh-spell-text p { margin: 4px 0; }
+.mh-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .mh-slots .trk-pips { display: inline-flex; gap: 3px; } .mh-slots .pip { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; } .mh-slots .pip.ok { background: var(--ok); border-color: var(--ok); }
+#quickSpells .mini { min-height: 36px; padding: 4px 10px; } .qs-list { margin: 4px 0; overflow-wrap: anywhere; }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }

@@ -12,6 +12,7 @@
 // does not know are passed over without a word, so a pack may carry more than the tabletop shows. Nothing here throws on
 // what a file holds, and nothing here names a campaign.
 const fs = require("node:fs"), path = require("node:path");
+const HeroCues = require("../client/hero-cues.js");
 const FILE = "content/area-events.json";
 const MAX_BYTES = 2 * 1024 * 1024, MAX_AREAS = 60, MAX_AREA_EVENTS = 200, MAX_EVENTS = 1000, MAX_CHECKS = 30, MAX_LIST = 30, MAX_TABLES = 10, MAX_ROWS = 60, MAX_COLUMNS = 12;
 const STATUSES = Object.freeze(["available", "resolved", "deferred"]);
@@ -165,9 +166,6 @@ function checkRequest(pack, ask, sheet, L) {
     if (!row.skills.includes(skill)) throw Error("That skill is not one this check allows.");
   }
   const ability = row.fixedAbility || !skill ? row.ability : SKILLS[skill];
-  const level = Number.isInteger(sheet.level) && sheet.level >= 1 ? Math.min(sheet.level, 20) : 1, pb = 2 + Math.floor((level - 1) / 4);
-  const score = Number((sheet.abil || {})[ability]), mod = Math.floor(((Number.isFinite(score) ? score : 10) - 10) / 2);
-  const trained = row.kind === "save" ? Number(!!(sheet.saves || {})[ability]) : skill ? Math.max(0, Math.min(2, Number((sheet.skills || {})[skill]) || 0)) : 0;
-  return { label: hit.event.title, kind: row.kind, ability, dc: dcOf(row, L), bonus: Math.max(-99, Math.min(99, mod + Math.floor(pb * trained))), adv: ask.adv === "adv" || ask.adv === "dis" ? ask.adv : "" };
+  return { label: hit.event.title, kind: row.kind, ability, dc: dcOf(row, L), bonus: Math.max(-99, Math.min(99, HeroCues.checkBonus(sheet, row.kind, ability, skill))), adv: ask.adv === "adv" || ask.adv === "dis" ? ask.adv : "" };
 }
 module.exports = { FILE, MAX_BYTES, STATUSES, SKILLS, checkRow, dcOf, isOnce, normalize, load, find, statusOf, setStatus, checkRequest };

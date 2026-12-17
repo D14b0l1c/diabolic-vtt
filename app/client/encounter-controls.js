@@ -26,13 +26,15 @@ function encounterOptions(el,rows){
  el.replaceChildren(...rows.map(([value,label])=>new Option(label,value)));
  if(rows.some(([v])=>v===old))el.value=old;
 }
-function encounterBonus(){
+// The modifier of the request: the hero's own number, with what its items, auras and half proficiency add (HeroCues.checkBonus).
+// onlyIfMoved: after an update, when the hero's number has changed and the DM has not typed another one over it.
+let encounterBonusShown="";
+function encounterBonus(onlyIfMoved){
  const sh=(state.sheets||[]).find(s=>s.id===$("#encounterHero").value);
  if(!sh)return;
- const ability=$("#encounterAbility").value, kind=$("#encounterKind").value;
- const skill=$("#encounterSkill").value;
- const pb=2+Math.floor((sh.level-1)/4);
- $("#encounterBonus").value=Math.floor(((sh.abil?.[ability]??10)-10)/2)+pb*(kind==="save"?Number(!!sh.saves?.[ability]):(skill?Number(sh.skills?.[skill]||0):0));
+ const bonus=String(HeroCues.checkBonus(sh,$("#encounterKind").value,$("#encounterAbility").value,$("#encounterSkill").value));
+ if(onlyIfMoved===true&&(bonus===encounterBonusShown||String($("#encounterBonus").value)!==encounterBonusShown))return;
+ $("#encounterBonus").value=encounterBonusShown=bonus;
 }
 async function encounterSend(action,button){
  if(button)button.disabled=true;
@@ -42,10 +44,10 @@ async function encounterSend(action,button){
   if(isDM())$("#encounterStatus").textContent="Action accepted.";
  }catch(e){
   if(isDM())$("#encounterStatus").textContent=e.message;
-  else alert(e.message);
+  else toast(e.message,"bad"); // never a dialog: it would stop the page in the middle of a fight
  }finally{if(button)button.disabled=false;}
 }
-let encounterSeen=0;
+const encounterSeen=new Set(); // the requests this screen has told its player about
 function renderEncounterControls(){
  const records=state.encounterRolls||[];
  const playerBox=$("#encounterRequests");
@@ -53,8 +55,9 @@ function renderEncounterControls(){
   const roomRecords=records, scene=roomScene();
   playerBox.hidden=!(scene&&scene.player)&&!roomRecords.length;
   playerBox.replaceChildren();
-  if(roomRecords.length>encounterSeen&&typeof toast==="function")toast("The DM asks you to roll!","good");
-  encounterSeen=roomRecords.length;
+  const fresh=roomRecords.filter(r=>!encounterSeen.has(r.id));
+  for(const r of fresh)encounterSeen.add(r.id);
+  if(fresh.length&&typeof toast==="function")toast("The DM asks you to roll: "+fresh.at(-1).label,"good");
   if(scene&&scene.player){
    const heading=document.createElement("h3");heading.textContent=scene.title;playerBox.append(heading);
    const intro=document.createElement("p");intro.textContent=scene.player;playerBox.append(intro);
@@ -82,7 +85,7 @@ function renderEncounterControls(){
  const oldHero=$("#encounterHero").value;
  encounterOptions($("#encounterHero"),heroes.map(s=>[s.id,s.name]));
  encounterOptions($("#encounterHPTarget"),[...heroes.map(s=>["sheet:"+s.id,s.name+" ("+s.hp+"/"+s.hpMax+" HP)"]),...tokens.map(t=>["token:"+t.id,t.name+" ("+t.hp+"/"+t.hpMax+" HP)"])]);
- if(oldHero!==$("#encounterHero").value)encounterBonus();
+ encounterBonus(oldHero===$("#encounterHero").value);
  const history=$("#encounterHistory");history.replaceChildren();
  for(const r of records.filter(x=>x.map===room).slice(-100).reverse()){
   const row=document.createElement("p");
@@ -109,8 +112,13 @@ $("#encounterQuick").addEventListener("click",e=>{
  if(t.dataset.expr)send({type:"roll",expr:t.dataset.expr,label:t.dataset.label,secret:true});
 });
 encounterOptions($("#encounterSkill"),[["","No skill"],...SKILLS.map(([name])=>[name,name])]);
-for(const k of ["encounterHero","encounterAbility","encounterSkill","encounterKind"])$("#"+k).onchange=encounterBonus;
-$("#encounterRequest").onclick=()=>encounterSend({type:"encounterRequest",map:viewMap(),sheetId:$("#encounterHero").value,dc:Number($("#encounterTargetDC").value),bonus:Number($("#encounterBonus").value),adv:$("#encounterAdv").value,kind:$("#encounterKind").value,ability:$("#encounterAbility").value,label:$("#encounterLabel").value||($("#encounterAbility").value.toUpperCase()+" "+$("#encounterKind").value)},$("#encounterRequest"));
+for(const k of ["encounterHero","encounterAbility","encounterSkill","encounterKind"])$("#"+k).onchange=()=>encounterBonus();
+// what the player reads on the request when the DM types no purpose: "Dexterity (Stealth) check", "Wisdom saving throw"
+function encounterAskLabel(){
+ const ability=$("#encounterAbility").value,name=(ABILS.find(([k])=>k===ability)||["",ability.toUpperCase()])[1],skill=$("#encounterSkill").value;
+ return $("#encounterKind").value==="save"?name+" saving throw":name+(skill?" ("+skill+")":"")+" check";
+}
+$("#encounterRequest").onclick=()=>encounterSend({type:"encounterRequest",map:viewMap(),sheetId:$("#encounterHero").value,dc:Number($("#encounterTargetDC").value),bonus:Number($("#encounterBonus").value),adv:$("#encounterAdv").value,kind:$("#encounterKind").value,ability:$("#encounterAbility").value,label:$("#encounterLabel").value||encounterAskLabel()},$("#encounterRequest"));
 for(const [id,mode] of [["encounterDamage","damage"],["encounterHeal","heal"]]){
  $("#"+id).onclick=()=>{
   const [kind,target]=($("#encounterHPTarget").value||"").split(":");

@@ -132,10 +132,11 @@ function renderMyHero() {
       : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the DM is waiting for your roll)</small></button>`
       : need.need === "join" ? `<button class="mh-big" data-a="init">Roll initiative <small>(join the fight)</small></button>`
       : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
-    ${(s.attacks || []).filter(a => a.name || a.dmg).map(heroAttack).join("")
+    ${(s.attacks || []).map((a, i) => ((a.name || a.dmg) && !(typeof SpellButtons === "object" && SpellButtons.covers(s, a)) ? heroAttack(a, i) : "")).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
     ${(s.attacks || []).some(a => a.name || a.dmg) ? `<div class="mh-toggle"><button data-a="crit" class="${mhCrit ? "on" : ""}" aria-pressed="${mhCrit}">Critical hit: the next Damage rolls its dice twice</button></div>
     <p class="hint">Tap Attack first. If the DM says it hits, tap Damage. A natural 20 on Attack makes that attack's next Damage a critical hit by itself; tap Critical hit when the DM calls a critical some other way.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the DM rolls the save for the target and tells you whether to tap Damage." : ""}</p>` : ""}
+    ${typeof SpellButtons === "object" ? SpellButtons.html(s) : ""}
     <h3>My hero</h3>
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
       <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
@@ -170,6 +171,7 @@ $("#myHero").addEventListener("click", e => {
   // Every button acts on the hero being played at the moment of the click. A panel still showing another hero is redrawn instead.
   const s = playing(); if (!s) return;
   if (panelStale(e.currentTarget.dataset.hero, s)) return renderMyHero();
+  if (typeof SpellButtons === "object" && SpellButtons.click(b, s)) return;
   if (a === "more") { mhMore = !mhMore; return renderMyHero(); }
   if (a === "switch") { mhChoosing = true; renderMyHero(); return panelTop(); } // the chooser opens at the top: bring it into view
   if (a === "modeCheck" || a === "modeSave") { mhSave = a === "modeSave"; return renderMyHero(); }
@@ -255,6 +257,7 @@ const panelStale = (shown, s) => !!shown && !!s && shown !== s.id;
 function panelTop() { const box = $("#myHero"); if (box && box.scrollIntoView) box.scrollIntoView({ block: "start" }); }
 $("#myHero").addEventListener("input", e => { if (e.target.id === "mhAmt") mhAmt = Math.max(1, Number(e.target.value) || 1); });
 $("#myHero").addEventListener("change", async e => {
+  if (typeof SpellButtons === "object" && playing() && SpellButtons.pick(e.target, playing())) return;
   if (e.target.id !== "mhPic") return;
   const file = e.target.files[0], s = playing(); e.target.value = ""; if (!file || !s) return;
   const blob = await makeToken(file); if (!blob) return;
@@ -350,6 +353,7 @@ function heroWizard(opts = {}) {
       const s = { id: newId(), ...kitSheet(name, cls), classes: chosen.map(c => ({ classId: c.name.toLowerCase(), level: c.level })), level: total, ...(token ? { token } : {}), ...target.sheet };
       s.cls = chosen.map(c => c.name + " " + c.level).join(" / ");
       addCasterKit(s, chosen);
+      if (chosen.some(c => KITS[c.name].cast)) s.casting = { auto: true }; // the server picks good first spells (engine/hero-spells.js); they can be changed on the sheet
       if (total > 1) {
         const hpGain = chosen.reduce((n, c, i) => n + (c.level - (i === 0 ? 1 : 0)) * Math.max(1, KITS[c.name].die / 2 + 1 + mod(s.abil.con)), 0);
         s.hp += hpGain; s.hpMax += hpGain;
@@ -399,26 +403,30 @@ renderInit = function () { renderInitBase(); renderTurnCues(); };
 // A second kind, orange too: a group was sent into a lair with another hero of mine in it, while the hero I am playing is not
 // in that group. One tap switches. It goes away when the group is back, or when I switch.
 // A third kind: the DM is waiting for the initiative roll of a hero of mine, in any room, with its own Roll button.
+// First of all: a roll the DM asks for, with its Roll button, until it is rolled (the pop-up of encounter-controls.js is soon gone).
 const cueGone = new Set(); let cueSeen = new Set();
 function renderTurnCues() {
   const b = $("#turn"); if (isDM()) { b.hidden = true; return; }
-  const p = playing(), cues = [...HeroCues.turnCues(state, me.name, p && p.id), ...HeroCues.askCues(state, me.name, p && p.id), ...HeroCues.sentCues(state, me.name, p && p.id)], live = new Set(cues.map(c => c.key));
+  const p = playing(), asked = (state.encounterRolls || []).map(r => ({ key: "roll:" + r.id, request: r, hero: state.sheets.find(s => s.id === r.sheetId) || { name: "Your hero" } }));
+  const cues = [...asked, ...HeroCues.turnCues(state, me.name, p && p.id), ...HeroCues.askCues(state, me.name, p && p.id), ...HeroCues.sentCues(state, me.name, p && p.id)], live = new Set(cues.map(c => c.key));
   for (const k of [...cueGone]) if (!live.has(k)) cueGone.delete(k);
   const here = c => !!p && c.hero.id === p.id && c.map === viewMap(), room = c => HeroCues.roomName(catalog.maps, c.map);
-  const fresh = cues.find(c => !cueSeen.has(c.key)); cueSeen = live;
+  const fresh = cues.find(c => !c.request && !cueSeen.has(c.key)); cueSeen = live;
   if (fresh) toast(fresh.sent ? HeroCues.sentText(fresh) : fresh.ask ? HeroCues.askText(fresh, here(fresh)) : here(fresh) ? "It is your turn!" : `${fresh.hero.name}'s turn in ${room(fresh)}!`, "good");
   const rows = cues.filter(c => !cueGone.has(c.key));
   b.hidden = !rows.length;
-  b.innerHTML = rows.map(c => c.sent ? `<div class="cue other sent"><span>${esc(HeroCues.sentText(c))}</span><button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
+  b.innerHTML = rows.map(c => c.request ? `<div class="cue ask"><span>The DM asks ${esc(c.hero.name)} to roll: ${esc(c.request.label)}</span><button data-request="${esc(c.request.id)}">Roll</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
+    : c.sent ? `<div class="cue other sent"><span>${esc(HeroCues.sentText(c))}</span><button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : c.ask ? `<div class="cue${here(c) ? "" : " other"} ask"><span>${esc(HeroCues.askText(c, here(c)))}</span><button data-roll="${esc(c.hero.id)}">Roll initiative</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`
     : `<div class="cue${here(c) ? "" : " other"}${c.hero.hp <= 0 ? " down" : ""}"><span>${esc(HeroCues.cueText(c, here(c), room(c)))}</span><button data-end="${esc(c.hero.id)}" data-map="${esc(c.map)}">End my turn</button>${
-    here(c) ? "" : `<button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button>`}<button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`).join("");
+    here(c) ? "" : `<button data-switch="${esc(c.hero.id)}">Switch to ${esc(c.hero.name)}</button>`}<button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button>${c.hero.hp > 0 && typeof TurnHelper === "object" ? TurnHelper.chips(TurnHelper.find(state, c.map, c.hero.id)) : ""}</div>`).join("");
 }
 $("#turn").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.switch) return switchHero(b.dataset.switch);
   if (b.dataset.end) return endMyTurn(b.dataset.map, b.dataset.end);
   if (b.dataset.roll) return rollMyInitiative(b.dataset.roll);
+  if (b.dataset.request) return encounterSend({ type: "encounterRespond", id: b.dataset.request }, b);
   if (b.dataset.x) { cueGone.add(b.dataset.x); renderTurnCues(); }
 });
 const renderSheetsBase = renderSheets;

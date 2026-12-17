@@ -172,12 +172,12 @@ Simple enough for an elementary-school player to use alone.
 - [ ] A simplified character sheet.
 - [ ] Automatic dice modifiers.
 - [ ] Contextual attack and interaction buttons.
-- [ ] Notifications for rolls the DM asks for.
+- [x] Notifications for rolls the DM asks for.
 - [ ] Automatic advantage and disadvantage.
 - [ ] Clear turn notifications.
-- [ ] Action, bonus action, reaction and movement indicators.
+- [x] Action, bonus action, reaction and movement indicators.
 - [ ] Health and condition indicators.
-- [ ] Guided combat instructions.
+- [x] Guided combat instructions.
 - [ ] The map and encounter update without a refresh.
 - [ ] Only discovered and authorized campaign information is shown.
 

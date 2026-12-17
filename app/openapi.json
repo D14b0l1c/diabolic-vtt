@@ -6341,6 +6341,9 @@
             "$ref": "#/components/schemas/Action_sheetRest"
           },
           {
+            "$ref": "#/components/schemas/Action_castSpell"
+          },
+          {
             "$ref": "#/components/schemas/Action_sheetClasses"
           },
           {
@@ -6405,6 +6408,9 @@
           },
           {
             "$ref": "#/components/schemas/Action_initDone"
+          },
+          {
+            "$ref": "#/components/schemas/Action_turnMark"
           },
           {
             "$ref": "#/components/schemas/Action_initEnd"
@@ -6567,6 +6573,7 @@
             "sheetPatch": "#/components/schemas/Action_sheetPatch",
             "sheetHp": "#/components/schemas/Action_sheetHp",
             "sheetRest": "#/components/schemas/Action_sheetRest",
+            "castSpell": "#/components/schemas/Action_castSpell",
             "sheetClasses": "#/components/schemas/Action_sheetClasses",
             "sheetDelete": "#/components/schemas/Action_sheetDelete",
             "grid": "#/components/schemas/Action_grid",
@@ -6589,6 +6596,7 @@
             "initDash": "#/components/schemas/Action_initDash",
             "initMovementRemaining": "#/components/schemas/Action_initMovementRemaining",
             "initDone": "#/components/schemas/Action_initDone",
+            "turnMark": "#/components/schemas/Action_turnMark",
             "initEnd": "#/components/schemas/Action_initEnd",
             "removeDefeated": "#/components/schemas/Action_removeDefeated",
             "campaignReset": "#/components/schemas/Action_campaignReset",
@@ -7603,6 +7611,10 @@
           "dmOnly": {
             "type": "boolean",
             "description": "Channel: only the DM."
+          },
+          "turn": {
+            "type": "boolean",
+            "description": "`false`: this roll does not mark the hero's action in the turn helper (the dice of a spell that was marked when it was cast)."
           }
         },
         "required": [
@@ -7930,6 +7942,44 @@
           "id"
         ],
         "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_castSpell": {
+        "title": "castSpell",
+        "description": "A hero casts a spell it has ready: the slot is spent, the chat says so, and in a fight the turn helper marks what the casting time takes. `way`: `free` (a cantrip), `slot:1` to `slot:9`, `pact`, `once` (a spell with its own use) or `ritual`. Dice are rolled with `roll`.\n\nWho: owner or DM (or the screen playing the hero; a companion's owner).\n\nReply: 204; 200 `{message}` and nothing spent when the spell is not ready, no slot is left or the hero is incapacitated; 400 missing sheet or another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "castSpell"
+          },
+          "id": {
+            "type": "string"
+          },
+          "spell": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "way": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "spell",
+          "way"
+        ],
+        "x-who": "owner or DM (or the screen playing the hero; a companion's owner)",
         "x-dm-only": false
       },
       "Action_sheetClasses": {
@@ -8425,7 +8475,7 @@
       },
       "Action_initDash": {
         "title": "initDash",
-        "description": "Uses Dash for the current turn's token.\n\nWho: owner or DM.\n\nReply: 200 `{message}` (also when refused); no broadcast.",
+        "description": "Uses Dash for the current turn's token.\n\nWho: owner or DM.\n\nReply: 200 `{message}` (also when refused); a Dash sends every screen a new `state`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -8512,6 +8562,52 @@
           "sheetId"
         ],
         "x-who": "any (checked: sheetId is the current hero)",
+        "x-dm-only": false
+      },
+      "Action_turnMark": {
+        "title": "turnMark",
+        "description": "The turn helper: marks a part of a hero's turn as used or as available again. `part`: `action`, `bonus`, `reaction`, `movement`, or `dash` with `used` false (takes a Dash back). The action, bonus action and movement only on the hero's own turn. A guide: it stops no roll and no move.\n\nWho: owner or DM (or the screen playing the hero).\n\nReply: 204; 200 `{message}` when the hero is not in a fight there or it is not its turn; 400 another player's hero or an unknown part.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "turnMark"
+          },
+          "map": {
+            "type": "string"
+          },
+          "sheetId": {
+            "type": "string"
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "action",
+              "bonus",
+              "reaction",
+              "movement",
+              "dash"
+            ]
+          },
+          "used": {
+            "type": "boolean"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "sheetId",
+          "part",
+          "used"
+        ],
+        "x-who": "owner or DM (or the screen playing the hero)",
         "x-dm-only": false
       },
       "Action_initEnd": {

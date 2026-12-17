@@ -14,6 +14,7 @@ const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
 const TerrainCost = require("./engine/terrain-cost.js");
+const TurnGuide = require("./engine/turn-guide.js"); // what each hero in a fight has left to do this turn
 const combatMovement = require("./engine/combat-movement.js").create({ baseSpeed: (t, own) => effectSpeed(t, own) }); // speed under active effects (effectSpeed)
 const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
@@ -1059,7 +1060,7 @@ function deriveCatalogs() {
 // the page with the very code the server uses on save. Built once per start; the ETag lets a browser keep its copy.
 const ENGINE_MODULES = { races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
   multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
-  abilities: "abilities-2014", derive: "derive-sheet", buildSheet: "build-sheet" };
+  abilities: "abilities-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroSpells: "hero-spells" };
 let engineBundleCache = null;
 const ENGINE_LOADER = [
   "const cache={};",
@@ -1840,7 +1841,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
-    expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls,
+    expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}),
     ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(), openKeys = o => Object.fromEntries(Object.entries(o || {}).filter(([url]) => !hidden.has(url)));
@@ -1851,7 +1852,7 @@ function viewFor(c, sight = sightFor(c)) {
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
   return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
-    expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
+    expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof turnGuideFor === "function" ? turnGuideFor(c, hidden) : {}), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
@@ -2015,7 +2016,10 @@ function cleanSheet(a) {
     catch (e) { throw new Error("Character build not saved: " + e.message); }
     return s;
   }
-  return applyHeroClasses(s, a.classes);
+  applyHeroClasses(s, a.classes);
+  // the spells and spell slots of a quick-made hero (engine/hero-spells.js); a sheet without them stays without
+  if (a.casting && typeof a.casting === "object" && !Array.isArray(a.casting)) Object.assign(s, require("./engine/hero-spells.js").clean({ ...s, casting: a.casting, play: a.play }, deriveCatalogs()));
+  return s;
 }
 // A stored sheet that lacks a part cleanSheet always writes (an older save, or one damaged by an earlier campaign reset) gets that
 // part back in the same shape, so every screen can count on it. Everything else on the sheet is left as it is.
@@ -2185,7 +2189,7 @@ const sortInit = o => o.sort((a, b) => !!a.pending - !!b.pending || b.value - a.
 function initResort(it, cur) { sortInit(it.order); it.turn = it.waiting ? 0 : Math.max(0, it.order.indexOf(cur)); }
 // one step through the order, forward or back: the DM's Next and Previous, and a player's "End my turn"
 function initStep(it, dir) {
-  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } }
+  if (dir > 0) { it.turn++; if (it.turn >= it.order.length) { it.turn = 0; it.round++; } if (it.order[it.turn]) delete it.order[it.turn].did; } // whose turn starts has its action, bonus action and reaction again (engine/turn-guide.js)
   else if (it.turn <= 0 && it.round <= 1) return; // the first turn of round 1: there is nothing before it
   else { it.turn--; if (it.turn < 0) { it.turn = it.order.length - 1; it.round = Math.max(1, it.round - 1); } }
 }
@@ -2203,6 +2207,31 @@ function initDrop(it, gone) {
   const next = after.find(o => kept.includes(o));
   if (next) it.turn = kept.indexOf(next);
   else { it.turn = 0; it.round = (Number(it.round) || 1) + 1; }
+  delete kept[it.turn].did; // its turn starts now, as in initStep
+}
+// ---------- the turn helper (engine/turn-guide.js, client/turn-helper.js): a guide, it never refuses a roll or a move ----------
+// Marks a part of the turn of the hero whose token this is. The action and the bonus action only on its own turn.
+function turnUsed(t, part, how) {
+  if (typeof TurnGuide === "undefined") return false; // (tests run act on its own)
+  const it = t && state.init[t.map], o = TurnGuide.entryOf(it, t ? [t.id] : []);
+  if (!o || !state.sheets.some(s => s.id === t.sheetId && !s.role) || (part !== "reaction" && !TurnGuide.isUp(it, o))) return false;
+  return TurnGuide.mark(o, part, how);
+}
+// A Dash takes the action, except where a class may Dash as a bonus action (rogue's Cunning Action, monk's Step of the Wind):
+// then the player says which it was.
+function dashTakesAction(t) {
+  const sh = t && state.sheets.find(s => s.id === t.sheetId);
+  return !(sh && ((Array.isArray(sh.classes) && sh.classes.some(c => c && ["rogue", "monk"].includes(c.classId) && c.level >= 2)) || /rogue|monk/i.test(sh.cls || "") && !Array.isArray(sh.classes)));
+}
+// what a screen is told: the DM every hero in a fight, a player the heroes that are theirs and the one they play
+function turnGuideFor(c, hidden) {
+  if (typeof TurnGuide === "undefined") return {}; // (tests run viewFor on its own)
+  const list = TurnGuide.rows({ ...state, sheets: state.sheets.filter(s => c.dm || s.owner === c.name || s.id === c.heroId), tokens: state.tokens.filter(t => c.dm || !t.hidden && !(hidden && hidden.has(t.map))) }, (sh, t, up) => {
+    const stuck = typeof Conditions === "undefined" ? null : Conditions.incapacitated(t.conds), move = up ? combatMovement.allowance(state, t, sh.owner, companionOwner) : null;
+    const left = move ? combatMovement.remaining(state, t, sh.owner, companionOwner) : null;
+    return { ...(stuck ? { stuck } : {}), ...(move ? { move: { speed: Math.ceil(move.speed - 1e-9), ...(left === null ? {} : { left: Math.ceil(left - 1e-9) }), ...(combatMovement.dashed(state, t) ? { dash: true } : {}) } } : {}) };
+  });
+  return list.length ? { turnGuide: list } : {};
 }
 function initAnnounce(entries) {
   const heroes = entries.filter(e => e.hero), others = entries.filter(e => !e.hero);
@@ -3088,7 +3117,11 @@ function act(a) {
         if (rules && rules.autoFail) r.autoFail = rules.autoFail;
         const entry = { who, roll: r, label: told, ...(why ? { why } : {}), secret: hush, ...channel(a) };
         if (ctx && typeof effectRollMade === "function") effectRollMade(ctx, r, entry, use); // a bonus die may still be added after it (effectUse rollId)
-        chat(entry); if (!hush) effectSecretNote(label || "A roll", rules); save();
+        chat(entry); if (!hush) effectSecretNote(label || "A roll", rules);
+        // on the hero's own turn an attack roll, or the damage of a cantrip the target saves against, is its action
+        const saver = typeof TurnGuide === "undefined" || ctx ? null : TurnGuide.savedAgainst(label), actor = a.turn === false ? null : ctx && ctx.kind === "attack" ? ctx.token : saver ? sheetToken(state.sheets.find(s => !s.role && s.name === saver)) : null;
+        const marked = !!actor && typeof turnUsed === "function" && turnUsed(actor, "action", "attack");
+        save(); if (marked && !use) broadcastState();
       }
       if (use) { effectSpentOut(use); break; } // a use spent changes the state every screen is sent
       return;
@@ -3160,7 +3193,7 @@ function act(a) {
       if(!sh || !validMap(map) || sh.room!==map) throw Error("Select hero in this room");
       if(hazard&&(sh.role||!sh.owner||!state.tokens.some(t=>t.id===prompt.tokenId&&t.sheetId===sh.id&&t.map===map&&!t.hidden)))throw Error("This hero is no longer available.");
       if(hazard&&!ABIL.includes(a.ability))throw Error("Choose an ability for the save.");
-      const bonus=hazard?Math.floor(((sh.abil?.[a.ability]??10)-10)/2)+(2+Math.floor((sh.level-1)/4))*Number(!!sh.saves?.[a.ability]):Number(a.bonus);
+      const bonus=hazard?require("./client/hero-cues.js").checkBonus(sh,"save",a.ability):Number(a.bonus);
       const dc=hazard&&(a.dc===undefined||a.dc===null||a.dc==="")?null:Number(a.dc);
       if(!Number.isInteger(bonus)||Math.abs(bonus)>99||(dc!==null&&(!Number.isInteger(dc)||dc<1||dc>40)))throw Error("Invalid check");
       const adv=!hazard&&["adv","dis"].includes(a.adv)?a.adv:null;
@@ -3276,6 +3309,22 @@ function act(a) {
       require("./client/sheet-sync.js").longRest(sh);
       sh.rev = (sh.rev || 0) + 1;
       if (typeof effectEvent === "function") effectEvent("long-rest", ["sheet:" + sh.id], "a long rest"); // and so do effects that end on one
+      break;
+    }
+    // castSpell { id, spell, way, classId? }: a hero casts a spell it has ready (engine/hero-spells.js list). way: what pays for it,
+    // "free" (a cantrip), "slot:1".., "pact", "once" or "ritual". The slot is spent, everyone reads it in the chat, and in a
+    // fight the turn helper marks what the casting time takes. Dice are rolled apart, with the ordinary roll.
+    case "castSpell": {
+      const HeroSpells = require("./engine/hero-spells.js"), sh = state.sheets.find(x => x.id === a.id);
+      if (!sh) throw Error("That character sheet is no longer in the game.");
+      if (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection, who) || {}) !== sh && !(companionHero(sh) && companionHero(sh).owner === who)) throw Error("That is another player's hero.");
+      const t = sheetToken(sh), stuck = t && typeof Conditions !== "undefined" ? Conditions.incapacitated(t.conds) : null;
+      if (stuck && !dm) return { message: `${sh.name} cannot cast: ${stuck} (no actions).` };
+      const catalogs = deriveCatalogs(), done = HeroSpells.cast(HeroSpells.derivedOf(sh, catalogs), sh.play, catalogs, { spell: a.spell, way: a.way, classId: a.classId });
+      if (done.error) return { message: done.error };
+      if (done.way.left !== null) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; }
+      if (done.spell.time !== "long" && done.way.way !== "ritual") turnUsed(t, done.spell.time, "spell");
+      chat({ who, sys: true, text: `${sh.name} casts ${done.spell.name}${done.how ? ` (${done.how})` : ""}.${done.spell.concentration ? " It needs concentration." : ""}`, ...(sh.role && !companionHero(sh) ? { secret: true } : {}) });
       break;
     }
     // sheetClasses { id, classes: [{ classId, level }], text?: { field, value } }: the class editor. A sheet with a build gets
@@ -3579,8 +3628,9 @@ function act(a) {
         if(t.sheetId!==hero.id&&companionHero(state.sheets.find(s=>s.id===t.sheetId))!==hero)return denied;
       }
       const message=combatMovement.dash(state,t,who,companionOwner,dm);
-      if(message.startsWith("Dash used."))save();
-      return {message};
+      if(!message.startsWith("Dash used."))return {message};
+      if(typeof turnUsed==="function"&&dashTakesAction(t))turnUsed(t,"action","dash");
+      reply={message};break; // every screen's turn helper shows the new allowance
     }
     case "initMovementRemaining": {
       if(dm)return;
@@ -3600,6 +3650,21 @@ function act(a) {
       const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
       if (!sh || sh.id !== a.sheetId) return;
       initStep(it, 1); formTurn(a.map); if (typeof dawnTick === "function") dawnTick(a.map); break;
+    }
+    // turnMark { map, sheetId, part, used }: the turn helper. Marks the action, bonus action, reaction or movement of a hero in
+    // a fight as used or as available again, or takes a Dash back (part "dash", used false). The DM for any hero; a player for
+    // a hero of theirs or the one their screen plays.
+    case "turnMark": {
+      const sh = state.sheets.find(s => s.id === a.sheetId && !s.role), t = sh && state.tokens.find(t => t.sheetId === sh.id && t.map === a.map);
+      if (!sh || (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection, who) || {}) !== sh)) throw Error("That is another player's hero.");
+      if (![...TurnGuide.PARTS, "movement", "dash"].includes(a.part) || typeof a.used !== "boolean" || (a.part === "dash" && a.used)) throw Error("Say what was used: the action, the bonus action, the reaction or the movement.");
+      const it = state.init[a.map], o = t && TurnGuide.entryOf(it, [t.id]);
+      if (!o) return { message: sh.name + " is not in a fight here." };
+      if (a.part !== "reaction" && !TurnGuide.isUp(it, o)) return { message: "That counts on " + sh.name + "'s own turn. Only the reaction can be used on other turns." };
+      if (a.part === "movement") { const m = combatMovement.allowance(state, t, sh.owner, companionOwner); combatMovement.correct(state, t, a.used ? "used" : "free", m ? m.speed : 0); }
+      else if (a.part === "dash") { combatMovement.correct(state, t, "dash", 0); if (o.did && o.did.action === "dash") TurnGuide.mark(o, "action", null); }
+      else TurnGuide.mark(o, a.part, a.used ? "hand" : null);
+      break;
     }
     case "initEnd": if (!dm) return;
       // effects that last until the end of the fight end for every token in the room
@@ -4759,8 +4824,8 @@ function heroOwnership(a, who) {
   let sh = null;
   switch (a.type) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
-    case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "place": case "playing": sh = sheet(a.id); break;
-    case "initMine": case "initDone": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
+    case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": sh = sheet(a.id); break;
+    case "initMine": case "initDone": case "turnMark": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
     case "candyUse": case "candyGive": case "candyFeed": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": {
       const t = state.tokens.find(t => t.id === a.id);

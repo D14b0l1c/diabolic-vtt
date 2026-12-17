@@ -41,6 +41,7 @@
   const kindOf = path => {
     if (SCALAR.includes(path)) return "scalar";
     if (path === "attacks") return "attacks";
+    if (path === "casting") return "casting"; // the spells of a quick-made hero (engine/hero-spells.js)
     if (path === "role" || path === "companionOf") return "assign";
     const m = /^(abil|saves)\.(\w+)$/.exec(path);
     if (m && ABIL.includes(m[2])) return m[1];
@@ -61,6 +62,7 @@
       else if (kind === "used") patch[p] = Number(((sheet.play || {}).used || {})[p.slice(10)]) || 0;
       else if (kind === "assign") patch[p] = sheet[p] || "";
       else if (kind === "attacks") patch[p] = clone(sheet.attacks || []);
+      else if (kind === "casting") patch[p] = clone(sheet.casting || { spells: [] });
       else { const v = getPath(sheet, p); patch[p] = v === undefined ? (kind === "saves" ? false : kind === "skill" ? 0 : "") : clone(v); }
     }
     return patch;
@@ -79,6 +81,7 @@
       if (!kind) throw new RangeError("Unknown sheet field: " + String(p).slice(0, 60));
       if (kind === "scalar") out[p] = v;
       else if (kind === "attacks") { if (!Array.isArray(v)) throw new TypeError("Invalid attacks"); out.attacks = clone(v); }
+      else if (kind === "casting") { if (!isObj(v)) throw new TypeError("Invalid spells"); if (!out.build) out.casting = clone(v); }
       else if (kind === "abil" || kind === "saves" || kind === "death") setPath(out, p, v);
       else if (kind === "skill") {
         const name = p.slice(7);
@@ -87,7 +90,7 @@
       } else if (kind === "assign") { if (!dm) continue; if (v) out[p] = v; else delete out[p]; }
       else if (kind === "used") {
         const key = p.slice(10), n = Math.round(Number(v));
-        if (!out.build || !key || key.length > 80 || UNSAFE.has(key)) continue;
+        if (!(out.build || out.casting) || !key || key.length > 80 || UNSAFE.has(key)) continue;
         const used = { ...(isObj(out.play) && isObj(out.play.used) ? out.play.used : {}) };
         if (Number.isFinite(n) && n > 0) used[key] = n; else delete used[key];
         out.play = { used };
@@ -139,7 +142,7 @@
   function longRest(sheet) {
     if (Number.isFinite(sheet.hpMax)) sheet.hp = sheet.hpMax;
     sheet.temp = 0; sheet.death = { s: 0, f: 0 };
-    if (sheet.build) sheet.play = { used: {} };
+    if (sheet.build || sheet.casting) sheet.play = { used: {} };
     return sheet;
   }
 
@@ -173,7 +176,7 @@
   function structKey(s) {
     if (!s) return "";
     return JSON.stringify([s.id, (s.attacks || []).length, s.classes || null, s.classes ? [s.cls, s.level, s.hitDice] : 0, s.role || "", s.companionOf || "",
-      s.owner || "", s.build ? s.build : 0]);
+      s.owner || "", s.build ? s.build : 0, ...(s.casting ? [s.casting] : [])]);
   }
   // The value each form field should show, for every field except the ones in `skip` (the field with the cursor in it).
   // fields: the data-k of every field of the form. Returns [{ k, value }].

@@ -74,6 +74,22 @@
     return typeof v === "number" && Number.isFinite(v) ? v : null;
   }
 
+  // The modifier of a check or save a hero is asked to roll (the DM's "Ask a hero to roll", a hazard's save, an area event's
+  // check): the derived number where the sheet carries one, so items, auras and half proficiency count; otherwise the ability
+  // modifier and the proficiency the sheet has ticked. kind: "save" or "check"; skill: a skill's name, or "" for the ability alone.
+  // A skill asked with another ability than its own (a Strength (Intimidation) check) swaps the ability modifier.
+  const SKILL_ABILITY = { Acrobatics: "dex", "Animal Handling": "wis", Arcana: "int", Athletics: "str", Deception: "cha", History: "int", Insight: "wis", Intimidation: "cha", Investigation: "int",
+    Medicine: "wis", Nature: "int", Perception: "wis", Performance: "cha", Persuasion: "cha", Religion: "int", "Sleight of Hand": "dex", Stealth: "dex", Survival: "wis" };
+  function checkBonus(sheet, kind, ability, skill) {
+    const s = sheet || {}, mod = k => { const n = Number((s.abil || {})[k] ?? 10); return Math.floor(((Number.isFinite(n) ? n : 10) - 10) / 2); };
+    const level = Number.isInteger(s.level) ? Math.min(20, Math.max(1, s.level)) : 1, pb = 2 + Math.floor((level - 1) / 4);
+    if (kind === "save") return derivedBonus(s, "save", ability) ?? mod(ability) + pb * Number(!!(s.saves || {})[ability]);
+    if (!skill) return derivedBonus(s, "abil", ability) ?? mod(ability);
+    const own = SKILL_ABILITY[skill], derived = derivedBonus(s, "skill", skill);
+    if (derived !== null) return derived + (own && own !== ability ? mod(ability) - mod(own) : 0);
+    return mod(ability) + Math.floor(pb * Math.max(0, Math.min(2, Number((s.skills || {})[skill]) || 0)));
+  }
+
   // ----- attack rows -----
   // What one row of a sheet's attack list rolls. A row whose spell makes the target roll a saving throw has save { dc, abil }
   // and no attack roll. expr: the damage dice ("2d8+3"), "" when there are none; type: the words after the dice ("radiant").
@@ -137,6 +153,6 @@
   }
 
   const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
-    derivedBonus, attackInfo, saveText, initMod, initNeed, askCues, askText, sentCues, sentText, presenceLine };
+    derivedBonus, checkBonus, attackInfo, saveText, initMod, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);
