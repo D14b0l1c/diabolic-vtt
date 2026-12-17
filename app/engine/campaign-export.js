@@ -27,7 +27,7 @@ const yaml = v => JSON.stringify(String(v)); // a double-quoted scalar is valid 
 // base: the game's pinned copy; gameDir: its folder (map-uploads/, map-configs/, map-names.json, uploads/); target: the
 // campaign folder in the library; expectVersion: the templateVersion the game was pinned to (a later save from another
 // authoring game is not overwritten).
-function exportCampaign({ base, gameDir, target, state, expectVersion }) {
+function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs }) {
   const current = readManifest(target);
   if (current.templateVersion !== expectVersion)
     throw Object.assign(new Error("The campaign was saved from another session since this one started (version " + current.templateVersion + "). Start a new Create session from it to edit it again."), { code: "TEMPLATE_CHANGED" });
@@ -114,6 +114,13 @@ function exportCampaign({ base, gameDir, target, state, expectVersion }) {
     // what the Campaign Creator changed (title, description, features, colours, handout notes...) is in the session's own campaign.json
     let own = {}; try { own = readManifest(base).raw; } catch {}
     const manifest = { ...current.raw, ...own, id: current.raw.id, createdAt: current.raw.createdAt, schemaVersion: Number.isSafeInteger(current.raw.schemaVersion) ? current.raw.schemaVersion : 1, templateVersion: expectVersion + 1, status: "published", updatedAt: new Date().toISOString() };
+    // a campaign renamed in the library since this session was started (startedAs: its title then) keeps its new title, unless the
+    // session was given a title of its own
+    if (startedAs && own.title === startedAs && current.raw.title !== startedAs) {
+      manifest.title = current.raw.title;
+      const home = path.join(staging, "00 Campaign Home.md");
+      try { const note = fs.readFileSync(home, "utf8"), old = "# " + startedAs + "\n"; if (note.startsWith(old)) fs.writeFileSync(home, "# " + manifest.title + "\n" + note.slice(old.length)); } catch (e) { if (e.code !== "ENOENT") throw e; }
+    }
     CampaignManifest.normalizeManifest(manifest);
     fs.writeFileSync(path.join(staging, "campaign.json"), JSON.stringify(manifest, null, 2) + "\n");
     // in its place in one step; the previous version is removed (games keep their own pinned copies)

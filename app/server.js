@@ -5224,6 +5224,7 @@ function route(req, res, url, p) {
   if (p === "/api/v1/game/backups" || p.startsWith("/api/v1/game/backups/")) return backupRoute(req, res, p);
   // The DM dashboard (docs/dm-dashboard.md): the campaign library, the games, Start, Resume; and a player's join code.
   if (p === "/api/games" || p.startsWith("/api/games/") || p === "/api/library/campaigns" || p === "/api/join") return dashboardRoute(req, res, url, p);
+  if (LIBRARY_CHANGES.has(p)) return dashboardRoute(req, res, url, p); // rename, duplicate or delete a campaign
   // The Campaign Creator (docs/campaign-creator.md): the draft being edited, and campaign packages (check, export, import).
   if (p === "/api/creator" || p.startsWith("/api/creator/")) return creatorRoute(req, res, url, p);
   if (p === "/api/library/validate" || p === "/api/library/export" || p === "/api/library/import") return libraryPackageRoute(req, res, url, p);
@@ -5856,6 +5857,7 @@ function dashboardRoute(req, res, url, p) {
     return json(200, { id: g.id, name: g.name, title: g.campaign.title, running: g.id === GAME_ID });
   }
   if (!dashboardAllowed(req)) return refuse(403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase.");
+  if (LIBRARY_CHANGES.has(p) || /^\/api\/games\/[^/]+(\/(rename|duplicate|delete))?$/.test(p)) return manageRoute(req, res, url, p, post);
   if (p === "/api/library/campaigns") {
     if (req.method === "GET") return json(200, library.campaigns().map(GameLibrary.publicCampaign));
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
@@ -5907,12 +5909,12 @@ function dashboardRoute(req, res, url, p) {
     const c = library.campaign(g.campaign.ref);
     if (!c || c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be saved to the library.");
     let out;
-    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0 }); }
+    try { out = CampaignExport.exportCampaign({ base: CONTENT, gameDir: GAME_DIR, target: c.dir, state, expectVersion: g.campaign.templateVersion ?? 0, startedAs: g.campaign.title }); }
     catch (e) {
       if (e.code === "TEMPLATE_CHANGED") return refuse(409, "TEMPLATE_CHANGED", e.message);
       console.error("Save to library failed", e); return refuse(500, "SAVE_FAILED", "The campaign could not be saved (" + e.message + "). The library is as it was.");
     }
-    library.repin(g.id, out.templateVersion);
+    library.repin(g.id, out.templateVersion, MANIFEST && MANIFEST.title);
     console.log("Campaign " + c.ref + " saved to the library as version " + out.templateVersion + ".");
     return json(200, { campaign: GameLibrary.publicCampaign(library.campaign(c.ref)), ...out });
   }
@@ -5930,6 +5932,75 @@ function dashboardRoute(req, res, url, p) {
     return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
   }
   return refuse(404, "NOT_FOUND", "Not found.");
+}
+
+// ----- managing the library (docs/dm-dashboard.md, Managing the library): what a saved game holds; rename, duplicate and delete a
+// saved game or a campaign -----
+// The dashboard's authority is checked before this. On top of it: a saved game answers to its own DM, and the campaigns, and a
+// game without a DM key of its own (the root game), to the DM of the game being played, so a player at a trusted table changes
+// nothing while a game with a key runs. A request from a player's screen is always refused. Each change is one synchronous
+// step, so two requests never meet halfway. The log has the reason of a failure; the screen is never told a path.
+const LIBRARY_CHANGES = new Set(["rename", "duplicate", "delete"].map(x => "/api/library/campaigns/" + x));
+function manageRoute(req, res, url, p, post) {
+  const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
+  const from = senderConnection(req);
+  if (from && !from.dm) return refuse(403, "DM_REQUIRED", "Only the DM can change saved games and campaigns.");
+  const change = fn => post(input => {
+    try { return fn(input); }
+    catch (e) {
+      if (e.refused) return refuse(e.status, e.code, e.message);
+      console.error("The library could not be changed (" + p + ")", e);
+      return refuse(e.code === "ENOSPC" ? 507 : 500, "LIBRARY_FAILED", (e.code === "ENOSPC" ? "The server's disk is full." : "The server could not do that.") + " Nothing was changed. The server's log says why.");
+    }
+  });
+  const title = v => v === undefined || typeof v === "string"; // a name that is not words is refused, never guessed at
+  const badName = () => refuse(400, "BAD_NAME", "The name must be text.");
+
+  if (LIBRARY_CHANGES.has(p)) {
+    if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    if (!mayLeaveRunningGame(req, url)) return refuse(403, "DM_KEY_REQUIRED", "Changing the campaign library needs the DM key of the game being played.");
+    if (p === "/api/library/campaigns/rename") return change(input => {
+      if (!title(input.title)) return badName();
+      const c = library.renameCampaign(input.ref, input.title);
+      console.log("Campaign " + c.ref + " renamed.");
+      return json(200, { campaign: GameLibrary.publicCampaign(c) });
+    });
+    if (p === "/api/library/campaigns/duplicate") return change(input => {
+      if (!title(input.title)) return badName();
+      const c = library.duplicateCampaign(input.ref, input.title);
+      console.log("Campaign " + c.ref + " made as a copy of " + input.ref + ".");
+      return json(201, { campaign: GameLibrary.publicCampaign(c) });
+    });
+    if (p === "/api/library/campaigns/delete") return change(input => {
+      const c = library.deleteCampaign(input.ref);
+      console.log("Campaign " + c.ref + " deleted.");
+      return json(200, { deleted: { ref: c.ref, title: c.title } });
+    });
+  }
+  const m = p.match(/^\/api\/games\/([^/]+)(?:\/(rename|duplicate|delete))?$/), g = library.game(m[1]), what = m[2];
+  if (req.method !== (what ? "POST" : "GET")) return refuse(405, "METHOD_NOT_ALLOWED", what ? "Use POST." : "Use GET.");
+  if (!g) return refuse(404, "NO_GAME", "There is no game " + clean(m[1], 60) + ".");
+  if (!dmOfGame(req, url, g) || (!g.dmKeyHash && !mayLeaveRunningGame(req, url))) return refuse(403, "DM_KEY_REQUIRED", g.dmKeyHash ? "This needs the game's DM key." : "This needs the DM key of the game being played.");
+  if (!what) return json(200, { game: GameLibrary.publicGame(g, { withCode: true }), open: g.id === GAME_ID, ...library.contents(g.id) });
+  return change(input => {
+    if (what === "delete") {
+      const gone = library.deleteGame(g.id, GAME_ID);
+      console.log("Game " + gone.id + " deleted.");
+      return json(200, { deleted: { id: gone.id, name: gone.name } });
+    }
+    if (!title(input.name)) return badName();
+    if (what === "rename") {
+      library.renameGame(g.id, input.name);
+      if (GAME_RECORD && GAME_RECORD.id === g.id) GAME_RECORD = library.game(g.id);
+      return json(200, { game: GameLibrary.publicGame(library.game(g.id), { withCode: true }) });
+    }
+    if (g.id === GAME_ID) { // the open game is copied as it is now, not as it was last saved
+      try { save(true); } catch (e) { console.error("The game was not saved", e); return refuse(507, "SAVE_FAILED", "The open game could not be saved, so it was not duplicated."); }
+    }
+    const { game, dmKey } = library.duplicateGame(g.id, input.name);
+    console.log("Game " + game.id + " made as a copy of " + g.id + ".");
+    return json(201, { game: GameLibrary.publicGame(game, { withCode: true }), dmKey });
+  });
 }
 
 // ----- the Campaign Creator (docs/campaign-creator.md) -----

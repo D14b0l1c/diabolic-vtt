@@ -1,0 +1,563 @@
+{
+ "visionEnabled": {},
+ "revealAreas": {},
+ "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+ "tokens": [
+  {
+   "id": "aeb8dc4e-9d26-432f-8621-9b180247b7a0",
+   "url": "/letter/T-193.svg",
+   "name": "Test Hero A",
+   "kind": "player",
+   "owner": "Player One",
+   "sheetId": "hero-a",
+   "size": 1,
+   "hidden": false,
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "x": 0.4318181818181818,
+   "y": 0.8863636363636364
+  },
+  {
+   "id": "796b36d3-ee04-4842-bb30-5684e4951b7d",
+   "url": "/letter/T-194.svg",
+   "name": "Test Hero B",
+   "kind": "player",
+   "owner": "Player Two",
+   "sheetId": "hero-b",
+   "size": 1,
+   "hidden": false,
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "x": 0.4772727272727273,
+   "y": 0.8863636363636364,
+   "conds": [
+    "concentrating"
+   ]
+  },
+  {
+   "id": "a5d95cc6-495a-446e-a706-a47d70f9a412",
+   "url": "/content/Monsters/images/Banshee%20token.png",
+   "name": "Banshee 1",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "x": 0.6363636363636364,
+   "y": 0.5,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  },
+  {
+   "id": "92cddd11-666e-459a-be8d-b443e9a5ca1c",
+   "url": "/content/Monsters/images/Banshee%20token.png",
+   "name": "Banshee 2",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "x": 0.5,
+   "y": 0.6363636363636364,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  },
+  {
+   "id": "896b6017-af61-4bd7-88d7-868e91621fc5",
+   "url": "/content/Monsters/images/Banshee%20token.png",
+   "name": "Banshee 3",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "x": 0.36363636363636365,
+   "y": 0.5,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  },
+  {
+   "id": "0d44256e-0c4e-4372-a206-35fbb489aab1",
+   "url": "/content/Monsters/images/Banshee%20token.png",
+   "name": "Banshee 4",
+   "kind": "monster",
+   "owner": "Test DM",
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "x": 0.5,
+   "y": 0.36363636363636365,
+   "size": 1,
+   "hidden": true,
+   "conds": [],
+   "hpMax": 45,
+   "hp": 45
+  }
+ ],
+ "chat": [
+  {
+   "sys": true,
+   "to": [
+    "Player Two"
+   ],
+   "text": "Test Hero B is concentrating on Bless.",
+   "t": 1797533351685
+  },
+  {
+   "sys": true,
+   "secret": true,
+   "text": "🔒 Banshee 1: Bane (10 rounds, from Test Hero B).",
+   "t": 1797533351829
+  },
+  {
+   "who": "Test DM",
+   "text": "The test party rests.",
+   "t": 1797533352122
+  }
+ ],
+ "sheets": [
+  {
+   "id": "hero-a",
+   "name": "Test Hero A",
+   "cls": "Fighter",
+   "race": "",
+   "level": 3,
+   "ac": 14,
+   "hp": 20,
+   "hpMax": 20,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "rev": 1,
+   "owner": "Player One",
+   "room": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg"
+  },
+  {
+   "id": "hero-b",
+   "name": "Test Hero B",
+   "cls": "Wizard",
+   "race": "",
+   "level": 3,
+   "ac": 14,
+   "hp": 13,
+   "hpMax": 20,
+   "temp": 0,
+   "speed": 30,
+   "hitDice": "",
+   "conditions": "",
+   "insp": false,
+   "abil": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 10,
+    "wis": 10,
+    "cha": 10
+   },
+   "saves": {
+    "str": false,
+    "dex": false,
+    "con": false,
+    "int": false,
+    "wis": false,
+    "cha": false
+   },
+   "skills": {},
+   "spellAbil": "",
+   "attacks": [],
+   "death": {
+    "s": 0,
+    "f": 0
+   },
+   "features": "",
+   "spells": "",
+   "inventory": "",
+   "notes": "",
+   "token": "",
+   "rev": 2,
+   "owner": "Player Two",
+   "room": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg"
+  }
+ ],
+ "grid": {
+  "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg": 24
+ },
+ "gridStyle": {
+  "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg": {
+   "colour": "blue",
+   "strength": "faint"
+  }
+ },
+ "groups": [],
+ "init": {
+  "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg": {
+   "round": 1,
+   "turn": 1,
+   "order": [
+    {
+     "id": "f3be53d0",
+     "tokenId": "0d44256e-0c4e-4372-a206-35fbb489aab1",
+     "name": "Banshee 4",
+     "value": 18,
+     "mod": 2,
+     "die": 16,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "90273a1b",
+     "tokenId": "aeb8dc4e-9d26-432f-8621-9b180247b7a0",
+     "name": "Test Hero A",
+     "value": 14,
+     "mod": 0,
+     "die": 14,
+     "hero": true,
+     "hidden": false
+    },
+    {
+     "id": "1286037c",
+     "tokenId": "92cddd11-666e-459a-be8d-b443e9a5ca1c",
+     "name": "Banshee 2",
+     "value": 12,
+     "mod": 2,
+     "die": 10,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "7fdf1189",
+     "tokenId": "896b6017-af61-4bd7-88d7-868e91621fc5",
+     "name": "Banshee 3",
+     "value": 11,
+     "mod": 2,
+     "die": 9,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "774daca2",
+     "tokenId": "a5d95cc6-495a-446e-a706-a47d70f9a412",
+     "name": "Banshee 1",
+     "value": 6,
+     "mod": 2,
+     "die": 4,
+     "hero": false,
+     "hidden": true
+    },
+    {
+     "id": "c22b732a",
+     "tokenId": "796b36d3-ee04-4842-bb30-5684e4951b7d",
+     "name": "Test Hero B",
+     "value": 2,
+     "mod": 0,
+     "die": 2,
+     "hero": true,
+     "hidden": false
+    }
+   ],
+   "encounter": 1
+  }
+ },
+ "progress": {},
+ "visits": {
+  "01 Banshee Phantom Courtyard": {
+   "count": 1,
+   "twists": [
+    1
+   ],
+   "open": true
+  }
+ },
+ "expedition": {
+  "round": 1,
+  "L": 3,
+  "groups": [
+   {
+    "g": 1,
+    "d20": 1,
+    "d4": 4,
+    "d6": 3,
+    "heroes": [
+     "hero-a",
+     "hero-b"
+    ]
+   }
+  ],
+  "dest": [
+   {
+    "n": 1,
+    "lair": "01 Banshee Phantom Courtyard",
+    "monster": "Banshee",
+    "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+    "groups": [
+     {
+      "g": 1,
+      "d20": 1,
+      "d4": 4,
+      "d6": 3,
+      "heroes": [
+       "hero-a",
+       "hero-b"
+      ]
+     }
+    ],
+    "built": true,
+    "sent": true,
+    "back": false
+   }
+  ]
+ },
+ "encounterRolls": [],
+ "monsterCombatRolls": [],
+ "teams": {},
+ "sent": [
+  {
+   "key": "c70b045b",
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "lair": "01 Banshee Phantom Courtyard",
+   "heroes": [
+    "hero-a",
+    "hero-b"
+   ]
+  }
+ ],
+ "fought": {
+  "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg": true
+ },
+ "liftedExitSeals": {},
+ "darknessDoorState": {},
+ "roomLightState": {},
+ "counterplay": {},
+ "carriedLights": {
+  "hero-a": "torch"
+ },
+ "campaign": {
+  "round": 0,
+  "trust": 0,
+  "essences": [
+   "Essence of Corruption"
+  ],
+  "clues": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "lockL": 3,
+  "candyLog": [
+   {
+    "id": "f659ea91-7ab2-4339-9b74-b739d2035d56",
+    "heroId": "hero-a",
+    "source": "roll",
+    "d4": 2,
+    "d20": 15,
+    "kind": "treat",
+    "name": "Candy of Protection",
+    "stat": "ac",
+    "delta": 1,
+    "at": 1797533349375,
+    "state": "held",
+    "holder": "hero-a"
+   },
+   {
+    "id": "183cb30d-6c4d-491e-9c57-79d885badad1",
+    "heroId": "hero-b",
+    "source": "roll",
+    "d4": 1,
+    "d20": 3,
+    "kind": "trick",
+    "name": "Trick of Clumsiness",
+    "stat": "dex",
+    "delta": -1,
+    "at": 1797533349518,
+    "state": "held",
+    "holder": "hero-b"
+   }
+  ],
+  "encounters": 1,
+  "essenceLedger": [
+   {
+    "id": "09e523b5-10c9-4524-999d-25b561cefbf5",
+    "type": "Essence of Corruption",
+    "status": "bottled",
+    "holder": "hero-a",
+    "at": 1797533351112
+   },
+   {
+    "id": "9c59b971-9869-4ac4-a823-099060c4a455",
+    "type": "Essence of Annihilation",
+    "status": "absorbed",
+    "holder": "hero-b",
+    "at": 1797533351252
+   }
+  ],
+  "essenceHigh": 1
+ },
+ "customContent": [
+  {
+   "id": "test-lantern-34wlzc",
+   "kind": "item",
+   "name": "Test lantern",
+   "text": "A plain lantern.",
+   "creator": "Test DM"
+  }
+ ],
+ "discovered": {
+  "rooms": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg"
+  ],
+  "creatures": []
+ },
+ "visited": {
+  "hero-a": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg"
+  ],
+  "hero-b": [
+   "/content/Lairs/images/00%20Start%20map.jpg",
+   "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg"
+  ]
+ },
+ "pins": {
+  "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg": [
+   {
+    "id": "6f05daf7-be3d-4ad6-886a-2bd3f9b67eb6",
+    "x": 0.3,
+    "y": 0.4,
+    "title": "Loose board",
+    "note": "A key is under it.",
+    "shown": true
+   }
+  ]
+ },
+ "drawings": {
+  "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg": [
+   {
+    "id": "af5bcfaa-b576-4bd4-88f3-8ffbc2108a1c",
+    "kind": "text",
+    "point": {
+     "x": 0.5,
+     "y": 0.5
+    },
+    "text": "Fog",
+    "colour": "orange",
+    "shown": true
+   }
+  ]
+ },
+ "effects": {
+  "ledger": {
+   "version": 1,
+   "effects": [
+    {
+     "instanceId": "fx-26325002-1202-4eea-9389-d3605ece4610",
+     "targetId": "token:a5d95cc6-495a-446e-a706-a47d70f9a412",
+     "sourceId": "sheet:hero-b",
+     "definition": {
+      "id": "bane",
+      "name": "Bane",
+      "stack": "cumulative",
+      "group": "bane",
+      "duration": {
+       "kind": "rounds",
+       "rounds": 10
+      },
+      "removeOn": [],
+      "operations": [
+       {
+        "kind": "add",
+        "stat": "attack",
+        "value": -1
+       }
+      ],
+      "resource": null
+     },
+     "expiresAt": 10,
+     "remaining": null,
+     "clock": "room-4d911c97f52fa8c8dae7c3b3",
+     "appliedAt": 0,
+     "note": {
+      "source": "Test Hero B",
+      "target": "Banshee 1"
+     }
+    }
+   ],
+   "seen": [
+    "fx-26325002-1202-4eea-9389-d3605ece4610"
+   ]
+  },
+  "clocks": {
+   "room-4d911c97f52fa8c8dae7c3b3": {
+    "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+    "clock": 0,
+    "turn": {
+     "round": 1,
+     "now": "aeb8dc4e-9d26-432f-8621-9b180247b7a0",
+     "started": [
+      "aeb8dc4e-9d26-432f-8621-9b180247b7a0"
+     ],
+     "ended": []
+    },
+    "round": 1
+   }
+  },
+  "ended": [],
+  "concentration": {
+   "version": 1,
+   "by": {
+    "sheet:hero-b": {
+     "id": "conc-34928f18-bcd3-401d-9a44-309bc77cd5aa",
+     "creature": "sheet:hero-b",
+     "name": "Bless",
+     "visibility": "indicator",
+     "since": 1797533351683,
+     "saves": [],
+     "source": "Test Hero B"
+    }
+   },
+   "seen": [
+    "conc-34928f18-bcd3-401d-9a44-309bc77cd5aa"
+   ]
+  }
+ },
+ "movementLedger": [
+  {
+   "map": "/content/Lairs/images/01%20Banshee%20Phantom%20Courtyard%20map.jpg",
+   "tokenId": "aeb8dc4e-9d26-432f-8621-9b180247b7a0",
+   "round": 1,
+   "feet": 0,
+   "warnedAt": null
+  }
+ ]
+}

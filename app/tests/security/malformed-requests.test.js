@@ -151,6 +151,8 @@ test("malformed requests: every route that reads a body answers 413 to one over 
   const routes = [
     ["/api/action", 1e5, false, "json"], ["/api/v1/action", 1e5, false, "json"],
     ["/api/local-ai/test", 1e4, true, "ai"], ["/api/games", 1e4, false, "json"], ["/api/library/campaigns", 1e4, false, "json"],
+    ["/api/library/campaigns/rename", 1e4, true, "json"], ["/api/library/campaigns/duplicate", 1e4, true, "json"], ["/api/library/campaigns/delete", 1e4, true, "json"],
+    ["/api/games/main/rename", 1e4, true, "json"], ["/api/games/main/duplicate", 1e4, true, "json"], ["/api/games/main/delete", 1e4, true, "json"],
     ["/api/v1/game/backups/import", 10e6, true, "json"],
     ["/api/darkness-door", 4096, true, "text"], ["/api/exit-seal", 4096, true, "text"], ["/api/room-light-state", 16384, true, "text"],
     ["/api/map-configuration", 128 * 1024, true, "text"], ["/api/map-setups/import?step=check", 5 * 1048576, true, "text"], ["/api/map-manage", 10000, true, "text"],

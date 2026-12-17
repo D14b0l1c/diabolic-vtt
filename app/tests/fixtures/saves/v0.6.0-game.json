@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "g-03708ed8f0",
+ "name": "Test table",
+ "layout": "folder",
+ "mode": "play",
+ "campaign": {
+  "ref": "mounted/halloween-haunted-mansion",
+  "title": "Halloween Haunted Mansion",
+  "schemaVersion": 1,
+  "templateVersion": null,
+  "fingerprint": "b3c9fd5664916f3b541c85aaaa693724"
+ },
+ "joinCode": "N2WUY8",
+ "dmKeyHash": "91bde004dacfd8829be1073888903c3572c8b2a362b9cdf75d84ba318538e0df",
+ "createdAt": "2026-12-17T18:49:08.947Z",
+ "lastPlayedAt": "2026-12-17T18:49:09.044Z"
+}
