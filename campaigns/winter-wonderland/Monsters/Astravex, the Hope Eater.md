@@ -128,7 +128,7 @@ One action, movement, one reaction (opportunity attacks as normal), no bonus act
 | 11–16 | 1 | 1 | 2 |
 | 17–20 | 1 | 2 | 2 |
 
-- **Celestial Drift (1).** Moves up to 15 ft. without provoking opportunity attacks; not through barriers or occupied spaces, never out of the vault.
+- **Celestial Drift (1).** Moves up to 15 ft. without provoking opportunity attacks; not through barriers or occupied spaces, never out of the vault. Design decision 2026-12-16: he has it from the first level at which he has a legendary action point; it costs one point and follows the legendary action timing and recovery rules.
 - **Fractured Strike (1, L11+).** One reduced Celestial Strike with his normal attack bonus: 1d6 psychic (L11–16) or 1d8 psychic (L17–20), no radiant, once per round.
 
 **Legendary Resistance.** L1–10: 0; L11–16: 1/encounter; L17–20: 2/encounter. Purifying the Spirit brazier removes any remaining uses. It never stops purification, its HP loss or its environmental effects.

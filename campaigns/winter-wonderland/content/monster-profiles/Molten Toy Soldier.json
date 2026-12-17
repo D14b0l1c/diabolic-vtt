@@ -1,0 +1,116 @@
+{
+ "version": 1,
+ "name": "Molten Toy Soldier",
+ "note": "Monsters/Molten Toy Soldier.md",
+ "powersNote": "Monsters/Signature Powers/Molten Toy Soldier - Powers.md",
+ "type": "Medium construct, lawful evil",
+ "speed": "30 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 16,
+  "dex": 10,
+  "con": 16,
+  "int": 8,
+  "wis": 12,
+  "cha": 8
+ },
+ "defenses": {
+  "resistances": [
+   "fire"
+  ],
+  "damageImmunities": [
+   "poison"
+  ],
+  "conditionImmunities": [
+   "charmed",
+   "exhaustion",
+   "frightened",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Burning Saber",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "slashing",
+   "damage": "Burning Saber",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Burning Saber attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "March of the Burning Guard",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "attack": true,
+   "range": "10-ft. straight advance, then reach 5 ft.",
+   "damage": "March extra fire",
+   "damageType": "fire",
+   "text": "It advances up to 10 ft. in a straight line and makes one Burning Saber attack that adds the extra fire dice to its slashing damage. It replaces the whole action.",
+   "counter": "Predict the March; Douse the Trail clears the heated square."
+  },
+  {
+   "name": "Scorched Command",
+   "level": 1,
+   "kind": "passive",
+   "damage": "Heated square",
+   "damageType": "fire",
+   "text": "After a march of 5 ft. or more its starting square is heated until its next turn: the first creature to enter takes the damage and uses it up.",
+   "counter": "Douse the Trail: an action within 5 ft., no check."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 5, "con": 5} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 6, "con": 6} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 7, "con": 7} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 8, "con": 8} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 9, "con": 9} },
+  { "levels": "1", "hp": 17 },
+  { "levels": "2", "hp": 22 },
+  { "levels": "3", "hp": 27 },
+  { "levels": "4", "hp": 32 },
+  { "levels": "5", "hp": 37 },
+  { "levels": "6", "hp": 42 },
+  { "levels": "7", "hp": 47 },
+  { "levels": "8", "hp": 52 },
+  { "levels": "9", "hp": 57 },
+  { "levels": "10", "hp": 62 },
+  { "levels": "11", "hp": 67 },
+  { "levels": "12", "hp": 72 },
+  { "levels": "13", "hp": 77 },
+  { "levels": "14", "hp": 82 },
+  { "levels": "15", "hp": 87 },
+  { "levels": "16", "hp": 92 },
+  { "levels": "17", "hp": 97 },
+  { "levels": "18", "hp": 102 },
+  { "levels": "19", "hp": 107 },
+  { "levels": "20", "hp": 112 },
+  { "levels": "1-4", "ac": 13 },
+  { "levels": "5-9", "ac": 14 },
+  { "levels": "10-14", "ac": 15 },
+  { "levels": "15-19", "ac": 16 },
+  { "levels": "20", "ac": 17 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Burning Saber": "1d6+1", "March extra fire": "1d4", "Heated square": "1d4"} },
+  { "levels": "5-10", "damage": {"Burning Saber": "1d8+2", "March extra fire": "1d6", "Heated square": "1d6"} },
+  { "levels": "11-16", "damage": {"Burning Saber": "2d6+3", "March extra fire": "1d8", "Heated square": "1d8"} },
+  { "levels": "17-20", "damage": {"Burning Saber": "2d8+4", "March extra fire": "2d6", "Heated square": "2d6"} }
+ ]
+}

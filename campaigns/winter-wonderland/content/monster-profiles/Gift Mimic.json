@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "name": "Gift Mimic",
+ "note": "Monsters/Gift Mimic.md",
+ "powersNote": "Monsters/Signature Powers/Gift Mimic - Powers.md",
+ "type": "Medium monstrosity, neutral evil",
+ "speed": "20 ft., climb 10 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 16,
+  "dex": 10,
+  "con": 14,
+  "int": 8,
+  "wis": 12,
+  "cha": 8
+ },
+ "defenses": {
+  "damageImmunities": [
+   "acid"
+  ],
+  "conditionImmunities": [
+   "prone"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Gift Maw",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "piercing",
+   "damage": "Gift Maw",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Gift Maw attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Ribbon of Possession",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "attack": true,
+   "range": "reach 10 ft.",
+   "damage": "Ribbon of Possession",
+   "damageType": "bludgeoning",
+   "text": "On a hit the target is also grappled; the escape DC is the profile's DC. One grapple at a time.",
+   "counter": "Escape the Ribbons: an action, Athletics or Acrobatics against the DC. Release the Wrapping: an ally within 5 ft., an action, Athletics against the DC."
+  },
+  {
+   "name": "Covetous Wrapping",
+   "level": 1,
+   "kind": "action",
+   "text": "On a later turn it pulls the grappled target 5 ft. closer. No damage."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 5, "con": 4} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 6, "con": 5} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 7, "con": 6} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 8, "con": 7} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 9, "con": 8} },
+  { "levels": "1", "hp": 14 },
+  { "levels": "2", "hp": 18 },
+  { "levels": "3", "hp": 22 },
+  { "levels": "4", "hp": 26 },
+  { "levels": "5", "hp": 30 },
+  { "levels": "6", "hp": 34 },
+  { "levels": "7", "hp": 38 },
+  { "levels": "8", "hp": 42 },
+  { "levels": "9", "hp": 46 },
+  { "levels": "10", "hp": 50 },
+  { "levels": "11", "hp": 54 },
+  { "levels": "12", "hp": 58 },
+  { "levels": "13", "hp": 62 },
+  { "levels": "14", "hp": 66 },
+  { "levels": "15", "hp": 70 },
+  { "levels": "16", "hp": 74 },
+  { "levels": "17", "hp": 78 },
+  { "levels": "18", "hp": 82 },
+  { "levels": "19", "hp": 86 },
+  { "levels": "20", "hp": 90 },
+  { "levels": "1-4", "ac": 12 },
+  { "levels": "5-9", "ac": 13 },
+  { "levels": "10-14", "ac": 14 },
+  { "levels": "15-19", "ac": 15 },
+  { "levels": "20", "ac": 16 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Gift Maw": "1d6+1", "Ribbon of Possession": "1d4+1"} },
+  { "levels": "5-10", "damage": {"Gift Maw": "1d8+2", "Ribbon of Possession": "1d6+2"} },
+  { "levels": "11-16", "damage": {"Gift Maw": "2d6+3", "Ribbon of Possession": "2d4+3"} },
+  { "levels": "17-20", "damage": {"Gift Maw": "2d8+4", "Ribbon of Possession": "2d6+4"} }
+ ]
+}

@@ -2465,6 +2465,31 @@
         }
       }
     },
+    "/engine/creature-profiles.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        }
+      }
+    },
     "/engine/map-drawings.js": {
       "get": {
         "tags": [
@@ -4777,6 +4802,15 @@
             "$ref": "#/components/schemas/Action_creatureForm"
           },
           {
+            "$ref": "#/components/schemas/Action_monsterLevel"
+          },
+          {
+            "$ref": "#/components/schemas/Action_monsterPower"
+          },
+          {
+            "$ref": "#/components/schemas/Action_monsterTrack"
+          },
+          {
             "$ref": "#/components/schemas/Action_remove"
           },
           {
@@ -5054,6 +5088,9 @@
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
             "creatureForm": "#/components/schemas/Action_creatureForm",
+            "monsterLevel": "#/components/schemas/Action_monsterLevel",
+            "monsterPower": "#/components/schemas/Action_monsterPower",
+            "monsterTrack": "#/components/schemas/Action_monsterTrack",
             "remove": "#/components/schemas/Action_remove",
             "playing": "#/components/schemas/Action_playing",
             "team": "#/components/schemas/Action_team",
@@ -5463,6 +5500,128 @@
         "required": [
           "type",
           "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_monsterLevel": {
+        "title": "monsterLevel",
+        "description": "Chooses the level a creature with a profile in the campaign pack (content/monster-profiles) has its statistics at: for one token, or for every such creature in a room. Without `level` it is the level a fight in that room has now (the campaign's locked level, else the highest hero in the room). The token's hit points and armor class become the profile's (damage already taken stays taken), what it has spent stays spent, and the DM's log says so.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 no creature with a profile, or a level outside 1-20; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterLevel"
+          },
+          "map": {
+            "type": "string",
+            "description": "The room, when no tokenId is given."
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_monsterPower": {
+        "title": "monsterPower",
+        "description": "A creature with a pack profile uses one of its powers (`power`) or casts one of its form's spells (`spell`). Uses per encounter and the cost in the token's pools (corruption charges, spell points) are checked and kept on the token; a power with damage dice has them rolled into the DM's log. `undo` takes a power's use back.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 a token with no profile, a power or spell it does not have at its level and form, one already used, or a cost it cannot pay; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterPower"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "power": {
+            "type": "string"
+          },
+          "spell": {
+            "type": "string"
+          },
+          "spellLevel": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Only for a spell the profile gives no level for."
+          },
+          "undo": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "tokenId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_monsterTrack": {
+        "title": "monsterTrack",
+        "description": "The DM's own corrections on a monster token: its temporary hit points (any monster token), and for a creature with a pack profile what is left in its pools, how often a power was used, and the influence the DM chooses for a form that takes one.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 a token that is no monster, a value out of range, or pools/used/influence for a token with no profile or no level yet; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterTrack"
+          },
+          "tokenId": {
+            "type": "string"
+          },
+          "temp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "pools": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "used": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          },
+          "influence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A form tag of the creature; null clears it."
+          }
+        },
+        "required": [
+          "type",
+          "tokenId"
         ],
         "x-who": "DM",
         "x-dm-only": true
@@ -6040,7 +6199,11 @@
               "final"
             ]
           },
-          "adv": {}
+          "adv": {},
+          "attack": {
+            "type": "string",
+            "description": "For a creature with a pack profile: the name of the attack to roll (its first attack when left out)."
+          }
         },
         "required": [
           "type",

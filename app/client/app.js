@@ -699,7 +699,7 @@ const tokenBadges = (conds, down) => [...(down ? ["Down"] : []), ...(conds || []
 // from an earlier update.
 const cardToken = () => state.tokens.find(t => t.id === $("#tokCard").dataset.id && t.id === sel);
 const cardSheet = t => (t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId)) || null;
-const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name));
+const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name)) || (typeof CreatureProfileView === "object" && CreatureProfileView.monsterOf(t)) || undefined;
 const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0;
 // The light a hero carries (the server's "carryLight", engine/carried-light.js): the DM chooses for any hero's token, a
 // player for a hero of their own. It lights a dark room for the players where the DM has vision on; nothing is drawn for it.
@@ -732,6 +732,7 @@ function renderTokCard() {
   const hpBar = card.querySelector(".bar i"); if (hpBar) hpBar.style.width = hpPct(t) + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
   if (typeof ActiveEffects === "object") ActiveEffects.decorate(card, t); // the DM's Effects fold under Conditions (active-effects.js)
   if (typeof FormRegionsPanel === "object") FormRegionsPanel.decorate(card, t); // a creature with forms: its form, region switch and powers (creature-forms.js)
+  if (typeof CreatureProfileView === "object") CreatureProfileView.decorate(card, t); // a monster's temporary hit points; a pack creature's level, pools, powers and spells (creature-profile-view.js)
   if (typeof TokenQuickActions === "object") TokenQuickActions.decorate(card, t, sh); // a player's own hero: ready attacks and Roll a check (token-quick-actions.js)
   if (wasOpen !== null) card.querySelector(".tc-fold").open = wasOpen;
   card.scrollTop = scroll;
@@ -753,7 +754,8 @@ $("#tokCard").onclick = e => {
   if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
   if (a === "dmg" || a === "heal") {
     const n = Math.abs(Number(card.querySelector('[data-a="amt"]').value) || 0); if (!n || !t.hpMax) return;
-    const hpNew = a === "dmg" ? t.hp - n : Math.min(t.hpMax, Math.max(t.hp, 0) + n);
+    const kept = a === "dmg" && typeof CreatureProfileView === "object" ? CreatureProfileView.absorb(t, n) : 0; // temporary hit points take damage first
+    const hpNew = a === "dmg" ? t.hp - (n - kept) : Math.min(t.hpMax, Math.max(t.hp, 0) + n);
     const conds = new Set(t.conds || []); hpNew <= t.hpMax / 2 ? conds.add("bloodied") : conds.delete("bloodied");
     if (hpNew <= 0) alertLog(`${t.name} drops to ${hpNew} HP.`);
     card.querySelector('[data-a="amt"]').value = "";

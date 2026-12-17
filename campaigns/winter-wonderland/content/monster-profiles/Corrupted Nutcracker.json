@@ -1,0 +1,106 @@
+{
+ "version": 1,
+ "name": "Corrupted Nutcracker",
+ "note": "Monsters/Corrupted Nutcracker.md",
+ "powersNote": "Monsters/Signature Powers/Corrupted Nutcracker - Powers.md",
+ "type": "Medium construct, lawful evil",
+ "speed": "25 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 18,
+  "dex": 8,
+  "con": 16,
+  "int": 8,
+  "wis": 10,
+  "cha": 8
+ },
+ "defenses": {
+  "damageImmunities": [
+   "poison"
+  ],
+  "conditionImmunities": [
+   "charmed",
+   "exhaustion",
+   "frightened",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Crushing Jaw",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "bludgeoning",
+   "damage": "Crushing Jaw",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Crushing Jaw attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Crushing Inventory",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "attack": true,
+   "range": "reach 5 ft.",
+   "save": "str",
+   "onSave": "none",
+   "damage": "Crushing Inventory follow-up",
+   "damageType": "bludgeoning",
+   "text": "One attack for Crushing Jaw damage that marks the target's square. At the start of its next turn, a target still within 5 ft. of the mark and of the Nutcracker makes the save or takes the follow-up damage.",
+   "counter": "Jammed Mechanism: an action within 5 ft., DC 12 Athletics, or Dexterity with thieves' or tinker's tools."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 6, "con": 5} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 7, "con": 6} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 8, "con": 7} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 9, "con": 8} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 10, "con": 9} },
+  { "levels": "1", "hp": 17 },
+  { "levels": "2", "hp": 22 },
+  { "levels": "3", "hp": 27 },
+  { "levels": "4", "hp": 32 },
+  { "levels": "5", "hp": 37 },
+  { "levels": "6", "hp": 42 },
+  { "levels": "7", "hp": 47 },
+  { "levels": "8", "hp": 52 },
+  { "levels": "9", "hp": 57 },
+  { "levels": "10", "hp": 62 },
+  { "levels": "11", "hp": 67 },
+  { "levels": "12", "hp": 72 },
+  { "levels": "13", "hp": 77 },
+  { "levels": "14", "hp": 82 },
+  { "levels": "15", "hp": 87 },
+  { "levels": "16", "hp": 92 },
+  { "levels": "17", "hp": 97 },
+  { "levels": "18", "hp": 102 },
+  { "levels": "19", "hp": 107 },
+  { "levels": "20", "hp": 112 },
+  { "levels": "1-4", "ac": 13 },
+  { "levels": "5-9", "ac": 14 },
+  { "levels": "10-14", "ac": 15 },
+  { "levels": "15-19", "ac": 16 },
+  { "levels": "20", "ac": 17 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Crushing Jaw": "1d6+1", "Crushing Inventory follow-up": "1d6"} },
+  { "levels": "5-10", "damage": {"Crushing Jaw": "1d8+2", "Crushing Inventory follow-up": "2d6"} },
+  { "levels": "11-16", "damage": {"Crushing Jaw": "2d6+3", "Crushing Inventory follow-up": "3d6"} },
+  { "levels": "17-20", "damage": {"Crushing Jaw": "2d8+4", "Crushing Inventory follow-up": "4d6"} }
+ ]
+}

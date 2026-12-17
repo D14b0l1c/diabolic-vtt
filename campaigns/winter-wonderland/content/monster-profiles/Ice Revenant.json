@@ -1,0 +1,113 @@
+{
+ "version": 1,
+ "name": "Ice Revenant",
+ "note": "Monsters/Ice Revenant.md",
+ "powersNote": "Monsters/Signature Powers/Ice Revenant - Powers.md",
+ "type": "Medium undead, lawful evil",
+ "speed": "30 ft.",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 16,
+  "dex": 12,
+  "con": 16,
+  "int": 10,
+  "wis": 14,
+  "cha": 14
+ },
+ "defenses": {
+  "resistances": [
+   "cold"
+  ],
+  "damageImmunities": [
+   "poison"
+  ],
+  "conditionImmunities": [
+   "exhaustion",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Winterbound Blade",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "slashing",
+   "damage": "Winterbound Blade",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Winterbound Blade attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Vow of Bitter Winter",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "attack": true,
+   "range": "reach 5 ft.",
+   "damage": "Vow of Bitter Winter cold",
+   "damageType": "cold",
+   "text": "One Winterbound Blade attack that adds the extra cold dice to its slashing damage and marks the target until the end of the Revenant's next turn.",
+   "counter": "Demonstrate Solidarity: a different ally within 5 ft. of the marked creature uses an action, no check."
+  },
+  {
+   "name": "Grudgebound Pursuit",
+   "level": 3,
+   "kind": "reaction",
+   "uses": 1,
+   "per": "mark",
+   "text": "When the marked creature willingly moves away, it moves up to 10 ft. toward it. No attack."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"str": 5, "wis": 4} },
+  { "levels": "5-8", "pb": 3, "saves": {"str": 6, "wis": 5} },
+  { "levels": "9-12", "pb": 4, "saves": {"str": 7, "wis": 6} },
+  { "levels": "13-16", "pb": 5, "saves": {"str": 8, "wis": 7} },
+  { "levels": "17-20", "pb": 6, "saves": {"str": 9, "wis": 8} },
+  { "levels": "1", "hp": 17 },
+  { "levels": "2", "hp": 22 },
+  { "levels": "3", "hp": 27 },
+  { "levels": "4", "hp": 32 },
+  { "levels": "5", "hp": 37 },
+  { "levels": "6", "hp": 42 },
+  { "levels": "7", "hp": 47 },
+  { "levels": "8", "hp": 52 },
+  { "levels": "9", "hp": 57 },
+  { "levels": "10", "hp": 62 },
+  { "levels": "11", "hp": 67 },
+  { "levels": "12", "hp": 72 },
+  { "levels": "13", "hp": 77 },
+  { "levels": "14", "hp": 82 },
+  { "levels": "15", "hp": 87 },
+  { "levels": "16", "hp": 92 },
+  { "levels": "17", "hp": 97 },
+  { "levels": "18", "hp": 102 },
+  { "levels": "19", "hp": 107 },
+  { "levels": "20", "hp": 112 },
+  { "levels": "1-4", "ac": 13 },
+  { "levels": "5-9", "ac": 14 },
+  { "levels": "10-14", "ac": 15 },
+  { "levels": "15-19", "ac": 16 },
+  { "levels": "20", "ac": 17 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Winterbound Blade": "1d6+1", "Vow of Bitter Winter cold": "1d4"} },
+  { "levels": "5-10", "damage": {"Winterbound Blade": "1d8+2", "Vow of Bitter Winter cold": "1d6"} },
+  { "levels": "11-16", "damage": {"Winterbound Blade": "2d6+3", "Vow of Bitter Winter cold": "2d6"} },
+  { "levels": "17-20", "damage": {"Winterbound Blade": "2d8+4", "Vow of Bitter Winter cold": "2d8"} }
+ ]
+}

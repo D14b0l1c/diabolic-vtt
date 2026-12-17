@@ -322,7 +322,7 @@ test("scenario 5 in the center: when the players roll their own initiative, the 
 // ---------- 6: repeated crossings ----------
 test("scenario 6: twelve crossings in a row heal nothing, restore nothing and reward nobody", { skip }, async t => {
   const g = await game(t), road = roads[3], [a, b] = road.regions;
-  const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12));
+  const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12), 5); // level 5, as the elf: its statistics are those of the highest hero when initiative is rolled
   const id = await g.elf(road.map, sq(20, 12), { level: 5 });
   await g.ok({ type: "update", id, hp: 3, conds: ["bloodied", "frightened"] });
   await g.ok({ type: "initRoll", map: road.map });

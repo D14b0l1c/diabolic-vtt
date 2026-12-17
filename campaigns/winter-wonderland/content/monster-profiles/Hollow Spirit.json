@@ -1,0 +1,101 @@
+{
+ "version": 1,
+ "name": "Hollow Spirit",
+ "note": "Monsters/Hollow Spirit.md",
+ "powersNote": "Monsters/Signature Powers/Hollow Spirit - Powers.md",
+ "type": "Medium undead, neutral evil",
+ "speed": "30 ft., fly 30 ft. (hover)",
+ "senses": "darkvision 60 ft.",
+ "abilities": {
+  "str": 8,
+  "dex": 14,
+  "con": 12,
+  "int": 10,
+  "wis": 13,
+  "cha": 12
+ },
+ "defenses": {
+  "damageImmunities": [
+   "poison"
+  ],
+  "conditionImmunities": [
+   "exhaustion",
+   "poisoned"
+  ]
+ },
+ "attacks": [
+  {
+   "name": "Spectral Touch",
+   "kind": "melee",
+   "reach": 5,
+   "damageType": "psychic",
+   "damage": "Spectral Touch",
+   "multiattack": true
+  }
+ ],
+ "powers": [
+  {
+   "name": "Multiattack",
+   "level": 5,
+   "kind": "action",
+   "text": "Two Spectral Touch attacks, at one or more creatures in reach or range."
+  },
+  {
+   "name": "Lantern of Lost Courage",
+   "level": 1,
+   "kind": "action",
+   "uses": 1,
+   "per": "encounter",
+   "range": "30 ft.",
+   "save": "wis",
+   "onSave": "none",
+   "text": "One creature it can see: on a failed save frightened of the spirit until the end of its next turn. The use is spent either way.",
+   "counter": "Borrowed Courage: an ally within 5 ft. of the frightened creature uses an action, no check."
+  }
+ ],
+ "statLines": [
+  { "levels": "1-4", "pb": 2, "saves": {"wis": 3}, "values": {"Passive Perception": 13} },
+  { "levels": "5-8", "pb": 3, "saves": {"wis": 4}, "values": {"Passive Perception": 14} },
+  { "levels": "9-12", "pb": 4, "saves": {"wis": 5}, "values": {"Passive Perception": 15} },
+  { "levels": "13-16", "pb": 5, "saves": {"wis": 6}, "values": {"Passive Perception": 16} },
+  { "levels": "17-20", "pb": 6, "saves": {"wis": 7}, "values": {"Passive Perception": 17} },
+  { "levels": "1", "hp": 12 },
+  { "levels": "2", "hp": 16 },
+  { "levels": "3", "hp": 20 },
+  { "levels": "4", "hp": 24 },
+  { "levels": "5", "hp": 28 },
+  { "levels": "6", "hp": 32 },
+  { "levels": "7", "hp": 36 },
+  { "levels": "8", "hp": 40 },
+  { "levels": "9", "hp": 44 },
+  { "levels": "10", "hp": 48 },
+  { "levels": "11", "hp": 52 },
+  { "levels": "12", "hp": 56 },
+  { "levels": "13", "hp": 60 },
+  { "levels": "14", "hp": 64 },
+  { "levels": "15", "hp": 68 },
+  { "levels": "16", "hp": 72 },
+  { "levels": "17", "hp": 76 },
+  { "levels": "18", "hp": 80 },
+  { "levels": "19", "hp": 84 },
+  { "levels": "20", "hp": 88 },
+  { "levels": "1-4", "ac": 11 },
+  { "levels": "5-9", "ac": 12 },
+  { "levels": "10-14", "ac": 13 },
+  { "levels": "15-19", "ac": 14 },
+  { "levels": "20", "ac": 15 },
+  { "levels": "1-4", "attack": 4, "dc": 12 },
+  { "levels": "5-7", "attack": 5, "dc": 13 },
+  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "9-12", "attack": 7, "dc": 15 },
+  { "levels": "13-15", "attack": 8, "dc": 16 },
+  { "levels": "16", "attack": 9, "dc": 17 },
+  { "levels": "17-20", "attack": 10, "dc": 18 },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-20", "attacksPerAction": 2 },
+  { "levels": "1-4", "damage": {"Spectral Touch": "1d6+1"} },
+  { "levels": "5-10", "damage": {"Spectral Touch": "1d8+2"} },
+  { "levels": "11-16", "damage": {"Spectral Touch": "2d6+3"} },
+  { "levels": "17-20", "damage": {"Spectral Touch": "2d8+4"} }
+ ]
+}
