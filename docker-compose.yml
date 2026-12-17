@@ -19,8 +19,8 @@ services:
       # the licence notices at the repository root, copied to /app/licenses (see app/Dockerfile and .dockerignore)
       additional_contexts:
         licenses: .
-      args: { APP_VERSION: "0.5.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
-    image: diabolic-vtt:0.5.0
+      args: { APP_VERSION: "0.6.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
+    image: diabolic-vtt:0.6.0
     container_name: diabolic-halloween
     restart: unless-stopped
     ports: ["30001:3000"]
@@ -36,7 +36,7 @@ services:
     labels:
       diabolic.game: "halloween"
       diabolic.title: "Halloween Haunted Mansion"
-      diabolic.version: "0.5.0"
+      diabolic.version: "0.6.0"
 
   # Winter Wonderland: the same application image with its own campaign pack, port and saved games.
   diabolic-winter:
@@ -46,8 +46,8 @@ services:
       context: ./app
       additional_contexts:
         licenses: .
-      args: { APP_VERSION: "0.5.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
-    image: diabolic-vtt:0.5.0
+      args: { APP_VERSION: "0.6.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
+    image: diabolic-vtt:0.6.0
     container_name: diabolic-winter
     restart: unless-stopped
     ports: ["30002:3000"]
@@ -63,7 +63,7 @@ services:
     labels:
       diabolic.game: "winter"
       diabolic.title: "Winter Wonderland: A Not So Silent Night"
-      diabolic.version: "0.5.0"
+      diabolic.version: "0.6.0"
 
   # Optional local AI. Reachable only inside the compose network: no host port is published.
   # Pinned to a tested release by tag and multi-arch digest; see docs/local-ai-walkthrough.md to bump or roll back.

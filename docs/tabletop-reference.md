@@ -12,7 +12,7 @@ This README has two parts. The first describes **the Diabolic VTT platform**: th
 - **One Docker profile per campaign**: `halloween` and `winter`, each with its own address and saved games.
 - **One Obsidian master vault, independent campaign packs**: open the repository root in [Obsidian](https://obsidian.md) and start at [Diabolic VTT Home](../00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop, or in person.
 
-> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.5.0 (tagged `v0.5.0`) is the first release checked against a [release checklist](../docs/release-readiness-v0.5.0.md). What changed is in the [changelog](../CHANGELOG.md).
+> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.6.0 (tagged `v0.6.0`) adds Winter Wonderland as the second playable campaign and is checked against its [release checklist](../docs/release-readiness-v0.6.0.md); 0.5.0 was the first release checked this way. What changed is in the [changelog](../CHANGELOG.md).
 
 ### Features at a glance
 
@@ -38,7 +38,7 @@ In development or planned:
 
 **New to GitHub or Docker?** Follow [Getting started](../docs/getting-started.md): installing Docker on Windows, macOS or Linux, downloading this project (ZIP, Git over HTTPS or SSH), starting a game and running it without Docker.
 
-**Preview (0.5.0):** a small self-hosted tabletop that loads this campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](../docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
+**Preview (0.6.0):** a small self-hosted tabletop that loads a campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](../docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
 
 Each campaign runs as its own Docker Compose profile: `halloween` (port 30001) and `winter` (port 30002), each with its own container and data volume. See [Run it in Docker](#run-it-in-docker) in the Halloween section for the commands, the address to open and how to reset the game; the Winter Wonderland section gives its own.
 
