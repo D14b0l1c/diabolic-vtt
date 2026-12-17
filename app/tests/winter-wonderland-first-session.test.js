@@ -285,8 +285,10 @@ async function openingPart(f) {
   await f.ok(one, { type: "roll", expr: "1d8+3", label: "Test Hero A: Longsword damage" });
   assert.deepEqual(await f.act(one, { type: "encounterHP", map: COURT, tokenId: spirits[0].id, mode: "damage", amount: 7 }), [403, DM_REQUIRED]);
   await f.ok(dm, { type: "encounterHP", map: COURT, tokenId: spirits[0].id, mode: "damage", amount: 7 });
-  // the spirit's Spectral Touch (+4, 1d6 + 1): the pack has no monster profile, so the DM rolls it in secret with the dice
-  assert.deepEqual(await f.act(dm, { type: "monsterCombatRoll", map: COURT, tokenId: spirits[0].id, sheetId: A }), [400, "Monster profile unavailable"]);
+  // the spirit's Spectral Touch (+4, 1d6 + 1): with the pack's creature profiles (content/monster-profiles) the attack button rolls it;
+  // a pack without them answers that the profile is unavailable, and the DM rolls it in secret with the dice either way
+  const profiled = fs.existsSync(path.join(pack, "content", "monster-profiles", "Hollow Spirit.json"));
+  assert.deepEqual(await f.act(dm, { type: "monsterCombatRoll", map: COURT, tokenId: spirits[0].id, sheetId: A }), profiled ? [204, ""] : [400, "Monster profile unavailable"]);
   await f.ok(dm, { type: "roll", expr: "1d20+4", label: "Hollow Spirit: Spectral Touch to hit", secret: true });
   await f.ok(dm, { type: "roll", expr: "1d6+1", label: "Hollow Spirit: Spectral Touch damage", secret: true });
   await f.ok(dm, { type: "encounterHP", map: COURT, sheetId: A, mode: "damage", amount: 4 });
