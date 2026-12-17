@@ -112,7 +112,7 @@ and the banner colours as the app's default. Ticking by the criteria that apply 
 | Chat | Player communication and dice results |
 | Settings | Game settings, backups, AI providers and configuration |
 
-- [ ] Every DM category above is in place and works. The missing tools are in place: party loot and coins, experience, the goals list and session notes (`party-ledger`, `party-ledger-panel`; browser check passed 2026-12-17, DM and player, also at 390 and 360 px). Open until the other categories have had the same check in one pass.
+- [ ] Every DM category above is in place and works. The missing tools are in place: party loot and coins, experience, the goals list and session notes (`party-ledger`, `party-ledger-panel`; browser check passed 2026-12-17, DM and player, also at 390 and 360 px). In the 0.7.0 play check of 2026-12-17 the Campaign, Characters, Tokens, Encounters, Combat, Dice, Journal and Chat tools were used in one evening. Open: the Map Builder with its light tools, the Token Builder, Items and the backups in Settings were not part of that pass, and Settings has no AI providers yet (Phase 8).
 
 ### Operating modes
 
@@ -126,19 +126,19 @@ and the banner colours as the app's default. Ticking by the criteria that apply 
 
 A first-time DM can run the campaign without reaching for an outside rulebook.
 
-- [ ] A sequential, ready-to-run campaign walkthrough.
-- [ ] Room-specific narration and instructions.
+- [ ] A sequential, ready-to-run campaign walkthrough. Open: the guides were not followed from start to end in one pass.
+- [x] Room-specific narration and instructions. (`campaign-content`, `note-display`, `area-events-every-event`. Browser 2026-12-17: "this room at a glance" in two Halloween rooms, a Winter Wonderland event read aloud to both players.)
 - [x] An encounter preparation checklist.
-- [ ] Monster placement and reveal guidance.
-- [ ] When to ask for dice rolls.
-- [ ] Automatic DC and difficulty calculations.
+- [x] Monster placement and reveal guidance. (`fight-guide`. Browser 2026-12-17: a Halloween lair built from the Devil's Die, a Winter Wonderland map and a campaign made in the Creator: hidden monsters listed, and how to reveal or remove them.)
+- [x] When to ask for dice rolls. (`campaign-content`, `area-events`, `roll-request`. Browser 2026-12-17: a room's list of checks with its triggers, and an event's check, each asked of a player and rolled.)
+- [x] Automatic DC and difficulty calculations. (`note-display`, `area-events-every-event`. Browser 2026-12-17: easy, medium and hard DCs with damage dice for the locked level, and a trap's own DC and ability filled in.)
 - [x] Guidance for starting combat.
 - [x] Turn-by-turn 5E combat guidance.
-- [ ] Room-specific traps, puzzles and interactions.
-- [ ] Victory conditions and rewards.
+- [x] Room-specific traps, puzzles and interactions. (`campaign-content`, `note-display`, `roll-request`. Browser 2026-12-17: a lair's toll, tripwires and chest, the chest's save asked of a player and rolled.)
+- [ ] Victory conditions and rewards. Open: the steps after a fight give the reward and what to write down, but no step says what counts as winning a fight that does not end with every monster down.
 - [x] Post-combat and departure instructions.
-- [ ] Repeat-visit guidance.
-- [ ] Campaign-specific mechanics shown only when enabled.
+- [x] Repeat-visit guidance. (`repeat-visit-count`. Browser 2026-12-17: a lair entered twice: "repeat visit" at its door and in the room's checks.)
+- [x] Campaign-specific mechanics shown only when enabled. (`campaign-features`, `fight-guide`. Browser 2026-12-17: a campaign made in the Creator with six of the seven switches off shows no word of them to the DM or a player.)
 
 ## Phase 4: complete the Player UI
 
@@ -159,27 +159,27 @@ Simple enough for an elementary-school player to use alone.
 | Chat | Communication and roll results |
 | Settings | Interface preferences |
 
-- [ ] Every player category above is in place and works.
+- [x] Every player category above is in place and works. (Browser 2026-12-17: each used by a player at 390 or 360 px, in two campaigns. Tests: `player-campaign`, `player-movement`, `turn-guide`, `roll-request`, `party-ledger-panel`, `hero-spells`, `player-journal`, `ui-settings`.)
 
 ### Guided player experience
 
-- [ ] A beginner-friendly character creation wizard.
-- [ ] An advanced character creation option.
-- [ ] Automatic race, class and subclass bonuses.
-- [ ] Automatic multiclass validation and progression.
-- [ ] Letter or custom-image tokens.
-- [ ] Large, clearly labelled action buttons.
-- [ ] A simplified character sheet.
-- [ ] Automatic dice modifiers.
-- [ ] Contextual attack and interaction buttons.
+- [x] A beginner-friendly character creation wizard. (`hero-spells`, `character-builder-client`. Browser 2026-12-17: the three quick questions on a phone, for a fighter, a wizard and a cleric.)
+- [x] An advanced character creation option. (`character-builder-e2e`, `character-builder-client`. Browser 2026-12-17: a Hill Dwarf cleric made in the guided builder at 360 px.)
+- [x] Automatic race, class and subclass bonuses. (`derive-sheet`, `races-2014`, `subclasses-2014`. Browser 2026-12-17: the same cleric's abilities, hit points and armor.)
+- [x] Automatic multiclass validation and progression. (`multiclass-2014`, `hero-multiclass`, `multiclass-builder-followups`. Browser 2026-12-17: a second class asked for its ability score, and level, hit points and features followed.)
+- [x] Letter or custom-image tokens. (`tokens-tab`, `player-payload`. Browser 2026-12-17: letter tokens, and a picture made into a round token on a phone, seen by the DM.)
+- [x] Large, clearly labelled action buttons. (`phone-layout`, `ui-usability`. Browser 2026-12-17: the buttons of My hero are 44 px high at 360 px.)
+- [x] A simplified character sheet. (`hero-switch-and-cues`, `ui-usability`. Browser 2026-12-17: My hero was enough to play the whole evening.)
+- [x] Automatic dice modifiers. (`play-derived-numbers`, `roll-request`. Browser 2026-12-17: attacks, checks, saves and spells.)
+- [x] Contextual attack and interaction buttons. (`player-doors`, `hero-spells`, `turn-guide`. Browser 2026-12-17: a hero's own attacks and spells; a door opens only for a hero beside it.)
 - [x] Notifications for rolls the DM asks for.
-- [ ] Automatic advantage and disadvantage.
-- [ ] Clear turn notifications.
+- [x] Automatic advantage and disadvantage. (`token-conditions`, `conditions-2014`. Browser 2026-12-17: a poisoned hero's attack and check rolled with disadvantage, the reason in the chat, and normal again afterwards.)
+- [x] Clear turn notifications. (`hero-switch-and-cues`, `turn-guide`. Browser 2026-12-17: the turn banner in three fights.)
 - [x] Action, bonus action, reaction and movement indicators.
-- [ ] Health and condition indicators.
+- [x] Health and condition indicators. (`hero-switch-and-cues`, `token-conditions`. Browser 2026-12-17: the health bar, the red banner at 0, and the condition on the token.)
 - [x] Guided combat instructions.
-- [ ] The map and encounter update without a refresh.
-- [ ] Only discovered and authorized campaign information is shown.
+- [x] The map and encounter update without a refresh. (`sheet-sync`, `stored-groups-and-player-initiative`, `split-party`. Browser 2026-12-17: two players and the DM through three fights, room changes and a server restart.)
+- [x] Only discovered and authorized campaign information is shown. (`player-payload`, `game-state-api`, `area-events`, `party-ledger`. Browser 2026-12-17: everything two players were sent was searched for hidden loot, notes, untold goals, hidden monsters and DM text; none found.)
 
 ## Phase 5: complete the Halloween map integration
 
@@ -270,24 +270,24 @@ The regression suite passes with no failures. The browser check is recorded in [
 - [ ] Standardize request and response schemas.
 - [ ] Standardize validation and error responses.
 - [x] Complete authentication and authorization for untrusted deployments: protected mode (`AUTH_MODE=protected`) with DM and player sessions (expiry, revocation, reconnect), DM-made join codes, hero ownership, every HTTP route and the event stream checked on the server, and sign-in limits; trusted-table mode stays the default. See [the security model](security-model.md).
-- [ ] Validate DM and player data isolation.
-- [ ] Validate real-time event synchronization.
+- [x] Validate DM and player data isolation. (`player-payload`, `game-state-api`, `authorization-matrix`, `session-security`. Browser 2026-12-17: live events and `GET /api/v1/game/state` searched in three campaigns; a signed-in player refused the DM's reads and another player's hero.)
+- [x] Validate real-time event synchronization. (`sheet-sync`, `sse-authorization`, `sight-broadcast`. Browser 2026-12-17: a DM and two players, with reloads in a fight and reconnecting after a restart.)
 - [ ] Complete API coverage for all engine capabilities.
 - [x] Complete campaign management APIs: list, create, rename, duplicate and delete campaigns, and start, resume, rename, duplicate and delete saved games, for the DM only, with the controls on the DM dashboard ([Managing the library](dm-dashboard.md#managing-the-library); `library-manage`, `game-instances`, `upgrade-compatibility`; browser pass as DM on a desktop and at 390 and 360 px).
 - [ ] Complete campaign import and export APIs.
-- [ ] Create OpenAPI specifications.
+- [x] Create OpenAPI specifications. (`openapi`, `api-doc`. Browser 2026-12-17: `/api/docs` draws the 3.1 description.)
 - [ ] Complete API integration and security testing.
 - [ ] Finalize the API documentation.
 - [ ] Every DM control is connected to server-authoritative functionality.
 - [ ] Every player control is connected to server-authoritative functionality.
-- [ ] Real-time synchronization is verified.
-- [ ] Contextual dice requests and responses are verified.
-- [ ] Role-specific data isolation is verified.
-- [ ] Campaign feature switches are verified.
+- [x] Real-time synchronization is verified. (As "Validate real-time event synchronization" above.)
+- [x] Contextual dice requests and responses are verified. (`roll-request`, `area-events`. Browser 2026-12-17: a check from an event and a save from a room's trap: the asked player alone rolls, the result goes back to the DM.)
+- [x] Role-specific data isolation is verified. (As "Validate DM and player data isolation" above.)
+- [x] Campaign feature switches are verified. (`campaign-creator`, `campaign-features`. Browser 2026-12-17: six switches off: hidden on the screens, and each refused with 409 `FEATURE_OFF`.)
 - [ ] Unused or duplicate controls are removed.
 - [ ] UI regression and usability testing is complete.
 
-Already on main, still to be audited and checked before their items are ticked: an OpenAPI 3.1 description (`app/openapi.json`, served at `/api/openapi.json` with a page at `/api/docs`), every `/api/<path>` route also under `/api/v1/<path>`, JSON refusals with a code and a sentence, and [api.md](api.md), which documents every route and is checked by the tests (`openapi`, `api-doc`, `api-v1-alias`, `action-errors`).
+Already on main, still to be audited and checked before their items are ticked: every `/api/<path>` route also under `/api/v1/<path>`, JSON refusals with a code and a sentence, and [api.md](api.md), which documents every route and is checked by the tests (`openapi`, `api-doc`, `api-v1-alias`, `action-errors`).
 
 ## Phase 8: integrate the DM local AI assistant
 
