@@ -147,6 +147,9 @@ All of these are JSON, and a refusal is `{"error":{"code","message"}}`. Each one
 | `POST /api/games` `{campaign, name, mode}` | dashboard + leave | Start: 201 `{ game, dmKey }`. The DM key is shown this one time. `mode: "authoring"` (custom campaigns only) is Create's working game. 404 `NO_CAMPAIGN`; 409 `GAME_IN_PROGRESS`, `DRAFT_CAMPAIGN` or `READ_ONLY_CAMPAIGN`; 507 `SAVE_FAILED` (the running game couldn't be saved, so nothing was switched) |
 | `POST /api/games/{id}/resume` | DM of that game + leave | Join (resume): 200 `{ game }`. Restores the saved game exactly; it never reseeds or resets it. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED` |
 | `POST /api/games/{id}/save-to-library` | DM of that game | Create's Save to library, for the running authoring game (see [Save to library](#save-to-library)): 200 `{ campaign, templateVersion, maps, sheets, tokens }`. 409 `NOT_AUTHORING`, `NOT_RUNNING`, `READ_ONLY_CAMPAIGN` or `TEMPLATE_CHANGED` |
+| `GET /api/games/{id}` | DM of that game | What a saved game holds: its heroes' names, and how many uploaded pictures, uploaded maps and backups |
+| `POST /api/games/{id}/rename`, `/duplicate`, `/delete` | DM of that game | See [Managing the library](#managing-the-library) |
+| `POST /api/library/campaigns/rename`, `/duplicate`, `/delete` | dashboard + DM of the running game | See [Managing the library](#managing-the-library) |
 | `POST /api/games/{id}/dm-key` | Deployment passphrase | A new DM key for a game whose key was lost: 200 `{ game, dmKey }`. The old key stops working. |
 | `GET /api/events?role=player&code=` | join code | A player's screen. In a game started from the dashboard, a missing or wrong code gets one `refused` message (`JOIN_CODE`), and the stream is closed. |
 | `GET /api/events?role=dm&gamekey=` | DM of the running game | The DM's screen. In a game started from the dashboard, missing authority gets `refused` (`DM_KEY`). |
@@ -160,6 +163,7 @@ When the server leaves a game, every screen gets `{"type":"gameChanged","game":{
 | **Dashboard** | `x-dm-key: <DM_PASSPHRASE>` when the deployment sets a passphrase; otherwise anybody (trusted table) | Read the library and the list of games; Create; Start |
 | **DM of a game** | That game's DM key (`x-game-key`, or `gamekey=` on the event stream; a DM with several keys sends them comma-separated, as leaving one game for another needs both), or the deployment's `DM_PASSPHRASE`. The root game has no DM key, so it is on the deployment's rule: the passphrase, or the honor system. | Join that game as its DM; resume it; Save to library from it |
 | **Leave the running game** | DM authority over the running game, whether or not anybody is connected (a table that has stepped away keeps its game) | Start or resume another game |
+| **Manage** | For a saved game, DM authority over it. For a campaign, or the root game (which has no key), DM authority over the running game. A request from a player's screen is always refused. | Rename, duplicate and delete |
 | **Player** | The game's join code (the root game also takes a player without one, as before). Players can't join an authoring game. | Join as a player |
 | **Deployment administrator** | `DM_PASSPHRASE` | Everything above, for every game. Also replaces a game's lost DM key (`POST /api/games/{id}/dm-key`). |
 
@@ -201,13 +205,29 @@ The new version is staged beside the campaign folder as `<id>.save-<random>`. It
 
 The library is never left without the campaign.
 
+## Managing the library
+
+Every saved game under **Join** and every campaign of your own under **Create** has a **More** button with these. A campaign that came with the server has **Duplicate**.
+
+| | Rename | Duplicate | Delete |
+| --- | --- | --- | --- |
+| A saved game | Its name in the list. Its id, join code and DM key stay. | A second, separate game: the same heroes, maps, uploads, map setups, progress and pinned campaign, with its own id, join code and DM key. No file is shared. Its backups stay with the first game. The open game is copied as it is at that moment, and stays open. | The game with its heroes, progress, uploads and backups. The campaign stays. |
+| A campaign of your own (made with Create, imported or duplicated) | Its title. Its id and version stay. Games already started keep the old title, as they keep their own copy of the campaign. | A new campaign of your own with its own id. A draft's copy is a draft. | The campaign, when no saved game uses it. |
+| A campaign that came with the server | No | Yes: the copy is your own, and can be edited | No |
+
+- **Deleting asks first**, in the page, and names what goes: the heroes, the uploads, the backups, or the campaign's maps and creatures. **A delete cannot be undone.** Duplicate a game, or Export a campaign, to keep a copy.
+- **What is never deleted:** the open game (start or resume another game first), the server's first game (`main`, which the server opens when there is no other) and a campaign that saved games use. The refusal says how many games use it and names them. Create sessions count: they are saved games too.
+- **Renaming while a Create session exists:** the next Save to library keeps the new title, unless the session was given a title of its own in the Creator's settings.
+
+A request names only an id or a reference, which is looked up in the list, so it can't reach another folder. Every change is one step that no other request can interrupt. A copy is made beside the library and put in its place by one rename. A delete first takes the folder out of the library by one rename (`games/.deleted-...`, `<id>.deleted-...`), then removes it. A server that stops in between leaves nothing in the list, and the leftover is removed at the next start, or the next time the campaigns are read. A copy of a large campaign takes a few seconds, and the open game waits for it, as it does for Start.
+
 ## The screens
 
 - **Join screen.** **Join as Player** is unchanged. The join-code box appears when the running game needs a code. A link may carry the code (`?code=ABC234`). A refused join comes back to this screen with the reason. **Join as DM** opens the dashboard. A `?join=dm` link still goes straight into the game being played.
 - **Dashboard** (client/dashboard.js), with the default palette:
   - **Start:** the campaign list from the library, grouped by source, drafts left out; a game name; **Start new game**. The new game's join code and DM key are shown once. This browser keeps the key (`localStorage` `dvtt-game-keys`).
-  - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once.
-  - **Create:** a four-step wizard (title and description; rules and look; features; review), then a Create session where the DM's **Creator** panel makes the content ([Campaign Creator](campaign-creator.md)). Every campaign of the library is listed, with **Check** and **Export** (a ZIP); custom ones also with **Edit**. **Import** loads a ZIP.
+  - **Join:** the saved games, with **Continue** for the running one and **Resume** for the others, and a box for a game id or join code. A key this browser doesn't hold is asked for once. **More** renames, duplicates or deletes a game.
+  - **Create:** a four-step wizard (title and description; rules and look; features; review), then a Create session where the DM's **Creator** panel makes the content ([Campaign Creator](campaign-creator.md)). Every campaign of the library is listed, with **Check** and **Export** (a ZIP); custom ones also with **Edit**, and **More** to rename, duplicate or delete (those that came with the server have **Duplicate**). **Import** loads a ZIP.
   - The passphrase, when the deployment has one, is asked for once per tab.
 - **In the game.** The DM's menu header shows the players' join code (`Code ABC234`). In a Create session it shows **Save to library** instead, which reports what was written. When the DM changes game, every open screen returns to the join screen with a note.
 
@@ -239,4 +259,4 @@ Before this ships to a live deployment:
 - Start a second game, resume the root game, and stop the server.
 - Open the same copy with the previous image, and check that the root game is unchanged.
 
-The automated part is app/tests/game-instances.test.js. The dashboard was merged to main in `319a248`; the browser checks of its items are tracked in Phase 10 of the [roadmap](roadmap.md#campaign-library-and-game-instances-dm-dashboard).
+The automated part is app/tests/game-instances.test.js and app/tests/library-manage.test.js; saves of 0.4.0, 0.5.0 and 0.6.0 are in app/tests/upgrade-compatibility.test.js. The dashboard was merged to main in `319a248`; the browser checks of its items are tracked in Phase 10 of the [roadmap](roadmap.md#campaign-library-and-game-instances-dm-dashboard).

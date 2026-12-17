@@ -273,7 +273,7 @@ The regression suite passes with no failures. The browser check is recorded in [
 - [ ] Validate DM and player data isolation.
 - [ ] Validate real-time event synchronization.
 - [ ] Complete API coverage for all engine capabilities.
-- [ ] Complete campaign management APIs.
+- [x] Complete campaign management APIs: list, create, rename, duplicate and delete campaigns, and start, resume, rename, duplicate and delete saved games, for the DM only, with the controls on the DM dashboard ([Managing the library](dm-dashboard.md#managing-the-library); `library-manage`, `game-instances`, `upgrade-compatibility`; browser pass as DM on a desktop and at 390 and 360 px).
 - [ ] Complete campaign import and export APIs.
 - [ ] Create OpenAPI specifications.
 - [ ] Complete API integration and security testing.

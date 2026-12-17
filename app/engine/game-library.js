@@ -20,6 +20,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const CampaignManifest = require("./campaign-manifest.js");
 const CampaignTheme = require("./campaign-theme.js");
+const Creator = require("./campaign-creator.js");
 
 const ROOT_ID = "main";
 const GAME_ID = /^(main|g-[a-z0-9]{10})$/;
@@ -88,11 +89,33 @@ function copyPack(from, to) {
     fs.renameSync(tmp, to);
   } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; }
 }
+// A folder put somewhere else on the same disk in one step. Windows refuses it for as long as another program has a file of
+// it open (a backup, a virus scanner): tried again for about half a second.
+function moveFolder(from, to) {
+  for (let tries = 0; ; tries++) {
+    try { return fs.renameSync(from, to); }
+    catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25); }
+  }
+}
+// What the library will not do, with the status, the code and the sentence the dashboard shows.
+const refusal = (status, code, message) => Object.assign(new Error(message), { refused: true, status, code });
+// "Copy of X", or "Copy of X 2" when that name is taken too.
+function copyName(name, taken, max) {
+  const used = new Set(taken.map(t => String(t).toLowerCase())), base = "Copy of " + String(name).replace(/^Copy of /, "");
+  for (let i = 1; ; i++) { const end = i > 1 ? " " + i : "", n = base.slice(0, max - end.length).trim() + end; if (!used.has(n.toLowerCase())) return n; }
+}
+// What a saved game is, beside its record and its pinned campaign: what a duplicate takes with it. Its backups are the
+// original's and stay there.
+const GAME_FILES = ["state.json", "map-names.json"], GAME_FOLDERS = ["uploads", "map-uploads", "map-configs"];
 
 function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", warn = () => {} }) {
   const DATA = path.resolve(dataDir), CONTENT = path.resolve(contentDir), PACKS = packsDir ? path.resolve(packsDir) : "";
   const GAMES = path.join(DATA, "games"), CAMPAIGNS = path.join(DATA, "campaigns"), ACTIVE = path.join(GAMES, "active.json");
   const warned = new Set(), warnOnce = m => { if (!warned.has(m)) { warned.add(m); warn(m); } };
+  // What a stopped server left of a game being made or deleted (never a game: a game's folder is only its id) is removed at start.
+  const LEFTOVER = /^\.(new-g-[a-z0-9]{10}|deleted-g-[a-z0-9]{10}-[0-9a-f]{8})$/;
+  function discard(dir) { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } catch (e) { warn("The leftover folder " + path.basename(dir) + " could not be removed now (" + (e.code || "error") + "); it is tried again later."); } }
+  try { for (const n of fs.readdirSync(GAMES)) if (LEFTOVER.test(n)) discard(path.join(GAMES, n)); } catch {}
 
   // ---------- campaigns ----------
   function manifestOf(dir, where) {
@@ -151,26 +174,30 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   const campaign = ref => campaigns().find(c => c.ref === ref) || null;
   // A Save to library that stopped half way (the server stopped between its two renames) is finished or undone here: a
   // folder whose place is empty gets its previous version back; a previous version left beside a complete folder is removed;
-  // an unfinished new version is removed. The library is never left without the campaign.
+  // an unfinished new version, and what is left of a deleted campaign, is removed. The library is never left without the campaign.
   function recoverPublish(dir) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch { return; }
     for (const n of names) {
-      const old = n.match(/^([a-z0-9][a-z0-9-]{0,79})\.old-[0-9a-f]{8}$/), staging = /^[a-z0-9][a-z0-9-]{0,79}\.(save|new)-[0-9a-f]{8}$/.test(n);
+      const old = n.match(/^([a-z0-9][a-z0-9-]{0,79})\.old-[0-9a-f]{8}$/), staging = /^[a-z0-9][a-z0-9-]{0,79}\.(save|new|deleted)-[0-9a-f]{8}(\.copy-[0-9a-f]{8})?$/.test(n);
       try {
         if (old && !fs.existsSync(path.join(dir, old[1]))) { fs.renameSync(path.join(dir, n), path.join(dir, old[1])); warnOnce("Campaign " + old[1] + ": an interrupted save was undone."); }
         else if (old || staging) fs.rmSync(path.join(dir, n), { recursive: true, force: true });
       } catch (e) { warnOnce("Campaign folder " + n + " could not be tidied: " + e.message); }
     }
   }
+  // an id for a new custom campaign, made from its title, that no campaign has
+  function freeCampaignId(name) {
+    const base = slug(name) || "campaign", used = new Set(campaigns().map(c => c.id));
+    let id = base;
+    for (let i = 2; fs.existsSync(path.join(CAMPAIGNS, "custom", id)) || used.has(id); i++) id = (base.slice(0, 74) + "-" + i);
+    return id;
+  }
   // A new custom campaign: a pack with campaign.json and the folders the tabletop reads, templateVersion 0 until first saved.
   function createCustomCampaign({ title: t, description = "", ruleset, features, theme, visionAtStart }) {
     const name = text(t, 120);
     if (!name) throw new TypeError("A campaign needs a title.");
-    const base = slug(name) || "campaign";
-    let id = base;
-    const used = new Set(campaigns().map(c => c.id));
-    for (let i = 2; fs.existsSync(path.join(CAMPAIGNS, "custom", id)) || used.has(id); i++) id = (base.slice(0, 74) + "-" + i);
+    const id = freeCampaignId(name);
     const dir = path.join(CAMPAIGNS, "custom", id);
     const tmp = dir + ".new-" + crypto.randomBytes(4).toString("hex");
     for (const sub of ["Lairs/images", "Monsters/images", "NPCs/images", "Handouts", "content/map-configs"]) fs.mkdirSync(path.join(tmp, ...sub.split("/")), { recursive: true });
@@ -190,6 +217,58 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     fs.mkdirSync(path.dirname(dir), { recursive: true });
     fs.renameSync(tmp, dir);
     return campaign("custom/" + id);
+  }
+  // ---------- managing campaigns: rename, duplicate, delete (docs/dm-dashboard.md, Managing the library) ----------
+  // A campaign is only ever found in the list by its reference, so a reference can never name a folder outside the library.
+  function found(ref) { const c = typeof ref === "string" ? campaign(ref) : null; if (!c) throw refusal(404, "NO_CAMPAIGN", "There is no such campaign in the library."); return c; }
+  function own(ref, what) {
+    const c = found(ref);
+    if (c.kind !== "custom") throw refusal(409, "READ_ONLY_CAMPAIGN", c.title + " came with this server and cannot be " + what + ". Duplicate it to get a copy of your own.");
+    return c;
+  }
+  // The title in campaign.json, and in the home note while that is still the one the Creator wrote. Both, or neither.
+  function renameCampaign(ref, title) {
+    const c = own(ref, "renamed"), name = text(title, 120);
+    if (!name) throw refusal(400, "BAD_NAME", "Give the campaign a title.");
+    const before = fs.readFileSync(path.join(c.dir, "campaign.json"));
+    try { Creator.putSettings(c.dir, { title: name }); }
+    catch (e) { const back = path.join(c.dir, "campaign.json"); if (!fs.readFileSync(back).equals(before)) fs.writeFileSync(back, before); throw e; }
+    return campaign(ref);
+  }
+  // A copy of any campaign of the library as a custom campaign with its own id. A pack without campaign.json has every feature
+  // on (as it plays), so the copy's campaign.json says so. A draft's copy is a draft.
+  function duplicateCampaign(ref, title) {
+    const c = found(ref), name = text(title, 120) || copyName(c.title, campaigns().map(x => x.title), 120), id = freeCampaignId(name);
+    const custom = path.join(CAMPAIGNS, "custom"), stage = path.join(custom, id + ".new-" + crypto.randomBytes(4).toString("hex"));
+    fs.mkdirSync(custom, { recursive: true });
+    try {
+      pinCopy(c.dir, stage);
+      let raw = null;
+      try { raw = readJson(path.join(stage, "campaign.json")); CampaignManifest.normalizeManifest(raw); }
+      catch (e) {
+        if (e.code !== "ENOENT") throw refusal(409, "BAD_CAMPAIGN", "This campaign's campaign.json cannot be used, so it cannot be duplicated.");
+        raw = { version: 1, ruleset: "5e-2014", title: c.title, description: c.description, schemaVersion: SCHEMA_VERSION, features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
+      }
+      const { importedAt: _importedAt, ...rest } = raw, now = isoNow();
+      writeJson(path.join(stage, "campaign.json"), { ...rest, id, status: c.status, templateVersion: c.status === "draft" ? 0 : 1, createdAt: now, updatedAt: now });
+      Creator.putSettings(stage, { title: name });
+      moveFolder(stage, path.join(custom, id));
+    } catch (e) { discard(stage); throw e; }
+    return campaign("custom/" + id);
+  }
+  const gamesOf = ref => games().filter(g => g.campaign.ref === ref);
+  // Taken out of the library in one step, then removed: a delete that stops halfway leaves nothing in the list, and what is
+  // left of the folder is removed the next time the library is read.
+  function deleteCampaign(ref) {
+    const c = own(ref, "deleted"), using = gamesOf(c.ref);
+    if (using.length) {
+      const names = using.slice(0, 5).map(g => g.name).join(", ") + (using.length > 5 ? " and " + (using.length - 5) + " more" : "");
+      throw refusal(409, "CAMPAIGN_IN_USE", using.length + (using.length === 1 ? " saved game uses " : " saved games use ") + c.title + " (" + names + "). Delete " + (using.length === 1 ? "that game" : "those games") + " first, under Join.");
+    }
+    const gone = c.dir + ".deleted-" + crypto.randomBytes(4).toString("hex");
+    moveFolder(c.dir, gone);
+    discard(gone);
+    return c;
   }
 
   // ---------- games ----------
@@ -243,6 +322,16 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     return ROOT_ID;
   }
   function setActive(id) { writeJson(ACTIVE, { id, at: isoNow() }); }
+  // A copy of a pack that is one version of it: a pack that changed while it was copied is copied again, once. Its fingerprint.
+  function pinCopy(from, to) {
+    for (let tries = 0; ; tries++) {
+      fs.rmSync(to, { recursive: true, force: true });
+      copyPack(from, to);
+      const pinned = fingerprint(to);
+      if (pinned === fingerprint(from)) return pinned;
+      if (tries >= 1) throw new Error("The campaign changed while it was being copied. Try again.");
+    }
+  }
   // A new game of a campaign: a pinned copy of the template, a join code and a DM key (answered once, only its hash is kept).
   function createGame({ campaignRef, name, mode = "play" }) {
     const c = campaign(campaignRef);
@@ -251,15 +340,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     const tmp = path.join(GAMES, ".new-" + id);
     fs.mkdirSync(tmp, { recursive: true });
     try {
-      // the copy must be one version of the template: a template that changed while it was copied is copied again, once
-      let pinned;
-      for (let tries = 0; ; tries++) {
-        fs.rmSync(path.join(tmp, "campaign"), { recursive: true, force: true });
-        copyPack(c.dir, path.join(tmp, "campaign"));
-        pinned = fingerprint(path.join(tmp, "campaign"));
-        if (pinned === fingerprint(c.dir)) break;
-        if (tries >= 1) throw new Error("The campaign changed while it was being copied. Try again.");
-      }
+      const pinned = pinCopy(c.dir, path.join(tmp, "campaign"));
       const r = { version: 1, id, name: text(name, 80) || c.title, layout: "folder", mode: mode === "authoring" ? "authoring" : "play",
         campaign: { ref: c.ref, title: c.title, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, fingerprint: pinned },
         joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null };
@@ -275,14 +356,59 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   }
   // A new DM key for a game (the root game gets its first one this way); answered once.
   function newDmKey(id) { const r = game(id); if (!r) throw new RangeError("There is no game " + id + "."); const dmKey = newKey(); r.dmKeyHash = sha256(dmKey); saveRecord(r); return dmKey; }
-  // After Save to library: the authoring game now stands for the version it saved.
-  function repin(id, templateVersion) { const r = game(id); if (r) { r.campaign.templateVersion = templateVersion; saveRecord(r); } return r; }
+  // After Save to library: the authoring game now stands for the version it saved, and for the title its own copy has.
+  function repin(id, templateVersion, title) { const r = game(id); if (r) { r.campaign.templateVersion = templateVersion; if (title) r.campaign.title = text(title, 120); saveRecord(r); } return r; }
   function touch(id) { const r = game(id); if (r) { r.lastPlayedAt = isoNow(); saveRecord(r); } return r; }
-  function rename(id, name) { const r = game(id); if (!r) return null; r.name = text(name, 80) || r.name; saveRecord(r); return r; }
+
+  // ---------- managing saved games: what one holds, rename, duplicate, delete ----------
+  function saved(id) { const r = game(id); if (!r) throw refusal(404, "NO_GAME", "There is no game " + text(id, 60) + "."); return r; }
+  function renameGame(id, name) {
+    const r = saved(id), n = text(name, 80);
+    if (!n) throw refusal(400, "BAD_NAME", "Give the game a name.");
+    r.name = n; saveRecord(r);
+    return r;
+  }
+  // What deleting a game takes away, for the question the DM is asked first: as it was last saved. A save that cannot be read
+  // (or a game never opened) names no heroes.
+  function contents(id) {
+    const r = saved(id), dir = gameDir(r), count = (sub, re) => { try { return fs.readdirSync(path.join(dir, sub)).filter(f => !f.startsWith(".") && re.test(f)).length; } catch { return 0; } };
+    let heroes = [];
+    try { const s = JSON.parse(fs.readFileSync(path.join(dir, "state.json"), "utf8")); heroes = s.sheets.filter(h => record(h) && !h.role).map(h => text(h.name, 60) || "A hero without a name"); } catch {}
+    return { heroes, pictures: count("uploads", /./), maps: count("map-uploads", /./), backups: count("backups", /\.json$/) };
+  }
+  // An independent copy: its own id, join code and DM key, its own copy of the saved game, the pictures, the maps and their
+  // setups, and the campaign (the root game's is pinned as it is now, as Start does). Every file is copied, none is shared; the
+  // copy is made beside the games and put in its place in one step.
+  function duplicateGame(id, name) {
+    const r = saved(id), from = gameDir(r), nid = newId(), tmp = path.join(GAMES, ".new-" + nid), dmKey = newKey();
+    fs.mkdirSync(tmp, { recursive: true });
+    try {
+      const pinned = pinCopy(packDir(r), path.join(tmp, "campaign"));
+      for (const f of GAME_FILES) { try { fs.copyFileSync(path.join(from, f), path.join(tmp, f)); } catch (e) { if (e.code !== "ENOENT") throw e; } }
+      for (const d of GAME_FOLDERS) if (fs.existsSync(path.join(from, d))) copyPack(path.join(from, d), path.join(tmp, d));
+      const live = r.layout === "root" ? campaigns().find(c => c.source === "deployment" && c.dir === CONTENT) : null;
+      const of = live ? { ref: live.ref, title: live.title, schemaVersion: live.schemaVersion, templateVersion: live.templateVersion } : r.campaign;
+      writeJson(path.join(tmp, "game.json"), { version: 1, id: nid, name: text(name, 80) || copyName(r.name, games().map(g => g.name), 80), layout: "folder", mode: r.mode,
+        campaign: { ...of, fingerprint: pinned }, joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null });
+      moveFolder(tmp, gameFolder(nid));
+    } catch (e) { discard(tmp); throw e; }
+    return { game: readRecord(nid), dmKey };
+  }
+  // Out of the list in one step, then removed for good. The game the server runs, and the root game (what the server opens when
+  // there is no other), are never deleted.
+  function deleteGame(id, running) {
+    const r = saved(id);
+    if (r.layout === "root") throw refusal(409, "ROOT_GAME", "This is the server's first game. It is always kept, so it cannot be deleted.");
+    if (r.id === running || r.id === activeId()) throw refusal(409, "GAME_OPEN", r.name + " is the open game. Start or resume another game first, then delete it.");
+    const gone = path.join(GAMES, ".deleted-" + r.id + "-" + crypto.randomBytes(4).toString("hex"));
+    moveFolder(gameFolder(r.id), gone);
+    discard(gone);
+    return r;
+  }
   const byCode = code => { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return CODE.test(c) ? games().find(g => g.joinCode === c) || null : null; };
 
   return { ROOT_ID, campaigns, campaign, createCustomCampaign, games, game, rootGame, gameDir, contentDir: packDir, activeId, setActive,
-    createGame, dmKeyMatches, newDmKey, repin, touch, rename, byCode, fingerprint: dir => fingerprint(dir), campaignsDir: CAMPAIGNS, gamesDir: GAMES };
+    createGame, dmKeyMatches, newDmKey, repin, touch, byCode, renameGame, contents, duplicateGame, deleteGame, renameCampaign, duplicateCampaign, deleteCampaign, fingerprint: dir => fingerprint(dir), campaignsDir: CAMPAIGNS, gamesDir: GAMES };
 }
 // What a screen may be told of a game (never the DM key's hash or a folder).
 function publicGame(r, { withCode = false } = {}) {

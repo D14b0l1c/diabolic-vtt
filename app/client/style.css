@@ -55,6 +55,11 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 .dash-list { list-style: none; padding: 0; margin: 0 0 10px; max-height: 30vh; overflow: auto; }
 .dash-list li { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .dash-list li span { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+.dash-more { flex: none; } .dash-more[open] { flex: 1 0 100%; } .dash-more > summary { width: max-content; margin-left: auto; padding: 3px 8px; cursor: pointer; font-size: 12px; background: var(--control); border: 1px solid var(--control-edge); border-radius: 6px; }
+.dash-more > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 6px 0; }
+#dashAsk { position: fixed; inset: 0; background: #000c; display: grid; place-items: center; z-index: 40; }
+#dashAsk .tm-card { text-align: left; } #dashAsk h2 { overflow-wrap: anywhere; } #dashAsk p, #dashAsk ul { margin: 0; overflow-wrap: anywhere; } #dashAsk ul { padding-left: 20px; } #dashAsk .warn { color: var(--warn); }
+#dashAsk .tm-card label { display: flex; align-items: stretch; } #dashAsk .ask-row { display: flex; flex-wrap: wrap; gap: 8px; } #dashAsk .ask-row button { flex: 1 1 120px; min-height: 44px; }
 #dashKey { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin: 8px 0; }
 #dashKey code, #dashKey .code { font-size: 1.1em; user-select: all; word-break: break-all; }
 #dashMsg.bad, #joinMsg.bad { color: var(--blood); }
@@ -439,6 +444,7 @@ aside summary { padding-block: 4px; }
 @media (pointer: coarse), (max-width: 900px) {
   button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) { min-height: 38px; }
   input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
+  .dash-more > summary { padding: 8px 10px; font-size: 13px; } .dash-more .mini { min-height: 40px; }
   .mini { min-height: 32px; padding: 4px 10px; font-size: 13px; }
   input, select, textarea { font-size: 16px; } /* stops phones zooming in when you type */
   .chip { min-height: 30px; font-size: 12px; padding: 3px 8px; }

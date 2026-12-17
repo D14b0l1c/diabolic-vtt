@@ -119,6 +119,15 @@ The campaign library and the game instances ([DM dashboard](dm-dashboard.md)). E
 | POST | `/api/games/{id}/resume` | DM of that game + leave | no body | 200 `{"game"}`: the saved game is running again, exactly as saved. 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`; 409 `GAME_IN_PROGRESS`; 507 `SAVE_FAILED`. |
 | POST | `/api/games/{id}/save-to-library` | DM of that game | no body | 200 `{"campaign","templateVersion","maps","sheets","tokens"}`: Create's Save to library from the running authoring game. 409 `NOT_AUTHORING`, `NOT_RUNNING`, `READ_ONLY_CAMPAIGN`, `TEMPLATE_CHANGED`; 500 `SAVE_FAILED` (the library is as it was). |
 | POST | `/api/games/{id}/dm-key` | the passphrase | no body | 200 `{"game","dmKey"}`: a new key for a game whose key was lost; the old one stops working. 403 `PASSPHRASE_REQUIRED`; 409 `ROOT_GAME`. |
+| GET | `/api/games/{id}` | DM of that game | - | 200 `{"game","open","heroes":["<name>"],"pictures","maps","backups"}`: what a saved game holds, as last saved (the last three are counts). 403 `DM_KEY_REQUIRED`; 404 `NO_GAME`. |
+| POST | `/api/games/{id}/rename` | DM of that game | `{"name"}` | 200 `{"game"}`. 400 `BAD_NAME`. |
+| POST | `/api/games/{id}/duplicate` | DM of that game | `{"name"?}` | 201 `{"game","dmKey"}`: an independent copy with its own id, join code and DM key (shown this once). Backups are not copied; the open game stays open. 507 `SAVE_FAILED` (the open game could not be saved, so it was not copied). |
+| POST | `/api/games/{id}/delete` | DM of that game | no body | 200 `{"deleted":{"id","name"}}`. It cannot be undone. 409 `GAME_OPEN` (the open game), `ROOT_GAME` (the server's first game). |
+| POST | `/api/library/campaigns/rename` | dashboard + DM of the running game | `{"ref","title"}` | 200 `{"campaign"}`. Custom campaigns only: 409 `READ_ONLY_CAMPAIGN`. 400 `BAD_NAME`; 404 `NO_CAMPAIGN`. |
+| POST | `/api/library/campaigns/duplicate` | dashboard + DM of the running game | `{"ref","title"?}` | 201 `{"campaign"}`: a custom campaign with its own id, from any campaign of the library. 404 `NO_CAMPAIGN`; 409 `BAD_CAMPAIGN` (its campaign.json cannot be used). |
+| POST | `/api/library/campaigns/delete` | dashboard + DM of the running game | `{"ref"}` | 200 `{"deleted":{"ref","title"}}`. It cannot be undone. 409 `READ_ONLY_CAMPAIGN`, `CAMPAIGN_IN_USE` (the message says how many saved games use it, and their names); 404 `NO_CAMPAIGN`. |
+
+The routes that rename, duplicate or delete also refuse a request from a player's screen (`x-connection`) with 403 `DM_REQUIRED`, and answer 403 `DM_KEY_REQUIRED` without the DM key they need. The root game has no key of its own, so changing it needs the DM of the running game. A failure on the disk is 500 `LIBRARY_FAILED` (507 when the disk is full) and changes nothing.
 
 In a game started from the dashboard, `POST /api/action` takes actions only from a connected screen: 409 `STALE_CONNECTION` (in every game) for the connection of a screen of a game the server has left, 403 `JOIN_REQUIRED` without one.
 

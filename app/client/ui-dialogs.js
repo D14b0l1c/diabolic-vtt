@@ -3,7 +3,7 @@
 // small forms, the new-hero wizard and the token maker. Each, while open, is a dialog for screen readers (role, aria-modal and
 // a name), takes the focus, keeps Tab and Shift+Tab inside, closes with Escape through its own Close or Cancel button (so the
 // builder asks first, as its Close button does) and gives the focus back to the control that opened it.
-// The windows are made by their own files (sheet.js, builder.js, player.js, tokenmaker.js); this file only watches the page
+// The windows are made by their own files (sheet.js, builder.js, player.js, tokenmaker.js, dashboard.js); this file only watches the page
 // for them and changes nothing in them but these attributes.
 (function(root,factory){
   if(typeof module==="object"&&module.exports)module.exports=factory();
@@ -11,6 +11,7 @@
 })(typeof globalThis==="object"?globalThis:this,function(){
   // topmost first: a builder form opens over the builder; close holds the buttons Escape uses, in order
   const KINDS=Object.freeze([
+    {id:"dashAsk",name:"",close:["#askCancel"]}, // the DM dashboard's questions (dashboard.js)
     {id:"bdForm",name:"",close:['[data-form="cancel"]',"button.go"]},
     {id:"tmaker",name:"Make a token",close:["#tmCancel"]},
     {id:"wiz",name:"",close:["#wzCancel",'[data-how="cancel"]']}, // the new-hero wizard, and the builder's Quick or Guided question

@@ -13,6 +13,10 @@
 //   v0.5.0.json                    0.5.0 (the tag v0.5.0, bfb9751): two heroes sent through one Devil's Die door, the lair's
 //                                  encounter and its tracker a turn on, a wounded hero, held candy (a Treat and a Trick), the
 //                                  Essence ledger (two bottled, one absorbed), a grid and the rooms revealed to the players
+//   v0.6.0.json, v0.6.0-game.json  0.6.0 (the tag v0.6.0): a game started from the DM dashboard (its record, with a test DM
+//                                  key's hash) and its save: two heroes sent through one Devil's Die door, the lair's encounter
+//                                  and its tracker, a wounded hero concentrating, an effect on a monster, held candy, the Essence
+//                                  ledger, a carried torch, a pin, a sketch, a table item, a grid and its style
 // What each proves is in its test. The campaign renumbered its lairs in 564c944 ("01 Vampire Lair" is "02 Vampire Lair"); the
 // table below is that commit's renames, the oracle the tests build what each old save should have become from.
 "use strict";
@@ -287,6 +291,67 @@ test("0.5.0: a night saved by the 0.5.0 release loads as it was saved, plays on,
   assert.deepEqual(g.campaign.candyLog.map(c => c.id), old.campaign.candyLog.map(c => c.id));
   assert.deepEqual(g.discovered, old.discovered);
   assert.deepEqual(g.sheets.map(h => [h.id, h.room, h.hpMax]), old.sheets.map(h => [h.id, h.room, h.hpMax]));
+});
+
+// what a 0.6.0 save holds, on the DM's screen of the server that has it open
+function assertSixtyState(dm, old) {
+  const lair = old.map;
+  assert.equal(dm.map, lair);
+  assert.deepEqual(dm.sheets.map(h => [h.id, h.name, h.owner, h.room, h.hp, h.hpMax]), old.sheets.map(h => [h.id, h.name, h.owner, h.room, h.hp, h.hpMax]), "the heroes and their wounds");
+  assert.deepEqual(old.sheets.map(h => h.hp), [20, 13]);
+  assert.deepEqual(dm.tokens.map(k => [k.id, k.map, k.x, k.y]), old.tokens.map(k => [k.id, k.map, k.x, k.y]));
+  assert.deepEqual([dm.init[lair].round, dm.init[lair].turn, dm.init[lair].order.map(o => o.name)], [old.init[lair].round, old.init[lair].turn, old.init[lair].order.map(o => o.name)]);
+  assert.deepEqual(dm.campaign.candyLog, old.campaign.candyLog);
+  assert.deepEqual(dm.campaign.essenceLedger, old.campaign.essenceLedger);
+  assert.deepEqual(dm.pins[lair].map(p => [p.title, p.note, p.shown]), [["Loose board", "A key is under it.", true]]);
+  assert.equal(dm.drawings[lair][0].text, "Fog");
+  assert.deepEqual(dm.gridStyle, old.gridStyle);
+  assert.ok(dm.effects.active.some(e => e.name === "Bane" && e.map === lair), "the effect is still on");
+}
+
+test("0.6.0: a night saved by the 0.6.0 release loads as it was saved, plays on, and nothing is lost", async t => {
+  const old = fixture("v0.6.0"), s = await upgrade(t, "v0.6.0"), lair = old.map;
+  assert.deepEqual(oldLeft(old), []);
+  assertSixtyState(s.dmScreen.hello.state, old);
+  const g = await s.saved();
+  assertRoomsResolve(s, g);
+  assertKept({ ...old, chat: [] }, { ...g, chat: [] });
+  for (const line of old.chat) assert.ok(g.chat.some(e => e.text === line.text && e.t === line.t), "a chat line is kept: " + line.text);
+  await s.dm({ type: "initNext", map: lair });
+  await until("the next turn", () => s.dmScreen.state().init[lair].turn !== old.init[lair].turn || s.dmScreen.state().init[lair].round !== old.init[lair].round);
+  const one = await s.screen("player", "Player One", "hero-a");
+  assert.deepEqual(lairs(one.hello.catalog.maps).map(name => mapUrl(name)), [lair], "a player is shown the party's lair and no other");
+});
+
+// 0.5.0 had one game, at the root of the data folder; 0.6.0 also has games of its own. Today's dashboard lists both, renames
+// them and duplicates them, and the copy opens with everything in it.
+for (const [version, inFolder] of [["v0.5.0", false], ["v0.6.0", true]]) test(version.slice(1) + ": the saved game is listed, opened, renamed and duplicated, and its copy is the same game", { timeout: 170000 }, async t => {
+  const old = fixture(version), root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-upgrade-")), data = path.join(root, "data"), KEY = "the test table key";
+  const record = inFolder ? fixture("v0.6.0-game") : null, id = inFolder ? record.id : "main", dir = inFolder ? path.join(data, "games", id) : data;
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(path.join(SAVES, version + ".json"), path.join(dir, "state.json"));
+  if (inFolder) { fs.writeFileSync(path.join(dir, "game.json"), JSON.stringify(record)); fs.cpSync(CAMPAIGN, path.join(dir, "campaign"), { recursive: true }); }
+  const { server } = require("./server-test-kit.js"), s = server(t, { root, data, content: CAMPAIGN }), LONG = 120000;
+  await s.start();
+  const ask = async (p, body) => { const r = await fetch(s.base + p, { method: body ? "POST" : "GET", timeoutMs: LONG, headers: { "x-game-key": KEY }, ...(body ? { body: JSON.stringify(body) } : {}) }); const out = await r.json(); assert.ok(r.ok, p + ": " + JSON.stringify(out)); return out; };
+  const list = await ask("/api/games"), listed = list.games.find(g => g.id === id);
+  assert.ok(listed, "the old game is in the list");
+  if (inFolder) assert.deepEqual([listed.name, listed.joinCode, listed.createdAt], [record.name, record.joinCode, record.createdAt]);
+  assert.deepEqual((await ask("/api/games/" + id)).heroes, old.sheets.map(h => h.name), "what it holds is told before anything is deleted");
+  assert.equal((await ask("/api/games/" + id + "/rename", { name: "Old friends" })).game.name, "Old friends");
+  const copy = await ask("/api/games/" + id + "/duplicate", {});
+  assert.equal(copy.game.name, "Copy of Old friends"); assert.notEqual(copy.game.id, id); assert.notEqual(copy.game.joinCode, listed.joinCode);
+  const file = path.join(data, "games", copy.game.id, "state.json");
+  if (inFolder) assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), old, "the copy's save is the same, byte for byte in content");
+  else assertKept(old, JSON.parse(fs.readFileSync(file, "utf8")));
+  for (const [game, key] of [[id, KEY], [copy.game.id, copy.dmKey]]) {
+    const r = await fetch(s.base + "/api/games/" + game + "/resume", { method: "POST", timeoutMs: LONG, headers: { "x-game-key": KEY + "," + copy.dmKey } });
+    assert.equal(r.status, 200, await r.clone().text());
+    const hello = await s.connect(s.base + "/api/events?role=dm&name=DM&gamekey=" + encodeURIComponent(key), (res, done) => { let rest = ""; res.setEncoding("utf8"); res.on("data", d => { rest += d; const i = rest.indexOf("\n\n"); if (i >= 0) done(JSON.parse(rest.slice(6, i))); }); });
+    assert.equal(hello.type, "hello"); assert.equal(hello.game.id, game);
+    if (inFolder) assertSixtyState(hello.state, old);
+    else assert.deepEqual([hello.state.map, hello.state.sheets.map(h => [h.id, h.hp]), hello.state.campaign.candyLog], [old.map, old.sheets.map(h => [h.id, h.hp]), old.campaign.candyLog]);
+  }
 });
 
 test("a backup of a 0.4.0 game: imported, restored and played, renumbered rooms and all; the screens get it at once", async t => {

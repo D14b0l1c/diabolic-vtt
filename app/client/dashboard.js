@@ -30,8 +30,7 @@
   // a game in the Join list, in words
   function gameLine(g, running) {
     const what = g.mode === "authoring" ? "Create session" : g.campaign && g.campaign.title ? g.campaign.title : "Game";
-    const when = g.lastPlayedAt || g.createdAt;
-    return g.name + " · " + what + (g.id === running ? " · running now" : when ? " · last played " + String(when).slice(0, 10) : "");
+    return g.name + " · " + what + (g.id === running ? " · running now" : g.lastPlayedAt ? " · last played " + g.lastPlayedAt.slice(0, 10) : " · not played yet");
   }
   // the keys a request needs first (the game opened and the game left), then the others this browser holds; 10 at most
   function keysFor(all, ids) {
@@ -48,7 +47,29 @@
     return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: "5e-2014", features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
       ...(t && t[2] ? { theme: { name: t[1], colors: { ...t[2] } } } : {}), ...(vision ? { visionAtStart: true } : {}) };
   }
-  const pure = { lookup, normalCode, startGroups, gameLine, keysFor, wizardRequest, THEMES, FEATURES, CODE, GAME_ID };
+  // ---------- managing saved games and campaigns: what the DM is told before anything goes ----------
+  const some = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+  const listed = names => names.length > 8 ? names.slice(0, 8).join(", ") + " and " + (names.length - 8) + " more" : names.join(", ");
+  // the question before a saved game is deleted; c is the answer of GET /api/games/{id}
+  function deleteGameQuestion(c) {
+    const g = c.game, also = [c.pictures && some(c.pictures, "uploaded picture"), c.maps && some(c.maps, "uploaded map"), c.backups && some(c.backups, "backup")].filter(Boolean);
+    const goes = [c.heroes.length ? some(c.heroes.length, "hero", "heroes") + ": " + listed(c.heroes) : "No heroes: nobody has made one in this game", "Its maps as they were left, its chat and its progress"];
+    if (also.length) goes.push("Its " + also.join(", "));
+    goes.push(g.mode === "authoring" ? "Any work in it that was not saved to the library" : "Its join code and DM key, which stop working");
+    return { title: "Delete " + g.name + "?", intro: "This goes for good:", goes, stays: g.campaign && g.campaign.title ? "The campaign " + g.campaign.title + " stays in the library." : "", warn: "This cannot be undone.", ok: "Delete game", cancel: "Keep it", danger: true };
+  }
+  const usedBy = (games, ref) => (games || []).filter(g => g.campaign && g.campaign.ref === ref);
+  // the question before a campaign is deleted; summary is validate's count of what it holds (or null). When saved games use it,
+  // the same window says which and cannot delete.
+  function deleteCampaignQuestion(c, games, summary) {
+    const using = usedBy(games, c.ref);
+    if (using.length) return { title: c.title + " is still in use", intro: some(using.length, "saved game uses it", "saved games use it") + ":", goes: using.slice(0, 8).map(g => g.name).concat(using.length > 8 ? ["and " + (using.length - 8) + " more"] : []),
+      stays: "Delete " + (using.length === 1 ? "that game" : "those games") + " first, under Join. Then you can delete the campaign.", ok: "", cancel: "Close" };
+    const goes = ["The campaign and everything written in it"];
+    if (summary) goes.push(some(summary.maps, "map") + ", " + some(summary.monsters, "monster") + ", " + some(summary.npcs, "NPC"));
+    return { title: "Delete " + c.title + "?", intro: "This goes for good:", goes, stays: "No saved game uses it. To keep a copy on your computer, close this and choose Export first.", warn: "This cannot be undone.", ok: "Delete campaign", cancel: "Keep it", danger: true };
+  }
+  const pure = { lookup, normalCode, startGroups, gameLine, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, usedBy, THEMES, FEATURES, CODE, GAME_ID };
   if (typeof document === "undefined") return pure;
 
   // ---------- the page ----------
@@ -56,8 +77,9 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const allKeys = () => { try { const k = JSON.parse(localStorage.getItem(KEYS) || "{}"); return k && typeof k === "object" ? k : {}; } catch { return {}; } };
   const keyOf = id => allKeys()[id] || "";
+  function forget(id) { const k = allKeys(); delete k[id]; localStorage.setItem(KEYS, JSON.stringify(k)); }
   function remember(id, key) { const k = allKeys(); k[id] = key; localStorage.setItem(KEYS, JSON.stringify(k)); }
-  let running = null, onEnter = null;
+  let running = null, onEnter = null, saved = [], camps = []; // the saved games and the campaigns as last listed
   function headers(ids = []) {
     const h = { "Content-Type": "application/json" }, pass = sessionStorage.getItem("dvtt-dm-key") || "", ks = keysFor(allKeys(), ids);
     if (pass) h["x-dm-key"] = pass;
@@ -69,7 +91,23 @@
     let out = null; try { out = await r.json(); } catch {}
     return { ok: r.ok, status: r.status, out, code: out && out.error && out.error.code, message: (out && out.error && out.error.message) || (r.ok ? "" : "That could not be done.") };
   }
-  const say = (text, bad) => { const m = $("#dashMsg"); m.textContent = text || ""; m.classList.toggle("bad", !!bad); };
+  // A small window of the page's own that asks one thing (client/ui-dialogs.js gives it the focus, Tab and Escape). The safe
+  // button comes first. With a field it answers what was typed, else true; closed or cancelled, null.
+  function ask({ title, intro, goes, stays, warn, field, ok, cancel = "Cancel", danger }) {
+    const old = $("#dashAsk"); if (old) old.remove();
+    const box = document.createElement("div"); box.id = "dashAsk";
+    box.innerHTML = `<form class="tm-card"><h2>${esc(title)}</h2>${intro ? `<p>${esc(intro)}</p>` : ""}${goes && goes.length ? `<ul>${goes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${stays ? `<p class="hint">${esc(stays)}</p>` : ""}${warn ? `<p class="warn"><b>${esc(warn)}</b></p>` : ""}` +
+      (field ? `<label class="wz">${esc(field.label)}<input id="askField" maxlength="${field.max || 200}" autocomplete="off"${field.secret ? ` type="password"` : ""}></label>` : "") +
+      `<div class="ask-row"><button type="button" id="askCancel">${esc(cancel)}</button>${ok ? `<button id="askOk"${danger ? ` class="danger"` : ""}>${esc(ok)}</button>` : ""}</div></form>`;
+    document.body.appendChild(box);
+    const input = $("#askField"); if (input) { input.value = field.value || ""; input.focus(); input.select(); }
+    return new Promise(done => {
+      const close = v => { box.remove(); done(v); };
+      $("#askCancel").onclick = () => close(null);
+      box.querySelector("form").onsubmit = e => { e.preventDefault(); if (!ok) return close(null); if (!input) return close(true); const v = input.value.trim(); if (v) close(v); else input.focus(); };
+    });
+  }
+  const say = (text, bad) => { const m = $("#dashMsg"); m.textContent = text || ""; m.classList.toggle("bad", !!bad); if (text) m.scrollIntoView({ block: "nearest" }); }; // below a long list it would be out of sight
   // The running game, for the join screen: whether a player needs a code. Asked once when the page loads.
   async function loadRunning() {
     try { running = await (await fetch("/api/games/running")).json(); } catch { running = null; }
@@ -80,19 +118,20 @@
   async function withPassphrase(fn) {
     let r = await fn();
     if (r.code === "DM_REQUIRED") {
-      const typed = prompt("This server asks for the DM passphrase:");
+      const typed = await ask({ title: "DM passphrase", intro: "This server asks for the DM passphrase.", field: { label: "Passphrase", secret: true }, ok: "Continue" });
       if (!typed) return r;
       sessionStorage.setItem("dvtt-dm-key", typed);
       r = await fn();
     }
     return r;
   }
-  // A request that needs a game's DM key this browser does not have: ask for it once, then try again.
+  // A request that needs a game's DM key this browser does not have: ask for it once, then try again. No id: the running game's.
   async function withGameKey(id, fn) {
     let r = await fn();
     if (r.code === "DM_KEY_REQUIRED" || r.code === "GAME_IN_PROGRESS") {
-      const which = r.code === "GAME_IN_PROGRESS" ? (running && running.id) : id;
-      const typed = which && prompt(r.code === "GAME_IN_PROGRESS" ? "A game is being played. To leave it, type its DM key:" : "Type this game's DM key:");
+      const which = r.code === "GAME_IN_PROGRESS" || !id ? (running && running.id) : id;
+      const typed = which && await ask({ title: "DM key needed", intro: r.code === "GAME_IN_PROGRESS" ? "A game is being played. To leave it, type its DM key." : which !== id ? "Type the DM key of the game being played now." : "Type this game's DM key. It was shown once, when the game was started.",
+        field: { label: "DM key" }, ok: "Continue" });
       if (!typed) return r;
       remember(which, typed.trim());
       r = await fn();
@@ -111,10 +150,13 @@
     const lib = await withPassphrase(() => call("GET", "/api/library/campaigns"));
     if (!lib.ok) return say(lib.message, true);
     $("#dashCampaign").innerHTML = startGroups(lib.out).map(g => `<optgroup label="${esc(g.label)}">${g.campaigns.map(c => `<option value="${esc(c.ref)}">${esc(c.title)}</option>`).join("")}</optgroup>`).join("") || `<option value="">No campaign yet: use Create</option>`;
-    $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : " (version " + esc(c.templateVersion) + ")"}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button></li>`).join("");
+    const more = (name, kind, key, acts, note = "") => `<details class="dash-more"><summary aria-label="More for ${esc(name)}">More</summary><div>${acts.map(([a, label]) => `<button class="mini${a === "delete" ? " danger" : ""}" data-${kind}="${a}" data-key="${esc(key)}">${label}</button>`).join(" ")}${note ? `<small class="hint">${esc(note)}</small>` : ""}</div></details>`;
+    camps = lib.out;
+    $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : " (version " + esc(c.templateVersion) + ")"}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button> ${c.kind === "custom" ? more(c.title, "camp", c.ref, [["rename", "Rename"], ["duplicate", "Duplicate"], ["delete", "Delete"]]) : `<button class="mini" data-camp="duplicate" data-key="${esc(c.ref)}">Duplicate</button>`}</li>`).join("");
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
-    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button></li>`).join("") || `<li class="hint">No saved games yet.</li>`;
+    saved = games.out.games;
+    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" || g.id === games.out.running ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : g.id === games.out.running ? "This game is open. To delete it, start or resume another game first." : "")}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
   function entered(game, dmKey) {
@@ -154,6 +196,66 @@
     }
     return resume(id);
   }
+  // ---------- rename, duplicate and delete: a saved game (Join) or a campaign (Create) ----------
+  // One at a time: a second press while the first is still being done does nothing.
+  let busy = false;
+  async function once(fn) { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } }
+  async function listAgain(text) { $("#dashKey").hidden = true; await refresh(); say(text); }
+  async function manageGame(act, id) {
+    const g = saved.find(x => x.id === id); if (!g) return;
+    const at = "/api/games/" + encodeURIComponent(id), send = (method, path, body) => withPassphrase(() => withGameKey(g.protected ? id : null, () => call(method, path, body, [id, running && running.id])));
+    if (act === "rename") {
+      const name = await ask({ title: "Rename this game", field: { label: "Game name", value: g.name, max: 80 }, ok: "Rename" });
+      if (!name || name === g.name) return;
+      const r = await send("POST", at + "/rename", { name });
+      return r.ok ? listAgain("Renamed to " + r.out.game.name + ".") : say(r.message, true);
+    }
+    if (act === "duplicate") {
+      const name = await ask({ title: "Duplicate " + g.name + "?", intro: "This makes a second, separate game with the same heroes, maps and progress. Playing one never changes the other. Backups stay with the first game.", field: { label: "Name of the copy", value: ("Copy of " + g.name).slice(0, 80), max: 80 }, ok: "Duplicate" });
+      if (!name) return;
+      say("Copying " + g.name + ". A big campaign can take a minute...");
+      const r = await send("POST", at + "/duplicate", { name });
+      if (!r.ok) return say(r.message, true);
+      remember(r.out.game.id, r.out.dmKey);
+      await listAgain("Copied. " + r.out.game.name + " is in the list.");
+      const box = $("#dashKey");
+      box.innerHTML = `<p><b>${esc(r.out.game.name)}</b> is ready. It is not open yet: choose Resume to play it.</p>${r.out.game.mode === "authoring" ? "" : `<p>Players' join code: <b class="code">${esc(r.out.game.joinCode)}</b></p>`}` +
+        `<p>Your DM key for this game: <code>${esc(r.out.dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now.</span></p>`;
+      box.hidden = false; box.scrollIntoView({ block: "center" });
+      return;
+    }
+    const c = await send("GET", at);
+    if (!c.ok) return say(c.message, true);
+    const of = camps.find(x => x.ref === c.out.game.campaign.ref); // by its title in the library now; one no longer there is not said to stay
+    if (!await ask(deleteGameQuestion({ ...c.out, game: { ...c.out.game, campaign: of } }))) return;
+    const r = await send("POST", at + "/delete", {});
+    if (!r.ok) return say(r.message, true);
+    forget(id);
+    return listAgain("Deleted " + r.out.deleted.name + ".");
+  }
+  async function manageCampaign(act, ref) {
+    const c = camps.find(x => x.ref === ref); if (!c) return;
+    const send = (what, body) => withPassphrase(() => withGameKey(null, () => call("POST", "/api/library/campaigns/" + what, { ref, ...body }, [running && running.id])));
+    if (act === "rename") {
+      const title = await ask({ title: "Rename this campaign", intro: "Games already started keep the old title.", field: { label: "Campaign title", value: c.title, max: 120 }, ok: "Rename" });
+      if (!title || title === c.title) return;
+      const r = await send("rename", { title });
+      return r.ok ? listAgain("Renamed to " + r.out.campaign.title + ".") : say(r.message, true);
+    }
+    if (act === "duplicate") {
+      const title = await ask({ title: "Duplicate " + c.title + "?", intro: "This makes a campaign of your own with everything in it. You can change the copy; " + c.title + " stays as it is.", field: { label: "Title of the copy", value: ("Copy of " + c.title).slice(0, 120), max: 120 }, ok: "Duplicate" });
+      if (!title) return;
+      say("Copying " + c.title + ". A big campaign can take a minute...");
+      const r = await send("duplicate", { title });
+      return r.ok ? listAgain("Copied. " + r.out.campaign.title + " is in the list: choose Edit to change it.") : say(r.message, true);
+    }
+    const games = await withPassphrase(() => call("GET", "/api/games")), check = await call("GET", "/api/library/validate?ref=" + encodeURIComponent(ref));
+    if (!games.ok) return say(games.message, true);
+    if (!await ask(deleteCampaignQuestion(c, games.out.games, check.ok ? check.out.summary : null))) return;
+    const r = await send("delete", {});
+    return r.ok ? listAgain("Deleted " + r.out.deleted.title + ".") : say(r.message, true);
+  }
+
   // the wizard: four steps, then the campaign is made and the Campaign Creator opens in a Create session
   let step = 1;
   const wizAnswers = () => ({ title: $("#dashTitle").value, description: $("#dashDesc").value, theme: $("#wizTheme").value, vision: $("#wizVision").checked,
@@ -215,10 +317,14 @@
     $("#wizFeatures").innerHTML = FEATURES.map(([k, label, on]) => `<label><input type="checkbox" name="${k}"${on ? " checked" : ""}> ${esc(label)}</label>`).join("");
     $("#dashImport").onclick = () => importFile().catch(e => say(e.message, true));
     $("#dashBack").onclick = close;
-    $("#dashGames").onclick = e => { const b = e.target.closest("[data-resume]"); if (b) resume(b.dataset.resume).catch(x => say(x.message, true)); };
+    $("#dashGames").onclick = e => {
+      const m = e.target.closest("[data-game]"); if (m) return once(() => manageGame(m.dataset.game, m.dataset.key)).catch(x => say(x.message, true));
+      const b = e.target.closest("[data-resume]"); if (b) resume(b.dataset.resume).catch(x => say(x.message, true));
+    };
     $("#dashDrafts").onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
       const fail = x => say(x.message, true);
+      if (b.dataset.camp) return once(() => manageCampaign(b.dataset.camp, b.dataset.key)).catch(fail);
       if (b.dataset.edit) edit(b.dataset.edit).catch(fail); else if (b.dataset.check) check(b.dataset.check).catch(fail); else if (b.dataset.export) download(b.dataset.export).catch(fail);
     };
     $("#joinCode").addEventListener("input", e => { e.target.value = normalCode(e.target.value); });
