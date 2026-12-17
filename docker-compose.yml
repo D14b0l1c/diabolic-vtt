@@ -23,8 +23,8 @@ services:
       # the licence notices at the repository root, copied to /app/licenses (see app/Dockerfile and .dockerignore)
       additional_contexts:
         licenses: .
-      args: { APP_VERSION: "0.7.0", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
-    image: diabolic-vtt:0.7.0
+      args: { APP_VERSION: "0.8.0-dev", GIT_COMMIT: "${DVTT_GIT_COMMIT:-}" }
+    image: diabolic-vtt:0.8.0-dev
     container_name: diabolic-vtt
     restart: unless-stopped
     ports: ["30000:3000"]
@@ -46,7 +46,7 @@ services:
     labels:
       diabolic.game: "all"
       diabolic.title: "Diabolic VTT"
-      diabolic.version: "0.7.0"
+      diabolic.version: "0.8.0-dev"
 
   # Optional local AI. Reachable only inside the compose network: no host port is published.
   # Pinned to a tested release by tag and multi-arch digest; see docs/local-ai-walkthrough.md to bump or roll back.
