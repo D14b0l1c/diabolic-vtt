@@ -13,9 +13,10 @@
 .creator-row > label { flex: 1 1 140px; }
 .creator-list { list-style: none; padding: 0; margin: 8px 0; }
 .creator-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-.creator-list li > span { flex: 1 1 220px; }
+.creator-list li > span { flex: 1 1 130px; overflow-wrap: anywhere; }
 .creator-token { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; margin-right: 6px; object-fit: cover; }
-.creator-pick { display: inline-block; cursor: pointer; }
+.creator-pick { display: inline-block; cursor: pointer; max-width: 100%; box-sizing: border-box; }
+.creator-card input[type="file"] { max-width: 100%; }
 .creator-card .bad, #dashMsg.bad { color: var(--bad); }
 .wiz-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 6px 0; flex-wrap: wrap; }
 .wiz-steps li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--dim); }

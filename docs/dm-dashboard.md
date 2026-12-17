@@ -213,8 +213,8 @@ The library is never left without the campaign.
 
 ## Related work
 
-- **Campaign feature switches.** On main the running game's `campaign.json` is read again whenever the server changes game (`bindGame`), and its `features` go to every screen with the catalog, where the screens hide what is switched off. Enforcing the switches on the server is planned (Phase 10 of the [roadmap](roadmap.md)).
-- **Campaign Creator and package lifecycle** (planned, Phase 10) builds on Create and Save to library. It adds a guided wizard, package import and export with validation, handouts, objectives and triggers.
+- **Campaign feature switches.** On main the running game's `campaign.json` is read again whenever the server changes game (`bindGame`), and its `features` go to every screen with the catalog, where the screens hide what is switched off. The server refuses the actions of a feature that is switched off ([Campaign Creator](campaign-creator.md#feature-switches)).
+- **Campaign Creator and package lifecycle** builds on Create and Save to library: a guided wizard, package import and export with validation, handouts, events, goals and rules. See [Campaign Creator](campaign-creator.md).
 - **Authentication** is on main as protected mode ([security model](security-model.md)): with `AUTH_MODE=protected` the signed-in session replaces the DM key, the passphrase and the game join codes, as described under [Permissions](#permissions). The permission table above is the trusted-table mode.
 
 ## Decisions

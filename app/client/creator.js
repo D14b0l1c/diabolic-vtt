@@ -1,7 +1,7 @@
 // Diabolic VTT - the Campaign Creator panel (docs/campaign-creator.md), for the DM of a Create session.
-// One panel with seven tabs: Campaign (title, colours, features), Maps (upload, Map Builder, remove), Monsters and NPCs (a form
+// One panel with nine tabs: Campaign (title, colours, features), Maps (upload, Map Builder, remove), Monsters and NPCs (a form
 // that also makes the profile the attack buttons roll from, and a token picture), Encounter (put a creature on a map), Handouts,
-// Events, and Check and export. Everything is written on the server (routes /api/creator/...), which checks who asks, what is
+// Events, Goals (by chapter), Rules (house rules and the campaign's own options), and Check and export. Everything is written on the server (routes /api/creator/...), which checks who asks, what is
 // sent and how large it is; this page only asks. No inline style or handler (the page's security policy allows none).
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -10,22 +10,31 @@
   // a number field's value as the server wants it: a whole number, or undefined when empty
   const num = v => (v === "" || v == null || !Number.isFinite(Number(v)) ? undefined : Number(v));
   // The creature the form describes, as POST /api/creator/creature takes it. Pure, so the tests can run it.
-  function creatureFromForm(f) {
+  function creatureFromForm(f, was) {
     const get = k => (f[k] == null ? "" : String(f[k]).trim());
-    const attacks = [1, 2, 3].map(i => ({ name: get("atk" + i + "Name"), kind: get("atk" + i + "Kind") === "ranged" ? "ranged" : "melee", damage: get("atk" + i + "Damage"), damageType: get("atk" + i + "Type"), ...(get("atk" + i + "Reach") ? { [get("atk" + i + "Kind") === "ranged" ? "range" : "reach"]: num(get("atk" + i + "Reach")) } : {}) })).filter(a => a.name || a.damage);
-    const powers = get("powerName") ? [{ name: get("powerName"), text: get("powerText") }] : [];
+    const attacks = [1, 2, 3].map(i => ({ name: get("atk" + i + "Name"), kind: get("atk" + i + "Kind") === "ranged" ? "ranged" : "melee", damage: get("atk" + i + "Damage"), damageType: get("atk" + i + "Type"), ...(get("atk" + i + "Reach") ? { [get("atk" + i + "Kind") === "ranged" ? "range" : "reach"]: num(get("atk" + i + "Reach")) } : {}) })); // an empty row stays, so the server names an attack by its row
+    const powers = get("powerName") || get("powerText") ? [{ name: get("powerName"), text: get("powerText") }] : [];
+    // a creature being changed keeps what the form has no field for: an attack's own bonus, and attacks and powers beyond the form's rows
+    if (was) { attacks.forEach((a, i) => { const b = (was.attacks || [])[i]; if (b && b.bonus != null && b.name === a.name) a.bonus = b.bonus; }); attacks.push(...(was.attacks || []).slice(3)); powers.push(...(was.powers || []).slice(1)); }
     const ab = ["str", "dex", "con", "int", "wis", "cha"].some(k => get(k)) ? Object.fromEntries(["str", "dex", "con", "int", "wis", "cha"].map(k => [k, num(get(k))])) : undefined;
     return { role: get("role") === "npc" ? "npc" : "monster", name: get("name"), type: get("type"), speed: get("speed"), senses: get("senses"), ac: num(get("ac")), hp: num(get("hp")), attackBonus: num(get("attackBonus")), saveDc: num(get("saveDc")), abilities: ab, description: get("description"), attacks, powers };
   }
+  // What one form of the Goals or Rules tab holds, as its route takes it.
+  const goalFromForm = (f, id) => ({ ...(id ? { id } : {}), chapter: f.chapter, title: f.title, required: f.required === "on", opens: f.opens, tell: f.tell, play: f.play, reward: f.reward });
+  function ruleFromForm(f, form, key) {
+    const out = { ...(key ? { key } : { kind: form.kind }), name: f.name, text: f.text, dmOnly: f.dmOnly === "on" };
+    for (const x of form.fields) out[x.key] = x.type === "flag" ? f["r:" + x.key] === "on" : x.type === "number" ? (String(f["r:" + x.key] ?? "").trim()) : f["r:" + x.key] || "";
+    return out;
+  }
   // where to put n tokens of an encounter: a tidy block near the middle of the map
   function spread(n) { return Array.from({ length: n }, (_, i) => ({ x: Math.min(0.9, 0.35 + (i % 5) * 0.08), y: Math.min(0.9, 0.4 + Math.floor(i / 5) * 0.1) })); }
-  const pure = { creatureFromForm, spread, num };
+  const pure = { creatureFromForm, goalFromForm, ruleFromForm, spread, num };
   if (typeof document === "undefined") return pure;
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const TABS = [["campaign", "Campaign"], ["maps", "Maps"], ["creatures", "Monsters and NPCs"], ["encounter", "Encounter"], ["handouts", "Handouts"], ["events", "Events"], ["check", "Check and export"]];
-  let data = null, tab = "campaign", note = "", bad = false, editing = null, report = null;
+  const TABS = [["campaign", "Campaign"], ["maps", "Maps"], ["creatures", "Monsters and NPCs"], ["encounter", "Encounter"], ["handouts", "Handouts"], ["events", "Events"], ["goals", "Goals"], ["rules", "Rules"], ["check", "Check and export"]];
+  let data = null, tab = "campaign", note = "", bad = false, editing = null, goal = null, house = null, rule = null, ruleKind = "", report = null;
   const headers = (extra = {}) => ({ "X-Connection": connection, ...extra });
   async function api(method, path, body, raw) {
     const r = await fetch(path, { method, headers: headers(raw ? { "Content-Type": raw } : body === undefined ? {} : { "Content-Type": "application/json" }), body: raw ? body : body === undefined ? undefined : JSON.stringify(body) });
@@ -34,7 +43,8 @@
     return out;
   }
   const say = (t, isBad) => { note = t; bad = !!isBad; const n = $("#creatorNote"); if (n) { n.textContent = t; n.classList.toggle("bad", bad); } };
-  async function load() { data = await api("GET", "/api/creator"); }
+  // the panel can be opened in the moment before the server has greeted this screen: wait for the connection the routes ask for
+  async function load() { for (let i = 0; i < 100 && !connection; i++) await new Promise(r => setTimeout(r, 100)); data = await api("GET", "/api/creator"); }
   const input = (name, label, v = "", extra = "") => `<label>${esc(label)} <input name="${name}" value="${esc(v)}" ${extra}></label>`;
 
   function campaignTab() {
@@ -56,7 +66,7 @@
   }
   function creatureForm() {
     const c = editing || { role: "monster", attacks: [], powers: [], abilities: {} }, a = i => c.attacks[i] || {}, ab = c.abilities || {};
-    const atk = i => `<div class="creator-row">${input("atk" + i + "Name", "Attack " + (i + 1), a(i - 1).name, 'maxlength="60"')}<label>Kind <select name="atk${i}Kind"><option value="melee"${a(i - 1).kind === "melee" ? " selected" : ""}>melee</option><option value="ranged"${a(i - 1).kind === "ranged" ? " selected" : ""}>ranged</option></select></label>
+    const atk = i => `<div class="creator-row">${input("atk" + i + "Name", "Attack " + i, a(i - 1).name, 'maxlength="60"')}<label>Kind <select name="atk${i}Kind"><option value="melee"${a(i - 1).kind === "melee" ? " selected" : ""}>melee</option><option value="ranged"${a(i - 1).kind === "ranged" ? " selected" : ""}>ranged</option></select></label>
       ${input("atk" + i + "Damage", "Damage (1d8+3)", a(i - 1).damage, 'maxlength="40"')}${input("atk" + i + "Type", "Type", a(i - 1).damageType, 'maxlength="40"')}${input("atk" + i + "Reach", "Reach or range (ft.)", a(i - 1).reach || a(i - 1).range || "", 'inputmode="numeric"')}</div>`;
     return `<form data-form="creature"><label>Kind <select name="role"><option value="monster"${c.role === "monster" ? " selected" : ""}>Monster</option><option value="npc"${c.role === "npc" ? " selected" : ""}>NPC</option></select></label>
       ${input("name", "Name", c.name, 'maxlength="60" required')}${input("type", "Type and alignment", c.type, 'maxlength="120"')}
@@ -65,7 +75,7 @@
       <div class="creator-row">${["str", "dex", "con", "int", "wis", "cha"].map(k => input(k, k.toUpperCase(), ab[k] || "", 'inputmode="numeric" size="3"')).join("")}</div>
       ${atk(1)}${atk(2)}${atk(3)}
       <div class="creator-row">${input("powerName", "A power or trait", (c.powers[0] || {}).name, 'maxlength="60"')}${input("powerText", "What it does", (c.powers[0] || {}).text, 'maxlength="600"')}</div>
-      <label>Notes for the DM <textarea name="description" maxlength="4000" rows="3"></textarea></label>
+      <label>Notes for the DM <textarea name="description" maxlength="20000" rows="3">${esc(c.description)}</textarea></label>
       <p class="hint">A creature with an attack gets its profile: its attack button rolls in the tabletop with these numbers, at every level.</p>
       <button>${editing ? "Save changes" : "Add creature"}</button> ${editing ? `<button type="button" class="ghost" data-act="creatureNew">New creature</button>` : ""}</form>`;
   }
@@ -84,16 +94,50 @@
   function handoutsTab() {
     return `<form data-form="handout"><p class="hint">A text handout stays with you until you show it to the players, from Reference.</p>${input("name", "Name", "", 'maxlength="60" required')}<label>Text <textarea name="text" rows="6" maxlength="20000"></textarea></label><button>Save handout</button></form>
       <h4>Picture handouts</h4><p><input id="creatorHandoutFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Handout picture"> <input id="creatorHandoutName" placeholder="Picture name" maxlength="60" aria-label="Picture name"> <button data-act="handoutUpload">Upload picture</button></p>
-      <ul class="creator-list">${data.handouts.map(h => `<li><span>${esc(h.name)} <small>text</small></span> <button class="mini danger" data-act="handoutDelete" data-name="${esc(h.name)}">Remove</button></li>`).join("")}
+      <ul class="creator-list">${data.handouts.filter(h => !h.houseRule).map(h => `<li><span>${esc(h.name)} <small>text</small></span> <button class="mini danger" data-act="handoutDelete" data-name="${esc(h.name)}">Remove</button></li>`).join("")}
       ${data.pictures.filter(p => p.kind === "handout").map(p => `<li><span>${esc(p.name)} <small>picture, ${Math.round(p.bytes / 1000)} kB</small></span> <button class="mini danger" data-act="pictureDelete" data-kind="handout" data-name="${esc(p.name)}">Remove</button></li>`).join("")}</ul>`;
   }
   function eventsTab() {
     return `<form data-form="event"><p class="hint">Events are what can happen in an area: the DM's Events panel shows them in play. Use the same area name again to add to it.</p>
-      <div class="creator-row">${input("area", "Area", "", 'maxlength="120" required list="creatorAreas"')}${input("title", "Event", "", 'maxlength="120" required')}</div><datalist id="creatorAreas">${data.events.map(a => `<option value="${esc(a.title)}">`).join("")}</datalist>
+      <div class="creator-row">${input("area", "Area", "", 'maxlength="120" required list="creatorAreas"')}${input("title", "Event", "", 'maxlength="90" required')}</div><datalist id="creatorAreas">${data.events.map(a => `<option value="${esc(a.title)}">`).join("")}</datalist>
       <label>When it happens <input name="trigger" maxlength="2000"></label><label>Read aloud <textarea name="readAloud" rows="2" maxlength="2000"></textarea></label><label>What to do <textarea name="play" rows="3" maxlength="6000"></textarea></label><label>Reward <input name="reward" maxlength="2000"></label>
       <div class="creator-row">${input("checkLabel", "A check (name)", "", 'maxlength="90"')}<label>Ability <select name="checkAbility">${["str", "dex", "con", "int", "wis", "cha"].map(k => `<option>${k}</option>`).join("")}</select></label>${input("checkDc", "DC (easy, medium, hard or a number)", "medium", "")}</div>
       <button>Save event</button></form>
-      <ul class="creator-list">${data.events.map(a => `<li><b>${esc(a.title)}</b> <button class="mini danger" data-act="areaDelete" data-area="${esc(a.id)}">Remove area</button><ul>${a.events.map(e => `<li>${esc(e.title)} <button class="mini danger" data-act="eventDelete" data-area="${esc(a.id)}" data-id="${esc(e.id)}">Remove</button></li>`).join("")}</ul></li>`).join("")}</ul>`;
+      <ul class="creator-list">${data.events.map(a => `<li><b>${esc(a.title)}</b> <button class="mini danger" data-act="areaDelete" data-area="${esc(a.id)}">Remove area</button><ul>${a.events.map(e => `<li>${esc(e.title)}${e.goal ? " <small>goal</small>" : ""} <button class="mini danger" data-act="eventDelete" data-area="${esc(a.id)}" data-id="${esc(e.id)}">Remove</button></li>`).join("")}</ul></li>`).join("")}</ul>`;
+  }
+  function goalsTab() {
+    const g = goal || {}, chapters = [...new Set(data.goals.map(x => x.chapter))];
+    return `<form data-form="goal"><p class="hint">What the heroes are to do, chapter by chapter. In play each chapter is an area of your Events panel: mark a goal resolved when it is reached, and the list counts what is left. The players see nothing of a goal until you send them its words from there.</p>
+      <div class="creator-row">${input("chapter", "Chapter", g.chapter || chapters.at(-1) || "Main story", 'maxlength="60" required list="creatorChapters"')}${input("title", "Goal", g.title, 'maxlength="90" required')}</div><datalist id="creatorChapters">${chapters.map(c => `<option value="${esc(c)}">`).join("")}</datalist>
+      <label><input type="checkbox" name="required"${!goal || g.required ? " checked" : ""}> The story needs it (not a side goal)</label>
+      ${input("opens", "When it opens (for example: after another goal)", g.opens, 'maxlength="2000"')}
+      <label>What the players are told <textarea name="tell" rows="2" maxlength="2000">${esc(g.tell)}</textarea></label>
+      <label>How it is reached (for the DM) <textarea name="play" rows="3" maxlength="6000">${esc(g.play)}</textarea></label>
+      ${input("reward", "Reward", g.reward, 'maxlength="2000"')}
+      <button>${goal ? "Save changes" : "Add goal"}</button> ${goal ? `<button type="button" class="ghost" data-act="goalNew">New goal</button>` : ""}</form>
+      ${chapters.map(c => `<h4>${esc(c)}</h4><ul class="creator-list">${data.goals.filter(x => x.chapter === c).map(x => `<li><span>${esc(x.title)} <small>${x.required ? "required" : "side goal"}${x.opens ? ", opens: " + esc(x.opens.slice(0, 80)) : ""}</small></span>
+      <button class="mini" data-act="goalEdit" data-id="${esc(x.id)}">Edit</button> <button class="mini danger" data-act="goalDelete" data-area="${esc(x.area)}" data-id="${esc(x.id)}">Remove</button></li>`).join("")}</ul>`).join("") || `<p class="hint">No goal yet.</p>`}`;
+  }
+  function ruleField(f, r) {
+    const v = Array.isArray(r[f.key]) ? r[f.key][0] : r[f.key];
+    if (f.type === "flag") return `<label><input type="checkbox" name="r:${f.key}"${v ? " checked" : ""}> ${esc(f.label)}</label>`;
+    if (f.type === "pick") return `<label>${esc(f.label)} <select name="r:${f.key}"><option value="">-</option>${f.options.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+    return input("r:" + f.key, f.label, v ?? "", f.type === "number" ? 'inputmode="numeric"' : 'maxlength="200"');
+  }
+  function rulesTab() {
+    const h = house || {}, r = rule || {}, form = data.ruleForm.find(x => x.kind === (rule ? rule.kind : ruleKind)) || data.ruleForm[0], list = data.rules.entries, kindName = k => (data.ruleForm.find(x => x.kind === k) || { label: k }).label;
+    return `<h4>House rules</h4><form data-form="house"><p class="hint">A rule of your table, in words. It stays with you until you show it to the players, from Reference. The tabletop does not apply it for you.</p>
+      ${input("name", "Name", h.name, 'maxlength="60" required' + (house ? " readonly" : ""))}<label>The rule <textarea name="text" rows="4" maxlength="20000">${esc(h.text)}</textarea></label>
+      <button>${house ? "Save changes" : "Add house rule"}</button> ${house ? `<button type="button" class="ghost" data-act="houseNew">New house rule</button>` : ""}</form>
+      <ul class="creator-list">${data.handouts.filter(x => x.houseRule).map(x => `<li><span>${esc(x.name)}</span> <button class="mini" data-act="houseEdit" data-name="${esc(x.name)}">Edit</button> <button class="mini danger" data-act="handoutDelete" data-name="${esc(x.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>
+      <h4>Items, weapons, spells and feats of this campaign</h4>${data.rules.problem ? `<p class="bad">${esc(data.rules.problem)}</p>` : ""}
+      <form data-form="rule"><p class="hint">What heroes can be built and equipped with in this campaign, beside the free rules. The numbers count on a hero's sheet.</p>
+      <div class="creator-row"><label>Kind <select name="kind" data-act="ruleKind"${rule ? " disabled" : ""}>${data.ruleForm.map(x => `<option value="${x.kind}"${x === form ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>${input("name", "Name", r.name, 'maxlength="80" required')}</div>
+      <label>What it does <textarea name="text" rows="3" maxlength="6000">${esc(r.text)}</textarea></label>
+      <div class="creator-row">${form.fields.map(f => ruleField(f, r)).join("")}</div>
+      <label><input type="checkbox" name="dmOnly"${!rule || r.dmOnly ? " checked" : ""}> Only the DM sees it in the lists</label>
+      <button>${rule ? "Save changes" : "Add to the campaign"}</button> ${rule ? `<button type="button" class="ghost" data-act="ruleNew">New option</button>` : ""}</form>
+      <ul class="creator-list">${list.map(x => `<li><span>${esc(x.name)} <small>${esc(kindName(x.kind).toLowerCase())}${x.dmOnly ? ", DM only" : ""}</small></span> ${x.editable ? `<button class="mini" data-act="ruleEdit" data-key="${esc(x.key)}">Edit</button>` : ""} <button class="mini danger" data-act="ruleDelete" data-key="${esc(x.key)}" data-name="${esc(x.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>`;
   }
   function checkTab() {
     const r = report;
@@ -101,18 +145,18 @@
       <p><button data-act="validate">Check the campaign</button> <button data-act="save">Save to library</button> <button data-act="export">Export as a ZIP</button></p>
       <p class="hint">Export writes the version saved in the library, so save first. The ZIP loads into any Diabolic VTT under Create, Import.</p>
       ${r ? `<p class="${r.ok ? "" : "bad"}"><b>${r.ok ? "It passes." : "It does not pass."}</b></p><ul>${r.errors.map(e => `<li class="bad">${esc(e)}</li>`).join("")}${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-      <p class="hint">${r.summary.maps} map(s), ${r.summary.monsters} monster(s), ${r.summary.npcs} NPC(s), ${r.summary.handouts} handout(s), ${r.summary.events} event(s) in ${r.summary.areas} area(s).</p>` : ""}`;
+      <p class="hint">${r.summary.maps} map(s), ${r.summary.monsters} monster(s), ${r.summary.npcs} NPC(s), ${r.summary.handouts} handout(s), ${r.summary.houseRules} house rule(s), ${r.summary.rules} rules option(s), ${r.summary.events} event(s) in ${r.summary.areas} area(s), ${r.summary.goals} of them goals.</p>` : ""}`;
   }
-  const RENDER = { campaign: campaignTab, maps: mapsTab, creatures: creaturesTab, encounter: encounterTab, handouts: handoutsTab, events: eventsTab, check: checkTab };
+  const RENDER = { campaign: campaignTab, maps: mapsTab, creatures: creaturesTab, encounter: encounterTab, handouts: handoutsTab, events: eventsTab, goals: goalsTab, rules: rulesTab, check: checkTab };
   function render() {
     const p = $("#creatorPanel");
     p.innerHTML = `<div class="creator-card"><header><b>Campaign Creator: ${esc(data ? data.campaign.title : "")}</b> <button class="mini" data-act="close" aria-label="Close the Creator">Close</button></header>
       <nav role="tablist">${TABS.map(([k, l]) => `<button role="tab" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}" data-tab-to="${k}">${esc(l)}</button>`).join("")}</nav>
-      <p id="creatorNote" class="${bad ? "bad" : ""}" role="status">${esc(note)}</p><section>${data ? RENDER[tab]() : "Loading..."}</section></div>`;
+      <p id="creatorNote" class="${bad ? "bad" : ""}" role="status">${esc(note)}</p><section>${data ? RENDER[tab]() : bad ? `<button data-act="retry">Try again</button>` : "Loading..."}</section></div>`;
   }
   const refresh = async () => { await load(); render(); };
   const formValues = form => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
-  async function run(fn, done) { try { await fn(); if (done) say(done); await refresh(); } catch (e) { say(e.message, true); } }
+  async function run(fn, done, after) { try { await fn(); if (after) after(); if (done) say(done); await refresh(); } catch (e) { say(e.message, true); } } // after: only when it worked, so a refused form keeps what is being changed
 
   async function submit(form) {
     const kind = form.dataset.form, v = formValues(form);
@@ -121,7 +165,10 @@
       const plain = form.elements.plainColours.checked;
       return run(() => api("POST", "/api/creator/settings", { title: v.title, description: v.description, ruleset: v.ruleset, features, visionAtStart: form.elements.visionAtStart.checked, theme: plain ? null : { name: v.title, colors: { accent: v.accent, bg: v.bg } } }), "Settings saved.");
     }
-    if (kind === "creature") { const body = creatureFromForm(v); editing = null; return run(() => api("POST", "/api/creator/creature", body), body.name + " saved."); }
+    if (kind === "creature") { const body = creatureFromForm(v, editing); return run(() => api("POST", "/api/creator/creature", body), body.name + " saved.", () => { editing = null; }); }
+    if (kind === "goal") return run(() => api("POST", "/api/creator/goal", goalFromForm(v, goal && goal.id)), "Goal saved.", () => { goal = null; });
+    if (kind === "house") return run(() => api("POST", "/api/creator/handout", { name: v.name, text: v.text, houseRule: true }), "House rule saved.", () => { house = null; });
+    if (kind === "rule") { const f = data.ruleForm.find(x => x.kind === (rule ? rule.kind : v.kind)); return run(() => api("POST", "/api/creator/rule", ruleFromForm(v, f, rule && rule.key)), v.name + " saved.", () => { rule = null; }); }
     if (kind === "handout") return run(() => api("POST", "/api/creator/handout", { name: v.name, text: v.text }), "Handout saved.");
     if (kind === "event") {
       const body = { area: v.area, title: v.title, trigger: v.trigger, readAloud: v.readAloud, play: v.play, reward: v.reward };
@@ -137,6 +184,7 @@
   async function click(b) {
     const act = b.dataset.act, d = b.dataset;
     if (act === "close") return close();
+    if (act === "retry") { note = ""; bad = false; render(); return start(); }
     if (act === "mapUpload") {
       const f = $("#creatorMapFile").files[0], name = $("#creatorMapName").value.trim() || (f ? f.name.replace(/\.\w+$/, "") : "");
       if (!f) return say("Choose a map picture first.", true);
@@ -147,7 +195,15 @@
     if (act === "creatureEdit") { editing = data.creatures.find(c => c.role === d.role && c.name === d.name) || null; return render(); }
     if (act === "creatureNew") { editing = null; return render(); }
     if (act === "creatureDelete") { if (!confirm("Remove " + d.name + "?")) return; return run(() => api("POST", "/api/creator/creature/remove", { role: d.role, name: d.name }), d.name + " removed."); }
-    if (act === "handoutDelete") return run(() => api("POST", "/api/creator/handout/remove", { name: d.name }), "Handout removed.");
+    if (act === "goalEdit") { goal = data.goals.find(g => g.id === d.id) || null; return render(); }
+    if (act === "goalNew") { goal = null; return render(); }
+    if (act === "goalDelete") return run(() => api("POST", "/api/creator/event/remove", { area: d.area, id: d.id }), "Goal removed.", () => { goal = null; });
+    if (act === "houseEdit") { house = data.handouts.find(h => h.houseRule && h.name === d.name) || null; return render(); }
+    if (act === "houseNew") { house = null; return render(); }
+    if (act === "ruleEdit") { rule = data.rules.entries.find(r => r.key === d.key) || null; return render(); }
+    if (act === "ruleNew") { rule = null; return render(); }
+    if (act === "ruleDelete") { if (!confirm("Remove " + d.name + "?")) return; return run(() => api("POST", "/api/creator/rule/remove", { key: d.key }), d.name + " removed.", () => { rule = null; }); }
+    if (act === "handoutDelete") return run(() => api("POST", "/api/creator/handout/remove", { name: d.name }), "Removed.", () => { house = null; });
     if (act === "pictureDelete") return run(() => api("POST", "/api/creator/picture/remove", { kind: d.kind, name: d.name }), "Picture removed.");
     if (act === "handoutUpload") {
       const f = $("#creatorHandoutFile").files[0], name = $("#creatorHandoutName").value.trim() || (f ? f.name.replace(/\.\w+$/, "") : "");
@@ -169,7 +225,8 @@
     const f = inputEl.files[0]; if (!f) return;
     return run(() => api("POST", "/api/creator/picture?kind=" + inputEl.dataset.role + "&name=" + encodeURIComponent(inputEl.dataset.name), f, f.type), "Picture saved for " + inputEl.dataset.name + ".");
   }
-  function open() { tab = "campaign"; report = null; note = ""; $("#creatorPanel").hidden = false; render(); refresh().catch(e => say(e.message, true)); }
+  const start = () => refresh().catch(e => { say(e.message, true); if (!data) render(); });
+  function open() { tab = "campaign"; report = editing = goal = house = rule = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); start(); }
   function close() { $("#creatorPanel").hidden = true; }
   function wire() {
     const p = $("#creatorPanel");
@@ -177,10 +234,12 @@
       const t = e.target.closest("[data-tab-to]"); if (t) { tab = t.dataset.tabTo; return render(); }
       const b = e.target.closest("button[data-act]"); if (b) click(b).catch(x => say(x.message, true));
     });
-    p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true)); });
+    p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true)); else if (e.target.matches('select[data-act="ruleKind"]')) { // the fields of another kind; what is typed already stays
+      const v = formValues(e.target.form); ruleKind = e.target.value; render(); const f = document.querySelector('#creatorPanel form[data-form="rule"]'); f.elements.name.value = v.name; f.elements.text.value = v.text; f.elements.dmOnly.checked = v.dmOnly === "on"; } });
     p.addEventListener("submit", e => { e.preventDefault(); submit(e.target).catch(x => say(x.message, true)); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !p.hidden) close(); });
     $("#openCreator").addEventListener("click", open);
+    document.addEventListener("library-saved", e => { if (!p.hidden) say(e.detail.text, !e.detail.ok); }); // Save to library (app.js) is done, or was refused
   }
   wire();
   return { ...pure, open, close };

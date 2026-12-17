@@ -85,7 +85,9 @@ function renderMyHero() {
   // another hero's turn is marked; the hero being played is not "them" (its own turn has the banner and "End my turn")
   const turnMark = x => up.has(x.id) && !(now && now.id === x.id) ? ` <span class="mh-turn">Their turn!</span>` : "";
   // the hero's expedition group, once the server has told this screen about groups: "Group 2 → Door 9"
-  const grp = x => { const g = Expedition.groupShort(state, x.id); return g ? `<small class="mh-grp">${esc(g)}</small>` : ""; };
+  // a campaign that switches both the groups and the Devil's Die off has no group numbers to show
+  const grouped = () => typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "splitParty") || CampaignFeatures.on(catalog, "devilsDie");
+  const grp = x => { const g = grouped() && Expedition.groupShort(state, x.id); return g ? `<small class="mh-grp">${esc(g)}</small>` : ""; };
   if (!s) {
     // heroes only, never an NPC or a monster: the player's own first, then everybody else's
     const dms = dmNames(), mine = SheetRoles.pickable(sheets, dms), list = HeroCues.chooser(mine, me.name), any = mine.length;
@@ -105,7 +107,7 @@ function renderMyHero() {
   // which group this hero is in and where it is going: "Group 2 with Hero C → Door 9: Haunted Doll House"
   // (a campaign whose campaign.json switches the clock or the Devil's Die off is shown neither the round nor the wait for the die)
   const featureOn = name => typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, name);
-  const line = Expedition.groupLine(state, s.id, { die: featureOn("devilsDie") }), group = line ? `<div class="mh-group">${featureOn("campaignClock") ? `<b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b>` : ""}<span>${esc(line)}</span></div>` : "";
+  const line = grouped() ? Expedition.groupLine(state, s.id, { die: featureOn("devilsDie") }) : "", group = line ? `<div class="mh-group">${featureOn("campaignClock") ? `<b>${esc(Expedition.roundLabel((state.campaign || {}).round))}</b>` : ""}<span>${esc(line)}</span></div>` : "";
   const need = HeroCues.initNeed(state, s), myTurn = up.has(s.id);
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
   box.innerHTML = `${strip}${group}

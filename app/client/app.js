@@ -631,8 +631,8 @@ function showGame(g) {
 $("#saveLibrary").onclick = async () => {
   if (!game || typeof Dashboard === "undefined") return;
   const b = $("#saveLibrary"); b.disabled = true;
-  try { const r = await Dashboard.saveToLibrary(game); toast(r.text, r.ok ? "" : "bad"); if (!r.ok) alertLog(r.text); }
-  catch (e) { toast(e.message, "bad"); }
+  try { const r = await Dashboard.saveToLibrary(game); toast(r.text, r.ok ? "" : "bad"); if (!r.ok) alertLog(r.text); document.dispatchEvent(new CustomEvent("library-saved", { detail: r })); }
+  catch (e) { toast(e.message, "bad"); document.dispatchEvent(new CustomEvent("library-saved", { detail: { ok: false, text: e.message } })); }
   finally { b.disabled = false; }
 };
 // back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in

@@ -93,11 +93,11 @@ Santa is missing, the village is losing its magic, and Christmas needs saving. E
 
 ## Create your own adventure
 
-Have a story of your own? Choose **Create** in the DM dashboard. Upload maps, build rooms, make characters and monsters, and choose **Save to library** to keep your adventure.
+Have a story of your own? Choose **Create** in the DM dashboard. Upload maps, build rooms, make characters and monsters, write handouts, events, goals and house rules, and choose **Save to library** to keep your adventure.
 
-[DM dashboard](docs/dm-dashboard.md) · [Map Builder](docs/map-builder-guide.md) · [Campaign authoring and sharing](docs/campaign-authoring.md)
+[DM dashboard](docs/dm-dashboard.md) · [Campaign Creator](docs/campaign-creator.md) · [Map Builder](docs/map-builder-guide.md) · [Campaign authoring and sharing](docs/campaign-authoring.md)
 
-The full Campaign Creator and some map tools are still in development.
+Some map tools are still in development.
 
 ## Need help?
 

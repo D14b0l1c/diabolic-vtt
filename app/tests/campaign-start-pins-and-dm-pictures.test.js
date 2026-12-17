@@ -170,11 +170,11 @@ test("the DM's wording follows the switches: the reset hint, the clue list, the 
   vm.runInContext(story.slice(story.indexOf("function resetHint()"), story.indexOf("}", story.indexOf(".join(\", \");")) + 1), ctx);
   const hint = cat => { ctx.catalog = cat; return vm.runInContext("resetHint()", ctx); };
   assert.equal(hint({}), "Puts the clock back to 7:00 PM and clears the Devil's Die, Essences, trust, clues, repeat visits, ticked story steps, fights, monsters and the chat.");
-  assert.equal(hint({ features: winterSwitches }), "Clears trust, repeat visits, ticked story steps, fights, monsters and the chat.");
+  assert.equal(hint({ features: winterSwitches }), "Clears repeat visits, ticked story steps, fights, monsters and the chat.");
   assert.match(story, /<details data-feature="essence" data-k="trk-clue"/);
   assert.match(story, /for \(const id of \["#lairGroups", "#monsterCombat"\]\) CampaignFeatures\.apply\(\$\(id\), catalog\)/);
-  assert.match(groups, /dieOn\?"No groups yet\. Roll the Devil's Die in the Expedition box below\.":"No groups yet\. Send a group in by hand below\."/);
-  assert.match(groups, /\(dieOn\?"roll the Devil's Die\.":"send them in by hand\."\)/);
+  assert.match(groups, /dieOn\?"No groups yet\. Roll the Devil's Die in the Expedition box below\.":splitOn\?"No groups yet\. Send a group in by hand below\.":"No hero is in a lair yet\."/);
+  assert.match(groups, /\(splitOn\?"set groups and ":""\)\+\(dieOn\?"roll the Devil's Die\.":splitOn\?"send them in by hand\.":"move the party from room to room\."\)/);
   assert.match(html, /<p class="hint" data-feature="devilsDie">Normally use the Expedition box below\.<\/p>/);
   assert.match(html, /action economy, <span data-feature="tricksOrTreats">candy modifiers <\/span>and critical rules\./);
 });

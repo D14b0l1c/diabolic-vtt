@@ -152,18 +152,25 @@ function loadManifest(root, warn) {
 // The actions of the tabletop that belong to one feature switch. A campaign.json that switches the feature off closes them on the
 // server, whatever a screen sends: the screens hide the controls (client/campaign-features.js) but are not what keeps them closed.
 // A campaign without campaign.json has no switches and nothing is closed (the Halloween pack).
-const FEATURE_LABELS = Object.freeze({ campaignClock: "the campaign clock", tricksOrTreats: "tricks and treats", essence: "Essences and clues", finalProgression: "the final progression" });
+const FEATURE_LABELS = Object.freeze({ campaignClock: "the campaign clock", tricksOrTreats: "tricks and treats", essence: "Essences and clues", finalProgression: "the final progression", devilsDie: "the Devil's Die", splitParty: "groups in different rooms", interactiveDoors: "doors players open" });
 const FEATURE_ACTIONS = Object.freeze({ essenceAdd: "essence", essenceChange: "essence", candy: "tricksOrTreats", candyUse: "tricksOrTreats", candyGive: "tricksOrTreats",
-  candyFeed: "tricksOrTreats", fifthToll: "finalProgression", dawnStep: "finalProgression", campaignEnd: "finalProgression" });
-// The feature an action needs, or null: the clock needs campaignClock only when the action sets the round.
-function featureOf(action) {
-  if (!record(action) || typeof action.type !== "string") return null;
-  if (action.type === "campaign" && "round" in action) return "campaignClock";
-  return Object.hasOwn(FEATURE_ACTIONS, action.type) ? FEATURE_ACTIONS[action.type] : null;
+  candyFeed: "tricksOrTreats", fifthToll: "finalProgression", dawnStep: "finalProgression", campaignEnd: "finalProgression",
+  expedition: "devilsDie", embark: "devilsDie",                                  // the roll for each group's door, and sending a group through it
+  playerDoor: "interactiveDoors",                                                // a player opens or closes a door; the DM always can
+  team: "splitParty", teamsImport: "splitParty", lairGroupOpen: "splitParty" }); // who goes with whom, and a lair opened for one group
+// The features an action needs. The tracker's one action needs a switch only for what it changes: the round the clock, the
+// Essences and clues theirs, and the trust, which only the final summoning reads, the final progression.
+// Three switches are kept in campaign.json and close nothing: dynamicLighting (vision is switched on map by map),
+// individualFog and dynamicScaling. The wizard and the Creator do not offer them.
+function featuresOf(action) {
+  if (!record(action) || typeof action.type !== "string") return [];
+  if (action.type === "campaign") return [..."round" in action ? ["campaignClock"] : [], ..."essences" in action || "clues" in action ? ["essence"] : [], ..."trust" in action ? ["finalProgression"] : []];
+  return Object.hasOwn(FEATURE_ACTIONS, action.type) ? [FEATURE_ACTIONS[action.type]] : [];
 }
 // null when the action may run, else { feature, label }.
 function switchedOff(manifest, action) {
-  const feature = featureOf(action);
-  return feature && manifest && record(manifest.features) && manifest.features[feature] !== true ? { feature, label: FEATURE_LABELS[feature] } : null;
+  if (!manifest || !record(manifest.features)) return null;
+  const feature = featuresOf(action).find(f => manifest.features[f] !== true);
+  return feature ? { feature, label: FEATURE_LABELS[feature] } : null;
 }
-module.exports = {FEATURES, featureOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};
+module.exports = {FEATURES, featuresOf, switchedOff, FEATURE_ACTIONS, AUDIENCES, DEFAULT_NOTE_GROUP, notePathProblem, picturePathProblem, normalizeManifest, loadManifest};

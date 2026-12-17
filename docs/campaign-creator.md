@@ -4,14 +4,16 @@ The Campaign Creator makes a campaign inside the running Diabolic VTT: no files 
 
 ## The way through
 
-1. **Join as DM**, then **Create**. The wizard has four steps: title and description; rules (Fifth edition 2014) and look (colours); features (the ten switches a campaign can turn on or off); a review. **Create session** starts a working game on a new draft campaign.
-2. In the session the DM's menu shows **Creator** and **Save to library**. The Creator panel has seven tabs:
+1. **Join as DM**, then **Create**. The wizard has four steps: title and description; rules (Fifth edition 2014) and look (colours); features (the seven switches a campaign can turn on or off); a review. **Create session** starts a working game on a new draft campaign.
+2. In the session the DM's menu shows **Creator** and **Save to library**. The Creator panel has nine tabs:
    - **Campaign:** title, description, rules, colours, features, vision at the start.
    - **Maps:** upload a map picture (20 MB at most), open it in the Map Builder to set the grid, walls, doors, lights and vision, or remove it.
    - **Monsters and NPCs:** a form for armor class, hit points, attack bonus, save DC, abilities, up to three attacks and a power; a token picture. A creature with an attack gets a creature profile, so its attack buttons roll in the tabletop with its numbers at levels 1 to 20.
    - **Encounter:** put a group of one creature, hidden, on a map. A new game of the campaign starts with it there.
    - **Handouts:** text handouts and picture handouts, shown to players by the DM.
    - **Events:** the area events the DM's Events panel offers in play: trigger, read-aloud, what to do, a check, a reward.
+   - **Goals:** what the heroes are to do, chapter by chapter: the goal, whether the story needs it or it is a side goal, when it opens, what the players are told, how it is reached, the reward.
+   - **Rules:** house rules in words, and the campaign's own items, magic items, weapons, armor, spells, feats and abilities.
    - **Check and export:** checks the whole campaign and lists what is wrong or worth a look.
 3. **Save to library** writes the campaign to the library (`templateVersion` goes up). It then appears under **Start** with the shipped campaigns. A game started from it keeps its own copy and its own saves; saving the campaign later never changes a started game.
 4. **Export** (on the dashboard, beside each campaign) downloads a ZIP; **Import** loads one, checked first, under a new id when needed.
@@ -27,22 +29,41 @@ Everything is the ordinary campaign format, so a campaign made here and one writ
 | text handout | `Handout Notes/<Name>.md`, listed in `extraNotes` as a DM handout |
 | picture handout | `Handouts/<Name>.<ext>` |
 | area events | `content/area-events.json` |
+| goals | `content/area-events.json`: an area `Goals: <chapter>` with one event of type `Goal` for each goal |
+| house rule | `Handout Notes/<Name>.md`, listed in `extraNotes` in the group `House rules` |
+| items, spells and other rules options | `content/rules-catalog.json` |
 | maps and their setups | the lair notes and map pictures, and the saved map setups |
 | the encounter | the tokens of `content/game-start.json` |
 
 No script, no code and no program change is part of a campaign. `app/tests/campaign-creator.test.js` checks that the engine names no shipped campaign and that a campaign made through the routes plays (a started game rolls the made monster's attack).
 
+## Goals
+
+In play each chapter is an area of the DM's Events panel. The DM marks a goal available, resolved or deferred there, the list counts what is left, and the marks are saved with the game. Players see nothing of a goal until the DM sends its "what the players are told" to the chat with **Show read-aloud to players**.
+
+Goals are kept by the DM, not by the program: "When it opens" is text for the DM, so a goal does not open or resolve by itself, and players have no goal list on their own screen.
+
+## Rules
+
+- **House rules** are text. They stay with the DM until shown from **Scene > Reference > Show this note**; the player then reads them under Handouts. The tabletop does not apply them.
+- **Items, weapons, armor, spells, feats and abilities** join the hero builder and sheets of this campaign, beside the free rules, and their numbers count on the sheet. An entry marked "Only the DM sees it in the lists" is not sent to players. New entries start marked.
+- **Switches** (the Campaign tab) turn whole features on or off.
+
+Races, classes and backgrounds can be written into `content/rules-catalog.json` by hand, but have no form. Other mechanics can't be changed from a campaign: that would need scripting, which a campaign never holds.
+
 ## Limits
 
-A campaign is 300 MB at most, with up to 200 creatures, 100 handouts, 400 pictures, 60 areas and 200 events an area. A picture is 5 MB, a handout note 20000 characters. A ZIP is 200 MB, 5000 entries, and only notes, JSON, text and PNG, JPEG, WebP or GIF pictures are kept.
+A campaign is 300 MB at most, with up to 200 creatures, 100 handouts, 400 pictures, 60 areas, 200 events an area and 300 rules options. A chapter of goals is one of the areas. A picture is 5 MB, a handout note 20000 characters. A ZIP is 200 MB, 5000 entries, and only notes, JSON, text and PNG, JPEG, WebP or GIF pictures are kept.
 
 ## Checks
 
-`GET /api/creator/validate` (in a session) and `GET /api/library/validate?ref=` (any campaign) report `ok`, the `errors` that stop a start, the `warnings`, and a count of maps, monsters, NPCs, handouts and events. They check the manifest, the theme, links, files that look like programs, map setups, creature profiles, tokens placed at the start, extra notes and area events. A ZIP import runs the same checks.
+`GET /api/creator/validate` (in a session) and `GET /api/library/validate?ref=` (any campaign) report `ok`, the `errors` that stop a start, the `warnings`, and a count of maps, monsters, NPCs, handouts, house rules, rules options, events and goals. They check the manifest, the theme, links, files that look like programs, map setups, creature profiles, tokens placed at the start, extra notes, area events, goals and the rules options. A ZIP import runs the same checks.
 
 ## Feature switches
 
-A campaign that switches a feature off (essence, candy, the clock, the final progression) has the matching actions refused by the server with 409 `FEATURE_OFF`. Actions of other features, such as the expedition and the Devil's Die, are not tied to a switch yet.
+A campaign that switches a feature off has the matching actions refused by the server with 409 `FEATURE_OFF`: Essences and clues, candy, the clock, the final progression (with the secret Trust score it is played with), the Devil's Die (the expedition's rolls), groups in different rooms (groups, and sending a group into a lair) and doors heroes can open. With groups switched off the DM can still move a single hero to another room. With doors switched off players see the doors but only the DM opens them. A switch that `campaign.json` leaves out counts as off. A campaign with no `campaign.json`, such as Halloween Haunted Mansion, has every action.
+
+`campaign.json` also accepts `dynamicLighting`, `individualFog` and `dynamicScaling`. They change nothing, so the wizard and the Creator do not offer them: vision is switched on map by map (or at the start, with `visionAtStart`).
 
 ## The routes
 

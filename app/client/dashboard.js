@@ -41,8 +41,7 @@
   // The campaign wizard (Create): colour choices and feature switches, and the request its answers make.
   const THEMES = [["", "The standard colours", null], ["forest", "Forest", { accent: "#4c9a5b", bg: "#0f1a12" }], ["frost", "Frost", { accent: "#5aa9e6", bg: "#0e1620" }],
     ["ember", "Ember", { accent: "#e0762a", bg: "#1a110c" }], ["royal", "Royal", { accent: "#9b6bd6", bg: "#150f1f" }]];
-  const FEATURES = [["dynamicLighting", "Dynamic lighting and vision", true], ["individualFog", "Fog of war for each hero", true], ["interactiveDoors", "Doors heroes can open", true],
-    ["dynamicScaling", "Monsters scale to the party's level", true], ["splitParty", "Heroes in different rooms", true], ["campaignClock", "A campaign clock", false],
+  const FEATURES = [["interactiveDoors", "Doors heroes can open", true], ["splitParty", "Heroes in different rooms", true], ["campaignClock", "A campaign clock", false],
     ["devilsDie", "The Devil's Die lair table", false], ["tricksOrTreats", "Tricks and treats (candy)", false], ["essence", "Essences and clues", false], ["finalProgression", "A final progression (toll and dawn)", false]];
   function wizardRequest({ title, description, theme, features, vision }) {
     const t = THEMES.find(x => x[0] === theme);
@@ -126,7 +125,7 @@
       box.innerHTML = `<p><b>${esc(game.name)}</b> is running.</p>${game.mode === "authoring" ? `<p class="hint">A Create session is yours alone: players join the games started from the campaign once it is saved.</p>` : `<p>Players' join code: <b class="code">${esc(game.joinCode)}</b></p>`}` +
         `<p>Your DM key for this game: <code>${esc(dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now, and it is what lets you resume this game as its DM from another device.</span></p>` +
         `<button id="dashEnter">Open the game</button>`;
-      box.hidden = false;
+      box.hidden = false; box.scrollIntoView({ block: "center" }); // below a long library list it would be out of sight, and Create would seem to do nothing
       $("#dashEnter").onclick = () => onEnter(game);
       return;
     }

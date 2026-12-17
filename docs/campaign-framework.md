@@ -1,6 +1,6 @@
 # Campaign framework (stage 1)
 
-The optional campaign.json manifest is the first step toward campaign-independent runtime configuration. The standalone loader returns null for legacy packs and rejects invalid manifests. Feature flags are declarations, not evidence of implemented functionality.
+The optional campaign.json manifest is the first step toward campaign-independent runtime configuration. The standalone loader returns null for legacy packs and rejects invalid manifests. Three of the ten feature flags (`dynamicLighting`, `individualFog`, `dynamicScaling`) are declarations only and change nothing.
 
 Example for a future custom campaign:
 
@@ -15,11 +15,14 @@ The server reads campaign.json from the root of the running game's campaign pack
 - `campaignClock`: the clock box in the DM's campaign tracker and the clock after the room's name; on a player's screen the clock line of the Campaign block and the expedition round above the hero's group.
 - `devilsDie`: the tracker's "Roll the Devil's Die" and "Send them in" steps, and the monster card's "Build from the Devil's Die" button (the encounter is built by hand instead); the wording that tells the DM to roll it or a player to wait for it (groups are sent in by hand).
 - `essence`: the tracker's Essences count, the list of bottled Essences and the Clues list; on a player's screen the Essences and Clues lines of the Campaign block.
+- `splitParty`: the group numbers in the tracker, the hand-made lair group and the group on a player's screen.
+- `finalProgression`: the secret Trust slider.
+- `interactiveDoors`: a player sees doors but gets nothing to open them with.
 - `tricksOrTreats`: the "candy modifiers" wording of Monster combat. With `tricksOrTreats` and `essence` both off, a player's Campaign block has no Treats count per hero.
 
 A player's Campaign block with nothing left to show is hidden whole. "Reset the campaign" names only the parts the campaign has.
 
-Only the screens change: the server still accepts every action. A pack without campaign.json (the Halloween pack) sends no switches and everything shows as before; a campaign.json that cannot be read is reported once in the server log and treated the same way.
+The server refuses the actions of a switched-off feature too (409 `FEATURE_OFF`, see [Campaign Creator](campaign-creator.md#feature-switches)). A pack without campaign.json (the Halloween pack) sends no switches and everything shows as before; a campaign.json that cannot be read is reported once in the server log and treated the same way.
 
 Omitted features default to false for explicit manifests. Legacy packs remain unchanged. Future integration must preserve existing saves and verify runtime capability before enabling any feature. The manifest alone does not make a custom pack playable.
 

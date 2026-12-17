@@ -53,7 +53,7 @@ function tracker(catalogExtra) {
 test("without campaign.json every part of the tracker shows, as today", async () => {
   const t = tracker({});
   await t.run();
-  assert.deepEqual([...new Set(t.marked.map(m => m.dataset.feature))].sort(), ["campaignClock", "devilsDie", "essence"]);
+  assert.deepEqual([...new Set(t.marked.map(m => m.dataset.feature))].sort(), ["campaignClock", "devilsDie", "essence", "finalProgression", "splitParty"]);
   assert.ok(t.marked.every(m => !m.hidden));
   assert.match(t.box.innerHTML, /Roll the Devil's Die/);
 });
@@ -67,10 +67,26 @@ test("a manifest with essence:false hides the Essence row and nothing else", asy
   assert.ok(t.marked.filter(m => m.dataset.feature !== "essence").every(m => !m.hidden), "the clock and the Devil's Die stay");
 });
 
+test("without a final progression the Trust slider is gone, and the reset does not speak of it", async () => {
+  const t = tracker({ features: allOn(["finalProgression"]) });
+  await t.run();
+  assert.deepEqual(t.marked.filter(m => m.hidden).map(m => m.dataset.feature), ["finalProgression"]);
+  assert.match(t.box.innerHTML, /<div data-feature="finalProgression">Trust \(secret\)/);
+  assert.doesNotMatch(t.box.innerHTML, /Essences, trust/);
+});
+
 test("clock and Devil's Die switches hide the clock box and the roll and door steps", async () => {
   const t = tracker({ features: allOn(["campaignClock", "devilsDie"]) });
   await t.run();
   assert.deepEqual(t.marked.filter(m => m.hidden).map(m => m.dataset.feature).sort(), ["campaignClock", "devilsDie", "devilsDie"]);
+});
+
+test("a campaign without groups in different rooms hides the group numbers and the hand-made lair group", async () => {
+  const t = tracker({ features: allOn(["splitParty"]) });
+  await t.run();
+  assert.deepEqual(t.marked.filter(m => m.hidden).map(m => m.dataset.feature), ["splitParty"]);
+  assert.match(read("client/index.html"), /<details id="lairGroupCreate" data-feature="splitParty">/);
+  assert.match(read("client/story.js"), /for \(const id of \["#lairGroups"/, "and the switch is applied to that box");
 });
 
 test("the clock after the room's name and the monster card's Devil's Die button follow the switches", () => {

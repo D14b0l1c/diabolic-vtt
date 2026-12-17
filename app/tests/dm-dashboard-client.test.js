@@ -82,3 +82,10 @@ test("the hello tells every screen the game; only the DM's screen its join code"
   assert.equal(player.hello.game.joinCode, undefined);
   assert.equal(player.hello.game.mode, "play");
 });
+
+test("the wizard offers only the switches that do something, and sends those", () => {
+  const CampaignManifest = require("../engine/campaign-manifest.js");
+  const enforced = new Set([...Object.values(CampaignManifest.FEATURE_ACTIONS), "campaignClock"]);
+  assert.deepEqual(Dashboard.FEATURES.map(f => f[0]).sort(), [...enforced].sort());
+  assert.deepEqual(Object.keys(Dashboard.wizardRequest({ title: "A", features: {} }).features).sort(), [...enforced].sort());
+});

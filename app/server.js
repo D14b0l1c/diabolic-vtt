@@ -1733,7 +1733,7 @@ function playerDoorsFor(c) {
     const doors=ctx.config.vision.doors.flatMap((d,i)=>{
       const visible=doorVisible(ctx,d);
       if(!visible&&!doorRemembered(ctx,d))return [];
-      const token=visible&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid));
+      const token=visible&&!(typeof MANIFEST!=="undefined"&&MANIFEST&&MANIFEST.features.interactiveDoors!==true)&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid)); // doors switched off: seen, not worked
       return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(d.darknessOnly?{outline:{a:d.a,b:d.b}}:{}),...(token?{tokenId:token.id}:{})}];
     });
     return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
@@ -5732,7 +5732,7 @@ function dashboardRoute(req, res, url, p) {
     try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; }
     catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
     try { return handle(input); }
-    catch (e) { console.error("Dashboard request failed", e); return refuse(500, "SERVER", "The server could not do that (" + e.message + ")."); }
+    catch (e) { console.error("Dashboard request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); }
   });
   // The join screen, before anybody has a role: the running game's name and whether a player needs its code. No code is told.
   if (p === "/api/games/running") {
@@ -5832,7 +5832,7 @@ function dashboardRoute(req, res, url, p) {
 // that has not joined and an anonymous request are refused, in both modes.
 const CREATOR_JSON_BYTES = 2e5;
 function creatorChanged() {
-  catCache = null; packProfiles.cache = null;
+  catCache = null; packProfiles.cache = null; rulesCache.at = 0;
   bindGame(GAME_RECORD); // campaign.json, the theme, the area events: read again
   try { broadcastCatalog(); } catch (e) { console.error("Catalog broadcast failed", e); }
 }
@@ -5840,13 +5840,15 @@ function creatorRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
   if (!mapDM(req)) return refuse(403, "DM_REQUIRED", "Only the DM of a Create session can use the Campaign Creator.");
   if (!GAME_RECORD || GAME_RECORD.mode !== "authoring") return refuse(409, "NOT_AUTHORING", "The Campaign Creator works in a Create session. Open a draft campaign from Create on the DM dashboard.");
-  const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that (" + e.message + ")."); } };
-  const post = fn => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, CREATOR_JSON_BYTES, b => {
+  const guard = fn => { try { return fn(); } catch (e) { if (e instanceof Creator.CreatorError) return refuse(e.status, e.code, e.message); console.error("Creator request failed", e); return refuse(500, "SERVER", "The server could not do that. Its log says why."); } };
+  const tellRules = () => { for (const r of Creator.RULE_FORM) broadcast({ type: "rulesCatalog", kind: r.kind }); }; // open screens fetch the option lists again
+  const post = (fn, after) => req.method !== "POST" ? refuse(405, "METHOD_NOT_ALLOWED", "Use POST.") : body(req, res, CREATOR_JSON_BYTES, b => {
     let input; try { input = JSON.parse(b.toString("utf8") || "{}"); if (!input || typeof input !== "object" || Array.isArray(input)) throw 0; } catch { return refuse(400, "BAD_REQUEST", "The request could not be read."); }
-    guard(() => { const out = fn(input); creatorChanged(); return json(200, out); });
+    guard(() => { const out = fn(input); creatorChanged(); if (after) after(); return json(200, out); });
   });
   const overview = () => ({
     campaign: Creator.getSettings(CONTENT), creatures: Creator.listCreatures(CONTENT), pictures: Creator.listPictures(CONTENT), handouts: Creator.listHandouts(CONTENT), events: Creator.listEvents(CONTENT),
+    goals: Creator.listGoals(CONTENT), rules: Creator.listRules(CONTENT), ruleForm: Creator.RULE_FORM,
     maps: catalog().maps.map(m => { let setup = false; try { setup = !!resolvedMapConfig(m.url).configuration; } catch {} return { name: m.name, url: m.url, uploaded: !!m.custom, setup }; }),
     limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(CONTENT),
   });
@@ -5859,6 +5861,9 @@ function creatorRoute(req, res, url, p) {
   if (p === "/api/creator/handout/remove") return post(input => Creator.removeHandout(CONTENT, input.name));
   if (p === "/api/creator/event") return post(input => ({ events: Creator.putEvent(CONTENT, input) }));
   if (p === "/api/creator/event/remove") return post(input => ({ events: Creator.removeEvent(CONTENT, input) }));
+  if (p === "/api/creator/goal") return post(input => ({ goals: Creator.putGoal(CONTENT, input) })); // removed as any event: /api/creator/event/remove
+  if (p === "/api/creator/rule") return post(input => ({ rules: Creator.putRule(CONTENT, input) }), tellRules);
+  if (p === "/api/creator/rule/remove") return post(input => ({ rules: Creator.removeRule(CONTENT, input) }), tellRules);
   if (p === "/api/creator/picture/remove") return post(input => Creator.removePicture(CONTENT, input));
   // a token or handout picture: the body is the picture, its Content-Type must name it and the bytes must be that whole picture
   if (p === "/api/creator/picture") {
