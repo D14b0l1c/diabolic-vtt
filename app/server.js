@@ -2943,7 +2943,7 @@ function act(a) {
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
-  const priorRooms = ["map", "room", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
+  const priorRooms = ["map", "room", "teamRoom", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); } break;
@@ -3034,6 +3034,17 @@ function act(a) {
       const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role) return; // heroes only: a companion goes with its hero
       if (sh.id in Object.prototype) throw Error("This hero's sheet has an id that cannot be used for groups. Make the hero again."); // only a sheet from an old save can have one
       (state.teams = state.teams || {})[sh.id] = num(a.group, 1, 6, 1); break;
+    }
+    // teamRoom { group, url }: every hero with that group number goes to the room, its companions with it, as "room" moves one
+    // hero. A campaign without the Devil's Die sends its groups this way (two groups on two roads, then together again).
+    case "teamRoom": {
+      if (!dm || !validMap(a.url)) return;
+      const g = num(a.group, 1, 6, 1), who2 = state.sheets.filter(s => !s.role && teamOf(s.id) === g);
+      if (!who2.length) return { message: `Group ${g} has no heroes.` };
+      if (typeof sealedDepartures === "function" && sealedDepartures(who2, a.url)) { reply = { message: LairExitSeal.MESSAGE }; break; }
+      who2.forEach(s => moveHero(s, a.url));
+      chat({ sys: true, text: `Group ${g} (${who2.map(s => s.name).join(", ")}) ${who2.length > 1 ? "go" : "goes"} to ${publicRoomLabel(a.url, "another room")}.` });
+      break;
     }
     // carryLight { id, source }: the light a hero carries. id: the hero's sheet id · source: a key of engine/carried-light.js
     // sources(), or "" or null for none. The DM for any hero; a player for a hero that is theirs: the sheet's owner, the same
@@ -4163,7 +4174,7 @@ function act(a) {
   return reply;
 }
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
-const DM_ACTIONS = new Set(["map", "room", "team", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
+const DM_ACTIONS = new Set(["map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
   "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",

@@ -84,7 +84,19 @@ function migrateTeams() {
   if (!old || typeof old !== "object" || !Object.keys(old).length) return localStorage.removeItem("dvtt-teams");
   Promise.resolve(send({ type: "teamsImport", teams: old })).then(r => { if (r && r.ok) localStorage.removeItem("dvtt-teams"); }).catch(() => {});
 }
+// A campaign without the Devil's Die sends its groups by hand: each group to the map chosen beside it (teamRoom), its companions
+// with it. The map picked for a group is kept while the box is drawn again.
+const teamMapPick = {};
+function teamSendStep(rows) {
+  if (!rows.length) return "";
+  const groups = [...new Set(rows.map(r => r.group))].sort((x, y) => x - y), maps = catalog.maps || [];
+  return `<div class="step" data-feature="splitParty"><b>2. Send a group</b>` + groups.map(n => {
+    const pick = teamMapPick[n] || viewMap(), names = rows.filter(r => r.group === n).map(r => esc(r.name)).join(", ");
+    return `<div class="team"><span>Group ${n} <small>${names}</small></span><select data-team-map="${n}" aria-label="Map for group ${n}">${maps.map(m => `<option value="${esc(m.url)}" ${m.url === pick ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select> <button class="mini enc" data-team-send="${n}">Send</button></div>`;
+  }).join("") + `<small>Each group goes to its map with its companions; its players see only that map. To join up again, send the groups to the same map, or send all heroes there from the Map tab.</small></div>`;
+}
 function dieBox(c) {
+  const dieOn = typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "devilsDie");
   const ex = state.expedition, L = c.L || 1, heroes = partySheets(), name = id => (heroes.find(s => s.id === id) || {}).name;
   const rows = Expedition.teamRows(state.sheets, state.teams), groupsN = Math.max(1, Expedition.groupCount(state.sheets, state.teams));
   const over = (c.round || 0) >= Expedition.ROUNDS; // every round is played: the Devil's Die is not rolled again
@@ -93,8 +105,8 @@ function dieBox(c) {
     <div class="step" data-feature="splitParty"><b>1. Who goes together?</b>
       ${rows.length ? rows.map(s => `<label class="team"><span>${esc(s.name)} <small class="team-owner">${s.owner ? esc(s.owner) : "no player"}</small></span><select data-team="${esc(s.id)}">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${s.group === n ? "selected" : ""}>Group ${n}</option>`).join("")}</select></label>`
           + s.companions.map(c => `<div class="team-comp">↳ ${esc(c)} <small>companion, goes with ${esc(s.name)}</small></div>`).join("")).join("")
-        + `<small>Same group number = same door. Give a hero a number of their own to go solo. The players see their group.</small>`
-        : `<small>No heroes yet. Players make them from their "My hero" tab.</small>`}</div>
+        + `<small>Same group number = same ${dieOn ? "door" : "map"}. Give a hero a number of their own to go solo. The players see their group.</small>`
+        : `<small>No heroes yet. Players make them from their "My hero" tab.</small>`}</div>${dieOn ? "" : teamSendStep(rows)}
     <div class="step" data-feature="devilsDie"><b>2. Roll for each group</b><br>
       <button class="mini enc" data-a="dieRoll" ${over ? `disabled title="All ${Expedition.ROUNDS} expedition rounds are played."` : ""}>Roll the Devil's Die (${groupsN} ${groupsN > 1 ? "groups" : "group"})</button>${over ? `<br><small>All ${Expedition.ROUNDS} expedition rounds are played: there is no round left to roll for.</small>` : ""}</div>`;
   if (ex) h += `<div class="step die-res" data-feature="devilsDie"><b>3. Send them in</b> <small>(expedition round ${ex.round} of ${Expedition.ROUNDS}, L ${ex.L})</small>` + ex.dest.map(d => {
@@ -128,6 +140,7 @@ $("#tracker").addEventListener("click", e => {
     if (!buildEncounter(e.target.dataset.build)) e.target.disabled = false;
     return;
   }
+  if (e.target.dataset.teamSend) { const n = Number(e.target.dataset.teamSend); return sendTold({ type: "teamRoom", group: n, url: teamMapPick[n] || viewMap() }); }
   if (e.target.dataset.embark) { const d = state.expedition.dest.find(x => String(x.n) === e.target.dataset.embark); send({ type: "embark", n: d.n }); return jumpTo(d.map); }
   if (a === "unlock") return send({ type: "campaign", lock: false });
   if (a === "dieRoll") {
@@ -154,6 +167,7 @@ $("#tracker").addEventListener("click", e => {
 });
 $("#tracker").addEventListener("change", e => {
   const c = state.campaign || {};
+  if (e.target.dataset.teamMap) { teamMapPick[e.target.dataset.teamMap] = e.target.value; return; }
   if (e.target.dataset.team) { e.target.blur(); return send({ type: "team", id: e.target.dataset.team, group: Number(e.target.value) }); }
   if (e.target.dataset.a === "rset") { e.target.blur(); return send({ type: "campaign", round: Number(e.target.value) }); }
   if (e.target.dataset.a === "trust") { e.target.blur(); return send({ type: "campaign", trust: Number(e.target.value) }); }
