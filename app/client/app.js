@@ -193,6 +193,10 @@ function dmHere() {
   if (isDM() && connection && typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode) fetch("/api/health", { cache: "no-store", headers: { "x-connection": connection } }).catch(() => {});
 }
 setInterval(dmHere, 20000);
+// A browser keeps a page that was left for a while, with its connection: the game would still count it as there. So the page
+// disconnects when it is left, and one that comes back (the Back button) starts afresh.
+addEventListener("pagehide", () => { if (window.es) window.es.close(); });
+addEventListener("pageshow", e => { if (e.persisted && window.es) location.reload(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) dmHere(); });
 
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
@@ -651,6 +655,7 @@ function showGame(g) {
   const code = $("#gameCode"), save = $("#saveLibrary");
   code.hidden = !(isDM() && game && game.joinCode && game.mode !== "authoring");
   code.textContent = code.hidden ? "" : "Code " + game.joinCode;
+  $("#games").hidden = authMode === "protected";
   save.hidden = !(isDM() && game && game.mode === "authoring");
   $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
 }
@@ -661,6 +666,13 @@ $("#saveLibrary").onclick = async () => {
   catch (e) { toast(e.message, "bad"); document.dispatchEvent(new CustomEvent("library-saved", { detail: { ok: false, text: e.message } })); }
   finally { b.disabled = false; }
 };
+// The DM's way back to the list of games: the dashboard at Join. The game stays open and saved, and Continue goes back in.
+$("#games").onclick = () => { sessionStorage.setItem("dvtt-games", "1"); goHome(); };
+addEventListener("load", async () => {
+  if (!sessionStorage.getItem("dvtt-games")) return;
+  sessionStorage.removeItem("dvtt-games"); await runningKnown;
+  if (typeof Dashboard !== "undefined" && authMode !== "protected") Dashboard.open(() => { const n = $("#name").value.trim() || localStorage.getItem("dvtt-name") || "DM"; joinAs(n, "dm", n === localStorage.getItem("dvtt-guest")); }, "join");
+});
 // back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in
 function goHome() { if (window.es) window.es.close(); location.href = location.pathname; }
 // protected mode: leaving signs this browser out, or the sign-in screen would walk straight back in

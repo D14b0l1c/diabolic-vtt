@@ -30,7 +30,17 @@
   // a game in the Join list, in words
   function gameLine(g, running) {
     const what = g.mode === "authoring" ? "Create session" : g.campaign && g.campaign.title ? g.campaign.title : "Game";
-    return g.name + " · " + what + (g.id === running ? " · running now" : g.lastPlayedAt ? " · last played " + g.lastPlayedAt.slice(0, 10) : " · not played yet");
+    return g.name + " · " + what + (g.id === running ? " · open now" : g.lastPlayedAt ? " · saved, last played " + g.lastPlayedAt.slice(0, 10) : " · new, not played yet");
+  }
+  // what the dashboard says on top: the open game, or that none is (the server's own first game, when the list does not have it)
+  function openLine(running, games) {
+    const g = running && games.find(x => x.id === running.id);
+    if (!g) return "No game is open.";
+    return "Open now: " + g.name + (running.title && running.title !== g.name ? " (" + running.title + ")" : "") + (g.mode === "authoring" ? " · Create session" : "");
+  }
+  // the question before a new game is started, so that a press by mistake makes nothing
+  function startQuestion(campaign, name, open) {
+    return { title: "Start a new game?", intro: "A new game of " + campaign + (name && name !== campaign ? ", called " + name : "") + ".", stays: open ? open.name + " is open now. It is saved and closed first. You find it again under Join." : "", ok: "Start new game", cancel: "Not yet" };
   }
   // the keys a request needs first (the game opened and the game left), then the others this browser holds; 10 at most
   function keysFor(all, ids) {
@@ -78,7 +88,7 @@
     if (summary) goes.push(some(summary.maps, "map") + ", " + some(summary.monsters, "monster") + ", " + some(summary.npcs, "NPC"));
     return { title: "Delete " + c.title + "?", intro: "This goes for good:", goes, stays: "No saved game uses it. To keep a copy on your computer, close this and choose Export first.", warn: "This cannot be undone.", ok: "Delete campaign", cancel: "Keep it", danger: true };
   }
-  const pure = { lookup, normalCode, startGroups, gameLine, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, gameCodes, usedBy, THEMES, FEATURES, CODE, GAME_ID };
+  const pure = { lookup, normalCode, startGroups, gameLine, openLine, startQuestion, keysFor, wizardRequest, deleteGameQuestion, deleteCampaignQuestion, gameCodes, usedBy, THEMES, FEATURES, CODE, GAME_ID };
   if (typeof document === "undefined") return pure;
 
   // ---------- the page ----------
@@ -168,7 +178,6 @@
   }
   async function refresh() {
     await loadRunning();
-    $("#dashRunning").textContent = running ? "Running now: " + running.name + (running.title && running.title !== running.name ? " (" + running.title + ")" : "") + (running.mode === "authoring" ? " · Create session" : "") : "";
     $("#dashTrusted").hidden = !!(running && running.dmProtected);
     const lib = await withPassphrase(() => call("GET", "/api/library/campaigns"));
     if (!lib.ok) return say(lib.message, true);
@@ -179,12 +188,14 @@
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;
+    $("#dashRunning").textContent = openLine(running, saved);
     $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode()))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
   function entered(game, dmKey) {
     running = { ...(running || {}), ...game }; // the game the page joins now, whose key goes with the DM's screen
     if (dmKey) {
+      $("#dashRunning").textContent = openLine(running, [game]);
       remember(game.id, dmKey);
       const box = $("#dashKey");
       if (oneCode() && game.mode !== "authoring") box.innerHTML = `<p><b>${esc(game.name)}</b> is running.</p><p>The game's code: <b class="code">${esc(game.joinCode)}</b><br><span class="hint">Players and the DM use the same code. You find it again under Join, More.</span></p><button id="dashEnter">Open the game</button>`;
@@ -213,7 +224,9 @@
   async function start() {
     const ref = $("#dashCampaign").value;
     if (!ref) return say("Pick a campaign first, or make one with Create.", true);
-    const r = await withGameKey(null, () => call("POST", "/api/games", { campaign: ref, name: $("#dashGameName").value.trim() }, [running && running.id]));
+    const name = $("#dashGameName").value.trim(), of = camps.find(c => c.ref === ref);
+    if (!await ask(startQuestion(of ? of.title : "this campaign", name, running && saved.find(g => g.id === running.id)))) return;
+    const r = await withGameKey(null, () => call("POST", "/api/games", { campaign: ref, name }, [running && running.id]));
     if (!r.ok) return say(r.message, true);
     entered(r.out.game, r.out.dmKey);
   }
@@ -347,10 +360,10 @@
     if (!r.ok) return say(r.message, true);
     entered(r.out.game, r.out.dmKey);
   }
-  function open(enter) {
+  function open(enter, tab = "start") {
     onEnter = enter;
     $("#dashboard").hidden = false; $("#join .row").hidden = true; $("#dashKey").hidden = true;
-    show("start"); wizShow(1);
+    show(tab); wizShow(1);
     refresh().catch(e => say(e.message, true));
   }
   function close() { $("#dashboard").hidden = true; $("#join .row").hidden = false; }
