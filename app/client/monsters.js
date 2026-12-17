@@ -7,10 +7,17 @@ function monsterLevel() { return (state.campaign && state.campaign.L) || partyLe
 function preloadProfiles() {
   for (const m of catalog.monsters || []) if (m.profile && !(m.name in profCache)) {
     profCache[m.name] = null;
-    fetch(m.profile).then(r => r.json()).then(p => { profCache[m.name] = p; if (monster && monster.name === m.name) renderMonster(); }).catch(() => {});
+    fetch(m.profile).then(r => r.json()).then(p => {
+      profCache[m.name] = p; if (monster && monster.name === m.name) renderMonster();
+      if (m.pack) { if (typeof renderMonsterCombat === "function") renderMonsterCombat(); if (typeof renderTokCard === "function") renderTokCard(); } // a pack profile also feeds the Combat tab and the token card
+    }).catch(() => {});
   }
 }
-function monsterStats(m, L) { return m.villain ? Scaling.umbraeth(L) : Scaling.build(profCache[m.name], L); }
+// A creature with a profile in the campaign pack (m.pack) has the pack's own numbers (creature-profile-view.js), at the level a
+// fight in the room on screen would have; every other monster is built from its level 1-20 profile.
+function packStats(m) { return m && m.pack && typeof CreatureProfileView === "object" ? CreatureProfileView.listStats(m) : null; }
+const PACK_LOADING = L => ({ pack: true, loading: true, L, attackList: [], powers: [], locked: [], pools: {}, saves: {}, values: {}, notes: [] }); // its file is not read yet, or the server left it out
+function monsterStats(m, L) { return m && m.pack ? packStats(m) || PACK_LOADING(L) : m.villain ? Scaling.umbraeth(L) : Scaling.build(profCache[m.name], L); }
 
 // The rooms in which the DM closed the panel, for this session: the panel does not open by itself there again (lair-groups.js).
 // Picking a monster, or "Open stats" on a token, opens it and forgets the dismissal for the room on screen.
@@ -61,8 +68,8 @@ function encounterBuilt(m) {
 const dieOn = () => typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "devilsDie");
 function renderMonster() {
   if (!monster || $("#mpanel").hidden) return;
-  const L = monsterLevel(), m = monster, who = m.name, u = m.villain, c = state.campaign || {};
-  const s = monsterStats(m, L), S = Scaling.sign;
+  const m = monster, who = m.name, u = m.villain, c = state.campaign || {};
+  const s = monsterStats(m, monsterLevel()), S = Scaling.sign, L = s.pack ? s.L : monsterLevel();
   const r = (expr, label, txt) => `<button class="r" data-expr="${expr}" data-label="${esc(who + ": " + label)}">${txt || expr}</button>`;
   const heroes = SheetRoles.heroes(state.sheets).length, ex = state.expedition, dest = ex && !u && dieOn() && ex.dest.find(x => x.monster === who && !x.built);
   const built = !u && encounterBuilt(m);
@@ -71,7 +78,7 @@ function renderMonster() {
   let html = `
   <div class="mp-head">
     ${m.token ? `<img src="${esc((typeof ContentKey === "object" ? ContentKey.src(m.token) : m.token))}" alt="">` : ""}<div><h2>${esc(who)}</h2>
-    <small><span title="${esc(LEVEL_TIPS.L)}">${lvl}</span> · <span title="${esc(LEVEL_TIPS.H)}">H ${s.H}</span> · <span title="${esc(LEVEL_TIPS.T)}">Tier T${s.T}</span></small></div>
+    <small>${s.pack ? `Level <b>${L}</b>: the highest hero in this room${c.lockL ? " (campaign level locked)" : ""}` : `<span title="${esc(LEVEL_TIPS.L)}">${lvl}</span> · <span title="${esc(LEVEL_TIPS.H)}">H ${s.H}</span> · <span title="${esc(LEVEL_TIPS.T)}">Tier T${s.T}</span>`}</small></div>
     <button id="mClose" type="button" aria-label="Close the monster card" title="Close">✕</button>
   </div>
   <div class="mp-tools">
@@ -82,7 +89,8 @@ function renderMonster() {
       `Groups entering: <select id="mGroups">${[1, 2, 3, 4].map(n => `<option ${n === groupsIn ? "selected" : ""}>${n}</option>`).join("")}</select>
        <button id="mEnc" class="enc">Build encounter here (${groupsIn}d4)</button>`}
   </div>`;
-  if (u) html += `
+  if (s.pack) html += CreatureProfileView.panel(s, r);
+  else if (u) html += `
   <table class="mp-stats">
     <tr><th>HP</th><td>${s.hp}</td><th>AC</th><td>${s.ac}</td></tr>
     <tr><th>Save DC</th><td>${s.dc}</td><th>His saves</th><td>${r("1d20+" + s.saves, "saving throw", "+" + s.saves)}</td></tr>
@@ -129,7 +137,7 @@ $("#mpanel").addEventListener("click", e => {
   const t = e.target;
   if (t.dataset.expr) return roll(t.dataset.expr, t.dataset.label);
   if (t.id === "mClose") dismissMonsterPanel();
-  if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
+  if (t.id === "mPlace" && monster && monster.token) sendTold({ type: "add", map: viewMap(), url: monster.token, name: monster.tokenName || monster.name, kind: monster.villain ? "villain" : "monster", x: 0.5, y: 0.5, hidden: true,
     hpMax: monsterStats(monster, monsterLevel()).hp, size: monster.villain ? 2 : 1 });
   if (t.id === "mEnc" && monster && !(!monster.villain && encounterBuilt(monster))) buildEncounter(monster.name, groupsIn, true);
   if (t.id === "mEncDie" && monster) buildEncounter(monster.name);

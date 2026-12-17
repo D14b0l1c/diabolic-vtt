@@ -197,6 +197,11 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 #formRegionMarks div.draft { border-style: dashed; }
 #formRegionMarks span { background: var(--overlay); padding: 0 .4em; }
 .tc-forms .tc-powers .note-body { max-height: 220px; overflow: auto; font-size: 12px; }
+/* a pack creature on the DM's token card: level, pools, powers and spells (creature-profile-view.js) */
+.tc-profile { border-top: 1px solid var(--control-edge); margin-top: 4px; padding-top: 4px; font-size: 12px; }
+.tc-profile .tc-prof-level { flex-wrap: wrap; }
+.tc-profile .tc-prof-fold { max-height: 240px; overflow: auto; }
+.tc-profile .tc-prof-power { margin: 4px 0; } .tc-profile .tc-prof-power em { color: var(--accent); font-style: normal; }
 #rulerOverlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 #rulerOverlay line { stroke: var(--accent); stroke-width: 3px; } #rulerOverlay circle { fill: var(--accent); }
 #rulerLabel { position: absolute; z-index: 4; pointer-events: none; white-space: nowrap; background: var(--overlay); color: var(--ink); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 8px; font-size: 13px; }

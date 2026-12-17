@@ -115,6 +115,7 @@
     </section>
 <section id="monsterCombat" class="dm-only"><details><summary><b>Monster combat</b></summary>
 <label>Attacker <select id="mcAttacker"></select></label>
+<label hidden>Attack <select id="mcAttack"></select></label>
 <label>Target hero <select id="mcHero"></select></label>
 <p id="mcStats" class="hint"></p>
 <label>Target AC <select id="mcACMode"><option value="sheet">Sheet AC + active effects</option><option value="base">Override base AC (effects added)</option><option value="final">Override final AC (used as typed)</option></select></label>
@@ -734,6 +735,8 @@
 <script src="sheet-sections.js"></script>
 <script src="sheet.js"></script>
 <script src="scaling.js"></script>
+<script src="/engine/creature-profiles.js"></script>
+<script src="creature-profile-view.js"></script>
 <script src="monsters.js"></script>
 <script src="initiative.js"></script>
 <script src="active-effects.js"></script>
