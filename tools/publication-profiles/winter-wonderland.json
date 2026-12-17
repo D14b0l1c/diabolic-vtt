@@ -1,0 +1,29 @@
+{
+  "name": "winter-wonderland",
+  "heroes": "Characters/Heroes",
+  "include": [
+    {"src": "Artwork"},
+    {"src": "Characters"},
+    {"src": "DM Secrets"},
+    {"src": "Feats"},
+    {"src": "Lairs"},
+    {"src": "Library"},
+    {"src": "Locations"},
+    {"src": "Magic"},
+    {"src": "Maps"},
+    {"src": "Mechanics"},
+    {"src": "Monsters"},
+    {"src": "NPCs"},
+    {"src": "Player Guide"},
+    {"src": "Relics"},
+    {"src": "Storyline"},
+    {"src": "Templates"},
+    {"src": "content"},
+    {"src": "Planning/Development Tracker.md"},
+    {"src": "Planning/First Session Acceptance.md"},
+    {"src": "Planning/Runtime Events Accounting.md"},
+    {"src": "campaign.json"},
+    {"src": "*.md"}
+  ],
+  "strip": []
+}

@@ -11,6 +11,9 @@ sys.path.insert(0, fx.TOOLS)
 import export_public  # noqa: E402
 
 FROZEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expected_halloween_export.json")
+FROZEN_WINTER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expected_winter_wonderland_export.json")
+WINTER_PROFILE = os.path.join(fx.TOOLS, "publication-profiles", "winter-wonderland.json")
+REPO = os.path.dirname(fx.TOOLS)
 # an export written with a profile's "obsidian" settings has these in the platform's line endings
 PLATFORM_NEWLINES = (".obsidian/app.json", ".obsidian/bookmarks.json")
 
@@ -32,7 +35,8 @@ def frozen_form(tree):
 
 
 def freeze():
-    """Write expected_halloween_export.json from the current exporter (only after checking its output by hand)."""
+    """Write expected_halloween_export.json and expected_winter_wonderland_export.json from the current exporter (only
+    after checking its output by hand)."""
     frozen = {}
     for key, readme in (("default", False), ("readme", True)):
         tmp = tempfile.mkdtemp(prefix="export-freeze-")
@@ -46,6 +50,19 @@ def freeze():
             shutil.rmtree(tmp, ignore_errors=True)
     with open(FROZEN, "w", encoding="utf-8", newline="\n") as f:
         json.dump(frozen, f, indent=1, ensure_ascii=False, sort_keys=True)
+        f.write("\n")
+    tmp = tempfile.mkdtemp(prefix="export-freeze-")
+    try:
+        fx.winter_vault(os.path.join(tmp, "vault"))
+        out = os.path.join(tmp, "out")
+        code = export_public.export(os.path.join(tmp, "vault"), fx.WINTER, out, fx.scrub_file(tmp),
+                                    export_public.load_profile(WINTER_PROFILE), log=lambda s: None)
+        assert code == 0, "the Winter Wonderland export failed"
+        winter = frozen_form(fx.tree(out))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    with open(FROZEN_WINTER, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(winter, f, indent=1, ensure_ascii=False, sort_keys=True)
         f.write("\n")
 
 
@@ -200,6 +217,82 @@ class DefaultProfile(ExportCase):
             self.assertRegex(log, r"updated .* in place: 0 written, 0 removed, \d+ unchanged")
             self.assertEqual(snapshot(out), before)  # byte for byte, timestamps included
         self.assertEqual(self.leftovers(), [])
+
+
+class WinterWonderlandProfile(ExportCase):
+    """The bundled profile tools/publication-profiles/winter-wonderland.json: a vault laid out like the Winter Wonderland
+    campaign's gives exactly the frozen export in expected_winter_wonderland_export.json, and the pack in this repository,
+    exported with it, comes out as it went in. Refreeze as for the Halloween profile."""
+
+    def export_vault(self):
+        fx.winter_vault(self.vault)
+        out = self.out("winter-wonderland")
+        code, log = run_cli("--vault", self.vault, "--campaign", fx.WINTER, "--out", out, "--scrub", self.scrub, "--profile", "winter-wonderland")
+        self.assertEqual(code, 0, log)
+        self.assertIn("CHECKS PASSED", log)
+        return fx.tree(out)
+
+    def test_the_vault_layout_gives_the_frozen_export(self):
+        new = self.export_vault()
+        with open(FROZEN_WINTER, encoding="utf-8") as f:
+            frozen = json.load(f)
+        got = frozen_form(new)
+        self.assertEqual(sorted(got), sorted(frozen))
+        for rel in frozen:
+            self.assertEqual(got[rel], frozen[rel], rel)
+
+    def test_what_the_tabletop_plays_is_exported_and_what_is_private_is_not(self):
+        new = self.export_vault()
+        for rel in ("00 Campaign Home.md", "README.md", "campaign.json", "content/area-events.json", "content/monster-profiles/Frost Imp.json",
+                    "content/map-configs/00-frost-hall.json", "Lairs/00 Frost Hall.md", "Lairs/images/00 Frost Hall map.webp",
+                    "Monsters/images/Frost Imp token.webp", "Artwork/Tokens/Frost/Frost Imp - Token - 512.webp", "Library/Book of Snow.md",
+                    "Library/images/Book of Snow cover.png", "Player Guide/Player Guide.md", "DM Secrets/DM Guide.md", "Characters/Old Elf.md",
+                    "Feats/Winter Feat.md", "Magic/Snow Magic.md", "Relics/Snow Globe.md", "Templates/00 Winter Template Index.md",
+                    "Locations/Frost Hall/Frost Hall - Area Events.md", "Maps/Map index.md", "Mechanics/Travel.md", "NPCs/Baker.md",
+                    "Storyline/Opening scene.md"):
+            self.assertIn(rel, new)
+        self.assertEqual(sorted(k for k in new if k.startswith("Planning")), ["Planning/"] + ["Planning/" + f for f in fx.WINTER_PLANNING])
+        self.assertFalse([k for k in new if k.lower().endswith(".pdf")], "rulebook files are never exported")
+        self.assertFalse([k for k in new if "Heroes" in k or "Rulebooks" in k or "Sessions" in k or k.startswith(("_raw", ".obsidian"))])
+        self.assertNotIn("DM Secrets/Table Notes.md", new)  # marked private in its front matter
+        self.assertNotIn(b"house rule", new["DM Secrets/DM Guide.md"])  # a private block is cut out
+        self.assertIn(b"the heroes", new["Characters/Old Elf.md"])
+        everything = b"".join(v for v in new.values() if v)
+        for word in (fx.SECRET, *fx.HEROES):
+            self.assertNotIn(word.encode(), everything)
+
+    def test_a_repeat_export_writes_and_removes_nothing(self):
+        self.export_vault()
+        out = self.out("winter-wonderland")
+        before = snapshot(out)
+        code, log = run(self.vault, fx.WINTER, out, self.scrub, export_public.load_profile("winter-wonderland"))
+        self.assertEqual(code, 0, log)
+        self.assertRegex(log, r"updated .* in place: 0 written, 0 removed, \d+ unchanged")
+        self.assertEqual(snapshot(out), before)
+
+    def test_the_repository_pack_is_exported_whole_and_unchanged(self):
+        # the profile names every folder and file of the pack: a publication can neither lose nor rewrite one of them
+        import package_campaign
+        pack = os.path.join(REPO, "campaigns", "winter-wonderland")
+        out = self.out("winter-wonderland")
+        code, log = run(os.path.join(REPO, "campaigns"), "winter-wonderland", out, self.scrub, export_public.load_profile(WINTER_PROFILE))
+        self.assertEqual(code, 0, log)
+        exported = sorted(k for k, v in fx.tree(out).items() if v is not None)
+        # every file the repository holds is exported (a file kept only on this machine may be private, and is not required)
+        self.assertEqual([rel for rel in package_campaign.pack_files(pack) if rel not in exported], [])
+        self.assertGreater(len(exported), 600)
+        for rel in exported:
+            self.assertTrue(export_public._same_bytes(os.path.join(pack, rel), os.path.join(out, rel)), rel)
+        code, log = run(os.path.join(REPO, "campaigns"), "winter-wonderland", out, self.scrub, export_public.load_profile(WINTER_PROFILE), dry_run=True)
+        self.assertEqual(code, 0, log)
+        self.assertNotIn("not in the publication profile", log)
+
+    def test_an_unknown_profile_name_is_refused(self):
+        fx.winter_vault(self.vault)
+        code, log = run_cli("--vault", self.vault, "--campaign", fx.WINTER, "--out", self.out("x"), "--scrub", self.scrub, "--profile", "no-such-pack")
+        self.assertEqual(code, 1)
+        self.assertIn("no bundled profile named 'no-such-pack'", log)
+        self.assertFalse(os.path.exists(self.out("x")))
 
 
 class UnknownFiles(ExportCase):

@@ -154,6 +154,57 @@ def guide_folders_vault(vault):
     return c
 
 
+WINTER = "Winter Wonderland"
+WINTER_PLANNING = ["Development Tracker.md", "First Session Acceptance.md", "Runtime Events Accounting.md"]
+
+
+def winter_vault(vault):
+    """A vault laid out like the Winter Wonderland campaign's private vault: the pack's own folders as the repository holds
+    them, with what stays private beside them (heroes, sessions, raw sources, rulebook PDFs, planning notes the profile does
+    not name, a note marked private). Returns the campaign folder."""
+    c = os.path.join(vault, WINTER)
+    write(os.path.join(vault, ".obsidian", "app.json"), json.dumps({"userIgnoreFilters": ["Other/"]}))
+    write(os.path.join(vault, "Rulebooks.md"), "# Rulebooks\n")
+    write(os.path.join(c, "00 Campaign Home.md"), "# Winter Test Home\n\nStart with the [[Player Guide]] and the [[DM Guide]]. Maps: [[Map index]].\n")
+    write(os.path.join(c, "README.md"), "# Winter Test\n\n![Village](Artwork/Village.png)\n\n[Player Guide](Player%20Guide/Player%20Guide.md)\n")
+    write(os.path.join(c, "campaign.json"), json.dumps({"version": 1, "id": "winter-test", "title": "Winter Test", "visionAtStart": True}) + "\n")
+    write_bytes(os.path.join(c, "Artwork", "Village.png"), b"\x89PNG\r\n\x1a\nvillage")
+    write_bytes(os.path.join(c, "Artwork", "Tokens", "Frost", "Frost Imp - Token - 512.webp"), b"RIFF\x00\x00\x00\x00WEBPVP8 token")
+    write(os.path.join(c, "Characters", "00 Winter Test Characters.md"), "# Characters\n\n- [[Old Elf]]\n")
+    write(os.path.join(c, "Characters", "Old Elf.md"), "# Old Elf\n\nHe called the heroes: [[Hero Alpha]].\n")
+    for h in HEROES:
+        write(os.path.join(c, "Characters", "Heroes", h + ".md"), f"# {h}\n\nPlayed by a player.\n")
+    write(os.path.join(c, "DM Secrets", "DM Guide.md"), "# DM Guide\n\nRun [[00 Frost Hall]] first.\n<!-- private:start -->\nThe table's own house rule.\n<!-- private:end -->\nThen the [[Frost Imp]].\n")
+    write(os.path.join(c, "DM Secrets", "Table Notes.md"), "---\nprivate: true\n---\n# Table notes\n")
+    write(os.path.join(c, "Feats", "Winter Feat.md"), "# Winter Feat\n")
+    write(os.path.join(c, "Lairs", "00 Frost Hall.md"), "# 00 Frost Hall\n\n![[00 Frost Hall map.webp]]\n\n**Monster:** [[Frost Imp]]\n")
+    write_bytes(os.path.join(c, "Lairs", "images", "00 Frost Hall map.webp"), b"RIFF\x00\x00\x00\x00WEBPVP8 hall")
+    write(os.path.join(c, "Library", "Book of Snow.md"), "# Book of Snow\n\n![[Book of Snow cover.png]]\n")
+    write_bytes(os.path.join(c, "Library", "images", "Book of Snow cover.png"), b"\x89PNG\r\n\x1a\ncover")
+    write(os.path.join(c, "Library", "Scanned Book.pdf"), "%PDF fake")
+    write(os.path.join(c, "Library", "Rulebooks", "Core.pdf"), "%PDF fake")
+    write(os.path.join(c, "Locations", "Frost Hall", "Frost Hall - Area Events.md"), "# Frost Hall: area events\n\n- [[00 Frost Hall]]\n")
+    write(os.path.join(c, "Magic", "Snow Magic.md"), "# Snow Magic\n")
+    write(os.path.join(c, "Maps", "Map index.md"), "# Map index\n\n- [[00 Frost Hall]]\n")
+    write(os.path.join(c, "Mechanics", "Travel.md"), "# Travel\n")
+    write(os.path.join(c, "Monsters", "Frost Imp.md"), "# Frost Imp\n\n![[Frost Imp token.webp]]\n")
+    write_bytes(os.path.join(c, "Monsters", "images", "Frost Imp token.webp"), b"RIFF\x00\x00\x00\x00WEBPVP8 imp")
+    write(os.path.join(c, "NPCs", "Baker.md"), "# Baker\n")
+    write(os.path.join(c, "Player Guide", "Player Guide.md"), "---\naudience: player\n---\n# Player Guide\n\nBring dice.\n")
+    write(os.path.join(c, "Relics", "Snow Globe.md"), "# Snow Globe\n")
+    write(os.path.join(c, "Storyline", "Opening scene.md"), "# Opening scene\n")
+    write(os.path.join(c, "Templates", "00 Winter Template Index.md"), "# Templates\n\n- Session: [[ ]]\n")
+    write(os.path.join(c, "content", "area-events.json"), json.dumps({"version": 1, "areas": []}) + "\n")
+    write(os.path.join(c, "content", "monster-profiles", "Frost Imp.json"), json.dumps({"version": 1, "name": "Frost Imp"}) + "\n")
+    write(os.path.join(c, "content", "map-configs", "00-frost-hall.json"), json.dumps({"version": 1}) + "\n")
+    for f in WINTER_PLANNING:
+        write(os.path.join(c, "Planning", f), f"# {f[:-3]}\n")
+    write(os.path.join(c, "Planning", "Private Plans.md"), f"# Plans\n\nThe {SECRET} plan.\n")
+    write(os.path.join(c, "Planning", "Sessions", "Session 01.md"), "# Session 01\n\n[[Hero Alpha]] did things.\n")
+    write(os.path.join(c, "_raw", "export.md"), f"# Raw\n\n{SECRET}\n")
+    return c
+
+
 def scrub_file(folder, words=(SECRET,)):
     p = os.path.join(folder, "scrub.txt")
     write(p, "# forbidden words, one per line\n" + "".join(w + "\n" for w in words))

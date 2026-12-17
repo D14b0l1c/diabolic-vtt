@@ -5,8 +5,9 @@ Usage:
          --out <repo>/campaigns/<slug> --scrub <private file with one forbidden word per line> \
          [--profile <publication profile .json>] [--dry-run] [--strict] [--prune-unknown]
 
-Publication is default-deny: only what the publication profile lists is exported. Without --profile the built-in
-profile for the Halloween Haunted Mansion is used: it exports the vault's folder layout (guides in Player Guide/ and
+Publication is default-deny: only what the publication profile lists is exported. --profile is a profile file, or the
+name of one kept in tools/publication-profiles/ (--profile winter-wonderland is the Winter Wonderland pack's). Without
+--profile the built-in profile for the Halloween Haunted Mansion is used: it exports the vault's folder layout (guides in Player Guide/ and
 DM Secrets/, housekeeping notes and Views in Planning/, heroes in Characters/Heroes, the campaign's own Templates/, and the
 master-vault sections Locations/, Storyline/, Maps/, Mechanics/, Artwork/ and the Characters index note) as the repo
 folder. The repo folder is a campaign pack inside the repository's master vault: no Obsidian settings are written into
@@ -136,7 +137,22 @@ def _write(p, text, newline="\n"):
         f.write(text)
 
 
+BUNDLED_PROFILES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "publication-profiles")
+
+
+def profile_path(name):
+    """The file --profile means: the path as given when it is a file, else the bundled profile of that name."""
+    if os.path.isfile(name) or os.sep in name or "/" in name or name.endswith(".json"):
+        return name
+    bundled = os.path.join(BUNDLED_PROFILES, name + ".json")
+    if not os.path.isfile(bundled):
+        known = sorted(f[:-5] for f in os.listdir(BUNDLED_PROFILES) if f.endswith(".json"))
+        raise ExportError(f"no profile file and no bundled profile named {name!r} (bundled: {', '.join(known)})")
+    return bundled
+
+
 def load_profile(path):
+    path = profile_path(path)
     prof = json.loads(_read(path))
     check_profile(prof, path)
     return prof
@@ -682,7 +698,8 @@ def main(argv=None):
     ap.add_argument("--campaign", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--scrub", required=True)
-    ap.add_argument("--profile", help="publication profile (.json); default: the built-in Halloween Haunted Mansion profile")
+    ap.add_argument("--profile", help="publication profile: a .json file, or the name of one in tools/publication-profiles "
+                                      "(winter-wonderland); default: the built-in Halloween Haunted Mansion profile")
     ap.add_argument("--dry-run", action="store_true", help="list included, excluded and flagged files; write nothing to --out")
     ap.add_argument("--strict", action="store_true", help="flagged scrub damage fails the export too")
     ap.add_argument("--prune-unknown", action="store_true",
