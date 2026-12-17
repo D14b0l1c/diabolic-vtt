@@ -5719,6 +5719,8 @@ function dmOfGame(req, url, rec) {
 }
 // The dashboard itself (the library, the list of games, Start, Create): the passphrase when one is set, else anybody.
 const dashboardAllowed = req => PROTECTED ? (principalOf(req) || {}).role === "dm" : !process.env.DM_PASSPHRASE || dmKeyAccepted(req, new URL("http://x/"));
+// why not: no passphrase or a wrong one, or too many wrong ones, when the right one is not looked at either until the wait is over
+const dashboardRefusal = req => req.dmKeyWait ? [429, "TOO_MANY", "Too many wrong DM passphrases from this device. Wait " + Math.ceil(req.dmKeyWait / 60) + " minutes and try again."] : [403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase."];
 // A player's join code for the running game. A game started from the dashboard asks for it; the root game takes a player
 // without one, as it always has, but a code that is given must be its own.
 function joinCodeAccepted(url) {
@@ -5872,7 +5874,7 @@ function dashboardRoute(req, res, url, p) {
     if (!g) { codeMissed(req); return refuse(404, "NO_GAME", "No game has that code. Check it with your DM."); }
     return json(200, { id: g.id, name: g.name, title: g.campaign.title, running: g.id === GAME_ID });
   }
-  if (!dashboardAllowed(req)) return refuse(403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase.");
+  if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req));
   if (LIBRARY_CHANGES.has(p) || /^\/api\/games\/[^/]+(\/(rename|duplicate|delete))?$/.test(p)) return manageRoute(req, res, url, p, post);
   if (p === "/api/library/campaigns") {
     if (req.method === "GET") return json(200, library.campaigns().map(GameLibrary.publicCampaign));
@@ -6074,7 +6076,7 @@ function creatorRoute(req, res, url, p) {
 // mode a signed-in DM). Export and import move a whole campaign as one ZIP (engine/campaign-package.js).
 function libraryPackageRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), refuse = (status, code, message) => v1Error(res, status, code, message);
-  if (!dashboardAllowed(req)) return refuse(403, "DM_REQUIRED", "The DM dashboard needs the DM passphrase.");
+  if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req));
   const customDir = path.join(library.campaignsDir, "custom");
   if (p === "/api/library/import") {
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");

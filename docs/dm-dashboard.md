@@ -167,6 +167,8 @@ When the server leaves a game, every screen gets `{"type":"gameChanged","game":{
 | **Player** | The game's join code (the root game also takes a player without one, as before). Players can't join an authoring game. | Join as a player |
 | **Deployment administrator** | `DM_PASSPHRASE` | Everything above, for every game. Also replaces a game's lost DM key (`POST /api/games/{id}/dm-key`). |
 
+A wrong DM passphrase is asked for again in the same window, and is not kept. After 20 wrong ones in 15 minutes, that address gets 429 `TOO_MANY` from the dashboard, with how long to wait, even for the right one.
+
 Wrong join codes are counted per address. After 20 in ten minutes, that address is refused (429 `TOO_MANY`, or a `JOIN_CODE` refusal on the event stream) for the rest of the ten minutes.
 
 DM keys are 144 random bits. Only their SHA-256 is stored, and they are compared in constant time. They never appear in a log, a game listing, an address the server writes, or a campaign saved to the library.

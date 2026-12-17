@@ -114,11 +114,13 @@
     $("#joinCode").hidden = !(running && running.needsCode);
     return running;
   }
-  // A request the deployment's passphrase guards: ask for it once, then try again.
+  // A request the deployment's passphrase guards: ask for it, then try again; a phrase the server refuses is asked for again,
+  // in words, and is not kept.
   async function withPassphrase(fn) {
     let r = await fn();
-    if (r.code === "DM_REQUIRED") {
-      const typed = await ask({ title: "DM passphrase", intro: "This server asks for the DM passphrase.", field: { label: "Passphrase", secret: true }, ok: "Continue" });
+    for (let again = false; r.code === "DM_REQUIRED"; again = true) {
+      sessionStorage.removeItem("dvtt-dm-key");
+      const typed = await ask({ title: "DM passphrase", intro: again ? "That is not this server's DM passphrase. Try again." : "This server asks for the DM passphrase.", field: { label: "Passphrase", secret: true }, ok: "Continue" });
       if (!typed) return r;
       sessionStorage.setItem("dvtt-dm-key", typed);
       r = await fn();
