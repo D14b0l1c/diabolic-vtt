@@ -87,7 +87,7 @@ test("opening a door changes the next shape", async t => {
   assert.ok(Math.max(...xs(before.see[0])) <= 0.5);
   await f.config({ type: "save", url: HALL, configuration: room("open") });
   await until("the open door", () => Math.max(...xs(one.state().sight.see[0])) > 0.9);
-  assert.ok(Math.min(...xs(two.state().sight.see[0])) < 0.1, "and from the other side");
+  await until("the open door from the other side", () => Math.min(...xs(two.state().sight.see[0])) < 0.1); // each screen is sent its own
   await f.config({ type: "save", url: HALL, configuration: room("closed") });
   await until("the closed door", () => { assert.deepEqual(one.state().sight, before); return true; });
 });
