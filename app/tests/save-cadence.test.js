@@ -1,7 +1,7 @@
 // Run from repository root: node --test app/tests/save-cadence.test.js
 // The game on disk keeps up with steady play: a save waits for a quiet moment but never long, so state.json is at most two
 // seconds behind, a burst of actions is still written only a few times, and a server killed in the middle of play loses at
-// most the last couple of seconds. Each test runs a real server on its own port and its own temporary data folder.
+// most the last couple of seconds. Each test runs a real server on a port of its own choosing and its own temporary data folder.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -16,13 +16,14 @@ const LIMIT_MS = 2000; // the decided limit: the file on disk is never more than
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function fixture(t, port) {
+// The server takes a free port itself (PORT=0) and says which: a fixed port fails when another run of the suite holds it.
+async function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-save-cadence-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data); fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
   fs.writeFileSync(path.join(content, "Lairs", "images", "00 Start map.png"), png);
   const f = { stateFile: path.join(data, "state.json"), output: "" };
   const child = f.child = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
-    env: { ...process.env, PORT: String(port), DATA_DIR: data, CONTENT_DIR: content, BOOKS_DIR: path.join(root, "books") }, stdio: ["ignore", "pipe", "pipe"] });
+    env: { ...process.env, PORT: "0", DATA_DIR: data, CONTENT_DIR: content, BOOKS_DIR: path.join(root, "books") }, stdio: ["ignore", "pipe", "pipe"] });
   t.after(async () => {
     if (child.exitCode === null && child.signalCode === null) { const done = once(child, "exit"); child.kill("SIGKILL"); await done; }
     fs.rmSync(root, { recursive: true, force: true });
@@ -61,7 +62,7 @@ async function play(f, acked, { count, every, stop = () => false }) {
 }
 
 test("steady play: state.json is never more than two seconds behind, and writes are coalesced", async t => {
-  const f = await fixture(t, 31041);
+  const f = await fixture(t);
   const acked = [], snapshots = new Set();
   let playing = true, worst = 0;
   const watcher = (async () => {
@@ -87,7 +88,7 @@ test("steady play: state.json is never more than two seconds behind, and writes 
 });
 
 test("a server killed in the middle of a 200-action burst loses at most the last two seconds", async t => {
-  const f = await fixture(t, 31042);
+  const f = await fixture(t);
   const acked = [];
   // kill after 150 of 200 actions (about 3.75 s into the burst): no clean shutdown, no last save
   await play(f, acked, { count: 200, every: 25, stop: n => n === 150 });

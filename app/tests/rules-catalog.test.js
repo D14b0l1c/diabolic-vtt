@@ -6,7 +6,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
-const net = require("node:net");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
@@ -518,15 +517,15 @@ test("server: custom entries survive a campaign reset and come back from a saved
 });
 
 // ----- the real server, started on its own data and content folders -----
-const freePort = () => new Promise((resolve, reject) => {
-  const s = net.createServer().once("error", reject).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => resolve(port)); });
-});
-async function start(dirs, port) {
-  const child = spawn(process.execPath, [path.join(app, "server.js")], { env: { ...process.env, PORT: String(port), CONTENT_DIR: dirs.content, DATA_DIR: dirs.data, BOOKS_DIR: path.join(dirs.data, "no-books") } });
+// The server takes a free port itself (PORT=0) and says which; a port found free beforehand could be taken by another test
+// file before the server opened it. It is given twenty seconds to start, as the suite runs many servers at once.
+async function start(dirs) {
+  const child = spawn(process.execPath, [path.join(app, "server.js")], { env: { ...process.env, PORT: "0", CONTENT_DIR: dirs.content, DATA_DIR: dirs.data, BOOKS_DIR: path.join(dirs.data, "no-books") } });
   const out = { text: "" };
   child.stdout.on("data", d => { out.text += d; }); child.stderr.on("data", d => { out.text += d; });
-  const base = "http://127.0.0.1:" + port;
-  for (let i = 0; i < 100 && !/ on :\d+/.test(out.text); i++) await new Promise(r => setTimeout(r, 50));
+  let base;
+  for (const end = Date.now() + 20000; Date.now() < end && !/ on :\d+/.test(out.text);) await new Promise(r => setTimeout(r, 50));
+  base = "http://127.0.0.1:" + (out.text.match(/ on :(\d+)/) || [])[1];
   const stop = () => new Promise(r => { if (child.exitCode !== null) return r(); child.once("exit", r); child.kill(); });
   if (!/ on :\d+/.test(out.text)) { await stop(); throw new Error("the server did not start: " + out.text); }
   return { out, stop,
@@ -541,7 +540,7 @@ test("the running server: starts with a malformed campaign pack, serves the cata
   fs.mkdirSync(dirs.data);
   const packFile = path.join(dirs.content, "content", "rules-catalog.json"), stateFile = path.join(dirs.data, "state.json");
   fs.writeFileSync(packFile, '{ "version": 1, "entries": [ { "kind": "vehicle", "id": "cart", "name": "Cart" } ] }');
-  let server = await start(dirs, await freePort());
+  let server = await start(dirs);
   try {
     assert.match(server.out.text, /Campaign rules catalog rejected: entry 1 \(cart\): Unknown kind: vehicle/);
     assert.equal((await server.get("/api/rules-catalog?kind=weapon"))[1].options.length, N.weapon);
@@ -564,7 +563,7 @@ test("the running server: starts with a malformed campaign pack, serves the cata
     await server.stop();
     // restart on the same data, with the pack corrected
     fs.writeFileSync(packFile, JSON.stringify(campaign()));
-    server = await start(dirs, await freePort());
+    server = await start(dirs);
     assert.doesNotMatch(server.out.text, /rejected/);
     const weapons = (await server.get("/api/rules-catalog?kind=weapon"))[1].options;
     assert.deepEqual(weapons.filter(o => o.source !== "srd").map(o => [o.source, o.name]), [["campaign", "Bone Club"], ["custom", "Moon Blade"]]);

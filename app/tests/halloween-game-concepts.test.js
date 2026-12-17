@@ -23,7 +23,7 @@ async function night(t) {
   fs.mkdirSync(data);
   fs.cpSync(shipped, content, { recursive: true });
   fs.writeFileSync(path.join(content, "content", "counterplay.json"), JSON.stringify(COUNTERPLAY));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   const s = await serve(t, { root, data, content });
   const dm = await s.screen("dm", "Test DM");
   await s.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-a", "Test Hero A", { hpMax: 20 }) });
@@ -76,6 +76,7 @@ test("the dawn countdown: disclosed at the toll, counted from the hall's fight, 
   const sheetsBefore = JSON.stringify(dm.state().sheets.map(({ id, hp, hpMax, death }) => ({ id, hp, hpMax, death })));
   await s.dm({ type: "fifthToll" });
   await until("summoned", () => camp().finale && camp().finale.stage === "summoned");
+  await s.sync(one); // the player's screen is another connection: everything sent so far has reached it before its chat is read
   assert.ok(one.said("⏳ 12 final rounds until dawn at 6:00 AM: each completed round costs the mansion 30 minutes. Defeat the villain before dawn."));
   assert.equal(JSON.stringify(dm.state().sheets.map(({ id, hp, hpMax, death }) => ({ id, hp, hpMax, death }))), sheetsBefore, "midnight restores nothing");
   assert.ok(camp().essenceLedger.some(e => e.status === "absorbed"), "absorbed powers stay as they were");
@@ -85,15 +86,18 @@ test("the dawn countdown: disclosed at the toll, counted from the hall's fight, 
   const toRound = async r => { while (dm.state().init[hall].round < r) { const before = JSON.stringify(dm.state().init[hall]); await s.dm({ type: "initNext", map: hall }); await until("next", () => JSON.stringify(dm.state().init[hall]) !== before); } };
   await toRound(3);
   await until("two rounds completed", () => camp().finale.dawn === 2);
+  await s.sync(one);
   assert.ok(one.said("🕰 1:00 AM. The candles in the hall flicker."));
   await s.dm({ type: "initPrev", map: hall }); await s.dm({ type: "initNext", map: hall });
   await s.dm({ type: "dawnStep", by: -1 });
   await until("taken back", () => camp().finale.dawn === 1);
   await toRound(4);
   await until("counted again from the tracker", () => camp().finale.dawn === 3);
+  await s.sync(one);
   assert.equal([...one.hello.state.chat, ...one.messages.filter(m => m.type === "chat").map(m => m.entry)].filter(e => e.text === "🕰 1:00 AM. The candles in the hall flicker.").length, 1, "a signal is told once");
   for (let i = 0; i < 8; i++) await s.dm({ type: "dawnStep", by: 1 });
   await until("eleven rounds", () => camp().finale.dawn === 11);
+  await s.sync(one);
   assert.ok(one.said("🕰 5:30 AM. The final round begins: defeat the villain before dawn."));
   assert.equal(camp().finale.stage, "summoned", "the last round is still to fight");
   // the villain down in round 12 stops the countdown; up again, the round's end brings dawn
@@ -103,6 +107,7 @@ test("the dawn countdown: disclosed at the toll, counted from the hall's fight, 
   await s.dm({ type: "update", id: boss.id, hp: boss.hpMax });
   await s.dm({ type: "dawnStep", by: 1 });
   await until("dawn", () => camp().finale.stage === "dawn");
+  await s.sync(one);
   assert.ok(one.said("🌄 6:00 AM. Dawn breaks with the villain still standing. The souls of the mansion stay trapped."));
   await until("players are told", () => one.state().campaign.finale.stage === "dawn");
   await refused({ type: "campaignEnd", outcome: "victory" }, "over");

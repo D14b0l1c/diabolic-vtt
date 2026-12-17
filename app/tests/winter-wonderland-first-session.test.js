@@ -15,7 +15,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { server, fetchTimed: fetch } = require("./server-test-kit.js");
+const { server, fetchTimed: fetch, START_GAME_MS } = require("./server-test-kit.js");
 
 const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
 const skip = !fs.existsSync(path.join(pack, "content", "map-configs", "02-entrance-courtyard.json")) && "the pack has no Entrance Courtyard setup yet";
@@ -48,7 +48,7 @@ async function table(t) {
   await s.start();
   const f = { s, data };
   const [campaign] = await (await fetch(s.base + "/api/library/campaigns")).json();
-  const made = await fetch(s.base + "/api/games", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "First session" }) });
+  const made = await fetch(s.base + "/api/games", { timeoutMs: START_GAME_MS, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "First session" }) });
   assert.equal(made.status, 201, await made.clone().text());
   f.game = await made.json();
   // the first message of a screen that is not let in

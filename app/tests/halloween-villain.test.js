@@ -34,7 +34,7 @@ test("the campaign says where its villain appears in the hall: inside the room, 
 test("built in the hall, the villain is placed hidden at the altar on open floor; elsewhere in the middle", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-villain-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   const s = await serve(t, { root, data, content });
   const dm = await s.screen("dm", "Test DM");
   const maps = dm.hello.catalog.maps, hall = maps.find(m => m.name === "00 Start"), other = maps.find(m => m.name.startsWith("02 "));

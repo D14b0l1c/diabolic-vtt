@@ -15,7 +15,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const Profiles = require("../engine/creature-profiles.js");
-const { server, fetchTimed: fetch, actionHeaders } = require("./server-test-kit.js");
+const { server, fetchTimed: fetch, actionHeaders, START_GAME_MS } = require("./server-test-kit.js");
 
 const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
 const dir = path.join(pack, "content", "monster-profiles");
@@ -131,7 +131,7 @@ async function game(t, { library = false } = {}) {
   let key = "";
   if (library) {
     const [campaign] = await (await fetch(s.base + "/api/library/campaigns")).json();
-    const made = await fetch(s.base + "/api/games", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "Profiles" }) });
+    const made = await fetch(s.base + "/api/games", { timeoutMs: START_GAME_MS, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "Profiles" }) });
     assert.equal(made.status, 201, await made.clone().text());
     key = "&gamekey=" + encodeURIComponent((await made.json()).dmKey);
   }

@@ -14,7 +14,7 @@ const os = require("node:os");
 const path = require("node:path");
 const vm = require("node:vm");
 const AreaEvents = require("../engine/area-events.js");
-const { server, fetchTimed: fetch } = require("./server-test-kit");
+const { server, fetchTimed: fetch, START_GAME_MS } = require("./server-test-kit");
 
 const client = f => fs.readFileSync(path.join(__dirname, "..", "client", f), "utf8");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -339,7 +339,7 @@ test("Winter Wonderland on a running game: resolve, defer and reset; a check rea
   const s = server(t, { root, data, content: winter, books: path.join(data, "no-books") });
   await s.start();
   const [campaign] = await (await fetch(s.base + "/api/library/campaigns")).json();
-  const made = await fetch(s.base + "/api/games", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "Events" }) });
+  const made = await fetch(s.base + "/api/games", { timeoutMs: START_GAME_MS, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "Events" }) });
   assert.equal(made.status, 201, await made.clone().text());
   const game = await made.json(), f = kit(s, role => role === "dm" ? "&gamekey=" + encodeURIComponent(game.dmKey) : "&code=" + game.game.joinCode);
   const dm = await f.screen("dm", "Test DM");
@@ -370,8 +370,11 @@ test("Winter Wonderland on a running game: resolve, defer and reset; a check rea
   assert.equal(asked.label, withChecks.title);
   assert.notEqual(asked.label, withChecks.checks[0].label);
   assert.deepEqual(two.state().encounterRolls, []);
-  assert.equal(dm.state().encounterRolls.find(r => r.id === asked.id).dc, withChecks.checks[0].dc);
+  // the DM's screen is another connection: its copy of the request is waited for, not assumed to be there already
+  const kept = await until("the request is in the DM's view", () => dm.state().encounterRolls.find(r => r.id === asked.id));
+  assert.equal(kept.dc, withChecks.checks[0].dc);
   await f.sync(dm, one, two);
+  assert.deepEqual(two.state().encounterRolls, [], "and with everything sent, Player Two still has no request");
   for (const sc of [one, two]) for (const secret of ["areaEvents", other.id, withChecks.checks[0].success, withChecks.checks[0].trigger]) assert.ok(!sc.text().includes(secret), sc.name + " was sent: " + secret);
   await f.ok(dm, { type: "campaignReset" });
   await until("the reset clears the events", () => Object.keys(dm.state().areaEvents.status).length === 0);

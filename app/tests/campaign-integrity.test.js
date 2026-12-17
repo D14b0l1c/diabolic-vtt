@@ -23,7 +23,7 @@ const served = url => decodeURIComponent(new URL(url, "http://x").pathname.repla
 async function night(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-integrity-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // the test server removes root once it has stopped (server-test-kit.js); removing it here, before that, raced its writes
   const s = await serve(t, { root, data, content: CAMPAIGN });
   const dm = await s.screen("dm", "Test DM");
   const key = dm.hello.you.contentKey; // the DM's content key, told to the DM's screen only (client/content-key.js)

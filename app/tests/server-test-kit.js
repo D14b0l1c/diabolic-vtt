@@ -2,8 +2,11 @@
 const {spawn}=require("node:child_process");
 const fs=require("node:fs"),http=require("node:http"),path=require("node:path");
 const REQUEST_MS=20000, START_MS=20000, STOP_MS=2000, LIFE_MS=180000;
-function fetchTimed(url,options={}){
-  return fetch(url,{...options,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(REQUEST_MS)]):AbortSignal.timeout(REQUEST_MS)});
+// Starting a game copies its whole campaign pack into the game's folder (about 180 MB for Winter Wonderland): a couple of
+// seconds on an idle disk, more than REQUEST_MS when the whole suite runs beside it. Such a request passes timeoutMs.
+const START_GAME_MS=120000;
+function fetchTimed(url,{timeoutMs=REQUEST_MS,...options}={}){
+  return fetch(url,{...options,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(timeoutMs)]):AbortSignal.timeout(timeoutMs)});
 }
 // env: more environment for the server process (seeded-dice.js diceEnv, for one).
 function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
@@ -35,7 +38,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
     child.stdout?.destroy();child.stderr?.destroy();
   };
   t.after(async()=>{
-    try{await s.stop();}finally{fs.rmSync(root,{recursive:true,force:true});}
+    try{await s.stop();}finally{fs.rmSync(root,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
     if(expired)throw Error("Test server exceeded its three-minute lifetime.");
   });
   s.start=async()=>{
@@ -101,4 +104,4 @@ function dmConnection(base,name="Test DM"){
 async function actionHeaders(base,role,name="Test DM"){
   return role==="dm"?{"x-connection":await dmConnection(base,name)}:{};
 }
-module.exports={server,fetchTimed,dmConnection,actionHeaders};
+module.exports={server,fetchTimed,dmConnection,actionHeaders,START_GAME_MS};

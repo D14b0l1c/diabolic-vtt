@@ -452,18 +452,18 @@ test("the pages are wired for it: the helper is loaded before the sheet, and no 
 
 // ---------- the running server ----------
 test("the running server: sheets from an older save get a revision, and a stale whole-sheet save is answered with what was kept", async () => {
-  const os = require("node:os"), net = require("node:net"), { spawn } = require("node:child_process");
+  const os = require("node:os"), { spawn } = require("node:child_process");
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sheet-sync-"));
   fs.mkdirSync(path.join(root, "content")); fs.mkdirSync(path.join(root, "data"));
   // a game saved before revisions existed
   fs.writeFileSync(path.join(root, "data", "state.json"), JSON.stringify({ sheets: [{ ...hero("hero-old1"), owner: "Player one", room: null }] }));
-  const port = await new Promise((resolve, reject) => { const s = net.createServer().once("error", reject).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
-  const child = spawn(process.execPath, [path.join(app, "server.js")], { env: { ...process.env, PORT: String(port), CONTENT_DIR: path.join(root, "content"), DATA_DIR: path.join(root, "data"), BOOKS_DIR: path.join(root, "no-books") } });
+  // the server takes a free port itself (PORT=0) and says which: a port found free beforehand could be taken before it opened it
+  const child = spawn(process.execPath, [path.join(app, "server.js")], { env: { ...process.env, PORT: "0", CONTENT_DIR: path.join(root, "content"), DATA_DIR: path.join(root, "data"), BOOKS_DIR: path.join(root, "no-books") } });
   let out = ""; child.stdout.on("data", d => { out += d; }); child.stderr.on("data", d => { out += d; });
-  const base = "http://127.0.0.1:" + port;
   try {
-    for (let i = 0; i < 100 && !/ on :\d+/.test(out); i++) await new Promise(r => setTimeout(r, 50));
+    for (const end = Date.now() + 20000; Date.now() < end && !/ on :\d+/.test(out);) await new Promise(r => setTimeout(r, 50));
     assert.match(out, / on :\d+/, "the server started: " + out);
+    const base = "http://127.0.0.1:" + out.match(/ on :(\d+)/)[1];
     const sheetNow = async () => {
       const ac = new AbortController(), r = await fetch(base + "/api/events?role=player&name=Player%20one", { signal: ac.signal }), reader = r.body.getReader(); let text = "";
       while (!text.includes("\n\n")) { const { value, done } = await reader.read(); if (done) break; text += Buffer.from(value).toString("utf8"); }
