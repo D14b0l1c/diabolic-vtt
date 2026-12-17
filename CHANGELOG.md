@@ -16,7 +16,6 @@ The next release.
 
 - **One code for everybody, if you want it** (`DVTT_ONE_CODE=1` in `.env`, off by default). A game's code lets you in as a player or as its DM, so there is no DM key to keep, and one DM is in the game at a time: a second one is told who the DM is. When the DM leaves, or their screen is gone, the next person can join as DM. For a table that trusts each other: [docs/dm-dashboard.md](docs/dm-dashboard.md#one-code-for-everybody).
 - **A game's codes under More.** Join, More shows the players' join code with a Copy button. In a browser that holds the game's DM key, **Show DM key** shows that too.
-
 - **Games.** The DM's menu has a Games button: straight back to the list of games, while the game stays open.
 
 ### Changed
