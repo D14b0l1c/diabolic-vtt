@@ -137,7 +137,10 @@ async function catalogPart(f) {
   const st = dm.hello.state;
   assert.equal(st.map, SANCTUM);
   // (the pack also places creatures on later maps as their setups are made; the opening is checked for its own two maps)
-  assert.deepEqual(st.tokens.filter(k => k.map === SANCTUM || k.map === COURT).map(k => [k.name, k.map, k.hidden]), [["Eldrivar", SANCTUM, false], ["Hollow Spirit", COURT, true], ["Hollow Spirit", COURT, true]]);
+  // On the Sanctum Eldrivar is the one token shown; a token of the finale may wait there hidden (the players' side is below).
+  assert.deepEqual(st.tokens.filter(k => (k.map === SANCTUM && !k.hidden) || k.map === COURT).map(k => [k.name, k.map, k.hidden]), [["Eldrivar", SANCTUM, false], ["Hollow Spirit", COURT, true], ["Hollow Spirit", COURT, true]]);
+  const waiting = st.tokens.filter(k => k.map === SANCTUM && k.hidden), kept = st.pins[SANCTUM].filter(p => !p.shown);
+  assert.ok(waiting.every(k => !k.sheetId), "a token waiting on the Sanctum is nobody's sheet: it takes no arrival square");
   assert.deepEqual(st.pins[SANCTUM].slice(0, 2).map(p => [p.title, p.shown]), [["The Last Christmas Wish", true], ["Five Relics, One Hope", false]]);
   assert.ok(st.pins[SANCTUM].slice(2).every(p => !p.shown), "any other note pinned in the Sanctum is the DM's");
   // a player's catalog: the room the party is in and no other, the Player Guide, and nothing of the DM's
@@ -146,6 +149,16 @@ async function catalogPart(f) {
   assert.deepEqual([mine.monsters, mine.tokens, mine.forms, mine.library, mine.doors], [[], [], undefined, undefined, undefined]);
   assert.deepEqual(mine.notes.map(n => n.name).sort(), ["Found Books Record", "Knowledge Progression Record", "Player Guide"]);
   assert.doesNotMatch(JSON.stringify(player.hello), /Throne|Crown of Eternal Frost|Underground Passage|Morvanna|Forsaken|Hollow Spirit|Corrupted Elf/);
+  // The finale is set up on the same map. Of it a player is sent nothing at the start: no token but Eldrivar's and no note but
+  // the opening's (a player whose hero is not in the room yet has not even those), and no id, name, picture, title or text of
+  // a token or note the DM's side keeps there. (The opening part looks again with the heroes on the dais.)
+  const sent = JSON.stringify(player.hello), words = s => JSON.stringify(s).slice(1, -1);
+  assert.ok(player.hello.state.tokens.every(k => k.name === "Eldrivar" && k.map === SANCTUM && !k.hidden), "no token but Eldrivar's");
+  assert.ok(Object.entries(player.hello.state.pins || {}).every(([map, pins]) => map === SANCTUM && pins.every(p => p.title === "The Last Christmas Wish" && p.shown)), "no note but the opening's");
+  assert.ok(kept.length >= 1, "the DM's side keeps at least the mission note back");
+  for (const k of waiting) for (const part of [k.id, k.name, k.url]) assert.ok(!sent.includes(words(part)), "a waiting token's " + part + " is not sent to a player");
+  for (const p of kept) for (const part of [p.id, p.title, p.note]) assert.ok(!sent.includes(words(part)), "the kept note " + p.title + " is not sent to a player");
+  assert.doesNotMatch(sent, /Cursed|Nicholas|Rite of Five Realms|Awakening|Star of Despair|Bell of Sorrow|Lantern of Wrath|Chains of Greed|Heart of Hatred|ashes|purif/i);
 }
 
 async function openingPart(f) {
@@ -168,6 +181,14 @@ async function openingPart(f) {
   assert.equal(await f.config(dm, { type: "toggle", url: SANCTUM, enabled: true }), 200);
   await until("Player One is sent what its hero sees", () => one.state().sight && one.state().sight.map === SANCTUM);
   assert.equal(one.state().sight.ambient, "dim");
+  // the heroes stand on the dais with the room's vision on: what waits there hidden for the finale is still not theirs
+  await f.sync(dm, one, two);
+  const unseen = dm.state().tokens.filter(k => k.map === SANCTUM && k.hidden), unshown = dm.state().pins[SANCTUM].filter(p => !p.shown);
+  for (const p of [one, two]) {
+    assert.deepEqual(p.state().tokens.filter(k => k.map === SANCTUM && !k.sheetId).map(k => k.name), [], "no token without a sheet is a player's in the Sanctum");
+    for (const k of unseen) assert.ok(!p.text().includes(k.id) && !p.text().includes(JSON.stringify(k.url).slice(1, -1)), "a hidden token of the Sanctum is not sent to " + p.name);
+    for (const n of unshown) assert.ok(!p.text().includes(n.id), "the kept note " + n.title + " is not sent to " + p.name);
+  }
   // Eldrivar's exhaustion: Wisdom (Medicine) DC 10, asked of one hero; only that hero's player can roll it, and the DC stays the DM's
   const ask = { type: "encounterRequest", sheetId: A, map: SANCTUM, label: "Eldrivar's exhaustion", dc: 10, bonus: 1, kind: "check", ability: "wis" };
   assert.deepEqual(await f.act(one, ask), [403, DM_REQUIRED]);
