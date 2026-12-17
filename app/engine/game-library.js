@@ -399,7 +399,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
   function deleteGame(id, running) {
     const r = saved(id);
     if (r.layout === "root") throw refusal(409, "ROOT_GAME", "This is the server's first game. It is always kept, so it cannot be deleted.");
-    if (r.id === running || r.id === activeId()) throw refusal(409, "GAME_OPEN", r.name + " is the open game. Start or resume another game first, then delete it.");
+    if (r.id === running || r.id === activeId()) throw refusal(409, "GAME_OPEN", r.name + " is the open game. Close it first, then delete it.");
     const gone = path.join(GAMES, ".deleted-" + r.id + "-" + crypto.randomBytes(4).toString("hex"));
     moveFolder(gameFolder(r.id), gone);
     discard(gone);

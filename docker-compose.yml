@@ -34,6 +34,8 @@ services:
       CONTENT_PACKS_DIR: /packs
       # empty (the default) = anyone who reaches the port may use the DM dashboard; set DVTT_PASSPHRASE in .env to ask for one
       DM_PASSPHRASE: ${DVTT_PASSPHRASE:-}
+      # 1: one code per game for players and the DM, one DM at a time (docs/dm-dashboard.md, One code for everybody)
+      ONE_CODE: ${DVTT_ONE_CODE:-}
       # empty (the default) = local AI off; set in .env only when the local-ai profile is used
       OLLAMA_URL: ${OLLAMA_URL:-}
     volumes:

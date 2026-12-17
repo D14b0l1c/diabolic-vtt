@@ -1,7 +1,7 @@
 // Run from repository root: node --test app/tests/library-manage.test.js
 // Managing the library (docs/dm-dashboard.md): a saved game is renamed, duplicated (an independent copy) and deleted; a campaign
 // of the DM's own is renamed, duplicated and deleted, one that came with the server only duplicated. Only the DM may; the open
-// game, the server's first game and a campaign that saved games use are never deleted; an id or a reference never names a
+// game is deleted only when the DM closes it with it, and the server's first game and a campaign that saved games use are never deleted; an id or a reference never names a
 // folder outside the library; two requests at once and a failure halfway leave nothing half done.
 "use strict";
 const test = require("node:test");
@@ -97,7 +97,7 @@ test("a saved game is renamed, duplicated with its heroes, and deleted; the copy
   assert.equal((await ask("/api/join?code=" + one.game.joinCode))[0], 404, "its join code opens nothing");
 });
 
-test("the open game and the server's first game are never deleted; the first game is renamed and duplicated", async t => {
+test("the open game is deleted only when it is closed with it, the server's first game never; the first game is renamed and duplicated", async t => {
   const f = await apiFixture(t), ask = caller(f);
   await f.action({ type: "sheet", sheet: { id: "hero-root1", name: "Root Hero", owner: "Player One", cls: "Fighter", level: 2, hp: 12, hpMax: 12, ac: 15 } });
   assert.deepEqual(code(await ask("/api/games/main/delete", {})), [409, "ROOT_GAME"]);
@@ -115,6 +115,26 @@ test("the open game and the server's first game are never deleted; the first gam
   // while a game with a key runs, the first game (which has none) answers only to that game's DM
   for (const what of ["rename", "duplicate", "delete"]) assert.deepEqual(code(await ask("/api/games/main/" + what, { name: "Mine now" })), [403, "DM_KEY_REQUIRED"], what);
   assert.deepEqual(code(await ask("/api/games/main")), [403, "DM_KEY_REQUIRED"]);
+});
+
+test("the only saved game, open, is closed and deleted; not while a player is in it, and not by a player", async t => {
+  const f = await apiFixture(t), ask = caller(f), at = p => "/api/games/" + one.id + p;
+  const one = await start(ask, "mounted/diabolic-vtt", "Only game"), dir = path.join(f.data, "games", one.id);
+  await f.screen("dm", "Table DM", "&gamekey=" + encodeURIComponent(one.key));
+  const player = await f.screen("player", "Player One", "&code=" + one.game.joinCode);
+  assert.equal((await ask(at(""), undefined, [one.key]))[1].open, true);
+  assert.deepEqual(code(await ask(at("/delete"), { close: true }, [one.key])), [409, "GAME_IN_USE"]);
+  assert.deepEqual(code(await ask(at("/delete"), { close: true }, [one.key], { "x-connection": player.id })), [403, "DM_REQUIRED"]);
+  assert.deepEqual(code(await ask(at("/delete"), { close: true })), [403, "DM_KEY_REQUIRED"]);
+  assert.equal((await ask("/api/games/running"))[1].id, one.id, "a refusal closes nothing"); assert.ok(fs.existsSync(dir));
+  player.res.destroy();
+  await until("the player leaves", async () => (await (await f.get("/api/health")).json()).clients === 1);
+  assert.deepEqual(code(await ask(at("/delete"), { close: "yes" }, [one.key])), [409, "GAME_OPEN"], "only a plain yes closes it");
+  const [status, out] = await ask(at("/delete"), { close: true }, [one.key]);
+  assert.equal(status, 200, JSON.stringify(out)); assert.deepEqual(out.deleted, { id: one.id, name: "Only game" });
+  assert.equal((await ask("/api/games/running"))[1].id, "main"); assert.ok(!fs.existsSync(dir));
+  assert.ok(!(await ask("/api/games"))[1].games.some(g => g.id === one.id));
+  await start(ask, "mounted/diabolic-vtt", "Next game"); // the table goes on
 });
 
 test("a campaign of the DM's own is renamed, duplicated and deleted; one that came with the server is only duplicated", async t => {
@@ -323,11 +343,24 @@ test("a rename that fails halfway keeps the old title and note", t => {
 });
 
 // ---------- the dashboard ----------
+test("More shows a game's join code to copy, and its DM key only where this browser holds it, hidden until asked for", () => {
+  const plain = Dashboard.gameCodes({ joinCode: "ABC234", mode: "play" }, "");
+  assert.match(plain, /Code: <b class="code">ABC234<\/b> <button class="mini" data-copy="ABC234">Copy code<\/button>/); assert.doesNotMatch(plain, /DM key/);
+  const held = Dashboard.gameCodes({ joinCode: "ABC234", mode: "play" }, "key<1>");
+  assert.match(held, /data-showkey>Show DM key<\/button><span hidden>DM key: <code>key&lt;1&gt;<\/code>/);
+  assert.match(Dashboard.gameCodes({ joinCode: "ABC234", mode: "play", protected: true }, ""), /This browser does not have this game's DM key/);
+  assert.equal(Dashboard.gameCodes({ joinCode: "ABC234", mode: "authoring" }, ""), "", "a Create session has no players");
+  const one = Dashboard.gameCodes({ joinCode: "ABC234", mode: "play", protected: true }, "key1", true);
+  assert.match(one, /ABC234/); assert.doesNotMatch(one, /DM key/, "with one code for everybody there is no other");
+  assert.equal(Dashboard.gameCodes({ joinCode: null, mode: "play" }, ""), "");
+});
+
 test("the question before a delete names what goes and says it cannot be undone; a campaign in use names its games", () => {
   const q = Dashboard.deleteGameQuestion({ game: { name: "Friday group", mode: "play", campaign: { title: "Crypt" } }, heroes: ["Test Hero A", "Test Hero B"], pictures: 1, maps: 2, backups: 0 });
   assert.equal(q.title, "Delete Friday group?"); assert.equal(q.warn, "This cannot be undone."); assert.equal(q.cancel, "Keep it");
   assert.deepEqual(q.goes, ["2 heroes: Test Hero A, Test Hero B", "Its maps as they were left, its chat and its progress", "Its 1 uploaded picture, 2 uploaded maps", "Its join code and DM key, which stop working"]);
-  assert.equal(q.stays, "The campaign Crypt stays in the library.");
+  assert.equal(q.stays, "The campaign Crypt stays in the library."); assert.equal(q.intro, "This goes for good:");
+  assert.match(Dashboard.deleteGameQuestion({ open: true, game: { name: "Friday group", mode: "play" }, heroes: [] }).intro, /^This game is open\. It is closed first/);
   const c = { ref: "custom/crypt", title: "Crypt" }, games = [{ name: "A", campaign: { ref: "custom/crypt" } }, { name: "B", campaign: { ref: "custom/crypt" } }, { name: "C", campaign: { ref: "custom/other" } }];
   const used = Dashboard.deleteCampaignQuestion(c, games, null);
   assert.equal(used.ok, "", "no Delete button"); assert.equal(used.intro, "2 saved games use it:"); assert.deepEqual(used.goes, ["A", "B"]);

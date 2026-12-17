@@ -45,8 +45,14 @@ test("the keys a request needs come first, ten at most", () => {
 });
 
 test("a game in the Join list, in words", () => {
-  assert.equal(Dashboard.gameLine({ id: "g-1", name: "Friday", mode: "play", campaign: { title: "Crypt" }, lastPlayedAt: "2026-12-01T10:00:00Z" }, "main"), "Friday · Crypt · last played 2026-12-01");
-  assert.equal(Dashboard.gameLine({ id: "main", name: "Halloween", mode: "play", campaign: { title: "Halloween" } }, "main"), "Halloween · Halloween · running now");
+  assert.equal(Dashboard.gameLine({ id: "g-1", name: "Friday", mode: "play", campaign: { title: "Crypt" }, lastPlayedAt: "2026-12-01T10:00:00Z" }, "main"), "Friday · Crypt · saved, last played 2026-12-01");
+  assert.equal(Dashboard.gameLine({ id: "main", name: "Halloween", mode: "play", campaign: { title: "Halloween" } }, "main"), "Halloween · Halloween · open now");
+  assert.equal(Dashboard.gameLine({ id: "g-1", name: "Friday", mode: "play", campaign: { title: "Crypt" } }, "main"), "Friday · Crypt · new, not played yet");
+  const friday = { id: "g-1", name: "Friday", mode: "play" };
+  assert.equal(Dashboard.openLine({ id: "g-1", title: "Crypt" }, [friday]), "Open now: Friday (Crypt)");
+  assert.equal(Dashboard.openLine({ id: "main", name: "Diabolic VTT" }, [friday]), "No game is open.", "the server's own first game, when it has nothing to play");
+  const q = Dashboard.startQuestion("Crypt", "Sunday", friday); assert.equal(q.intro, "A new game of Crypt, called Sunday."); assert.match(q.stays, /^Friday is open now\. It is saved and closed first/); assert.equal(q.cancel, "Not yet");
+  assert.equal(Dashboard.startQuestion("Crypt", "", null).stays, "");
   assert.match(Dashboard.gameLine({ id: "g-2", name: "Create session", mode: "authoring", campaign: {} }, "main"), /Create session · Create session/);
 });
 
@@ -59,11 +65,13 @@ test("the join screen has the code box and the dashboard's Start, Join and Creat
 
 test("the page: the DM's button opens the dashboard, a ?join=dm link goes straight in, a refusal never reconnects", () => {
   assert.match(app, /querySelectorAll\("#join \.row button\[data-role\]"\)/, "only the two join buttons, not the dashboard's");
-  assert.match(app, /role === "dm" && !direct && typeof Dashboard !== "undefined" \? Dashboard\.open\(/);
+  assert.match(app, /if \(role !== "dm" \|\| direct \|\| typeof Dashboard === "undefined"\) return joinAs\(name, role, guest\);[\s\S]{0,200}return Dashboard\.open\(enter\)/);
+  assert.deepEqual(app.match(/document\.title = [^;]+/g), ["document.title = catalog.title"], "the browser tab has the campaign's name in its game only, not on the start page");
   assert.match(app, /joinButton\(j, true\)/);
   assert.match(app, /await runningKnown;[^\n]*joinButton\(j, true\)/, "the link waits until the page knows the running game: its DM key and whether it needs a join code");
   assert.match(app, /&gamekey=\$\{encodeURIComponent\(gameKey\)\}/);
   assert.match(app, /&code=\$\{encodeURIComponent\(code\)\}/);
+  assert.match(app, /addEventListener\("pagehide", \(\) => \{ if \(window\.es\) window\.es\.close\(\); \}\)/, "a page that is left is not counted as connected");
   assert.match(app, /const code = me\.role === "dm" \? "" : sessionStorage\.getItem\("dvtt-join-code"\) \|\| "";/, "connect() reads no page element");
   const at = app.indexOf('if (m.type === "refused" || m.type === "gameChanged")');
   assert.ok(at > 0);

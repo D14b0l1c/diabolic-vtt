@@ -5139,6 +5139,7 @@ const handleRequest = (req, res) => {
     url = new URL(req.url, "http://x"); p = decodeURIComponent(url.pathname);
     if (p.includes("\0")) throw new URIError("zero byte in the address");
   } catch { return answerError(res, 400, "That address cannot be read."); }
+  heardFrom(req); // a DM screen that still asks for things is there (ONE_CODE)
   try { return route(req, res, url, p); }
   catch (e) { console.error("Request failed", req.method, req.url, e); return answerError(res, 500, "The server could not do that."); }
 };
@@ -5167,9 +5168,11 @@ function route(req, res, url, p) {
     if (!signedIn && url.searchParams.get("role") === "dm" && GAME_RECORD && GAME_RECORD.dmKeyHash) c.dm = dmOfGame(req, url, GAME_RECORD);
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     if (!signedIn && url.searchParams.get("role") === "dm" && !c.dm && GAME_RECORD && GAME_RECORD.layout !== "root") {
-      send(c, { type: "refused", code: "DM_KEY", message: "This game takes its DM only with its DM key." });
+      send(c, { type: "refused", code: "DM_KEY", message: ONE_CODE ? codeLimited(req) ? "Too many wrong codes from this device. Wait a few minutes." : "That is not the code of the game being played." : "This game takes its DM only with its DM key." });
       return res.end();
     }
+    const seated = c.dm && !signedIn ? seatedDM(req, url) : null; c.seen = Date.now();
+    if (seated) { send(c, { type: "refused", code: "DM_SEATED", message: seatTaken(seated) }); return res.end(); }
     if (!c.dm && (url.searchParams.get("role") !== "dm" || signedIn) && GAME_RECORD && GAME_RECORD.mode === "authoring") {
       send(c, { type: "refused", code: "AUTHORING", message: "The DM is building a campaign. Players join once a game of it is started." });
       return res.end();
@@ -5706,6 +5709,35 @@ function backupRoute(req, res, p) {
 // ----- the DM dashboard: the campaign library and the game instances (docs/dm-dashboard.md) -----
 // The running game's record (the root game's is made when first asked for).
 const runningGame = () => GAME_RECORD || library.rootGame();
+// ONE_CODE=1 (trusted table only, off unless it is set): a game has one code for everybody. Whoever has the join code may be its
+// player or its DM, and one DM is in the game at a time. The DM key keeps working. A wrong code counts as a wrong join code does.
+const ONE_CODE = !PROTECTED && process.env.ONE_CODE === "1";
+function codeOfGame(req, url, rec) {
+  if (!rec || !rec.joinCode || codeLimited(req)) return false;
+  const codes = gameKeysOf(req, url).map(k => k.toUpperCase()).filter(k => /^[A-Z0-9]{6}$/.test(k));
+  if (codes.includes(rec.joinCode)) return true;
+  if (!req.codeMissed && codes.some(k => !library.byCode(k))) { req.codeMissed = true; codeMissed(req); }
+  return false;
+}
+// The DM's place (ONE_CODE). It is held by a connected DM screen, never by an open dashboard, and the same browser may hold it
+// with several screens or come back to it. A screen that closes frees it at once. One whose computer slept or lost the network
+// looks connected for a long time, so a DM's page says every 20 seconds that it is there (x-connection on any request), and a
+// place not heard from for SEAT_MS is free for the next DM. (A browser may slow a hidden page to one call a minute.)
+const SEAT_MS = Number(process.env.DM_SEAT_MS) || 150000;
+function heardFrom(req) { const id = req.headers["x-connection"]; if (ONE_CODE && id) for (const c of clients) if (c.id === id) c.seen = Date.now(); }
+function seatedDM(req, url) {
+  if (!ONE_CODE) return null;
+  const device = clean(req.headers["x-device"] || (url && url.searchParams.get("device")) || "", 40);
+  let held = null;
+  for (const c of [...clients]) {
+    if (!c.dm || (device && c.device === device)) continue;
+    if (Date.now() - c.seen < SEAT_MS) { held = held || c; continue; }
+    retiredConnections.add(c.id); clients.delete(c);
+    try { send(c, { type: "refused", code: "DM_SEAT_FREED", message: "This screen was away for a while, so the DM's place was given up. Join as DM again." }); c.res.end(); } catch {}
+  }
+  return held;
+}
+const seatTaken = c => (c.name || "Somebody") + " is the DM of this game now. There is one DM at a time: join as a player, or ask them to press Leave first.";
 // DM authority over a game: its own DM key (x-game-key, or gamekey= on the event stream), or the deployment's DM_PASSPHRASE
 // when one is set. A game without a DM key (the root game) is on the deployment's rule: the passphrase when set, else the
 // honor system, exactly as before game instances.
@@ -5713,6 +5745,7 @@ const runningGame = () => GAME_RECORD || library.rootGame();
 function gameKeysOf(req, url) { return String(req.headers["x-game-key"] || (url && url.searchParams.get("gamekey")) || "").split(",").map(k => k.trim()).filter(Boolean).slice(0, 10); }
 function dmOfGame(req, url, rec) {
   if (PROTECTED) return (principalOf(req) || {}).role === "dm"; // protected mode: the DM's signed-in session, for every game
+  if (ONE_CODE && codeOfGame(req, url, rec)) return true;
   if (rec && rec.dmKeyHash && gameKeysOf(req, url).some(k => library.dmKeyMatches(rec, k))) return true;
   if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, url || new URL("http://x/"));
   return !rec || !rec.dmKeyHash;
@@ -5864,7 +5897,7 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games/running") {
     if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
     const g = runningGame();
-    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE });
+    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE });
   }
   // A player's code: which game it is and whether that game is the one running now.
   if (p === "/api/join") {
@@ -5902,6 +5935,7 @@ function dashboardRoute(req, res, url, p) {
       if (mode === "authoring" && c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be edited. A prebuilt or mounted campaign is read-only.");
       if (mode === "play" && c.status === "draft") return refuse(409, "DRAFT_CAMPAIGN", "This campaign has not been saved to the library yet. Open it in Create and use Save to library first.");
       if (!mayLeaveRunningGame(req, url)) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
+      const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
       const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode });
       try { useGame(game); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
@@ -5942,6 +5976,7 @@ function dashboardRoute(req, res, url, p) {
     const g = library.game(one[1]);
     if (!g) return refuse(404, "NO_GAME", "There is no game " + clean(one[1], 60) + ".");
     if (!dmOfGame(req, url, g)) return refuse(403, "DM_KEY_REQUIRED", "Resuming this game as its DM needs its DM key.");
+    const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
     if (g.id !== GAME_ID) {
       if (!mayLeaveRunningGame(req, url)) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
       try { useGame(g); }
@@ -5964,6 +5999,7 @@ function manageRoute(req, res, url, p, post) {
   const from = senderConnection(req);
   if (from && !from.dm) return refuse(403, "DM_REQUIRED", "Only the DM can change saved games and campaigns.");
   const change = fn => post(input => {
+    const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
     try { return fn(input); }
     catch (e) {
       if (e.refused) return refuse(e.status, e.code, e.message);
@@ -6002,7 +6038,22 @@ function manageRoute(req, res, url, p, post) {
   if (!what) return json(200, { game: GameLibrary.publicGame(g, { withCode: true }), open: g.id === GAME_ID, ...library.contents(g.id) });
   return change(input => {
     if (what === "delete") {
-      const gone = library.deleteGame(g.id, GAME_ID);
+      // The open game, when the DM asked for it to be closed: the server goes back to its first game, as it does when there is no
+      // other, and the game is deleted from there. Not while a player is in it.
+      const closing = input.close === true && g.id === GAME_ID && g.layout !== "root";
+      if (closing) {
+        const players = [...clients].filter(c => !c.dm).length;
+        if (players) return refuse(409, "GAME_IN_USE", (players === 1 ? "1 player is" : players + " players are") + " still connected to " + g.name + ". Ask them to leave first. Nothing was deleted.");
+        try { useGame(library.rootGame()); }
+        catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " Nothing was deleted."); throw e; }
+      }
+      let gone;
+      try { gone = library.deleteGame(g.id, GAME_ID); }
+      catch (e) {
+        if (!closing || e.refused) throw e;
+        console.error("The closed game could not be deleted", e);
+        return refuse(500, "LIBRARY_FAILED", g.name + " was closed but could not be deleted. It is still in the list. The server's log says why.");
+      }
       console.log("Game " + gone.id + " deleted.");
       return json(200, { deleted: { id: gone.id, name: gone.name } });
     }

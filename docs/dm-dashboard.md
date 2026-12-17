@@ -173,7 +173,7 @@ Wrong join codes are counted per address. After 20 in ten minutes, that address 
 
 DM keys are 144 random bits. Only their SHA-256 is stored, and they are compared in constant time. They never appear in a log, a game listing, an address the server writes, or a campaign saved to the library.
 
-The join code is for players only. It never grants DM authority, and the DM key is never sent to a player's screen. A game id or a join code only says which game is meant; neither one grants authority, and a player's code for a game that isn't running never switches the server.
+Unless the server is set to [one code for everybody](#one-code-for-everybody), the join code is for players only. It never grants DM authority, and the DM key is never sent to a player's screen. A game id or a join code only says which game is meant; neither one grants authority, and a player's code for a game that isn't running never switches the server.
 
 The DM key is kept in the DM's browser (`localStorage`, one per game) so that the DM's screen can reconnect and resume the game. Browser storage is not a reliable place to keep it, so there are two ways back:
 
@@ -181,6 +181,17 @@ The DM key is kept in the DM's browser (`localStorage`, one per game) so that th
 - **It has no passphrase (trusted table):** whoever runs the deployment sets `DM_PASSPHRASE`, restarts the server, and then gets a new key the same way. Nobody on the LAN can recover a protected game without that step.
 
 Deployments reached from outside the home network (a VPN such as Tailscale or ZeroTier) should always set `DM_PASSPHRASE`. Running without one is trusted-table mode, and the dashboard says so.
+
+### One code for everybody
+
+For a table that trusts each other, a server can be set so that nobody has to keep a DM key: `DVTT_ONE_CODE=1` in `.env` (the server's `ONE_CODE=1`), then start it again. It is off unless you set it.
+
+- **One code per game.** Type the game's code on the join screen, then choose **Join as Player** or **Join as DM**. Join as DM without a code opens the dashboard, as before. The code is under **Join**, **More**. A DM key given earlier keeps working.
+- **One DM at a time.** While somebody is the DM, another browser that tries is told who it is, and can join as a player. It can't start, resume, rename, duplicate or delete a game either. Looking at the join screen or the dashboard does not count as being the DM, and the same browser may have several DM screens.
+- **Handing over.** The DM presses **Leave**, then the next person joins as DM with the same code. A DM screen that is closed frees the place at once. One that went to sleep or lost the network frees it after about two and a half minutes.
+- **What it costs.** Every player has the code, so any player can become the DM when nobody is, and then see what is hidden or delete the game. Without a passphrase, the dashboard shows the codes to anyone who can reach the server. Use it only on a home network, with people you trust. Wrong codes are still limited as wrong join codes are.
+
+It has no effect in protected mode.
 
 **Protected mode** (`AUTH_MODE=protected`, [security model](security-model.md)) replaces all of this with the signed-in session. Every dashboard route needs a DM session (routes not listed in engine/authorization.js are the DM's). A DM session is the DM of every game, so no DM key is asked for. A signed-in player joins the running game without its game code, except a Create session, which players can't join. The game DM keys and join codes are used only in trusted-table mode.
 
@@ -217,8 +228,11 @@ Every saved game under **Join** and every campaign of your own under **Create** 
 | A campaign of your own (made with Create, imported or duplicated) | Its title. Its id and version stay. Games already started keep the old title, as they keep their own copy of the campaign. | A new campaign of your own with its own id. A draft's copy is a draft. | The campaign, when no saved game uses it. |
 | A campaign that came with the server | No | Yes: the copy is your own, and can be edited | No |
 
+- **The codes:** under **Join**, **More** shows the game's join code for the players, with a Copy button. **Show DM key** is there only in a browser that holds the key: the server keeps no more than its hash, so it cannot show the key elsewhere.
+- **Another person takes over as DM:** copy the DM key and give it to them privately: it is full control of that game, deleting it included. On their own device they choose **Join as DM**, **Join**, then **Continue** (or **Resume**) and type the key. That browser keeps it from then on.
 - **Deleting asks first**, in the page, and names what goes: the heroes, the uploads, the backups, or the campaign's maps and creatures. **A delete cannot be undone.** Duplicate a game, or Export a campaign, to keep a copy.
-- **What is never deleted:** the open game (start or resume another game first), the server's first game (`main`, which the server opens when there is no other) and a campaign that saved games use. The refusal says how many games use it and names them. Create sessions count: they are saved games too.
+- **The open game** can be deleted too: the question says it is open, and **Delete game** closes it first. The server then goes back to its first game. It is refused while a player is still connected.
+- **What is never deleted:** the server's first game (`main`, which the server opens when there is no other) and a campaign that saved games use. The refusal says how many games use it and names them. Create sessions count: they are saved games too.
 - **Renaming while a Create session exists:** the next Save to library keeps the new title, unless the session was given a title of its own in the Creator's settings.
 
 A request names only an id or a reference, which is looked up in the list, so it can't reach another folder. Every change is one step that no other request can interrupt. A copy is made beside the library and put in its place by one rename. A delete first takes the folder out of the library by one rename (`games/.deleted-...`, `<id>.deleted-...`), then removes it. A server that stops in between leaves nothing in the list, and the leftover is removed at the next start, or the next time the campaigns are read. A copy of a large campaign takes a few seconds, and the open game waits for it, as it does for Start.

@@ -56,13 +56,14 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 .dash-list li { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .dash-list li span { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
 .dash-more { flex: none; } .dash-more[open] { flex: 1 0 100%; } .dash-more > summary { width: max-content; margin-left: auto; padding: 3px 8px; cursor: pointer; font-size: 12px; background: var(--control); border: 1px solid var(--control-edge); border-radius: 6px; }
-.dash-more > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 6px 0; }
+.dash-more > div { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding: 6px 0; }
+.dash-list .dash-more .dash-code { flex: 1 0 100%; text-align: right; overflow-wrap: anywhere; }
 #dashAsk { position: fixed; inset: 0; background: #000c; display: grid; place-items: center; z-index: 40; }
 #dashAsk .tm-card { text-align: left; } #dashAsk h2 { overflow-wrap: anywhere; } #dashAsk p, #dashAsk ul { margin: 0; overflow-wrap: anywhere; } #dashAsk ul { padding-left: 20px; } #dashAsk .warn { color: var(--warn); }
 #dashAsk .tm-card label { display: flex; align-items: stretch; } #dashAsk .ask-row { display: flex; flex-wrap: wrap; gap: 8px; } #dashAsk .ask-row button { flex: 1 1 120px; min-height: 44px; }
 #dashKey { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin: 8px 0; }
 #dashKey code, #dashKey .code { font-size: 1.1em; user-select: all; word-break: break-all; }
-#dashMsg.bad, #joinMsg.bad { color: var(--blood); }
+#dashMsg.bad, #joinMsg.bad { color: var(--bad); } #joinMsg { font-size: 15px; }
 #gameCode { font-family: ui-monospace, monospace; letter-spacing: 1px; }
 .row { display: flex; gap: 8px; } .row button { flex: 1; }
 #join .row { flex: 1.4 1 0; gap: 10px; }

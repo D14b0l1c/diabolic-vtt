@@ -34,7 +34,6 @@ function rememberedHero() { const by = localStorage.getItem("dvtt-play-by"); ret
 
 // ---------- join ----------
 $("#name").value = me.name;
-fetch("/api/catalog").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(c => { $("#title").textContent = c.title; document.title = c.title; }).catch(() => {}); // protected: signed in first
 // Protected mode (AUTH_MODE=protected on the server, docs/security-model.md): a player signs in with their name and the join
 // code the DM made for them, the DM with the DM passphrase, and a page that is still signed in goes straight back in. Trusted
 // mode (the default): the join screen is exactly as it always was.
@@ -74,7 +73,14 @@ function joinButton(role, direct) {
   }
   // the players' join code typed on the join screen (or from a ?code= link): kept for this tab and sent when a player connects
   if (role !== "dm") sessionStorage.setItem("dvtt-join-code", ($("#joinCode").value || "").trim());
-  const go = (name, guest) => role === "dm" && !direct && typeof Dashboard !== "undefined" ? Dashboard.open(() => joinAs(name, "dm", guest)) : joinAs(name, role, guest);
+  // one code for everybody (the server's ONE_CODE): the code typed here and the DM's button go straight into that game
+  const oneCode = typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode, code = $("#joinCode").value.trim();
+  const go = (name, guest) => {
+    if (role !== "dm" || direct || typeof Dashboard === "undefined") return joinAs(name, role, guest);
+    const enter = () => joinAs(name, "dm", guest);
+    if (!oneCode || $("#joinCode").hidden || !code) return Dashboard.open(enter);
+    Dashboard.enterByCode(code, enter).then(message => { if (message) { $("#joinMsg").textContent = message; $("#joinMsg").classList.add("bad"); } });
+  };
   if (typed) return go(typed, typed === localStorage.getItem("dvtt-guest"));
   fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => go(n.trim() || "Adventurer", true));
 }
@@ -128,7 +134,7 @@ function connect() {
   // a game started from the DM dashboard: the DM's screen brings that game's key, a player's the join code (docs/dm-dashboard.md)
   const running = typeof Dashboard !== "undefined" && Dashboard.running(), gameKey = me.role === "dm" && running ? Dashboard.keyOf(running.id) : "";
   const code = me.role === "dm" ? "" : sessionStorage.getItem("dvtt-join-code") || "";
-  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? `&guest=1&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
+  const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? "&guest=1" : "") + (me.guest || (me.role === "dm" && running && running.oneCode) ? `&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
   es.onmessage = e => {
     const m = JSON.parse(e.data);
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
@@ -141,6 +147,7 @@ function connect() {
       es.close();
       sessionStorage.setItem("dvtt-join-msg", m.type === "refused" ? m.message : "The DM has changed the game. Join again.");
       sessionStorage.removeItem("dvtt-join-code"); // not offered again on the join screen
+      if (m.code === "DM_KEY" && running && running.oneCode) Dashboard.forget(running.id); // a code that was not the game's is not kept
       location.href = location.pathname; return;
     }
     if (m.type === "hello") showGame(m.game);
@@ -152,7 +159,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;
@@ -636,6 +643,7 @@ function showGame(g) {
   const code = $("#gameCode"), save = $("#saveLibrary");
   code.hidden = !(isDM() && game && game.joinCode && game.mode !== "authoring");
   code.textContent = code.hidden ? "" : "Code " + game.joinCode;
+  $("#games").hidden = authMode === "protected";
   save.hidden = !(isDM() && game && game.mode === "authoring");
   $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
 }
@@ -646,6 +654,23 @@ $("#saveLibrary").onclick = async () => {
   catch (e) { toast(e.message, "bad"); document.dispatchEvent(new CustomEvent("library-saved", { detail: { ok: false, text: e.message } })); }
   finally { b.disabled = false; }
 };
+// The DM's way back to the list of games: the dashboard at Join. The game stays open and saved, and Continue goes back in.
+$("#games").onclick = () => { sessionStorage.setItem("dvtt-games", "1"); goHome(); };
+addEventListener("load", async () => {
+  if (!sessionStorage.getItem("dvtt-games")) return;
+  sessionStorage.removeItem("dvtt-games"); await runningKnown;
+  if (typeof Dashboard !== "undefined" && authMode !== "protected") Dashboard.open(() => { const n = $("#name").value.trim() || localStorage.getItem("dvtt-name") || "DM"; joinAs(n, "dm", n === localStorage.getItem("dvtt-guest")); }, "join");
+});
+// One code for everybody: the DM's page says that it is still there, so that the DM's place is freed when it is not
+function dmHere() {
+  if (isDM() && connection && typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode) fetch("/api/health", { cache: "no-store", headers: { "x-connection": connection } }).catch(() => {});
+}
+setInterval(dmHere, 20000);
+// A browser keeps a page that was left for a while, with its connection: the game would still count it as there. So the page
+// disconnects when it is left, and one that comes back (the Back button) starts afresh.
+addEventListener("pagehide", () => { if (window.es) window.es.close(); });
+addEventListener("pageshow", e => { if (e.persisted && window.es) location.reload(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) dmHere(); });
 // back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in
 function goHome() { if (window.es) window.es.close(); location.href = location.pathname; }
 // protected mode: leaving signs this browser out, or the sign-in screen would walk straight back in
