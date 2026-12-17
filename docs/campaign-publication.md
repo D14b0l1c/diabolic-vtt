@@ -5,7 +5,7 @@ A campaign is usually written in a private Obsidian vault that also holds things
 ```sh
 python tools/export_public.py --vault <vault root> --campaign "<campaign folder>" \
        --out campaigns/<slug> --scrub <private file with one forbidden word per line> \
-       [--profile <publication profile .json>] [--dry-run] [--strict] [--prune-unknown]
+       [--profile <publication profile .json, or the name of a bundled one>] [--dry-run] [--strict] [--prune-unknown]
 ```
 
 The scrub file lists the words that must never appear in the export (real names, handles, home network names), one per line; lines starting with `#` are comments. Keep it outside the repository.
@@ -61,6 +61,25 @@ A profile is a JSON file:
 | `swaps` | `{"file": ..., "lines": {"Trait name": "original summary"}}`: replaces the text of `- **Trait name** - ...` lines. |
 | `strip` | Text removed from every note, such as the vault prefix `Campaign Folder/` of links. Defaults to the campaign folder name followed by `/`. |
 | `allow_pdf` | `true` to publish PDF files (off by default: rulebooks are PDFs). |
+
+### Winter Wonderland
+
+`--profile winter-wonderland` uses the bundled profile `tools/publication-profiles/winter-wonderland.json` (a name without a path is looked up in `tools/publication-profiles/`). The vault's campaign folder has the pack's own layout, so every folder is exported to the same place:
+
+| In the vault (campaign folder) | In `campaigns/winter-wonderland/` |
+|---|---|
+| `Artwork/`, `Characters/`, `DM Secrets/`, `Feats/`, `Lairs/`, `Library/`, `Locations/`, `Magic/`, `Maps/`, `Mechanics/`, `Monsters/`, `NPCs/`, `Player Guide/`, `Relics/`, `Storyline/`, `Templates/` | the same folders |
+| `content/` (room setups, area events, creature profiles, the opening game, room checks and scenes, the theme) and `campaign.json` | the same places: what the tabletop plays |
+| `Planning/Development Tracker.md`, `Planning/First Session Acceptance.md`, `Planning/Runtime Events Accounting.md` | `Planning/` (named one by one) |
+| `00 Campaign Home.md`, `README.md` and other notes at the campaign root | the root, unchanged (no rewrite: the home note holds nothing private) |
+| `Characters/Heroes/`, any `Sessions`, `Rulebooks` or raw-source folder, every PDF, the rest of `Planning/`, notes marked private | never published (see below); hero names are checked against `Characters/Heroes/` |
+
+```sh
+python -I tools/export_public.py --vault <vault root> --campaign "<campaign folder>" \
+       --out campaigns/winter-wonderland --scrub <scrub file> --profile winter-wonderland --dry-run
+```
+
+Nothing is stripped or swapped: links are written from the pack's own folders, and the pack quotes no rulebook text. A folder added to the pack must be added to the profile too, or the next export refuses to go on (it would delete the folder); a test exports the pack in this repository with the profile and requires every file back, byte for byte.
 
 `tools/publication-profiles/guide-folders.example.json` is a smaller profile for another campaign in the same layout, with guides in `Player Guide/` and `DM Secrets/`, heroes in `Characters/Heroes/`, and the housekeeping notes in `Planning/`.
 
@@ -147,6 +166,8 @@ Rules that hold for both:
 - An existing package of the same name in `--out` is never overwritten: remove it first or choose another folder.
 - The ZIP holds the same bytes for the same files (sorted names, fixed dates), so two builds of one commit can be compared by checksum.
 
+What the packages of the two shipped packs hold, and what they leave out, is listed in the [0.6.0 release checklist](release-readiness-v0.6.0.md#12-standalone-packages-and-public-export-pass). No package holds a rulebook file: the packs have none, and a PDF is never packaged.
+
 The player package is built by audience, not by folder. A player note that links to a note of another audience, or to nothing, stops the build with the file and line: a spoiler is never copied to make a link work, and a link is never left dangling. To give players another note, set `audience: player` in its front matter and keep its links among the player notes. A note without an `audience` line is not a player note. Pictures are copied only when a player note shows them, so a handout picture the DM reveals during play stays in the DM package.
 
 ## Tests
@@ -155,4 +176,4 @@ The player package is built by audience, not by folder. A player note that links
 python -I -m unittest discover -s tools/tests
 ```
 
-The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (no Obsidian settings are written). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file. Other tests export the same vault twice and require 0 files written and 0 removed the second time, and check that a profile without the master-vault sections is refused instead of deleting them. `test_package_campaign.py` builds both packages from a synthetic pack and from the Halloween Haunted Mansion pack, and requires that the player package of that pack holds no DM note, map, token or monster or lair name.
+The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (no Obsidian settings are written). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file. Other tests export the same vault twice and require 0 files written and 0 removed the second time, and check that a profile without the master-vault sections is refused instead of deleting them. The Winter Wonderland profile has the same three checks on a vault laid out like that campaign's (frozen in `tools/tests/expected_winter_wonderland_export.json`, refrozen by the same command), and a fourth that exports the pack in this repository and requires it whole and unchanged. `test_package_campaign.py` builds both packages from a synthetic pack and from each shipped pack (Halloween Haunted Mansion and Winter Wonderland), and requires that the player package of each holds no DM note, map, token or creature name, and that the Winter Wonderland DM package holds a room setup for every battle map and all its creature profiles.

@@ -59,6 +59,8 @@ docker compose --profile halloween up -d --build
 
 Open [http://localhost:30001](http://localhost:30001) on the host computer. Choose **Join as DM**, then **Start** and pick an adventure.
 
+To host Winter Wonderland instead, use `docker compose --profile winter up -d --build` and open [http://localhost:30002](http://localhost:30002). Each adventure has its own address and its own saved games.
+
 **Step 5 — Invite your friends**
 
 Share your computer's game address and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-the-game) or [connect friends who live far away](docs/networking.md).
@@ -83,11 +85,11 @@ Enter a mysterious mansion filled with monsters, magical candy, hidden secrets a
 
 <img src="campaigns/winter-wonderland/Artwork/Village%20overview%20alternate.png" alt="Winter Wonderland village artwork" width="480">
 
-**In development · Not yet playable in the VTT**
+**Playable preview · D&D 5E (2014)**
 
-Santa is missing, the village is losing its magic, and Christmas needs saving. Discover an adventure filled with mystery and wonder.
+Santa is missing, the village is losing its magic, and Christmas needs saving. Explore the village and the Archives of Eternal Winter, discover lost manuscripts and choose how the story ends.
 
-[Explore campaign (DM spoilers)](campaigns/winter-wonderland/) · [Player's Guide (draft)](campaigns/winter-wonderland/Player%20Guide/Player%20Guide.md)
+[Explore campaign (DM spoilers)](campaigns/winter-wonderland/) · [Player's Guide](campaigns/winter-wonderland/Player%20Guide/Player%20Guide.md)
 
 ## Create your own adventure
 

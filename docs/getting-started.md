@@ -146,6 +146,16 @@ If players can't connect, allow port 30001 through your computer's firewall (Win
 
 Your games are saved in a Docker volume named `diabolic-halloween-data`, so they survive restarts, rebuilds and updates.
 
+### Winter Wonderland
+
+Winter Wonderland: A Not So Silent Night has a profile of its own. Use `winter` wherever this page says `halloween`:
+
+```
+docker compose --profile winter up -d --build
+```
+
+It runs beside the Halloween game or without it: its address is [http://localhost:30002](http://localhost:30002) (players: `http://<your computer's IP address>:30002`), its container is `diabolic-winter` and its games are saved in their own volume, `diabolic-winter-data`. Choose **Join as DM**, then **Start**, and pick Winter Wonderland: a game started this way begins with the campaign's opening map, tokens and notes in place.
+
 ## Everyday commands
 
 | What | Command |

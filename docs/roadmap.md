@@ -18,7 +18,7 @@ The path to Diabolic VTT 1.0, in fifteen phases:
 | 12 | Regression, performance and security testing |
 | 13 | Documentation and deployment validation |
 | 14 | Release Diabolic VTT v1.0.0 |
-| 15 | Begin Winter Wonderland (15A campaign data in progress; 15B playable integration after Phase 14) |
+| 15 | Winter Wonderland (15A campaign data in progress; 15B playable integration delivered early, as a preview) |
 
 An item is ticked only when its acceptance criteria are verified: the regression suite passes and the behaviour has been checked in a browser with a DM and players. Many items are already implemented on main; they stay unticked until that check. This list is the agreed design and its acceptance requirements, not a statement that every item still needs building.
 
@@ -577,19 +577,20 @@ Previews before 1.0.0 are numbered 0.Y.Z and released as [versioning.md](version
 - [ ] Publish Diabolic VTT v1.0.0.
 - [ ] Publish the Halloween Haunted Mansion as the validated showcase campaign.
 
-## Phase 15: begin Winter Wonderland
+## Phase 15: Winter Wonderland
 
-Phase 15 has two parts. 15A, campaign data only, started on 2026-12-12; 15B, playable VTT integration, follows Phase 14.
+Phase 15 has two parts. 15A, campaign data, started on 2026-12-12 and stays open. 15B, playable VTT integration, was planned to follow Phase 14 and was delivered early, as a playable preview ahead of 1.0 (owner approved recommendation, 2026-12-16). Neither closes Phase 14: the preview does not make the application 1.0.
 
 ### 15A: campaign design and data (in progress)
 
 - [x] Magic rules, area events (128 of 128), [campaign lore](../campaigns/winter-wonderland/Storyline/Campaign%20Lore%20-%20Canon%20Reference.md) and adventure running procedures established in the vault.
 - [ ] Monsters: all 22 creature profiles checked and their 720 Challenge Rating variants calculated; campaign-wide attrition and tactical validation still open, and creature statistics are not frozen.
 - [ ] Remaining creature tokens and runtime-sized copies of the concept art.
-- [ ] Campaign manifest and theme (prepared on a branch; merged with the first overhead battle map, starting with the Sanctum of the First Star).
+- [x] Campaign manifest and theme: `campaign.json` and `content/theme.json` are in the pack, merged with the first battle map (the Sanctum of the First Star).
 
-### 15B: playable VTT integration (after Phase 14)
+### 15B: playable VTT integration (delivered early, as a preview)
 
-- [ ] Develop Winter Wonderland: A Not So Silent Night with the completed VTT engine and Campaign Creator: battle maps, room setups and any application changes.
+- [x] Winter Wonderland: A Not So Silent Night plays in the tabletop from a new game to an ending: 31 maps (29 battle maps with room setups, two navigation overviews), 128 area events, 23 creature profiles, creatures with forms, the Library and the players' Guide, with the application changes they needed. Evidence: [release-readiness-v0.6.0.md](release-readiness-v0.6.0.md#11-winter-wonderland-pass).
+- [ ] Rebuild the pack with the Campaign Creator once Phase 10 completes it (the preview was made with the Map Builder and the pack's own `content/` files).
 
-The vault starts at [`00 Campaign Home`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). Until its first battle map is merged it holds campaign material only: no VTT battle maps, room setups, campaign manifest or application changes.
+The vault starts at [`00 Campaign Home`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). A host starts the game with `docker compose --profile winter up -d --build` ([getting started](getting-started.md#winter-wonderland)).
