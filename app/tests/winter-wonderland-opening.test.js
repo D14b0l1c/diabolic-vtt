@@ -1,7 +1,9 @@
 // Run from repository root: node --test app/tests/winter-wonderland-opening.test.js
 // The Winter Wonderland pack's opening room, as the tabletop reads it: map 00 with its grid line, room setup, scene, starting
 // sheets, Eldrivar's token, the two pinned notes (the opening shown, the five-relic mission hidden until the DM shows it) and
-// the list of pictures kept for the DM. Skipped while the pack has no opening room yet.
+// the list of pictures kept for the DM. The same map is the finale's: what the pack pins or places there for later chapters must
+// start hidden (a hidden token and an unshown note are never sent to a player; winter-wonderland-first-session.test.js looks at
+// a player's screen on a running server). Skipped while the pack has no opening room yet.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -45,8 +47,11 @@ test("heroes arrive on the dais, Eldrivar stands north of it, and Solstice is no
   assert.deepEqual(scene.arrival.x.map(square).sort((a, b) => a - b), [13, 14, 15, 16]);
   assert.deepEqual(scene.arrival.y.map(square), [14, 15]);
   assert.deepEqual(start.sheets.map(s => [s.name, s.role]), [["Eldrivar", "npc"], ["Solstice", "npc"]]);
-  // the opening map's own tokens: later maps add theirs to the same file
-  assert.deepEqual(start.tokens.filter(t => t.map === MAP).map(t => [t.name, t.map, t.hidden, square(t.x), square(t.y)]), [["Eldrivar", MAP, false, 14, 11]]);
+  // the opening map's own tokens (later maps add theirs to the same file): Eldrivar is the one token shown at the start. A
+  // token of a later chapter may wait on this map, hidden: a token starts hidden unless the file says "hidden": false.
+  const here = start.tokens.filter(t => t.map === MAP);
+  assert.deepEqual(here.filter(t => t.hidden === false).map(t => [t.name, t.map, square(t.x), square(t.y)]), [["Eldrivar", MAP, 14, 11]]);
+  assert.ok(here.filter(t => t.name !== "Eldrivar").every(t => t.hidden === true && !t.sheetId), "any other token on the opening map starts hidden and is nobody's sheet");
   for (const url of [...start.sheets.map(s => s.token), ...start.tokens.map(t => t.url)]) assert.ok(fs.existsSync(fileOf(url)), url);
 });
 
@@ -61,8 +66,11 @@ test("the pinned notes: the opening is shown, the five-relic mission waits for t
   for (const pair of [["Star of Hope", "Archives of Eternal Winter"], ["Bell of Joy", "Hall of Silent Bells"], ["Lantern of Warmth", "House of the Hearth"],
     ["Gift of Generosity", "Grand Workshop"], ["Heart of Love", "Starlit Reindeer Barn"]])
     assert.match(mission, new RegExp("^" + pair[0] + " \\([^)]*\\): " + pair[1] + "$", "m"));
-  const players = pins.map(p => p.title + "\n" + p.note).join("\n") + "\n" + readJson("content", "room-scenes.json").rooms[NAME].player;
+  // what the players are given in this room: the room's player line and the two opening notes (the mission once the DM shows
+  // it). The notes kept for the DM (the hub, the finale) are written plainly and are never a player's.
+  const players = pins.slice(0, 2).map(p => p.title + "\n" + p.note).join("\n") + "\n" + readJson("content", "room-scenes.json").rooms[NAME].player;
   assert.doesNotMatch(players, /Morvanna|Forsaken|Cursed|Despair|Sorrow|Wrath|Greed|Hatred|corrupt|Rite|Awakening|betray|ritual/i);
+  assert.ok(pins.slice(2).every(p => /^Kept for the DM\./.test(p.note)), "a note pinned here for later says in its first words that it is the DM's");
   // a note any map shows the players from the start names neither the witch nor the true final enemy
   assert.doesNotMatch(start.pins.filter(p => p.shown === true).map(p => p.title + "\n" + p.note).join("\n"), /Morvanna|Forsaken|Cursed Santa/i);
 });
