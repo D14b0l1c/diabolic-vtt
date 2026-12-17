@@ -2,19 +2,19 @@
 
 ![Winter Wonderland village](Artwork/Village%20overview%20alternate.png)
 
-**D&D 5e (2014) tabletop campaign · In development**
+**D&D 5e (2014) tabletop campaign · Playable preview**
 
 Santa is missing, and the village is losing its magic. Investigate what happened, learn how the realms are connected and recover the relics that can help save Christmas.
 
 | I'm a player | I'm a Dungeon Master |
 | --- | --- |
-| [Read the draft Player Guide](Player%20Guide/Player%20Guide.md) | [Run the campaign at the table (spoilers)](Storyline/Run%20Winter%20Wonderland%20at%20the%20Table.md) |
+| [Read the Player Guide](Player%20Guide/Player%20Guide.md) | [Run the campaign at the table (spoilers)](Storyline/Run%20Winter%20Wonderland%20at%20the%20Table.md) |
 
 ## Prepare the adventure
 
 Play in person with character sheets, dice and paper. Open the linked notes on GitHub or in Obsidian, or print the pages you need before the session. [Campaign Home](00%20Campaign%20Home.md) collects the DM references. Keep restricted manuscripts and DM notes for your own preparation. Follow the [development tracker](Planning/Development%20Tracker.md) for progress.
 
-[Winter Wonderland Room & Event Data (DM spoilers)](content/README.md) · VTT integration is optional for play and remains in development.
+[Winter Wonderland Room & Event Data (DM spoilers)](content/README.md) · The campaign also plays in Diabolic VTT as a preview, from a new game to its three endings; the tabletop is optional for play.
 
 ## Licenses
 
