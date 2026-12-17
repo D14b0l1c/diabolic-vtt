@@ -509,6 +509,9 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 .mh-title { margin: 0; color: var(--accent); }
 #playerCampaign h3 { margin: 4px 0; } .pc-line { font-size: 13px; } .pc-clues { margin: 2px 0 0; padding-left: 22px; font-size: 13px; }
 .pj h4 { margin: 6px 0 2px; } .pj-pin { margin: 2px 0 6px; font-size: 13px; } .pj-note { white-space: pre-wrap; color: var(--dim); } .pj-clues { margin: 2px 0 0; padding-left: 22px; font-size: 13px; }
+.pg-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .pg-list button { min-height: 44px; font-size: 14px; } .pg-list button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+aside .tab[data-tab="party"] { flex-shrink: 0; } /* a long fold (the Guide, Start here) pushes what is under the tab down instead of running over it */
+.pg-title { margin: 8px 0 4px; } .pg-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .pg-body { overflow-x: auto; } .pg-body .note-body { font-size: 13px; } .pg-body summary { cursor: pointer; padding: 6px 0; } .pg-reader > button { min-height: 44px; margin-top: 6px; }
 .mh-pick { display: flex; flex-direction: column; gap: 6px; }
 .mh-pick button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px; }
 .mh-pick span { display: flex; flex-direction: column; } .mh-pick small, .mh-card small { color: var(--dim); }
