@@ -4993,6 +4993,15 @@
             "$ref": "#/components/schemas/Action_showContent"
           },
           {
+            "$ref": "#/components/schemas/Action_areaEvent"
+          },
+          {
+            "$ref": "#/components/schemas/Action_areaEventReadAloud"
+          },
+          {
+            "$ref": "#/components/schemas/Action_areaEventCheck"
+          },
+          {
             "$ref": "#/components/schemas/Action_essenceAdd"
           },
           {
@@ -5117,6 +5126,9 @@
             "concentrationShow": "#/components/schemas/Action_concentrationShow",
             "libraryBook": "#/components/schemas/Action_libraryBook",
             "showContent": "#/components/schemas/Action_showContent",
+            "areaEvent": "#/components/schemas/Action_areaEvent",
+            "areaEventReadAloud": "#/components/schemas/Action_areaEventReadAloud",
+            "areaEventCheck": "#/components/schemas/Action_areaEventCheck",
             "essenceAdd": "#/components/schemas/Action_essenceAdd",
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "candy": "#/components/schemas/Action_candy",
@@ -7693,6 +7705,110 @@
         "required": [
           "type",
           "url"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_areaEvent": {
+        "title": "areaEvent",
+        "description": "Area events (`content/area-events.json`): marks an event available, resolved or deferred. The DM's state has `areaEvents.status` (event id to `resolved` or `deferred`; an event without an entry is available). Saved with the game; a campaign reset clears it. Never sent to players.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when nothing changed (the same status, an event the campaign does not have, an unknown status); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "areaEvent"
+          },
+          "event": {
+            "type": "string",
+            "description": "An event's id from catalog.areaEvents."
+          },
+          "status": {
+            "enum": [
+              "available",
+              "resolved",
+              "deferred"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "event",
+          "status"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_areaEventReadAloud": {
+        "title": "areaEventReadAloud",
+        "description": "Area events (`content/area-events.json`): sends the event's read-aloud text to everybody as a chat line. Nothing of an event reaches the players before this.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when nothing was sent (an event the campaign does not have, or one with no read-aloud text of its own); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "areaEventReadAloud"
+          },
+          "event": {
+            "type": "string",
+            "description": "An event's id from catalog.areaEvents."
+          }
+        },
+        "required": [
+          "type",
+          "event"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_areaEventCheck": {
+        "title": "areaEventCheck",
+        "description": "Area events (`content/area-events.json`): asks a hero's player for one of the event's checks, in the hero's own room, through the same roll request as `encounterRequest`. The server works out the ability, the DC and the hero's modifier from the check row and the sheet, and names the request by the event's title only: the row's label, trigger and outcomes are never sent to a player.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when nothing was asked (no such event, check or hero, or a skill the check does not allow); non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "areaEventCheck"
+          },
+          "event": {
+            "type": "string",
+            "description": "An event's id from catalog.areaEvents."
+          },
+          "check": {
+            "type": "integer",
+            "description": "The number of the check in the event's checks list, from 0."
+          },
+          "sheetId": {
+            "type": "string",
+            "description": "The hero's sheet id."
+          },
+          "skill": {
+            "type": "string",
+            "description": "One of the check's skills; its first when left out."
+          },
+          "adv": {
+            "enum": [
+              "",
+              "adv",
+              "dis"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "event",
+          "check",
+          "sheetId"
         ],
         "x-who": "DM",
         "x-dm-only": true

@@ -259,7 +259,7 @@ Keep the setup simple. Do not draw every decorative detail as a wall.
 
 ## Switch vision on or off
 
-Vision starts off unless the DM has saved an enabled preference for that room. Saving an alignment or a vision setup does not switch vision on.
+Vision starts off unless the DM has saved an enabled preference for that room, or the campaign asks for it: with `"visionAtStart": true` in its `campaign.json`, a new game starts with vision on for every map that ships with a vision setup (see [campaign authoring](campaign-authoring.md#vision-at-start)), and the checkbox below still switches each map. Saving an alignment or a vision setup does not switch vision on.
 
 Select the room in the **Map** tab. If a vision setup exists, the vision checkbox becomes available. Check it to switch vision on for that room. Uncheck it to switch vision off.
 

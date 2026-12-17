@@ -123,6 +123,13 @@ function library(v, warn) {
   });
   return Object.freeze({ title, rules: Object.freeze(libraryRules(v.rules, "the library's", warn)), books: Object.freeze(books) });
 }
+// campaign.json "visionAtStart": true starts a new game with vision switched on for every map whose shipped room setup has a
+// vision setup (server.js visionAtStart). Absent or false: every map starts with vision off, as before. Anything else is said
+// and taken as false.
+function visionAtStart(v, warn) {
+  if (v === undefined || typeof v === "boolean") return v === true;
+  warn("visionAtStart is neither true nor false; vision starts switched off."); return false;
+}
 // warn(message): told of each extra note, navigation map or library entry left out (the rest of the manifest is all or nothing).
 function normalizeManifest(v, warn = () => {}) {
   if (!record(v) || v.version !== 1 || v.ruleset !== "5e-2014") throw new TypeError("Unsupported campaign manifest");
@@ -132,7 +139,8 @@ function normalizeManifest(v, warn = () => {}) {
   for (const [k,x] of Object.entries(v.features)) if (!FEATURES.includes(k) || typeof x !== "boolean") throw new TypeError("Invalid campaign feature: " + k);
   return {version:1, ruleset:v.ruleset, id:v.id, title:v.title.trim(), features:Object.fromEntries(FEATURES.map(k=>[k,v.features[k]===true])),
     extraNotes:extraNotes(v.extraNotes, warn), navigationMaps:navigationMaps(v.navigationMaps, warn), library:library(v.library, warn),
-    creatureForms:require("./creature-forms.js").normalize(v.creatureForms, warn)}; // creatures with forms (engine/creature-forms.js)
+    creatureForms:require("./creature-forms.js").normalize(v.creatureForms, warn), // creatures with forms (engine/creature-forms.js)
+    visionAtStart:visionAtStart(v.visionAtStart, warn)};
 }
 function loadManifest(root, warn) {
   const filename = path.join(root,"campaign.json");
