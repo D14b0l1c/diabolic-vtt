@@ -7305,7 +7305,8 @@
               "dc": 12,
               "trigger": "A 30-minute research block on the palace's inscriptions, architecture or diagrams",
               "success": "The palace's first sanctuary and research roles",
-              "failure": "The basics stay free; nothing essential depends on it"
+              "failure": "The basics stay free; nothing essential depends on it",
+              "fixedAbility": true
             },
             {
               "label": "Architecture: the throne-chamber ward links",
@@ -7329,7 +7330,8 @@
               "dc": 12,
               "trigger": "A 30-minute research block on the palace's diagrams",
               "success": "That release controls exist",
-              "failure": "The basics stay free; nothing essential depends on it"
+              "failure": "The basics stay free; nothing essential depends on it",
+              "fixedAbility": true
             },
             {
               "label": "Architecture: the full ward layout",
@@ -7341,7 +7343,8 @@
               "dc": 15,
               "trigger": "A 30-minute research block on the palace's diagrams",
               "success": "The full ward layout",
-              "failure": "The basics stay free; nothing essential depends on it"
+              "failure": "The basics stay free; nothing essential depends on it",
+              "fixedAbility": true
             },
             {
               "label": "Architecture: the deeper convergence",
@@ -7353,7 +7356,8 @@
               "dc": 18,
               "trigger": "A 30-minute research block on the palace's inscriptions",
               "success": "The deeper elemental convergence (not a sixth leystone)",
-              "failure": "The basics stay free; nothing essential depends on it"
+              "failure": "The basics stay free; nothing essential depends on it",
+              "fixedAbility": true
             }
           ],
           "record": "The Crown's architecture is discovered and findings.",
@@ -8016,7 +8020,8 @@
               "dc": 12,
               "trigger": "In the fight: an action within 5 feet of the ward's control",
               "success": "The ward is disabled. Her psychic resistance is removed; Rune of Silence ends and is disabled; Rune Mantle and its unused benefit are disabled. She loses one tenth of her starting maximum hit points (rounded up)",
-              "failure": "The ward is Prepared: the next action there disables it; the failure costs nothing"
+              "failure": "The ward is Prepared: the next action there disables it; the failure costs nothing",
+              "fixedAbility": true
             },
             {
               "label": "Break the Throne Seal",
