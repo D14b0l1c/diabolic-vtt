@@ -206,6 +206,15 @@
       </details>
       <div id="libraryBook"><div id="libraryBookHead"></div><div id="libraryBookBody"></div></div>
     </section>
+    <!-- the campaign's events by area (content/area-events.json, area-events-panel.js): shown only when the campaign has them -->
+    <section id="areaEventsBox" class="dm-only" hidden>
+      <h3>Events</h3>
+      <label>Area <select id="areaEventsArea"></select></label>
+      <label><input id="areaEventsOpenOnly" type="checkbox"> Only events not yet resolved</label>
+      <details id="areaEventsAbout"><summary>About this area</summary><p id="areaEventsSummary" class="hint"></p></details>
+      <p class="hint">Choose an event to open it. Nothing here reaches the players until you show a read-aloud or ask for a check.</p>
+      <div id="areaEventsList" class="ev-list" role="group" aria-label="Events of this area"></div>
+    </section>
   </aside>
   <button id="sceneShow" class="dm-only" type="button" hidden title="Show the scene panel" aria-controls="scene" aria-expanded="false">Scene ▶</button>
   <button id="menuShow" type="button" hidden title="Show the menu" aria-controls="sidePanel" aria-expanded="false">◀ Menu</button>
@@ -741,6 +750,7 @@
 <script src="session-status.js"></script>
 <script src="player-journal.js"></script>
 <script src="library-panel.js"></script>
+<script src="area-events-panel.js"></script>
 <script src="handouts.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>
