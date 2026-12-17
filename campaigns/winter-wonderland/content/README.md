@@ -22,20 +22,20 @@ Let the heroes choose where to go. Open the location and use its events when the
 
 ## First data file
 
-[Area event data](area-events.json) indexes 28 events across Winter Wonderland Village and the Archives of Eternal Winter. Each area points to its source note. The event entries include the data file's own event id, title, event context, DM trigger, and authored read-aloud where available.
+[Area event data](area-events.json) holds all 128 authored events in nine areas, in the order of the register: Sanctum of the First Star 14, Winter Wonderland Village 12, Archives of Eternal Winter 16, Hall of Silent Bells 16, House of the Hearth 16, Grand Workshop 16, Starlit Reindeer Barn 16, Crown of Eternal Frost 12, Final Encounter and Recovery 10. Each area points to its source note and repeats its summary, its table of places and its reference tables. Each event has a key (its name in lower case with hyphens), its name, context, type, place, chapters, frequency and whether it is required; the DM's trigger; the read-aloud where the note has one (`readAloudFrom` where the words are in another note); the DM's play text with its tables and further paragraphs; its checks in the shape of `room-checks.json` (label, ability, skills, DC, trigger, success, failure, and the room whose check list also offers the check); its encounters by party size and its creatures by their [[Monster index]] names; reward, what to record, limits, what the DM runs by hand, and its linked notes and pictures.
 
-This is campaign data for the DM. The trigger and context describe when an event applies. The source note gives the full checks, timing, effects, and persistence rules. Show read-aloud to players only when the DM reveals the event. The VTT has yet to load this file.
+This is campaign data for the DM: the tabletop serves the file to the DM, refuses it to players, and has no event list of its own yet. Show read-aloud to players only when the DM reveals the event. The source notes stay authoritative; [[Runtime Events Accounting]] lists every event and what is run by hand.
 
 ## Planned VTT data
 
 | Data | What it will describe |
 | --- | --- |
 | Room scenes and map setups | Player descriptions, DM notes, entrances, routes, doors, lights, and what each hero can see |
-| Events and checks | Remaining areas, plus runtime controls for event availability, rolls, reveals, and outcomes |
+| Events and checks | Runtime controls for event availability, rolls, reveals, and outcomes (the event data itself is complete) |
 | Encounters and roll tables | Creature profiles, placements, and the campaign's existing local dice procedures |
 | Campaign progress | Resolved events, guardian outcomes, relic recovery, manuscript discoveries, and leystone restoration |
 
-Keep the existing event ids in the data file so a saved game can recognize completed events. Show room and event names at the table. The linked campaign notes define the rules.
+An event's key in the data file is its name in lower case with hyphens; keep the keys as they are once saved games record completed events. Show room and event names at the table. The linked campaign notes define the rules.
 
 ## Structured campaign data
 

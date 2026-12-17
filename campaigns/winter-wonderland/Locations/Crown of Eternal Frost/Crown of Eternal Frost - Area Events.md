@@ -57,6 +57,8 @@ Each elemental chamber may be one room or several; information-only events need 
 ### The five elemental chambers
 These are the five approach chambers, the party's last chance to use the relics before the transformation sequence. **Shared trigger for the five approach chambers:** the heroes reach the respective chamber and choose to investigate its unresolved approach ward. Each holds one persistent ward or obstacle: 5 minutes and a DC 12 check; a failure makes it Prepared and 5 more minutes resolves it with no check; or 10 minutes check-free. No resources, no damage or lockout for mistakes, completed obstacles stay done. Matching manuscript advantages and class abilities may help checks; a relic helps only where its existing power applies, with no new mode or free charge. Any order the layout allows; the throne route opens when all five are resolved. These are not Morvanna's encounter objectives, and none needs a particular class, prepared manuscript, relic mastery or a successful first check. Optional fights are one creature for 3–4 heroes, two for 5.
 
+### The Chamber of Ancient Spirit
+
 *Approach ward · Spirit chamber · Once · Required*
 **Read-aloud:** Silent spectral figures surround an ancient celestial inscription. Silver light runs through the carved names of forgotten scholars, then gathers around a sealed archway.
 **Play:** reconnect the identity inscriptions to their celestial pattern with Intelligence (Arcana, Religion or History). Context from [[The Codex of the Five Realms]], [[The Chronicles of the First Winter]] and [[Spirits Beyond the Veil]]; the Star of Hope's light and protection work as usual. Optional fight: spectral ward keepers (Fallen Star Sentinel).
