@@ -67,6 +67,9 @@ test("the page: the DM's button opens the dashboard, a ?join=dm link goes straig
   assert.match(app, /querySelectorAll\("#join \.row button\[data-role\]"\)/, "only the two join buttons, not the dashboard's");
   assert.match(app, /if \(role !== "dm" \|\| direct \|\| typeof Dashboard === "undefined"\) return joinAs\(name, role, guest\);[\s\S]{0,200}return Dashboard\.open\(enter\)/);
   assert.deepEqual(app.match(/document\.title = [^;]+/g), ["document.title = catalog.title"], "the browser tab has the campaign's name in its game only, not on the start page");
+  const css = fs.readFileSync(path.join(__dirname, "..", "client", "style.css"), "utf8");
+  assert.match(css, /#join \{[^}]*place-items: start;[^}]*overflow-y: auto;/, "a dashboard taller than the screen can be scrolled to its top");
+  assert.match(css, /#join > \.card \{ margin: auto; \}/);
   assert.match(app, /joinButton\(j, true\)/);
   assert.match(app, /await runningKnown;[^\n]*joinButton\(j, true\)/, "the link waits until the page knows the running game: its DM key and whether it needs a join code");
   assert.match(app, /&gamekey=\$\{encodeURIComponent\(gameKey\)\}/);

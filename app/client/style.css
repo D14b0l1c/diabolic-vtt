@@ -36,7 +36,13 @@ button { cursor: pointer; } button:hover { border-color: var(--accent); }
 /* The join screen: one framed panel in the middle of the screen, like the cover of a game box. On top, the banner whole
    and sharp, never drawn larger than its own 2172 x 724 pixels; under it, joined to it, the name box and two big buttons.
    The game's title is in the page for screen readers only. */
-#join { position: fixed; inset: 0; display: grid; place-items: center; padding: 2vh 2vw; overflow-y: auto; }
+#join { position: fixed; inset: 0; display: grid; place-items: start; padding: 2vh 2vw; overflow-y: auto; }
+#join > .card { margin: auto; } /* in the middle, but a card taller than the screen starts at its top: centred, its top could not be scrolled to */
+/* with the dashboard open the banner is smaller, so that the dashboard is on the screen (a phone's banner is small already) */
+@media (min-width: 641px) {
+  #join > .card:has(> #dashboard:not([hidden])) { width: min(92vw, 960px); }
+  #join > .card:has(> #dashboard:not([hidden])) .join-banner { height: clamp(90px, 22vh, 220px); object-fit: cover; object-position: center 40%; }
+}
 #join .card { width: min(92vw, 2172px, calc((100vh - 4vh - 110px) * 3)); padding: 0; overflow: hidden; text-align: center;
   background: #120d0ef2; border: 2px solid var(--gold); border-radius: 14px; box-shadow: 0 0 0 1px #000, 0 20px 60px #000c, 0 0 90px #b3122e40; }
 .join-banner { display: block; width: 100%; height: auto; border-bottom: 1px solid #d4a24c99; }

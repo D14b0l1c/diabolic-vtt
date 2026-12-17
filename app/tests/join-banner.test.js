@@ -39,7 +39,7 @@ test("the join screen is a framed panel: the whole banner, never enlarged, with 
   // never wider than the picture's own 2172 pixels, and narrow enough on a short screen for the whole panel to fit
   assert.match(css, /^#join \.card \{ width: min\(92vw, 2172px, calc\(\(100vh - 4vh - 110px\) \* 3\)\);[^}]*border: 2px solid var\(--gold\);/m);
   assert.match(css, /^\.join-banner \{ display: block; width: 100%; height: auto;/m);
-  assert.match(css, /^#join \{[^}]*place-items: center;/m, "the panel is in the middle of every screen");
+  assert.match(css, /^#join \{[^}]*place-items: start;/m, "the panel is in the middle of every screen");
   // the backdrop: the banner's colours, drawn in CSS, and embers that stay still for reduced motion
   const rule = css.match(/^\.banner-bg \{[^}]*\}/m);
   assert.ok(rule, "a .banner-bg rule, so other start screens can use the same backdrop");

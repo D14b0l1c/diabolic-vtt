@@ -25,6 +25,7 @@ The next release.
 ### Fixed
 
 - **The browser tab's name.** The start page is called Diabolic VTT. The tab has the campaign's name only once you are in its game.
+- **The top of the dashboard can always be reached.** When Join or Create was taller than the screen, its top was cut off and could not be scrolled to. The banner is also smaller while the dashboard is open.
 - **A page that is left disconnects at once.** A browser could keep it, and its place in the game, for minutes.
 - **The open game can be deleted.** Join, More had no Delete for the game that is open, so a server with a single saved game had no way to remove it. Delete is there now: it says the game is open, closes it and deletes it. It is refused while a player is still connected.
 
