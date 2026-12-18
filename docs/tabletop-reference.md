@@ -131,7 +131,7 @@ The server also offers the SRD equipment, spells and feats as option lists, toge
 
 **Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
 
-- **Dice (everyone).** The **Dice** button beside **Measure** above the map opens Chat at the dice row. Rolls, Qty, Mod and the DM's **Secret** box work as before.
+- **Dice (everyone).** The **Dice** button beside **Measure** above the map opens Chat at the dice row. Rolls, **How many** (dice), **Plus** (a number added to the roll) and the DM's **Secret** box work as before.
 
 ## Local AI (optional)
 
