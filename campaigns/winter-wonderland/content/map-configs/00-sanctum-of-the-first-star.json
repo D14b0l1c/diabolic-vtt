@@ -741,5 +741,151 @@
     "lantern-west",
     "alcove-candles-west",
     "alcove-candles-east"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.392857,
+          "y": 0.035714
+        },
+        {
+          "x": 0.607143,
+          "y": 0.035714
+        },
+        {
+          "x": 0.607143,
+          "y": 0.071429
+        },
+        {
+          "x": 0.642857,
+          "y": 0.071429
+        },
+        {
+          "x": 0.642857,
+          "y": 0.107143
+        },
+        {
+          "x": 0.607143,
+          "y": 0.107143
+        },
+        {
+          "x": 0.607143,
+          "y": 0.142857
+        },
+        {
+          "x": 0.392857,
+          "y": 0.142857
+        },
+        {
+          "x": 0.392857,
+          "y": 0.107143
+        },
+        {
+          "x": 0.357143,
+          "y": 0.107143
+        },
+        {
+          "x": 0.357143,
+          "y": 0.071429
+        },
+        {
+          "x": 0.392857,
+          "y": 0.071429
+        }
+      ],
+      "label": "Observation balcony",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 10
+    },
+    {
+      "points": [
+        {
+          "x": 0.357143,
+          "y": 0.107143
+        },
+        {
+          "x": 0.392857,
+          "y": 0.107143
+        },
+        {
+          "x": 0.392857,
+          "y": 0.142857
+        },
+        {
+          "x": 0.357143,
+          "y": 0.142857
+        }
+      ],
+      "label": "West balcony stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 10
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.607143,
+          "y": 0.107143
+        },
+        {
+          "x": 0.642857,
+          "y": 0.107143
+        },
+        {
+          "x": 0.642857,
+          "y": 0.142857
+        },
+        {
+          "x": 0.607143,
+          "y": 0.142857
+        }
+      ],
+      "label": "East balcony stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 10
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.428571,
+          "y": 0.892857
+        },
+        {
+          "x": 0.571429,
+          "y": 0.892857
+        },
+        {
+          "x": 0.571429,
+          "y": 1
+        },
+        {
+          "x": 0.428571,
+          "y": 1
+        }
+      ],
+      "label": "Village stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": -10,
+        "toFt": 0
+      }
+    }
   ]
 }

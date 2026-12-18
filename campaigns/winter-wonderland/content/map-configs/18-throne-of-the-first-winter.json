@@ -464,5 +464,119 @@
     "lights": []
   },
   "doorIds": [],
-  "lightIds": []
+  "lightIds": [],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.365385,
+          "y": 0.009615
+        },
+        {
+          "x": 0.634615,
+          "y": 0.009615
+        },
+        {
+          "x": 0.634615,
+          "y": 0.153846
+        },
+        {
+          "x": 0.365385,
+          "y": 0.153846
+        }
+      ],
+      "label": "Dais",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 2
+    },
+    {
+      "points": [
+        {
+          "x": 0.346154,
+          "y": 0.009615
+        },
+        {
+          "x": 0.365385,
+          "y": 0.009615
+        },
+        {
+          "x": 0.365385,
+          "y": 0.153846
+        },
+        {
+          "x": 0.346154,
+          "y": 0.192308
+        }
+      ],
+      "label": "Dais edge",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": 2
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.634615,
+          "y": 0.009615
+        },
+        {
+          "x": 0.653846,
+          "y": 0.009615
+        },
+        {
+          "x": 0.653846,
+          "y": 0.192308
+        },
+        {
+          "x": 0.634615,
+          "y": 0.153846
+        }
+      ],
+      "label": "Dais edge",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 2
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.365385,
+          "y": 0.153846
+        },
+        {
+          "x": 0.634615,
+          "y": 0.153846
+        },
+        {
+          "x": 0.653846,
+          "y": 0.192308
+        },
+        {
+          "x": 0.346154,
+          "y": 0.192308
+        }
+      ],
+      "label": "Dais step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 2
+      }
+    }
+  ]
 }
