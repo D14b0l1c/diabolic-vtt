@@ -75,7 +75,7 @@
     for (const b of buttons()) {
       const name = b.dataset.tab, panel = document.querySelector && document.querySelector(`aside .tab[data-tab="${name}"]`);
       b.id = "tab-" + name; b.setAttribute("role", "tab"); b.setAttribute("type", "button");
-      if (TAB_TIPS[name] && b.getAttribute && !b.getAttribute("title")) b.setAttribute("title", TAB_TIPS[name]);
+      if (TAB_TIPS[name] && b.getAttribute && !b.getAttribute("title")) { b.setAttribute("title", TAB_TIPS[name]); if (b.dataset) b.dataset.tip = TAB_TIPS[name]; } // combat-tab.js puts it back after a fight
       if (panel) { panel.id = "panel-" + name; panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", b.id); b.setAttribute("aria-controls", panel.id); }
     }
   })();

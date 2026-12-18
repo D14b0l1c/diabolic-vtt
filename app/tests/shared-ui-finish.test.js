@@ -138,6 +138,10 @@ test("controls explain themselves: the tabs, the dice and the roll fields have t
   assert.match(html, /<label>Quantity <input type="number" id="qty"[^>]* title="How many dice to roll at once">/);
   assert.match(html, /<label>Modifier <input type="number" id="dmod"[^>]* title="A number added to the roll[^"]*">/);
   assert.doesNotMatch(html, />Qty <|>Mod </, "no short forms a beginner has to guess");
+  // the Combat tab gets its own tooltip back when a fight ends; dice buttons drawn by scripts say what they roll
+  assert.match(read("combat-tab.js"), /button\.title = isDM\(\) && on \? "A fight is on in this room" : \(button\.dataset && button\.dataset\.tip\) \|\| "";/);
+  assert.match(read("monsters.js"), /<button class="r" data-expr="\$\{expr\}" [^`]* title="\$\{esc\("Roll " \+ label/);
+  assert.match(read("encounter-controls.js"), /<button class="r" data-expr="'\+t\.dmg\+'" [^>]* title="Roll the /);
 });
 
 test("a button whose words are not plain (a symbol or a short code) also has a tooltip or a name", () => {
