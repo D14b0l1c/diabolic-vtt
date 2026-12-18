@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Browser smoke check (Phase 12, browser and mobile compatibility). Starts a throwaway server with the shipped Halloween
-// campaign on a test port and a temporary data folder, then opens it in each installed Chromium-family browser it finds
-// (or the ones named with --browser), headless, with a fresh profile, at three screen sizes: desktop 1366 x 768, tablet
+// campaign on a test port and a temporary data folder, then opens it in each browser named, headless, with a fresh profile,
+// at three screen sizes: desktop 1366 x 768, tablet
 // 820 x 1180 (touch) and phone 390 x 844 (touch). At each size the DM joins (/?join=dm&name=...) and a player joins and plays
 // a hero the DM made. Recorded for each: joined, the room picture drawn, the hero drawn (player), page errors and console
 // errors, sideways scrolling, and the time until the picture was drawn. Exits 1 if any check fails.
 //
-//   node tools/ci/browser-smoke.js [--browser <path>]... [--port 30681] [--json <file>]
+//   node tools/ci/browser-smoke.js --browser <path> [--browser <path>]... [--port 30681] [--json <file>]
 //
-// It speaks the browser's own debugging protocol over a WebSocket (Node 22 or later), so it needs no package. Browsers of other
-// engines (Firefox, Safari) are not driven by it; see docs/phase-12-test-results.md for the hand matrix.
+// It speaks the browser debugging protocol over a WebSocket (Node 22 or later), so it needs no package. A browser that does not
+// speak that protocol is checked by hand; see docs/phase-12-test-results.md for the matrix.
 "use strict";
 const fs = require("node:fs");
 const os = require("node:os");
@@ -25,12 +25,10 @@ const SIZES = [
   { name: "tablet", width: 820, height: 1180, mobile: true },
   { name: "phone", width: 390, height: 844, mobile: true },
 ];
-const KNOWN = process.platform === "win32"
-  ? ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"]
-  : process.platform === "darwin" ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "/Applications/Chromium.app/Contents/MacOS/Chromium"]
-  : ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/microsoft-edge"];
+// The browsers: each --browser <path>, or the paths in VTT_SMOKE_BROWSERS (separated as PATH is). Any browser that speaks the
+// browser debugging protocol (started with --remote-debugging-port) and runs headless can be named.
 const browsers = args.reduce((list, a, i) => (a === "--browser" ? [...list, args[i + 1]] : list), []);
-if (!browsers.length) browsers.push(...KNOWN.filter(p => fs.existsSync(p)));
+if (!browsers.length && process.env.VTT_SMOKE_BROWSERS) browsers.push(...process.env.VTT_SMOKE_BROWSERS.split(path.delimiter).filter(Boolean));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function get(url) {
@@ -126,7 +124,7 @@ async function screen(cdp, base, size, role, name) {
 
 (async () => {
   if (typeof WebSocket !== "function") { console.error("Node 22 or later is needed (a built-in WebSocket)."); process.exit(2); }
-  if (!browsers.length) { console.error("No Chromium-family browser found; name one with --browser <path>."); process.exit(2); }
+  if (!browsers.length) { console.error("Name a browser with --browser <path> (or VTT_SMOKE_BROWSERS)."); process.exit(2); }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-browser-smoke-")), base = "http://127.0.0.1:" + PORT;
   const children = [];
   let failed = false;
