@@ -5,7 +5,7 @@
 // token's own player only).
 const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {DM,HALL,envelope,fixture,until}=require("./darkness-kit");
+const {DM,HALL,envelope,fixture,until,sheet}=require("./darkness-kit");
 const {fetchTimed:fetch}=require("./server-test-kit");
 const p=(x,y)=>({x,y}),box=(x,y,w,h)=>[p(x,y),p(x+w,y),p(x+w,y+h),p(x,y+h)];
 const flat={difficultTerrain:false,obscured:false,hazard:false};
@@ -132,6 +132,10 @@ test("flying height: the DM for any token, a player for their own only; a flyer 
  const f=await fixture(t,{configuration:setup(),enabled:false});
  const {one,two}=await f.players();
  const a=f.token("Hero A").id,b=f.token("Hero B").id;
+ // Phase 16E: a player lifts only a hero with a flying speed; Hero A is given one (winged boots in its build)
+ await f.dm({type:"sheet",owner:"Player One",sheet:sheet("hero-00a","Hero A",{build:{version:1,ruleset:"5e-2014",race:{id:"human",choices:{language:["Elvish"]}},backgroundId:"acolyte",
+  background:{languages:["Dwarvish","Giant"]},baseAbilities:{str:15,dex:13,con:14,int:10,wis:12,cha:8},advancement:[{classId:"fighter"}],
+  choices:{skills:{fighter:["Athletics","Perception"]},options:{fighter:{"fighting-style":["defense"]}}},equipment:["chain-mail","shield","longsword",{name:"Winged Boots",speeds:{fly:30}}]}})});
  const fly=(id,feet,who,role="player")=>f.action({type:"tokenFly",id,feet},who,role);
  assert.equal((await fly(a,40,"Player Two"))[0],403);            // another player is refused
  assert.match((await fly(a,40,"Player Two"))[1],/NOT_YOUR_TOKEN/);
