@@ -1,6 +1,6 @@
 # Rules engine modules
 
-Modules in `app/engine/`. The server loads `rules-catalog.js` and `build-sheet.js` (and through it the derived-sheet engine), and serves them all to the browser as `/engine/bundle.js`; the Docker image copies the folder. All data in them is System Reference Document 5.1 material (CC BY 4.0, see `LICENSE-SRD.md`) or original structure; options from the printed books belong in private local content.
+The rules modules in `app/engine/`; the map, height and campaign modules the server plays with are listed under [Play and map modules](#play-and-map-modules), and the [architecture guide](architecture.md#engine-modules) groups every module. The server loads `rules-catalog.js` and `build-sheet.js` (and through it the derived-sheet engine), and serves them all to the browser as `/engine/bundle.js`; the Docker image copies the folder. All data in them is System Reference Document 5.1 material (CC BY 4.0, see `LICENSE-SRD.md`) or original structure; options from the printed books belong in private local content.
 
 | Module | Guide | What it does |
 |---|---|---|
@@ -28,6 +28,28 @@ Modules in `app/engine/`. The server loads `rules-catalog.js` and `build-sheet.j
 - `node --test app/tests/*.test.js` runs every module test, the monster profile tests and `client-kits.test.js`. All pass.
 - `client-kits.test.js` checks the new-hero kits in `app/client/player.js` against `classes-2014.js`, and the tabletop's trap difficulty table against the Halloween campaign's Lair Scaling rule.
 
+## Play and map modules
+
+Modules in `app/engine/` that run the board rather than the character rules. Each is pure: the server holds the game and
+calls them. A few are also served to the pages under `/engine/` (`vision.js`, `vision-check.js`, `exploration.js`,
+`map-grid.js`, `map-drawings.js`, `creature-profiles.js`, `party-ledger.js`), so a page checks with the server's own code.
+
+| Module | What it does | Guide |
+|---|---|---|
+| `terrain.js` | Terrain areas of a room setup: their points, flags (difficult ground, obscured, hazard), label, and height: a flat `elevation` or a `slope` (`toward`, `fromFt`, `toFt`) in whole feet from -500 to 500; `underFt` and `levelId` for a level surface (a bridge or a balcony) | [Map configuration](map-configuration.md), [Map Builder: terrain areas](map-builder-guide.md#terrain-areas) |
+| `elevation.js` | The ground under a point (`groundAt`), the stack of surfaces where levels overlap (`stackAt`), what a straight walk does in height (walked, climbed or dropped, `walk`), the highest point on a path (`highest`) and the falling damage for a drop (`fallDice`, 1d6 per full 10 feet, at most 20d6) | [Map Builder: elevation](map-builder-guide.md#elevation-ledges-pits-stairs-and-ramps) |
+| `flight.js` | Flying, hovering and climbing under the 2014 rules: speeds read from a stat block or a sheet, when a flyer loses its flight, whether it stays up, the movement a change of height costs | [Map Builder: flying](map-builder-guide.md#flying-climbing-falling-and-areas-of-effect-phase-16e) |
+| `area-3d.js` | Areas of effect as true 3D shapes (sphere, cylinder, cone, line) and whether a creature's box is inside one | as above |
+| `vision-elevation.js` | Sight, light and cover with height: walls with a `height` and walls `onLevel`, lights with `heightFt`, ledge edges and level floors that hide what is below, a token's eye height, cover between two creatures | [Map Builder: sight, light and cover](map-builder-guide.md#sight-light-and-cover-with-height) |
+| `vision.js`, `vision-runtime.js`, `vision-check.js`, `sight-shape.js`, `one-way.js` | What each hero sees in a room, the room check of the Map Builder, the compact sight shape sent to a page, one-way walls | [Vision engine](vision-engine.md) |
+| `movement.js`, `terrain-cost.js`, `combat-movement.js` | Walls and doors that stop a move, the cost of difficult ground, the movement used in a fight's turn | [Map Builder: movement during combat](map-builder-guide.md#movement-during-combat) |
+| `map-regions.js`, `creature-forms.js` | Named regions of a map, and creatures with forms (`campaign.json` `creatureForms`): a token is a form's creature by its picture or by its identity, its name, so a neutral token of the creature can be placed and takes a form on entering a region | [Campaign authoring: creatures with forms](campaign-authoring.md#creatures-with-forms) |
+| `area-events.js`, `goal-rules.js` | A campaign's area events, and goals that open (`opensWhen`) or resolve (`doneWhen`) by themselves when their conditions hold | [Campaign authoring: area events](campaign-authoring.md#area-events), [Campaign Creator: goals](campaign-creator.md#goals) |
+| `creature-profiles.js` | A pack's own creature statistics by level and party size | [Campaign authoring: creature profiles](campaign-authoring.md#creature-profiles) |
+
+Old maps, saves and packs need no change: an area without a height is 0 ft, a wall without a height is full height, and a
+room without a level surface is worked out exactly as before.
+
 ## Checked against the official document
 
 Every class table (hit dice, proficiencies, saving throws, skill lists, features by level, subclass and ability score improvement levels), every race and subrace, the twelve subclasses, the multiclass prerequisites and proficiencies and the Acolyte background were compared with the official SRD 5.1 PDF. No differences were found. Ability score generation methods are not in the SRD (see `LICENSE-SRD.md`).
@@ -40,6 +62,6 @@ Every class table (hit dice, proficiencies, saving throws, skill lists, features
 
 The SRD catalogs are reference material only. A campaign's own monsters, scaling, encounter rules and special mechanics stay in the campaign pack and its profiles, and the tabletop's monster panel, encounter builder and expedition use only those. When the DM looks up an SRD monster that shares a name with a campaign monster, the lookup says so and points to the campaign version.
 
-## How the campaign uses them today
+## How the campaigns use them
 
-The Halloween Haunted Mansion campaign starts heroes at levels 1 to 4 under the 2014 rules. The tabletop's new-hero steps build a level 1 hero from the class catalog facts. Candy modifiers, Essence powers and the companion are still tracked by the DM; they are the intended first users of `effects.js` and `content-catalog.js`, as campaign content packs. The server now runs active effects in play (`effectApply`), but no campaign definitions exist yet.
+Both shipped campaigns play under the 2014 rules. The three quick questions and the guided builder make heroes from these modules, and the sheets, attacks, spells and checks of play are worked out by them on the server. The DM puts active effects on tokens in play (`effectApply`, [active effects in play](effects-engine.md#active-effects-in-play)); a campaign's own powers, such as Halloween's candy and Essences, are run by the campaign's mechanics and the DM, not written as effect definitions in the packs.

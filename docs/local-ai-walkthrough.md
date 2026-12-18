@@ -46,7 +46,7 @@ Without the `.env` line the tabletop starts with the feature off, even if the `o
 
 ### 2. Check the connection
 
-Join as DM, open **Party > Local AI (optional)** and press **Check connection** (it also runs when you open the block). A tick and "Connected to Ollama *version*" mean the tabletop can reach the service. Steps 1 and 2 tick together, because a running service is only visible once the tabletop can reach it.
+Join as DM, open **Local AI (optional)** in the Characters tab and press **Check connection** (it also runs when you open the block). A tick and "Connected to Ollama *version*" mean the tabletop can reach the service. Steps 1 and 2 tick together, because a running service is only visible once the tabletop can reach it.
 
 ### 3. Download a model
 

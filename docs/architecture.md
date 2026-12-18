@@ -1,51 +1,149 @@
-# Architecture and development boundaries
+# Architecture and developer guide
 
-Diabolic VTT is a self-hosted tabletop preview with a working Halloween Haunted Mansion campaign. The development direction is a reusable engine with independently maintained campaign packs. This document distinguishes the existing implementation from the target architecture; it is not a claim that a generic campaign interface already exists.
+Diabolic VTT is a self-hosted virtual tabletop for D&D 5E (2014) with independent campaign packs. One Node.js server, with
+no third-party packages, serves the browser pages, keeps the game, and decides every rule that matters on the server; the
+pages draw what they are sent. This page describes the program as it is on `main`: where things live, how a request flows,
+the engine modules, the API, the Campaign Creator's round trip, and how it is tested.
 
-## Current repository
+## Repository
 
-| Path | Responsibility |
+| Path | What it holds |
 |---|---|
-| app/server.js | HTTP server, event stream, actions, catalog, game state and persistence |
-| app/client/ | Browser interface, maps, sheets, initiative, dice, story panel and scaling |
-| app/monster-profiles/ | Current Halloween monster profile definitions |
-| app/tests/ | Automated regression tests |
-| campaigns/ | Campaign vaults, notes, maps, tokens and handouts |
-| assets/ | Repository presentation assets |
-| docs/ | Authoring, deployment and developer guidance |
-| docker-compose.yml | Service definitions, campaign mounts and persistent volumes |
+| `app/server.js` | The HTTP server: routes, the live event stream, `POST /api/action`, catalogs, game state, saving, the game library binding |
+| `app/engine/` | Pure modules the server (and, for some, the pages) use: rules, maps and sight, terrain and height, campaigns, security ([below](#engine-modules)) |
+| `app/client/` | The browser pages: `index.html`, `style.css`, `app.js` and one script per tool (the DM's modes, map cards, Map Builder, sheets, dashboard, Creator, ...) |
+| `app/monster-profiles/` | The Halloween campaign's level 1 to 20 monster profiles (a pack may bring its own in `content/monster-profiles/`) |
+| `app/catalogs/srd-5.1/` | The SRD 5.1 PDF and the JSON catalogs taken from it, served at `/srd/` |
+| `app/openapi.json` | The OpenAPI 3.1 description of every route and action |
+| `app/tests/` | The regression suite (`*.test.js`), the security and performance suites in `security/` and `performance/`, test kits and save fixtures |
+| `tools/` | Publication tools (Python), the DM walkthrough and stat block generators, release tools, the CI helpers in `tools/ci/` |
+| `campaigns/` | The shipped campaign packs: Halloween Haunted Mansion and Winter Wonderland |
+| `VTT Engine/Starter Campaign/` | A small generic campaign that shows the pack format |
+| `docs/` | Guides for players, DMs, authors and developers |
+| `docker-compose.yml`, `app/Dockerfile` | The one container and its data volume |
 
-The Node 26 LTS container (`node:26.15.0-alpine3.25`, pinned by digest in app/Dockerfile) copies the application and current profiles into /app. The campaign is mounted read-only at /content; saved state and uploads reside in /data. Optional locally supplied rulebooks mount at /books. The browser communicates with the server using HTTP actions and server-sent events. Each campaign service should have an independent content mount, host port and data volume. The application itself runs on Node 22, 24 or 26 (`engines` in app/package.json) with the standard library only; CI tests all three.
+## How it runs
+
+The image (`app/Dockerfile`) is Node 26 LTS on Alpine, pinned by digest; the program also runs on Node 22 and 24 (`engines`
+in `app/package.json`) and the continuous integration tests all three. `docker-compose.yml` starts one service,
+`diabolic-vtt`, on port 30000 with the data volume `diabolic-vtt-data` mounted at `/data`. Every folder under `/packs`
+(`CONTENT_PACKS_DIR`) is a campaign of the library, mounted read only: the two shipped campaigns and the Starter Campaign.
+Optional rulebook PDFs are mounted at `/books`. The optional `local-ai` profile adds a model service reachable only inside
+the Compose network. Without Docker, `node app/server.js` with `CONTENT_DIR` (one campaign) and `DATA_DIR` runs the same
+program ([getting started](getting-started.md#without-docker-run-it-with-nodejs)).
+
+**Games and the library.** The DM dashboard starts, resumes and creates games ([DM dashboard](dm-dashboard.md)). The
+server runs one game at a time and binds every path, cache and campaign pack to it (`bindGame` and `useGame` in
+`server.js`); each game has its own saves and a pinned copy of its campaign, so a later change to the campaign never changes
+a started game. The library and the game records are in `engine/game-library.js`; Save to library is in
+`engine/campaign-export.js`.
+
+**One request.** A page joins the live event stream (`GET /api/events`) and is sent a `hello` with its connection id, then
+`state` messages cut for that screen (`viewFor()`): a player's screen is sent only its heroes' rooms, what the DM has shown,
+and nothing the DM keeps (hidden tokens, monster numbers, area events, victory lines, goal conditions, the terrain heights
+and the ground under other heroes). Every change is a request: `POST /api/action` with a `type`, or a route of its own. The server finds
+who sent it from the connection (`x-connection`) or, in protected mode, the signed-in session, never from the body; it checks
+the request, changes the game, saves it, and sends each screen its new view.
+
+**Two security modes.** Trusted-table mode (the default) is the honor system, with an optional DM passphrase and per-game
+join codes and DM keys. Protected mode (`AUTH_MODE=protected`) adds DM and player sessions (HTTP-only cookie, expiry,
+revocation), DM-made join codes and hero ownership. A signed-in DM is the DM of every game, and no DM key is handed to the
+browser. `engine/authentication.js` signs in; `engine/authorization.js` holds the one table of what every route needs, and
+`server.js` applies it in one gate at the top of `route()`. See the [security model](security-model.md).
+
+## Engine modules
+
+Every module in `app/engine/` is pure: no files, no network, no game state of its own unless it says so. The server loads
+them; the rules modules are also served to the browser as `/engine/bundle.js`, and a few map and campaign modules as
+single files under `/engine/` ([list](engine-modules.md#play-and-map-modules)).
+
+| Group | Modules | Guide |
+|---|---|---|
+| Rules (2014) | `abilities-2014.js`, `races-2014.js`, `classes-2014.js`, `subclasses-2014.js`, `multiclass-2014.js`, `class-options-2014.js`, `spellcasting-2014.js`, `backgrounds-2014.js`, `conditions-2014.js`, `concentration-2014.js`, `effects.js`, `character-build.js`, `build-sheet.js`, `derive-sheet.js`, `legacy-level.js`, `hero-spells.js`, `turn-guide.js`, `rules-catalog.js`, `content-catalog.js` | [Rules engine modules](engine-modules.md) |
+| Maps, sight and doors | `vision.js`, `vision-runtime.js`, `vision-check.js`, `sight-shape.js`, `one-way.js`, `map-configuration.js`, `map-grid.js`, `map-setup-bundle.js`, `map-setup-lint.js`, `map-setup-status.js`, `door-interaction.js`, `darkness-doors.js`, `room-light-state.js`, `carried-light.js`, `exploration.js`, `exploration-store.js`, `reveal-areas.js`, `hero-preview.js`, `map-pins.js`, `map-drawings.js`, `map-regions.js`, `lair-exit-seal.js` | [Vision engine](vision-engine.md), [map configuration](map-configuration.md), [map grid](map-grid.md) |
+| Terrain, movement and height | `terrain.js` (areas, their flags, `elevation`, `slope`, `underFt`, `levelId`), `terrain-cost.js`, `movement.js`, `combat-movement.js`, `elevation.js` (the ground under a point, stacked levels, walks, falls), `flight.js` (flying, hovering, climbing), `area-3d.js` (spheres, cones, cylinders and lines in three dimensions), `vision-elevation.js` (walls and lights with a height, ledges, level floors, cover with height) | [Engine modules: play](engine-modules.md#play-and-map-modules), [Map Builder: elevation](map-builder-guide.md#elevation-in-five-minutes) |
+| Campaigns | `campaign-manifest.js` (paths `campaign.json` may name), `campaign-theme.js`, `area-events.js`, `goal-rules.js` (goals that open or resolve by themselves), `creature-profiles.js`, `creature-forms.js` (creatures with forms, known by their identity), `campaign-ledger.js`, `lair-counterplay.js`, `party-ledger.js` | [Campaign authoring](campaign-authoring.md), [Campaign Creator](campaign-creator.md) |
+| Library and Creator | `game-library.js`, `campaign-creator.js`, `campaign-export.js`, `campaign-package.js` (ZIP made and read by our own code) | [DM dashboard](dm-dashboard.md), [Campaign Creator](campaign-creator.md) |
+| Security and helpers | `authentication.js`, `authorization.js`, `picture-url.js`, `local-ai.js` | [Security model](security-model.md), [Local AI walkthrough](local-ai-walkthrough.md) |
+
+A test fails when an engine file names a shipped campaign: campaign facts belong in the packs.
+
+## The DM's screen
+
+The DM's page has three modes, **Play**, **Build** and **Combat** (`client/dm-modes.js`). A mode only changes what comes
+first on the screen and sends nothing to the server. Clicking a door, a light or a terrain area opens its map card
+(`client/map-cards.js`), whose buttons use the requests the Map tab already uses. See [the DM's modes and map
+cards](dm-ui-modes.md).
+
+## The API
+
+The contract is [docs/api.md](api.md): every route, live message and action type, with who may use it. API v1:
+
+- Every `/api/<path>` also answers as `/api/v1/<path>`; `/api/v1/game/state` and `/api/v1/game/backups` are v1's own.
+- Every `/api` answer carries `API-Version: 1`. A deprecated way of asking keeps working for the rest of v1 and is answered
+  with `Deprecation: true` and a `Warning` ([versioning](versioning.md#the-http-api-v1-and-its-deprecation-policy)).
+- Every refusal is JSON `{"error":{"code","message"}}`, with a fixed upper-case `code` and a status that says the kind of
+  refusal (400, 401, 403, 404, 405, 409, 413, 415, 422, 429, 500, 503, 507).
+- `app/openapi.json` is served at `/api/openapi.json`, and `/api/docs` draws it. `api-doc.test.js` and `openapi.test.js`
+  fail when a route or action of `server.js` is missing from either, and `authorization-matrix.test.js` when a route has no
+  row in the authorization table.
+
+## The Campaign Creator round trip
+
+A campaign is a folder (a pack): notes, pictures and `content/` files ([campaign authoring](campaign-authoring.md)). The
+Creator works on that same folder; it has no format of its own.
+
+1. **Create** makes a draft custom campaign (`campaign.json` with `templateVersion` 0) and opens a game on it.
+2. The Creator panel (`client/creator.js`, routes under `/api/creator/`, file work in `engine/campaign-creator.js`) writes
+   monsters, NPCs, profiles, pictures, handouts, area events, goals, rules and maps into the ordinary files.
+3. **Save to library** (`engine/campaign-export.js`) writes the session's maps, sheets, tokens and pins back into the
+   folder and raises `templateVersion` by one.
+4. **Export** makes a ZIP and **Import** reads one (`engine/campaign-package.js`), refusing hostile archives; every import is
+   checked with `validatePack`.
+
+A campaign written by hand opens in the Creator and is saved back as it was: `winter-creator-roundtrip.test.js` opens the
+Winter Wonderland pack, saves it, and compares it with the pack file by file (`pack-compare.js`), and the shipped pack was
+re-saved through the Creator. Every campaign the library exports imports again (`campaign-export-roundtrip.test.js`).
+
+## Tests and continuous integration
+
+| Suite | Command | What it holds |
+|---|---|---|
+| Regression | `node --test app/tests/*.test.js` | Engine modules, every route and action, the pages' scripts, both campaigns' content, the docs the tests read (API, walkthrough control names, changelog shape), upgrades from every earlier save |
+| Security | `node --test --test-concurrency=1 app/tests/security/*.test.js` | Every `/api` route swept signed out, as a player and as the DM; every action swept by role; malformed requests, uploads, headers, a long session |
+| Performance | `node --test --test-concurrency=1 app/tests/performance/*.test.js` | Many requests at once, multiplayer sync, map drawing, rooms with heights, memory, save reliability |
+| Publication tools | `python -I -m pytest -q tools/tests/` | Export, validation, packaging, the DM walkthrough generator, release versioning |
+
+Test kits (not test files): `server-test-kit.js` (a server of its own on a temporary data folder; a start is given a
+minute), `api-test-kit.js` (screens that keep an event stream open), `auth-kit.js` (protected mode with sessions),
+`darkness-kit.js` (rooms in the dark), `seeded-dice.js` (dice a test can know), `net-guard.js` (a machine with no
+internet), `pack-compare.js` (two campaign folders compared by meaning), `performance/assurance-kit.js` and
+`performance/probe.js` (the security and performance suites' server and memory probe). Saved games of every earlier release
+are in `app/tests/fixtures/saves/`. Tests use a free port of their own and a temporary data folder, never the game's.
+
+`.github/workflows/ci.yml` runs, for every pull request, every push to `main` and every night: the regression suite on Node
+22, 24 and 26 with a startup smoke test; the publication tools on Python 3.11 to 3.14 (and 3.14 on Windows); the security
+and performance suites; the assurance gate (`tools/ci/assurance-gate.js`: no skipped test, every todo test names an open
+finding of the [system acceptance plan](system-acceptance-plan.md)); the Halloween campaign integrity checks; and a container
+build with its health check. The nightly endurance job repeats the long session, the performance suite and the Halloween
+play-through. `.github/workflows/release.yml` checks a release (`tools/ci/release-check.js`) and never publishes anything.
+`tools/ci/browser-smoke.js` opens the game in installed desktop browsers, headless, at desktop, tablet and phone sizes.
 
 ## Development boundary
 
-Campaign packs define the setting, narratives, NPCs, encounter content, progression and special rules. The VTT provides reusable primitives for rendering maps, character sheets, dice, combat, inventory, modifiers, persistence and configurable rule execution.
+Campaign packs hold the setting, story, people, encounters, progression and special rules. The engine provides reusable
+pieces: maps, sight, terrain and height, sheets, dice, combat, inventory, modifiers, saving and configurable rules. A
+campaign switches its special mechanics on or off in `campaign.json`, and the server refuses a switched-off one (409
+`FEATURE_OFF`).
 
-Use separate branches and commits for campaign content and application functionality. If a campaign requests a mechanic that the engine cannot support, document the gap in the campaign workstream and develop the reusable engine capability independently. A campaign-specific deployment profile belongs to deployment configuration; do not bundle it with unrelated application features.
-
-## Target architecture (proposed)
-
-- A versioned campaign manifest describing identity, rules edition, entry location, assets and supported engine capabilities.
-- Campaign-owned monster and encounter definitions, validated against documented schemas.
-- Configurable encounter selectors, progression objectives, clocks, inventory and modifiers.
-- Rule triggers with explicit effects and validation rather than arbitrary executable code in campaign packs.
-- A generic state lifecycle with campaign-specific configuration and separate saved game instances.
-- A starter campaign and validation tooling to demonstrate that new adventures do not require edits to core engine logic.
-
-Do not move existing content or implement these proposals as part of a documentation-only change. Establish schema compatibility and migration tests before relocating existing profiles or state. Existing campaigns must continue to work.
+Keep campaign content and application changes in separate branches and commits. When a campaign needs something the engine
+cannot do, record the gap with the campaign and build the engine part on its own, for every campaign. See the
+[contribution workflow](../CONTRIBUTING.md).
 
 ## Known limitations
 
-The current story panel, monster profiles, expedition logic and villain scaling include Halloween-specific assumptions. A separate content directory alone does not guarantee a playable custom campaign. Manual DM adjudication remains appropriate for mechanics not implemented in the runtime.
-
-By default (trusted-table mode) the preview has no player accounts. The server decides who sent an action, and whether it is the DM, from the sender's event-stream connection (`x-connection`), not from the request body; DM actions from any other screen are refused (403 `DM_REQUIRED`). Joining as the DM is honor-based unless `DM_PASSPHRASE` is set (see [networking](networking.md)). A public repository also exposes DM notes. Do not deploy the service to untrusted users or assume interface visibility protects secrets. See [networking](networking.md) for deployment guidance. Every HTTP route, live event and action type, with who may use it, is listed in the [API contract](api.md).
-
-For a game others could reach, protected mode (`AUTH_MODE=protected`) adds real identities: DM and player sessions, DM-made join codes, server-side checks on every route and on hero ownership. `app/engine/authentication.js` (sign-in and sessions, Node `crypto` only) and `app/engine/authorization.js` (one table of what each route needs) are pure modules; `server.js` applies them in one gate at the top of `route()`. Trust boundaries, the threat model and how to turn it on are in [the security model](security-model.md).
-
-A game started from the [DM dashboard](dm-dashboard.md) has its own DM key and player join code. The server runs one game at a time and binds every path, cache and campaign pack to it (`bindGame` and `useGame` in server.js). The library and game records are in engine/game-library.js and Save to library is in engine/campaign-export.js. In protected mode the signed-in session is the authority instead: a DM session is the DM of every game, and a signed-in player needs no game code.
-
-## Verification
-
-Keep campaign authoring tests separate from application regression tests where practical. Test a second, distinct campaign before claiming the engine is campaign-independent. Verify that independent content and saved-state mounts do not interfere, and retain existing profile and encounter behavior during migration.
-
-See [campaign authoring](campaign-authoring.md) and [contribution workflow](../CONTRIBUTING.md).
+- One game runs at a time in a deployment; a table that plays at the same hour as another needs its own deployment.
+- Trusted-table mode is the honor system: anyone who reaches the address can join, and a public repository also exposes
+  the DM notes of its campaigns. Use [protected mode](security-model.md) for a game others could reach.
+- The local DM and player assistants (roadmap Phases 8 and 9) are not built; the optional Local AI panel only checks a
+  model service and runs a test prompt.

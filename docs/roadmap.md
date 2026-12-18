@@ -18,8 +18,10 @@ The path to Diabolic VTT 1.0, in fifteen phases, followed by engine additions th
 | 12 | Regression, performance and security testing |
 | 13 | Documentation and deployment validation |
 | 14 | Release Diabolic VTT v1.0.0 |
-| 15 | Winter Wonderland (15A campaign data in progress; 15B playable integration delivered early, as a preview) |
-| 16 | Terrain elevation (2.5D): engine first, then Halloween and Winter Wonderland |
+| 15 | Winter Wonderland (15A campaign data: every listed item done; 15B playable integration delivered early, as a preview) |
+| 16 | Terrain elevation (2.5D): engine first, then Halloween and Winter Wonderland (done) |
+
+**Status, 2026-12-18.** Done: Phases 4, 5, 6, 7, 15 and 16, and Phase 10 except more than one game at once (decided: after 1.0). Nearly done: Phase 1 (full engine regression), Phase 3 (every DM category), Phase 11 (everything but the assistants), Phase 12 (browser and mobile compatibility, the assistants' security scopes) and Phase 13 (Docker deployment testing, at release time). Open: Phase 2's shared design items, Phases 8 and 9 (the local assistants, not started) and Phase 14 (the 1.0.0 release).
 
 An item is ticked only when its acceptance criteria are verified: the regression suite passes and the behaviour has been checked in a browser with a DM and players. Many items are already implemented on main; they stay unticked until that check. This list is the agreed design and its acceptance requirements, not a statement that every item still needs building.
 
@@ -549,15 +551,15 @@ Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboa
 
 ## Phase 11: full system integration
 
-- [ ] Every phase works together end to end: engine, UI, campaign, API, both assistants and the Campaign Creator.
-- [ ] Live multiplayer testing is complete.
-- [ ] Upgrades and backward compatibility are validated.
+- [ ] Every phase works together end to end: engine, UI, campaign, API, both assistants and the Campaign Creator. Done for everything except the Phase 8 and 9 assistants, which are not built yet: an end-to-end scenario on both campaigns (`integration-end-to-end.test.js`); see [integration-acceptance-2026-12-18.md](integration-acceptance-2026-12-18.md). Stays open until the assistants are in it.
+- [x] Live multiplayer testing is complete. (A DM and four players at once on real pages, both campaigns, 0 desyncs: [integration-acceptance-2026-12-18.md](integration-acceptance-2026-12-18.md#2-live-multiplayer).)
+- [x] Upgrades and backward compatibility are validated. (Every earlier save fixture, a new 0.7.0 fixture (`upgrade-0.7.0.test.js`) and a rollback to 0.7.0 with nothing lost: [integration-acceptance-2026-12-18.md](integration-acceptance-2026-12-18.md#3-upgrades-and-backward-compatibility).)
 
 ## Phase 12: regression, performance and security testing
 
 Targets, test suites and the first measured baselines are in the [system acceptance plan](system-acceptance-plan.md); its findings are open until fixed or accepted.
 
-- [x] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22, 24 and 26 (all required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
+- [x] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22, 24 and 26, the publication tool tests, the security and performance suites, the assurance gate, the Halloween campaign integrity checks and a container startup smoke test on every pull request (all required), and an endurance run every night, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
 - [x] All test failures are resolved.
 - [x] Performance and stability testing is complete.
 - [ ] Browser and mobile compatibility testing is complete.
@@ -567,10 +569,10 @@ Targets, test suites and the first measured baselines are in the [system accepta
 ## Phase 13: documentation and deployment validation
 
 - [ ] Docker deployment testing is complete.
-- [ ] Architecture and developer documentation are updated.
-- [ ] The DM and player guides are final.
-- [ ] The campaign authoring documentation is final.
-- [ ] The README and this roadmap are updated.
+- [x] Architecture and developer documentation are updated. (2026-12-18: [architecture](architecture.md), [engine modules](engine-modules.md), [map configuration](map-configuration.md); every file path and module name they give exists.)
+- [x] The DM and player guides are final. (2026-12-18: [getting started](getting-started.md), [DM dashboard](dm-dashboard.md), [the DM's modes and map cards](dm-ui-modes.md), the Map Builder guides and the [tabletop reference](tabletop-reference.md), checked against the page's control names.)
+- [x] The campaign authoring documentation is final. (2026-12-18: [campaign authoring](campaign-authoring.md#content-field-reference) lists every content field the engine reads, with examples run through the engine; [Campaign Creator](campaign-creator.md); [map configuration](map-configuration.md).)
+- [x] The README and this roadmap are updated. (2026-12-18, with the [changelog](../CHANGELOG.md)'s Unreleased section.)
 
 ## Phase 14: release Diabolic VTT v1.0.0
 
@@ -582,13 +584,13 @@ Previews before 1.0.0 are numbered 0.Y.Z and released as [versioning.md](version
 
 ## Phase 15: Winter Wonderland
 
-Phase 15 has two parts. 15A, campaign data, started on 2026-12-12 and stays open. 15B, playable VTT integration, was planned to follow Phase 14 and was delivered early, as a playable preview ahead of 1.0 (owner approved recommendation, 2026-12-16). Neither closes Phase 14: the preview does not make the application 1.0.
+Phase 15 has two parts. 15A, campaign data, started on 2026-12-12; every item listed below is done (2026-12-18). 15B, playable VTT integration, was planned to follow Phase 14 and was delivered early, as a playable preview ahead of 1.0 (owner approved recommendation, 2026-12-16). Neither closes Phase 14: the preview does not make the application 1.0.
 
-### 15A: campaign design and data (in progress)
+### 15A: campaign design and data
 
 - [x] Magic rules, area events (128 of 128), [campaign lore](../campaigns/winter-wonderland/Storyline/Campaign%20Lore%20-%20Canon%20Reference.md) and adventure running procedures established in the vault.
 - [x] Monsters: all 22 creature profiles checked and their 720 Challenge Rating variants calculated; campaign-wide attrition and tactical validation still open, and creature statistics are not frozen. Closed 2026-12-18: see [winter-monster-validation-2026-12-18.md](winter-monster-validation-2026-12-18.md).
-- [x] Remaining creature tokens and runtime-sized copies of the concept art. Done: every creature has a token, and the creature cards have runtime-sized copies. A neutral Corrupted Elf token is drawn and waits for the engine to recognise a creature with forms by name.
+- [x] Remaining creature tokens and runtime-sized copies of the concept art. Done: every creature has a token, and the creature cards have runtime-sized copies. A neutral Corrupted Elf token is drawn, and since creatures with forms are known by their identity (2026-12-18) the DM places it in the tabletop.
 - [x] Campaign manifest and theme: `campaign.json` and `content/theme.json` are in the pack, merged with the first battle map (the Sanctum of the First Star).
 
 ### 15B: playable VTT integration (delivered early, as a preview)

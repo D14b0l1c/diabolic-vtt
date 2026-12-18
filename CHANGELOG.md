@@ -6,24 +6,61 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
-Changes on `main` that are not yet in a release. 0.7.0 is the latest release, and the application version on `main` is `0.8.0-dev`; changes merged after 0.7.0 are listed here and move into the [0.8.0] section when it is released.
+Changes on `main` that are not yet in a release: everything merged since 0.7.0. The application version on `main` is `0.8.0-dev`; these entries move into the [0.8.0] section when it is released. Upgrading from 0.7.0 needs nothing: a 0.7.0 save opens with nothing lost, and 0.7.0 still opens what this version saved ([integration evidence](docs/integration-acceptance-2026-12-18.md#3-upgrades-and-backward-compatibility)).
 
-## [0.8.0] - unreleased draft
+### Engine
 
-The next release.
+- **Terrain elevation (2.5D).** A terrain area can have a height in feet (a ledge, a dais, a pit) or a slope (stairs, a ramp), checked on the server and saved with the map; maps without heights are 0 ft everywhere and unchanged. Tokens stand on the ground under them: walking a stair is movement, a sheer rise is climbed at the climbing cost, and a drop of 10 ft or more asks the DM to apply falling damage (1d6 per 10 ft). The DM sees each area's height; a player sees only the ground under their own tokens. See [the Map Builder guide](docs/map-builder-guide.md#elevation-in-five-minutes).
+- **A 3D ruler, reach and range with height.** The ruler shows the flat distance, the height difference, the rules distance and the straight-line distance; reach and range follow the rules distance, and doors and lights are worked only from within 5 ft of the ground at them.
+- **Sight, light and cover with height.** Walls can have a height (a creature above a low wall sees over it), lights a height they shine from, ledges hide what is below their edge, and cover between an attacker and a target accounts for height.
+- **Flying, hovering, climbing and falling.** A creature with a flying speed can fly (Fly and Land on its token card); one that is knocked prone, held at speed 0 or drops to 0 hit points falls unless it hovers or the DM holds it aloft. A climbing speed removes the extra cost of climbing. Spheres, cones, cylinders and lines are measured as true 3D shapes.
+- **Several levels on one map.** A bridge or a balcony is a level surface with open space under it: each token stands on one level, walks stay on their level, walls can stand on a level, and floors hide what is under them.
+- **Goals that open or resolve by themselves.** A goal can carry conditions (the party has been on a map, another goal or event is resolved, a creature is defeated, an item is held). The server tells the goal to the players, or marks it done, once in a game, never against what the DM did by hand.
+- **Creatures with forms are known by their identity.** A token named as the creature ("Corrupted Elf", "Corrupted Elf 2", "Corrupted Elf - Fire Form") is that creature even with its own neutral picture: placed in a tagged region it takes that region's form at once, elsewhere it waits until it enters one or the DM picks a form.
+- **A monster DC for room checks.** A row of `content/room-checks.json` may give `"dc": "monster"`: the save DC of the room's lair monster at the campaign's level, worked out from the monster's own profile (its `scaling.dc` formula, such as 10 + floor(L/2) or 11 + floor(L/2)) or a pack profile's stat line. The DM's check list shows the number and the formula; on a map with no lair monster it says so and prepares no request. See [docs/campaign-authoring.md](docs/campaign-authoring.md#room-checks).
+- **A player's screen is sent only its heroes' rooms,** whatever the vision setting; the other group's room of a split party never reaches it.
+- **A pack with no `campaign.json` starts a new game with vision on** for every map that has a vision setup, as `visionAtStart` does.
 
-### Added
+### DM screen
 
+- **Play, Build and Combat.** Three modes above the map change what comes first on the DM's screen (and send nothing to the server). The screen turns to Combat by itself when a fight starts in the room on screen, and back when it ends; a setting switches that off. See [the DM's modes and map cards](docs/dm-ui-modes.md).
+- **Map cards.** Clicking a door, a light or a terrain area opens its card: open, close, lock, unlock, reveal a secret door; put out, relight, reset the room's lighting; an area's kind, the rolls that fit it, and Edit in the Map Builder. Area markers sit under the tokens.
+- **The encounter workspace follows the room.** A roll or check prepared for one room and not sent is cleared when the DM goes to another.
+- **Won when.** An area event's or a lair note's `victory` line, what counts as winning a fight that need not end with every monster down, is shown to the DM while the fight runs and in step 1 of After the fight. Both shipped campaigns now say what wins each fight.
+- **The room's player line reaches the players.** The line a campaign writes for its players about a room is shown at the top of My hero; the player's page no longer asks for the DM's room file.
 - **One code for everybody, if you want it** (`DVTT_ONE_CODE=1` in `.env`, off by default). A game's code lets you in as a player or as its DM, so there is no DM key to keep, and one DM is in the game at a time: a second one is told who the DM is. When the DM leaves, or their screen is gone, the next person can join as DM. For a table that trusts each other: [docs/dm-dashboard.md](docs/dm-dashboard.md#one-code-for-everybody).
 - **A game's codes under More.** Join, More shows the players' join code with a Copy button. In a browser that holds the game's DM key, **Show DM key** shows that too.
 - **Games.** The DM's menu has a Games button: straight back to the list of games, while the game stays open.
-- **A monster DC for room checks.** A row of `content/room-checks.json` may give `"dc": "monster"`: the save DC of the room's lair monster at the campaign's level, worked out from the monster's own profile (its `scaling.dc` formula, such as 10 + floor(L/2) or 11 + floor(L/2)) or a pack profile's stat line. The DM's check list shows the number and the formula; on a map with no lair monster it says so and prepares no request. See [docs/campaign-authoring.md](docs/campaign-authoring.md#room-checks).
-- **Send a group.** In a campaign without the Devil's Die (Winter Wonderland), the Campaign tracker sends each group of heroes, with their companions, to its own map in one step (`teamRoom`), so a party can split onto different roads and join again. Before, a group went one hero at a time.
-
-### Changed
-
-- **The banner's colours are the app's own.** Charcoal, crimson, gold and silver-grey everywhere a campaign sets no colours of its own (it was the Halloween campaign's purple and orange, which Halloween keeps as its theme). Every colour, text size and target size of the DM's and the players' screens is one shared design token; no text off the map is smaller than 12px; button outlines are silver-grey in every campaign, readable on Winter Wonderland's buttons too. On a landscape tablet (901 to 1279 pixels wide) both side panels are narrower, so the map keeps the biggest share. The dice row says Quantity and Modifier, and the tabs, dice and roll buttons have tooltips (docs/ui-design-system.md).
+- **Protected mode: the DM's session is the DM.** A signed-in DM is given no DM key in the browser, and Games opens the dashboard without signing in again.
 - **Start asks first,** and says which campaign it starts and which open game it saves and closes. The list of games says which one is open now, which are saved and which are new.
+- **Send a group.** In a campaign without the Devil's Die (Winter Wonderland), the Campaign tracker sends each group of heroes, with their companions, to its own map in one step (`teamRoom`), so a party can split onto different roads and join again. Before, a group went one hero at a time.
+- **The banner's colours are the app's own.** Charcoal, crimson, gold and silver-grey everywhere a campaign sets no colours of its own (it was the Halloween campaign's purple and orange, which Halloween keeps as its theme). Every colour, text size and target size of the DM's and the players' screens is one shared design token; no text off the map is smaller than 12px; button outlines are silver-grey in every campaign, readable on Winter Wonderland's buttons too. On a landscape tablet (901 to 1279 pixels wide) both side panels are narrower, so the map keeps the biggest share. The dice row says Quantity and Modifier, and the tabs, dice and roll buttons have tooltips (docs/ui-design-system.md).
+- **Elevation for a new DM.** Tooltips on the height, stairs and underside fields, a hint for light heights, Fly and Land explained, a worked step in [your first room](docs/map-builder-first-room.md) and a five-minute guide.
+
+### Campaign Creator
+
+- **Won when** on the Events tab, and the Goals tab's **Opens by itself when** and **Is done by itself when**.
+- **Races, subclasses and backgrounds** on the Rules tab, beside items, spells, feats and abilities.
+- **A hand-made campaign round-trips unchanged.** Opened in the Creator and saved to the library, a campaign keeps every file as it was and changes only what the DM changed; the Winter Wonderland pack is checked this way file by file.
+- **The wizard's Rules choice** is what the new campaign is made with.
+
+### API
+
+- **API v1.** Every `/api` route also answers under `/api/v1/`, every answer carries `API-Version: 1`, and a deprecated way of asking is answered with `Deprecation: true` and a `Warning`. See [versioning](docs/versioning.md#the-http-api-v1-and-its-deprecation-policy).
+- **One error shape.** Every refusal of every `/api` route is JSON `{"error":{"code","message"}}`; an `/api` address no route answers is 404 `NOT_FOUND`, a wrong method 405 with `Allow`. The campaign ledger's DM steps refuse a player with 403 like every other DM action.
+- **A campaign import check** (`?step=check`) checks a package without importing it.
+- **The OpenAPI description, the route list and the authorization table are kept in step by tests,** and every action is swept by role. `pinAdd` is described as the server checks it (`note` and `shown` required).
+
+### Campaigns
+
+- **Halloween Haunted Mansion:** heights on the rooms with stairs, daises, a loft and a pit, and low walls; what wins each lair and the finale; twist saves with the lair monster's DC; Umbraeth north of the altar; every room re-audited; a split party played through two doors at once.
+- **Winter Wonderland:** heights for the Sanctum's balcony, platforms, stairs, underground passages and the palace; what wins each fight; every map audited; the 22 validated creature profiles' statistics frozen after an attrition and tactics review, with Astravex's legendary actions counted; runtime copies of the creature cards; the Stranded Courier's token and a neutral Corrupted Elf token; the pack re-saved through the Campaign Creator.
+
+### Testing
+
+- **Regression, performance, security, browser and connectivity** ([Phase 12 results](docs/phase-12-test-results.md)): every `/api` route swept signed out, as a player and as the DM; every route needs a row in the authorization table; rooms with heights, many moving tokens and a long session in the performance suite; no outside requests, a session with no network and reconnects in the connectivity tests; a browser smoke check at desktop, tablet and phone sizes; the Halloween play-through five times side by side every night.
+- **Full system integration** ([evidence](docs/integration-acceptance-2026-12-18.md)): an end-to-end scenario on both campaigns, from the library and the Creator through a fight with heights, the party ledger, backups and export, checking that no player is ever sent the DM's data; live play with a DM and four players; a 0.7.0 save fixture and its upgrade test.
+- Test kits wait by the clock and give a server a minute to start.
 
 ### Fixed
 
@@ -34,6 +71,19 @@ The next release.
 - **The top of the dashboard can always be reached.** When Join or Create was taller than the screen, its top was cut off and could not be scrolled to. The banner is also smaller while the dashboard is open.
 - **A page that is left disconnects at once.** A browser could keep it, and its place in the game, for minutes.
 - **The open game can be deleted.** Join, More had no Delete for the game that is open, so a server with a single saved game had no way to remove it. Delete is there now: it says the game is open, closes it and deletes it. It is refused while a player is still connected.
+- **Save to library: a monster put down in a Create session still starts hidden** in a new game.
+- **A lair group opens with its companions already inside;** a member's companion was refused as unrelated.
+- **A refused new sheet leaves the screen** at once instead of staying until the next update.
+
+### Known limitations
+
+- The local DM and player assistants (roadmap Phases 8 and 9) are not built; the Local AI panel checks a model service and runs a test prompt only.
+- One game runs at a time in a deployment.
+- The Winter Wonderland export is about 196 MB, close to the import's 200 MB limit.
+
+## [0.8.0] - unreleased draft
+
+The next release. Its notes are gathered under [Unreleased] above until it is released.
 
 ## [0.7.0] - 2026-12-17
 
@@ -89,7 +139,7 @@ The Winter Wonderland preview: the second shipped campaign plays in the tabletop
 
 ### Added
 
-- **Winter Wonderland: A Not So Silent Night is a playable preview, with a profile of its own.** `docker compose --profile winter up -d --build` starts the second shipped campaign in its own container (`diabolic-winter`) on port 30002 with its own data volume (`diabolic-winter-data`), from the same image as the Halloween game, which is unchanged. A game started from the DM dashboard begins on the campaign's opening map with its tokens and notes in place, vision on for its 29 battle maps, 128 area events in the DM's Events panel and 23 creature profiles behind the attack buttons; the entries below are the application features it is built on. See [getting started](docs/getting-started.md#winter-wonderland) and the [upgrade guide](docs/upgrade-guide.md#050-to-060).
+- **Winter Wonderland: A Not So Silent Night is a playable preview, with a profile of its own.** `docker compose --profile winter up -d --build` starts the second shipped campaign in its own container (`diabolic-winter`) on port 30002 with its own data volume (`diabolic-winter-data`), from the same image as the Halloween game, which is unchanged. A game started from the DM dashboard begins on the campaign's opening map with its tokens and notes in place, vision on for its 29 battle maps, 128 area events in the DM's Events panel and 23 creature profiles behind the attack buttons; the entries below are the application features it is built on. See [getting started](docs/getting-started.md) and the [upgrade guide](docs/upgrade-guide.md#050-to-060).
 - **Publication tools know Winter Wonderland.** `tools/export_public.py --profile winter-wonderland` publishes the campaign from a private vault with the bundled profile `tools/publication-profiles/winter-wonderland.json` (a profile is now also found by its name), and `tools/package_campaign.py` builds its stand-alone DM and player packages as it does for Halloween. The tests export a vault laid out like the campaign's against a frozen export, and require the pack in the repository to come back whole and unchanged. See [docs/campaign-publication.md](docs/campaign-publication.md#winter-wonderland).
 - **Guide: players read the campaign's player notes on their own screen.** Under My hero a player gets a Guide: the notes the campaign keeps for its players (its `Player Guide` folder, the main guide first, and any `extraNotes` open to players), each opened in a reader there. A heading link, `[[#Heading]]`, opens that section and scrolls to it; a link to another of those notes, `[[Note]]` or `[[Note#Heading]]`, opens it at that heading; a link to any other note stays plain words with no address in the page, and a picture is drawn only where it is under `Player Guide` or one the DM has shown. The reader is the DM's Reference reader, which is unchanged; the server sends players nothing new. A campaign with no player notes has no Guide. See [the tabletop reference](docs/tabletop-reference.md#player-interface).
 - **Area events: an Events panel for the DM.** A campaign pack's `content/area-events.json` (areas, and in each its events with trigger, read-aloud, play text, tables, checks, encounters, reward, what to record, limits and what is run by hand) now gives the DM an Events section in the Scene panel: choose an area, then an event by its title, with a tick box that leaves out the resolved ones. The DM marks an event available, resolved or deferred (saved with the game, cleared by a campaign reset; a resolved once-only event is marked as done for good), sends its read-aloud to the players' chat, and asks a chosen hero for one of its checks through the ordinary roll request, which the player sees named by the event's title only. The file is checked when the game is loaded (sizes capped, a bad entry left out with one line in the log). Players are sent nothing of the file, the statuses or the panel; the three new actions (`areaEvent`, `areaEventReadAloud`, `areaEventCheck`) are the DM's. A pack without the file is unchanged. See [docs/campaign-authoring.md](docs/campaign-authoring.md#area-events).

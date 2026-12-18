@@ -11,7 +11,7 @@ The Campaign Creator makes a campaign inside the running Diabolic VTT: no files 
    - **Monsters and NPCs:** a form for armor class, hit points, attack bonus, save DC, abilities, up to three attacks and a power; a token picture. A creature with an attack gets a creature profile, so its attack buttons roll in the tabletop with its numbers at levels 1 to 20.
    - **Encounter:** put a group of one creature, hidden, on a map. A new game of the campaign starts with it there.
    - **Handouts:** text handouts and picture handouts, shown to players by the DM.
-   - **Events:** the area events the DM's Events panel offers in play: trigger, read-aloud, what to do, a check, a reward.
+   - **Events:** the area events the DM's Events panel offers in play: when it happens, read aloud, what to do, **Won when** (for a fight that need not end with every monster down; the DM sees it while the fight runs and after it, players never), a check, a reward.
    - **Goals:** what the heroes are to do, chapter by chapter: the goal, whether the story needs it or it is a side goal, when it opens, what the players are told, how it is reached, the reward, and optionally when it opens or is done by itself.
    - **Rules:** house rules in words, and the campaign's own races, subclasses, backgrounds, items, magic items, weapons, armor, spells, feats and abilities.
    - **Check and export:** checks the whole campaign and lists what is wrong or worth a look.
@@ -40,6 +40,8 @@ Everything is the ordinary campaign format, so a campaign made here and one writ
 | items, spells and other rules options | `content/rules-catalog.json` |
 | maps and their setups | the lair notes and map pictures, and the saved map setups |
 | the encounter | the tokens of `content/game-start.json` |
+
+Every field these files can carry, with examples, is in [campaign authoring: content field reference](campaign-authoring.md#content-field-reference); the room setups' file is described in [map configuration](map-configuration.md).
 
 No script, no code and no program change is part of a campaign. `app/tests/campaign-creator.test.js` checks that the engine names no shipped campaign and that a campaign made through the routes plays (a started game rolls the made monster's attack).
 

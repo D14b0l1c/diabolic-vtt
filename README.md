@@ -25,6 +25,8 @@ Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon 
 | 🎲 Roll dice and battle monsters | 🧙 Create characters and tokens |
 | ❤️ Track your hero's health | 🕯️ Add lights, walls and hidden areas |
 | 🏠 Play at home or with distant friends | 📖 Run ready-made or custom adventures |
+| 🪜 Climb stairs, cross bridges and fly | 🏰 Add ledges, stairs, balconies and bridges |
+| 🏆 Know what wins each fight | 🎯 Write goals that open and finish by themselves |
 
 ## Getting started
 
@@ -63,7 +65,7 @@ To stop it, run `docker compose down`. Your games stay saved.
 
 **Step 5 — Invite your friends**
 
-Share your computer's game address (the same address with port 30000) and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-the-game) or [connect friends who live far away](docs/networking.md).
+Share your computer's game address (the same address with port 30000) and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-diabolic-vtt) or [connect friends who live far away](docs/networking.md).
 
 [Full setup guide for Windows, Mac and Linux](docs/getting-started.md)
 
@@ -97,7 +99,7 @@ Have a story of your own? Choose **Create** in the DM dashboard. Upload maps, bu
 
 [DM dashboard](docs/dm-dashboard.md) · [Campaign Creator](docs/campaign-creator.md) · [Map Builder](docs/map-builder-guide.md) · [Campaign authoring and sharing](docs/campaign-authoring.md)
 
-Some map tools are still in development.
+The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, balconies and bridges. [Your first room](docs/map-builder-first-room.md) walks through one.
 
 ## Need help?
 
@@ -106,14 +108,18 @@ Some map tools are still in development.
 | [Getting started](docs/getting-started.md) | Install, update, stop or fix the game |
 | [Player's Guide](campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md) | Learn to play the Halloween adventure |
 | [Dungeon Master's Guide (spoilers)](campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md) | Run the Halloween adventure |
-| [Map Builder](docs/map-builder-guide.md) | Build maps and rooms |
+| [DM's modes and map cards](docs/dm-ui-modes.md) | Play, Build and Combat, and the cards for doors, lights and areas |
+| [Map Builder](docs/map-builder-guide.md) | Build maps and rooms, with heights |
+| [Campaign Creator](docs/campaign-creator.md) | Make your own campaign in the app |
 | [Networking](docs/networking.md) | Connect with friends |
+| [Protected mode](docs/security-model.md) | Sign-in for a game others could reach |
 | [Tabletop reference](docs/tabletop-reference.md) | All gameplay tools and technical guides |
-| [Obsidian vault](00%20Diabolic%20VTT%20Home.md) | Read and prepare adventures |
+| [Notes vault](00%20Diabolic%20VTT%20Home.md) | Read and prepare adventures (plain Markdown notes) |
+| [Architecture](docs/architecture.md) and [API](docs/api.md) | How the program is built, for developers |
 | [Contributing](CONTRIBUTING.md) | Help improve Diabolic VTT |
 | [Roadmap](docs/roadmap.md) | See what's coming next |
 
-**Status:** Playable preview. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
+**Status:** Playable preview. The latest release is 0.7.0; what has changed since is in the changelog's Unreleased section. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
 
 ## Free and open source
 
