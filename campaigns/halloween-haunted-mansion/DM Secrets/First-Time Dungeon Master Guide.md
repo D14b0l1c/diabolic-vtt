@@ -127,7 +127,7 @@ If you elect to use Diabolic VTT, its tools supplement the physical procedure ab
 
 - **Clock and round:** the Scene panel shows the mansion clock. **Next round (clock strikes)** announces it to players; **− 30 min**, **+ 30 min** and **Reset clock** correct it quietly.
 - **Expedition:** three numbered steps. Give each hero a group number, roll the Devil's Die once for each group, then **Send them in and go there**. Do not re-roll committed results with the ordinary dice.
-- **Finding a group:** **Go to room** on a hero in the Party tab takes you to the map that hero is on.
+- **Finding a group:** **Go to room** on a hero in the Characters tab takes you to the map that hero is on.
 - **Checks:** **Ask a hero to roll** sends one Roll button to that player and shows you the result against the DC. The Easy, Medium and Hard buttons use the values in [[DM Dice and Checks]] for the locked level.
 - **Combat:** build the encounter from the room, roll initiative, and use the token card or **Damage and healing** for hit points. Monster hit points and hidden tokens are not sent to players' screens.
 - **Campaign tracker:** use the available ledger, trust, candy, bottle, clue and rest controls; verify the result and manually record anything not represented by the running version. Do not award a reward or apply a modifier twice.
