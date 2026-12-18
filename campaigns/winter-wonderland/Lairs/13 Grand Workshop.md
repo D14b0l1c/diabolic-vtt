@@ -65,6 +65,8 @@ No windows, secret doors or other exits. The room fills the picture, so there is
 
 **Terrain.** None at the start: no difficult terrain and no hazard. The three lanes are dormant, ordinary floor. When Gildrath's Toll of Passage starts one, the DM adds a hazard area on its four squares in the room's terrain and removes it when the power ends. Treasure seals are temporary markers on open floor the heroes can reach on foot (design review (2026-12-16)). The tabletop does not store an area with nothing switched on, so the dormant lanes are not saved as areas; their squares are in the table above and on the DM's pinned note.
 
+**Heights.** The treasury platform stands 1 foot above the surrounding floor, with its low step on every side walked as a ramp. It is reached from all sides with ordinary movement, and it grants no automatic combat advantage. Gildrath starts on it (design review (2026-12-17)).
+
 ## Arrival and exits
 
 - **Entering:** the room fills the picture, so Restore the Flow of Giving is solved before the party is on this map. Its answer is on the DM's pinned note by the doors. The party must not be moved here while it is unsolved. When it is solved the DM unlocks and opens the treasury doors and moves the party in with the map list.

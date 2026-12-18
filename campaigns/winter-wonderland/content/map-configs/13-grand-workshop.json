@@ -859,5 +859,148 @@
     "lantern-east-4",
     "lantern-south-west",
     "lantern-south-east"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.416667,
+          "y": 0.416667
+        },
+        {
+          "x": 0.583333,
+          "y": 0.416667
+        },
+        {
+          "x": 0.583333,
+          "y": 0.583333
+        },
+        {
+          "x": 0.416667,
+          "y": 0.583333
+        }
+      ],
+      "label": "Treasury platform",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 1
+    },
+    {
+      "points": [
+        {
+          "x": 0.395833,
+          "y": 0.395833
+        },
+        {
+          "x": 0.604167,
+          "y": 0.395833
+        },
+        {
+          "x": 0.583333,
+          "y": 0.416667
+        },
+        {
+          "x": 0.416667,
+          "y": 0.416667
+        }
+      ],
+      "label": "Treasury platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "down",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.416667,
+          "y": 0.583333
+        },
+        {
+          "x": 0.583333,
+          "y": 0.583333
+        },
+        {
+          "x": 0.604167,
+          "y": 0.604167
+        },
+        {
+          "x": 0.395833,
+          "y": 0.604167
+        }
+      ],
+      "label": "Treasury platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.395833,
+          "y": 0.395833
+        },
+        {
+          "x": 0.416667,
+          "y": 0.416667
+        },
+        {
+          "x": 0.416667,
+          "y": 0.583333
+        },
+        {
+          "x": 0.395833,
+          "y": 0.604167
+        }
+      ],
+      "label": "Treasury platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.583333,
+          "y": 0.416667
+        },
+        {
+          "x": 0.604167,
+          "y": 0.395833
+        },
+        {
+          "x": 0.604167,
+          "y": 0.604167
+        },
+        {
+          "x": 0.583333,
+          "y": 0.583333
+        }
+      ],
+      "label": "Treasury platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    }
   ]
 }

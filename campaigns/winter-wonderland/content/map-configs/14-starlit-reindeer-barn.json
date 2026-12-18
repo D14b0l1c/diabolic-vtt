@@ -830,5 +830,148 @@
   "doorIds": [
     "sanctuary-doors"
   ],
-  "lightIds": []
+  "lightIds": [],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.583333,
+          "y": 0.416667
+        },
+        {
+          "x": 0.694444,
+          "y": 0.416667
+        },
+        {
+          "x": 0.694444,
+          "y": 0.583333
+        },
+        {
+          "x": 0.583333,
+          "y": 0.583333
+        }
+      ],
+      "label": "Confluence platform",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 1
+    },
+    {
+      "points": [
+        {
+          "x": 0.569444,
+          "y": 0.395833
+        },
+        {
+          "x": 0.708333,
+          "y": 0.395833
+        },
+        {
+          "x": 0.694444,
+          "y": 0.416667
+        },
+        {
+          "x": 0.583333,
+          "y": 0.416667
+        }
+      ],
+      "label": "Confluence platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "down",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.583333,
+          "y": 0.583333
+        },
+        {
+          "x": 0.694444,
+          "y": 0.583333
+        },
+        {
+          "x": 0.708333,
+          "y": 0.604167
+        },
+        {
+          "x": 0.569444,
+          "y": 0.604167
+        }
+      ],
+      "label": "Confluence platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.569444,
+          "y": 0.395833
+        },
+        {
+          "x": 0.583333,
+          "y": 0.416667
+        },
+        {
+          "x": 0.583333,
+          "y": 0.583333
+        },
+        {
+          "x": 0.569444,
+          "y": 0.604167
+        }
+      ],
+      "label": "Confluence platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.694444,
+          "y": 0.416667
+        },
+        {
+          "x": 0.708333,
+          "y": 0.395833
+        },
+        {
+          "x": 0.708333,
+          "y": 0.604167
+        },
+        {
+          "x": 0.694444,
+          "y": 0.583333
+        }
+      ],
+      "label": "Confluence platform step",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 1
+      }
+    }
+  ]
 }

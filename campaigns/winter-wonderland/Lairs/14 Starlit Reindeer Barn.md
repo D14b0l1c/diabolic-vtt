@@ -76,6 +76,8 @@ The archway is open and has no door object: none is drawn, and none is to be add
 
 **Terrain.** None at the start: no difficult terrain, no water rules, no slipping and no hazard. The three pools are engineered parts of the sanctuary, not ponds: dormant, ordinary floor. When Crysalith's Frozen Paths starts one, the DM adds an area on its eight squares in the room's terrain, difficult terrain and a hazard, and removes it when the power ends. The frost along the walls is decoration (design review (2026-12-16)).
 
+**Heights.** The confluence platform stands 1 foot above the surrounding floor, with its low step on every side walked as a ramp. It is reached from all sides with ordinary movement, and it grants no automatic combat advantage. Crysalith starts on it (design review (2026-12-17)).
+
 ## Arrival and exits
 
 - **Entering:** Rescue the Starlit Reindeer is done before the party is on this map. Its procedure is on the DM's pinned note by the doors. The party must not be moved here before it is done. Then the DM unlocks and opens the sanctuary doors and moves the party in with the map list.

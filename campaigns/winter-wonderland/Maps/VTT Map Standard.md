@@ -68,6 +68,7 @@ A new `Lairs/` folder holds one short note per tactical map. It moves nothing: t
 - Walls follow the actual artwork, including solid obstacles inside the room. Every opening that can be passed is a door or a window with the right sight and movement behaviour.
 - Ambient light (bright, dim or dark) suits each place; fixed lights use their established bright and dim distances.
 - Difficult, obscured and hazardous terrain are set separately.
+- Raised and sunken ground (Phase 16G): terrain areas with a height or a stair slope, only where the picture shows a real level change; every way on is a ramp unless the room note says it is climbed, no creature starts on a slope or over an edge, and a level over another level waits for the multi-level stage. The heights are listed in each room note under Heights (design review (2026-12-17)).
 - Village exits held by the binding are sealed exits (`exitSealed`) until the Chapter VIII trigger removes the seal ([[Final Chapters - DM Procedure]] › Chapter VIII).
 - Encounter-state changes never reset unrelated room state, exploration, boss locks or current HP.
 - Hidden passages, undiscovered objectives and protected story information stay DM-only until found.

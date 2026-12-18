@@ -693,5 +693,36 @@
   "doorIds": [
     "palace-gates"
   ],
-  "lightIds": []
+  "lightIds": [],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.433333,
+          "y": 0.833333
+        },
+        {
+          "x": 0.566667,
+          "y": 0.833333
+        },
+        {
+          "x": 0.566667,
+          "y": 1
+        },
+        {
+          "x": 0.433333,
+          "y": 1
+        }
+      ],
+      "label": "South stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": -10,
+        "toFt": 0
+      }
+    }
+  ]
 }
