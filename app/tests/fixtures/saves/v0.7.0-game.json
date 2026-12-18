@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "g-86967d0888",
+ "name": "Test table",
+ "layout": "folder",
+ "mode": "play",
+ "campaign": {
+  "ref": "mounted/winter-wonderland",
+  "title": "Winter Wonderland: A Not So Silent Night",
+  "schemaVersion": 1,
+  "templateVersion": null,
+  "fingerprint": "e2e1ebfd0375a9ae66a8f84e595cc257"
+ },
+ "joinCode": "WYCH6G",
+ "dmKeyHash": "91bde004dacfd8829be1073888903c3572c8b2a362b9cdf75d84ba318538e0df",
+ "createdAt": "2026-12-18T11:41:58.094Z",
+ "lastPlayedAt": "2026-12-18T11:41:58.418Z"
+}
