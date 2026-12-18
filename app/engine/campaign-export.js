@@ -106,10 +106,15 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     }
     // encounters: what the DM placed on the maps (never a hero's token)
     const exported = new Set(sheets.map(s => s.id)), tokens = [];
+    // the monsters the campaign brought in view (a guardian standing in its hall) stay in view while they still are; every other
+    // monster starts hidden in a new game, whatever it was in the Create session (where no player looks)
+    const inView = (Array.isArray(baseStart.tokens) ? baseStart.tokens : []).filter(t => record(t) && t.kind !== "npc" && t.hidden === false).map(t => t.name + "\n" + t.map + "\n" + t.url);
     for (const t of (state.tokens || []).filter(t => t && t.kind !== "player" && (!t.sheetId || exported.has(t.sheetId)))) {
       const url = picture(t.url, t.kind === "npc" ? "NPCs" : "Monsters", t.name);
       if (!url) continue;
-      const out = { name: t.name, kind: t.kind, url, map: room(t.map), x: t.x, y: t.y, size: t.size, hidden: t.hidden !== false }; // as it stands: the Encounter tab puts monsters down hidden, and a guardian left in view stays so
+      const out = { name: t.name, kind: t.kind, url, map: room(t.map), x: t.x, y: t.y, size: t.size, hidden: true };
+      if (t.kind === "npc") out.hidden = t.hidden !== false;
+      else if (t.hidden === false) { const i = inView.indexOf(t.name + "\n" + t.map + "\n" + t.url); if (i >= 0) { inView.splice(i, 1); out.hidden = false; } }
       for (const k of ["hp", "hpMax", "ac"]) if (Number.isFinite(t[k])) out[k] = t[k];
       if (t.sheetId) out.sheetId = t.sheetId;
       tokens.push(out);
