@@ -155,7 +155,7 @@ def guide_folders_vault(vault):
 
 
 WINTER = "Winter Wonderland"
-WINTER_PLANNING = ["Development Tracker.md", "First Session Acceptance.md", "Map Audit.md", "Runtime Events Accounting.md"]
+WINTER_PLANNING = ["Development Tracker.md", "First Session Acceptance.md", "Map Audit.md", "Monster Validation.md", "Runtime Events Accounting.md"]
 
 
 def winter_vault(vault):
