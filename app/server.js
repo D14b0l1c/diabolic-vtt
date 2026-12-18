@@ -2617,7 +2617,7 @@ function coverFor(attacker, target) {
 // A token on a spot with more than one surface (the ground under a bridge and the bridge) records the surface it stands on:
 // level, its height in whole feet, and levelId, the surface's level id when it has one. Elsewhere it records nothing, so a
 // map without level surfaces saves exactly as before. A token that recorded nothing stands on the top surface.
-function levelAreas(map) { const areas = elevationAreas(map); return areas.some(Elevation.isLevel) ? areas : null; }
+function levelAreas(map) { try { const areas = elevationAreas(map); return areas.length && areas.some(Elevation.isLevel) ? areas : null; } catch { return null; } } // never throws: levels must not stop a move
 const levelPoint = t => ({ x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5) });
 // s: { ft, levelId? } a surface at the token's place, or null to forget its level
 function setLevel(t, s) {

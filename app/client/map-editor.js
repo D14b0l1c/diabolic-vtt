@@ -27,6 +27,11 @@
     ramp:Object.freeze({label:"Stairs or ramp",difficultTerrain:false,obscured:false,hazard:false,slope:Object.freeze({toward:"right",fromFt:0,toFt:10})})
   });
   const TOWARD_WORDS={up:"up",down:"down",left:"left",right:"right"};
+  // Phase 16F: the level surfaces a selected wall can stand on, only in a room that has one (or for a wall that names one)
+  function wallLevels(cur,wall){
+    const levels=(cur.terrain||[]).filter(a=>a.levelId).map(a=>({id:a.levelId,words:(a.label||a.levelId)+", "+a.elevation+" ft"}));
+    return levels.length||wall.onLevel?{onLevel:wall.onLevel||"",levels}:{};
+  }
   // an area's height in words: "30 ft", or "ramp 0 to 30 ft (rises right)"; "" for an area without one
   function heightWords(a){
     if(Object.hasOwn(a,"underFt"))return a.elevation+" ft level, open under it to "+a.underFt+" ft"; // Phase 16F
@@ -819,7 +824,7 @@
           ...(Object.hasOwn(r.item,"elevation")?{elevation:r.item.elevation}:{}),...(r.item.slope?{slope:{...r.item.slope}}:{}),
           ...(Object.hasOwn(r.item,"underFt")?{underFt:r.item.underFt,levelId:r.item.levelId}:{})}}:{}), // underFt: Phase 16F
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false,...(Number.isInteger(r.item.height)?{height:r.item.height}:{}),
-          onLevel:r.item.onLevel||"",levels:(S.doc.current.terrain||[]).filter(a=>a.levelId).map(a=>({id:a.levelId,words:(a.label||a.levelId)+", "+a.elevation+" ft"}))}:null, // onLevel, levels: Phase 16F
+          ...wallLevels(S.doc.current,r.item)}:null, // wallLevels: Phase 16F
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),...(r.item.exitSealed?{exitSealed:true}:{}),...(r.item.darknessOnly?{darknessOnly:true}:{}),canSecret:r.item.state==="closed"&&!r.item.darknessOnly, ...(r.item.state==="closed"&&!r.item.secret?{canDarkness:true}:{})}:null,
@@ -1557,10 +1562,14 @@
         part("StopsSight").checked=wall.blocksSight;part("StopsMovement").checked=wall.blocksMovement;
         part("OneWay").checked=wall.oneWay;part("OneWay").disabled=!wall.blocksSight||wall.height!==null&&wall.height!==undefined;
         if(part("WallHeight")){put(part("WallHeight"),wall.height??"");part("WallHeight").disabled=wall.oneWay;} // Phase 16D
-        if(part("WallLevel")){ // Phase 16F: the level surface the wall stands on
-          const sel=part("WallLevel"),want=[""].concat(wall.levels.map(l=>l.id)).join("|");
-          if(sel.dataset.ids!==want){sel.dataset.ids=want;sel.replaceChildren(...[{id:"",words:"The ground below"}].concat(wall.levels).map(l=>{const o=document.createElement("option");o.value=l.id;o.textContent=l.words;return o;}));}
-          sel.value=wall.onLevel;sel.disabled=wall.oneWay||!wall.levels.length;part("WallLevelRow").hidden=!wall.levels.length&&!wall.onLevel;
+        if(part("WallLevel")&&part("WallLevelRow")){ // Phase 16F: the level surface the wall stands on
+          const levels=wall.levels||[],sel=part("WallLevel"),want=levels.map(l=>l.id+"="+l.words).join("|");
+          part("WallLevelRow").hidden=!levels.length&&!wall.onLevel;
+          if(!part("WallLevelRow").hidden){
+            const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+            if(sel.dataset.ids!==want){sel.dataset.ids=want;sel.innerHTML='<option value="">The ground below</option>'+levels.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.words)+"</option>").join("");}
+            sel.value=wall.onLevel||"";sel.disabled=wall.oneWay||!levels.length;
+          }
         }
         part("Flip").disabled=!wall.blocksSight||!wall.oneWay;
       }
