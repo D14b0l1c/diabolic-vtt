@@ -103,8 +103,19 @@
     return area;
   }
   function addArea(doc,points,properties={difficultTerrain:true,obscured:false,hazard:false}){
-    const {difficultTerrain,obscured,hazard,label}=properties;
-    return edit(doc,s=>{(s.terrain??=[]).push({points,difficultTerrain,obscured,hazard,...(label===undefined?{}:{label})});});
+    const {difficultTerrain,obscured,hazard,label,elevation,slope}=properties;
+    return edit(doc,s=>{(s.terrain??=[]).push({points,difficultTerrain,obscured,hazard,...(label===undefined?{}:{label}),
+      ...(elevation===undefined?{}:{elevation}),...(slope===undefined?{}:{slope:{...slope}})});});
+  }
+  // An area's height (Phase 16A): {elevation} for flat ground, {slope:{toward,fromFt,toFt}} for stairs or a ramp, null for none.
+  function setAreaHeight(doc,index,height){
+    const before=areaAt(doc,index),next={...before};
+    delete next.elevation;delete next.slope;
+    if(height&&Object.hasOwn(height,"elevation"))next.elevation=height.elevation;
+    else if(height&&height.slope)next.slope={...height.slope};
+    const validated=terrainSource().validate([next])[0];
+    if(JSON.stringify(before)===JSON.stringify(validated))return doc;
+    return edit(doc,s=>{s.terrain[index]=validated;});
   }
   function changeArea(doc,index,patch){
     const before=areaAt(doc,index),next={...before,...patch};
@@ -487,5 +498,5 @@
     const eff=effectiveVision(doc.current);
     return {...V.complexity(eff),pieces:eff.walls.length+eff.doors.length+eff.windows.length,maxPieces:V.LIMITS.segments};
   }
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,setAreaHeight,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
 });

@@ -331,6 +331,23 @@ While initiative is running, the server counts the active hero's accepted moveme
 
 During the turn of the owned hero you are playing, or of that hero's owned companion with a usable speed, choose **Movement left?** beside the initiative controls to ask how much movement remains. Only your screen receives the answer in its log. It uses the same difficult-ground cost as the warning, rounds to two decimal places and reports zero when the allowance is exhausted. Asking does not spend movement, advance initiative or enforce a limit. The button is separate from **End my turn**. Choose **Dash** once on your turn (or have the DM declare it for the active token) to double that turn's movement allowance, including **Movement left?** and movement reminders; Dash is saved across a restart and resets on the next turn. A request for a different hero's turn, another room, a hidden token or a turn that has ended receives no answer.
 
+### Elevation: ledges, pits, stairs and ramps
+
+A terrain area can also carry a height, so the flat picture gets raised and sunken ground (Phase 16A). Choose the Area Kind **Raised or sunken ground** (it starts at 10 ft) or **Stairs or ramp** (it starts rising 0 to 10 ft toward the right), draw the area, and set the selected area's fields:
+
+- **Height (feet)**: a whole number from -500 to 500, above the map's ground level (negative for a pit or a cellar). Leave it empty for no height.
+- **Stairs or ramp**: No keeps the area flat at its height. Rises toward the top, bottom, left or right makes it a ramp: its height runs in a straight line from the **Low end** on the opposite side of the area up to **Height** on the side it rises toward.
+
+An area may have a height with no other property; difficult terrain, obscured and hazard still work as before on the same area. Each area's height is written in its middle in the editor. Where areas with a height overlap, the one drawn last (the highest number) decides the ground; areas without a height do not change it, and outside every area the ground is 0 ft. Rooms, saves and campaign packs without heights load unchanged: the ground is 0 ft everywhere.
+
+In play (Phase 16B):
+
+- Walking up or down stairs and ramps is ordinary movement. Crossing an area's edge where the ground jumps up is a climb: each foot climbed costs 1 extra foot, so climbing a 30 ft ledge costs 60 feet of movement on top of the distance walked. A player's line says it, for example: You moved 20 feet (80 feet of movement, climbing 30 ft); climbed 30 ft, the ground here is 30 ft. In combat the climb counts against the hero's speed. Like the speed check, a climb only warns; it never refuses the move. Climbing speed comes in a later stage.
+- Crossing an edge where the ground falls away is a drop. A drop of 10 ft or more posts a private line in the DM's log with **Apply** and **Dismiss**: Apply rolls 1d6 bludgeoning per full 10 ft (at most 20d6) on the server, takes it off the creature (a hero's player is told) and lays it prone; Dismiss (it climbed down, or you rule otherwise) changes nothing. A drop under 10 ft is only a note in the mover's line.
+- The DM or a token's own player can set a flying height on the token card (**Fly**, **Land**). It is a height above the map's ground level. A flying token neither climbs nor falls; it lands where it moves onto ground at or above its height, and the mover is told when its line runs into higher ground.
+- The DM sees every token's height on the map (a small blue badge with the ground under it, a yellow **Fly** badge when flying) and on its card. A player sees the ground under their own tokens only, never the heights of areas; anyone who sees a flying token sees its flying height.
+- When the DM drags a token, its height is worked out once, from where the drag began to where it is let go, and the DM is told a climb's cost or a drop.
+
 ## Regions for creature forms
 
 A campaign can have creatures with several forms (`campaign.json` `creatureForms`, see [campaign authoring](campaign-authoring.md#creatures-with-forms)), such as the Corrupted Elf of Winter Wonderland. Regions tell the tabletop which form belongs where. They are part of the room setup, like walls and terrain areas, and players never see them.

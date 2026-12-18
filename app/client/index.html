@@ -538,7 +538,7 @@
             <small class="hint">Hold Alt to switch snapping off for a moment. Hold Space and drag to move the map.</small>
             <label>Opening width <select id="mapEditorOpeningWidth"><option value="0.5">Half a square</option><option value="1" selected>1 square</option><option value="2">2 squares</option><option value="3">3 squares</option></select></label>
             <span id="mapEditorWallPreset" hidden><label>Wall kind <select id="mapEditorWallKind"><option value="wall">Wall (stops both)</option><option value="fence">Fence or railing (stops movement only)</option><option value="curtain">Curtain or fog bank (stops sight only)</option></select></label></span>
-            <span id="mapEditorAreaPreset" hidden><label>Area kind <select id="mapEditorAreaKind"><option value="difficult">Difficult ground (rubble, mud, shallow water)</option><option value="hazard">Hazard (pit, fire, lava, acid)</option><option value="obscured">Obscured (fog, smoke, darkness)</option></select></label></span>
+            <span id="mapEditorAreaPreset" hidden><label>Area kind <select id="mapEditorAreaKind"><option value="difficult">Difficult ground (rubble, mud, shallow water)</option><option value="hazard">Hazard (pit, fire, lava, acid)</option><option value="obscured">Obscured (fog, smoke, darkness)</option><option value="raised">Raised or sunken ground (ledge, balcony, pit)</option><option value="ramp">Stairs or ramp</option></select></label></span>
             <div id="mapEditorTools" role="group" aria-label="Drawing tools">
               <button class="mini" data-tool="select" aria-pressed="true">Select / Move (V)</button>
               <button class="mini" data-tool="wall" aria-pressed="false">Wall (W)</button>
@@ -644,7 +644,11 @@
               <div id="mapEditorAreaFields" hidden><label>Label <input id="mapEditorAreaLabel" maxlength="60"></label>
                 <label><input type="checkbox" id="mapEditorDifficultTerrain"> Difficult terrain</label>
                 <label><input type="checkbox" id="mapEditorObscured"> Obscured (heroes cannot see in or through)</label>
-                <label><input type="checkbox" id="mapEditorHazard"> Hazard</label></div>
+                <label><input type="checkbox" id="mapEditorHazard"> Hazard</label>
+                <div class="gridrow"><label>Height (feet) <input id="mapEditorAreaHeight" type="number" min="-500" max="500" step="5" placeholder="none"></label>
+                <label>Stairs or ramp <select id="mapEditorAreaRamp"><option value="">No (flat ground)</option><option value="up">Rises toward the top</option><option value="down">Rises toward the bottom</option><option value="left">Rises toward the left</option><option value="right">Rises toward the right</option></select></label></div>
+                <div class="gridrow" id="mapEditorAreaRampLowRow" hidden><label>Low end (feet) <input id="mapEditorAreaRampLow" type="number" min="-500" max="500" step="5" placeholder="0"></label></div>
+                <small>Height is in feet above the map's ground (below it for a pit). A ramp's height above is its high end. Players see only the height they stand on.</small></div>
               <div id="mapEditorBulkWall" hidden>
                 <label><input type="checkbox" id="mapEditorBulkSight"> Stops sight</label>
                 <label><input type="checkbox" id="mapEditorBulkMovement"> Stops movement</label>

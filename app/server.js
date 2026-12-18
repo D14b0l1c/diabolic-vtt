@@ -14,6 +14,7 @@ const MapGrid = require("./engine/map-grid.js");
 const Movement = require("./engine/movement.js");
 const Terrain = require("./engine/terrain.js");
 const TerrainCost = require("./engine/terrain-cost.js");
+const Elevation = require("./engine/elevation.js");
 const TurnGuide = require("./engine/turn-guide.js"); // what each hero in a fight has left to do this turn
 const combatMovement = require("./engine/combat-movement.js").create({ baseSpeed: (t, own) => effectSpeed(t, own) }); // speed under active effects (effectSpeed)
 const DoorInteraction = require("./engine/door-interaction.js");
@@ -714,6 +715,7 @@ for (const [url, list] of Object.entries(state.revealAreas)) {
 }
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
+state.tokens.forEach(t => { if (Object.hasOwn(t, "fly") && !(Number.isInteger(t.fly) && t.fly >= -500 && t.fly <= 1000)) delete t.fly; }); // a flying height (Phase 16B) that cannot be read: on the ground
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
 if (state.campaign && typeof state.campaign === "object") CampaignLedger.migrate(state.campaign); // candy saved before it was held: already used
@@ -1853,7 +1855,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
-  if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}),
@@ -1865,7 +1867,7 @@ function viewFor(c, sight = sightFor(c)) {
   // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = playing ? new Set(state.sheets.filter(s => !s.role && (s === playing || (c.name && s.owner === c.name))).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
-  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
+  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
@@ -2329,11 +2331,12 @@ function promptHazards(t,args) {
   const hero=state.sheets.find(sh=>sh.id===t.sheetId&&!sh.role&&sh.owner&&sh.room===t.map);
   chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish.",...(hero?{hazardSave:{id:crypto.randomUUID(),tokenId:t.id,sheetId:hero.id,map:t.map}}:{})});
 }
-function playerTerrainMessage(t,to,who) {
+// elev: what the move does in height (elevationMove), its climbing cost added to the movement and its words to the message.
+function playerTerrainMessage(t,to,who,elev) {
   try {
     const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
     const budget=typeof combatMovement!=="undefined"&&combatMovement.allowance(state,t,who,companionOwner);
-    if(saved.warnings.length||(!areas?.length&&!budget)||(t.x===to.x&&t.y===to.y))return null;
+    if(saved.warnings.length||(!areas?.length&&!budget)||(t.x===to.x&&t.y===to.y))return elev?.text?elev.text[0].toUpperCase()+elev.text.slice(1)+".":null;
     const room=catalog().maps.find(m=>m.url===t.map),cols=state.grid[t.map]||(room&&room.cols)||30;
     const g=placementGrid(room,cols);
     if(!g)return null;
@@ -2343,13 +2346,121 @@ function playerTerrainMessage(t,to,who) {
     const advice=areas?.length?Terrain.message(contact):null;
     if(areas?.some(a=>a.hazard))promptHazards(t,contact);
     const cost=TerrainCost.pathCost({areas:areas??[],grid,path:[from,to]});
-    const warning=budget?combatMovement.add(state,t,who,companionOwner,cost.costFeet):null;
-    if(!(cost.difficultFeet>0)&&!advice)return warning;
+    const climb=elev?.climbExtra>0?elev.climbExtra:0,total=cost.costFeet+climb;
+    const warning=budget?combatMovement.add(state,t,who,companionOwner,total):null;
+    if(!(cost.difficultFeet>0)&&!advice&&!elev?.text)return warning;
     const feet=n=>String(Math.ceil(n-1e-9));
-    const detail=cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
-    const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+(advice?"; "+advice[0].toLowerCase()+advice.slice(1):".");
+    const detail=climb>0?" ("+feet(total)+" feet of movement"+(cost.difficultFeet>0?" with difficult terrain":"")+", climbing "+Elevation.feetText(elev.climbFeet)+" ft)"
+      :cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
+    const tail=[advice&&advice.slice(0,-1),elev?.text].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
+    const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+tail+".";
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
   }catch{return null;}
+}
+
+// ---------- terrain elevation (engine/elevation.js, Phase 16A and 16B) ----------
+// The areas with a height or a slope on a map, read once per moment (many screens are sent the same view at once). A map whose
+// setup cannot be read has no elevation: every token is on 0 ft ground there, as on a map with no elevation at all.
+let elevationSeen = null;
+const elevationDrags = new Map(); // token id -> where the DM's drag of it started (not saved)
+function elevationAreas(url) {
+  if (!elevationSeen) { elevationSeen = new Map(); const forget = () => { elevationSeen = null; }; if (typeof setImmediate === "function") setImmediate(forget); else Promise.resolve().then(forget); }
+  if (!elevationSeen.has(url)) {
+    let list = [];
+    try { const r = resolvedMapConfig(url); if (!r.warnings.length) list = (r.configuration?.terrain || []).filter(Elevation.shaped); } catch {}
+    elevationSeen.set(url, list);
+  }
+  return elevationSeen.get(url);
+}
+// the ground under a token, in whole feet (0 where nothing is raised or sunk)
+function tokenGround(t) {
+  const areas = elevationAreas(t.map);
+  if (!areas.length) return 0;
+  try { return Math.round(Elevation.groundAt(areas, { x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5) })); } catch { return 0; }
+}
+// Whose token this is for a flying height: a hero's player, a companion's hero's player, or whoever put down a player token
+// that has no sheet. The DM is asked separately.
+function ownsToken(t, who) {
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+  if (sh && !sh.role) return sh.owner === who;
+  if (companionOwner(t) === who) return true;
+  return !sh && t.kind === "player" && t.owner === who;
+}
+// What a move does in height, worked out before the token is put down at its new place. A flying token neither climbs nor
+// falls: it lands where the ground at the end reaches its height, and is told when its line runs into higher ground. A token
+// on the ground walks stairs and ramps, climbs a sheer rise (2014: each foot climbed costs 1 extra foot) and drops off a sheer
+// edge: a drop of 10 feet or more asks the DM about the fall (DM-only chat line with Apply and Dismiss, "fallResolve").
+// start: where the DM's drag began, else the token's place. Answers { climbFeet, climbExtra, text, land } or null when height
+// plays no part. Never throws: elevation must not stop a move.
+function elevationMove(t, to, start) {
+  try {
+    const areas = elevationAreas(t.map), at = start || t;
+    if (!areas.length || (at.x === to.x && at.y === to.y)) return null;
+    const from = { x: within(at.x, 0, 1, 0.5), y: within(at.y, 0, 1, 0.5) }, ft = Elevation.feetText;
+    if (Number.isInteger(t.fly)) {
+      const ground = Elevation.groundAt(areas, to);
+      if (ground >= t.fly) return { climbFeet: 0, climbExtra: 0, land: true, text: "landed on ground " + ft(ground) + " ft high" };
+      return Elevation.highest({ areas, from, to }) > t.fly ? { climbFeet: 0, climbExtra: 0, text: "the flight runs into ground higher than " + ft(t.fly) + " ft" } : null;
+    }
+    const w = Elevation.walk({ areas, from, to });
+    if (!w.steps.length && Math.round(w.fromFt) === Math.round(w.toFt)) return null;
+    const drop = w.drops.reduce((n, d) => n + d, 0), dice = Elevation.fallDice(w.drops), parts = [];
+    if (w.climbFeet > 0) parts.push("climbed " + ft(w.climbFeet) + " ft");
+    if (drop > 0) parts.push("dropped " + ft(drop) + " ft" + (dice ? " (the DM decides the fall)" : ""));
+    parts.push("the ground here is " + ft(w.toFt) + " ft");
+    if (dice) chat({ sys: true, secret: true, text: (t.name || "A token") + " dropped " + ft(drop) + " ft: a fall of " + dice + "d6 bludgeoning, landing prone if it takes damage. Apply or dismiss.",
+      fall: { id: crypto.randomUUID(), tokenId: t.id, map: t.map, feet: Math.round(drop), dice } });
+    return { climbFeet: w.climbFeet, climbExtra: Elevation.climbCost(w.climbFeet), text: parts.join(", ") };
+  } catch { return null; }
+}
+// fallResolve { fallId, apply }: the DM's answer to a fall request. apply true: the dice are rolled here, the damage is taken
+// off the creature's sheet (temporary hit points first) or its token's hit points, and it lands prone when it took damage.
+// Anything else dismisses the fall (it climbed down, or the DM rules otherwise): nothing changes. Each request is answered once.
+function fallResolve(a) {
+  const entry = state.chat.find(e => e.secret && e.fall && e.fall.id === a.fallId), fall = entry && entry.fall;
+  if (!fall || fall.used) throw Error("This fall is no longer waiting for the DM.");
+  const t = state.tokens.find(x => x.id === fall.tokenId && x.map === fall.map);
+  if (a.apply !== true) { fall.used = "dismissed"; chat({ sys: true, secret: true, text: "Fall dismissed" + (t ? " for " + t.name : "") + ": no damage." }); return { message: "Fall dismissed." }; }
+  if (!t) throw Error("That creature is no longer in that room.");
+  const r = roll(fall.dice + "d6"), damage = r.total;
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+  let hurt = false;
+  if (sh) {
+    require("./client/sheet-sync.js").hpChange(sh, "damage", damage); sh.rev = (sh.rev || 0) + 1; hurt = true;
+    tellOwner(sh, "damage", damage);
+    if (typeof concentrationDamage === "function") concentrationDamage("sheet:" + sh.id, damage);
+  } else if (Number.isFinite(t.hpMax) && t.hpMax > 0) {
+    const before = Number.isFinite(t.hp) ? t.hp : t.hpMax; t.hp = Math.max(-999, before - damage); hurt = true;
+    monsterFalls(t, before);
+    if (typeof concentrationDamage === "function") concentrationDamage(effectTarget(t), damage);
+  }
+  if (damage > 0) t.conds = tokenConds([...(t.conds || []), "prone"]);
+  fall.used = "applied"; fall.result = { total: damage, dice: r.dice };
+  chat({ sys: true, secret: true, text: `${t.name} takes ${damage} bludgeoning damage from the ${fall.feet} ft fall (${fall.dice}d6: ${r.dice.join(", ")})${hurt ? "" : ", which has no hit points to take it from"} and lands prone.` });
+  return { message: `${t.name} takes ${damage} falling damage and lands prone.` };
+}
+// tokenFly { id, feet }: a token's flying height, in whole feet above the map's ground level (-500 to 1000). The DM for any
+// token, a player for their own hero, companion or player token only. A height at or below the ground under it, or none (null
+// or ""), lands it.
+function tokenFly(a, who, dm) {
+  const t = state.tokens.find(x => x.id === a.id);
+  if (!t) throw Error("That token is no longer on the map.");
+  if (!dm && !ownsToken(t, who)) throw refusal(403, "NOT_YOUR_TOKEN", "Only the DM or this token's own player can set its flying height.");
+  const ground = tokenGround(t);
+  if (a.feet === null || a.feet === undefined || a.feet === "") { delete t.fly; return { message: (t.name || "The token") + " is on the ground (" + ground + " ft)." }; }
+  const feet = a.feet;
+  if (typeof feet !== "number" || !Number.isInteger(feet) || feet < -500 || feet > 1000) throw Error("A flying height is a whole number of feet from -500 to 1000.");
+  if (feet <= ground) { delete t.fly; return { message: (t.name || "The token") + " lands on the ground (" + ground + " ft)." }; }
+  t.fly = feet;
+  return { message: (t.name || "The token") + " flies at " + feet + " ft." };
+}
+// What a screen is sent of a token's height: its flying height is on the token itself (anyone who sees the token sees it fly);
+// the ground under it ("ground", whole feet, left out at 0) goes to the DM for every token and to a player for their own only,
+// so a player never learns the height of an area anywhere else.
+function withGround(t, c) {
+  if (!c.dm && !ownsToken(t, c.name)) return t;
+  const ground = tokenGround(t);
+  return ground ? { ...t, ground } : t;
 }
 
 // ---------- active effects in play (engine/effects.js) ----------
@@ -2984,14 +3095,24 @@ function act(a) {
         else {
           const sealed=!dm&&typeof sealedMove==="function"?sealedMove(t,to):null;
           if(sealed){reply={message:sealed};break;}
-          const message=dm?null:playerTerrainMessage(t,to,who);
+          // what the move does in height (Phase 16B); a fall request goes to the DM's chat. The DM's drag sends the token along
+          // as it goes (drag: true) and then where it is let go (dragged: true): the height is worked out once, from where it started.
+          let start=null;
+          if(dm&&a.drag===true){if(!elevationDrags.has(t.id))elevationDrags.set(t.id,{x:t.x,y:t.y,map:t.map});}
+          else{start=dm&&a.dragged===true?elevationDrags.get(t.id):null;elevationDrags.delete(t.id);if(start&&start.map!==t.map)start=null;}
+          const elev=dm&&a.drag===true?null:elevationMove(t,to,start);
+          const message=dm?(elev&&elev.text?(t.name||"The token")+": "+(elev.climbExtra>0?elev.text.replace(/^climbed (\d+) ft/,"climbed $1 ft ("+Elevation.feetText(elev.climbExtra)+" extra feet of movement)"):elev.text)+".":null):playerTerrainMessage(t,to,who,elev);
           if(message)reply={message};
+          if(elev&&elev.land)delete t.fly;
           const was = { x: t.x, y: t.y }; Object.assign(t,to);
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
         }
       }
       break; // even a refusal broadcasts the unchanged position
     }
+    // tokenFly { id, feet }: a token's flying height (tokenFly above) · fallResolve { fallId, apply }: the DM applies or dismisses a fall
+    case "tokenFly": { reply = tokenFly(a, who, dm); break; }
+    case "fallResolve": { if (!dm) throw dmRequired(); reply = fallResolve(a); break; }
     case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?{...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})}:undefined; }
     case "playerLight": { if(!dm)return playerLightAction(a,who); return; }
     case "playerDoor": { if(!dm)return playerDoorAction(a,who); return; }
@@ -4180,7 +4301,7 @@ function act(a) {
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
 const DM_ACTIONS = new Set(["map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
-  "encounterRequest", "encounterCancel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
+  "encounterRequest", "encounterCancel", "fallResolve", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
   "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent",
@@ -4886,7 +5007,7 @@ function heroOwnership(a, who) {
     case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
     case "candyUse": case "candyGive": case "candyFeed": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
-    case "move": case "update": case "remove": {
+    case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
       if (!t) return;
       const of = sheet(t.sheetId);
