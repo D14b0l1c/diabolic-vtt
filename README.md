@@ -119,7 +119,7 @@ The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, ba
 | [Contributing](CONTRIBUTING.md) | Help improve Diabolic VTT |
 | [Roadmap](docs/roadmap.md) | See what's coming next |
 
-**Status:** Playable preview. The latest release is 0.7.0; what has changed since is in the changelog's Unreleased section. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
+**Status:** Stable. The latest release is 1.0.0, with API v1; what has changed since is in the changelog's Unreleased section. [Releases](https://github.com/D14b0l1c/diabolic-vtt/tags) · [Changelog](CHANGELOG.md)
 
 ## Free and open source
 

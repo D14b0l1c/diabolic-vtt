@@ -21,7 +21,7 @@ The path to Diabolic VTT 1.0, in fifteen phases, followed by engine additions th
 | 15 | Winter Wonderland (15A campaign data: every listed item done; 15B playable integration delivered early, as a preview) |
 | 16 | Terrain elevation (2.5D): engine first, then Halloween and Winter Wonderland (done) |
 
-**Status, 2026-12-18.** Done: Phases 4, 5, 6, 7, 15 and 16, and Phase 10 except more than one game at once (decided: after 1.0). Nearly done: Phase 1 (full engine regression), Phase 3 (every DM category), Phase 11 (everything but the assistants), Phase 12 (browser and mobile compatibility, the assistants' security scopes) and Phase 13 (Docker deployment testing, at release time). Open: Phase 2's shared design items, Phases 8 and 9 (the local assistants, not started) and Phase 14 (the 1.0.0 release).
+**Status, 2026-12-18.** Done: Phases 4, 5, 6, 7, 15 and 16, and Phase 10 except more than one game at once (decided: after 1.0). Nearly done: Phase 1 (full engine regression), Phase 3 (every DM category), Phase 11 (everything but the assistants), Phase 12 (browser and mobile compatibility, the assistants' security scopes) and Phase 13 (done). Open: Phase 2's shared design items, Phases 8 and 9 (the local assistants, not started) and Phase 14 (the 1.0.0 release).
 
 An item is ticked only when its acceptance criteria are verified: the regression suite passes and the behaviour has been checked in a browser with a DM and players. Many items are already implemented on main; they stay unticked until that check. This list is the agreed design and its acceptance requirements, not a statement that every item still needs building.
 
@@ -576,7 +576,7 @@ Targets, test suites and the first measured baselines are in the [system accepta
 
 ## Phase 13: documentation and deployment validation
 
-- [ ] Docker deployment testing is complete.
+- [x] Docker deployment testing is complete. 2026-12-18: the 1.0.0 candidate image built on the deployment machine and ran on a spare port beside the live game: healthy, `/api/version` reported the build and API v1, and the library listed all three campaigns; the test container, image and checkout were then removed.
 - [x] Architecture and developer documentation are updated. (2026-12-18: [architecture](architecture.md), [engine modules](engine-modules.md), [map configuration](map-configuration.md); every file path and module name they give exists.)
 - [x] The DM and player guides are final. (2026-12-18: [getting started](getting-started.md), [DM dashboard](dm-dashboard.md), [the DM's modes and map cards](dm-ui-modes.md), the Map Builder guides and the [tabletop reference](tabletop-reference.md), checked against the page's control names.)
 - [x] The campaign authoring documentation is final. (2026-12-18: [campaign authoring](campaign-authoring.md#content-field-reference) lists every content field the engine reads, with examples run through the engine; [Campaign Creator](campaign-creator.md); [map configuration](map-configuration.md).)

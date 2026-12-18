@@ -12,7 +12,7 @@ This reference has two parts. The first describes **the Diabolic VTT platform**:
 - **One container for every campaign**: Halloween Haunted Mansion, Winter Wonderland, the Starter Campaign and the campaigns you make, at one address, each game saved apart.
 - **One master notes vault, independent campaign packs**: every note is plain Markdown with `[[links]]`. Open the repository root as a vault in a Markdown notes app and start at [Diabolic VTT Home](../00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop, or in person.
 
-> **Status:** playable preview. The latest release is 0.7.0 (tagged `v0.7.0`, checked against its [release checklist](../docs/release-readiness-v0.7.0.md)): the Campaign Creator, one container for every campaign, and step-by-step help for fights and turns. `main` carries 0.8.0-dev: terrain elevation (ledges, stairs, flying, bridges and balconies), the DM's Play, Build and Combat modes with map cards, what wins each fight, goals that open and resolve by themselves, and API v1. What changed is in the [changelog](../CHANGELOG.md).
+> **Status:** stable. The latest release is 1.0.0 (tagged `v1.0.0`), with API v1: terrain elevation (ledges, stairs, flying, bridges and balconies), the DM's Play, Build and Combat modes with map cards, what wins each fight, goals that open and resolve by themselves, and the Campaign Creator. What changed is in the [changelog](../CHANGELOG.md).
 
 ### Features at a glance
 
