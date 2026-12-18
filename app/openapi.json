@@ -1386,7 +1386,7 @@
           "DM map tools"
         ],
         "summary": "Who an area of effect touches, with heights",
-        "description": "Phase 16E (app/engine/area-3d.js). A sphere (radius by the rules distance with height), a cylinder (flat radius and a height band from its base), a cone or a line (from the middle of the caster's body toward an aim; lengths by the rules distance, the longer of the flat grid distance and the height difference). Advice for the DM only, never sent to a player.",
+        "description": "Phase 16E (app/engine/area-3d.js). A sphere, a cylinder (flat radius and a height band from its base), a cone or a line (from the middle of the caster's body toward an aim). Shapes use true 3D geometry (owner approved, 2026-12-17): a sphere within its radius in a straight line, a cylinder a flat circle with a height band from its base, a cone of the 2014 shape (its width at any distance equals that distance) along its aim, a line its width wide and as thick; a creature counts when its box (footprint by size, height by size) overlaps the area, not when it only touches its edge. Walls and cover are not considered. Advice for the DM only, never sent to a player.",
         "security": [
           {
             "dmConnection": []
@@ -9089,7 +9089,7 @@
       },
       "Action_tokenFly": {
         "title": "tokenFly",
-        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height. Phase 16E: a player may lift a creature only when it has a flying speed and, unless it hovers, is not prone, at speed 0 or at 0 hit points; landing is always allowed. The DM may set any height (a creature put up while it cannot fly is held aloft, `flyHeld`, DM only, until it lands or can fly on its own again). A player's change of height on their own turn in a fight counts as movement. A flyer that loses its flight without hover falls after the action (a DM fall request at 10 ft or more).\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN`; 409 `NO_FLY_SPEED` or `CANNOT_FLY`.",
+        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height. Phase 16E: a player may lift a creature only when it has a flying speed and, unless it hovers, is not prone, at speed 0 or at 0 hit points; landing is always allowed. The DM may set any height; with `held: true` (DM only) a creature that cannot fly now is held aloft (`flyHeld`, DM only) until it lands or can fly on its own again. A player's change of height on their own turn in a fight counts as movement. A flyer that loses its flight without hover falls after the action (a DM fall request at 10 ft or more).\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN` or `DM_ONLY`; 409 `NO_FLY_SPEED` or `CANNOT_FLY`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -9107,6 +9107,9 @@
               "null",
               "string"
             ]
+          },
+          "held": {
+            "type": "boolean"
           }
         },
         "required": [

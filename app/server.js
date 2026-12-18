@@ -2465,14 +2465,17 @@ function tokenFly(a, who, dm) {
   if (typeof feet !== "number" || !Number.isInteger(feet) || feet < -500 || feet > 1000) throw Error("A flying height is a whole number of feet from -500 to 1000.");
   if (feet <= ground) { delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " lands on the ground (" + ground + " ft)") }; }
   // ----- Phase 16E: a player lifts a creature off the ground only with a flying speed, and not while it cannot fly (prone,
-  // speed 0, 0 hit points) unless it hovers. The DM may set any height: a creature put up while it cannot fly is held aloft
-  // (flyHeld, the DM's ruling: magic, a rope, a grab) and does not fall until it lands or is set flying again.
+  // speed 0, 0 hit points) unless it hovers. The DM may set any height; to put up a creature that cannot fly the DM says so
+  // (held: true, the DM's ruling: magic, a rope, a grab), and it is held aloft (flyHeld) until it lands or can fly on its own
+  // again. Never automatic, so a creature the DM set flying by hand still falls when it loses its flight.
+  if (a.held !== undefined && typeof a.held !== "boolean") throw Error("held is true or false.");
+  if (a.held === true && !dm) throw refusal(403, "DM_ONLY", "Only the DM can hold a creature aloft.");
   const modes = movementModes(t), lost = flightLostOf(t);
-  if (!dm) {
-    if (!(modes.fly > 0)) throw refusal(409, "NO_FLY_SPEED", name + " has no flying speed. Ask the DM to set its height.");
-    if (lost && !modes.hover) throw refusal(409, "CANNOT_FLY", name + " cannot fly now: " + lost + ".");
-  }
-  if (lost && !modes.hover) t.flyHeld = true; else delete t.flyHeld;
+  if (!dm && !(modes.fly > 0)) throw refusal(409, "NO_FLY_SPEED", name + " has no flying speed. Ask the DM to set its height.");
+  if (lost && !modes.hover) {
+    if (a.held !== true) throw refusal(409, "CANNOT_FLY", name + " cannot fly now: " + lost + "." + (dm ? " Tick Held aloft to hold it up (magic, a rope, a grab)." : ""));
+    t.flyHeld = true;
+  } else delete t.flyHeld;
   // ----- end Phase 16E -----
   t.fly = feet;
   return { message: flyMoved(t, who, dm, before, feet, name + " flies at " + feet + " ft") };

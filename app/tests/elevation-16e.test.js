@@ -53,26 +53,25 @@ test("a climbing speed removes the extra climbing cost; without one each foot cl
 // creatures in feet: a medium one is a 5 ft square, 5 ft tall
 const at=(id,x,y,z=0,size=1)=>({id,x,y,z,size,tall:5});
 const ids=a=>Area.within(a);
-test("sphere: the rules distance in three dimensions from the point of origin to the nearest part of a creature",()=>{
+test("sphere: true distance in three dimensions from the point of origin to the nearest part of a creature",()=>{
  const o={x:50,y:50,z:0},shape={kind:"sphere",size:20};
- const crowd=[at("near",60,50),at("edge",70,50),at("out",75,50),at("diag",70,70),at("up",50,50,20),at("high",50,50,21)];
- // "edge": its near side is 17.5 ft away; "out": 22.5; "diag": 17.5 on both sides (a diagonal counts as the longer side)
+ const crowd=[at("near",60,50),at("edge",70,50),at("out",75,50),at("diag",65,65),at("corner",70,70),at("up",50,50,15),at("high",50,50,20)];
+ // "edge": its near side is 17.5 ft away; "out": 22.5; "diag": 17.7; "corner": 24.7 (a cube of squares would take it in);
+ // "high": its feet are exactly 20 ft up, only touching the sphere, so not in it
  assert.deepEqual(ids({shape,origin:o,creatures:crowd}),["near","edge","diag","up"]);
- // raised: the same sphere 26 ft up only reaches creatures whose bodies come within 20 ft of that height; at 25 ft the tops
- // of the 5 ft bodies on the ground are exactly 20 ft below it
+ // raised 26 ft, it only reaches creatures whose bodies come within 20 ft of that point
  assert.deepEqual(ids({shape,origin:{...o,z:26},creatures:crowd}),["up","high"]);
- assert.deepEqual(ids({shape,origin:{...o,z:25},creatures:crowd}),["near","edge","diag","up","high"]);
 });
 
-test("cylinder: the flat radius and a height band from its base",()=>{
+test("cylinder: the flat radius and a height band from its base; touching its top or bottom is not in it",()=>{
  const shape={kind:"cylinder",size:10,height:40},o={x:50,y:50,z:0};
- const crowd=[at("in",55,50),at("top",55,50,40),at("over",55,50,41),at("wide",70,50),at("under",50,50,-10)];
+ const crowd=[at("in",55,50),at("top",55,50,39),at("lid",55,50,40),at("wide",70,50),at("under",50,50,-10)];
  assert.deepEqual(ids({shape,origin:o,creatures:crowd}),["in","top"]); // "under": its 5 ft body reaches -5, not the base at 0
- assert.deepEqual(ids({shape,origin:o,creatures:crowd.map(c=>c.id==="under"?{...c,tall:10}:c)}),["in","top","under"]);
- assert.deepEqual(ids({shape,origin:o,creatures:[at("under",50,50,-11)]}),[]);
+ assert.deepEqual(ids({shape,origin:o,creatures:crowd.map(c=>c.id==="under"?{...c,tall:11}:c)}),["in","top","under"]);
+ assert.deepEqual(ids({shape,origin:o,creatures:[{...at("under",50,50,-10),tall:10}]}),[]);
 });
 
-test("cone: within its length by the rules distance, inside its spread around the aim, in three dimensions",()=>{
+test("cone: within its length along its aim, inside its spread around the aim, in three dimensions",()=>{
  const shape={kind:"cone",size:30},o={x:0,y:50,z:2.5};
  const crowd=[at("caster",0,50),at("ahead",20,50),at("far",40,50),at("side",15,70),at("flyer",20,50,20),at("behind",-10,50)];
  assert.deepEqual(ids({shape,origin:o,toward:{x:30,y:50,z:2.5},creatures:crowd,exclude:["caster"]}),["ahead"]);
@@ -81,7 +80,7 @@ test("cone: within its length by the rules distance, inside its spread around th
  assert.throws(()=>ids({shape,origin:o,toward:o,creatures:crowd}),/aim/);
 });
 
-test("line: its width around the line toward the aim and its length by the rules distance, in three dimensions",()=>{
+test("line: its width and thickness around the line toward the aim and its length, in three dimensions",()=>{
  const shape={kind:"line",size:60},o={x:0,y:50,z:2.5};
  const crowd=[at("one",20,50),at("two",55,50),at("past",70,50),at("beside",30,60),at("flyer",30,50,15)];
  assert.deepEqual(ids({shape,origin:o,toward:{x:60,y:50,z:2.5},creatures:crowd}),["one","two"]);
@@ -90,13 +89,14 @@ test("line: its width around the line toward the aim and its length by the rules
  assert.deepEqual(ids({shape:{...shape,width:30},origin:o,toward:{x:60,y:50,z:2.5},creatures:crowd}),["one","two","beside","flyer"]);
 });
 
-test("with no heights anywhere every shape is the flat grid shape",()=>{
+test("with no heights anywhere a sphere and a cylinder touch the same creatures: a circle on the grid",()=>{
  const crowd=[];for(let x=0;x<=100;x+=5)for(let y=0;y<=100;y+=5)crowd.push(at(x+","+y,x,y));
  const flatSphere=ids({shape:{kind:"sphere",size:20},origin:{x:50,y:50,z:0},creatures:crowd});
  const flatCylinder=ids({shape:{kind:"cylinder",size:20,height:20},origin:{x:50,y:50,z:0},creatures:crowd});
- assert.deepEqual(flatSphere,flatCylinder); // on flat ground a sphere and a cylinder touch the same creatures
- assert.ok(flatSphere.every(id=>{const [x,y]=id.split(",").map(Number);return Math.max(Math.abs(x-50),Math.abs(y-50))-2.5<=20;}));
- assert.equal(flatSphere.length,crowd.filter(c=>Math.max(Math.abs(c.x-50),Math.abs(c.y-50))-2.5<=20).length);
+ assert.deepEqual(flatSphere,flatCylinder);
+ const near=c=>Math.hypot(Math.max(0,Math.abs(c.x-50)-2.5),Math.max(0,Math.abs(c.y-50)-2.5))<20;
+ assert.deepEqual(flatSphere,crowd.filter(near).map(c=>c.id));
+ assert.ok(!flatSphere.includes("70,70")&&flatSphere.includes("65,65")&&flatSphere.includes("70,50"));
  for(const bad of [{kind:"cube",size:10},{kind:"sphere",size:0},{kind:"sphere",size:2.5},{kind:"cylinder",size:10}])
   assert.throws(()=>Area.check(bad),RangeError,JSON.stringify(bad));
 });
@@ -155,8 +155,10 @@ test("a flyer without hover that goes prone or down falls: the DM's fall request
  assert.equal(f.token("Ember Wisp").fly,25);
  assert.ok(!("fly" in f.token("Bat")));
  assert.match(falls(f).at(-1).text,/^Bat falls 25 ft out of the air \(0 hit points\): a fall of 2d6/);
- // the DM may hold a creature aloft that cannot fly (flyHeld): it does not fall until it lands; players never see the ruling
- await f.dm({type:"tokenFly",id:bat,feet:15});await f.dm({type:"chat",text:"next"});await f.sync(one,f.watcher);
+ // the DM may hold a creature aloft that cannot fly only by saying so (held): it does not fall until it lands; players never see the ruling
+ const noHold=await f.action({type:"tokenFly",id:bat,feet:15});assert.equal(noHold[0],409);assert.match(noHold[1],/cannot fly now: 0 hit points\. Tick Held aloft/);
+ assert.equal((await f.action({type:"tokenFly",id:a,feet:15,held:true},"Player One","player"))[0],403);
+ await f.dm({type:"tokenFly",id:bat,feet:15,held:true});await f.dm({type:"chat",text:"next"});await f.sync(one,f.watcher);
  assert.equal(f.token("Bat").fly,15);assert.equal(f.token("Bat").flyHeld,true);
  assert.equal(falls(f).length,2);
  assert.ok(!one.state().tokens.some(x=>"flyHeld" in x));

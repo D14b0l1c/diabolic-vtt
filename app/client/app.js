@@ -769,7 +769,7 @@ function renderTokCard() {
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
-    <div class="tc-row tc-elev"><span class="tc-elevline"></span>${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet"><button class="mini" data-a="fly">Fly</button>${Number.isInteger(t.fly) ? `<button class="mini" data-a="land">Land</button>` : ""}` : ""}</div>
+    <div class="tc-row tc-elev"><span class="tc-elevline"></span>${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet"><button class="mini" data-a="fly">Fly</button>${isDM() ? ` <label class="tc-held" title="Hold up a creature that cannot fly now (magic, a rope, a grab)"><input type="checkbox" data-held${t.flyHeld ? " checked" : ""}> Held aloft</label>` /* Phase 16E */ : ""}${Number.isInteger(t.fly) ? `<button class="mini" data-a="land">Land</button>` : ""}` : ""}</div>
     <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
     <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div></details>
     ${isDM() ? `<div class="tc-row">
@@ -867,7 +867,8 @@ $("#tokCard").onclick = e => {
   if (a === "fly" || a === "land") { // the flying height (server: tokenFly); a height at or below the ground lands the token
     const v = card.querySelector('[data-a="flyFt"]').value.trim();
     if (a === "fly" && !v) return;
-    return sendTold({ type: "tokenFly", id: t.id, feet: a === "land" ? null : Number(v) }).then(async r => { if (r.ok && r.status === 200) { const m = (await r.json()).message; if (m && typeof toast === "function") toast(m, "good"); } });
+    const held = isDM() && a === "fly" && card.querySelector("[data-held]") && card.querySelector("[data-held]").checked ? true : undefined; // Phase 16E: the DM holds it aloft
+    return sendTold({ type: "tokenFly", id: t.id, feet: a === "land" ? null : Number(v), held }).then(async r => { if (r.ok && r.status === 200) { const m = (await r.json()).message; if (m && typeof toast === "function") toast(m, "good"); } });
   }
   if (a === "dmg" || a === "heal") {
     const n = Math.abs(Number(card.querySelector('[data-a="amt"]').value) || 0); if (!n || !t.hpMax) return;

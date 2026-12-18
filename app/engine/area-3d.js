@@ -1,23 +1,21 @@
 "use strict";
 // Areas of effect in three dimensions (Phase 16E). Pure: no game state, no I/O. Every length is in feet; x and y run across
 // the map's picture (5 feet a square), z is height above the map's ground level.
-// Shapes, 2014 rules on a grid, with the 16C rules distance (the longer of the flat grid distance and the height difference,
-// client/ruler-core.js rulesFeet; the flat grid distance is the longer of the two sides, as a diagonal step is 5 feet):
-//   sphere    { kind, size: radius }: within the radius of the point of origin, by the rules distance
-//   cylinder  { kind, size: radius, height }: within the radius on the flat, and its body overlaps the height band from the
-//             cylinder's base (origin.z) up to base + height
-//   cone      { kind, size: length }: within the length of the origin by the rules distance, and inside the cone's spread
-//             (its width at any distance equals that distance, a half-angle of atan(1/2)) around the line toward its aim
-//   line      { kind, size: length, width (default 5) }: within width/2 of the line from the origin toward its aim, and no
-//             further along it than the length by the rules distance
+// Shapes, true 3D geometry (owner approved, 2026-12-17; the grid's rules distance of 16C stays for reach and range only):
+//   sphere    { kind, size: radius }: within the radius of the point of origin
+//   cylinder  { kind, size: radius, height }: within the radius on the flat (a circle), and its body overlaps the height band
+//             from the cylinder's base (origin.z) up to base + height
+//   cone      { kind, size: length }: no further than its length along the line toward its aim, and inside its spread (its
+//             width at any distance equals that distance: a half-angle of atan(1/2), about 26.565 degrees)
+//   line      { kind, size: length, width (default 5) }: a straight path toward its aim, as long as its length, width feet wide
+//             across and width feet thick up and down
 // A creature is a box: its footprint (size squares of 5 feet a side, centred on x, y) and its body from z up to z + tall. It
-// is in the area when any part of that box is: exact for a sphere and a cylinder, for a cone and a line checked at 75 points
-// of the box (5 x 5 across its footprint at its feet, middle and top), never further apart than a quarter of its width.
-// On a map without heights, with nothing flying, every z is 0 and the shapes are the flat grid shapes.
+// is in the area when its box meaningfully overlaps the shape, not when it only touches its boundary: exact for a sphere and a
+// cylinder; for a cone and a line checked at 75 points of the box (5 x 5 across its footprint at its feet, middle and top, a
+// whisker inside the box), never further apart than a quarter of its width.
 const KINDS = Object.freeze(["sphere", "cylinder", "cone", "line"]);
 const SQUARE = 5, EPS = 1e-6, CONE_SLOPE = 0.5; // a cone's half-width over its distance
 const finite = n => typeof n === "number" && Number.isFinite(n);
-const rulesFeet = (flat, height) => Math.max(flat, Math.abs(height));
 function check(shape) {
   if (!shape || typeof shape !== "object" || !KINDS.includes(shape.kind)) throw new RangeError("An area is a sphere, cylinder, cone or line.");
   const whole = (n, lo, hi, what) => { if (!Number.isInteger(n) || n < lo || n > hi) throw new RangeError(what + " is a whole number of feet from " + lo + " to " + hi + "."); return n; };
@@ -33,31 +31,31 @@ function box(c) {
   return { minX: c.x - half, maxX: c.x + half, minY: c.y - half, maxY: c.y + half, minZ: c.z, maxZ: c.z + tall };
 }
 const gap = (v, lo, hi) => v < lo ? lo - v : v > hi ? v - hi : 0;
-// The flat grid distance and the height difference from a point to the nearest part of a box.
-const flatTo = (p, b) => Math.max(gap(p.x, b.minX, b.maxX), gap(p.y, b.minY, b.maxY));
-const heightTo = (p, b) => gap(p.z, b.minZ, b.maxZ);
 function samples(b) {
-  const out = [], at = (lo, hi, i, n) => lo + (hi - lo) * i / (n - 1);
+  const out = [], at = (lo, hi, i, n) => { const d = Math.min(1e-3, (hi - lo) / 4); return lo + d + (hi - lo - 2 * d) * i / (n - 1); };
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 3; k++) out.push({ x: at(b.minX, b.maxX, i, 5), y: at(b.minY, b.maxY, j, 5), z: at(b.minZ, b.maxZ, k, 3) });
   return out;
 }
-// the direction from the origin to the aim, of length 1, and how far the rules distance runs along it per foot
+// the direction from the origin to the aim, of length 1, and two directions across it: one level (side to side), one up and down
 function axis(origin, toward) {
   const d = { x: toward.x - origin.x, y: toward.y - origin.y, z: toward.z - origin.z }, len = Math.hypot(d.x, d.y, d.z);
   if (!(len > EPS)) throw new RangeError("A cone or a line needs an aim away from its point of origin.");
-  const u = { x: d.x / len, y: d.y / len, z: d.z / len };
-  return { u, rulesPerFoot: rulesFeet(Math.max(Math.abs(u.x), Math.abs(u.y)), u.z) };
+  const u = { x: d.x / len, y: d.y / len, z: d.z / len }, flat = Math.hypot(u.x, u.y);
+  const side = flat > EPS ? { x: -u.y / flat, y: u.x / flat, z: 0 } : { x: 1, y: 0, z: 0 };
+  const up = { x: side.y * u.z - side.z * u.y, y: side.z * u.x - side.x * u.z, z: side.x * u.y - side.y * u.x };
+  return { u, side, up };
 }
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 function inside(shape, origin, ax, b) {
-  if (shape.kind === "sphere") return rulesFeet(flatTo(origin, b), heightTo(origin, b)) <= shape.size + EPS;
-  if (shape.kind === "cylinder") return flatTo(origin, b) <= shape.size + EPS && b.maxZ >= origin.z - EPS && b.minZ <= origin.z + shape.height + EPS;
-  const { u, rulesPerFoot } = ax;
+  if (shape.kind === "sphere") return Math.hypot(gap(origin.x, b.minX, b.maxX), gap(origin.y, b.minY, b.maxY), gap(origin.z, b.minZ, b.maxZ)) < shape.size - EPS;
+  if (shape.kind === "cylinder") return Math.hypot(gap(origin.x, b.minX, b.maxX), gap(origin.y, b.minY, b.maxY)) < shape.size - EPS &&
+    Math.min(b.maxZ, origin.z + shape.height) - Math.max(b.minZ, origin.z) > EPS;
+  const { u, side, up } = ax;
   return samples(b).some(p => {
-    const d = { x: p.x - origin.x, y: p.y - origin.y, z: p.z - origin.z }, along = d.x * u.x + d.y * u.y + d.z * u.z;
-    if (along < -EPS) return false;
-    const off = Math.sqrt(Math.max(0, d.x * d.x + d.y * d.y + d.z * d.z - along * along));
-    if (shape.kind === "cone") return rulesFeet(Math.max(Math.abs(d.x), Math.abs(d.y)), d.z) <= shape.size + EPS && off <= along * CONE_SLOPE + EPS;
-    return along * rulesPerFoot <= shape.size + EPS && off <= shape.width / 2 + EPS;
+    const d = { x: p.x - origin.x, y: p.y - origin.y, z: p.z - origin.z }, along = dot(d, u);
+    if (along <= EPS || along >= shape.size - EPS) return false;
+    if (shape.kind === "cone") return Math.sqrt(Math.max(0, dot(d, d) - along * along)) < along * CONE_SLOPE - EPS;
+    return Math.abs(dot(d, side)) < shape.width / 2 - EPS && Math.abs(dot(d, up)) < shape.width / 2 - EPS;
   });
 }
 // Which creatures an area touches. shape: as above; origin: { x, y, z } (the point of origin; for a cylinder the centre of its
@@ -69,4 +67,4 @@ function within({ shape, origin, toward, creatures, exclude = [] }) {
   const skip = new Set(Array.isArray(exclude) ? exclude : []);
   return (Array.isArray(creatures) ? creatures : []).filter(c => c && !skip.has(c.id) && [c.x, c.y, c.z].every(finite) && inside(s, o, ax, box(c))).map(c => c.id);
 }
-module.exports = Object.freeze({ KINDS, CONE_SLOPE, check, within, rulesFeet });
+module.exports = Object.freeze({ KINDS, CONE_SLOPE, check, within });
