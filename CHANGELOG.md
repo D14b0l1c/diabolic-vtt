@@ -6,6 +6,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+## [1.1.0] - unreleased draft
+
+The next release. Its notes are gathered under [Unreleased] above until it is released.
+
 ## [1.0.0] - 2026-12-18
 
 Diabolic VTT 1.0.0: the first stable release, with API v1. Everything merged since 0.7.0. Upgrading from 0.7.0 needs nothing: a 0.7.0 save opens with nothing lost, and 0.7.0 still opens what this version saved ([integration evidence](docs/integration-acceptance-2026-12-18.md#3-upgrades-and-backward-compatibility)); see the [upgrade guide](docs/upgrade-guide.md#070-to-100).
@@ -285,6 +289,7 @@ Preview. Recorded in the commit history, not tagged.
 The tag `v0.1.0` (2026-12-05) predates this versioning policy and marks the first Halloween Haunted Mansion content pack, not an application release. It stays where it is.
 
 [Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/compare/v1.0.0...main
+[1.1.0]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
 [1.0.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v1.0.0
 [0.7.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.7.0
 [0.6.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.6.0
