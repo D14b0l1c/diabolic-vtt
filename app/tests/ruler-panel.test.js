@@ -68,7 +68,7 @@ test("index.html has the Measure button for everyone, and loads the arithmetic b
   assert.equal(html.split('id="rulerBtn"').length, 2, "once");
   const dock = html.slice(html.indexOf('<div id="dock">'), html.indexOf('<div id="stage">'));
   assert.ok(dock.includes('id="rulerBtn"'), "above the map, where the DM and the players both have it");
-  assert.doesNotMatch(dock, /dm-only/);
+  assert.doesNotMatch(dock.replace(/<div id="dmMode" class="dm-only"[\s\S]*?<\/div>/, ""), /dm-only/, "only the DM's mode switch (dm-modes.js) is the DM's");
   const core = html.indexOf('<script src="ruler-core.js"></script>'), file = html.indexOf('<script src="ruler.js"></script>');
   assert.ok(core > 0 && file > core, "ruler-core.js comes before ruler.js");
   for (const earlier of ["app.js", "grid-alignment.js", "map-editor.js", "/engine/map-grid.js"]) assert.ok(html.indexOf(`<script src="${earlier}"></script>`) < file, earlier + " is loaded first");

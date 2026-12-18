@@ -15,7 +15,7 @@ const html = read("index.html"), app = read("app.js");
 test("Dice sits beside Measure above the map, for everyone", () => {
   const dock = html.slice(html.indexOf('<div id="dock">'), html.indexOf('<div id="stage">'));
   assert.match(dock, /Measure<\/button>\s*<button id="diceBtn" class="mini" type="button" title="Open Chat at the dice">Dice<\/button>/);
-  assert.doesNotMatch(dock, /dm-only/);
+  assert.doesNotMatch(dock.replace(/<div id="dmMode" class="dm-only"[\s\S]*?<\/div>/, ""), /dm-only/, "only the DM's mode switch (dm-modes.js) is the DM's");
   assert.equal(html.split('id="diceBtn"').length, 2, "once");
   assert.match(read("style.css"), /#diceBtn \{ margin: 4px 8px 4px 0; \}/);
 });

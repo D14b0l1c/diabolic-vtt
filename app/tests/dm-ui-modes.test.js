@@ -278,7 +278,7 @@ function cardsPage({ role = "dm" } = {}) {
   ctx.globalThis = ctx;
   vm.runInContext(cardsSrc, ctx);
   const press = async a => { for (const fn of card.listeners.click) fn({ target: { closest: () => ({ dataset: { mc: a } }) }, stopPropagation() {} }); await new Promise(r => setImmediate(r)); };
-  return { ctx, els, card, calls, door, lights, api: ctx.MapCards, press, areaLayer: () => els.board.children.find(c => c.id === "areaMarkers") };
+  return { ctx, els, card, calls, door, lights, api: ctx.MapCards, press, areaLayer: () => els.tokens.children.find(c => c.id === "areaMarkers") };
 }
 
 test("a door's card: opening it changes nothing; Open, Lock and Reveal use the editor's own door requests", async () => {
@@ -329,7 +329,7 @@ test("an area's card: markers under the tokens, the rolls that apply fill in the
   await p.press("edit");
   assert.deepEqual(p.calls.filter(c => c[0] === "mode" || c[0] === "findFinding"), [["mode", "build", "click"], ["findFinding", "/maps/a.webp", "area", 1]]);
   assert.equal(p.card.hidden, true);
-  assert.match(cardsSrc, /board\.insertBefore\(layer, tokens\)/, "the markers sit under the tokens: a token on one still takes the press");
+  assert.match(cardsSrc, /tokens\.insertBefore\(layer, first \|\| null\)/, "the markers sit under the tokens: a token on one still takes the press");
 });
 
 test("one card at a time: choosing a token closes the map card, and a card closes when its room is left", () => {

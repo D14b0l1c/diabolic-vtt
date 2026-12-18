@@ -105,7 +105,7 @@
   }
   function render(force) {
     const s = subject();
-    if (!s) { if (pick && (!dm() || pick.map !== viewMap() || (typeof sel !== "undefined" && sel !== null))) pick = null; card.hidden = true; drawn = ""; areaLayer(); return; }
+    if (!s) { if (pick && (!dm() || pick.map !== viewMap() || (typeof sel !== "undefined" && sel !== null))) pick = null; card.hidden = true; drawn = ""; areaLayer(); marks(); return; }
     const html = markup(s);
     if (force || html !== drawn) {
       const at = document.activeElement, kept = at && card.contains(at) && at.dataset ? at.dataset.mc : null;
@@ -113,16 +113,26 @@
       if (kept) { const b = card.querySelector(`[data-mc="${kept}"]`); if (b && b.focus) b.focus({ preventScroll: true }); }
     }
     card.dataset.kind = s.kind;
-    areaLayer();
+    areaLayer(); marks();
+  }
+  // the chosen door or light marker is marked; the others are not
+  let marked = "";
+  function marks() {
+    if (marked === pickedKey()) return; marked = pickedKey();
+    const svg = document.getElementById && document.getElementById("mapEditorOverlay"); if (svg && svg.querySelectorAll) decorate(svg);
+    if (typeof RoomLightPanel === "object" && RoomLightPanel && RoomLightPanel.render) RoomLightPanel.render();
   }
   // the door marker of the open card is marked (map-editor.js calls this after each redraw of its overlay)
   function decorate(svg) {
     for (const m of svg.querySelectorAll(".door-marker")) m.classList.toggle("picked", picked("door", m.dataset.door));
   }
 
-  // one small marker per saved terrain area, under the tokens so a token on it still takes the press
+  // one small marker per saved terrain area, inside the tokens' layer before the first token (as darkness-overlay.js does), so a
+  // token standing on a marker is drawn over it and takes the press; renderTokens empties that layer, so it is put back each time
   function areaLayer() {
-    if (!layer) { layer = document.createElement("div"); layer.id = "areaMarkers"; layer.className = "dm-only"; board.insertBefore(layer, tokens); }
+    if (!layer) { layer = document.createElement("div"); layer.id = "areaMarkers"; layer.className = "dm-only"; }
+    const first = tokens.querySelector ? tokens.querySelector(":scope > .token") : null;
+    if (layer.parentElement !== tokens) tokens.insertBefore(layer, first || null);
     const areas = dm() && !blocked() && !preview() && editor() && editor().areas ? editor().areas() : [];
     const key = JSON.stringify([viewMap(), areas, pickedKey()]);
     layer.hidden = !areas.length;
