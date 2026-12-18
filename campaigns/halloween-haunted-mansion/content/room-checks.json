@@ -153,6 +153,16 @@
         "trigger": "An action beside the toy crate in the hidden south-east alcove; any time during the visit, before, during or after the fight",
         "success": "The snow globe (Essence of Terror) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "Playtime",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 5–6; a hero starts a turn next to the haunted toy (column 4, row 6); one save per hero per turn",
+        "success": "No effect",
+        "failure": "Dances in place, speed 0, until the start of their next turn"
       }
     ],
     "05 Zombie Graveyard": [
@@ -224,6 +234,36 @@
         "trigger": "An action beside the north-east sarcophagus, to lift its slab lid; any time during the visit, before, during or after the fight",
         "success": "The beating heart (Essence of Suffering) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "Rain of rot",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 1–2; a creature Dashes through mud",
+        "success": "No effect",
+        "failure": "Falls prone at the end of its movement"
+      },
+      {
+        "label": "Fresh graves",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 3–4; the hidden Zombie emerges; one random adjacent hero",
+        "success": "Not grappled",
+        "failure": "Grappled by the Zombie"
+      },
+      {
+        "label": "Fresh graves escape",
+        "kind": "check",
+        "ability": "str",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 3–4; a hero grappled by the emerged Zombie",
+        "success": "Escapes the grapple",
+        "failure": "Still grappled"
       }
     ],
     "07 Witch Ritual Chamber": [
@@ -284,6 +324,16 @@
         "trigger": "An action beside the crystal globe by the east pedestals; any time during the visit, before, during or after the fight",
         "success": "The jar (Essence of Witchcraft) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "Bubbling over",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 1–2; initiative 20; spill line at columns 12–14, row 11",
+        "success": "Half damage",
+        "failure": "H d6 acid"
       }
     ],
     "04 Mummy Cursed Tomb": [
@@ -344,6 +394,16 @@
         "trigger": "An action beside the west canopic jar of the north-east row; any time during the visit, before, during or after the fight",
         "success": "The amber dust (Essence of Decay) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "The curse awakes",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 3–4; first hero to touch a designated treasure (relic or bag); once",
+        "success": "No curse",
+        "failure": "Disadvantage on saves against Mummy abilities until the encounter ends or remove curse"
       }
     ],
     "12 Skeleton Bone Crypt": [
@@ -369,6 +429,26 @@
         "trigger": "Repeat only; concealed jaws; once",
         "success": "Half damage",
         "failure": "H d10 piercing; speed 0 until end of next turn"
+      },
+      {
+        "label": "Bone rain",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 1–2; next initiative 20 after a marked 10-ft area; creatures there",
+        "success": "Half damage",
+        "failure": "H d6 bludgeoning"
+      },
+      {
+        "label": "Skull choir",
+        "kind": "save",
+        "ability": "con",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 5–6; a verbal spellcaster starts its turn within 10 ft of the choir",
+        "success": "No effect",
+        "failure": "Disadvantage on their next spell attack before the end of their next turn"
       }
     ],
     "15 Goblin Barracks": [
@@ -429,6 +509,26 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 bludgeoning; prone"
+      },
+      {
+        "label": "Booby-trapped barracks",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 5–6; first crossing of each armed net wire",
+        "success": "No effect",
+        "failure": "Restrained by the net"
+      },
+      {
+        "label": "Net escape",
+        "kind": "check",
+        "ability": "str",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 5–6; the netted hero or an adjacent ally spends an action",
+        "success": "Target freed",
+        "failure": "Still restrained"
       }
     ],
     "11 Demon Inferno Pit": [
@@ -487,6 +587,26 @@
         "trigger": "A failed Release the Essence check at the fire bowl",
         "success": "Half damage",
         "failure": "H d8 fire"
+      },
+      {
+        "label": "Lava surge",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 1–2; next initiative 20 after a 10-ft square is marked; creatures there",
+        "success": "Half damage",
+        "failure": "H d10 fire"
+      },
+      {
+        "label": "Lava fall",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "A creature falls into marked lava and is lifted to the nearest accessible edge; once per fall",
+        "success": "Half damage",
+        "failure": "H d6 fire"
       }
     ],
     "13 Frankenstein Lab": [
@@ -522,6 +642,16 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 lightning; no reactions until end of next turn"
+      },
+      {
+        "label": "Power surge",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 1–2; next initiative 20 after the marked creature or square (C12 R6)",
+        "success": "Half damage",
+        "failure": "H d6 lightning"
       }
     ],
     "10 Headless Horseman Haunted Stable": [
@@ -585,6 +715,16 @@
         "trigger": "An action beside the tangled harness in the north-east stall; any time during the visit, before, during or after the fight",
         "success": "The spectral spur (Essence of Despair) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "The ride",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 1–2; next initiative 20 after a 30-ft lane is marked; creatures in the lane",
+        "success": "Half damage, no prone",
+        "failure": "H d8 bludgeoning and prone"
       }
     ],
     "01 Banshee Phantom Courtyard": [
@@ -768,6 +908,28 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 slashing; prone"
+      },
+      {
+        "label": "Burning field",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 5–6; entering or starting a turn in a burning square; once per turn",
+        "success": "Half damage",
+        "failure": "H d6 fire"
+      },
+      {
+        "label": "Harvest moon",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": "monster",
+        "trigger": "Twist 3–4; a hero studies the figures to find the Scarecrows among the props",
+        "success": "Reveals the Scarecrow",
+        "failure": "No information"
       }
     ],
     "17 Sinister Clown Tent": [
@@ -818,6 +980,26 @@
         "trigger": "An action beside the giant north-west mask; any time during the visit, before, during or after the fight",
         "success": "The tiny cracked comedy mask (Essence of Deception) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "Funhouse mirrors",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 1–2; an attack destroys a mirror image; creatures adjacent to the Clown",
+        "success": "Half damage",
+        "failure": "H d4 piercing"
+      },
+      {
+        "label": "Laughing gas",
+        "kind": "save",
+        "ability": "con",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 3–4; entering or starting a turn in a gas square (C11 R9, C14 R12); one save per turn",
+        "success": "No effect",
+        "failure": "Poisoned until the end of their next turn"
       }
     ],
     "18 Black Cat Library": [
@@ -856,6 +1038,16 @@
         "trigger": "An action beside the bookcase sticking out from the west wall (columns 3–5, rows 11–13); any time during the visit, before, during or after the fight",
         "success": "The tiny black paw print (Essence of Mischief) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "Toppling shelves",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 3–4; next initiative 20 after a marked 10-ft square; creatures there",
+        "success": "Half damage, no prone",
+        "failure": "H d6 bludgeoning and prone"
       }
     ],
     "08 Grim Reaper Crossroad": [
@@ -969,6 +1161,26 @@
         "trigger": "An action beside the teapot on the tea table; any time during the visit, before, during or after the fight",
         "success": "The cracked porcelain heart (Essence of Madness) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "Tea party",
+        "kind": "save",
+        "ability": "str",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 3–4; after the hero spends an action sitting (once per hero)",
+        "success": "No effect",
+        "failure": "Restrained until the end of their next turn"
+      },
+      {
+        "label": "Strings",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 5–6; initiative 20; one hero",
+        "success": "No effect",
+        "failure": "Moves 10 ft along safe accessible ground; no forced hazards"
       }
     ],
     "19 Pumpkin-Headed Monster Patch": [
@@ -1020,6 +1232,26 @@
         "trigger": "An action beside the inner south-east giant jack-o'-lantern, to carve it open; any time during the visit, before, during or after the fight",
         "success": "The glowing black pumpkin seed (Essence of Harvest) is released. It is awarded when every monster here is down",
         "failure": "It stays shut; the hero may try again"
+      },
+      {
+        "label": "Carving night",
+        "kind": "save",
+        "ability": "wis",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 3–4; the hero whose likeness is carved, at the start of their turn",
+        "success": "No effect",
+        "failure": "Disadvantage on their next save against Pumpkin abilities before the end of that turn"
+      },
+      {
+        "label": "The patch grows",
+        "kind": "save",
+        "ability": "str",
+        "skills": [],
+        "dc": "monster",
+        "trigger": "Twist 5–6; next initiative 20 after a marked 5-ft square; creatures there",
+        "success": "No effect",
+        "failure": "Restrained until the end of their next turn"
       }
     ],
     "*": [
