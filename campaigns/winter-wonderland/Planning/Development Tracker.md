@@ -103,7 +103,7 @@ Historical planning snapshot below; the later Finishing pass, Completion checkli
 | Unique building encounters and puzzles | 128 area events established and, since 2026-12-16, in the runtime data `content/area-events.json`, accounted for one by one in [[Runtime Events Accounting]]; validation at a table pending |
 | Ancient books and magical knowledge | 30 of 30 drafted |
 | Relic abilities and mastery | Five specifications established; playtest and freeze pending |
-| Monster scaling — levels 1–20 | 22 profiles established; source/CR review closed; remaining tactical validation and freeze pending |
+| Monster scaling — levels 1–20 | 22 profiles established; source/CR review closed; campaign-wide attrition and tactical validation done and statistics frozen 2026-12-18 ([[Monster Validation]]) |
 | Morvanna's domain and encounter | Established; maps 15 to 18 set up 2026-12-16; remaining validation pending |
 | Santa's final encounter and curse mechanics | Established; set up on map 00 on 2026-12-16 with no extra picture (DM's pinned notes in plain wording, room checks, a hidden token for the Forsaken Claus and the room note's section The finale on this map); remaining validation pending |
 | Corrupted Elf roaming creature (six forms, routes, bestiary) | Drafted as a proposal 2026-12-15; decisions confirmed in the design review (2026-12-15); unvalidated; art started: 6 of 6 cards (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) made and accepted 2026-12-15, 6 of 6 tokens (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) |
