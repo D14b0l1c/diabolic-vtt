@@ -49,7 +49,7 @@ To go back to the trusted table, remove `AUTH_MODE` (or set it to `trusted`) and
 
 | Boundary | Trusted table | Protected |
 |---|---|---|
-| Network | the private network (LAN or an overlay such as Tailscale or ZeroTier) is the boundary | the network is not trusted; the server is |
+| Network | the private network (LAN or a private overlay network) is the boundary | the network is not trusted; the server is |
 | Who is the DM | the screen that asks (or gives `DM_PASSPHRASE` when set); in a game started from the DM dashboard, the screen with that game's DM key or the passphrase. With `ONE_CODE=1` (off by default) also any screen with its join code, one browser at a time ([one code for everybody](dm-dashboard.md#one-code-for-everybody)) | the DM's signed-in session only, which is the DM of every game |
 | Who a player is | the name the screen types; in a game started from the DM dashboard, only with that game's join code | the name of the signed-in session (the DM made their join code); no game join code is asked for |
 | Hero ownership | the honor system: any player may change any hero | a player changes only their own heroes and their heroes' companions |

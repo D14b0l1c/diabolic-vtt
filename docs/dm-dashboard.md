@@ -180,7 +180,7 @@ The DM key is kept in the DM's browser (`localStorage`, one per game) so that th
 - **The deployment has a passphrase:** call `POST /api/games/{id}/dm-key` with it. That gives the game a new key, and the old one stops working at once.
 - **It has no passphrase (trusted table):** whoever runs the deployment sets `DM_PASSPHRASE`, restarts the server, and then gets a new key the same way. Nobody on the LAN can recover a protected game without that step.
 
-Deployments reached from outside the home network (a VPN such as Tailscale or ZeroTier) should always set `DM_PASSPHRASE`. Running without one is trusted-table mode, and the dashboard says so.
+Deployments reached from outside the home network (a private overlay network or other VPN) should always set `DM_PASSPHRASE`. Running without one is trusted-table mode, and the dashboard says so.
 
 ### One code for everybody
 

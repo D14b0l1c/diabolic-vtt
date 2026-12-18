@@ -4,7 +4,7 @@
 
 <p align="center"><strong>Free to use · D&D 5E (2014) · Self-hosted · Offline or online</strong></p>
 
-<p align="center">Follow Diabolic VTT: <a href="https://www.instagram.com/diabolicvtt/">Instagram</a> · <a href="https://www.tiktok.com/@diabolicvtt">TikTok</a></p>
+<p align="center">Follow Diabolic VTT: <a href="https://www.instagram.com/diabolicvtt/">@diabolicvtt (photos)</a> · <a href="https://www.tiktok.com/@diabolicvtt">@diabolicvtt (videos)</a></p>
 
 ## Your next adventure starts here
 

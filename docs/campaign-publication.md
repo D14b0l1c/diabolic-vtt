@@ -1,6 +1,6 @@
 # Publishing a campaign from a private vault
 
-A campaign is usually written in a private Obsidian vault that also holds things that must never be public: the players' heroes, session notes, raw exports, rulebook PDFs and private planning. `tools/export_public.py` copies the public part of one campaign into `campaigns/<slug>/` of this repository, and `tools/validate_public.py` checks the result before anything in the repository is written.
+A campaign is usually written in a private Markdown notes vault that also holds things that must never be public: the players' heroes, session notes, raw exports, rulebook PDFs and private planning. `tools/export_public.py` copies the public part of one campaign into `campaigns/<slug>/` of this repository, and `tools/validate_public.py` checks the result before anything in the repository is written.
 
 ```sh
 python tools/export_public.py --vault <vault root> --campaign "<campaign folder>" \
@@ -24,7 +24,7 @@ The scrub file lists the words that must never appear in the export (real names,
 
 ## Master vault
 
-The repository root is the Diabolic VTT master Obsidian vault (its settings are in the root `.obsidian/`, its home is `00 Diabolic VTT Home.md`), and each folder under `campaigns/` is a campaign pack that also opens on its own as a vault. Campaign notes link inside their own pack (wiki links by note name, or by the pack-relative folder path when two notes share a name), so they work both ways. An export never writes Obsidian settings into a campaign pack, and never touches the repository root or another pack.
+The repository root is the Diabolic VTT master Markdown notes vault (its settings are in the root `.obsidian/`, its home is `00 Diabolic VTT Home.md`), and each folder under `campaigns/` is a campaign pack that also opens on its own as a vault. Campaign notes link inside their own pack (wiki links by note name, or by the pack-relative folder path when two notes share a name), so they work both ways. An export never writes vault settings (`.obsidian/`) into a campaign pack, and never touches the repository root or another pack.
 
 The private vault stays the source of the Halloween Haunted Mansion pack: notes added to the pack in the repository (location hubs, index notes) are copied into the private vault before the next export, or the export refuses to delete them (see above). The layout of a pack is described in `campaigns/01 Campaign Layout Standard.md`.
 
@@ -112,7 +112,7 @@ A marker without its partner fails the export, so a forgotten `private:end` can 
 
 `--dry-run` builds the export in a temporary folder outside the repository, validates it, prints the report and deletes it. Nothing is written to `--out`.
 
-- `INCLUDED`: every exported file, with its source when it moves (`Story & Rules/Storyline.md (from Planning/Storyline.md)`) and the files the export writes itself (home, README, Obsidian settings).
+- `INCLUDED`: every exported file, with its source when it moves (`Story & Rules/Storyline.md (from Planning/Storyline.md)`) and the files the export writes itself (home, README, vault settings).
 - `EXCLUDED`: every campaign file that is left out and why: private, excluded by the profile, or simply not in the profile. A folder left out as a whole is one line with its file count.
 - `WOULD REMOVE FROM`: every published file in an existing `--out` that the export no longer has. Those the profile does not know are marked; a real export refuses to remove them without `--prune-unknown`.
 - `PROBLEMS` and `FLAGGED`: what the validation found (below). The exit code is 1 when there are problems.
@@ -143,7 +143,7 @@ Notes under a `Templates` folder are not checked for links or scrub damage, beca
 
 ## Stand-alone packages
 
-`tools/package_campaign.py` builds a copy of a published pack to hand to people who do not use the repository: one for the Dungeon Master and one, without spoilers, for the players. A package opens as an Obsidian vault or in any Markdown reader and needs neither the tabletop application nor the network.
+`tools/package_campaign.py` builds a copy of a published pack to hand to people who do not use the repository: one for the Dungeon Master and one, without spoilers, for the players. A package opens as a Markdown notes vault or in any Markdown reader and needs neither the tabletop application nor the network.
 
 ```sh
 python -I tools/package_campaign.py campaigns/<slug> --audience dm     --out <folder outside the repository> --zip
@@ -176,4 +176,4 @@ The player package is built by audience, not by folder. A player note that links
 python -I -m unittest discover -s tools/tests
 ```
 
-The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (no Obsidian settings are written). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file. Other tests export the same vault twice and require 0 files written and 0 removed the second time, and check that a profile without the master-vault sections is refused instead of deleting them. The Winter Wonderland profile has the same three checks on a vault laid out like that campaign's (frozen in `tools/tests/expected_winter_wonderland_export.json`, refrozen by the same command), and a fourth that exports the pack in this repository and requires it whole and unchanged. `test_package_campaign.py` builds both packages from a synthetic pack and from each shipped pack (Halloween Haunted Mansion and Winter Wonderland), and requires that the player package of each holds no DM note, map, token or creature name, and that the Winter Wonderland DM package holds a room setup for every battle map and all its creature profiles.
+The tests use synthetic vaults only. One of them exports a vault laid out like the Halloween campaign's with the built-in profile and requires byte-for-byte the export frozen in `tools/tests/expected_halloween_export.json` (no vault settings are written). After a deliberate change to the profile or the exporter, check the new export by hand, then refreeze it with `python -I tools/tests/test_export_public.py --freeze` and review the diff of the JSON file. Other tests export the same vault twice and require 0 files written and 0 removed the second time, and check that a profile without the master-vault sections is refused instead of deleting them. The Winter Wonderland profile has the same three checks on a vault laid out like that campaign's (frozen in `tools/tests/expected_winter_wonderland_export.json`, refrozen by the same command), and a fourth that exports the pack in this repository and requires it whole and unchanged. `test_package_campaign.py` builds both packages from a synthetic pack and from each shipped pack (Halloween Haunted Mansion and Winter Wonderland), and requires that the player package of each holds no DM note, map, token or creature name, and that the Winter Wonderland DM package holds a room setup for every battle map and all its creature profiles.

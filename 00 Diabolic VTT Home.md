@@ -1,6 +1,6 @@
 # Diabolic VTT
 
-One Obsidian vault for the reusable engine, shared D&D rules references and independent campaigns. Open the repository root as the vault. Each campaign folder also opens on its own as a vault.
+One Markdown notes vault for the reusable engine, shared D&D rules references and independent campaigns. Open the repository root as the vault. Each campaign folder also opens on its own as a vault.
 
 - [VTT Engine](VTT%20Engine/00%20Engine%20Overview.md) — platform architecture, builders, game mechanics, interfaces and deployment.
 - [Reference Materials](Reference%20Materials/00%20D%26D%20Reference%20Home.md) — shared 2014 5e reference navigation and licensed SRD catalog.

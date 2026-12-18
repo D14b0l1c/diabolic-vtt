@@ -1,6 +1,6 @@
 # Character and companion builders
 
-Rules baseline: 2014 fifth edition. See Player's Handbook chapters 1–6 and 10–11; the Monster Manual introduction describes creature statistics, and the Dungeon Master's Guide chapters 4 and 9 cover supporting characters and custom creatures. Consult locally supplied rulebooks privately. Distribute only original or appropriately licensed content; see LICENSE-SRD.md and the [2014 basic rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014).
+Rules baseline: 2014 fifth edition. See Player's Handbook chapters 1–6 and 10–11; the Monster Manual introduction describes creature statistics, and the Dungeon Master's Guide chapters 4 and 9 cover supporting characters and custom creatures. Consult locally supplied rulebooks privately. Distribute only original or appropriately licensed content; see LICENSE-SRD.md for the official SRD 5.1 and its attribution.
 
 ## Character schema phase
 

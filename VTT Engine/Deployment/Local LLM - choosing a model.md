@@ -3,7 +3,7 @@ title: Local LLM - choosing a model
 tags:
   - vtt
   - local-llm
-  - ollama
+  - model-server
   - hardware
   - guide
 status: draft
@@ -14,7 +14,7 @@ status: draft
 > [!abstract] In short
 > No model is prescribed. Each person picks one that fits their own computer. Find out what the computer has, compare that with the model, then try it and measure.
 
-This note is self-contained. It covers the optional [Ollama](https://ollama.com) server used with Diabolic VTT, run either as the Docker Compose service named `ollama` (behind the profile `local-ai`) or as a normal Ollama install. The VTT finds the server through one setting, `OLLAMA_URL`. Setting it up and using it in the game is covered in the [local AI walkthrough](../../docs/local-ai-walkthrough.md); this note is about choosing a model that fits your computer.
+This note is self-contained. It covers the optional local model server used with Diabolic VTT, run either as the Docker Compose service named `ollama` (behind the profile `local-ai`) or installed as a normal application on the computer. The VTT finds the server through one setting, `OLLAMA_URL`. Setting it up and using it in the game is covered in the [local AI walkthrough](../../docs/local-ai-walkthrough.md); this note is about choosing a model that fits your computer.
 
 Three steps:
 
@@ -70,7 +70,7 @@ cat /sys/class/drm/card*/device/mem_info_vram_total
 Intel graphics built into the processor have no memory of their own. They share the computer's RAM. Plan as if you had no graphics card.
 
 > [!note] Other cards and Docker
-> The project's Compose service gives the container no graphics card, so it runs on the processor. To use a card, install Ollama as a normal application, or give the container the card yourself (NVIDIA only, see below). A native Ollama install may also be able to use an AMD card; see the [Ollama hardware support page](https://docs.ollama.com/gpu).
+> The project's Compose service gives the container no graphics card, so it runs on the processor. To use a card, install the local model server as a normal application, or give the container the card yourself (NVIDIA only, see below). A native install of the server may also be able to use an AMD card; see the server's hardware support page (`https://docs.ollama.com/gpu`).
 
 ### macOS
 
@@ -101,7 +101,7 @@ system_profiler SPDisplaysDataType
 ```
 
 > [!warning] Docker on a Mac
-> Docker Desktop on a Mac cannot pass the graphics part of the chip to a container. The Compose service runs on the processor there. For speed on a Mac, install Ollama as a normal application and set `OLLAMA_URL=http://host.docker.internal:11434`.
+> Docker Desktop on a Mac cannot pass the graphics part of the chip to a container. The Compose service runs on the processor there. For speed on a Mac, install the local model server as a normal application and set `OLLAMA_URL=http://host.docker.internal:11434`.
 
 ### Windows
 
@@ -160,12 +160,12 @@ It downloads a small image the first time. If it prints the same table as `nvidi
 
 ## Compare that with the model
 
-Models are listed in the [Ollama model library](https://ollama.com/library). Each model has its own page, and a "Tags" list with every variant. Here is what to read.
+Models are listed in the server's model library (`https://ollama.com/library`). Each model has its own page, and a "Tags" list with every variant. Here is what to read.
 
 - **Download size**, for example `3.4GB`. This is the most useful number. It is the disk space needed, and close to the memory needed.
 - **Parameter count**, for example `4b` or `8b`. "b" means billion. More parameters usually means better answers, a larger file and slower replies.
 - **Quantization**, for example `Q4_K_M`. This is how much the model was compressed. `Q4` is about 4 bits per parameter. It is the usual default and a good balance. `Q8` and `fp16` variants are larger and need much more memory for a small gain.
-- **Context length**, for example `128K`. This is the most text the model can keep in mind at once. It is a maximum, not what is used. Ollama picks a default context length; set `OLLAMA_CONTEXT_LENGTH` on the `ollama` service to choose one.
+- **Context length**, for example `128K`. This is the most text the model can keep in mind at once. It is a maximum, not what is used. The server picks a default context length; set `OLLAMA_CONTEXT_LENGTH` on the `ollama` service to choose one.
 - **Capability badges.** `tools` means the model can call functions offered by a program. `vision` means it can read images. `thinking` means it reasons before it answers, which makes the first reply slower. An `embedding` model is for search, not chat. `cloud` means the model can run on someone else's servers; this project's service has cloud models switched off.
 - **Licence.** Each model has its own terms. Read them, above all if you share or sell what you make.
 
@@ -219,7 +219,7 @@ docker compose --profile local-ai exec ollama ollama run <model-tag> --verbose "
 docker compose --profile local-ai exec ollama ollama ps
 ```
 
-### With Ollama installed on the computer
+### With the server installed on the computer
 
 ```
 ollama pull <model-tag>
@@ -273,7 +273,7 @@ Try these in order.
    docker compose --profile halloween --profile local-ai up -d
    ```
 
-3. **A bigger computer on your network.** Run Ollama on a machine with more video memory and point `OLLAMA_URL` at it: `OLLAMA_URL=http://<its IP>:11434`. That Ollama must listen on the network (`OLLAMA_HOST=0.0.0.0`). Its API has no password, so do this on a trusted network only.
+3. **A bigger computer on your network.** Run the local model server on a machine with more video memory and point `OLLAMA_URL` at it: `OLLAMA_URL=http://<its IP>:11434`. That server must listen on the network (`OLLAMA_HOST=0.0.0.0`). Its API has no password, so do this on a trusted network only.
 
 ## Check what the model says
 
@@ -284,7 +284,7 @@ Models state wrong things with confidence. Small models make more mistakes than 
 
 ## Test results
 
-Tested 9 December 2026 on a laptop (6-core laptop processor, 16 GB RAM, NVIDIA RTX 2070 with 8 GB video memory), Ollama 0.40.21 in Docker with the GPU switched on, context 4096, thinking off. Prompt: "Describe a haunted library in three sentences."
+Tested 9 December 2026 on a laptop (6-core laptop processor, 16 GB RAM, an NVIDIA graphics card with 8 GB video memory), the local model server 0.40.21 in Docker with the GPU switched on, context 4096, thinking off. Prompt: "Describe a haunted library in three sentences."
 
 | Model | Download | Fit (`ollama ps`) | Video memory in use | Speed | First load | Reply when loaded |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -296,5 +296,5 @@ Tested 9 December 2026 on a laptop (6-core laptop processor, 16 GB RAM, NVIDIA R
 
 Notes:
 - The container saw the graphics card at the first try (`--gpus=all`).
-- The Ollama image itself is 8.6 GB on disk; the two models add about 3.8 GB.
+- The server image itself is 8.6 GB on disk; the two models add about 3.8 GB.
 - Not tested yet: an 8B or 9B model, a context larger than 4096, JSON output and image input.
