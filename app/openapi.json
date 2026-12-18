@@ -8109,6 +8109,9 @@
             "$ref": "#/components/schemas/Action_tokenFly"
           },
           {
+            "$ref": "#/components/schemas/Action_tokenLevel"
+          },
+          {
             "$ref": "#/components/schemas/Action_fallResolve"
           },
           {
@@ -8419,6 +8422,7 @@
             "teamRoom": "#/components/schemas/Action_teamRoom",
             "carryLight": "#/components/schemas/Action_carryLight",
             "tokenFly": "#/components/schemas/Action_tokenFly",
+            "tokenLevel": "#/components/schemas/Action_tokenLevel",
             "fallResolve": "#/components/schemas/Action_fallResolve",
             "pinAdd": "#/components/schemas/Action_pinAdd",
             "pinUpdate": "#/components/schemas/Action_pinUpdate",
@@ -8643,7 +8647,7 @@
       },
       "Action_move": {
         "title": "move",
-        "description": "Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked. Terrain elevation: a ramp is walked, a sheer rise is climbed at 2 extra feet per foot (in the player's movement and message), a drop of 10 ft or more posts a DM-only fall request (`fallResolve`), and a flying token lands where the ground reaches its height. The DM's drag sends `drag: true` on the way and `dragged: true` where it is let go; height is worked out once, from where the drag began.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts), or with what terrain and height did (for the DM: a climb's cost or a drop).",
+        "description": "Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked. Terrain elevation: a ramp is walked, a sheer rise is climbed at 2 extra feet per foot (in the player's movement and message), a drop of 10 ft or more posts a DM-only fall request (`fallResolve`), and a flying token lands where the ground reaches its height. Phase 16F: on a map with level surfaces (bridges, balconies) a walk keeps to the level the token is on, gets onto a level only from ground at its height, drops off its edge, and records the level it ends on (`tokenLevel`); a player is stopped only by walls whose height band meets the token's body. The DM's drag sends `drag: true` on the way and `dragged: true` where it is let go; height is worked out once, from where the drag began.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts), or with what terrain and height did (for the DM: a climb's cost or a drop).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -9118,6 +9122,32 @@
         ],
         "x-who": "DM, or the token's own player",
         "x-dm-only": false
+      },
+      "Action_tokenLevel": {
+        "title": "tokenLevel",
+        "description": "Phase 16F: puts a token on another level where the map has more than one surface at its place (the ground under a bridge and the bridge), kept as the token's `level` (whole feet) and `levelId`, only while it stands where there is more than one surface. A walk keeps a token on its level and records the level it ends on; a token just put down stands on the top level. The DM is sent each token's `levels` (the surfaces at its place, whole feet from the lowest up); a player is sent the `level` and `levelId` of their own tokens only.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 no such token, a flying token, only one level there, or no level at that height; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "tokenLevel"
+          },
+          "id": {},
+          "feet": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "feet"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       },
       "Action_fallResolve": {
         "title": "fallResolve",
