@@ -266,27 +266,27 @@ The regression suite passes with no failures. The browser check is recorded in [
 
 ## Phase 7: finalize API development and integration
 
-- [ ] Audit all implemented API endpoints and gameplay actions.
-- [ ] Finalize API versioning.
-- [ ] Standardize request and response schemas.
-- [ ] Standardize validation and error responses.
+- [x] Audit all implemented API endpoints and gameplay actions. Evidence: [api-acceptance-2026-12-18.md](api-acceptance-2026-12-18.md).
+- [x] Finalize API versioning.
+- [x] Standardize request and response schemas.
+- [x] Standardize validation and error responses.
 - [x] Complete authentication and authorization for untrusted deployments: protected mode (`AUTH_MODE=protected`) with DM and player sessions (expiry, revocation, reconnect), DM-made join codes, hero ownership, every HTTP route and the event stream checked on the server, and sign-in limits; trusted-table mode stays the default. See [the security model](security-model.md).
 - [x] Validate DM and player data isolation. (`player-payload`, `game-state-api`, `authorization-matrix`, `session-security`. Browser 2026-12-17: live events and `GET /api/v1/game/state` searched in three campaigns; a signed-in player refused the DM's reads and another player's hero.)
 - [x] Validate real-time event synchronization. (`sheet-sync`, `sse-authorization`, `sight-broadcast`. Browser 2026-12-17: a DM and two players, with reloads in a fight and reconnecting after a restart.)
-- [ ] Complete API coverage for all engine capabilities.
+- [x] Complete API coverage for all engine capabilities.
 - [x] Complete campaign management APIs: list, create, rename, duplicate and delete campaigns, and start, resume, rename, duplicate and delete saved games, for the DM only, with the controls on the DM dashboard ([Managing the library](dm-dashboard.md#managing-the-library); `library-manage`, `game-instances`, `upgrade-compatibility`; browser pass as DM on a desktop and at 390 and 360 px).
-- [ ] Complete campaign import and export APIs.
+- [x] Complete campaign import and export APIs.
 - [x] Create OpenAPI specifications. (`openapi`, `api-doc`. Browser 2026-12-17: `/api/docs` draws the 3.1 description.)
-- [ ] Complete API integration and security testing.
-- [ ] Finalize the API documentation.
-- [ ] Every DM control is connected to server-authoritative functionality.
-- [ ] Every player control is connected to server-authoritative functionality.
+- [x] Complete API integration and security testing.
+- [x] Finalize the API documentation.
+- [x] Every DM control is connected to server-authoritative functionality.
+- [x] Every player control is connected to server-authoritative functionality.
 - [x] Real-time synchronization is verified. (As "Validate real-time event synchronization" above.)
 - [x] Contextual dice requests and responses are verified. (`roll-request`, `area-events`. Browser 2026-12-17: a check from an event and a save from a room's trap: the asked player alone rolls, the result goes back to the DM.)
 - [x] Role-specific data isolation is verified. (As "Validate DM and player data isolation" above.)
 - [x] Campaign feature switches are verified. (`campaign-creator`, `campaign-features`. Browser 2026-12-17: six switches off: hidden on the screens, and each refused with 409 `FEATURE_OFF`.)
-- [ ] Unused or duplicate controls are removed.
-- [ ] UI regression and usability testing is complete.
+- [x] Unused or duplicate controls are removed.
+- [x] UI regression and usability testing is complete.
 
 Already on main, still to be audited and checked before their items are ticked: every `/api/<path>` route also under `/api/v1/<path>`, JSON refusals with a code and a sentence, and [api.md](api.md), which documents every route and is checked by the tests (`openapi`, `api-doc`, `api-v1-alias`, `action-errors`).
 
