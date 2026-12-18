@@ -1,7 +1,9 @@
 "use strict";
 const {spawn}=require("node:child_process");
 const fs=require("node:fs"),http=require("node:http"),path=require("node:path");
-const REQUEST_MS=20000, START_MS=20000, STOP_MS=2000, LIFE_MS=180000;
+// START_MS: a server reads its campaign pack when it starts; with the whole suite copying packs beside it the disk can be slow
+// for a while, so a start is given a minute (a quick one takes a few seconds). The time it took is in the error if it fails.
+const REQUEST_MS=20000, START_MS=60000, STOP_MS=2000, LIFE_MS=180000;
 // Starting a game copies its whole campaign pack into the game's folder (about 180 MB for Winter Wonderland): a couple of
 // seconds on an idle disk, more than REQUEST_MS when the whole suite runs beside it. Such a request passes timeoutMs.
 const START_GAME_MS=120000;
@@ -22,6 +24,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
   }
   s.stop=async()=>{
     clearTimeout(lifetime);
+    if(s.base)forgetDM(s.base); // a later server may be given the same port: it must not be sent this server's DM connection
     for(const req of s.streams.splice(0))req.destroy();
     const child=s.child;
     if(!child)return;
@@ -52,7 +55,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
     },LIFE_MS);
     try{
       await new Promise((resolve,reject)=>{
-        const timer=setTimeout(()=>reject(Error("Test server startup timed out: "+s.output)),START_MS);
+        const began=Date.now(),timer=setTimeout(()=>reject(Error("Test server startup timed out after "+Math.round((Date.now()-began)/1000)+" s: "+s.output)),START_MS);
         const append=b=>{s.output=(s.output+b).slice(-16000);};
         child.stderr.on("data",append);
         child.stdout.on("data",b=>{append(b);const m=s.output.match(/ on :(\d+) \(content /);if(m){clearTimeout(timer);s.base="http://127.0.0.1:"+m[1];resolve();}});
@@ -81,9 +84,13 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
 // the page sends it. dmConnection opens a DM screen on the server at base, once per address and name, and gives its
 // connection id; it stays open until that server stops. actionHeaders is what a test's action helper adds for a role.
 const dmScreens=new Map();
+function forgetDM(base){for(const key of [...dmScreens.keys()])if(key.startsWith(base+"\n"))dmScreens.delete(key);}
 function dmConnection(base,name="Test DM"){
   const key=base+"\n"+name;
-  if(!dmScreens.has(key))dmScreens.set(key,new Promise((resolve,reject)=>{
+  if(dmScreens.has(key))return dmScreens.get(key);
+  // a screen that closes forgets only itself: by then a new server on the same address may have a screen of its own here
+  const drop=()=>{if(dmScreens.get(key)===screen)dmScreens.delete(key);};
+  const screen=new Promise((resolve,reject)=>{
     const req=http.get(base+"/api/events?role=dm&name="+encodeURIComponent(name),res=>{
       let rest="";res.setEncoding("utf8");
       res.on("data",chunk=>{
@@ -94,14 +101,15 @@ function dmConnection(base,name="Test DM"){
         }
       });
       res.on("error",()=>{});
-      res.on("close",()=>{dmScreens.delete(key);reject(Error("The test DM screen closed before its hello."));});
+      res.on("close",()=>{drop();reject(Error("The test DM screen closed before its hello."));});
     });
     req.on("socket",s=>s.unref());
-    req.on("error",e=>{dmScreens.delete(key);reject(e);});
-  }));
-  return dmScreens.get(key);
+    req.on("error",e=>{drop();reject(e);});
+  });
+  dmScreens.set(key,screen);
+  return screen;
 }
 async function actionHeaders(base,role,name="Test DM"){
   return role==="dm"?{"x-connection":await dmConnection(base,name)}:{};
 }
-module.exports={server,fetchTimed,dmConnection,actionHeaders,START_GAME_MS};
+module.exports={server,fetchTimed,dmConnection,forgetDM,actionHeaders,START_GAME_MS};

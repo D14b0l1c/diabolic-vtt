@@ -46,12 +46,33 @@ function roomVision(room, setup, cols) {
   return { g, grid, config, engine: VisionRuntime.prepare(config, grid, obscured) };
 }
 
+// A failure keeps its whole story (this test failed at random twice in a busy run, and the text was lost): which step of which
+// room, how long the room and that step had taken, how long the server took to start, and the end of the server's own output.
+// Each step is also written as a test diagnostic, so a passing run shows where the time goes.
 async function playRoom(t, file, seed) {
+  const run = { file, step: "starting the server", began: Date.now(), stepBegan: Date.now(), times: [] };
+  const step = name => { const now = Date.now(); run.times.push(run.step + " " + (now - run.stepBegan) + " ms"); run.step = name; run.stepBegan = now; };
+  try { await playSteps(t, file, seed, run, step); }
+  catch (e) {
+    const now = Date.now(), out = run.server ? run.server.output.trim().split("\n").slice(-15).join("\n") : "(no server)";
+    const story = `\n--- ${file}: failed in step "${run.step}" after ${now - run.stepBegan} ms (room ${now - run.began} ms; steps before: ${run.times.join(", ") || "none"})` +
+      `\n--- server output (last lines):\n${out}`;
+    // the reporter prints the stack, which was written with the old message: the story goes in both
+    if (typeof e.stack === "string") { const at = e.stack.indexOf("\n    at "); e.stack = at < 0 ? e.stack + story : e.stack.slice(0, at) + story + e.stack.slice(at); }
+    e.message += story;
+    throw e;
+  }
+  step("done");
+  t.diagnostic(file + ": " + run.times.join(", "));
+}
+
+async function playSteps(t, file, seed, run, step) {
   const setup = Configuration.validateEnvelope(JSON.parse(fs.readFileSync(path.join(setupsDir, file), "utf8")));
   const url = setup.map, sealed = LairExitSeal.exits(setup.vision).length > 0;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-play-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const s = await serve(t, { root, data, content, env: diceEnv(seed) });
+  const s = run.server = await serve(t, { root, data, content, env: diceEnv(seed) });
+  step("the DM's screen");
   const roll = dice(seed);
   const dm = await s.screen("dm", "Test DM");
   const maps = dm.hello.catalog.maps, room = maps.find(m => m.url === url), hall = maps.find(m => m.name === "00 Start");
@@ -69,6 +90,7 @@ async function playRoom(t, file, seed) {
     assert.equal(r.status, 200, "vision " + enabled + ": " + await r.text());
   };
 
+  step("the heroes and their screens");
   // the heroes, made by the DM for two players; they walk into the hall. Hero A's companion is placed beside A.
   await s.dm({ type: "sheet", owner: "Player One", sheet: sheet(A, "Test Hero A", { level: LEVEL }) });
   await s.dm({ type: "sheet", owner: "Player Two", sheet: sheet(B, "Test Hero B", { level: LEVEL }) });
@@ -80,6 +102,7 @@ async function playRoom(t, file, seed) {
   assert.deepEqual(heroRooms(), [hall.url, hall.url]);
   assert.equal(token(PET).map, hall.url);
 
+  step("into the room");
   // ----- into the room -----
   let qty = 0;
   const enter = async () => {
@@ -103,6 +126,7 @@ async function playRoom(t, file, seed) {
   };
   arrived();
 
+  step("the monsters");
   // the monsters: d4 of the lair's own, hidden, at the party's level
   if (isHall) assert.equal(foes().length, 0, "nobody to fight in the hall");
   else {
@@ -117,6 +141,7 @@ async function playRoom(t, file, seed) {
   }
   assert.equal(dm.state().campaign.L, LEVEL);
 
+  step("the call for initiative");
   // ----- the call for initiative: the heroes wait for their players, everyone else is rolled -----
   await s.dm({ type: "initAsk", map: url });
   await s.sync(dm, one, two);
@@ -135,6 +160,7 @@ async function playRoom(t, file, seed) {
     assert.ok(!order.some(o => foes().some(k => k.id === o.tokenId)), p.name + " is not told of hidden monsters");
   }
 
+  step("vision");
   // ----- vision: a monster where neither hero can see it (the Lurker), and one of the room's own monsters revealed -----
   // In the hall every square is in sight of the arrival squares: there the Lurker stands on the first free square and is seen.
   const origins = [token(A), token(B)].map(k => ({ position: { x: k.x, y: k.y }, darkvisionFeet: 0 }));
@@ -179,6 +205,7 @@ async function playRoom(t, file, seed) {
     assert.ok(Exploration.count(before[p.name]) > 0, p.name + " has explored part of the room");
   }
 
+  step("leaving");
   // ----- leaving: sealed exits hold while a monster stands; a room without them can be left at any time -----
   const away = isHall ? other : hall;
   if (sealed) {
@@ -204,6 +231,7 @@ async function playRoom(t, file, seed) {
     await s.dm({ type: "removeDefeated", map: url });
   }
 
+  step("coming back");
   // ----- and back: the room remembers what each hero explored -----
   await enter();
   arrived();
