@@ -50,6 +50,8 @@ Made 2026-12-16 from the picture and the notes above; where the notes were silen
 
 **Terrain.** None at the start. The dais is ordinary ground, entered from every side, with no climb, movement cost, advantage or fall. No cold damage, slipping or save beyond her own powers.
 
+**Heights.** The dais stands 2 feet above the surrounding floor, up to the north wall; its south step and its west and east rims are walked as ramps, so every side is crossed with ordinary movement and no climbing. It grants no automatic combat advantage. The Mother of Winter starts on it. The black-ice throne and the two broken bastions block sight at every height for this encounter (design review (2026-12-17)).
+
 **The dormant footprints.** The tabletop does not keep a terrain area that has no property switched on, so the three Shattered Bastion and three Whiteout Corridor footprints are not objects in the map setup: they are recorded in the table above and on two DM's pinned notes. When she uses a power the DM sets the effect by hand, over the drawn slab or panel: for a Shattered Bastion a wall across the footprint (movement and sight), for a Whiteout Corridor a terrain area with difficult terrain and obscured switched on. The DM removes it when the effect ends. Entering a footprint never starts anything.
 
 ## Arrival and exits

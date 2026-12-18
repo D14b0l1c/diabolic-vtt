@@ -13,6 +13,7 @@ visibility: dm-only
 - Library room pictures include padding rows or columns of solid stone around the room; the room's own layout table in its note gives the playable squares.
 - Hidden things (secret doors, later finale states, a guardian's controls before they are found) are not painted differently: reveal them by describing them when the heroes discover them.
 - You do not need a map for free exploration. Use a picture or a sketch when position, range or cover matters.
+- Heights: unless a room note says otherwise, the ordinary movement, climbing, jumping and falling rules apply. Stairs, ramps and raised ground add no slipping check, saving throw or extra falling damage; deep snow and frozen ponds stay difficult terrain only where a room note marks them. The raised places are in their room notes under Heights: the Sanctum's balcony and stairs, the Underground Passage's west stair, the palace entrance's south stair, the treasury and confluence platforms and the throne dais (design review (2026-12-17)).
 
 ## Sanctum and village
 
