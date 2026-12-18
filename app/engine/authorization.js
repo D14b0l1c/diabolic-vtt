@@ -50,6 +50,7 @@ const ROUTES = Object.freeze([
   { path: "/api/map-configuration", need: "dm" },
   { path: "/api/elevation-ground", need: "dm" },   // the ground under the DM ruler's ends (area heights are the DM's)
   { path: "/api/cover", need: "dm" },              // cover advice between two tokens (Phase 16D), the DM's only
+  { path: "/api/area", need: "dm" },               // who an area of effect touches (Phase 16E), the DM's only
   { prefix: "/api/map-setups/", need: "dm" },
   { path: "/api/map-manage", need: "dm" },
   { path: "/api/map-upload", need: "dm" },

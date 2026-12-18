@@ -23,6 +23,7 @@ const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
+const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
 const SightShape = require("./engine/sight-shape.js");
 const Exploration = require("./engine/exploration.js");
 const ExplorationStore = require("./engine/exploration-store.js");
@@ -717,6 +718,7 @@ for (const [url, list] of Object.entries(state.revealAreas)) {
 if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.tokens.forEach(t => { if (Object.hasOwn(t, "fly") && !(Number.isInteger(t.fly) && t.fly >= -500 && t.fly <= 1000)) delete t.fly; }); // a flying height (Phase 16B) that cannot be read: on the ground
+state.tokens.forEach(t => { if (Object.hasOwn(t, "flyHeld") && !(t.flyHeld === true && Number.isInteger(t.fly))) delete t.flyHeld; }); // Phase 16E: held aloft by the DM, only while flying
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
 if (state.campaign && typeof state.campaign === "object") CampaignLedger.migrate(state.campaign); // candy saved before it was held: already used
@@ -2415,12 +2417,13 @@ function elevationMove(t, to, start) {
     const w = Elevation.walk({ areas, from, to });
     if (!w.steps.length && Math.round(w.fromFt) === Math.round(w.toFt)) return null;
     const drop = w.drops.reduce((n, d) => n + d, 0), dice = Elevation.fallDice(w.drops), parts = [];
-    if (w.climbFeet > 0) parts.push("climbed " + ft(w.climbFeet) + " ft");
+    const climber = w.climbFeet > 0 && typeof movementModes === "function" && movementModes(t).climb > 0; // Phase 16E: a climbing speed pays no extra
+    if (w.climbFeet > 0) parts.push("climbed " + ft(w.climbFeet) + " ft" + (climber ? " with its climbing speed" : ""));
     if (drop > 0) parts.push("dropped " + ft(drop) + " ft" + (dice ? " (the DM decides the fall)" : ""));
     parts.push("the ground here is " + ft(w.toFt) + " ft");
     if (dice) chat({ sys: true, secret: true, text: (t.name || "A token") + " dropped " + ft(drop) + " ft: a fall of " + dice + "d6 bludgeoning, landing prone if it takes damage. Apply or dismiss.",
       fall: { id: crypto.randomUUID(), tokenId: t.id, map: t.map, feet: Math.round(drop), dice } });
-    return { climbFeet: w.climbFeet, climbExtra: Elevation.climbCost(w.climbFeet), text: parts.join(", ") };
+    return { climbFeet: w.climbFeet, climbExtra: Elevation.climbCost(w.climbFeet, climber), text: parts.join(", ") };
   } catch { return null; }
 }
 // fallResolve { fallId, apply }: the DM's answer to a fall request. apply true: the dice are rolled here, the damage is taken
@@ -2456,14 +2459,129 @@ function tokenFly(a, who, dm) {
   const t = state.tokens.find(x => x.id === a.id);
   if (!t) throw Error("That token is no longer on the map.");
   if (!dm && !ownsToken(t, who)) throw refusal(403, "NOT_YOUR_TOKEN", "Only the DM or this token's own player can set its flying height.");
-  const ground = tokenGround(t);
-  if (a.feet === null || a.feet === undefined || a.feet === "") { delete t.fly; return { message: (t.name || "The token") + " is on the ground (" + ground + " ft)." }; }
+  const ground = tokenGround(t), before = tokenHeight(t), name = t.name || "The token"; // before: Phase 16E
+  if (a.feet === null || a.feet === undefined || a.feet === "") { delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " is on the ground (" + ground + " ft)") }; }
   const feet = a.feet;
   if (typeof feet !== "number" || !Number.isInteger(feet) || feet < -500 || feet > 1000) throw Error("A flying height is a whole number of feet from -500 to 1000.");
-  if (feet <= ground) { delete t.fly; return { message: (t.name || "The token") + " lands on the ground (" + ground + " ft)." }; }
+  if (feet <= ground) { delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " lands on the ground (" + ground + " ft)") }; }
+  // ----- Phase 16E: a player lifts a creature off the ground only with a flying speed, and not while it cannot fly (prone,
+  // speed 0, 0 hit points) unless it hovers. The DM may set any height; to put up a creature that cannot fly the DM says so
+  // (held: true, the DM's ruling: magic, a rope, a grab), and it is held aloft (flyHeld) until it lands or can fly on its own
+  // again. Never automatic, so a creature the DM set flying by hand still falls when it loses its flight.
+  if (a.held !== undefined && typeof a.held !== "boolean") throw Error("held is true or false.");
+  if (a.held === true && !dm) throw refusal(403, "DM_ONLY", "Only the DM can hold a creature aloft.");
+  const modes = movementModes(t), lost = flightLostOf(t);
+  if (!dm && !(modes.fly > 0)) throw refusal(409, "NO_FLY_SPEED", name + " has no flying speed. Ask the DM to set its height.");
+  if (lost && !modes.hover) {
+    if (a.held !== true) throw refusal(409, "CANNOT_FLY", name + " cannot fly now: " + lost + "." + (dm ? " Tick Held aloft to hold it up (magic, a rope, a grab)." : ""));
+    t.flyHeld = true;
+  } else delete t.flyHeld;
+  // ----- end Phase 16E -----
   t.fly = feet;
-  return { message: (t.name || "The token") + " flies at " + feet + " ft." };
+  return { message: flyMoved(t, who, dm, before, feet, name + " flies at " + feet + " ft") };
 }
+// ----- Phase 16E: flying, hovering, climbing and areas in 3D (engine/flight.js, engine/area-3d.js) -----
+// Moving up or down counts as movement (2014): a player's change of height on their own turn in a fight is added to the turn's
+// movement (engine/combat-movement.js), with the same warning as any other move past the speed. The DM's changes are not
+// counted, as the DM's moves are not. Answers the message to send: words, then the feet used and the warning, if any.
+function flyMoved(t, who, dm, from, to, words) {
+  try {
+    const feet = Flight.verticalFeet(from, to), budget = !dm && feet > 0 && typeof combatMovement !== "undefined" && combatMovement.allowance(state, t, who, companionOwner);
+    if (!budget) return words + ".";
+    const warning = combatMovement.add(state, t, who, companionOwner, feet);
+    return words + " (" + Math.round(feet) + " feet of movement)" + (warning ? "; " + warning[0].toLowerCase() + warning.slice(1) : ".");
+  } catch { return words + "."; }
+}
+// A creature's fly and climb speeds and whether it hovers (engine/flight.js modes): a hero or companion with a build from its
+// derived speeds (race, items, features), a campaign creature from its profile's speed line ("30 ft., fly 40 ft. (hover)").
+// A hand-filled sheet or a creature without a speed line has none as far as the table knows: the DM sets its height.
+const movementModesOf = new WeakMap();
+function movementModes(t) {
+  try {
+    const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+    if (sh) {
+      if (!sh.build || typeof sh.build !== "object") return Flight.modes({});
+      const catalogs = deriveCatalogs(), kept = movementModesOf.get(sh.build);
+      if (kept && kept.catalogs === catalogs) return kept.modes;
+      let speeds = null;
+      try { speeds = require("./engine/derive-sheet.js").deriveSheet(sh.build, catalogs).speeds; } catch {}
+      const modes = Flight.modes({ speeds });
+      movementModesOf.set(sh.build, { catalogs, modes });
+      return modes;
+    }
+    const p = typeof packProfileFor === "function" ? packProfileFor(t) : null;
+    return Flight.modes({ text: p && p.speed });
+  } catch { return Flight.modes({}); }
+}
+// Why a token cannot keep itself up by flying now (engine/flight.js flightLost): prone, speed 0 (its conditions and effects,
+// tokenSpeed), or 0 hit points (its sheet's, else its own). null when it can.
+function flightLostOf(t) {
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+  const down = sh ? Number.isFinite(sh.hp) && sh.hp <= 0 : Number.isFinite(t.hpMax) && t.hpMax > 0 && Number.isFinite(t.hp) && t.hp <= 0;
+  let speed = null;
+  try { speed = tokenSpeed(t); } catch {}
+  return Flight.flightLost({ speed, conds: t.conds, down });
+}
+// After every action: a flying token that has lost its flight and neither hovers nor is held aloft by the DM falls to the ground
+// (a token held aloft is held only until it can fly on its own again: then the hold ends, and a later loss makes it fall)
+// under it. It lands at once; a fall of 10 feet or more is the DM's fall request (fallResolve, as a drop off an edge), a
+// shorter one a note in the DM's log. Its own player is told it falls, never the distance of the ground below.
+function flyingFalls() {
+  for (const t of state.tokens) {
+    if (!Number.isInteger(t.fly)) continue;
+    const lost = flightLostOf(t);
+    if (t.flyHeld === true) { if (!lost) delete t.flyHeld; continue; } // held up by the DM until it can fly on its own again
+    if (!lost || movementModes(t).hover) continue;
+    const ground = tokenGround(t), drop = Math.max(0, t.fly - ground), dice = Elevation.fallDice(drop), name = t.name || "A token";
+    delete t.fly;
+    if (dice) chat({ sys: true, secret: true, text: name + " falls " + drop + " ft out of the air (" + lost + "): a fall of " + dice + "d6 bludgeoning, landing prone if it takes damage. Apply or dismiss.",
+      fall: { id: crypto.randomUUID(), tokenId: t.id, map: t.map, feet: drop, dice } });
+    else chat({ sys: true, secret: true, text: name + " drops " + drop + " ft out of the air (" + lost + ") and lands: too short a fall to hurt." });
+    const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+    const owner = sh ? (sh.role ? companionOwner(t) : sh.owner) : t.kind === "player" ? t.owner : null;
+    if (owner && !t.hidden) chat({ sys: true, to: [owner], text: name + " cannot stay in the air (" + lost + ") and falls" + (dice ? ": the DM decides the fall." : ".") });
+  }
+}
+// The tokens an area of effect touches (engine/area-3d.js), for the DM: GET /api/area. q: the query, read here.
+//   shape sphere | cylinder | cone | line; size: radius or length in feet; height: a cylinder's; width: a line's (5)
+//   origin: a token id (a sphere or cylinder is centred at the token's own height, a cone or line starts at the middle of its
+//           body and leaves it out) or x,y on the picture of map= (at the ground there)
+//   toward: a cone's or a line's aim, a token id (the middle of its body) or x,y (the ground there)
+// Answers { map, shape, origin: { x, y, z }, tokens: [{ id, name, hidden? }], words }. Heights stay on the DM's screen.
+function areaQuery(q) {
+  const get = k => { const v = q.get(k); return typeof v === "string" && v.length <= 120 ? v : ""; };
+  const int = k => get(k) === "" ? undefined : Number(get(k));
+  const shape = Area3d.check({ kind: get("shape"), size: int("size"), ...(get("shape") === "cylinder" ? { height: int("height") } : {}), ...(get("shape") === "line" && get("width") ? { width: int("width") } : {}) });
+  const byId = id => state.tokens.find(t => t.id === id);
+  const caster = byId(get("origin")), map = caster ? caster.map : get("map");
+  if (!validMap(map)) throw Error("Give a token or a map for the point of origin.");
+  const room = catalog().maps.find(m => m.url === map), g = placementGrid(room, state.grid[map] || (room && room.cols) || 30);
+  if (!g) throw Error("This room has no grid to measure on.");
+  const sq = g.squareSizePx ?? g.width / g.squaresAcross, fx = g.width / sq * 5, fy = g.height / sq * 5;
+  const areas = elevationAreas(map);
+  const groundFt = p => areas.length ? Math.round(Elevation.groundAt(areas, p)) || 0 : 0;
+  const pointOf = text => { const parts = text.split(",").map(Number); if (parts.length !== 2 || !parts.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) return null; return { x: parts[0], y: parts[1] }; };
+  const middle = t => tokenHeight(t) + VisionElevation.eyeFt(t.size) / 2;
+  const at = (p, z) => ({ x: p.x * fx, y: p.y * fy, z });
+  const pointed = shape.kind === "cone" || shape.kind === "line";
+  let origin;
+  if (caster) origin = at(caster, pointed ? middle(caster) : tokenHeight(caster));
+  else { const p = pointOf(get("origin")); if (!p) throw Error("The point of origin is a token or x,y from 0 to 1."); origin = at(p, groundFt(p)); }
+  let toward = null;
+  if (pointed) {
+    const aim = byId(get("toward"));
+    if (aim && aim.map === map) toward = at(aim, middle(aim));
+    else { const p = pointOf(get("toward")); if (!p) throw Error("A cone or a line needs an aim: a token or x,y from 0 to 1."); toward = at(p, groundFt(p)); }
+  }
+  const here = state.tokens.filter(t => t.map === map);
+  const ids = new Set(Area3d.within({ shape, origin, toward, exclude: pointed && caster ? [caster.id] : [],
+    creatures: here.map(t => ({ id: t.id, x: within(t.x, 0, 1, 0.5) * fx, y: within(t.y, 0, 1, 0.5) * fy, z: tokenHeight(t), size: within(t.size, 0.5, 6, 1), tall: VisionElevation.eyeFt(t.size) })) }));
+  const tokens = here.filter(t => ids.has(t.id)).map(t => ({ id: t.id, name: t.name || "A token", ...(t.hidden ? { hidden: true } : {}) }));
+  const what = { sphere: shape.size + " ft sphere", cylinder: shape.size + " ft cylinder, " + (shape.height || 0) + " ft high", cone: shape.size + " ft cone", line: shape.size + " ft line" }[shape.kind];
+  return { map, shape, origin: { x: Math.round(origin.x * 10) / 10, y: Math.round(origin.y * 10) / 10, z: Math.round(origin.z * 10) / 10 }, tokens,
+    words: tokens.length ? "In the " + what + ": " + tokens.map(t => t.name + (t.hidden ? " (hidden)" : "")).join(", ") + "." : "No creature is in the " + what + "." };
+}
+// ----- end Phase 16E -----
 // ----- Phase 16D: cover between two tokens (engine/vision-elevation.js), the DM's advice only -----
 // Worked out from the room's vision setup as it stands now (doors open or closed, lights out), its raised and sunken areas and
 // both tokens' heights: { level, blocked, lines, acBonus, from, words }. null when the two are not on the same map or the
@@ -2481,6 +2599,7 @@ function coverFor(attacker, target) {
 // the ground under it ("ground", whole feet, left out at 0) goes to the DM for every token and to a player for their own only,
 // so a player never learns the height of an area anywhere else.
 function withGround(t, c) {
+  if (!c.dm && Object.hasOwn(t, "flyHeld")) { t = { ...t }; delete t.flyHeld; } // Phase 16E: the DM's ruling stays on the DM's screen
   if (!c.dm && !ownsToken(t, c.name)) return t;
   const ground = tokenGround(t);
   return ground ? { ...t, ground } : t;
@@ -3161,7 +3280,7 @@ function act(a) {
           const elev=dm&&a.drag===true?null:elevationMove(t,to,start);
           const message=dm?(elev&&elev.text?(t.name||"The token")+": "+(elev.climbExtra>0?elev.text.replace(/^climbed (\d+) ft/,"climbed $1 ft ("+Elevation.feetText(elev.climbExtra)+" extra feet of movement)"):elev.text)+".":null):playerTerrainMessage(t,to,who,elev);
           if(message)reply={message};
-          if(elev&&elev.land)delete t.fly;
+          if(elev&&elev.land){delete t.fly;delete t.flyHeld;} // flyHeld: Phase 16E
           const was = { x: t.x, y: t.y }; Object.assign(t,to);
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
         }
@@ -4355,6 +4474,7 @@ function act(a) {
   }
   trackRound();
   if (typeof effectsTick === "function") effectsTick();
+  if (typeof flyingFalls === "function") flyingFalls(); // Phase 16E: a flyer that lost its speed falls
   save(); broadcastState();
   return reply;
 }
@@ -5508,6 +5628,15 @@ function route(req, res, url, p) {
     return res.end(JSON.stringify({ attacker: a.id, target: b.id, cover }));
   }
   // ----- end Phase 16D -----
+  // ----- Phase 16E: GET /api/area?shape=&size=&height=&width=&origin=&toward=&map= (DM only): who an area of effect touches -----
+  if (p === "/api/area" && req.method === "GET") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    try {
+      const text = JSON.stringify(areaQuery(url.searchParams));
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(text);
+    } catch (e) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); return res.end(e.message); }
+  }
+  // ----- end Phase 16E -----
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     try {

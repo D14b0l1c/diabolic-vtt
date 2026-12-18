@@ -49,6 +49,7 @@ const MATRIX = [
   ["/api/map-configuration", 401, 403, 200],
   ["/api/elevation-ground", 401, 403, 200],
   ["/api/cover", 401, 403, 200],
+  ["/api/area", 401, 403, 200],
   ["/api/map-setups/export", 401, 403, 200],
   ["/api/map-manage", 401, 403, 200],
   ["/api/map-upload", 401, 403, 200],

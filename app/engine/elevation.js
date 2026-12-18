@@ -95,8 +95,9 @@ function fallDice(drops){
   return Math.min(MAX_FALL_DICE,list.reduce((n,feet)=>n+Math.floor(feet/10+1e-9),0));
 }
 // The extra movement a climb costs, 2014 rules: each foot climbed costs 1 extra foot (no climbing speed), so climbing h feet
-// uses 2h feet of movement on top of the walk across the map.
-const climbCost=climbFeet=>Number.isFinite(climbFeet)&&climbFeet>0?2*climbFeet:0;
+// uses 2h feet of movement on top of the walk across the map. A creature with a climbing speed (Phase 16E) pays no extra:
+// climbing h feet uses h feet.
+const climbCost=(climbFeet,climbSpeed=false)=>Number.isFinite(climbFeet)&&climbFeet>0?(climbSpeed?1:2)*climbFeet:0;
 // Feet as a screen shows them: whole feet.
 const feetText=n=>String(Math.round(n)===0?0:Math.round(n));
 module.exports=Object.freeze({STEP_FEET,MAX_FALL_DICE,shaped,groundAt,ground,walk,highest,fallDice,climbCost,feetText});
