@@ -48,7 +48,10 @@ test("the shipped Halloween lairs: the DM sees them by name in door order, a pla
     assert.deepEqual(lairs.map(m => doorOf(dm, m.name)), Array.from({ length: 20 }, (_, i) => i + 1));
   // a player: the same rooms, the same names and addresses, the hall first and untouched
   assert.deepEqual(player.maps.map(m => m.url).sort(), dm.maps.map(m => m.url).sort());
-  assert.deepEqual(player.maps[0], dm.maps[0]);
+  // (a player is also sent each shown room's player line from room-scenes.json, which the DM's page reads from the file itself)
+  const { scene: hallLine, ...hall } = player.maps[0];
+  assert.deepEqual(hall, dm.maps[0]);
+  assert.equal(typeof hallLine, "string", "the hall's player line");
   for (const m of player.maps) {
     const own = dm.maps.find(x => x.url === m.url);
     assert.equal(m.name, own.name, "the name rooms are keyed by is kept");
