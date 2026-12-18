@@ -28,6 +28,14 @@
       if(c)return {creature:c,form:c.forms.find(f=>f.tag===t.form.tag)||c.forms.find(f=>same(f.url,t.url))||null};
     }
     for(const c of forms){const f=(c.forms||[]).find(f=>same(f.url,t.url));if(f)return {creature:c,form:f};}
+    // by its identity, the creature's name on it ("Corrupted Elf", "Corrupted Elf 2", "Corrupted Elf - Fire Form"): a token
+    // put down with the creature's own picture, in no form yet unless its name ends in a form's name
+    const n=t.kind!=="player"&&typeof t.name==="string"?t.name.trim().toLowerCase():"";
+    for(const c of forms){
+      const k=String(c.creature||"").toLowerCase();
+      if(!k||!n.startsWith(k)||!/^(\s*#?\d{1,3})?(\s+[-\u2013\u2014(].*)?$/.test(n.slice(k.length)))continue;
+      return {creature:c,form:(c.forms||[]).find(f=>n.endsWith(" - "+f.name.toLowerCase())||n.endsWith(" ("+f.name.toLowerCase()+")"))||null};
+    }
     return null;
   }
   const listText=r=>r.name+" ("+r.tag+")";
@@ -177,14 +185,14 @@
     if(!who)return;
     const auto=!(t.form&&t.form.auto===false),cur=who.form;
     const el=document.createElement("div");el.className="tc-forms";
-    el.innerHTML=`<label class="tc-row">Form <select data-form="pick" aria-label="Form">${who.creature.forms.map(f=>`<option value="${esc(f.tag)}"${cur&&cur.tag===f.tag?" selected":""}>${esc(f.name)}</option>`).join("")}</select></label>
+    el.innerHTML=`<label class="tc-row">Form <select data-form="pick" aria-label="Form">${cur?"":'<option value="" selected disabled>No form yet</option>'}${who.creature.forms.map(f=>`<option value="${esc(f.tag)}"${cur&&cur.tag===f.tag?" selected":""}>${esc(f.name)}</option>`).join("")}</select></label>
       <label class="tc-row"><input type="checkbox" data-form="auto"${auto?" checked":""}> Change form by region</label>
       ${FormRegionsUI.rolledText(t,cur)?`<p class="tc-row tc-form-rolled">${esc(FormRegionsUI.rolledText(t,cur))}</p>`:""}
       ${cur&&cur.powers?`<details class="tc-powers"><summary>${esc(cur.name)} powers</summary><div class="note-body">Loading...</div></details>`:""}`;
     card.appendChild(el);
     el.addEventListener("change",e=>{
       const d=e.target&&e.target.dataset&&e.target.dataset.form;
-      if(d==="pick")sendTold({type:"creatureForm",id:t.id,form:e.target.value});
+      if(d==="pick"&&e.target.value)sendTold({type:"creatureForm",id:t.id,form:e.target.value});
       if(d==="auto")sendTold({type:"creatureForm",id:t.id,auto:e.target.checked});
     });
     const fold=el.querySelector(".tc-powers");

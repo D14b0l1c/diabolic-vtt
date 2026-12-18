@@ -495,3 +495,47 @@ test("scenario 10: every form's powers unlock at levels 1, 5, 9, 13 and 17, and 
   assert.match(rules, /A charge spent in one form stays spent in the next\./);
   assert.match(rules, /Spell points, corruption charges, reactions and actions do not reset\./);
 });
+
+// ---------- the neutral Corrupted Elf token: the creature by its identity ----------
+// The monster list's "Corrupted Elf" places the neutral token (Monsters/images/Corrupted Elf token.webp, a runtime copy of the
+// DM-only art in Artwork/Tokens/Neutral). The tabletop knows it is the Corrupted Elf by its name: put down in a marked region
+// it takes that region's form at once; elsewhere it stays in no form until it enters a region or the DM picks one of the six
+// forms, and it never returns to the neutral picture (owner approved recommendation, 2026-12-18).
+const NEUTRAL = "Monsters/images/Corrupted Elf token.webp";
+const neutralSkip = skip || (!fs.existsSync(path.join(pack, ...NEUTRAL.split("/"))) && "the neutral Corrupted Elf token is not in this checkout");
+test("the neutral token from the monster list: no form on unmarked ground, the Form choice changes it and back, a road gives its form", { skip: neutralSkip }, async t => {
+  const g = await game(t), player = await g.screen("player", "Pat");
+  const entry = g.dm.hello.catalog.monsters.find(m => m.name === "Corrupted Elf");
+  assert.equal(entry.token, urlOf(NEUTRAL), "the monster list's entry places the neutral token");
+  assert.equal(g.dm.hello.catalog.forms[0].forms.length, 6, "the Form choice keeps exactly the six forms");
+  const marked = new Set(setups.map(c => c.map)), plain = g.dm.hello.catalog.maps.find(m => !marked.has(m.url) && !m.navigation);
+  assert.ok(plain, "a map without regions");
+  const put = async (map, at, name = entry.name) => {
+    const before = new Set(g.dm.state().tokens.map(x => x.id));
+    await g.ok({ type: "add", map, url: entry.token, name, kind: "monster", ...at, hidden: true, hpMax: 11 }); await settle();
+    return g.dm.state().tokens.find(x => !before.has(x.id)).id;
+  };
+  // on a map without regions: in no form
+  const id = await put(plain.url, { x: 0.5, y: 0.5 });
+  let tok = g.token(id);
+  assert.deepEqual([tok.url, tok.name, "form" in tok], [urlOf(NEUTRAL), "Corrupted Elf", false]);
+  await g.ok({ type: "update", id, hp: 6 });
+  // the DM's Form choice: Fire, then Water, then Fire again; nothing else changes
+  for (const tag of ["fire", "water", "fire"]) {
+    await g.ok({ type: "creatureForm", id, form: tag }); await settle();
+    tok = g.token(id);
+    assert.deepEqual([tok.id, tok.url, tok.name, tok.form.tag, tok.hp, tok.hpMax], [id, tokenUrl(tag), nameOf(tag), tag, 6, 11], tag);
+  }
+  assert.match(g.secret().filter(x => /changes form/.test(x))[0], /\(set by the DM\): no form to Fire Form, now Corrupted Elf - Fire Form\. HP 6\/11 kept\./);
+  // put down on a road: the region decides at once, and a crossing changes it as for any elf
+  const road = roads[0], [a, b] = road.regions, second = await put(road.map, sq(5), "Corrupted Elf 2");
+  tok = g.token(second);
+  assert.deepEqual([tok.url, tok.name, tok.form.tag], [tokenUrl(a.tag), "Corrupted Elf 2 - " + formOf(a.tag).name, a.tag]);
+  tok = await g.move(second, sq(21));
+  assert.deepEqual([tok.url, tok.form.tag], [tokenUrl(b.tag), b.tag]);
+  // players: never a form record, never a DM-only picture path
+  await g.ok({ type: "update", id, hidden: false }); await g.ok({ type: "update", id: second, hidden: false }); await settle();
+  assert.ok(!JSON.stringify(player.messages).includes("Artwork/"), "no DM-only picture path reaches a player");
+  for (const x of player.state().tokens.filter(x => x.id === id || x.id === second)) assert.ok(!("form" in x) && !("hp" in x));
+  assert.equal((await fetch(g.s.base + urlOf("Artwork/Tokens/Neutral/Corrupted Elf - Token - 512.webp"))).status, 404, "the art stays the DM's");
+});

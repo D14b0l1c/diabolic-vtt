@@ -125,8 +125,17 @@ function catalogEntries(list) {
     ...(f.powers ? { powers: { url: urlOf(f.powers.note), ...(f.powers.heading ? { heading: f.powers.heading } : {}) } } : {}),
     ...(f.entryRoll ? { entryRoll: f.entryRoll } : {}) })) }));
 }
-// The creature a token is and the form it wears now: by its t.form, else by its picture (a form's token picture). null for
-// every other token.
+// A token named as the creature itself: "Corrupted Elf", "Corrupted Elf 2", "Corrupted Elf #3", each with or without a form name after a
+// dash or in brackets ("Corrupted Elf - Fire Form"); never a longer name ("Corrupted Elf Captain"). Not a hero's token.
+function namedAs(t, c) {
+  if (!t || t.kind === "player" || typeof t.name !== "string") return false;
+  const n = t.name.trim().toLowerCase(), k = c.creature.toLowerCase();
+  return n.startsWith(k) && /^(\s*#?\d{1,3})?(\s+[-\u2013\u2014(].*)?$/.test(n.slice(k.length));
+}
+// The creature a token is and the form it wears now: by its t.form, else by its picture (a form's token picture), else by
+// its identity, the creature's name on it (a token put down with the creature's own picture, not a form's): form null, a
+// creature in no form yet (unless its name ends in a form's name), which takes one by region or from the DM's choice. null
+// for every other token.
 function identify(t, list) {
   if (!t || !Array.isArray(list)) return null;
   if (record(t.form) && typeof t.form.creature === "string") {
@@ -134,6 +143,10 @@ function identify(t, list) {
     if (c) return { creature: c, form: c.forms.find(f => f.tag === t.form.tag) || c.forms.find(f => same(urlOf(f.token), t.url)) || null };
   }
   for (const c of list) { const f = c.forms.find(f => same(urlOf(f.token), t.url)); if (f) return { creature: c, form: f }; }
+  for (const c of list) if (namedAs(t, c)) {
+    const n = t.name.trim().toLowerCase();
+    return { creature: c, form: c.forms.find(f => n.endsWith(" - " + f.name.toLowerCase()) || n.endsWith(" (" + f.name.toLowerCase() + ")")) || null };
+  }
   return null;
 }
 // The token's name with its form name changed: "Corrupted Elf - Spirit Form" -> "Corrupted Elf - Fire Form". A name without
@@ -194,4 +207,4 @@ function turnRoll(t, list, roll) {
   return { dm: `${t.name} starts its turn in its ${who.form.name}: d${rolled.die} ${rolled.n}${rolled.result ? " (" + rolled.result + ")" : ""}.`,
     players: shown(rolled) ? `${t.name} now shows ${shown(rolled)}.` : "", rolled };
 }
-module.exports = { MAX_CREATURES, MAX_FORMS, normalize, checked, catalogEntries, identify, renamed, onMove, apply, turnRoll, defeated, pathProblem };
+module.exports = { MAX_CREATURES, MAX_FORMS, normalize, checked, catalogEntries, identify, namedAs, renamed, onMove, apply, turnRoll, defeated, pathProblem };

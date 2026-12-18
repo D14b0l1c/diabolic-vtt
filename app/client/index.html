@@ -653,15 +653,16 @@
                 <span id="mapEditorWallLevelRow" hidden><label>Stands on <select id="mapEditorWallLevel" title="A railing on a balcony or bridge stands on it: it does not block the floor below."><option value="">The ground below</option></select></label></span></span>
               <div id="mapEditorLightFields"><div class="gridrow"><label>Kind of light <select id="mapEditorSelLightKind"><option value="candle">Candle</option><option value="lamp">Lamp</option><option value="torch">Torch</option><option value="lantern">Lantern</option><option value="custom">Custom</option></select></label></div>
                 <div class="gridrow"><label>Bright (feet) <input id="mapEditorSelBright" type="number" min="0" step="5"></label>
-                <label>Dim (feet) <input id="mapEditorSelDim" type="number" min="0" step="5"></label></div></div>
+                <label>Dim (feet) <input id="mapEditorSelDim" type="number" min="0" step="5"></label></div>
+                <small class="hint">A light shines from the ground where it stands: from a raised area, from its height. A low wall throws a shadow behind it.</small></div>
               <div id="mapEditorAreaFields" hidden><label>Label <input id="mapEditorAreaLabel" maxlength="60"></label>
                 <label><input type="checkbox" id="mapEditorDifficultTerrain"> Difficult terrain</label>
                 <label><input type="checkbox" id="mapEditorObscured"> Obscured (heroes cannot see in or through)</label>
                 <label><input type="checkbox" id="mapEditorHazard"> Hazard</label>
-                <div class="gridrow"><label>Height (feet) <input id="mapEditorAreaHeight" type="number" min="-500" max="500" step="5" placeholder="none"></label>
-                <label>Stairs or ramp <select id="mapEditorAreaRamp"><option value="">No (flat ground)</option><option value="up">Rises toward the top</option><option value="down">Rises toward the bottom</option><option value="left">Rises toward the left</option><option value="right">Rises toward the right</option></select></label></div>
-                <div class="gridrow" id="mapEditorAreaRampLowRow" hidden><label>Low end (feet) <input id="mapEditorAreaRampLow" type="number" min="-500" max="500" step="5" placeholder="0"></label></div>
-                <div class="gridrow"><label>Underside (feet) <input id="mapEditorAreaUnder" type="number" min="-500" max="499" step="1" placeholder="solid" title="A bridge or balcony: open space under it, up to this height. Empty: solid ground."></label></div>
+                <div class="gridrow"><label>Height (feet) <input id="mapEditorAreaHeight" type="number" min="-500" max="500" step="5" placeholder="none" title="Feet above the map's ground: 10 for a ledge or platform, -10 for a pit. Walking onto higher ground is a climb, walking off it a drop. Empty: no height."></label>
+                <label>Stairs or ramp <select id="mapEditorAreaRamp" title="Stairs or a ramp: the ground slopes from the low end up to the height, toward the side chosen. Walking it is ordinary movement, with no climb."><option value="">No (flat ground)</option><option value="up">Rises toward the top</option><option value="down">Rises toward the bottom</option><option value="left">Rises toward the left</option><option value="right">Rises toward the right</option></select></label></div>
+                <div class="gridrow" id="mapEditorAreaRampLowRow" hidden><label>Low end (feet) <input id="mapEditorAreaRampLow" type="number" min="-500" max="500" step="5" placeholder="0" title="The height at the foot of the stairs, on the side opposite the way it rises."></label></div>
+                <div class="gridrow"><label>Underside (feet) <input id="mapEditorAreaUnder" type="number" min="-500" max="499" step="1" placeholder="solid" title="A bridge or balcony: open space under it, up to this height, so a creature can stand under it or on it. Empty: solid ground."></label></div>
                 <small>Height is in feet above the map's ground (below it for a pit). A ramp's height above is its high end. A bridge or balcony is flat with an underside: creatures can be under it or on it. Players see only the height they stand on.</small></div>
               <div id="mapEditorBulkWall" hidden>
                 <label><input type="checkbox" id="mapEditorBulkSight"> Stops sight</label>
