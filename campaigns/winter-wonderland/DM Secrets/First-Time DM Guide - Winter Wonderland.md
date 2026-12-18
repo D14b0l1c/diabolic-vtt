@@ -64,7 +64,7 @@ Use **The Silent Decorations** if a hero examines the abandoned workbench or fad
 
 If the party investigates **A Shadow at the Crossroads** near the Archives while Astravex is still unresolved, show the lone figure and let the heroes decide how to approach. They can go around or withdraw. If combat starts, use one [Hollow Spirit](../Monsters/Hollow%20Spirit.md). At the default encounter level of 1 it has AC 11 and 12 HP. Its Spectral Touch is +4 to hit and deals 1d6 + 1 psychic damage on a hit. See the stat block for the lantern's once-per-encounter effect and for other starting levels.
 
-Sketch positions and cover, roll initiative for each hero and the spirit, and run turns from highest to lowest. Ask what each hero wants to do. For an attack, compare the roll to the target's AC and mark damage on a hit. Use the spirit's chosen action on its turn. If the party leaves, write down the spirit's remaining HP and whether it used its lantern. The optional fight never blocks the route to the Archives.
+Sketch positions and cover, roll initiative for each hero and the spirit, and run turns from highest to lowest. Ask what each hero wants to do. For an attack, compare the roll to the target's AC and mark damage on a hit. Use the spirit's chosen action on its turn. The fight is won when the spirit is defeated, incapacitated for the rest of the scene, or flees and abandons the fight (a badly hurt spirit may flee if you choose; it does not come back in that scene). If the party leaves, that is neither a win nor a loss: write down the spirit's remaining HP and whether it used its lantern. The optional fight never blocks the route to the Archives.
 
 ## On the road to the Archives
 
