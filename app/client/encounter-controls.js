@@ -159,7 +159,8 @@ $("#encounterMonster").onclick=()=>{
 // dice the room's own traps and twists use, and where arriving heroes stand. Nothing about a room is hardcoded here.
 let roomScenePack=null, roomSceneLoad="idle";
 function loadRoomScenes(){
- if(roomSceneLoad!=="idle")return;
+ // the file is the DM's: a player's screen is sent each shown room's player line with its catalog (map.scene) instead
+ if(roomSceneLoad!=="idle"||!isDM())return;
  roomSceneLoad="loading";
  fetch("/content/content/room-scenes.json").then(r=>r.ok?r.json():null).then(p=>{
   if(p&&p.version===1&&p.rooms&&typeof p.rooms==="object")roomScenePack=p;
@@ -169,6 +170,7 @@ function loadRoomScenes(){
 function roomScene(){
  loadRoomScenes();
  const m=(catalog.maps||[]).find(m=>m.url===viewMap());
+ if(!isDM())return m&&typeof m.scene==="string"?{player:m.scene,title:m.name.replace(/^\d+\s+/,"")}:null;
  const s=m&&roomScenePack&&Object.hasOwn(roomScenePack.rooms,m.name)?roomScenePack.rooms[m.name]:null;
  return s?{...s,title:m.name.replace(/^\d+\s+/,"")}:null;
 }

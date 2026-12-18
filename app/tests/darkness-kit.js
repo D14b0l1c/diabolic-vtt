@@ -23,10 +23,18 @@ const envelope = (map, vision, ids = {}) => ({ version: 1, map, vision: { ambien
 const room = (door, ambient = "bright") => envelope(HALL, { ambient, walls: [seg(0.5, 0, 0.5, 0.4), seg(0.5, 0.6, 0.5, 1)], doors: [{ ...seg(0.5, 0.4, 0.5, 0.6), state: door }],
   lights: [{ position: { x: 0.225, y: 0.525 }, brightFeet: 15, dimFeet: 35 }] }, { doorIds: ["hall-door"], lightIds: ["hall-lamp"] });
 const sheet = (id, name, extra) => ({ id, name, cls: "Fighter", level: 3, hp: 20, hpMax: 20, ac: 14, ...extra });
-async function until(what, check) {
+// Waits by the clock, not by a count of tries: on a machine busy with the whole suite (or a slow disk) a timer may fire late, and
+// 400 tries of 15 ms were then no longer the 6 seconds they were meant to be. UNTIL_MS is the most it waits.
+const UNTIL_MS = 30000;
+async function until(what, check, ms = UNTIL_MS) {
   let last;
-  for (let i = 0; i < 400; i++) { try { const v = check(); if (v) return v; } catch (e) { last = e; } await new Promise(r => setTimeout(r, 15)); }
-  assert.fail("did not happen: " + what + (last ? " (" + last.message + ")" : ""));
+  const start = Date.now();
+  for (;;) {
+    try { const v = check(); if (v) return v; } catch (e) { last = e; }
+    if (Date.now() - start >= ms) break;
+    await new Promise(r => setTimeout(r, 15));
+  }
+  assert.fail("did not happen within " + Math.round((Date.now() - start) / 1000) + " s: " + what + (last ? " (" + last.message + ")" : ""));
 }
 
 // A server of its own with screens that stay connected (also used by campaign-play-through.test.js on the shipped campaign).

@@ -1195,7 +1195,10 @@ function catalogFor(c) {
   const maps = rest.maps.filter(m => !hidden.has(m.url));
   const titled = maps.filter(isLair).map(m => ({ ...m, title: m.name.replace(/^\d+\s+/, "") })).sort((x, y) => x.title.localeCompare(y.title));
   let next = 0;
-  return { ...rest, maps: maps.map(m => isLair(m) ? titled[next++] : m), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
+  // the room's player-facing line (content/room-scenes.json "player"): the file itself is the DM's, so a player's screen is sent
+  // only this line, for the rooms it is shown
+  const scenes = typeof roomScenes === "function" ? roomScenes() : {}, line = m => Object.hasOwn(scenes, m.name) && typeof scenes[m.name]?.player === "string" ? { scene: scenes[m.name].player.slice(0, 2000) } : {};
+  return { ...rest, maps: maps.map(m => ({ ...(isLair(m) ? titled[next++] : m), ...line(m) })), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
     notes: (rest.notes || []).filter(n => typeof n.url === "string" && (n.extra ? n.players === true || (n.showable === true && shown.has(Authorization.contentPath(n.url))) : n.url.startsWith(PLAYER_GUIDE_URL)))
       .map(n => n.showable ? { group: n.group, name: n.name, url: n.url, extra: true, players: true } : n) };
 }

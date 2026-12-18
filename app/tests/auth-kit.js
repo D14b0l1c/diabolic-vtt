@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
-const { server, fetchTimed: fetch } = require("./server-test-kit.js");
+const { server, fetchTimed: fetch, START_GAME_MS } = require("./server-test-kit.js");
 
 const PASS = "lantern and key";
 const MAP = "/content/Lairs/images/00%20Start%20map.png";
@@ -38,8 +38,9 @@ async function game(t, { mode = "protected", env = {}, campaign } = {}) {
   Object.assign(s, { root, data, content, authFile: path.join(data, "auth.json"), stateFile: path.join(data, "state.json") });
 
   // a request with a session cookie (or none): [status, parsed JSON or text, response]
-  s.req = async (p, { cookie, method = "GET", body, headers = {} } = {}) => {
-    const r = await fetch(s.base + p, { method, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...headers },
+  // Starting a game copies its whole campaign pack: that request is given START_GAME_MS, as the other kits give it.
+  s.req = async (p, { cookie, method = "GET", body, headers = {}, timeoutMs = method === "POST" && p === "/api/games" ? START_GAME_MS : undefined } = {}) => {
+    const r = await fetch(s.base + p, { ...(timeoutMs ? { timeoutMs } : {}), method, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...headers },
       body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
     const text = await r.text();
     let out = text; try { out = JSON.parse(text); } catch {}

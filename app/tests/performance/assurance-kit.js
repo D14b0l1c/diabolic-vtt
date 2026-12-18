@@ -12,7 +12,7 @@ const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const { performance } = require("node:perf_hooks");
-const { actionHeaders } = require("../server-test-kit.js");
+const { actionHeaders, forgetDM } = require("../server-test-kit.js");
 
 const APP = path.join(__dirname, "..", "..");
 const PROBE = path.join(__dirname, "probe.js");
@@ -96,6 +96,7 @@ async function assuranceServer(t, { rooms = ["00 Start"], campaign = null, env =
   }
   s.alive = () => !!s.child && s.child.exitCode === null && s.child.signalCode === null;
   s.stop = async (signal = "SIGTERM") => {
+    if (s.base) forgetDM(s.base); // a restart on the same port must open a DM connection of its own
     for (const r of s.streams.splice(0)) r.destroy();
     const child = s.child; s.child = null;
     if (child && child.exitCode === null && child.signalCode === null) { const done = once(child, "exit"); child.kill(signal); await done; }
