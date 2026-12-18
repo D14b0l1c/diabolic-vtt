@@ -63,12 +63,21 @@ Start squares for a fresh group, checked against the picture so that none is ins
 
 Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a game, as the design review (2026-12-16) asked for every road (in the starting data since 2026-12-16): one on each guarding square above, in the form of the square it stands on, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). They do nothing until the road dice put them in play; the DM then moves them, still hidden, to the squares above for what the group is doing, and takes a further form token from the token menu only when the dice call for more. Never more elves than the dice and the cap allow.
 
+| Token | Column, row | Shown to players |
+|---|---|---|
+| Corrupted Elf - Spirit Form | 20, 10 | No: hidden until the road dice put it in play |
+| Corrupted Elf - Air Form | 21, 11 | No: hidden until the road dice put it in play |
+| Hollow Spirit (A Shadow at the Crossroads) | 6, 9 | No: hidden until the party investigates |
+
+A hidden [[Hollow Spirit]] waits at (6,9), by the lantern near the Archives end of the road, on the Spirit side of the boundary (in the starting data since 2026-12-17). It is the one spawn point of A Shadow at the Crossroads ([[Winter Wonderland Village - Area Events]]), not a new encounter: it does nothing until, in Chapters II to IV and while the Archives guardian is unresolved, the party investigates the lone violet figure. The DM then reveals it and starts the fight; if the guardian is resolved first, the DM removes it without a fight. Defeated, it never returns. The road d20 is rolled as usual, apart from it.
+
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
 | Archives to Hall of Silent Bells (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
 | Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
 | Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
 | The Flickering Road Runes (an eligible place for the event) | 18, 9 | No: kept for the DM |
+| A Shadow at the Crossroads (the place of the event) | 5, 8 | No: kept for the DM |
 
 ## Design decisions (2026-12-16)
 
@@ -81,6 +90,7 @@ Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
 - The north and south edges are not ways off the map.
 - The four optional road events have their places on the ring road: The Flickering Road Runes on the Archives to Hall of Silent Bells road, The Silent Decorations on the Hall of Silent Bells to House of the Hearth road, The Stranded Courier on the House of the Hearth to Grand Workshop road and A Light in the Snow on the Starlit Reindeer Barn to Archives road. They are places for the existing events of [[Winter Wonderland Village - Area Events]], with their written triggers, DCs and rewards, not second copies; the Grand Workshop to Starlit Reindeer Barn road has none.
+- A Shadow at the Crossroads has its one spawn point here (owner-approved recommendation, 2026-12-17): one hidden, inactive Hollow Spirit at (6,9) near the Archives end, in the Spirit region, and a pinned note kept for the DM at (5,8). No new encounter roll and no second copy of the event; its trigger, fight and reward stay as written in [[Winter Wonderland Village - Area Events]].
 - Players see the road's read-aloud from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
 
 The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, The Flickering Road Runes) are in the campaign's room data.

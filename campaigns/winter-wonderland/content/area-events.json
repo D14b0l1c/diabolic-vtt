@@ -562,6 +562,7 @@
           "encounters": [
             {
               "name": "A Shadow at the Crossroads",
+              "room": "Outer Route - Archives to Hall of Silent Bells",
               "groups": {
                 "3 heroes": [
                   {
@@ -592,10 +593,10 @@
           ],
           "reward": "Ordinary encounter credit under the advancement rules; no guaranteed item or manuscript.",
           "limits": "Never blocks the Archives or the main roads; no respawn.",
-          "tabletop": "One optional combat trigger, one spawn point, a persistent encounter record.",
+          "tabletop": "One optional combat trigger, one spawn point, a persistent encounter record. The spawn point is on the Archives to Hall of Silent Bells road: a hidden Hollow Spirit at (6,9) near the Archives end, with its own pinned note kept for the DM (owner-approved recommendation, 2026-12-17). It is the same event, not a road roll and not a second copy.",
           "byHand": [
             "Skipped without a fight if Astravex is already resolved",
-            "Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
+            "The Hollow Spirit already waits, hidden, on the Archives to Hall of Silent Bells road: reveal it to start, or remove it if the disturbance fades. Creature tokens a new game does not already place are put on the map by the DM. The tabletop rolls the creatures' attacks from the Combat tab and takes their hit points, Armor Class and scaling from the creature profiles; the effects of powers, the saves against them, phases and legendary resources are the DM's, from the monster notes"
           ],
           "notes": [
             "Monsters/Hollow Spirit.md"
