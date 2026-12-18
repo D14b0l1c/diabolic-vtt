@@ -22,6 +22,7 @@ const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
+const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const SightShape = require("./engine/sight-shape.js");
 const Exploration = require("./engine/exploration.js");
 const ExplorationStore = require("./engine/exploration-store.js");
@@ -1340,7 +1341,9 @@ function mapVision(url) {
         if (g) {
           const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
           const config=RoomLightState.effective(typeof DarknessDoors==="undefined"?r.configuration:DarknessDoors.effective(r.configuration,state.darknessDoorState),state.roomLightState||{});
-          vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || []) };
+          // Phase 16D: the raised and sunken areas (shaped) are given to the engine too: sight and light with height
+          const shaped = (r.configuration.terrain || []).filter(Elevation.shaped);
+          vision = { config, grid, obscured: r.configuration.terrain?.filter(a=>a.obscured) || [], shaped, engine: VisionRuntime.prepare(config, grid, r.configuration.terrain?.filter(a=>a.obscured) || [], shaped) };
         }
       // a stored configuration that cannot be read is not the same as no setup: the DM turned vision on for this map
       } else if (r.warnings.length) throw new Error(r.warnings.join("; "));
@@ -1367,13 +1370,19 @@ function carriedVision(url, v) {
     const tokens = state.tokens.filter(t => t.map === url && !t.hidden && typeof t.id === "string" && typeof t.sheetId === "string" && Object.hasOwn(of, t.sheetId) && state.sheets.some(s => s.id === t.sheetId && !s.role));
     for (const t of tokens) carried[t.id] = of[t.sheetId];
     const lights = CarriedLight.lights({ tokens, carried, map: url });
+    // ----- Phase 16D: in a room with heights a carried light shines from its carrier's eye (heightFt above the ground under it) -----
+    if (v.engine && v.engine.heights) for (const l of lights) {
+      const t = tokens.find(t => t.x === l.position.x && t.y === l.position.y);
+      if (t) { const above = Math.round(v.engine.tokenEye(t) - tokenGround(t)); if (above >= 0 && above <= 500) l.heightFt = above; }
+    }
+    // ----- end Phase 16D -----
     if (lights.length) {
       const key = JSON.stringify(lights);
       if (!v.carried || v.carried.key !== key) {
         const budgetConfig=v.obscured?.length?VisionRuntime.obscuredConfig(v.config,v.obscured).config:v.config;
         const merged = CarriedLight.merge({ config: budgetConfig, lights });
         const config={...v.config,lights:merged.config.lights};
-        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, engine: VisionRuntime.prepare(config, v.grid, v.obscured) } };
+        v.carried = { key, dropped: merged.dropped, vision: merged.dropped === lights.length ? v : { config, grid: v.grid, obscured:v.obscured, shaped:v.shaped, engine: VisionRuntime.prepare(config, v.grid, v.obscured, v.shaped) } };
       }
       ({ vision, dropped } = v.carried);
     }
@@ -1507,7 +1516,7 @@ function explore(maps) {
     for (const h of state.sheets) {
       if (h.role || typeof h.id !== "string") continue;
       const t = state.tokens.find(t => t.map === url && !t.hidden && t.sheetId === h.id); if (!t) continue;
-      const viewer = { position: { x: t.x, y: t.y }, darkvisionFeet: darkvisionFeet(h) }, key = JSON.stringify(viewer), at = url + "\n" + h.id, last = exploredAt.get(at);
+      const viewer = { position: { x: t.x, y: t.y }, darkvisionFeet: darkvisionFeet(h), ...(v.engine.heights ? { eyeFt: v.engine.tokenEye(t) } : {}) }, key = JSON.stringify(viewer), at = url + "\n" + h.id, last = exploredAt.get(at); // eyeFt: Phase 16D
       if (last && last.v === v && last.key === key) continue;
       exploredAt.set(at, { v, key });
       try {
@@ -1544,7 +1553,7 @@ function sightFor(c, maps = visionMaps()) {
   for (const [url, v] of maps) {
     const tokens = state.tokens.filter(t => t.map === url);
     // looked from where the token filter looks from (engine/vision-runtime.js): the hero's own shown token, for the table every hero's in the room
-    if (url === room) at = [url, v, (hero ? [viewer] : heroes).flatMap(h => { const t = tokens.find(t => !t.hidden && t.sheetId === h.heroId); return t ? [{ position: { x: t.x, y: t.y }, darkvisionFeet: h.darkvisionFeet }] : []; }), (hero ? [viewer] : heroes).map(h => h.heroId)];
+    if (url === room) at = [url, v, (hero ? [viewer] : heroes).flatMap(h => { const t = tokens.find(t => !t.hidden && t.sheetId === h.heroId); return t ? [{ position: { x: t.x, y: t.y }, darkvisionFeet: h.darkvisionFeet, ...(!v.failed && v.engine.heights ? { eyeFt: v.engine.tokenEye(t) } : {}) }] : []; }), (hero ? [viewer] : heroes).map(h => h.heroId)]; // eyeFt: Phase 16D
     // this screen's hero and companions (the table view: the heroes in the room and theirs): never withheld
     const own = () => new Set((hero ? [viewer] : heroes.filter(h => tokens.some(t => !t.hidden && t.sheetId === h.heroId))).flatMap(h => [h.heroId, ...h.companionIds]));
     let list;
@@ -2455,6 +2464,19 @@ function tokenFly(a, who, dm) {
   t.fly = feet;
   return { message: (t.name || "The token") + " flies at " + feet + " ft." };
 }
+// ----- Phase 16D: cover between two tokens (engine/vision-elevation.js), the DM's advice only -----
+// Worked out from the room's vision setup as it stands now (doors open or closed, lights out), its raised and sunken areas and
+// both tokens' heights: { level, blocked, lines, acBonus, from, words }. null when the two are not on the same map or the
+// room has no vision setup that can be read. Never applied to a roll, never sent to a player.
+function coverFor(attacker, target) {
+  if (!attacker || !target || attacker.map !== target.map || attacker.id === target.id) return null;
+  try {
+    const v = mapVision(attacker.map);
+    if (!v || v.failed) return null;
+    return VisionElevation.coverBetween({ config: v.config, areas: v.shaped || [], grid: v.grid, attacker, target });
+  } catch { return null; }
+}
+// ----- end Phase 16D -----
 // What a screen is sent of a token's height: its flying height is on the token itself (anyone who sees the token sees it fly);
 // the ground under it ("ground", whole feet, left out at 0) goes to the DM for every token and to a player for their own only,
 // so a player never learns the height of an area anywhere else.
@@ -3349,7 +3371,9 @@ function act(a) {
       const damage=hit?roll(critical?expr.replace(/(\d+)d(\d+)/g,(_,n,d)=>2*Number(n)+"d"+d):expr):null;
       const rec={id:crypto.randomUUID(),map:a.map,tokenId:t.id,sheetId:sh.id,monster:t.name,hero:sh.name,L,ac,attack,hit,critical,damage,created:Date.now(),status:hit?"pending":"miss",acMode,acBase,acReason,...(rules.why?{why:rules.why}:{}),...(pack?{attackName:pack.name,...(pack.type?{damageType:pack.type}:{})}:{})};
       state.monsterCombatRolls.push(rec);state.monsterCombatRolls=state.monsterCombatRolls.slice(-300);
-      chat({who,roll:attack,label:named+" vs "+sh.name+" (AC "+ac+")",why:[condWhy,acReason].filter(Boolean).join("; "),secret:true});
+      // Phase 16D: the cover the hero has from this monster, as advice for the DM (never added to the AC here)
+      const cover=typeof coverFor==="function"?coverFor(t,sheetToken(sh)):null,coverWhy=cover&&cover.level!=="none"?"Cover (advice): "+cover.words:"";
+      chat({who,roll:attack,label:named+" vs "+sh.name+" (AC "+ac+")",why:[condWhy,acReason,coverWhy].filter(Boolean).join("; "),secret:true});
       if(damage)chat({who,roll:damage,label:named+" baseline damage"+(pack&&pack.typeText?", "+pack.typeText:"")+" (before defenses)",secret:true});
       break;
     }
@@ -5473,6 +5497,17 @@ function route(req, res, url, p) {
   });
   // Local AI setup checks (DM only). Answers are JSON for this screen only; nothing is broadcast and no game state is sent to the model.
   if (p.startsWith("/api/local-ai/")) return localAiRoute(req, res, p);
+  // ----- Phase 16D: GET /api/cover?attacker=<token id>&target=<token id> (DM only): the cover advice between two tokens -----
+  if (p === "/api/cover" && req.method === "GET") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    const id = k => { const v = url.searchParams.get(k); return typeof v === "string" && v.length <= 80 ? v : ""; };
+    const a = state.tokens.find(t => t.id === id("attacker")), b = state.tokens.find(t => t.id === id("target"));
+    if (!a || !b) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("That token is no longer on the map."); }
+    const cover = coverFor(a, b);
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ attacker: a.id, target: b.id, cover }));
+  }
+  // ----- end Phase 16D -----
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     try {

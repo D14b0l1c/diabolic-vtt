@@ -260,6 +260,18 @@
       r.list[r.index]=value?item:{...item,[flag]:false};
     });
   }
+  // A wall's height (Phase 16D): whole feet from 1 to 500 above the ground under it, or null for a full-height wall (stored
+  // only when set). A one-way wall is always full height.
+  function setWallHeight(doc,index,height){
+    const wall=refOf(doc.current,{kind:"wall",index}).item;
+    if(height===null||height===undefined){if(!Object.hasOwn(wall,"height"))return doc;}
+    else{
+      if(!Number.isInteger(height)||height<1||height>500)throw new RangeError("A wall height is a whole number of feet from 1 to 500.");
+      if(wall.blocks)throw new RangeError("A one-way wall is always full height.");
+      if(wall.height===height)return doc;
+    }
+    return edit(doc,s=>{const r=refOf(s,{kind:"wall",index}),{height:was,...item}=r.item;r.list[r.index]=height==null?item:{...item,height};});
+  }
   function flipOneWay(doc,index){
     return edit(doc,s=>{
       const r=refOf(s,{kind:"wall",index});
@@ -498,5 +510,5 @@
     const eff=effectiveVision(doc.current);
     return {...V.complexity(eff),pieces:eff.walls.length+eff.doors.length+eff.windows.length,maxPieces:V.LIMITS.segments};
   }
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,setAreaHeight,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,setAreaHeight,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,setWallHeight,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
 });

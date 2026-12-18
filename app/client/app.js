@@ -778,6 +778,7 @@ function renderTokCard() {
       ${mon ? `<button class="mini" data-a="stats">Open stats</button>` : ""}</div>` : ""}`;
   card.querySelector("b").textContent = t.name;
   if (typeof heightLine === "function") card.querySelector(".tc-elevline").textContent = heightLine(t);
+  if (typeof coverLine === "function") coverLine(card, t); // Phase 16D: the DM's cover advice
   const hpBar = card.querySelector(".bar i"); if (hpBar) hpBar.style.width = hpPct(t) + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
   if (typeof ActiveEffects === "object") ActiveEffects.decorate(card, t); // the DM's Effects fold under Conditions (active-effects.js)
   if (typeof FormRegionsPanel === "object") FormRegionsPanel.decorate(card, t); // a creature with forms: its form, region switch and powers (creature-forms.js)
@@ -786,6 +787,31 @@ function renderTokCard() {
   if (wasOpen !== null) card.querySelector(".tc-fold").open = wasOpen;
   card.scrollTop = scroll;
 }
+// ----- Phase 16D: cover advice on the DM's token card -----
+// The cover the selected token has from the token the DM selected before it (GET /api/cover, worked out on the server from
+// walls, closed doors, the edges of higher ground and both tokens' heights). Advice only: nothing is applied. Asked again
+// only when either token moves, changes height or size, or another pair is selected. Never on a player's screen.
+let coverPick = { now: null, before: null }, coverSeen = { key: "", text: "" };
+function coverLine(card, t) {
+  if (!isDM()) return;
+  if (coverPick.now !== t.id) coverPick = { now: t.id, before: coverPick.now };
+  const a = state.tokens.find(x => x.id === coverPick.before && x.map === t.map);
+  if (!a) return;
+  const row = document.createElement("div");
+  row.className = "tc-row tc-cover"; row.hidden = true;
+  card.querySelector(".tc-elev").after(row);
+  const key = [a.id, a.x, a.y, a.fly, a.size, t.id, t.x, t.y, t.fly, t.size].join(",");
+  if (coverSeen.key === key) { row.textContent = coverSeen.text; row.hidden = !coverSeen.text; return; }
+  coverSeen = { key, text: "" };
+  fetch("/api/cover?attacker=" + encodeURIComponent(a.id) + "&target=" + encodeURIComponent(t.id), { cache: "no-store", headers: { "X-Connection": connection } })
+    .then(r => (r.ok ? r.json() : null)).then(j => {
+      if (coverSeen.key !== key || !j || !j.cover) return;
+      coverSeen.text = "Cover from " + a.name + " (advice): " + j.cover.words;
+      const now = $("#tokCard").dataset.id === t.id && $("#tokCard").querySelector(".tc-cover");
+      if (now) { now.textContent = coverSeen.text; now.hidden = false; }
+    }).catch(() => {});
+}
+// ----- end Phase 16D -----
 // a number is being typed in the card: leave that field alone, bring the rest up to date
 function patchTokCard(card, t, sh) {
   const set = (q, fn) => { const e = card.querySelector(q); if (e && e !== document.activeElement) fn(e); };

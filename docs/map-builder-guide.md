@@ -299,7 +299,7 @@ Ordinary walls stop both sight (including light) and player movement. A wall can
 
 The room check and the room setup table use movement-blocking walls as physical room boundaries. Existing saved walls keep their usual behavior.
 
-Select a wall and use **Stops sight** and **Stops movement** to choose what it stops; both are ticked for an ordinary wall and at least one must remain ticked. A red long-dashed wall stops movement only, and a red dotted wall stops sight only. One-way controls apply only while sight is stopped. Undo and Redo cover these changes.
+Select a wall and use **Stops sight** and **Stops movement** to choose what it stops; both are ticked for an ordinary wall and at least one must remain ticked. A wall can also be given a height (see [Sight, light and cover with height](#sight-light-and-cover-with-height)). A red long-dashed wall stops movement only, and a red dotted wall stops sight only. One-way controls apply only while sight is stopped. Undo and Redo cover these changes.
 
 ## Players opening and closing doors
 
@@ -349,6 +349,21 @@ In play (Phase 16B):
 - The DM or a token's own player can set a flying height on the token card (**Fly**, **Land**). It is a height above the map's ground level. A flying token neither climbs nor falls; it lands where it moves onto ground at or above its height, and the mover is told when its line runs into higher ground.
 - The DM sees every token's height on the map (a small blue badge with the ground under it, a yellow **Fly** badge when flying) and on its card. A player sees the ground under their own tokens only, never the heights of areas; anyone who sees a flying token sees its flying height.
 - When the DM drags a token, its height is worked out once, from where the drag began to where it is let go, and the DM is told a climb's cost or a drop.
+
+### Sight, light and cover with height
+
+Walls can have a height too (Phase 16D). Select a wall and type its **Wall height (feet)**, a whole number from 1 to 500 above the ground under the wall's middle; leave it empty for a full-height wall, as every wall was before. A low wall's height is written at its middle in the editor and in the selection line ("Wall selected (5 ft high)"). A one-way wall is always full height: the height field is off while it is one-way, and One-way is off while it has a height. Fences and curtains may have a height as well; a height changes sight and light only, never movement.
+
+How heights change sight:
+
+- Every creature sees from its eyes: its own height (its flying height, else the ground under it) plus 1 ft for a Tiny token, 5 ft for a 1-square token (Medium or Small), 10 ft for a Large, 15 ft for a Huge and 20 ft for a Gargantuan one. It is seen at the same height, so if one creature sees another, the other sees it too.
+- A wall with a height stops a line of sight only where the line passes at or below its top. A Medium hero on the floor cannot see past a 5 ft wall, but sees past a 4 ft one, and sees a creature flying above the wall.
+- The edge of a raised or sunken area is a low wall whose top is the higher ground on either side. From the floor nobody sees onto a 30 ft ledge or past it; a creature standing near the edge, whose eyes rise above the edge, can be seen. A hero on the ledge looks down over the edge and over low walls on the floor below.
+- The shape a player is shown on the map leaves out the walls and edges whose top is below that hero's eyes. Which tokens a player is sent is always worked out along the exact line between the two creatures' eyes, so a low wall left out of the shape never shows a creature it hides.
+- A light a hero carries shines from that hero's eyes. A room's own lights shine from the ground where they stand, so a low wall throws a shadow behind it; a light on a ledge shines from the ledge.
+- A room with no wall heights and no raised or sunken areas looks exactly as before. The edges of raised and sunken areas count toward the room's sight budget like walls; **Check this room** includes them.
+
+Cover is the DM's advice and is never added to a roll. When a monster attacks a hero, the DM's private line for the attack says the cover the hero has from it, for example "Cover (advice): half cover, +2 AC and Dexterity saves, from walls". On the DM's token card, the selected token shows the cover it has from the token selected just before it ("Cover from Ghoul (advice): no cover"). Cover is worked out from the attacker's best corner at its eyes to the target's four corners at three heights of its body (low, middle and eyes), 12 lines: 6 to 8 blocked is half cover (+2), 9 to 11 three-quarters cover (+5), all 12 total cover. Walls that stop sight, closed doors and the edges of higher ground count; creatures do not. Players are never shown cover, wall heights or area heights.
 
 ## Regions for creature forms
 

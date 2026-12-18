@@ -40,6 +40,8 @@ function groundIn(list,p){
 }
 // The height of the ground at a point, in feet (a slope gives fractions; screens round it).
 function groundAt(areas,at){return groundIn(prepare(areas),point(at));}
+// The same, as a function for many points of one room: the areas are checked once (engine/vision-elevation.js, Phase 16D).
+function ground(areas){const list=prepare(areas);return at=>list.length?groundIn(list,point(at)):0;}
 // Where the straight line from a to b crosses an area's edge, as fractions of the line (0..1), touches at corners included.
 function crossings(a,b,poly){
   const dx=b.x-a.x,dy=b.y-a.y,out=[];
@@ -97,4 +99,4 @@ function fallDice(drops){
 const climbCost=climbFeet=>Number.isFinite(climbFeet)&&climbFeet>0?2*climbFeet:0;
 // Feet as a screen shows them: whole feet.
 const feetText=n=>String(Math.round(n)===0?0:Math.round(n));
-module.exports=Object.freeze({STEP_FEET,MAX_FALL_DICE,shaped,groundAt,walk,highest,fallDice,climbCost,feetText});
+module.exports=Object.freeze({STEP_FEET,MAX_FALL_DICE,shaped,groundAt,ground,walk,highest,fallDice,climbCost,feetText});
