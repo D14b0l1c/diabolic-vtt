@@ -539,7 +539,7 @@
           "reward": "Gratitude and a truthful account of ordinary conditions near one district; may count as a virtue demonstration. Use the trust ledger only if the act meets its criteria and Eldrivar learns of it.",
           "limits": "No automatic trust, treasure, plot secrets or follow-up quest. The courier leaves for safety; it doesn't repeat.",
           "byHand": [
-            "The courier has no token or sheet; trust only if Eldrivar learns of it",
+            "The courier has no sheet: drag its token, Stranded Courier, from the NPC tokens onto the road; trust only if Eldrivar learns of it",
             "Time spent is counted by the DM"
           ]
         },
