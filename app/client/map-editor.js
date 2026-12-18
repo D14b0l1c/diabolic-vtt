@@ -21,14 +21,25 @@
   const AREA_PRESETS=Object.freeze({
     difficult:Object.freeze({label:"Difficult ground",difficultTerrain:true,obscured:false,hazard:false}),
     hazard:Object.freeze({label:"Hazard",difficultTerrain:false,obscured:false,hazard:true}),
-    obscured:Object.freeze({label:"Obscured",difficultTerrain:false,obscured:true,hazard:false})
+    obscured:Object.freeze({label:"Obscured",difficultTerrain:false,obscured:true,hazard:false}),
+    // Phase 16A: raised or sunken ground, and stairs or a ramp; the height is changed on the selected area
+    raised:Object.freeze({label:"Raised ground",difficultTerrain:false,obscured:false,hazard:false,elevation:10}),
+    ramp:Object.freeze({label:"Stairs or ramp",difficultTerrain:false,obscured:false,hazard:false,slope:Object.freeze({toward:"right",fromFt:0,toFt:10})})
   });
+  const TOWARD_WORDS={up:"up",down:"down",left:"left",right:"right"};
+  // an area's height in words: "30 ft", or "ramp 0 to 30 ft (rises right)"; "" for an area without one
+  function heightWords(a){
+    if(Object.hasOwn(a,"elevation"))return a.elevation+" ft";
+    if(a.slope)return "ramp "+a.slope.fromFt+" to "+a.slope.toFt+" ft (rises "+TOWARD_WORDS[a.slope.toward]+")";
+    return "";
+  }
   function selectionWords(r){
     const item=r.item;
     if(r.kind==="wall")return item.blocksSight===false?"Fence selected":item.blocksMovement===false?"Curtain selected"+(item.blocks?" (one-way)":""):"Wall selected"+(item.blocks?" (one-way)":"");
     if(r.kind==="area"){
-      const flags=Object.keys(AREA_WORDS),preset=Object.values(AREA_PRESETS).find(p=>flags.every(k=>p[k]===item[k]));
-      return preset?preset.label+" selected":"Area selected ("+flags.filter(k=>item[k]).map(k=>AREA_WORDS[k]).join(", ")+")";
+      const flags=Object.keys(AREA_WORDS),height=heightWords(item),words=[...flags.filter(k=>item[k]).map(k=>AREA_WORDS[k]),...(height?[height]:[])];
+      const preset=!height&&Object.values(AREA_PRESETS).find(p=>flags.every(k=>p[k]===item[k]));
+      return preset?preset.label+" selected":"Area selected ("+words.join(", ")+")";
     }
     return NAMES[r.kind]+" selected"+(r.kind==="door"?" ("+doorWords(item)+")":"");
   }
@@ -581,6 +592,17 @@
         if(!r||r.kind!=="door"||!["locked","secret","exitSealed","darknessOnly"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
         return {doc:Core.setDoorFlag(doc,r.id,ev.flag,ev.value===true),ui};
       }
+      // the selected area's height (Phase 16A): height "" for none; toward "" for flat ground, else a ramp rising that way
+      // from lowFt ("" is 0) up to height
+      case "areaHeight": {
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="area")return S;
+        const number=v=>v===""||v===null||v===undefined?null:Number(v);
+        const h=number(ev.height),toward=typeof ev.toward==="string"&&Object.hasOwn(TOWARD_WORDS,ev.toward)?ev.toward:"";
+        const height=toward?{slope:{toward,fromFt:number(ev.lowFt)??0,toFt:h??0}}:h===null?null:{elevation:h};
+        const next=Core.setAreaHeight(doc,r.index,height);
+        return next===doc?S:{doc:next,ui};
+      }
       case "areaFlag":
       case "areaLabel": {
         const r=resolve(doc,ui.selection);
@@ -771,7 +793,8 @@
     else if(r){
       const segment=r.kind!=="light"&&r.kind!=="area";
       selection={kind:r.kind,canSplitCrossings:r.kind==="wall"||r.kind==="window",label:selectionWords(r),number:r.index+1,itemName:NAMES[r.kind]+" "+(r.index+1),
-        ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard}}:{}),
+        ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard,
+          ...(Object.hasOwn(r.item,"elevation")?{elevation:r.item.elevation}:{}),...(r.item.slope?{slope:{...r.item.slope}}:{})}}:{}),
         wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
@@ -848,6 +871,12 @@
       const colour=a.hazard?"#ff4d4d":a.obscured?"#64748b":"#ffb020",selected=sel?.kind==="area"&&sel.index===index;
       out.push({shape:"polygon",role:"area",index,points:a.points.map(p=>({x:p.x*g.width,y:p.y*g.height})),stroke:colour,fill:colour,width:selected?4:2,dash:a.obscured?"9 4":"",selected});
     });
+    // each area's height, written in its middle (the DM's own view: players are never sent areas)
+    areas(S.doc).forEach((a,index)=>{
+      const text=heightWords(a);if(!text)return;
+      const x=a.points.reduce((n,p)=>n+p.x,0)/a.points.length*g.width,y=a.points.reduce((n,p)=>n+p.y,0)/a.points.length*g.height;
+      out.push({shape:"text",role:"area-height",index,x,y,text,size:13/z});
+    });
     v.lights.forEach((l,index)=>{
       const cx=l.position.x*g.width,cy=l.position.y*g.height,selected=!!sel&&sel.kind==="light"&&sel.index===index;
       out.push({shape:"circle",role:"dim",index,cx,cy,r:feetToPx(l.dimFeet,g),stroke:COLOURS.light,width:1.5,dash:"8 6",fill:"none"});
@@ -908,6 +937,7 @@
     const n=v=>Math.round(v*100)/100, fixed=' vector-effect="non-scaling-stroke"';
     const stroke=(colour,width,dash)=>' fill="none" stroke="'+colour+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':"")+' stroke-linecap="round"'+fixed;
     return list.map(d=>{
+      if(d.shape==="text")return '<text class="area-height" x="'+n(d.x)+'" y="'+n(d.y)+'" font-size="'+n(d.size)+'" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" stroke="#000000" stroke-width="3" paint-order="stroke" vector-effect="non-scaling-stroke" pointer-events="none">'+esc(d.text)+"</text>";
       if(d.shape==="polygon")return '<polygon points="'+d.points.map(p=>n(p.x)+","+n(p.y)).join(" ")+'" fill="'+d.fill+'" fill-opacity="0.22" stroke="'+d.stroke+'" stroke-width="'+d.width+'"'+(d.dash?' stroke-dasharray="'+d.dash+'"':"")+fixed+"/>";
       if(d.shape==="line"){
         const at=' x1="'+n(d.x1)+'" y1="'+n(d.y1)+'" x2="'+n(d.x2)+'" y2="'+n(d.y2)+'"',width=d.width+(d.selected?2:0);
@@ -1487,7 +1517,12 @@
       }
       const area=m.selection.area;
       part("AreaFields").hidden=!area;
-      if(area){put(part("AreaLabel"),area.label);part("DifficultTerrain").checked=area.difficultTerrain;part("Obscured").checked=area.obscured;part("Hazard").checked=area.hazard;}
+      if(area){put(part("AreaLabel"),area.label);part("DifficultTerrain").checked=area.difficultTerrain;part("Obscured").checked=area.obscured;part("Hazard").checked=area.hazard;
+        if(part("AreaHeight")){ // Phase 16A: height, ramp direction and the ramp's low end
+          put(part("AreaHeight"),area.slope?area.slope.toFt:Object.hasOwn(area,"elevation")?area.elevation:"");
+          put(part("AreaRamp"),area.slope?area.slope.toward:"");put(part("AreaRampLow"),area.slope?area.slope.fromFt:"");
+          part("AreaRampLowRow").hidden=!area.slope;
+        }}
       part("LightFields").hidden=!m.selection.light;
       if(m.selection.light){put(part("SelBright"),m.selection.light.brightFeet);put(part("SelDim"),m.selection.light.dimFeet);part("SelLightKind").value=m.selection.light.kind;}
     }
@@ -1577,6 +1612,7 @@
   if(part("DarknessOnly"))part("DarknessOnly").onchange=e=>panel.dispatch({type:"doorFlag",flag:"darknessOnly",value:!!e.target.checked});
   if(part("ExitSealed"))part("ExitSealed").onchange=e=>panel.dispatch({type:"doorFlag",flag:"exitSealed",value:!!e.target.checked});
   part("AreaLabel").onchange=e=>panel.dispatch({type:"areaLabel",value:e.target.value});
+  if(part("AreaHeight"))for(const field of ["AreaHeight","AreaRamp","AreaRampLow"])part(field).onchange=()=>panel.dispatch({type:"areaHeight",height:part("AreaHeight").value.trim(),toward:part("AreaRamp").value,lowFt:part("AreaRampLow").value.trim()});
   for(const [field,flag] of [["DifficultTerrain","difficultTerrain"],["Obscured","obscured"],["Hazard","hazard"]])part(field).onchange=e=>panel.dispatch({type:"areaFlag",flag,value:!!e.target.checked});
   for(const [field,kind,flag] of [["BulkSight","wall","blocksSight"],["BulkMovement","wall","blocksMovement"],["BulkDifficult","area","difficultTerrain"],["BulkObscured","area","obscured"],["BulkHazard","area","hazard"],["BulkLocked","door","locked"],["BulkSecret","door","secret"],["BulkExitSealed","door","exitSealed"]])part(field).onchange=e=>panel.dispatch({type:"bulkFlag",kind,flag,value:!!e.target.checked});
   for(const [field,kind] of [["BulkWallKind","wall"],["BulkLightKind","light"]])part(field).onchange=e=>panel.dispatch({type:"bulkPreset",kind,value:e.target.value});

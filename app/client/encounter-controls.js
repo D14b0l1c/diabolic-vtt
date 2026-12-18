@@ -17,6 +17,26 @@ function hazardSaveControls(row,info){
  };
  row.append(" ",ability," ",dc," ",button,status);
 }
+// A fall request (Phase 16B: a token dropped 10 feet or more off a sheer edge) in the DM's log: Apply rolls the falling damage on
+// the server, takes it off the creature and lays it prone; Dismiss (it climbed down, or the DM rules otherwise) changes nothing.
+function fallControls(row,info){
+ const status=document.createElement("small");
+ const buttons=[["Apply "+info.dice+"d6",true,"mini danger"],["Dismiss",false,"mini"]].map(([text,apply,cls])=>{
+  const b=document.createElement("button");b.className=cls;b.textContent=text;b.disabled=!!info.used;
+  b.onclick=async()=>{
+   if(!isDM())return;
+   for(const x of buttons)x.disabled=true;
+   try{
+    const r=await send({type:"fallResolve",fallId:info.id,apply});
+    if(!r.ok)throw Error(await refusalText(r));
+    const m=r.status===200?(await r.json()).message:"";status.textContent=" "+(m||"Done.");
+   }catch(e){status.textContent=" "+e.message;for(const x of buttons)x.disabled=false;}
+  };
+  return b;
+ });
+ row.append(" ",...buttons,status);
+ if(info.used)status.textContent=info.used==="applied"?" Applied.":" Dismissed.";
+}
 // Encounter controls use the current room and server-owned roll requests.
 function encounterOptions(el,rows){
  const old=el.value;

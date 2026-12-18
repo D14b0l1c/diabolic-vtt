@@ -2,6 +2,8 @@
 const Vision=require("./vision");
 const MAX_AREAS=64,MAX_POINTS=32,MAX_LABEL=60,EPS=1e-10;
 const FLAGS=["difficultTerrain","obscured","hazard"];
+// Elevation (Phase 16A): a flat height or a slope (stairs, ramp), whole feet from -500 to 500.
+const MIN_FEET=-500,MAX_FEET=500,TOWARD=["up","down","left","right"];
 const own=(o,k)=>Object.hasOwn(o,k);
 function record(o,required,optional=[]){
   if(!o||typeof o!=="object"||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o))||
@@ -42,10 +44,14 @@ function polygon(points){
   if(Math.abs(area)<=EPS)throw new RangeError("A terrain area must have a nonzero area.");
   return poly;
 }
+function feet(v){
+  if(!Number.isInteger(v)||v<MIN_FEET||v>MAX_FEET)throw new RangeError("A terrain height must be a whole number of feet from -500 to 500.");
+  return v;
+}
 function validate(areas){
   if(!Array.isArray(areas)||areas.length>MAX_AREAS)throw new RangeError("A room holds at most 64 terrain areas.");
   return Array.from(areas,a=>{
-    record(a,["points",...FLAGS],["label"]);
+    record(a,["points",...FLAGS],["label","elevation","slope"]);
     const out={points:polygon(a.points)};
     if(own(a,"label")){
       if(typeof a.label!=="string"||a.label.length>MAX_LABEL||/[\x00-\x1f\x7f]/.test(a.label))throw new TypeError("A terrain label must be at most 60 characters on one line.");
@@ -55,7 +61,14 @@ function validate(areas){
       if(typeof a[k]!=="boolean")throw new TypeError("Terrain properties must be true or false.");
       out[k]=a[k];
     }
-    if(!FLAGS.some(k=>out[k]))throw new RangeError("A terrain area needs at least one property.");
+    if(own(a,"elevation")&&own(a,"slope"))throw new TypeError("A terrain area has a height or a slope, not both.");
+    if(own(a,"elevation"))out.elevation=feet(a.elevation);
+    if(own(a,"slope")){
+      record(a.slope,["toward","fromFt","toFt"]);
+      if(!TOWARD.includes(a.slope.toward))throw new RangeError("A slope rises toward up, down, left or right.");
+      out.slope={toward:a.slope.toward,fromFt:feet(a.slope.fromFt),toFt:feet(a.slope.toFt)};
+    }
+    if(!FLAGS.some(k=>out[k])&&!own(out,"elevation")&&!out.slope)throw new RangeError("A terrain area needs at least one property.");
     return out;
   });
 }
@@ -111,4 +124,4 @@ function message(args){
   if(!hazardous)return difficult?"This ground is difficult terrain.":null;
   return "This ground is hazardous"+(difficult?" and is difficult terrain.":".");
 }
-module.exports=Object.freeze({MAX_AREAS,MAX_POINTS,MAX_LABEL,validate,areasAt,movement,message});
+module.exports=Object.freeze({MAX_AREAS,MAX_POINTS,MAX_LABEL,MIN_FEET,MAX_FEET,TOWARD,validate,contains,areasAt,movement,message});

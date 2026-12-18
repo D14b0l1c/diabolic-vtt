@@ -298,11 +298,12 @@ const W = () => mapSize().w, Hh = () => mapSize().h;
 const cell = () => typeof currentMapGrid === "function" ? currentMapGrid().squareSizePx : W() / cols();
 // snap a token centre (in map pixels) to the grid: odd sizes sit in a square, even sizes on a corner
 function snap(px, size) { const c = cell(), s = Math.max(1, Math.round(size)); return s % 2 ? (Math.floor(px / c) + 0.5) * c : Math.round(px / c) * c; }
-function placeAt(t, px, py) {
+// dragged: the end of a drag (the server measures height from where the drag began)
+function placeAt(t, px, py, dragged) {
   if (typeof currentMapGrid === "function") Object.assign(t,currentMapGrid().snapNormalized({x:px,y:py},t.size));
   else { t.x = Math.min(Math.max(snap(px, t.size) / W(), 0), 1); t.y = Math.min(Math.max(snap(py, t.size) / Hh(), 0), 1); }
-  const request = send({ type: "move", id: t.id, x: t.x, y: t.y });
-  if (!isDM()) request.then(async r => {
+  const request = send({ type: "move", id: t.id, x: t.x, y: t.y, ...(dragged && isDM() ? { dragged: true } : {}) });
+  request.then(async r => { // a player hears about terrain and the speed it used; the DM about height (a climb's cost, a fall)
     if (r.ok && r.status === 200) {
       const result = await r.json();
       if (result.message) refusedHere(result.message);
@@ -363,6 +364,8 @@ function renderTokens() {
     const badges = tokenBadges(t.conds, down);
     if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
     if (typeof ActiveEffects === "object") ActiveEffects.badge(el, t); // the names of the active effects this screen may know of (active-effects.js)
+    const height = typeof tokenHeight === "function" ? tokenHeight(t) : "";
+    if (height) { const h = document.createElement("div"); h.className = "elev" + (Number.isInteger(t.fly) ? " fly" : ""); h.textContent = height; h.title = Number.isInteger(t.fly) ? "Flying at " + t.fly + " ft" : "Standing on ground " + t.ground + " ft high"; el.appendChild(h); }
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
@@ -444,7 +447,7 @@ function dragToken(e, t, el) {
     const r = img.getBoundingClientRect();
     t.x = Math.min(Math.max((ev.clientX - r.left) / r.width, 0), 1); t.y = Math.min(Math.max((ev.clientY - r.top) / r.height, 0), 1);
     el.style.left = t.x * W() + "px"; el.style.top = t.y * Hh() + "px";
-    if (isDM() && Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y }); }
+    if (isDM() && Date.now() - last > 80) { last = Date.now(); send({ type: "move", id: t.id, x: t.x, y: t.y, drag: true }); } // drag: on the way (the server works out height once, when let go)
   };
   el.onpointercancel = () => { clearTimeout(lp); el.onpointermove = null; dragged = null; if (moved) { if (!isDM()) Object.assign(t, start); renderTokens(); } };
   el.onpointerup = () => {
@@ -452,7 +455,7 @@ function dragToken(e, t, el) {
     if (held) return;
     if (moved) { // dropped on the token as the game has it now: an update may have come in during the drag
       const now = state.tokens.find(x => x.id === t.id); if (!now) return renderTokens();
-      sel = t.id; placeAt(now, t.x * W(), t.y * Hh());
+      sel = t.id; placeAt(now, t.x * W(), t.y * Hh(), true);
     }
     else { sel = sel === t.id ? null : t.id; renderTokens(); }
   };
@@ -719,6 +722,7 @@ function addLog(m, old) {
   const u = d.querySelector("u"); if (u) u.textContent = tag(m) ? `[${tag(m)}] ` : "";
   if (m.sys && m.group) d.textContent = `[group: ${m.groupName}] ${m.text}`;
   if(isDM()&&m.secret&&m.hazardSave&&typeof hazardSaveControls==="function")hazardSaveControls(d,m.hazardSave);
+  if(isDM()&&m.secret&&m.fall&&typeof fallControls==="function")fallControls(d,m.fall); // a fall to apply or dismiss
   $("#log").appendChild(d); $("#log").scrollTop = 1e9;
 }
 
@@ -730,6 +734,12 @@ const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "inca
 const CSHORT = c => c.startsWith("exhaustion") ? "Exh " + c.slice(-1) : c === "bloodied" || c.length <= 5 ? c[0].toUpperCase() + c.slice(1) : c[0].toUpperCase() + c.slice(1, 4);
 // what the badge on a token reads: "Down" at 0 health (it replaces "Bloodied"), then the conditions
 const tokenBadges = (conds, down) => [...(down ? ["Down"] : []), ...(conds || []).filter(c => !(down && c === "bloodied")).map(CSHORT)];
+// A token's height off the map's ground level (Phase 16B): its flying height, which anyone who sees the token is sent, else the
+// ground under it, which the server sends the DM for every token and a player for their own only ("ground", left out at 0).
+const tokenHeight = t => Number.isInteger(t.fly) ? "Fly " + t.fly + " ft" : Number.isFinite(t.ground) && t.ground ? t.ground + " ft" : "";
+const heightLine = t => Number.isInteger(t.fly) ? `Flying at ${t.fly} ft` : Number.isFinite(t.ground) ? `On the ground, ${t.ground} ft` : (isDM() || flyOwner(t) ? "On the ground, 0 ft" : "On the ground");
+// whose flying height this screen may set: the DM's any; a player's own hero or player token (the server decides, ownsToken)
+const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRoles.companionHero(sh, state.sheets || []) : null; return sh ? (!sh.role && sh.owner === me.name) || (!!hero && hero.owner === me.name) : t.kind === "player" && t.owner === me.name; };
 // The card is redrawn from the state on every update, also right after one of its own buttons was used, so it never shows an
 // old health or an old "Reveal". The one exception: while a number is being typed in the card its fields are left alone and
 // only what stands around them is brought up to date. The buttons always act on the token as it is now, never on a copy
@@ -759,6 +769,7 @@ function renderTokCard() {
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
+    <div class="tc-row tc-elev"><span class="tc-elevline"></span>${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet"><button class="mini" data-a="fly">Fly</button>${Number.isInteger(t.fly) ? `<button class="mini" data-a="land">Land</button>` : ""}` : ""}</div>
     <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
     <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div></details>
     ${isDM() ? `<div class="tc-row">
@@ -766,6 +777,7 @@ function renderTokCard() {
       ${it && !inInit ? `<button class="mini" data-a="init">Add to initiative</button>` : ""}
       ${mon ? `<button class="mini" data-a="stats">Open stats</button>` : ""}</div>` : ""}`;
   card.querySelector("b").textContent = t.name;
+  if (typeof heightLine === "function") card.querySelector(".tc-elevline").textContent = heightLine(t);
   const hpBar = card.querySelector(".bar i"); if (hpBar) hpBar.style.width = hpPct(t) + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
   if (typeof ActiveEffects === "object") ActiveEffects.decorate(card, t); // the DM's Effects fold under Conditions (active-effects.js)
   if (typeof FormRegionsPanel === "object") FormRegionsPanel.decorate(card, t); // a creature with forms: its form, region switch and powers (creature-forms.js)
@@ -781,6 +793,7 @@ function patchTokCard(card, t, sh) {
   set('[data-a="hpMax"]', e => { e.value = t.hpMax ?? ""; });
   set(".bar i", e => { e.style.width = hpPct(t) + "%"; });
   set('[data-a="hide"]', e => { e.textContent = t.hidden ? "Reveal to players" : "Hide"; });
+  if (typeof heightLine === "function") set(".tc-elevline", e => { e.textContent = heightLine(t); });
   if (sh) set(".tc-hpline", e => { e.textContent = `HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}`; });
   if (sh) set('[data-a="light"]', e => { e.value = carriedLight(sh); });
 }
@@ -789,6 +802,11 @@ $("#tokCard").onclick = e => {
   if (a === "close") { sel = null; return renderTokens(); }
   const t = cardToken(); if (!t) return;
   if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
+  if (a === "fly" || a === "land") { // the flying height (server: tokenFly); a height at or below the ground lands the token
+    const v = card.querySelector('[data-a="flyFt"]').value.trim();
+    if (a === "fly" && !v) return;
+    return sendTold({ type: "tokenFly", id: t.id, feet: a === "land" ? null : Number(v) }).then(async r => { if (r.ok && r.status === 200) { const m = (await r.json()).message; if (m && typeof toast === "function") toast(m, "good"); } });
+  }
   if (a === "dmg" || a === "heal") {
     const n = Math.abs(Number(card.querySelector('[data-a="amt"]').value) || 0); if (!n || !t.hpMax) return;
     const kept = a === "dmg" && typeof CreatureProfileView === "object" ? CreatureProfileView.absorb(t, n) : 0; // temporary hit points take damage first

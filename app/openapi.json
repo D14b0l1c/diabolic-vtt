@@ -7781,6 +7781,12 @@
             "$ref": "#/components/schemas/Action_carryLight"
           },
           {
+            "$ref": "#/components/schemas/Action_tokenFly"
+          },
+          {
+            "$ref": "#/components/schemas/Action_fallResolve"
+          },
+          {
             "$ref": "#/components/schemas/Action_pinAdd"
           },
           {
@@ -8087,6 +8093,8 @@
             "team": "#/components/schemas/Action_team",
             "teamRoom": "#/components/schemas/Action_teamRoom",
             "carryLight": "#/components/schemas/Action_carryLight",
+            "tokenFly": "#/components/schemas/Action_tokenFly",
+            "fallResolve": "#/components/schemas/Action_fallResolve",
             "pinAdd": "#/components/schemas/Action_pinAdd",
             "pinUpdate": "#/components/schemas/Action_pinUpdate",
             "pinMove": "#/components/schemas/Action_pinMove",
@@ -8310,7 +8318,7 @@
       },
       "Action_move": {
         "title": "move",
-        "description": "Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts).",
+        "description": "Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked. Terrain elevation: a ramp is walked, a sheer rise is climbed at 2 extra feet per foot (in the player's movement and message), a drop of 10 ft or more posts a DM-only fall request (`fallResolve`), and a flying token lands where the ground reaches its height. The DM's drag sends `drag: true` on the way and `dragged: true` where it is let go; height is worked out once, from where the drag began.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts), or with what terrain and height did (for the DM: a climb's cost or a drop).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -8327,6 +8335,12 @@
           },
           "y": {
             "type": "number"
+          },
+          "drag": {
+            "type": "boolean"
+          },
+          "dragged": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -8747,6 +8761,62 @@
         ],
         "x-who": "owner or DM",
         "x-dm-only": false
+      },
+      "Action_tokenFly": {
+        "title": "tokenFly",
+        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height.\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "tokenFly"
+          },
+          "id": {},
+          "feet": {
+            "type": [
+              "integer",
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM, or the token's own player",
+        "x-dm-only": false
+      },
+      "Action_fallResolve": {
+        "title": "fallResolve",
+        "description": "Answers a fall request (a DM-only chat entry with `fall` {id, tokenId, map, feet, dice}, posted when a token drops 10 ft or more off a sheer edge). `apply: true` rolls the dice on the server (1d6 bludgeoning per full 10 ft, at most 20d6), takes the damage off the creature's sheet (temporary hit points first, its player is told) or its token's hit points, and lays it prone. Anything else dismisses it: nothing changes. Each request is answered once.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 already answered or unknown, or the creature left that room; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fallResolve"
+          },
+          "fallId": {
+            "type": "string"
+          },
+          "apply": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "fallId"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       },
       "Action_pinAdd": {
         "title": "pinAdd",
