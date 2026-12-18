@@ -9921,10 +9921,12 @@
             "type": "string"
           },
           "note": {
-            "type": "string"
+            "type": "string",
+            "description": "The note under the title, at most 2000 characters; may be empty."
           },
           "shown": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether players may see the pin."
           }
         },
         "required": [
@@ -9932,7 +9934,9 @@
           "map",
           "x",
           "y",
-          "title"
+          "title",
+          "note",
+          "shown"
         ],
         "x-who": "DM",
         "x-dm-only": true
