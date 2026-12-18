@@ -174,8 +174,9 @@
     }
     function validate(areas){
       if(!Array.isArray(areas)||areas.length>MAX_AREAS)throw new RangeError("A room holds at most 64 terrain areas.");
+      const ids=new Set();
       return Array.from(areas,a=>{
-        record(a,["points",...FLAGS],["label","elevation","slope"]);
+        record(a,["points",...FLAGS],["label","elevation","slope","underFt","levelId"]);
         const out={points:polygon(a.points)};
         if(own(a,"label")){
           if(typeof a.label!=="string"||a.label.length>MAX_LABEL||/[\x00-\x1f\x7f]/.test(a.label))throw new TypeError("A terrain label must be at most 60 characters on one line.");
@@ -192,6 +193,19 @@
           if(!TOWARD.includes(a.slope.toward))throw new RangeError("A slope rises toward up, down, left or right.");
           out.slope={toward:a.slope.toward,fromFt:feet(a.slope.fromFt),toFt:feet(a.slope.toFt)};
         }
+        // Phase 16F: a level surface (bridge, balcony) has an underside below its top
+        if(own(a,"underFt")){
+          if(!own(out,"elevation"))throw new TypeError("A level surface is flat: give it a height, not a slope.");
+          if(!Number.isInteger(a.underFt)||a.underFt<MIN_FEET||a.underFt>=out.elevation)throw new RangeError("A level surface's underside is a whole number of feet below its top, from -500 up.");
+          out.underFt=a.underFt;
+        }
+        // its levelId names it for the tokens standing on it and the walls standing on it, through edits of its height
+        if(own(a,"levelId")){
+          if(!own(out,"underFt"))throw new TypeError("Only a level surface has a level id.");
+          if(typeof a.levelId!=="string"||!/^[A-Za-z0-9_-]{1,40}$/.test(a.levelId))throw new RangeError("A level id is 1 to 40 letters, digits, - or _.");
+          out.levelId=a.levelId;
+        }
+        if(own(out,"levelId")){if(ids.has(out.levelId))throw new RangeError("Two level surfaces have the same level id.");ids.add(out.levelId);}
         if(!FLAGS.some(k=>out[k])&&!own(out,"elevation")&&!out.slope)throw new RangeError("A terrain area needs at least one property.");
         return out;
       });
