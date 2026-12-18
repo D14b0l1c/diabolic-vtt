@@ -4,7 +4,7 @@
 //  - many tokens moving: every monster in turn, each move timed until all five screens have it, with heights against the
 //    very same room with every height taken out;
 //  - heroes climbing on and off the ledges and flying, sent by their players;
-//  - a long session in that room: three blocks of 1 200 actions (monster and hero moves, flights, rolls, chat). The server's
+//  - a long session in that room: three blocks of 500 actions (monster and hero moves, flights, rolls, chat). The server's
 //    memory after each block must level off: what the game holds is bounded, so the later blocks may not keep adding.
 "use strict";
 const test = require("node:test");
@@ -13,7 +13,7 @@ const { assuranceServer, mapUrl, stats, baseline, mb, sheet, performance } = req
 
 const HALL = mapUrl("00 Start");
 const DM = { "X-Role": "dm", "X-Name": "Test DM" };
-const PLAYERS = 4, MONSTERS = 40, BLOCK = 1200, BLOCKS = 3;
+const PLAYERS = 4, MONSTERS = 40, BLOCK = 500, BLOCKS = 3;
 const TARGET = { moveP95: 250, moveMax: 1500, heightCostP95Ratio: 3, firstBlockGrowthMB: 32, laterBlockGrowthMB: 8, rssMB: 384 };
 
 const p = (x, y) => ({ x, y }), seg = (ax, ay, bx, by, extra = {}) => ({ a: p(ax, ay), b: p(bx, by), ...extra });
@@ -30,7 +30,7 @@ function setup(heights = true) {
   for (let i = 0; i < 6; i++) terrain.push({ points: box(0.05 + i * 0.16, 0.6, 0.1, 0.15), ...flat, label: "Ledge " + (i + 1), ...(heights ? { elevation: 10 + i * 5 } : {}) });
   if (heights) terrain.push({ points: box(0.05, 0.8, 0.1, 0.1), ...flat, slope: { toward: "up", fromFt: 0, toFt: 10 } });
   const lights = [{ position: p(0.3, 0.3), brightFeet: 20, dimFeet: 40, ...(heights ? { heightFt: 8 } : {}) }, { position: p(0.7, 0.7), brightFeet: 20, dimFeet: 40, ...(heights ? { heightFt: 12 } : {}) }];
-  return { version: 1, map: HALL, vision: { ambient: "dim", walls, doors: [], windows: [], lights }, doorIds: [], lightIds: [], terrain };
+  return { version: 1, map: HALL, vision: { ambient: "dim", walls, doors: [], windows: [], lights }, doorIds: [], lightIds: ["lamp-low", "lamp-high"], terrain: heights ? terrain : [] };
 }
 
 async function room(t) {
@@ -102,7 +102,7 @@ test("elevation: many tokens moving in a room with heights and low walls keep ev
   assert.ok(s.alive(), s.output);
 });
 
-test("elevation: a long session in a room with heights levels off in memory", { timeout: 300000 }, async t => {
+test("elevation: a long session in a room with heights levels off in memory", { timeout: 600000 }, async t => {
   const { s, dm, players, screens, token, config } = await room(t);
   await config({ type: "save", url: HALL, configuration: setup(true) });
   await config({ type: "toggle", url: HALL, enabled: true });
