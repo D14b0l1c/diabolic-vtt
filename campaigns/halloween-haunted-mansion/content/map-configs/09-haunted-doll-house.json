@@ -394,5 +394,61 @@
   "lightIds": [
     "north-wall-sconce",
     "jack-o-lantern"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.085,
+          "y": 0.18
+        },
+        {
+          "x": 0.23,
+          "y": 0.18
+        },
+        {
+          "x": 0.23,
+          "y": 0.335
+        },
+        {
+          "x": 0.085,
+          "y": 0.335
+        }
+      ],
+      "label": "Staircase landing",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 10
+    },
+    {
+      "points": [
+        {
+          "x": 0.23,
+          "y": 0.18
+        },
+        {
+          "x": 0.335,
+          "y": 0.18
+        },
+        {
+          "x": 0.335,
+          "y": 0.35
+        },
+        {
+          "x": 0.23,
+          "y": 0.35
+        }
+      ],
+      "label": "Staircase",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 10
+      }
+    }
   ]
 }

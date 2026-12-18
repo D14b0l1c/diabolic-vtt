@@ -379,6 +379,114 @@
       "difficultTerrain": true,
       "obscured": false,
       "hazard": false
+    },
+    {
+      "points": [
+        {
+          "x": 0.1,
+          "y": 0.12
+        },
+        {
+          "x": 0.37,
+          "y": 0.12
+        },
+        {
+          "x": 0.37,
+          "y": 0.3
+        },
+        {
+          "x": 0.1,
+          "y": 0.3
+        }
+      ],
+      "label": "Raised tomb and bell porch",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 5
+    },
+    {
+      "points": [
+        {
+          "x": 0.29,
+          "y": 0.3
+        },
+        {
+          "x": 0.36,
+          "y": 0.26
+        },
+        {
+          "x": 0.43,
+          "y": 0.36
+        },
+        {
+          "x": 0.385,
+          "y": 0.395
+        }
+      ],
+      "label": "Tomb stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.666667,
+          "y": 0.325
+        },
+        {
+          "x": 0.716667,
+          "y": 0.325
+        },
+        {
+          "x": 0.716667,
+          "y": 0.379167
+        },
+        {
+          "x": 0.666667,
+          "y": 0.379167
+        }
+      ],
+      "label": "Open grave pit floor",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": -10
+    },
+    {
+      "points": [
+        {
+          "x": 0.605,
+          "y": 0.345
+        },
+        {
+          "x": 0.666667,
+          "y": 0.345
+        },
+        {
+          "x": 0.666667,
+          "y": 0.379167
+        },
+        {
+          "x": 0.605,
+          "y": 0.379167
+        }
+      ],
+      "label": "Steps into the open grave",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": -10,
+        "toFt": 0
+      }
     }
   ]
 }

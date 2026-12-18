@@ -475,5 +475,69 @@
     "south-path",
     "northeast-path"
   ],
-  "lightIds": []
+  "lightIds": [],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.32,
+          "y": 0.235
+        },
+        {
+          "x": 0.445,
+          "y": 0.235
+        },
+        {
+          "x": 0.445,
+          "y": 0.275
+        },
+        {
+          "x": 0.535,
+          "y": 0.275
+        },
+        {
+          "x": 0.535,
+          "y": 0.37
+        },
+        {
+          "x": 0.32,
+          "y": 0.37
+        }
+      ],
+      "label": "Lodge floor and porch",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 5
+    },
+    {
+      "points": [
+        {
+          "x": 0.372,
+          "y": 0.37
+        },
+        {
+          "x": 0.41,
+          "y": 0.37
+        },
+        {
+          "x": 0.41,
+          "y": 0.43
+        },
+        {
+          "x": 0.372,
+          "y": 0.43
+        }
+      ],
+      "label": "Lodge steps",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    }
+  ]
 }

@@ -301,5 +301,65 @@
     "lantern-east-lower",
     "lantern-southwest",
     "lantern-southeast"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.435,
+          "y": 0.105
+        },
+        {
+          "x": 0.565,
+          "y": 0.105
+        },
+        {
+          "x": 0.565,
+          "y": 0.21
+        },
+        {
+          "x": 0.435,
+          "y": 0.21
+        }
+      ],
+      "label": "North stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.435,
+          "y": 0.775
+        },
+        {
+          "x": 0.565,
+          "y": 0.775
+        },
+        {
+          "x": 0.565,
+          "y": 0.91
+        },
+        {
+          "x": 0.435,
+          "y": 0.91
+        }
+      ],
+      "label": "South stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "down",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    }
   ]
 }

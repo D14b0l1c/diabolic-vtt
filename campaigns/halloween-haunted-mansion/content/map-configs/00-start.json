@@ -186,5 +186,36 @@
     "north-candle-east",
     "west-candelabrum",
     "east-candelabrum"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.107,
+          "y": 0.25
+        },
+        {
+          "x": 0.214,
+          "y": 0.25
+        },
+        {
+          "x": 0.214,
+          "y": 0.465
+        },
+        {
+          "x": 0.107,
+          "y": 0.465
+        }
+      ],
+      "label": "West staircase",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 10
+      }
+    }
   ]
 }
