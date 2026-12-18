@@ -150,7 +150,7 @@ The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON
 | POST | `/api/creator/handout/remove` | Create session DM | `{"name"}` | 200 `{"removed"}`. 404 `NOT_FOUND`. |
 | POST | `/api/creator/event` | Create session DM | `{"area","title","trigger","readAloud","play","reward","check"}` | 200 `{"events"}`. 400 `BAD_EVENT`. |
 | POST | `/api/creator/event/remove` | Create session DM | `{"area","id"?}` | 200 `{"events"}`. 404 `NOT_FOUND`. |
-| POST | `/api/creator/goal` | Create session DM | `{"id"?,"chapter","title","required","opens","tell","play","reward"}`; `id` changes that goal | 200 `{"goals"}`. 400 `BAD_EVENT`; 404 `NOT_FOUND`. Removed with `/api/creator/event/remove`. |
+| POST | `/api/creator/goal` | Create session DM | `{"id"?,"chapter","title","required","opens","tell","play","reward","opensWhen"?,"doneWhen"?}`; `id` changes that goal; `opensWhen` and `doneWhen` are the lines of the Goals tab or lists of conditions ([Goals](campaign-creator.md#goals)) | 200 `{"goals"}`. 400 `BAD_EVENT`, `BAD_GOAL`; 404 `NOT_FOUND`; 409 `GOAL_CYCLE`. Removed with `/api/creator/event/remove`. |
 | POST | `/api/creator/rule` | Create session DM | `{"key"?,"kind","name","text","dmOnly",...}` with the fields `ruleForm` lists for the kind; `key` (`weapon:bone-club`) changes that option | 200 `{"rules":{"entries","problem"}}`. 400 `BAD_RULE`, `BAD_RULES` (the file itself cannot be used); 404 `NOT_FOUND`; 409 `NAME_TAKEN`. |
 | POST | `/api/creator/rule/remove` | Create session DM | `{"key"}` | 200 `{"rules"}`. 404 `NOT_FOUND`. |
 | GET | `/api/library/validate` | dashboard | query `ref` | 200 as `/api/creator/validate`, for a campaign of the library. 404 `NO_CAMPAIGN`. |
