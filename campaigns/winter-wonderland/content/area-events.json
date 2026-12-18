@@ -585,6 +585,7 @@
               }
             }
           ],
+          "victory": "All hostile creatures are defeated, incapacitated for the remainder of the scene, or have fled and abandoned the fight.",
           "creatures": [
             {
               "name": "Hollow Spirit",
@@ -1572,6 +1573,7 @@
               }
             }
           ],
+          "victory": "The area is secured and all hostile creatures are defeated, have fled, or are no longer hostile.",
           "creatures": [
             {
               "name": "Hollow Spirit",
@@ -1906,6 +1908,7 @@
               }
             }
           ],
+          "victory": "The Guardian is defeated through combat, restoration, or a valid combination of both, as specified in its encounter. Its associated relic may then be recovered.",
           "creatures": [
             {
               "name": "Astravex, the Hope Eater",
@@ -2457,6 +2460,7 @@
               }
             }
           ],
+          "victory": "All hostile creatures are defeated, incapacitated for the remainder of the scene, or have fled and abandoned the fight.",
           "creatures": [
             {
               "name": "Screaming Caroller",
@@ -2626,6 +2630,7 @@
               }
             }
           ],
+          "victory": "The area is secured and all hostile creatures are defeated, have fled, or are no longer hostile.",
           "creatures": [
             {
               "name": "Screaming Caroller",
@@ -2872,6 +2877,7 @@
               }
             }
           ],
+          "victory": "The Guardian is defeated through combat, restoration, or a valid combination of both, as specified in its encounter. Its associated relic may then be recovered.",
           "creatures": [
             {
               "name": "Vaeloria, the Silent Song",
@@ -3519,6 +3525,7 @@
               }
             }
           ],
+          "victory": "All hostile creatures are defeated, incapacitated for the remainder of the scene, or have fled and abandoned the fight.",
           "creatures": [
             {
               "name": "Ember Imp",
@@ -3779,6 +3786,7 @@
               }
             }
           ],
+          "victory": "The area is secured and all hostile creatures are defeated, have fled, or are no longer hostile.",
           "creatures": [
             {
               "name": "Molten Toy Soldier",
@@ -4039,6 +4047,7 @@
               }
             }
           ],
+          "victory": "The Guardian is defeated through combat, restoration, or a valid combination of both, as specified in its encounter. Its associated relic may then be recovered.",
           "creatures": [
             {
               "name": "Ignarok, the Black Hearth",
@@ -4752,6 +4761,7 @@
               }
             }
           ],
+          "victory": "All hostile creatures are defeated, incapacitated for the remainder of the scene, or have fled and abandoned the fight.",
           "creatures": [
             {
               "name": "Gift Mimic",
@@ -5164,6 +5174,7 @@
               }
             }
           ],
+          "victory": "The area is secured and all hostile creatures are defeated, have fled, or are no longer hostile.",
           "creatures": [
             {
               "name": "Corrupted Nutcracker",
@@ -5486,6 +5497,7 @@
               }
             }
           ],
+          "victory": "The Guardian is defeated through combat, restoration, or a valid combination of both, as specified in its encounter. Its associated relic may then be recovered.",
           "creatures": [
             {
               "name": "Gildrath, the Hoarder",
@@ -6226,6 +6238,7 @@
               }
             }
           ],
+          "victory": "All hostile creatures are defeated, incapacitated for the remainder of the scene, or have fled and abandoned the fight.",
           "creatures": [
             {
               "name": "Frostbound Nymph",
@@ -6614,6 +6627,7 @@
               }
             }
           ],
+          "victory": "The area is secured and all hostile creatures are defeated, have fled, or are no longer hostile.",
           "creatures": [
             {
               "name": "Frozen Heart Elemental",
@@ -6881,6 +6895,7 @@
               }
             }
           ],
+          "victory": "The Guardian is defeated through combat, restoration, or a valid combination of both, as specified in its encounter. Its associated relic may then be recovered.",
           "creatures": [
             {
               "name": "Crysalith, the Heartless",
@@ -7251,6 +7266,7 @@
               }
             }
           ],
+          "victory": "The associated ward is released. Any remaining optional keepers cease hostilities.",
           "creatures": [
             {
               "name": "Fallen Star Sentinel",
@@ -7418,6 +7434,7 @@
               }
             }
           ],
+          "victory": "The associated ward is released. Any remaining optional keepers cease hostilities.",
           "creatures": [
             {
               "name": "Fallen Star Sentinel",
@@ -7483,6 +7500,7 @@
               }
             }
           ],
+          "victory": "The associated ward is released. Any remaining optional keepers cease hostilities.",
           "creatures": [
             {
               "name": "Frostwind Specter",
@@ -7547,6 +7565,7 @@
               }
             }
           ],
+          "victory": "The associated ward is released. Any remaining optional keepers cease hostilities.",
           "creatures": [
             {
               "name": "Wrath Elemental",
@@ -7612,6 +7631,7 @@
               }
             }
           ],
+          "victory": "The associated ward is released. Any remaining optional keepers cease hostilities.",
           "creatures": [
             {
               "name": "Avarice Golem",
@@ -7677,6 +7697,7 @@
               }
             }
           ],
+          "victory": "The associated ward is released. Any remaining optional keepers cease hostilities.",
           "creatures": [
             {
               "name": "Frozen Heart Elemental",
@@ -8063,6 +8084,7 @@
               }
             }
           ],
+          "victory": "Morvanna is defeated through combat, completion of all five environmental objectives and both final actions, or the specified combined path. Every valid victory awards the Ashes of Morvanna.",
           "creatures": [
             {
               "name": "Morvanna",
@@ -8486,6 +8508,7 @@
               }
             }
           ],
+          "victory": "One of the three endings is completed: Kill, Cleanse, or Contain, according to its specified requirements.",
           "creatures": [
             {
               "name": "The Forsaken Claus",
