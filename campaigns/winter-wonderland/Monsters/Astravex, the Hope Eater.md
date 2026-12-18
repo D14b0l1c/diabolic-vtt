@@ -41,7 +41,7 @@ Five celestial braziers surround the vault. Astravex draws magical strength from
 |---|---|---|---|---|---|
 | 18 (+4) | 14 (+2) | 18 (+4) | 14 (+2) | 18 (+4) | 16 (+3) |
 
-- **Speed** 30 ft., fly 30 ft. (hover). **Space** 10 × 10 ft.
+- **Speed** 30 ft., fly 30 ft. (hover). **Space** 10 × 10 ft. **Flying in melee** (design review (2026-12-18)): remains within reach of grounded melee heroes whenever engaging them in melee, and never deliberately hovers beyond their reach while using his own 10-ft. reach. A tactical instruction, not a limit on flight, hovering, repositioning or height.
 - **Saving throws** Str +4, Dex +2, Con PB+4, Int +2, Wis PB+4, Cha PB+3.
 - **Skills** Arcana PB+2, Insight PB+4, Perception PB+4, Religion PB+2. Passive Perception 14+PB.
 - **Damage resistance** psychic while the Spirit brazier is unstable. **Condition immunity** frightened. No other immunities or vulnerabilities.
