@@ -14,6 +14,7 @@ tags:
 monster: "[[Demon]]"
 essence:
   - "Essence of Annihilation"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. No bargain or surrender ends the fight."
 image: "[[11 Demon Inferno Pit map.jpg]]"
 audience: dm
 ---
@@ -80,6 +81,7 @@ D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbere
   - Release: from a square next to the bowl, a hero spends an action raking the coal out and makes a medium Arcana or Religion check. Failure: the interacting hero takes H d8 fire damage, medium Dexterity save for half; the hero can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Demons are cleared: a hero who goes through an arm door earlier is returned to the nearest open square just inside it (column 4, row 15 for the west door; column 27, row 15 for the east door). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. No bargain or surrender ends the fight. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Annihilation per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.

@@ -14,6 +14,7 @@ tags:
 monster: "[[Ghoul]]"
 essence:
   - "Essence of Torment"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude must fail, be bypassed or be unavailable where it is unlocked."
 image: "[[14 Ghoul Cold Storage map.webp]]"
 audience: dm
 ---
@@ -104,6 +105,7 @@ The Essence is trapped under the frozen sheet on the central slab, at its frozen
 - **Release:** a hero beside that end of the slab spends an action and tears back the frozen sheet with a medium Athletics or Arcana check. On a failure the sheet stays frozen to the steel; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Ghouls are cleared: a hero who goes out through the north door earlier is returned to the nearest open square just inside it, columns 12–13, row 5. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude must fail, be bypassed or be unavailable where it is unlocked. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Torment per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 

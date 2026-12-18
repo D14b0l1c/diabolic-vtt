@@ -14,6 +14,7 @@ tags:
 monster: "[[Haunted Doll]]"
 essence:
   - "Essence of Madness"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every Soulbound transfer must be resolved or disabled."
 image: "[[09 Haunted Doll House map.jpg]]"
 audience: dm
 ---
@@ -208,6 +209,7 @@ The Essence is trapped in the porcelain teapot on the tea table, column 11, row 
 - **Release:** a hero beside the table spends an action and cuts the doll threads tying the lid down with a medium Sleight of Hand or Arcana check. On a failure the threads hold; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Dolls are cleared: a hero who goes out through the north door earlier is returned to the nearest open square just inside it, columns 10–11, row 4. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every Soulbound transfer must be resolved or disabled. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Madness per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 

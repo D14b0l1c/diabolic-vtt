@@ -14,6 +14,7 @@ tags:
 monster: "[[Grim Reaper]]"
 essence:
   - "Essence of Mortality"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Misty Escape is movement, not a return: it adds nothing to clear."
 image: "[[08 Grim Reaper Crossroad map.jpg]]"
 audience: dm
 ---
@@ -278,6 +279,7 @@ The Essence is trapped in the lone urn in the north-west court, column 4, rows 7
 - **Release:** a hero next to the urn spends an action and tips out the ashes with a medium Arcana or Religion check (DC 12 + floor(L/3)). On a failure the ashes cling to the urn; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Reapers are cleared: a hero who goes out through the south road doorway earlier is returned to the nearest open square just inside it, columns 12–15, row 26. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Misty Escape is movement, not a return: it adds nothing to clear. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Mortality per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
 

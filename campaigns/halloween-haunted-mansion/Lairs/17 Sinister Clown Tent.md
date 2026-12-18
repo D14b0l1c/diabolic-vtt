@@ -14,6 +14,7 @@ tags:
 monster: "[[Sinister Clown]]"
 essence:
   - "Essence of Deception"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L19, False Finale must be resolved or disabled through the stage controls."
 image: "[[17 Sinister Clown Tent map.jpg]]"
 audience: dm
 ---
@@ -84,6 +85,7 @@ D20 result 17. The map is 24 squares across and 24 rows down. Follow the numbere
   - Release: a hero next to the giant mask spends an action to make it laugh, with a medium Performance or Investigation check. On a success its mouth drops the small mask. On a failure it keeps its painted grin; they can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Clowns are cleared: a hero who goes through the north curtain or the south doorway earlier is returned to the nearest open square just inside it (columns 11–14, row 5 below the north curtain; columns 11–13, row 22 at the south steps). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L19, False Finale must be resolved or disabled through the stage controls. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Deception per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.

@@ -14,6 +14,7 @@ tags:
 monster: "[[Banshee]]"
 essence:
   - "Essence of Dread"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory."
 image: "[[01 Banshee Phantom Courtyard map.jpg]]"
 audience: dm
 ---
@@ -171,6 +172,7 @@ The Essence is trapped in the funeral urn on its stand at columns 6–7, rows 9�
 - **Release:** a hero next to the urn spends an action, lifts the lid and quiets the wail with a medium Religion or Investigation check. On a failure the wail holds the lid shut; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Banshees are cleared: a hero who goes out through the north arch or the south opening earlier is returned to the nearest open square just inside it (columns 10–13, row 3 at the arch; columns 10–13, row 21 at the south opening). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Dread per successful committed group roll. Resolve containment at reunion (see [[Essence]]). Preserve the original absorbed power.
 

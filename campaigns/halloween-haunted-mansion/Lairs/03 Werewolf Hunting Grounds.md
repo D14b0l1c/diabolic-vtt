@@ -14,6 +14,7 @@ tags:
 monster: "[[Werewolf]]"
 essence:
   - "Essence of Frenzy"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. A Werewolf that retreats into the trees returns one round later and must still be cleared."
 image: "[[03 Werewolf Hunting Grounds map.webp]]"
 audience: dm
 ---
@@ -191,6 +192,7 @@ The **Essence of Frenzy** is trapped in the big X-braced crate in the south-east
 - **Release:** a hero next to the crate spends an action and pries off the braced lid with a medium Strength check. On a failure the lid holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Werewolves are cleared: a hero who goes out along a path earlier is returned to the nearest open square just inside it (column 13, row 20 on the south path; column 17, row 4 on the north-east path). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. A Werewolf that retreats into the trees returns one round later and must still be cleared. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Frenzy per successful committed group roll, not per monster. Resolve containment/consumption at reunion.
 

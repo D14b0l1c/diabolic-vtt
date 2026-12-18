@@ -14,6 +14,7 @@ tags:
 monster: "[[Headless Horseman]]"
 essence:
   - "Essence of Despair"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every rolled rider must be cleared; the spectral steed is part of its rider, not a separate foe."
 image: "[[10 Headless Horseman Haunted Stable map.jpg]]"
 audience: dm
 ---
@@ -196,6 +197,7 @@ The Essence is trapped in the tangled harness in the moonlit north-east stall, c
 - **Release:** a hero next to the harness spends an action and makes a medium Animal Handling or Investigation check to untangle the spur. On a failure it stays tangled; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the riders are cleared: a hero who goes out through the west doorway earlier is returned to the nearest open square just inside it, column 3, rows 10–11. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every rolled rider must be cleared; the spectral steed is part of its rider, not a separate foe. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Despair per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
