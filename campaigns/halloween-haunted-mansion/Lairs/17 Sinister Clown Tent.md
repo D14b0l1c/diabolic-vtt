@@ -179,7 +179,7 @@ Use ranged attacks against distant threats, contest controls through legal actio
 - L7 Mirror Act action once per encounter, three duplicates as 2014 Mirror Image for one minute; see below.
 - L9 Laughing Gas action recharge 5–6 (4–6 at L20), enemies within 15 ft. Constitution save, H d6 psychic and poisoned until end of next turn on failure, half/no poison success; one activation across Clowns per round. Independent of environmental gas; track durations without stacking condition penalties. No incapacitation or suffocation.
 - L10 necrotic resistance; L11 Greater Multiattack.
-- L13 Balloon Menagerie action once per encounter, normal summoned-ally stats, one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
+- L13 Balloon Menagerie action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
 - L14 Wrong Punchline reaction once per encounter when hit, before damage force reroll and retain lower result per profile, no stacking or retroactive damage reversal.
 - L15 Grand Finale action once per encounter, enemies within 15 ft. Dexterity save, 2H d10 thunder and prone on failure, half/no prone success. One activation across Clowns per round. Narrate thunderous confetti burst; instantaneous, no delayed damage, debris hazard or structural collapse.
 - L17 Legendary Resistance once/day, twice L20; L18 Curtain Call once per round move up to half speed without opportunity attacks, no extra attack.
@@ -208,7 +208,7 @@ Beside giant mask C5–8 R5–8, spend existing action and medium Performance or
 
 > The mask bursts into laughter. Its mouth drops a tiny cracked comedy mask. This is the Essence of Deception.
 
-Release before, during or after combat; all rolled Clowns including eligible False Finale and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, Deception proficiency if not already proficient, unnervingly wide smile. No expertise, doubled proficiency or automatic check success. Flag lack of added benefit for already proficient heroes for campaign-wide audit; preserve authoritative [[Essence]].
+Release before, during or after combat; all rolled Clowns including eligible False Finale and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, Deception proficiency if not already proficient, unnervingly wide smile. No expertise, doubled proficiency or automatic check success. Flag lack of added benefit for already proficient heroes for campaign-wide audit; preserve authoritative [[Essence]].
 
 > *On final defeat:* The last Clown attempts a bow. “You've been... a wonderful audience...” Confetti drifts across the silent ring. The north curtain parts, revealing the familiar entrance hall.
 

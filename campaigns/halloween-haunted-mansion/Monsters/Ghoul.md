@@ -74,7 +74,7 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 14; D4 per gro
 - **L11 — Greater Multiattack (trait):** Three bites/claws per Attack action.
 - **L13 — Rising Hands (action):** Recharge 5–6; 10-ft square within 30 ft. Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone.
 - **L14 — Feast of Torment (trait):** Once per turn bite against frightened living target heals H HP, limited to damage dealt.
-- **L15 — Maggot Swarm (action):** Once per encounter summon one swarm with normal summoned-ally stats, one active ally across encounter; no recursion or Essence.
+- **L15 — Maggot Swarm (action):** Once per encounter summon one swarm with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active ally across encounter; no recursion or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Ravenous Pursuit (legendary action):** Once per round move half speed toward visible living creature without opportunity attacks.
 - **L19 — Frozen Hunger (trait):** Savage Hunger heals 2L; gain cold resistance.

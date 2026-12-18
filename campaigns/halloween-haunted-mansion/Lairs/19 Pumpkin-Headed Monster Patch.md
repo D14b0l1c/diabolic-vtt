@@ -46,7 +46,7 @@ audience: dm
 
 Show the map. Put the heroes just inside the south plank threshold, on columns 10–12, rows 17–18. The threshold is the plank path through the gap in the south fence, columns 10–13, rows 19–21. It stands open. It is physically unlocked and does not lock behind them; both exterior openings remain supernaturally sealed against departure until all Monsters are cleared (step 6).
 
-> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
+> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. Something tall shifts among the tangled vines.
 >
 > *Turn it down:* Lanterns turn to follow the passing heroes.
 
@@ -193,7 +193,7 @@ Contest roots and Essence with ordinary actions, reposition away from fire, use 
 - L7 Vine Entangle action recharge 5–6 (4–6 at L20), 10-ft radius within 30 ft., Strength save or restrained until end of next turn; target or adjacent ally may spend action making scaled Strength check to escape. One active zone across Monsters. Track independently from environmental vines; no automatic difficult terrain, additional damage, suffocation or creatures. Overlapping restraint does not stack penalties; track durations and applicable escape independently.
 - L9 Rotten Aura: enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Monsters.
 - L10 Hardened Rind adds necrotic immunity and nonmagical weapon resistance; L11 Greater Multiattack.
-- L13 Seedling Servant action once per encounter, summon one vine ally using normal summoned-ally stats, one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
+- L13 Seedling Servant action once per encounter, summon one vine ally using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
 - L14 Lantern Flare action recharge 6, enemies within 15 ft. Constitution save H d8 fire and blinded until end of next turn on failure, half/no blindness on success; one activation across Monsters per round. No persistent blindness, ignited clothing or extra environmental damage.
 - L15 Harvest Reaper action once per encounter, 15-ft radius within 30 ft., Dexterity save 2H d10 slashing half on success; one activation across Monsters per round. Narrate vines sweeping outward; instantaneous, no ongoing bleeding or permanent geometry changes.
 - L17 Legendary Resistance once/day, twice L20.
@@ -218,7 +218,7 @@ Do not single out this pumpkin before investigation. Beside inner southeast gian
 
 > The rind gives way, revealing one black pumpkin seed glowing faintly orange. This is the Essence of Harvest.
 
-Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
+Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
 
 > *On final defeat:* The last Monster unravels into motionless vines. Its carved eyes fade. The surrounding pumpkins stop turning. Boards covering the northern harvest arch shift aside, revealing the familiar entrance hall.
 

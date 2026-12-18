@@ -72,7 +72,7 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 17; D4 per gro
 - **L9 — Laughing Gas (action):** Recharge 5–6; enemies within 15 ft. Constitution save or poisoned and H d6 psychic, half damage/no poison success; condition ends at end of next turn. One activation across Clowns per round.
 - **L10 — Necrotic Resistance (trait):** Resistant to necrotic damage.
 - **L11 — Greater Multiattack (trait):** Three slash/balloon attacks per Attack action.
-- **L13 — Balloon Menagerie (action):** Once per encounter animate one balloon animal with normal summoned-ally stats; one active across encounter, no recursive summoning or Essence.
+- **L13 — Balloon Menagerie (action):** Once per encounter animate one balloon animal with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursive summoning or Essence.
 - **L14 — Wrong Punchline (reaction):** Once per encounter when hit, impose disadvantage on that attack before damage by forcing reroll and retaining lower result; no stacking.
 - **L15 — Grand Finale (action):** Once per encounter enemies within 15 ft. Dexterity save, 2H d10 thunder half; failed save also prone; one activation across Clowns per round.
 - **L17 — Legendary Resistance (trait):** Once per day.

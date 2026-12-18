@@ -74,7 +74,7 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 12; D4 per gro
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action.
 - **L13 — Skull Choir (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn; one activation across Skeletons per round.
 - **L14 — Reassemble (trait):** Once per encounter if Fortitude fails, remain as bones and return at H HP end of next round unless scattered (adjacent action) or radiant/bludgeoning damage to remains. Shares one reassembly per Skeleton with twist; no recursive returns.
-- **L15 — Bone Guard (action):** Once per encounter raise one bone sentry with normal summoned-ally stats; one active across encounter, no reassembly or Essence.
+- **L15 — Bone Guard (action):** Once per encounter raise one bone sentry with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no reassembly or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — March of Bones (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Splintering Strike (trait):** Once per turn sword hit forces Dexterity save or speed reduced 10 ft. until end of next turn; nonstacking.

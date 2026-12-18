@@ -207,7 +207,7 @@ Reach the northeast stall through its existing unlocked gate. Adjacent to the ha
 
 > *On release:* The straps fall away and blue flame curls around the spur. This is the Essence of Despair.
 
-Release before, during or after combat; all rolled riders must be cleared and Essence released for successful reward. One Essence per successful committed group roll, never per rider or steed. At reunion retain DC 15 Wisdom containment or voluntary absorption, once-per-day power to frighten an enemy for one minute and voice echoing with sorrow. No new targeting or saving throw requirement; defer to authoritative [[Essence]] rules.
+Release before, during or after combat; all rolled riders must be cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll, never per rider or steed. At reunion retain DC 15 Wisdom containment or voluntary absorption, once-per-day power to frighten an enemy for one minute and voice echoing with sorrow. No new targeting or saving throw requirement; defer to authoritative [[Essence]] rules.
 
 ### 7. Clue and return
 

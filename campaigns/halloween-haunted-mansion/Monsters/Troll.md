@@ -72,7 +72,7 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 20; D4 per gro
 - **L9 — Refuse to Die (trait):** Once per encounter at 0 HP, if fatal damage not fire/acid and regeneration not suppressed, return at 1 HP at start of next turn; remains targetable while downed and fire/acid prevents return.
 - **L10 — Cave Endurance (trait):** Advantage on saves against exhaustion and forced movement.
 - **L11 — Greater Multiattack (trait):** Three claw/bite attacks per Attack action.
-- **L13 — Trollspawn (action):** Once per encounter summon one small troll ally with normal summoned-ally stats; one active across encounter, no regeneration/recursive summons or Essence.
+- **L13 — Trollspawn (action):** Once per encounter summon one small troll ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no regeneration/recursive summons or Essence.
 - **L14 — Rampaging Charge (action):** Move up to speed then one reachable target Strength save H d10 bludgeoning half, prone on failure.
 - **L15 — Devour Stew (action):** Once per encounter if pot intact, adjacent Troll consumes ration to heal L HP; disabled by sour puzzle or tipped pot.
 - **L17 — Legendary Resistance (trait):** Once per day.

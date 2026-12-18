@@ -110,7 +110,7 @@ Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + fl
 
 ### 4. Cut the Strings (puzzle / counterplay)
 
-Tell the players the dolls share one tether. While it holds, a defeated Doll can transfer to an empty vessel (Soulbound). The heroes can end that in three ways:
+Once the heroes have found the threads (step 3), tell them the dolls share one tether. Below level 7 the tether is dormant: describe it, but no Doll transfers. From level 7, while it holds, a defeated Doll can transfer to an empty vessel (Soulbound). The heroes can end that in three ways:
 
 1. **Sever the threads.** Three distinct medium Sleight of Hand or Arcana successes, one action each, one at each thread point (column 14, row 6; column 17, row 12; column 8, row 14). On a failure that thread remains.
 2. **Destroy the music box** at column 4, row 13 (AC 12, HP 10 + 2L).
@@ -188,7 +188,7 @@ Radiant vulnerability and doubled holy-water damage apply from L1 (do not multip
 - L6 Evil Presence: enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity.
 - L7 Soulbound: use existing vessel and tether guidance above.
 - L9 Curse of the Doll: action recharge 5–6, visible target within 30 ft., Charisma save; H d6 psychic and disadvantage on next attack before end of next turn on failure, half damage/no curse on success; nonstacking.
-- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with existing summoned-ally statistics; one active summoned ally across encounter, no recursive summon or Essence.
+- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active summoned ally across encounter, no recursive summon or Essence.
 - L14 Mirror Marionette: visible hero within 30 ft., Charisma save or disadvantage on next attack and no reactions until end of next turn. An ally within reach can spend an action severing strings; nonstacking.
 - L15 Puppet Possession: action recharge 6, humanoid within 5 ft., Charisma save. On failure control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on the hero's next turn only. No resource expenditure or intentional self-harm. Explain the limits and keep the player involved in resolving their turn. Ends at end of that turn, adjacent ally action severing strings, or remove curse. One active possession across encounter; target immune after successful save or effect ends. This is not the Ghost's one-minute Possession.
 - L17 Legendary Resistance once per day, twice at L20; L18 Strings Unseen once per round move up to speed without opportunity attacks, no attack; L19 Living Dollhouse once per encounter places up to three temporary 5-ft wall segments within 30 ft., AC 12 HP 15, lasting three rounds, never occupying creature squares and leaving accessible routes. Separate from environmental toy-wall twist. L20 retains two Soulbound transfers if vessels remain; no additional uses beyond profile.
@@ -219,7 +219,7 @@ From a legal adjacent interaction square, spend the existing action and make the
 
 > *On release:* The last thread parts. Inside rests a cracked porcelain heart containing a tiny moving marionette. For a moment its motions seem to mirror your own. This is the Essence of Madness.
 
-Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies, and Essence released before successful reward. One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
+Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies before successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
 
 ### 7. Clue and return
 

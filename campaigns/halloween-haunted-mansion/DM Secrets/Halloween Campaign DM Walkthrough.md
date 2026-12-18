@@ -303,7 +303,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 >
 > *Turn it down:* The matching door glows and opens, revealing the next challenge.
 
-If the number has already been played, the carved face grins. The door locks behind its assigned heroes until the Essence is taken.
+If the number has already been played, the carved face grins. The door locks behind its assigned heroes until every monster there is defeated.
 
 For the first commitment Alistair may say: “Twenty doors. Twenty possibilities. You may face these challenges together or choose separate paths. Once fortune has chosen your destination, the mansion will not permit you to reconsider. Who shall tempt fate first?” Describe the selected creature-face carving awakening and a sound, smell or supernatural sensation from the destination, using the destination's own runbook. For split groups describe each committed portal after the established rolls. No extra choice of destination or reroll is introduced.
 
@@ -360,7 +360,7 @@ Use the portraits, clock, altar, candy bowl and carved portals as recurring poin
 >
 > *Turn it down:* At midnight five lights gather above the altar, forming Umbraeth. Your vials remain with you.
 
-Stage Umbraeth on the original entrance map using his card and token, with suggested Large footprint C14–15 R12–13 and nonblocking altar marker C14 R13 after manifestation. Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
+The game places Umbraeth on the original entrance map at the summoning: his Large token, hidden, on C14–15 R11–12, immediately north of the altar (C14 R13), not over it; right-click it to reveal him (ruling, design review 2026-12-17). Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
 
 **Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Once-per-day absorbed Essence powers do not refresh at midnight; they refresh at the permitted between-session long rest (see [[Essence Collection and Corruption]]).
 
@@ -380,13 +380,11 @@ Size: 28 x 28 squares
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Alistair Drevan | The host | objects | Column 5, row 14, at the foot of the west stair. Drag his token from the NPC tokens by hand; the game does not place him. |
+| Shadeclaw | The pseudodragon guide | objects | Column 7, row 13, beside the banister. Drag his token from the NPC tokens by hand. A narrative helper: no attacks and no stats in play. |
+| Altar | Five-hollow altar | objects | Column 14, row 13. No picture: use any marker. |
+| Devil's Die | The bone die | objects | On the altar, column 14, row 13. No picture: use any marker. |
+| Umbraeth | The villain | objects | Do not place him yourself. At the midnight summoning the game places his token hidden on the central rug; right-click it to reveal him. |
 | TRICK or TREAT | Candy bowl | objects | Follow [[Tricks-or-Treats]] and [[Candy Adjudication]] for the authoritative rolls, persistent modifiers and instantaneous Restoration. |
 
 ### Death, recall and resurrection
@@ -593,7 +591,7 @@ Return to [[00 Start]].
 
 > *On defeating the final Banshee:* The last spirit dissolves into ribbons of silver mist. For the first time, the courtyard falls silent. The haunted lantern fades and moonlight falls across the central statue. Beyond the north arch, the familiar entrance hall begins to take shape.
 
-Ensure the urn's release has been resolved for a successful reward. Reveal the next ordered clue at its earned milestone without requiring an additional check. If the milestone is confirmed only at reunion, deliver the clue then under the existing missed-clue procedure; do not disclose it prematurely.
+The reward follows the cleared lair; releasing the urn's Essence is not a separate condition (ruling, design review 2026-12-15). Reveal the next ordered clue at its earned milestone without requiring an additional check. If the milestone is confirmed only at reunion, deliver the clue then under the existing missed-clue procedure; do not disclose it prematurely.
 
 > *Alistair on return:* “The sorrow of the dead is a terrible thing to carry, honored guests. Consider carefully whether its power is worth embracing.”
 
@@ -649,9 +647,9 @@ Windows: 0
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Lantern | The haunted lantern | objects | Column 8, row 12. |
+| Locket | Lost locket | objects | Lost locket twist only: under the haunted lantern, column 8, row 12. Place it only when a hero finds it. |
+| Cracked lantern | Repeat-visit trap | objects | Repeat visits only: column 18, row 4. |
 
 ---
 
@@ -879,7 +877,7 @@ The heroes can discover the darkness riddle or deduce the solution, reveal the w
 
 > *On release:* The heavy lid slowly opens. Inside, an ornate silver goblet fills with dark crimson liquid that rises against gravity as though reaching toward your hand. A chill passes through you. This is the Essence of Corruption.
 
-Release may happen before, during or after combat. It is not victory by itself. Ensure the Essence is released and every Vampire, including applicable Misty Escape, is resolved before a successful reward. Award one Essence per successful committed group roll, not per Vampire. Resolve containment at reunion under the existing DC 15 Wisdom save or voluntary absorption procedure; preserve necrotic resistance, pale skin and dark veins, and all existing corruption and duplicate rules.
+Release may happen before, during or after combat. It is not victory by itself. Ensure every Vampire, including applicable Misty Escape, is resolved before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per Vampire. Resolve containment at reunion under the existing DC 15 Wisdom save or voluntary absorption procedure; preserve necrotic resistance, pale skin and dark veins, and all existing corruption and duplicate rules.
 
 #### 7. Clue and return
 
@@ -942,7 +940,7 @@ Build it with [[Vampire]] and [[Dynamic Monster Profiles]].
 |---|---|
 | 1–2 | **Feeding time:** one Vampire has just fed. It begins with L temporary HP and offers a deal first. |
 | 3–4 | **The coffins are open:** up to two already rolled Vampires begin concealed in coffins and emerge one per round for the first two rounds; at least one Vampire is initially present. No additional monsters. |
-| 5–6 | **Dawn draught:** a cracked window lets in a sliver of moonlight-turned-sunlight. Any creature pushed into it takes H d6 radiant. |
+| 5–6 | **Dawn draught:** a crack in the wall lets in a sliver of moonlight-turned-sunlight. Any creature pushed into it takes H d6 radiant. |
 
 Size: 34 x 34 squares
 Essence: columns 5–7, rows 4–9, behind a hidden door
@@ -1159,7 +1157,7 @@ Describe the X-braced crate as unusually warm, with a faint heartbeat-like sound
 
 > *On release:* The lid breaks free. A glowing red ember hangs inside, pulsing like a heart. Your own heartbeat quickens as you approach. This is the Essence of Frenzy.
 
-Release before, during or after combat is permitted but is not victory. Ensure every Werewolf, including any temporarily retreating creature, is defeated and the Essence released before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the once-per-day failed-attack reroll, sharper teeth and nails, existing corruption and duplicate rules. Do not introduce a new daily recharge interpretation.
+Release before, during or after combat is permitted but is not victory, and it is not a separate condition for the reward (ruling, design review 2026-12-15). Ensure every Werewolf, including any temporarily retreating creature, is defeated before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the once-per-day failed-attack reroll, sharper teeth and nails, existing corruption and duplicate rules. Do not introduce a new daily recharge interpretation.
 
 #### 7. Clue and return
 
@@ -1392,7 +1390,7 @@ When the designated jar is examined, describe its intact wax seal and faint ambe
 
 > *On release:* The ancient wax seal breaks. Brittle amber dust rises from the vessel against the movement of the surrounding sand. Your fingertips seem dry and unnaturally cold. This is the Essence of Decay.
 
-Release before, during or after combat is permitted but is not victory. Ensure all Mummies are defeated and the Essence is released for a successful reward. Award one Essence per successful committed group roll, not per creature. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the +1d4 necrotic damage on attacks, withered/cracked fingers, corruption and duplicate rules in [[Essence]].
+Release before, during or after combat is permitted but is not victory. Ensure all Mummies are defeated for a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per creature. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the +1d4 necrotic damage on attacks, withered/cracked fingers, corruption and duplicate rules in [[Essence]].
 
 #### Step 7 — End the encounter
 
@@ -1448,9 +1446,9 @@ Windows: 0
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Relic | Sealed burial relic | objects | Column 6, row 9, in the west lane beside the coffin. |
+| Bag | Faded trick-or-treat bag | objects | With the relic, column 6, row 9. Scenery: it is not the clue bag of the storyline. |
+| Vessel | Marked burial vessel | objects | Repeat visits only: the telegraphed sand-blast trap, columns 12–13, rows 11–13. |
 
 ### Repeat visits
 
@@ -1632,7 +1630,7 @@ Describe rainwater running down the northeastern sarcophagus and a rhythmic soun
 
 > *On release:* The heavy slab shifts aside. Inside lies a gray heart that continues beating despite its lifeless appearance. A faint greenish light pulses with each beat. This is the Essence of Suffering.
 
-The heart remains in its designated coffin even if Fresh Graves conceals a Zombie there. Releasing it before, during or after combat is permitted, but early release is not victory. Ensure every Zombie is defeated and the Essence released before a successful reward. Award one Essence per successful committed group roll, not per monster. At reunion resolve the existing DC 15 Wisdom containment save or voluntary absorption, retaining advantage on death saving throws, the faint sickly aura and all existing corruption and duplicate rules.
+The heart remains in its designated coffin even if Fresh Graves conceals a Zombie there. Releasing it before, during or after combat is permitted, but early release is not victory. Ensure every Zombie is defeated before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per monster. At reunion resolve the existing DC 15 Wisdom containment save or voluntary absorption, retaining advantage on death saving throws, the faint sickly aura and all existing corruption and duplicate rules.
 
 #### 7. Clue and return
 
@@ -1883,7 +1881,7 @@ Haunting Weaknesses impose disadvantage on attacks against a creature visibly pr
 
 - **Play with Me (L2):** On a failed scaled Wisdom save, the visible target within 30 ft. uses up to half available movement on its next turn toward a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect without a safe route. One application per target per round.
 - **You're It! (L9):** Narrate the mark as supernatural tag. Preserve its bonus action, range, duration, pursuit movement and one-mark encounter limit. Transfer only through the specified action touching a willing ally or touch attack; no extra damage or stacked speed.
-- **Living Playthings (L13):** Animate one nearby unattended haunted toy only via the existing action and summoned-ally statistics. One active summoned toy across the encounter, no recursive summons or extra Essence.
+- **Living Playthings (L13):** Animate one nearby unattended haunted toy only via the existing action and the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]. One active summoned toy across the encounter, no recursive summons or extra Essence.
 - **Forgotten Memories (L19):** Invite a player to describe a harmless familiar memory rather than inventing personal history. Apply only the existing illusion's range, area, save, reaction and attack penalties and once-per-encounter limit; no premature clue.
 
 ##### Possession and player agency
@@ -1916,7 +1914,7 @@ Use the existing darkness-door procedure, then spend an action beside the crate 
 
 > *On release:* The mist swirls and a silent scream seems briefly audible. The tiny figure vanishes. This is the Essence of Terror.
 
-Shaking the globe makes creatures within 10 ft. shiver narratively, not take damage, become frightened or activate Fear. Release before, during or after combat is permitted but is not victory. Ensure the Essence is released and every Ghost cleared before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption; retain the once-per-day Fear power, ghostly shimmer around the shadow, corruption and duplicate rules.
+Shaking the globe makes creatures within 10 ft. shiver narratively, not take damage, become frightened or activate Fear. Release before, during or after combat is permitted but is not victory, and it is not a separate condition for the reward (ruling, design review 2026-12-15). Ensure every Ghost is cleared before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption; retain the once-per-day Fear power, ghostly shimmer around the shadow, corruption and duplicate rules.
 
 #### 7. Clue and return
 
@@ -2186,7 +2184,7 @@ At L1 use claws, Chill Touch, minor cantrips, ward and eligible spells; L2 Curse
 
 **Counterspell (L10):** Reaction, base third level, costs one leveled use; one across Witches per round.
 
-**Double, Double (L13):** Use existing action and summoned-ally statistics to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
+**Double, Double (L13):** Use existing action and the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]] to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
 
 **Cauldron of Misfortune (L15):** Once per encounter while within 30 ft. of active cauldron, use an action to create a marked 15-ft-radius zone centered within 30 ft., concentration up to one minute. On first entry on a turn or starting a turn there, scaled Constitution save, H d8 poison on failure, half on success. One exposure per turn across Witch zones and one such zone per encounter. Heroes may leave the area, break concentration or disable the cauldron, which ends the zone. Completing the recipe alone does not end it.
 
@@ -2216,7 +2214,7 @@ Use the existing action beside the globe at column 15, rows 8–9 and medium Arc
 
 > *On release:* The globe cracks, revealing the jar of swirling purple smoke. Arcane symbols seem to form within it. For a moment, unfamiliar magic seems understandable. This is the Essence of Witchcraft.
 
-Release before, during or after combat is permitted but does not constitute victory. Ensure every Witch is cleared (including applicable Cursed Resistance) and Essence released before a successful reward. Award one Essence per successful committed group roll, not per Witch. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve learning one additional spell from any school, first level or lower, and eyes sparkling with arcane energy. Do not infer unlimited castings, extra slots or unrestricted spellcasting; defer unresolved casting-resource interpretation to authoritative [[Essence]] rules.
+Release before, during or after combat is permitted but does not constitute victory. Ensure every Witch is cleared (including applicable Cursed Resistance) before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per Witch. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve learning one additional spell from any school, first level or lower, and eyes sparkling with arcane energy. Do not infer unlimited castings, extra slots or unrestricted spellcasting; defer unresolved casting-resource interpretation to authoritative [[Essence]] rules.
 
 #### 7. Clue and return
 
@@ -2567,7 +2565,7 @@ Use the northwest court's stair approach and existing adjacent action at the lon
 
 > *On release:* The ashes spill into the mist. A single black grain hangs motionless inside a miniature hourglass. For a moment, the surrounding sounds seem to stop. This is the Essence of Mortality.
 
-The miniature hourglass is distinct from the central object. Release before, during or after combat is permitted, but is not victory. Ensure all rolled Reapers are cleared and Essence released for a successful reward. Award one Essence per successful committed group roll, not per creature. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve the once-per-day reaction to stabilize a dying creature within 30 ft. and subtle black mist corruption mark. Stabilization does not heal, resurrect or automatically restore consciousness; retain authoritative [[Essence]] rules.
+The miniature hourglass is distinct from the central object. Release before, during or after combat is permitted, but is not victory. Ensure all rolled Reapers are cleared for a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per creature. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve the once-per-day reaction to stabilize a dying creature within 30 ft. and subtle black mist corruption mark. Stabilization does not heal, resurrect or automatically restore consciousness; retain authoritative [[Essence]] rules.
 
 #### 7. Clue and return
 
@@ -2637,9 +2635,9 @@ Windows: 0
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Hourglass | The great hourglass | objects | Column 13, row 13, on the drawn hourglass. |
+| Seal | Three seals | objects | Column 8, row 7; column 18, row 6; column 8, row 21. |
+| Consecrated stones | Glowing protective circle | objects | Drawn on the map at column 20, row 19; a token is only needed as a reminder. |
 
 ---
 
@@ -2740,7 +2738,7 @@ Describe obvious features freely. Easy DC = 10 + floor(L/4); medium DC = 12 + fl
 
 #### 4. Cut the Strings (puzzle / counterplay)
 
-Tell the players the dolls share one tether. While it holds, a defeated Doll can transfer to an empty vessel (Soulbound). The heroes can end that in three ways:
+Once the heroes have found the threads (step 3), tell them the dolls share one tether. Below level 7 the tether is dormant: describe it, but no Doll transfers. From level 7, while it holds, a defeated Doll can transfer to an empty vessel (Soulbound). The heroes can end that in three ways:
 
 1. **Sever the threads.** Three distinct medium Sleight of Hand or Arcana successes, one action each, one at each thread point (column 14, row 6; column 17, row 12; column 8, row 14). On a failure that thread remains.
 2. **Destroy the music box** at column 4, row 13 (AC 12, HP 10 + 2L).
@@ -2818,7 +2816,7 @@ Radiant vulnerability and doubled holy-water damage apply from L1 (do not multip
 - L6 Evil Presence: enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity.
 - L7 Soulbound: use existing vessel and tether guidance above.
 - L9 Curse of the Doll: action recharge 5–6, visible target within 30 ft., Charisma save; H d6 psychic and disadvantage on next attack before end of next turn on failure, half damage/no curse on success; nonstacking.
-- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with existing summoned-ally statistics; one active summoned ally across encounter, no recursive summon or Essence.
+- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active summoned ally across encounter, no recursive summon or Essence.
 - L14 Mirror Marionette: visible hero within 30 ft., Charisma save or disadvantage on next attack and no reactions until end of next turn. An ally within reach can spend an action severing strings; nonstacking.
 - L15 Puppet Possession: action recharge 6, humanoid within 5 ft., Charisma save. On failure control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on the hero's next turn only. No resource expenditure or intentional self-harm. Explain the limits and keep the player involved in resolving their turn. Ends at end of that turn, adjacent ally action severing strings, or remove curse. One active possession across encounter; target immune after successful save or effect ends. This is not the Ghost's one-minute Possession.
 - L17 Legendary Resistance once per day, twice at L20; L18 Strings Unseen once per round move up to speed without opportunity attacks, no attack; L19 Living Dollhouse once per encounter places up to three temporary 5-ft wall segments within 30 ft., AC 12 HP 15, lasting three rounds, never occupying creature squares and leaving accessible routes. Separate from environmental toy-wall twist. L20 retains two Soulbound transfers if vessels remain; no additional uses beyond profile.
@@ -2849,7 +2847,7 @@ From a legal adjacent interaction square, spend the existing action and make the
 
 > *On release:* The last thread parts. Inside rests a cracked porcelain heart containing a tiny moving marionette. For a moment its motions seem to mirror your own. This is the Essence of Madness.
 
-Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies, and Essence released before successful reward. One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
+Release before, during or after combat is permitted; require all rolled Dolls cleared including valid Soulbound transfers, applicable surviving summoned enemies before successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll, not per vessel or monster. At reunion retain DC 15 Wisdom containment or voluntary absorption, psychic damage resistance and eyes occasionally shifting unnaturally. Resistance does not grant immunity to frightened or charmed.
 
 #### 7. Clue and return
 
@@ -3107,7 +3105,7 @@ Reach the northeast stall through its existing unlocked gate. Adjacent to the ha
 
 > *On release:* The straps fall away and blue flame curls around the spur. This is the Essence of Despair.
 
-Release before, during or after combat; all rolled riders must be cleared and Essence released for successful reward. One Essence per successful committed group roll, never per rider or steed. At reunion retain DC 15 Wisdom containment or voluntary absorption, once-per-day power to frighten an enemy for one minute and voice echoing with sorrow. No new targeting or saving throw requirement; defer to authoritative [[Essence]] rules.
+Release before, during or after combat; all rolled riders must be cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll, never per rider or steed. At reunion retain DC 15 Wisdom containment or voluntary absorption, once-per-day power to frighten an enemy for one minute and voice echoing with sorrow. No new targeting or saving throw requirement; defer to authoritative [[Essence]] rules.
 
 #### 7. Clue and return
 
@@ -3347,7 +3345,7 @@ Radiant vulnerability and poison damage immunity at all levels; charmed, frighte
 - L9 Infernal Rage: bonus action once per encounter for two rounds, advantage on first attack each turn, +10 ft. speed, must approach nearest visible creature; no bonus damage.
 - L10 Magic Resistance: advantage on saves against spells; L11 Greater Multiattack.
 - L13 Hellfire Blast: action recharge 6 (5–6 at L20), 30-ft line, Dexterity save, 2H d10 fire half on success, one activation across Demons per round.
-- L14 Demonic Resilience as above; L15 Summon Imp: action once per encounter, one active summoned ally across encounter, normal summoned-ally stats and fire resistance; no recursive summon or Essence.
+- L14 Demonic Resilience as above; L15 Summon Imp: action once per encounter, one active summoned ally across encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]] and fire resistance; no recursive summon or Essence.
 - L17 Legendary Resistance once/day, twice at L20; L18 Infernal Stride once per round move up to speed without opportunity attacks, no additional attack.
 - L19 Hellfire Eruption: action once per encounter, mark 15-ft-radius area within 60 ft.; at start of activating Demon's next turn resolve Dexterity save, 2H d10 fire half on success. One active marker across Demons. Telegraph glowing stone and warn heroes to move clear. Separate from Lava Surge; seals do not suppress it. If the activating Demon is defeated before its next turn, there is no next turn to resolve its eruption.
 - L20 Lord of the Furnace modifies only stated Legendary Resistance, Hellfire Blast recharge and aura duration.
@@ -3368,7 +3366,7 @@ Adjacent to the bowl at C9–10 R10–11, spend the existing action and make med
 
 > The coal emerges and surrounding flames recoil. Something within its shell continues burning. This is the Essence of Annihilation.
 
-Release before, during or after combat, but require all rolled Demons and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll, never per creature. At reunion preserve DC 15 Wisdom containment or voluntary absorption, once-per-day extra 2d6 fire damage on an attack and faint embers around hands; original [[Essence]] rules apply.
+Release before, during or after combat, but require all rolled Demons and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll, never per creature. At reunion preserve DC 15 Wisdom containment or voluntary absorption, once-per-day extra 2d6 fire damage on an attack and faint embers around hands; original [[Essence]] rules apply.
 
 > *On final defeat:* The final Demon collapses into drifting embers. The pentagram fades. Across the western bridge the obsidian doorway opens. “Everything burns... eventually.”
 
@@ -3592,7 +3590,7 @@ Skeletons defend the altar and accessible lanes with greater discipline than Zom
 - L9 Bone Barricade: once per encounter create one 5-ft half-cover bone pile within reach, AC 10, HP 5 + H. It is an object, not a combatant or an automatically impassable wall.
 - L13 Skull Choir: existing monster action, once per encounter; enemies within 15 ft. make scaled Wisdom saves or become frightened until end of their next turn, at most one activation across Skeletons per round. Distinct from environmental choir.
 - L14 Reassemble: use existing failed-Fortitude trigger, counterplay and shared reconstruction limit below.
-- L15 Bone Guard: existing once-per-encounter action, one active summoned sentry across encounter using summoned-ally statistics. No reassembly, recursive summoning or additional Essence.
+- L15 Bone Guard: existing once-per-encounter action, one active summoned sentry across encounter using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]. No reassembly, recursive summoning or additional Essence.
 - L17 Legendary Resistance once per day; L18 March of Bones once per round, movement up to half speed without opportunity attacks, no extra attacks; L19 Splintering Strike once per turn on sword hit, scaled Dexterity save or speed reduced 10 ft. until end of next turn, nonstacking; L20 Nameless Legion increases Legendary Resistance to twice per day and Fortitude to twice per encounter, but not reassembly. Follow all profile costs and limits.
 
 ##### Undead Fortitude and reconstruction
@@ -3628,7 +3626,7 @@ Use the accessible approaches around the altar to reach a square adjacent to the
 
 > *On release:* The bones scatter. An ivory-colored key rattles against the stone without being touched, pale energy flickering across its surface. This is the Essence of Undeath.
 
-Release before, during or after combat is permitted but is not victory. Ensure the Essence is released, every rolled Skeleton and applicable active hostile summoned sentry cleared, and pending reconstruction resolved before a successful reward. Award one Essence per successful committed group roll, never per creature. At reunion use the existing DC 15 Wisdom containment save or voluntary absorption. Preserve poison damage resistance (not automatic poisoned-condition immunity), bones crackling with energy, corruption and duplicate rules.
+Release before, during or after combat is permitted but is not victory. Ensure every rolled Skeleton and applicable active hostile summoned sentry is cleared and pending reconstruction resolved before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, never per creature. At reunion use the existing DC 15 Wisdom containment save or voluntary absorption. Preserve poison damage resistance (not automatic poisoned-condition immunity), bones crackling with energy, corruption and duplicate rules.
 
 #### Step 7 — Northern seal and return
 
@@ -3705,7 +3703,7 @@ Canonical source: [[13 Frankenstein Lab]].
 
 D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
 
-> *Read aloud:* Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' A stitched giant rises and reaches toward the mask.
+> *Read aloud:* Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' Behind the machinery, straps creak and something heavy stirs.
 >
 > *Turn it down:* Instruments flicker and a shape stirs under a sheet.
 
@@ -3738,7 +3736,7 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
     - Two blue drums at column 19, rows 15–17, beside the mask table.
   - All painted bodies and specimens are inert, except the heart in the north-west tank (step 6). The strapped giant is only a place for a token (see above). No door in the laboratory is physically locked; both openings remain supernaturally sealed against departure until all Monsters are cleared.
   - Ask the heroes what they do. Do not start combat yet.
-- **3. Exploration and roleplay:** Describe the stitched giant stirring on its slab and reaching toward the mask. Let the heroes look around.
+- **3. Exploration and roleplay:** Describe straps creaking and something heavy stirring behind the central console; the giant on its slab is out of sight from the entry. Let the heroes look around.
   - Mask and note: on the small table at columns 20–22, rows 15–17. A hero reaches it across open floor from the south aisle.
   - Metal cabinet banks block movement and give cover where appropriate; leave aisles open.
   - Shallow water trough (columns 5–6, rows 21–22): a marked shallow water trough imposes disadvantage on the Monster's attacks/checks while it stands there. Tell the players the water is there when a hero looks at the south-west tank.
@@ -3858,7 +3856,7 @@ Contest switches through ordinary actions, pursue through side aisles, repositio
 
 > A copper heart floats within the northwest tank. Blue electricity travels across its surface, and every pulse makes the gauges twitch.
 
-Ground Switch 1 using existing action/check and backlash, then lift heart from adjacent accessible square at tank C2–4 R2–5. No additional release check. Other two switches remain optional. Release before, during or after combat; require all rolled Monsters cleared and Essence released for successful reward. One Essence per successful committed group roll.
+Ground Switch 1 using existing action/check and backlash, then lift heart from adjacent accessible square at tank C2–4 R2–5. No additional release check. Other two switches remain optional. Release before, during or after combat; require all rolled Monsters cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll.
 
 > The copper heart emerges. Its mechanical heartbeat grows stronger for a moment. This is the Essence of Malice.
 
@@ -4108,7 +4106,7 @@ Use the existing four placements and distinct accessible squares along lanes for
 - L10 Paralyzing Claw: once per turn after claw hit on non-undead target, Constitution save or paralyzed until end of next turn; one active paralysis across encounter, successful save grants encounter immunity to paralysis. Separate from Numbing Claw; track both durations. Describe stiffening muscles; normal paralysis, healing and applicable condition removal, no extra feeding attack or permanent effect.
 - L11 Greater Multiattack; L13 Rising Hands action recharge 5–6, 10-ft square within 30 ft., Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone; no extra combatants, damage or permanent obstruction.
 - L14 Feast of Torment: once per turn bite against frightened living target heals H HP, limited to damage dealt and missing HP. Verify target is actually frightened from a legitimate effect; the Ghoul does not automatically inflict fear.
-- L15 Maggot Swarm: action once per encounter, normal summoned-ally stats, one active ally across encounter, no recursion or Essence.
+- L15 Maggot Swarm: action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active ally across encounter, no recursion or Essence.
 - L17 Legendary Resistance once/day, twice at L20; L18 Ravenous Pursuit once per round move half speed toward visible living creature without opportunity attacks, no extra attack; L19 Frozen Hunger heals 2L via Savage Hunger and grants cold resistance; L20 Never Sated increases Fortitude and Legendary Resistance allowances only.
 
 #### Existing D6 twists
@@ -4129,7 +4127,7 @@ Beside C11–14 R16–18 spend the existing action and make medium Athletics or 
 
 > The sheet tears away. A frost-covered silver banquet fork lies beneath it. For a moment the whispers cease. This is the Essence of Torment.
 
-Release before, during or after combat; all rolled Ghouls (including resolved Fortitude) and applicable active summoned enemies must be cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on saving throws against becoming frightened, resistance to necrotic damage and dark circles under eyes; no immunity to fear, paralysis, psychic damage or other emotions. Follow authoritative [[Essence]] rules.
+Release before, during or after combat; all rolled Ghouls (including resolved Fortitude) and applicable active summoned enemies must be cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on saving throws against becoming frightened, resistance to necrotic damage and dark circles under eyes; no immunity to fear, paralysis, psychic damage or other emotions. Follow authoritative [[Essence]] rules.
 
 > *On final defeat:* The last Ghoul falls beside the banquet. “Just... one... more...” The dishes fall silent. The frosted northern doorway glows, revealing the familiar entrance hall.
 
@@ -4353,7 +4351,7 @@ Use sling attacks from cover, reposition when threatened, contest chest approach
 - L10 Vanishing Trick: action once per encounter (twice L20), invisible until end of next turn, ends on attack or spell, concentration. Invisible is not automatically hidden; legitimate sound and detection still apply, no movement through walls.
 - L11 Greater Multiattack; L13 Prank Grenade: action recharge 5–6, 10-ft radius within 30 ft., scaled Dexterity save, H d8 thunder half on success, one activation across Goblins per round. Describe magical prank pop, no extra fire, blindness, deafness, smoke or destruction.
 - L14 Switcheroo: bonus action once per encounter, swap with willing Goblin within 15 ft. via accessible route, legal endpoints, no opportunity attacks. No teleport through closed doors or solid furniture.
-- L15 Wind-up Decoy: action once per encounter, one mechanical ally with normal summoned-ally stats, one active across encounter, no recursion or Essence.
+- L15 Wind-up Decoy: action once per encounter, one mechanical ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence.
 - L17 Legendary Resistance once/day (twice L20); L18 Scurry once per round move half speed without opportunity attacks, no extra attack; L19 stronger tripwire as above; L20 King of Tricks modifies only Legendary Resistance and Vanishing Trick uses.
 
 #### Existing D6 twists
@@ -4372,7 +4370,7 @@ Distinct twists coexist; identical effects apply once.
 
 Discover and open the southwest secret door using darkness. Open chest C4 R13 from accessible adjacent position; no additional release check. On repeat, resolve the armed chest trap first. Opening reveals a tiny apparently empty pouch; opening the pouch reveals its fleeting shadow and a mischievous laugh. This is the Essence of Trickery.
 
-Release before, during or after combat. All rolled Goblins and applicable active summoned enemies must be cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, cast Invisibility once/day and mischievous grin. Use authoritative [[Essence]] and applicable spell rules; no permanent invisibility or automatic stealth.
+Release before, during or after combat. All rolled Goblins and applicable active summoned enemies must be cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, cast Invisibility once/day and mischievous grin. Use authoritative [[Essence]] and applicable spell rules; no permanent invisibility or automatic stealth.
 
 > *On final defeat:* The final Goblin drops its weapon. The alarm bell rings one last time. A painted wooden hatch appears within the southern doorway, opening onto the familiar hall.
 
@@ -4388,7 +4386,7 @@ Resolve Essence, candy, clues, advancement, resurrection and eligible rests in e
 
 Price is narrative only. Preserve original riddle on reverse, fixed doors, lamps, chest and clue. Rearrange eligible movable sacks on reachable squares, record positions and randomly designate safe sack again. Retain fresh quantities, familiar-trap advantage and distinct twist substitution.
 
-**The Last Laugh** is the thematic name for existing repeat-only Spring-loaded Candy Chest at C4 R13, not another trap. Telegraph rattling lid, protruding wrappers and faint ticking. Allow examination and legitimate disarming using ordinary trap rules; no additional mandatory check. If armed, first opening triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half/no prone on success. One activation per visit. Trap never destroys Essence, permanently locks chest or blocks progression.
+**Prank Chest** is the thematic name for existing repeat-only Spring-loaded Candy Chest at C4 R13, not another trap. Telegraph rattling lid, protruding wrappers and faint ticking. Allow examination and legitimate disarming using ordinary trap rules; no additional mandatory check. If armed, first opening triggers hard Dexterity save (DC 14 + floor(L/2)), H d10 bludgeoning and prone on failure, half/no prone on success. One activation per visit. Trap never destroys Essence, permanently locks chest or blocks progression.
 
 ### Map — tactical staging
 
@@ -4629,7 +4627,7 @@ Remain motionless until acting, contest the unlit central clearing, reposition a
 - L3 Frightful Gaze: action, visible enemy within 30 ft., scaled Wisdom save or frightened until end of next turn; success grants encounter immunity to this gaze. L5 Multiattack; L6 Harvest Camouflage as above.
 - L7 Terrifying Glare: action recharge 5–6 (4–6 at L20), target within 30 ft., scaled Wisdom save or paralyzed until end of next turn; one active paralysis across encounter, success grants encounter immunity to this glare. Track separately from Frightful Gaze. Suppressed against heroes adjacent to lit puzzle lantern. Moving an already paralyzed hero beside lantern prevents new targeting but does not end existing paralysis. Use normal condition duration, companion protection, legitimate movement and applicable condition-removal magic.
 - L9 Straw Snare: action, target within 10 ft., Dexterity save or restrained until end of next turn; affected target may spend action on scaled Strength check to escape. No additional damage, suffocation or creatures.
-- L10 Woven Body; L11 Greater Multiattack; L13 Crow Swarm action once per encounter using normal summoned-ally stats, one active across encounter, no recursion or Essence.
+- L10 Woven Body; L11 Greater Multiattack; L13 Crow Swarm action once per encounter using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence.
 - L14 Harvest Moon (monster trait): once per turn first hit against frightened target adds H psychic damage. Verify target is frightened; no extra attack. Distinct from same-named environmental twist.
 - L15 Field of Terror: action once per encounter, enemies within 15 ft. Wisdom save, H d8 psychic and frightened until end of next turn on failure, half/no fear on success; one activation across Scarecrows per round.
 - L17 Legendary Resistance once/day, twice L20; L18 Silent Stalker once per round move half speed without opportunity attacks, no attack.
@@ -4654,7 +4652,7 @@ Discover and open shed door using existing darkness puzzle. Reach sacks C5–6 R
 
 > Among the straw lies a small black button sewn into a tightly bound bundle. The whispering ceases. This is the Essence of Fear.
 
-Release before, during or after combat. Clear all rolled Scarecrows including eligible Straw Rebirth and applicable active summoned enemies; release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, immunity to the frightened condition and supernatural fear effects, and slightly rigid, lifeless features. Follow authoritative [[Essence]] rules; do not extend to all psychic damage, unrelated restraint or paralysis. Essence of Torment no longer grants frightened immunity: it gives advantage on saves against becoming frightened and necrotic resistance, so the two Essences no longer overlap.
+Release before, during or after combat. Clear all rolled Scarecrows including eligible Straw Rebirth and applicable active summoned enemies for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, immunity to the frightened condition and supernatural fear effects, and slightly rigid, lifeless features. Follow authoritative [[Essence]] rules; do not extend to all psychic damage, unrelated restraint or paralysis. Essence of Torment no longer grants frightened immunity: it gives advantage on saves against becoming frightened and necrotic resistance, so the two Essences no longer overlap.
 
 > *On final defeat:* The last living Scarecrow collapses. Its mask falls among the leaves. The remaining straw figures stand perfectly still. The jack-o'-lantern by the south gate glows, revealing the familiar entrance hall.
 
@@ -4879,7 +4877,7 @@ Use ranged attacks against distant threats, contest controls through legal actio
 - L7 Mirror Act action once per encounter, three duplicates as 2014 Mirror Image for one minute; see below.
 - L9 Laughing Gas action recharge 5–6 (4–6 at L20), enemies within 15 ft. Constitution save, H d6 psychic and poisoned until end of next turn on failure, half/no poison success; one activation across Clowns per round. Independent of environmental gas; track durations without stacking condition penalties. No incapacitation or suffocation.
 - L10 necrotic resistance; L11 Greater Multiattack.
-- L13 Balloon Menagerie action once per encounter, normal summoned-ally stats, one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
+- L13 Balloon Menagerie action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
 - L14 Wrong Punchline reaction once per encounter when hit, before damage force reroll and retain lower result per profile, no stacking or retroactive damage reversal.
 - L15 Grand Finale action once per encounter, enemies within 15 ft. Dexterity save, 2H d10 thunder and prone on failure, half/no prone success. One activation across Clowns per round. Narrate thunderous confetti burst; instantaneous, no delayed damage, debris hazard or structural collapse.
 - L17 Legendary Resistance once/day, twice L20; L18 Curtain Call once per round move up to half speed without opportunity attacks, no extra attack.
@@ -4908,7 +4906,7 @@ Beside giant mask C5–8 R5–8, spend existing action and medium Performance or
 
 > The mask bursts into laughter. Its mouth drops a tiny cracked comedy mask. This is the Essence of Deception.
 
-Release before, during or after combat; all rolled Clowns including eligible False Finale and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, Deception proficiency if not already proficient, unnervingly wide smile. No expertise, doubled proficiency or automatic check success. Flag lack of added benefit for already proficient heroes for campaign-wide audit; preserve authoritative [[Essence]].
+Release before, during or after combat; all rolled Clowns including eligible False Finale and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, Deception proficiency if not already proficient, unnervingly wide smile. No expertise, doubled proficiency or automatic check success. Flag lack of added benefit for already proficient heroes for campaign-wide audit; preserve authoritative [[Essence]].
 
 > *On final defeat:* The last Clown attempts a bow. “You've been... a wonderful audience...” Confetti drifts across the silent ring. The north curtain parts, revealing the familiar entrance hall.
 
@@ -5112,7 +5110,7 @@ Use separate aisles, pursue isolated active threats, contest assembly desk throu
 - L5 Multiattack, cold resistance and first Nine Lives use. L6 Ghostly Swipe action, enemies within 5 ft. Dexterity save H d6 necrotic half on success, one activation across Cats per round.
 - L7 Unlucky Footfall action, one enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn. Same-ability penalties do not stack; minimum speed zero. No cursed floor squares.
 - L9 thunder immunity; L10 lightning immunity; L11 Greater Multiattack and second total Nine Lives use.
-- L13 Shadow Kitten action once per encounter, normal summoned-ally stats, one active across encounter, no Nine Lives, recursion or Essence.
+- L13 Shadow Kitten action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no Nine Lives, recursion or Essence.
 - L14 Bad Luck Aura once per round across Cats, enemy starting within 10 ft. Wisdom save or disadvantage on next attack before end of turn. No death/campaign dice. Track separately from Cross Your Path and environmental reroll; ordinary nonstacking disadvantage.
 - L15 third total Nine Lives use; L17 Legendary Resistance once/day (twice L20); L18 Midnight Leap once per round move half speed without opportunity attacks, no extra attack.
 - L19 Stolen Fortune reaction once per encounter after enemy misses Cat, H temporary HP, normal nonstacking rules. No actual healing or theft of hero resources.
@@ -5147,7 +5145,7 @@ Do not single out the west shelf before investigation. Beside C3–5 R11–13 sp
 
 > The shelf shifts, revealing a black paw print suspended in silver mist. It briefly vanishes and reappears. This is the Essence of Mischief.
 
-The recess is a compartment, not an exit. Release before, during or after combat; all rolled Cats including eligible returns and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on Sleight of Hand checks and subtle cat-like pupils. No automatic theft or advantage on all Dexterity checks/saves. Follow authoritative [[Essence]].
+The recess is a compartment, not an exit. Release before, during or after combat; all rolled Cats including eligible returns and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on Sleight of Hand checks and subtle cat-like pupils. No automatic theft or advantage on all Dexterity checks/saves. Follow authoritative [[Essence]].
 
 > *On final defeat:* The last Cat dissolves into violet mist. Four painted shadows remain motionless. The bell rings once. Near the southern stairs a bookcase slides aside, revealing the familiar hall.
 
@@ -5235,7 +5233,7 @@ Canonical source: [[19 Pumpkin-Headed Monster Patch]].
 
 Show the map. Put the heroes just inside the south plank threshold, on columns 10–12, rows 17–18. The threshold is the plank path through the gap in the south fence, columns 10–13, rows 19–21. It stands open. It is physically unlocked and does not lock behind them; both exterior openings remain supernaturally sealed against departure until all Monsters are cleared (step 6).
 
-> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. A towering pumpkin-headed figure lifts a glowing seed from the tangled vines.
+> *Read aloud:* Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. Something tall shifts among the tangled vines.
 >
 > *Turn it down:* Lanterns turn to follow the passing heroes.
 
@@ -5382,7 +5380,7 @@ Contest roots and Essence with ordinary actions, reposition away from fire, use 
 - L7 Vine Entangle action recharge 5–6 (4–6 at L20), 10-ft radius within 30 ft., Strength save or restrained until end of next turn; target or adjacent ally may spend action making scaled Strength check to escape. One active zone across Monsters. Track independently from environmental vines; no automatic difficult terrain, additional damage, suffocation or creatures. Overlapping restraint does not stack penalties; track durations and applicable escape independently.
 - L9 Rotten Aura: enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Monsters.
 - L10 Hardened Rind adds necrotic immunity and nonmagical weapon resistance; L11 Greater Multiattack.
-- L13 Seedling Servant action once per encounter, summon one vine ally using normal summoned-ally stats, one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
+- L13 Seedling Servant action once per encounter, summon one vine ally using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
 - L14 Lantern Flare action recharge 6, enemies within 15 ft. Constitution save H d8 fire and blinded until end of next turn on failure, half/no blindness on success; one activation across Monsters per round. No persistent blindness, ignited clothing or extra environmental damage.
 - L15 Harvest Reaper action once per encounter, 15-ft radius within 30 ft., Dexterity save 2H d10 slashing half on success; one activation across Monsters per round. Narrate vines sweeping outward; instantaneous, no ongoing bleeding or permanent geometry changes.
 - L17 Legendary Resistance once/day, twice L20.
@@ -5407,7 +5405,7 @@ Do not single out this pumpkin before investigation. Beside inner southeast gian
 
 > The rind gives way, revealing one black pumpkin seed glowing faintly orange. This is the Essence of Harvest.
 
-Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
+Release before, during or after combat. All rolled Monsters and applicable active summoned enemies cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, critical hits deal one additional damage die, orange skin tint and pumpkin-spice scent. Follow authoritative [[Essence]]. For single-die attacks apply one additional applicable die after normal critical-hit dice (e.g. d8 weapon crit = 3d8 plus applicable modifiers); do not multiply flat modifiers or introduce another critical multiplier. Flag mixed-die selection for campaign-wide consistency review, without independently rebalancing Essence.
 
 > *On final defeat:* The last Monster unravels into motionless vines. Its carved eyes fade. The surrounding pumpkins stop turning. Boards covering the northern harvest arch shift aside, revealing the familiar entrance hall.
 
@@ -5675,7 +5673,7 @@ L9 Refuse to Die: at 0 HP, if fatal damage not fire/acid, regeneration not suppr
 - L6 Crushing Grip replaces one claw with normal 2014 grapple contest; one held target. Grappled is not restrained; no added crushing damage or suffocation. Normal escape contest, separation and incapacitation rules apply. Remaining attacks only as legally available.
 - L7 Bone Throw action one enemy within 30 ft., Dexterity save H d8 bludgeoning half on success; no prone. Existing bones serve as narrative ammunition, not extra creatures or mandatory ammunition ledger.
 - L9 Refuse to Die as above; L10 Cave Endurance; L11 Greater Multiattack.
-- L13 Trollspawn action once per encounter, one active small Troll ally across encounter, normal summoned-ally stats, no regeneration, recursive summons or Essence.
+- L13 Trollspawn action once per encounter, one active small Troll ally across encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no regeneration, recursive summons or Essence.
 - L14 Rampaging Charge action moves up to speed along legal route, then one reachable target Strength save H d10 bludgeoning and prone on failure, half/no prone on success. Respect solid boulders and legal Large footprints; no free Attack action afterward.
 - L15 Devour Stew action once per Troll per encounter while adjacent to intact unsoured upright pot, heal L HP capped at missing HP. Separate from ordinary regeneration; fire/acid suppression does not independently disable it. Sour puzzle or tipped pot disables all uses. Consumes action and personal allowance, not entire pot.
 - L17 Legendary Resistance once/day; L18 Lumbering Pursuit once per round moves half speed without opportunity attacks, respecting terrain/footprint, no extra attack.
@@ -5699,7 +5697,7 @@ Do not single out the pot before investigation. At C18 R18–19, adjacent hero s
 
 > The clay pot breaks and its fragments remain scattered. Inside lies a green stone whose cracks slowly disappear. This is the Essence of Regeneration.
 
-Release before, during or after combat. Clear all rolled Trolls, pending returns and applicable active summoned enemies and release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, bonus action once/day to regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts closing. Follow authoritative [[Essence]]; no resurrection, Refuse to Die or inherited damage vulnerabilities.
+Release before, during or after combat. Clear all rolled Trolls, pending returns and applicable active summoned enemies for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, bonus action once/day to regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts closing. Follow authoritative [[Essence]]; no resurrection, Refuse to Die or inherited damage vulnerabilities.
 
 > *On final defeat:* The last Troll collapses. The cavern falls still. This time it does not rise. Green light spreads across the western steps, revealing the familiar entrance hall.
 
@@ -5774,7 +5772,7 @@ Follow [[00 Start#8b. The Fifth Toll — return with the final Essence]] after a
 
 ### Expanded final battle staging and preparation
 
-Use the original 28-by-28 entrance hall map; no new arena or artwork. C/R are one-based columns/rows. Suggested legal positions: Umbraeth occupies C14–15 R12–13, with the five-hollow altar at C14 R13 treated as a nonblocking ritual marker after manifestation. Heroes choose distinct accessible squares in C10–19 R16–18 or nearby legal floor, without overlapping the boss, objects or each other. Alistair at C5 R14 and Shadeclaw at C7 R13 are narrative support markers. Verify footprints and allow nearby legal adjustments before initiative. Ruling (design review, 2026-12-15): this is the intended opening; he starts under the chandelier's bright light, so Shroud of Shadow ([[Umbraeth Scaling]]) does not apply until he stands in dim light or darkness, and he is not moved to dim floor. The stairs, portraits, clock C24–25 R15–18, candy table C12–17 R20–21 and locked south exit retain their existing geometry. The twenty portals are inactive; no further expedition or escape route. Chandelier overhead does not block movement. Preserve dim ambient, chandelier 30-ft bright/60-ft dim and four candelabra 5-ft bright/10-ft dim. No automatic extinguishing or damaging light.
+Use the original 28-by-28 entrance hall map; no new arena or artwork. C/R are one-based columns/rows. Umbraeth occupies C14–15 R11–12, immediately north of the five-hollow altar at C14 R13, not over it: that is where the game places his token, hidden, at the summoning (ruling, design review 2026-12-17). Heroes choose distinct accessible squares in C10–19 R16–18 or nearby legal floor, without overlapping the boss, objects or each other. Alistair at C5 R14 and Shadeclaw at C7 R13 are narrative support markers. Verify footprints and allow nearby legal adjustments before initiative. Ruling (design review, 2026-12-15): this is the intended opening; he starts under the chandelier's bright light, so Shroud of Shadow ([[Umbraeth Scaling]]) does not apply until he stands in dim light or darkness, and he is not moved to dim floor. The stairs, portraits, clock C24–25 R15–18, candy table C12–17 R20–21 and locked south exit retain their existing geometry. The twenty portals are inactive; no further expedition or escape route. Chandelier overhead does not block movement. Preserve dim ambient, chandelier 30-ft bright/60-ft dim and four candelabra 5-ft bright/10-ft dim. No automatic extinguishing or damaging light.
 
 After all groups reconcile, deliver any earned missing clues in order, including the fifth note at the clock. Allow final questions about Alistair, Mara, the contract and former guests without additional checks or trust gates; do not invent Mara's fate. Keep trust private.
 
@@ -5923,18 +5921,18 @@ The existing lair scenes take priority. The numbered column is the Devil's Die r
 | 5 | Zombie Graveyard | Mausoleum or crypt inscription | Costumed figures wander through the mist. |
 | 6 | Ghost Haunting Chamber | Drawing or music-box paper | A rocking horse moves without a rider. |
 | 7 | Witch Ritual Chamber | Spellbook or concealed marginalia | Labeled ingredients bubble beside a cauldron. |
-| 8 | Grim Reaper Crossroad | At the foot of the spectral hourglass | Four roads vanish into moonlit fog. |
-| 9 | Haunted Doll House | Beneath a tea saucer | Porcelain dolls turn toward an empty chair. |
-| 10 | Headless Horseman Haunted Stable | Folded paper beside a stall | Hooves echo from an apparently empty stable. |
+| 8 | Grim Reaper Crossroad | At the standing headstone in the south-east court | Four roads vanish into moonlit fog. |
+| 9 | Haunted Doll House | In the east cabinet | Porcelain dolls turn toward an empty chair. |
+| 10 | Headless Horseman Haunted Stable | Folded paper in the tack room | Hooves echo from an apparently empty stable. |
 | 11 | Demon Inferno Pit | A sheltered recess away from the flames | Embers rise through a cavern of glowing stone. |
-| 12 | Skeleton Bone Crypt | Beside a marked niche | Loose bones rattle in a silent crypt. |
+| 12 | Skeleton Bone Crypt | On the altar slab | Loose bones rattle in a silent crypt. |
 | 13 | Frankenstein Lab | A laboratory notebook | Instruments flicker and a shape stirs under a sheet. |
-| 14 | Ghoul Cold Storage | A tag on a discarded container | Frost covers the doors and a distant scrape echoes. |
+| 14 | Ghoul Cold Storage | A tag at the south station | Frost covers the doors and a distant scrape echoes. |
 | 15 | Goblin Barracks | A misplaced satchel | Small voices argue over a pile of trinkets. |
-| 16 | Scarecrow Field | A folded scrap at the field edge | Straw figures sway although the wind is still. |
-| 17 | Sinister Clown Tent | Behind a painted circus sign | A spotlight sweeps across an empty ring. |
+| 16 | Scarecrow Field | A folded scrap on the shed porch | Straw figures sway although the wind is still. |
+| 17 | Sinister Clown Tent | In the south-east prize booth | A spotlight sweeps across an empty ring. |
 | 18 | Black Cat Library | A loose page between books | Books turn their own pages as a cat watches. |
-| 19 | Pumpkin-Headed Monster Patch | Beside a glowing seed | Lanterns turn to follow the passing heroes. |
+| 19 | Pumpkin-Headed Monster Patch | On the west crate | Lanterns turn to follow the passing heroes. |
 | 20 | Troll Cave | Beneath an abandoned bundle | Heavy footsteps echo beyond the cavern bend. |
 
 On repeated visits describe one visible sign of recognition, such as a scar or an altered greeting. Do not add combatants, damage or penalties beyond approved repeat rules. For merged destinations narrate simultaneous arrivals without changing group membership or reward quantities.

@@ -179,7 +179,7 @@ Skeletons defend the altar and accessible lanes with greater discipline than Zom
 - L9 Bone Barricade: once per encounter create one 5-ft half-cover bone pile within reach, AC 10, HP 5 + H. It is an object, not a combatant or an automatically impassable wall.
 - L13 Skull Choir: existing monster action, once per encounter; enemies within 15 ft. make scaled Wisdom saves or become frightened until end of their next turn, at most one activation across Skeletons per round. Distinct from environmental choir.
 - L14 Reassemble: use existing failed-Fortitude trigger, counterplay and shared reconstruction limit below.
-- L15 Bone Guard: existing once-per-encounter action, one active summoned sentry across encounter using summoned-ally statistics. No reassembly, recursive summoning or additional Essence.
+- L15 Bone Guard: existing once-per-encounter action, one active summoned sentry across encounter using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]. No reassembly, recursive summoning or additional Essence.
 - L17 Legendary Resistance once per day; L18 March of Bones once per round, movement up to half speed without opportunity attacks, no extra attacks; L19 Splintering Strike once per turn on sword hit, scaled Dexterity save or speed reduced 10 ft. until end of next turn, nonstacking; L20 Nameless Legion increases Legendary Resistance to twice per day and Fortitude to twice per encounter, but not reassembly. Follow all profile costs and limits.
 
 #### Undead Fortitude and reconstruction
@@ -215,7 +215,7 @@ Use the accessible approaches around the altar to reach a square adjacent to the
 
 > *On release:* The bones scatter. An ivory-colored key rattles against the stone without being touched, pale energy flickering across its surface. This is the Essence of Undeath.
 
-Release before, during or after combat is permitted but is not victory. Ensure the Essence is released, every rolled Skeleton and applicable active hostile summoned sentry cleared, and pending reconstruction resolved before a successful reward. Award one Essence per successful committed group roll, never per creature. At reunion use the existing DC 15 Wisdom containment save or voluntary absorption. Preserve poison damage resistance (not automatic poisoned-condition immunity), bones crackling with energy, corruption and duplicate rules.
+Release before, during or after combat is permitted but is not victory. Ensure every rolled Skeleton and applicable active hostile summoned sentry is cleared and pending reconstruction resolved before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, never per creature. At reunion use the existing DC 15 Wisdom containment save or voluntary absorption. Preserve poison damage resistance (not automatic poisoned-condition immunity), bones crackling with energy, corruption and duplicate rules.
 
 ### Step 7 — Northern seal and return
 

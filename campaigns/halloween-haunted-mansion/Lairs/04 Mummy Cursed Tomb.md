@@ -171,7 +171,7 @@ When the designated jar is examined, describe its intact wax seal and faint ambe
 
 > *On release:* The ancient wax seal breaks. Brittle amber dust rises from the vessel against the movement of the surrounding sand. Your fingertips seem dry and unnaturally cold. This is the Essence of Decay.
 
-Release before, during or after combat is permitted but is not victory. Ensure all Mummies are defeated and the Essence is released for a successful reward. Award one Essence per successful committed group roll, not per creature. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the +1d4 necrotic damage on attacks, withered/cracked fingers, corruption and duplicate rules in [[Essence]].
+Release before, during or after combat is permitted but is not victory. Ensure all Mummies are defeated for a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per creature. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption. Preserve the +1d4 necrotic damage on attacks, withered/cracked fingers, corruption and duplicate rules in [[Essence]].
 
 ### Step 7 — End the encounter
 
@@ -227,9 +227,9 @@ Windows: 0
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Relic | Sealed burial relic | objects | Column 6, row 9, in the west lane beside the coffin. |
+| Bag | Faded trick-or-treat bag | objects | With the relic, column 6, row 9. Scenery: it is not the clue bag of the storyline. |
+| Vessel | Marked burial vessel | objects | Repeat visits only: the telegraphed sand-blast trap, columns 12–13, rows 11–13. |
 
 ## Repeat visits
 

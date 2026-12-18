@@ -205,7 +205,7 @@ Use the existing four placements and distinct accessible squares along lanes for
 - L10 Paralyzing Claw: once per turn after claw hit on non-undead target, Constitution save or paralyzed until end of next turn; one active paralysis across encounter, successful save grants encounter immunity to paralysis. Separate from Numbing Claw; track both durations. Describe stiffening muscles; normal paralysis, healing and applicable condition removal, no extra feeding attack or permanent effect.
 - L11 Greater Multiattack; L13 Rising Hands action recharge 5–6, 10-ft square within 30 ft., Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone; no extra combatants, damage or permanent obstruction.
 - L14 Feast of Torment: once per turn bite against frightened living target heals H HP, limited to damage dealt and missing HP. Verify target is actually frightened from a legitimate effect; the Ghoul does not automatically inflict fear.
-- L15 Maggot Swarm: action once per encounter, normal summoned-ally stats, one active ally across encounter, no recursion or Essence.
+- L15 Maggot Swarm: action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active ally across encounter, no recursion or Essence.
 - L17 Legendary Resistance once/day, twice at L20; L18 Ravenous Pursuit once per round move half speed toward visible living creature without opportunity attacks, no extra attack; L19 Frozen Hunger heals 2L via Savage Hunger and grants cold resistance; L20 Never Sated increases Fortitude and Legendary Resistance allowances only.
 
 ### Existing D6 twists
@@ -226,7 +226,7 @@ Beside C11–14 R16–18 spend the existing action and make medium Athletics or 
 
 > The sheet tears away. A frost-covered silver banquet fork lies beneath it. For a moment the whispers cease. This is the Essence of Torment.
 
-Release before, during or after combat; all rolled Ghouls (including resolved Fortitude) and applicable active summoned enemies must be cleared and Essence released for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on saving throws against becoming frightened, resistance to necrotic damage and dark circles under eyes; no immunity to fear, paralysis, psychic damage or other emotions. Follow authoritative [[Essence]] rules.
+Release before, during or after combat; all rolled Ghouls (including resolved Fortitude) and applicable active summoned enemies must be cleared for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, advantage on saving throws against becoming frightened, resistance to necrotic damage and dark circles under eyes; no immunity to fear, paralysis, psychic damage or other emotions. Follow authoritative [[Essence]] rules.
 
 > *On final defeat:* The last Ghoul falls beside the banquet. “Just... one... more...” The dishes fall silent. The frosted northern doorway glows, revealing the familiar entrance hall.
 

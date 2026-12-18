@@ -662,7 +662,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
-- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
+- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
@@ -712,7 +712,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
-- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
+- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
@@ -762,7 +762,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
-- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
+- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 - **L17 — Refusal to Rest (trait):** Undead Fortitude allows two attempts per encounter instead of one.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
@@ -813,7 +813,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
-- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
+- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 - **L17 — Refusal to Rest (trait):** Undead Fortitude allows two attempts per encounter instead of one.
 - **L18 — Graveborn Pursuit (legendary action):** Once per round at end of another creature's turn, move up to half speed toward a visible living enemy without provoking opportunity attacks. No additional attacks.
 
@@ -865,7 +865,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
-- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
+- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 - **L17 — Refusal to Rest (trait):** Undead Fortitude allows two attempts per encounter instead of one.
 - **L18 — Graveborn Pursuit (legendary action):** Once per round at end of another creature's turn, move up to half speed toward a visible living enemy without provoking opportunity attacks. No additional attacks.
 - **L19 — Greater Zombie Rot (trait):** Zombie Rot now lasts up to 1 minute, repeats Constitution save at end of each turn, deals H d4 necrotic at start of infected target's turn and prevents healing while active. Ends on successful save, lesser restoration, remove curse or encounter resolution. One infection per target; no stacking.
@@ -918,7 +918,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three attacks per Attack action; Graveyard Grasp may replace at most one Slam.
 - **L13 — Death's Embrace (trait):** At start of this Zombie's turn, one living creature grappled by it takes H necrotic damage. A target takes this effect at most once per round across Zombies.
 - **L14 — Unearthed (action):** Once per encounter, move through grave soil to a visible unoccupied square of soil within 20 ft. without provoking opportunity attacks. Cannot pass through stone, walls or occupied spaces. Movement consumes the action.
-- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
+- **L15 — Rising Dead (action):** Once per encounter animate one corpse in an accessible grave as a summoned ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence.
 - **L17 — Refusal to Rest (trait):** Undead Fortitude allows two attempts per encounter instead of one.
 - **L18 — Graveborn Pursuit (legendary action):** Once per round at end of another creature's turn, move up to half speed toward a visible living enemy without provoking opportunity attacks. No additional attacks.
 - **L19 — Greater Zombie Rot (trait):** Zombie Rot now lasts up to 1 minute, repeats Constitution save at end of each turn, deals H d4 necrotic at start of infected target's turn and prevents healing while active. Ends on successful save, lesser restoration, remove curse or encounter resolution. One infection per target; no stacking.

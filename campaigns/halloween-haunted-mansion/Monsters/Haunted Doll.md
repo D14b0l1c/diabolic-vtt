@@ -75,7 +75,7 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 9; D4 per grou
 - **L10 — Magic Resistance (trait):** Advantage on saves against spells and magical effects.
 - **L11 — Greater Multiattack (trait):** Three hands per Attack action.
 - **L12 — Paralysis Immunity (trait):** Immune to paralyzed condition.
-- **L13 — Dollmaker's Workshop (action):** Once per encounter animate one unattended non-vessel toy using normal summoned-ally stats; one active ally across encounter, no recursive summon or Essence.
+- **L13 — Dollmaker's Workshop (action):** Once per encounter animate one unattended non-vessel toy using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active ally across encounter, no recursive summon or Essence.
 - **L14 — Mirror Marionette (action):** Visible hero within 30 ft. Charisma save or disadvantage on next attack and no reactions until end of next turn; ally within reach may spend action to sever strings. Nonstacking.
 - **L15 — Puppet Possession (action):** Recharge 6; humanoid within 5 ft. Charisma save or puppet strings control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on next turn; cannot spend resources or intentionally self-harm. Ends at end of that turn, on severing strings by adjacent ally action or remove curse. One active across encounter; target immune after save or effect ends.
 - **L17 — Legendary Resistance (trait):** Once per day succeed on failed save.

@@ -190,7 +190,7 @@ Haunting Weaknesses impose disadvantage on attacks against a creature visibly pr
 
 - **Play with Me (L2):** On a failed scaled Wisdom save, the visible target within 30 ft. uses up to half available movement on its next turn toward a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect without a safe route. One application per target per round.
 - **You're It! (L9):** Narrate the mark as supernatural tag. Preserve its bonus action, range, duration, pursuit movement and one-mark encounter limit. Transfer only through the specified action touching a willing ally or touch attack; no extra damage or stacked speed.
-- **Living Playthings (L13):** Animate one nearby unattended haunted toy only via the existing action and summoned-ally statistics. One active summoned toy across the encounter, no recursive summons or extra Essence.
+- **Living Playthings (L13):** Animate one nearby unattended haunted toy only via the existing action and the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]. One active summoned toy across the encounter, no recursive summons or extra Essence.
 - **Forgotten Memories (L19):** Invite a player to describe a harmless familiar memory rather than inventing personal history. Apply only the existing illusion's range, area, save, reaction and attack penalties and once-per-encounter limit; no premature clue.
 
 #### Possession and player agency
@@ -223,7 +223,7 @@ Use the existing darkness-door procedure, then spend an action beside the crate 
 
 > *On release:* The mist swirls and a silent scream seems briefly audible. The tiny figure vanishes. This is the Essence of Terror.
 
-Shaking the globe makes creatures within 10 ft. shiver narratively, not take damage, become frightened or activate Fear. Release before, during or after combat is permitted but is not victory. Ensure the Essence is released and every Ghost cleared before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption; retain the once-per-day Fear power, ghostly shimmer around the shadow, corruption and duplicate rules.
+Shaking the globe makes creatures within 10 ft. shiver narratively, not take damage, become frightened or activate Fear. Release before, during or after combat is permitted but is not victory, and it is not a separate condition for the reward (ruling, design review 2026-12-15). Ensure every Ghost is cleared before awarding one Essence per successful committed group roll. Resolve containment at reunion with the existing DC 15 Wisdom save or voluntary absorption; retain the once-per-day Fear power, ghostly shimmer around the shadow, corruption and duplicate rules.
 
 ### 7. Clue and return
 

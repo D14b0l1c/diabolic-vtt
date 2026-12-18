@@ -225,7 +225,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 >
 > *Turn it down:* The matching door glows and opens, revealing the next challenge.
 
-If the number has already been played, the carved face grins. The door locks behind its assigned heroes until the Essence is taken.
+If the number has already been played, the carved face grins. The door locks behind its assigned heroes until every monster there is defeated.
 
 For the first commitment Alistair may say: “Twenty doors. Twenty possibilities. You may face these challenges together or choose separate paths. Once fortune has chosen your destination, the mansion will not permit you to reconsider. Who shall tempt fate first?” Describe the selected creature-face carving awakening and a sound, smell or supernatural sensation from the destination, using the destination's own runbook. For split groups describe each committed portal after the established rolls. No extra choice of destination or reroll is introduced.
 
@@ -282,7 +282,7 @@ Use the portraits, clock, altar, candy bowl and carved portals as recurring poin
 >
 > *Turn it down:* At midnight five lights gather above the altar, forming Umbraeth. Your vials remain with you.
 
-Stage Umbraeth on the original entrance map using his card and token, with suggested Large footprint C14–15 R12–13 and nonblocking altar marker C14 R13 after manifestation. Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
+The game places Umbraeth on the original entrance map at the summoning: his Large token, hidden, on C14–15 R11–12, immediately north of the altar (C14 R13), not over it; right-click it to reveal him (ruling, design review 2026-12-17). Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
 
 **Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Once-per-day absorbed Essence powers do not refresh at midnight; they refresh at the permitted between-session long rest (see [[Essence Collection and Corruption]]).
 
@@ -302,13 +302,11 @@ Size: 28 x 28 squares
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
-| - | - | objects | - |
+| Alistair Drevan | The host | objects | Column 5, row 14, at the foot of the west stair. Drag his token from the NPC tokens by hand; the game does not place him. |
+| Shadeclaw | The pseudodragon guide | objects | Column 7, row 13, beside the banister. Drag his token from the NPC tokens by hand. A narrative helper: no attacks and no stats in play. |
+| Altar | Five-hollow altar | objects | Column 14, row 13. No picture: use any marker. |
+| Devil's Die | The bone die | objects | On the altar, column 14, row 13. No picture: use any marker. |
+| Umbraeth | The villain | objects | Do not place him yourself. At the midnight summoning the game places his token hidden on the central rug; right-click it to reveal him. |
 | TRICK or TREAT | Candy bowl | objects | Follow [[Tricks-or-Treats]] and [[Candy Adjudication]] for the authoritative rolls, persistent modifiers and instantaneous Restoration. |
 
 ## Death, recall and resurrection

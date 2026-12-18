@@ -204,7 +204,7 @@ At L1 use claws, Chill Touch, minor cantrips, ward and eligible spells; L2 Curse
 
 **Counterspell (L10):** Reaction, base third level, costs one leveled use; one across Witches per round.
 
-**Double, Double (L13):** Use existing action and summoned-ally statistics to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
+**Double, Double (L13):** Use existing action and the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]] to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
 
 **Cauldron of Misfortune (L15):** Once per encounter while within 30 ft. of active cauldron, use an action to create a marked 15-ft-radius zone centered within 30 ft., concentration up to one minute. On first entry on a turn or starting a turn there, scaled Constitution save, H d8 poison on failure, half on success. One exposure per turn across Witch zones and one such zone per encounter. Heroes may leave the area, break concentration or disable the cauldron, which ends the zone. Completing the recipe alone does not end it.
 
@@ -234,7 +234,7 @@ Use the existing action beside the globe at column 15, rows 8–9 and medium Arc
 
 > *On release:* The globe cracks, revealing the jar of swirling purple smoke. Arcane symbols seem to form within it. For a moment, unfamiliar magic seems understandable. This is the Essence of Witchcraft.
 
-Release before, during or after combat is permitted but does not constitute victory. Ensure every Witch is cleared (including applicable Cursed Resistance) and Essence released before a successful reward. Award one Essence per successful committed group roll, not per Witch. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve learning one additional spell from any school, first level or lower, and eyes sparkling with arcane energy. Do not infer unlimited castings, extra slots or unrestricted spellcasting; defer unresolved casting-resource interpretation to authoritative [[Essence]] rules.
+Release before, during or after combat is permitted but does not constitute victory. Ensure every Witch is cleared (including applicable Cursed Resistance) before a successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). Award one Essence per successful committed group roll, not per Witch. Resolve the existing DC 15 Wisdom containment save or voluntary absorption at reunion. Preserve learning one additional spell from any school, first level or lower, and eyes sparkling with arcane energy. Do not infer unlimited castings, extra slots or unrestricted spellcasting; defer unresolved casting-resource interpretation to authoritative [[Essence]] rules.
 
 ### 7. Clue and return
 

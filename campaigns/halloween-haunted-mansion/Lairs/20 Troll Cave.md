@@ -231,7 +231,7 @@ L9 Refuse to Die: at 0 HP, if fatal damage not fire/acid, regeneration not suppr
 - L6 Crushing Grip replaces one claw with normal 2014 grapple contest; one held target. Grappled is not restrained; no added crushing damage or suffocation. Normal escape contest, separation and incapacitation rules apply. Remaining attacks only as legally available.
 - L7 Bone Throw action one enemy within 30 ft., Dexterity save H d8 bludgeoning half on success; no prone. Existing bones serve as narrative ammunition, not extra creatures or mandatory ammunition ledger.
 - L9 Refuse to Die as above; L10 Cave Endurance; L11 Greater Multiattack.
-- L13 Trollspawn action once per encounter, one active small Troll ally across encounter, normal summoned-ally stats, no regeneration, recursive summons or Essence.
+- L13 Trollspawn action once per encounter, one active small Troll ally across encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no regeneration, recursive summons or Essence.
 - L14 Rampaging Charge action moves up to speed along legal route, then one reachable target Strength save H d10 bludgeoning and prone on failure, half/no prone on success. Respect solid boulders and legal Large footprints; no free Attack action afterward.
 - L15 Devour Stew action once per Troll per encounter while adjacent to intact unsoured upright pot, heal L HP capped at missing HP. Separate from ordinary regeneration; fire/acid suppression does not independently disable it. Sour puzzle or tipped pot disables all uses. Consumes action and personal allowance, not entire pot.
 - L17 Legendary Resistance once/day; L18 Lumbering Pursuit once per round moves half speed without opportunity attacks, respecting terrain/footprint, no extra attack.
@@ -255,7 +255,7 @@ Do not single out the pot before investigation. At C18 R18–19, adjacent hero s
 
 > The clay pot breaks and its fragments remain scattered. Inside lies a green stone whose cracks slowly disappear. This is the Essence of Regeneration.
 
-Release before, during or after combat. Clear all rolled Trolls, pending returns and applicable active summoned enemies and release Essence for successful reward. One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, bonus action once/day to regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts closing. Follow authoritative [[Essence]]; no resurrection, Refuse to Die or inherited damage vulnerabilities.
+Release before, during or after combat. Clear all rolled Trolls, pending returns and applicable active summoned enemies for successful reward; releasing the Essence is not a separate condition (ruling, design review 2026-12-15). One Essence per successful committed group roll. At reunion preserve DC 15 Wisdom containment or voluntary absorption, bonus action once/day to regenerate 1d4 HP at start of each turn for one minute while at least 1 HP; faint green tint and small cuts closing. Follow authoritative [[Essence]]; no resurrection, Refuse to Die or inherited damage vulnerabilities.
 
 > *On final defeat:* The last Troll collapses. The cavern falls still. This time it does not rise. Green light spreads across the western steps, revealing the familiar entrance hall.
 
