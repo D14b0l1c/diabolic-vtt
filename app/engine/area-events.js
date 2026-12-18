@@ -3,7 +3,7 @@
 // client/area-events-panel.js). The file is the campaign's own list of what can happen in each of its areas:
 //   { "version": 1, "areas": [{ "id", "title", "summary"?, "events": [{ "id", "title", "context"?, "type"?, "where"?,
 //     "chapters"?, "frequency"?, "required"?, "trigger"?, "readAloud"?, "readAloudFrom"?, "play"?, "more"?, "tables"?,
-//     "checks"?, "encounters"?, "victory"?, "reward"?, "record"?, "limits"?, "byHand"?, "tabletop"?, "notes"?, "creatures"? }] }] }
+//     "checks"?, "encounters"?, "victory"?, "reward"?, "record"?, "limits"?, "byHand"?, "tabletop"?, "notes"?, "creatures"?, "opensWhen"?, "doneWhen"? }] }] }
 // Everything in it is the DM's. An event's id is its lasting key in a saved game (lower case with hyphens, one use in the
 // whole file) and is never shown; its title is what the table reads. A check is a row shaped like a row of
 // content/room-checks.json (label, kind, ability, skills, dc, trigger, success, failure, fixedAbility).
@@ -13,6 +13,7 @@
 // what a file holds, and nothing here names a campaign.
 const fs = require("node:fs"), path = require("node:path");
 const HeroCues = require("../client/hero-cues.js");
+const GoalRules = require("./goal-rules.js");
 const FILE = "content/area-events.json";
 const MAX_BYTES = 2 * 1024 * 1024, MAX_AREAS = 60, MAX_AREA_EVENTS = 200, MAX_EVENTS = 1000, MAX_CHECKS = 30, MAX_LIST = 30, MAX_TABLES = 10, MAX_ROWS = 60, MAX_COLUMNS = 12;
 const STATUSES = Object.freeze(["available", "resolved", "deferred"]);
@@ -83,6 +84,8 @@ function eventOf(e, say) {
     checks: [MAX_CHECKS, checkRow], encounters: [MAX_LIST, encounterOf], byHand: [MAX_LIST, s => text(s, 600) && s.trim() ? s.trim() : null],
     notes: [MAX_LIST, s => label(s, 300) ? s.trim() : null], creatures: [MAX_LIST, c => record(c) && label(c.name, 120) ? Object.freeze({ name: c.name.trim(), ...(label(c.note, 300) ? { note: c.note.trim() } : {}) }) : null] };
   for (const [k, [max, one]] of Object.entries(lists)) { const list = listOf(e[k], max, one, why => say(`its ${k} ${why}`)); if (list) out[k] = list; }
+  // a goal's conditions for opening and resolving by itself (engine/goal-rules.js); a list that cannot be used is left out whole
+  for (const k of ["opensWhen", "doneWhen"]) { const list = GoalRules.conditionsOf(e[k], why => say(`its ${k} ${why} and was left out`)); if (list) out[k] = list; }
   return Object.freeze(out);
 }
 // The file's content, checked: { areas: [{ id, title, summary?, events: [...] }], count }, or null when it is not a version 1

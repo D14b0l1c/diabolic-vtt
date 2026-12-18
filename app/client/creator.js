@@ -21,7 +21,7 @@
   }
   const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
   // What one form of the Goals or Rules tab holds, as its route takes it.
-  const goalFromForm = (f, id) => ({ ...(id ? { id } : {}), chapter: f.chapter, title: f.title, required: f.required === "on", opens: f.opens, tell: f.tell, play: f.play, reward: f.reward });
+  const goalFromForm = (f, id) => ({ ...(id ? { id } : {}), chapter: f.chapter, title: f.title, required: f.required === "on", opens: f.opens, tell: f.tell, play: f.play, reward: f.reward, opensWhen: f.opensWhen || "", doneWhen: f.doneWhen || "" });
   function ruleFromForm(f, form, key) {
     const out = { ...(key ? { key } : { kind: form.kind }), name: f.name, text: f.text, dmOnly: f.dmOnly === "on" };
     for (const x of form.fields) out[x.key] = x.type === "flag" ? f["r:" + x.key] === "on" : x.type === "number" ? (String(f["r:" + x.key] ?? "").trim())
@@ -116,8 +116,10 @@
       <label>What the players are told <textarea name="tell" rows="2" maxlength="2000">${esc(g.tell)}</textarea></label>
       <label>How it is reached (for the DM) <textarea name="play" rows="3" maxlength="6000">${esc(g.play)}</textarea></label>
       ${input("reward", "Reward", g.reward, 'maxlength="2000"')}
+      <p class="hint">By itself (optional): one condition a line, all of them must hold. <code>map: Cottage</code> (the party has been there), <code>goal: </code>another goal's title (it is resolved), <code>event: </code>an event's title (it is resolved), <code>defeated: Goblin Scout</code> or <code>defeated: Goblin Scout on Cottage</code>, <code>item: Silver Key</code> (the party or a hero has it). A goal is done by itself only once the players have been told of it. Each happens once in a game; you can always undo it in the Events panel.</p>
+      <div class="creator-row"><label>Opens by itself when <textarea name="opensWhen" rows="3" maxlength="2000">${esc(g.opensWhen || "")}</textarea></label><label>Is done by itself when <textarea name="doneWhen" rows="3" maxlength="2000">${esc(g.doneWhen || "")}</textarea></label></div>
       <button>${goal ? "Save changes" : "Add goal"}</button> ${goal ? `<button type="button" class="ghost" data-act="goalNew">New goal</button>` : ""}</form>
-      ${chapters.map(c => `<h4>${esc(c)}</h4><ul class="creator-list">${data.goals.filter(x => x.chapter === c).map(x => `<li><span>${esc(x.title)} <small>${x.required ? "required" : "side goal"}${x.opens ? ", opens: " + esc(x.opens.slice(0, 80)) : ""}</small></span>
+      ${chapters.map(c => `<h4>${esc(c)}</h4><ul class="creator-list">${data.goals.filter(x => x.chapter === c).map(x => `<li><span>${esc(x.title)} <small>${x.required ? "required" : "side goal"}${x.opens ? ", opens: " + esc(x.opens.slice(0, 80)) : ""}${x.opensWhen ? ", opens by itself" : ""}${x.doneWhen ? ", done by itself" : ""}</small></span>
       <button class="mini" data-act="goalEdit" data-id="${esc(x.id)}">Edit</button> <button class="mini danger" data-act="goalDelete" data-area="${esc(x.area)}" data-id="${esc(x.id)}">Remove</button></li>`).join("")}</ul>`).join("") || `<p class="hint">No goal yet.</p>`}`;
   }
   function ruleField(f, r) {

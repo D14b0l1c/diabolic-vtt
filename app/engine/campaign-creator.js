@@ -24,6 +24,7 @@ const CreatureProfiles = require("./creature-profiles.js");
 const AreaEvents = require("./area-events.js");
 const MapConfiguration = require("./map-configuration.js");
 const RulesCatalog = require("./rules-catalog.js");
+const GoalRules = require("./goal-rules.js");
 
 const LIMITS = Object.freeze({
   packBytes: 300e6,        // the whole campaign folder
@@ -366,8 +367,19 @@ function removeEvent(dir, { area, id }) {
 //   { id?, chapter?, title, required?, opens?, tell?, play?, reward? }: opens = when it starts (trigger), tell = what the players
 //   are told (readAloud), play = how it is reached, for the DM. id: the goal to change; its other fields are kept.
 const GOAL = "Goal", GOAL_AREA = "Goals: ", GOAL_CHAPTER = "Main story";
+//   opensWhen, doneWhen: the conditions for opening and resolving by itself (engine/goal-rules.js), as a list or as the lines the
+//   Goals tab shows ("map: Cottage", "goal: <title>", "event: <title>", "defeated: Goblin Scout on Cottage", "item: Silver Key");
+//   an empty text or list takes them away. listGoals gives them as those lines, goals and events by their titles.
 function listGoals(dir) {
-  return readEvents(dir).areas.flatMap(a => (a.events || []).filter(e => e.type === GOAL).map(e => ({ id: e.id, area: a.id, chapter: e.chapters || "", title: e.title, required: e.required === true, opens: e.trigger || "", tell: e.readAloud || "", play: e.play || "", reward: e.reward || "" })));
+  const file = readEvents(dir), titleOf = id => { for (const a of file.areas) for (const e of a.events || []) if (e.id === id) return e.title; return ""; };
+  const lines = v => { const list = GoalRules.conditionsOf(v); return list ? GoalRules.toLines(list, titleOf) : ""; };
+  return file.areas.flatMap(a => (a.events || []).filter(e => e.type === GOAL).map(e => ({ id: e.id, area: a.id, chapter: e.chapters || "", title: e.title, required: e.required === true, opens: e.trigger || "", tell: e.readAloud || "", play: e.play || "", reward: e.reward || "",
+    opensWhen: lines(e.opensWhen), doneWhen: lines(e.doneWhen) })));
+}
+// A goal's or an event's id from its title or its id (the first of the same title), or null.
+function eventLookup(file, goalsOnly) {
+  const all = file.areas.flatMap(a => a.events || []).filter(e => !goalsOnly || e.type === GOAL);
+  return v => { const t = String(v).trim().toLowerCase(), hit = all.find(e => e.id === t) || all.find(e => String(e.title).trim().toLowerCase() === t); return hit ? hit.id : null; };
 }
 function putGoal(dir, input) {
   if (!record(input)) bad("The goal was not an object.");
@@ -391,6 +403,17 @@ function putGoal(dir, input) {
   Object.assign(goal, { title, type: GOAL, chapters: area.title.startsWith(GOAL_AREA) ? area.title.slice(GOAL_AREA.length) : chapter, frequency: "Once" });
   if (input.required !== undefined || goal.required === undefined) goal.required = input.required === true;
   for (const [from2, to] of [["opens", "trigger"], ["tell", "readAloud"], ["play", "play"], ["reward", "reward"]]) if (input[from2] !== undefined) { const v = eventText(input[from2]); if (v) goal[to] = v; else delete goal[to]; }
+  const lookup = { goal: eventLookup(file, true), event: eventLookup(file, false) };
+  for (const [k, words] of [["opensWhen", "When it opens by itself"], ["doneWhen", "When it is done by itself"]]) {
+    if (input[k] === undefined) continue;
+    let list;
+    if (Array.isArray(input[k])) { list = GoalRules.conditionsOf(input[k], why => bad(words + ": the list " + why + ".", "BAD_GOAL")); }
+    else { try { list = GoalRules.parseLines(input[k], lookup); } catch (e) { bad(words + ": " + e.message + ".", "BAD_GOAL"); } }
+    if (list && list.some(c => c.kind === "goal" && c.goal === goal.id)) bad(words + ": a goal cannot wait on itself.", "BAD_GOAL");
+    if (list && list.length) goal[k] = list; else delete goal[k];
+  }
+  const ring = GoalRules.cycle({ areas: file.areas });
+  if (ring.length) bad("These goals would wait on each other, so none of them could open or resolve by itself: " + ring.map(id => (file.areas.flatMap(a => a.events || []).find(e => e.id === id) || { title: id }).title).join(", ") + ".", "GOAL_CYCLE", 409);
   writeEvents(dir, file, "goal");
   return listGoals(dir);
 }
@@ -584,6 +607,7 @@ function validatePack(dir) {
   for (const m of warned) err("content/area-events.json: " + m);
   if (ae && ae.areas) { summary.areas = ae.areas.length; summary.events = ae.areas.reduce((n, a) => n + (a.events || []).length, 0); }
   if (ae && ae.areas) summary.goals = ae.areas.reduce((n, a) => n + a.events.filter(e => e.type === GOAL).length, 0);
+  if (ae && ae.areas) for (const m of GoalRules.problems(ae)) (/wait on each other|after itself/.test(m) ? err : warn)(m);
   // the campaign's own rules options
   const rules = listRules(dir); summary.rules = rules.entries.length; if (rules.problem) err(rules.problem + ".");
   // the manifest's own references

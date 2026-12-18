@@ -43,6 +43,7 @@ const CreatureForms = require("./engine/creature-forms.js"), MapRegions = requir
 const CreatureProfiles = require("./engine/creature-profiles.js"); // the pack's own creature profiles (content/monster-profiles)
 const CampaignManifest = require("./engine/campaign-manifest.js");
 const AreaEvents = require("./engine/area-events.js");
+const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
 const CampaignLedger = require("./engine/campaign-ledger.js");
@@ -1903,7 +1904,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof runGoalRules === "function") runGoalRules(); const maps = visionMaps(); explore(maps); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -1935,6 +1936,43 @@ function chatFor(entry, c, sight, live) {
   if (!keep.some(Boolean)) return null;
   return { ...entry, text: (n.lead || "") + n.parts.filter((p, i) => keep[i]).map(p => p[1]).join(", ") + (n.tail || "") };
 }
+// ===== Phase 10: goals that open or resolve by themselves (engine/goal-rules.js, docs/campaign-creator.md#goals) =====
+// Run whenever views are about to be sent, after the discoveries are recorded. A goal whose opensWhen holds is told to the players
+// once (as goalShow does); one whose doneWhen holds is marked resolved once, after it has been told. state.goalAuto { opened,
+// resolved, fallen } is the record (saved with the game, the DM's alone, forgotten by a campaign reset): a step done once, or done
+// by the DM by hand, is never done again, so the DM can always undo it. fallen: the creatures (and maps) a token of which has been
+// seen at 0 hit points, so a token removed or hidden is never taken for a defeat.
+function goalFacts() {
+  const maps = new Set();
+  for (const u of discoveredLists().rooms) { const k = GoalRules.mapKey(u); maps.add(k); maps.add(k.replace(/^\d+\s+/, "")); }
+  for (const u of discoveredLists().rooms) if (mapNames && typeof mapNames[u] === "string") maps.add(GoalRules.nameKey(mapNames[u])); // a map the DM named
+  const items = new Set();
+  for (const x of (state.party && state.party.items) || []) if (x && x.shown && typeof x.name === "string") items.add(GoalRules.nameKey(x.name));
+  for (const sh of state.sheets || []) if (!sh.role) for (const g of PartyLedger.gear(sh)) if (g && typeof g.name === "string") items.add(GoalRules.nameKey(g.name));
+  const fallen = new Set(GoalRules.cleanAuto(state.goalAuto).fallen), standing = new Set();
+  for (const t of state.tokens || []) {
+    const sh = t.sheetId ? state.sheets.find(s => s.id === t.sheetId) : null;
+    if (sh ? !(sh.role === "monster" || sh.role === "npc") : !(t.kind === "monster" || t.kind === "villain")) continue;
+    const hp = sh ? sh.hp : t.hp, max = sh ? sh.hpMax : t.hpMax, down = Number.isFinite(hp) && hp <= 0 && (sh || (Number.isFinite(max) && max > 0));
+    const keys = [...new Set([GoalRules.creatureKey(t.name), creatureOf(t.url)].filter(Boolean))], map = GoalRules.mapKey(t.map), plain = map.replace(/^\d+\s+/, "");
+    for (const k of keys) for (const m of [map, plain, "*"]) (down ? fallen : standing).add(k + "|" + m);
+  }
+  return { maps, items, fallen, standing, status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS), told: new Set((state.party && state.party.goals) || []) };
+}
+function runGoalRules() {
+  if (typeof AREA_EVENTS === "undefined" || !AREA_EVENTS || !AREA_EVENTS.areas.some(a => a.events.some(e => e.opensWhen || e.doneWhen))) return;
+  const facts = goalFacts(), r = GoalRules.step(AREA_EVENTS, facts, state.goalAuto), was = JSON.stringify(GoalRules.cleanAuto(state.goalAuto));
+  const auto = { ...r.auto, fallen: [...facts.fallen].slice(-1000) };
+  for (const g of r.open) { state.party = PartyLedger.tell(state.party, g.id); chat({ sys: true, text: `🎯 A goal for the party: ${g.title}.` }); }
+  for (const g of r.resolve) {
+    const set = AreaEvents.setStatus(state.areaEvents, AREA_EVENTS, g.id, "resolved");
+    if (set) { if (Object.keys(set.status).length) state.areaEvents = { status: set.status }; else delete state.areaEvents; }
+    chat({ sys: true, text: `✅ Goal done: ${g.title}.` });
+    chat({ sys: true, secret: true, text: `🔒 Goal resolved by itself (its conditions held): ${g.title}. Mark it available in Events to undo.` });
+  }
+  if (JSON.stringify(auto) !== was || r.open.length || r.resolve.length) { state.goalAuto = auto; save(); }
+}
+// ===== end Phase 10 =====
 function chat(entry, named) {
   entry.t = Date.now(); state.chat.push(entry); state.chat = state.chat.slice(-300);
   chatNamed.set(entry, named ? { ...named, sent: new Map() } : null);
@@ -4132,6 +4170,7 @@ function act(a) {
       delete state.shownContent; // the handouts and pictures the DM showed by hand
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
+      delete state.goalAuto; // Phase 10: what the goals did by themselves
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
       if(state.liftedExitSeals)state.liftedExitSeals={};
