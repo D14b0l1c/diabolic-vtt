@@ -215,12 +215,9 @@ test("campaign files: nothing revealed reveals nothing; a refusal is a 404, the 
 // a route pattern, must be matched by an explicit row of the table. The few dashboard routes that are the DM's by the default
 // on purpose (docs/dm-dashboard.md: "routes not listed in engine/authorization.js are the DM's") are named here, one by one;
 // a new route is in neither list and fails this test until it is given a row (or added here with its reason).
-const DM_BY_DEFAULT = new Map([
-  ["/api/games", "the DM dashboard's game list"],
-  ["/api/games/", "the DM dashboard's games: rename, duplicate, delete, resume, DM key, save to library"],
-  ["/api/games/running", "the join screen before anybody has a role; protected mode signs in instead"],
-  ["/api/join", "a trusted-table join code; protected mode signs in instead"],
-]);
+// Phase 7: the dashboard's routes have rows of their own now, so no route falls to the DM by default. A route that should is
+// named here with the reason.
+const DM_BY_DEFAULT = new Map([]);
 // the /api/ prefix, the /api/v1/ alias and the sign-in dispatcher (each of its routes is found and checked on its own)
 const STRUCTURAL = new Set(["/api/", "/api/v1/", "/api/auth/"]);
 function serverApiPaths() {
