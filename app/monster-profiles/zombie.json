@@ -156,7 +156,7 @@
       "level": 15,
       "name": "Rising Dead",
       "kind": "action",
-      "description": "Once per encounter animate one corpse in an accessible grave as a summoned ally with normal summoned-ally statistics from Lair Scaling, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence."
+      "description": "Once per encounter animate one corpse in an accessible grave as a summoned ally with the shared summoned-ally stats, no profile abilities. At most one active summoned ally across the encounter; no recursive summoning or additional Essence."
     },
     {
       "level": 17,

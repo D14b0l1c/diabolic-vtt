@@ -157,7 +157,7 @@
       "level": 15,
       "name": "Bone Guard",
       "kind": "action",
-      "description": "Once per encounter raise one bone sentry with normal summoned-ally stats; one active across encounter, no reassembly or Essence."
+      "description": "Once per encounter raise one bone sentry with the shared summoned-ally stats; one active across encounter, no reassembly or Essence."
     },
     {
       "level": 17,

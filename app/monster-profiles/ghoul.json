@@ -157,7 +157,7 @@
       "level": 15,
       "name": "Maggot Swarm",
       "kind": "action",
-      "description": "Once per encounter summon one swarm with normal summoned-ally stats, one active ally across encounter; no recursion or Essence."
+      "description": "Once per encounter summon one swarm with the shared summoned-ally stats, one active ally across encounter; no recursion or Essence."
     },
     {
       "level": 17,

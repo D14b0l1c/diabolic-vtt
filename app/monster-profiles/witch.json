@@ -296,7 +296,7 @@
       "level": 13,
       "name": "Double, Double",
       "kind": "action",
-      "description": "Once per encounter animate one unattended chamber object using normal summoned-ally statistics from Lair Scaling. Maximum one active summoned object across encounter; no recursive summoning or Essence."
+      "description": "Once per encounter animate one unattended chamber object using the shared summoned-ally stats. Maximum one active summoned object across encounter; no recursive summoning or Essence."
     },
     {
       "level": 14,

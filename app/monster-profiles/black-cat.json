@@ -145,7 +145,7 @@
       "level": 13,
       "name": "Shadow Kitten",
       "kind": "action",
-      "description": "Once per encounter summon one shadow ally using normal summoned-ally stats; one active across encounter, no Nine Lives or Essence."
+      "description": "Once per encounter summon one shadow ally using the shared summoned-ally stats; one active across encounter, no Nine Lives or Essence."
     },
     {
       "level": 14,

@@ -159,7 +159,7 @@
       "level": 15,
       "name": "Summon Imp",
       "kind": "action",
-      "description": "Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence."
+      "description": "Once per encounter summon one ally with the shared summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence."
     },
     {
       "level": 17,

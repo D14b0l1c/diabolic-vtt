@@ -188,7 +188,7 @@
       "level": 13,
       "name": "Living Playthings",
       "kind": "action",
-      "description": "Once per encounter animate one nearby unattended haunted toy using normal summoned-ally statistics from Lair Scaling. Maximum one active summoned toy across encounter; no recursive summoning or extra Essence."
+      "description": "Once per encounter animate one nearby unattended haunted toy using the shared summoned-ally stats. Maximum one active summoned toy across encounter; no recursive summoning or extra Essence."
     },
     {
       "level": 14,

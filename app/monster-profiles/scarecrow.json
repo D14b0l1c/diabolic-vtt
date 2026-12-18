@@ -139,7 +139,7 @@
       "level": 13,
       "name": "Crow Swarm",
       "kind": "action",
-      "description": "Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence."
+      "description": "Once per encounter summon one swarm using the shared summoned-ally stats; one active across encounter, no recursion or Essence."
     },
     {
       "level": 14,

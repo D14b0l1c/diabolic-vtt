@@ -146,7 +146,7 @@
       "level": 13,
       "name": "Balloon Menagerie",
       "kind": "action",
-      "description": "Once per encounter animate one balloon animal with normal summoned-ally stats; one active across encounter, no recursive summoning or Essence."
+      "description": "Once per encounter animate one balloon animal with the shared summoned-ally stats; one active across encounter, no recursive summoning or Essence."
     },
     {
       "level": 14,

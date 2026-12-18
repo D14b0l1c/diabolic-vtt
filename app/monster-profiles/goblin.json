@@ -158,7 +158,7 @@
       "level": 15,
       "name": "Wind-up Decoy",
       "kind": "action",
-      "description": "Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence."
+      "description": "Once per encounter summon one mechanical decoy with the shared summoned-ally stats, one active across encounter; no recursion/Essence."
     },
     {
       "level": 17,
