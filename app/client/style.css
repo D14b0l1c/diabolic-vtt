@@ -9,9 +9,9 @@
      focus ring is the accent unless a theme sets --focus */
   --control-edge: #8f878a; --ok: #6fe08a; --warn: #ffb070; --bad: #ff7b6b;
   /* colours with a fixed meaning in every campaign: your turn and health (green), damage and a downed hero (light red), another
-     hero's turn (orange), a natural 20, a whisper, and the dark text on each of those fills */
+     hero's turn (orange), a natural 20, a whisper (its text and its edge), and the dark text on each of those fills */
   --good: #3fbf5f; --good-ink: #06210e; --hurt: #ff6b6b; --hurt-ink: #2a0505; --other: #ffb347; --other-ink: #2a1500; --crit: #4cff7a;
-  --whisper: #8da4ff; --blood-ink: #ffffff; --warn-soft: #ffb07018; --warn-edge: #ffb07088;
+  --whisper: #8da4ff; --whisper-edge: #6d8cff; --blood-ink: #ffffff; --warn-soft: #ffb07018; --warn-edge: #ffb07088;
   /* shades: sunken boxes, the dark behind a window, shadows; light tints for hover and fine rules */
   --shade: #00000040; --shade-strong: #00000080; --scrim: #000000cc; --shadow: #000000aa; --tint: #ffffff0d; --tint-line: #ffffff1a;
   /* type: one family; the steps below are the only sizes for text a person must read (labels drawn on the map are smaller) */
@@ -29,6 +29,8 @@ input[type=checkbox], input[type=radio] { width: 16px; height: 16px; accent-colo
 :focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
 button { cursor: pointer; } button:hover { border-color: var(--accent); }
 .hint { color: var(--dim); font-size: var(--fs-small); }
+/* <small> never drops below the smallest step (the browser makes it "smaller" than its box: 10px inside a 12px hint) */
+small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-small), .83em); } h6 { font-size: max(var(--fs-small), .67em); }
 [hidden] { display: none !important; }
 
 /* A start-screen backdrop in the Diabolic VTT banner's colours, drawn in CSS (no stretched picture): a deep crimson glow
@@ -291,7 +293,7 @@ body.dm .player-only { display: none !important; }
 #allHere { margin-top: 4px; }
 
 #chan { width: 100%; margin-bottom: 4px; font-size: var(--fs-small); }
-#log .private { background: #3b6cff1f; border-left: 2px solid var(--whisper); padding-left: 4px; border-radius: 3px; }
+#log .private { background: #3b6cff1f; border-left: 2px solid var(--whisper-edge); padding-left: 4px; border-radius: 3px; }
 #log u { text-decoration: none; color: var(--whisper); font-size: var(--fs-small); }
 #newGroup { background: var(--shade); border-radius: 6px; padding: 6px; margin-bottom: 4px; } #newGroup input[type=text], #groupName { width: 100%; margin-bottom: 4px; }
 #groupMembers { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--fs-small); margin-bottom: 4px; }

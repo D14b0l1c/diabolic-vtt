@@ -70,7 +70,7 @@ function renderMonster() {
   if (!monster || $("#mpanel").hidden) return;
   const m = monster, who = m.name, u = m.villain, c = state.campaign || {};
   const s = monsterStats(m, monsterLevel()), S = Scaling.sign, L = s.pack ? s.L : monsterLevel();
-  const r = (expr, label, txt) => `<button class="r" data-expr="${expr}" data-label="${esc(who + ": " + label)}">${txt || expr}</button>`;
+  const r = (expr, label, txt) => `<button class="r" data-expr="${expr}" data-label="${esc(who + ": " + label)}" title="${esc("Roll " + label + ": " + expr)}">${txt || expr}</button>`;
   const heroes = SheetRoles.heroes(state.sheets).length, ex = state.expedition, dest = ex && !u && dieOn() && ex.dest.find(x => x.monster === who && !x.built);
   const built = !u && encounterBuilt(m);
   const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock" title="${esc(lockTip(L))}">locked for this round</span>` :
