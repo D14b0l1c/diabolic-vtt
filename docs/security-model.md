@@ -106,6 +106,11 @@ What a player's screen is sent and what a player's requests can reach, in both m
 `app/engine/authorization.js`, decides every `/content/...` file; `catalogFor` and `viewFor` in `app/server.js` shape what
 the event stream and `/api/catalog` send.
 
+A screen playing a hero is sent the tokens and initiative trackers of the rooms its player's heroes are in, and of no other
+room, whatever the vision setting: a split party's groups are never sent each other's rooms, revealed monsters included. Where
+vision is on, what the hero sees narrows that further. A screen with no hero chosen (the table view, a spectator) is sent every
+revealed room's shown tokens. The DM's screen is sent everything.
+
 | Kept from a player's screen until | Files refused (404) | Not in the catalog or state |
 |---|---|---|
 | an Essence type is awarded | its card `Handouts/images/Essences/<type>.<picture>`, however the address is spelled; the Essence handout | the monster list (each monster's Essence); a buff only for the player's own hero that absorbed it |

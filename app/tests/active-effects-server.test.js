@@ -320,7 +320,7 @@ test("public effect names reach players only for tokens in their own room, and t
   await f.sync(one, two);
   assert.deepEqual(one.state().effects.onTokens, { [f.token("Hero B").id]: ["Bless"] }, "same room: the name is sent");
   await f.dm({ type: "room", id: "hero-00b", url: OTHER }); await f.sync(f.watcher, one, two);
-  assert.ok(one.state().tokens.some(k => k.name === "Hero B"), "the token of the other room is still sent");
+  assert.ok(!one.state().tokens.some(k => k.name === "Hero B"), "the token of the other room is not sent to a screen playing a hero elsewhere");
   assert.equal(one.state().effects, undefined, "nothing of an effect on a token in another room");
   assert.doesNotMatch(one.raw.slice(one.raw.lastIndexOf("\"type\":\"state\"")), /Bless/);
   assert.deepEqual(two.state().effects.onTokens, { [f.token("Hero B").id]: ["Bless"] }, "a player's own hero keeps its marks in any room");

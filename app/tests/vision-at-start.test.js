@@ -1,8 +1,8 @@
 // Run from repository root: node --test app/tests/vision-at-start.test.js
 // campaign.json "visionAtStart": true starts a new game with vision switched on for every map whose shipped room setup has a
 // vision setup, and off for a map without one (an overview). Only a game being made is touched: the DM switches any map as
-// before, and a game that is already saved keeps what it has. Without the switch, and for a pack with no campaign.json (the
-// Halloween pack, which ships room setups), every map starts off as it always has.
+// before, and a game that is already saved keeps what it has. Without the switch, or with it false, every map starts off. A
+// pack with no campaign.json (the Halloween pack, which ships room setups) starts with vision on, as with the switch.
 // The games here are started from a small pack made for the test, so no large pack is copied.
 "use strict";
 const test = require("node:test");
@@ -78,7 +78,7 @@ test("with the switch a new game starts with vision on for the maps that have a 
   assert.equal((await f.status(dm, HALL)).enabled, true);
 });
 test("without the switch, or with it false, a new game starts with vision off everywhere, as before", async t => {
-  for (const manifest of [{ ...base }, { ...base, visionAtStart: false }, null]) {
+  for (const manifest of [{ ...base }, { ...base, visionAtStart: false }]) {
     const f = await table(t, manifest), dm = await f.dm();
     assert.deepEqual(f.saved().visionEnabled, {}, JSON.stringify(manifest));
     assert.ok(!("visionOn" in dm.state));
@@ -102,9 +102,15 @@ test("a game saved before the switch was added keeps vision as it was", async t 
   assert.deepEqual([(await f.status(dm, HALL)).enabled, (await f.status(dm, CAVE)).enabled], [false, false]);
   assert.deepEqual(f.saved().visionEnabled, {});
 });
-// The Halloween pack ships room setups and has no campaign.json, so it has no switch: a new game of it is the last case of
-// the test above (a pack with setups and no campaign.json), and starts with vision off everywhere.
-test("the Halloween pack ships room setups and has no campaign.json, so nothing asks for vision at the start", () => {
+// A pack with no campaign.json has no switch: its shipped room setups are played with vision, so a new game of it starts on.
+test("a pack with room setups and no campaign.json starts with vision on for the maps that have a setup", async t => {
+  const f = await table(t, null), dm = await f.dm();
+  assert.deepEqual(f.saved().visionEnabled, { [HALL]: true, [CAVE]: true });
+  assert.equal((await f.status(dm, OVERVIEW)).enabled, false, "a map without a setup stays off");
+  assert.equal(await f.toggle(dm, HALL, false), 200, "the DM switches it off by hand");
+});
+// The Halloween pack is such a pack: it ships room setups and has no campaign.json.
+test("the Halloween pack ships room setups and has no campaign.json, so a new game of it starts with vision on", () => {
   const halloween = path.join(__dirname, "..", "..", "campaigns", "halloween-haunted-mansion");
   assert.ok(fs.readdirSync(path.join(halloween, "content", "map-configs")).some(n => n.endsWith(".json")), "it ships room setups");
   assert.ok(!fs.existsSync(path.join(halloween, "campaign.json")));

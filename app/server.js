@@ -1861,9 +1861,13 @@ function viewFor(c, sight = sightFor(c)) {
   // a numbered lair not yet revealed is not named to a player's screen in any form: no tokens, grid, grid style or tracker of it
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(), openKeys = o => Object.fromEntries(Object.entries(o || {}).filter(([url]) => !hidden.has(url)));
   base.grid = openKeys(base.grid); if (base.gridStyle) base.gridStyle = openKeys(base.gridStyle);
-  const tokens = state.tokens.filter(t => !t.hidden && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
+  // a screen playing a hero is sent only the rooms its player's heroes are in (the hero it plays and the player's others), whatever
+  // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
+  const playing = typeof doorHero === "function" ? doorHero(c) : null;
+  const rooms = playing ? new Set(state.sheets.filter(s => !s.role && (s === playing || (c.name && s.owner === c.name))).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
+  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t);
   const init = {};
-  for (const [m, it] of Object.entries(state.init)) if (!hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
+  for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
   return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
@@ -5830,9 +5834,10 @@ function seedNewGame() {
 // campaign.json "visionAtStart": true: a new game starts with vision switched on for every map whose shipped room setup has a
 // vision setup (the test the DM's own switch uses), and off for the others (an overview, a navigation map). Only when a game
 // is first made: a saved game keeps what it has, and the DM switches any map as before. A setup that cannot be played is left
-// off and said. Without the switch (and for a pack with no campaign.json) every map starts off, as it always has.
+// off and said. With the switch false or left out every map starts off. A pack with no campaign.json (the Halloween pack) ships
+// its room setups to be played with vision: it starts on, as with the switch.
 function visionAtStart() {
-  if (!MANIFEST || !MANIFEST.visionAtStart) return;
+  if (MANIFEST && !MANIFEST.visionAtStart) return;
   for (const m of catalog().maps) {
     try { const config = resolvedMapConfig(m.url).configuration; if (!hasVisionSetup(config)) continue; MapConfiguration.validatePlay(config); state.visionEnabled[m.url] = true; }
     catch (e) { console.warn("Vision was left switched off for " + m.name + " at the start: " + e.message); }
