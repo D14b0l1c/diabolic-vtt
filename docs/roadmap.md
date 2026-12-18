@@ -594,7 +594,7 @@ Phase 15 has two parts. 15A, campaign data, started on 2026-12-12 and stays open
 ### 15B: playable VTT integration (delivered early, as a preview)
 
 - [x] Winter Wonderland: A Not So Silent Night plays in the tabletop from a new game to an ending: 31 maps (29 battle maps with room setups, two navigation overviews), 128 area events, 23 creature profiles, creatures with forms, the Library and the players' Guide, with the application changes they needed. Evidence: [release-readiness-v0.6.0.md](release-readiness-v0.6.0.md#11-winter-wonderland-pass).
-- [ ] Rebuild the pack with the Campaign Creator once Phase 10 completes it (the preview was made with the Map Builder and the pack's own `content/` files).
+- [x] Rebuild the pack with the Campaign Creator once Phase 10 completes it (the preview was made with the Map Builder and the pack's own `content/` files).
 
 The vault starts at [`00 Campaign Home`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). A host starts Diabolic VTT with `docker compose up -d --build`, opens port 30000 and picks Winter Wonderland under Start ([getting started](getting-started.md#step-4-start-diabolic-vtt)).
 
@@ -644,4 +644,4 @@ The engine is built first, in the stages below, each on its own branch and merge
 
 - [x] Halloween: elevation on the rooms that have stairs, balconies and raised platforms, with a play-through test.
 - [x] Winter Wonderland: the Sanctum of the First Star balcony, raised platforms, staircases, underground passages and palace terrain, with a play-through test.
-- [ ] The Campaign Creator and the Map Builder walkthrough explain elevation to a new DM.
+- [x] The Campaign Creator and the Map Builder walkthrough explain elevation to a new DM.
