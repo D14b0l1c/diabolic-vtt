@@ -10,13 +10,20 @@ fails when a route or an action type is missing here, so a new one is documented
 - **Auth `DM connection`**: the request carries the header `x-connection: <id>`, the connection id a DM screen was given in
   its `hello` (`hello.you.connection`), and that screen is still connected (`mapDM(req)` in server.js). Anything else is
   refused with **403**. For one release, a request with no `x-connection` is still accepted with the old headers `x-role: dm`
-  and `x-name: <name>` when a DM screen is connected under that name; the server logs that once as deprecated. Older routes
-  answer the plain text `DM connection required`; the `/api/v1/game/...` routes answer
-  `{"error":{"code":"DM_REQUIRED","message":"DM connection required"}}`.
-- **Bodies** are read up to a cap. Over the cap, routes that use `mapBody` answer **413** with a plain-text reason; `/api/action`
-  and the backup import (when no `Content-Length` says so in advance) drop the connection.
-- **Errors** are `text/plain` on the older routes, under their `/api/v1/` names too (400, 403, 404, 409, 413, 500, 507). The `/api/v1/game/...` routes answer JSON
-  `{"error":{"code","message"}}` for every refusal.
+  and `x-name: <name>` when a DM screen is connected under that name; the server logs that once as deprecated and answers
+  with `Deprecation: true` (see [Deprecated](#deprecated)). The refusal is `{"error":{"code":"DM_REQUIRED","message":"DM connection required"}}`.
+- **Bodies** are read up to a cap. Over the cap every route answers **413** `TOO_LARGE` before it reads the rest (the message
+  names the route's own limit; see [the security model](security-model.md)).
+- **Errors** (Phase 7): every refusal of every `/api` route, under its `/api/v1/` name too, is JSON
+  `{"error":{"code","message"}}` (a few add `details`, a list of lines). `code` is a fixed upper-case word a program tests;
+  `message` is the sentence a person is shown and may be worded better at any time. The status says the kind of refusal: 400
+  the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes
+  another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a campaign
+  package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy (`/api/health`), 507 storage full.
+  An `/api` address no route answers is **404** `NOT_FOUND` (not a page file). Until Phase 7 the map tools, uploads, actions'
+  own refusals and the rules catalog answered plain text or shapes of their own; the page reads both (`refusalText` in
+  `app/client/app.js`).
+- **Version**: every `/api` answer carries `API-Version: 1`. See [versioning](versioning.md#the-http-api-v1-and-its-deprecation-policy).
 - **Who is the DM**: a screen is the DM when it joined `/api/events` with `role=dm`. When the server was started with the
   `DM_PASSPHRASE` environment variable, the screen must also give it (`key=` in the address or the `x-dm-key` header);
   without it the screen is connected as a player and its `hello.you.dm` is `false`. The passphrase is never saved or sent
@@ -38,8 +45,19 @@ fails when a route or an action type is missing here, so a new one is documented
 - **Successes** are JSON (`application/json`, `Cache-Control: no-store` on live data) or **204** with no body.
 - Unknown addresses fall through to the static client files (`app/client/`); a path that leaves a served folder is **403**,
   a missing file **404**.
-- Any request whose address cannot be read is **400** (`That address cannot be read.`); a handler that fails unexpectedly is
-  **500** (`The server could not do that.`).
+- Any request whose address cannot be read is **400** `BAD_ADDRESS` (`That address cannot be read.`); a handler that fails
+  unexpectedly is **500** `SERVER` (`The server could not do that.`).
+
+### Deprecated
+
+Each keeps working for the rest of API v1 and is answered with `Deprecation: true` and a `Warning` header naming what to send
+instead ([the policy](versioning.md#the-http-api-v1-and-its-deprecation-policy)).
+
+| What | Instead | Since |
+|---|---|---|
+| A DM request named by `x-role: dm` and `x-name` without `x-connection` (trusted mode) | `x-connection: <hello.you.connection>` | the `x-connection` header |
+| `key=<DM passphrase>` in the address of `/api/events` | the `x-dm-key` header | the `x-dm-key` header |
+| `role` and `who` in an action's body | nothing: the sender is the connection's (they are ignored for authority already) | `x-connection` |
 
 ## Routes
 
@@ -70,7 +88,7 @@ In trusted mode (the default) `/api/auth/session` answers `{"mode":"trusted","si
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | GET | `/api/health` | none | - | 200 `{"ok":true,"uptimeS":n,"clients":n,"dmConnected":bool,"lastSaveOk":bool,"lastSaveAt":"<ISO>"\|null}`. **503** with `ok:false` while the last save failed or the data folder is not writable (then also `"dataWritable":false`). The Docker image's `HEALTHCHECK` asks this. |
-| GET | `/api/version` | none | - | 200 `{"app":"diabolic-vtt","version":"<app/package.json version>","build":"<commit>" or null,"api":"1","node":"<process.version>","campaign":"<GAME_TITLE>"}`. `version` never comes from anywhere else; `build` is the image's `APP_BUILD` (its commit) or the `+metadata` of a matching `APP_VERSION`. See [versioning](versioning.md) |
+| GET | `/api/version` | none | - | 200 (header `API-Version: 1`) `{"app":"diabolic-vtt","version":"<app/package.json version>","build":"<commit>" or null,"api":"1","node":"<process.version>","campaign":"<GAME_TITLE>"}`. `version` never comes from anywhere else; `build` is the image's `APP_BUILD` (its commit) or the `+metadata` of a matching `APP_VERSION`. See [versioning](versioning.md) |
 
 ### Versioned names, OpenAPI file and docs page
 
@@ -155,7 +173,7 @@ The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON
 | POST | `/api/creator/rule/remove` | Create session DM | `{"key"}` | 200 `{"rules"}`. 404 `NOT_FOUND`. |
 | GET | `/api/library/validate` | dashboard | query `ref` | 200 as `/api/creator/validate`, for a campaign of the library. 404 `NO_CAMPAIGN`. |
 | GET | `/api/library/export` | dashboard | query `ref` | 200 `application/zip`: the campaign in a folder of its id. 404 `NO_CAMPAIGN`. |
-| POST | `/api/library/import` | dashboard | body: the ZIP (200 MB at most), `Content-Type: application/zip` | 201 `{"id","title","warnings","files","campaign"}`. 400 `BAD_PACKAGE`, `BAD_FILES`; 413 `TOO_LARGE`; 422 `INVALID_CAMPAIGN` (`details` lists why). |
+| POST | `/api/library/import` | dashboard | query `step` (`apply`, the default, or `check`); body: the ZIP (200 MB at most), `Content-Type: application/zip` | 201 `{"id","title","warnings","files","campaign"}`. With `step=check`: 200 `{"id","title","warnings","files","imported":false}` after the same unpacking and checks in a scratch folder that is removed at once; nothing is stored and the library is not changed. 400 `BAD_PACKAGE`, `BAD_FILES`, `BAD_STEP`; 413 `TOO_LARGE`; 422 `INVALID_CAMPAIGN` (`details` lists why). |
 
 ### Join screen, catalogs and actions
 
@@ -163,39 +181,42 @@ The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON
 |---|---|---|---|---|
 | GET | `/api/guest-name` | none | - | 200 `text/plain`: a free guest name (`Adventurer`, `Adventurer 2`, ...) |
 | GET | `/api/catalog` | none (DM catalog only with a DM connection) | headers `x-role`, `x-name` | 200 the campaign catalog `{title, maps, monsters, notes, doors, books, tokens, cover}`, plus `features` when the campaign has `campaign.json` and `theme: {colors}` when it has a colour theme (see [Start screen and colour themes](start-screen-and-themes.md)); without a DM connection it is the players' catalog (see *What a player's view leaves out*: no `doors`, only revealed rooms, no monster list, only the Player Guide notes). |
-| GET | `/api/rules-catalog` | none | query `role=dm\|player`, `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `{"error":"Unknown kind"}`; 500 `{"error":"Rules catalog unavailable"}` |
-| GET | `/api/rules-catalog/entry` | none | query `id`, `role` | 200 the entry; 404 `{"error":"No such entry"}` |
-| POST | `/api/action` | `x-connection` (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `text/plain` with the reason when the action throws; JSON 400 `BAD_REQUEST` / `UNKNOWN_ACTION`, 403 `DM_REQUIRED` (see [Actions](#actions-post-apiaction)) |
-| POST | `/api/upload` | none | body: a whole PNG, JPEG, WebP or GIF; `Content-Type` exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` (parameters allowed) and matching the bytes; 5 MB cap; header `x-name` (file name hint) | 200 `{"url":"/uploads/...","name"}`, stored under the checked format's extension; 400 (text) another type, empty, not a picture, a picture of another type than declared, or damaged or incomplete; 413; 507 picture storage full (`UPLOAD_COUNT_LIMIT`, `UPLOAD_BYTES_LIMIT`); 500 |
+| GET | `/api/rules-catalog` | none | query `role=dm\|player`, `kind` (none: the list of kinds), `text=1` (with rules text) | 200 `{"kinds":[...]}` or `{"kind","options":[...]}`; 400 `UNKNOWN_KIND`; 500 `RULES_UNAVAILABLE` |
+| GET | `/api/rules-catalog/entry` | none | query `id`, `role` | 200 the entry; 404 `NO_ENTRY`; 500 `RULES_UNAVAILABLE` |
+| POST | `/api/action` | `x-connection` (see [Actions](#actions-post-apiaction)) | JSON `{type, role, who, ...}`, 1e5 bytes cap | 204, or 200 JSON when the action has something to tell its sender; 400 `BAD_REQUEST` / `UNKNOWN_ACTION` / `ACTION_REFUSED` (the action's own reason in `message`), 403 `DM_REQUIRED`, 409 `FEATURE_OFF` (see [Actions](#actions-post-apiaction)) |
+| POST | `/api/upload` | none | body: a whole PNG, JPEG, WebP or GIF; `Content-Type` exactly `image/png`, `image/jpeg`, `image/webp` or `image/gif` (parameters allowed) and matching the bytes; 5 MB cap; header `x-name` (file name hint) | 200 `{"url":"/uploads/...","name"}`, stored under the checked format's extension; 400 `BAD_PICTURE` another type, empty, not a picture, a picture of another type than declared, or damaged or incomplete; 413 `TOO_LARGE`; 507 picture storage full (`UPLOAD_COUNT_LIMIT`, `UPLOAD_BYTES_LIMIT`); 500 `STORE_FAILED` |
 
-### DM map tools (DM connection, plain-text errors)
+### DM map tools (DM connection)
+
+Refused without the DM's connection with 403 `DM_REQUIRED`; another refusal is 400 `BAD_REQUEST` with the reason in `message`
+unless the row names a code.
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | `/api/cover` | DM connection | query `attacker`, `target` (token ids, 80) | 200 `{attacker, target, cover}`: `cover` is `{level, blocked, lines, acBonus, from, words}` (`level` none, half, three-quarters or total; `acBonus` 0, 2, 5 or null for total; `from` among walls, doors, edges), or null when the two tokens are not in the same room or the room has no vision setup. Advice only (Phase 16D): never applied, never sent to a player; 404 no such token |
+| GET | `/api/cover` | DM connection | query `attacker`, `target` (token ids, 80) | 200 `{attacker, target, cover}`: `cover` is `{level, blocked, lines, acBonus, from, words}` (`level` none, half, three-quarters or total; `acBonus` 0, 2, 5 or null for total; `from` among walls, doors, edges), or null when the two tokens are not in the same room or the room has no vision setup. Advice only (Phase 16D): never applied, never sent to a player; 404 `NO_TOKEN` |
 | GET | `/api/area` | DM connection | query `shape` (`sphere`, `cylinder`, `cone` or `line`), `size` (radius or length, whole feet 1 to 1000), `height` (a cylinder's, whole feet), `width` (a line's, default 5), `origin` (a token id, or `x,y` from 0 to 1 on `map`), `toward` (a cone's or line's aim: a token id or `x,y`), `map` (with a point of origin) | 200 `{map, shape, origin: {x, y, z}, tokens: [{id, name, hidden?}], words}`: the tokens on that map the area of effect touches, heights counted (Phase 16E, `app/engine/area-3d.js`). A sphere or cylinder centred on a token sits at the token's height, one at a point at the ground there; a cone or line starts at the middle of the caster's body (the caster is left out) and aims at the middle of the target token's body or the ground at a point. Shapes use true 3D geometry (owner approved, 2026-12-17): a sphere within its radius in a straight line, a cylinder a flat circle with a height band from its base, a cone of the 2014 shape (its width at any distance equals that distance) along its aim, a line its width wide and as thick; a creature counts when its box (footprint by size, height by size) overlaps the area, not when it only touches its edge. Walls and cover are not considered. Advice only, never sent to a player; 400 a bad shape, size, origin or aim, or a room without a grid |
 | GET | `/api/hero-preview` | DM connection | query `map` (a map URL), `hero` (sheet id, 60) | 200 what that hero would see there (`HeroPreview`); 400 `Unknown map` |
 | POST | `/api/darkness-door` | DM connection | JSON `{map, id, state:"open"\|"closed"}`, 4096 bytes | 204; 400 `Choose a darkness door.` / `Open the door first.` |
 | POST | `/api/exit-seal` | DM connection | JSON `{map, lifted:boolean}`, 4096 bytes | 204; 400 when the room has no marked exit |
 | POST | `/api/room-light-state` | DM connection | JSON `{map, mode:"set"\|"allOut"\|"relightAll"\|"reset", ids?, lit?}`, 16384 bytes | 200 `{"map","extinguished":[ids]}`; 400 |
 | GET | `/api/map-configuration` | DM connection | query `map` | 200 `{configuration, source, warnings, revision, visionSetup, enabled, runtimeActive}`; 400 `Unknown map` |
-| POST | `/api/map-configuration` | DM connection | JSON `{type:"save", url, configuration, revision?}`, `{type:"toggle", url, enabled}`, `{type:"clear", url}`, `{type:"resetGrid", url}` or `{type:"regions", url, regions, revision?}` (the map's regions for creature forms, the rest kept); 128 KB cap | 200 the new status; 409 `This room was changed elsewhere...` (stale `revision`); 400 |
+| POST | `/api/map-configuration` | DM connection | JSON `{type:"save", url, configuration, revision?}`, `{type:"toggle", url, enabled}`, `{type:"clear", url}`, `{type:"resetGrid", url}` or `{type:"regions", url, regions, revision?}` (the map's regions for creature forms, the rest kept); 128 KB cap | 200 the new status; 409 `ROOM_REVISION_CONFLICT` (`This room was changed elsewhere...`, a stale `revision`); 400 |
 | GET | `/api/elevation-ground` | DM connection | query `map`, `points` (1 to 64 picture points `x,y` from 0 to 1, separated by `;`) | 200 `{map, feet}`: the ground under each point in whole feet, `feet` null when the map has no elevation (the DM's 3D ruler; area heights never go to players); 400 `Unknown map` or points that cannot be read |
 | GET | `/api/map-setups/export` | DM connection | - | 200 every room setup as one file (`attachment; filename="map-setups.json"`) |
 | GET | `/api/map-setups/status` | DM connection | - | 200 `{maps:[...], summary}`: each room's setup check |
-| POST | `/api/map-setups/import` | DM connection | query `step=check\|apply`; body: a setup bundle, 5 MB cap | 200 `{...answer, loaded:bool}` (`check` changes nothing); 400 `Unknown step`; 413; 500 |
-| POST | `/api/map-manage` | DM connection | JSON `{type:"rename", url, name}` or `{type:"delete", url}` (uploaded maps only), 10000 bytes | 204; 404 `Uploaded map not found`; 409 name taken / no start map; 400; 500 |
-| POST | `/api/map-upload` | DM connection | body: PNG, JPEG or WebP, 20 MB cap, at most 16000 px a side and 64 megapixels; header `x-map-name` | 200 the new catalog map entry; 400 type, damaged or too large; 409 name taken; 413; 507 map storage full (`MAP_COUNT_LIMIT`, `MAP_BYTES_LIMIT`); 500 |
+| POST | `/api/map-setups/import` | DM connection | query `step=check\|apply`; body: a setup bundle, 5 MB cap | 200 `{...answer, loaded:bool}` (`check` changes nothing); 400 `BAD_STEP`; 413 `TOO_LARGE`; 500 `IMPORT_FAILED` |
+| POST | `/api/map-manage` | DM connection | JSON `{type:"rename", url, name}` or `{type:"delete", url}` (uploaded maps only), 10000 bytes | 204; 404 `NO_MAP`; 409 `NAME_TAKEN` / `NO_START_MAP`; 400 `BAD_ACTION` / `MAP_MANAGE_FAILED`; 500 `MAP_DELETE_FAILED` |
+| POST | `/api/map-upload` | DM connection | body: PNG, JPEG or WebP, 20 MB cap, at most 16000 px a side and 64 megapixels; header `x-map-name` | 200 the new catalog map entry; 400 `BAD_MAP` type, damaged or too large; 409 `NAME_TAKEN`; 413 `TOO_LARGE`; 507 map storage full (`MAP_COUNT_LIMIT`, `MAP_BYTES_LIMIT`); 500 `STORE_FAILED` |
 
 ### Local AI (optional, DM connection, JSON answers)
 
-Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-walkthrough.md). Every path under `/api/local-ai/...` needs a DM connection (403 `{"ok":false,"code":"forbidden"}` otherwise); another path there is 404.
+Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-walkthrough.md). Every path under `/api/local-ai/...` needs a DM connection (403 `DM_REQUIRED` otherwise); another path there is 404 `NOT_FOUND`. A result (200, 202) is the panel's own `{ok, ...}`, `ok:false` when the model could not answer; a refusal is the one error shape with the panel's code in upper case (`BAD_MODEL`, `BAD_PROMPT`, `BUSY`, `TOO_LARGE`, `SERVER`; a busy download adds `pull`).
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | GET | `/api/local-ai/status` | DM connection | - | 200 `{enabled, reachable, version, models:[{name,size,modified}], error, code, pull}` |
-| POST | `/api/local-ai/test` | DM connection | JSON `{model, prompt}` (prompt 1-2000 characters), 10000 bytes | 200 `{ok:true, text, ms}` or `{ok:false, code, error}`; 400 `bad-model` / `bad-prompt`; 409 `busy` |
-| POST | `/api/local-ai/pull` | DM connection | JSON `{model}`, 10000 bytes | 202 `{ok:true, started:true, pull}` (progress in status); 400 `bad-model`; 409 `busy` |
+| POST | `/api/local-ai/test` | DM connection | JSON `{model, prompt}` (prompt 1-2000 characters), 10000 bytes | 200 `{ok:true, text, ms}` or `{ok:false, code, error}`; 400 `BAD_MODEL` / `BAD_PROMPT`; 409 `BUSY` |
+| POST | `/api/local-ai/pull` | DM connection | JSON `{model}`, 10000 bytes | 202 `{ok:true, started:true, pull}` (progress in status); 400 `BAD_MODEL`; 409 `BUSY` |
 
 ### Files
 
@@ -261,10 +282,13 @@ Refusals that are told as JSON `{"error":{"code","message"}}`, before anything c
 
 - **400** `BAD_REQUEST`: the body is not a JSON object.
 - **400** `UNKNOWN_ACTION`: the `type` is not one of the rows below.
-- **403** `DM_REQUIRED`: a DM-only action (Who `DM`) from any screen that is not the DM's.
+- **403** `DM_REQUIRED`: a DM-only action (Who `DM`) from any screen that is not the DM's. Every action whose Who is `DM`
+  is in `DM_ACTIONS` in server.js and marked `x-dm-only` in openapi.json (`api-contract.test.js` keeps the three equal), so
+  none of them ends in a silent 204 for a player.
+- **400** `ACTION_REFUSED`: a refusal the action words itself; the reason is the `message`. Until Phase 7 this was plain
+  text.
 
-Other refusals that an action words itself are **400** plain text with the reason. Most actions save the game and send
-every screen a new `state`.
+Most actions save the game and send every screen a new `state`.
 
 Unless a row says otherwise, an action that is carried out saves the game, sends every screen a new `state` and answers 204.
 "Silent 204" means a refused request changes nothing and is not told so. Channel fields (`to`, `group`, `dmOnly`) are read by
@@ -348,16 +372,16 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `revealAreaRemove` | DM | `map`, `index` | Removes one such area. | 204; 400 |
 | `revealAreasClear` | DM | `map` | Clears those areas on a map. | 204 |
 | `campaign` | DM | `round?`, `reset?`, `lock?`, `trust?`, `essences?`, `clues?`, `announce?` | Changes the campaign tracker; can announce the round. | 204; non-DM 403 `DM_REQUIRED` |
-| `essenceAdd` | DM | `essence`, `status` (`bottled`/`absorbed`), `holder?` | Adds an Essence to the campaign ledger (engine/campaign-ledger.js): bottled (a hero may carry it) or absorbed by a hero who has not absorbed that type. The tracker's unique bottled list follows the ledger. | 204; 400 with the reason (unknown type, type already absorbed by that hero, the night is over) |
-| `essenceChange` | DM | `id`, `status?` (`destroyed`/`faded`), `holder?` | Hands a bottle to another hero (or nobody), smashes or sacrifices it, or ends an absorbed power. | 204; 400 with the reason |
-| `candy` | DM | `heroId`, `source?` (`discovery`: the hidden opening reward, no d4), `d4?`, `d20?`, `d6?` | One Trick-or-Treat roll on the campaign's table (`content/candy.json`); dice not given are rolled by the server. A d4 of 1 or 3 is a Trick, 2 or 4 a Treat. The candy goes into the hero's inventory and does nothing until it is used (`candyUse`). Announced to everyone, with its card. | 204; 400 with the reason (no candy table, dead hero, a die out of range) |
+| `essenceAdd` | DM | `essence`, `status` (`bottled`/`absorbed`), `holder?` | Adds an Essence to the campaign ledger (engine/campaign-ledger.js): bottled (a hero may carry it) or absorbed by a hero who has not absorbed that type. The tracker's unique bottled list follows the ledger. | 204; 400 with the reason (unknown type, type already absorbed by that hero, the night is over); non-DM 403 `DM_REQUIRED` |
+| `essenceChange` | DM | `id`, `status?` (`destroyed`/`faded`), `holder?` | Hands a bottle to another hero (or nobody), smashes or sacrifices it, or ends an absorbed power. | 204; 400 with the reason; non-DM 403 `DM_REQUIRED` |
+| `candy` | DM | `heroId`, `source?` (`discovery`: the hidden opening reward, no d4), `d4?`, `d20?`, `d6?` | One Trick-or-Treat roll on the campaign's table (`content/candy.json`); dice not given are rolled by the server. A d4 of 1 or 3 is a Trick, 2 or 4 a Treat. The candy goes into the hero's inventory and does nothing until it is used (`candyUse`). Announced to everyone, with its card. | 204; 400 with the reason (no candy table, dead hero, a die out of range); non-DM 403 `DM_REQUIRED` |
 | `candyUse` | player (own hero), DM | `heroId`, `id` | A hero uses a candy it holds: a Trick is crushed (no target; it joins the shared Tricks ledger and is on every eligible monster of later encounters only, never the fight running now; an encounter is a fight begun on an initiative tracker), a Treat is eaten (its effect goes to the eater). A bonus action in a fight, free outside one. Candy of Restoration is refused: it is fed with `candyFeed`. Told in the log. A player acts only for its own hero (protected: `NOT_YOUR_CHARACTER`), and not while that hero is at 0 hit points; the DM for anyone. | 204; 400 with the reason (not held by that hero, already used, dead hero, Restoration); 403 for another player's hero |
 | `candyGive` | player (own hero), DM | `heroId`, `id`, `to` | Hands a held candy to another living hero within 5 feet (a free object interaction; refused when both tokens are on one map and farther apart). The DM may hand on what a dead hero still holds, at any distance. Told in the log. | 204; 400 with the reason (farther than 5 feet, dead hero, not held); 403 for another player's hero |
 | `candyFeed` | player (own hero), DM | `heroId`, `id`, `to` | Candy of Restoration fed to a hero at 0 hit points within 5 feet (an action in a fight, free outside one): that hero is back to full hit points, and the candy is spent. Refused for a hero above 0 hit points or a dead hero. | 204; 400 with the reason (not Restoration, not at 0 hit points, farther than 5 feet); 403 for another player's hero |
-| `heroFell` | DM | `heroId` | Confirms a hero's death: the Treats the hero has eaten and its absorbed powers are lost; bottles and the candy it still holds stay (the DM hands them on with `essenceChange` and `candyGive`). | 204; 400 with the reason |
-| `heroRevive` | DM | `heroId`, `bottleId?` | Brings a dead hero back at half hit points; `bottleId` sacrifices that bottle (before the summoning only), without it the revival is by magic. | 204; 400 with the reason |
-| `fifthToll` | DM | `types?` (five types when more than five are bottled) | The summoning: needs five distinct bottled types and no fight. Freezes the five types, trust and the monster level, sets the clock to midnight, moves every hero to the summoning room and places the villain hidden there. Rings once. | 204; 400 with the reason (too few types, a fight running, already rung) |
-| `campaignEnd` | DM | `outcome` (`victory`/`midnight`/`defeat`; `dawn` comes by itself) | The DM confirms how the night ends: victory once the summoned villain is down (absorbed powers fade), midnight with fewer than five types and no summoning, defeat in the final fight or with every hero dead. | 204; 400 with the reason |
+| `heroFell` | DM | `heroId` | Confirms a hero's death: the Treats the hero has eaten and its absorbed powers are lost; bottles and the candy it still holds stay (the DM hands them on with `essenceChange` and `candyGive`). | 204; 400 with the reason; non-DM 403 `DM_REQUIRED` |
+| `heroRevive` | DM | `heroId`, `bottleId?` | Brings a dead hero back at half hit points; `bottleId` sacrifices that bottle (before the summoning only), without it the revival is by magic. | 204; 400 with the reason; non-DM 403 `DM_REQUIRED` |
+| `fifthToll` | DM | `types?` (five types when more than five are bottled) | The summoning: needs five distinct bottled types and no fight. Freezes the five types, trust and the monster level, sets the clock to midnight, moves every hero to the summoning room and places the villain hidden there. Rings once. | 204; 400 with the reason (too few types, a fight running, already rung); non-DM 403 `DM_REQUIRED` |
+| `campaignEnd` | DM | `outcome` (`victory`/`midnight`/`defeat`; `dawn` comes by itself) | The DM confirms how the night ends: victory once the summoned villain is down (absorbed powers fade), midnight with fewer than five types and no summoning, defeat in the final fight or with every hero dead. | 204; 400 with the reason; non-DM 403 `DM_REQUIRED` |
 | `dawnStep` | DM | `by` (`1` or `-1`) | Moves the dawn countdown after the Fifth Toll by one final round: for a fight run without the tracker, or a correction. The summoning room's initiative counts the rounds by itself (each round it reaches that it had not reached before completes one; nothing counts twice). Each completed round is 30 mansion minutes from midnight; the signals at 1, 2, 3, 4 and 5 AM and the last round are said once; the twelfth ends the night with the `dawn` ending unless the villain is down, which stops the countdown. | 204; 400 with the reason (no toll yet, the villain is down, the night is over) |
 | `counterplay` | DM | `map`, `step`, `on` | Ticks a step of the lair's counterplay (`content/counterplay.json`, engine/lair-counterplay.js) on or off for the lair's current visit. A step waits for its `after` steps; a round step holds for the room's current initiative round. Completing it tells the DM, in secret, what it does; nothing is applied. Never sent to players. | 204; 400 with the reason |
 | `counterplayReset` | DM | `map` | Clears the lair's counterplay ticks for this visit. A campaign reset clears every lair's. | 204; 400 |
@@ -389,4 +413,4 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `customEdit` | its creator (by `who`) or DM | `id`, `entry` | Edits a custom entry. | 204; 400 |
 | `customRemove` | its creator (by `who`) or DM | `id` | Removes a custom entry. | 204; 400 |
 
-An unknown `type` answers a silent 204.
+An unknown `type` is refused 400 `UNKNOWN_ACTION` (above).

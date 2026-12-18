@@ -229,7 +229,7 @@ Every route that reads a body (actions, sign-in, the DM dashboard, local AI, bac
 
 - A body whose `Content-Length` is over the limit is answered 413 before a byte of it is read; a sender that asked for `100 Continue` is never told to go on. A body sent without a length is answered 413 the moment it passes the limit.
 - Nothing past the limit is kept, and the route never runs: an oversized action changes nothing.
-- The 413 is in the route's own form: `{"error":{"code":"TOO_LARGE","message"}}` on the API routes (`{"ok":false,"code":"too-large"}` on the local AI routes), a sentence in plain text on the map, room setup and picture routes as before.
+- The 413 is the API's one error shape on every route, `{"error":{"code":"TOO_LARGE","message"}}`, its message naming the route's own limit (Phase 7: the map, room setup, picture and local AI routes answered in forms of their own before).
 - The rest of the body is read and dropped so the sender reads the 413 instead of a broken connection, at most 25 MB more and for at most 10 seconds; past either, or when the `Content-Length` is beyond that, the connection is closed.
 
 Owner approved recommendation, 2026-12-11: refuse early, keep each route's answer form, bound what is dropped by bytes and by time.
