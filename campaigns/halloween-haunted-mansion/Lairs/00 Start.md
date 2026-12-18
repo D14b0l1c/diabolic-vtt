@@ -51,6 +51,8 @@ The floor the heroes can walk on is columns 4–25, rows 5–22, with the entry 
 
 Picture check: the read-aloud speaks of dark stone tiles and an iron chandelier, as drawn. The read-aloud puts the butler "on the staircase"; that is the west staircase above. The chandelier lights the floor brightly to 30 feet and dimly beyond; the four candelabra light 5 feet brightly and 10 feet dimly.
 
+Heights: the west staircase (columns 4–6, rows 8–13) rises from the hall floor at its foot to 10 ft at its top; Alistair starts at its foot. Its raised side may block sight from the floor.
+
 These are suggested placements. Do not require players to navigate an invented corridor to reach the doors.
 
 ### 3. Opening — Halloween night

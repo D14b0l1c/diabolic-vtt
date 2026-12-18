@@ -242,6 +242,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage rolled Goblins behind furniture or partitions. Existing alarm checks and prop-candy bargaining apply; do not add damaging alarms. Repeat chest in southwest supplies (column 4, row 13); pouch Essence in the south-west chest (column 4, row 13), clue in storage (column 13, row 12); south hatch returns (columns 8–9, row 14).
 
+Heights: the north-east room (columns 12–15, rows 2–5) is a loft 10 ft up, reached by the stairs (columns 11–13, rows 6–8); its door at the top can be reached from the stairs and from inside.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

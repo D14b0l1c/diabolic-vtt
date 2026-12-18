@@ -247,6 +247,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember in the big X-braced crate (columns 20–21, rows 16–17), released at any time; clue in lodge; south path returns to hall.
 
+Heights: the lodge and its porch (columns 8–12, rows 6–8) stand 5 ft up, reached by the steps (column 9, rows 9–10). The raised edge may obstruct ground-level sight and provide directional cover.
+
 ## Encounter setup
 
 Build it with [[Werewolf]] and [[Dynamic Monster Profiles]].

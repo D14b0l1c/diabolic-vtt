@@ -289,6 +289,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage Trolls near straw beds and boulder lanes. The pot is tipped as the scene and the Troll stew twist describe; ordinary fire and acid still work against regeneration, as the puzzle says. Telegraph the repeat stalactite at the marked cave edge (columns 8–10, row 20). Green stone in the small clay pot (column 18, rows 18–19), released at any time; clue at the south-east crate; west return.
 
+Heights: the north-east wooden ramp (columns 19–22, rows 3–8) rises from the cave floor at its south end to 10 ft at its north end; the west stone steps (columns 3–5, rows 14–16) rise 5 ft toward the cave mouth.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

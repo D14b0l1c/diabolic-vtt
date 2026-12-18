@@ -207,6 +207,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage Mummies beside the coffin and urns on separate squares. Keep path around coffin. Players can decipher or fight directly. Apply selected sand twist as written. Amber dust in the west canopic jar (column 11, rows 3–4), released at any time; earned clue by central coffin (column 10, row 12); the sand doorway back to the hall forms at the north stairs (columns 8–9, rows 1–3).
 
+Heights: the north and south stairs (columns 8–9, rows 2–3 and rows 13–14) rise from the tomb floor to 5 ft at their doors; heroes who arrive on the south stair stand partway up it.
+
 ## Encounter setup
 
 Use [[Mummy]] and [[Dynamic Monster Profiles]]. One D4 per declared group, sum matching destinations; lock L, no individual HP discount. One D6 twist per group, identical effects once.

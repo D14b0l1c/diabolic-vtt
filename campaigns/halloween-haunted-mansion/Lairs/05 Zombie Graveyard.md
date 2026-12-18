@@ -232,6 +232,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart in the north-east sarcophagus (columns 19–22, rows 3–6), released at any time; clue in mausoleum; south gate returns.
 
+Heights: the north-west raised tomb and its bell porch (columns 3–9, rows 3–7) are 5 ft up, reached by the tomb stair (columns 8–10, rows 7–9). The dark pit (columns 16–17, rows 8–9) is 10 ft deep and stays a hazard; its small steps (column 15, row 9) lead down into it without a fall.
+
 ## Encounter setup
 
 Use [[Zombie]] and [[Dynamic Monster Profiles]]. One D4 per committed group; add matching quantities, no group-size HP discount. One twist roll per group; identical effects apply once.

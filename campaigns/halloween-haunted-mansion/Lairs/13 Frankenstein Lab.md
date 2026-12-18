@@ -220,6 +220,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Players may ground three switches or fight directly around cabinets; the trough and switches work exactly as the scene describes. Repeat coil trap near the coil (column 12, row 6). Copper heart in the northwest tank (columns 2–4, rows 2–5), released through switch 1 at any time; north steel gate returns (columns 11–14, row 2).
 
+Heights: the central console is 4 ft high: a Medium creature can see over it, and it may still give cover depending on the angle.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
