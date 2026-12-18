@@ -5,7 +5,10 @@
 // monster and NPC sheets, the tokens it placed on maps (the encounters) and its table rules-catalog entries (all three in
 // content/game-start.json, which a new game starts from), a note for each monster and NPC, and the pictures they use.
 // What is never written: keys, join codes, chat, exploration, initiative, combat progress or anything else of the live game.
-// Everything of the base the builder cannot edit (handouts, notes, unknown campaign.json fields) is kept as it was.
+// Everything of the base the builder cannot edit (handouts, notes, unknown campaign.json and game-start.json fields) is kept as
+// it was, and a save that changed nothing gives back the campaign it started from (docs/campaign-creator.md, "Round trip"): the
+// map pins the game started with stay in game-start.json, a sheet the campaign brought keeps its own fields (the empty ones a
+// game fills in are not added), and a person the campaign brought gets no second note.
 // The new version is staged beside the campaign folder, checked, and put in place by two renames; a stop between them is
 // finished or undone when the library is next read (game-library.js recoverPublish). Synchronous from the version check to
 // the last rename, so two saves cannot interleave. Pure file work: the caller checks authority and passes the game's state.
@@ -79,6 +82,9 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
       return enc(rel);
     };
     const room = u => (typeof u === "string" ? urls.get(u) || u : u);
+    // what the base's own game-start.json brought, so the sheets and pins it gave come back as they were written
+    let baseStart = {}; try { const v = JSON.parse(fs.readFileSync(path.join(base, "content", "game-start.json"), "utf8")); if (record(v)) baseStart = v; } catch {}
+    const baseSheets = new Map((Array.isArray(baseStart.sheets) ? baseStart.sheets : []).filter(s => record(s) && typeof s.id === "string").map(s => [s.id, s]));
     // monsters and NPCs: their sheets start every new game; each gets a note unless the base has one of that name
     const sheets = [];
     for (const sh of (state.sheets || []).filter(s => s && (s.role === "monster" || s.role === "npc") && !s.companionOf)) {
@@ -87,9 +93,10 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
       const out = { ...sh, room: room(sh.room) };
       if (token) out.token = token; else delete out.token;
       delete out.owner; delete out.rev;
-      sheets.push(out);
+      const was = baseSheets.get(sh.id);
+      sheets.push(was ? withoutFilledIn(out, was) : out);
       const note = path.join(staging, folder, name + ".md");
-      if (!fs.existsSync(note)) {
+      if (!was && !fs.existsSync(note)) { // a sheet the campaign brought has its notes where the campaign keeps them
         fs.mkdirSync(path.dirname(note), { recursive: true });
         const lines = ["---", "type: " + yaml(sh.role === "monster" ? "monster" : "npc")];
         for (const k of ["ac", "hp", "level"]) if (Number.isFinite(sh[k])) lines.push(k + ": " + sh[k]);
@@ -99,15 +106,27 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     }
     // encounters: what the DM placed on the maps (never a hero's token)
     const exported = new Set(sheets.map(s => s.id)), tokens = [];
+    // the monsters the campaign brought in view (a guardian standing in its hall) stay in view while they still are; every other
+    // monster starts hidden in a new game, whatever it was in the Create session (where no player looks)
+    const inView = (Array.isArray(baseStart.tokens) ? baseStart.tokens : []).filter(t => record(t) && t.kind !== "npc" && t.hidden === false).map(t => t.name + "\n" + t.map + "\n" + t.url);
     for (const t of (state.tokens || []).filter(t => t && t.kind !== "player" && (!t.sheetId || exported.has(t.sheetId)))) {
       const url = picture(t.url, t.kind === "npc" ? "NPCs" : "Monsters", t.name);
       if (!url) continue;
-      const out = { name: t.name, kind: t.kind, url, map: room(t.map), x: t.x, y: t.y, size: t.size, hidden: t.kind === "npc" ? t.hidden !== false : true }; // monsters start hidden in every new game
+      const out = { name: t.name, kind: t.kind, url, map: room(t.map), x: t.x, y: t.y, size: t.size, hidden: true };
+      if (t.kind === "npc") out.hidden = t.hidden !== false;
+      else if (t.hidden === false) { const i = inView.indexOf(t.name + "\n" + t.map + "\n" + t.url); if (i >= 0) { inView.splice(i, 1); out.hidden = false; } }
       for (const k of ["hp", "hpMax", "ac"]) if (Number.isFinite(t[k])) out[k] = t[k];
       if (t.sheetId) out.sheetId = t.sheetId;
       tokens.push(out);
     }
-    const start = { version: 1, sheets, tokens, ...(state.customContent ? { customContent: state.customContent } : {}) };
+    // the notes the DM pinned on the maps (state.pins: map address -> its pins), in the order of the base's maps first
+    const pins = [], pinMaps = Object.keys(record(state.pins) ? state.pins : {});
+    const order = [...new Set((Array.isArray(baseStart.pins) ? baseStart.pins : []).map(p => record(p) && p.map))];
+    pinMaps.sort((a, b) => (order.includes(a) ? order.indexOf(a) : order.length) - (order.includes(b) ? order.indexOf(b) : order.length));
+    for (const url of pinMaps) for (const p of Array.isArray(state.pins[url]) ? state.pins[url] : []) if (record(p)) pins.push({ map: room(url), x: p.x, y: p.y, shown: p.shown === true, title: p.title, note: typeof p.note === "string" ? p.note : "" });
+    const custom = Array.isArray(state.customContent) && !state.customContent.length && baseStart.customContent === undefined ? null : state.customContent;
+    const start = { ...baseStart, version: 1, sheets, tokens, ...(pins.length || baseStart.pins !== undefined ? { pins } : {}), ...(custom ? { customContent: custom } : {}) };
+    if (!custom) delete start.customContent;
     fs.mkdirSync(path.join(staging, "content"), { recursive: true });
     fs.writeFileSync(path.join(staging, "content", "game-start.json"), JSON.stringify(start, null, 2) + "\n");
     // the manifest: the session's (the Creator edits it), with the library's id and the next version
@@ -130,6 +149,16 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
     fs.rmSync(old, { recursive: true, force: true });
     return { templateVersion: manifest.templateVersion, maps, sheets: sheets.length, tokens: tokens.length };
   } catch (e) { fs.rmSync(staging, { recursive: true, force: true }); throw e; }
+}
+const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+// A value a game fills in where nothing was written: "", 0, false, an empty list, or a record of only such values.
+const filledIn = v => v === "" || v === 0 || v === false || (Array.isArray(v) && !v.length) || (record(v) && Object.values(v).every(filledIn));
+// A sheet as the game holds it, without what the game only filled in where the campaign's own sheet had nothing written.
+function withoutFilledIn(v, was) {
+  if (!record(v) || !record(was)) return v;
+  const out = {};
+  for (const [k, x] of Object.entries(v)) { if (!(k in was) && filledIn(x)) continue; out[k] = record(x) && record(was[k]) ? withoutFilledIn(x, was[k]) : x; }
+  return out;
 }
 function readManifest(dir) {
   const raw = JSON.parse(fs.readFileSync(path.join(dir, "campaign.json"), "utf8"));

@@ -43,6 +43,17 @@ Everything is the ordinary campaign format, so a campaign made here and one writ
 
 No script, no code and no program change is part of a campaign. `app/tests/campaign-creator.test.js` checks that the engine names no shipped campaign and that a campaign made through the routes plays (a started game rolls the made monster's attack).
 
+## Round trip
+
+A campaign written by hand opens in the Creator and is saved back as it was: the Creator changes what the DM changes and nothing else. A pack is put in the library's `custom/` folder (or imported as a ZIP), opened with **Create**, and **Save to library** writes it again.
+
+- **Save to library** keeps every file of the campaign as it is, adds what the session made, and writes `campaign.json` with its `schemaVersion`, `templateVersion` and `status`. `content/game-start.json` keeps the campaign's own fields, its sheets as they were written (the empty fields a game fills in are not added), its starting tokens (a monster it starts in view stays in view while it is; a monster put down in the session starts hidden), and its pinned notes, each map's in their order. A person the campaign brings gets no second note.
+- A form sent back as it was shown writes nothing. **Settings** change only what is given: the accent and background colours change and the theme's other colours and name stay, in the file the campaign keeps them in (`content/theme.json` or `campaign.json`), and a colour written as the accent or the background with an alpha follows it. An empty description is not added.
+- **Monsters and NPCs** of a campaign are found by the name their note has, commas included. A creature that is there already is changed, not written anew: its profile keeps every field the form has no box for, its attacks and powers keep theirs (matched by name; an attack's damage left empty keeps a damage that scales by level), a profile that scales with the party's level keeps its stat lines and refuses other numbers (409 `SCALING_PROFILE`: they are changed in its file), and its note keeps its front matter, heading and text where the form left them.
+- **Events**, goals and rules options keep their texts longer than the form's limit when they are not changed; an event is found by its id, or its area by its title.
+
+`app/tests/winter-creator-roundtrip.test.js` opens the Winter Wonderland pack in the Creator on a server of its own, saves it, and compares the saved campaign with the pack file by file (`app/tests/pack-compare.js`: JSON by its values, notes by their words, pictures by their bytes); then sends back every form as the panel fills it and compares again.
+
 ## Goals
 
 In play each chapter is an area of the DM's Events panel. The DM marks a goal available, resolved or deferred there, the list counts what is left, and the marks are saved with the game. Players see nothing of a goal until the DM sends its "what the players are told" to the chat with **Show read-aloud to players**.
