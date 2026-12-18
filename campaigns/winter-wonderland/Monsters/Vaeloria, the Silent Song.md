@@ -32,7 +32,7 @@ Long flowing silver-white hair, pale celestial features, restrained sorrow in he
 
 - **Hit points** 35 + 10L (3 heroes), 45 + 12L (4), 55 + 14L (5): five less than Astravex, to offset her mobility and silence.
 - **Armor Class** 12 + floor(L/5) (one less than Astravex). **Attack** PB + 3 + floor(L/8). **Save DC** 10 + PB + floor(L/8).
-- **Speed** 30 ft., fly 40 ft. (magical, hover).
+- **Speed** 30 ft., fly 40 ft. (magical, hover). **Flying in melee** (design review (2026-12-18)): remains within reach of grounded melee heroes whenever engaging them in melee, and never deliberately hovers beyond their reach while using her own 10-ft. reach. A tactical instruction, not a limit on flight, hovering, repositioning or height.
 - **Saving throws** Dex PB+4, Wis PB+3, Cha PB+5. **Skills** Acrobatics PB+4, Arcana PB+3, Insight PB+3, Perception PB+3, Performance PB+5.
 - **Damage resistances** thunder, only until **Resonance** is restored. No immunities, vulnerabilities, nonmagical-weapon resistance or blanket spell immunity.
 - **Condition immunities** charmed, only until **Joy** is restored.

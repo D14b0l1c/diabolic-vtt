@@ -1,5 +1,6 @@
 {
  "version": 1,
+ "statsFrozen": "2026-12-18",
  "name": "Astravex, the Hope Eater",
  "note": "Monsters/Astravex, the Hope Eater.md",
  "powersNote": "Monsters/Signature Powers/Astravex, the Hope Eater - Powers.md",
@@ -134,7 +135,8 @@
   }
  ],
  "notes": [
-  "Legendary Resistance: none at L1–10, 1 per encounter at L11–16, 2 at L17–20. Purifying the Spirit brazier removes any uses left.",
+  "Remains within reach of grounded melee heroes whenever engaging them in melee. Never deliberately hovers beyond their reach while exploiting its own extended melee reach (a tactical instruction, not a limit on flight, hovering or repositioning).",
+  "Purifying the Spirit brazier removes any Legendary Resistance left.",
   "Each purified brazier removes one tenth of his starting HP.",
   "Three or more purified braziers reduce his legendary points by one (minimum 0).",
   "Purifying the Earth brazier lowers his AC by 1, once.",
@@ -179,9 +181,9 @@
   { "levels": "13-15", "attack": 9, "dc": 16 },
   { "levels": "16", "attack": 10, "dc": 17 },
   { "levels": "17-20", "attack": 11, "dc": 18 },
-  { "levels": "1-4", "attacksPerAction": 1, "values": {"Legendary actions (4 heroes)": 0} },
-  { "levels": "5-16", "attacksPerAction": 2, "values": {"Legendary actions (4 heroes)": 1} },
-  { "levels": "17-20", "attacksPerAction": 3, "values": {"Legendary actions (4 heroes)": 2} },
+  { "levels": "1-4", "attacksPerAction": 1 },
+  { "levels": "5-16", "attacksPerAction": 2 },
+  { "levels": "17-20", "attacksPerAction": 3 },
   { "levels": "1-20", "saves": {"str": 4, "dex": 2, "int": 2} },
   { "levels": "1-4", "damage": {"Celestial Strike": "1d6", "Celestial Strike radiant": "2", "Devour Hope": "1d8"} },
   { "levels": "5-10", "damage": {"Celestial Strike": "1d8", "Celestial Strike radiant": "3", "Devour Hope": "2d8"} },
@@ -192,10 +194,12 @@
   { "levels": "17-20", "damage": {"Celestial Collapse": "6d6"} },
   { "levels": "11-16", "damage": {"Fractured Strike": "1d6"} },
   { "levels": "17-20", "damage": {"Fractured Strike": "1d8"} },
-  { "levels": "1-10", "values": {"Legendary actions (3 heroes)": 0} },
-  { "levels": "11-20", "values": {"Legendary actions (3 heroes)": 1} },
-  { "levels": "1-4", "values": {"Legendary actions (5 heroes)": 0} },
-  { "levels": "5-10", "values": {"Legendary actions (5 heroes)": 1} },
-  { "levels": "11-20", "values": {"Legendary actions (5 heroes)": 2} }
+  { "levels": "1-4", "legendaryActions": {"3": 0, "4": 0, "5": 0} },
+  { "levels": "5-10", "legendaryActions": {"3": 0, "4": 1, "5": 1} },
+  { "levels": "11-16", "legendaryActions": {"3": 1, "4": 1, "5": 2} },
+  { "levels": "17-20", "legendaryActions": {"3": 1, "4": 2, "5": 2} },
+  { "levels": "1-10", "legendaryResistance": 0 },
+  { "levels": "11-16", "legendaryResistance": 1 },
+  { "levels": "17-20", "legendaryResistance": 2 }
  ]
 }

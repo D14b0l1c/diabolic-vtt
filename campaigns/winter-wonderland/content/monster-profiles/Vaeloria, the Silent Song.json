@@ -1,5 +1,6 @@
 {
  "version": 1,
+ "statsFrozen": "2026-12-18",
  "name": "Vaeloria, the Silent Song",
  "note": "Monsters/Vaeloria, the Silent Song.md",
  "powersNote": "Monsters/Signature Powers/Vaeloria, the Silent Song - Powers.md",
@@ -157,6 +158,7 @@
   }
  ],
  "notes": [
+  "Remains within reach of grounded melee heroes whenever engaging them in melee. Never deliberately hovers beyond their reach while exploiting its own extended melee reach (a tactical instruction, not a limit on flight, hovering or repositioning).",
   "Legendary Resistance is lost when Unity is completed.",
   "Each completed movement removes one tenth of her starting maximum HP, rounded up, as direct HP loss.",
   "Voice, Resonance, Procession and Joy in any order: an action within 5 ft. and a DC 12 check; a failure leaves it Prepared and the next action on it succeeds.",
