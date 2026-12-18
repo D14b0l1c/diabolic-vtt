@@ -86,7 +86,7 @@ Each chamber holds one approach ward with one completion, worked at its mechanis
 
 ## Encounter start
 
-Three optional fights, in the Air, Fire and Earth chambers; the Spirit and Water chambers, the galleries, the vault and the corridors hold none. One creature for two, three or four heroes, two for five. All six tokens are placed at the start of a new game, hidden, with their level 1 cards; the DM deletes the second of each for a party of fewer than five and applies each creature's scaling at initiative.
+Three optional fights wait in the Air, Fire and Earth chambers (design decision 7). The Spirit and Water chambers have optional fights too in [[Crown of Eternal Frost - Area Events]] (a [[Fallen Star Sentinel]] as a spectral ward keeper; a [[Frozen Heart Elemental]], or an [[Ice Revenant]] instead), but no token waits for them: the DM places one from the monster list only if the table wants that fight, with the same rules as the other three (map audit, 2026-12-17). The galleries, the vault and the corridors hold none. One creature for two, three or four heroes, two for five. All six tokens are placed at the start of a new game, hidden, with their level 1 cards; the DM deletes the second of each for a party of fewer than five and applies each creature's scaling at initiative.
 
 | Token | Column, row | Hit points, armor class | Shown to players |
 |---|---|---|---|

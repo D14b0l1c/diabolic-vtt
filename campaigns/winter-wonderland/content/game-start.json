@@ -416,6 +416,19 @@
       "ac": 12
     },
     {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "url": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp",
+      "name": "Hollow Spirit",
+      "kind": "monster",
+      "size": 1,
+      "hidden": true,
+      "x": 0.152778,
+      "y": 0.354167,
+      "hp": 12,
+      "hpMax": 12,
+      "ac": 11
+    },
+    {
       "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
       "url": "/content/Monsters/images/Corrupted%20Elf%20-%20Air%20Form%20token.webp",
       "name": "Corrupted Elf - Air Form",
@@ -904,7 +917,7 @@
       "y": 0.19,
       "shown": false,
       "title": "A Shadow at the Crossroads",
-      "note": "Kept for the DM. Optional, once, Chapters II to IV, on the approach to the Archives while the Archives' guardian is unresolved: only if the party investigates a lone spectral disturbance (Winter Wonderland Village area events).\n\nRead: A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you.\n\nOne Hollow Spirit with its campaign profile: normal initiative, full hit points, the usual encounter scaling, no extra powers (level 1 card: AC 11, HP 12). Run it on a road map, a temporary map or by narration. The party may withdraw or go around; a group left alive keeps its state. Defeating it resolves the event; it never blocks the Archives or the main roads and never returns. If the guardian is resolved before it starts, the disturbance fades without a fight.\n\nThis is not a road roll and not the courtyard's Wandering Guide: do not also roll the road d20 for it, and do not run it twice."
+      "note": "Kept for the DM. Optional, once, Chapters II to IV, on the approach to the Archives while the Archives' guardian is unresolved: only if the party investigates a lone spectral disturbance (Winter Wonderland Village area events).\n\nRead: A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you.\n\nOne Hollow Spirit with its campaign profile: normal initiative, full hit points, the usual encounter scaling, no extra powers (level 1 card: AC 11, HP 12). Run it on the Archives to Hall of Silent Bells road, where its hidden Hollow Spirit and a pinned note kept for the DM wait near the Archives end. The party may withdraw or go around; a group left alive keeps its state. Defeating it resolves the event; it never blocks the Archives or the main roads and never returns. If the guardian is resolved before it starts, the disturbance fades without a fight.\n\nThis is not a road roll and not the courtyard's Wandering Guide: do not also roll the road d20 for it, and do not run it twice."
     },
     {
       "map": "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp",
@@ -1465,6 +1478,14 @@
       "shown": false,
       "title": "The Flickering Road Runes",
       "note": "Kept for the DM. A place for The Flickering Road Runes (Winter Wonderland Village area events); it is the same repeatable event, not a new one. A runic road marker lies under the snow at the road's edge here, on the Archives side of the road.\n\nTrigger: a hero examines the marker.\n\nRead aloud: Beneath the snow an engraved stone flickers with uneven elemental light; between the corrupted pulses, traces of its old golden glow remain.\n\nPlay: its stability is free to see; 1 minute and DC 10 Intelligence (Arcana or Investigation) gives its element and direction; one more minute gives them after a failure. Examining a marker never diagnoses or stabilizes the leystone. The check is under Room-specific checks."
+    },
+    {
+      "map": "/content/Lairs/images/19%20Outer%20Route%20-%20Archives%20to%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.125,
+      "y": 0.3125,
+      "shown": false,
+      "title": "A Shadow at the Crossroads",
+      "note": "Kept for the DM. The place for A Shadow at the Crossroads (Winter Wonderland Village area events): the same once-only event, not a new one and not a road roll. A hidden Hollow Spirit waits here, at (6,9) by the lantern near the Archives end of the road, on the Spirit side of the boundary. It does nothing until the party investigates the lone violet figure.\n\nTrigger: in Chapters II to IV, while the Archives guardian is unresolved, the party investigates the disturbance. No dice decide it.\n\nRead aloud: A violet figure drifts between two snow-covered pillars, a faint lantern glow trailing it. The air turns unnaturally still as it faces you.\n\nPlay: reveal the token to start; one Hollow Spirit with its campaign profile, normal initiative, full hit points, the usual encounter scaling, no extra powers (level 1 card: AC 11, HP 12). The party may withdraw or go around; it keeps its state. Defeating it resolves the event and it never returns. If the guardian is resolved before it starts, the disturbance fades: remove the token without a fight. It never blocks the road or the Archives, and the road d20 is rolled as usual, apart from it."
     },
     {
       "map": "/content/Lairs/images/20%20Outer%20Route%20-%20Hall%20of%20Silent%20Bells%20to%20House%20of%20the%20Hearth%20map.webp",
@@ -2504,7 +2525,7 @@
       "y": 0.6875,
       "shown": false,
       "title": "Palace creatures",
-      "note": "Kept for the DM. Three optional fights, one per chamber, never merged. All six tokens start hidden. One creature for two, three or four heroes; two for five: delete the second token for a smaller party.\n\nAir: Frostwind Specter, (29,6); second (32,6). 14 hit points, armor class 12. The four round posts at (28,3), (33,3), (28,7) and (33,7) are the fixed anchors for Anchor the Draft.\nFire: Wrath Elemental, (28,18); second (29,21). 19 hit points, armor class 12. The three valve wheels are the one pressure control for Vent the Hearth: one use, not three.\nEarth: Avarice Golem, (4,17); second (9,17). 21 hit points, armor class 14. All equipment protections and the exactly-once return apply.\n\nThe tokens carry the level 1 cards: apply each creature's scaling at initiative. Profiles and powers are unchanged.\n\nShow a chamber's creatures when the heroes first enter it. They turn hostile when attacked, or when the heroes begin working that chamber's ward. The heroes may retreat, avoid them or hold them off while the ward is worked. Creatures never leave their chamber.\n\nResolving the chamber's ward ends the fight: survivors go quiet; remove their tokens. Defeating them is never required. No reinforcements, replacements or second rewards.\n\nSpirit, Water, the galleries, the vault and the corridors hold no fight."
+      "note": "Kept for the DM. Three optional fights, one per chamber, never merged. All six tokens start hidden. One creature for two, three or four heroes; two for five: delete the second token for a smaller party.\n\nAir: Frostwind Specter, (29,6); second (32,6). 14 hit points, armor class 12. The four round posts at (28,3), (33,3), (28,7) and (33,7) are the fixed anchors for Anchor the Draft.\nFire: Wrath Elemental, (28,18); second (29,21). 19 hit points, armor class 12. The three valve wheels are the one pressure control for Vent the Hearth: one use, not three.\nEarth: Avarice Golem, (4,17); second (9,17). 21 hit points, armor class 14. All equipment protections and the exactly-once return apply.\n\nThe tokens carry the level 1 cards: apply each creature's scaling at initiative. Profiles and powers are unchanged.\n\nShow a chamber's creatures when the heroes first enter it. They turn hostile when attacked, or when the heroes begin working that chamber's ward. The heroes may retreat, avoid them or hold them off while the ward is worked. Creatures never leave their chamber.\n\nResolving the chamber's ward ends the fight: survivors go quiet; remove their tokens. Defeating them is never required. No reinforcements, replacements or second rewards.\n\nSpirit and Water: their events give an optional fight too (Spirit: a spectral ward keeper, Fallen Star Sentinel; Water: a restorative guardian, Frozen Heart Elemental, or an Ice Revenant instead). No token waits for them: run them only if you want them, placing one creature (two for five heroes) from the monster list in that chamber, with the same rules as the other three. The galleries, the vault and the corridors hold no fight."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
