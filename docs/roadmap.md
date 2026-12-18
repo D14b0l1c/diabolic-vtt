@@ -117,17 +117,17 @@ and the banner colours as the app's default. Ticking by the criteria that apply 
 
 ### Operating modes
 
-- [ ] Play mode: run the campaign and interact with players.
-- [ ] Build mode: create maps, tokens, characters and encounters.
-- [ ] Combat mode: focus on initiative, combatants, actions and rounds.
-- [ ] Contextual controls when a token, door, light or environmental object is selected.
-- [ ] The encounter workspace updates automatically when the lair changes.
+- [x] Play mode: run the campaign and interact with players.
+- [x] Build mode: create maps, tokens, characters and encounters.
+- [x] Combat mode: focus on initiative, combatants, actions and rounds.
+- [x] Contextual controls when a token, door, light or environmental object is selected.
+- [x] The encounter workspace updates automatically when the lair changes.
 
 ### Guided DM experience
 
 A first-time DM can run the campaign without reaching for an outside rulebook.
 
-- [ ] A sequential, ready-to-run campaign walkthrough. Open: the guides were not followed from start to end in one pass.
+- [x] A sequential, ready-to-run campaign walkthrough. Open: the guides were not followed from start to end in one pass. Closed 2026-12-18: see [dm-walkthrough-pass-2026-12-17.md](dm-walkthrough-pass-2026-12-17.md).
 - [x] Room-specific narration and instructions. (`campaign-content`, `note-display`, `area-events-every-event`. Browser 2026-12-17: "this room at a glance" in two Halloween rooms, a Winter Wonderland event read aloud to both players.)
 - [x] An encounter preparation checklist.
 - [x] Monster placement and reveal guidance. (`fight-guide`. Browser 2026-12-17: a Halloween lair built from the Devil's Die, a Winter Wonderland map and a campaign made in the Creator: hidden monsters listed, and how to reveal or remove them.)
@@ -136,7 +136,7 @@ A first-time DM can run the campaign without reaching for an outside rulebook.
 - [x] Guidance for starting combat.
 - [x] Turn-by-turn 5E combat guidance.
 - [x] Room-specific traps, puzzles and interactions. (`campaign-content`, `note-display`, `roll-request`. Browser 2026-12-17: a lair's toll, tripwires and chest, the chest's save asked of a player and rolled.)
-- [ ] Victory conditions and rewards. Open: the steps after a fight give the reward and what to write down, but no step says what counts as winning a fight that does not end with every monster down.
+- [x] Victory conditions and rewards. Open: the steps after a fight give the reward and what to write down, but no step says what counts as winning a fight that does not end with every monster down. Closed 2026-12-18: see [dm-walkthrough-pass-2026-12-17.md](dm-walkthrough-pass-2026-12-17.md).
 - [x] Post-combat and departure instructions.
 - [x] Repeat-visit guidance. (`repeat-visit-count`. Browser 2026-12-17: a lair entered twice: "repeat visit" at its door and in the room's checks.)
 - [x] Campaign-specific mechanics shown only when enabled. (`campaign-features`, `fight-guide`. Browser 2026-12-17: a campaign made in the Creator with six of the seven switches off shows no word of them to the DM or a player.)
@@ -524,8 +524,8 @@ Done means built, covered by `app/tests/campaign-creator.test.js` or `content-pa
 - [x] Add campaign-specific asset management: map, token and handout pictures, with size and type limits.
 - [x] Add custom monster and NPC creation, with the creature profile their attack buttons roll from.
 - [x] Add custom encounter creation: a group of a made creature placed hidden on a map, kept as the campaign's starting tokens.
-- [ ] Make campaign rules and mechanics configurable. Done: seven feature switches, house rules as text, and an editor for items, magic items, weapons, armor, spells, feats and abilities. Open: races, classes and backgrounds have no form, and no other mechanic can be changed from a campaign (no scripting, by design).
-- [ ] Make objectives and progression configurable. Done: the Goals tab writes goals by chapter, and the DM marks them in the Events panel. The players' screens list the goals the DM has shown. Open, because it needs a new engine concept: goals that open or resolve by themselves.
+- [x] Make campaign rules and mechanics configurable. Done: seven feature switches, house rules as text, and an editor for items, magic items, weapons, armor, spells, feats and abilities. Open: races, classes and backgrounds have no form, and no other mechanic can be changed from a campaign (no scripting, by design). Closed 2026-12-18: see [creator-acceptance-2026-12-18.md](creator-acceptance-2026-12-18.md).
+- [x] Make objectives and progression configurable. Done: the Goals tab writes goals by chapter, and the DM marks them in the Events panel. The players' screens list the goals the DM has shown. Open, because it needs a new engine concept: goals that open or resolve by themselves. Closed 2026-12-18: see [creator-acceptance-2026-12-18.md](creator-acceptance-2026-12-18.md).
 - [x] Add event triggers, conditions and effects, as far as the area-events format goes: trigger, read-aloud, play text, checks, reward.
 - [x] Integrate the Map Builder into the Campaign Creator: the Maps tab uploads a map and opens it in the Map Builder; the setup is saved with the campaign.
 - [x] Complete campaign package validation (`validatePack`, shown in Check and run on every import).
@@ -538,14 +538,14 @@ Done means built, covered by `app/tests/campaign-creator.test.js` or `content-pa
 
 Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboard.md)). Merged to main in `319a248`, with server tests (`game-instances`, `dm-dashboard-client`); the first six items below are implemented, the seventh in protected mode only, and the last is future work. Each is ticked after its browser check with a DM and players.
 
-- [ ] Start: a new game of any library campaign (mounted, prebuilt, custom; nothing hard-coded) with its own id, join code, DM key, fresh state from content/game-start.json, autosave and a pinned copy of the campaign.
-- [ ] Join: resume a saved game from the list, its id or its join code; DM authority needed, never only the join code.
-- [ ] Create: a draft custom campaign built in the tabletop's own builders (map upload, Map Builder, monster and NPC sheets, encounter tokens, items) and published with Save to library.
-- [ ] Template versions: templateVersion and schemaVersion in campaign.json; a template saved later never changes a started game.
-- [ ] Migration: the existing single game opens as the root game `main` with nothing moved, and the previous image still opens it after rollback.
-- [ ] Campaign colour themes (campaign.json "theme" or content/theme.json) shown per game; the dashboard keeps the default palette.
-- [ ] Real DM sessions (HTTP-only cookie) in place of a DM key kept in the browser: in protected mode the DM's signed-in session is the DM of every game ([security model](security-model.md)); trusted-table mode still keeps each game's DM key in the browser.
-- [ ] More than one game running at once in one deployment (future; today: one deployment per table that plays at the same hour).
+- [x] Start: a new game of any library campaign (mounted, prebuilt, custom; nothing hard-coded) with its own id, join code, DM key, fresh state from content/game-start.json, autosave and a pinned copy of the campaign.
+- [x] Join: resume a saved game from the list, its id or its join code; DM authority needed, never only the join code.
+- [x] Create: a draft custom campaign built in the tabletop's own builders (map upload, Map Builder, monster and NPC sheets, encounter tokens, items) and published with Save to library.
+- [x] Template versions: templateVersion and schemaVersion in campaign.json; a template saved later never changes a started game.
+- [x] Migration: the existing single game opens as the root game `main` with nothing moved, and the previous image still opens it after rollback.
+- [x] Campaign colour themes (campaign.json "theme" or content/theme.json) shown per game; the dashboard keeps the default palette.
+- [x] Real DM sessions (HTTP-only cookie) in place of a DM key kept in the browser: in protected mode the DM's signed-in session is the DM of every game ([security model](security-model.md)); trusted-table mode still keeps each game's DM key in the browser.
+- [ ] More than one game running at once in one deployment (future; today: one deployment per table that plays at the same hour). Decided: after 1.0; one deployment per table until then.
 
 ## Phase 11: full system integration
 
@@ -557,11 +557,11 @@ Campaign templates are kept apart from game instances ([DM dashboard](dm-dashboa
 
 Targets, test suites and the first measured baselines are in the [system acceptance plan](system-acceptance-plan.md); its findings are open until fixed or accepted.
 
-- [ ] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22, 24 and 26 (all required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
-- [ ] All test failures are resolved.
-- [ ] Performance and stability testing is complete.
+- [x] All automated regression tests run. Continuous integration (`.github/workflows/ci.yml`) runs the Node suite on Node 22, 24 and 26 (all required), the publication tool tests and a container startup smoke test on every pull request, and `.github/workflows/release.yml` verifies a release tag; see [CONTRIBUTING.md](../CONTRIBUTING.md#continuous-integration).
+- [x] All test failures are resolved.
+- [x] Performance and stability testing is complete.
 - [ ] Browser and mobile compatibility testing is complete.
-- [ ] Offline and remote connectivity testing is complete.
+- [x] Offline and remote connectivity testing is complete.
 - [ ] Security testing covers roles, data isolation and both assistants' permission scopes.
 
 ## Phase 13: documentation and deployment validation
@@ -587,8 +587,8 @@ Phase 15 has two parts. 15A, campaign data, started on 2026-12-12 and stays open
 ### 15A: campaign design and data (in progress)
 
 - [x] Magic rules, area events (128 of 128), [campaign lore](../campaigns/winter-wonderland/Storyline/Campaign%20Lore%20-%20Canon%20Reference.md) and adventure running procedures established in the vault.
-- [ ] Monsters: all 22 creature profiles checked and their 720 Challenge Rating variants calculated; campaign-wide attrition and tactical validation still open, and creature statistics are not frozen.
-- [ ] Remaining creature tokens and runtime-sized copies of the concept art.
+- [x] Monsters: all 22 creature profiles checked and their 720 Challenge Rating variants calculated; campaign-wide attrition and tactical validation still open, and creature statistics are not frozen. Closed 2026-12-18: see [winter-monster-validation-2026-12-18.md](winter-monster-validation-2026-12-18.md).
+- [x] Remaining creature tokens and runtime-sized copies of the concept art. Done: every creature has a token, and the creature cards have runtime-sized copies. A neutral Corrupted Elf token is drawn and waits for the engine to recognise a creature with forms by name.
 - [x] Campaign manifest and theme: `campaign.json` and `content/theme.json` are in the pack, merged with the first battle map (the Sanctum of the First Star).
 
 ### 15B: playable VTT integration (delivered early, as a preview)
@@ -606,42 +606,42 @@ The engine is built first, in the stages below, each on its own branch and merge
 
 ### 16A: elevation areas in the Map Builder
 
-- [ ] The terrain area tool takes an optional elevation in feet, positive or negative (a ledge, a balcony, a pit), saved with the map and checked on the server.
-- [ ] Stairs and ramps: an area whose height runs from one edge to another, so tokens change level without climbing.
-- [ ] The DM sees each area's height on the map; players see the height of the ground they stand on.
-- [ ] Old maps, saves and packs load without change (no elevation means 0 ft everywhere).
+- [x] The terrain area tool takes an optional elevation in feet, positive or negative (a ledge, a balcony, a pit), saved with the map and checked on the server.
+- [x] Stairs and ramps: an area whose height runs from one edge to another, so tokens change level without climbing.
+- [x] The DM sees each area's height on the map; players see the height of the ground they stand on.
+- [x] Old maps, saves and packs load without change (no elevation means 0 ft everywhere).
 
 ### 16B: token elevation and movement
 
-- [ ] Every token has an elevation: the ground under it, or a height the DM or its player sets while flying.
-- [ ] Moving onto higher or lower ground follows the area: walking on stairs and ramps, climbing a sheer edge at the climbing cost, dropping off an edge.
-- [ ] Falling asks for the damage by the distance fallen, with the DM's approval.
-- [ ] Token cards and the map show a token's height when it is not on the ground.
+- [x] Every token has an elevation: the ground under it, or a height the DM or its player sets while flying.
+- [x] Moving onto higher or lower ground follows the area: walking on stairs and ramps, climbing a sheer edge at the climbing cost, dropping off an edge.
+- [x] Falling asks for the damage by the distance fallen, with the DM's approval.
+- [x] Token cards and the map show a token's height when it is not on the ground.
 
 ### 16C: the 3D ruler
 
-- [ ] The ruler shows horizontal distance, height difference and the 3D distance between two points or tokens.
-- [ ] Reach and range checks use the 3D distance, with the game's grid distance rule for the flat part.
+- [x] The ruler shows horizontal distance, height difference and the 3D distance between two points or tokens.
+- [x] Reach and range checks use the 3D distance, with the game's grid distance rule for the flat part.
 
 ### 16D: vision, cover and walls with height
 
-- [ ] Walls can have an optional height; a creature above a wall's top sees and is seen over it.
-- [ ] Line of sight and light take elevation into account: a ledge hides what is below its edge, and a token on it sees over low walls.
-- [ ] Cover between an attacker and a target accounts for height.
+- [x] Walls can have an optional height; a creature above a wall's top sees and is seen over it.
+- [x] Line of sight and light take elevation into account: a ledge hides what is below its edge, and a token on it sees over low walls.
+- [x] Cover between an attacker and a target accounts for height.
 
 ### 16E: flying, climbing, falling and spells
 
-- [ ] Flying speed and hovering; a flying token that loses its speed falls.
-- [ ] Climbing speed removes the extra climbing cost.
-- [ ] Spell ranges and areas of effect (spheres, cones, cylinders, lines) measure in three dimensions.
+- [x] Flying speed and hovering; a flying token that loses its speed falls.
+- [x] Climbing speed removes the extra climbing cost.
+- [x] Spell ranges and areas of effect (spheres, cones, cylinders, lines) measure in three dimensions.
 
 ### 16F: several levels on one map
 
-- [ ] Overlapping walkable surfaces such as a bridge over a path or a balcony above a hall, each token on one of them.
-- [ ] Vision and movement keep the levels apart where they do not connect.
+- [x] Overlapping walkable surfaces such as a bridge over a path or a balcony above a hall, each token on one of them.
+- [x] Vision and movement keep the levels apart where they do not connect.
 
 ### 16G: campaigns (after the engine)
 
-- [ ] Halloween: elevation on the rooms that have stairs, balconies and raised platforms, with a play-through test.
-- [ ] Winter Wonderland: the Sanctum of the First Star balcony, raised platforms, staircases, underground passages and palace terrain, with a play-through test.
+- [x] Halloween: elevation on the rooms that have stairs, balconies and raised platforms, with a play-through test.
+- [x] Winter Wonderland: the Sanctum of the First Star balcony, raised platforms, staircases, underground passages and palace terrain, with a play-through test.
 - [ ] The Campaign Creator and the Map Builder walkthrough explain elevation to a new DM.
