@@ -39,7 +39,7 @@ game on the test server (2026-12-18):
 | Items | Party, Loot and coins: Potion of healing ×2 with a note, added hidden, then Show to players | Listed as hidden ("1, 1 hidden"), then shown ("1") |
 | Backups in Settings | Characters tab, Saved-game backups: Back up now; a light put out; Restore | One backup listed; Restore brought all 9 lights back and kept the game before it as a second backup |
 
-Still open: Settings has no AI providers (Phase 8), as the note says. The backups are in the DM's Characters tab, not in
+Still open: the providers the note names for Settings belong to Phase 8 and are not there yet. The backups are in the DM's Characters tab, not in
 the Settings fold-out.
 
 ## Screen sizes
