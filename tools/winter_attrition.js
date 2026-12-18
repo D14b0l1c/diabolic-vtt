@@ -248,6 +248,12 @@ function fight(party, foes, opts) {
     const m = pickFoe(); if (!m) return;
     const many = alive().length >= 2;
     const spend = () => { const b = budget.get(h); if (b <= 0) return false; budget.set(h, b - 1); return true; };
+    // Rescue (the DM Guide's advice): with no healing to hand, a hero other than the cleric spends its action to
+    // stabilize a dying ally, a DC 10 Wisdom (Medicine) check.
+    if (opts.rescue && h.cls !== "Cleric") {
+      const dying = party.find(x => x.down && !x.dead && !x.stable), cleric = party.find(x => x.cls === "Cleric");
+      if (dying && (!cleric || cleric.dead || cleric.down || !cleric.slots.some(n => n > 0))) { if (d(R, 20) + h.mods.wis >= 10) dying.stable = true; st.rescues++; return; }
+    }
     if (h.cls === "Fighter") {
       if (h.hp < h.max / 2 && h.wind > 0) { h.wind--; h.hp = Math.min(h.max, h.hp + d(R, 10) + h.L); }
       let n = h.L >= 20 ? 4 : h.L >= 11 ? 3 : h.L >= 5 ? 2 : 1;
@@ -398,7 +404,7 @@ function route(name, start) {
 const foesOf = (comp, L, heroes) => groupFor(comp.enc, heroes).flatMap(g => Array.from({ length: g.count }, () => monster(g.creature, L, heroes)));
 
 // ---------- fresh-party fight table ----------
-function newStats() { return { drops: 0, deaths: [], signatures: {}, heals: 0, shields: 0, lrUsed: 0 }; }
+function newStats() { return { drops: 0, deaths: [], signatures: {}, heals: 0, shields: 0, lrUsed: 0, rescues: 0 }; }
 function pct(x, n) { return n ? 100 * x / n : 0; }
 function quant(arr, q) { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * (s.length - 1) + 0.5))]; }
 function runScenario(comp, L, heroes, n) {
@@ -503,7 +509,7 @@ function runCampaign(routeName, start, heroes, policyName, seed) {
     let tries = 0, res;
     for (;;) {
       const st = newStats(), slotBefore = partyState(party).slotLevels;
-      res = fight(party, foes, { R, stats: st, allowWithdraw: true, withdrawals: tries });
+      res = fight(party, foes, { R, stats: st, allowWithdraw: true, withdrawals: tries, rescue: true });
       deaths += st.deaths.length; for (const c of st.deaths) deathsAt.push(f.stage + ": " + f.comp.enc.name + " (level " + f.L + ", " + c + ")"); day.taken += res.taken; day.slotsSpent += Math.max(0, slotBefore - partyState(party).slotLevels); clock += 1;
       if (res.outcome !== "withdraw") break;
       tries++; withdrawals++;
