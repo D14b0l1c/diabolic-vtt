@@ -7775,6 +7775,9 @@
             "$ref": "#/components/schemas/Action_team"
           },
           {
+            "$ref": "#/components/schemas/Action_teamRoom"
+          },
+          {
             "$ref": "#/components/schemas/Action_carryLight"
           },
           {
@@ -8082,6 +8085,7 @@
             "remove": "#/components/schemas/Action_remove",
             "playing": "#/components/schemas/Action_playing",
             "team": "#/components/schemas/Action_team",
+            "teamRoom": "#/components/schemas/Action_teamRoom",
             "carryLight": "#/components/schemas/Action_carryLight",
             "pinAdd": "#/components/schemas/Action_pinAdd",
             "pinUpdate": "#/components/schemas/Action_pinUpdate",
@@ -8693,6 +8697,30 @@
           "type",
           "id",
           "group"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_teamRoom": {
+        "title": "teamRoom",
+        "description": "Sends every hero with that group number (1-6) to a room, each with its companions, as `room` sends one hero. A campaign whose campaign.json switches the split party off refuses it.\n\nWho: DM.\n\nReply: 204; 200 `{message}` if the group has no heroes or a sealed exit holds.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "teamRoom"
+          },
+          "group": {},
+          "url": {}
+        },
+        "required": [
+          "type",
+          "group",
+          "url"
         ],
         "x-who": "DM",
         "x-dm-only": true

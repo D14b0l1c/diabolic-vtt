@@ -228,6 +228,6 @@ function lcNoLairs(){
  if(!none){if(lcNone)$("#lairGroupCreate").hidden=false;lcNone=false;return;}
  lcNone=true;
  $("#lairGroupCreate").hidden=true;
- $("#lairGroupContext").textContent="This campaign has no lair groups. To move the party, choose the map in the Map tab, then press Send all heroes here."+(lcOn("splitParty")?" One hero alone: the room list on their card in the Characters tab.":"");
+ $("#lairGroupContext").textContent="This campaign has no lair groups. To move the party, choose the map in the Map tab, then press Send all heroes here."+(lcOn("splitParty")?" A group: give its heroes a group number and send it under Send a group in the Campaign tracker. One hero alone: the room list on their card in the Characters tab.":"");
  $("#dmStart").textContent="Start here: 1. wait for players to make heroes · 2. read 'This room' below"+(catalog.areaEvents?" and open its first event under Events":"")+" · 3. when a fight is near, follow 'Run this encounter'.";
 }

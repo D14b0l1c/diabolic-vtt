@@ -285,6 +285,7 @@ Unless a row says otherwise, an action that is carried out saves the game, sends
 | `remove` | any (non-DM: player tokens only) | `id` | Deletes a token and its initiative entries. | 204; a non-DM removing any other token: 403 `DM_REQUIRED` |
 | `playing` | any non-DM screen | `connection`, `id` | Records which hero this screen plays and resends its view. | 204, no save; 400 if the connection does not match `who` |
 | `team` | DM | `id`, `group` | Sets a hero's expedition group (1-6). | 204 |
+| `teamRoom` | DM | `group`, `url` | Sends every hero of that group (1-6) to a room, with their companions. Needs the split party switch. | 204; 200 `{message}` if the group is empty or sealed |
 | `carryLight` | owner or DM | `id`, `source` (`""`/null clears) | Sets or clears the light a hero carries. | 204; 400 missing hero, not owner, bad source |
 | `pinAdd` | DM | `map`, `x`, `y`, `title`, `note?`, `shown?` | Adds a map pin. | 204; 400 bad map, limit or fields; non-DM 403 `DM_REQUIRED` |
 | `pinUpdate` | DM | `map`, `id`, `changes` | Edits a pin. | 204; 400 |

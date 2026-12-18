@@ -157,7 +157,7 @@ const FEATURE_ACTIONS = Object.freeze({ essenceAdd: "essence", essenceChange: "e
   candyFeed: "tricksOrTreats", fifthToll: "finalProgression", dawnStep: "finalProgression", campaignEnd: "finalProgression",
   expedition: "devilsDie", embark: "devilsDie",                                  // the roll for each group's door, and sending a group through it
   playerDoor: "interactiveDoors",                                                // a player opens or closes a door; the DM always can
-  team: "splitParty", teamsImport: "splitParty", lairGroupOpen: "splitParty" }); // who goes with whom, and a lair opened for one group
+  team: "splitParty", teamsImport: "splitParty", teamRoom: "splitParty", lairGroupOpen: "splitParty" }); // who goes with whom, a group sent to a room, a lair opened for one group
 // The features an action needs. The tracker's one action needs a switch only for what it changes: the round the clock, the
 // Essences and clues theirs, and the trust, which only the final summoning reads, the final progression.
 // Three switches are kept in campaign.json and close nothing: dynamicLighting (vision is switched on map by map),
