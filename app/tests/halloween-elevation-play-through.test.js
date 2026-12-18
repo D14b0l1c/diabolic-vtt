@@ -162,6 +162,19 @@ test("the walks on the room setups: heights as drawn, ramps walked, eyes above t
   }
 });
 
+test("the Goblin Barracks loft door is in reach from the top of the stairs and from inside the loft", () => {
+  const f = "15-goblin-barracks.json", { setup } = ROOM[f];
+  const door = setup.vision.doors.find(d => Math.abs(d.a.y - .30) < .02 && Math.abs(d.b.y - .30) < .02 && Math.min(d.a.x, d.b.x) >= .68);
+  assert.ok(door, "the loft door at the top of the stairs");
+  // as the server judges a 5 ft reach (server.js reachHeightGap): the hero's height against the lowest and highest ground at the door
+  const ground = [door.a, door.b].map(q => groundAt(f, q)), lo = Math.min(...ground), hi = Math.max(...ground);
+  const gap = h => h < lo ? lo - h : h > hi ? h - hi : 0;
+  const mid = (door.a.x + door.b.x) / 2;
+  for (const at of [p(mid, .32), p(mid, .28)]) assert.ok(gap(groundAt(f, at)) <= 5, "reach from " + JSON.stringify(at) + ": " + gap(groundAt(f, at)) + " ft");
+  // and from the foot of the stairs it is out of reach
+  assert.ok(gap(groundAt(f, p(mid, .47))) > 5, "not from the foot of the stairs");
+});
+
 test("sight over the low walls: a hero sees past the lab console and the patch's barrel, a full wall would hide it", () => {
   const sight = (f, a, b, strip) => {
     const { setup, grid } = ROOM[f];
