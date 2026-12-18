@@ -3,7 +3,7 @@ type: monster
 ---
 # Wrath Elemental
 
-![[Wrath Elemental.png|400]] ![[Wrath Elemental - Token.png|160]]
+![[Wrath Elemental.webp|400]] ![[Wrath Elemental token.webp|160]]
 
 Regular Fire creature of the [[House of the Hearth]]. Element: Fire. Original virtue: Warmth. Corruption: Wrath. Guardian: [[Ignarok, the Black Hearth]]. Relic: [[Lantern of Warmth]]. Bestiary: [[Children of the Eternal Flame]]. Powers: [[Wrath Elemental - Powers]]. Baseline and Fire review: [[Fire Creature Scaling]]. Combat role: sustained frontline pressure and escalating area damage.
 

@@ -1,6 +1,6 @@
 # The Forsaken Claus (Cursed Santa)
 
-![[Cursed Santa.png|400]] ![[Cursed Santa - Token.png|160]]
+![[Cursed Santa.webp|400]] ![[Cursed Santa token.webp|160]]
 
 > True final boss. Santa's original name in the lore is Nicholas (see [[The Chronicles of the First Winter]]). Established stats and powers: [[The Forsaken Claus - Stat Block]]; the baseline below is the original design record. Visual direction established; original artwork generated later.
 

@@ -3,7 +3,7 @@ type: monster
 ---
 # Frostwind Specter
 
-![[Frostwind Specter.png|400]] ![[Frostwind Specter - Token.png|160]]
+![[Frostwind Specter.webp|400]] ![[Frostwind Specter token.webp|160]]
 
 District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (forced movement, positional disruption). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers and map anchor rules: [[Frostwind Specter - Powers]]. Shared numbers: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]].
 

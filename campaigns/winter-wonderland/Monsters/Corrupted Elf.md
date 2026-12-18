@@ -3,29 +3,29 @@ type: monster
 ---
 # Corrupted Elf
 
-![[Corrupted Elf - Spirit Form.png|400]]
+![[Corrupted Elf - Spirit Form.webp|400]]
 
-![[Corrupted Elf - Air Form.png|400]]
+![[Corrupted Elf - Air Form.webp|400]]
 
-![[Corrupted Elf - Fire Form.png|400]]
+![[Corrupted Elf - Fire Form.webp|400]]
 
-![[Corrupted Elf - Earth Form.png|400]]
+![[Corrupted Elf - Earth Form.webp|400]]
 
-![[Corrupted Elf - Water Form.png|400]]
+![[Corrupted Elf - Water Form.webp|400]]
 
-![[Corrupted Elf - Convergence Form.png|400]]
+![[Corrupted Elf - Convergence Form.webp|400]]
 
-![[Corrupted Elf - Spirit Form - Token.png|200]]
+![[Corrupted Elf - Spirit Form token.webp|200]]
 
-![[Corrupted Elf - Air Form - Token.png|200]]
+![[Corrupted Elf - Air Form token.webp|200]]
 
-![[Corrupted Elf - Convergence Form - Token.png|200]]
+![[Corrupted Elf - Convergence Form token.webp|200]]
 
-![[Corrupted Elf - Water Form - Token.png|200]]
+![[Corrupted Elf - Water Form token.webp|200]]
 
-![[Corrupted Elf - Earth Form - Token.png|200]]
+![[Corrupted Elf - Earth Form token.webp|200]]
 
-![[Corrupted Elf - Fire Form - Token.png|200]]
+![[Corrupted Elf - Fire Form token.webp|200]]
 
 Roaming creature of the village roads: the [[Outer Circular Route]], the [[Inner Star Routes]] and the central region. One creature with six elemental forms (Spirit, Air, Fire, Earth, Water, Convergence), not six species. Powers detail: [[Corrupted Elf - Powers]]. Spells and charges: [[Corrupted Elf - Corruption Rules]]. Shared numbers: [[Corrupted Elf Scaling]]. Encounters: [[Corrupted Elf Encounters]]. Bestiary: [[The Five Faces of Corruption]]. Status: proposed design (owner-approved planning recommendation 2026-12-15), with later decisions confirmed in the design review (2026-12-15); art status: cards made and accepted for all six forms (Spirit Form, Air Form, Fire Form, Earth Form, Water Form, Convergence Form) and tokens made for all six forms; Challenge Ratings are planning estimates (design review 2026-12-16).
 

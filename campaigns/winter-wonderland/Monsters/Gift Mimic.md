@@ -3,7 +3,7 @@ type: monster
 ---
 # Gift Mimic
 
-![[Gift Mimic.png|400]] ![[Gift Mimic - Token.png|160]]
+![[Gift Mimic.webp|400]] ![[Gift Mimic token.webp|160]]
 
 Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Gift Mimic - Powers]]. Baseline: [[Earth Creature Scaling]]. Combat role: deception, ambush and single-target grappling.
 

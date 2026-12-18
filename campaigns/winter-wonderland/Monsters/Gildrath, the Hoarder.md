@@ -4,7 +4,7 @@ type: monster
 ---
 # Gildrath, the Hoarder
 
-![[Gildrath, the Hoarder.png|400]] ![[Gildrath, the Hoarder - Token.png|160]]
+![[Gildrath, the Hoarder.webp|400]] ![[Gildrath, the Hoarder token.webp|160]]
 
 Elemental guardian of the Earth district. Original title: **Gildrath, the Guardian of Abundance** ([[The Chronicles of the First Winter]]). District: [[Grand Workshop]]. Original virtue: Generosity. Corruption: Greed. Relic: [[Gift of Generosity]] (manuscript [[The Covenant of Giving]]). Bestiary: [[Constructs of the Golden Kingdom]]. Powers and legendary actions: [[Gildrath, the Hoarder - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]], [[Vaeloria, the Silent Song]] and [[Ignarok, the Black Hearth]], with his own restoration objective. See also [[Monster index]] and [[Earth Creature Scaling]].
 

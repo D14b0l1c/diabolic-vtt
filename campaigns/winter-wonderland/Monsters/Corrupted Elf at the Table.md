@@ -63,6 +63,8 @@ Geography sets the form; it is never rolled. Each road has one fixed boundary fo
 
 It never enters a protected sanctuary.
 
+In the tabletop, place an elf with the token of the form where it stands; it changes form by itself when it crosses into another region. The neutral Corrupted Elf token (no form) is art only for now and is not in the tabletop (owner-approved recommendation, 2026-12-18).
+
 ## 5. Changing form by hand
 
 When an elf crosses a boundary (walking, pushed, pulled or teleported: the destination decides), change it at once. It costs no action, needs no save and provokes nothing. Repeated changes are allowed. Entering the center makes it Convergence and it rolls the d6 for its first influence.
