@@ -186,11 +186,102 @@ Some folder names are read by the tabletop and are fixed; everything else is up 
 
   A bad file is left out with one line in the server log that says why (a wrong `version`, a level without hit points, an attack with no dice, a damage column no stat line has), and the creature is then rolled by hand like one without a profile. At most 200 files.
 - **Image sizes:** keep a picture the tabletop sends (maps, cards, monster, NPC and villain art) to about 500 KB, and never over 1.5 MB. A 1024 px map or card as WebP or JPEG fits easily; tokens are 256 px PNGs with transparent corners. Concept or reference art kept only in an authoring folder such as `Artwork/` may be larger, as an exception noted in the campaign.
-- **Links between notes:** `[[Note]]`, `[[Folder/Note]]` (the note at that path first, then any note of that name) and relative Markdown links such as `[DM Guide](../DM%20Secrets/DM%20Guide.md)` open in the app when they lead to a note the DM can open.
+- **Links between notes:** `[[Note]]`, `[[Folder/Note]]` (the note at that path first, then any note of that name) and relative Markdown links such as `[DM Guide](../DM%20Secrets/DM%20Guide.md)` (written in a note) open in the app when they lead to a note the DM can open.
+
+### Content field reference
+
+<a id="content-field-reference"></a>Every field below is optional: a pack without it plays as before. The Campaign Creator and the Map Builder write most of them for you; this list is for a campaign written by hand, and for checking one.
+
+| Field | File | What the engine does with it | Details |
+|---|---|---|---|
+| `victory` | a lair note's front matter (`Lairs/*.md`) or an area event (`content/area-events.json`) | One line: what counts as winning a fight that does not end with every monster down. The DM sees it as **Won when** while the fight runs and in step 1 of After the fight; players are sent none of it. At most 2000 characters. | [Area events](#area-events) |
+| `opensWhen`, `doneWhen` | a goal (an area event of the type `Goal`) | Lists of conditions (`map`, `goal`, `event`, `defeated`, `item`), all of which must hold, at most 10 each: the goal is told to the players, or marked done, by itself, once a game. | [Campaign Creator: goals](campaign-creator.md#goals) |
+| `player`, `dm`, `rolls`, `arrival`, `villain` | a room of `content/room-scenes.json` | `player`: the line players read at the top of My hero while their hero is in the room (2000 characters at most; the rest of the file is the DM's). `dm`: the DM's summary. `rolls`: the room's dice (`{ "label", "dice", "repeat"? }`). `arrival`: where heroes arrive (`x`: preferred columns, `y`: first and last row, as fractions of the map). `villain`: where the campaign's villain is placed (`x`, `y`). | below |
+| `elevation`, `slope` | a terrain area of a room setup (`content/map-configs/*.json`, `terrain`) | The ground's height in whole feet from -500 to 500: a flat `elevation`, or a `slope` (`toward`: `up`, `down`, `left` or `right` on the picture, `fromFt`, `toFt`) for stairs and ramps. Outside every such area the ground is 0 ft; where areas overlap, the one drawn last decides. | [Map Builder: elevation](map-builder-guide.md#elevation-ledges-pits-stairs-and-ramps), [map configuration](map-configuration.md) |
+| `underFt`, `levelId` | a terrain area with an `elevation` | `underFt` (from -500 to one below its elevation) makes the area a level surface, a bridge or a balcony with open space under it; `levelId` (1 to 40 letters, digits, `-` or `_`, unique in the room) names it. A slope cannot have an underside. | [Map Builder: several levels](map-builder-guide.md#several-levels-on-one-map-bridges-and-balconies-phase-16f) |
+| `height`, `onLevel` | a wall of a room setup (`vision.walls`) | `height`: a low wall, 1 to 500 ft above the ground under its middle; a creature above it sees and is seen over it. `onLevel`: the `levelId` of the level surface the wall stands on. Not on a one-way wall. | [Map configuration](map-configuration.md) |
+| `heightFt` | a light of a room setup (`vision.lights`) | How far above the ground under it the light shines from, 0 to 500 ft. | [Map Builder: sight, light and cover](map-builder-guide.md#sight-light-and-cover-with-height) |
+| `creatureForms` | `campaign.json` | A creature that is one creature in several forms, each with a region tag, a name and a token. A token is that creature by its form's picture or by its identity, its name (`Corrupted Elf`, `Corrupted Elf 2`, `Corrupted Elf - Fire Form`), so the creature's own neutral token can be placed and takes a form when it enters a tagged region. | [Creatures with forms](#creatures-with-forms) |
+| `statsFrozen` | a creature profile (`content/monster-profiles/*.json`) | A date (`"2026-12-18"`) that marks the profile's statistics as validated and frozen. The engine reads past it; a campaign's own test can pin the numbers of every frozen profile, so a later change is a deliberate one. | [Creature profiles](#creature-profiles) |
+| `theme` | `campaign.json`, or `content/theme.json` (the same shape, used first) | The campaign's colours, `{ "version": 1, "name"?, "colors": { "accent": "#rrggbb", "bg": "#rrggbb", ... } }`, named after the page's colour variables. An unknown name or a value that is not a hex colour makes the server ignore the whole theme (and say why in its log). | [Start screen and colour themes](start-screen-and-themes.md) |
+| `schemaVersion`, `templateVersion` | `campaign.json` | `schemaVersion`: the version of the pack layout (none means 1); a pack newer than the server reads is not listed. `templateVersion`: the revision of the campaign's content, a whole number that Create starts at 0 and every Save to library raises by 1. A game keeps the version it was started from. | [DM dashboard: campaign.json](dm-dashboard.md#campaignjson) |
+
+A lair note's front matter with its victory line:
+
+```yaml
+---
+type: "lair"
+victory: "The heroes win when the sheet music is destroyed or both Vampires are down."
+---
+```
+
+An area event with a fight, and a goal that opens and resolves by itself, in `content/area-events.json`:
+
+```json
+{ "version": 1, "areas": [ { "id": "cottage", "title": "The Cottage", "events": [
+  { "id": "goblin-ambush", "title": "Goblin ambush", "trigger": "The heroes open the cellar door.",
+    "encounters": [ { "name": "Cellar goblins", "room": "Cottage",
+      "groups": { "3 heroes": [ { "creature": "Goblin Scout", "count": 3 } ], "4 heroes": [ { "creature": "Goblin Scout", "count": 4 } ] } } ],
+    "victory": "Won when the goblins flee or fall; one that runs off still counts." },
+  { "id": "find-the-key", "title": "Find the silver key", "type": "Goal",
+    "opensWhen": [ { "kind": "map", "map": "Cottage" } ],
+    "doneWhen": [ { "kind": "defeated", "creature": "Goblin Scout", "map": "Cottage" }, { "kind": "item", "item": "Silver Key" } ] }
+] } ] }
+```
+
+A room with its player line, in `content/room-scenes.json`:
+
+```json
+{ "version": 1, "rooms": {
+  "01 Cottage": {
+    "player": "Smoke hangs under the low beams. Something scratches below the floor.",
+    "dm": "Three Goblin Scouts wait in the cellar. The key is in the chest by the hearth.",
+    "rolls": [ { "label": "Cellar trap", "dice": "1d6" } ],
+    "arrival": { "x": [0.5], "y": [0.85, 0.95] }
+  } } }
+```
+
+A room setup with heights: a stair up to a balcony at 10 ft with open space under it, a low wall on the balcony, a raised dais and a lamp hung at 8 ft (`content/map-configs/01-cottage.json`; the Map Builder writes this file, and **Room setups** carries it to a campaign):
+
+```json
+{
+  "version": 1,
+  "map": "/content/Lairs/images/01%20Cottage%20map.webp",
+  "vision": {
+    "ambient": "dark",
+    "walls": [ { "a": {"x": 0.30, "y": 0.20}, "b": {"x": 0.60, "y": 0.20}, "height": 3, "onLevel": "balcony" } ],
+    "doors": [], "windows": [],
+    "lights": [ { "position": {"x": 0.50, "y": 0.50}, "brightFeet": 15, "dimFeet": 30, "heightFt": 8 } ]
+  },
+  "doorIds": [], "lightIds": ["hearth-lamp"],
+  "terrain": [
+    { "points": [{"x":0.10,"y":0.10},{"x":0.20,"y":0.10},{"x":0.20,"y":0.40},{"x":0.10,"y":0.40}], "label": "Stair",
+      "difficultTerrain": false, "obscured": false, "hazard": false, "slope": { "toward": "up", "fromFt": 0, "toFt": 10 } },
+    { "points": [{"x":0.20,"y":0.10},{"x":0.70,"y":0.10},{"x":0.70,"y":0.25},{"x":0.20,"y":0.25}], "label": "Balcony",
+      "difficultTerrain": false, "obscured": false, "hazard": false, "elevation": 10, "underFt": 0, "levelId": "balcony" },
+    { "points": [{"x":0.45,"y":0.60},{"x":0.55,"y":0.60},{"x":0.55,"y":0.70},{"x":0.45,"y":0.70}], "label": "Dais",
+      "difficultTerrain": false, "obscured": false, "hazard": false, "elevation": 2 }
+  ]
+}
+```
+
+`campaign.json` with a theme, its versions and a creature with forms:
+
+```json
+{
+  "id": "cottage-tales", "title": "Cottage Tales", "schemaVersion": 1, "templateVersion": 3, "status": "published",
+  "theme": { "version": 1, "name": "Cottage", "colors": { "accent": "#c9a227", "bg": "#1b1b1f" } },
+  "creatureForms": [ { "creature": "Ember Wisp", "forms": [
+    { "tag": "fire", "name": "Fire Form", "token": "Monsters/images/Ember Wisp - Fire Form token.webp" },
+    { "tag": "ice", "name": "Ice Form", "token": "Monsters/images/Ember Wisp - Ice Form token.webp" } ] } ]
+}
+```
+
+A creature profile marked as frozen begins `{ "version": 1, "name": "Snow Beast", "statsFrozen": "2026-12-18", ... }`, followed by the fields of [Creature profiles](#creature-profiles).
 
 To publish a campaign from a private vault without its private parts, see [Publishing a campaign from a private vault](campaign-publication.md).
 
-Campaign-independent configuration is an architectural goal still under development. Current monster profiles live under app/monster-profiles, and some encounter and story features are specific to Halloween. A new campaign may require configuration or separate VTT feature work before it is fully playable. Simply copying a campaign directory does not guarantee all custom mechanics are supported.
+A new campaign needs no change to the program: maps, heights, creatures and their profiles, events, goals, rules, themes and feature switches are all campaign files, and a campaign made only through the [Campaign Creator](campaign-creator.md) plays (a test proves it). Halloween's own mechanics (the Devil's Die, candy, Essences, the clock) are switched on by its `campaign.json` and off in a campaign that does not use them. A mechanic the engine does not have yet is built as an engine feature for every campaign, never inside a pack.
 
 Keep creative campaign changes and application changes independent so both can evolve, be tested and contributed separately. See the repository license and SRD license for the applicable terms; original campaign material is licensed CC BY-NC 4.0, not an unrestricted commercial-use grant. Check the rights for any new third-party content and assets.
 

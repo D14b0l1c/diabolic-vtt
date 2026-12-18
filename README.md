@@ -63,7 +63,7 @@ To stop it, run `docker compose down`. Your games stay saved.
 
 **Step 5 — Invite your friends**
 
-Share your computer's game address (the same address with port 30000) and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-the-game) or [connect friends who live far away](docs/networking.md).
+Share your computer's game address (the same address with port 30000) and the game's join code. [Find your game address](docs/getting-started.md#step-4-start-diabolic-vtt) or [connect friends who live far away](docs/networking.md).
 
 [Full setup guide for Windows, Mac and Linux](docs/getting-started.md)
 
