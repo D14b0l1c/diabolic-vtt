@@ -29,9 +29,17 @@
       spells = { ability: sp.ability, maxSpellLevel: row ? row.maxSpellLevel : 0, uses: row ? row.uses : 0,
         list: (sp.spells || []).filter(s => s.level <= L && (!row || s.spellLevel <= row.maxSpellLevel)) };
     }
-    return { L, H, T, pb, hp, ac: lin(sc.ac, 12, 3), dc: lin(sc.dc, 10, 2), atk: 3 + H, dmg: `${1 + fl(L / 4)}d${die}+${H}`,
+    return { L, H, T, pb, hp, ac: lin(sc.ac, 12, 3), dc: saveDC(p, L).dc, atk: 3 + H, dmg: `${1 + fl(L / 4)}d${die}+${H}`,
       attacks, init: H, special: `${H}d10`, big: `${2 * H}d10`, abil, saves, skills, passive, abilities, next, spells,
       defenses: (p && p.defenses) || {} };
+  }
+  // A monster's own save DC at level L and the formula it comes from: the profile's scaling.dc (base + floor(L / levelDivisor)),
+  // else the shared baseline 10 + floor(L / 2); always the number build() gives. A room check with dc "monster" uses it.
+  function saveDC(p, L) {
+    L = clampL(L);
+    const o = p && p.scaling && p.scaling.dc, ok = o && Number.isFinite(o.base) && (o.levelDivisor === undefined || pos(o.levelDivisor, 20));
+    const base = ok ? o.base : 10, d = (ok && o.levelDivisor) || 2;
+    return { L, dc: base + fl(L / d), formula: `${base} + floor(L/${d})` };
   }
   function umbraeth(L) {
     L = clampL(L);
@@ -47,6 +55,6 @@
     L = clampL(L); const H = Math.ceil(L / 2);
     return [{ name: "Easy", dc: 10 + fl(L / 4), dmg: `${H}d6` }, { name: "Medium", dc: 12 + fl(L / 3), dmg: `${H}d8` }, { name: "Hard", dc: 14 + fl(L / 2), dmg: `${H}d10` }];
   }
-  const api = { build, umbraeth, traps, key, mod, sign, tier, clampL, ABIL };
+  const api = { build, saveDC, umbraeth, traps, key, mod, sign, tier, clampL, ABIL };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Scaling = api;
 })(this);
