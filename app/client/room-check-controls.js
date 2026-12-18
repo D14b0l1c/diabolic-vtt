@@ -2,8 +2,22 @@
 let roomCheckPack=null, roomCheckLoad="idle", roomCheckKey="";
 const roomCheckAbilities=["str","dex","con","int","wis","cha"];
 const roomCheckDC=(tier,L)=>Number.isInteger(tier)?tier:({easy:10+Math.floor(L/4),medium:12+Math.floor(L/3),hard:14+Math.floor(L/2)})[tier];
+// dc "monster": the save DC of the room's lair monster at the campaign's level, by the monster's own profile (Scaling.saveDC),
+// or a pack profile's stat line. { dc, formula }, or { error } on a map with no lair monster or while its profile loads.
+const roomCheckProfileAsked=new Set();
+function roomCheckMonsterDC(L){
+ const m=typeof lairMonster==="function"?lairMonster(viewMap()):null;
+ if(!m)return {error:"This map has no lair monster, so a monster DC cannot be worked out; use the room notes."};
+ if(m.pack){const st=typeof packStats==="function"?packStats(m):null;return st&&Number.isFinite(st.dc)?{dc:st.dc,formula:m.name+"'s stat line at L "+st.L}:{error:"Loading "+m.name+"'s profile…"};}
+ if(m.profile&&!profCache[m.name]){
+  if(!roomCheckProfileAsked.has(m.name)){roomCheckProfileAsked.add(m.name);fetch(m.profile).then(r=>r.json()).then(p=>{profCache[m.name]=p;}).catch(()=>{}).finally(()=>{roomCheckProfileAsked.delete(m.name);renderRoomCheckDetail();});}
+  return {error:"Loading "+m.name+"'s profile…"};
+ }
+ const r=Scaling.saveDC(profCache[m.name],L);
+ return {dc:r.dc,formula:m.name+"'s save DC "+r.formula+", L "+r.L};
+}
 function roomCheckValid(r){
- return r&&typeof r.label==="string"&&r.label.length<=90&&["check","save"].includes(r.kind)&&roomCheckAbilities.includes(r.ability)&&Array.isArray(r.skills)&&r.skills.length<=18&&r.skills.every(s=>s===""||SKILLS.some(([name])=>name===s))&&(["easy","medium","hard"].includes(r.dc)||(Number.isInteger(r.dc)&&r.dc>=1&&r.dc<=30))&&["trigger","success","failure"].every(k=>typeof r[k]==="string"&&r[k].length<=2000)&&(r.fixedAbility===undefined||typeof r.fixedAbility==="boolean")&&(r.kind!=="save"||!r.skills.length);
+ return r&&typeof r.label==="string"&&r.label.length<=90&&["check","save"].includes(r.kind)&&roomCheckAbilities.includes(r.ability)&&Array.isArray(r.skills)&&r.skills.length<=18&&r.skills.every(s=>s===""||SKILLS.some(([name])=>name===s))&&(["easy","medium","hard","monster"].includes(r.dc)||(Number.isInteger(r.dc)&&r.dc>=1&&r.dc<=30))&&["trigger","success","failure"].every(k=>typeof r[k]==="string"&&r[k].length<=2000)&&(r.fixedAbility===undefined||typeof r.fixedAbility==="boolean")&&(r.kind!=="save"||!r.skills.length);
 }
 function loadRoomChecks(){
  if(roomCheckLoad!=="idle")return;
@@ -42,13 +56,14 @@ function renderRoomChecks(){
 }
 function renderRoomCheckDetail(){
  const r=roomCheckSelected(), box=$("#roomCheckDetail"), pick=$("#roomCheckSkill"), L=roomCheckLevel();
- $("#roomCheckUse").disabled=!r;
+ const md=r&&r.dc==="monster"?roomCheckMonsterDC(L):null;
+ $("#roomCheckUse").disabled=!r||!!(md&&md.error);
  if(!r){box.replaceChildren();pick.replaceChildren(new Option("None",""));return;}
  const skills=r.skills.length?r.skills:[""];
  encounterOptions(pick,skills.map(s=>[s,s||"Ability only"]));
  const H=Math.ceil(L/2), fmt=s=>s.replace(/\bH\s*d(4|6|8|10|12)\b/gi,(_,d)=>H+"d"+d);
  box.replaceChildren();
- for(const [label,value] of [["Trigger",r.trigger],["DC",String(roomCheckDC(r.dc,L))],["Success",fmt(r.success)],["Failure",fmt(r.failure)]]){
+ for(const [label,value] of [["Trigger",r.trigger],["DC",md?(md.error||md.dc+" ("+md.formula+")"):String(roomCheckDC(r.dc,L))],["Success",fmt(r.success)],["Failure",fmt(r.failure)]]){
   const p=document.createElement("p"),b=document.createElement("b");b.textContent=label+": ";p.append(b,document.createTextNode(value));box.append(p);
  }
 }
@@ -56,11 +71,13 @@ $("#roomCheckPick").onchange=()=>{delete $("#roomCheckSkill").dataset.options;re
 $("#roomCheckUse").onclick=()=>{
  if(!isDM())return;
  const r=roomCheckSelected();if(!r)return;
+ const md=r.dc==="monster"?roomCheckMonsterDC(roomCheckLevel()):null;
+ if(md&&md.error){$("#encounterStatus").textContent=md.error;return;}
  const skill=$("#roomCheckSkill").value;
  const ability=r.fixedAbility?r.ability:(SKILLS.find(([s])=>s===skill)?.[1]||r.ability);
  $("#encounterKind").value=r.kind;$("#encounterAbility").value=ability;
  $("#encounterSkill").value=r.kind==="check"?skill:"";
- $("#encounterTargetDC").value=roomCheckDC(r.dc,roomCheckLevel());
+ $("#encounterTargetDC").value=md?md.dc:roomCheckDC(r.dc,roomCheckLevel());
  $("#encounterLabel").value=r.label;
  $("#encounterAdv").value="";
  encounterBonus();

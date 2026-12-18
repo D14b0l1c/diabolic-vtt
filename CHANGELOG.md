@@ -17,6 +17,7 @@ The next release.
 - **One code for everybody, if you want it** (`DVTT_ONE_CODE=1` in `.env`, off by default). A game's code lets you in as a player or as its DM, so there is no DM key to keep, and one DM is in the game at a time: a second one is told who the DM is. When the DM leaves, or their screen is gone, the next person can join as DM. For a table that trusts each other: [docs/dm-dashboard.md](docs/dm-dashboard.md#one-code-for-everybody).
 - **A game's codes under More.** Join, More shows the players' join code with a Copy button. In a browser that holds the game's DM key, **Show DM key** shows that too.
 - **Games.** The DM's menu has a Games button: straight back to the list of games, while the game stays open.
+- **A monster DC for room checks.** A row of `content/room-checks.json` may give `"dc": "monster"`: the save DC of the room's lair monster at the campaign's level, worked out from the monster's own profile (its `scaling.dc` formula, such as 10 + floor(L/2) or 11 + floor(L/2)) or a pack profile's stat line. The DM's check list shows the number and the formula; on a map with no lair monster it says so and prepares no request. See [docs/campaign-authoring.md](docs/campaign-authoring.md#room-checks).
 - **Send a group.** In a campaign without the Devil's Die (Winter Wonderland), the Campaign tracker sends each group of heroes, with their companions, to its own map in one step (`teamRoom`), so a party can split onto different roads and join again. Before, a group went one hero at a time.
 
 ### Changed
