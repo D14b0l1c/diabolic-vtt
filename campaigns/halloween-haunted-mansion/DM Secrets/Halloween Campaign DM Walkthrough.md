@@ -129,6 +129,8 @@ The floor the heroes can walk on is columns 4–25, rows 5–22, with the entry 
 
 Picture check: the read-aloud speaks of dark stone tiles and an iron chandelier, as drawn. The read-aloud puts the butler "on the staircase"; that is the west staircase above. The chandelier lights the floor brightly to 30 feet and dimly beyond; the four candelabra light 5 feet brightly and 10 feet dimly.
 
+Heights: the west staircase (columns 4–6, rows 8–13) rises from the hall floor at its foot to 10 ft at its top; Alistair starts at its foot. Its raised side may block sight from the floor.
+
 These are suggested placements. Do not require players to navigate an invented corridor to reach the doors.
 
 #### 3. Opening — Halloween night
@@ -628,6 +630,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet the lantern, find the locket when applicable, or fight directly. Apply the shared Wail cap and the selected twist. Silver tear in the funeral urn (columns 6–7, rows 9–10), released at any time; return through the north arch.
 
+Heights: the north stepped pedestal (columns 9–13, rows 5–7) is a 5 ft dais, reached by a short climb. Its raised edge may obstruct ground-level sight and provide directional cover.
+
 ### Encounter setup
 
 Build with [[Banshee]] and [[Dynamic Monster Profiles]]. D4 quantity per declared group; sum matching destinations. All use locked L, without party-size HP reduction. Each group rolls one D6 twist; identical effects apply once.
@@ -930,6 +934,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet in the north-west coffin (columns 5–7, rows 4–9), released at any time; clue at designated coffin only when earned; the south passage returns once every Vampire falls.
 
+Heights: the round ballroom floor is 5 ft above the hall, reached by the hall steps (columns 16–18, rows 11–12); the Blood Waltz floor is on it. The raised edge may obstruct ground-level sight and provide directional cover.
+
 ### Encounter setup
 
 Build it with [[Vampire]] and [[Dynamic Monster Profiles]].
@@ -1207,6 +1213,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage D4 Werewolves at distinct reachable tree-line squares. Offer existing Hunt choices before initiative; suggest at most two precombat rounds for pacing. Mark bear traps in undergrowth, not every bloodstain. A retreating Werewolf returns via another reachable tree edge. Printed remains are scenery. Ember in the big X-braced crate (columns 20–21, rows 16–17), released at any time; clue in lodge; south path returns to hall.
 
+Heights: the lodge and its porch (columns 8–12, rows 6–8) stand 5 ft up, reached by the steps (column 9, rows 9–10). The raised edge may obstruct ground-level sight and provide directional cover.
+
 ### Encounter setup
 
 Build it with [[Werewolf]] and [[Dynamic Monster Profiles]].
@@ -1429,6 +1437,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 | Six hanging lanterns (column 6, row 3; column 4, row 8; column 13, row 7; column 13, row 11; column 6, row 13; column 11, row 13) | The dying orange lanterns, drawn on wall brackets. |
 
 **Run at the table:** Stage Mummies beside the coffin and urns on separate squares. Keep path around coffin. Players can decipher or fight directly. Apply selected sand twist as written. Amber dust in the west canopic jar (column 11, rows 3–4), released at any time; earned clue by central coffin (column 10, row 12); the sand doorway back to the hall forms at the north stairs (columns 8–9, rows 1–3).
+
+Heights: the north and south stairs (columns 8–9, rows 2–3 and rows 13–14) rise from the tomb floor to 5 ft at their doors; heroes who arrive on the south stair stand partway up it.
 
 ### Encounter setup
 
@@ -1679,6 +1689,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 | Dark pit (columns 16–17, rows 8–9) at the foot of the small steps (column 15, row 9) | Telegraph Open Graves; additional trap squares only in disturbed grave area. |
 
 **Run at the table:** Stage rolled Zombies in tomb and headstone lanes. Keep an approach to bell and a bypass around marked grave hazards. Use existing adjacent rescue and bell freeze; a Zombie frozen by the bell cannot move, including during the bell twist. Heart in the north-east sarcophagus (columns 19–22, rows 3–6), released at any time; clue in mausoleum; south gate returns.
+
+Heights: the north-west raised tomb and its bell porch (columns 3–9, rows 3–7) are 5 ft up, reached by the tomb stair (columns 8–10, rows 7–9). The dark pit (columns 16–17, rows 8–9) is 10 ft deep and stays a hazard; its small steps (column 15, row 9) lead down into it without a fall.
 
 ### Encounter setup
 
@@ -2269,6 +2281,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 | East pedestals (column 13, rows 8–9 and column 15, rows 8–9) | The crystal globe at column 15, rows 8–9 holds the Essence (step 6). |
 
 **Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. The heroes can work out the recipe, roll the ingredient checks or disable the cauldron, as the scene describes. Effigies use tokens. Essence jar in the crystal globe by the east pedestals (column 15, rows 8–9), released at any time; the return trapdoor opens beneath the cauldron token once every Witch falls; no additional attacks from scenery.
+
+Heights: the north entry steps (columns 8–10, rows 3–4) and the west slab steps (columns 2–5, rows 8–10) rise 5 ft; the central pentagram altar (columns 8–11, rows 6–9) is a 3 ft dais that a Medium creature can see over.
 
 ### Encounter setup
 
@@ -2903,6 +2917,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 | Printed dolls along the walls and by the staircase, and scattered chairs | Assign rolled Dolls and empty-vessel tokens to distinct accessible squares (step 1); other printed figures inert. |
 
 **Run at the table:** Mark three thread interaction points at the north doll row (column 14, row 6), east cabinet (column 17, row 12) and rug edge (column 8, row 14); use the existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave a path to entry and table; Strings moves only on safe ground. Repeat snare over the rug, away from the door (columns 9–12, rows 12–14). Heart Essence in the porcelain teapot on the tea table (column 11, row 11), released at any time; the north door returns.
+
+Heights: the north-west staircase landing (columns 2–4, rows 4–6) is 10 ft up, reached by the staircase (columns 5–7, rows 4–7); its railings stop movement but not sight.
 
 ### Encounter setup
 
@@ -3679,6 +3695,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Place rolled Skeletons in the aisle and on the bone banks; printed skeletons remain scenery except the seated one behind the altar, which holds the Essence. Players can match plates, destroy choir, scatter remains or fight normally. Repeat Bone Lock at marked niche or altar (use the foot of the altar steps, columns 9–10, row 8); the bone-key arch back to the hall is at the foot of the south steps (columns 9–10, row 18).
 
+Heights: the north altar dais (columns 8–11, rows 4–6) is 5 ft up, reached by its steps (row 7); the south entry stairs (columns 9–10, rows 15–17) rise 5 ft toward the door, so heroes who arrive there stand partway up.
+
 ### Encounter setup
 
 Each group rolls D6; identical twist effects apply once.
@@ -3906,6 +3924,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 | Wall shelves and work surfaces | Place mask/note/clue on reachable table (the small table at columns 20–22, rows 15–17); printed specimens are inert, except the heart in the northwest tank. |
 
 **Run at the table:** Players may ground three switches or fight directly around cabinets; the trough and switches work exactly as the scene describes. Repeat coil trap near the coil (column 12, row 6). Copper heart in the northwest tank (columns 2–4, rows 2–5), released through switch 1 at any time; north steel gate returns (columns 11–14, row 2).
+
+Heights: the central console is 4 ft high: a Medium creature can see over it, and it may still give cover depending on the angle.
 
 ### Encounter setup
 
@@ -4420,6 +4440,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 | North-east room (columns 12–15, rows 2–5) | Reached by the stairs through a closed, unlocked door at columns 12–13, between rows 5 and 6. |
 
 **Run at the table:** Stage rolled Goblins behind furniture or partitions. Existing alarm checks and prop-candy bargaining apply; do not add damaging alarms. Repeat chest in southwest supplies (column 4, row 13); pouch Essence in the south-west chest (column 4, row 13), clue in storage (column 13, row 12); south hatch returns (columns 8–9, row 14).
+
+Heights: the north-east room (columns 12–15, rows 2–5) is a loft 10 ft up, reached by the stairs (columns 11–13, rows 6–8); its door at the top can be reached from the stairs and from inside.
 
 ### Encounter setup
 
@@ -4957,6 +4979,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain (column 11, row 9 and column 14, row 12); illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls (column 14, row 8 and column 19, row 6). Repeat spotlight by string lights (column 15, row 21). Tiny comedy-mask Essence in the giant clown mask (columns 5–8, rows 5–8), released at any time; the clue, when earned, at a booth (column 18, row 19).
 
+Heights: the north-east stage platform (columns 18–21, rows 5–7) is 5 ft up, reached by its stairs (columns 18–19, rows 8–9). The prop trunk by the north curtain is 4 ft high: a Medium creature can see over it.
+
 ### Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
@@ -5458,6 +5482,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fighting directly remains possible. Use the active vine zone or effigy only as written. Seed Essence in the inner south-east giant jack-o'-lantern (columns 14–15, rows 12–14), released at any time; clue at the accessible west crate (columns 3–4, rows 14–16); the harvest arch returns.
 
+Heights: the north-east wooden platform (columns 16–18, rows 4–5) is 5 ft up, reached by its stair (columns 16–17, rows 6–8). The two barrels are 4 ft high: a Medium creature can see over them.
+
 ### Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).
@@ -5750,6 +5776,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 | Bones and straw piles | Mark Bone Pile difficult terrain when the twist applies (columns 4–9, rows 5–10; columns 11–15, rows 18–22; columns 4–7, rows 19–21); printed remains are inert. |
 
 **Run at the table:** Stage Trolls near straw beds and boulder lanes. The pot is tipped as the scene and the Troll stew twist describe; ordinary fire and acid still work against regeneration, as the puzzle says. Telegraph the repeat stalactite at the marked cave edge (columns 8–10, row 20). Green stone in the small clay pot (column 18, rows 18–19), released at any time; clue at the south-east crate; west return.
+
+Heights: the north-east wooden ramp (columns 19–22, rows 3–8) rises from the cave floor at its south end to 10 ft at its north end; the west stone steps (columns 3–5, rows 14–16) rise 5 ft toward the cave mouth.
 
 ### Encounter setup
 
