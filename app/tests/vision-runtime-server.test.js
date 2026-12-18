@@ -162,7 +162,9 @@ test("each player is sent the tokens their own hero sees, the table what the her
   assert.deepEqual(table.names(HALL), TABLE, "no hero chosen: what the heroes see together");
   assert.deepEqual(f.watcher.names(HALL), sorted([...PUBLIC, "Lurker"]), "the DM: every token, the hidden one too");
   assert.equal(f.watcher.state().tokens.find(k => k.name === "Ghoul Vault").hp, 10, "and whole");
-  for (const s of [one, two, table]) assert.deepEqual(s.names(OTHER), ["Far Ghoul"], "a room without vision is sent as ever");
+  // a room no hero of theirs is in: nothing of it for a screen playing a hero, vision or not; the table view, every revealed room as ever
+  for (const s of [one, two]) assert.deepEqual(s.names(OTHER), [], s.name + ": nothing of a room its heroes are not in");
+  assert.deepEqual(table.names(OTHER), ["Far Ghoul"], "the table view: a room without vision is sent as ever");
   // a move is broadcast to every screen as its own view
   await f.dm({ type: "move", id: f.token("Ghoul Left").id, x: 0.625, y: 0.825 });
   await until("the ghoul is seen from the other side", () => { assert.deepEqual(two.names(HALL), sorted([...TWO, "Ghoul Left"])); return true; });
@@ -414,7 +416,8 @@ test("a configuration that cannot be read fails closed: a screen gets its own to
   assert.deepEqual(f.watcher.names(HALL), sorted([...PUBLIC, "Lurker"]));
   assert.deepEqual(one.state().init[HALL].order.map(o => o.name).sort(), ["Hero A", "Wolf"]);
   assert.deepEqual(two.state().sheets.filter(x => x.limited), []);
-  for (const s of [one, two, table]) assert.deepEqual(s.names(OTHER), ["Far Ghoul"]);
+  for (const s of [one, two]) assert.deepEqual(s.names(OTHER), []);
+  assert.deepEqual(table.names(OTHER), ["Far Ghoul"]);
   const status = await f.status(HALL);
   assert.equal(status.runtimeActive, false);
   assert.equal(status.warnings.length, 1);
