@@ -36,7 +36,7 @@
   // set; a wall without one is full height and blocks every line through it, as ever. A one-way wall is always full height.
   const MAX_WALL_FEET = 500;
   function segment(v, label, door = false, wall = false) {
-    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : wall ? ["blocks", "blocksSight", "blocksMovement", "height"] : []);
+    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : wall ? ["blocks", "blocksSight", "blocksMovement", "height", "onLevel"] : []);
     const a = point(v.a, label + ".a"), b = point(v.b, label + ".b");
     if (a.x === b.x && a.y === b.y) throw new RangeError(label + ": zero-length segment");
     if (door && !["open", "closed"].includes(v.state)) throw new RangeError(label + ".state must be open or closed");
@@ -55,6 +55,13 @@
         if (!Number.isInteger(v.height) || v.height < 1 || v.height > MAX_WALL_FEET) throw new RangeError(label + ".height must be a whole number of feet from 1 to " + MAX_WALL_FEET);
         if (out.blocks) throw new RangeError(label + ": a one-way wall is always full height");
         out.height = v.height;
+      }
+      // onLevel (Phase 16F): the level id of the level surface (a bridge, a balcony; engine/terrain.js levelId) the wall stands
+      // on, not on the ground below it. Optional. A one-way wall is not on a level.
+      if (Object.prototype.hasOwnProperty.call(v, "onLevel")) {
+        if (typeof v.onLevel !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(v.onLevel)) throw new RangeError(label + ".onLevel must be a level id");
+        if (out.blocks) throw new RangeError(label + ": a one-way wall cannot stand on a level");
+        out.onLevel = v.onLevel;
       }
       return out;
     }
@@ -143,7 +150,9 @@
   // top: the height in feet (above the map's 0 ft ground) of the segment's top edge; Infinity for a full-height one
   function prepare(s) {
     const { a, b } = s;
-    return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, length: Math.hypot(b.x - a.x, b.y - a.y), a, b, top: s.top === undefined ? Infinity : s.top };
+    const out = { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, length: Math.hypot(b.x - a.x, b.y - a.y), a, b, top: s.top === undefined ? Infinity : s.top };
+    if (s.bottom !== undefined) out.bottom = s.bottom; // Phase 16F: a wall standing on a level surface starts there
+    return out;
   }
   function sightSegments(c) { return c.walls.filter(w => w.blocksSight !== false).concat(c.doors.filter(d => d.state === "closed")).map(prepare); }
   function movementSegments(c) { return c.walls.filter(w => w.blocksMovement !== false).concat(c.doors.filter(d => d.state === "closed"), c.windows).map(prepare); }
@@ -173,7 +182,10 @@
   }
   // az, bz (Phase 16D): the heights in feet of the two ends of the line. A segment with a finite top blocks the line only
   // where the line runs at or below its top there (a tie blocks). A full-height segment blocks as ever, whatever the heights.
-  function clear(a, b, segments, az = 0, bz = 0) {
+  // slabs (Phase 16F, optional): level surfaces, a bridge or a balcony floor, as { points, underFt, ft, box }: a line is blocked
+  // where it runs over the surface's outline strictly between its underside and its top. A segment with a bottom (a wall on
+  // a level surface) blocks the line only where it runs at or above its bottom.
+  function clear(a, b, segments, az = 0, bz = 0, slabs) {
     if (!inside(a) || !inside(b)) return false;
     // Canonicalize endpoints so the floating-point computation is identical
     // in both directions, even for a near-parallel ray or endpoint contact.
@@ -181,7 +193,7 @@
     const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
     if (length <= EPS) return true;
     const ux = dx / length, uy = dy / length;
-    const over = (s, t) => s.top !== Infinity && az + (bz - az) * Math.min(1, Math.max(0, t / length)) > s.top;
+    const over = (s, t) => { if (s.top === Infinity && s.bottom === undefined) return false; const z = az + (bz - az) * Math.min(1, Math.max(0, t / length)); return z > s.top || z < s.bottom; };
     for (const s of segments) {
       if (onSegment(a, s) || onSegment(b, s)) {
         // Endpoint-only contact is allowed at either end. An interval of the
@@ -196,8 +208,41 @@
       const h = hit(a.x, a.y, ux, uy, s, length);
       if (h < length - EPS && !over(s, h)) return false;
     }
+    if (slabs) for (const s of slabs) if (slabBlocks(a, b, az, bz, s)) return false;
     return true;
   }
+  // ----- Phase 16F: a level surface's floor between two heights -----
+  function within(poly, p) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const c = poly[i], d = poly[j];
+      if ((c.y > p.y) !== (d.y > p.y) && p.x < (d.x - c.x) * (p.y - c.y) / (d.y - c.y) + c.x) inside = !inside;
+    }
+    return inside;
+  }
+  function slabBlocks(a, b, az, bz, s) {
+    const bx = s.box;
+    if (Math.max(a.x, b.x) < bx.minX || Math.min(a.x, b.x) > bx.maxX || Math.max(a.y, b.y) < bx.minY || Math.min(a.y, b.y) > bx.maxY) return false;
+    if (Math.max(az, bz) <= s.underFt || Math.min(az, bz) >= s.ft) return false;
+    const dx = b.x - a.x, dy = b.y - a.y, ts = [0, 1], poly = s.points;
+    for (let i = 0; i < poly.length; i++) {
+      const c = poly[i], d = poly[(i + 1) % poly.length], ex = d.x - c.x, ey = d.y - c.y, det = dx * ey - dy * ex;
+      if (Math.abs(det) < 1e-15) continue;
+      const t = ((c.x - a.x) * ey - (c.y - a.y) * ex) / det, u = ((c.x - a.x) * dy - (c.y - a.y) * dx) / det;
+      if (t > 0 && t < 1 && u >= -1e-12 && u <= 1 + 1e-12) ts.push(t);
+    }
+    ts.sort((x, y) => x - y);
+    for (let i = 1; i < ts.length; i++) {
+      const t0 = ts[i - 1], t1 = ts[i];
+      if (t1 - t0 <= 1e-12) continue;
+      const m = (t0 + t1) / 2;
+      if (!within(poly, { x: a.x + dx * m, y: a.y + dy * m })) continue;
+      const z0 = az + (bz - az) * t0, z1 = az + (bz - az) * t1;
+      if (Math.min(z0, z1) < s.ft && Math.max(z0, z1) > s.underFt) return true;
+    }
+    return false;
+  }
+  // ----- end Phase 16F -----
   function lineOfSight(config, from, to) {
     return clear(point(from, "from", false), point(to, "to", false), sightSegments(validateConfig(config)));
   }
@@ -326,6 +371,8 @@
   // full-height wall); without it a wall's own height counts from 0 ft. lightFt: for each light, the height it shines from;
   // without it the light's heightFt above 0 ft. eyeAt: the eye height of a viewer or target whose height is not given, from
   // its place; without it DEFAULT_EYE_FT. A room where every wall is full height is worked out exactly as before.
+  // Phase 16F: bottoms: for each wall in order, the height of its foot when it stands on a level surface (else undefined:
+  // it reaches down to the ground); slabs: the level surfaces (see clear).
   const DEFAULT_EYE_FT = 5;
   function createVision(config, grid, sided, elevation) {
     const c = validateConfig(config), g = validateGrid(grid), movers = movementSegments(c).map(s => ({ ...s, top: Infinity }));
@@ -333,8 +380,12 @@
     c.walls.forEach((w, i) => {
       const top = Array.isArray(el.tops) ? el.tops[i] : w.height;
       if (typeof top === "number" && Number.isFinite(top)) w.top = top;
+      const bottom = Array.isArray(el.bottoms) ? el.bottoms[i] : undefined; // Phase 16F
+      if (typeof bottom === "number" && Number.isFinite(bottom)) w.bottom = bottom;
     });
-    const heights = c.walls.some(w => w.top !== undefined && w.blocksSight !== false);
+    const slabs = Array.isArray(el.slabs) && el.slabs.length ? el.slabs.map(s => { const xs = s.points.map(p => p.x), ys = s.points.map(p => p.y);
+      return { points: s.points, underFt: s.underFt, ft: s.ft, box: { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) } }; }) : null; // Phase 16F
+    const heights = !!slabs || c.walls.some(w => (w.top !== undefined || w.bottom !== undefined) && w.blocksSight !== false);
     const lightFt = c.lights.map((l, i) => { const z = Array.isArray(el.lightFt) ? el.lightFt[i] : undefined; return Number.isFinite(z) ? z : (l.heightFt || 0); });
     const eyeAt = p => { const z = typeof el.eyeAt === "function" ? el.eyeAt(p) : DEFAULT_EYE_FT; return Number.isFinite(z) ? z : DEFAULT_EYE_FT; };
     const height = (z, label) => z === undefined ? undefined : number(z, -LIMITS.radiusFeet, LIMITS.radiusFeet, label);
@@ -360,15 +411,18 @@
     }
     // The outline seen or lit from height z leaves out every wall whose top is below z: it is seen over. Each scene keeps one
     // filtered scene for each number of walls left out (the walls left out at a height are always the lowest ones).
-    const levels = new WeakMap();
+    // Phase 16F: a wall whose bottom is above z is left out too (it stands on a level surface over the viewer); with such
+    // walls the filtered scene is kept for each set of walls left out.
+    const levels = new WeakMap(), bottoms = c.walls.some(w => w.bottom !== undefined);
     function at(base, z) {
       if (!heights) return base;
-      const kept = base.blockers.filter(s => !(s.top < z));
+      const kept = base.blockers.filter(s => !(s.top < z) && !(s.bottom > z));
       if (kept.length === base.blockers.length) return base;
       let m = levels.get(base);
       if (!m) levels.set(base, m = new Map());
-      let s = m.get(kept.length);
-      if (!s) { if (m.size >= 32) m.clear(); m.set(kept.length, s = scene(kept)); }
+      const key = bottoms ? base.blockers.map(s => !(s.top < z) && !(s.bottom > z) ? 1 : 0).join("") : kept.length;
+      let s = m.get(key);
+      if (!s) { if (m.size >= 32) m.clear(); m.set(key, s = scene(kept)); }
       return s;
     }
     const lit = [], lightScene = i => oneWay ? lit[i] || (lit[i] = from(c.lights[i].position)) : whole;
@@ -388,7 +442,7 @@
       let level = levels_.indexOf(c.ambient);
       if (level < 2) for (let i = 0; i < c.lights.length; i++) {
         const l = c.lights[i], d = distance(l.position, p);
-        if (d > l.dimFeet + EPS || !clear(l.position, p, lightScene(i).blockers, lightFt[i], pz)) continue;
+        if (d > l.dimFeet + EPS || !clear(l.position, p, lightScene(i).blockers, lightFt[i], pz, slabs)) continue;
         const n = l.brightFeet > 0 && d <= l.brightFeet + EPS ? 2 : l.dimFeet > 0 ? 1 : 0;
         level = Math.max(level, n);
         if (level === 2) break;
@@ -396,14 +450,14 @@
       return level;
     }
     function classifyPrepared(v,p,pz){
-      if (!clear(v.position,p,from(v.position).blockers,v.eye,pz)) return "unseen";
+      if (!clear(v.position,p,from(v.position).blockers,v.eye,pz,slabs)) return "unseen";
       let level=illuminationLevel(p,pz);
       if (v.darkvisionFeet > 0 && distance(v.position, p) <= v.darkvisionFeet + EPS) level = Math.min(2, level + 1);
       return levels_[level];
     }
     return Object.freeze({
       heights,
-      lineOfSight: (a, b, aFt, bFt) => { const p = point(a, "from", false), q = point(b, "to", false); return clear(p, q, from(p).blockers, zOf(p, aFt, "fromFt"), zOf(q, bFt, "toFt")); },
+      lineOfSight: (a, b, aFt, bFt) => { const p = point(a, "from", false), q = point(b, "to", false); return clear(p, q, from(p).blockers, zOf(p, aFt, "fromFt"), zOf(q, bFt, "toFt"), slabs); },
       canMove: (a, b) => clear(point(a, "from", false), point(b, "to", false), movers),
       distanceFeet: (a, b) => distance(point(a, "from"), point(b, "to")),
       illuminationAt: (target, targetFt) => { const p = point(target,"target",false); return levels_[illuminationLevel(p, zOf(p, targetFt, "targetFt"))]; },
@@ -425,5 +479,5 @@
       }
     });
   }
-  return Object.freeze({ LIMITS, DEFAULT_EYE_FT, MAX_WALL_FEET, validateConfig, effectiveGeometry, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision, complexity });
+  return Object.freeze({ LIMITS, DEFAULT_EYE_FT, MAX_WALL_FEET, slabBlocks, validateConfig, effectiveGeometry, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision, complexity });
 });

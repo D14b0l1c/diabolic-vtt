@@ -113,6 +113,7 @@
     delete next.elevation;delete next.slope;
     if(height&&Object.hasOwn(height,"elevation"))next.elevation=height.elevation;
     else if(height&&height.slope)next.slope={...height.slope};
+    if(!Object.hasOwn(next,"elevation")){delete next.underFt;delete next.levelId;} // Phase 16F: only flat ground is a level surface
     const validated=terrainSource().validate([next])[0];
     if(JSON.stringify(before)===JSON.stringify(validated))return doc;
     return edit(doc,s=>{s.terrain[index]=validated;});
@@ -260,6 +261,37 @@
       r.list[r.index]=value?item:{...item,[flag]:false};
     });
   }
+  // ----- Phase 16F: level surfaces and walls on them -----
+  // An area's underside (a bridge, a balcony): whole feet below its top, or null for solid ground. A new level surface gets
+  // the first free level id ("level-1", "level-2", ...); it keeps it while it stays a level surface. Taking the underside off
+  // also takes the walls that stood on it back to the ground below.
+  function setAreaLevel(doc,index,underFt){
+    const before=areaAt(doc,index),next={...before};
+    if(underFt===null||underFt===undefined){
+      if(!Object.hasOwn(before,"underFt"))return doc;
+      delete next.underFt;delete next.levelId;
+    }else{
+      if(!Object.hasOwn(before,"elevation"))throw new RangeError("A level surface is flat: give it a height first, not a ramp.");
+      next.underFt=underFt;
+      if(!next.levelId){const used=new Set((doc.current.terrain||[]).map(a=>a.levelId));let n=1;while(used.has("level-"+n))n++;next.levelId="level-"+n;}
+    }
+    const validated=terrainSource().validate([next])[0];
+    if(JSON.stringify(before)===JSON.stringify(validated))return doc;
+    const gone=before.levelId&&!validated.levelId?before.levelId:null;
+    return edit(doc,s=>{s.terrain[index]=validated;if(gone)s.vision.walls=s.vision.walls.map(w=>w.onLevel===gone?(({onLevel,...rest})=>rest)(w):w);});
+  }
+  // A wall standing on a level surface (its level id), or null for one on the ground below.
+  function setWallLevel(doc,index,levelId){
+    const wall=refOf(doc.current,{kind:"wall",index}).item;
+    if(levelId===null||levelId===undefined||levelId===""){if(!Object.hasOwn(wall,"onLevel"))return doc;}
+    else{
+      if(!(doc.current.terrain||[]).some(a=>a.levelId===levelId))throw new RangeError("No level surface has that level id.");
+      if(wall.blocks)throw new RangeError("A one-way wall cannot stand on a level.");
+      if(wall.onLevel===levelId)return doc;
+    }
+    return edit(doc,s=>{const r=refOf(s,{kind:"wall",index}),{onLevel:was,...item}=r.item;r.list[r.index]=levelId?{...item,onLevel:levelId}:item;});
+  }
+  // ----- end Phase 16F -----
   // A wall's height (Phase 16D): whole feet from 1 to 500 above the ground under it, or null for a full-height wall (stored
   // only when set). A one-way wall is always full height.
   function setWallHeight(doc,index,height){
@@ -510,5 +542,5 @@
     const eff=effectiveVision(doc.current);
     return {...V.complexity(eff),pieces:eff.walls.length+eff.doors.length+eff.windows.length,maxPieces:V.LIMITS.segments};
   }
-  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,setAreaHeight,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,setWallHeight,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
+  return Object.freeze({create,addSegment,addSegments,addLight,addArea,changeArea,setAreaHeight,setAreaLevel,setWallLevel,moveArea,moveCorner,moveEndpoint,moveSegment,moveLight,remove,setDoorState,setDoorFlag,setOneWay,setWallFlag,setWallHeight,flipOneWay,setAmbient,convertSegment,splitSegment,snap,hitTest,undo,redo,toEnvelope,budget,refreshDoorStates,duplicate,moveGroup,removeGroup,setGroupProperties,duplicateGroup,splitAtCrossings,joinEndpoints,restoreDraft});
 });

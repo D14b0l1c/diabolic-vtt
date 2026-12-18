@@ -365,7 +365,7 @@ function renderTokens() {
     if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
     if (typeof ActiveEffects === "object") ActiveEffects.badge(el, t); // the names of the active effects this screen may know of (active-effects.js)
     const height = typeof tokenHeight === "function" ? tokenHeight(t) : "";
-    if (height) { const h = document.createElement("div"); h.className = "elev" + (Number.isInteger(t.fly) ? " fly" : ""); h.textContent = height; h.title = Number.isInteger(t.fly) ? "Flying at " + t.fly + " ft" : "Standing on ground " + t.ground + " ft high"; el.appendChild(h); }
+    if (height) { const h = document.createElement("div"); h.className = "elev" + (Number.isInteger(t.fly) ? " fly" : ""); h.textContent = height; h.title = Number.isInteger(t.fly) ? "Flying at " + t.fly + " ft" : (typeof levelLine === "function" && levelLine(t)) || "Standing on ground " + t.ground + " ft high"; /* levelLine: Phase 16F */ el.appendChild(h); }
     el.onpointerdown = e => dragToken(e, t, el);
     el.oncontextmenu = e => { e.preventDefault(); tokenMenu(e, t); };
     box.appendChild(el);
@@ -738,7 +738,12 @@ const tokenBadges = (conds, down) => [...(down ? ["Down"] : []), ...(conds || []
 // A token's height off the map's ground level (Phase 16B): its flying height, which anyone who sees the token is sent, else the
 // ground under it, which the server sends the DM for every token and a player for their own only ("ground", left out at 0).
 const tokenHeight = t => Number.isInteger(t.fly) ? "Fly " + t.fly + " ft" : Number.isFinite(t.ground) && t.ground ? t.ground + " ft" : "";
-const heightLine = t => Number.isInteger(t.fly) ? `Flying at ${t.fly} ft` : Number.isFinite(t.ground) ? `On the ground, ${t.ground} ft` : (isDM() || flyOwner(t) ? "On the ground, 0 ft" : "On the ground");
+const heightLine = t => Number.isInteger(t.fly) ? `Flying at ${t.fly} ft` : levelLine(t) || (Number.isFinite(t.ground) ? `On the ground, ${t.ground} ft` : (isDM() || flyOwner(t) ? "On the ground, 0 ft" : "On the ground"));
+// ----- Phase 16F: several levels on one map. The DM is sent the surfaces at a token's place ("levels", whole feet from the
+// lowest up) where there is more than one, and puts the token on another one (server: tokenLevel). -----
+const levelLine = t => Array.isArray(t.levels) && t.levels.length > 1 ? `On level ${Math.max(1, t.levels.indexOf(Number.isFinite(t.ground) ? t.ground : 0) + 1)} of ${t.levels.length} here, ${Number.isFinite(t.ground) ? t.ground : 0} ft` : "";
+const levelButtons = t => isDM() && !Number.isInteger(t.fly) && Array.isArray(t.levels) && t.levels.length > 1 ? " " + t.levels.map(ft => `<button class="mini" data-a="level" data-ft="${Number(ft)}" title="Put it on the ${Number(ft)} ft level here"${ft === (t.ground || 0) ? " disabled" : ""}>${Number(ft)} ft</button>`).join("") : "";
+// ----- end Phase 16F -----
 // whose flying height this screen may set: the DM's any; a player's own hero or player token (the server decides, ownsToken)
 const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRoles.companionHero(sh, state.sheets || []) : null; return sh ? (!sh.role && sh.owner === me.name) || (!!hero && hero.owner === me.name) : t.kind === "player" && t.owner === me.name; };
 // The card is redrawn from the state on every update, also right after one of its own buttons was used, so it never shows an
@@ -770,7 +775,7 @@ function renderTokCard() {
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
-    <div class="tc-row tc-elev"><span class="tc-elevline"></span>${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet"><button class="mini" data-a="fly">Fly</button>${isDM() ? ` <label class="tc-held" title="Hold up a creature that cannot fly now (magic, a rope, a grab)"><input type="checkbox" data-held${t.flyHeld ? " checked" : ""}> Held aloft</label>` /* Phase 16E */ : ""}${Number.isInteger(t.fly) ? `<button class="mini" data-a="land">Land</button>` : ""}` : ""}</div>
+    <div class="tc-row tc-elev"><span class="tc-elevline"></span>${typeof levelButtons === "function" ? levelButtons(t) : "" /* Phase 16F */}${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet"><button class="mini" data-a="fly">Fly</button>${isDM() ? ` <label class="tc-held" title="Hold up a creature that cannot fly now (magic, a rope, a grab)"><input type="checkbox" data-held${t.flyHeld ? " checked" : ""}> Held aloft</label>` /* Phase 16E */ : ""}${Number.isInteger(t.fly) ? `<button class="mini" data-a="land">Land</button>` : ""}` : ""}</div>
     <details class="tc-fold" ${phone() ? "" : "open"}><summary>Conditions${(t.conds || []).length ? ": " + t.conds.join(", ") : ""}</summary>
     <div class="tc-conds" role="group" aria-label="Conditions">${CONDS.map(c => `<button type="button" class="chip ${(t.conds || []).includes(c) ? "on" : ""}" aria-pressed="${(t.conds || []).includes(c)}" data-c="${c}">${c}</button>`).join("")}</div></details>
     ${isDM() ? `<div class="tc-row">
@@ -865,6 +870,7 @@ $("#tokCard").onclick = e => {
   if (a === "close") { sel = null; return renderTokens(); }
   const t = cardToken(); if (!t) return;
   if (c) { const set = new Set(t.conds || []); set.has(c) ? set.delete(c) : set.add(c); return send({ type: "update", id: t.id, conds: [...set] }); }
+  if (a === "level") return sendTold({ type: "tokenLevel", id: t.id, feet: Number(e.target.dataset.ft) }).then(async r => { if (r.ok && r.status === 200) { const m = (await r.json()).message; if (m && typeof toast === "function") toast(m, "good"); } }); // Phase 16F
   if (a === "fly" || a === "land") { // the flying height (server: tokenFly); a height at or below the ground lands the token
     const v = card.querySelector('[data-a="flyFt"]').value.trim();
     if (a === "fly" && !v) return;
