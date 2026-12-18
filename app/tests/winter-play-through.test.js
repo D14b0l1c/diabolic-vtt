@@ -36,7 +36,7 @@ const scenes = skip ? {} : read("content/room-scenes.json").rooms;
 const C = rel => "/content/" + encodeURI(rel);
 const nameOf = url => decodeURI(url).replace(/^.*\/|\s+map\.\w+$/g, "");      // "/content/Lairs/images/02%20Entrance%20Courtyard%20map.webp" -> "02 Entrance Courtyard"
 const title = name => name.replace(/^\d\d /, "");                                // "02 Entrance Courtyard" -> "Entrance Courtyard"
-const A = "hero-ww-a", B = "hero-ww-b", PET = "pet-ww-a";
+const A = "hero-winter-a", B = "hero-winter-b", PET = "pet-winter-a";
 const hero = (id, name, extra) => ({ id, name, cls: "Fighter", level: 1, hp: 12, hpMax: 12, ac: 16, speed: 30, abil: { str: 16, dex: 12, con: 14, int: 10, wis: 12, cha: 8 }, ...extra });
 const foe = t => t.kind === "monster" || t.kind === "villain";
 const words = s => JSON.stringify(String(s)).slice(1, -1);                    // a value as it stands inside the JSON a screen is sent
