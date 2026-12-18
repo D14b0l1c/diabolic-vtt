@@ -60,7 +60,7 @@ Every pull request and every push to main runs `.github/workflows/ci.yml`, and i
 - Campaign integrity: the Halloween campaign's Devil's Die doors, room setups and pictures, candy and Essence cards and links all resolve, and a repeat publication keeps the whole structure ([Halloween test plan](docs/halloween-test-plan.md)).
 - The container build and smoke test (on Node 26, the image's runtime): the image is built with the commit, started on a throwaway volume, `GET /api/health` must answer and `GET /api/version` must report the version and the commit, and the image's own health check must turn healthy.
 
-The endurance job (a 15 000-action session, then the performance suite three times in a row) runs only on the nightly schedule or when started by hand. It is not a merge check; a failure is investigated and recorded as a finding in the system acceptance plan.
+The endurance job (a 15 000-action session, the performance suite three times in a row, and the Halloween play-through five times side by side) runs only on the nightly schedule or when started by hand. It is not a merge check; a failure is investigated and recorded as a finding in the system acceptance plan.
 
 Python 3.15 also runs, marked "allowed to fail": its result is shown but does not block a merge. Documentation-only changes run the same jobs, because some regression tests read the documents (the changelog, the release steps and the links between them). Each job runs a command you can run yourself from the repository root, so a local run gives the same result:
 
