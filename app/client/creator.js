@@ -19,11 +19,13 @@
     const ab = ["str", "dex", "con", "int", "wis", "cha"].some(k => get(k)) ? Object.fromEntries(["str", "dex", "con", "int", "wis", "cha"].map(k => [k, num(get(k))])) : undefined;
     return { role: get("role") === "npc" ? "npc" : "monster", name: get("name"), type: get("type"), speed: get("speed"), senses: get("senses"), ac: num(get("ac")), hp: num(get("hp")), attackBonus: num(get("attackBonus")), saveDc: num(get("saveDc")), abilities: ab, description: get("description"), attacks, powers };
   }
+  const ABILITIES = ["str", "dex", "con", "int", "wis", "cha"];
   // What one form of the Goals or Rules tab holds, as its route takes it.
   const goalFromForm = (f, id) => ({ ...(id ? { id } : {}), chapter: f.chapter, title: f.title, required: f.required === "on", opens: f.opens, tell: f.tell, play: f.play, reward: f.reward });
   function ruleFromForm(f, form, key) {
     const out = { ...(key ? { key } : { kind: form.kind }), name: f.name, text: f.text, dmOnly: f.dmOnly === "on" };
-    for (const x of form.fields) out[x.key] = x.type === "flag" ? f["r:" + x.key] === "on" : x.type === "number" ? (String(f["r:" + x.key] ?? "").trim()) : f["r:" + x.key] || "";
+    for (const x of form.fields) out[x.key] = x.type === "flag" ? f["r:" + x.key] === "on" : x.type === "number" ? (String(f["r:" + x.key] ?? "").trim())
+      : x.type === "abilities" ? Object.fromEntries(ABILITIES.map(a => [a, String(f["r:" + x.key + "." + a] ?? "").trim()])) : f["r:" + x.key] || "";
     return out;
   }
   // where to put n tokens of an encounter: a tidy block near the middle of the map
@@ -119,6 +121,9 @@
       <button class="mini" data-act="goalEdit" data-id="${esc(x.id)}">Edit</button> <button class="mini danger" data-act="goalDelete" data-area="${esc(x.area)}" data-id="${esc(x.id)}">Remove</button></li>`).join("")}</ul>`).join("") || `<p class="hint">No goal yet.</p>`}`;
   }
   function ruleField(f, r) {
+    if (f.type === "list") return input("r:" + f.key, f.label + (f.most > 1 ? " (commas between)" : ""), Array.isArray(r[f.key]) ? r[f.key].join(", ") : "", 'maxlength="600"');
+    if (f.type === "abilities") { const b = r[f.key] || {}; return `<fieldset class="creator-abilities"><legend>${esc(f.label)}</legend>${ABILITIES.map(a => input("r:" + f.key + "." + a, a.toUpperCase(), b[a] ?? "", 'inputmode="numeric" size="3"')).join("")}</fieldset>`; }
+    if (f.type === "levels") return `<label>${esc(f.label)} <textarea name="r:${f.key}" rows="4" maxlength="5000">${esc((r[f.key] || []).map(x => x.level + ": " + x.name).join("\n"))}</textarea></label>`;
     const v = Array.isArray(r[f.key]) ? r[f.key][0] : r[f.key];
     if (f.type === "flag") return `<label><input type="checkbox" name="r:${f.key}"${v ? " checked" : ""}> ${esc(f.label)}</label>`;
     if (f.type === "pick") return `<label>${esc(f.label)} <select name="r:${f.key}"><option value="">-</option>${f.options.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
@@ -130,8 +135,8 @@
       ${input("name", "Name", h.name, 'maxlength="60" required' + (house ? " readonly" : ""))}<label>The rule <textarea name="text" rows="4" maxlength="20000">${esc(h.text)}</textarea></label>
       <button>${house ? "Save changes" : "Add house rule"}</button> ${house ? `<button type="button" class="ghost" data-act="houseNew">New house rule</button>` : ""}</form>
       <ul class="creator-list">${data.handouts.filter(x => x.houseRule).map(x => `<li><span>${esc(x.name)}</span> <button class="mini" data-act="houseEdit" data-name="${esc(x.name)}">Edit</button> <button class="mini danger" data-act="handoutDelete" data-name="${esc(x.name)}">Remove</button></li>`).join("") || `<li class="hint">None yet.</li>`}</ul>
-      <h4>Items, weapons, spells and feats of this campaign</h4>${data.rules.problem ? `<p class="bad">${esc(data.rules.problem)}</p>` : ""}
-      <form data-form="rule"><p class="hint">What heroes can be built and equipped with in this campaign, beside the free rules. The numbers count on a hero's sheet.</p>
+      <h4>Races, subclasses, backgrounds, items, weapons, spells and feats of this campaign</h4>${data.rules.problem ? `<p class="bad">${esc(data.rules.problem)}</p>` : ""}
+      <form data-form="rule"><p class="hint">What heroes can be built and equipped with in this campaign, beside the free rules. The numbers count on a hero's sheet; a race, subclass or background is offered in the hero builder.</p>
       <div class="creator-row"><label>Kind <select name="kind" data-act="ruleKind"${rule ? " disabled" : ""}>${data.ruleForm.map(x => `<option value="${x.kind}"${x === form ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>${input("name", "Name", r.name, 'maxlength="80" required')}</div>
       <label>What it does <textarea name="text" rows="3" maxlength="6000">${esc(r.text)}</textarea></label>
       <div class="creator-row">${form.fields.map(f => ruleField(f, r)).join("")}</div>

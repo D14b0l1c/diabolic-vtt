@@ -398,10 +398,15 @@ function putGoal(dir, input) {
 // ---------- rules options (content/rules-catalog.json) ----------
 // The campaign's own entries in the rules catalog: what a hero can be built and equipped with, with the numbers the sheet counts.
 // The form below is what the Creator edits; a field of an entry that is not in it (a pack made by hand) is kept when the entry is
-// changed. Races, classes and backgrounds have too much structure for this form: write them in the file. What a field may hold is
-// decided by engine/rules-catalog.js, which checks the whole file before it is written.
+// changed. Races, subclasses (a "class" entry with subclassOf) and backgrounds have forms of their own fields: lists typed with
+// commas, the six ability bonuses, and a subclass's features by level ("3: Shadow Step", one a line). What a field may hold is
+// decided by engine/rules-catalog.js, which checks the whole file before it is written; the skills a race or background gives
+// are the rules' own skill names, so the hero builder can use them.
 const RULES_FILE = "content/rules-catalog.json";
 const nr = (key, label) => ({ key, label, type: "number" }), txt = (key, label) => ({ key, label, type: "text" }), flag = (key, label) => ({ key, label, type: "flag" }), pick = (key, label, ...options) => ({ key, label, type: "pick", options });
+const list = (key, label, most) => ({ key, label, type: "list", most }), abilities = (key, label) => ({ key, label, type: "abilities" }), levels = (key, label) => ({ key, label, type: "levels" });
+const SKILL_NAMES = Object.freeze(["Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation", "Investigation", "Medicine", "Nature", "Perception", "Performance", "Persuasion", "Religion", "Sleight of Hand", "Stealth", "Survival"]);
+const CLASS_IDS = Object.freeze(["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"]);
 const BONUSES = [nr("acBonus", "Bonus to armor class"), nr("attackBonus", "Bonus to attacks"), nr("damageBonus", "Bonus to damage"), nr("saveBonus", "Bonus to saves")];
 const RULE_FORM = Object.freeze([
   { kind: "magic-item", fields: [{ ...pick("rarity", "Rarity", "common", "uncommon", "rare", "very rare", "legendary", "artifact"), list: true }, flag("attunement", "Needs attunement"), ...BONUSES] },
@@ -410,8 +415,13 @@ const RULE_FORM = Object.freeze([
   { kind: "armor", fields: [pick("category", "Category", "light", "medium", "heavy", "shield"), nr("baseAc", "Armor class"), pick("dex", "Dexterity counts", "full", "max2", "none"), nr("acBonus", "Bonus to armor class")] },
   { kind: "spell", fields: [nr("level", "Level (0 is a cantrip)"), txt("school", "School"), txt("castingTime", "Casting time"), txt("range", "Range"), txt("duration", "Duration"), flag("concentration", "Concentration"), flag("ritual", "Ritual")] },
   { kind: "feat", fields: [txt("prerequisite", "Prerequisite"), nr("acBonus", "Bonus to armor class"), nr("saveBonus", "Bonus to saves"), nr("initiativeBonus", "Bonus to initiative"), nr("speedBonus", "Bonus to speed (ft.)"), nr("hpPerLevel", "Hit points a level")] },
+  { kind: "race", fields: [pick("size", "Size", "small", "medium", "large"), nr("speed", "Speed (ft.)"), nr("darkvision", "Darkvision (ft.)"), abilities("abilityBonus", "Ability score bonuses"),
+    list("languages", "Languages", 8), { ...list("skills", "Skills it is proficient in", 6), skills: true }, list("tools", "Tools", 6), list("weapons", "Weapons it is trained with", 12),
+    list("resistances", "Damage resistances", 10), list("traits", "Traits", 12), nr("hpPerLevel", "Extra hit points a level")] },
+  { kind: "class", label: "Subclass", fields: [{ ...pick("subclassOf", "Subclass of the class", ...CLASS_IDS), required: true }, levels("featuresByLevel", "Features by class level (one a line: 3: Shadow Step)")] },
+  { kind: "background", fields: [{ ...list("skills", "Two skills", 2), skills: true, exactly: 2 }, list("tools", "Tools", 2), nr("toolChoices", "Tools of the hero's choice"), nr("languageChoices", "Languages of the hero's choice"), txt("feature", "Its feature")] },
   { kind: "ability", fields: [] },
-].map(r => Object.freeze({ ...r, label: RulesCatalog.LABELS[r.kind] })));
+].map(r => Object.freeze({ ...r, label: r.label || RulesCatalog.LABELS[r.kind] })));
 let srdFiles = null;
 const srdCatalog = () => { // the free rules a campaign's entries may refer to, read once
   if (!srdFiles) { srdFiles = {}; for (const f of ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"]) srdFiles[f] = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "catalogs", "srd-5.1", f + ".json"), "utf8")); }
@@ -456,9 +466,36 @@ function putRule(dir, input) {
   for (const f of form.fields) {
     const v = input[f.key]; if (v === undefined) continue;
     if (v === "" || v === null || v === false) { delete entry[f.key]; continue; }
+    if (f.type === "list") {
+      let items = (Array.isArray(v) ? v : String(v).split(",")).map(x => short(x, 60)).filter(Boolean);
+      if (f.skills) items = items.map(x => SKILL_NAMES.find(n => n.toLowerCase() === x.toLowerCase()) || bad(x + " is not a skill. The skills are: " + SKILL_NAMES.join(", ") + "."));
+      items = [...new Set(items)];
+      if (items.length > f.most) bad(f.label + ": at most " + f.most + ".");
+      if (f.exactly && items.length && items.length !== f.exactly) bad(f.label + ": exactly " + f.exactly + ".");
+      if (items.length) entry[f.key] = items; else delete entry[f.key];
+      continue;
+    }
+    if (f.type === "abilities") {
+      if (!record(v)) bad(f.label + " must be a bonus for each ability.");
+      const out = {};
+      for (const [k, x] of Object.entries(v)) { if (!ABIL.includes(k)) bad("There is no ability " + short(k, 10) + "."); if (x === "" || x == null) continue; const n = Number(x); if (typeof x === "boolean" || !Number.isInteger(n)) bad(f.label + " must be whole numbers."); if (n) out[k] = n; }
+      if (Object.keys(out).length) entry[f.key] = out; else delete entry[f.key];
+      continue;
+    }
+    if (f.type === "levels") {
+      const rows = Array.isArray(v) ? v : String(v).split("\n").filter(x => x.trim()).map(line => { const m = line.match(/^\s*(?:level\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/i); if (!m) bad('Write each feature as "level: name", for example "3: Shadow Step".'); return { level: Number(m[1]), name: m[2] }; });
+      const out = rows.map(r => { if (!record(r) || !Number.isInteger(Number(r.level)) || Number(r.level) < 1 || Number(r.level) > 20) bad("A feature's level is a whole number from 1 to 20."); const name = short(r.name, 120); if (!name) bad("Each feature needs a name."); return { level: Number(r.level), name }; });
+      if (out.length > 40) bad(f.label + ": at most 40.");
+      if (out.length) entry[f.key] = out.sort((a, b) => a.level - b.level); else delete entry[f.key];
+      continue;
+    }
     if (f.type === "number") { const n = Number(v); if (typeof v === "boolean" || !Number.isInteger(n)) bad(f.label + " must be a whole number."); entry[f.key] = n; }
     else if (f.type === "flag") { if (v !== true) bad(f.label + " must be on or off."); entry[f.key] = true; }
     else { const s = short(v, 400); if (f.options && !f.options.includes(s)) bad(f.label + " must be one of: " + f.options.join(", ") + "."); entry[f.key] = f.list ? [s] : f.key === "damage" ? s.replace(/\s/g, "").toLowerCase() : s; }
+  }
+  for (const f of form.fields) {
+    if (f.required && entry[f.key] === undefined) bad(form.label + ": " + f.label.toLowerCase() + " is needed.");
+    if (f.exactly && entry[f.key] === undefined) bad(form.label + ": " + f.label.toLowerCase() + " are needed.");
   }
   if (old) file.entries[file.entries.indexOf(old)] = entry; else file.entries.push(entry);
   writeRules(dir, file);
@@ -554,5 +591,5 @@ function validatePack(dir) {
   return { ok: !errors.length, errors, warnings, summary, id: manifest && manifest.id || null, title: manifest && manifest.title || null };
 }
 
-module.exports = { LIMITS, FEATURE_LABELS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
+module.exports = { LIMITS, FEATURE_LABELS, SKILL_NAMES, CLASS_IDS, CreatorError, fileName, getSettings, putSettings, putPicture, removePicture, listPictures, putHandout, removeHandout, listHandouts,
   putCreature, listCreatures, removeCreature, listEvents, putEvent, removeEvent, RULE_FORM, listGoals, putGoal, listRules, putRule, removeRule, validatePack, folderBytes };

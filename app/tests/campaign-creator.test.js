@@ -226,8 +226,10 @@ test("rules options: written in the rules catalog's format, checked as the table
   const cat = RulesCatalog.createRulesCatalog({ srd: {}, campaign: raw });
   assert.equal(cat.list("magic-item", { role: "player" }).length, 0); assert.equal(cat.list("magic-item", { role: "dm" }).length, 1); assert.equal(cat.list("weapon")[0].id, "campaign:weapon:bone-club");
   // every kind of the form is one the catalog takes, with every field filled
-  const value = f => f.type === "number" ? "1" : f.type === "flag" ? "on" : f.options ? f.options[0] : f.key === "damage" ? "1d8" : "word";
-  for (const r of Creator.RULE_FORM) { Creator.putRule(dir, ruleFromForm({ name: "Full " + r.kind, text: "x", ...Object.fromEntries(r.fields.map(f => ["r:" + f.key, value(f)])) }, r)); for (const f of r.fields) assert.ok(Creator.listRules(dir).entries.find(e => e.name === "Full " + r.kind)[f.key] !== undefined, r.kind + " " + f.key); }
+  const value = f => f.type === "number" ? "1" : f.type === "flag" ? "on" : f.options ? f.options[0] : f.key === "damage" ? "1d8" : f.skills ? "stealth, Arcana".split(", ").slice(0, f.most).join(", ")
+    : f.type === "levels" ? "3: Shadow Step\n7: Deep Shadow" : "word";
+  const fill = f => f.type === "abilities" ? [["r:" + f.key + ".dex", "2"], ["r:" + f.key + ".con", "-1"]] : [["r:" + f.key, value(f)]];
+  for (const r of Creator.RULE_FORM) { Creator.putRule(dir, ruleFromForm({ name: "Full " + r.kind, text: "x", ...Object.fromEntries(r.fields.flatMap(fill)) }, r)); for (const f of r.fields) assert.ok(Creator.listRules(dir).entries.find(e => e.name === "Full " + r.kind)[f.key] !== undefined, r.kind + " " + f.key); }
   // changed: shown to players, a field cleared, and one the form does not have kept
   const now = JSON.parse(fs.readFileSync(file, "utf8")); now.entries[1].charges = { max: 3 }; fs.writeFileSync(file, JSON.stringify(now));
   Creator.putRule(dir, ruleFromForm({ name: "Crown of Fog", text: "Open.", "r:rarity": "rare" }, form("magic-item"), "magic-item:crown-of-mist"));
@@ -237,7 +239,7 @@ test("rules options: written in the rules catalog's format, checked as the table
   throws(() => Creator.putRule(dir, { ...ok, damage: "lots" }), "BAD_RULE"); throws(() => Creator.putRule(dir, { ...ok, attackBonus: "99" }), "BAD_RULE"); throws(() => Creator.putRule(dir, { ...ok, attackBonus: "1.5" })); throws(() => Creator.putRule(dir, { ...ok, category: "silly" }));
   throws(() => Creator.putRule(dir, { ...ok, dmOnly: "yes" })); throws(() => Creator.putRule(dir, { ...ok, key: "weapon:nothing" }), "NOT_FOUND"); throws(() => Creator.putRule(dir, { name: "x", kind: "item", key: "weapon:bone-club" }));
   assert.equal(fs.readFileSync(file, "utf8"), before, "a refused option changes nothing");
-  assert.equal(Creator.validatePack(dir).summary.rules, 9);
+  assert.equal(Creator.validatePack(dir).summary.rules, 2 + Creator.RULE_FORM.length);
   // a file made by hand that the tabletop would reject: the check says so, and the form does not write over it
   fs.writeFileSync(file, JSON.stringify({ version: 1, entries: [{ kind: "weapon", id: "x", name: "X", damage: "lots" }] }));
   assert.ok(Creator.validatePack(dir).errors.some(e => /rules-catalog\.json cannot be used/.test(e))); assert.match(Creator.listRules(dir).problem, /rules-catalog\.json/);
@@ -247,6 +249,44 @@ test("rules options: written in the rules catalog's format, checked as the table
 });
 
 // ---------- validation ----------
+test("races, subclasses and backgrounds: made with the Creator's forms, offered by the hero builder and counted on the sheet", t => {
+  const dir = draft(t), RulesCatalog = require("../engine/rules-catalog.js"), BuildSheet = require("../engine/build-sheet.js"), C = require("../client/builder-core.js"), { ruleFromForm } = require("../client/creator.js");
+  const form = k => Creator.RULE_FORM.find(x => x.kind === k), file = path.join(dir, "content", "rules-catalog.json");
+  assert.deepEqual(["race", "class", "background"].map(k => form(k).label), ["Race", "Subclass", "Background"]);
+  Creator.putRule(dir, ruleFromForm({ name: "Bog Folk", text: "Folk of the marsh.", "r:size": "small", "r:speed": "25", "r:darkvision": "60", "r:abilityBonus.dex": "2", "r:abilityBonus.wis": "1",
+    "r:languages": "Common, Bog Tongue", "r:skills": "stealth, Survival", "r:resistances": "poison", "r:traits": "Mud Walker", "r:hpPerLevel": "" }, form("race")));
+  Creator.putRule(dir, ruleFromForm({ name: "Circle of Reeds", text: "Druids of the reeds.", "r:subclassOf": "druid", "r:featuresByLevel": "6: Reed Step\n2: Whispering Reeds\nlevel 10 - Bog Heart" }, form("class")));
+  Creator.putRule(dir, ruleFromForm({ name: "Ferryman", text: "You know the waters.", "r:skills": "Athletics, Survival", "r:tools": "", "r:toolChoices": "1", "r:languageChoices": "1", "r:feature": "Safe Passage" }, form("background")));
+  const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.deepEqual(raw.entries, [
+    { kind: "race", id: "bog-folk", name: "Bog Folk", text: "Folk of the marsh.", size: "small", speed: 25, darkvision: 60, abilityBonus: { dex: 2, wis: 1 }, languages: ["Common", "Bog Tongue"], skills: ["Stealth", "Survival"], resistances: ["poison"], traits: ["Mud Walker"] },
+    { kind: "class", id: "circle-of-reeds", name: "Circle of Reeds", text: "Druids of the reeds.", subclassOf: "druid", featuresByLevel: [{ level: 2, name: "Whispering Reeds" }, { level: 6, name: "Reed Step" }, { level: 10, name: "Bog Heart" }] },
+    { kind: "background", id: "ferryman", name: "Ferryman", text: "You know the waters.", skills: ["Athletics", "Survival"], toolChoices: 1, languageChoices: 1, feature: "Safe Passage" }]);
+  // refused, and nothing written: a skill that is not one, one skill for a background, a subclass of no class, a level out of range, a bonus that is not a number
+  const before = fs.readFileSync(file, "utf8");
+  throws(() => Creator.putRule(dir, { kind: "race", name: "X", skills: "Flying" })); throws(() => Creator.putRule(dir, { kind: "background", name: "X", skills: "Stealth" }));
+  throws(() => Creator.putRule(dir, { kind: "background", name: "X" })); throws(() => Creator.putRule(dir, { kind: "class", name: "X", featuresByLevel: "3: Y" }));
+  throws(() => Creator.putRule(dir, { kind: "class", name: "X", subclassOf: "pirate" })); throws(() => Creator.putRule(dir, { kind: "class", name: "X", subclassOf: "rogue", featuresByLevel: "25: Y" }));
+  throws(() => Creator.putRule(dir, { kind: "class", name: "X", subclassOf: "rogue", featuresByLevel: "no level" })); throws(() => Creator.putRule(dir, { kind: "race", name: "X", abilityBonus: { dex: "two" } }));
+  throws(() => Creator.putRule(dir, { kind: "race", name: "X", abilityBonus: { luck: 1 } })); throws(() => Creator.putRule(dir, { kind: "race", name: "X", abilityBonus: { dex: 9 } }), "BAD_RULE");
+  assert.equal(fs.readFileSync(file, "utf8"), before);
+  // shown to players, then the builder offers each, and a hero built from them has their numbers
+  for (const e of Creator.listRules(dir).entries) Creator.putRule(dir, { key: e.key, name: e.name, dmOnly: false });
+  const FILES = ["weapons", "armor", "gear", "tools", "packs", "mounts-vehicles", "magic-items", "spells", "feats", "conditions"];
+  const srd = Object.fromEntries(FILES.map(f => [f, JSON.parse(fs.readFileSync(path.join(__dirname, "..", "catalogs", "srd-5.1", f + ".json"), "utf8"))]));
+  const cat = RulesCatalog.createRulesCatalog({ srd, campaign: JSON.parse(fs.readFileSync(file, "utf8")) }), lists = Object.fromEntries(["weapon", "armor", "item", "magic-item", "spell", "feat", "race", "class", "background"].map(k => [k, cat.list(k, { role: "player" })]));
+  const ctx = { catalogs: BuildSheet.catalogsFor(srd, BuildSheet.EXTRA_KINDS.flatMap(k => lists[k].filter(o => o.source !== "srd"))), lists };
+  assert.ok(C.raceOptions(ctx).some(o => o.id === "campaign:race:bog-folk"), "the race is offered");
+  assert.ok(C.backgroundOptions(C.newBuild("druid"), ctx).some(o => o.id === "campaign:background:ferryman"), "the background is offered");
+  let b = C.newBuild("druid"); for (let i = 0; i < 5; i++) b = C.addLevel(b, "druid");
+  const sub = C.subclassOptions(b, "druid", ctx).find(o => o.id === "campaign:class:circle-of-reeds");
+  assert.ok(sub, "the subclass is offered for its class"); assert.match(sub.hint, /level 2: Whispering Reeds/); assert.match(sub.hint, /level 6: Reed Step/);
+  assert.ok(!C.subclassOptions(C.newBuild("rogue"), "rogue", ctx).some(o => o.id === "campaign:class:circle-of-reeds"), "and for no other class");
+  b = C.setChoice(b, "race", ["campaign:race:bog-folk"], ctx);
+  const d = C.derive(b, ctx.catalogs); assert.equal(d.error, undefined);
+  assert.equal(d.derived.speed, 25); assert.ok(d.derived.proficiencies.skills.Stealth.proficient, "the race's skill counts on the sheet");
+});
+
 test("validatePack names what is wrong: a broken manifest, a bad profile, a link, a program, a token on a missing map", t => {
   const dir = draft(t);
   assert.equal(Creator.validatePack(dir).ok, true); assert.ok(Creator.validatePack(dir).warnings.some(w => /no map/.test(w)));
