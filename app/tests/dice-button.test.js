@@ -22,7 +22,7 @@ test("Dice sits beside Measure above the map, for everyone", () => {
 
 test("the rolls and the DM's Secret box are Chat's, unchanged", () => {
   const chat = html.slice(html.indexOf('<div class="tab chat" data-tab="chat">'));
-  assert.match(chat, /^<div class="tab chat" data-tab="chat">\s*<div class="qty"><label>How many <input type="number" id="qty" value="1" min="1" max="50" title="[^"]+"><\/label><label>Plus <input type="number" id="dmod" value="0" title="[^"]+"><\/label><label class="dm-only"><input type="checkbox" id="secret"> Secret \(DM only\)<\/label><\/div>\s*<div class="dice">/);
+  assert.match(chat, /^<div class="tab chat" data-tab="chat">\s*<div class="qty"><label>Quantity <input type="number" id="qty" value="1" min="1" max="50" title="[^"]+"><\/label><label>Modifier <input type="number" id="dmod" value="0" title="[^"]+"><\/label><label class="dm-only"><input type="checkbox" id="secret"> Secret \(DM only\)<\/label><\/div>\s*<div class="dice">/);
   assert.match(app, /const secret = \(\) => isDM\(\) && \$\("#secret"\)\.checked;\nfunction roll\(expr, label, adv\) \{ send\(\{ type: "roll", expr, label, adv, secret: secret\(\) \}\); \}/);
   assert.match(app, /document\.querySelectorAll\("\.dice button"\)\.forEach\(b => b\.onclick = \(\) => \{/);
 });

@@ -135,8 +135,8 @@ test("controls explain themselves: the tabs, the dice and the roll fields have t
   for (const t of tabs) assert.ok(titles[t.dataset.tab] && titles[t.dataset.tab].length > 15, `the ${t.dataset.tab} tab says what it holds`);
   const dice = html.slice(html.indexOf('<div class="dice">'), html.indexOf('<div id="log"'));
   for (const d of ["d4", "d6", "d8", "d10", "d12", "d20"]) assert.match(dice, new RegExp(`<button[^>]* title="Roll [^"]+">${d}</button>`), d);
-  assert.match(html, /<label>How many <input type="number" id="qty"[^>]* title="How many dice to roll at once">/);
-  assert.match(html, /<label>Plus <input type="number" id="dmod"[^>]* title="A number added to the roll[^"]*">/);
+  assert.match(html, /<label>Quantity <input type="number" id="qty"[^>]* title="How many dice to roll at once">/);
+  assert.match(html, /<label>Modifier <input type="number" id="dmod"[^>]* title="A number added to the roll[^"]*">/);
   assert.doesNotMatch(html, />Qty <|>Mod </, "no short forms a beginner has to guess");
 });
 
