@@ -301,15 +301,15 @@ function removeCreature(dir, { role, name }) {
 }
 
 // ---------- area events (content/area-events.json) ----------
-// The Creator edits areas and events with their title, trigger, read-aloud, play text, reward and one check at most; the rest of
-// the format is kept as it is when an event is edited.
+// The Creator edits areas and events with their title, trigger, read-aloud, play text, how a fight is won (victory), reward and
+// one check at most; the rest of the format is kept as it is when an event is edited.
 const EVENTS_FILE = "content/area-events.json";
 const slugOf = (v, fb) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || fb;
 function readEvents(dir) {
   try { const raw = JSON.parse(fs.readFileSync(path.join(dir, ...EVENTS_FILE.split("/")), "utf8")); if (record(raw) && raw.version === 1 && Array.isArray(raw.areas)) return raw; } catch {}
   return { version: 1, areas: [] };
 }
-function listEvents(dir) { const f = readEvents(dir); return f.areas.map(a => ({ id: a.id, title: a.title, summary: a.summary || "", events: (a.events || []).map(e => ({ id: e.id, title: e.title, trigger: e.trigger || "", readAloud: e.readAloud || "", play: e.play || "", reward: e.reward || "", goal: e.type === GOAL })) })); }
+function listEvents(dir) { const f = readEvents(dir); return f.areas.map(a => ({ id: a.id, title: a.title, summary: a.summary || "", events: (a.events || []).map(e => ({ id: e.id, title: e.title, trigger: e.trigger || "", readAloud: e.readAloud || "", play: e.play || "", victory: e.victory || "", reward: e.reward || "", goal: e.type === GOAL })) })); }
 const eventText = v => String(v ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, LIMITS.textChars);
 // Writes the events file once the Events panel's own reader takes every part of it.
 function writeEvents(dir, file, what) {
@@ -337,7 +337,7 @@ function putEvent(dir, input) {
     event = { id: freeEventId(file, id), title }; area.events.push(event);
   }
   event.title = title;
-  for (const k of ["trigger", "readAloud", "play", "reward"]) if (input[k] !== undefined) { const v = eventText(input[k]); if (v) event[k] = v; else delete event[k]; }
+  for (const k of ["trigger", "readAloud", "play", "victory", "reward"]) if (input[k] !== undefined) { const v = eventText(input[k]); if (v) event[k] = v; else delete event[k]; }
   if (input.check !== undefined) {
     if (input.check === null) delete event.checks;
     else {

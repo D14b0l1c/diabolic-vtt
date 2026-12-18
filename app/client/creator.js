@@ -100,7 +100,7 @@
   function eventsTab() {
     return `<form data-form="event"><p class="hint">Events are what can happen in an area: the DM's Events panel shows them in play. Use the same area name again to add to it.</p>
       <div class="creator-row">${input("area", "Area", "", 'maxlength="120" required list="creatorAreas"')}${input("title", "Event", "", 'maxlength="90" required')}</div><datalist id="creatorAreas">${data.events.map(a => `<option value="${esc(a.title)}">`).join("")}</datalist>
-      <label>When it happens <input name="trigger" maxlength="2000"></label><label>Read aloud <textarea name="readAloud" rows="2" maxlength="2000"></textarea></label><label>What to do <textarea name="play" rows="3" maxlength="6000"></textarea></label><label>Reward <input name="reward" maxlength="2000"></label>
+      <label>When it happens <input name="trigger" maxlength="2000"></label><label>Read aloud <textarea name="readAloud" rows="2" maxlength="2000"></textarea></label><label>What to do <textarea name="play" rows="3" maxlength="6000"></textarea></label><label>Won when (a fight that need not end with every monster down) <input name="victory" maxlength="2000"></label><label>Reward <input name="reward" maxlength="2000"></label>
       <div class="creator-row">${input("checkLabel", "A check (name)", "", 'maxlength="90"')}<label>Ability <select name="checkAbility">${["str", "dex", "con", "int", "wis", "cha"].map(k => `<option>${k}</option>`).join("")}</select></label>${input("checkDc", "DC (easy, medium, hard or a number)", "medium", "")}</div>
       <button>Save event</button></form>
       <ul class="creator-list">${data.events.map(a => `<li><b>${esc(a.title)}</b> <button class="mini danger" data-act="areaDelete" data-area="${esc(a.id)}">Remove area</button><ul>${a.events.map(e => `<li>${esc(e.title)}${e.goal ? " <small>goal</small>" : ""} <button class="mini danger" data-act="eventDelete" data-area="${esc(a.id)}" data-id="${esc(e.id)}">Remove</button></li>`).join("")}</ul></li>`).join("")}</ul>`;
@@ -171,7 +171,7 @@
     if (kind === "rule") { const f = data.ruleForm.find(x => x.kind === (rule ? rule.kind : v.kind)); return run(() => api("POST", "/api/creator/rule", ruleFromForm(v, f, rule && rule.key)), v.name + " saved.", () => { rule = null; }); }
     if (kind === "handout") return run(() => api("POST", "/api/creator/handout", { name: v.name, text: v.text }), "Handout saved.");
     if (kind === "event") {
-      const body = { area: v.area, title: v.title, trigger: v.trigger, readAloud: v.readAloud, play: v.play, reward: v.reward };
+      const body = { area: v.area, title: v.title, trigger: v.trigger, readAloud: v.readAloud, play: v.play, victory: v.victory, reward: v.reward };
       if (v.checkLabel.trim()) body.check = { label: v.checkLabel, kind: "check", ability: v.checkAbility, dc: /^\d+$/.test(v.checkDc.trim()) ? Number(v.checkDc) : v.checkDc.trim().toLowerCase() };
       return run(() => api("POST", "/api/creator/event", body), "Event saved.");
     }

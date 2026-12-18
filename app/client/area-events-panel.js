@@ -2,7 +2,7 @@
 // in the DM's catalog as catalog.areaEvents). Only a campaign with the file has the panel; a player's screen is sent nothing
 // of it and draws nothing here.
 //   The Scene panel's Events: choose an area, then an event by its title (the list can leave out the resolved ones). The open
-//   event shows its trigger, read-aloud, play text with its tables, checks, encounters, reward, what to record, limits and
+//   event shows its trigger, read-aloud, play text with its tables, checks, encounters, how the fight is won, reward, what to record, limits and
 //   what the DM runs by hand. Its buttons mark it available, resolved or deferred (state.areaEvents.status, saved with the
 //   game), send its read-aloud to the players as a chat line, and ask a chosen hero for one of its checks: the server makes
 //   the roll request and names it by the event's title only, so the player's screen never reads a check's own label.
@@ -63,7 +63,7 @@ const AreaEventsPanel = (() => {
       `<ul class="ev-checks">${e.checks.map((r, i) => checkHtml(r, i, L, (pick.skills || {})[i])).join("")}</ul>` +
       (asked.length ? `<p class="ev-text"><b>Asked:</b> ${asked.map(h).join("; ")}</p>` : "");
     if (e.encounters) html += `<h5>Encounters</h5><ul class="ev-plain">${e.encounters.map(n => `<li><b>${h(n.name)}</b>${n.room ? " (" + h(n.room) + ")" : ""}: ${n.sizes.map(z => h(z.size + ": " + z.creatures)).join("; ")}</li>`).join("")}</ul>`;
-    html += para("Reward", e.reward) + para("Record", e.record) + para("Limits", e.limits) + para("At the table", e.tabletop);
+    html += para("Won when", e.victory) + para("Reward", e.reward) + para("Record", e.record) + para("Limits", e.limits) + para("At the table", e.tabletop);
     if (e.byHand) html += `<h5>Run by hand</h5><ul class="ev-plain">${e.byHand.map(t => `<li>${h(t)}</li>`).join("")}</ul>`;
     html += noteLinks(e, noteOf);
     return html + `<p data-say="1" role="status" class="hint"></p>`;

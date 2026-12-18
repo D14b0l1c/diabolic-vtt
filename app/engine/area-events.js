@@ -3,7 +3,7 @@
 // client/area-events-panel.js). The file is the campaign's own list of what can happen in each of its areas:
 //   { "version": 1, "areas": [{ "id", "title", "summary"?, "events": [{ "id", "title", "context"?, "type"?, "where"?,
 //     "chapters"?, "frequency"?, "required"?, "trigger"?, "readAloud"?, "readAloudFrom"?, "play"?, "more"?, "tables"?,
-//     "checks"?, "encounters"?, "reward"?, "record"?, "limits"?, "byHand"?, "tabletop"?, "notes"?, "creatures"? }] }] }
+//     "checks"?, "encounters"?, "victory"?, "reward"?, "record"?, "limits"?, "byHand"?, "tabletop"?, "notes"?, "creatures"? }] }] }
 // Everything in it is the DM's. An event's id is its lasting key in a saved game (lower case with hyphens, one use in the
 // whole file) and is never shown; its title is what the table reads. A check is a row shaped like a row of
 // content/room-checks.json (label, kind, ability, skills, dc, trigger, success, failure, fixedAbility).
@@ -21,7 +21,7 @@ const SKILLS = Object.freeze({ Acrobatics: "dex", "Animal Handling": "wis", Arca
   Medicine: "wis", Nature: "int", Perception: "wis", Performance: "cha", Persuasion: "cha", Religion: "int", "Sleight of Hand": "dex", Stealth: "dex", Survival: "wis" });
 const KEY = /^[a-z0-9][a-z0-9-]{0,79}$/;
 // the text fields of an event and the most characters each may have
-const TEXTS = Object.freeze({ context: 300, type: 120, where: 300, chapters: 60, frequency: 80, trigger: 2000, readAloud: 2000, readAloudFrom: 1000, play: 6000, reward: 2000, record: 2000, limits: 2000, tabletop: 600 });
+const TEXTS = Object.freeze({ context: 300, type: 120, where: 300, chapters: 60, frequency: 80, trigger: 2000, readAloud: 2000, readAloudFrom: 1000, play: 6000, victory: 2000, reward: 2000, record: 2000, limits: 2000, tabletop: 600 });
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 // a text as the file may give it: a string of at most max characters with no control character but a new line or a tab
 const text = (v, max) => typeof v === "string" && v.length <= max && !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(v);
