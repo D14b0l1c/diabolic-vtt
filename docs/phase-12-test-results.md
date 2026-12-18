@@ -21,10 +21,10 @@ Results for roadmap Phase 12 and for the Phase 1 item "Complete full engine regr
 | Run | Commit | Tests | Pass | Fail | Skipped | Time |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1, before any change | `207ff0a` (main) | 2 524 | 2 522 | 0 | 2 | 6 min 18 s |
-| 2 | `ac88dc9` | 2 535 | 2 531 | 2 | 2 | 9 min 56 s |
-| 3 | `e4c5b72` | 2 535 | 2 533 | 0 | 2 | 6 min 54 s |
-| 4 | `e4c5b72` | 2 535 | 2 533 | 0 | 2 | 4 min 01 s |
-| 5 | `e4c5b72` | 2 535 | 2 533 | 0 | 2 | 4 min 33 s |
+| 2 | `7ace3f1` | 2 535 | 2 531 | 2 | 2 | 9 min 56 s |
+| 3 | `87590aa` | 2 535 | 2 533 | 0 | 2 | 6 min 54 s |
+| 4 | `87590aa` | 2 535 | 2 533 | 0 | 2 | 4 min 01 s |
+| 5 | `87590aa` | 2 535 | 2 533 | 0 | 2 | 4 min 33 s |
 
 Run 2 found two failures, both fixed before runs 3 to 5 (see Bugs, item 2). Runs 1 and 2 shared the host with the browser checks and other test runs. Every run included the Halloween and Winter Wonderland play-throughs (21 of 21 Halloween rooms each time).
 
@@ -126,7 +126,7 @@ The only console errors on the three pages were from the browser's extension cha
 - `54318948` Security: sweep every /api route on a protected server as signed out, a player and the DM (Phase 12)
 - `6e331c60` CI endurance: the Halloween play-through five times side by side (Phase 12)
 - `0ba65419` A room's player line reaches the players; a player's page no longer asks for the DM's room scenes file
-- `ac88dc97` Browser smoke check: two desktop browsers headless at desktop, tablet and phone sizes (Phase 12)
-- `6fc85a2a` Browser smoke check: browsers are named by path, none built in
-- `e4c5b724` Tests: a game start in the auth kit gets the game-start timeout; the hall in a player's catalog carries its player line
+- `7ace3f14` Browser smoke check: two desktop browsers headless at desktop, tablet and phone sizes (Phase 12)
+- `0a4eb57d` Browser smoke check: browsers are named by path, none built in
+- `87590aaa` Tests: a game start in the auth kit gets the game-start timeout; the hall in a player's catalog carries its player line
 - this page
