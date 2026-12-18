@@ -10,7 +10,7 @@
 //   - Where such areas overlap, the one drawn last (the highest index in the list) decides.
 //   - A slope rises from fromFt on one side of its area to toFt on the side it rises toward ("up", "down", "left" or "right"
 //     on the picture), in a straight line between the area's outermost points in that direction.
-// Several levels on one map (Phase 16F): a flat area with an underside (terrain "underFt") is a level surface, a bridge or a
+// Several levels on one map (Phase 16F, owner approved, 2026-12-18): a flat area with an underside (terrain "underFt") is a level surface, a bridge or a
 // balcony, with open space under it. At a point the ground is then a stack: the ground below (the other areas, as above,
 // or 0 ft) and each level surface over it, from the lowest up. A token stands on one of them: the highest at or below the
 // height it recorded (its "level"), or the top one when it recorded none; a token that recorded the level id of a surface
