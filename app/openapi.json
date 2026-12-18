@@ -1270,6 +1270,116 @@
         }
       }
     },
+    "/api/cover": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "The cover one token has from another (advice)",
+        "description": "Phase 16D. Worked out from the room's walls that stop sight, closed doors, the edges of raised and sunken areas and both tokens' heights: from the attacker's best corner at its eyes to the target's four corners at three heights, 12 lines. Advice only: never applied to a roll and never sent to a player.",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attacker",
+            "in": "query",
+            "required": true,
+            "description": "The attacking token's id (80).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "required": true,
+            "description": "The target token's id (80).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{attacker, target, cover}`; cover is null when the tokens are not in the same room or the room has no vision setup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "attacker": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "cover": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "half",
+                            "three-quarters",
+                            "total"
+                          ]
+                        },
+                        "blocked": {
+                          "type": "integer"
+                        },
+                        "lines": {
+                          "type": "integer"
+                        },
+                        "acBonus": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "from": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "walls",
+                              "doors",
+                              "edges"
+                            ]
+                          }
+                        },
+                        "words": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          },
+          "404": {
+            "description": "That token is no longer on the map.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/hero-preview": {
       "get": {
         "tags": [

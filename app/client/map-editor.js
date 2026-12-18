@@ -35,7 +35,7 @@
   }
   function selectionWords(r){
     const item=r.item;
-    if(r.kind==="wall")return item.blocksSight===false?"Fence selected":item.blocksMovement===false?"Curtain selected"+(item.blocks?" (one-way)":""):"Wall selected"+(item.blocks?" (one-way)":"");
+    if(r.kind==="wall")return (item.blocksSight===false?"Fence selected":item.blocksMovement===false?"Curtain selected"+(item.blocks?" (one-way)":""):"Wall selected"+(item.blocks?" (one-way)":""))+(Number.isInteger(item.height)?" ("+item.height+" ft high)":"");
     if(r.kind==="area"){
       const flags=Object.keys(AREA_WORDS),height=heightWords(item),words=[...flags.filter(k=>item[k]).map(k=>AREA_WORDS[k]),...(height?[height]:[])];
       const preset=!height&&Object.values(AREA_PRESETS).find(p=>flags.every(k=>p[k]===item[k]));
@@ -592,6 +592,14 @@
         if(!r||r.kind!=="door"||!["locked","secret","exitSealed","darknessOnly"].includes(ev.flag)||(r.item[ev.flag]===true)===(ev.value===true))return S;
         return {doc:Core.setDoorFlag(doc,r.id,ev.flag,ev.value===true),ui};
       }
+      // the selected wall's height (Phase 16D): "" for a full-height wall, else whole feet from 1 to 500
+      case "wallHeight": {
+        const r=resolve(doc,ui.selection);
+        if(!r||r.kind!=="wall")return S;
+        const h=ev.height===""||ev.height===null||ev.height===undefined?null:Number(ev.height);
+        const next=Core.setWallHeight(doc,r.index,h);
+        return next===doc?S:{doc:next,ui};
+      }
       // the selected area's height (Phase 16A): height "" for none; toward "" for flat ground, else a ramp rising that way
       // from lowFt ("" is 0) up to height
       case "areaHeight": {
@@ -795,7 +803,7 @@
       selection={kind:r.kind,canSplitCrossings:r.kind==="wall"||r.kind==="window",label:selectionWords(r),number:r.index+1,itemName:NAMES[r.kind]+" "+(r.index+1),
         ...(r.kind==="area"?{area:{label:r.item.label||"",difficultTerrain:r.item.difficultTerrain,obscured:r.item.obscured,hazard:r.item.hazard,
           ...(Object.hasOwn(r.item,"elevation")?{elevation:r.item.elevation}:{}),...(r.item.slope?{slope:{...r.item.slope}}:{})}}:{}),
-        wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false}:null,
+        wall:r.kind==="wall"?{oneWay:!!r.item.blocks,blocksSight:r.item.blocksSight!==false,blocksMovement:r.item.blocksMovement!==false,...(Number.isInteger(r.item.height)?{height:r.item.height}:{})}:null,
         convert:segment?["wall","door","window"].filter(k=>k!==r.kind):[],canSplit:r.kind==="wall",canSplitWindow:r.kind==="wall",
         door:r.kind==="door"?{state:r.item.state,label:r.item.state==="open"?"Close this door":"Open this door",
           locked:r.item.locked===true,secret:isSecret(r.item),...(r.item.exitSealed?{exitSealed:true}:{}),...(r.item.darknessOnly?{darknessOnly:true}:{}),canSecret:r.item.state==="closed"&&!r.item.darknessOnly, ...(r.item.state==="closed"&&!r.item.secret?{canDarkness:true}:{})}:null,
@@ -855,6 +863,8 @@
       stroke:COLOURS[kind],width:kind==="door"?4:3,dash:"",selected:!!selection&&selection.kind===kind&&selection.index===index,...extra});
     vision.walls.forEach((s,i)=>{
       line("wall",s,i,{dash:s.blocksSight===false?"14 5":s.blocksMovement===false?"1 5":""});
+      // a low wall's height, written at its middle (Phase 16D; the DM's own view)
+      if(Number.isInteger(s.height))out.push({shape:"text",role:"wall-height",index:i,x:(s.a.x+s.b.x)/2*g.width,y:(s.a.y+s.b.y)/2*g.height,text:s.height+" ft",size:12/z});
       if(!s.blocks||s.blocksSight===false)return;
       // a one-way wall: a short tick from its middle, on the side it cannot be seen through from (engine/one-way.js: left
       // and right of the way from a to b, in the picture, where y grows downwards)
@@ -1512,7 +1522,8 @@
       part("WallKinds").hidden=!wall;
       if(wall){
         part("StopsSight").checked=wall.blocksSight;part("StopsMovement").checked=wall.blocksMovement;
-        part("OneWay").checked=wall.oneWay;part("OneWay").disabled=!wall.blocksSight;
+        part("OneWay").checked=wall.oneWay;part("OneWay").disabled=!wall.blocksSight||wall.height!==null&&wall.height!==undefined;
+        if(part("WallHeight")){put(part("WallHeight"),wall.height??"");part("WallHeight").disabled=wall.oneWay;} // Phase 16D
         part("Flip").disabled=!wall.blocksSight||!wall.oneWay;
       }
       const area=m.selection.area;
@@ -1617,6 +1628,7 @@
   for(const [field,kind,flag] of [["BulkSight","wall","blocksSight"],["BulkMovement","wall","blocksMovement"],["BulkDifficult","area","difficultTerrain"],["BulkObscured","area","obscured"],["BulkHazard","area","hazard"],["BulkLocked","door","locked"],["BulkSecret","door","secret"],["BulkExitSealed","door","exitSealed"]])part(field).onchange=e=>panel.dispatch({type:"bulkFlag",kind,flag,value:!!e.target.checked});
   for(const [field,kind] of [["BulkWallKind","wall"],["BulkLightKind","light"]])part(field).onchange=e=>panel.dispatch({type:"bulkPreset",kind,value:e.target.value});
   part("StopsSight").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksSight",value:!!e.target.checked});
+  if(part("WallHeight"))part("WallHeight").onchange=e=>panel.dispatch({type:"wallHeight",height:e.target.value.trim()}); // Phase 16D
   part("StopsMovement").onchange=e=>panel.dispatch({type:"wallFlag",flag:"blocksMovement",value:!!e.target.checked});
   part("OneWay").onchange=e=>panel.dispatch({type:"oneWay",value:!!e.target.checked});
   part("Selection").addEventListener("click",e=>{

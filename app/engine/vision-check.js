@@ -1,5 +1,6 @@
 "use strict";
 const Vision=require("./vision");
+const VisionElevation=require("./vision-elevation");
 const EPS=1e-10;
 const cross=(a,b)=>a.x*b.y-a.y*b.x;
 const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
@@ -210,7 +211,10 @@ function check({config,grid,picture,arrival=[],terrain=[]}){
   // The engine owns the budget for valid configurations. Only estimate it
   // locally when the engine refuses the setup, so the DM still gets guidance.
   const polygons=terrain.filter(a=>a.obscured).map(a=>a.points);
-  const effective=Vision.effectiveGeometry(config,polygons,false);
+  // Phase 16D: the edges of raised and sunken areas stop sight too, and count toward the room's budget like walls
+  let elevated=null;
+  try{elevated=VisionElevation.geometry(Vision.effectiveGeometry(config,polygons,false),terrain);}catch{}
+  const effective=elevated?elevated.config:Vision.effectiveGeometry(config,polygons,false);
   const totalPieces=effective.walls.length+effective.doors.length+effective.windows.length;
   function refusedBudget(){
     const sight=effective.walls.filter(s=>s.blocksSight!==false).concat(effective.doors);let crossings=0;
@@ -229,7 +233,8 @@ function check({config,grid,picture,arrival=[],terrain=[]}){
   catch { measured=refusedBudget(); }
   const invalidPieces=totalPieces>Vision.LIMITS.segments;
   const budget={...measured,remainingLights:invalidPieces||measured.crossings>Vision.LIMITS.crossings?0:Math.max(0,measured.maxLights-measured.lights)};
-  if(polygons.length){budget.totalPieces=totalPieces;budget.obscuredEdges=effective.walls.length-config.walls.length;
+  if(elevated&&elevated.edges.length){budget.totalPieces=totalPieces;budget.heightEdges=elevated.edges.length;}
+  if(polygons.length){budget.totalPieces=totalPieces;budget.obscuredEdges=effective.walls.length-config.walls.length-(elevated?elevated.edges.length:0);
     try{Vision.effectiveGeometry(config,polygons);}catch(e){add("problem","budget",e.message,budget);budget.remainingLights=0;}
   }
   const {crossings,rayTests}=budget;
@@ -240,7 +245,7 @@ function check({config,grid,picture,arrival=[],terrain=[]}){
   if(rayTests>Vision.LIMITS.rayTests||lights.length>Vision.LIMITS.lights)
     add("problem","budget","This room is too detailed. Reduce the number of lights or walls.",budget);
   let engine;
-  try{engine=Vision.createVision(effective,g);}catch{
+  try{engine=Vision.createVision(effective,g,undefined,elevated?elevated.elevation:undefined);}catch{
     if(!findings.some(f=>f.level==="problem"))add("problem","configuration","Some room settings are invalid. Check the wall, door and light settings.");
   }
   if(engine){

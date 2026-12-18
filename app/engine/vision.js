@@ -7,7 +7,7 @@
   "use strict";
   const EPS = 1e-10, ANGLE_EPS = 1e-7, TAU = 2 * Math.PI;
   const LIMITS = Object.freeze({ segments: 500, lights: 64, crossings: 128, rayTests: 4500000, radiusFeet: 100000, imageDimension: 100000, squaresAcross: 120 });
-  const levels = ["dark", "dim", "bright"];
+  const levels_ = ["dark", "dim", "bright"];
   function record(v, keys, label, optional = []) {
     if (!v || typeof v !== "object" || Array.isArray(v) || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) throw new TypeError(label + " must be a plain object");
     for (const k of Reflect.ownKeys(v)) if (!keys.includes(k) && !optional.includes(k)) throw new TypeError(label + ": unknown field " + String(k));
@@ -32,8 +32,11 @@
   const DOOR_FLAGS = ["locked", "secret", "exitSealed", "darknessOnly"];
   // A wall may be one-way: blocks names the side it cannot be seen through from, "left" or "right" of the way from a to b
   // (engine/one-way.js). Optional and stored only when set, so a setup without it is unchanged.
+  // A wall may have a height (Phase 16D): whole feet from 1 to 500 above the ground under it. Optional and stored only when
+  // set; a wall without one is full height and blocks every line through it, as ever. A one-way wall is always full height.
+  const MAX_WALL_FEET = 500;
   function segment(v, label, door = false, wall = false) {
-    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : wall ? ["blocks", "blocksSight", "blocksMovement"] : []);
+    record(v, door ? ["a", "b", "state"] : ["a", "b"], label, door ? DOOR_FLAGS : wall ? ["blocks", "blocksSight", "blocksMovement", "height"] : []);
     const a = point(v.a, label + ".a"), b = point(v.b, label + ".b");
     if (a.x === b.x && a.y === b.y) throw new RangeError(label + ": zero-length segment");
     if (door && !["open", "closed"].includes(v.state)) throw new RangeError(label + ".state must be open or closed");
@@ -48,6 +51,11 @@
         if (!v[k]) out[k] = false;
       }
       if (out.blocksSight === false && out.blocksMovement === false) throw new RangeError("A wall must stop sight or movement.");
+      if (Object.prototype.hasOwnProperty.call(v, "height")) {
+        if (!Number.isInteger(v.height) || v.height < 1 || v.height > MAX_WALL_FEET) throw new RangeError(label + ".height must be a whole number of feet from 1 to " + MAX_WALL_FEET);
+        if (out.blocks) throw new RangeError(label + ": a one-way wall is always full height");
+        out.height = v.height;
+      }
       return out;
     }
     if (!door) return { a, b };
@@ -61,7 +69,7 @@
   }
   function validateConfig(v) {
     record(v, ["ambient", "walls", "doors", "windows", "lights"], "vision");
-    if (!levels.includes(v.ambient)) throw new RangeError("vision.ambient must be bright, dim or dark");
+    if (!levels_.includes(v.ambient)) throw new RangeError("vision.ambient must be bright, dim or dark");
     for (const k of ["walls", "doors", "windows"]) list(v[k], LIMITS.segments, "vision." + k);
     if (v.walls.length + v.doors.length + v.windows.length > LIMITS.segments) throw new RangeError("vision: at most " + LIMITS.segments + " total segments");
     const walls = v.walls.map((s, i) => segment(s, "walls[" + i + "]", false, true));
@@ -69,10 +77,16 @@
     const windows = v.windows.map((s, i) => segment(s, "windows[" + i + "]"));
     const lights = list(v.lights, LIMITS.lights, "vision.lights").map((l, i) => {
       const label = "lights[" + i + "]";
-      record(l, ["position", "brightFeet", "dimFeet"], label);
+      // heightFt (Phase 16D, optional): how far above the ground under it the light shines from, whole feet 0 to 500
+      record(l, ["position", "brightFeet", "dimFeet"], label, ["heightFt"]);
       const brightFeet = number(l.brightFeet, 0, LIMITS.radiusFeet, label + ".brightFeet");
       const dimFeet = number(l.dimFeet, brightFeet, LIMITS.radiusFeet, label + ".dimFeet");
-      return { position: point(l.position, label + ".position"), brightFeet, dimFeet };
+      const out = { position: point(l.position, label + ".position"), brightFeet, dimFeet };
+      if (Object.prototype.hasOwnProperty.call(l, "heightFt")) {
+        if (!Number.isInteger(l.heightFt) || l.heightFt < 0 || l.heightFt > MAX_WALL_FEET) throw new RangeError(label + ".heightFt must be a whole number of feet from 0 to " + MAX_WALL_FEET);
+        out.heightFt = l.heightFt;
+      }
+      return out;
     });
     const config = { ambient: v.ambient, walls, doors, windows, lights };
     checkComplexity(config);
@@ -126,9 +140,10 @@
     { a: { x: 1, y: 1 }, b: { x: 0, y: 1 } },
     { a: { x: 0, y: 1 }, b: { x: 0, y: 0 } }
   ];
+  // top: the height in feet (above the map's 0 ft ground) of the segment's top edge; Infinity for a full-height one
   function prepare(s) {
     const { a, b } = s;
-    return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, length: Math.hypot(b.x - a.x, b.y - a.y), a, b };
+    return { x: a.x, y: a.y, dx: b.x - a.x, dy: b.y - a.y, length: Math.hypot(b.x - a.x, b.y - a.y), a, b, top: s.top === undefined ? Infinity : s.top };
   }
   function sightSegments(c) { return c.walls.filter(w => w.blocksSight !== false).concat(c.doors.filter(d => d.state === "closed")).map(prepare); }
   function movementSegments(c) { return c.walls.filter(w => w.blocksMovement !== false).concat(c.doors.filter(d => d.state === "closed"), c.windows).map(prepare); }
@@ -156,14 +171,17 @@
     const u = cross(qx, qy, dx, dy) / det;
     return t > EPS && t <= max + EPS && u >= -EPS && u <= 1 + EPS ? t : Infinity;
   }
-  function clear(a, b, segments) {
+  // az, bz (Phase 16D): the heights in feet of the two ends of the line. A segment with a finite top blocks the line only
+  // where the line runs at or below its top there (a tie blocks). A full-height segment blocks as ever, whatever the heights.
+  function clear(a, b, segments, az = 0, bz = 0) {
     if (!inside(a) || !inside(b)) return false;
     // Canonicalize endpoints so the floating-point computation is identical
     // in both directions, even for a near-parallel ray or endpoint contact.
-    if (a.x > b.x || (a.x === b.x && a.y > b.y)) [a, b] = [b, a];
+    if (a.x > b.x || (a.x === b.x && a.y > b.y)) { [a, b] = [b, a]; [az, bz] = [bz, az]; }
     const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
     if (length <= EPS) return true;
     const ux = dx / length, uy = dy / length;
+    const over = (s, t) => s.top !== Infinity && az + (bz - az) * Math.min(1, Math.max(0, t / length)) > s.top;
     for (const s of segments) {
       if (onSegment(a, s) || onSegment(b, s)) {
         // Endpoint-only contact is allowed at either end. An interval of the
@@ -171,10 +189,12 @@
         if (Math.abs(cross(ux, uy, s.dx, s.dy)) > EPS * s.length) continue;
         const t0 = (s.x - a.x) * ux + (s.y - a.y) * uy;
         const t1 = t0 + s.dx * ux + s.dy * uy;
-        if (Math.min(length, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1)) > EPS) return false;
+        const lo = Math.max(0, Math.min(t0, t1)), hi = Math.min(length, Math.max(t0, t1));
+        if (hi - lo > EPS && !(over(s, lo) && over(s, hi))) return false;
         continue;
       }
-      if (hit(a.x, a.y, ux, uy, s, length) < length - EPS) return false;
+      const h = hit(a.x, a.y, ux, uy, s, length);
+      if (h < length - EPS && !over(s, h)) return false;
     }
     return true;
   }
@@ -301,8 +321,23 @@
   // walls (engine/one-way.js wallsFor). Each viewer and each light is then worked out against the walls that block from
   // where it stands. Without it, and in a room with no one-way wall, every wall blocks from both sides and there is one
   // set of walls for everybody, as ever. What sided throws is thrown on: the caller shows less, never more.
-  function createVision(config, grid, sided) {
-    const c = validateConfig(config), g = validateGrid(grid), movers = movementSegments(c);
+  // elevation (Phase 16D, optional): heights in feet above the map's 0 ft ground, worked out by the caller from the room's
+  // terrain (engine/vision-elevation.js). tops: for each wall in order, the height of its top (a number, or Infinity for a
+  // full-height wall); without it a wall's own height counts from 0 ft. lightFt: for each light, the height it shines from;
+  // without it the light's heightFt above 0 ft. eyeAt: the eye height of a viewer or target whose height is not given, from
+  // its place; without it DEFAULT_EYE_FT. A room where every wall is full height is worked out exactly as before.
+  const DEFAULT_EYE_FT = 5;
+  function createVision(config, grid, sided, elevation) {
+    const c = validateConfig(config), g = validateGrid(grid), movers = movementSegments(c).map(s => ({ ...s, top: Infinity }));
+    const el = elevation && typeof elevation === "object" ? elevation : {};
+    c.walls.forEach((w, i) => {
+      const top = Array.isArray(el.tops) ? el.tops[i] : w.height;
+      if (typeof top === "number" && Number.isFinite(top)) w.top = top;
+    });
+    const heights = c.walls.some(w => w.top !== undefined && w.blocksSight !== false);
+    const lightFt = c.lights.map((l, i) => { const z = Array.isArray(el.lightFt) ? el.lightFt[i] : undefined; return Number.isFinite(z) ? z : (l.heightFt || 0); });
+    const eyeAt = p => { const z = typeof el.eyeAt === "function" ? el.eyeAt(p) : DEFAULT_EYE_FT; return Number.isFinite(z) ? z : DEFAULT_EYE_FT; };
+    const height = (z, label) => z === undefined ? undefined : number(z, -LIMITS.radiusFeet, LIMITS.radiusFeet, label);
     const oneWay = typeof sided === "function" ? c.walls.filter(w => w.blocks && w.blocksSight !== false).length : 0;
     const scene = blockers => ({ blockers, events: eventsFor(blockers.concat(boundary.map(prepare))) });
     const whole = oneWay ? null : scene(sightSegments(c));
@@ -323,43 +358,59 @@
       }
       return s;
     }
+    // The outline seen or lit from height z leaves out every wall whose top is below z: it is seen over. Each scene keeps one
+    // filtered scene for each number of walls left out (the walls left out at a height are always the lowest ones).
+    const levels = new WeakMap();
+    function at(base, z) {
+      if (!heights) return base;
+      const kept = base.blockers.filter(s => !(s.top < z));
+      if (kept.length === base.blockers.length) return base;
+      let m = levels.get(base);
+      if (!m) levels.set(base, m = new Map());
+      let s = m.get(kept.length);
+      if (!s) { if (m.size >= 32) m.clear(); m.set(kept.length, s = scene(kept)); }
+      return s;
+    }
     const lit = [], lightScene = i => oneWay ? lit[i] || (lit[i] = from(c.lights[i].position)) : whole;
     const distance = (a, b) => g.squareSizePx === undefined
       ? 5 * g.squaresAcross * Math.hypot(a.x - b.x, (a.y - b.y) * g.height / g.width)
       : Math.hypot((a.x - b.x) * g.width, (a.y - b.y) * g.height) / g.squareSizePx * 5;
     // Cache footprints lazily; each light's geometry is independent of the viewer.
     let lightMasks;
-    const masks = work => lightMasks || (lightMasks = c.lights.map((l, i) => l.dimFeet > 0 ? polygon(l.position, lightScene(i).blockers, lightScene(i).events, g, l.dimFeet, work) : null).filter(Boolean));
+    const masks = work => lightMasks || (lightMasks = c.lights.map((l, i) => { if (!(l.dimFeet > 0)) return null; const s = at(lightScene(i), lightFt[i]); return polygon(l.position, s.blockers, s.events, g, l.dimFeet, work); }).filter(Boolean));
     function viewerInfo(v) {
-      record(v, ["position", "darkvisionFeet"], "viewer");
-      return { position: point(v.position, "viewer.position"), darkvisionFeet: number(v.darkvisionFeet, 0, LIMITS.radiusFeet, "viewer.darkvisionFeet") };
+      record(v, ["position", "darkvisionFeet"], "viewer", ["eyeFt"]);
+      const position = point(v.position, "viewer.position");
+      return { position, darkvisionFeet: number(v.darkvisionFeet, 0, LIMITS.radiusFeet, "viewer.darkvisionFeet"), eye: height(v.eyeFt, "viewer.eyeFt") ?? (heights ? eyeAt(position) : 0) };
     }
-    function illuminationLevel(p) {
-      let level = levels.indexOf(c.ambient);
+    const zOf = (p, z, label) => heights ? height(z, label) ?? eyeAt(p) : 0;
+    function illuminationLevel(p, pz) {
+      let level = levels_.indexOf(c.ambient);
       if (level < 2) for (let i = 0; i < c.lights.length; i++) {
         const l = c.lights[i], d = distance(l.position, p);
-        if (d > l.dimFeet + EPS || !clear(l.position, p, lightScene(i).blockers)) continue;
+        if (d > l.dimFeet + EPS || !clear(l.position, p, lightScene(i).blockers, lightFt[i], pz)) continue;
         const n = l.brightFeet > 0 && d <= l.brightFeet + EPS ? 2 : l.dimFeet > 0 ? 1 : 0;
         level = Math.max(level, n);
         if (level === 2) break;
       }
       return level;
     }
-    function classifyPrepared(v,p){
-      if (!clear(v.position,p,from(v.position).blockers)) return "unseen";
-      let level=illuminationLevel(p);
+    function classifyPrepared(v,p,pz){
+      if (!clear(v.position,p,from(v.position).blockers,v.eye,pz)) return "unseen";
+      let level=illuminationLevel(p,pz);
       if (v.darkvisionFeet > 0 && distance(v.position, p) <= v.darkvisionFeet + EPS) level = Math.min(2, level + 1);
-      return levels[level];
+      return levels_[level];
     }
     return Object.freeze({
-      lineOfSight: (a, b) => { const p = point(a, "from", false); return clear(p, point(b, "to", false), from(p).blockers); },
+      heights,
+      lineOfSight: (a, b, aFt, bFt) => { const p = point(a, "from", false), q = point(b, "to", false); return clear(p, q, from(p).blockers, zOf(p, aFt, "fromFt"), zOf(q, bFt, "toFt")); },
       canMove: (a, b) => clear(point(a, "from", false), point(b, "to", false), movers),
       distanceFeet: (a, b) => distance(point(a, "from"), point(b, "to")),
-      illuminationAt: target => levels[illuminationLevel(point(target,"target",false))],
-      classify: (viewer, target) => classifyPrepared(viewerInfo(viewer), point(target, "target", false)),
+      illuminationAt: (target, targetFt) => { const p = point(target,"target",false); return levels_[illuminationLevel(p, zOf(p, targetFt, "targetFt"))]; },
+      classify: (viewer, target, targetFt) => { const p = point(target, "target", false); return classifyPrepared(viewerInfo(viewer), p, zOf(p, targetFt, "targetFt")); },
       visibility(viewer) {
         const work = { rayTests: 0 };
-        const v = viewerInfo(viewer), { blockers, events } = from(v.position), losPolygon = polygon(v.position, blockers, events, g, null, work);
+        const v = viewerInfo(viewer), { blockers, events } = at(from(v.position), v.eye), losPolygon = polygon(v.position, blockers, events, g, null, work);
         // Visible area is LOS intersected with the union of illumination masks.
         // Bright/dim ambient needs no mask; dark ambient can have disconnected islands.
         const illumination = c.ambient !== "dark" ? null : [
@@ -370,9 +421,9 @@
         const single = illumination === null ? losPolygon : illumination.length === 0 ? [] :
           c.lights.every(l => l.dimFeet === 0) ? illumination[0] : null;
         return { polygon: single || losPolygon, losPolygon, illuminationMasks: illumination, singlePolygon: single !== null, rayTests: work.rayTests,
-          classify: target => classifyPrepared(v, point(target, "target", false)) };
+          classify: (target, targetFt) => { const p = point(target, "target", false); return classifyPrepared(v, p, zOf(p, targetFt, "targetFt")); } };
       }
     });
   }
-  return Object.freeze({ LIMITS, validateConfig, effectiveGeometry, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision, complexity });
+  return Object.freeze({ LIMITS, DEFAULT_EYE_FT, MAX_WALL_FEET, validateConfig, effectiveGeometry, validateGrid, feetToMapUnits, lineOfSight, canMove, createVision, complexity });
 });

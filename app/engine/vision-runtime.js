@@ -2,6 +2,7 @@
 const Vision = require("./vision");
 const OneWay = require("./one-way");
 const Terrain = require("./terrain");
+const VisionElevation = require("./vision-elevation");
 
 // viewer is { heroId, darkvisionFeet, companionIds: [] }; heroes is the
 // list of those descriptors for table view. The caller passes heroId null
@@ -28,9 +29,14 @@ function contains(poly,p) {
   }
   return inside;
 }
-function prepare(config, grid, areas = []) {
+// shaped (Phase 16D): the room's raised and sunken areas (engine/elevation.js). With them, or with a wall or light that has
+// a height, the engine works out sight and light with heights (engine/vision-elevation.js); a room with none is unchanged.
+// The engine then also answers tokenEye(token): the height in feet a token sees from and is seen at.
+function prepare(config, grid, areas = [], shaped = []) {
   const obscured=obscuredConfig(config,areas);
-  const base=preparePlain(obscured.config,grid);
+  const elev=VisionElevation.geometry(obscured.config,shaped);
+  const plain=preparePlain(elev?elev.config:obscured.config,grid,elev&&elev.elevation);
+  const base=Object.freeze({...plain,tokenEye:t=>VisionElevation.tokenEye(t,elev&&elev.ground)});
   if(!obscured.polygons.length)return base;
   const g=Vision.validateGrid(grid),square=g.squareSizePx??g.width/g.squaresAcross;
   // Show the grid cell containing the hero, not a radius. This is a
@@ -64,10 +70,10 @@ function prepare(config, grid, areas = []) {
     }
   });
 }
-function preparePlain(config, grid) {
+function preparePlain(config, grid, elevation) {
   const oneWay = Array.isArray(config?.walls) ? config.walls.filter(w => w && w.blocksSight !== false && Object.hasOwn(w, "blocks")) : [];
-  if (!oneWay.length) return Vision.createVision(config, grid);
-  return Vision.createVision(config, grid, point => OneWay.wallsFor({oneWay, point}));
+  if (!oneWay.length) return Vision.createVision(config, grid, undefined, elevation);
+  return Vision.createVision(config, grid, point => OneWay.wallsFor({oneWay, point}), elevation);
 }
 
 function tokenRadius(size, grid) {
@@ -83,19 +89,23 @@ function visibleTokensFor({config, grid, tokens, viewer, heroes = [], isDM, enab
   const descriptors = selected ? [viewer] : heroes.filter(h => h?.heroId);
   const allied = new Set();
   const origins = [];
+  const looking = []; // the hero token of each origin
   for (const h of descriptors) {
     const hero = publicTokens.find(t => t.sheetId === h.heroId);
     // In table view, absent or hidden heroes contribute nothing.
     if (!selected && !hero) continue;
     allied.add(h.heroId);
     for (const id of h.companionIds || []) allied.add(id);
-    if (hero) origins.push({position:{x:hero.x,y:hero.y},darkvisionFeet:h.darkvisionFeet ?? 0});
+    if (hero) { origins.push({position:{x:hero.x,y:hero.y},darkvisionFeet:h.darkvisionFeet ?? 0}); looking.push(hero); }
   }
   // Selected hero without a visible token: allies only, never full sight.
   // No selected hero and no visible table origins: empty view.
   if (!origins.length) return publicTokens.filter(t => allied.has(t.sheetId));
 
   const vision = engine || prepare(config, grid);
+  // Phase 16D: in a room with heights each hero looks from its eye, and each token is seen at its own eye height
+  const heights = !!vision.heights, eye = t => vision.tokenEye ? vision.tokenEye(t) : VisionElevation.tokenEye(t);
+  if (heights) origins.forEach((o, i) => { o.eyeFt = eye(looking[i]); });
   const radii = new Map();
   const samples = t => {
     const points = [{x:t.x,y:t.y}];
@@ -109,9 +119,9 @@ function visibleTokensFor({config, grid, tokens, viewer, heroes = [], isDM, enab
   };
   return publicTokens.filter(t => {
     if (allied.has(t.sheetId)) return true;
-    const points = samples(t);
+    const points = samples(t), z = heights ? eye(t) : undefined;
     return origins.some(origin => points.some(p => {
-      const level = vision.classify(origin,p);
+      const level = z === undefined ? vision.classify(origin,p) : vision.classify(origin,p,z);
       return level === "bright" || level === "dim";
     }));
   });
