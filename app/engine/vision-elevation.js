@@ -136,4 +136,6 @@ function coverBetween({config,areas=[],grid,attacker,target}){
     level+" cover, +"+acBonus+" AC and Dexterity saves"+(from_.length?", from "+from_.map(k=>named[k]).join(" and "):"");
   return {level,blocked:best.blocked,lines:12,acBonus,from:from_,words};
 }
-module.exports=Object.freeze({EYE_FT,eyeFt,edges,geometry,tokenFt,tokenEye,coverBetween});
+// Phase 16F: a function from a wall to its height band { top, bottom } in a room with these terrain areas.
+function wallBands(areas){const shaped=(Array.isArray(areas)?areas:[]).filter(Elevation.shaped);return standing(shaped,Elevation.ground(shaped)).band;}
+module.exports=Object.freeze({EYE_FT,eyeFt,edges,geometry,tokenFt,tokenEye,coverBetween,wallBands});

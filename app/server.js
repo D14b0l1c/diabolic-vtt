@@ -729,6 +729,7 @@ if (!state.map) { const m = catalog().maps[0]; state.map = m ? m.url : null; }
 state.tokens.forEach(t => { if (!t.map) t.map = state.map; });
 state.tokens.forEach(t => { if (Object.hasOwn(t, "fly") && !(Number.isInteger(t.fly) && t.fly >= -500 && t.fly <= 1000)) delete t.fly; }); // a flying height (Phase 16B) that cannot be read: on the ground
 state.tokens.forEach(t => { if (Object.hasOwn(t, "flyHeld") && !(t.flyHeld === true && Number.isInteger(t.fly))) delete t.flyHeld; }); // Phase 16E: held aloft by the DM, only while flying
+state.tokens.forEach(t => { if (Object.hasOwn(t, "level") && !(Number.isInteger(t.level) && t.level >= -500 && t.level <= 500)) { delete t.level; delete t.levelId; } if (Object.hasOwn(t, "levelId") && !(typeof t.levelId === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(t.levelId) && Object.hasOwn(t, "level"))) delete t.levelId; }); // Phase 16F: the level a token stands on
 state.sheets.forEach(s => { if (!s.room) s.room = state.map; });
 state.sheets.forEach(sh => { if (sh && !(sh.rev >= 1)) sh.rev = 1; }); // every stored sheet has a revision number (client/sheet-sync.js)
 if (state.campaign && typeof state.campaign === "object") CampaignLedger.migrate(state.campaign); // candy saved before it was held: already used
@@ -1388,7 +1389,7 @@ function carriedVision(url, v) {
     // ----- Phase 16D: in a room with heights a carried light shines from its carrier's eye (heightFt above the ground under it) -----
     if (v.engine && v.engine.heights) for (const l of lights) {
       const t = tokens.find(t => t.x === l.position.x && t.y === l.position.y);
-      if (t) { const above = Math.round(v.engine.tokenEye(t) - tokenGround(t)); if (above >= 0 && above <= 500) l.heightFt = above; }
+      if (t) { const above = Math.round(v.engine.tokenEye(t) - (typeof baseGroundAt === "function" ? baseGroundAt(url, t) : tokenGround(t))); if (above >= 0 && above <= 500) l.heightFt = above; } // baseGroundAt: Phase 16F
     }
     // ----- end Phase 16D -----
     if (lights.length) {
@@ -2341,7 +2342,8 @@ function playerMoveBlocked(t, to) {
     const g = placementGrid(room, cols);
     if (!g) return false;
     const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-    return Movement.blocked({ config, grid, from: { x: t.x, y: t.y }, to, size: Math.max(1, within(t.size, 0.5, 6, 1)), escapeOverlap: true }).blocked;
+    const kept = typeof levelWalls === "function" ? levelWalls(config, t) : config; // Phase 16F: only the walls at its height, on a map with levels
+    return Movement.blocked({ config: kept, grid, from: { x: t.x, y: t.y }, to, size: Math.max(1, within(t.size, 0.5, 6, 1)), escapeOverlap: true }).blocked;
   } catch { return false; } // an unreadable setup or grid must not prevent movement
 }
 
@@ -2401,7 +2403,7 @@ function elevationAreas(url) {
 function tokenGround(t) {
   const areas = elevationAreas(t.map);
   if (!areas.length) return 0;
-  try { return Math.round(Elevation.groundAt(areas, { x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5) })); } catch { return 0; }
+  try { return Math.round(Elevation.groundAt(areas, { x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5) }, t.level, t.levelId)); } catch { return 0; } // level, levelId: Phase 16F
 }
 // Whose token this is for a flying height: a hero's player, a companion's hero's player, or whoever put down a player token
 // that has no sheet. The DM is asked separately.
@@ -2423,11 +2425,11 @@ function elevationMove(t, to, start) {
     if (!areas.length || (at.x === to.x && at.y === to.y)) return null;
     const from = { x: within(at.x, 0, 1, 0.5), y: within(at.y, 0, 1, 0.5) }, ft = Elevation.feetText;
     if (Number.isInteger(t.fly)) {
-      const ground = Elevation.groundAt(areas, to);
+      const ground = Elevation.groundAt(areas, to, t.fly); // Phase 16F: the surface at or below its height (the top one on a map without levels)
       if (ground >= t.fly) return { climbFeet: 0, climbExtra: 0, land: true, text: "landed on ground " + ft(ground) + " ft high" };
-      return Elevation.highest({ areas, from, to }) > t.fly ? { climbFeet: 0, climbExtra: 0, text: "the flight runs into ground higher than " + ft(t.fly) + " ft" } : null;
+      return Elevation.highest({ areas, from, to, flyFt: t.fly, tallFt: VisionElevation.eyeFt(t.size) }) > t.fly ? { climbFeet: 0, climbExtra: 0, text: "the flight runs into ground higher than " + ft(t.fly) + " ft" } : null;
     }
-    const w = Elevation.walk({ areas, from, to });
+    const w = Elevation.walk({ areas, from, to, levelFt: t.level, levelId: t.levelId }); // level, levelId: Phase 16F
     if (!w.steps.length && Math.round(w.fromFt) === Math.round(w.toFt)) return null;
     const drop = w.drops.reduce((n, d) => n + d, 0), dice = Elevation.fallDice(w.drops), parts = [];
     const climber = w.climbFeet > 0 && typeof movementModes === "function" && movementModes(t).climb > 0; // Phase 16E: a climbing speed pays no extra
@@ -2472,11 +2474,13 @@ function tokenFly(a, who, dm) {
   const t = state.tokens.find(x => x.id === a.id);
   if (!t) throw Error("That token is no longer on the map.");
   if (!dm && !ownsToken(t, who)) throw refusal(403, "NOT_YOUR_TOKEN", "Only the DM or this token's own player can set its flying height.");
-  const ground = tokenGround(t), before = tokenHeight(t), name = t.name || "The token"; // before: Phase 16E
-  if (a.feet === null || a.feet === undefined || a.feet === "") { delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " is on the ground (" + ground + " ft)") }; }
+  let ground = tokenGround(t); const before = tokenHeight(t), name = t.name || "The token"; // before: Phase 16E
+  const landOn = ft => { const g = surfaceBelow(t, ft); if (g) { setLevel(t, g); ground = Math.round(g.ft); } }; // Phase 16F: lands on the surface below
+  if (a.feet === null || a.feet === undefined || a.feet === "") { if (Number.isInteger(t.fly)) landOn(t.fly); delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " is on the ground (" + ground + " ft)") }; }
   const feet = a.feet;
   if (typeof feet !== "number" || !Number.isInteger(feet) || feet < -500 || feet > 1000) throw Error("A flying height is a whole number of feet from -500 to 1000.");
-  if (feet <= ground) { delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " lands on the ground (" + ground + " ft)") }; }
+  { const g = surfaceBelow(t, feet); if (g) ground = Math.round(g.ft); } // Phase 16F
+  if (feet <= ground) { landOn(feet); delete t.fly; delete t.flyHeld; return { message: flyMoved(t, who, dm, before, ground, name + " lands on the ground (" + ground + " ft)") }; }
   // ----- Phase 16E: a player lifts a creature off the ground only with a flying speed, and not while it cannot fly (prone,
   // speed 0, 0 hit points) unless it hovers. The DM may set any height; to put up a creature that cannot fly the DM says so
   // (held: true, the DM's ruling: magic, a rope, a grab), and it is held aloft (flyHeld) until it lands or can fly on its own
@@ -2545,7 +2549,8 @@ function flyingFalls() {
     const lost = flightLostOf(t);
     if (t.flyHeld === true) { if (!lost) delete t.flyHeld; continue; } // held up by the DM until it can fly on its own again
     if (!lost || movementModes(t).hover) continue;
-    const ground = tokenGround(t), drop = Math.max(0, t.fly - ground), dice = Elevation.fallDice(drop), name = t.name || "A token";
+    const below = surfaceBelow(t, t.fly); if (below) setLevel(t, below); // Phase 16F: it falls onto the surface below it
+    const ground = below ? Math.round(below.ft) : tokenGround(t), drop = Math.max(0, t.fly - ground), dice = Elevation.fallDice(drop), name = t.name || "A token";
     delete t.fly;
     if (dice) chat({ sys: true, secret: true, text: name + " falls " + drop + " ft out of the air (" + lost + "): a fall of " + dice + "d6 bludgeoning, landing prone if it takes damage. Apply or dismiss.",
       fall: { id: crypto.randomUUID(), tokenId: t.id, map: t.map, feet: drop, dice } });
@@ -2608,14 +2613,84 @@ function coverFor(attacker, target) {
   } catch { return null; }
 }
 // ----- end Phase 16D -----
+// ----- Phase 16F: several levels on one map (engine/elevation.js level surfaces) -----
+// A token on a spot with more than one surface (the ground under a bridge and the bridge) records the surface it stands on:
+// level, its height in whole feet, and levelId, the surface's level id when it has one. Elsewhere it records nothing, so a
+// map without level surfaces saves exactly as before. A token that recorded nothing stands on the top surface.
+function levelAreas(map) { const areas = elevationAreas(map); return areas.some(Elevation.isLevel) ? areas : null; }
+const levelPoint = t => ({ x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5) });
+// s: { ft, levelId? } a surface at the token's place, or null to forget its level
+function setLevel(t, s) {
+  const areas = levelAreas(t.map);
+  let stack = [];
+  try { stack = areas && s ? Elevation.stackAt(areas, levelPoint(t)) : []; } catch {}
+  if (stack.length > 1) { t.level = Math.round(s.ft); if (typeof s.levelId === "string") t.levelId = s.levelId; else delete t.levelId; }
+  else { delete t.level; delete t.levelId; }
+}
+// The surface at or below a height at the token's place ({ ft, levelId? }), or null on a map without level surfaces.
+function surfaceBelow(t, ft) {
+  const areas = levelAreas(t.map);
+  if (!areas) return null;
+  try { const stack = Elevation.stackAt(areas, levelPoint(t)); return stack.slice().reverse().find(s => s.ft <= ft + Elevation.STEP_FEET) || stack[0]; } catch { return null; }
+}
+// The surface a walk ends on (engine/elevation.js walk), for setLevel after the token is put down; undefined when the map has
+// no level surfaces or the token flies (a flyer keeps what it had until it lands).
+function levelAfterMove(t, to, start, elev) {
+  const areas = levelAreas(t.map);
+  if (!areas) return undefined;
+  if (Number.isInteger(t.fly)) { // a flyer that lands takes the surface at or below its height where it lands
+    if (!elev || !elev.land) return undefined;
+    try { const stack = Elevation.stackAt(areas, levelPoint(to)); return stack.length > 1 ? stack.slice().reverse().find(s => s.ft <= t.fly + Elevation.STEP_FEET) || stack[0] : null; } catch { return undefined; }
+  }
+  try {
+    const at = start || t, w = Elevation.walk({ areas, from: levelPoint(at), to: levelPoint(to), levelFt: t.level, levelId: t.levelId });
+    return w.level === undefined ? null : { ft: w.level, ...(w.levelId ? { levelId: w.levelId } : {}) };
+  } catch { return undefined; }
+}
+// The DM's view of the surfaces at a token's place: [whole feet, from the lowest up], or null when there is only one.
+function tokenLevels(t) {
+  const areas = levelAreas(t.map);
+  if (!areas) return null;
+  try { const stack = Elevation.stackAt(areas, levelPoint(t)); return stack.length > 1 ? stack.map(s => Math.round(s.ft)) : null; } catch { return null; }
+}
+// The ground below the level surfaces at a place (fixed and carried lights stand on it, engine/vision-elevation.js).
+function baseGroundAt(map, p) {
+  const areas = elevationAreas(map);
+  if (!areas.length) return 0;
+  try { return Elevation.baseGround(areas)(levelPoint(p)); } catch { return 0; }
+}
+// tokenLevel { id, feet } (DM only): put a token on the surface at its place whose height is feet (whole feet). A flying token
+// is not on a level; land it first.
+function tokenLevel(a) {
+  const t = state.tokens.find(x => x.id === a.id);
+  if (!t) throw Error("That token is no longer on the map.");
+  if (Number.isInteger(t.fly)) throw Error((t.name || "The token") + " is flying: land it first.");
+  const areas = levelAreas(t.map), stack = areas ? Elevation.stackAt(areas, levelPoint(t)) : [];
+  if (stack.length < 2) throw Error("There is only one level here.");
+  const s = stack.find(s => Math.round(s.ft) === a.feet);
+  if (!s) throw Error("The levels here are " + stack.map(s => Math.round(s.ft) + " ft").join(", ") + ".");
+  setLevel(t, s);
+  return { message: (t.name || "The token") + " is on the " + Math.round(s.ft) + " ft level." };
+}
+// A player's move on a map with levels: the walls whose height band meets the token's body (its height up to its eye) stop
+// it; a wall on a level above or a low wall below it does not. Doors and windows stop it as ever. A map without level
+// surfaces: the configuration unchanged.
+function levelWalls(config, t) {
+  const areas = levelAreas(t.map);
+  if (!areas || !config.walls.length) return config;
+  const band = VisionElevation.wallBands(areas), lo = tokenHeight(t), hi = lo + VisionElevation.eyeFt(t.size);
+  return { ...config, walls: config.walls.filter(w => { const b = band(w); return lo < b.top && hi > (b.bottom === undefined ? -Infinity : b.bottom); }) };
+}
+// ----- end Phase 16F -----
 // What a screen is sent of a token's height: its flying height is on the token itself (anyone who sees the token sees it fly);
 // the ground under it ("ground", whole feet, left out at 0) goes to the DM for every token and to a player for their own only,
 // so a player never learns the height of an area anywhere else.
 function withGround(t, c) {
   if (!c.dm && Object.hasOwn(t, "flyHeld")) { t = { ...t }; delete t.flyHeld; } // Phase 16E: the DM's ruling stays on the DM's screen
-  if (!c.dm && !ownsToken(t, c.name)) return t;
+  if (!c.dm && !ownsToken(t, c.name)) { if (Object.hasOwn(t, "level") || Object.hasOwn(t, "levelId")) { t = { ...t }; delete t.level; delete t.levelId; } return t; } // Phase 16F
   const ground = tokenGround(t);
-  return ground ? { ...t, ground } : t;
+  const levels = c.dm && typeof tokenLevels === "function" ? tokenLevels(t) : null; // Phase 16F: the DM sees the surfaces at its spot
+  return ground || levels ? { ...t, ...(ground ? { ground } : {}), ...(levels ? { levels } : {}) } : t;
 }
 
 // ---------- the 3D ruler and reach with height (Phase 16C) ----------
@@ -2631,8 +2706,11 @@ function reachHeightGap(t, map, points) {
   try {
     const areas = elevationAreas(map);
     if (!areas.length && !Number.isInteger(t.fly)) return 0;
+    const h = tokenHeight(t);
+    if (areas.some(Elevation.isLevel)) // Phase 16F: on a map with levels, the nearest surface at any of the points
+      return Math.min(...points.flatMap(p => Elevation.stackAt(areas, { x: within(p.x, 0, 1, 0.5), y: within(p.y, 0, 1, 0.5) }).map(s => Math.abs(h - s.ft))));
     const ground = points.map(p => areas.length ? Elevation.groundAt(areas, { x: within(p.x, 0, 1, 0.5), y: within(p.y, 0, 1, 0.5) }) : 0);
-    const h = tokenHeight(t), lo = Math.min(...ground), hi = Math.max(...ground);
+    const lo = Math.min(...ground), hi = Math.max(...ground);
     return h < lo ? lo - h : h > hi ? h - hi : 0;
   } catch { return 0; }
 }
@@ -3293,8 +3371,10 @@ function act(a) {
           const elev=dm&&a.drag===true?null:elevationMove(t,to,start);
           const message=dm?(elev&&elev.text?(t.name||"The token")+": "+(elev.climbExtra>0?elev.text.replace(/^climbed (\d+) ft/,"climbed $1 ft ("+Elevation.feetText(elev.climbExtra)+" extra feet of movement)"):elev.text)+".":null):playerTerrainMessage(t,to,who,elev);
           if(message)reply={message};
+          const level=dm&&a.drag===true?undefined:typeof levelAfterMove==="function"?levelAfterMove(t,to,start,elev):undefined; // Phase 16F
           if(elev&&elev.land){delete t.fly;delete t.flyHeld;} // flyHeld: Phase 16E
           const was = { x: t.x, y: t.y }; Object.assign(t,to);
+          if(level!==undefined)setLevel(t,level); // Phase 16F
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
         }
       }
@@ -3302,6 +3382,7 @@ function act(a) {
     }
     // tokenFly { id, feet }: a token's flying height (tokenFly above) · fallResolve { fallId, apply }: the DM applies or dismisses a fall
     case "tokenFly": { reply = tokenFly(a, who, dm); break; }
+    case "tokenLevel": { if (!dm) throw dmRequired(); reply = tokenLevel(a); break; } // Phase 16F: the DM puts a token on another level
     case "fallResolve": { if (!dm) throw dmRequired(); reply = fallResolve(a); break; }
     case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?{...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})}:undefined; }
     case "playerLight": { if(!dm)return playerLightAction(a,who); return; }
@@ -4494,7 +4575,7 @@ function act(a) {
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
 const DM_ACTIONS = new Set(["map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
-  "encounterRequest", "encounterCancel", "fallResolve", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
+  "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
   "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent",
