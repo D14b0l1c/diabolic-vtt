@@ -11,7 +11,7 @@
 .creator-card fieldset label { display: inline-block; margin-right: 14px; }
 .creator-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .creator-row > label { flex: 1 1 140px; }
-.creator-abilities { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; border: 1px solid var(--line, #444); padding: 4px 8px; }
+.creator-abilities { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; border: 1px solid var(--line); padding: 4px 8px; }
 .creator-abilities > label { flex: 0 0 64px; }
 .creator-abilities input { width: 48px; }
 .creator-list { list-style: none; padding: 0; margin: 8px 0; }

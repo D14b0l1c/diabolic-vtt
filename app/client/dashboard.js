@@ -191,6 +191,7 @@
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;
     $("#dashRunning").textContent = openLine(running, saved);
+    if (running && running.session && $("#dashOneGame")) $("#dashOneGame").textContent = "One game is played at a time. Starting or resuming another saves the game that is running and sends its players back to the join screen. Your signed-in session is the DM of every game. You can resume any of them from Join whenever you like."; // Phase 10: protected mode has no per-game DM key
     $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode(), !!(running && running.session)))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
