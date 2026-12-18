@@ -571,6 +571,7 @@ The Essence is trapped in the funeral urn on its stand at columns 6–7, rows 9�
 - **Release:** a hero next to the urn spends an action, lifts the lid and quiets the wail with a medium Religion or Investigation check. On a failure the wail holds the lid shut; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Banshees are cleared: a hero who goes out through the north arch or the south opening earlier is returned to the nearest open square just inside it (columns 10–13, row 3 at the arch; columns 10–13, row 21 at the south opening). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Dread per successful committed group roll. Resolve containment at reunion (see [[Essence]]). Preserve the original absorbed power.
 
@@ -860,6 +861,7 @@ The Essence is trapped in the big carved coffin in the north-west coffin chamber
 - **Release:** a hero beside the coffin spends an action and lifts the coffin lid. If it resists, ask for an easy Athletics check (10 + floor(L/4)); on a failure the lid stays shut and they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight. The coffin chamber lies behind two hidden doors (step 3).
 - Nobody leaves until all the Vampires are cleared, including any applicable Misty Escape: a hero who goes through an exit door earlier is returned to the nearest open square just inside it (columns 16–18, row 32 for the south door; column 2, rows 17–18 for the west door; column 32, rows 17–18 for the east door; columns 16–18, row 3 for the north stair). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L14, a Vampire's Misty Escape and its resting place must be resolved. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 When the last Vampire falls:
 
@@ -1148,6 +1150,7 @@ The **Essence of Frenzy** is trapped in the big X-braced crate in the south-east
 - **Release:** a hero next to the crate spends an action and pries off the braced lid with a medium Strength check. On a failure the lid holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Werewolves are cleared: a hero who goes out along a path earlier is returned to the nearest open square just inside it (column 13, row 20 on the south path; column 17, row 4 on the north-east path). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. A Werewolf that retreats into the trees returns one round later and must still be cleared. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Frenzy per successful committed group roll, not per monster. Resolve containment/consumption at reunion.
 
@@ -1295,6 +1298,7 @@ D20 result 4 leads here. The map is 16 squares across and 16 rows down. Follow t
   - **Release:** a hero next to the jar spends an action to break its wax seal with a medium Religion or Investigation check. On a failure the seal holds; they can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Mummies are cleared: a hero who goes through a stair door earlier is returned to the nearest open square just inside it (columns 8–9, row 14 for the south door; columns 8–9, row 3 for the north door). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L7, Undead Fortitude must fail, be bypassed (fire and radiant damage bypass it) or be unavailable. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - Award one Essence of Decay per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 - **7. Clue and return:** Give no new clue without a highest unique bottled milestone. When a clue is earned, it appears beside the central coffin, at column 10, row 12.
   - **Exit:** sand settles into the outline of a doorway to the hall. It forms at the north stair, columns 8–9, rows 1–3, in the second drawn double door. It stays sealed until every Mummy falls (step 6).
@@ -1621,6 +1625,7 @@ The Essence is trapped in the north-east stone coffin under its slab lid, column
 - **Release:** a hero next to the coffin spends an action and shoves the slab lid off with Athletics DC 10 + floor(L/4) (the easy DC). On a failure the lid grinds but holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight. With the Fresh graves twist, a concealed Zombie may start in this sarcophagus; the heart is still there.
 - Nobody leaves until all the Zombies are cleared: a hero who goes out through the gate or an opening earlier is returned to the nearest open square just inside it (columns 11–14, row 22 at the south gate; columns 12–13, row 3 below the north opening; column 2, rows 12–13 inside the west opening; column 23, rows 12–13 inside the east opening). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude must fail, be bypassed or be unavailable. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Suffering per successful committed group roll, never per monster. Resolve containment at reunion (see [[Essence]]).
 
@@ -1903,6 +1908,7 @@ The Essence is trapped in the toy crate in the hidden south-east alcove, columns
 - **Release:** a hero next to the crate spends an action and opens it with an Investigation check, DC 10 + floor(L/4) (the easy DC). On a failure the lid sticks; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Ghosts are cleared: a hero who goes out through the north opening or the south door earlier is returned to the nearest open square just inside it (column 8, row 2 below the north opening; columns 8–9, row 15 in the south gap). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Ending a Possession or Etherealness does not defeat a Ghost, and a possessed hero is never a foe. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Terror per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
 
@@ -2203,6 +2209,7 @@ The Essence is trapped in the crystal globe on its stand by the east pedestals, 
 - **Release:** a hero next to the globe spends an action on a medium Arcana check to undo its binding, then breaks the globe. On a failure the glass will not crack; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Witches are cleared: a hero who goes up through the north doorway earlier is returned to the nearest open square just inside it, columns 8–10, row 3; a hero who drops through the trapdoor earlier is returned to the nearest open square beside it, column 11, row 11. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Cursed Resistance must be resolved where it is unlocked. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Witchcraft per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
@@ -2554,6 +2561,7 @@ The Essence is trapped in the lone urn in the north-west court, column 4, rows 7
 - **Release:** a hero next to the urn spends an action and tips out the ashes with a medium Arcana or Religion check (DC 12 + floor(L/3)). On a failure the ashes cling to the urn; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Reapers are cleared: a hero who goes out through the south road doorway earlier is returned to the nearest open square just inside it, columns 12–15, row 26. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Misty Escape is movement, not a return: it adds nothing to clear. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Mortality per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
 
@@ -2836,6 +2844,7 @@ The Essence is trapped in the porcelain teapot on the tea table, column 11, row 
 - **Release:** a hero beside the table spends an action and cuts the doll threads tying the lid down with a medium Sleight of Hand or Arcana check. On a failure the threads hold; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Dolls are cleared: a hero who goes out through the north door earlier is returned to the nearest open square just inside it, columns 10–11, row 4. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every Soulbound transfer must be resolved or disabled. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Madness per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
@@ -3094,6 +3103,7 @@ The Essence is trapped in the tangled harness in the moonlit north-east stall, c
 - **Release:** a hero next to the harness spends an action and makes a medium Animal Handling or Investigation check to untangle the spur. On a failure it stays tangled; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the riders are cleared: a hero who goes out through the west doorway earlier is returned to the nearest open square just inside it, column 3, rows 10–11. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every rolled rider must be cleared; the spectral steed is part of its rider, not a separate foe. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Despair per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
@@ -3236,6 +3246,7 @@ D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbere
   - Release: from a square next to the bowl, a hero spends an action raking the coal out and makes a medium Arcana or Religion check. Failure: the interacting hero takes H d8 fire damage, medium Dexterity save for half; the hero can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Demons are cleared: a hero who goes through an arm door earlier is returned to the nearest open square just inside it (column 4, row 15 for the west door; column 27, row 15 for the east door). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. No bargain or surrender ends the fight. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Annihilation per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
@@ -3489,6 +3500,7 @@ D20 result 12. The map is 18 squares across and 18 rows down; every position in 
   - Step 6, defeat and Essence. Heroes can release it at any time during the visit, before, during or after the fight.
   - Release: a hero scatters the skeleton's bones with one action from a square next to it. The bone key is what they find in its ribcage.
   - Nobody leaves until all the Skeletons are cleared: a hero who goes through the south door earlier is returned to the nearest open square just inside it, on the stairs at columns 9–10, row 17. The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude and any pending Reassembly, twist returns included, must be resolved. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
   - Step 7, clue and return. When a clue is earned, place it on the altar slab, columns 9–10, row 5.
 - **Exit:** bone-key arch opens to hall.
@@ -3757,6 +3769,7 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
   - Release: ground switch 1 (column 5, rows 4–5) with the step 4 action and medium Arcana or Investigation check (failure: H d8 lightning, medium Dexterity save half), then a hero next to the tank lifts the copper heart out.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Monsters are cleared: a hero who goes through the north door or out the south opening earlier is returned to the nearest open square just inside it (columns 12–13, row 3 below the north gate; columns 12–13, row 22 at the south opening). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Ordinary regeneration cannot bring the Monster back from 0 hit points. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Malice per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
@@ -4005,6 +4018,7 @@ The Essence is trapped under the frozen sheet on the central slab, at its frozen
 - **Release:** a hero beside that end of the slab spends an action and tears back the frozen sheet with a medium Athletics or Arcana check. On a failure the sheet stays frozen to the steel; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Ghouls are cleared: a hero who goes out through the north door earlier is returned to the nearest open square just inside it, columns 12–13, row 5. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude must fail, be bypassed or be unavailable where it is unlocked. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Torment per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
@@ -4248,6 +4262,7 @@ D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbere
   - Release: open the chest. On a repeat visit it is the Spring-loaded Candy Chest (Repeat visits), so opening it springs that trap too if still armed.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Goblins are cleared: a hero who goes out through a gap earlier is returned to the nearest open square just inside it (columns 8–9, row 14 for the south gap; columns 8–9, row 2 for the north gap). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. A Goblin distracted by candy or a riddle is not defeated. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Trickery per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
@@ -4522,6 +4537,7 @@ The Essence is trapped in the straw sacks in the hidden shed, columns 5–6, row
 - **Release:** once a hero reaches the shed, they cut the whispering sack open with one action. No check.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Scarecrows are cleared: a hero who goes out through a gate earlier is returned to the nearest open square just inside it (columns 13–15, row 24 for the south gate; columns 13–15, row 3 for the north gap). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L19, Straw Rebirth must be resolved unless fire damage prevented it. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Fear per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
@@ -4782,6 +4798,7 @@ D20 result 17. The map is 24 squares across and 24 rows down. Follow the numbere
   - Release: a hero next to the giant mask spends an action to make it laugh, with a medium Performance or Investigation check. On a success its mouth drops the small mask. On a failure it keeps its painted grin; they can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Clowns are cleared: a hero who goes through the north curtain or the south doorway earlier is returned to the nearest open square just inside it (columns 11–14, row 5 below the north curtain; columns 11–13, row 22 at the south steps). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L19, False Finale must be resolved or disabled through the stage controls. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Deception per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
@@ -5025,6 +5042,7 @@ D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbere
   - Release: a hero next to that bookcase spends an action and pulls the right book with a medium Investigation or Perception check. Use Wisdom for Perception. On a success the shelf swings open. On a failure the book will not move; they can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Cats are cleared: a hero who goes through the south doorway or the bookcase passage earlier is returned to the nearest open square just inside it (columns 13–14, row 24 at the south doorway; column 17, row 22 beside the bookcase passage). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every Nine Lives return must be resolved or bypassed. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Mischief per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
@@ -5290,6 +5308,7 @@ The Essence is trapped in the inner south-east giant jack-o'-lantern, columns 14
 - **Release:** a hero next to the pumpkin (for example column 13, row 13) spends an action and carves it open with a medium Athletics or Nature check. On a failure the rind holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Monsters are cleared: a hero who goes out through the harvest arch or the south threshold earlier is returned to the nearest open square just inside it (columns 11–12, row 5 for the arch; columns 11–12, row 21 for the threshold). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Its regeneration follows its profile: it never brings the Monster back from 0 hit points. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Harvest per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
@@ -5543,6 +5562,7 @@ The Essence is trapped in the small clay pot at column 18, rows 18–19. Inside 
 - **Release:** a hero next to the pot smashes it with an action or attack. Its cracks heal at once unless the blow deals fire or acid damage (a torch or a spell).
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Trolls are cleared: a hero who goes out through the cave mouth earlier is returned to the nearest open square just inside it, at the top of the stone steps (column 3, rows 14–15). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L9, Refuse to Die must be resolved; ordinary regeneration alone cannot bring a Troll back. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Regeneration per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 
