@@ -14,6 +14,7 @@ tags:
 monster: "[[Witch]]"
 essence:
   - "Essence of Witchcraft"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Cursed Resistance must be resolved where it is unlocked."
 image: "[[07 Witch Ritual Chamber map.jpg]]"
 audience: dm
 ---
@@ -223,6 +224,7 @@ The Essence is trapped in the crystal globe on its stand by the east pedestals, 
 - **Release:** a hero next to the globe spends an action on a medium Arcana check to undo its binding, then breaks the globe. On a failure the glass will not crack; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Witches are cleared: a hero who goes up through the north doorway earlier is returned to the nearest open square just inside it, columns 8–10, row 3; a hero who drops through the trapdoor earlier is returned to the nearest open square beside it, column 11, row 11. The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Cursed Resistance must be resolved where it is unlocked. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Witchcraft per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 

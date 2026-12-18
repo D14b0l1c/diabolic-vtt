@@ -14,6 +14,7 @@ tags:
 monster: "[[Troll]]"
 essence:
   - "Essence of Regeneration"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L9, Refuse to Die must be resolved; ordinary regeneration alone cannot bring a Troll back."
 image: "[[20 Troll Cave map.jpg]]"
 audience: dm
 ---
@@ -101,6 +102,7 @@ The Essence is trapped in the small clay pot at column 18, rows 18–19. Inside 
 - **Release:** a hero next to the pot smashes it with an action or attack. Its cracks heal at once unless the blow deals fire or acid damage (a torch or a spell).
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Trolls are cleared: a hero who goes out through the cave mouth earlier is returned to the nearest open square just inside it, at the top of the stone steps (column 3, rows 14–15). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L9, Refuse to Die must be resolved; ordinary regeneration alone cannot bring a Troll back. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Regeneration per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 

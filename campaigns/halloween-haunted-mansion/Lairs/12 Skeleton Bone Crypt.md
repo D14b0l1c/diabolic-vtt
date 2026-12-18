@@ -14,6 +14,7 @@ tags:
 monster: "[[Skeleton]]"
 essence:
   - "Essence of Undeath"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude and any pending Reassembly, twist returns included, must be resolved."
 image: "[[12 Skeleton Bone Crypt map.webp]]"
 audience: dm
 ---
@@ -78,6 +79,7 @@ D20 result 12. The map is 18 squares across and 18 rows down; every position in 
   - Step 6, defeat and Essence. Heroes can release it at any time during the visit, before, during or after the fight.
   - Release: a hero scatters the skeleton's bones with one action from a square next to it. The bone key is what they find in its ribcage.
   - Nobody leaves until all the Skeletons are cleared: a hero who goes through the south door earlier is returned to the nearest open square just inside it, on the stairs at columns 9–10, row 17. The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude and any pending Reassembly, twist returns included, must be resolved. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 - **Clue:** an appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.
   - Step 7, clue and return. When a clue is earned, place it on the altar slab, columns 9–10, row 5.
 - **Exit:** bone-key arch opens to hall.

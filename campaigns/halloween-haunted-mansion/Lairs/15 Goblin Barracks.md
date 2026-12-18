@@ -14,6 +14,7 @@ tags:
 monster: "[[Goblin]]"
 essence:
   - "Essence of Trickery"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. A Goblin distracted by candy or a riddle is not defeated."
 image: "[[15 Goblin Barracks map.webp]]"
 audience: dm
 ---
@@ -84,6 +85,7 @@ D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbere
   - Release: open the chest. On a repeat visit it is the Spring-loaded Candy Chest (Repeat visits), so opening it springs that trap too if still armed.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Goblins are cleared: a hero who goes out through a gap earlier is returned to the nearest open square just inside it (columns 8–9, row 14 for the south gap; columns 8–9, row 2 for the north gap). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. A Goblin distracted by candy or a riddle is not defeated. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Trickery per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.

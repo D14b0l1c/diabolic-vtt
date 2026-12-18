@@ -14,6 +14,7 @@ tags:
 monster: "[[Ghost]]"
 essence:
   - "Essence of Terror"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Ending a Possession or Etherealness does not defeat a Ghost, and a possessed hero is never a foe."
 image: "[[06 Ghost Haunting Chamber map.jpg]]"
 audience: dm
 ---
@@ -212,6 +213,7 @@ The Essence is trapped in the toy crate in the hidden south-east alcove, columns
 - **Release:** a hero next to the crate spends an action and opens it with an Investigation check, DC 10 + floor(L/4) (the easy DC). On a failure the lid sticks; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Ghosts are cleared: a hero who goes out through the north opening or the south door earlier is returned to the nearest open square just inside it (column 8, row 2 below the north opening; columns 8–9, row 15 in the south gap). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Ending a Possession or Etherealness does not defeat a Ghost, and a possessed hero is never a foe. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Terror per successful committed group roll, not per monster. Resolve containment at reunion (see [[Essence]]).
 

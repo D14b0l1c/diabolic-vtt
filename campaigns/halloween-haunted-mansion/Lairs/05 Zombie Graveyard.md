@@ -14,6 +14,7 @@ tags:
 monster: "[[Zombie]]"
 essence:
   - "Essence of Suffering"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude must fail, be bypassed or be unavailable."
 image: "[[05 Zombie Graveyard map.webp]]"
 audience: dm
 ---
@@ -178,6 +179,7 @@ The Essence is trapped in the north-east stone coffin under its slab lid, column
 - **Release:** a hero next to the coffin spends an action and shoves the slab lid off with Athletics DC 10 + floor(L/4) (the easy DC). On a failure the lid grinds but holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight. With the Fresh graves twist, a concealed Zombie may start in this sarcophagus; the heart is still there.
 - Nobody leaves until all the Zombies are cleared: a hero who goes out through the gate or an opening earlier is returned to the nearest open square just inside it (columns 11–14, row 22 at the south gate; columns 12–13, row 3 below the north opening; column 2, rows 12–13 inside the west opening; column 23, rows 12–13 inside the east opening). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Undead Fortitude must fail, be bypassed or be unavailable. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Suffering per successful committed group roll, never per monster. Resolve containment at reunion (see [[Essence]]).
 

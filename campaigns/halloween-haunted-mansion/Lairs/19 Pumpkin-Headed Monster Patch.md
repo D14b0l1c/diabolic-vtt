@@ -14,6 +14,7 @@ tags:
 monster: "[[Pumpkin-Headed Monster]]"
 essence:
   - "Essence of Harvest"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Its regeneration follows its profile: it never brings the Monster back from 0 hit points."
 image: "[[19 Pumpkin-Headed Monster Patch map.jpg]]"
 audience: dm
 ---
@@ -103,6 +104,7 @@ The Essence is trapped in the inner south-east giant jack-o'-lantern, columns 14
 - **Release:** a hero next to the pumpkin (for example column 13, row 13) spends an action and carves it open with a medium Athletics or Nature check. On a failure the rind holds; they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Monsters are cleared: a hero who goes out through the harvest arch or the south threshold earlier is returned to the nearest open square just inside it (columns 11–12, row 5 for the arch; columns 11–12, row 21 for the threshold). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Its regeneration follows its profile: it never brings the Monster back from 0 hit points. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Harvest per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 

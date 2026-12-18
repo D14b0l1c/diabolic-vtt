@@ -14,6 +14,7 @@ tags:
 monster: "[[Scarecrow]]"
 essence:
   - "Essence of Fear"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L19, Straw Rebirth must be resolved unless fire damage prevented it."
 image: "[[16 Scarecrow Field map.jpg]]"
 audience: dm
 ---
@@ -109,6 +110,7 @@ The Essence is trapped in the straw sacks in the hidden shed, columns 5–6, row
 - **Release:** once a hero reaches the shed, they cut the whispering sack open with one action. No check.
 - Heroes can do this at any time during the visit, before, during or after the fight.
 - Nobody leaves until all the Scarecrows are cleared: a hero who goes out through a gate earlier is returned to the nearest open square just inside it (columns 13–15, row 24 for the south gate; columns 13–15, row 3 for the north gap). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L19, Straw Rebirth must be resolved unless fire damage prevented it. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 Award one Essence of Fear per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 

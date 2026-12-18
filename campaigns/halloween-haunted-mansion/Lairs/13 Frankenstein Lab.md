@@ -14,6 +14,7 @@ tags:
 monster: "[[Frankenstein's Monster]]"
 essence:
   - "Essence of Malice"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Ordinary regeneration cannot bring the Monster back from 0 hit points."
 image: "[[13 Frankenstein Lab map.jpg]]"
 audience: dm
 ---
@@ -83,6 +84,7 @@ D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbere
   - Release: ground switch 1 (column 5, rows 4–5) with the step 4 action and medium Arcana or Investigation check (failure: H d8 lightning, medium Dexterity save half), then a hero next to the tank lifts the copper heart out.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Monsters are cleared: a hero who goes through the north door or out the south opening earlier is returned to the nearest open square just inside it (columns 12–13, row 3 below the north gate; columns 12–13, row 22 at the south opening). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Ordinary regeneration cannot bring the Monster back from 0 hit points. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Malice per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.

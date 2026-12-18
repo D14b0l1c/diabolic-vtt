@@ -14,6 +14,7 @@ tags:
 monster: "[[Black Cat]]"
 essence:
   - "Essence of Mischief"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every Nine Lives return must be resolved or bypassed."
 image: "[[18 Black Cat Library map.jpg]]"
 audience: dm
 ---
@@ -78,6 +79,7 @@ D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbere
   - Release: a hero next to that bookcase spends an action and pulls the right book with a medium Investigation or Perception check. Use Wisdom for Perception. On a success the shelf swings open. On a failure the book will not move; they can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Cats are cleared: a hero who goes through the south doorway or the bookcase passage earlier is returned to the nearest open square just inside it (columns 13–14, row 24 at the south doorway; column 17, row 22 beside the bookcase passage). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. Every Nine Lives return must be resolved or bypassed. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - One Essence of Mischief per successful committed group roll.
   - Resolve containment at reunion.
 - **7. Clue and return:** An appropriate prop may deliver the next ordered clue only upon new highest unique bottled milestone. No premature guest identities or storyline revelations.

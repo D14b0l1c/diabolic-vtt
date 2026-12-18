@@ -14,6 +14,7 @@ tags:
 monster: "[[Mummy]]"
 essence:
   - "Essence of Decay"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L7, Undead Fortitude must fail, be bypassed (fire and radiant damage bypass it) or be unavailable."
 image: "[[04 Mummy Cursed Tomb map.jpg]]"
 audience: dm
 ---
@@ -76,6 +77,7 @@ D20 result 4 leads here. The map is 16 squares across and 16 rows down. Follow t
   - **Release:** a hero next to the jar spends an action to break its wax seal with a medium Religion or Investigation check. On a failure the seal holds; they can try again.
   - Heroes can do this at any time during the visit, before, during or after the fight.
   - Nobody leaves until all the Mummies are cleared: a hero who goes through a stair door earlier is returned to the nearest open square just inside it (columns 8–9, row 14 for the south door; columns 8–9, row 3 for the north door). The DM can lift the seal.
+  - **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L7, Undead Fortitude must fail, be bypassed (fire and radiant damage bypass it) or be unavailable. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
   - Award one Essence of Decay per successful committed group roll. Resolve containment at reunion (see [[Essence]]).
 - **7. Clue and return:** Give no new clue without a highest unique bottled milestone. When a clue is earned, it appears beside the central coffin, at column 10, row 12.
   - **Exit:** sand settles into the outline of a doorway to the hall. It forms at the north stair, columns 8–9, rows 1–3, in the second drawn double door. It stays sealed until every Mummy falls (step 6).

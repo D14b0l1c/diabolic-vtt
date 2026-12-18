@@ -62,7 +62,7 @@ Use the existing descriptions in [[00 Start]] at 8 PM, 9 PM, 10 PM, 11 PM and mi
 
 ## Final battle and dawn
 
-The established victory requirement is defeat Umbraeth before dawn. Use [[Umbraeth Final Encounter]] for initiative, phases, suppression, trust support and final outcomes. Twelve combat rounds are available from midnight to 6 AM. Advance thirty supernatural mansion minutes at the end of each completed unresolved final round; never increment expedition count. Victory during round twelve before its clock advance succeeds; if undefeated at its end, permanent trapped-souls failure. Disclose the deadline before initiative. Ordinary turns and spell durations remain unchanged; never substitute real-world elapsed time.
+The established victory requirement is defeat Umbraeth before dawn: won when Umbraeth reaches 0 HP with any applicable Undying Resilience attempt resolved, before the end-of-round clock advance in round 12 (victory during round 12 counts). Dawn with Umbraeth undefeated, or the confirmed death of every hero, is permanent failure; unconsciousness alone is not. Use [[Umbraeth Final Encounter]] for initiative, phases, suppression, trust support and final outcomes. Twelve combat rounds are available from midnight to 6 AM. Advance thirty supernatural mansion minutes at the end of each completed unresolved final round; never increment expedition count. Victory during round twelve before its clock advance succeeds; if undefeated at its end, permanent trapped-souls failure. Disclose the deadline before initiative. Ordinary turns and spell durations remain unchanged; never substitute real-world elapsed time.
 
 ## Regression scenarios
 

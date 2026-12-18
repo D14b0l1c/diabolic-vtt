@@ -14,6 +14,7 @@ tags:
 monster: "[[Vampire]]"
 essence:
   - "Essence of Corruption"
+victory: "Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L14, a Vampire's Misty Escape and its resting place must be resolved."
 image: "[[02 Vampire Lair map.webp]]"
 audience: dm
 ---
@@ -220,6 +221,7 @@ The Essence is trapped in the big carved coffin in the north-west coffin chamber
 - **Release:** a hero beside the coffin spends an action and lifts the coffin lid. If it resists, ask for an easy Athletics check (10 + floor(L/4)); on a failure the lid stays shut and they can try again.
 - Heroes can do this at any time during the visit, before, during or after the fight. The coffin chamber lies behind two hidden doors (step 3).
 - Nobody leaves until all the Vampires are cleared, including any applicable Misty Escape: a hero who goes through an exit door earlier is returned to the nearest open square just inside it (columns 16–18, row 32 for the south door; column 2, rows 17–18 for the west door; column 32, rows 17–18 for the east door; columns 16–18, row 3 for the north stair). The DM can lift the seal.
+- **Won when:** Every rolled monster and active hostile summon is defeated, destroyed, permanently banished or otherwise removed according to its profile, with all applicable return abilities resolved. Temporary control, tactical retreat and releasing the Essence do not count as victory. From L14, a Vampire's Misty Escape and its resting place must be resolved. If you lift the seal and the group leaves before that, the group has failed: no Essence, no candy roll and no short rest.
 
 When the last Vampire falls:
 
