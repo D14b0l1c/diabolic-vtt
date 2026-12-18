@@ -396,5 +396,9 @@
         }
       ]
     }
-  ]
+  ],
+  "schemaVersion": 1,
+  "templateVersion": 1,
+  "status": "published",
+  "updatedAt": "2026-12-18T11:12:47.185Z"
 }
