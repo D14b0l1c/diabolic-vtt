@@ -63,7 +63,7 @@ Geography sets the form; it is never rolled. Each road has one fixed boundary fo
 
 It never enters a protected sanctuary.
 
-In the tabletop, place an elf with the token of the form where it stands; it changes form by itself when it crosses into another region. The neutral Corrupted Elf token (no form) is art only for now and is not in the tabletop (owner-approved recommendation, 2026-12-18).
+In the tabletop, place a Corrupted Elf from the monster list using its neutral token or place it using one of its six elemental form tokens. When placed in a marked region, it immediately adopts that region's form. When placed elsewhere using its neutral token, it remains neutral until it enters a marked region or the DM selects a form on its token card. It automatically changes form when entering a different marked region, retains its current form on unmarked ground, and never returns to its neutral state once transformed (owner-approved recommendation, 2026-12-18).
 
 ## 5. Changing form by hand
 
