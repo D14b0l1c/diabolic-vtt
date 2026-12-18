@@ -230,3 +230,16 @@ jobs:
             echo "pass $pass"
             node --test --test-concurrency=1 app/tests/performance/*.test.js
           done
+      # The play-through of every Halloween room once failed at random in a busy run (docs/phase-12-test-results.md): five
+      # passes side by side keep looking for it; a failure names its room, its step and the server's last output.
+      - name: The Halloween play-through five times, side by side
+        run: |
+          pids=""
+          for pass in 1 2 3 4 5; do
+            node --test app/tests/campaign-play-through.test.js > "play-through-$pass.log" 2>&1 & pids="$pids $!"
+          done
+          status=0
+          for pid in $pids; do wait "$pid" || status=1; done
+          for pass in 1 2 3 4 5; do echo "pass $pass: $(grep -E '^# (pass|fail)|^ℹ (pass|fail)' "play-through-$pass.log" | tr '\n' ' ')"; done
+          if [ "$status" != 0 ]; then grep -h -A12 -E '^not ok|✖' play-through-*.log | head -200; fi
+          exit "$status"
