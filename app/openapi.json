@@ -1747,6 +1747,82 @@
         }
       }
     },
+    "/api/elevation-ground": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "The ground under points of a map, for the DM's ruler",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "map",
+            "in": "query",
+            "required": true,
+            "description": "A map URL.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "points",
+            "in": "query",
+            "required": true,
+            "description": "1 to 64 points of the picture, x,y fractions from 0 to 1, separated by `;` (for example `0.25,0.5;0.75,0.5`).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{map, feet}`: the ground under each point in whole feet, in order; `feet` is null when the map has no elevation at all.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "type": "string"
+                    },
+                    "feet": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  "required": [
+                    "map",
+                    "feet"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`Unknown map`, or the points cannot be read.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequiredText"
+          }
+        }
+      }
+    },
     "/api/map-setups/export": {
       "get": {
         "tags": [

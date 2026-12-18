@@ -35,5 +35,34 @@
     const squares=Math.max(Math.abs(to.col-from.col),Math.abs(to.row-from.row));
     return {from,to,squares,feet:squares*FEET_PER_SQUARE,label:label(squares)};
   }
-  return Object.freeze({FEET_PER_SQUARE,picturePoint,squareAt,measure,label});
+  // ----- height (Phase 16C, the 3D ruler) -----
+  // Game rule (2014 grid): the rules distance is the longer of the flat grid distance and the height difference, the same
+  // "longer side" rule as a diagonal on the flat. Reach and range checks use it, unrounded. The geometric distance is the
+  // straight line through the air between the two square centres, shown for information, rounded to the nearest foot.
+  const rulesFeet=(flatFeet,heightFeet)=>Math.max(flatFeet,Math.abs(heightFeet));
+  const geometricFeet=(flatFeetX,flatFeetY,heightFeet)=>Math.hypot(flatFeetX,flatFeetY,heightFeet);
+  const knownFt=v=>typeof v==="number"&&Number.isFinite(v);
+  // measure, with the heights of its two ends in feet. A height is a number when this screen knows it, null when it does not
+  // (a player never learns the ground away from their own tokens), undefined while it is still being asked for. When both are
+  // known and differ the line says the flat distance, the height difference, the rules distance and the geometric one. When a
+  // height is not known and the other end is known to be off the 0 ft ground, it says "height unknown". Otherwise (no height
+  // anywhere, or both ends level) the line is exactly the flat one.
+  function measure3d(grid,a,b,heights){
+    const m=measure(grid,a,b);
+    if(!m)return null;
+    const fromFt=heights?heights.fromFt:undefined,toFt=heights?heights.toFt:undefined;
+    const flat={...m,flatFeet:m.feet,heightFeet:null,rulesFeet:m.feet,geometricFeet:null};
+    if(knownFt(fromFt)&&knownFt(toFt)){
+      const rise=Math.round(toFt)-Math.round(fromFt);
+      if(rise===0)return {...flat,heightFeet:0};
+      const dx=(m.to.col-m.from.col)*FEET_PER_SQUARE,dy=(m.to.row-m.from.row)*FEET_PER_SQUARE;
+      const rules=rulesFeet(m.feet,rise),geo=geometricFeet(dx,dy,rise);
+      return {...flat,heightFeet:rise,rulesFeet:rules,geometricFeet:geo,
+        label:m.feet+" ft flat ("+m.squares+(m.squares===1?" square)":" squares)")+" · "+Math.abs(rise)+" ft "+(rise>0?"up":"down")+
+          " · "+rules+" ft rules · "+Math.round(geo)+" ft geometric"};
+    }
+    const unknown=[fromFt,toFt].some(v=>v===null),offGround=[fromFt,toFt].some(v=>knownFt(v)&&Math.round(v)!==0);
+    return unknown&&offGround?{...flat,label:m.label+" · height unknown"}:flat;
+  }
+  return Object.freeze({FEET_PER_SQUARE,picturePoint,squareAt,measure,label,rulesFeet,geometricFeet,measure3d});
 });
