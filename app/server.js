@@ -4819,7 +4819,8 @@ function formAction(a) {
   let next = null;
   if (a.form !== undefined) { next = who.creature.forms.find(f => f.tag === a.form); if (!next) throw Error(`${who.creature.creature} has no form "${String(a.form).slice(0, 40)}".`); }
   if (next && !(who.form && who.form.tag === next.tag)) formChanged(t, CreatureForms.apply(t, { creature: who.creature, from: who.form, to: next, manual: true }, n => crypto.randomInt(1, n + 1)));
-  if (!t.form || t.form.creature !== who.creature.creature) t.form = { creature: who.creature.creature, tag: (next || who.form || who.creature.forms[0]).tag, auto: true };
+  // a creature in no form yet (its own picture) that only has its automatic change switched keeps no form: no tag
+  if (!t.form || t.form.creature !== who.creature.creature) t.form = { creature: who.creature.creature, ...(next || who.form ? { tag: (next || who.form).tag } : {}), auto: true };
   if (a.auto !== undefined) t.form.auto = a.auto;
   return { message: `${t.name}: ${t.form.auto ? "changes form by region" : "automatic form change is off"}.` };
 }

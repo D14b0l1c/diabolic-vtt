@@ -91,7 +91,7 @@ test("the trigger: a crossing changes form, a move inside one region, onto no re
   assert.equal(CreatureForms.onMove(imp(), at(0.25, 0.5), at(0.5, 0.25), REGIONS, list), null, "onto the boundary line");
   assert.equal(CreatureForms.onMove(imp(), at(0.25, 0.5), at(0.75, 0.25), [], list), null, "a map without regions");
   assert.equal(CreatureForms.onMove({ ...imp(), form: { creature: "Frost Imp", tag: "fire", auto: false } }, at(0.25, 0.5), at(0.75, 0.25), REGIONS, list), null, "automatic change off");
-  assert.equal(CreatureForms.onMove({ ...imp(), url: "/content/Monsters/images/Other%20token.png" }, at(0.25, 0.5), at(0.75, 0.25), REGIONS, list), null, "another creature");
+  assert.equal(CreatureForms.onMove({ ...imp(), url: "/content/Monsters/images/Other%20token.png", name: "Snow Owl" }, at(0.25, 0.5), at(0.75, 0.25), REGIONS, list), null, "another creature");
   const t = imp(), change = CreatureForms.onMove(t, at(0.25, 0.5), at(0.75, 0.25), REGIONS, list);
   assert.equal(change.to.tag, "water");
   const said = CreatureForms.apply(t, change, () => 3);
@@ -105,7 +105,7 @@ test("the trigger: a crossing changes form, a move inside one region, onto no re
 });
 
 // ---------- a running server ----------
-async function pack(t, { forms = true } = {}) {
+async function pack(t, { forms = true, neutral = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-forms-")), data = path.join(root, "data"), content = path.join(root, "content");
   {
     const put = (rel, body) => { const f = path.join(content, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body); };
@@ -113,6 +113,11 @@ async function pack(t, { forms = true } = {}) {
     put("Lairs/images/01 Road map.png", png); put("Lairs/01 Road.md", "# Road\n\nSize: 20 x 20 squares\n");
     for (const n of ["Fire", "Water", "Center"]) put(tokenPath(n), png);
     put("Monsters/Frost Imp - Powers.md", "---\nvisibility: dm-only\n---\n# Powers\n\n## Fire powers\n\nBurn.\n\n## Water powers\n\nSoak.\n");
+    if (neutral) { // the creature's own picture (no form) for the monster list, and the art it was made from, kept for the DM
+      put("Monsters/Frost Imp.md", "---\ntype: monster\n---\n# Frost Imp\n");
+      put(NEUTRAL, png); put(NEUTRAL_ART, png);
+      put("content/dm-only-pictures.json", JSON.stringify({ version: 1, paths: ["Artwork/Tokens/Neutral/"] }));
+    }
     if (forms) put("campaign.json", JSON.stringify({ ...base, creatureForms: [{ creature: "Frost Imp", forms: [...FORMS,
       { tag: "missing", name: "Missing Form", token: tokenPath("Missing") }] }] }));
   }
@@ -143,6 +148,66 @@ async function pack(t, { forms = true } = {}) {
   return f;
 }
 const settle = () => new Promise(r => setTimeout(r, 150));
+const NEUTRAL = "Monsters/images/Frost Imp token.png", NEUTRAL_ART = "Artwork/Tokens/Neutral/Frost Imp - Token.png";
+
+test("identity: a token with the creature's name and its own picture is that creature, in no form yet", () => {
+  const list = Manifest.normalizeManifest({ ...base, creatureForms: [{ creature: "Frost Imp", forms: FORMS }] }).creatureForms;
+  const who = name => { const w = CreatureForms.identify({ name, kind: "monster", url: urlOf(NEUTRAL) }, list); return w ? (w.form ? w.form.tag : "none") : null; };
+  assert.deepEqual(["Frost Imp", "frost imp 2", "Frost Imp #3", "Frost Imp - Water Form", "Frost Imp 2 (Fire Form)"].map(who), ["none", "none", "none", "water", "fire"]);
+  assert.deepEqual(["Frost Imp Captain", "Frost Imps", "Snow Owl", ""].map(who), [null, null, null, null], "another creature's name");
+  assert.equal(CreatureForms.identify({ name: "Frost Imp", kind: "player", url: urlOf(NEUTRAL) }, list), null, "never a hero's token");
+  assert.equal(CreatureForms.identify({ name: "Frost Imp", url: urlOf(tokenPath("Water")) }, list).form.tag, "water", "the picture comes first");
+  // in no form, it takes the form of the region it is put down in or moves into
+  const t = { id: "n1", name: "Frost Imp", kind: "monster", url: urlOf(NEUTRAL), hp: 11, hpMax: 11 };
+  const change = CreatureForms.onMove(t, null, { x: 0.75, y: 0.25 }, REGIONS, list);
+  assert.deepEqual([change.from, change.to.tag], [null, "water"]);
+  CreatureForms.apply(t, change, () => 1);
+  assert.deepEqual([t.url, t.name, t.form], [urlOf(tokenPath("Water")), "Frost Imp - Water Form", { creature: "Frost Imp", tag: "water", auto: true }]);
+});
+
+test("the creature's own picture from the monster list: placed in no form, the Form choice changes it and back, players get no DM-only path", async t => {
+  const f = await pack(t, { neutral: true });
+  let dm = await f.screen("dm", "DM"), player = await f.screen("player", "Pat");
+  const entry = dm.hello.catalog.monsters.find(m => m.name === "Frost Imp");
+  assert.equal(entry.token, urlOf(NEUTRAL), "the monster list's entry places the creature's own picture");
+  assert.deepEqual(player.hello.catalog.monsters, [], "a player's catalog has no monsters");
+  // put down as the monster list does, where no region is: it stays in no form
+  assert.equal((await f.act({ type: "add", map: MAP, url: entry.token, name: entry.name, kind: "monster", x: 0.5, y: 0.5, hidden: true, hpMax: 11 }))[0], 204);
+  await settle();
+  const id = dm.state().tokens[0].id;
+  assert.deepEqual([dm.state().tokens[0].url, dm.state().tokens[0].name, "form" in dm.state().tokens[0]], [urlOf(NEUTRAL), "Frost Imp", false]);
+  // a save and reload keeps it in no form
+  await new Promise(r => setTimeout(r, 1500)); // the game is written within two seconds of a change
+  await f.s.stop(); await f.s.start();
+  dm = await f.screen("dm", "DM2"); player = await f.screen("player", "Pat");
+  assert.deepEqual([dm.state().tokens[0].id, dm.state().tokens[0].url, "form" in dm.state().tokens[0]], [id, urlOf(NEUTRAL), false], "still in no form after a restart");
+  // switching the automatic change alone gives it no form
+  assert.equal((await f.act({ type: "creatureForm", id, auto: false }))[0], 200); await settle();
+  assert.deepEqual([dm.state().tokens[0].url, dm.state().tokens[0].form], [urlOf(NEUTRAL), { creature: "Frost Imp", auto: false }]);
+  assert.equal((await f.act({ type: "creatureForm", id, auto: true }))[0], 200);
+  // the DM's Form choice: fire, then water, then fire again; hit points kept throughout
+  assert.equal((await f.act({ type: "update", id, hp: 5 }))[0], 204);
+  const [s1, m1] = await f.act({ type: "creatureForm", id, form: "fire" }); assert.equal(s1, 200, m1); await settle();
+  let tok = dm.state().tokens[0];
+  assert.deepEqual([tok.id, tok.url, tok.name, tok.hp, tok.hpMax, tok.form], [id, urlOf(tokenPath("Fire")), "Frost Imp - Fire Form", 5, 11, { creature: "Frost Imp", tag: "fire", auto: true }]);
+  assert.match(dm.chat().filter(e => e.secret).at(-1).text, /\(set by the DM\): no form to Fire Form, now Frost Imp - Fire Form\. HP 5\/11 kept\./);
+  await f.act({ type: "creatureForm", id, form: "water" }); await settle();
+  assert.deepEqual([dm.state().tokens[0].url, dm.state().tokens[0].name], [urlOf(tokenPath("Water")), "Frost Imp - Water Form"]);
+  await f.act({ type: "creatureForm", id, form: "fire" }); await settle();
+  tok = dm.state().tokens[0];
+  assert.deepEqual([tok.url, tok.name, tok.hp, tok.form.tag], [urlOf(tokenPath("Fire")), "Frost Imp - Fire Form", 5, "fire"], "and back");
+  // a second one put down in a marked region takes that region's form at once
+  assert.equal((await f.config({ type: "regions", url: MAP, regions: REGIONS }, dm))[0], 200);
+  await f.act({ type: "add", map: MAP, url: entry.token, name: "Frost Imp 2", kind: "monster", x: 0.75, y: 0.25, hidden: true, hpMax: 11 }); await settle();
+  const two = dm.state().tokens.find(x => x.name.startsWith("Frost Imp 2"));
+  assert.deepEqual([two.url, two.name, two.form.tag], [urlOf(tokenPath("Water")), "Frost Imp 2 - Water Form", "water"]);
+  // shown to the players: a form's picture, no form record; never a DM-only path, and the art itself stays the DM's
+  await f.act({ type: "update", id, hidden: false }); await settle();
+  const seen = player.state().tokens.find(x => x.id === id);
+  assert.deepEqual([seen.url, "form" in seen, "hp" in seen], [urlOf(tokenPath("Fire")), false, false]);
+  assert.ok(!JSON.stringify(player.messages).includes("Artwork"), "no DM-only picture path reaches a player");
+  assert.equal((await fetch(f.s.base + urlOf(NEUTRAL_ART))).status, 404, "the art is the DM's");
+});
 
 test("the whole trigger on a running server: regions are the DM's, a crossing changes form and keeps everything else", async t => {
   const f = await pack(t), dm = await f.screen("dm", "DM"), player = await f.screen("player", "Pat");
@@ -287,6 +352,10 @@ test("the page's helpers: the tags offered, a typed tag, and which token is a cr
   assert.equal(UI.identify({ url: urlOf(tokenPath("Water")) }, forms).form.tag, "water");
   assert.equal(UI.identify({ url: urlOf(tokenPath("Water")), form: { creature: "Frost Imp", tag: "fire" } }, forms).form.tag, "fire");
   assert.equal(UI.identify({ url: "/content/x.png" }, forms), null);
+  assert.equal(UI.identify({ url: urlOf(NEUTRAL), name: "Frost Imp 2", kind: "monster" }, forms).form, null, "by its name, in no form yet");
+  assert.equal(UI.identify({ url: urlOf(NEUTRAL), name: "Frost Imp - Water Form" }, forms).form.tag, "water");
+  assert.equal(UI.identify({ url: urlOf(NEUTRAL), name: "Frost Imp Captain" }, forms), null);
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "client", "creature-forms.js"), "utf8"), /No form yet/, "the Form choice of a creature in no form");
   assert.deepEqual([...UI.overlaps(REGIONS)], [], "regions that only touch do not overlap");
   assert.deepEqual([...UI.overlaps([...REGIONS, { name: "Odd", tag: "water", x: 0.4, y: 0.4, w: 0.2, h: 0.2 }])].sort(), [0, 2, 3], "the Map Builder flags an overlap of different tags");
   const html = fs.readFileSync(path.join(__dirname, "..", "client", "index.html"), "utf8");
