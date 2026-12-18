@@ -3,7 +3,7 @@
 // of many heights and lights hung at a height, 40 monsters and four heroes, vision on, four player screens.
 //  - many tokens moving: every monster in turn, each move timed until all five screens have it, with heights against the
 //    very same room with every height taken out;
-//  - heroes climbing on and off the ledges and flying, sent by their players;
+//  - heroes climbing on and off the ledges, sent by their players, and lifted into the air by the DM;
 //  - a long session in that room: three blocks of 500 actions (monster and hero moves, flights, rolls, chat). The server's
 //    memory after each block must level off: what the game holds is bounded, so the later blocks may not keep adding.
 "use strict";
@@ -77,12 +77,13 @@ test("elevation: many tokens moving in a room with heights and low walls keep ev
   await s.sync(...screens);
   assert.ok(players.every(c => c.state().sight), "vision is applied to every player's screen");
   const heightMs = await moves(s, screens, ghouls, 2 * MONSTERS);
-  // heroes climb onto the ledges, step off them and fly, each sent by the hero's own player
+  // heroes climb onto the ledges and step off them, each sent by the hero's own player; the DM lifts them into the air
   const climbs = [];
   for (let r = 0; r < 24; r++) {
     const i = 1 + (r % PLAYERS), id = token("Hero " + i).id, start = performance.now();
     const a = r % 3 === 0 ? { type: "move", id, x: 0.1 + (i - 1) * 0.16, y: 0.675 } : r % 3 === 1 ? { type: "move", id, x: 0.1 + (i - 1) * 0.16, y: 0.525 } : { type: "tokenFly", id, feet: r % 2 ? 20 : null };
-    const [status, text] = await s.action(a, "Player " + i, "player");
+    // a hero with no flying speed is lifted by the DM (a player may fly only a hero that has one)
+    const [status, text] = a.type === "tokenFly" ? await s.action(a) : await s.action(a, "Player " + i, "player");
     assert.ok(status === 200 || status === 204, a.type + ": " + status + " " + text);
     climbs.push(performance.now() - start);
   }
@@ -117,7 +118,7 @@ test("elevation: a long session in a room with heights levels off in memory", { 
         switch (i % 6) {
           case 0: case 1: return s.dm({ type: "move", id: ghouls[i % MONSTERS], x: 0.025 + (i % 20) * 0.05, y: 0.025 + ((i * 3) % 20) * 0.05 });
           case 2: return s.action({ type: "move", id: heroes[h], x: 0.1 + h * 0.16, y: i % 4 < 2 ? 0.675 : 0.525 }, "Player " + (h + 1), "player");
-          case 3: return s.action({ type: "tokenFly", id: heroes[h], feet: i % 4 < 2 ? 25 : null }, "Player " + (h + 1), "player");
+          case 3: return s.action({ type: "tokenFly", id: heroes[h], feet: i % 4 < 2 ? 25 : null }); // the DM lifts a hero with no flying speed
           case 4: return s.action({ type: "roll", expr: "1d20+" + (i % 5), label: "check " + i }, "Player " + (h + 1), "player");
           default: return s.dm({ type: "chat", text: "line " + i + " ".repeat(i % 40) });
         }
