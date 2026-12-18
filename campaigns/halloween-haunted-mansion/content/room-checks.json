@@ -25,6 +25,18 @@
         "trigger": "Repeat only; suggested trap, opening resting coffin",
         "success": "Half damage",
         "failure": "H d10 necrotic"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": "easy",
+        "trigger": "An action beside the big carved coffin in the north-west chamber, when its lid resists; any time during the visit, before, during or after the fight",
+        "success": "The goblet (Essence of Corruption) is released. It is awarded when every monster here is down",
+        "failure": "The lid stays shut; the hero may try again"
       }
     ],
     "03 Werewolf Hunting Grounds": [
@@ -85,6 +97,16 @@
         "trigger": "Only mitten twist",
         "success": "Find prop to lure one Werewolf once",
         "failure": "Not found"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "str",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "An action beside the big X-braced crate in the south-east stores (a Strength check to pry off the braced lid); any time during the visit, before, during or after the fight",
+        "success": "The ember (Essence of Frenzy) is released. It is awarded when every monster here is down",
+        "failure": "The lid holds; the hero may try again"
       }
     ],
     "06 Ghost Haunting Chamber": [
@@ -119,6 +141,18 @@
         "trigger": "Repeat visit only; telegraphed. The jack-in-the-box springs; once",
         "success": "Half damage",
         "failure": "H d10 psychic"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation"
+        ],
+        "dc": "easy",
+        "trigger": "An action beside the toy crate in the hidden south-east alcove; any time during the visit, before, during or after the fight",
+        "success": "The snow globe (Essence of Terror) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "05 Zombie Graveyard": [
@@ -178,6 +212,18 @@
         "trigger": "Repeat visit only; telegraphed. The marked headstone shifts; once",
         "success": "Half damage",
         "failure": "H d10 bludgeoning"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics"
+        ],
+        "dc": "easy",
+        "trigger": "An action beside the north-east sarcophagus, to lift its slab lid; any time during the visit, before, during or after the fight",
+        "success": "The beating heart (Essence of Suffering) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "07 Witch Ritual Chamber": [
@@ -226,6 +272,18 @@
         "trigger": "Repeat visit only; telegraphed. The marked cabinet erupts; once",
         "success": "Half damage",
         "failure": "H d10 acid"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the crystal globe by the east pedestals; any time during the visit, before, during or after the fight",
+        "success": "The jar (Essence of Witchcraft) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "04 Mummy Cursed Tomb": [
@@ -273,6 +331,19 @@
         "trigger": "Study the visible protective seal (or simply watch the curse fade as a creature enters)",
         "success": "Consecrated square found: Mummies there cannot use Rotting Presence or Mummy Rot",
         "failure": "Not recognised yet"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the west canopic jar of the north-east row; any time during the visit, before, during or after the fight",
+        "success": "The amber dust (Essence of Decay) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "12 Skeleton Bone Crypt": [
@@ -393,6 +464,29 @@
         "trigger": "Repeat only; marked stone; once",
         "success": "Half damage",
         "failure": "H d10 fire"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the large fire bowl in the north-west corner of the arena; any time during the visit, before, during or after the fight",
+        "success": "The coal (Essence of Annihilation) is released. It is awarded when every monster here is down",
+        "failure": "The hero takes H d8 fire (Fire bowl backlash save for half); the hero may try again"
+      },
+      {
+        "label": "Fire bowl backlash",
+        "kind": "save",
+        "ability": "dex",
+        "skills": [],
+        "dc": "medium",
+        "trigger": "A failed Release the Essence check at the fire bowl",
+        "success": "Half damage",
+        "failure": "H d8 fire"
       }
     ],
     "13 Frankenstein Lab": [
@@ -478,6 +572,19 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 bludgeoning; prone"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "wis",
+        "skills": [
+          "Animal Handling",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the tangled harness in the north-east stall; any time during the visit, before, during or after the fight",
+        "success": "The spectral spur (Essence of Despair) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "01 Banshee Phantom Courtyard": [
@@ -525,6 +632,19 @@
         "trigger": "Repeat only; touch cracked lantern",
         "success": "Half damage",
         "failure": "H d10 psychic"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Religion",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the lidded funeral urn north-west of the lantern; any time during the visit, before, during or after the fight",
+        "success": "The silver tear (Essence of Dread) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "14 Ghoul Cold Storage": [
@@ -573,6 +693,19 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 piercing; pull 5 ft to safe ground"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Arcana"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the frozen sheet at the south end of the slab; any time during the visit, before, during or after the fight",
+        "success": "The silver banquet fork (Essence of Torment) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "20 Troll Cave": [
@@ -672,6 +805,19 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 radiant; blinded until end of next turn"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "cha",
+        "skills": [
+          "Performance",
+          "Investigation"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the giant north-west mask; any time during the visit, before, during or after the fight",
+        "success": "The tiny cracked comedy mask (Essence of Deception) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "18 Black Cat Library": [
@@ -697,6 +843,19 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 bludgeoning; prone"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Investigation",
+          "Perception"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the bookcase sticking out from the west wall (columns 3–5, rows 11–13); any time during the visit, before, during or after the fight",
+        "success": "The tiny black paw print (Essence of Mischief) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "08 Grim Reaper Crossroad": [
@@ -734,6 +893,19 @@
         "trigger": "Repeat visit only; telegraphed. Chains rise from a marked road; once",
         "success": "Half damage",
         "failure": "H d10 necrotic; restrained until end of next turn"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "int",
+        "skills": [
+          "Arcana",
+          "Religion"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the lone urn in the north-west court; any time during the visit, before, during or after the fight",
+        "success": "The black grain (Essence of Mortality) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "09 Haunted Doll House": [
@@ -784,6 +956,19 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 piercing; restrained until end of next turn"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "dex",
+        "skills": [
+          "Sleight of Hand",
+          "Arcana"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the teapot on the tea table; any time during the visit, before, during or after the fight",
+        "success": "The cracked porcelain heart (Essence of Madness) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "19 Pumpkin-Headed Monster Patch": [
@@ -822,6 +1007,19 @@
         "trigger": "Repeat only; once",
         "success": "Half damage",
         "failure": "H d10 fire"
+      },
+      {
+        "label": "Release the Essence",
+        "kind": "check",
+        "ability": "str",
+        "skills": [
+          "Athletics",
+          "Nature"
+        ],
+        "dc": "medium",
+        "trigger": "An action beside the inner south-east giant jack-o'-lantern, to carve it open; any time during the visit, before, during or after the fight",
+        "success": "The glowing black pumpkin seed (Essence of Harvest) is released. It is awarded when every monster here is down",
+        "failure": "It stays shut; the hero may try again"
       }
     ],
     "*": [

@@ -204,7 +204,7 @@ At L1 use claws, Chill Touch, minor cantrips, ward and eligible spells; L2 Curse
 
 **Counterspell (L10):** Reaction, base third level, costs one leveled use; one across Witches per round.
 
-**Double, Double (L13):** Use existing action and summoned-ally statistics to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
+**Double, Double (L13):** Use existing action and the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]] to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
 
 **Cauldron of Misfortune (L15):** Once per encounter while within 30 ft. of active cauldron, use an action to create a marked 15-ft-radius zone centered within 30 ft., concentration up to one minute. On first entry on a turn or starting a turn there, scaled Constitution save, H d8 poison on failure, half on success. One exposure per turn across Witch zones and one such zone per encounter. Heroes may leave the area, break concentration or disable the cauldron, which ends the zone. Completing the recipe alone does not end it.
 

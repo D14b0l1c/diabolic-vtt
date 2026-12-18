@@ -611,7 +611,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
-- **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
+- **L15 — Summon Imp (action):** Once per encounter summon one ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; fire resistance, one active across encounter, no recursive summon or Essence.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
@@ -657,7 +657,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
-- **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
+- **L15 — Summon Imp (action):** Once per encounter summon one ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; fire resistance, one active across encounter, no recursive summon or Essence.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
@@ -703,7 +703,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
-- **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
+- **L15 — Summon Imp (action):** Once per encounter summon one ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; fire resistance, one active across encounter, no recursive summon or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
@@ -750,7 +750,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
-- **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
+- **L15 — Summon Imp (action):** Once per encounter summon one ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; fire resistance, one active across encounter, no recursive summon or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Infernal Stride (legendary action):** Once per round move up to speed without opportunity attacks; no attack.
 
@@ -798,7 +798,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
-- **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
+- **L15 — Summon Imp (action):** Once per encounter summon one ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; fire resistance, one active across encounter, no recursive summon or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Infernal Stride (legendary action):** Once per round move up to speed without opportunity attacks; no attack.
 - **L19 — Hellfire Eruption (action):** Once per encounter mark 15-ft radius within 60 ft.; erupts at start of next Demon turn, Dexterity save 2H d10 fire half; one active marker across encounter.
@@ -847,7 +847,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three claws/bites per Attack action.
 - **L13 — Hellfire Blast (action):** Recharge 6; 30-ft line Dexterity save, 2H d10 fire half on success; at most one activation across Demons per round; ordinary death rules.
 - **L14 — Demonic Resilience (reaction):** Once per round reduce incoming damage by H, minimum zero, except radiant/psychic.
-- **L15 — Summon Imp (action):** Once per encounter summon one ally with normal summoned-ally stats; fire resistance, one active across encounter, no recursive summon or Essence.
+- **L15 — Summon Imp (action):** Once per encounter summon one ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; fire resistance, one active across encounter, no recursive summon or Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Infernal Stride (legendary action):** Once per round move up to speed without opportunity attacks; no attack.
 - **L19 — Hellfire Eruption (action):** Once per encounter mark 15-ft radius within 60 ft.; erupts at start of next Demon turn, Dexterity save 2H d10 fire half; one active marker across encounter.

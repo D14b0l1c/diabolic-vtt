@@ -611,7 +611,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
-- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
+- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter; no recursion/Essence.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
@@ -657,7 +657,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
-- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
+- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter; no recursion/Essence.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
@@ -703,7 +703,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
-- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
+- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter; no recursion/Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
@@ -750,7 +750,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
-- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
+- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter; no recursion/Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Scurry (legendary action):** Once per round move half speed without opportunity attacks.
 
@@ -798,7 +798,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
-- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
+- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter; no recursion/Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Scurry (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Master Prankster (trait):** Tripwire may restrain instead of prone until target spends action on scaled Strength check; one active per encounter.
@@ -847,7 +847,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L11 — Greater Multiattack (trait):** Three blade/sling attacks per Attack action.
 - **L13 — Prank Grenade (action):** Recharge 5–6; 10-ft radius within 30 ft. Dexterity save H d8 thunder half; one activation across Goblins per round.
 - **L14 — Switcheroo (bonus action):** Once per encounter swap positions with willing Goblin within 15 ft. via accessible route, no opportunity attacks.
-- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with normal summoned-ally stats, one active across encounter; no recursion/Essence.
+- **L15 — Wind-up Decoy (action):** Once per encounter summon one mechanical decoy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter; no recursion/Essence.
 - **L17 — Legendary Resistance (trait):** Once per day.
 - **L18 — Scurry (legendary action):** Once per round move half speed without opportunity attacks.
 - **L19 — Master Prankster (trait):** Tripwire may restrain instead of prone until target spends action on scaled Strength check; one active per encounter.

@@ -507,7 +507,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
 
@@ -550,7 +550,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 
 **At the table:** ID ____ | HP ____ / ____ | shared Trick adjustments ____ | uses / recharge ____ | conditions / expiry ____
@@ -594,7 +594,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 
@@ -639,7 +639,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 
@@ -684,7 +684,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 - **L17 — Legendary Resistance (trait):** Once per day.
@@ -730,7 +730,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 - **L17 — Legendary Resistance (trait):** Once per day.
@@ -777,7 +777,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 - **L17 — Legendary Resistance (trait):** Once per day.
@@ -825,7 +825,7 @@ Movement and senses quote the canonical reference, including level qualifiers. N
 - **L9 — Straw Snare (action):** Target within 10 ft. Dexterity save or restrained until end of next turn; action scaled Strength check to escape.
 - **L10 — Woven Body (trait):** Resistance to nonmagical bludgeoning, piercing, slashing; paralyzed immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Crow Swarm (action):** Once per encounter summon one swarm using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Harvest Moon (trait):** Once per turn first hit against frightened target deals H additional psychic; no extra attack.
 - **L15 — Field of Terror (action):** Once per encounter enemies within 15 ft. Wisdom save or frightened until end of next turn and H d8 psychic, half/no fear success; one activation across Scarecrows per round.
 - **L17 — Legendary Resistance (trait):** Once per day.

@@ -47,7 +47,7 @@ What each side is sent:
 
 **Engine fix.** Opening a lair group after its heroes had already gone through their door refused the companion's token as "unrelated". This is fixed in the app, with its own test.
 
-**Open (app, not campaign).** A new Halloween game starts with vision off on every map. With vision off, a player's screen is sent the shown tokens of every revealed room, the other group's included. It draws only its own hero's room, so the player does not see them. Switch vision on for each lair (Map Builder) when a party splits, or make vision start on for this campaign.
+**Vision (fixed in the app, ruling 2026-12-17).** With vision off, a player's screen used to be sent the shown tokens of every revealed room, the other group's included; only the drawing kept them out of view. Now a screen playing a hero is sent only the rooms its player's heroes are in, whatever the vision setting. A screen with no hero chosen (the table view) still gets every revealed room. A new game of this campaign now starts with vision on, and the DM's Guide has a section, "Vision and a split party", on using it.
 
 ## Room by room
 
@@ -63,8 +63,8 @@ In every lair the game places the lair's monster for the DM, hidden, with its pr
 - **Fixed:**
   - The note said a lair's door locks "until the Essence is taken". It now says "until every monster there is defeated", as everywhere else.
   - The token table had seven blank rows. It now lists Alistair, Shadeclaw, the altar, the Devil's Die, and Umbraeth (placed hidden by the game: do not add a second token).
+- **Fixed (ruling 2026-12-17):** Umbraeth's squares. The hall note and the Final Encounter note said columns 14–15, rows 12–13, over the altar. They now say columns 14–15, rows 11–12, immediately north of the altar, where the game places him.
 - **Open:**
-  - Umbraeth's squares. The game places him on columns 14–15, rows 11–12, just north of the altar (`content/README.md` agrees). The hall note and the Final Encounter note say columns 14–15, rows 12–13, over the altar marker. Pick one.
   - The scene's DM line lists "candy roll, vials", but the note has vials before the candy roll.
   - The notes do not say what an early group does while the other group is still out. Only Campaign Clock and Progression says it.
 
@@ -265,7 +265,8 @@ In every lair the game places the lair's monster for the DM, hidden, with its pr
 
 ## For every lair (open)
 
-- **Summoned allies.** Those of levels 13 and up (imp, bone guard, maggot swarm, decoy and the others) have no token, and most have no stats beyond "normal summoned-ally stats", which no file defines. Lairs are capped well below those levels today, so they do not come up in play yet.
-- **Missing checks.** `room-checks.json` has no row for opening the Essence's container, and none for several twist saves.
+- **Summoned allies (fixed, ruling 2026-12-17).** Lair Scaling now has one shared stat block for every summoned ally (levels 13 and up), with its values at L13, L16 and L20, how it acts, when it disappears, and its stand-in token: the game's plain minion token or any spare marker. No art was made. Every lair, monster note and stat block that said "normal summoned-ally stats" links to it. Lair level caps are unchanged.
+- **Release checks (fixed, ruling 2026-12-17).** `room-checks.json` has a "Release the Essence" row for the 15 lairs whose note gives a check (and the fire bowl backlash save in 11). The other five (12, 13, 15, 16, 20) release their Essence with an action and no check.
+- **Open: scaled twist saves.** Most twist saves use the lair monster's scaled save DC, which `room-checks.json` cannot hold (a tier or a fixed number only). The DM takes the DC from the encounter's secret summary. Holding them would need a "monster DC" tier in the app.
 - **Props.** No prop has a picture. Say once, in the DM's Guide, to use any marker.
 - **Jargon.** A first-time DM meets terms that are never explained: committed group, sum matching destinations, highest unique bottled milestone, reunion fallback, and the "existing" in "existing medium check". A short glossary would help.

@@ -179,7 +179,7 @@ Use ranged attacks against distant threats, contest controls through legal actio
 - L7 Mirror Act action once per encounter, three duplicates as 2014 Mirror Image for one minute; see below.
 - L9 Laughing Gas action recharge 5–6 (4–6 at L20), enemies within 15 ft. Constitution save, H d6 psychic and poisoned until end of next turn on failure, half/no poison success; one activation across Clowns per round. Independent of environmental gas; track durations without stacking condition penalties. No incapacitation or suffocation.
 - L10 necrotic resistance; L11 Greater Multiattack.
-- L13 Balloon Menagerie action once per encounter, normal summoned-ally stats, one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
+- L13 Balloon Menagerie action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
 - L14 Wrong Punchline reaction once per encounter when hit, before damage force reroll and retain lower result per profile, no stacking or retroactive damage reversal.
 - L15 Grand Finale action once per encounter, enemies within 15 ft. Dexterity save, 2H d10 thunder and prone on failure, half/no prone success. One activation across Clowns per round. Narrate thunderous confetti burst; instantaneous, no delayed damage, debris hazard or structural collapse.
 - L17 Legendary Resistance once/day, twice L20; L18 Curtain Call once per round move up to half speed without opportunity attacks, no extra attack.

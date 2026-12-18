@@ -72,7 +72,7 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 18; D4 per gro
 - **L9 — Thunderproof (trait):** Thunder immunity.
 - **L10 — Lightningproof (trait):** Lightning immunity.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action; Nine Lives twice per encounter.
-- **L13 — Shadow Kitten (action):** Once per encounter summon one shadow ally using normal summoned-ally stats; one active across encounter, no Nine Lives or Essence.
+- **L13 — Shadow Kitten (action):** Once per encounter summon one shadow ally using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no Nine Lives or Essence.
 - **L14 — Bad Luck Aura (trait):** Once per round across Cats, enemy beginning within 10 ft. Wisdom save or disadvantage on next attack before end of turn; no death/campaign dice.
 - **L15 — Nine Lives (trait):** Three uses per encounter total; no additional use from previous unlocks.
 - **L17 — Legendary Resistance (trait):** Once per day.

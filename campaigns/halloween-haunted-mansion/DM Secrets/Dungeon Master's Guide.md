@@ -153,6 +153,16 @@ Use [[First-Time Dungeon Master Guide]] for tabletop operation and [[DM Dice and
 
 Record unfinished expeditions with their original commitment and preserve all unresolved group outcomes. Save and verify recovery of state before ending the session. Keep personal records out of the public campaign package. Role labels and hidden controls do not make public files private. No automated enforcement or deployment readiness is assumed; see [[Campaign Release Review]].
 
+### Vision and a split party
+
+A new game of this campaign starts with vision switched on for every room (ruling, design review 2026-12-17). Each player sees what their own hero sees: walls, closed doors and darkness hide what lies beyond, and the squares a hero has explored stay remembered when the group comes back. Leave it on, above all when the party splits.
+
+- **Each group sees its own room only.** A player's screen is sent the room its hero is in, and nothing of the room another group is in, not even a monster shown there. You see every room; switch between them with the room list.
+- **Show a monster when the heroes would see it.** The game places the lair's monsters hidden. Right-click one to show it; with vision on, a player then sees it only while their hero can see its square.
+- **Each room keeps its own fight.** Call initiative in each lair separately. A turn or a round in one room does not move the other.
+- **Bring them back to the hall.** A group can leave its lair only once its own monsters are down. Send it back to 00 Start when it wins; when every group is back, the party is one room and one fight again.
+- **Switching vision off** for a room (Map Builder) shows its players every shown token there, wherever their heroes stand in it. Do it only for a room where the darkness gets in the way of play.
+
 ## 15 — Quick Reference and Campaign Index
 
 - [[00 Start]], [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]]

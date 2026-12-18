@@ -47,13 +47,22 @@ All twenty monster profiles are authored. Use the numerical overrides and abilit
 No automatic minion quantity or toughness rolls. Where an unlocked ability explicitly summons an ally, use its stated cap and these normal statistics:
 
 ### Summoned ally stats
-| | Formula | L = 4 | L = 8 |
-|---|---|---|---|
-| HP | 5 × H | 10 | 20 |
-| AC | 11 + L ÷ 4 | 12 | 13 |
-| Attack | +2 + H | +4 | +6 |
-| Damage | 1d6 + H | 1d6+2 | 1d6+4 |
+One stat block for every summoned ally of the campaign: the imp, the bone sentry, the maggot swarm, the wind-up decoy, the crows, the balloon animal, the shadow kitten, the vine, the small troll, an animated toy or object, a risen corpse and the rest. It uses the summoner's locked L and H. Summons unlock at L13 and up, above today's lair levels, so this block is ready for later play; it does not change any level cap.
 
+| | Formula | L = 13 | L = 16 | L = 20 |
+|---|---|---|---|---|
+| Hit points | 5 × H | 35 | 40 | 50 |
+| Armor Class | 11 + L ÷ 4 (round down) | 14 | 15 | 16 |
+| Attack | +2 + H to hit, one attack, reach 5 ft. | +9 | +10 | +12 |
+| Damage | 1d6 + H, of the summoner's usual type | 1d6+7 | 1d6+8 | 1d6+10 |
+| Saving throws and DC | +H to every save; a save it forces uses the summoner's DC | | | |
+
+- Size Small or Medium, speed 30 ft. (a flying swarm or the imp flies 30 ft. instead). It sees as its summoner does.
+- It acts right after its summoner in the initiative order, from the round after it appears. No legendary actions, no lair abilities, no Essence, and it cannot summon.
+- It keeps only the extra trait its lair names (fire resistance for the imp, no regeneration for the small troll, and so on). Nothing else of the summoner's profile.
+- It disappears at 0 hit points, when its summoner falls, or when the fight ends. Only one is active at a time unless the ability says otherwise.
+- It counts as a monster for sealed exits: nobody leaves while it stands.
+- **Token:** use the game's plain minion token (the default picture of a token added without one) or any spare marker, named for what it is ("Imp", "Bone sentry"). It has no art of its own.
 
 ## Encounter builder
 1. Declare groups and rollers; lock L. Record each D20 and D4 separately.

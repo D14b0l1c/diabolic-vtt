@@ -163,7 +163,7 @@ Use separate aisles, pursue isolated active threats, contest assembly desk throu
 - L5 Multiattack, cold resistance and first Nine Lives use. L6 Ghostly Swipe action, enemies within 5 ft. Dexterity save H d6 necrotic half on success, one activation across Cats per round.
 - L7 Unlucky Footfall action, one enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn. Same-ability penalties do not stack; minimum speed zero. No cursed floor squares.
 - L9 thunder immunity; L10 lightning immunity; L11 Greater Multiattack and second total Nine Lives use.
-- L13 Shadow Kitten action once per encounter, normal summoned-ally stats, one active across encounter, no Nine Lives, recursion or Essence.
+- L13 Shadow Kitten action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no Nine Lives, recursion or Essence.
 - L14 Bad Luck Aura once per round across Cats, enemy starting within 10 ft. Wisdom save or disadvantage on next attack before end of turn. No death/campaign dice. Track separately from Cross Your Path and environmental reroll; ordinary nonstacking disadvantage.
 - L15 third total Nine Lives use; L17 Legendary Resistance once/day (twice L20); L18 Midnight Leap once per round move half speed without opportunity attacks, no extra attack.
 - L19 Stolen Fortune reaction once per encounter after enemy misses Cat, H temporary HP, normal nonstacking rules. No actual healing or theft of hero resources.

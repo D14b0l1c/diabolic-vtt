@@ -187,7 +187,7 @@ Use sling attacks from cover, reposition when threatened, contest chest approach
 - L10 Vanishing Trick: action once per encounter (twice L20), invisible until end of next turn, ends on attack or spell, concentration. Invisible is not automatically hidden; legitimate sound and detection still apply, no movement through walls.
 - L11 Greater Multiattack; L13 Prank Grenade: action recharge 5–6, 10-ft radius within 30 ft., scaled Dexterity save, H d8 thunder half on success, one activation across Goblins per round. Describe magical prank pop, no extra fire, blindness, deafness, smoke or destruction.
 - L14 Switcheroo: bonus action once per encounter, swap with willing Goblin within 15 ft. via accessible route, legal endpoints, no opportunity attacks. No teleport through closed doors or solid furniture.
-- L15 Wind-up Decoy: action once per encounter, one mechanical ally with normal summoned-ally stats, one active across encounter, no recursion or Essence.
+- L15 Wind-up Decoy: action once per encounter, one mechanical ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence.
 - L17 Legendary Resistance once/day (twice L20); L18 Scurry once per round move half speed without opportunity attacks, no extra attack; L19 stronger tripwire as above; L20 King of Tricks modifies only Legendary Resistance and Vanishing Trick uses.
 
 ### Existing D6 twists

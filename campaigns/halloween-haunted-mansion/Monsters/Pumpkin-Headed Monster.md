@@ -71,7 +71,7 @@ L = locked highest active hero level (1–20); H = ceil(L/2). D20 19; D4 per gro
 - **L9 — Rotten Aura (trait):** Enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Pumpkin monsters.
 - **L10 — Hardened Rind (trait):** Necrotic immunity and nonmagical weapon resistance.
 - **L11 — Greater Multiattack (trait):** Three claws per Attack action.
-- **L13 — Seedling Servant (action):** Once per encounter summon one vine ally with normal summoned-ally stats; one active across encounter, no recursion or Essence.
+- **L13 — Seedling Servant (action):** Once per encounter summon one vine ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active across encounter, no recursion or Essence.
 - **L14 — Lantern Flare (action):** Recharge 6; enemies within 15 ft. Constitution save H d8 fire half, blinded until end of next turn on failure; one activation per round across monsters.
 - **L15 — Harvest Reaper (action):** Once per encounter 15-ft radius within 30 ft. Dexterity save 2H d10 slashing half; one activation across monsters per round.
 - **L17 — Legendary Resistance (trait):** Once per day.

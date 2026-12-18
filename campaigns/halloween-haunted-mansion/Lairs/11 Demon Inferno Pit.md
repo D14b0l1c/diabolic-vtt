@@ -189,7 +189,7 @@ Radiant vulnerability and poison damage immunity at all levels; charmed, frighte
 - L9 Infernal Rage: bonus action once per encounter for two rounds, advantage on first attack each turn, +10 ft. speed, must approach nearest visible creature; no bonus damage.
 - L10 Magic Resistance: advantage on saves against spells; L11 Greater Multiattack.
 - L13 Hellfire Blast: action recharge 6 (5–6 at L20), 30-ft line, Dexterity save, 2H d10 fire half on success, one activation across Demons per round.
-- L14 Demonic Resilience as above; L15 Summon Imp: action once per encounter, one active summoned ally across encounter, normal summoned-ally stats and fire resistance; no recursive summon or Essence.
+- L14 Demonic Resilience as above; L15 Summon Imp: action once per encounter, one active summoned ally across encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]] and fire resistance; no recursive summon or Essence.
 - L17 Legendary Resistance once/day, twice at L20; L18 Infernal Stride once per round move up to speed without opportunity attacks, no additional attack.
 - L19 Hellfire Eruption: action once per encounter, mark 15-ft-radius area within 60 ft.; at start of activating Demon's next turn resolve Dexterity save, 2H d10 fire half on success. One active marker across Demons. Telegraph glowing stone and warn heroes to move clear. Separate from Lava Surge; seals do not suppress it. If the activating Demon is defeated before its next turn, there is no next turn to resolve its eruption.
 - L20 Lord of the Furnace modifies only stated Legendary Resistance, Hellfire Blast recharge and aura duration.

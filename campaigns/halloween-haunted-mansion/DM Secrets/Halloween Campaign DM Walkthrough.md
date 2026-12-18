@@ -360,7 +360,7 @@ Use the portraits, clock, altar, candy bowl and carved portals as recurring poin
 >
 > *Turn it down:* At midnight five lights gather above the altar, forming Umbraeth. Your vials remain with you.
 
-Stage Umbraeth on the original entrance map using his card and token, with suggested Large footprint C14–15 R12–13 and nonblocking altar marker C14 R13 after manifestation. Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
+The game places Umbraeth on the original entrance map at the summoning: his Large token, hidden, on C14–15 R11–12, immediately north of the altar (C14 R13), not over it; right-click it to reveal him (ruling, design review 2026-12-17). Heroes choose legal distinct starting squares around C10–19 R16–18; adjust positions for accessibility. Alistair and Shadeclaw use suggested narrative markers C5 R14 and C7 R13. See [[Umbraeth Final Encounter]]. Explain the existing bottle suppression tactic and lighting, then begin ordinary initiative, following [[Umbraeth Final Encounter]] for phases, Alistair's trust-dependent participation and Shadeclaw's one final sacrifice. No new mechanical effect is attached to the toll.
 
 **Approved final setup:** disclose the twelve-round supernatural dawn countdown before initiative (30 mansion minutes per completed unresolved final round; dawn at 6 AM). Midnight does not restore expended resources. Once-per-day absorbed Essence powers do not refresh at midnight; they refresh at the permitted between-session long rest (see [[Essence Collection and Corruption]]).
 
@@ -1881,7 +1881,7 @@ Haunting Weaknesses impose disadvantage on attacks against a creature visibly pr
 
 - **Play with Me (L2):** On a failed scaled Wisdom save, the visible target within 30 ft. uses up to half available movement on its next turn toward a visible haunted toy by a safe route. No forced movement into known damaging hazards; no effect without a safe route. One application per target per round.
 - **You're It! (L9):** Narrate the mark as supernatural tag. Preserve its bonus action, range, duration, pursuit movement and one-mark encounter limit. Transfer only through the specified action touching a willing ally or touch attack; no extra damage or stacked speed.
-- **Living Playthings (L13):** Animate one nearby unattended haunted toy only via the existing action and summoned-ally statistics. One active summoned toy across the encounter, no recursive summons or extra Essence.
+- **Living Playthings (L13):** Animate one nearby unattended haunted toy only via the existing action and the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]. One active summoned toy across the encounter, no recursive summons or extra Essence.
 - **Forgotten Memories (L19):** Invite a player to describe a harmless familiar memory rather than inventing personal history. Apply only the existing illusion's range, area, save, reaction and attack penalties and once-per-encounter limit; no premature clue.
 
 ##### Possession and player agency
@@ -2184,7 +2184,7 @@ At L1 use claws, Chill Touch, minor cantrips, ward and eligible spells; L2 Curse
 
 **Counterspell (L10):** Reaction, base third level, costs one leveled use; one across Witches per round.
 
-**Double, Double (L13):** Use existing action and summoned-ally statistics to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
+**Double, Double (L13):** Use existing action and the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]] to animate one eligible unattended accessible chamber object, such as a jar or broom prop. One active summoned object across the encounter, no recursive summons or Essence; no access through the sealed store.
 
 **Cauldron of Misfortune (L15):** Once per encounter while within 30 ft. of active cauldron, use an action to create a marked 15-ft-radius zone centered within 30 ft., concentration up to one minute. On first entry on a turn or starting a turn there, scaled Constitution save, H d8 poison on failure, half on success. One exposure per turn across Witch zones and one such zone per encounter. Heroes may leave the area, break concentration or disable the cauldron, which ends the zone. Completing the recipe alone does not end it.
 
@@ -2816,7 +2816,7 @@ Radiant vulnerability and doubled holy-water damage apply from L1 (do not multip
 - L6 Evil Presence: enemies starting within 10 ft. make scaled Wisdom save or frightened until start of next turn; one save per turn across Dolls, success grants encounter immunity.
 - L7 Soulbound: use existing vessel and tether guidance above.
 - L9 Curse of the Doll: action recharge 5–6, visible target within 30 ft., Charisma save; H d6 psychic and disadvantage on next attack before end of next turn on failure, half damage/no curse on success; nonstacking.
-- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with existing summoned-ally statistics; one active summoned ally across encounter, no recursive summon or Essence.
+- L13 Dollmaker's Workshop: once per encounter animate one unattended non-vessel toy with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]; one active summoned ally across encounter, no recursive summon or Essence.
 - L14 Mirror Marionette: visible hero within 30 ft., Charisma save or disadvantage on next attack and no reactions until end of next turn. An ally within reach can spend an action severing strings; nonstacking.
 - L15 Puppet Possession: action recharge 6, humanoid within 5 ft., Charisma save. On failure control movement and one ordinary melee attack (scaled attack, H d6 bludgeoning) on the hero's next turn only. No resource expenditure or intentional self-harm. Explain the limits and keep the player involved in resolving their turn. Ends at end of that turn, adjacent ally action severing strings, or remove curse. One active possession across encounter; target immune after successful save or effect ends. This is not the Ghost's one-minute Possession.
 - L17 Legendary Resistance once per day, twice at L20; L18 Strings Unseen once per round move up to speed without opportunity attacks, no attack; L19 Living Dollhouse once per encounter places up to three temporary 5-ft wall segments within 30 ft., AC 12 HP 15, lasting three rounds, never occupying creature squares and leaving accessible routes. Separate from environmental toy-wall twist. L20 retains two Soulbound transfers if vessels remain; no additional uses beyond profile.
@@ -3345,7 +3345,7 @@ Radiant vulnerability and poison damage immunity at all levels; charmed, frighte
 - L9 Infernal Rage: bonus action once per encounter for two rounds, advantage on first attack each turn, +10 ft. speed, must approach nearest visible creature; no bonus damage.
 - L10 Magic Resistance: advantage on saves against spells; L11 Greater Multiattack.
 - L13 Hellfire Blast: action recharge 6 (5–6 at L20), 30-ft line, Dexterity save, 2H d10 fire half on success, one activation across Demons per round.
-- L14 Demonic Resilience as above; L15 Summon Imp: action once per encounter, one active summoned ally across encounter, normal summoned-ally stats and fire resistance; no recursive summon or Essence.
+- L14 Demonic Resilience as above; L15 Summon Imp: action once per encounter, one active summoned ally across encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]] and fire resistance; no recursive summon or Essence.
 - L17 Legendary Resistance once/day, twice at L20; L18 Infernal Stride once per round move up to speed without opportunity attacks, no additional attack.
 - L19 Hellfire Eruption: action once per encounter, mark 15-ft-radius area within 60 ft.; at start of activating Demon's next turn resolve Dexterity save, 2H d10 fire half on success. One active marker across Demons. Telegraph glowing stone and warn heroes to move clear. Separate from Lava Surge; seals do not suppress it. If the activating Demon is defeated before its next turn, there is no next turn to resolve its eruption.
 - L20 Lord of the Furnace modifies only stated Legendary Resistance, Hellfire Blast recharge and aura duration.
@@ -3590,7 +3590,7 @@ Skeletons defend the altar and accessible lanes with greater discipline than Zom
 - L9 Bone Barricade: once per encounter create one 5-ft half-cover bone pile within reach, AC 10, HP 5 + H. It is an object, not a combatant or an automatically impassable wall.
 - L13 Skull Choir: existing monster action, once per encounter; enemies within 15 ft. make scaled Wisdom saves or become frightened until end of their next turn, at most one activation across Skeletons per round. Distinct from environmental choir.
 - L14 Reassemble: use existing failed-Fortitude trigger, counterplay and shared reconstruction limit below.
-- L15 Bone Guard: existing once-per-encounter action, one active summoned sentry across encounter using summoned-ally statistics. No reassembly, recursive summoning or additional Essence.
+- L15 Bone Guard: existing once-per-encounter action, one active summoned sentry across encounter using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]. No reassembly, recursive summoning or additional Essence.
 - L17 Legendary Resistance once per day; L18 March of Bones once per round, movement up to half speed without opportunity attacks, no extra attacks; L19 Splintering Strike once per turn on sword hit, scaled Dexterity save or speed reduced 10 ft. until end of next turn, nonstacking; L20 Nameless Legion increases Legendary Resistance to twice per day and Fortitude to twice per encounter, but not reassembly. Follow all profile costs and limits.
 
 ##### Undead Fortitude and reconstruction
@@ -4106,7 +4106,7 @@ Use the existing four placements and distinct accessible squares along lanes for
 - L10 Paralyzing Claw: once per turn after claw hit on non-undead target, Constitution save or paralyzed until end of next turn; one active paralysis across encounter, successful save grants encounter immunity to paralysis. Separate from Numbing Claw; track both durations. Describe stiffening muscles; normal paralysis, healing and applicable condition removal, no extra feeding attack or permanent effect.
 - L11 Greater Multiattack; L13 Rising Hands action recharge 5–6, 10-ft square within 30 ft., Dexterity save or restrained until end of next turn; target or adjacent ally action to escape with scaled Strength check. One active zone; no extra combatants, damage or permanent obstruction.
 - L14 Feast of Torment: once per turn bite against frightened living target heals H HP, limited to damage dealt and missing HP. Verify target is actually frightened from a legitimate effect; the Ghoul does not automatically inflict fear.
-- L15 Maggot Swarm: action once per encounter, normal summoned-ally stats, one active ally across encounter, no recursion or Essence.
+- L15 Maggot Swarm: action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active ally across encounter, no recursion or Essence.
 - L17 Legendary Resistance once/day, twice at L20; L18 Ravenous Pursuit once per round move half speed toward visible living creature without opportunity attacks, no extra attack; L19 Frozen Hunger heals 2L via Savage Hunger and grants cold resistance; L20 Never Sated increases Fortitude and Legendary Resistance allowances only.
 
 #### Existing D6 twists
@@ -4351,7 +4351,7 @@ Use sling attacks from cover, reposition when threatened, contest chest approach
 - L10 Vanishing Trick: action once per encounter (twice L20), invisible until end of next turn, ends on attack or spell, concentration. Invisible is not automatically hidden; legitimate sound and detection still apply, no movement through walls.
 - L11 Greater Multiattack; L13 Prank Grenade: action recharge 5–6, 10-ft radius within 30 ft., scaled Dexterity save, H d8 thunder half on success, one activation across Goblins per round. Describe magical prank pop, no extra fire, blindness, deafness, smoke or destruction.
 - L14 Switcheroo: bonus action once per encounter, swap with willing Goblin within 15 ft. via accessible route, legal endpoints, no opportunity attacks. No teleport through closed doors or solid furniture.
-- L15 Wind-up Decoy: action once per encounter, one mechanical ally with normal summoned-ally stats, one active across encounter, no recursion or Essence.
+- L15 Wind-up Decoy: action once per encounter, one mechanical ally with the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence.
 - L17 Legendary Resistance once/day (twice L20); L18 Scurry once per round move half speed without opportunity attacks, no extra attack; L19 stronger tripwire as above; L20 King of Tricks modifies only Legendary Resistance and Vanishing Trick uses.
 
 #### Existing D6 twists
@@ -4627,7 +4627,7 @@ Remain motionless until acting, contest the unlit central clearing, reposition a
 - L3 Frightful Gaze: action, visible enemy within 30 ft., scaled Wisdom save or frightened until end of next turn; success grants encounter immunity to this gaze. L5 Multiattack; L6 Harvest Camouflage as above.
 - L7 Terrifying Glare: action recharge 5–6 (4–6 at L20), target within 30 ft., scaled Wisdom save or paralyzed until end of next turn; one active paralysis across encounter, success grants encounter immunity to this glare. Track separately from Frightful Gaze. Suppressed against heroes adjacent to lit puzzle lantern. Moving an already paralyzed hero beside lantern prevents new targeting but does not end existing paralysis. Use normal condition duration, companion protection, legitimate movement and applicable condition-removal magic.
 - L9 Straw Snare: action, target within 10 ft., Dexterity save or restrained until end of next turn; affected target may spend action on scaled Strength check to escape. No additional damage, suffocation or creatures.
-- L10 Woven Body; L11 Greater Multiattack; L13 Crow Swarm action once per encounter using normal summoned-ally stats, one active across encounter, no recursion or Essence.
+- L10 Woven Body; L11 Greater Multiattack; L13 Crow Swarm action once per encounter using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence.
 - L14 Harvest Moon (monster trait): once per turn first hit against frightened target adds H psychic damage. Verify target is frightened; no extra attack. Distinct from same-named environmental twist.
 - L15 Field of Terror: action once per encounter, enemies within 15 ft. Wisdom save, H d8 psychic and frightened until end of next turn on failure, half/no fear on success; one activation across Scarecrows per round.
 - L17 Legendary Resistance once/day, twice L20; L18 Silent Stalker once per round move half speed without opportunity attacks, no attack.
@@ -4877,7 +4877,7 @@ Use ranged attacks against distant threats, contest controls through legal actio
 - L7 Mirror Act action once per encounter, three duplicates as 2014 Mirror Image for one minute; see below.
 - L9 Laughing Gas action recharge 5–6 (4–6 at L20), enemies within 15 ft. Constitution save, H d6 psychic and poisoned until end of next turn on failure, half/no poison success; one activation across Clowns per round. Independent of environmental gas; track durations without stacking condition penalties. No incapacitation or suffocation.
 - L10 necrotic resistance; L11 Greater Multiattack.
-- L13 Balloon Menagerie action once per encounter, normal summoned-ally stats, one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
+- L13 Balloon Menagerie action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter. Prefer accessible existing balloon prop C12 R14 as representation. Ordinary prop otherwise inert; no recursion or Essence.
 - L14 Wrong Punchline reaction once per encounter when hit, before damage force reroll and retain lower result per profile, no stacking or retroactive damage reversal.
 - L15 Grand Finale action once per encounter, enemies within 15 ft. Dexterity save, 2H d10 thunder and prone on failure, half/no prone success. One activation across Clowns per round. Narrate thunderous confetti burst; instantaneous, no delayed damage, debris hazard or structural collapse.
 - L17 Legendary Resistance once/day, twice L20; L18 Curtain Call once per round move up to half speed without opportunity attacks, no extra attack.
@@ -5110,7 +5110,7 @@ Use separate aisles, pursue isolated active threats, contest assembly desk throu
 - L5 Multiattack, cold resistance and first Nine Lives use. L6 Ghostly Swipe action, enemies within 5 ft. Dexterity save H d6 necrotic half on success, one activation across Cats per round.
 - L7 Unlucky Footfall action, one enemy within 30 ft. Wisdom save or speed reduced 10 ft. and no reactions until end of next turn. Same-ability penalties do not stack; minimum speed zero. No cursed floor squares.
 - L9 thunder immunity; L10 lightning immunity; L11 Greater Multiattack and second total Nine Lives use.
-- L13 Shadow Kitten action once per encounter, normal summoned-ally stats, one active across encounter, no Nine Lives, recursion or Essence.
+- L13 Shadow Kitten action once per encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no Nine Lives, recursion or Essence.
 - L14 Bad Luck Aura once per round across Cats, enemy starting within 10 ft. Wisdom save or disadvantage on next attack before end of turn. No death/campaign dice. Track separately from Cross Your Path and environmental reroll; ordinary nonstacking disadvantage.
 - L15 third total Nine Lives use; L17 Legendary Resistance once/day (twice L20); L18 Midnight Leap once per round move half speed without opportunity attacks, no extra attack.
 - L19 Stolen Fortune reaction once per encounter after enemy misses Cat, H temporary HP, normal nonstacking rules. No actual healing or theft of hero resources.
@@ -5380,7 +5380,7 @@ Contest roots and Essence with ordinary actions, reposition away from fire, use 
 - L7 Vine Entangle action recharge 5–6 (4–6 at L20), 10-ft radius within 30 ft., Strength save or restrained until end of next turn; target or adjacent ally may spend action making scaled Strength check to escape. One active zone across Monsters. Track independently from environmental vines; no automatic difficult terrain, additional damage, suffocation or creatures. Overlapping restraint does not stack penalties; track durations and applicable escape independently.
 - L9 Rotten Aura: enemy starting within 5 ft. Constitution save or poisoned until start of next turn; one save per turn across Monsters.
 - L10 Hardened Rind adds necrotic immunity and nonmagical weapon resistance; L11 Greater Multiattack.
-- L13 Seedling Servant action once per encounter, summon one vine ally using normal summoned-ally stats, one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
+- L13 Seedling Servant action once per encounter, summon one vine ally using the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], one active across encounter, no recursion or Essence. Printed vegetation otherwise inert.
 - L14 Lantern Flare action recharge 6, enemies within 15 ft. Constitution save H d8 fire and blinded until end of next turn on failure, half/no blindness on success; one activation across Monsters per round. No persistent blindness, ignited clothing or extra environmental damage.
 - L15 Harvest Reaper action once per encounter, 15-ft radius within 30 ft., Dexterity save 2H d10 slashing half on success; one activation across Monsters per round. Narrate vines sweeping outward; instantaneous, no ongoing bleeding or permanent geometry changes.
 - L17 Legendary Resistance once/day, twice L20.
@@ -5673,7 +5673,7 @@ L9 Refuse to Die: at 0 HP, if fatal damage not fire/acid, regeneration not suppr
 - L6 Crushing Grip replaces one claw with normal 2014 grapple contest; one held target. Grappled is not restrained; no added crushing damage or suffocation. Normal escape contest, separation and incapacitation rules apply. Remaining attacks only as legally available.
 - L7 Bone Throw action one enemy within 30 ft., Dexterity save H d8 bludgeoning half on success; no prone. Existing bones serve as narrative ammunition, not extra creatures or mandatory ammunition ledger.
 - L9 Refuse to Die as above; L10 Cave Endurance; L11 Greater Multiattack.
-- L13 Trollspawn action once per encounter, one active small Troll ally across encounter, normal summoned-ally stats, no regeneration, recursive summons or Essence.
+- L13 Trollspawn action once per encounter, one active small Troll ally across encounter, the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]], no regeneration, recursive summons or Essence.
 - L14 Rampaging Charge action moves up to speed along legal route, then one reachable target Strength save H d10 bludgeoning and prone on failure, half/no prone on success. Respect solid boulders and legal Large footprints; no free Attack action afterward.
 - L15 Devour Stew action once per Troll per encounter while adjacent to intact unsoured upright pot, heal L HP capped at missing HP. Separate from ordinary regeneration; fire/acid suppression does not independently disable it. Sour puzzle or tipped pot disables all uses. Consumes action and personal allowance, not entire pot.
 - L17 Legendary Resistance once/day; L18 Lumbering Pursuit once per round moves half speed without opportunity attacks, respecting terrain/footprint, no extra attack.
@@ -5772,7 +5772,7 @@ Follow [[00 Start#8b. The Fifth Toll — return with the final Essence]] after a
 
 ### Expanded final battle staging and preparation
 
-Use the original 28-by-28 entrance hall map; no new arena or artwork. C/R are one-based columns/rows. Suggested legal positions: Umbraeth occupies C14–15 R12–13, with the five-hollow altar at C14 R13 treated as a nonblocking ritual marker after manifestation. Heroes choose distinct accessible squares in C10–19 R16–18 or nearby legal floor, without overlapping the boss, objects or each other. Alistair at C5 R14 and Shadeclaw at C7 R13 are narrative support markers. Verify footprints and allow nearby legal adjustments before initiative. Ruling (design review, 2026-12-15): this is the intended opening; he starts under the chandelier's bright light, so Shroud of Shadow ([[Umbraeth Scaling]]) does not apply until he stands in dim light or darkness, and he is not moved to dim floor. The stairs, portraits, clock C24–25 R15–18, candy table C12–17 R20–21 and locked south exit retain their existing geometry. The twenty portals are inactive; no further expedition or escape route. Chandelier overhead does not block movement. Preserve dim ambient, chandelier 30-ft bright/60-ft dim and four candelabra 5-ft bright/10-ft dim. No automatic extinguishing or damaging light.
+Use the original 28-by-28 entrance hall map; no new arena or artwork. C/R are one-based columns/rows. Umbraeth occupies C14–15 R11–12, immediately north of the five-hollow altar at C14 R13, not over it: that is where the game places his token, hidden, at the summoning (ruling, design review 2026-12-17). Heroes choose distinct accessible squares in C10–19 R16–18 or nearby legal floor, without overlapping the boss, objects or each other. Alistair at C5 R14 and Shadeclaw at C7 R13 are narrative support markers. Verify footprints and allow nearby legal adjustments before initiative. Ruling (design review, 2026-12-15): this is the intended opening; he starts under the chandelier's bright light, so Shroud of Shadow ([[Umbraeth Scaling]]) does not apply until he stands in dim light or darkness, and he is not moved to dim floor. The stairs, portraits, clock C24–25 R15–18, candy table C12–17 R20–21 and locked south exit retain their existing geometry. The twenty portals are inactive; no further expedition or escape route. Chandelier overhead does not block movement. Preserve dim ambient, chandelier 30-ft bright/60-ft dim and four candelabra 5-ft bright/10-ft dim. No automatic extinguishing or damaging light.
 
 After all groups reconcile, deliver any earned missing clues in order, including the fifth note at the clock. Allow final questions about Alistair, Mara, the contract and former guests without additional checks or trust gates; do not invent Mara's fate. Keep trust private.
 
