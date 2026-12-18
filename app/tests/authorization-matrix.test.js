@@ -208,3 +208,54 @@ test("campaign files: nothing revealed reveals nothing; a refusal is a 404, the 
   assert.equal(Authz.contentPath("/content/A%5Cb/C.PNG"), "a/b/c.png");
   assert.deepEqual(Authz.contentKind("villain/images/umbraeth, lord of shadows token.png"), { kind: "creature", key: "umbraeth, lord of shadows" });
 });
+
+// ----- every /api route of server.js has a row of its own (Phase 12) -----
+// The DM default keeps a forgotten route closed, but a forgotten route is still a mistake: a player route left out of the
+// table is refused to players in protected mode. So every /api path server.js answers, written as a string or as the start of
+// a route pattern, must be matched by an explicit row of the table. The few dashboard routes that are the DM's by the default
+// on purpose (docs/dm-dashboard.md: "routes not listed in engine/authorization.js are the DM's") are named here, one by one;
+// a new route is in neither list and fails this test until it is given a row (or added here with its reason).
+const DM_BY_DEFAULT = new Map([
+  ["/api/games", "the DM dashboard's game list"],
+  ["/api/games/", "the DM dashboard's games: rename, duplicate, delete, resume, DM key, save to library"],
+  ["/api/games/running", "the join screen before anybody has a role; protected mode signs in instead"],
+  ["/api/join", "a trusted-table join code; protected mode signs in instead"],
+]);
+// the /api/ prefix, the /api/v1/ alias and the sign-in dispatcher (each of its routes is found and checked on its own)
+const STRUCTURAL = new Set(["/api/", "/api/v1/", "/api/auth/"]);
+function serverApiPaths() {
+  const src = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8"), out = new Set();
+  for (const m of src.matchAll(/"(\/api\/[^"\s]*)"/g)) out.add(m[1]);
+  // route patterns: /^\/api\/games\/([^/]+)... gives "/api/games/" (the literal start of the pattern)
+  for (const m of src.matchAll(/\/\^((?:\\\/[\w-]+)+(?:\\\/)?)/g)) { const p = m[1].replace(/\\\//g, "/"); if (p.startsWith("/api/")) out.add(p); }
+  return [...out].filter(p => !STRUCTURAL.has(p)).sort();
+}
+const explicitRow = p => Authz.ROUTES.find(r => r.path ? r.path === p : p.startsWith(r.prefix));
+
+test("every /api route server.js answers has an explicit row in the table (or is a named DM-by-default dashboard route)", () => {
+  const paths = serverApiPaths();
+  assert.ok(paths.length >= 60, "the scan finds the server's routes: " + paths.length);
+  for (const p of ["/api/events", "/api/action", "/api/cover", "/api/elevation-ground", "/api/games/", "/api/v1/game/backups/"]) assert.ok(paths.includes(p), p + " is found");
+  const missing = paths.filter(p => !explicitRow(p) && !DM_BY_DEFAULT.has(p));
+  assert.deepEqual(missing, [], "routes with no row in engine/authorization.js ROUTES: give each one a row with its need");
+  // the named ones really are routes still, really have no row, and really fall to the DM
+  for (const p of DM_BY_DEFAULT.keys()) {
+    assert.ok(paths.includes(p), p + " is still a route (remove it from DM_BY_DEFAULT)");
+    assert.equal(explicitRow(p), undefined, p + " now has a row (remove it from DM_BY_DEFAULT)");
+    assert.equal(Authz.requirement("GET", p), "dm", p);
+  }
+});
+
+test("the strict route scan catches a new route left out of the table", () => {
+  const src = 'if (p === "/api/new-player-thing") x(); const m = p.match(/^\\/api\\/brand-new\\/([^/]+)$/);';
+  const found = [...src.matchAll(/"(\/api\/[^"\s]*)"/g)].map(m => m[1]).concat([...src.matchAll(/\/\^((?:\\\/[\w-]+)+(?:\\\/)?)/g)].map(m => m[1].replace(/\\\//g, "/")));
+  assert.deepEqual(found, ["/api/new-player-thing", "/api/brand-new/"]);
+  assert.deepEqual(found.filter(p => !explicitRow(p) && !DM_BY_DEFAULT.has(p)), found, "neither has a row, so the test above would fail");
+});
+
+// Every row the table has is still a route: a row for a route that is gone is a stale grant.
+test("every /api row of the table is still answered by server.js", () => {
+  const paths = serverApiPaths();
+  const stale = Authz.ROUTES.map(r => r.path || r.prefix).filter(x => x.startsWith("/api/")).filter(x => !paths.some(p => p === x || p.startsWith(x)));
+  assert.deepEqual(stale, []);
+});
