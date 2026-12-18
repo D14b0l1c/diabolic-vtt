@@ -70,15 +70,15 @@
   function creatureForm() {
     const c = editing || { role: "monster", attacks: [], powers: [], abilities: {} }, a = i => c.attacks[i] || {}, ab = c.abilities || {};
     const atk = i => `<div class="creator-row">${input("atk" + i + "Name", "Attack " + i, a(i - 1).name, 'maxlength="60"')}<label>Kind <select name="atk${i}Kind"><option value="melee"${a(i - 1).kind === "melee" ? " selected" : ""}>melee</option><option value="ranged"${a(i - 1).kind === "ranged" ? " selected" : ""}>ranged</option></select></label>
-      ${input("atk" + i + "Damage", "Damage (1d8+3)", a(i - 1).damage, 'maxlength="40"')}${input("atk" + i + "Type", "Type", a(i - 1).damageType, 'maxlength="40"')}${input("atk" + i + "Reach", "Reach or range (ft.)", a(i - 1).reach || a(i - 1).range || "", 'inputmode="numeric"')}</div>`;
+      ${input("atk" + i + "Damage", a(i - 1).name && !a(i - 1).damage ? "Damage (scales with level; empty keeps it)" : "Damage (1d8+3)", a(i - 1).damage, 'maxlength="40"')}${input("atk" + i + "Type", "Type", a(i - 1).damageType, 'maxlength="40"')}${input("atk" + i + "Reach", "Reach or range (ft.)", a(i - 1).reach || a(i - 1).range || "", 'inputmode="numeric"')}</div>`;
     return `<form data-form="creature"><label>Kind <select name="role"><option value="monster"${c.role === "monster" ? " selected" : ""}>Monster</option><option value="npc"${c.role === "npc" ? " selected" : ""}>NPC</option></select></label>
       ${input("name", "Name", c.name, 'maxlength="60" required')}${input("type", "Type and alignment", c.type, 'maxlength="120"')}
-      <div class="creator-row">${input("ac", "Armor class", c.ac, 'inputmode="numeric" required')}${input("hp", "Hit points", c.hp, 'inputmode="numeric" required')}${input("attackBonus", "Attack bonus", c.attackBonus, 'inputmode="numeric"')}${input("saveDc", "Save DC", c.saveDc, 'inputmode="numeric"')}</div>
+      ${c.scales ? `<p class="hint">${esc(c.name)}'s numbers change with the party's level: they are kept as its profile gives them, and are changed in its profile file.</p>` : `<div class="creator-row">${input("ac", "Armor class", c.ac, 'inputmode="numeric"' + (editing && c.ac == null ? "" : " required"))}${input("hp", "Hit points", c.hp, 'inputmode="numeric"' + (editing && c.hp == null ? "" : " required"))}${input("attackBonus", "Attack bonus", c.attackBonus, 'inputmode="numeric"')}${input("saveDc", "Save DC", c.saveDc, 'inputmode="numeric"')}</div>`}
       <div class="creator-row">${input("speed", "Speed", c.speed, 'maxlength="120" placeholder="30 ft., fly 40 ft. (hover), climb 20 ft." title="A fly speed lets it fly at that speed (hover: it stays up when knocked prone). A climb speed lets it climb a sheer edge without the extra cost; without one it still climbs, at one extra foot per foot."')}${input("senses", "Senses", c.senses, 'maxlength="160"')}</div>
       <div class="creator-row">${["str", "dex", "con", "int", "wis", "cha"].map(k => input(k, k.toUpperCase(), ab[k] || "", 'inputmode="numeric" size="3"')).join("")}</div>
       ${atk(1)}${atk(2)}${atk(3)}
       <div class="creator-row">${input("powerName", "A power or trait", (c.powers[0] || {}).name, 'maxlength="60"')}${input("powerText", "What it does", (c.powers[0] || {}).text, 'maxlength="600"')}</div>
-      <label>Notes for the DM <textarea name="description" maxlength="20000" rows="3">${esc(c.description)}</textarea></label>
+      <label>Notes for the DM <textarea name="description" maxlength="${Math.max(20000, String(c.description || "").length)}" rows="3">${esc(c.description)}</textarea></label>
       <p class="hint">A creature with an attack gets its profile: its attack button rolls in the tabletop with these numbers, at every level.</p>
       <button>${editing ? "Save changes" : "Add creature"}</button> ${editing ? `<button type="button" class="ghost" data-act="creatureNew">New creature</button>` : ""}</form>`;
   }
@@ -171,7 +171,7 @@
     if (kind === "settings") {
       const features = Object.fromEntries(Object.keys(data.campaign.featureLabels).map(k => [k, form.elements["f:" + k].checked]));
       const plain = form.elements.plainColours.checked;
-      return run(() => api("POST", "/api/creator/settings", { title: v.title, description: v.description, ruleset: v.ruleset, features, visionAtStart: form.elements.visionAtStart.checked, theme: plain ? null : { name: v.title, colors: { accent: v.accent, bg: v.bg } } }), "Settings saved.");
+      return run(() => api("POST", "/api/creator/settings", { title: v.title, description: v.description, ruleset: v.ruleset, features, visionAtStart: form.elements.visionAtStart.checked, theme: plain ? null : { name: data.campaign.theme && data.campaign.theme.name || v.title, colors: { accent: v.accent, bg: v.bg } } }), "Settings saved."); // a theme keeps its name and its other colours
     }
     if (kind === "creature") { const body = creatureFromForm(v, editing); return run(() => api("POST", "/api/creator/creature", body), body.name + " saved.", () => { editing = null; }); }
     if (kind === "goal") return run(() => api("POST", "/api/creator/goal", goalFromForm(v, goal && goal.id)), "Goal saved.", () => { goal = null; });

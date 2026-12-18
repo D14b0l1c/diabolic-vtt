@@ -39,6 +39,9 @@ const PICTURE = /\.(png|jpe?g|webp|gif)$/i;
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 // A name as a plain file name: letters, digits, spaces, brackets, apostrophes and hyphens. Never empty, never starts with a dot.
 const fileName = (v, fallback) => String(v == null ? "" : v).replace(/[^\w ()'-]/g, "").replace(/\s+/g, " ").trim().replace(/^[.\s]+/, "").slice(0, 60) || fallback || "";
+// The name of a thing the campaign has already, spelled as its file is (a campaign written by hand may use a comma or another
+// sign a new name may not: "Astravex, the Hope Eater"), or else the name as a new file is called.
+const nameOn = (folder, v, ext) => { const want = String(v == null ? "" : v).trim().toLowerCase(), hit = want && listFiles(folder, ext).find(f => f.slice(0, f.lastIndexOf(".")).toLowerCase() === want); return hit ? hit.slice(0, hit.lastIndexOf(".")) : fileName(v, ""); };
 const short = (v, n) => String(v == null ? "" : v).replace(/[<>\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, n);
 const ROLES = Object.freeze({ monster: { folder: "Monsters", type: "monster" }, npc: { folder: "NPCs", type: "npc" } });
 const PROFILES = "content/monster-profiles";
@@ -91,7 +94,8 @@ function putSettings(dir, input) {
   if (!record(input)) bad("The settings were not an object.");
   const raw = readManifestRaw(dir), next = { ...raw };
   if (input.title !== undefined) { const t = short(input.title, 120); if (!t) bad("A campaign needs a title."); next.title = t; }
-  if (input.description !== undefined) next.description = short(input.description, 500);
+  // an empty description is not written into a campaign.json that has none (a re-save of the form changes nothing)
+  if (input.description !== undefined) { const d = short(input.description, 500); if (d || raw.description !== undefined) next.description = d; }
   if (input.ruleset !== undefined) { if (input.ruleset !== "5e-2014") bad('The ruleset must be "5e-2014": it is the one this version of the tabletop plays.', "BAD_RULESET"); next.ruleset = "5e-2014"; }
   if (input.features !== undefined) {
     if (!record(input.features)) bad("The features were not a list of switches.");
@@ -100,15 +104,34 @@ function putSettings(dir, input) {
     next.features = f;
   }
   if (input.visionAtStart !== undefined) { if (typeof input.visionAtStart !== "boolean") bad("Vision at the start must be on or off."); if (input.visionAtStart) next.visionAtStart = true; else delete next.visionAtStart; }
+  // The colours: those the form gives (the accent and the background) change, the campaign's other colours stay, and a colour
+  // written as one of the changed ones with an alpha ("accent-soft": the accent and "33") follows it. The theme stays where the
+  // campaign keeps it (content/theme.json, which wins over campaign.json, or campaign.json) and is written only when it changed.
+  // null: the standard colours, so the campaign's theme goes from both places.
+  const themeFile = path.join(dir, "content", "theme.json");
+  let themeOut;
   if (input.theme !== undefined) {
-    if (input.theme === null) delete next.theme;
-    else { try { const t = CampaignTheme.normalizeTheme({ version: 1, name: input.theme.name, colors: input.theme.colors }); if (Object.keys(t.colors).length) next.theme = t; else delete next.theme; } catch (e) { bad(e.message, "BAD_THEME"); } }
-    // a theme file of the pack would win over campaign.json, so the Creator's colours must not be hidden by an old one
-    try { fs.unlinkSync(path.join(dir, "content", "theme.json")); } catch (e) { if (e.code !== "ENOENT") throw e; }
+    if (input.theme === null) { delete next.theme; themeOut = null; }
+    else {
+      let have = null; try { have = CampaignTheme.loadTheme(dir); } catch {}
+      try {
+        const given = CampaignTheme.normalizeTheme({ version: 1, name: record(input.theme) && input.theme.name !== undefined ? input.theme.name : have && have.name || undefined, colors: record(input.theme) ? input.theme.colors : undefined });
+        const colors = { ...(have ? have.colors : {}) };
+        for (const [k, v] of Object.entries(given.colors)) {
+          const was = colors[k]; colors[k] = v;
+          if (was && /^#[0-9a-f]{6}$/.test(was) && was !== v && /^#[0-9a-f]{6}$/.test(v)) for (const [o, x] of Object.entries(colors)) if (o !== k && x.length === 9 && x.startsWith(was)) colors[o] = v + x.slice(7);
+        }
+        const t = CampaignTheme.normalizeTheme({ version: 1, ...(given.name ? { name: given.name } : {}), colors });
+        if (!Object.keys(t.colors).length) { delete next.theme; themeOut = null; }
+        else if (!have || JSON.stringify(t) !== JSON.stringify(have)) { if (fs.existsSync(themeFile)) themeOut = t; else next.theme = t; }
+      } catch (e) { bad(e.message, "BAD_THEME"); }
+    }
   }
-  next.updatedAt = new Date().toISOString();
   try { CampaignManifest.normalizeManifest(next); } catch (e) { bad(e.message); }
-  writeJson(path.join(dir, "campaign.json"), next);
+  // nothing changed: nothing is written (a campaign made by hand keeps its files as they are)
+  if (JSON.stringify(next) !== JSON.stringify(raw)) { next.updatedAt = new Date().toISOString(); writeJson(path.join(dir, "campaign.json"), next); }
+  if (themeOut === null) { try { fs.unlinkSync(themeFile); } catch (e) { if (e.code !== "ENOENT") throw e; } }
+  else if (themeOut) writeJson(themeFile, themeOut);
   const home = path.join(dir, "00 Campaign Home.md");
   if (input.title !== undefined || input.description !== undefined) {
     let have = ""; try { have = fs.readFileSync(home, "utf8"); } catch {}
@@ -129,7 +152,7 @@ function putPicture(dir, { kind, name, ext, bytes }) {
   if (!["png", "jpg", "webp", "gif"].includes(ext)) bad("A picture must be a PNG, JPG, WEBP or GIF image.", "BAD_TYPE", 415);
   if (!Buffer.isBuffer(bytes) || !bytes.length) bad("The picture was empty.");
   if (bytes.length > LIMITS.tokenBytes) bad("A " + k.label + " may be at most " + LIMITS.tokenBytes / 1e6 + " MB.", "TOO_LARGE", 413);
-  const base = fileName(name, ""); if (!base) bad("Give the picture a name.");
+  const base = kind === "handout" ? fileName(name, "") : nameOn(inside(dir, ROLES[kind].folder), name, /\.md$/i); if (!base) bad("Give the picture a name.");
   if (kind === "handout" && /^(cover)$/i.test(base)) bad('"Cover" is the campaign cover: upload it as "Cover picture".', "BAD_NAME");
   const folder = inside(dir, ...k.folder.split("/"));
   const have = listFiles(folder, PICTURE).filter(f => f.replace(PICTURE, "").toLowerCase() !== (base + k.suffix).toLowerCase());
@@ -143,7 +166,7 @@ function putPicture(dir, { kind, name, ext, bytes }) {
 }
 function removePicture(dir, { kind, name }) {
   const k = PICTURE_KINDS[kind]; if (!k) bad("The picture kind must be monster, npc or handout.");
-  const base = fileName(name, ""); if (!base) bad("Say which picture.");
+  const base = kind === "handout" ? fileName(name, "") : nameOn(inside(dir, ROLES[kind].folder), name, /\.md$/i); if (!base) bad("Say which picture.");
   const folder = inside(dir, ...k.folder.split("/")); let gone = 0;
   for (const f of listFiles(folder, PICTURE)) if (f.replace(PICTURE, "").toLowerCase() === (base + k.suffix).toLowerCase()) { fs.unlinkSync(path.join(folder, f)); gone++; }
   if (!gone) bad("There is no such picture.", "NOT_FOUND", 404);
@@ -176,11 +199,14 @@ function putHandout(dir, { name, text, houseRule }) {
   if (!same && existing.length >= LIMITS.handouts) bad("There are already " + LIMITS.handouts + " handouts.", "TOO_MANY", 507);
   room(dir, body.length * 2);
   // front matter that opens the note to players once the DM shows it (campaign.json extraNotes with reveal "dm")
-  writeAtomic(inside(dir, ...rel.split("/")), "---\nvisibility: player-open\n---\n# " + base + "\n\n" + body.trim() + "\n");
-  const list = Array.isArray(raw.extraNotes) ? raw.extraNotes.filter(e => record(e) && e.path !== rel) : [];
-  list.push({ path: rel, group: rule ? RULE_GROUP : HANDOUT_GROUP, audience: "players", reveal: "dm" });
+  // a note whose text is as it was shown is not written again (its own front matter and heading stay)
+  const was = same ? listHandouts(dir).find(h => h.path === rel) : null;
+  if (!was || was.text !== body.trim()) writeAtomic(inside(dir, ...rel.split("/")), "---\nvisibility: player-open\n---\n# " + base + "\n\n" + body.trim() + "\n");
+  const list = Array.isArray(raw.extraNotes) ? raw.extraNotes.filter(e => record(e)) : [], entry = { path: rel, group: rule ? RULE_GROUP : HANDOUT_GROUP, audience: "players", reveal: "dm" };
+  const at = list.findIndex(e => e.path === rel), before = JSON.stringify(raw.extraNotes);
+  if (at >= 0) list[at] = { ...entry, ...list[at], group: entry.group }; else list.push(entry); // in its place in the list, with who it is for as it was
   raw.extraNotes = list; CampaignManifest.normalizeManifest(raw);
-  writeJson(path.join(dir, "campaign.json"), raw);
+  if (JSON.stringify(raw.extraNotes) !== before) writeJson(path.join(dir, "campaign.json"), raw);
   return { name: base, path: rel };
 }
 function removeHandout(dir, name) {
@@ -203,62 +229,134 @@ function listHandouts(dir) {
 // ---------- monsters and NPCs ----------
 const ABIL = ["str", "dex", "con", "int", "wis", "cha"];
 const int = (v, lo, hi, what) => { const n = Number(v); if (!Number.isInteger(n) || n < lo || n > hi) bad(what + " must be a whole number from " + lo + " to " + hi + "."); return n; };
-function attackOf(a, i) {
+// An attack of the form. old: the attack of the same name the creature has already; what the form has no field for (a damage
+// that scales by level, extra damage, a note, multiattack) is kept, and a damage left empty keeps the one it scales with.
+function attackOf(a, i, old) {
   if (!record(a)) bad("Attack " + (i + 1) + " was not readable.");
   const name = short(a.name, 60); if (!name) bad("Attack " + (i + 1) + " needs a name.");
   const kind = a.kind === "ranged" ? "ranged" : "melee";
   const dmg = String(a.damage == null ? "" : a.damage).replace(/\s/g, "").toLowerCase();
-  if (!DICE.test(dmg)) bad('The damage of "' + name + '" must be dice or a number, like 1d8+3.');
-  const out = { name, kind, fixedDamage: dmg };
-  const type = short(a.damageType, 40); if (type) out.damageType = type;
-  if (kind === "melee") out.reach = a.reach === undefined || a.reach === "" ? 5 : int(a.reach, 1, 100, 'The reach of "' + name + '"'); else out.range = a.range === undefined || a.range === "" ? 60 : int(a.range, 1, 1000, 'The range of "' + name + '"');
+  const scaled = !dmg && old && old.fixedDamage === undefined && old.damage !== undefined;
+  if (!scaled && !DICE.test(dmg)) bad('The damage of "' + name + '" must be dice or a number, like 1d8+3.');
+  const out = { ...(old || {}), name, kind };
+  if (!scaled) out.fixedDamage = dmg;
+  const type = short(a.damageType, 40); if (type) out.damageType = type; else delete out.damageType;
+  if (kind === "melee") { delete out.range; out.reach = a.reach === undefined || a.reach === "" ? (old && Number.isInteger(old.reach) ? old.reach : 5) : int(a.reach, 1, 100, 'The reach of "' + name + '"'); }
+  else { delete out.reach; out.range = a.range === undefined || a.range === "" ? (old && Number.isInteger(old.range) ? old.range : 60) : int(a.range, 1, 1000, 'The range of "' + name + '"'); }
   if (a.bonus !== undefined && a.bonus !== "") out.bonus = int(a.bonus, -10, 10, 'The attack bonus of "' + name + '"');
   return out;
 }
+// A profile whose numbers are the Creator's one stat line for every level; any other scales with the party's level and its
+// numbers are kept as they are (they are changed in its file, engine/creature-profiles.js).
+const oneLine = p => !p || !Array.isArray(p.statLines) || (p.statLines.length === 1 && record(p.statLines[0]) && p.statLines[0].levels === "1-20");
 // A creature as the Creator form gives it:
 //   { role: "monster" | "npc", name, type?, speed?, senses?, ac, hp, attackBonus?, saveDc?, abilities?: {str..cha}, description?,
 //     attacks?: [{ name, kind, damage, damageType?, reach?, range?, bonus? }], powers?: [{ name, text }] }
 // It becomes the creature's note, and a profile when it has an attack or a power, so its attack button rolls in the tabletop.
 // The numbers are one stat line for every level (a creature of this kind does not scale).
+// A creature that is there already is changed, not written anew (docs/campaign-creator.md, "Round trip"): its profile keeps
+// every field the form has none for, its attacks and powers keep theirs (matched by name), a profile that scales by level keeps
+// its stat lines (and refuses other numbers), its note keeps its own front matter, heading and text where the form left them as
+// they were shown, and a file whose content does not change is not written at all.
 function putCreature(dir, input) {
   if (!record(input)) bad("The creature was not an object.");
   const role = ROLES[input.role] ? input.role : null; if (!role) bad("A creature is a monster or an NPC.");
-  const name = fileName(input.name, ""); if (!name) bad("Give the creature a name.");
+  const name = nameOn(inside(dir, ROLES[role].folder), input.name, /\.md$/i); if (!name) bad("Give the creature a name.");
   if (!/[a-z]/i.test(name)) bad("A creature's name needs at least one letter.");
-  const ac = int(input.ac, 1, 40, "Armor class"), hp = int(input.hp, 1, 9999, "Hit points");
-  const attackBonus = input.attackBonus === undefined || input.attackBonus === "" ? 4 : int(input.attackBonus, -5, 30, "The attack bonus");
-  const dc = input.saveDc === undefined || input.saveDc === "" ? 12 : int(input.saveDc, 1, 40, "The save DC");
+  const folder = ROLES[role].folder, noteFile = inside(dir, folder, name + ".md"), profileFile = inside(dir, ...PROFILES.split("/"), name + ".json");
+  let oldText = null; try { oldText = fs.readFileSync(noteFile, "utf8").replace(/\r\n?/g, "\n"); } catch {}
+  let oldProfile = null; try { const v = JSON.parse(fs.readFileSync(profileFile, "utf8")); if (record(v)) oldProfile = v; } catch {}
+  const shown = oldText !== null || oldProfile ? creatureOf(dir, role, name) : null, scales = !oneLine(oldProfile);
+  const given = k => input[k] !== undefined && input[k] !== "" && input[k] !== null;
+  let ac = null, hp = null, attackBonus = null, dc = null;
+  if (scales) {
+    for (const [k, what] of [["ac", "armor class"], ["hp", "hit points"], ["attackBonus", "attack bonus"], ["saveDc", "save DC"]])
+      if (given(k) && Number(input[k]) !== shown[k]) bad(name + "'s " + what + " changes with the party's level (its profile has " + oldProfile.statLines.length + " stat lines): change it in " + PROFILES + "/" + name + ".json.", "SCALING_PROFILE", 409);
+  } else {
+    // a creature whose note gives no armor class or hit points may be saved without them, as it was
+    ac = given("ac") || !(shown && shown.ac == null) ? int(input.ac, 1, 40, "Armor class") : null;
+    hp = given("hp") || !(shown && shown.hp == null) ? int(input.hp, 1, 9999, "Hit points") : null;
+    attackBonus = !given("attackBonus") ? 4 : int(input.attackBonus, -5, 30, "The attack bonus");
+    dc = !given("saveDc") ? 12 : int(input.saveDc, 1, 40, "The save DC");
+  }
   // a row left empty is passed over, so a message names an attack or a power by the row it was typed in
   const rows = (list, max, text) => (Array.isArray(list) ? list : []).slice(0, max).map((x, i) => [x, i]).filter(([x]) => !record(x) || short(x.name, 60) || String(x[text] ?? "").trim());
-  const attacks = rows(input.attacks, LIMITS.attacks, "damage").map(([a, i]) => attackOf(a, i));
+  const oldOf = (list, n) => (oldProfile && Array.isArray(oldProfile[list]) ? oldProfile[list] : []).find(x => record(x) && String(x.name).toLowerCase() === String(n).toLowerCase());
+  const attacks = rows(input.attacks, LIMITS.attacks, "damage").map(([a, i]) => attackOf(a, i, record(a) ? oldOf("attacks", short(a.name, 60)) : null));
   const seen = new Set(); for (const a of attacks) { const k = a.name.toLowerCase(); if (seen.has(k)) bad('Two attacks are called "' + a.name + '".'); seen.add(k); }
   const powers = rows(input.powers, LIMITS.powers, "text").map(([p, i]) => {
     const pn = record(p) ? short(p.name, 60) : ""; if (!pn) bad("Power " + (i + 1) + " needs a name.");
-    return { name: pn, level: 1, kind: "action", ...(short(p.text, 600) ? { text: short(p.text, 600) } : {}) };
+    const old = oldOf("powers", pn), text = short(p.text, Math.max(600, old && typeof old.text === "string" ? old.text.length : 0));
+    const out = old ? { ...old, name: pn } : { name: pn, level: 1, kind: "action" };
+    if (text) out.text = text; else delete out.text;
+    return out;
   });
-  const profile = { version: 1, name, note: ROLES[role].folder + "/" + name + ".md" };
+  const profile = oldProfile ? { ...oldProfile } : { version: 1, name, note: folder + "/" + name + ".md" };
   const type = short(input.type, 120), speed = short(input.speed, 120), senses = short(input.senses, 160);
-  if (type) profile.type = type; if (speed) profile.speed = speed; if (senses) profile.senses = senses;
+  for (const [k, v] of [["type", type], ["speed", speed], ["senses", senses]]) if (v) profile[k] = v; else delete profile[k];
   if (record(input.abilities) && ABIL.some(k => input.abilities[k] !== undefined && input.abilities[k] !== "")) profile.abilities = Object.fromEntries(ABIL.map(k => [k, int(input.abilities[k] === undefined || input.abilities[k] === "" ? 10 : input.abilities[k], 1, 30, "The " + k.toUpperCase() + " score")]));
-  profile.attacks = attacks; if (powers.length) profile.powers = powers;
-  profile.statLines = [{ levels: "1-20", pb: 2, hp, ac, attack: attackBonus, dc, attacksPerAction: 1 }];
-  const checked = CreatureProfiles.check(profile, m => { throw new CreatorError(m.replace(/ was left out:/, " cannot be used:"), "BAD_PROFILE"); });
-  if (!checked) bad("The creature's statistics could not be used.", "BAD_PROFILE");
+  else delete profile.abilities;
+  profile.attacks = attacks; if (powers.length) profile.powers = powers; else delete profile.powers;
+  if (!scales) {
+    const was = oldProfile && record(oldProfile.statLines[0]) ? oldProfile.statLines[0] : { pb: 2, attacksPerAction: 1 };
+    profile.statLines = [{ ...was, levels: "1-20", pb: Number.isInteger(was.pb) ? was.pb : 2, hp: hp ?? 1, ac: ac ?? 10, attack: attackBonus, dc, attacksPerAction: Number.isInteger(was.attacksPerAction) ? was.attacksPerAction : 1 }];
+  }
+  const keepProfile = attacks.length || powers.length || scales;
+  if (keepProfile) {
+    const checked = CreatureProfiles.check(profile, m => { throw new CreatorError(m.replace(/ was left out:/, " cannot be used:"), "BAD_PROFILE"); });
+    if (!checked) bad("The creature's statistics could not be used.", "BAD_PROFILE");
+  }
   const existing = new Set([...listFiles(inside(dir, "Monsters"), /\.md$/i).map(f => "m:" + f.toLowerCase()), ...listFiles(inside(dir, "NPCs"), /\.md$/i).map(f => "n:" + f.toLowerCase())]);
   const mine = (role === "monster" ? "m:" : "n:") + (name + ".md").toLowerCase(), other = (role === "monster" ? "n:" : "m:") + (name + ".md").toLowerCase();
   if (existing.has(other)) bad("There is already " + (role === "monster" ? "an NPC" : "a monster") + " called " + name + ".", "NAME_TAKEN", 409);
   if (!existing.has(mine) && listCreatures(dir).length >= LIMITS.creatures) bad("There are already " + LIMITS.creatures + " creatures.", "TOO_MANY", 507);
   room(dir, 30000);
-  const lines = ["---", "type: " + JSON.stringify(ROLES[role].type), "ac: " + ac, "hp: " + hp, "---", "# " + name, ""];
-  const facts = [type, speed && "Speed " + speed, senses && "Senses " + senses].filter(Boolean); if (facts.length) lines.push("*" + facts.join(". ") + "*", "");
-  for (const a of attacks) lines.push("- **" + a.name + "** (" + a.kind + "): " + a.fixedDamage + (a.damageType ? " " + a.damageType : "") + ".");
-  for (const p of powers) lines.push("- **" + p.name + ".** " + (p.text || ""));
-  const desc = short(input.description, LIMITS.noteChars).replace(/\r\n?/g, "\n"); if (desc) lines.push("", desc);
-  writeAtomic(inside(dir, ROLES[role].folder, name + ".md"), lines.join("\n").replace(/\n{3,}/g, "\n\n") + "\n");
-  // a creature with nothing to roll has no profile (and loses an old one)
-  const profileFile = inside(dir, ...PROFILES.split("/"), name + ".json");
-  if (attacks.length || powers.length) writeJson(profileFile, profile); else { try { fs.unlinkSync(profileFile); } catch (e) { if (e.code !== "ENOENT") throw e; } }
+  const descLimit = Math.max(LIMITS.noteChars, shown ? shown.description.length : 0);
+  // the note's text is Markdown the notes view escapes, so "<" and ">" (a quotation) are kept; only control characters go
+  const desc = String(input.description == null ? "" : input.description).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, descLimit);
+  const head = () => {
+    const out = [], facts = [type, speed && "Speed " + speed, senses && "Senses " + senses].filter(Boolean); if (facts.length) out.push("*" + facts.join(". ") + "*", "");
+    for (const a of attacks) out.push("- **" + a.name + "** (" + a.kind + "): " + (a.fixedDamage !== undefined ? a.fixedDamage : "scales") + (a.damageType ? " " + a.damageType : "") + ".");
+    for (const p of powers) out.push("- **" + p.name + ".** " + (p.text || ""));
+    return out;
+  };
+  let note;
+  if (oldText === null) {
+    const lines = ["---", "type: " + JSON.stringify(ROLES[role].type), ...(ac != null ? ["ac: " + ac] : []), ...(hp != null ? ["hp: " + hp] : []), "---", "# " + name, "", ...head()];
+    if (desc) lines.push("", desc);
+    note = lines.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+  } else {
+    // the note there: its front matter keeps every line but those the form changed, its body is rewritten only when the form changed it
+    const fm = oldText.match(/^---\n([\s\S]*?)\n---\n/), body = oldText.slice(fm ? fm[0].length : 0);
+    let front = fm ? fm[1].split("\n") : [];
+    const setLine = (k, v) => { const i = front.findIndex(l => new RegExp("^" + k + ":").test(l)); if (v === null) { if (i >= 0) front.splice(i, 1); } else if (i >= 0) front[i] = k + ": " + v; else front.push(k + ": " + v); };
+    const typeNow = (front.find(l => /^type:/.test(l)) || "").replace(/^type:\s*/, "").replace(/^"|"$/g, "");
+    if (!(role === "monster" ? /^(monster|villain)$/ : /^npc$/).test(typeNow)) setLine("type", JSON.stringify(ROLES[role].type));
+    const facts = noteFacts(oldText);
+    if (!scales) for (const [k, v] of [["ac", ac], ["hp", hp]]) if (v !== facts[k] && (facts[k] != null || v !== shown[k])) setLine(k, v === null ? null : v);
+    const parts = noteHead(body), style = parts.head.length > 0; // the note the Creator made: a facts line or attack lines under the heading
+    const sameHead = !style || JSON.stringify(parts.head) === JSON.stringify(head().filter(l => l !== ""));
+    let newBody = body;
+    if (desc !== facts.description || !sameHead) {
+      const lines = [parts.heading || "# " + name, "", ...(style ? head() : [])]; if (desc) lines.push("", desc);
+      newBody = lines.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+    }
+    note = (fm || front.length ? "---\n" + front.join("\n") + "\n---\n" : "") + newBody;
+  }
+  if (note !== oldText) writeAtomic(noteFile, note);
+  // a creature with nothing to roll has no profile (and loses an old one); a profile that does not change is not written
+  if (keepProfile) { if (JSON.stringify(profile) !== JSON.stringify(oldProfile)) writeJson(profileFile, profile); }
+  else { try { fs.unlinkSync(profileFile); } catch (e) { if (e.code !== "ENOENT") throw e; } }
   return creatureOf(dir, role, name);
+}
+// The top of a note's body as putCreature writes it: { heading: "# Name" or "", head: the facts line and the attack and power lines }.
+function noteHead(body) {
+  const lines = body.split("\n"), out = { heading: "", head: [] }; let i = 0;
+  const blank = () => { while (i < lines.length && !lines[i].trim()) i++; };
+  blank(); if (/^# /.test(lines[i] || "")) out.heading = lines[i++]; blank();
+  if (/^\*[^*].*\*$/.test(lines[i] || "")) { out.head.push(lines[i++]); blank(); }
+  while (/^- \*\*/.test(lines[i] || "")) out.head.push(lines[i++]);
+  return out;
 }
 // What putCreature wrote above and into a creature's note, read back for the form: the numbers of a creature without a profile and the DM's own text.
 function noteFacts(text) {
@@ -273,13 +371,13 @@ function noteFacts(text) {
 function creatureOf(dir, role, name) {
   const folder = ROLES[role].folder;
   let profile = null; try { profile = JSON.parse(fs.readFileSync(path.join(dir, ...PROFILES.split("/"), name + ".json"), "utf8")); } catch {}
-  const line = profile && profile.statLines && profile.statLines[0] || {};
+  const line = oneLine(profile) && profile && profile.statLines && profile.statLines[0] || {}; // a profile that scales has no one set of numbers
   let text = ""; try { text = fs.readFileSync(path.join(dir, folder, name + ".md"), "utf8").replace(/\r\n?/g, "\n"); } catch {}
   const note = noteFacts(text);
   const pic = listFiles(path.join(dir, folder, "images"), PICTURE).find(f => f.replace(PICTURE, "").toLowerCase() === (name + " token").toLowerCase());
   return { role, name, path: folder + "/" + name + ".md", ac: line.ac ?? note.ac, hp: line.hp ?? note.hp, description: note.description, attacks: profile ? (profile.attacks || []).map(a => ({ name: a.name, kind: a.kind, damage: a.fixedDamage, damageType: a.damageType || "", reach: a.reach, range: a.range, bonus: a.bonus })) : [],
     powers: profile ? (profile.powers || []).map(p => ({ name: p.name, text: p.text || "" })) : [], type: profile && profile.type || note.type, speed: profile && profile.speed || note.speed, senses: profile && profile.senses || note.senses, abilities: profile && profile.abilities || null,
-    attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
+    attackBonus: line.attack ?? null, saveDc: line.dc ?? null, profile: !!profile, scales: !oneLine(profile), token: pic ? "/content/" + encodeURI(folder + "/images/" + pic) : null };
 }
 function listCreatures(dir) {
   const out = [];
@@ -292,7 +390,7 @@ function listCreatures(dir) {
 }
 function removeCreature(dir, { role, name }) {
   if (!ROLES[role]) bad("A creature is a monster or an NPC.");
-  const base = fileName(name, ""), note = inside(dir, ROLES[role].folder, base + ".md");
+  const base = nameOn(inside(dir, ROLES[role].folder), name, /\.md$/i), note = inside(dir, ROLES[role].folder, base + ".md");
   if (!base || !fs.existsSync(note)) bad("There is no such creature.", "NOT_FOUND", 404);
   fs.unlinkSync(note);
   try { fs.unlinkSync(inside(dir, ...PROFILES.split("/"), base + ".json")); } catch (e) { if (e.code !== "ENOENT") throw e; }
@@ -311,9 +409,11 @@ function readEvents(dir) {
   return { version: 1, areas: [] };
 }
 function listEvents(dir) { const f = readEvents(dir); return f.areas.map(a => ({ id: a.id, title: a.title, summary: a.summary || "", events: (a.events || []).map(e => ({ id: e.id, title: e.title, trigger: e.trigger || "", readAloud: e.readAloud || "", play: e.play || "", victory: e.victory || "", reward: e.reward || "", goal: e.type === GOAL })) })); }
-const eventText = v => String(v ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, LIMITS.textChars);
+// was: the text there already, which may be longer than the form's limit (a campaign written by hand) and is not cut short
+const eventText = (v, was) => String(v ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, Math.max(LIMITS.textChars, typeof was === "string" ? was.length : 0));
 // Writes the events file once the Events panel's own reader takes every part of it.
 function writeEvents(dir, file, what) {
+  if (JSON.stringify(file) === JSON.stringify(readEvents(dir))) return; // nothing changed: the file stays as it is written
   const warnings = [], loaded = AreaEvents.normalize(file, m => warnings.push(m)), raw = JSON.stringify(file, null, 2) + "\n";
   if (Buffer.byteLength(raw) > AreaEvents.MAX_BYTES) warnings.push("the events file would be larger than " + AreaEvents.MAX_BYTES + " bytes");
   if (warnings.length || !loaded) bad("The " + what + " could not be used: " + (warnings[0] || "it was empty").replace(/\.$/, "") + ".", "BAD_EVENT");
@@ -327,7 +427,8 @@ function putEvent(dir, input) {
   const areaTitle = short(input.area, 120), title = short(input.title, 120);
   if (!areaTitle) bad("Name the area the event happens in."); if (!title) bad("Give the event a title.");
   const file = readEvents(dir), areaId = slugOf(areaTitle, "area");
-  let area = file.areas.find(a => a.id === areaId);
+  // the area of that id, or of that title (a campaign written by hand may give its areas other ids)
+  let area = file.areas.find(a => a.id === areaId) || file.areas.find(a => String(a.title || "").trim().toLowerCase() === areaTitle.toLowerCase());
   if (!area) { if (file.areas.length >= LIMITS.areas) bad("There are already " + LIMITS.areas + " areas.", "TOO_MANY", 507); area = { id: areaId, title: areaTitle, events: [] }; file.areas.push(area); }
   if (input.summary !== undefined) area.summary = short(input.summary, 600);
   area.events = Array.isArray(area.events) ? area.events : [];
@@ -338,7 +439,7 @@ function putEvent(dir, input) {
     event = { id: freeEventId(file, id), title }; area.events.push(event);
   }
   event.title = title;
-  for (const k of ["trigger", "readAloud", "play", "victory", "reward"]) if (input[k] !== undefined) { const v = eventText(input[k]); if (v) event[k] = v; else delete event[k]; }
+  for (const k of ["trigger", "readAloud", "play", "victory", "reward"]) if (input[k] !== undefined) { const v = eventText(input[k], event[k]); if (v) event[k] = v; else delete event[k]; }
   if (input.check !== undefined) {
     if (input.check === null) delete event.checks;
     else {
@@ -402,7 +503,7 @@ function putGoal(dir, input) {
   }
   Object.assign(goal, { title, type: GOAL, chapters: area.title.startsWith(GOAL_AREA) ? area.title.slice(GOAL_AREA.length) : chapter, frequency: "Once" });
   if (input.required !== undefined || goal.required === undefined) goal.required = input.required === true;
-  for (const [from2, to] of [["opens", "trigger"], ["tell", "readAloud"], ["play", "play"], ["reward", "reward"]]) if (input[from2] !== undefined) { const v = eventText(input[from2]); if (v) goal[to] = v; else delete goal[to]; }
+  for (const [from2, to] of [["opens", "trigger"], ["tell", "readAloud"], ["play", "play"], ["reward", "reward"]]) if (input[from2] !== undefined) { const v = eventText(input[from2], goal[to]); if (v) goal[to] = v; else delete goal[to]; }
   const lookup = { goal: eventLookup(file, true), event: eventLookup(file, false) };
   for (const [k, words] of [["opensWhen", "When it opens by itself"], ["doneWhen", "When it is done by itself"]]) {
     if (input[k] === undefined) continue;
@@ -484,7 +585,7 @@ function putRule(dir, input) {
   const used = new Set(file.entries.filter(e => e.kind === form.kind).map(e => e.id)), slug = slugOf(name, "entry").slice(0, 50).replace(/-+$/, "");
   let id = old ? old.id : slug; if (!old) for (let i = 2; used.has(id); i++) id = slug + "-" + i;
   const entry = { ...(old || {}), kind: form.kind, id, name };
-  if (input.text !== undefined) { const t = eventText(input.text); if (t) entry.text = t; else delete entry.text; }
+  if (input.text !== undefined) { const t = eventText(input.text, entry.text); if (t) entry.text = t; else delete entry.text; }
   if (input.dmOnly !== undefined) { if (input.dmOnly) entry.dmOnly = true; else delete entry.dmOnly; }
   for (const f of form.fields) {
     const v = input[f.key]; if (v === undefined) continue;
@@ -531,6 +632,7 @@ function removeRule(dir, { key }) {
   return listRules(dir);
 }
 function writeRules(dir, file) {
+  if (JSON.stringify(file) === JSON.stringify(readRules(dir))) return; // nothing changed: the file stays as it is written
   try { checkRules(file); } catch (e) { bad("The rules option could not be used: " + e.message.replace(/^entry \d+ \([^)]*\): /, "").replace(/^Invalid (\w+)$/, (m, k) => { const f = RULE_FORM.flatMap(r => r.fields).find(x => x.key === k); return (f ? f.label : k) + " has a value the tabletop cannot use"; }) + ".", "BAD_RULE"); }
   room(dir, 20000);
   const out = inside(dir, ...RULES_FILE.split("/"));
