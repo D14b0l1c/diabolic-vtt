@@ -3,7 +3,7 @@ type: monster
 ---
 # Fallen Star Sentinel
 
-![[Fallen Star Sentinel.png|400]] ![[Fallen Star Sentinel - Token.png|160]]
+![[Fallen Star Sentinel.webp|400]] ![[Fallen Star Sentinel token.webp|160]]
 
 District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (defensive guardian, battlefield control). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Fallen Star Sentinel - Powers]]. Shared numbers: [[Spirit Creature Scaling]]. Format and shared rules follow the [[Hollow Spirit]].
 

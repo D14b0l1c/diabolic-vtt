@@ -4,7 +4,7 @@ type: monster
 ---
 # Astravex, the Hope Eater
 
-![[Astravex, the Hope Eater.png|400]] ![[Astravex, the Hope Eater - Token.png|160]]
+![[Astravex, the Hope Eater.webp|400]] ![[Astravex, the Hope Eater token.webp|160]]
 
 > Elemental guardian boss (Spirit). Original identity from [[The Chronicles of the First Winter]]. Stat block established (owner-approved 2026-12-10); lair: [[Celestial Vault]].
 

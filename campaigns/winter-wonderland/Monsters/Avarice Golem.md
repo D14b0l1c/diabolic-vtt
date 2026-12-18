@@ -3,7 +3,7 @@ type: monster
 ---
 # Avarice Golem
 
-![[Avarice Golem.png|400]] ![[Avarice Golem - Token.png|160]]
+![[Avarice Golem.webp|400]] ![[Avarice Golem token.webp|160]]
 
 Regular Earth creature of the [[Grand Workshop]]. Element: Earth. Original virtue: Generosity. Corruption: Greed. Guardian: [[Gildrath, the Hoarder]]. Relic: [[Gift of Generosity]]. Bestiary: [[Constructs of the Golden Kingdom]]. Powers: [[Avarice Golem - Powers]]. Baseline and district balance review: [[Earth Creature Scaling]]. Combat role: durable frontline and temporary equipment disruption.
 

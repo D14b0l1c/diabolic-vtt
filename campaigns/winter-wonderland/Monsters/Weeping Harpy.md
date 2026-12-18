@@ -3,7 +3,7 @@ type: monster
 ---
 # Weeping Harpy
 
-![[Weeping Harpy.png|400]] ![[Weeping Harpy - Token.png|160]]
+![[Weeping Harpy.webp|400]] ![[Weeping Harpy token.webp|160]]
 
 District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (aerial mobility, single-target incapacitation). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers detail: [[Weeping Harpy - Powers]]. Shared numbers and the Air balance review: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]] (Air balance review).
 

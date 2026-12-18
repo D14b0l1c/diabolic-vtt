@@ -3,7 +3,7 @@ type: monster
 ---
 # Hollow Spirit
 
-![[Hollow Spirit.png|400]] ![[Hollow Spirit - Token.png|160]]
+![[Hollow Spirit.webp|400]] ![[Hollow Spirit token.webp|160]]
 
 District: [[Archives of Eternal Winter]]. Element: Spirit. Original virtue: Hope. Corruption: Despair. Role: regular creature (fear, isolation, spiritual disruption). Bestiary: [[Spirits Beyond the Veil]]. Guardian of the district: [[Astravex, the Hope Eater]]. Powers detail: [[Hollow Spirit - Powers]]. Shared numbers: [[Spirit Creature Scaling]]. This note sets the regular-creature stat block format for the other nineteen elemental creatures.
 

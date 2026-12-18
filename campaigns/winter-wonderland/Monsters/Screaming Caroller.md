@@ -3,7 +3,7 @@ type: monster
 ---
 # Screaming Caroller
 
-![[Screaming Caroller.png|400]] ![[Screaming Caroller - Token.png|160]]
+![[Screaming Caroller.webp|400]] ![[Screaming Caroller token.webp|160]]
 
 District: [[Hall of Silent Bells]]. Element: Air. Original virtue: Joy. Corruption: Sorrow. Role: regular creature (ranged sonic disruption). Bestiary: [[The Beasts of the Howling Winds]]. Guardian of the district: [[Vaeloria, the Silent Song]]. Relic: [[Bell of Joy]]. Powers detail: [[Screaming Caroller - Powers]]. Shared numbers: [[Air Creature Scaling]]. Format follows the [[Hollow Spirit]].
 

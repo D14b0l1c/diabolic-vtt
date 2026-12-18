@@ -3,7 +3,7 @@ type: monster
 ---
 # Frostbound Nymph
 
-![[Frostbound Nymph.png|400]] ![[Frostbound Nymph - Token.png|160]]
+![[Frostbound Nymph.webp|400]] ![[Frostbound Nymph token.webp|160]]
 
 Regular Water creature of the [[Starlit Reindeer Barn]]. Element: Water. Original virtue: Love. Corruption: Hatred. Guardian: [[Crysalith, the Heartless]]. Relic: [[Heart of Love]]. Bestiary: [[Creatures of the Frozen Depths]]. Powers: [[Frostbound Nymph - Powers]]. Baseline: [[Water Creature Scaling]]. Combat role: emotional manipulation and temporary separation of companions. A living fey; "Water" describes her history and magic, not an elemental creature type.
 

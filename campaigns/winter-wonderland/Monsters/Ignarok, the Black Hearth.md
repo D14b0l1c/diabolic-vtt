@@ -4,7 +4,7 @@ type: monster
 ---
 # Ignarok, the Black Hearth
 
-![[Ignarok, the Black Hearth.png|400]] ![[Ignarok, the Black Hearth - Token.png|160]]
+![[Ignarok, the Black Hearth.webp|400]] ![[Ignarok, the Black Hearth token.webp|160]]
 
 Elemental guardian of the Fire district. Original title: **Ignarok, the Keeper of the Hearth** ([[The Chronicles of the First Winter]]). District: [[House of the Hearth]]. Original virtue: Warmth. Corruption: Wrath. Relic: [[Lantern of Warmth]] (manuscript [[The Scriptures of the Eternal Hearth]]). Bestiary: [[Children of the Eternal Flame]]. Powers and legendary actions: [[Ignarok, the Black Hearth - Powers]]. Threat: extreme. Built to the guardian standard of [[Astravex, the Hope Eater]] and [[Vaeloria, the Silent Song]], with his own restoration objective. See also [[Monster index]] and [[Fire Creature Scaling]].
 
