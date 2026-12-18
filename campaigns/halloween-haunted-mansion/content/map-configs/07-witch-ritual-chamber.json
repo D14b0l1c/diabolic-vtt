@@ -456,5 +456,106 @@
     "table-candle-east",
     "southwest-alcove-candles",
     "cauldron-glow"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.4,
+          "y": 0.11
+        },
+        {
+          "x": 0.58,
+          "y": 0.11
+        },
+        {
+          "x": 0.58,
+          "y": 0.21
+        },
+        {
+          "x": 0.4,
+          "y": 0.21
+        }
+      ],
+      "label": "North steps",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.09,
+          "y": 0.38
+        },
+        {
+          "x": 0.27,
+          "y": 0.38
+        },
+        {
+          "x": 0.27,
+          "y": 0.54
+        },
+        {
+          "x": 0.09,
+          "y": 0.54
+        }
+      ],
+      "label": "West slab steps",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.45,
+          "y": 0.305
+        },
+        {
+          "x": 0.54,
+          "y": 0.305
+        },
+        {
+          "x": 0.6,
+          "y": 0.36
+        },
+        {
+          "x": 0.6,
+          "y": 0.45
+        },
+        {
+          "x": 0.54,
+          "y": 0.5
+        },
+        {
+          "x": 0.45,
+          "y": 0.5
+        },
+        {
+          "x": 0.39,
+          "y": 0.45
+        },
+        {
+          "x": 0.39,
+          "y": 0.36
+        }
+      ],
+      "label": "Altar dais",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 3
+    }
   ]
 }

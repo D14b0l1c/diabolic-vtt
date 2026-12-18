@@ -273,5 +273,90 @@
   "doorIds": [
     "south-arch-door"
   ],
-  "lightIds": []
+  "lightIds": [],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.365,
+          "y": 0.17
+        },
+        {
+          "x": 0.635,
+          "y": 0.17
+        },
+        {
+          "x": 0.635,
+          "y": 0.34
+        },
+        {
+          "x": 0.365,
+          "y": 0.34
+        }
+      ],
+      "label": "Altar dais",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 5
+    },
+    {
+      "points": [
+        {
+          "x": 0.365,
+          "y": 0.34
+        },
+        {
+          "x": 0.635,
+          "y": 0.34
+        },
+        {
+          "x": 0.635,
+          "y": 0.4
+        },
+        {
+          "x": 0.365,
+          "y": 0.4
+        }
+      ],
+      "label": "Altar steps",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.445,
+          "y": 0.78
+        },
+        {
+          "x": 0.555,
+          "y": 0.78
+        },
+        {
+          "x": 0.555,
+          "y": 0.945
+        },
+        {
+          "x": 0.445,
+          "y": 0.945
+        }
+      ],
+      "label": "South stairs",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "down",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    }
+  ]
 }

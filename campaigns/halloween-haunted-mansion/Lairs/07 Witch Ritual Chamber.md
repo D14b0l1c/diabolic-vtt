@@ -283,6 +283,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage Witches around altar/workspace; preserve access to books and cauldron. The heroes can work out the recipe, roll the ingredient checks or disable the cauldron, as the scene describes. Effigies use tokens. Essence jar in the crystal globe by the east pedestals (column 15, rows 8–9), released at any time; the return trapdoor opens beneath the cauldron token once every Witch falls; no additional attacks from scenery.
 
+Heights: the north entry steps (columns 8–10, rows 3–4) and the west slab steps (columns 2–5, rows 8–10) rise 5 ft; the central pentagram altar (columns 8–11, rows 6–9) is a 3 ft dais that a Medium creature can see over.
+
 ## Encounter setup
 
 Use [[Witch]] and [[Dynamic Monster Profiles]]. One D4 per committed group; sum matching quantities. No party-size reduction. Each group rolls one twist; identical effects apply once.

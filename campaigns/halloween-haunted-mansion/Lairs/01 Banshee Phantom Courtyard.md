@@ -227,6 +227,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet the lantern, find the locket when applicable, or fight directly. Apply the shared Wail cap and the selected twist. Silver tear in the funeral urn (columns 6–7, rows 9–10), released at any time; return through the north arch.
 
+Heights: the north stepped pedestal (columns 9–13, rows 5–7) is a 5 ft dais, reached by a short climb. Its raised edge may obstruct ground-level sight and provide directional cover.
+
 ## Encounter setup
 
 Build with [[Banshee]] and [[Dynamic Monster Profiles]]. D4 quantity per declared group; sum matching destinations. All use locked L, without party-size HP reduction. Each group rolls one D6 twist; identical effects apply once.

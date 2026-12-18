@@ -372,7 +372,8 @@
         "b": {
           "x": 0.9,
           "y": 0.536364
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -382,7 +383,8 @@
         "b": {
           "x": 0.9,
           "y": 0.6
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -392,7 +394,8 @@
         "b": {
           "x": 0.845455,
           "y": 0.6
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -402,7 +405,8 @@
         "b": {
           "x": 0.845455,
           "y": 0.536364
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -412,7 +416,8 @@
         "b": {
           "x": 0.672727,
           "y": 0.772727
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -422,7 +427,8 @@
         "b": {
           "x": 0.727273,
           "y": 0.772727
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -432,7 +438,8 @@
         "b": {
           "x": 0.727273,
           "y": 0.836364
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -1008,5 +1015,61 @@
     "jack-o-lantern-southwest",
     "jack-o-lantern-southeast",
     "harvest-arch-glow"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.685,
+          "y": 0.14
+        },
+        {
+          "x": 0.83,
+          "y": 0.14
+        },
+        {
+          "x": 0.83,
+          "y": 0.265
+        },
+        {
+          "x": 0.685,
+          "y": 0.265
+        }
+      ],
+      "label": "North-east platform",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 5
+    },
+    {
+      "points": [
+        {
+          "x": 0.705,
+          "y": 0.265
+        },
+        {
+          "x": 0.785,
+          "y": 0.265
+        },
+        {
+          "x": 0.785,
+          "y": 0.365
+        },
+        {
+          "x": 0.705,
+          "y": 0.365
+        }
+      ],
+      "label": "Platform stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    }
   ]
 }

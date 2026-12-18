@@ -242,6 +242,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Players may disable/destroy controls or fight. Gas markers go near central stain (column 11, row 9 and column 14, row 12); illusion tokens are not extra Clowns. For Big Top choose two reachable swing endpoints in clearing/platform without crossing walls (column 14, row 8 and column 19, row 6). Repeat spotlight by string lights (column 15, row 21). Tiny comedy-mask Essence in the giant clown mask (columns 5–8, rows 5–8), released at any time; the clue, when earned, at a booth (column 18, row 19).
 
+Heights: the north-east stage platform (columns 18–21, rows 5–7) is 5 ft up, reached by its stairs (columns 18–19, rows 8–9). The prop trunk by the north curtain is 4 ft high: a Medium creature can see over it.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

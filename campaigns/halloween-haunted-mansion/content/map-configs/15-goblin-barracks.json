@@ -315,5 +315,61 @@
   "lightIds": [
     "northeast-shelf-lamp",
     "northwest-glow"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.68,
+          "y": 0.12
+        },
+        {
+          "x": 0.92,
+          "y": 0.12
+        },
+        {
+          "x": 0.92,
+          "y": 0.3
+        },
+        {
+          "x": 0.68,
+          "y": 0.3
+        }
+      ],
+      "label": "North-east loft room",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 10
+    },
+    {
+      "points": [
+        {
+          "x": 0.7,
+          "y": 0.3
+        },
+        {
+          "x": 0.8,
+          "y": 0.3
+        },
+        {
+          "x": 0.8,
+          "y": 0.48
+        },
+        {
+          "x": 0.655,
+          "y": 0.48
+        }
+      ],
+      "label": "Loft stairs",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 10
+      }
+    }
   ]
 }

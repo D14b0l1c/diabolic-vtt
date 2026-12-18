@@ -550,5 +550,32 @@
   ],
   "lightIds": [
     "north-arch-glow"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.4,
+          "y": 0.18
+        },
+        {
+          "x": 0.6,
+          "y": 0.18
+        },
+        {
+          "x": 0.6,
+          "y": 0.33
+        },
+        {
+          "x": 0.4,
+          "y": 0.33
+        }
+      ],
+      "label": "Stepped pedestal",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 5
+    }
   ]
 }

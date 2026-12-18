@@ -302,7 +302,8 @@
         "b": {
           "x": 0.583333,
           "y": 0.225
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -312,7 +313,8 @@
         "b": {
           "x": 0.683333,
           "y": 0.225
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -322,7 +324,8 @@
         "b": {
           "x": 0.683333,
           "y": 0.120833
-        }
+        },
+        "height": 4
       },
       {
         "a": {
@@ -804,5 +807,61 @@
     "string-lights-south-west",
     "string-lights-south-east",
     "jack-o-lantern"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.72,
+          "y": 0.17
+        },
+        {
+          "x": 0.895,
+          "y": 0.17
+        },
+        {
+          "x": 0.895,
+          "y": 0.31
+        },
+        {
+          "x": 0.72,
+          "y": 0.31
+        }
+      ],
+      "label": "Stage platform",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 5
+    },
+    {
+      "points": [
+        {
+          "x": 0.725,
+          "y": 0.265
+        },
+        {
+          "x": 0.81,
+          "y": 0.265
+        },
+        {
+          "x": 0.81,
+          "y": 0.385
+        },
+        {
+          "x": 0.725,
+          "y": 0.385
+        }
+      ],
+      "label": "Stage stairs",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    }
   ]
 }

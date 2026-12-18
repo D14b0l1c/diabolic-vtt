@@ -256,6 +256,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Place rolled Skeletons in the aisle and on the bone banks; printed skeletons remain scenery except the seated one behind the altar, which holds the Essence. Players can match plates, destroy choir, scatter remains or fight normally. Repeat Bone Lock at marked niche or altar (use the foot of the altar steps, columns 9–10, row 8); the bone-key arch back to the hall is at the foot of the south steps (columns 9–10, row 18).
 
+Heights: the north altar dais (columns 8–11, rows 4–6) is 5 ft up, reached by its steps (row 7); the south entry stairs (columns 9–10, rows 15–17) rise 5 ft toward the door, so heroes who arrive there stand partway up.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once.

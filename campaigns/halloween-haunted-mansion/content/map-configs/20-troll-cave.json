@@ -851,5 +851,65 @@
     "shelter-lantern",
     "jack-o-lantern",
     "cave-mouth-glow"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.745,
+          "y": 0.11
+        },
+        {
+          "x": 0.92,
+          "y": 0.11
+        },
+        {
+          "x": 0.92,
+          "y": 0.34
+        },
+        {
+          "x": 0.745,
+          "y": 0.34
+        }
+      ],
+      "label": "North-east wooden ramp",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 10
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.105,
+          "y": 0.54
+        },
+        {
+          "x": 0.21,
+          "y": 0.54
+        },
+        {
+          "x": 0.21,
+          "y": 0.67
+        },
+        {
+          "x": 0.105,
+          "y": 0.67
+        }
+      ],
+      "label": "West stone steps",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    }
   ]
 }

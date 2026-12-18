@@ -267,6 +267,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Mark three thread interaction points at the north doll row (column 14, row 6), east cabinet (column 17, row 12) and rug edge (column 8, row 14); use the existing Cut the Strings or box counterplay and exact vessel limits. Dollhouse walls leave a path to entry and table; Strings moves only on safe ground. Repeat snare over the rug, away from the door (columns 9–12, rows 12–14). Heart Essence in the porcelain teapot on the tea table (column 11, row 11), released at any time; the north door returns.
 
+Heights: the north-west staircase landing (columns 2–4, rows 4–6) is 10 ft up, reached by the staircase (columns 5–7, rows 4–7); its railings stop movement but not sight.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once.

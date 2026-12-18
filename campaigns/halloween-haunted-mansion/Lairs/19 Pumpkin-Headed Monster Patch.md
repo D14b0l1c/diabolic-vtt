@@ -252,6 +252,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage rolled Monsters on open floor near lanterns. Players identify and sever or attack roots using existing rules; fighting directly remains possible. Use the active vine zone or effigy only as written. Seed Essence in the inner south-east giant jack-o'-lantern (columns 14–15, rows 12–14), released at any time; clue at the accessible west crate (columns 3–4, rows 14–16); the harvest arch returns.
 
+Heights: the north-east wooden platform (columns 16–18, rows 4–5) is 5 ft up, reached by its stair (columns 16–17, rows 6–8). The two barrels are 4 ft high: a Medium creature can see over them.
+
 ## Encounter setup
 
 Each group rolls D6; identical twist effects apply once. Scaled save DC uses profile; medium DC 12 + floor(L/3), easy DC 10 + floor(L/4).

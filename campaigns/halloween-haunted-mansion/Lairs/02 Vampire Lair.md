@@ -288,6 +288,8 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Stage the rolled Vampires near the ballroom and banquet; at least one is initially accessible. Players can investigate the quartet, disrupt sheet music, approach the coffin or fight directly. Dawn Draught beam is a marked prop zone only when selected. Essence goblet in the north-west coffin (columns 5–7, rows 4–9), released at any time; clue at designated coffin only when earned; the south passage returns once every Vampire falls.
 
+Heights: the round ballroom floor is 5 ft above the hall, reached by the hall steps (columns 16–18, rows 11–12); the Blood Waltz floor is on it. The raised edge may obstruct ground-level sight and provide directional cover.
+
 ## Encounter setup
 
 Build it with [[Vampire]] and [[Dynamic Monster Profiles]].
