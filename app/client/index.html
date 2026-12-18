@@ -721,9 +721,9 @@
     </div>
 
     <div class="tab chat" data-tab="chat">
-      <div class="qty"><label>Qty <input type="number" id="qty" value="1" min="1" max="50"></label><label>Mod <input type="number" id="dmod" value="0"></label><label class="dm-only"><input type="checkbox" id="secret"> Secret (DM only)</label></div>
+      <div class="qty"><label>Quantity <input type="number" id="qty" value="1" min="1" max="50" title="How many dice to roll at once"></label><label>Modifier <input type="number" id="dmod" value="0" title="A number added to the roll; a minus number takes it away"></label><label class="dm-only"><input type="checkbox" id="secret"> Secret (DM only)</label></div>
       <div class="dice">
-        <button>d4</button><button>d6</button><button>d8</button><button>d10</button><button>d12</button><button class="d20">d20</button>
+        <button title="Roll a four-sided die">d4</button><button title="Roll a six-sided die">d6</button><button title="Roll an eight-sided die">d8</button><button title="Roll a ten-sided die">d10</button><button title="Roll a twelve-sided die">d12</button><button class="d20" title="Roll a twenty-sided die: attacks, checks and saves">d20</button>
       </div>
       <div id="log" role="log" aria-label="Chat and dice"></div>
       <div id="newGroup" hidden>

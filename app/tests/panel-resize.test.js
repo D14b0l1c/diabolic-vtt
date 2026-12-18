@@ -108,7 +108,7 @@ test("the page loads it after app.js, and the handles are styled, hidden on phon
   assert.ok(html.indexOf('<script src="panel-resize.js"></script>') > html.indexOf('<script src="app.js"></script>'));
   assert.match(css, /@media \(max-width: 900px\) \{ \.panel-grip \{ display: none; \} \}/);
   assert.match(css, /#scene\[hidden\] \+ \.panel-grip, body\.menu-closed \.panel-grip\.menu \{ display: none; \}/);
-  assert.match(css, /#mpanel \{ right: calc\(var\(--menu-width, 320px\) \+ 10px\); \}/);
+  assert.match(css, /#mpanel \{ right: calc\(var\(--menu-width, var\(--menu-normal, 320px\)\) \+ 10px\); \}/);
 });
 
 test("Home on a handle puts the panel back to its normal width, and the handle tells a screen reader the width", () => {

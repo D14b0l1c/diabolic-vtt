@@ -22,6 +22,7 @@ The next release.
 
 ### Changed
 
+- **The banner's colours are the app's own.** Charcoal, crimson, gold and silver-grey everywhere a campaign sets no colours of its own (it was the Halloween campaign's purple and orange, which Halloween keeps as its theme). Every colour, text size and target size of the DM's and the players' screens is one shared design token; no text off the map is smaller than 12px; button outlines are silver-grey in every campaign, readable on Winter Wonderland's buttons too. On a landscape tablet (901 to 1279 pixels wide) both side panels are narrower, so the map keeps the biggest share. The dice row says Quantity and Modifier, and the tabs, dice and roll buttons have tooltips (docs/ui-design-system.md).
 - **Start asks first,** and says which campaign it starts and which open game it saves and closes. The list of games says which one is open now, which are saved and which are new.
 
 ### Fixed

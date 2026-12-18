@@ -136,13 +136,13 @@ test("the hero panel's toggles say which is on, and Disadvantage fits its button
   assert.match(player, /#wzLetter"\)\.setAttribute\("aria-pressed", String\(!blob\)\)/);
   assert.match(player, /<p class="hint" id="wzAbout" aria-live="polite">/, "\"Pick a kind of hero first\" is read out");
   // #myHero button sets 15px; the three-way toggle needs its own smaller size to fit "Disadvantage" in a third of the panel
-  assert.match(css, /\.mh-toggle\.three \{ flex-wrap: wrap; \} \.mh-toggle\.three button, #myHero \.mh-toggle\.three button \{ flex: 1 1 auto; font-size: 13px; padding: 4px 2px; \}/,
+  assert.match(css, /\.mh-toggle\.three \{ flex-wrap: wrap; \} \.mh-toggle\.three button, #myHero \.mh-toggle\.three button \{ flex: 1 1 auto; font-size: var\(--fs-compact\); padding: 4px 2px; \}/,
     "with Large text the longest choice wraps to its own row");
 });
 
 test("held candy is used with fingertip-size buttons; fold-outs are big enough to tap; the DM's ledger keeps whole words", () => {
   assert.match(campaign, /b\.className = "mini";/, "the candy buttons are .mini, made bigger on the hero panel only");
-  assert.match(css, /#playerCampaign \.candy-held button, #playerCampaign \.candy-held select \{ min-height: 44px; min-width: 44px; font-size: 15px; \}/);
+  assert.match(css, /#playerCampaign \.candy-held button, #playerCampaign \.candy-held select \{ min-height: 44px; min-width: 44px; font-size: var\(--fs-player\); \}/);
   assert.match(css, /^aside summary \{ padding-block: 4px; \}/m);
   const touch = slice(css, "@media (pointer: coarse), (max-width: 900px) {", "\n}");
   assert.match(touch, /aside summary \{ padding-block: 10px; \}/);

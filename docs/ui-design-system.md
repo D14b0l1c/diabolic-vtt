@@ -22,52 +22,72 @@ uses the same colours, controls and keys.
 
 ## Tokens
 
-The colours are CSS custom properties on `:root` in `style.css`. New styles use the variables, not hex values.
+Every colour, text size, radius and target size is a CSS custom property on `:root` in `style.css`, used alike by the DM's and
+the players' screens (`app/client/creator.css` too). New styles use the variables, never a hex value or a pixel text size of
+their own; `shared-ui-finish.test.js` fails on a colour or a text size that is not a token (a short list of fixed colours on the
+map and on campaign cards is named in the test, each with its meaning).
 
 ### Colours
 
+The app's own colours are the Diabolic VTT banner's: charcoal, crimson, gold and silver-grey (since 2026-12-17; before that
+the default was the Halloween campaign's purple and orange, which is now that campaign's own theme). A campaign's
+`content/theme.json` still replaces every themeable colour ([start-screen-and-themes.md](start-screen-and-themes.md)); the
+join screen keeps the banner's own crimson (`.banner-bg`).
+
 | Token | Value | Use | Contrast on `--panel` |
 | --- | --- | --- | --- |
-| `--bg` | `#120d16` | page and dock background | |
-| `--panel` | `#1d1624` | side panels, cards, dialogs | |
-| `--control` | `#2a2033` | button, field and list background | |
-| `--line` | `#3a2c44` | dividers between sections (decorative) | 1.4:1 |
-| `--control-edge` | `#7d6a8c` | the outline of a button or field | 3.6:1 (3.2:1 on `--control`) |
-| `--ink` | `#eee6d8` | text | 14.2:1 |
-| `--dim` | `#a898b4` | secondary text, hints | 6.6:1 |
-| `--accent` | `#ff7a1a` | the chosen thing, primary actions, focus | 6.8:1 |
-| `--accent-ink` | `#1a0d00` | text on an accent background | 7.3:1 on accent |
-| `--blood` | `#b3122e` | danger fills and badges (never text on dark) | 2.6:1 |
-| `--ok` | `#6fe08a` | success text | 10.7:1 |
-| `--warn` | `#ffb070` | warnings, things still to do | 9.8:1 |
-| `--bad` | `#ff7b6b` | errors, danger text | 7.0:1 |
-| `--focus` | the accent | the focus ring (unset: `--accent`, so a campaign theme's accent is also its focus ring) | 6.8:1 |
+| `--bg` | `#0e0c0d` charcoal | page and dock background | |
+| `--panel` | `#1a1617` charcoal | side panels, cards, dialogs | |
+| `--control` | `#231d1f` | button, field and list background | |
+| `--line` | `#3a3234` | dividers between sections (decorative) | 1.4:1 |
+| `--control-edge` | `#8f878a` silver-grey | the outline of a button or field (not themeable) | 5.1:1 (4.7:1 on `--control`) |
+| `--ink` | `#ece6dc` | text | 14.5:1 |
+| `--dim` | `#b4aca3` silver-grey | secondary text, hints | 8.0:1 |
+| `--accent` | `#e8566a` light crimson | the chosen thing, primary actions, focus | 5.1:1 (4.7:1 on `--control`) |
+| `--accent-ink` | `#120a0b` | text on an accent background | 5.6:1 on accent |
+| `--gold` | `#d4a24c` | the second highlight | 7.8:1 |
+| `--blood` | `#b3122e` the banner's crimson | danger fills and badges (never text on dark) | 2.6:1 |
+| `--blood-ink` | `#ffffff` | text on a `--blood` fill | 6.9:1 on blood |
+| `--ok` | `#6fe08a` | success text (not themeable) | 10.9:1 |
+| `--warn` | `#ffb070` | warnings, things still to do (not themeable) | 10.0:1 |
+| `--bad` | `#ff7b6b` | errors, danger text (not themeable) | 7.1:1 |
+| `--focus` | the accent | the focus ring (unset: `--accent`, so a campaign theme's accent is also its focus ring) | 5.1:1 |
 
-`--control`, `--control-edge`, `--accent-ink`, `--ok`, `--warn`, `--bad` and `--focus` came with Phase 2; their values are
-the ones `style.css` already used (except `--control-edge`, new so that a control's outline reaches the 3:1 that WCAG 2.2
-asks of a component's edge). `ui-accessibility.test.js` computes every pair from `style.css`. Turn banners keep their own fixed pairs (green, orange, red with dark
-text, all above 6.7:1).
+Fixed meanings, the same in every campaign: `--good` `#3fbf5f` (your turn, health) with `--good-ink`, `--hurt` `#ff6b6b`
+(damage, a downed hero) with `--hurt-ink`, `--other` `#ffb347` (another hero's turn) with `--other-ink` (dark text on each,
+6.1:1 or more), `--crit` (a natural 20), `--whisper` and `--whisper-edge` (a private message), `--warn-soft` and `--warn-edge`
+(a warning box). Shades and tints: `--shade`, `--shade-strong`, `--scrim` (behind a window), `--shadow`, `--tint` (hover),
+`--tint-line` (fine rules).
+
+The banner's crimson `#b3122e` is only 2.6:1 as text on charcoal, so the accent is a lighter crimson that is readable both as
+text and as a fill (owner-approved recommendation, 2026-12-17). The control outline is silver-grey because it is not
+themeable: the old purple `#7d6a8c` was 2.5:1 on Winter Wonderland's buttons; `#8f878a` is 3.5:1 or more on every shipped
+campaign's backgrounds. `ui-accessibility.test.js` computes every pair for the default and `shared-ui-finish.test.js` for the
+default and both shipped campaign themes.
 
 ### Type
 
-One family (`system-ui`) for everything, Georgia only for names and titles that are meant to look like a book.
+One family (`--font`, the system face) for everything, `--font-book` (Georgia) only for names and titles that are meant to
+look like a book. Every text size is one of these tokens:
 
-| Step | Size | Use |
+| Token | Size | Use |
 | --- | --- | --- |
-| small | 12px | hints, captions, badges |
-| body | 14px | panel text, the DM's controls |
-| player | 16px | the player's hero panel, the builder, any field on a touch screen |
-| heading | 13px upper case, letter-spaced | section headings in the side panels |
-| title | 20px Georgia | a hero's or monster's name |
-| display | 22px and up | the roll pop-up and turn banners only |
+| `--fs-small` | 12px | hints, captions, badges, the DM's dense tables; `small`, `h5` and `h6` never go below it |
+| `--fs-compact` | 13px | section headings (upper case, letter-spaced), small buttons on touch, notes in the hero panel |
+| `--fs-body` | 14px | panel text, the DM's controls |
+| `--fs-player` | 15px | the player's hero panel, the builder, the token menu on touch |
+| `--fs-field` | 16px | any field on a touch screen (stops phones zooming in), turn banners, the hero wizard |
+| `--fs-large` | 18px | big numbers (hit points, scores), the join screen's buttons |
+| `--fs-title` | 20px | a hero's or monster's name |
+| `--fs-display` | 22px | the roll pop-up and card titles; larger display sizes are only the pop-ups' own |
 
-Text smaller than 12px is not used for anything a person must read (token badges at 9-11px are labels on the map and also
-appear in full on the token card). Settings → Text size → Large scales every panel by 1.15.
+Text smaller than 12px is used only for labels drawn on the map (token names, condition and height badges), which scale
+with the map and also appear in full on the token card. Settings → Text size → Large scales every panel by 1.15.
 
 ### Spacing, shape and size
 
-- Gaps 4, 6, 8 or 12px; radius 6px for controls, 10-12px for cards and dialogs.
-- **Target size.** Every control is at least 24 by 24 CSS pixels (WCAG 2.2, 2.5.8). On a touch screen
+- Gaps 4, 6, 8 or 12px; radius 6px for controls (`--radius`), 10-12px for cards and dialogs (`--radius-card`).
+- **Target size.** Every control is at least 24 by 24 CSS pixels (WCAG 2.2, 2.5.8; `--target`). On a touch screen
   (`pointer: coarse` or a width of 900px or less) a control is at least 38px high and a small one 32px. The player's hero panel,
   the builder and the new-hero wizard use 44px for every button.
 - Markers drawn on the map (door and light markers, pins) scale with the map's zoom and are not held to the minimum; each also

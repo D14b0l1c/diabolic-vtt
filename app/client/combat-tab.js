@@ -5,7 +5,7 @@
 function renderCombatTab() {
   const it = (state.init || {})[viewMap()], on = !!(it && it.order && it.order.length);
   const button = document.querySelector('#tabs button[data-tab="combat"]');
-  if (button) { button.classList.toggle("fight", isDM() && on); button.title = isDM() && on ? "A fight is on in this room" : ""; }
+  if (button) { button.classList.toggle("fight", isDM() && on); button.title = isDM() && on ? "A fight is on in this room" : (button.dataset && button.dataset.tip) || ""; /* else the tab's own tooltip (ui-navigation.js) */ }
   if (typeof ActiveEffects === "object") ActiveEffects.renderRoom($("#combatEffects"), viewMap()); // the DM's: the effects in this room (active-effects.js)
   const box = $("#playerCombat"); if (!box) return;
   if (isDM() || !on) { box.hidden = true; box.innerHTML = ""; return; }

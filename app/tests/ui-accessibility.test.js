@@ -99,7 +99,7 @@ test("the colour tokens keep their contrast on every background they are used on
 // ---------- size and focus ----------
 test("every control is at least 24 pixels; touch screens and the player's hero panel get more", () => {
   assert.match(css, /button, select, input:not\(\[type=checkbox\]\):not\(\[type=radio\]\):not\(\[type=range\]\):not\(\[type=file\]\) \{ min-height: 24px; \} button \{ min-width: 24px; \}/);
-  assert.match(css, /^\.mini \{ padding: 3px 8px; font-size: 12px; min-height: 24px; \}/m);
+  assert.match(css, /^\.mini \{ padding: 3px 8px; font-size: var\(--fs-small\); min-height: 24px; \}/m);
   assert.match(css, /@media \(pointer: coarse\), \(max-width: 900px\) \{\n  button, select, input:not\(\[type=checkbox\]\):not\(\[type=radio\]\):not\(\[type=range\]\) \{ min-height: 38px; \}/);
   assert.match(css, /#myHero button, #myHero \.btn \{ min-height: 44px;/);
   assert.match(css, /#myHero button\.mini \{ min-height: 44px;/);

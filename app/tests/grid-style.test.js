@@ -8,7 +8,8 @@ test("six named colours use existing stylesheet hex values and are deeply frozen
  const expected=[{name:"white",hex:"#fff"},{name:"black",hex:"#000"},{name:"cyan",hex:"#64dfff"},{name:"orange",hex:"#ff7a1a"},{name:"blue",hex:"#6d8cff"},{name:"green",hex:"#4cff7a"}];
  assert.deepEqual(G.colours(),expected);
  assert.ok(Object.isFrozen(G.colours()));
- const stylesheet=read("style.css");
+ // the app's own style sheet, or the shipped Halloween theme whose accent the orange is (the app's default colours are the banner's)
+ const stylesheet=read("style.css")+fs.readFileSync(path.join(__dirname,"..","..","campaigns","halloween-haunted-mansion","content","theme.json"),"utf8");
  for(const c of G.colours()){
    assert.ok(Object.isFrozen(c));
    assert.ok(new RegExp(c.hex+"(?![0-9a-f])","i").test(stylesheet),c.name);

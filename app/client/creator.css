@@ -1,5 +1,5 @@
 /* The Campaign Creator panel (creator.js) and the campaign wizard (dashboard.js). */
-#creatorPanel { position: fixed; inset: 0; z-index: 60; background: var(--overlay, rgba(0, 0, 0, .7)); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 12px; box-sizing: border-box; }
+#creatorPanel { position: fixed; inset: 0; z-index: 60; background: var(--scrim); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 12px; box-sizing: border-box; }
 #creatorPanel[hidden] { display: none; }
 .creator-card { width: min(900px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; color: var(--ink); box-sizing: border-box; }
 .creator-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -22,4 +22,4 @@
 .wiz-steps li { padding: 2px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--dim); }
 .wiz-steps li.on { color: var(--accent-ink); background: var(--accent); }
 .wiz-features label { display: block; margin: 4px 0; }
-.creator-card textarea, .creator-card input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .creator-card select { background: var(--control); color: var(--ink); border: 1px solid var(--line); }
+.creator-card textarea, .creator-card input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .creator-card select { background: var(--control); color: var(--ink); border: 1px solid var(--control-edge); }

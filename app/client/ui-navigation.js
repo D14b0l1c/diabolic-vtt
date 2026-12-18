@@ -59,6 +59,14 @@
     if (key === "ArrowLeft") return names[(Math.max(i, 0) - 1 + n) % n];
     return null;
   }
+  // what each tab holds, as its tooltip (the same words for both roles; a player sees only their own three tabs)
+  const TAB_TIPS = Object.freeze({
+    party: "Characters and heroes: sheets, rolls and, for a new player, how to play",
+    map: "Maps: choose a room, the grid, walls, lights and what the players see",
+    tokens: "Token pictures: put one on the map",
+    combat: "Combat: initiative, turns and the monsters in the fight",
+    chat: "Chat and dice: messages, rolls and their results",
+  });
   // The tab bar's roles, once: tabs on the buttons, a panel for each .tab, linked both ways (showTab in app.js keeps
   // aria-selected and the single Tab stop).
   (function tablist() {
@@ -67,6 +75,7 @@
     for (const b of buttons()) {
       const name = b.dataset.tab, panel = document.querySelector && document.querySelector(`aside .tab[data-tab="${name}"]`);
       b.id = "tab-" + name; b.setAttribute("role", "tab"); b.setAttribute("type", "button");
+      if (TAB_TIPS[name] && b.getAttribute && !b.getAttribute("title")) { b.setAttribute("title", TAB_TIPS[name]); if (b.dataset) b.dataset.tip = TAB_TIPS[name]; } // combat-tab.js puts it back after a fight
       if (panel) { panel.id = "panel-" + name; panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", b.id); b.setAttribute("aria-controls", panel.id); }
     }
   })();
