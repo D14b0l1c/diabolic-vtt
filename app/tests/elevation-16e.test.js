@@ -160,11 +160,16 @@ test("a flyer without hover that goes prone or down falls: the DM's fall request
  assert.equal(f.token("Bat").fly,15);assert.equal(f.token("Bat").flyHeld,true);
  assert.equal(falls(f).length,2);
  assert.ok(!one.state().tokens.some(x=>"flyHeld" in x));
+ // healed, the bat flies on its own: the hold ends, and at 0 hit points again it falls
+ await f.dm({type:"update",id:bat,hp:5});await f.sync(f.watcher);
+ assert.ok(!("flyHeld" in f.token("Bat")));assert.equal(f.token("Bat").fly,15);
+ await f.dm({type:"update",id:bat,hp:0});await f.sync(f.watcher);
+ assert.ok(!("fly" in f.token("Bat")));assert.equal(falls(f).length,3);
  // a short drop is a note, not a request: the hero stands, flies 5 ft up and is stunned
  await f.dm({type:"update",id:a,conds:[]});
  assert.equal(message(await f.action({type:"tokenFly",id:a,feet:5},"Player One","player")),"Hero A flies at 5 ft.");
  await f.dm({type:"update",id:a,conds:["stunned"]});await f.sync(f.watcher);
- assert.ok(!("fly" in f.token("Hero A")));assert.equal(falls(f).length,2);
+ assert.ok(!("fly" in f.token("Hero A")));assert.equal(falls(f).length,3);
  assert.ok(f.watcher.said("Hero A drops 5 ft out of the air (speed 0 (stunned)) and lands: too short a fall to hurt."));
 });
 

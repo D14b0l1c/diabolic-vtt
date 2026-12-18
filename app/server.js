@@ -2520,12 +2520,14 @@ function flightLostOf(t) {
   return Flight.flightLost({ speed, conds: t.conds, down });
 }
 // After every action: a flying token that has lost its flight and neither hovers nor is held aloft by the DM falls to the ground
+// (a token held aloft is held only until it can fly on its own again: then the hold ends, and a later loss makes it fall)
 // under it. It lands at once; a fall of 10 feet or more is the DM's fall request (fallResolve, as a drop off an edge), a
 // shorter one a note in the DM's log. Its own player is told it falls, never the distance of the ground below.
 function flyingFalls() {
   for (const t of state.tokens) {
-    if (!Number.isInteger(t.fly) || t.flyHeld === true) continue;
+    if (!Number.isInteger(t.fly)) continue;
     const lost = flightLostOf(t);
+    if (t.flyHeld === true) { if (!lost) delete t.flyHeld; continue; } // held up by the DM until it can fly on its own again
     if (!lost || movementModes(t).hover) continue;
     const ground = tokenGround(t), drop = Math.max(0, t.fly - ground), dice = Elevation.fallDice(drop), name = t.name || "A token";
     delete t.fly;
