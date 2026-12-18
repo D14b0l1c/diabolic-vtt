@@ -93,7 +93,7 @@ Open http://localhost:30000 on the host. Other players on your trusted local net
 docker compose down
 ```
 
-See the [root README](../README.md) and [networking guide](networking.md) for more details. The current preview is an honor-system tabletop, not an authenticated public multiplayer service.
+See the [root README](../README.md) and [networking guide](networking.md) for more details. By default the tabletop is on the honor system; [protected mode](security-model.md) adds sign-in for a game others could reach.
 
 Open the repository root in Obsidian as the Diabolic VTT master vault and start at `00 Diabolic VTT Home`, or open one campaign folder such as `campaigns/halloween-haunted-mansion` on its own and start at `00 Campaign Home`. Everything is plain Markdown, so any text editor works too.
 
@@ -214,10 +214,10 @@ A campaign kept in its own directory is not touched by those updates.
 
 ## Keep private things out of the repository
 
-- **Rulebooks you bought:** keep the PDFs in `Reference Materials/Rulebooks/` (git-ignored, so they stay on your computer) or any folder outside the repository, and point `DVTT_BOOKS` at it in a local `.env` file; they then appear for your table under **Party > Rulebooks**. `.env`, `books/` and `Reference Materials/Rulebooks/` are git-ignored. Never commit them.
+- **Rulebooks you bought:** keep the PDFs in `Reference Materials/Rulebooks/` (git-ignored, so they stay on your computer) or any folder outside the repository, and point `DVTT_BOOKS` at it in a local `.env` file; they then appear for your table under **Rulebooks** (the Characters tab for the DM, My hero for players; in protected mode the DM's alone unless `AUTH_PLAYER_BOOKS=1`). `.env`, `books/` and `Reference Materials/Rulebooks/` are git-ignored. Never commit them.
 - **Rules text:** only text from the D&D 5E SRD 5.1 may be copied (CC BY 4.0, see `LICENSE-SRD.md`). Describe anything else in your own words.
 - **Your players:** no real names, character sheets, join links or home network addresses in a public fork.
 - **Your vault:** publish from a private vault with `tools/export_public.py`, which exports only what a publication profile allows, cuts out `<!-- private:start -->` ... `<!-- private:end -->` blocks and refuses to replace the public folder when a check fails. See [campaign publication](campaign-publication.md).
-- **Your network:** joining as DM is on the honor system unless the server is started with a `DM_PASSPHRASE`, and there are no accounts, so do not expose the tabletop directly to the internet.
+- **Your network:** in trusted-table mode (the default) joining is on the honor system, guarded only by a `DM_PASSPHRASE` and each game's codes. For a game others could reach, turn on [protected mode](security-model.md) (`AUTH_MODE=protected`: sign-in for the DM and every player), and still do not expose the tabletop directly to the internet.
 
 Once configured, your campaign can run on your own computer or trusted local network, without an external service for ordinary play.

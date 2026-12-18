@@ -6,13 +6,13 @@
 
 A self-hosted virtual tabletop for home games, plus ready-to-run campaign packs.
 
-This README has two parts. The first describes **the Diabolic VTT platform**: the tabletop itself, which works the same for every campaign. The second, the [Campaign Library](#campaign-library), describes **what each campaign adds**: its story, maps, monsters and its own mechanics.
+This reference has two parts. The first describes **the Diabolic VTT platform**: the tabletop itself, which works the same for every campaign. The second, the [Campaign Library](#campaign-library), describes **what each campaign adds**: its story, maps, monsters and its own mechanics.
 
 - **Play offline** on your own network: players only need a browser.
-- **One Docker profile per campaign**: `halloween` and `winter`, each with its own address and saved games.
-- **One Obsidian master vault, independent campaign packs**: open the repository root in [Obsidian](https://obsidian.md) and start at [Diabolic VTT Home](../00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop, or in person.
+- **One container for every campaign**: Halloween Haunted Mansion, Winter Wonderland, the Starter Campaign and the campaigns you make, at one address, each game saved apart.
+- **One master notes vault, independent campaign packs**: every note is plain Markdown with `[[links]]`. Open the repository root as a vault in a Markdown notes app and start at [Diabolic VTT Home](../00%20Diabolic%20VTT%20Home.md), or open a single campaign pack on its own. Read, prep and customize them, or run them on any tabletop, or in person.
 
-> **Status:** v0.1.0 ships the first campaign pack. The VTT app (Docker) is a playable preview: 0.7.0 (tagged `v0.7.0`) adds the Campaign Creator, one container for every campaign, and step-by-step help for fights and turns, and is checked against its [release checklist](../docs/release-readiness-v0.7.0.md). What changed is in the [changelog](../CHANGELOG.md).
+> **Status:** playable preview. The latest release is 0.7.0 (tagged `v0.7.0`, checked against its [release checklist](../docs/release-readiness-v0.7.0.md)): the Campaign Creator, one container for every campaign, and step-by-step help for fights and turns. `main` carries 0.8.0-dev: terrain elevation (ledges, stairs, flying, bridges and balconies), the DM's Play, Build and Combat modes with map cards, what wins each fight, goals that open and resolve by themselves, and API v1. What changed is in the [changelog](../CHANGELOG.md).
 
 ### Features at a glance
 
@@ -25,20 +25,23 @@ Available in the preview (see the [roadmap](#development-roadmap) for what is ve
 - Optional Local AI for the DM, and LAN or private-network multiplayer.
 - A DM dashboard to start, resume and create games of any campaign in the library, one game running at a time.
 - Optional protected mode: a DM sign-in and a join code for each player, checked on the server.
-- The Map Builder: grid alignment, lighting and darkness, walls and doors, line of sight and fog of war.
+- The Map Builder: grid alignment, lighting and darkness, walls, doors and windows, line of sight, fog of war, terrain areas and their heights.
+- Terrain elevation (2.5D): ledges, pits, stairs and ramps, walls and lights with a height, bridges and balconies over a path, flying, climbing and falling, a 3D ruler and areas of effect in three dimensions.
+- The DM's three modes (Play, Build, Combat) and map cards for a door, a light or a terrain area.
+- The Campaign Creator: a four-step wizard, monsters and NPCs, maps, events, goals and rules, Save to library, export and import as a ZIP.
 - Rules engine modules for D&D 5E (2014), used by the builder, the sheets and play.
+- API v1 with an OpenAPI description at `/api/docs`.
 
-In development or planned:
+Still to come:
 
-- Map Builder: doors, windows and environmental interactions are still being finished, then the engine's feature scope is frozen (in development).
-- Complete D&D 5E (2014) rules integration (in development).
-- Campaign Creator: a guided wizard and campaign package import and export (planned; **Create** and **Save to library** in the DM dashboard are the start of it).
+- The local DM and player assistants (roadmap Phases 8 and 9).
+- More than one game running at once in one deployment (after 1.0).
 
 ## Installation and deployment (Docker)
 
 **New to GitHub or Docker?** Follow [Getting started](../docs/getting-started.md): installing Docker on Windows, macOS or Linux, downloading this project (ZIP, Git over HTTPS or SSH), starting a game and running it without Docker.
 
-**Preview (0.7.0):** a small self-hosted tabletop that loads a campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](../docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
+**Preview:** a small self-hosted tabletop that loads a campaign's maps, tokens and monsters. Players join from any browser on your network: no installs, no accounts (unless you turn on [protected mode](../docs/security-model.md) for a game others could reach), and no internet needed once it's built. By default **everything is on the honor system**: anyone can join as DM (or anyone with the DM passphrase, if one is set), and everyone can open and edit every character sheet. Protected mode replaces this with a DM sign-in and a join code for each player.
 
 Diabolic VTT runs as one Docker container on port 30000 with one data volume. Every campaign (Halloween Haunted Mansion, Winter Wonderland, the Starter Campaign and any made in the Campaign Creator) is picked under **Start** on the DM dashboard, and each game keeps its own saves. See [Run it in Docker](#run-it-in-docker) for the command, the address to open and how to reset everything.
 
@@ -50,13 +53,15 @@ Diabolic VTT runs as one Docker container on port 30000 with one data volume. Ev
 
 Players type the join code the DM shows. The server runs one game at a time. Games, custom campaigns and the root game all live in the data volume, so rebuilding the image keeps them. The game that existed before the dashboard keeps running unchanged as the root game: players still join it without a code. See the [DM dashboard](../docs/dm-dashboard.md) for the storage layout, the permissions and how to recover a lost DM key.
 
-**Rulebooks (optional):** put your own rulebook PDFs in `Reference Materials/Rulebooks/` (or any folder) and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=./Reference Materials/Rulebooks`). They are mounted read-only and listed for everyone under **Party > Rulebooks**. Books are never part of this repo; `.env`, `books/` and `Reference Materials/Rulebooks/` are git-ignored.
+**Rulebooks (optional):** put your own rulebook PDFs in `Reference Materials/Rulebooks/` (or any folder) and point `DVTT_BOOKS` at it in a local `.env` file (for example `DVTT_BOOKS=./Reference Materials/Rulebooks`). They are mounted read-only and listed under **Rulebooks**, in the Characters tab (DM) and under My hero (players); in protected mode they are the DM's unless `AUTH_PLAYER_BOOKS=1`. Books are never part of this repo; `.env`, `books/` and `Reference Materials/Rulebooks/` are git-ignored.
 
 For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-online-multiplayer--local-or-geographically-distributed).
 
 ## DM interface
 
-**DM screen (v0.3):** the right sidebar has tabs (DM: Characters, Map, Tokens, Combat, Chat; players: My hero, Tokens, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
+**Modes and map cards.** Above the map, beside **Measure**, **Dice** and **Find**, the DM switches between **Play** (run the campaign and talk to the players), **Build** (maps, tokens, characters and encounters) and **Combat** (initiative, turns, attacks and rolls). A mode only changes what comes first on the screen; players never see it. The screen turns to Combat by itself when a fight starts in the room on screen (Settings can switch that off). Click a door, a light or a terrain area's marker on the map and its card opens: Open or Close, Lock or Unlock, **Reveal secret door**; Put out or Relight, **Reset room lighting**; for an area what it is, the rolls that fit it and **Edit in the Map Builder**. See [the DM's modes and map cards](../docs/dm-ui-modes.md).
+
+**DM screen:** the right sidebar has tabs (DM: Characters, Map, Tokens, Combat, Chat; players: My hero, Tokens, Chat, with an unread badge) for heroes, monsters, initiative, tokens and chat. Scene material sits in a collapsible panel on the left of the map.
 
 - **Scene panel (left):** the campaign tracker, the current room's lair note as stages you tick off, with read-aloud boxes highlighted, and a reference dropdown for the guides, story and handouts. (What the tracker holds depends on the campaign; see [Halloween](#-halloween-haunted-mansion).)
 - **Characters (DM).** Three buttons pick what the tab lists: **Players** (hero sheets, with **Online**, the party level, **+1 level to all** and **Players — Groups**, whose **Open Groups** opens the Scene panel at Groups and lairs), **NPCs** (NPC sheets, companions included) and **Monsters** (the campaign's monster list, which opens the monster card as before, then monsters built by hand). Click a character to open its sheet. Each screen remembers the choice. Players see their own **My hero** tab and never these lists.
@@ -73,6 +78,8 @@ For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-onlin
 - **Guide (under My hero, below the Journal):** the notes the campaign keeps for its players: the notes in its `Player Guide` folder, the main guide first, and any other note the campaign opens to players. Choose one to read it there, one fold per section. In the reader a link to a heading opens that section and scrolls to it, and a link to another of those notes (a record sheet, say) opens it, at the heading the link names. A link to a note that is the DM's stays plain words, and a picture is drawn only where it is in the `Player Guide` folder or one the DM has shown. A handout the DM shows stays under Handouts, and a link to it opens in the reader. **Close this note** puts the list back. A campaign with no player notes has no Guide.
 - **Goals and Party things (under My hero):** the goals the DM has told, and the party's shared things and coins. **Take** puts a thing on your hero's sheet, **Give to the party** puts it back, and coins go both ways. If two people tap at once, one gets it and the other is told. Things typed by hand in the sheet's Inventory box stay there.
 - **Journal (under My hero):** a read-only list of the map pins the DM marked **Show to players** on the rooms your hero has visited, grouped by room, and the clues revealed so far. Where vision is on, a pin from another room is listed only if your hero saw its square there. A pin the DM keeps hidden never reaches your screen. The DM has a **This room notes** button on the room line that opens the Scene panel at the current room's notes.
+- **This room (players):** at the top of My hero, when the campaign wrote a line for the players about the room the hero is in (what they notice on arrival), the room's name and that line, with any roll the DM asks of them below it. The DM's own notes for the room are never sent.
+- **Heights (players):** on a room with heights the token card shows the ground under your own hero, and **Fly** and **Land** when the hero has a flying speed. The ruler shows the flat distance, the height difference and the distance that counts. The heights of other places are never sent to your screen.
 - **Combat under My hero (players).** While initiative runs in the hero's room, a read-only block lists the order and whose turn it is, with **Movement left?** on the player's own turn. It is hidden when there is no fight.
 
 ### Layout, settings and devices
@@ -91,13 +98,13 @@ For LAN, remote and hybrid play, see [Multiplayer networking](#offline-and-onlin
 
 ## Map Builder and image uploads
 
-*Status: in development.* The controls below are in the preview; the [Map Builder guide](../docs/map-builder-guide.md) walks through them.
+The [Map Builder guide](../docs/map-builder-guide.md) walks through these controls; [your first room](../docs/map-builder-first-room.md) is a worked example.
 
-- **Map (DM): Play | Build.** Two buttons at the top of the Map tab. **Play** (the default) shows the map picker, **Send all heroes here**, the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area**, **See the map as**, **Add a pin** and **Sketch on the map**. **Build** shows the map picker, the grid, **Line the grid up with the map art**, **Edit walls and lights**, **Room setups**, **Upload battle map** and **Rename / Delete uploaded map**. Each screen remembers its choice. Opening the wall editor (also through **Next room** or **Find … in editor** under **Check room setups**) turns the tab to Build; going back to Play only hides the editor's controls, and the drawing stays open and unsaved work is kept.
+- **Map (DM): Play | Build.** Two buttons at the top of the Map tab. **Play** (the default) shows the map picker, **Send all heroes here**, the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal an area** and **Hide an area**, **See the map as**, **Add a pin** and **Sketch on the map**. **Build** shows the map picker, the grid, **Line the grid up with the map art**, **Edit walls and lights**, **Room setups**, **Upload battle map** and **Rename uploaded map** and **Delete uploaded map**. Each screen remembers its choice. Opening the wall editor (also through **Next room** or **Find wall 3 in editor** (and the like) under **Check room setups**) turns the tab to Build; going back to Play only hides the editor's controls, and the drawing stays open and unsaved work is kept.
 
 ## Lighting, vision and fog of war
 
-*Status: in the preview; doors, windows and environmental interactions are still being finished.* The DM's lighting and vision controls are in the Map tab described above: the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal / Hide an area** and **See the map as** under Play, and **Edit walls and lights** under Build. The [vision engine](../docs/vision-engine.md) document covers the underlying module.
+The DM's lighting and vision controls are in the Map tab described above: the vision switch, **Room lighting**, **Forget what heroes explored here**, **Reveal an area** and **Hide an area** and **See the map as** under Play, and **Edit walls and lights** under Build. The [vision engine](../docs/vision-engine.md) document covers the underlying module.
 
 Fog of war is in the preview: on a map with vision on, each hero sees only what is lit and in sight, and the tabletop remembers what the heroes have explored in each room (**Forget what heroes explored here** clears it).
 
@@ -127,7 +134,7 @@ The server also offers the SRD equipment, spells and feats as option lists, toge
 
 - **Initiative:** one tracker per room, shown as a strip over the map. Heroes roll d20 + DEX, monsters d20 + H (monster rolls are secret). The DM has Next/Prev/End and can edit values; the active token pulses. Players see hidden monsters as ???.
 - **Monster HP and conditions:** select a token for a card with HP, Damage/Heal and condition chips. Monster HP is DM-only; condition badges show to everyone. Conditions change rolls: a poisoned token attacks and checks with disadvantage, an attack on a prone or restrained token follows the 2014 rules, a paralyzed or unconscious token fails Strength and Dexterity saves, and speed 0 (grappled, restrained and others) stops a player's move. The chat line says which condition counted.
-- **Combat (DM).** **Ask players to roll initiative**, **Roll initiative for everyone here** and **Remove defeated monsters** for the room on screen, plus two buttons that open the Scene panel at **Monster combat** and at **Ask a hero to roll · damage and healing**. The tab's button is underlined in orange while the room on screen has an initiative order.
+- **Combat (DM).** **Ask players to roll initiative**, **Roll initiative for everyone here** and **Remove defeated monsters** for the room on screen, plus two buttons that open the Scene panel at **Monster combat** and at **Ask a hero to roll · damage and healing**. The tab's button and the **Combat** mode button are marked in the accent colour (gold by default) while the room on screen has an initiative order.
 
 **Dice & chat:** a quantity and modifier box with d4 to d20, or type rolls like `/r 2d6+3` or `/r 1d8+2d6+4`. Chat to **Public**, **To the DM**, **Private** to one person, or a **group chat** anyone can create; rolls follow the chosen channel. The DM also has **Secret (DM only)** rolls.
 
@@ -146,26 +153,19 @@ Add `OLLAMA_URL=http://ollama:11434` to a local `.env`, then:
 docker compose --profile local-ai up -d --build
 ```
 
-Join as DM and open **Party > Local AI (optional)**: five numbered steps check the connection, download a model (for example `qwen3:8b`), list installed models and run a timed test prompt, with plain help when a step fails. The internal service address is `http://ollama:11434`. No host API port is published. Models persist in the Compose model volume; avoid `down -v` if you want to keep downloaded models. Initial model downloads require internet access; after that it runs offline. CPU is the default; GPU acceleration requires host-specific configuration. The Ollama image is pinned to a tested release by tag and digest (currently 0.40.21); the walkthrough explains how to bump or roll it back, and models are kept when the image changes. Only the DM's typed test prompt is sent to the model: no game state, and players never see it. Map, token and campaign generation are future work. See the [local AI walkthrough](../docs/local-ai-walkthrough.md) for hardware guidance, verification, troubleshooting and privacy.
+Join as DM and open **Local AI (optional)** in the Characters tab: five numbered steps check the connection, download a model (for example `qwen3:8b`), list installed models and run a timed test prompt, with plain help when a step fails. The internal service address is `http://ollama:11434`. No host API port is published. Models persist in the Compose model volume; avoid `down -v` if you want to keep downloaded models. Initial model downloads require internet access; after that it runs offline. CPU is the default; GPU acceleration requires host-specific configuration. The Ollama image is pinned to a tested release by tag and digest (currently 0.40.21); the walkthrough explains how to bump or roll it back, and models are kept when the image changes. Only the DM's typed test prompt is sent to the model: no game state, and players never see it. Map, token and campaign generation are future work. See the [local AI walkthrough](../docs/local-ai-walkthrough.md) for hardware guidance, verification, troubleshooting and privacy.
 
 ## Offline and online multiplayer — local or geographically distributed
 
-Run Diabolic VTT offline on a local LAN or home lab, online with geographically distributed players, or in a hybrid configuration. The same self-hosted Docker campaign supports browser-based local play and remote access over private networks such as Tailscale or ZeroTier. Remote players join the chosen private network, then open the host's VTT address on port 30000. No public port forwarding is normally necessary. See the [local LAN, Tailscale and ZeroTier setup guide](../docs/networking.md) for setup and security limitations.
-
-### Official remote networking setup documentation
-
-- **Tailscale:** [Quickstart](https://tailscale.com/docs/how-to/quickstart) · [Installation](https://tailscale.com/docs/install) · [Share a host with players](https://tailscale.com/docs/features/sharing)
-- **ZeroTier:** [Quickstart: create, join and authorize a private network](https://docs.zerotier.com/quickstart/) · [Network administration](https://docs.zerotier.com/networks/) · [CLI](https://docs.zerotier.com/cli/)
-
-These are optional third-party networking tools for geographically distributed play; neither is required for offline LAN play.
+Run Diabolic VTT offline on a local LAN or home lab, online with players far away, or both at once. Local players open the host's address on port 30000. Remote players join a private network (VPN) the host also belongs to, then open the host's address on port 30000; no public port forwarding is needed. The [networking guide](../docs/networking.md) gives the setup, the private network options and the security limits. For a game people outside your table could reach, turn on [protected mode](../docs/security-model.md).
 
 ## Fork and build your own campaign
 
-Create your own copy of Diabolic VTT on GitHub, develop an adventure in a separate campaign directory, and run it locally with Docker. The [campaign authoring guide](../docs/campaign-authoring.md) explains forking, local setup, campaign and VTT development separation, and includes a copyable prompt for repository-connected development assistants. Custom campaign support is evolving; check the current engine capabilities before introducing new mechanics.
+Create your own copy of Diabolic VTT on GitHub, develop an adventure in a separate campaign directory, and run it locally with Docker. The [campaign authoring guide](../docs/campaign-authoring.md) explains forking, local setup, campaign and VTT development separation, and includes a copyable prompt for a repository-connected development assistant. Most campaigns need no program change: the [Campaign Creator](../docs/campaign-creator.md) and the content files cover maps, heights, creatures, events, goals and rules; a mechanic the engine does not have is built as an engine feature for every campaign.
 
 ## Campaign Library
 
-Each campaign is a pack under `campaigns/`: an Obsidian vault with its story, maps, monsters and guides, plus any mechanics of its own. Everything below is specific to that campaign, not part of the platform. The pack a deployment mounts is listed in the DM dashboard's Start list next to the packs and custom campaigns in its data volume ([DM dashboard](../docs/dm-dashboard.md)); the Halloween Haunted Mansion is the first prebuilt campaign, not the VTT itself.
+Each campaign is a pack under `campaigns/`: a vault of Markdown notes with its story, maps, monsters and guides, plus any mechanics of its own. Everything below is specific to that campaign, not part of the platform. The pack a deployment mounts is listed in the DM dashboard's Start list next to the packs and custom campaigns in its data volume ([DM dashboard](../docs/dm-dashboard.md)); the Halloween Haunted Mansion is the first prebuilt campaign, not the VTT itself.
 
 ### 🎃 Halloween Haunted Mansion
 
@@ -224,7 +224,7 @@ Game state lives in the `diabolic-vtt-data` volume, for every campaign. `docker 
 
 #### Open the vault and guides
 
-**Open it:** download this repo, then in Obsidian choose *Open folder as vault* → `campaigns/halloween-haunted-mansion` (the campaign on its own), or the repository root (the master vault with the engine notes and every campaign; then open [Campaign Directory](../campaigns/00%20Campaign%20Directory.md)). DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](../campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md), not the complete vault. Public GitHub files and the current honor-system VTT are not spoiler access controls.
+**Open it:** download this repo, then in a Markdown notes app open the folder `campaigns/halloween-haunted-mansion` as a vault (the campaign on its own), or the repository root (the master vault with the engine notes and every campaign; then open [Campaign Directory](../campaigns/00%20Campaign%20Directory.md)). DMs start at **00 Campaign Home**. Players should receive only the [Player's Guide](../campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md), not the complete vault. Public repository files are not spoiler access controls, and neither is the tabletop in trusted-table mode.
 
 Explore the [Halloween Haunted Mansion campaign](../campaigns/halloween-haunted-mansion/README.md) or read the [player guide](../campaigns/halloween-haunted-mansion/Player%20Guide/Player%27s%20Guide.md). DMs: the [Dungeon Master's Guide](../campaigns/halloween-haunted-mansion/DM%20Secrets/Dungeon%20Master%27s%20Guide.md). The public repository also contains DM spoilers; players should avoid those files.
 
@@ -253,30 +253,36 @@ The same command as above (`docker compose up -d --build`). Open `http://<host>:
 
 ## Development Roadmap
 
-- [x] v0.1.0: Halloween Haunted Mansion content pack
-- [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals
-- [ ] Map Builder: grid alignment, lighting, walls and doors, line of sight and fog of war are in the preview; doors, windows and environmental interactions are being finished (in development)
-- [x] `docker compose up -d` → play at `http://<host>:30000`
-- [ ] Halloween Haunted Mansion as the first fully configured showcase campaign: all 21 maps have been redrawn and configured with the Map Builder. Automated room-setup tests pass; multiplayer browser revalidation and final map approval remain pending.
-- [ ] Campaign Creator with import and export
-- [x] Winter Wonderland plays from the same address: pick it under Start
-- [x] Second campaign pack: Winter Wonderland: A Not So Silent Night, a playable preview ahead of 1.0: maps, room setups, area events, creature profiles and three endings under campaigns/winter-wonderland/. Creature balance and the remaining art stay open in Phase 15 of the roadmap.
+- [x] Diabolic VTT app (preview): maps, tokens, uploads, 5E sheets, dice, initiative, journals, split parties
+- [x] One container for every campaign: `docker compose up -d --build`, then play at `http://<host>:30000`
+- [x] The Map Builder: grid, walls, doors and windows, lights, vision and fog of war, terrain areas
+- [x] Halloween Haunted Mansion: all 21 maps configured and approved, the campaign played end to end
+- [x] The DM screen (modes, map cards, fight guide, what wins each fight) and the player screen
+- [x] API v1, with versioned names, one error shape and an OpenAPI description
+- [x] The Campaign Creator, with import and export
+- [x] Terrain elevation in the engine and in both campaigns
+- [x] Second campaign pack: Winter Wonderland: A Not So Silent Night, playable from a new game to its endings, its creature statistics frozen
+- [ ] The local DM and player assistants
+- [ ] Diabolic VTT v1.0.0
 - [ ] More campaign packs
 
-The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. Phase 16 adds terrain elevation to the engine and then to both campaigns. The checklist is in the [roadmap](../docs/roadmap.md).
+The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. Phase 16 adds terrain elevation to the engine and then to both campaigns. The checklist, with what is verified and what is still open, is in the [roadmap](../docs/roadmap.md).
 
 ## Contributing
 
-Campaign content and VTT features are maintained as separate workstreams. See the [contribution workflow](../CONTRIBUTING.md) for branch conventions, review and testing, and the [architecture guide](../docs/architecture.md) for current application boundaries and the proposed reusable campaign interface.
+Campaign content and VTT features are maintained as separate workstreams. See the [contribution workflow](../CONTRIBUTING.md) for branch conventions, review and testing, and the [architecture guide](../docs/architecture.md) for the program's layout, engine modules, API, tests and boundaries.
 
-The image runs on Node 26 LTS; continuous integration runs the Node suite on Node 22, 24 and 26 (all required), the publication tool tests, and a container build with a startup health check on every pull request; each job is a command you can run locally (see [Continuous integration](../CONTRIBUTING.md#continuous-integration)).
+The image runs on Node 26 LTS; continuous integration runs the Node suite on Node 22, 24 and 26, the publication tool tests, the security and performance suites, the assurance gate, the Halloween campaign integrity checks and a container build with a startup health check on every pull request (all required), and an endurance run every night; each job is a command you can run locally (see [Continuous integration](../CONTRIBUTING.md#continuous-integration)).
 
 ## Technical documentation
 
 - [Getting started: download and run it on Windows, macOS or Linux](../docs/getting-started.md)
 - [Architecture and development boundaries](../docs/architecture.md)
 - [DM dashboard: campaign library and game instances (Start, Create, Join)](../docs/dm-dashboard.md)
-- [HTTP API](../docs/api.md)
+- [The DM's modes and map cards](../docs/dm-ui-modes.md)
+- [Campaign Creator](../docs/campaign-creator.md)
+- [HTTP API](../docs/api.md) (also drawn at `/api/docs` in a running game)
+- [Security model: trusted-table and protected mode](../docs/security-model.md)
 - [Start screen and colour themes](../docs/start-screen-and-themes.md)
 - [Fork Diabolic VTT and build your own campaign](../docs/campaign-authoring.md) and the [campaign framework](../docs/campaign-framework.md)
 - [Publishing a campaign from a private vault](../docs/campaign-publication.md)

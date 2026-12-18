@@ -146,6 +146,10 @@ If players can't connect, allow port 30000 through your computer's firewall (Win
 
 Everything is in one container, `diabolic-vtt`, and every game, and every campaign you make, is saved in one Docker volume named `diabolic-vtt-data`, so they survive restarts, rebuilds and updates. A new installation starts with no saved games.
 
+### In the game
+
+Above the map the DM switches between **Play**, **Build** and **Combat**; clicking a door, a light or a marked area on the map opens its card ([the DM's modes and map cards](dm-ui-modes.md)). At the top of **My hero** players read the line the campaign wrote for the room their hero is in, and any roll the DM asks of them. Everything else is in the [tabletop reference](tabletop-reference.md); heights, stairs and flying are in the [Map Builder guide](map-builder-guide.md#elevation-in-five-minutes).
+
 ### One game at a time
 
 One Diabolic VTT plays **one game at a time**. You can keep as many saved games as you like (different campaigns or different groups): they are all listed under **Join**, and each keeps its own saves. When you start or resume another game while one is being played, the current game is **saved first**, every screen of it is told the game changed and goes back to the join screen, and the other game opens. Nothing of the first game is lost; resume it from **Join** whenever you want it back. To play two tables at the same hour you need two separate installations.
@@ -157,6 +161,15 @@ Under **Create**, the wizard asks for a title, the look and the features, then o
 ### Protecting the DM dashboard
 
 Anyone on your network who opens the address can choose **Join as DM**. To ask for a passphrase first, create a file named `.env` next to `docker-compose.yml` containing `DVTT_PASSPHRASE=` followed by a passphrase of 8 or more characters, then run `docker compose up -d` again. See the [security model](security-model.md).
+
+### Protected mode: sign-in for everybody
+
+When people you did not invite could reach the game (over the internet, or on a shared network), use protected mode instead of the honor system. Add `AUTH_MODE: protected` to the `environment:` of the `diabolic-vtt` service in `docker-compose.yml`, set `DVTT_PASSPHRASE` as above (it is then the DM's sign-in), and run `docker compose up -d` again.
+
+- **You (the DM)** sign in with the passphrase. Your browser keeps the sign-in, and it is the DM of every game: no DM key is shown or asked for, and **Games** in the menu brings you back to the list of games without signing in again.
+- **Players** need a code of their own: open **Sign-ins (players and join codes)** in the menu, type a player's name and choose **Make a join code**. Each player signs in with their name and their code, and plays only their own heroes.
+
+The [security model](security-model.md#turning-protected-mode-on) has every setting, the time a sign-in lasts and how to end one.
 
 ### Advanced: one container for one campaign
 
