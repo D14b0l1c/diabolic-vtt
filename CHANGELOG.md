@@ -28,6 +28,7 @@ The next release.
 ### Fixed
 
 - **A chat line or roll sent through the API to the DM alone stays with the DM.** API v1 documented the fields `dmOnly`, `to` and `group` for `chat` and `roll`, but the server read only `channel` (what the page sends), so such a line went to everybody. Both are read now; a private line whose people cannot be found goes to the DM, never to everybody. `channel` is documented (OpenAPI 1.2.0).
+- **A hero made through the API starts at full hit points.** A guided-builder hero sent without hit points started at the plain sheet's 10 (10 of 12 for a first-level fighter), and a sheet sent again without them was set back to 10. A new built hero now starts at its maximum and a sheet already in the game keeps its hit points.
 - **Every campaign the library exports can be imported again.** The Halloween campaign's export held two view files the import refuses, and no `campaign.json`, so its ZIP could not be imported. The export now leaves out files a campaign does not have (and logs them) and gives a pack without `campaign.json` one with every feature on, as a copy of it gets.
 - **The browser tab's name.** The start page is called Diabolic VTT. The tab has the campaign's name only once you are in its game.
 - **The top of the dashboard can always be reached.** When Join or Create was taller than the screen, its top was cut off and could not be scrolled to. The banner is also smaller while the dashboard is open.

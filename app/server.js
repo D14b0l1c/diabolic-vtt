@@ -3747,6 +3747,12 @@ function act(a) {
         if (over.length && !(stored && stored.build && JSON.stringify(stored.build.equipment) === JSON.stringify(b.equipment)))
           throw Error("Character build not saved: a hero has two hands. Untick In hand on " + over.join(" and ") + " (or on something else held) first.");
       }
+      // a sheet sent without hit points (a program; the page always sends them): a new hero of the guided builder starts at its
+      // maximum, as the page's does, and a sheet already in the game keeps the hit points it has, never the plain default
+      if (raw.hp === undefined || raw.hp === null || raw.hp === "") {
+        if (stored && Number.isFinite(stored.hp)) raw = { ...raw, hp: stored.hp };
+        else if (!stored && raw.build != null) raw = { ...raw, hp: 9999 };
+      }
       const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);

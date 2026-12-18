@@ -200,3 +200,17 @@ test("campaign content added at the table is derived like SRD content; taking th
   s = await server.sheet("custom-1");
   assert.deepEqual(["build" in s, "play" in s, s.ac, s.hpMax, s.attacks[0].name], [false, false, 12, 15, "Moon Blade"]);
 });
+
+test("a new built hero sent without hit points starts at its maximum; one sent with them keeps them", async () => {
+  // found by the Phase 11 live test: a hero made through the API, without hp, started at the plain sheet's 10 of 12
+  assert.deepEqual(await server.post({ type: "sheet", who: "Ann", sheet: { id: "built-nohp", name: "Edda", build: fighter() } }), [204, ""]);
+  let s = await server.sheet("built-nohp");
+  assert.deepEqual([s.hpMax, s.hp], [12, 12]);
+  assert.deepEqual(await server.post({ type: "sheet", who: "Ann", sheet: { id: "built-hurt", name: "Edda Two", hp: 5, build: fighter() } }), [204, ""]);
+  assert.equal((await server.sheet("built-hurt")).hp, 5);
+  // a hero already in the game sent again without hit points is neither healed nor hurt
+  s = await server.sheet("built-hurt");
+  const { hp: _hp, ...rest } = s;
+  assert.deepEqual(await server.post({ type: "sheet", who: "Ann", sheet: rest }), [204, ""]);
+  assert.equal((await server.sheet("built-hurt")).hp, 5);
+});
