@@ -1,6 +1,6 @@
 # Fork Diabolic VTT and build your own campaign
 
-Diabolic VTT is a self-hosted virtual tabletop with independent campaign packs. The repository root is one master Obsidian vault, and each pack also opens on its own as a vault. Use the [campaign layout standard](../campaigns/01%20Campaign%20Layout%20Standard.md) and both bundled campaigns as working references for creating your own local adventure.
+Diabolic VTT is a self-hosted virtual tabletop with independent campaign packs. The repository root is one master vault of plain Markdown notes (with `[[links]]`), and each pack also opens on its own as a vault. Use the [campaign layout standard](../campaigns/01%20Campaign%20Layout%20Standard.md) and both bundled campaigns as working references for creating your own local adventure.
 
 ## What is a fork?
 
@@ -95,7 +95,7 @@ docker compose down
 
 See the [root README](../README.md) and [networking guide](networking.md) for more details. By default the tabletop is on the honor system; [protected mode](security-model.md) adds sign-in for a game others could reach.
 
-Open the repository root in Obsidian as the Diabolic VTT master vault and start at `00 Diabolic VTT Home`, or open one campaign folder such as `campaigns/halloween-haunted-mansion` on its own and start at `00 Campaign Home`. Everything is plain Markdown, so any text editor works too.
+Open the repository root as a vault in a Markdown notes app (the Diabolic VTT master vault) and start at `00 Diabolic VTT Home`, or open one campaign folder such as `campaigns/halloween-haunted-mansion` on its own and start at `00 Campaign Home`. Everything is plain Markdown, so any text editor works too.
 
 ## Build and run your own campaign
 
