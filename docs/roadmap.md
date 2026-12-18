@@ -1,6 +1,6 @@
 # Roadmap
 
-The path to Diabolic VTT 1.0, in fifteen phases:
+The path to Diabolic VTT 1.0, in fifteen phases, followed by engine additions the owner approves after the freeze:
 
 | Order | Phase |
 | --- | --- |
@@ -19,6 +19,7 @@ The path to Diabolic VTT 1.0, in fifteen phases:
 | 13 | Documentation and deployment validation |
 | 14 | Release Diabolic VTT v1.0.0 |
 | 15 | Winter Wonderland (15A campaign data in progress; 15B playable integration delivered early, as a preview) |
+| 16 | Terrain elevation (2.5D): engine first, then Halloween and Winter Wonderland |
 
 An item is ticked only when its acceptance criteria are verified: the regression suite passes and the behaviour has been checked in a browser with a DM and players. Many items are already implemented on main; they stay unticked until that check. This list is the agreed design and its acceptance requirements, not a statement that every item still needs building.
 
@@ -596,3 +597,51 @@ Phase 15 has two parts. 15A, campaign data, started on 2026-12-12 and stays open
 - [ ] Rebuild the pack with the Campaign Creator once Phase 10 completes it (the preview was made with the Map Builder and the pack's own `content/` files).
 
 The vault starts at [`00 Campaign Home`](../campaigns/winter-wonderland/00%20Campaign%20Home.md). A host starts Diabolic VTT with `docker compose up -d --build`, opens port 30000 and picks Winter Wonderland under Start ([getting started](getting-started.md#step-4-start-diabolic-vtt)).
+
+## Phase 16: terrain elevation (2.5D)
+
+Approved by the owner on 2026-12-17 as an addition to the frozen engine scope. Maps keep their flat, top-down pictures; the engine learns height. Each position gains a third value, elevation in feet above or below the map's ground. A map with no elevation set behaves exactly as it does today, and saved games and campaign packs load unchanged.
+
+The engine is built first, in the stages below, each on its own branch and merged with the full regression suite. The two campaigns get elevation afterwards, on campaign branches of their own.
+
+### 16A: elevation areas in the Map Builder
+
+- [ ] The terrain area tool takes an optional elevation in feet, positive or negative (a ledge, a balcony, a pit), saved with the map and checked on the server.
+- [ ] Stairs and ramps: an area whose height runs from one edge to another, so tokens change level without climbing.
+- [ ] The DM sees each area's height on the map; players see the height of the ground they stand on.
+- [ ] Old maps, saves and packs load without change (no elevation means 0 ft everywhere).
+
+### 16B: token elevation and movement
+
+- [ ] Every token has an elevation: the ground under it, or a height the DM or its player sets while flying.
+- [ ] Moving onto higher or lower ground follows the area: walking on stairs and ramps, climbing a sheer edge at the climbing cost, dropping off an edge.
+- [ ] Falling asks for the damage by the distance fallen, with the DM's approval.
+- [ ] Token cards and the map show a token's height when it is not on the ground.
+
+### 16C: the 3D ruler
+
+- [ ] The ruler shows horizontal distance, height difference and the 3D distance between two points or tokens.
+- [ ] Reach and range checks use the 3D distance, with the game's grid distance rule for the flat part.
+
+### 16D: vision, cover and walls with height
+
+- [ ] Walls can have an optional height; a creature above a wall's top sees and is seen over it.
+- [ ] Line of sight and light take elevation into account: a ledge hides what is below its edge, and a token on it sees over low walls.
+- [ ] Cover between an attacker and a target accounts for height.
+
+### 16E: flying, climbing, falling and spells
+
+- [ ] Flying speed and hovering; a flying token that loses its speed falls.
+- [ ] Climbing speed removes the extra climbing cost.
+- [ ] Spell ranges and areas of effect (spheres, cones, cylinders, lines) measure in three dimensions.
+
+### 16F: several levels on one map
+
+- [ ] Overlapping walkable surfaces such as a bridge over a path or a balcony above a hall, each token on one of them.
+- [ ] Vision and movement keep the levels apart where they do not connect.
+
+### 16G: campaigns (after the engine)
+
+- [ ] Halloween: elevation on the rooms that have stairs, balconies and raised platforms, with a play-through test.
+- [ ] Winter Wonderland: the Sanctum of the First Star balcony, raised platforms, staircases, underground passages and palace terrain, with a play-through test.
+- [ ] The Campaign Creator and the Map Builder walkthrough explain elevation to a new DM.
