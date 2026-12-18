@@ -341,9 +341,9 @@ async function splitPart(ctx) {
   assert.deepEqual(init[ROAD_TWO].order.map(o => o.tokenId).sort(), dm.state().tokens.filter(k => k.map === ROAD_TWO).map(k => k.id).sort(), "the second road's fight: group 2 and that road's elves");
   assert.deepEqual(init[ROAD_ONE].order.filter(o => o.pending).map(o => o.name), ["Test Hero A"]);
   assert.deepEqual(init[ROAD_TWO].order.filter(o => o.pending).map(o => o.name), ["Test Hero B"]);
-  // (as in a Halloween lair: a player is told a fight runs in another room, never who is in it)
-  assert.deepEqual(two.state().init[ROAD_ONE].order, [], "Player Two is sent nobody of the other road's fight");
-  assert.deepEqual(one.state().init[ROAD_TWO].order, [], "nor Player One of the other");
+  // a player's screen is sent only its own heroes' rooms (docs/security-model.md): nothing of the other road's fight
+  assert.equal(two.state().init[ROAD_ONE], undefined, "Player Two is sent nothing of the other road's fight");
+  assert.equal(one.state().init[ROAD_TWO], undefined, "nor Player One of the other");
   assert.ok(one.state().init[ROAD_ONE].order.every(o => !elves(ROAD_ONE).some(k => k.hidden && k.id === o.tokenId)), "nor Player One a hidden elf in its own");
   await f.ok(one, { type: "initMine", sheetId: A, connection: one.id });
   await f.ok(two, { type: "initMine", sheetId: B, connection: two.id });
