@@ -48,6 +48,8 @@ No windows, secret doors or other exits.
 
 **Terrain.** None. All ground is ordinary, the stair included: no difficult terrain, hazard, slipping, cold damage or save.
 
+**Heights.** The south stair descends 10 feet toward the Underground Passage; it is walked at no extra cost. The gate threshold stays flush with the floor (design review (2026-12-17)).
+
 ## Arrival and exits
 
 - **Arrival from the Underground Passage:** the head of the south stair, columns 15–16, rows 24–25 (further heroes on columns 14 and 17).

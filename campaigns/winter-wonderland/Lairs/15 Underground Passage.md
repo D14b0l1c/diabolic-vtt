@@ -38,6 +38,8 @@ Made 2026-12-16 from the picture and the notes above; where the notes were silen
 
 **Terrain.** None. Every square of floor is ordinary ground, the stair included; the frost is decoration. No difficult terrain, hazard, slipping, cold damage or save.
 
+**Heights.** The west stair rises 10 feet toward the Sanctum; it is walked at no extra cost (design review (2026-12-17)).
+
 ## Arrival and exits
 
 - **Arrival from the Sanctum:** the foot of the west stair, columns 5–6, rows 5–6 (further heroes on columns 7–8). The party must not be moved here before Resonance Beneath the Star is complete.
