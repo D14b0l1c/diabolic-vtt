@@ -151,6 +151,41 @@ For the practice exercise, close the door and select it. Tick **Locked**, then *
 
 Before moving on, choose **Check room setups** under **Room setups**. Expand saved findings and use the numbered find-in-editor button, for example `Find wall 3 in editor`, to recheck the finding and select the referenced geometry in a clean editor. It does not repair anything automatically. Recheck after saving. Use **Next room** or **Previous room**, wait for the picture and reopen **Edit walls and lights**.
 
+## 18. Try heights (optional)
+
+Heights are extra information over the flat picture, like walls: nothing is painted. Every place is at 0 ft until you draw an area with a height. A height changes what a move costs, what a creature sees and where light reaches; it never stops a move. For the big picture see [Elevation in five minutes](map-builder-guide.md#elevation-in-five-minutes). This worked example turns the cellar into a room with a loading platform; undo it afterwards if your picture has no platform.
+
+The example room, along the top edge of the picture:
+
+| Piece | How you draw it | What it does |
+|---|---|---|
+| Loading platform, two squares deep along the top wall | **Raised or sunken ground (ledge, balcony, pit)**, **Height (feet)** 10, **Underside (feet)** empty | Solid ground 10 ft up. Its front edge is a 10 ft step: climbing it costs extra, stepping off it is a fall |
+| Stair, one square wide and two long, below the platform and touching it | **Stairs or ramp**, **Height (feet)** 10, rises toward the top, **Low end (feet)** 0 | Ground that runs from 0 ft at the bottom to 10 ft at the platform: walking it is ordinary movement |
+| Row of crates on the floor, two squares in front of the platform | A **Wall (W)** with **Wall height (feet)** 6 | Stops the sight of anyone whose eyes are at 6 ft or lower; a Medium hero's eyes are 5 ft above the ground they stand on |
+| The torch from step 8, moved onto the platform | The same light | Shines from the platform, 10 ft up |
+| A bat | Any monster token, with a flying height of 15 ft | Flies above the floor: it neither climbs nor falls |
+
+*Click:*
+
+1. Open **Edit walls and lights** and choose **Area (A)**. In **Area kind** choose **Raised or sunken ground (ledge, balcony, pit)**. Click the four corners of the platform strip and click the first corner again to close it. With the area selected, check **Height (feet)** reads 10 and leave **Underside (feet)** empty.
+2. In **Area kind** choose **Stairs or ramp** and draw the stair under the platform, its top edge on the platform's front edge. Select it, set **Height (feet)** to 10, in **Stairs or ramp** choose **Rises toward the top**, and set **Low end (feet)** to 0.
+3. Choose **Wall (W)** and draw the row of crates: one short wall on the floor, away from the stair. Choose **Select / Move (V)**, click the wall and type 6 in **Wall height (feet)**.
+4. With **Select / Move (V)**, drag the torch onto the platform. Choose **Save and keep editing**.
+5. Close the editor. Put a monster token on the floor for the bat; on its token card type 15 in the flying height box beside `Fly` and choose `Fly`.
+6. Move a hero up the stair onto the platform, then back down. Move it from the floor straight onto the platform's front edge, then off the edge onto the floor.
+7. With **See the map as:**, look through a hero standing on the floor behind the crates, then through a hero on the platform.
+
+*See:*
+
+- The editor writes `10 ft` in the middle of the platform, `ramp 0 to 10 ft (rises up)` on the stair and `6 ft` on the crates. The torch keeps its circles; it now shines from 10 ft.
+- Up the stair: an ordinary move, and the hero's line says the ground there is 10 ft. Straight up the front edge: a climb, and each foot climbed costs one extra foot, so the 10 ft step adds 10 feet of movement (a creature with a climbing speed pays nothing extra). Off the edge: a 10 ft drop, and your log gets a fall request; `Apply` rolls 1d6 bludgeoning and lays the hero prone, `Dismiss` changes nothing (it climbed down, say).
+- From the floor behind the crates the hero's eyes (5 ft) are below their top (6 ft): what is behind them is hidden. From the platform (eyes at 15 ft) the hero looks over the crates and down onto the floor.
+- The bat shows a yellow `Fly` badge with its height. Heroes who can see it see its height; it does not fall while it can fly. Players see the ground under their own tokens only, never the heights you drew.
+
+A balcony over a hall, or a bridge over a path, is one more kind of raised area: a level surface, with **Underside (feet)** set to how high the open space under it reaches, so creatures can stand under it or on it. It needs a stair or a landing at its own height to walk onto; see [Several levels on one map](map-builder-guide.md#several-levels-on-one-map-bridges-and-balconies-phase-16f) before you build one.
+
+*Mistake and recovery:* A stair drawn rising the wrong way makes its top a sheer step: select it and change **Stairs or ramp**. A gap between the stair's top and the platform is a short drop and climb; move the stair's corners onto the platform's edge. To put the cellar back, reopen the editor and use **Undo (Ctrl+Z)**, or select each practice area, the crate wall and the moved torch and use **Delete (Del)** (drag the torch back instead of deleting it), then save. Land the bat with `Land` on its card, or remove its token.
+
 ## Ready to play — ten checks
 
 - [ ] The intended map is selected and the party is where it should be.
@@ -163,3 +198,8 @@ Before moving on, choose **Check room setups** under **Room setups**. Expand sav
 - [ ] Hero preview agrees with the intended sight, including any carried light.
 - [ ] Pins, hand-made areas, grid style and sketches are intentional; drawing tools are off.
 - [ ] The room setups file has been exported after the last saved edit.
+
+Only for a room with heights:
+
+- [ ] Raised and sunken areas, stairs and ramps have the intended heights, and walking, climbing and dropping behave as intended.
+- [ ] Seen through a hero's eyes, wall heights, lights, flying tokens and falls behave as intended.

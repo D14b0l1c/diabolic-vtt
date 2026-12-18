@@ -14,6 +14,7 @@
 .creator-abilities { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; border: 1px solid var(--line); padding: 4px 8px; }
 .creator-abilities > label { flex: 0 0 64px; }
 .creator-abilities input { width: 48px; }
+.creator-help { margin: 6px 0; } .creator-help summary { cursor: pointer; } .creator-help .hint { margin: 4px 0 0; }
 .creator-list { list-style: none; padding: 0; margin: 8px 0; }
 .creator-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .creator-list li > span { flex: 1 1 130px; overflow-wrap: anywhere; }
