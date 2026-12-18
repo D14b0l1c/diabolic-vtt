@@ -819,7 +819,7 @@ function coverLine(card, t) {
 // The choices are kept here, so the card being drawn again keeps them. Never on a player's screen.
 let areaAsk = { kind: "sphere", size: 20, height: 40, toward: "", open: false, text: "", key: "" };
 function areaFold(card, t) {
-  if (!isDM()) return;
+  if (!isDM() || typeof document.createElement !== "function") return; // no fold without a real page (the tests' stand-in card)
   const others = state.tokens.filter(x => x.map === t.map && x.id !== t.id), pointed = areaAsk.kind === "cone" || areaAsk.kind === "line";
   const fold = document.createElement("details");
   fold.className = "tc-area"; fold.open = areaAsk.open;
