@@ -14,7 +14,9 @@ function renderLairCombatGuide(){
  const linked=room&&(catalog.monsters||[]).some(m=>m.lair&&m.lair===room.note);
  if(typeof FightGuide==="object")lcNoLairs();
  if(lcRoomMode())return renderRoomFight(room,panel);
- lcRoomParts(null);
+ // in a lair, while its fight runs: what counts as winning it (the lair note's "victory")
+ const lairMon=room&&(catalog.monsters||[]).find(m=>!m.villain&&m.lair&&m.lair===room.note);
+ lcRoomParts(null,lcFight()?.order?.length&&lairMon?afWon(lairMon.victory):"");
  const after=Expedition.afterFight(state,catalog,viewMap());
  panel.hidden=!room||(!linked&&!lcFight()&&!after);if(panel.hidden)return;
  const key=room.url, fight=lcFight(), active=!!fight?.order?.length;
@@ -87,6 +89,8 @@ function afEssence(l){
  if(!l.essence)return '<small>This lair has no Essence listed. Follow the lair note.</small>';
  return '<label><input type="checkbox" data-af-ess="'+esc(l.essence)+'" '+(l.essenceDone?"checked":"")+'> '+esc(l.essence)+' is bottled</label>';
 }
+// what counts as winning this fight when not every monster is down (a lair note's "victory", an event's "victory")
+const afWon=v=>v?'<p class="lc-line af-won"><b>Won when:</b> '+esc(v)+'</p>':"";
 function renderAfterFight(af){
  const box=$("#afterFight");
  const key=JSON.stringify([af,viewMap(),afBottleRow()>=0]);
@@ -98,7 +102,7 @@ function renderAfterFight(af){
   (af.ready?'<button class="mini enc" data-af="next">Next round (clock strikes)</button>':'<small>'+(af.waiting.length?"Still busy: "+af.waiting.map(esc).join(", ")+".":"The last round is played.")+'</small>')+'</div>';
  let h='<h4>After the fight</h4>';
  if(l){
-  h+='<div class="af-step">'+afMark(l.fightOver)+' <b>1. End the fight</b><br>'+(l.fightOver?"":'<button class="mini" data-af="end">End the fight</button> ')+
+  h+='<div class="af-step">'+afMark(l.fightOver)+' <b>1. End the fight</b><br>'+afWon(l.victory)+(l.fightOver?"":'<button class="mini" data-af="end">End the fight</button> ')+
    (l.defeated?'<button class="mini" data-af="clear">Remove defeated ('+l.defeated+')</button>':"")+'</div>'+
    (ess?'<div class="af-step">'+afMark(l.essenceDone)+' <b>2. The Essence appears</b><br><small>The lair note says who rolls to bottle it, and where. Tick it once it is bottled.</small><br>'+bottle+' '+afEssence(l)+'</div>':"")+
    '<div class="af-step">'+afMark(l.back)+' <b>'+(ess?3:2)+'. Send the group back'+(af.hall?" to "+esc(af.hall.name):"")+'</b><br>'+
@@ -159,11 +163,13 @@ function lcPlanHtml(p){
   (p.area.length?'<details class="af-step"'+(p.here.length?"":" open")+'><summary>'+(p.here.length?"Other fights of this area":"Fights of this area")+'</summary>'+p.area.map(e=>lcEventButton(e,(e.status==="resolved"?"✓ ":"")+e.title)).join(" ")+'</details>':"")+
   (p.note?'<p class="lc-line"><button type="button" class="mini" data-fg="note">Read this room\'s note</button></p>':"");
 }
+// "Won when" for each of these events that says it, under its title when there is more than one
+const lcWonHtml=evs=>{const w=evs.filter(e=>e.victory);return w.length===1&&evs.length===1?afWon(w[0].victory):w.map(e=>'<p class="lc-line af-won"><b>'+esc(e.title)+', won when:</b> '+esc(e.victory)+'</p>').join("");};
 const lcNextHtml=p=>p.next.length?'<p class="lc-line"><b>Next in this area\'s events:</b></p>'+p.next.map(e=>lcEventButton(e)).join(" "):"";
 // The parts only such a room has: emptied when a lair comes on screen. Redrawn only when their words change.
 const lcDrawn={};
-function lcRoomParts(p){
- for(const [id,html] of [["lcPlan",p?lcPlanHtml(p):""],["lcFight",p?p.here.map(e=>lcEventButton(e,"Open this event: "+e.title)).join(" ")+lcNextHtml(p):""]]){
+function lcRoomParts(p,lairWon=""){
+ for(const [id,html] of [["lcPlan",p?lcPlanHtml(p):""],["lcFight",p?lcWonHtml(p.here)+p.here.map(e=>lcEventButton(e,"Open this event: "+e.title)).join(" ")+lcNextHtml(p):lairWon]]){
   if((lcDrawn[id]||"")===html)continue;
   lcDrawn[id]=html;$("#"+id).innerHTML=html;$("#"+id).hidden=!html;
  }
@@ -194,7 +200,7 @@ function renderAfterRoom(p){
  const box=$("#afterFight");
  if(!a){box.innerHTML='<p class="hint">After the fight a short checklist appears here: end the fight, look after the heroes, the reward, what comes next.</p>';return;}
  let n=1;const step=(mark,title,body)=>'<div class="af-step">'+mark+' <b>'+(n++)+'. '+title+'</b><br>'+body+'</div>';
- let h='<h4>After the fight</h4>'+step(afMark(a.fightOver),"End the fight",(a.fightOver?"":'<button type="button" class="mini" data-af="end">End the fight</button> ')+
+ let h='<h4>After the fight</h4>'+step(afMark(a.fightOver),"End the fight",lcWonHtml(a.events)+(a.fightOver?"":'<button type="button" class="mini" data-af="end">End the fight</button> ')+
    (a.defeated?'<button type="button" class="mini" data-af="clear">Remove defeated ('+a.defeated+')</button>':"")+
    (a.fightOver&&a.standing?'<small>'+a.standing+(a.standing>1?" monsters are":" monster is")+' still on this map. Take off the map what has no part in the story any more: right-click the token (touch: press and hold), then Remove.</small> <button type="button" class="mini" data-fg="again">Prepare another fight here</button>':""))+
   step(afMark(a.fightOver&&!a.hurt.length),"Look after the heroes",(a.hurt.length?'<small>'+a.hurt.map(s=>esc(s.name)+(s.hp<=0?" is down":"")+" ("+s.hp+"/"+s.hpMax+")").join(", ")+'.</small><br>':'<small>'+(a.heroes.length?"Every hero here is at full health.":"No hero is in this room.")+'</small><br>')+

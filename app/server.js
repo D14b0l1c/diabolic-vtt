@@ -440,6 +440,15 @@ function guideNotes(listMd, enc) {
   return notes;
 }
 let catCache = null, catTime = 0;
+// A lair note's front matter "victory": one quoted line saying what counts as winning the fight there when not every monster
+// is down (shown in the DM's "After the fight"). null without one; capped at 2000 characters.
+function lairVictory(note) {
+  const front = (String(note || "").match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || "";
+  const m = front.match(/^victory:[ \t]*"((?:[^"\\\r\n]|\\.)*)"[ \t]*\r?$/m);
+  if (!m) return null;
+  const v = m[1].replace(/\\(.)/g, "$1").trim();
+  return v && v.length <= 2000 ? v : null;
+}
 function catalog() {
   if (catCache && Date.now() - catTime < 10000) return catCache;
   const maps = listImages("Lairs/images").filter(i => / map\./i.test(i.file)).map(i => {
@@ -456,9 +465,10 @@ function catalog() {
       if (!/^type:\s*"?(monster|villain)"?\s*$/m.test(text)) continue;
       const name = f.slice(0, -3), lair = (text.match(/^lair:\s*"\[\[([^\]|]+)/m) || [])[1];
       const essence = (text.match(/^essence:\s*\n\s*-\s*"([^"]+)"/m) || [])[1] || null;
+      const victory = lair ? lairVictory(read(`Lairs/${lair}.md`)) : null; // the DM's alone: a player's catalog has no monsters
       const pic = listImages(`${dir}/images`).find(i => i.file.replace(/\.\w+$/, "").toLowerCase() === (name + " token").toLowerCase());
       const pr = profileOf(name), pack = typeof packProfiles === "function" ? packProfiles().by[Scaling.key(name)] : null; // the pack's own profile comes first
-      monsters.push({ name, villain, essence, note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
+      monsters.push({ name, villain, essence, ...(victory ? { victory } : {}), note: enc(`${dir}/${f}`), lair: lair ? enc(`Lairs/${lair}.md`) : null,
         token: pic ? pic.url : null, profile: pack ? pack.url : pr ? "/monster-profiles/" + pr.file : null, ...(pack ? { pack: true, ...packSize(pack.data) } : {}) });
     }
   }

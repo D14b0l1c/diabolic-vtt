@@ -74,7 +74,7 @@
         const listed = e.encounters.filter(x => !x.room || placeKey(x.room) === placeKey(map.name)); // another room's fight of the same event is left out
         if (!listed.length) continue;
         const met = listed.filter(x => meets(x, names)), named = listed.some(x => x.room);
-        rows.push({ mine, met: met.length > 0, named, row: { id: e.id, title: e.title, area: area.title, trigger: e.trigger || "", reward: e.reward || "", record: e.record || "", status: statusOf(state, e.id), once: !!e.once, fights: e.encounters.length,
+        rows.push({ mine, met: met.length > 0, named, row: { id: e.id, title: e.title, area: area.title, trigger: e.trigger || "", victory: e.victory || "", reward: e.reward || "", record: e.record || "", status: statusOf(state, e.id), once: !!e.once, fights: e.encounters.length,
           encounters: (met.length ? met : listed).map(x => ({ name: x.name, sizes: x.sizes.map(z => ({ size: z.size, creatures: z.creatures, fits: sizeFits(z.size, n) })) })) } });
       }
     }

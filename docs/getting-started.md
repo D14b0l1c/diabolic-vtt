@@ -136,7 +136,7 @@ docker compose up -d --build
 
 The first start downloads the base image and builds the tabletop; it takes a few minutes. Later starts take seconds.
 
-- **You (the DM):** open [http://localhost:30000](http://localhost:30000) on the same computer, choose **Join as DM**, then **Start**, and pick a campaign from the list: Halloween Haunted Mansion, Winter Wonderland, the small Starter Campaign, or any campaign you made under **Create** and saved. Give the game a name and press **Start new game**. Write down the join code it shows.
+- **You (the DM):** open [http://localhost:30000](http://localhost:30000) on the same computer, choose **Join as DM**, then **Start**, and pick a campaign from the list: Halloween Haunted Mansion, Winter Wonderland, the small Starter Campaign, or any campaign you made under **Create** and saved. Give the game a name, press **Start new game**, and press **Start new game** again in the box that asks you to confirm. Write down the players' join code and your DM key it shows (the key is shown only then; this browser keeps it, and you need it to be the DM from another device or browser), then press **Open the game**.
 - **Players:** open `http://<your computer's IP address>:30000` on their own device, on the same network, choose **Join as Player**, type their name and the join code. Find your IP address:
   - **Windows:** `ipconfig` (the IPv4 Address of your Wi-Fi or Ethernet adapter, for example `192.168.1.20`).
   - **macOS:** System Settings > Wi-Fi > Details, or `ipconfig getifaddr en0` in Terminal.

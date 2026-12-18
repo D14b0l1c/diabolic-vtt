@@ -7,7 +7,7 @@ Diabolic VTT can connect to an [Ollama](https://hub.docker.com/r/ollama/ollama) 
 
 ## What it does and does not do
 
-- **DM only.** The **Local AI (optional)** block sits in the DM's area of the Party tab. Players' screens never show it, the server refuses its requests from anyone but the connected DM, and nothing about it is broadcast to players.
+- **DM only.** The **Local AI (optional)** block sits in the DM's area of the Characters tab. Players' screens never show it, the server refuses its requests from anyone but the connected DM, and nothing about it is broadcast to players.
 - **Nothing from the game is sent.** The only text that reaches the model is what the DM types into the step 5 test box. No game state, hidden content, character sheets, chat or secrets are sent. Campaign writing, map and token generation are future work.
 - **Never in the way.** Every call to Ollama is asynchronous and time-limited. If Ollama is absent, slow or failing, the walkthrough shows the problem and the game carries on.
 - **Off by default.** Without `OLLAMA_URL` the feature is off and the `ollama` service is not started.

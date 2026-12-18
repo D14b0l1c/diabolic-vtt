@@ -68,7 +68,7 @@
 
   // ----- after the fight -----
   // For every lair fought in this round (state.fought, or a tracker still running): is the fight over, how many defeated monsters
-  // are still on the map, is its Essence ticked, are its heroes back. "here" marks the lair on screen. ready: nobody is in a lair,
+  // are still on the map, is its Essence ticked, are its heroes back, and what counts as winning there (victory, from the lair note). "here" marks the lair on screen. ready: nobody is in a lair,
   // no fight is running and every door of this round's Devil's Die is done, so the clock can strike (waiting names what is
   // still open). null when no lair was fought in.
   // Who is still busy this round, by name: every lair with heroes in it, every lair whose fight is still running, and every door
@@ -89,7 +89,7 @@
     const hall = maps.find(m => !monsterOf(m)) || null, have = (st.campaign && st.campaign.essences) || [];
     const lairs = maps.filter(m => monsterOf(m) && ((st.fought || {})[m.url] || (st.init || {})[m.url])).map(m => {
       const mon = monsterOf(m), inside = heroes.filter(s => s.room === m.url);
-      return { map: m.url, name: m.name, monster: mon.name, essence: mon.essence || null, here: m.url === viewing,
+      return { map: m.url, name: m.name, monster: mon.name, essence: mon.essence || null, victory: mon.victory || null, here: m.url === viewing,
         fightOver: !(st.init || {})[m.url],
         defeated: (st.tokens || []).filter(t => t.map === m.url && !t.sheetId && (t.kind === "monster" || t.kind === "villain") && Number.isFinite(t.hp) && t.hp <= 0).length,
         essenceDone: !!mon.essence && have.includes(mon.essence),
