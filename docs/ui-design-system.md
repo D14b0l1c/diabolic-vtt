@@ -14,8 +14,8 @@ uses the same colours, controls and keys.
    the map's edge, and every overlay can be closed or tucked away.
 2. **One design for both roles.** The DM and a player see the same kind of button, fold-out, card and status line. A control
    is hidden from a role (`.dm-only`, `.player-only`), never restyled for it.
-3. **Show tools when they are needed.** Tools are grouped by category (side panel tabs, Scene panel sections, the Map tab's
-   Play and Build modes, the Characters filter) and open on demand.
+3. **Show tools when they are needed.** Tools are grouped by category (side panel tabs, Scene panel sections, the DM's Play,
+   Build and Combat modes, the Map tab's Play and Build modes, the Characters filter) and open on demand.
 4. **Plain words first.** Labels say what happens ("Ask the player to roll", "End my turn"). Icons never stand alone: an
    icon-only button has an accessible name.
 5. **The server decides.** The UI only shows what the server sent to that screen. Search, lists and cards never widen it.
@@ -107,7 +107,7 @@ with the map and also appear in full on the token card. Settings â†’ Text size â
 | Side panel tabs | `#tabs` | See [Tabs](#tabs). |
 | Fold-out | `<details><summary>` | The way to expand and collapse a category. The summary is the heading. |
 | Panel | `<aside>` | The Scene panel (DM, left) and the menu (right). Can be hidden and resized. Drawers on a phone. |
-| Card | `#tokCard`, `#pinCard`, `#mpanel` | Non-modal, at the map's edge, with a labelled Close button. Escape closes it when focus is inside. |
+| Card | `#tokCard`, `#mapCard`, `#pinCard`, `#mpanel` | Non-modal, at the map's edge, with a labelled Close button. Escape closes it when focus is inside. The token card and the DM's door, light and area card (`#mapCard`) share one place and one look; one is open at a time ([dm-ui-modes.md](dm-ui-modes.md)). |
 | Dialog | `#sheet`, `#bd`, `#wiz`, `#tmaker`, `#bdForm` | Modal. See [Dialogs](#dialogs). |
 | Status line | `role="status"` | The result of the control above it. Polite, short, plain words. |
 | Alert | `role="alert"` | Only for a refusal or an error the person must act on. |
