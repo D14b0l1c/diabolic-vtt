@@ -291,8 +291,9 @@ Refusals that are told as JSON `{"error":{"code","message"}}`, before anything c
 Most actions save the game and send every screen a new `state`.
 
 Unless a row says otherwise, an action that is carried out saves the game, sends every screen a new `state` and answers 204.
-"Silent 204" means a refused request changes nothing and is not told so. Channel fields (`to`, `group`, `dmOnly`) are read by
-`channel(a)` for `chat` and `roll`. `connection` is the screen's id from `hello.you.connection`.
+"Silent 204" means a refused request changes nothing and is not told so. The channel of `chat` and `roll` is
+`channel` (`public`, `dm`, `to:<name>`, `group:<id>`, as the page sends it) or, without it, `dmOnly: true`, `to` (a name or a list of
+names) or `group` (a group's id); a private line whose people cannot be found goes to the DM, never to everybody. `connection` is the screen's id from `hello.you.connection`.
 
 | type | Who | Required fields | Effect | Reply |
 |---|---|---|---|---|

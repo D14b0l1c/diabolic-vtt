@@ -11,7 +11,8 @@ function fetchTimed(url,{timeoutMs=REQUEST_MS,...options}={}){
   return fetch(url,{...options,signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(timeoutMs)]):AbortSignal.timeout(timeoutMs)});
 }
 // env: more environment for the server process (seeded-dice.js diceEnv, for one).
-function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
+// lifeMs: the most a server may live (LIFE_MS unless a long scenario asks for more).
+function server(t,{root,data,content,books=path.join(root,"books"),env={},lifeMs=LIFE_MS}){
   const s={streams:[],child:null,output:""};
   let lifetime,expired=false;
   function waitExit(child,ms){
@@ -42,7 +43,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
   };
   t.after(async()=>{
     try{await s.stop();}finally{fs.rmSync(root,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
-    if(expired)throw Error("Test server exceeded its three-minute lifetime.");
+    if(expired)throw Error("Test server exceeded its lifetime of "+Math.round(lifeMs/1000)+" s.");
   });
   s.start=async()=>{
     const child=s.child=spawn(process.execPath,[path.join(__dirname,"../server.js")],{
@@ -52,7 +53,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={}}){
       expired=true;
       for(const req of s.streams.splice(0))req.destroy();
       child.kill("SIGKILL");
-    },LIFE_MS);
+    },lifeMs);
     try{
       await new Promise((resolve,reject)=>{
         const began=Date.now(),timer=setTimeout(()=>reject(Error("Test server startup timed out after "+Math.round((Date.now()-began)/1000)+" s: "+s.output)),START_MS);
