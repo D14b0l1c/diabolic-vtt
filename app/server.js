@@ -1981,7 +1981,17 @@ function chat(entry, named) {
 }
 // the chat a screen is sent when it connects
 function chatHistory(c, sight) { return state.chat.filter(e => canSee(e, c)).map(e => chatFor(e, c, sight)).filter(Boolean); }
-function channel(a) { // "public" | "dm" | "to:<name>" | "group:<id>"
+// A chat line's or roll's channel: channel "public" | "dm" | "to:<name>" | "group:<id>" (what the page sends), or the fields API v1
+// documents: dmOnly true (to the DM), to (a name or a list of names), group (a group's id). Without either, public.
+function channel(a) {
+  if (a.channel === undefined || a.channel === null) {
+    if (a.dmOnly === true) return { toDM: true };
+    const names = (Array.isArray(a.to) ? a.to : a.to !== undefined && a.to !== null ? [a.to] : []).map(n => clean(n).trim()).filter(Boolean).slice(0, 12);
+    if (names.length) return { to: [...new Set(names)] };
+    const g = typeof a.group === "string" && state.groups.find(g => g.id === a.group);
+    if (g) return { group: g.id, groupName: g.name };
+    if (a.to !== undefined || a.group !== undefined) return { toDM: true }; // a private line whose people are not known goes to the DM, never to everybody
+  }
   const ch = String(a.channel || "public");
   if (ch === "dm") return { toDM: true };
   if (ch.startsWith("to:")) return { to: [clean(ch.slice(3))] };
@@ -3736,6 +3746,12 @@ function act(a) {
         try { b = BuildSheet.cleanBuild(raw.build); over = BuildSheet.overHands(b, deriveCatalogs()); } catch {} // an unreadable build is refused by cleanSheet
         if (over.length && !(stored && stored.build && JSON.stringify(stored.build.equipment) === JSON.stringify(b.equipment)))
           throw Error("Character build not saved: a hero has two hands. Untick In hand on " + over.join(" and ") + " (or on something else held) first.");
+      }
+      // a sheet sent without hit points (a program; the page always sends them): a new hero of the guided builder starts at its
+      // maximum, as the page's does, and a sheet already in the game keeps the hit points it has, never the plain default
+      if (raw.hp === undefined || raw.hp === null || raw.hp === "") {
+        if (stored && Number.isFinite(stored.hp)) raw = { ...raw, hp: stored.hp };
+        else if (!stored && raw.build != null) raw = { ...raw, hp: 9999 };
       }
       const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
@@ -6688,7 +6704,10 @@ function libraryPackageRoute(req, res, url, p) {
   if (!c) return refuse(404, "NO_CAMPAIGN", "There is no such campaign in the library.");
   if (p === "/api/library/validate") return json(200, Creator.validatePack(c.dir));
   const tmp = path.join(DATA, ".export-" + crypto.randomBytes(6).toString("hex") + ".zip");
-  try { CampaignPackage.exportZip(c.dir, tmp, { top: c.id }); }
+  // a pack without campaign.json (the Halloween campaign) plays with every feature on: its export says so, as a copy of it does
+  const manifest = { version: 1, ruleset: "5e-2014", id: c.id, title: c.title, ...(c.description ? { description: c.description } : {}), schemaVersion: GameLibrary.SCHEMA_VERSION,
+    status: "published", features: Object.fromEntries(CampaignManifest.FEATURES.map(k => [k, true])) };
+  try { const out = CampaignPackage.exportZip(c.dir, tmp, { top: c.id, manifest }); if (out.left.length) console.log("Campaign " + c.ref + " exported without " + out.left.length + " file(s) a campaign does not have (" + out.left.slice(0, 3).join(", ") + ")."); }
   catch (e) { try { fs.unlinkSync(tmp); } catch {} return e instanceof CampaignPackage.PackageError ? refuse(e.status, e.code, e.message) : (console.error("Campaign export failed", e), refuse(500, "SERVER", "The campaign could not be exported (" + e.message + ").")); }
   res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": fs.statSync(tmp).size, "Cache-Control": "no-store", "Content-Disposition": `attachment; filename="${c.id}.zip"`, "X-Content-Type-Options": "nosniff" });
   const done = () => { try { fs.unlinkSync(tmp); } catch {} };

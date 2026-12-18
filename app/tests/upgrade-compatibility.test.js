@@ -17,6 +17,7 @@
 //                                  key's hash) and its save: two heroes sent through one Devil's Die door, the lair's encounter
 //                                  and its tracker, a wounded hero concentrating, an effect on a monster, held candy, the Essence
 //                                  ledger, a carried torch, a pin, a sketch, a table item, a grid and its style
+//   v0.7.0.json, v0.7.0-game.json  0.7.0 (the tag v0.7.0), a Winter Wonderland game: checked in upgrade-0.7.0.test.js
 // What each proves is in its test. The campaign renumbered its lairs in 564c944 ("01 Vampire Lair" is "02 Vampire Lair"); the
 // table below is that commit's renames, the oracle the tests build what each old save should have become from.
 "use strict";

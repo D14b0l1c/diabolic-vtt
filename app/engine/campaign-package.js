@@ -39,16 +39,22 @@ function files(dir, rel = "", out = []) {
 const dosTime = d => ({ time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() });
 
 // A ZIP of a campaign folder, written to `file` (a temporary name, then renamed). Entries are deflated unless they are already
-// compressed pictures. Returns { files, bytes }.
-function exportZip(dir, file, { top }) {
+// compressed pictures. Only the kinds of file an import takes are packed: anything else in the folder (a note-taking tool's own
+// view files, say) is left out, so every export can be imported again. manifest: the campaign.json to pack for a folder that has
+// none (a prebuilt pack such as the Halloween campaign), since an import needs one. Returns { files, bytes, left } (left: what
+// was left out).
+function exportZip(dir, file, { top, manifest }) {
   if (!CAMPAIGN_ID.test(top)) throw new PackageError("The campaign has no usable id.");
-  const list = files(dir); if (list.length > LIMITS.entries) throw new PackageError("The campaign has more than " + LIMITS.entries + " files.", "TOO_MANY", 413);
+  const all = files(dir), list = all.filter(r => ALLOWED.test(r)), left = all.filter(r => !ALLOWED.test(r));
+  const made = manifest && !list.includes("campaign.json") ? Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8") : null;
+  if (made) list.unshift("campaign.json");
+  if (list.length > LIMITS.entries) throw new PackageError("The campaign has more than " + LIMITS.entries + " files.", "TOO_MANY", 413);
   const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp", fd = fs.openSync(tmp, "wx"), central = [], { time, date } = dosTime(new Date(Date.UTC(2026, 0, 1)));
   let offset = 0, total = 0;
   const write = b => { fs.writeSync(fd, b); offset += b.length; };
   try {
     for (const rel of list) {
-      const data = fs.readFileSync(path.join(dir, ...rel.split("/"))), name = Buffer.from(top + "/" + rel, "utf8");
+      const data = made && rel === "campaign.json" ? made : fs.readFileSync(path.join(dir, ...rel.split("/"))), name = Buffer.from(top + "/" + rel, "utf8");
       total += data.length; if (total > LIMITS.bytes) throw new PackageError("The campaign is larger than " + Math.round(LIMITS.bytes / 1e6) + " MB.", "TOO_LARGE", 413);
       const stored = /\.(png|jpe?g|webp|gif)$/i.test(rel), packed = stored ? data : zlib.deflateRawSync(data, { level: 6 }), method = stored || packed.length >= data.length ? 0 : 8, body = method ? packed : data, crc = crc32(data);
       const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(method, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
@@ -65,7 +71,7 @@ function exportZip(dir, file, { top }) {
     const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(central.length, 8); end.writeUInt16LE(central.length, 10); end.writeUInt32LE(offset - start, 12); end.writeUInt32LE(start, 16);
     write(end);
     fs.closeSync(fd); fs.renameSync(tmp, file);
-    return { files: list.length, bytes: offset };
+    return { files: list.length, bytes: offset, left };
   } catch (e) { try { fs.closeSync(fd); } catch {} try { fs.unlinkSync(tmp); } catch {} throw e; }
 }
 
