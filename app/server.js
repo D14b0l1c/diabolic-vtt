@@ -6377,7 +6377,7 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games/running") {
     if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
     const g = runningGame();
-    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE });
+    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
   }
   // A player's code: which game it is and whether that game is the one running now.
   if (p === "/api/join") {
@@ -6419,7 +6419,10 @@ function dashboardRoute(req, res, url, p) {
       const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode });
       try { useGame(game); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
-      return json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), dmKey });
+      // Phase 10: in protected mode the DM's signed-in session is the DM of every game, so no DM key goes to the browser to keep.
+      // The game still has one (only its hash is stored), for a deployment that goes back to the trusted table: the passphrase
+      // then gives a new one (POST /api/games/{id}/dm-key).
+      return json(201, { game: GameLibrary.publicGame(library.game(game.id), { withCode: true }), ...(PROTECTED ? {} : { dmKey }) });
     });
   }
   const act2 = p.match(/^\/api\/games\/([^/]+)\/(dm-key|save-to-library)$/);
@@ -6548,7 +6551,7 @@ function manageRoute(req, res, url, p, post) {
     }
     const { game, dmKey } = library.duplicateGame(g.id, input.name);
     console.log("Game " + game.id + " made as a copy of " + g.id + ".");
-    return json(201, { game: GameLibrary.publicGame(game, { withCode: true }), dmKey });
+    return json(201, { game: GameLibrary.publicGame(game, { withCode: true }), ...(PROTECTED ? {} : { dmKey }) }); // Phase 10: no key to keep in protected mode
   });
 }
 

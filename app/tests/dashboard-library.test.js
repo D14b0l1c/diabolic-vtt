@@ -142,3 +142,40 @@ test("template versions: a template saved later never changes a started game; th
   const dm2 = await f.first("role=dm&name=DM&gamekey=" + encodeURIComponent(g2.dmKey));
   assert.deepEqual(dm2.catalog.maps.map(m => m.name).sort(), ["A New Room", "My Own Tale Hall"]);
 });
+
+test("DM sessions: in protected mode the HTTP-only session is the DM of every game and no DM key is handed to the browser; the trusted table keeps its keys", async t => {
+  const { game: authGame } = require("./auth-kit.js");
+  const s = await authGame(t);
+  const login = await s.login("dm", "lantern and key");
+  assert.match(login.setCookie, /HttpOnly/i); assert.match(login.setCookie, /SameSite=Strict/i);
+  const dm = login.cookie;
+  const [, running] = await s.req("/api/games/running", { cookie: dm });
+  assert.equal(running.session, true, "the page is told the session is the DM's authority");
+  const ref = "mounted/" + (await s.req("/api/library/campaigns", { cookie: dm }))[1][0].id;
+  const [st, started] = await s.req("/api/games", { cookie: dm, method: "POST", body: { campaign: ref, name: "Signed in" } });
+  assert.equal(st, 201, JSON.stringify(started));
+  assert.equal(started.dmKey, undefined, "no DM key for the browser to keep");
+  const [dup, copy] = await s.req("/api/games/" + started.game.id + "/duplicate", { cookie: dm, method: "POST", body: { name: "A copy" } });
+  assert.equal(dup, 201, JSON.stringify(copy)); assert.equal(copy.dmKey, undefined);
+  // the session resumes each game, the root game and the copy, with no key; a player's session and nobody cannot
+  const { cookie: player } = await s.player(dm, "Player One");
+  for (const id of ["main", copy.game.id, started.game.id]) {
+    assert.equal((await s.req("/api/games/" + id + "/resume", { cookie: player, method: "POST" }))[0], 403);
+    assert.equal((await s.req("/api/games/" + id + "/resume", { method: "POST" }))[0], 401);
+    assert.equal((await s.req("/api/games/" + id + "/resume", { cookie: dm, method: "POST" }))[0], 200, id);
+  }
+  // a game key, a join code or the passphrase in a header is no session
+  const rec = JSON.parse(fs.readFileSync(path.join(s.data, "games", started.game.id, "game.json"), "utf8"));
+  assert.match(rec.dmKeyHash, /^[0-9a-f]{64}$/, "the game keeps a key's hash for a later trusted table");
+  assert.equal((await s.req("/api/games", { headers: { "x-dm-key": "lantern and key", "x-game-key": started.game.joinCode } }))[0], 401);
+  // signed out: the cookie opens nothing any more
+  assert.equal((await s.req("/api/auth/logout", { cookie: dm, method: "POST" }))[0], 200);
+  assert.equal((await s.req("/api/games", { cookie: dm }))[0], 401);
+});
+
+test("the dashboard page in protected mode shows no code or key under More; the trusted table's More is as before", () => {
+  const Dashboard = require("../client/dashboard.js");
+  assert.match(Dashboard.gameCodes({ joinCode: "ABC234", mode: "play", protected: true }, "", false, true), /signed-in session is this game's DM/);
+  assert.ok(!Dashboard.gameCodes({ joinCode: "ABC234", mode: "play", protected: true }, "key1", false, true).includes("key1"));
+  assert.match(Dashboard.gameCodes({ joinCode: "ABC234", mode: "play", protected: true }, "key1", false), /Show DM key/);
+});

@@ -38,13 +38,15 @@ $("#name").value = me.name;
 // code the DM made for them, the DM with the DM passphrase, and a page that is still signed in goes straight back in. Trusted
 // mode (the default): the join screen is exactly as it always was.
 let authMode = "trusted";
-fetch("/api/auth/session").then(r => (r.ok ? r.json() : null)).catch(() => null).then(s => {
+const authKnown = fetch("/api/auth/session").then(r => (r.ok ? r.json() : null)).catch(() => null).then(s => {
   if (!s || s.mode !== "protected") return;
   authMode = "protected";
   $("#secret").hidden = false;
   $("#joinHint").hidden = false;
   $("#joinHint").textContent = "Players: your name and the join code your DM gave you. DM: the DM passphrase.";
-  if (s.signedIn) joinAs(s.name, s.role, false);
+  // Phase 10: the DM's Games button comes back here signed in; the session is the DM of every game, so the dashboard opens
+  if (s.signedIn && s.role === "dm" && sessionStorage.getItem("dvtt-games") && typeof Dashboard !== "undefined") { sessionStorage.removeItem("dvtt-games"); Dashboard.open(() => joinAs(s.name, s.role, false), "join"); }
+  else if (s.signedIn) joinAs(s.name, s.role, false);
 });
 async function signIn(role, direct) {
   const hint = $("#joinHint"), r = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -647,7 +649,7 @@ function showGame(g) {
   const code = $("#gameCode"), save = $("#saveLibrary");
   code.hidden = !(isDM() && game && game.joinCode && game.mode !== "authoring");
   code.textContent = code.hidden ? "" : "Code " + game.joinCode;
-  $("#games").hidden = authMode === "protected";
+  $("#games").hidden = authMode === "protected" && !isDM(); // Phase 10: a signed-in DM goes back to the dashboard too
   save.hidden = !(isDM() && game && game.mode === "authoring");
   $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
 }
@@ -662,8 +664,9 @@ $("#saveLibrary").onclick = async () => {
 $("#games").onclick = () => { sessionStorage.setItem("dvtt-games", "1"); goHome(); };
 addEventListener("load", async () => {
   if (!sessionStorage.getItem("dvtt-games")) return;
+  await authKnown; if (authMode === "protected") return; // (protected mode: the session check above opens it)
   sessionStorage.removeItem("dvtt-games"); await runningKnown;
-  if (typeof Dashboard !== "undefined" && authMode !== "protected") Dashboard.open(() => { const n = $("#name").value.trim() || localStorage.getItem("dvtt-name") || "DM"; joinAs(n, "dm", n === localStorage.getItem("dvtt-guest")); }, "join");
+  if (typeof Dashboard !== "undefined") Dashboard.open(() => { const n = $("#name").value.trim() || localStorage.getItem("dvtt-name") || "DM"; joinAs(n, "dm", n === localStorage.getItem("dvtt-guest")); }, "join");
 });
 // One code for everybody: the DM's page says that it is still there, so that the DM's place is freed when it is not
 function dmHere() {

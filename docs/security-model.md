@@ -56,7 +56,7 @@ To go back to the trusted table, remove `AUTH_MODE` (or set it to `trusted`) and
 | Campaign files | the same rule as protected mode, file by file ([player information](#player-information)); the DM is the tab holding the DM's content key (told to the DM's screen only) | the same rule, file by file ([player information](#player-information)); the DM is the DM's session; the monster profiles: the DM only |
 | Rulebooks (`/books/`) | anybody who can reach the server | the DM only, unless `AUTH_PLAYER_BOOKS=1` |
 | Saved game, backups, room setups, local AI | the DM's screen (connection) | the DM's session |
-| DM dashboard: the campaign library, the list of games, Start, Create, Resume, Save to library | `DM_PASSPHRASE` when set, otherwise anybody; resuming a game or saving from it needs that game's DM key or the passphrase ([permissions](dm-dashboard.md#permissions)) | the DM's session (the dashboard routes are not in the authorization table, so they are the DM's) |
+| DM dashboard: the campaign library, the list of games, Start, Create, Resume, Save to library | `DM_PASSPHRASE` when set, otherwise anybody; resuming a game or saving from it needs that game's DM key or the passphrase ([permissions](dm-dashboard.md#permissions)); the browser keeps each game's DM key | the DM's session (the dashboard routes are not in the authorization table, so they are the DM's), which is the DM of every game; no DM key is given to the browser or kept there |
 | The page itself, health, version, API description | open | open (so the sign-in screen can load) |
 
 ## Threat model
