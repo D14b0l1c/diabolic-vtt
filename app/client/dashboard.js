@@ -71,7 +71,9 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // the codes of a saved game under More (with one code for everybody, the join code is the only one): the players' join code (a Create session has no players), and the DM key only where
   // this browser holds it, behind a button, as a screen may be seen by the players
-  function gameCodes(g, held, oneCode) {
+  function gameCodes(g, held, oneCode, session) {
+    // protected mode: the signed-in session is the DM of every game and the players' own sign-ins let them in; no code or key
+    if (session) return `<small class="hint dash-code">Your signed-in session is this game's DM; players join with their own sign-in codes.</small>`;
     const copy = (text, what) => `<button class="mini" data-copy="${esc(text)}">Copy ${what}</button>`;
     return [g.joinCode && g.mode !== "authoring" ? `<span class="dash-code">Code: <b class="code">${esc(g.joinCode)}</b> ${copy(g.joinCode, "code")}</span>` : "",
       oneCode ? "" : held ? `<span class="dash-code"><button class="mini" data-showkey>Show DM key</button><span hidden>DM key: <code>${esc(held)}</code> ${copy(held, "key")}</span></span>`
@@ -189,7 +191,8 @@
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;
     $("#dashRunning").textContent = openLine(running, saved);
-    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode()))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
+    if (running && running.session && $("#dashOneGame")) $("#dashOneGame").textContent = "One game is played at a time. Starting or resuming another saves the game that is running and sends its players back to the join screen. Your signed-in session is the DM of every game. You can resume any of them from Join whenever you like."; // Phase 10: protected mode has no per-game DM key
+    $("#dashGames").innerHTML = games.out.games.map(g => `<li><span>${esc(gameLine(g, games.out.running))}</span> <button class="mini" data-resume="${esc(g.id)}">${g.id === games.out.running ? "Continue" : "Resume"}</button> ${more(g.name, "game", g.id, [["rename", "Rename"], ["duplicate", "Duplicate"], ...(g.id === "main" ? [] : [["delete", "Delete"]])], g.id === "main" ? "The server's first game is always kept." : "", gameCodes(g, keyOf(g.id), oneCode(), !!(running && running.session)))}</li>`).join("") || `<li class="hint">No saved games yet.</li>`;
   }
   // a game is running for this DM now: keep its key, show its key and code once when it is new, then enter
   function entered(game, dmKey) {
@@ -276,11 +279,11 @@
       say("Copying " + g.name + ". A big campaign can take a minute...");
       const r = await send("POST", at + "/duplicate", { name });
       if (!r.ok) return say(r.message, true);
-      remember(r.out.game.id, r.out.dmKey);
+      if (r.out.dmKey) remember(r.out.game.id, r.out.dmKey);
       await listAgain("Copied. " + r.out.game.name + " is in the list.");
       const box = $("#dashKey");
       box.innerHTML = `<p><b>${esc(r.out.game.name)}</b> is ready. It is not open yet: choose Resume to play it.</p>${r.out.game.mode === "authoring" ? "" : `<p>Players' join code: <b class="code">${esc(r.out.game.joinCode)}</b></p>`}` +
-        (oneCode() ? "" : `<p>Your DM key for this game: <code>${esc(r.out.dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now.</span></p>`);
+        (oneCode() || !r.out.dmKey ? "" : `<p>Your DM key for this game: <code>${esc(r.out.dmKey)}</code><br><span class="hint">This browser keeps it. Write it down too: it is shown only now.</span></p>`);
       box.hidden = false; box.scrollIntoView({ block: "center" });
       return;
     }

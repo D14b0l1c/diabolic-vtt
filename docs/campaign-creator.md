@@ -12,8 +12,8 @@ The Campaign Creator makes a campaign inside the running Diabolic VTT: no files 
    - **Encounter:** put a group of one creature, hidden, on a map. A new game of the campaign starts with it there.
    - **Handouts:** text handouts and picture handouts, shown to players by the DM.
    - **Events:** the area events the DM's Events panel offers in play: trigger, read-aloud, what to do, a check, a reward.
-   - **Goals:** what the heroes are to do, chapter by chapter: the goal, whether the story needs it or it is a side goal, when it opens, what the players are told, how it is reached, the reward.
-   - **Rules:** house rules in words, and the campaign's own items, magic items, weapons, armor, spells, feats and abilities.
+   - **Goals:** what the heroes are to do, chapter by chapter: the goal, whether the story needs it or it is a side goal, when it opens, what the players are told, how it is reached, the reward, and optionally when it opens or is done by itself.
+   - **Rules:** house rules in words, and the campaign's own races, subclasses, backgrounds, items, magic items, weapons, armor, spells, feats and abilities.
    - **Check and export:** checks the whole campaign and lists what is wrong or worth a look.
 3. **Save to library** writes the campaign to the library (`templateVersion` goes up). It then appears under **Start** with the shipped campaigns. A game started from it keeps its own copy and its own saves; saving the campaign later never changes a started game.
 4. **Export** (on the dashboard, beside each campaign) downloads a ZIP; **Import** loads one, checked first, under a new id when needed.
@@ -41,7 +41,27 @@ No script, no code and no program change is part of a campaign. `app/tests/campa
 
 In play each chapter is an area of the DM's Events panel. The DM marks a goal available, resolved or deferred there, the list counts what is left, and the marks are saved with the game. Players see nothing of a goal until the DM sends its "what the players are told" to the chat with **Show read-aloud to players**.
 
-Goals are kept by the DM, not by the program: "When it opens" is text for the DM, so a goal does not open or resolve by itself. The Scene panel's **Party**, **Goals** fold lists every goal, open ones first, each with a button that opens its event and one that shows it to the players or takes it back. A player's **My hero** lists only the goals the DM showed or whose read-aloud was sent: the title, what the players are told, and whether it is done.
+"When it opens" is text for the DM. A goal can also open or be done **by itself** ([engine/goal-rules.js](../app/engine/goal-rules.js)): the Goals tab has two boxes, **Opens by itself when** and **Is done by itself when**, with one condition a line, all of which must hold:
+
+| Line | Holds when | Stored in `content/area-events.json` |
+|---|---|---|
+| `map: Cottage` | the party has been on that map (the map picture's name without " map"; a leading number may be left out) | `{ "kind": "map", "map": "Cottage" }` |
+| `goal: <title>` | that goal is resolved | `{ "kind": "goal", "goal": "<goal id>" }` |
+| `event: <title>` | that area event is resolved | `{ "kind": "event", "event": "<event id>" }` |
+| `defeated: Goblin Scout` or `defeated: Goblin Scout on Cottage` | a token of the creature has been at 0 hit points (on that map) and none of it is left standing there. A token removed or hidden is no defeat; a token's number ("Goblin Scout 2") does not count | `{ "kind": "defeated", "creature", "map"? }` |
+| `item: Silver Key` | a thing of that name is on the party's list (shown to the players) or carried by a hero | `{ "kind": "item", "item": "Silver Key" }` |
+
+They are kept on the goal as `opensWhen` and `doneWhen`; goals and events by their ids, so a title can change. The server checks them whenever the screens are about to be told of a change:
+
+- When **opensWhen** holds, the goal is told to the players (as **Show** does) with the line "A goal for the party".
+- When **doneWhen** holds, the goal is marked resolved, the players read "Goal done" and the DM gets a secret line. A goal is done by itself only once the players have been told of it, by the DM or by its own opensWhen; when both hold at once it is told first, then done.
+- Each step happens once in a game, and is remembered in the saved game (`goalAuto`, the DM's alone). A goal the DM already showed or resolved by hand is only written into that record. So the DM can always undo it in the Events panel, and it is never done again; a campaign reset forgets the record.
+- A goal without the boxes, or with empty ones, is the DM's alone, as before. Nothing of the conditions reaches a player's screen.
+- Goals that wait on each other in a ring (A opens after B, B after A) are refused by the Goals tab (409 `GOAL_CYCLE`) and are an error of **Check**; a goal or event that is named but missing is a warning.
+
+Decided in the project's design review (owner approved recommendation, 2026-12-18): both lists, all five kinds, all conditions together, ids rather than names, told before done, never against the DM's hand, rings refused.
+
+The Scene panel's **Party**, **Goals** fold lists every goal, open ones first, each with a button that opens its event and one that shows it to the players or takes it back. A player's **My hero** lists only the goals the DM showed or whose read-aloud was sent: the title, what the players are told, and whether it is done.
 
 ## Rules
 
@@ -49,7 +69,9 @@ Goals are kept by the DM, not by the program: "When it opens" is text for the DM
 - **Items, weapons, armor, spells, feats and abilities** join the hero builder and sheets of this campaign, beside the free rules, and their numbers count on the sheet. An entry marked "Only the DM sees it in the lists" is not sent to players. New entries start marked.
 - **Switches** (the Campaign tab) turn whole features on or off.
 
-Races, classes and backgrounds can be written into `content/rules-catalog.json` by hand, but have no form. Other mechanics can't be changed from a campaign: that would need scripting, which a campaign never holds.
+- **Races, subclasses and backgrounds** have forms too, and the hero builder offers them in this campaign: a race's size, speed, darkvision, ability score bonuses, languages, skills, tools, weapons, resistances, traits and extra hit points a level; a subclass of one of the twelve classes with its features by class level (one a line, `3: Shadow Step`); a background's two skills, tools, tools and languages of the hero's choice, and its feature. Skills are the rules' own skill names. A whole new class (hit die, spell slots, proficiencies) is not offered: the engine's twelve classes are what heroes are built from, and a campaign adds subclasses to them.
+
+Other mechanics can't be changed from a campaign: that would need scripting, which a campaign never holds.
 
 ## Limits
 
