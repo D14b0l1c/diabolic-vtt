@@ -190,7 +190,7 @@ function connect() {
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.
 function renderState(newMap) { renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
-function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof renderCombatTab === "function") renderCombatTab(); }
+function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof renderCombatTab === "function") renderCombatTab(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
@@ -377,6 +377,7 @@ function renderTokens() {
   const t = state.tokens.find(t => t.id === sel);
   $("#selInfo").textContent = t ? (canMove(t) ? `Selected: ${t.name}. Arrows move 1 square, click or tap the map to teleport, Esc to let go.` : `Selected: ${t.name}.`) : "";
   renderTokCard();
+  if (typeof MapCards === "object") MapCards.render(); // Phase 3 modes: the DM's door, light or area card (map-cards.js)
   if (typeof RevealAreasPanel === "object") RevealAreasPanel.render(); // the DM's hand-made areas: the list and the outlines (reveal-areas.js)
   if (typeof FormRegionsPanel === "object") FormRegionsPanel.render(); // the DM's regions for creature forms (creature-forms.js)
   if (typeof MapPinsView === "object") MapPinsView.render(); // the map pins this screen was sent (map-pins-view.js)

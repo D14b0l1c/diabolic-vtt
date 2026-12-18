@@ -68,7 +68,7 @@
     panel.hidden=hide;
     if(!layer){layer=document.createElement("div");layer.id="roomLightMarkers";board.appendChild(layer);}
     layer.hidden=hide||blocked()||!!(typeof HeroPreviewPanel==="object"&&HeroPreviewPanel.heroId);
-    const key=JSON.stringify([viewMap(),hide,rows,rows.map(r=>c.selected(r.id)),c.busy(),c.message()]);
+    const key=JSON.stringify([viewMap(),hide,rows,rows.map(r=>c.selected(r.id)),c.busy(),c.message(),typeof MapCards==="object"&&MapCards?MapCards.pickedKey():""]);
     if(key===drawn)return;drawn=key;
     list.replaceChildren();layer.replaceChildren();
     if(hide)return;
@@ -84,11 +84,14 @@
       marker.textContent=String(r.number);marker.title=marker.ariaLabel="Light "+r.number+" — "+(r.lit?"Lit. Put out":"Unlit. Relight");
       marker.style.left=r.x*100+"%";marker.style.top=r.y*100+"%";marker.disabled=c.busy();
       marker.onpointerdown=e=>e.stopPropagation();
-      marker.onclick=e=>{e.stopPropagation();if(!blocked())c.toggle(r.id);};
+      if(typeof MapCards==="object"&&MapCards&&MapCards.picked("light",r.id))marker.classList.add("picked");
+      // Phase 3 modes: a click opens the light's card (map-cards.js), where it is put out or relit
+      marker.onclick=e=>{e.stopPropagation();if(blocked())return;if(typeof MapCards==="object"&&MapCards)MapCards.open("light",r.id);else c.toggle(r.id);};
       layer.appendChild(marker);
     }
     for(const b of panel.querySelectorAll("[data-light-mode]"))b.disabled=c.busy()||(b.dataset.lightMode==="selected"&&!rows.some(r=>c.selected(r.id)));
   }
   for(const b of panel.querySelectorAll("[data-light-mode]"))b.onclick=()=>b.dataset.lightMode==="selected"?c.selectedChange(b.dataset.lit==="true"):c.change(b.dataset.lightMode);
-  globalThis.RoomLightPanel={render,roomShown:c.roomShown,configurationLoaded:c.configurationLoaded};
+  // Phase 3 modes: the light card (map-cards.js) reads the rows and uses the same requests as this panel
+  globalThis.RoomLightPanel={render,roomShown:c.roomShown,configurationLoaded:c.configurationLoaded,rows:c.rows,toggle:c.toggle,reset:()=>c.change("reset"),busy:c.busy,message:c.message};
 })();

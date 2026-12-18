@@ -259,7 +259,7 @@ document.addEventListener("click", e => {
   e.preventDefault();
   const url = a.dataset.note, pick = $("#refPick");
   pick.value = [...pick.options].some(o => o.value === url) ? url : "";
-  openRefNote(url).then(() => { if ($("#scene").hidden) sceneOpen(true); $("#refNotes").scrollIntoView({ block: "start" }); });
+  openRefNote(url).then(() => { if ($("#scene").hidden) sceneOpen(true); if (typeof DmModes === "object") DmModes.reveal($("#refNotes")); $("#refNotes").scrollIntoView({ block: "start" }); });
 });
 // an image a note points at but the campaign does not have is dropped instead of showing as broken
 document.addEventListener("error", e => { if (e.target && e.target.classList && e.target.classList.contains("note-img")) e.target.remove(); }, true);
