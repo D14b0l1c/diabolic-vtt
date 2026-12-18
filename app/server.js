@@ -5834,9 +5834,10 @@ function seedNewGame() {
 // campaign.json "visionAtStart": true: a new game starts with vision switched on for every map whose shipped room setup has a
 // vision setup (the test the DM's own switch uses), and off for the others (an overview, a navigation map). Only when a game
 // is first made: a saved game keeps what it has, and the DM switches any map as before. A setup that cannot be played is left
-// off and said. Without the switch (and for a pack with no campaign.json) every map starts off, as it always has.
+// off and said. With the switch false or left out every map starts off. A pack with no campaign.json (the Halloween pack) ships
+// its room setups to be played with vision: it starts on, as with the switch.
 function visionAtStart() {
-  if (!MANIFEST || !MANIFEST.visionAtStart) return;
+  if (MANIFEST && !MANIFEST.visionAtStart) return;
   for (const m of catalog().maps) {
     try { const config = resolvedMapConfig(m.url).configuration; if (!hasVisionSetup(config)) continue; MapConfiguration.validatePlay(config); state.visionEnabled[m.url] = true; }
     catch (e) { console.warn("Vision was left switched off for " + m.name + " at the start: " + e.message); }
