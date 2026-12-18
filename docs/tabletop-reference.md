@@ -263,7 +263,7 @@ The same command as above (`docker compose up -d --build`). Open `http://<host>:
 - [x] Second campaign pack: Winter Wonderland: A Not So Silent Night, a playable preview ahead of 1.0: maps, room setups, area events, creature profiles and three endings under campaigns/winter-wonderland/. Creature balance and the remaining art stay open in Phase 15 of the roadmap.
 - [ ] More campaign packs
 
-The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. The checklist is in the [roadmap](../docs/roadmap.md).
+The path to 1.0 runs in fifteen phases: VTT engine, shared UI, DM UI, Player UI, Halloween maps, Halloween campaign and guided walkthrough, APIs, the DM and player local AI assistants, Campaign Creator, system integration, testing, documentation and deployment, release, then the Christmas campaign. Phase 16 adds terrain elevation to the engine and then to both campaigns. The checklist is in the [roadmap](../docs/roadmap.md).
 
 ## Contributing
 
