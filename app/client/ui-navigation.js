@@ -13,6 +13,7 @@
   function openScene(id) {
     if (typeof isDM === "function" && !isDM()) return false;
     const place = document.getElementById(id); if (!place) return false;
+    if (typeof DmModes === "object" && DmModes) DmModes.reveal(place); // a section folded below the mode divider comes back (dm-modes.js)
     if (typeof sceneOpen === "function") sceneOpen(true);
     const fold = place.tagName === "DETAILS" ? place : place.querySelector(":scope > details");
     if (fold) fold.open = true;

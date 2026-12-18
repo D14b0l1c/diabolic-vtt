@@ -76,7 +76,9 @@
 
 <div id="app" hidden>
   <aside id="scene" class="dm-only" aria-label="Scene">
-    <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" type="button" title="Hide the scene panel" aria-label="Hide the Scene panel" aria-controls="scene" aria-expanded="true">◀</button></header>
+    <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" type="button" title="Hide the scene panel" aria-label="Hide the Scene panel" aria-controls="scene" aria-expanded="true">◀</button><span id="sceneRoomLine" class="scene-room"></span></header>
+    <!-- the DM's mode (dm-modes.js) brings its own sections above this divider; the others are below it and can be folded away -->
+    <div id="sceneModeDivider"><button id="sceneModeToggle" class="mini" type="button" aria-controls="scene" aria-expanded="false">Show the other tools</button></div>
     <p id="dmStart" class="hint">Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. set groups and roll the Devil's Die.</p>
     <section id="lairGroups" class="dm-only">
 <h3>Groups and lairs</h3>
@@ -204,12 +206,12 @@
 <details><summary>Encounter and reward sequence</summary><p>Use the active campaign reference and room notes for entry triggers, traps, twists, monster abilities and rewards. Use existing initiative and monster controls for battle rolls. Confirm all groups resolve before advancing campaign time.</p><button id="encounterMonster" class="mini">Open room monster profile</button></details>
 <p id="encounterStatus" role="status"></p>
 </details></section>
-    <section>
+    <section id="roomBox">
       <h3>This room <small id="storyRoom"></small></h3>
       <div id="counterplay" hidden></div>
       <div id="roomNotes"></div>
     </section>
-    <section>
+    <section id="referenceBox">
       <h3>Reference</h3>
       <select id="refPick" aria-label="Open a reference note"></select>
       <div id="refShow"></div>
@@ -295,6 +297,12 @@
     <div id="dock">
       <div id="turn" role="status" hidden></div>
       <p id="selInfo" class="sel-info"></p>
+      <!-- the DM's way of working: what comes first on the screen (dm-modes.js); presentation only -->
+      <div id="dmMode" class="dm-only" role="group" aria-label="DM mode">
+        <button id="dmModePlay" class="mini" type="button" aria-pressed="true" title="Run the campaign: tracker, this room, events, party and chat">Play</button>
+        <button id="dmModeBuild" class="mini" type="button" aria-pressed="false" title="Set things up: the Map Builder, tokens, characters and encounters">Build</button>
+        <button id="dmModeCombat" class="mini" type="button" aria-pressed="false" title="Initiative, turns, monsters' attacks and rolls">Combat</button>
+      </div>
       <button id="rulerBtn" class="mini" type="button" aria-pressed="false" title="Measure a distance on the map: press and drag. Key M, Esc to stop.">Measure</button>
       <button id="diceBtn" class="mini" type="button" title="Open Chat at the dice">Dice</button>
       <button id="findBtn" class="mini" type="button" title="Find a spell, a rule or a character. Key /">Find</button>
@@ -302,7 +310,9 @@
     <div id="stage">
       <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
       <div id="initBar" hidden></div>
-      <div id="tokCard" hidden></div>
+      <div id="tokCard" class="map-card" hidden></div>
+      <!-- the card of the door, light or terrain area the DM selected on the map (map-cards.js) -->
+      <div id="mapCard" class="map-card dm-only" role="region" aria-label="Selected on the map" hidden></div>
       <div id="toast" hidden></div>
       <p id="toastAnnounce" class="visually-hidden" role="status" aria-live="polite"></p>
       <div id="heroPreviewBanner" role="status" hidden><span id="heroPreviewText"></span> <button id="heroPreviewBack" class="mini" type="button">Back to DM view</button></div>
@@ -335,6 +345,7 @@
         <label><input type="checkbox" id="setGridCustom"> My own look where the DM chose none:</label>
         <select id="setGridColour" aria-label="Default grid line colour"></select> <select id="setGridStrength" aria-label="Default grid line strength"></select>
       </fieldset>
+      <label class="dm-only"><input type="checkbox" id="setDmModeAuto" checked> Turn to Combat when a fight starts in the room on screen</label>
       <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
     </details>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span> <span id="sessionStatus"></span> <button id="thisRoomNotes" class="mini dm-only" title="Open the Scene panel at this room's notes" hidden>This room notes</button></div>
@@ -530,7 +541,7 @@
             </div>
           </div>
           <div id="mapEditorPanel" hidden>
-            <p class="hint">Draw walls where heroes cannot see through. Doors can be opened and closed during play: click the round door marker on the map (Shift+click locks or unlocks it).<br>Windows stop movement but not sight. Lights matter in dim or dark rooms. Players never see these lines.</p>
+            <p class="hint">Draw walls where heroes cannot see through. Doors can be opened and closed during play: click the round door marker on the map for its card (Shift+click locks or unlocks it at once, Enter opens or closes it).<br>Windows stop movement but not sight. Lights matter in dim or dark rooms. Players never see these lines.</p>
             <div id="mapEditorTraceGroup" class="setup-control-group" role="group" aria-label="Trace">
               <b class="setup-control-heading">Trace</b>
               <div class="setup-control-actions">
@@ -804,6 +815,7 @@
 <script src="creator.js"></script>
 <script src="app.js"></script>
 <script src="map-tab-mode.js"></script>
+<script src="dm-modes.js"></script>
 <script src="ui-navigation.js"></script>
 <script src="map-keys.js"></script>
 <script src="character-filter.js"></script>
@@ -859,6 +871,7 @@
 <script src="map-editor-shapes.js"></script>
 <script src="map-editor.js"></script>
 <script src="room-light-controls.js"></script>
+<script src="map-cards.js"></script>
 <script src="ruler.js"></script>
 <script src="reveal-areas.js"></script>
 <script src="creature-forms.js"></script>

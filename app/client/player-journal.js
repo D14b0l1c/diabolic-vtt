@@ -44,6 +44,7 @@ const PlayerJournal = (() => {
     if (!isDM()) return;
     if ($("#scene").hidden) sceneOpen(true);
     const notes = $("#roomNotes"), at = notes && ((notes.closest && notes.closest("section")) || notes);
+    if (at && typeof DmModes === "object") DmModes.reveal(at);
     if (at && at.scrollIntoView) at.scrollIntoView({ block: "start" });
   }
   if ($("#thisRoomNotes")) $("#thisRoomNotes").onclick = openRoomNotes;

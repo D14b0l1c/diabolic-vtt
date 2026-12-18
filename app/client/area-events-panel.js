@@ -144,6 +144,7 @@ const AreaEventsPanel = (() => {
     const P = pack(), area = P && P.areas.find(a => a.events.some(e => e.id === id)); if (!area || !isDM()) return false;
     areaId = area.id; openId = id; pick.skills = {}; areaSig = listSig = bodySig = ""; render();
     if ($("#scene").hidden) sceneOpen(true);
+    if (typeof DmModes === "object") DmModes.reveal($("#areaEventsBox"));
     const row = [...$("#areaEventsList").querySelectorAll("button[data-event]")].find(b => b.dataset.event === id);
     if (row) { row.scrollIntoView({ block: "start" }); row.focus({ preventScroll: true }); }
     return true;

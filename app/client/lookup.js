@@ -68,7 +68,7 @@ $("#lookupOut").addEventListener("click", e => {
   if (kind === "token") { sel = id; renderTokens(); if (phone()) drawer(false); }
   if (kind === "guide") { // the guide opens under Reference in the Scene panel
     const pick = $("#refPick"); if (pick) pick.value = [...pick.options].some(o => o.value === id) ? id : "";
-    return openRefNote(id).then(() => { if ($("#scene").hidden) sceneOpen(true); $("#refNotes").scrollIntoView({ block: "start" }); });
+    return openRefNote(id).then(() => { if ($("#scene").hidden) sceneOpen(true); if (typeof DmModes === "object") DmModes.reveal($("#refNotes")); $("#refNotes").scrollIntoView({ block: "start" }); });
   }
   if (kind === "pin" || kind === "clue") { // the Journal under My hero, unfolded
     showTab("party");

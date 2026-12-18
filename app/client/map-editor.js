@@ -1370,6 +1370,21 @@
       return changeDoor(id,(doc,door)=>Core.setDoorState(doc,id,door.state==="open"?"closed":"open"),"The door did not move. ");
     };
     c.lockDoor=id=>changeDoor(id,(doc,door)=>Core.setDoorFlag(doc,id,"locked",door.locked!==true),"The door's lock did not change. ");
+    // ----- Phase 3 modes: what the DM's door and area cards show (map-cards.js) -----
+    // A saved secret door made an ordinary one: players see it as a door from now on. The same save as the editor's.
+    c.revealDoor=id=>changeDoor(id,doc=>Core.setDoorFlag(doc,id,"secret",false),"The door was not revealed. ");
+    // one door of the room on screen as it is now (a darkness door's live state), or null
+    c.doorInfo=id=>{
+      if(!dm()||c.session||!c.latest||!c.latest.configuration||c.latest.url!==host.viewMap())return null;
+      const config=c.latest.configuration,i=config.doorIds.indexOf(id),d=i<0?null:config.vision.doors[i];
+      if(!d)return null;
+      const live=d.darknessOnly&&host.darknessState?host.darknessState()?.[c.latest.url]?.doors?.[id]:null;
+      return {id,number:i+1,open:(live?live.state:d.state)==="open",locked:d.locked===true,secret:isSecret(d),darknessOnly:d.darknessOnly===true,exitSealed:d.exitSealed===true};
+    };
+    // the saved terrain areas of the room on screen (none while the editor is open: it shows its own)
+    c.areas=()=>dm()&&!c.session&&c.latest&&c.latest.configuration&&c.latest.url===host.viewMap()?(c.latest.configuration.terrain||[]):[];
+    c.busyNow=()=>c.busy;
+    // ----- end Phase 3 modes -----
     async function changeDoor(id,change,refused){
       if(!dm()||c.session||c.busy||!c.latest||!c.latest.configuration||c.latest.url!==host.viewMap())return false;
       const {url,configuration}=c.latest;
@@ -1455,7 +1470,9 @@
       markup=MapEditor.svgMarkup(panel.drawList(e));
       svg.innerHTML=markup;
       if(door!==undefined&&!s)for(const m of svg.querySelectorAll(".door-marker"))if(m.dataset.door===door)m.focus(); // a redraw keeps the keyboard on the door
+      if(!s&&typeof MapCards==="object"&&MapCards)MapCards.decorate(svg); // Phase 3 modes: the door whose card is open is marked
     }else svg.innerHTML="";
+    if(typeof MapCards==="object"&&MapCards)MapCards.render(); // Phase 3 modes: a door or area card follows the saved setup
     part("Open").hidden=!!s;part("Open").disabled=!url||panel.busy;
     const nav=panel.roomNavigation();
     part("RoomNav").hidden=!url||!nav.position;
@@ -1573,7 +1590,8 @@
   svg.addEventListener("dblclick",e=>{if(panel.session){e.stopPropagation();panel.dispatch({type:"dblclick"});}});
   svg.addEventListener("click",e=>{
     const m=!panel.session&&e.target.closest&&e.target.closest(".door-marker");
-    if(m){e.stopPropagation();if(e.shiftKey)panel.lockDoor(m.dataset.door);else panel.toggleDoor(m.dataset.door);}
+    // Phase 3 modes: a click opens the door's card (map-cards.js); Shift+click still locks or unlocks at once
+    if(m){e.stopPropagation();if(e.shiftKey)panel.lockDoor(m.dataset.door);else if(typeof MapCards==="object"&&MapCards)MapCards.open("door",m.dataset.door);else panel.toggleDoor(m.dataset.door);}
   });
   svg.addEventListener("keydown",e=>{
     const m=!panel.session&&e.target.closest&&e.target.closest(".door-marker");

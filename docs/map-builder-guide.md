@@ -194,9 +194,9 @@ Choose **Cancel** to leave without saving. If there are unsaved changes, the edi
 
 ### Open and close doors during play
 
-Outside the editor, the DM sees saved door lines and round door markers. Click a round marker to open or close that door. You can also focus the marker and press Enter or Space. The marker and line change to show the door's state.
+Outside the editor, the DM sees saved door lines and round door markers. Click a round marker to open that door's card at the map's edge: it says whether the door is open, locked or secret and has **Open** or **Close**, **Lock** or **Unlock** and, for a secret door, **Reveal secret door**. Opening the card changes nothing. You can also focus the marker and press Enter or Space to open or close the door at once. The marker and line change to show the door's state. Numbered light markers and the small markers of terrain areas open their own cards the same way ([dm-ui-modes.md](dm-ui-modes.md)).
 
-Hold Shift and click a marker, or focus it and press L, to lock or unlock that door. A locked door's marker has a red ring. A secret door's marker has a white centre and its line is dotted. Opening a secret door makes it an ordinary door from then on. To make a door secret again, or to clear **Secret** without opening it, use the editor.
+Hold Shift and click a marker, or focus it and press L, to lock or unlock that door. A locked door's marker has a red ring. A secret door's marker has a white centre and its line is dotted. Opening a secret door makes it an ordinary door from then on. To make a door secret again, use the editor; **Reveal secret door** on its card clears **Secret** without opening it.
 
 Door changes are saved. With room vision on, the server updates what heroes can see. Players never see the DM's door markers or setup lines.
 

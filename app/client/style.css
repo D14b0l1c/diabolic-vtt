@@ -208,6 +208,12 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 /* the DM's two clicks when lining the grid up: a small ring on the picture, in the colour of the preview lines */
 .grid-click-mark { position: absolute; z-index: 5; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #64dfff; border-radius: 50%; background: var(--shade-strong); pointer-events: none; }
 /* the measuring ruler (ruler.js): a flat line and a small label over the map, on this screen only */
+/* Phase 3 modes: the DM's Play | Build | Combat switch in the dock, and the Scene panel's divider (dm-modes.js) */
+#dmMode { display: inline-flex; gap: 2px; margin: 4px 0 4px 8px; vertical-align: middle; } #dmMode button.on { background: var(--accent); color: var(--accent-ink); }
+#dmMode button.fight:not(.on) { border-color: var(--gold); color: var(--gold); } /* a fight is on in the room on screen */
+#sceneModeDivider { border-top: 1px solid var(--line); padding-top: 6px; }
+#scene.others-folded > .mode-other { display: none !important; }
+#scene header { flex-wrap: wrap; } .scene-room { flex-basis: 100%; color: var(--ink); font-size: var(--fs-compact); }
 #rulerBtn { margin: 4px 8px; } #diceBtn { margin: 4px 8px 4px 0; } #rulerBtn.on { background: var(--accent); color: var(--accent-ink); }
 #stage.measuring, #stage.measuring .token, #stage.area-drawing, #stage.area-drawing .token { cursor: crosshair; }
 /* areas the DM revealed or hid by hand (reveal-areas.js): flat dashed outlines, on the DM's screen only */
@@ -342,7 +348,7 @@ body:not(.dm) #tabs .dm-only { display: none; }
 .tc-elev { flex-wrap: wrap; } .tc-elev input { width: 64px; }
 .tc-elev .tc-held input { width: auto; margin: 0 4px 0 0; } .tc-held { display: inline-flex; align-items: center; }
 .tc-area .tc-row { flex-wrap: wrap; } .tc-area summary { cursor: pointer; } /* Phase 16E: the DM's area of effect fold */
-#tokCard { position: absolute; left: 8px; bottom: 8px; width: 290px; max-height: 60%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; z-index: 6; box-shadow: 0 4px 20px var(--shadow); font-size: var(--fs-small); }
+#tokCard, #mapCard { position: absolute; left: 8px; bottom: 8px; width: 290px; max-height: 60%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; z-index: 6; box-shadow: 0 4px 20px var(--shadow); font-size: var(--fs-small); }
 .tc-head { display: flex; justify-content: space-between; color: var(--accent); font-size: var(--fs-body); }
 .tc-hp, .tc-row { display: flex; gap: 4px; align-items: center; margin: 4px 0; } .tc-hp input { width: 60px; } .tc-row input { width: 70px; } .tc-row input[data-a="amt"] { width: 90px; } /* the whole word "amount" shows at the phone's 16px text */
 .tc-atks { flex-wrap: wrap; } .tc-quick select { flex: 1; min-width: 0; }
@@ -522,7 +528,7 @@ body.menu-closed aside:not(#scene) { display: none; }
   body.drawer-open #drawerBtn::before { content: "✕ "; }
   #sceneShow { top: 64px; transform: none; }
   #initBar { top: 6px; left: 6px; right: 6px; }
-  #tokCard { left: 6px; right: 6px; width: auto; bottom: 64px; max-height: 45dvh; }
+  #tokCard, #mapCard { left: 6px; right: 6px; width: auto; bottom: 64px; max-height: 45dvh; }
   #roomJump { top: 64px; bottom: auto; right: 6px; max-width: 46vw; }
   #mpanel { left: 0 !important; right: 0; top: 0; width: 100vw; max-height: 100dvh; border-radius: 0; z-index: 16; }
   .sheet-card { width: 100vw; max-height: 100dvh; border-radius: 0; }
@@ -779,7 +785,7 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 #settingsBox { font-size: var(--fs-small); color: var(--dim); } #settingsBox summary { cursor: pointer; }
 #settingsBox label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
 #settingsBox fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 4px 0; padding: 4px 6px; min-width: 0; } #settingsBox select { max-width: 100%; }
-body.text-large aside > *, body.text-large .sheet-card > *, body.text-large #tokCard > *, body.text-large #dock > * { zoom: 1.15; }
+body.text-large aside > *, body.text-large .sheet-card > *, body.text-large #tokCard > *, body.text-large #mapCard > *, body.text-large #dock > * { zoom: 1.15; }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 /* the DM's wall, door and light editor (map-editor.js): flat lines over the map picture, tools in the Map tab */
 #darkness { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -831,6 +837,13 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .room-light-marker.lit { background:#ffb020; color:#191919; }
 .room-light-marker.unlit { background:#222; color:#fff; border-style:dashed; }
 .room-light-marker:focus-visible { outline:2px solid white; }
+/* Phase 3 modes: the DM's card for a door, light or terrain area (map-cards.js), the area markers, and what is chosen */
+#mapCard[hidden] { display: none; } .mc-facts { margin: 4px 0; color: var(--ink); font-size: var(--fs-compact); } .mc-actions { flex-wrap: wrap; } .mc-say { display: block; color: var(--dim); }
+#areaMarkers { position: absolute; inset: 0; pointer-events: none; } #areaMarkers[hidden], #board.map-editing #areaMarkers { display: none; }
+.area-marker { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; min-width: 22px; min-height: 22px; padding: 1px 4px; border: 2px dashed var(--control-edge); border-radius: 50%; background: var(--control); color: var(--ink); font-size: var(--fs-small); line-height: 1; opacity: .85; }
+.area-marker.hazard { border-color: var(--warn); color: var(--warn); }
+.area-marker.picked, .room-light-marker.picked { outline: 3px solid var(--accent); outline-offset: 2px; opacity: 1; }
+.door-marker.picked { stroke: var(--accent); stroke-width: 4px; }
 #roomLightList > div { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 0; }
 .room-light-actions { display:flex; flex-wrap:wrap; gap:4px; }
 
