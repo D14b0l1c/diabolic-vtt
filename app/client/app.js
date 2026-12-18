@@ -779,6 +779,7 @@ function renderTokCard() {
   card.querySelector("b").textContent = t.name;
   if (typeof heightLine === "function") card.querySelector(".tc-elevline").textContent = heightLine(t);
   if (typeof coverLine === "function") coverLine(card, t); // Phase 16D: the DM's cover advice
+  if (typeof areaFold === "function") areaFold(card, t); // Phase 16E: who an area of effect from this token touches
   const hpBar = card.querySelector(".bar i"); if (hpBar) hpBar.style.width = hpPct(t) + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
   if (typeof ActiveEffects === "object") ActiveEffects.decorate(card, t); // the DM's Effects fold under Conditions (active-effects.js)
   if (typeof FormRegionsPanel === "object") FormRegionsPanel.decorate(card, t); // a creature with forms: its form, region switch and powers (creature-forms.js)
@@ -812,6 +813,41 @@ function coverLine(card, t) {
     }).catch(() => {});
 }
 // ----- end Phase 16D -----
+// ----- Phase 16E: who an area of effect touches, on the DM's token card -----
+// A small fold: a sphere or cylinder centred on this token (at its height), or a cone or line from it toward another token on
+// the map. The server works out who is in it with heights (GET /api/area, engine/area-3d.js); the answer is the DM's advice.
+// The choices are kept here, so the card being drawn again keeps them. Never on a player's screen.
+let areaAsk = { kind: "sphere", size: 20, height: 40, toward: "", open: false, text: "", key: "" };
+function areaFold(card, t) {
+  if (!isDM()) return;
+  const others = state.tokens.filter(x => x.map === t.map && x.id !== t.id), pointed = areaAsk.kind === "cone" || areaAsk.kind === "line";
+  const fold = document.createElement("details");
+  fold.className = "tc-area"; fold.open = areaAsk.open;
+  fold.innerHTML = `<summary>Area of effect from here</summary><div class="tc-row">
+    <select data-area="kind" aria-label="Shape">${["sphere", "cylinder", "cone", "line"].map(k => `<option value="${k}"${k === areaAsk.kind ? " selected" : ""}>${k}</option>`).join("")}</select>
+    <input type="number" min="5" max="1000" step="5" data-area="size" aria-label="${pointed ? "Length" : "Radius"} in feet" title="${pointed ? "Length" : "Radius"} in feet">
+    ${areaAsk.kind === "cylinder" ? `<input type="number" min="5" max="1000" step="5" data-area="height" aria-label="Height in feet" title="Height in feet">` : ""}
+    ${pointed ? `<select data-area="toward" aria-label="Toward"><option value="">toward…</option></select>` : ""}
+    <button class="mini" type="button" data-area="ask">Who is in it?</button></div><div class="tc-row tc-arealine"></div>`;
+  fold.querySelector('[data-area="size"]').value = areaAsk.size;
+  if (areaAsk.kind === "cylinder") fold.querySelector('[data-area="height"]').value = areaAsk.height;
+  if (pointed) { const list = fold.querySelector('[data-area="toward"]'); for (const o of others) { const op = document.createElement("option"); op.value = o.id; op.textContent = o.name; list.append(op); } list.value = others.some(o => o.id === areaAsk.toward) ? areaAsk.toward : ""; }
+  fold.querySelector(".tc-arealine").textContent = areaAsk.key === t.id ? areaAsk.text : "";
+  fold.ontoggle = () => { areaAsk.open = fold.open; };
+  fold.onchange = e => { const k = e.target.dataset.area; if (!k) return; areaAsk[k] = k === "size" || k === "height" ? Number(e.target.value) : e.target.value; if (k === "kind") renderTokCard(); };
+  fold.onclick = e => {
+    if (e.target.dataset.area !== "ask") return;
+    e.stopPropagation();
+    const q = new URLSearchParams({ shape: areaAsk.kind, size: String(areaAsk.size), origin: t.id });
+    if (areaAsk.kind === "cylinder") q.set("height", String(areaAsk.height));
+    if (pointed) q.set("toward", areaAsk.toward);
+    const say = text => { areaAsk.text = text; areaAsk.key = t.id; const line = $("#tokCard").dataset.id === t.id && $("#tokCard").querySelector(".tc-arealine"); if (line) line.textContent = text; };
+    fetch("/api/area?" + q, { cache: "no-store", headers: { "X-Connection": connection } })
+      .then(async r => say(r.ok ? (await r.json()).words : await r.text())).catch(() => say("The area could not be worked out."));
+  };
+  (card.querySelector(".tc-cover") || card.querySelector(".tc-elev")).after(fold);
+}
+// ----- end Phase 16E -----
 // a number is being typed in the card: leave that field alone, bring the rest up to date
 function patchTokCard(card, t, sh) {
   const set = (q, fn) => { const e = card.querySelector(q); if (e && e !== document.activeElement) fn(e); };

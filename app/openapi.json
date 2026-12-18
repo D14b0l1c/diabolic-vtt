@@ -1380,6 +1380,145 @@
         }
       }
     },
+    "/api/area": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Who an area of effect touches, with heights",
+        "description": "Phase 16E (app/engine/area-3d.js). A sphere (radius by the rules distance with height), a cylinder (flat radius and a height band from its base), a cone or a line (from the middle of the caster's body toward an aim; lengths by the rules distance, the longer of the flat grid distance and the height difference). Advice for the DM only, never sent to a player.",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "shape",
+            "in": "query",
+            "required": true,
+            "description": "sphere, cylinder, cone or line.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "description": "Radius or length in whole feet, 1 to 1000.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "description": "A cylinder's height in whole feet.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "description": "A line's width in whole feet (5 when left out).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": true,
+            "description": "A token id (centred at its height; a cone or line starts at the middle of its body and leaves it out), or x,y from 0 to 1 on map (at the ground there).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toward",
+            "in": "query",
+            "required": false,
+            "description": "A cone's or a line's aim: a token id (the middle of its body) or x,y from 0 to 1 (the ground there).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "map",
+            "in": "query",
+            "required": false,
+            "description": "The map of a point of origin.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{map, shape, origin, tokens, words}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "type": "string"
+                    },
+                    "shape": {
+                      "type": "object"
+                    },
+                    "origin": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "z": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "tokens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "words": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A bad shape, size, origin or aim, or a room without a grid."
+          },
+          "403": {
+            "description": "DM connection required."
+          }
+        }
+      }
+    },
     "/api/hero-preview": {
       "get": {
         "tags": [
@@ -8950,7 +9089,7 @@
       },
       "Action_tokenFly": {
         "title": "tokenFly",
-        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height.\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN`.",
+        "description": "Sets a token's flying height in whole feet above the map's ground level (-500 to 1000), kept with the game as the token's `fly`. A height at or below the ground under the token, or `feet` null or `\"\"`, lands it. Anyone who sees the token sees its flying height. Phase 16E: a player may lift a creature only when it has a flying speed and, unless it hovers, is not prone, at speed 0 or at 0 hit points; landing is always allowed. The DM may set any height (a creature put up while it cannot fly is held aloft, `flyHeld`, DM only). A player's change of height on their own turn in a fight counts as movement. A flyer that loses its flight without hover falls after the action (a DM fall request at 10 ft or more).\n\nWho: DM for any token; a player for their own hero, companion or player token.\n\nReply: 200 `{message}`; 400 no such token or a bad height; 403 `NOT_YOUR_TOKEN`; 409 `NO_FLY_SPEED` or `CANNOT_FLY`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -8979,7 +9118,7 @@
       },
       "Action_fallResolve": {
         "title": "fallResolve",
-        "description": "Answers a fall request (a DM-only chat entry with `fall` {id, tokenId, map, feet, dice}, posted when a token drops 10 ft or more off a sheer edge). `apply: true` rolls the dice on the server (1d6 bludgeoning per full 10 ft, at most 20d6), takes the damage off the creature's sheet (temporary hit points first, its player is told) or its token's hit points, and lays it prone. Anything else dismisses it: nothing changes. Each request is answered once.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 already answered or unknown, or the creature left that room; non-DM 403 `DM_REQUIRED`.",
+        "description": "Answers a fall request (a DM-only chat entry with `fall` {id, tokenId, map, feet, dice}, posted when a token drops 10 ft or more off a sheer edge, or a flying token without hover falls out of the air). `apply: true` rolls the dice on the server (1d6 bludgeoning per full 10 ft, at most 20d6), takes the damage off the creature's sheet (temporary hit points first, its player is told) or its token's hit points, and lays it prone. Anything else dismisses it: nothing changes. Each request is answered once.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 already answered or unknown, or the creature left that room; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
