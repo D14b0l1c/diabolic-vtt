@@ -175,7 +175,7 @@
       "level": 13,
       "name": "Dollmaker's Workshop",
       "kind": "action",
-      "description": "Once per encounter animate one unattended non-vessel toy using normal summoned-ally stats; one active ally across encounter, no recursive summon or Essence."
+      "description": "Once per encounter animate one unattended non-vessel toy using the shared summoned-ally stats; one active ally across encounter, no recursive summon or Essence."
     },
     {
       "level": 14,

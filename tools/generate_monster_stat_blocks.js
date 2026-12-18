@@ -78,7 +78,8 @@ function main() {
   const outputs = new Map([[INDEX, indexText(profiles)]]);
   for (const p of profiles) {
     const note = fs.readFileSync(path.join(PACK, "Monsters", p.name + ".md"), "utf8");
-    outputs.set(path.join(DIR, fileName(p)), render(p, note));
+    // the shared summoned-ally stats: plain words in the profile (the tabletop shows them as they are), a link in the printed note
+    outputs.set(path.join(DIR, fileName(p)), render(p, note).split("the shared summoned-ally stats").join("the [[Lair Scaling#Summoned ally stats|shared summoned-ally stats]]"));
   }
   const existing = fs.existsSync(path.join(PACK, DIR)) ? fs.readdirSync(path.join(PACK, DIR)).filter(f => f.endsWith(" - Stat Blocks.md")) : [];
   const allowed = new Set(profiles.map(fileName));

@@ -145,7 +145,7 @@
       "level": 13,
       "name": "Trollspawn",
       "kind": "action",
-      "description": "Once per encounter summon one small troll ally with normal summoned-ally stats; one active across encounter, no regeneration/recursive summons or Essence."
+      "description": "Once per encounter summon one small troll ally with the shared summoned-ally stats; one active across encounter, no regeneration/recursive summons or Essence."
     },
     {
       "level": 14,

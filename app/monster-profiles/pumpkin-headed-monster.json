@@ -139,7 +139,7 @@
       "level": 13,
       "name": "Seedling Servant",
       "kind": "action",
-      "description": "Once per encounter summon one vine ally with normal summoned-ally stats; one active across encounter, no recursion or Essence."
+      "description": "Once per encounter summon one vine ally with the shared summoned-ally stats; one active across encounter, no recursion or Essence."
     },
     {
       "level": 14,
