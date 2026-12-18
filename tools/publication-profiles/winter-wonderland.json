@@ -23,6 +23,7 @@
     {"src": "Planning/First Session Acceptance.md"},
     {"src": "Planning/Runtime Events Accounting.md"},
     {"src": "Planning/Map Audit.md"},
+    {"src": "Planning/Monster Validation.md"},
     {"src": "campaign.json"},
     {"src": "*.md"}
   ],
