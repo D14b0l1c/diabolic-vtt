@@ -66,20 +66,20 @@ The regression suite (`node --test app/tests/*.test.js`) passes with no failures
 
 The map is the main workspace; tools are grouped by category and shown only when they are needed.
 
-- [ ] The map is the primary workspace.
-- [ ] The DM and player interfaces share one consistent design.
+- [x] The map is the primary workspace.
+- [x] The DM and player interfaces share one consistent design.
 - [x] Category panels expand and collapse.
 - [x] Side panels can be resized.
 - [x] Controls are context-sensitive.
 - [x] Global search.
 - [x] Keyboard shortcuts.
 - [x] Drag-and-drop interactions.
-- [ ] Tooltips and beginner guidance.
-- [ ] Desktop, tablet and mobile layouts.
-- [ ] Consistent icons, buttons, typography and colours.
+- [x] Tooltips and beginner guidance.
+- [x] Desktop, tablet and mobile layouts.
+- [x] Consistent icons, buttons, typography and colours.
 - [x] A start screen with the Diabolic VTT banner: one framed panel with large join buttons, on every screen size.
 - [x] Colour themes: a campaign's own colours from `content/theme.json`.
-- [ ] The banner's colours (crimson, gold, silver-grey, charcoal) as the app's own default everywhere, not only on the join screen.
+- [x] The banner's colours (crimson, gold, silver-grey, charcoal) as the app's own default everywhere, not only on the join screen.
 - [x] Interface settings and preferences.
 
 ### Phase 2 evidence
@@ -95,6 +95,14 @@ players in a real browser doing the first-night tasks, and the same game in real
 [ui-acceptance-plan.md](ui-acceptance-plan.md), Second pass). Still open: the map as primary workspace, tooltips and beginner
 guidance, and the layouts (a real touch tablet and phone), the two consistency items (B3 type sizes, C5 hard-coded shades),
 and the banner colours as the app's default. Ticking by the criteria that apply was approved by the owner on 2026-12-12.
+
+Ticked on 2026-12-18: those last six, on the evidence in [shared-ui-acceptance-2026-12-17.md](shared-ui-acceptance-2026-12-17.md)
+(the banner's colours in `:root`, one token set for both roles, an eight-step type scale with a 12px floor off the map, the
+remaining fixed shades each named in `shared-ui-finish`, tooltips and beginner guidance tested; DM and player screens of three
+palettes measured at 1440, 1024 and 390 or 360 pixels wide with touch emulation, the map keeping the biggest share each time)
+and the Phase 12 browser smoke ([phase-12-test-results.md](phase-12-test-results.md#browser-and-mobile-compatibility): DM and
+player pass at desktop 1366, tablet 820 and phone 390 sizes in two headless browsers). Touch on a real tablet and phone, and
+browsers of other engines, were not checked; they stay open under Phase 12, "Browser and mobile compatibility testing".
 
 ## Phase 3: complete the DM UI
 
