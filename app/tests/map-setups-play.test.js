@@ -71,7 +71,7 @@ test("only the connected DM may save the file, check one or load one; anybody el
   for (const [who, headers] of NOBODY) {
     const answers = [await exported(f, headers), await sent(f, "check", text, headers), await sent(f, "apply", text, headers)];
     assert.deepEqual(answers.map(r => r.status), [403, 403, 403], who);
-    for (const r of answers) assert.equal(await r.text(), "DM connection required", who);
+    for (const r of answers) assert.equal(await r.text(), JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }), who);
   }
   await f.sync(f.watcher, one);
   assert.deepEqual(setups(f), files);
@@ -79,7 +79,7 @@ test("only the connected DM may save the file, check one or load one; anybody el
   assert.equal(news(f), count, "and nothing was sent to anybody");
   assert.deepEqual(await game(f), state);
   assert.equal((await sent(f, "delete", text)).status, 400, "a step that does not exist");
-  assert.equal((await fetch(f.base + "/api/map-setups/export", { method: "POST", headers: DM, body: text })).status, 404);
+  assert.equal((await fetch(f.base + "/api/map-setups/export", { method: "POST", headers: DM, body: text })).status, 405, "the export is a GET: another method is refused, not served a page file");
 });
 
 test("round trip: a second game is given the same saved files and its players the same sight; the vision switch is not touched", async t => {
@@ -171,7 +171,7 @@ test("a file over 5 MB is refused before it is read", async t => {
   for (const step of ["check", "apply"]) {
     const r = await sent(f, step, empty + " ".repeat(Bundle.MAX_BYTES + 1 - empty.length));
     assert.equal(r.status, 413);
-    assert.equal(await r.text(), "A room setup file may be 5 MB at most.");
+    assert.equal((await r.json()).error.message, "A room setup file may be 5 MB at most.");
   }
   assert.deepEqual((await told(f, "check", empty + " ".repeat(Bundle.MAX_BYTES - empty.length))).problems, [], "exactly 5 MB is read");
   assert.deepEqual(setups(f), files);
@@ -190,7 +190,7 @@ test("when one setup cannot be written, those written before it are put back as 
   const hall = fs.readFileSync(f.configFile(HALL)), state = await game(f), sight = one.state().sight, count = news(f);
   const r = await sent(f, "apply", text);
   assert.equal(r.status, 500);
-  assert.equal(await r.text(), "Nothing was loaded: a room setup could not be written. The setups written before it were put back as they were.");
+  assert.equal((await r.json()).error.message, "Nothing was loaded: a room setup could not be written. The setups written before it were put back as they were.");
   assert.deepEqual(fs.readFileSync(f.configFile(HALL)), hall, "the replaced one has its old bytes");
   assert.equal(fs.existsSync(f.configFile(OTHER)), false, "the new one is gone again");
   assert.equal(fs.existsSync(f.configFile(own)), false);

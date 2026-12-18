@@ -105,7 +105,7 @@ test("only the connected DM is told; anybody else is refused exactly as for the 
     assert.deepEqual([r.status, r.headers.get("content-type"), await r.text()], [file.status, file.headers.get("content-type"), await file.text()], who);
   }
   const r = await asked(f, NOBODY[0][1]);
-  assert.equal(await r.text(), "DM connection required");
+  assert.equal(await r.text(), JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }));
   assert.equal((await fetch(f.base + "/api/map-setups/status", { method: "POST", headers: DM })).status === 200, false, "asking is a GET");
 });
 
@@ -353,7 +353,7 @@ test("saved setup findings reach only the DM without changing completion or file
   for(const [,headers] of NOBODY){
     const r=await asked(f,headers);
     assert.equal(r.status,403);
-    assert.equal(await r.text(),"DM connection required");
+    assert.equal(await r.text(),JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }));
   }
   assert.deepEqual(files(f.data),before);
   assert.equal(f.watcher.messages.length,count);
@@ -1378,7 +1378,7 @@ test("hidden and locked door counts follow the effective setup and grid, and sta
   const screens=await f.players();
   for(const [,headers] of NOBODY){
     const response=await asked(f,headers);assert.equal(response.status,403);
-    assert.equal(await response.text(),"DM connection required");
+    assert.equal(await response.text(),JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }));
   }
   for(const screen of Object.values(screens))assert.ok(!screen.raw.includes("doorDetails"));
   fs.writeFileSync(shipped,"{");
@@ -1447,7 +1447,7 @@ test("status reports saved light locations and current extinguished count for th
   room=await read();assert.deepEqual(room.lightDetails,expected.map(l=>({...l,col:null,row:null})));
   const screens=await f.players();
   for(const [,headers] of NOBODY){
-    const response=await asked(f,headers);assert.equal(response.status,403);assert.equal(await response.text(),"DM connection required");
+    const response=await asked(f,headers);assert.equal(response.status,403);assert.equal(await response.text(),JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }));
   }
   for(const screen of Object.values(screens)){
     assert.ok(!screen.raw.includes("lightDetails"));assert.ok(!screen.raw.includes("lightsOut"));
@@ -1506,7 +1506,7 @@ test("low obstacles use effective wall flags and the same containing squares as 
   assert.deepEqual(room.lowObstacles,expected.map(w=>({wall:w.wall,a:{col:null,row:null},b:{col:null,row:null}})));
   const screens=await f.players();
   for(const [,headers] of NOBODY){
-    const response=await asked(f,headers);assert.equal(response.status,403);assert.equal(await response.text(),"DM connection required");
+    const response=await asked(f,headers);assert.equal(response.status,403);assert.equal(await response.text(),JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }));
   }
   for(const screen of Object.values(screens))assert.ok(!screen.raw.includes("lowObstacles"));
   assert.deepEqual(JSON.parse(fs.readFileSync(shipped,"utf8")),campaign);
@@ -1566,7 +1566,7 @@ test("sealed exit locations and DM seal switch follow the effective setup",async
   room=await read();assert.deepEqual(room.sealedExits,expected.map(d=>({id:d.id,axis:null,between:null,from:null,to:null})));
   const screens=await f.players();
   for(const [,headers] of NOBODY){
-    const response=await asked(f,headers);assert.equal(response.status,403);assert.equal(await response.text(),"DM connection required");
+    const response=await asked(f,headers);assert.equal(response.status,403);assert.equal(await response.text(),JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }));
     assert.equal((await change(true,headers)).status,403);
   }
   for(const screen of Object.values(screens)){

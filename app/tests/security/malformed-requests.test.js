@@ -147,23 +147,22 @@ test("malformed requests: every route that reads a body answers 413 to one over 
   const s = await assuranceServer(t);
   const dm = await s.screen("dm", "Test DM");
   const DM = "x-connection: " + dm.id + "\r\n";
-  // [address, limit in bytes, DM-only, the 413's form: json (the API's TOO_LARGE), ai (the local AI form) or text]
+  // [address, limit in bytes, DM-only]: every 413 is the API's one error shape, TOO_LARGE (Phase 7: no plain-text or local AI form)
   const routes = [
-    ["/api/action", 1e5, false, "json"], ["/api/v1/action", 1e5, false, "json"],
-    ["/api/local-ai/test", 1e4, true, "ai"], ["/api/games", 1e4, false, "json"], ["/api/library/campaigns", 1e4, false, "json"],
-    ["/api/library/campaigns/rename", 1e4, true, "json"], ["/api/library/campaigns/duplicate", 1e4, true, "json"], ["/api/library/campaigns/delete", 1e4, true, "json"],
-    ["/api/games/main/rename", 1e4, true, "json"], ["/api/games/main/duplicate", 1e4, true, "json"], ["/api/games/main/delete", 1e4, true, "json"],
-    ["/api/v1/game/backups/import", 10e6, true, "json"],
-    ["/api/darkness-door", 4096, true, "text"], ["/api/exit-seal", 4096, true, "text"], ["/api/room-light-state", 16384, true, "text"],
-    ["/api/map-configuration", 128 * 1024, true, "text"], ["/api/map-setups/import?step=check", 5 * 1048576, true, "text"], ["/api/map-manage", 10000, true, "text"],
-    ["/api/map-upload", 20e6, true, "text"], ["/api/upload", 5e6, false, "text"],
+    ["/api/action", 1e5, false], ["/api/v1/action", 1e5, false],
+    ["/api/local-ai/test", 1e4, true], ["/api/games", 1e4, false], ["/api/library/campaigns", 1e4, false],
+    ["/api/library/campaigns/rename", 1e4, true], ["/api/library/campaigns/duplicate", 1e4, true], ["/api/library/campaigns/delete", 1e4, true],
+    ["/api/games/main/rename", 1e4, true], ["/api/games/main/duplicate", 1e4, true], ["/api/games/main/delete", 1e4, true],
+    ["/api/v1/game/backups/import", 10e6, true],
+    ["/api/darkness-door", 4096, true], ["/api/exit-seal", 4096, true], ["/api/room-light-state", 16384, true],
+    ["/api/map-configuration", 128 * 1024, true], ["/api/map-setups/import?step=check", 5 * 1048576, true], ["/api/map-manage", 10000, true],
+    ["/api/map-upload", 20e6, true], ["/api/upload", 5e6, false],
   ];
   const check = (route, r, how) => {
-    const [p, , , form] = route;
+    const [p] = route;
     assert.equal(r.status, 413, p + " " + how + ": " + JSON.stringify(r).slice(0, 200));
-    if (form === "json") assert.equal(JSON.parse(r.body).error.code, "TOO_LARGE", p);
-    else if (form === "ai") assert.equal(JSON.parse(r.body).code, "too-large", p);
-    else assert.match(r.head, /content-type: text\/plain/i, p);
+    assert.match(r.head, /content-type: application\/json/i, p);
+    assert.equal(JSON.parse(r.body).error.code, "TOO_LARGE", p);
     assert.ok(r.body.length > 10, p + ": the answer says what went wrong");
   };
   const sizes = {};

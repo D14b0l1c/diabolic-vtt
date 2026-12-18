@@ -112,4 +112,7 @@ function dmConnection(base,name="Test DM"){
 async function actionHeaders(base,role,name="Test DM"){
   return role==="dm"?{"x-connection":await dmConnection(base,name)}:{};
 }
-module.exports={server,fetchTimed,dmConnection,forgetDM,actionHeaders,START_GAME_MS};
+// The sentence of an action's own refusal (400 {"error":{"code":"ACTION_REFUSED","message"}}, plain text before Phase 7); any
+// other body as it is. For tests about what a refusal says; tests/api-contract.test.js checks the shape itself.
+function said(text){try{const e=JSON.parse(text).error;if(e&&e.code==="ACTION_REFUSED"&&typeof e.message==="string")return e.message;}catch{}return text;}
+module.exports={server,fetchTimed,dmConnection,forgetDM,actionHeaders,START_GAME_MS,said};

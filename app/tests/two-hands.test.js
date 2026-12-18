@@ -11,7 +11,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { deriveSheet, toLegacySheet, heldHands } = require("../engine/derive-sheet.js");
 const BuildSheet = require("../engine/build-sheet.js");
-const { server } = require("./server-test-kit.js");
+const { server, said } = require("./server-test-kit.js");
 
 const SRD = path.join(__dirname, "..", "catalogs", "srd-5.1");
 const srd = Object.fromEntries(["weapons", "armor", "gear", "tools", "packs", "magic-items", "spells", "feats", "conditions"].map(f => [f, JSON.parse(fs.readFileSync(path.join(SRD, f + ".json"), "utf8"))]));
@@ -96,7 +96,7 @@ test("the server: an old hero still loads and plays; a save that holds too much 
     attacks: [{ name: "Battleaxe", hit: 5, dmg: "1d8+3 slashing" }, { name: "Crossbow, light", hit: 4, dmg: "1d8+2 piercing" }], build: overFull }] }));
   const s = server(t, { root, data, content });
   await s.start();
-  const post = async a => { const r = await fetch(s.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) }); return [r.status, await r.text()]; };
+  const post = async a => { const r = await fetch(s.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) }); return [r.status, said(await r.text())]; };
   const sheets = async () => {
     const ac = new AbortController(), r = await fetch(s.base + "/api/events?role=player&name=Ann", { signal: ac.signal }), reader = r.body.getReader();
     let text = "";

@@ -70,13 +70,13 @@ async function saveGridAlignment(reset){
     if(!reset){
       const grid=readAlignment();
       const r=await fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers});
-      if(!r.ok)throw Error(await r.text());
+      if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
       const data=await r.json();
       const configuration=data.configuration||{version:1,map:url,vision:{ambient:"bright",walls:[],doors:[],windows:[],lights:[]},doorIds:[],lightIds:[]};
       action={type:"save",url,configuration:{...configuration,grid},...(typeof data.revision==="string"?{revision:data.revision}:{})};
     }
     const r=await fetch("/api/map-configuration",{method:"POST",headers,body:JSON.stringify(action)});
-    if(!r.ok)throw Error(await r.text());
+    if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
     const response=await r.json(),m=catalog.maps.find(x=>x.url===url);
     if(ownAlignment)editor.finishAlignment(ownAlignment,response);
     if(m){if(response.configuration?.grid)m.calibration=response.configuration.grid;else delete m.calibration;}

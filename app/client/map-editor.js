@@ -1055,13 +1055,13 @@
     }
     async function load(url){
       const r=await host.fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:host.headers()});
-      if(!r.ok)throw Error((await r.text()).trim()||"The room's setup could not be read.");
+      if(!r.ok)throw Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)).trim()||"The room's setup could not be read.");
       return r.json();
     }
     const revisionOf=v=>typeof v?.revision==="string"&&/^[a-f0-9]{64}$/i.test(v.revision)?v.revision:undefined;
     async function post(url,configuration,revision){
       const r=await host.fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json",...host.headers()},body:JSON.stringify({type:"save",url,configuration,revision})});
-      if(!r.ok){const e=Error((await r.text()).trim()||"The server refused the save.");e.status=r.status;throw e;}
+      if(!r.ok){const e=Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)).trim()||"The server refused the save.");e.status=r.status;throw e;}
       return r.json();
     }
     // Compare canonical saved snapshots, not the working drawing. Door state and the
@@ -1385,7 +1385,7 @@
         const url=c.latest.url,live=host.darknessState()?.[url]?.doors?.[id],state=live?.state==="open"?"closed":"open";
         c.busy=true;
         return host.fetch("/api/darkness-door",{method:"POST",headers:{...host.headers(),"Content-Type":"application/json"},body:JSON.stringify({map:url,id,state})}).then(async r=>{
-          if(!r.ok)throw Error(await r.text());c.notice="";return true;
+          if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));c.notice="";return true;
         }).catch(e=>{c.notice="The door did not move. "+plain(e);return false;}).finally(()=>{c.busy=false;draw();});
       }
       return changeDoor(id,(doc,door)=>Core.setDoorState(doc,id,door.state==="open"?"closed":"open"),"The door did not move. ");

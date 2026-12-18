@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const {server,fetchTimed:fetch,actionHeaders}=require("./server-test-kit");
+const {server,fetchTimed:fetch,actionHeaders,said}=require("./server-test-kit");
 
 const app = path.join(__dirname, "..");
 const DM = { "X-Role": "dm", "X-Name": "Test DM" };
@@ -41,7 +41,7 @@ async function until(what, check, ms = UNTIL_MS) {
 // env: more environment for the server process.
 async function serve(t, { root,data,content,env }) {
   const s=server(t,{root,data,content,books:path.join(data,"no-books"),env});
-  s.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(s.base + "/api/action", { method: "POST", headers: await actionHeaders(s.base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  s.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(s.base + "/api/action", { method: "POST", headers: await actionHeaders(s.base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, said(await r.text())]; };
   s.dm = async a => { const [status, text] = await s.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   // A screen that stays connected, with every message it is sent and the text exactly as it arrived (raw).
   s.screen = (role, name, hero) => {

@@ -101,7 +101,7 @@ test("a DM route refuses x-role dm with the DM's name from a player's connection
   const ask = headers => fetch(f.base + "/api/map-setups/status", { headers });
   const spoofed = await ask({ ...DM, "x-connection": one.id });
   assert.equal(spoofed.status, 403);
-  assert.equal(await spoofed.text(), "DM connection required");
+  assert.equal(await spoofed.text(), JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } }));
   assert.equal((await ask({ "x-connection": "no-such-connection" })).status, 403);
   assert.equal((await ask({ "x-connection": f.watcher.id })).status, 200);
   // a page loaded before the update sends no connection: the DM's name still counts, for one release

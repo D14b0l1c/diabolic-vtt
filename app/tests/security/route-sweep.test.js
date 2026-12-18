@@ -31,7 +31,8 @@ test("protected mode: every /api route answers signed out, a player and the DM a
   const wrong = [], seen = { public: 0, player: 0, dm: 0 };
   const ask = async (p, cookie, method) => {
     const [status, body] = await s.req(p, { cookie, method, ...(method === "POST" ? { body: {} } : {}) });
-    return { status, code: body && typeof body === "object" ? body.code || (body.error && body.error.code) : "" };
+    return { status, code: body && typeof body === "object" ? body.code || (body.error && body.error.code) : "",
+      shaped: !!body && typeof body === "object" && !!body.error && typeof body.error.code === "string" && typeof body.error.message === "string" };
   };
   for (const who of ["nobody", "player", "dm"]) {
     for (const p of list) {
@@ -47,6 +48,8 @@ test("protected mode: every /api route answers signed out, a player and the DM a
         if (who === "player" && n !== "dm" && (r.status === 401 || refusedDM)) wrong.push(`${method} ${p} as a player: refused ${r.status} ${r.code}`);
         if (who === "dm" && r.status === 401) wrong.push(`${method} ${p} as the DM: refused 401 ${r.code}`);
         if (r.status >= 500) wrong.push(`${method} ${p} as ${who}: ${r.status}`);
+        // Phase 7: every refusal is the one JSON error shape {"error":{"code","message"}}
+        if (r.status >= 400 && !r.shaped) wrong.push(`${method} ${p} as ${who}: ${r.status} is not the JSON error shape`);
       }
     }
   }

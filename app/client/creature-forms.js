@@ -82,7 +82,7 @@
     asking=url;
     try{
       const r=await fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:headers()});
-      if(!r.ok)throw Error(await r.text());
+      if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
       const v=await r.json();
       if(viewMap()===url)held={url,regions:(v.configuration&&v.configuration.regions)||[],revision:v.revision||null};
     }catch(e){if(viewMap()===url){held={url,regions:[],revision:null};say("Regions could not be read: "+e.message);}}
@@ -92,7 +92,7 @@
     const url=held.url;
     try{
       const r=await fetch("/api/map-configuration",{method:"POST",headers:headers(),body:JSON.stringify({type:"regions",url,regions,...(held.revision?{revision:held.revision}:{})})});
-      if(!r.ok)throw Error(await r.text());
+      if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
       const v=await r.json();
       held={url,regions:(v.configuration&&v.configuration.regions)||[],revision:v.revision||null};
       say(done);

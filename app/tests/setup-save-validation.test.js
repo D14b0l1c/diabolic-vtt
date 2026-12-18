@@ -35,7 +35,7 @@ test("live save accepts the exact cap and rejects one over without replacing the
  const good=setup(),bad=setup(HALL,1);
  const r=await save(f,good);assert.equal(r.status,200,await r.clone().text());
  const raw=fs.readFileSync(f.configFile(HALL),"utf8");
- const denied=await save(f,bad);assert.equal(denied.status,400);assert.equal(await denied.text(),sentence);
+ const denied=await save(f,bad);assert.equal(denied.status,400);assert.deepEqual(await denied.json(),{error:{code:"BAD_REQUEST",message:sentence}});
  assert.equal(fs.readFileSync(f.configFile(HALL),"utf8"),raw);
 });
 test("bundle check and apply name the rejected room and load the other",async t=>{
@@ -66,7 +66,7 @@ test("stored invalid room stays editable, reports its problem, fails closed and 
  const one=await f.screen("player","Player One","hero-00a");
  assert.deepEqual(one.state().tokens.map(t=>t.name),["Hero A"]);assert.equal(one.state().playerDoors,undefined);
  assert.doesNotMatch(one.raw,/too many pieces|obscured areas/);
- const denied=await toggle(f,true);assert.equal(denied.status,400);assert.equal(await denied.text(),sentence);
+ const denied=await toggle(f,true);assert.equal(denied.status,400);assert.deepEqual(await denied.json(),{error:{code:"BAD_REQUEST",message:sentence}});
  assert.equal(fs.readFileSync(f.configFile(HALL),"utf8"),raw);
  const off=await toggle(f,false);assert.equal(off.status,200);
  const revision=(await read(f)).revision;

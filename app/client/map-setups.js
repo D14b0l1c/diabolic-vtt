@@ -303,7 +303,7 @@
   }
   async function ask(step,text){
     const r=await fetch("/api/map-setups/import?step="+step,{method:"POST",headers:{...headers(),"Content-Type":"text/plain; charset=utf-8"},body:text});
-    if(!r.ok)throw Error(await r.text());
+    if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
     return r.json();
   }
   save.onclick=async()=>{
@@ -311,7 +311,7 @@
     status.textContent="";
     try{
       const r=await fetch("/api/map-setups/export",{headers:headers()});
-      if(!r.ok)throw Error(await r.text());
+      if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
       const link=document.createElement("a"),address=URL.createObjectURL(new Blob([await r.text()],{type:"application/json"}));
       link.href=address;link.download=MapSetupsUI.FILE;
       link.click();
@@ -619,7 +619,7 @@
             try{
               // Findings are positional references: recheck before using one.
               const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}});
-              if(!r.ok)throw Error(await r.text());
+              if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
               const answer=await r.json(),current=answer.maps?.find(m=>m.map===room.map);
               if(!current?.findings?.some(x=>x.code===f.code&&x.kind===f.kind&&x.index===f.index&&x.message===f.message)){
                 note.textContent="This finding changed; check room setups again.";return;
@@ -685,7 +685,7 @@
     check.disabled=true;clearAll();table.replaceChildren();total.textContent="";
     try{
       const r=await fetch("/api/map-setups/status",{headers:{"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}});
-      if(!r.ok)throw Error(await r.text());
+      if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
       draw(await r.json());
     }catch(e){table.replaceChildren();total.textContent="Could not check the room setups: "+e.message;}
     check.disabled=false;

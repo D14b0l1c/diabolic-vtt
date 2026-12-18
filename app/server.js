@@ -1053,11 +1053,11 @@ function rulesCatalogRoute(p, query) {
   const role = query.get("role") === "dm" ? "dm" : "player", cat = rulesCatalog();
   if (p === "/api/rules-catalog/entry") {
     const entry = cat.get(query.get("id") || "", { role });
-    return entry ? [200, entry] : [404, { error: "No such entry" }];
+    return entry ? [200, entry] : [404, { error: { code: "NO_ENTRY", message: "No such entry" } }];
   }
   const kind = query.get("kind");
   if (!kind) return [200, { kinds: cat.kinds({ role }) }];
-  if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: "Unknown kind" }];
+  if (!RulesCatalog.KINDS.includes(kind)) return [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }];
   return [200, { kind, options: cat.list(kind, { role, text: query.get("text") === "1" }) }];
 }
 try { rulesCatalog(); } catch (e) { console.error("rules catalog unavailable", e.message); } // report a bad campaign pack at start
@@ -4618,7 +4618,9 @@ const DM_ACTIONS = new Set(["map", "room", "team", "teamRoom", "teamsImport", "p
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
   "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent",
-  "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow"]);
+  "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow",
+  // the campaign ledger's DM steps: refused with 403 like every other DM action (they used to end in a silent 204)
+  "essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
 const dmRequired = () => refusal(403, "DM_REQUIRED", "Only the DM can do that.");
@@ -5245,18 +5247,24 @@ function mapSetupsStatus() {
   return {maps,summary:MapSetupStatus.summary(list)};
 }
 function localAiRoute(req, res, p) {
-  const answer = (status, out) => { if (res.headersSent || res.destroyed) return; res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); };
-  const failed = e => { console.error("Local AI request failed", e); answer(500, { ok: false, code: "server", error: "The server could not do that." }); };
-  if (!mapDM(req)) return answer(403, { ok: false, code: "forbidden", error: "DM connection required" });
+  // A result (200 or 202, ok true or false: the model answered or did not) is the module's own JSON. A refusal (4xx, 5xx) is the
+  // API's one error shape, its code the module's in upper case ("bad-model" is BAD_MODEL); a busy download also says its progress.
+  const answer = (status, out) => {
+    if (res.headersSent || res.destroyed) return;
+    const refusal = status >= 400 ? { error: { code: String(out.code || "server").toUpperCase().replace(/-/g, "_"), message: String(out.error || "") }, ...(out.pull ? { pull: out.pull } : {}) } : out;
+    res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(refusal));
+  };
+  const failed = e => { console.error("Local AI request failed", e); answer(500, { code: "server", error: "The server could not do that." }); };
+  if (!mapDM(req)) return answer(403, { code: "DM_REQUIRED", error: "DM connection required" });
   if (p === "/api/local-ai/status" && req.method === "GET") return void localAi.status().then(out => answer(200, out), failed);
   const post = handle => body(req, res, 1e4, b => {
     let input;
-    try { input = JSON.parse(b.toString("utf8") || "{}"); } catch { return answer(400, { ok: false, code: "bad-request", error: "The request could not be read." }); }
+    try { input = JSON.parse(b.toString("utf8") || "{}"); } catch { return answer(400, { code: "bad-request", error: "The request could not be read." }); }
     Promise.resolve().then(() => handle(input)).then(r => answer(r.status, r.body), failed);
-  }, () => answer(413, { ok: false, code: "too-large", error: "The request is larger than the 10 kB this address takes." }));
+  }, () => answer(413, { code: "too-large", error: "The request is larger than the 10 kB this address takes." }));
   if (p === "/api/local-ai/test" && req.method === "POST") return post(input => localAi.test(input));
   if (p === "/api/local-ai/pull" && req.method === "POST") return post(input => localAi.startPull(input));
-  return answer(404, { ok: false, code: "not-found", error: "Unknown local AI request" });
+  return answer(404, { code: "not-found", error: "Unknown local AI request" });
 }
 // The screen a request comes from: the event-stream connection named in its x-connection header (each screen is told its own
 // id in the hello, and only it). An unknown or closed connection is nobody.
@@ -5283,6 +5291,7 @@ function mapDM(req) {
   if (req.headers["x-connection"]) { const c = senderConnection(req); return !!c && c.dm; }
   const ok = req.headers["x-role"] === "dm" && [...clients].some(c => c.dm && c.name === clean(req.headers["x-name"]));
   if (ok && !mapDMNameWarned) { mapDMNameWarned = true; console.warn("Deprecated: a DM request named the DM by x-role and x-name without x-connection. Reload the DM's page."); }
+  if (ok) deprecated(req, "x-role and x-name name the DM: send x-connection");
   return ok;
 }
 // DM_PASSPHRASE (optional): when set, a screen joins as the DM only with the passphrase (x-dm-key header or key= in the
@@ -5296,6 +5305,7 @@ function dmKeyAccepted(req, url) {
   const want = process.env.DM_PASSPHRASE;
   if (!want) return true;
   const given = req.headers["x-dm-key"] || url.searchParams.get("key") || "";
+  if (!req.headers["x-dm-key"] && url.searchParams.get("key")) deprecated(req, "key= in the address: send the x-dm-key header");
   if (!given) return false;
   const address = remoteAddress(req), wait = dmKeyGuesses.wait(address);
   if (wait) {
@@ -5490,9 +5500,9 @@ function body(req, res, limit, cb, tooBig = r => bodyTooBig(r, limit)) {
   });
   req.on("error", () => {});
 }
-// The map, picture and setup routes answer in plain text, their 413 included (body reads the body).
+// The map, picture and setup routes: their 413 says the route's own limit in words, in the API's one error shape (body reads the body).
 function mapBody(req, res, limit, cb, tooBig = "Map request exceeds size limit") {
-  return body(req, res, limit, cb, r => { r.writeHead(413, { "Content-Type": "text/plain; charset=utf-8" }); r.end(tooBig); });
+  return body(req, res, limit, cb, r => fail(r, 413, "TOO_LARGE", tooBig));
 }
 // A refused request: {"error":{"code","message"}} with its status. code is a fixed word a program can test (DM_REQUIRED,
 // UNKNOWN_ACTION...); message is the sentence a person is shown.
@@ -5500,11 +5510,28 @@ function fail(res, status, code, message) {
   res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
   res.end(JSON.stringify({ error: { code, message } }));
 }
+// The methods app/openapi.json lists for an /api/ path ({id} matches one part of the path), upper case; none for a path it
+// does not have. Read once; tests/openapi.test.js keeps the file and the routes in step.
+let apiPathTable = null;
+function apiMethods(p) {
+  if (!apiPathTable) {
+    apiPathTable = [];
+    try {
+      const spec = JSON.parse(fs.readFileSync(path.join(__dirname, "openapi.json"), "utf8"));
+      for (const [k, item] of Object.entries(spec.paths || {})) apiPathTable.push({ re: new RegExp("^" + k.split(/\{\w+\}/).map(x => x.replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("[^/]+") + "$"),
+        methods: Object.keys(item).filter(m => ["get", "post", "put", "patch", "delete"].includes(m)).map(m => m.toUpperCase()) });
+    } catch (e) { console.error("openapi.json could not be read", e.message); }
+  }
+  const row = apiPathTable.find(r => r.re.test(p));
+  return row ? row.methods : [];
+}
 // When something goes wrong while answering: say so if nothing was sent yet, otherwise end that one answer. Never an uncaught error.
+// The answer is the API's one error shape; its code follows the status (an address that cannot be read, too large, the server).
+const ANSWER_CODES = { 400: "BAD_ADDRESS", 413: "TOO_LARGE", 500: "SERVER" };
 function answerError(res, status, text) {
   try {
     if (res.headersSent) return res.destroy();
-    res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text);
+    fail(res, status, ANSWER_CODES[status] || "SERVER", text);
   } catch { try { res.destroy(); } catch {} }
 }
 // Structural completeness checks; these are not a full image decoder.
@@ -5597,7 +5624,17 @@ const handleRequest = (req, res) => {
 };
 http.createServer(handleRequest).on("checkContinue", handleRequest).on("clientError", (e, socket) => { try { socket.destroy(); } catch {} }) // a request that is not HTTP at all
   .listen(PORT, function () { console.log(`${TITLE} on :${this.address().port} (content ${CONTENT}) Diabolic VTT ${APP.version}${APP.build ? " build " + APP.build : ""}`); });
+// API versioning (docs/versioning.md): every /api answer says the API generation it speaks in API-Version. A request that leans
+// on something deprecated is still answered as before, with Deprecation: true and a Warning that says what to send instead.
+const API_VERSION = "1";
+function deprecated(req, what) {
+  const res = req.dvttRes;
+  if (!res || res.headersSent) return;
+  res.setHeader("Deprecation", "true"); res.setHeader("Warning", `299 - "Deprecated: ${what}."`);
+}
 function route(req, res, url, p) {
+  req.dvttRes = res;
+  if (p.startsWith("/api/")) res.setHeader("API-Version", API_VERSION);
   // Versioned names: every /api/<path> also answers as /api/v1/<path>, by the very same handler below, so the answer is the same.
   // /api/v1/game/... are v1's own routes and keep their names; /api/v1/v1/... is not a second alias.
   if (p.startsWith("/api/v1/") && !/^\/api\/v1\/(game|v1)(\/|$)/.test(p)) p = "/api/" + p.slice(8);
@@ -5671,7 +5708,7 @@ function route(req, res, url, p) {
   }
   if (p === "/api/version") {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP.version, build: APP.build, api: "1", node: process.version, campaign: TITLE }));
+    return res.end(JSON.stringify({ app: "diabolic-vtt", version: APP.version, build: APP.build, api: API_VERSION, node: process.version, campaign: TITLE }));
   }
   // The API as OpenAPI 3.1 (app/openapi.json; tests/openapi.test.js keeps it and the routes in step), and a page that shows it.
   if (p === "/api/openapi.json") return sendFile(res, path.join(__dirname, "openapi.json"));
@@ -5706,7 +5743,7 @@ function route(req, res, url, p) {
   if (p === "/api/rules-catalog" || p === "/api/rules-catalog/entry") {
     let status, out;
     if (PROTECTED && (principalOf(req) || {}).role !== "dm") url.searchParams.delete("role"); // role=dm is the DM's session's, not the address's
-    try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: "Rules catalog unavailable" }]; }
+    try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: { code: "RULES_UNAVAILABLE", message: "Rules catalog unavailable" } }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
@@ -5746,17 +5783,17 @@ function route(req, res, url, p) {
       else { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); }
     } catch (e) {
       if (e && e.refusal) return fail(res, e.refusal.status, e.refusal.code, e.message);
-      console.error(e); res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message);
+      console.error(e); fail(res, 400, "ACTION_REFUSED", e.message);
     }
   });
   // Local AI setup checks (DM only). Answers are JSON for this screen only; nothing is broadcast and no game state is sent to the model.
   if (p.startsWith("/api/local-ai/")) return localAiRoute(req, res, p);
   // ----- Phase 16D: GET /api/cover?attacker=<token id>&target=<token id> (DM only): the cover advice between two tokens -----
   if (p === "/api/cover" && req.method === "GET") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     const id = k => { const v = url.searchParams.get(k); return typeof v === "string" && v.length <= 80 ? v : ""; };
     const a = state.tokens.find(t => t.id === id("attacker")), b = state.tokens.find(t => t.id === id("target"));
-    if (!a || !b) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("That token is no longer on the map."); }
+    if (!a || !b) return fail(res, 404, "NO_TOKEN", "That token is no longer on the map.");
     const cover = coverFor(a, b);
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     return res.end(JSON.stringify({ attacker: a.id, target: b.id, cover }));
@@ -5764,26 +5801,26 @@ function route(req, res, url, p) {
   // ----- end Phase 16D -----
   // ----- Phase 16E: GET /api/area?shape=&size=&height=&width=&origin=&toward=&map= (DM only): who an area of effect touches -----
   if (p === "/api/area" && req.method === "GET") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     try {
       const text = JSON.stringify(areaQuery(url.searchParams));
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(text);
-    } catch (e) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); return res.end(e.message); }
+    } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
   }
   // ----- end Phase 16E -----
   if (p === "/api/hero-preview" && req.method === "GET") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     try {
       const map = url.searchParams.get("map"), hero = url.searchParams.get("hero");
       if (!validMap(map)) throw new Error("Unknown map");
       const out = JSON.stringify(heroPreview(map, typeof hero === "string" && hero.length <= 60 ? hero : ""));
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(out);
-    } catch (e) { res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); return res.end(e.message); }
+    } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
   }
   // Live lighting is game state, not an editor save. Use the same connected DM
   // check as the room setup API; the authored setup and revision stay untouched.
   if(p==="/api/darkness-door"&&req.method==="POST"){
-    if(!mapDM(req)){res.writeHead(403);return res.end("DM connection required");}
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     return mapBody(req,res,4096,b=>{
       try{
         const a=JSON.parse(b);
@@ -5795,11 +5832,11 @@ function route(req, res, url, p) {
         state.darknessDoorState=DarknessDoors.change(previous||{},a.map,a.id,a.state);
         try{save(true);}catch(e){state.darknessDoorState=previous;throw e;}
         dropVision(a.map);broadcastState();res.writeHead(204);res.end();
-      }catch(e){res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"});res.end(e.message);}
+      }catch(e){fail(res,400,"BAD_REQUEST",e.message);}
     });
   }
   if (p === "/api/exit-seal" && req.method === "POST") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     return mapBody(req,res,4096,b=>{
       try{
         const a=JSON.parse(b);
@@ -5810,11 +5847,11 @@ function route(req, res, url, p) {
         state.liftedExitSeals=next;
         try{save(true);}catch(e){state.liftedExitSeals=previous;throw e;}
         broadcastState();res.writeHead(204);res.end();
-      }catch(e){res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"});res.end(e.message);}
+      }catch(e){fail(res,400,"BAD_REQUEST",e.message);}
     });
   }
   if (p === "/api/room-light-state" && req.method === "POST") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     return mapBody(req,res,16384,b=>{
       try {
         const a=JSON.parse(b);
@@ -5830,19 +5867,19 @@ function route(req, res, url, p) {
         broadcastState();
         res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"});
         res.end(JSON.stringify({map:a.map,extinguished:RoomLightState.extinguished(next,a.map,r.configuration)}));
-      }catch(e){res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"});res.end(e.message);}
+      }catch(e){fail(res,400,"BAD_REQUEST",e.message);}
     });
   }
   if (p === "/api/map-configuration" && ["GET","POST"].includes(req.method)) {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     const reply = result => { res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); res.end(JSON.stringify(result)); };
-    const fail = e => { res.writeHead(e.code==="ROOM_REVISION_CONFLICT"?409:400,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); };
+    const refused = e => e.code==="ROOM_REVISION_CONFLICT" ? fail(res,409,"ROOM_REVISION_CONFLICT",e.message) : fail(res,400,"BAD_REQUEST",e.message);
     if(req.method==="GET") {
       try {
         const url=new URL(req.url,"http://localhost").searchParams.get("map");
         if(!validMap(url)) throw new Error("Unknown map");
         return reply(mapConfigStatus(url));
-      } catch(e) { return fail(e); }
+      } catch(e) { return refused(e); }
     }
     return mapBody(req,res,MapConfiguration.MAX_BYTES,b=>{
       try {
@@ -5853,36 +5890,36 @@ function route(req, res, url, p) {
         if(was || visionMaps().has(a.url)) broadcastState();
         else refreshDoorMarkers(markers);
       }
-      catch(e) { fail(e); }
+      catch(e) { refused(e); }
     });
   }
   if (p === "/api/map-setups/export" && req.method === "GET") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     try {
       const text=mapSetupsExport();
       res.writeHead(200,{"Content-Type":"application/json","Content-Disposition":'attachment; filename="map-setups.json"',"Cache-Control":"no-store"}); return res.end(text);
-    } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
+    } catch(e) { return fail(res,400,"BAD_REQUEST",e.message); }
   }
   if (p === "/api/map-setups/status" && req.method === "GET") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     try {
       const text=JSON.stringify(mapSetupsStatus());
       res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); return res.end(text);
-    } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
+    } catch(e) { return fail(res,400,"BAD_REQUEST",e.message); }
   }
   // ---- Phase 16C: the DM's ruler asks for the ground under its ends (elevationGround) ----
   if (p === "/api/elevation-ground" && req.method === "GET") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     try {
       const q=new URL(req.url,"http://localhost").searchParams, text=JSON.stringify(elevationGround(q.get("map"),q.get("points")));
       res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); return res.end(text);
-    } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
+    } catch(e) { return fail(res,400,"BAD_REQUEST",e.message); }
   }
   // step=check answers what the file would do and changes nothing; step=apply, with the same text, does it.
   if (p === "/api/map-setups/import" && req.method === "POST") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     const step=url.searchParams.get("step");
-    if (step!=="check" && step!=="apply") { res.writeHead(400); return res.end("Unknown step"); }
+    if (step!=="check" && step!=="apply") return fail(res,400,"BAD_STEP","Unknown step");
     return mapBody(req,res,MapSetupBundle.MAX_BYTES,b=>{
       try {
         const {jobs,answer}=mapSetupsPlan(b.toString("utf8")), write=step==="apply" && jobs.length>0;
@@ -5896,26 +5933,26 @@ function route(req, res, url, p) {
         const now=visionMaps();
         if(was || jobs.some(j=>now.has(j.url))) broadcastState();
         else refreshDoorMarkers(markers);
-      } catch(e) { res.writeHead(500,{"Content-Type":"text/plain; charset=utf-8"}); res.end(e.message); }
+      } catch(e) { fail(res,500,"IMPORT_FAILED",e.message); }
     },"A room setup file may be 5 MB at most.");
   }
   if (p === "/api/map-manage" && req.method === "POST") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     return mapBody(req, res, 10000, b => {
       try {
         const action = JSON.parse(b), map = catalog().maps.find(m => m.custom && m.url === action.url);
-        if (!map) { res.writeHead(404); return res.end("Uploaded map not found"); }
+        if (!map) return fail(res, 404, "NO_MAP", "Uploaded map not found");
         if (typeof dropVision === "function") dropVision(map.url); // source-extraction tests run this route without it
         const file = decodeURIComponent(map.url.slice(13)), full = safeJoin(MAP_UPLOADS, file);
         if (action.type === "rename") {
           // Keep the original filename and URL stable; only the display name changes.
           const name = mapName(action.name);
-          if (campaignMapNameTaken(name, catalog().maps)) { res.writeHead(409); return res.end("A campaign room already uses that name."); }
+          if (campaignMapNameTaken(name, catalog().maps)) return fail(res, 409, "NAME_TAKEN", "A campaign room already uses that name.");
           const names = { ...mapNames, [file]: name };
           writeMapNames(names); mapNames = names;
         } else if (action.type === "delete") {
           const start = catalog().maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || catalog().maps.find(m => !m.custom);
-          if (!start) { res.writeHead(409); return res.end("A campaign start map is required before deletion"); }
+          if (!start) return fail(res, 409, "NO_START_MAP", "A campaign start map is required before deletion");
           // Prepare relocation on a copy; retain the original state if preparation or persistence fails.
           const previous = state;
           let undoForget = null;
@@ -5948,27 +5985,27 @@ function route(req, res, url, p) {
             console.error("Map retirement failed", e);
             mapDimensionCache.delete(full);
             refreshMapClients(true);
-            res.writeHead(500); return res.end("Could not remove map; game state was saved. Retry deletion.");
+            return fail(res, 500, "MAP_DELETE_FAILED", "Could not remove map; game state was saved. Retry deletion.");
           }
           try { fs.unlinkSync(mapConfigFile(map.url)); } catch(e) { if(e.code!=="ENOENT") console.error("Map configuration cleanup failed",e); }
           mapDimensionCache.delete(full);
           delete mapNames[file];
           try { writeMapNames(mapNames); } catch (e) { console.error("Map name cleanup failed", e); }
-        } else { res.writeHead(400); return res.end("Unknown map action"); }
+        } else return fail(res, 400, "BAD_ACTION", "Unknown map action");
         refreshMapClients(true);
         res.writeHead(204); res.end();
-      } catch (e) { console.error("Map management failed", e); res.writeHead(400); res.end("Map management failed"); }
+      } catch (e) { console.error("Map management failed", e); fail(res, 400, "MAP_MANAGE_FAILED", "Map management failed"); }
     });
   }
   if (p === "/api/map-upload" && req.method === "POST") {
-    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     return mapBody(req, res, 20e6, b => {
       const png = b.length >= 24 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
       const jpg = b.length >= 4 && b[0] === 255 && b[1] === 216 && b[2] === 255;
       const webp = b.length >= 16 && b.toString("ascii",0,4) === "RIFF" && b.toString("ascii",8,12) === "WEBP";
       const ext = png ? "png" : jpg ? "jpg" : webp ? "webp" : null, dims = imageDimensions(b);
       // say which limit was hit
-      const refuse = (status, text) => { res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text); };
+      const refuse = (status, text, code) => fail(res, status, code || (status === 409 ? "NAME_TAKEN" : status === 500 ? "STORE_FAILED" : "BAD_MAP"), text);
       if (!ext) return refuse(400, "This file type is not accepted: the map must be a PNG, JPEG or WebP image.");
       if (!dims || !completeMapImage(b, ext)) return refuse(400, `This ${ext.toUpperCase()} file is damaged or incomplete and cannot be used as a map.`);
       if (dims.width > 16000 || dims.height > 16000) return refuse(400, `The image is ${dims.width} × ${dims.height} px: a map may be at most 16000 px on its longest side.`);
@@ -5976,9 +6013,9 @@ function route(req, res, url, p) {
       let map, full;
       try {
         const files = fs.readdirSync(MAP_UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
-        if (files.length >= MAP_COUNT_LIMIT) return refuse(507, `Map storage is full: ${MAP_COUNT_LIMIT} uploaded ${MAP_COUNT_LIMIT === 1 ? "map" : "maps"} at most. Delete unused maps first.`);
+        if (files.length >= MAP_COUNT_LIMIT) return refuse(507, `Map storage is full: ${MAP_COUNT_LIMIT} uploaded ${MAP_COUNT_LIMIT === 1 ? "map" : "maps"} at most. Delete unused maps first.`, "MAP_COUNT_LIMIT");
         if (files.reduce((sum, f) => sum + fs.statSync(path.join(MAP_UPLOADS, f.name)).size, 0) + b.length > MAP_BYTES_LIMIT)
-          return refuse(507, `Map storage is full: uploaded maps may take ${mb(MAP_BYTES_LIMIT)} MB in all. Delete unused maps first.`);
+          return refuse(507, `Map storage is full: uploaded maps may take ${mb(MAP_BYTES_LIMIT)} MB in all. Delete unused maps first.`, "MAP_BYTES_LIMIT");
         const name = mapName(req.headers["x-map-name"]);
         if (campaignMapNameTaken(name, catalog().maps)) return refuse(409, "A campaign room already uses that name.");
         const f = `${crypto.randomBytes(12).toString("hex")}-${name}.${ext}`;
@@ -5998,13 +6035,13 @@ function route(req, res, url, p) {
     }, "The file is larger than 20 MB: a map may be at most 20 MB.");
   }
   if (p === "/api/upload" && req.method === "POST") return mapBody(req, res, 5e6, b => {
-    const refuse = (status, text) => { res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" }); res.end(text); };
+    const refuse = (status, text, code) => fail(res, status, code || (status === 500 ? "STORE_FAILED" : "BAD_PICTURE"), text);
     const checked = checkTokenUpload(req.headers["content-type"], b);
     if (!checked.ext) return refuse(checked.status, checked.text);
     const files = fs.readdirSync(UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
-    if (files.length >= UPLOAD_COUNT_LIMIT) return refuse(507, `Picture storage is full: ${UPLOAD_COUNT_LIMIT} uploaded token ${UPLOAD_COUNT_LIMIT === 1 ? "picture" : "pictures"} at most. Ask the DM to delete unused ones from the uploads folder.`);
+    if (files.length >= UPLOAD_COUNT_LIMIT) return refuse(507, `Picture storage is full: ${UPLOAD_COUNT_LIMIT} uploaded token ${UPLOAD_COUNT_LIMIT === 1 ? "picture" : "pictures"} at most. Ask the DM to delete unused ones from the uploads folder.`, "UPLOAD_COUNT_LIMIT");
     if (files.reduce((sum, f) => sum + fs.statSync(path.join(UPLOADS, f.name)).size, 0) + b.length > UPLOAD_BYTES_LIMIT)
-      return refuse(507, `Picture storage is full: uploaded token pictures may take ${mb(UPLOAD_BYTES_LIMIT)} MB in all. Ask the DM to delete unused ones from the uploads folder.`);
+      return refuse(507, `Picture storage is full: uploaded token pictures may take ${mb(UPLOAD_BYTES_LIMIT)} MB in all. Ask the DM to delete unused ones from the uploads folder.`, "UPLOAD_BYTES_LIMIT");
     const name = clean(req.headers["x-name"], 30).replace(/[^\w -]/g, "") || "token";
     const f = `${crypto.randomBytes(3).toString("hex")}-${name}.${checked.ext}`;
     try { fs.writeFileSync(path.join(UPLOADS, f), b); } catch (e) { console.error("Token upload write failed", e); return refuse(500, "The picture could not be stored on the server."); }
@@ -6032,6 +6069,13 @@ function route(req, res, url, p) {
     if (!f) { res.writeHead(403); return res.end(); }
     if (!IMG.test(f)) { res.writeHead(404, { "X-Content-Type-Options": "nosniff" }); return res.end("not found"); }
     return sendFile(res, f, { "X-Content-Type-Options": "nosniff" });
+  }
+  // An /api/ address no route above answered is the API's own refusal, never a page file: 405 when it is a route that takes
+  // other methods (app/openapi.json names them in Allow), 404 when there is no such route.
+  if (p.startsWith("/api/")) {
+    const allow = apiMethods(p);
+    if (allow.length) { res.setHeader("Allow", allow.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", `${p} takes ${allow.join(" or ")}.`); }
+    return fail(res, 404, "NOT_FOUND", "There is no such API address.");
   }
   const f = safeJoin(CLIENT, p === "/" ? "index.html" : p.slice(1));
   return f ? sendFile(res, f) : (res.writeHead(403), res.end());
@@ -6615,7 +6659,20 @@ function libraryPackageRoute(req, res, url, p) {
   const customDir = path.join(library.campaignsDir, "custom");
   if (p === "/api/library/import") {
     if (req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use POST.");
+    // step=check: the same unpacking and checks, in a folder of its own that is removed at once; the library is not touched
+    const step = url.searchParams.get("step") || "apply";
+    if (step !== "check" && step !== "apply") return refuse(400, "BAD_STEP", "step is check or apply.");
     return body(req, res, CampaignPackage.LIMITS.zipBytes, b => {
+      if (step === "check") {
+        const scratch = path.join(DATA, ".import-check-" + crypto.randomBytes(6).toString("hex"));
+        try {
+          const out = CampaignPackage.importZip(b, { customDir: scratch, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id) });
+          return json(200, { ...out, imported: false });
+        } catch (e) {
+          if (e instanceof CampaignPackage.PackageError) return v1Json(res, e.status, { error: { code: e.code, message: e.message, details: e.details } });
+          console.error("Campaign import check failed", e); return refuse(500, "SERVER", "The campaign could not be checked (" + e.message + ").");
+        } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
+      }
       try {
         const out = CampaignPackage.importZip(b, { customDir, taken: id => library.campaigns().some(c => c.kind === "custom" && c.id === id) });
         console.log("Campaign custom/" + out.id + " imported from a ZIP.");

@@ -135,7 +135,12 @@ $("#newChar").onclick = () => {
   const s = { id: newId(), name: me.role === "dm" ? "New character" : me.name, level: 1, hp: 10, hpMax: 10, ac: 10, speed: 30,
     abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
   (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
-  sendTold({ type: "sheet", sheet: s }).then(r => { if (!r.ok && cur && cur.id === s.id) { dirty.clear(); closeSheet(); } }); // refused (the game is full): the sheet was never made
+  sendTold({ type: "sheet", sheet: s }).then(r => { // refused (the game is full): the sheet was never made, so it leaves this screen's list too
+    if (r.ok) return;
+    state.sheets = (state.sheets || []).filter(x => x.id !== s.id);
+    if (cur && cur.id === s.id) { dirty.clear(); closeSheet(); }
+    if (typeof renderSheets === "function") renderSheets();
+  });
   openSheet(s.id);
 };
 $("#levelUp").onclick = () => { if (confirm("Give every hero one more level? This cannot be undone with one click.")) sendTold({ type: "levelUp" }); };
@@ -392,7 +397,7 @@ function editHeroClasses(s) {
     try {
       await flush(); // what was typed on the sheet goes first; then only the class list is sent, and the server works out what follows from the level
       const response = await send({ type: "sheetClasses", id: s.id, classes: rows, ...(keep.field ? { text: { field: keep.field, value: keep.value } } : {}) });
-      if (!response.ok) { error.textContent = await response.text(); t.disabled = false; return; }
+      if (!response.ok) { error.textContent = await (typeof refusalText==="function"?refusalText:x=>x.text())(response); t.disabled = false; return; }
       box.remove();
       const latest = state.sheets.find(x => x.id === s.id);
       if (cur && cur.id === s.id && latest) showSheet(latest);
@@ -415,7 +420,7 @@ function flush() {
   const done = () => { for (const p of paths) { const n = (inflight.get(p) || 0) - 1; if (n > 0) inflight.set(p, n); else inflight.delete(p); } if (cur && cur.id === id) syncOpen(); };
   return Promise.resolve(send({ type: "sheetPatch", id, patch })).then(async r => {
     done();
-    if (r && r.ok === false) toast("That change was not saved: " + (await r.text()), "bad");
+    if (r && r.ok === false) toast("That change was not saved: " + (await (typeof refusalText==="function"?refusalText:x=>x.text())(r)), "bad");
   }, () => { done(); toast("That change was not saved. Check the connection.", "bad"); });
 }
 // The answer to a sheet request. A whole-sheet save made from an older copy is answered { stale: true }: the play state on the

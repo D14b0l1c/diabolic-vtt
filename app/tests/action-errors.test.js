@@ -30,10 +30,16 @@ test("a body that is not an action object is refused as BAD_REQUEST", async t =>
   for (const body of ["{\"type\":", "null", "[1,2]", "\"chat\"", "7"]) assert.deepEqual(await post(f, body, f.watcher.id), bad, body);
 });
 
-test("a refusal the action itself words is still told as plain text, as the page reads it", async t => {
+test("a refusal the action itself words is the same JSON shape, ACTION_REFUSED with the sentence the page shows", async t => {
   const f = await fixture(t);
-  const [status, type, text] = await post(f, { type: "sheetPatch", id: "no-such-sheet", patch: {} }, f.watcher.id);
-  assert.deepEqual([status, type, text], [400, "text/plain; charset=utf-8", "That character sheet is no longer in the game."]);
+  assert.deepEqual(await post(f, { type: "sheetPatch", id: "no-such-sheet", patch: {} }, f.watcher.id), error(400, "ACTION_REFUSED", "That character sheet is no longer in the game."));
+});
+
+test("a DM step of the campaign ledger from a player is refused 403 DM_REQUIRED, never a silent 204", async t => {
+  const f = await fixture(t);
+  const { one } = await f.players();
+  for (const type of ["essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"])
+    assert.deepEqual(await post(f, { type }, one.id), error(403, "DM_REQUIRED", "Only the DM can do that."), type);
 });
 
 test("the page shows the message of a JSON refusal and the text of a plain one", async () => {

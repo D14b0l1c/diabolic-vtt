@@ -67,6 +67,6 @@ function makeToken(file) {
 // sends a finished token picture to the server; returns its URL (or null after showing the reason)
 async function uploadToken(blob, name) {
   const r = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": blob.type, "X-Name": String(name || "token").replace(/[^\w -]/g, "") || "token" }, body: blob });
-  if (!r.ok) { alertLog(await r.text()); return null; }
+  if (!r.ok) { alertLog(await (typeof refusalText==="function"?refusalText:x=>x.text())(r)); return null; }
   return (await r.json()).url;
 }

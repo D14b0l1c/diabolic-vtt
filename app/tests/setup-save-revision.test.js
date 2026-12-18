@@ -47,14 +47,15 @@ test("source, missing setup and warnings affect revision; imports do not require
  const route=between('  if (p === "/api/map-setups/import"','  if (p === "/api/map-manage"');
  assert.doesNotMatch(route,/revision|ROOM_REVISION_CONFLICT/);
 });
-test("HTTP stale save returns plain 409 with no publication, legacy save succeeds, read includes revision",()=>{
+test("HTTP stale save returns 409 ROOM_REVISION_CONFLICT with no publication, legacy save succeeds, read includes revision",()=>{
  const h=setup(),route=between('  if (p === "/api/map-configuration"','  if (p === "/api/map-setups/export"'),events=[];
- const dispatch=new Function("p","req","res","mapDM","validMap","mapConfigStatus","mapBody","MapConfiguration","visionMaps","doorMarkerSnapshot","mapConfigAction","catCache","broadcastCatalog","broadcast","broadcastState","refreshDoorMarkers",route);
+ const dispatch=new Function("p","req","res","mapDM","validMap","mapConfigStatus","mapBody","MapConfiguration","visionMaps","doorMarkerSnapshot","mapConfigAction","catCache","broadcastCatalog","broadcast","broadcastState","refreshDoorMarkers","fail",route);
  function request(method,body){
   const res={status:null,headers:null,data:null,writeHead(s,h){this.status=s;this.headers=h;},end(d){this.data=d;}};
   dispatch("/api/map-configuration",{method,url:"/api/map-configuration?map="+encodeURIComponent(map)},res,()=>true,()=>true,h.api.mapConfigStatus,
     (req,res,limit,cb)=>cb(JSON.stringify(body)),C,()=>new Map(),()=>new Map(),h.api.mapConfigAction,null,
-    ()=>events.push("catalog"),()=>events.push("broadcast"),()=>events.push("state"),()=>events.push("markers"));
+    ()=>events.push("catalog"),()=>events.push("broadcast"),()=>events.push("state"),()=>events.push("markers"),
+    (res,status,code,message)=>{res.writeHead(status,{"Content-Type":"application/json"});res.end(JSON.stringify({error:{code,message}}));});
   return res;
  }
  const read=request("GET");assert.equal(read.status,200);const revision=JSON.parse(read.data).revision;
@@ -62,7 +63,7 @@ test("HTTP stale save returns plain 409 with no publication, legacy save succeed
  assert.equal(request("POST",{type:"save",url:map,configuration:next}).status,200);
  events.length=0;
  const stale=request("POST",{type:"save",url:map,configuration:config(),revision});
- assert.equal(stale.status,409);assert.match(stale.headers["Content-Type"],/^text\/plain/);
- assert.equal(stale.data,"This room was changed elsewhere. Reopen the editor before saving.");assert.deepEqual(events,[]);
+ assert.equal(stale.status,409);assert.match(stale.headers["Content-Type"],/^application\/json/);
+ assert.deepEqual(JSON.parse(stale.data),{error:{code:"ROOM_REVISION_CONFLICT",message:"This room was changed elsewhere. Reopen the editor before saving."}});assert.deepEqual(events,[]);
  assert.equal(h.current().configuration.vision.doors[0].state,"open");
 });

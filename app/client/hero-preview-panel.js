@@ -30,7 +30,7 @@
       let v=null,failed="";
       try{
         const r=await host.fetch("/api/hero-preview?map="+encodeURIComponent(url)+(hero?"&hero="+encodeURIComponent(hero):""),{headers:host.headers()});
-        if(!r.ok)throw Error((await r.text()).trim()||"The server did not answer.");
+        if(!r.ok)throw Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)).trim()||"The server did not answer.");
         v=await r.json();
       }catch(e){failed="The preview could not be read. "+String(e&&e.message||e);}
       if(mine!==seq||!dm()||host.viewMap()!==url||c.heroId!==hero)return; // an older answer, or for a room or hero no longer shown

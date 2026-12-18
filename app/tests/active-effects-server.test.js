@@ -6,12 +6,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { fetchTimed: fetch } = require("./server-test-kit.js");
+const { fetchTimed: fetch, said: refusalOf } = require("./server-test-kit.js");
 const { HALL, OTHER, fixture } = require("./darkness-kit.js");
 
 const post = async (f, a, screen) => {
   const r = await fetch(f.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json", "x-connection": screen.id }, body: JSON.stringify(a) });
-  return [r.status, await r.text()];
+  return [r.status, refusalOf(await r.text())];
 };
 const json = ([status, text]) => [status, text ? JSON.parse(text) : null];
 // the DM's action with the answer: [status, body]

@@ -30,11 +30,12 @@ test("action endpoint returns the actual rejection reason", () => {
   const start = server.indexOf('if (p === "/api/action"');
   const end = server.indexOf('if (p === "/api/upload"', start);
   let status, message;
-  const res = { writeHead(code) { status = code; }, end(value) { message = value; } };
+  const res = { writeHead(code) { status = code; }, end(value) { message = JSON.parse(value).error.message; } };
   vm.runInNewContext("(function(){ " + server.slice(start, end) + " })()", {
     p: "/api/action", req: { method: "POST" }, res,
     body(req, res, limit, cb) { cb('{"type":"lairGroupOpen"}'); },
-    act() { throw Error("Unknown hero"); }, console: { error() {} }
+    act() { throw Error("Unknown hero"); }, console: { error() {} },
+    fail(res, code, _, text) { res.writeHead(code); res.end(JSON.stringify({ error: { code: _, message: text } })); }
   });
   assert.equal(status, 400);
   assert.equal(message, "Unknown hero");

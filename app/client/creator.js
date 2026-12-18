@@ -196,10 +196,10 @@
     if (act === "mapUpload") {
       const f = $("#creatorMapFile").files[0], name = $("#creatorMapName").value.trim() || (f ? f.name.replace(/\.\w+$/, "") : "");
       if (!f) return say("Choose a map picture first.", true);
-      return run(async () => { const r = await fetch("/api/map-upload", { method: "POST", headers: headers({ "Content-Type": f.type || "application/octet-stream", "X-Map-Name": name }), body: f }); if (!r.ok) throw new Error((await r.text()) || "The map could not be uploaded."); }, "Map uploaded. Open it in the Map Builder to set it up.");
+      return run(async () => { const r = await fetch("/api/map-upload", { method: "POST", headers: headers({ "Content-Type": f.type || "application/octet-stream", "X-Map-Name": name }), body: f }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be uploaded."); }, "Map uploaded. Open it in the Map Builder to set it up.");
     }
     if (act === "mapBuilder") { close(); if (typeof jumpTo === "function") jumpTo(d.url); const t = document.querySelector('button[data-tab="map"]'); if (t) t.click(); return; }
-    if (act === "mapDelete") { if (!confirm("Remove the map " + d.name + "? Tokens on it go with it.")) return; return run(async () => { const r = await fetch("/api/map-manage", { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify({ type: "delete", url: d.url }) }); if (!r.ok) throw new Error((await r.text()) || "The map could not be removed."); }, "Map removed."); }
+    if (act === "mapDelete") { if (!confirm("Remove the map " + d.name + "? Tokens on it go with it.")) return; return run(async () => { const r = await fetch("/api/map-manage", { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify({ type: "delete", url: d.url }) }); if (!r.ok) throw new Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)) || "The map could not be removed."); }, "Map removed."); }
     if (act === "creatureEdit") { editing = data.creatures.find(c => c.role === d.role && c.name === d.name) || null; return render(); }
     if (act === "creatureNew") { editing = null; return render(); }
     if (act === "creatureDelete") { if (!confirm("Remove " + d.name + "?")) return; return run(() => api("POST", "/api/creator/creature/remove", { role: d.role, name: d.name }), d.name + " removed."); }
