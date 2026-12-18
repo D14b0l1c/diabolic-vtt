@@ -58,4 +58,4 @@ getting no mode, no workspace, no card and no area markers. Three existing tests
 the DM's switch (`dice-button`, `ruler-panel`: the rest of the dock is still for everyone) and `renderAll` calls the modes
 before the Combat tab (`combat-tab`).
 
-Full run on `dev/dm-modes` (rebased on the main of 2026-12-18): `node --test app/tests/*.test.js`, 2574 tests, 2572 passed, 0 failed, 2 skipped.
+Full run on `dev/dm-modes` (rebased on the main of 2026-12-18, after the walkthrough merge): `node --test app/tests/*.test.js`, 2579 tests, 2576 passed, 1 failed, 2 skipped. The one failure was the save-cadence timing test on a loaded machine (2052 ms against a 2000 ms limit); that file alone: 2 tests, 2 passed. Before that rebase: 2574 tests, 2572 passed, 0 failed, 2 skipped.
