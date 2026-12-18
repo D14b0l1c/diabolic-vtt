@@ -105,7 +105,7 @@ The hand check for each row: join as the DM and as a player, open a room, move a
 | Case | How it is checked | Result 2026-12-10 |
 | --- | --- | --- |
 | Offline LAN, no internet | the host and screens on one network with the internet unplugged; join, move, roll, upload a token picture, restart the server | Not yet run for this plan. The server needs nothing from the internet once the image is built ([networking](networking.md)); the test servers above run on loopback with no internet use |
-| Remote over an overlay (Tailscale or ZeroTier) | one remote player through the overlay and local players on the LAN in one session | Not yet run for this plan |
+| Remote over a private overlay network | one remote player through the overlay and local players on the LAN in one session | Not yet run for this plan |
 | Remote on a slow link | a phone on mobile data through the overlay | Not yet run. The largest Halloween room picture is 2.8 MB: about 2.3 s at 10 Mbit/s the first time a room is opened, then cached for 5 minutes; state updates are about 10 to 20 KB each |
 | Dropped connection | a screen's network drops and comes back | Automated: `long-session` drops a screen 15 times; it comes back with its own view and nothing private. By hand: not yet run on Wi-Fi |
 | Server restart mid-session | the server is restarted while screens are open | Automated: `save-reliability` restarts on the saved game. By hand: screens reconnecting by themselves, not yet run |

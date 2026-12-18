@@ -10,7 +10,7 @@ Changes: the SRD 5.1 PDF is included unmodified. The catalogs next to it are ext
 
 ## Source
 
-Use only the official SRD 5.1 document published by Wizards of the Coast as the reference for rules material: https://www.dndbeyond.com/srd (previous releases, version 5.1). Community copies and wikis are not the source of record; check anything taken from them against the official document.
+Use only the official SRD 5.1 document published by Wizards of the Coast as the reference for rules material, from the source link above (version 5.1). Community copies and wikis are not the source of record; check anything taken from them against the official document.
 
 ## Where SRD 5.1 material is used
 

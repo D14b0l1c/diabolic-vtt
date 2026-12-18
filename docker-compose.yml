@@ -8,9 +8,10 @@
 # one being played, and every saved game can be resumed later.
 # Anyone who can reach the port can open the DM dashboard. Set DVTT_PASSPHRASE in a local .env (8 characters or more) to ask
 # for a passphrase.
-# Optional DM-only local AI (Ollama): put OLLAMA_URL=http://ollama:11434 in a local .env, then start with the extra profile:
+# Optional DM-only local AI (a local model server): put OLLAMA_URL=http://ollama:11434 in a local .env, then start with the extra profile:
 #   docker compose --profile local-ai up -d --build
-# That also starts the ollama service next to the app. Without that line the feature stays off and ollama is not started.
+# That also starts the model server (service `ollama`) next to the app. Without that line the feature stays off and it is
+# not started.
 # See docs/local-ai-walkthrough.md.
 services:
   diabolic-vtt:

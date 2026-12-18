@@ -1,6 +1,6 @@
 # Generic templates
 
-These templates are campaign-neutral. Copy a template into the relevant campaign before adding campaign-specific rules. Obsidian's core Templates plugin points here; insert campaign-specific templates from their own folders by copying the note or changing the plugin folder locally.
+These templates are campaign-neutral. Copy a template into the relevant campaign before adding campaign-specific rules. The vault's templates setting points here; insert campaign-specific templates from their own folders by copying the note or changing the plugin folder locally.
 
 - [Campaign](Campaign.md)
 - [Character](Character.md)

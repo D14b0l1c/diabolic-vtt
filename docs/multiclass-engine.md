@@ -1,6 +1,6 @@
 # 2014 multiclass engine
 
-Reference: https://www.dndbeyond.com/sources/dnd/basic-rules-2014/customization-options and Player's Handbook chapter 6. SRD attribution in LICENSE-SRD.md.
+Reference: the multiclassing rules of the 2014 Player's Handbook, chapter 6. SRD attribution in LICENSE-SRD.md.
 
 The standalone resolver accepts ordered level entries with classId, optional hpRoll and trusted abilitiesBefore snapshots on first entry into an additional class. Multiclassing is disabled by default. When enabled, entering a new class checks the prerequisites of existing classes and the incoming class using effective scores before advancement. Missing snapshots are validation issues, not automatically inferred from final scores. Returning to an already held class does not grant starting proficiencies again. The all-existing-classes check is a conservative interpretation for histories with three or more classes; confirm table adjudication during integration.
 

@@ -142,10 +142,7 @@ The server also offers the SRD equipment, spells and feats as option lists, toge
 
 ## Local AI (optional)
 
-Diabolic VTT includes a DM-only **Local AI** walkthrough and an optional Ollama container. Normal gameplay does not require AI.
-
-- [Official Ollama Docker image](https://hub.docker.com/r/ollama/ollama)
-- [Ollama model library](https://ollama.com/library)
+Diabolic VTT includes a DM-only **Local AI** walkthrough and an optional local model server container. Normal gameplay does not require AI.
 
 Add `OLLAMA_URL=http://ollama:11434` to a local `.env`, then:
 
@@ -153,7 +150,7 @@ Add `OLLAMA_URL=http://ollama:11434` to a local `.env`, then:
 docker compose --profile local-ai up -d --build
 ```
 
-Join as DM and open **Local AI (optional)** in the Characters tab: five numbered steps check the connection, download a model (for example `qwen3:8b`), list installed models and run a timed test prompt, with plain help when a step fails. The internal service address is `http://ollama:11434`. No host API port is published. Models persist in the Compose model volume; avoid `down -v` if you want to keep downloaded models. Initial model downloads require internet access; after that it runs offline. CPU is the default; GPU acceleration requires host-specific configuration. The Ollama image is pinned to a tested release by tag and digest (currently 0.40.21); the walkthrough explains how to bump or roll it back, and models are kept when the image changes. Only the DM's typed test prompt is sent to the model: no game state, and players never see it. Map, token and campaign generation are future work. See the [local AI walkthrough](../docs/local-ai-walkthrough.md) for hardware guidance, verification, troubleshooting and privacy.
+Join as DM and open **Local AI (optional)** in the Characters tab: five numbered steps check the connection, download a model (for example `qwen3:8b`), list installed models and run a timed test prompt, with plain help when a step fails. The internal service address is `http://ollama:11434`. No host API port is published. Models persist in the Compose model volume; avoid `down -v` if you want to keep downloaded models. Initial model downloads require internet access; after that it runs offline. CPU is the default; GPU acceleration requires host-specific configuration. The local model server's image is pinned to a tested release by tag and digest (currently 0.40.21); the walkthrough explains how to bump or roll it back, and models are kept when the image changes. Only the DM's typed test prompt is sent to the model: no game state, and players never see it. Map, token and campaign generation are future work. See the [local AI walkthrough](../docs/local-ai-walkthrough.md) for hardware guidance, verification, troubleshooting and privacy.
 
 ## Offline and online multiplayer — local or geographically distributed
 
@@ -173,7 +170,7 @@ Each campaign is a pack under `campaigns/`: a vault of Markdown notes with its s
 
 *A horror campaign for D&D 5E (2014 rules), starting levels 1–4: 20 lairs behind 20 doors, with up to ten expedition rounds before midnight.*
 
-An original Halloween-themed haunted mansion tabletop RPG adventure for D&D 5th Edition (2014), with an Obsidian campaign vault, virtual tabletop (VTT) maps and tokens, a player guide, and a Dungeon Master's reference. *Status: playable in the VTT preview.*
+An original Halloween-themed haunted mansion tabletop RPG adventure for D&D 5th Edition (2014), with a Markdown campaign notes vault, virtual tabletop (VTT) maps and tokens, a player guide, and a Dungeon Master's reference. *Status: playable in the VTT preview.*
 
 #### Storyline
 
