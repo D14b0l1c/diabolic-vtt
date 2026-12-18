@@ -6,7 +6,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
-Changes on `main` that are not yet in a release: everything merged since 0.7.0. The application version on `main` is `0.8.0-dev`; these entries move into the [0.8.0] section when it is released. Upgrading from 0.7.0 needs nothing: a 0.7.0 save opens with nothing lost, and 0.7.0 still opens what this version saved ([integration evidence](docs/integration-acceptance-2026-12-18.md#3-upgrades-and-backward-compatibility)).
+## [1.0.0] - 2026-12-18
+
+Diabolic VTT 1.0.0: the first stable release, with API v1. Everything merged since 0.7.0. Upgrading from 0.7.0 needs nothing: a 0.7.0 save opens with nothing lost, and 0.7.0 still opens what this version saved ([integration evidence](docs/integration-acceptance-2026-12-18.md#3-upgrades-and-backward-compatibility)); see the [upgrade guide](docs/upgrade-guide.md#070-to-100).
 
 ### Engine
 
@@ -80,10 +82,6 @@ Changes on `main` that are not yet in a release: everything merged since 0.7.0. 
 - The local DM and player assistants (roadmap Phases 8 and 9) are not built; the Local AI panel checks a model service and runs a test prompt only.
 - One game runs at a time in a deployment.
 - The Winter Wonderland export is about 196 MB, close to the import's 200 MB limit.
-
-## [0.8.0] - unreleased draft
-
-The next release. Its notes are gathered under [Unreleased] above until it is released.
 
 ## [0.7.0] - 2026-12-17
 
@@ -286,8 +284,8 @@ Preview. Recorded in the commit history, not tagged.
 
 The tag `v0.1.0` (2026-12-05) predates this versioning policy and marks the first Halloween Haunted Mansion content pack, not an application release. It stays where it is.
 
-[Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
-[0.8.0]: https://github.com/D14b0l1c/diabolic-vtt/commits/main
+[Unreleased]: https://github.com/D14b0l1c/diabolic-vtt/compare/v1.0.0...main
+[1.0.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v1.0.0
 [0.7.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.7.0
 [0.6.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.6.0
 [0.5.0]: https://github.com/D14b0l1c/diabolic-vtt/releases/tag/v0.5.0

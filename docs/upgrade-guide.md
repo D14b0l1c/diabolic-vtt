@@ -54,6 +54,26 @@ Rolling back switches the container back to the kept image with the same data vo
 
 Later Node 26 patch and security updates come as weekly automated update pull requests that change the pinned tag and digest; a move to a new Node major line is never proposed automatically and gets its own section here.
 
+## 0.7.0 to 1.0.0
+
+Diabolic VTT 1.0.0 is the first stable release. It runs the same way as 0.7.0: one container, `diabolic-vtt`, on port **30000**, with the data volume `diabolic-vtt-data`. Saved games, campaigns in the library and backups from 0.7.0 open as they are, with nothing moved. What changes for a running server:
+
+- **API v1:** every `/api` answer carries `API-Version: 1`, and `/api/v1/...` names the same routes. Every refusal is now `{"error":{"code","message"}}`; a script that read a refusal as plain text reads `error.message` instead. The page itself reads both. See [versioning](versioning.md) and the [API](api.md).
+- **Protected mode:** with a DM passphrase set, the DM's signed-in session is the DM of every game, and no DM key is handed to the browser. A game started this way and later opened in trusted mode needs the passphrase.
+- **What the DM sees:** Play, Build and Combat modes; a click on a door or a light opens its card (Shift+click and Enter on a door still act at once); "Won when" in a fight's steps.
+- **What players see:** the room's player line at the top of My hero, and the height of the ground under their own hero on maps with heights.
+- **Heights:** rooms can carry heights, ramps, wall heights and levels. A map without them plays exactly as before.
+
+### Upgrade to 1.0.0
+
+1. Between sessions, open `/api/version` and note the version and build that run now.
+2. Fetch the release and rebuild: `git fetch --tags`, `git switch --detach v1.0.0`, then `docker compose up -d --build`.
+3. Check it: `/api/health` answers `"ok":true`, `/api/version` names 1.0.0 and `"api":"1"`, and the Start list on port 30000 shows the campaigns.
+
+### Rolling back to 0.7.0
+
+Stop it with `docker compose down`, switch back to `v0.7.0` and run `docker compose up -d --build`. 0.7.0 opens the games 1.0.0 saved; fields it does not know, such as a flying height, are kept and ignored.
+
 ## 0.6.0 to 0.7.0
 
 Diabolic VTT 0.7.0 runs as **one container on one address**. What changes for a running server:

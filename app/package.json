@@ -1,6 +1,6 @@
 {
   "name": "diabolic-vtt",
-  "version": "0.8.0-dev",
+  "version": "1.0.0",
   "description": "A self-hosted virtual tabletop for home games.",
   "private": true,
   "license": "MIT",
