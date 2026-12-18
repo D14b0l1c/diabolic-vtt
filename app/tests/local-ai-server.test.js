@@ -188,13 +188,13 @@ test("invalid model names and prompts are refused before Ollama is called", asyn
   await s.connect("dm", "Test DM");
   for (const model of ["", "bad name", "a;b", "x".repeat(101), 7]) {
     const r = await s.post("test", { model, prompt: "hi" });
-    assert.equal(r.status, 400); assert.equal((await r.json()).code, "bad-model");
+    assert.equal(r.status, 400); assert.equal((await r.json()).error.code, "BAD_MODEL");
     const p = await s.post("pull", { model });
-    assert.equal(p.status, 400); assert.equal((await p.json()).code, "bad-model");
+    assert.equal(p.status, 400); assert.equal((await p.json()).error.code, "BAD_MODEL");
   }
   for (const prompt of ["", "   ", "x".repeat(2001), null]) {
     const r = await s.post("test", { model: "qwen3:8b", prompt });
-    assert.equal(r.status, 400); assert.equal((await r.json()).code, "bad-prompt");
+    assert.equal(r.status, 400); assert.equal((await r.json()).error.code, "BAD_PROMPT");
   }
   assert.equal((await s.post("test", { model: "qwen3:8b", prompt: "x".repeat(2000) })).status, 200);
   const bad = await timed(s.origin + "/api/local-ai/test", { method: "POST", headers: { ...dm, "Content-Type": "application/json" }, body: "{not json" });
@@ -215,7 +215,7 @@ test("pull starts a download, reports progress through status, and refuses a sec
   for (let i = 0; i < 50; i++) { pull = (await (await s.get()).json()).pull; if (pull.total) break; await new Promise(r => setTimeout(r, 50)); }
   assert.equal(pull.state, "running"); assert.equal(pull.total, 1000); assert.equal(pull.completed, 250);
   const second = await s.post("pull", { model: "llama3.2" });
-  assert.equal(second.status, 409); assert.equal((await second.json()).code, "busy");
+  assert.equal(second.status, 409); assert.equal((await second.json()).error.code, "BUSY");
   o.pullGate.splice(0).forEach(f => f());
   for (let i = 0; i < 50; i++) { pull = (await (await s.get()).json()).pull; if (pull.state !== "running") break; await new Promise(r => setTimeout(r, 50)); }
   assert.equal(pull.state, "done"); assert.equal(pull.status, "success");

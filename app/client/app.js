@@ -581,7 +581,7 @@ async function manageMap(type) {
   if (type === "delete" && !confirm("Delete this uploaded map? Heroes and their companions in it go back to the start room; monsters and other tokens in it are removed.")) return;
   try {
     const r = await fetch("/api/map-manage", { method: "POST", headers: { "Content-Type": "application/json", "X-Role": me.role, "X-Name": me.name, "X-Connection": connection }, body: JSON.stringify({ type, url: map.url, name }) });
-    if (!r.ok) throw Error(await r.text());
+    if (!r.ok) throw Error(await refusalText(r));
     $("#mapUploadStatus").textContent = type === "rename" ? "Map renamed." : "Map deleted.";
   } catch (e) { $("#mapUploadStatus").textContent = e.message; }
 }
@@ -597,7 +597,7 @@ $("#mapUploadForm").onsubmit = async e => {
   try {
     const name = ($("#mapUploadName").value.trim() || file.name.replace(/\.[^.]+$/, "")).replace(/[^\w -]/g, "").slice(0,80) || "Custom map";
     const r = await fetch("/api/map-upload", { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream", "X-Role": me.role, "X-Name": me.name, "X-Connection": connection, "X-Map-Name": name }, body: file });
-    if (!r.ok) throw Error(await r.text());
+    if (!r.ok) throw Error(await refusalText(r));
     const map = await r.json();
     if (!catalog.maps.some(m => m.url === map.url)) catalog.maps.push(map);
     renderCatalog(); jumpTo(map.url);
@@ -852,7 +852,7 @@ function areaFold(card, t) {
     if (pointed) q.set("toward", areaAsk.toward);
     const say = text => { areaAsk.text = text; areaAsk.key = t.id; const line = $("#tokCard").dataset.id === t.id && $("#tokCard").querySelector(".tc-arealine"); if (line) line.textContent = text; };
     fetch("/api/area?" + q, { cache: "no-store", headers: { "X-Connection": connection } })
-      .then(async r => say(r.ok ? (await r.json()).words : await r.text())).catch(() => say("The area could not be worked out."));
+      .then(async r => say(r.ok ? (await r.json()).words : await refusalText(r))).catch(() => say("The area could not be worked out."));
   };
   (card.querySelector(".tc-cover") || card.querySelector(".tc-elev")).after(fold);
 }

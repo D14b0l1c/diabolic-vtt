@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Diabolic VTT HTTP API",
-    "version": "1.0.0",
-    "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** The `/api/v1/game/...` routes and `POST /api/action`'s own refusals are JSON `{\"error\":{\"code\",\"message\"}}`; the older routes answer plain text. Any address that cannot be read is 400 `That address cannot be read.`; a handler that fails unexpectedly is 500 `The server could not do that.`\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`) and does not by itself mean API v1 is final. See docs/versioning.md."
+    "version": "1.1.0",
+    "description": "The HTTP API of a self-hosted Diabolic VTT server, as docs/api.md describes it.\n\n**Versioned names.** Every `/api/<path>` below also answers as `/api/v1/<path>` with the same handler, so the same status, headers and body (for example `/api/v1/map-configuration`, `/api/v1/events`, `/api/v1/action`, `/api/v1/openapi.json`). `/api/v1/game/...` are v1's own routes and have no other name.\n\n**DM requests** carry `x-connection: <id>`, the id the DM's screen was given in its event-stream `hello` (`hello.you.connection`); without it a DM-only route answers 403.\n\n**Errors.** Every refusal of every `/api` route is JSON `{\"error\":{\"code\",\"message\"}}` (`components/schemas/Error`): `code` is a fixed upper-case word a program tests (`DM_REQUIRED`, `ACTION_REFUSED`, `TOO_LARGE`...), `message` the sentence a person is shown; a few add `details`. The status says the kind: 400 the request cannot be used, 401 nobody is signed in (protected mode), 403 not allowed, 404 no such thing, 405 the route takes another method (with `Allow`), 409 a conflict with the game as it is, 413 too large, 415 wrong media type, 422 a package that fails its checks, 429 too many tries, 500 the server failed, 503 not healthy, 507 storage full. An `/api` address no route answers is 404 `NOT_FOUND`. An address that cannot be read is 400 `BAD_ADDRESS`; a handler that fails unexpectedly is 500 `SERVER`. The files outside `/api` (pages, campaign files, pictures) answer an empty or plain-text 403 or 404.\n\n**Protected mode.** A server started with `AUTH_MODE=protected` (and `DM_PASSPHRASE`) asks everybody to sign in (`/api/auth/...`). Every route is then checked on the server before it runs: the sign-in routes, health, version, this description and the page's own files are open; everything else needs a session (`sessionCookie` or `bearerSession`), and the DM's routes, marked `dmConnection` here, need the DM's session. Nobody signed in is 401 `AUTH_REQUIRED`; a player on a DM route is 403 `DM_REQUIRED`; a player acting on another player's character is 403 `NOT_YOUR_CHARACTER`; a changing request from another site is 403 `CROSS_SITE`. In trusted mode (the default) none of this applies. See docs/security-model.md.\n\n**Versions.** `info.version` is the revision of this description, in SemVer: its major is the HTTP API generation (the `1` of `/api/v1/` and `\"api\":\"1\"` in `GET /api/version`), and its minor and patch count revisions of the description within that generation. It is not the application version (`version` in `GET /api/version`). Every `/api` answer carries the header `API-Version: 1`. Within v1 nothing is removed or changed in a way an existing client would notice; a deprecated feature (marked `deprecated: true` here) keeps working, and a request that uses one is answered with `Deprecation: true` and a `Warning` that says what to send instead. A change that breaks clients comes only with `/api/v2/`, served beside v1 for at least one minor application release. See docs/versioning.md.\n\n**Who may call an operation.** `x-auth-need` on every operation is what it needs in protected mode, as `app/engine/authorization.js` decides it: `public`, `player` (any signed-in person) or `dm`. In trusted mode (the default) the `security` of the operation says what the route checks itself."
   },
   "servers": [
     {
@@ -107,10 +107,11 @@
             "name": "key",
             "in": "query",
             "required": false,
-            "description": "The DM passphrase, when the server has one.",
+            "description": "The DM passphrase, when the server has one. Deprecated: send the x-dm-key header (answered with Deprecation: true).",
             "schema": {
               "type": "string"
-            }
+            },
+            "deprecated": true
           },
           {
             "name": "x-dm-key",
@@ -133,7 +134,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/health": {
@@ -164,7 +166,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/api/version": {
@@ -216,10 +219,16 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
             }
           }
         },
-        "description": "Which build is running. `version` is the application version from `app/package.json` (SemVer; a `-dev` version is a development build between releases); `build` is the commit the image was built from, or null when the build was not given one; `api` is the HTTP API major version, the `v1` of `/api/v1/`. See docs/versioning.md."
+        "description": "Which build is running. `version` is the application version from `app/package.json` (SemVer; a `-dev` version is a development build between releases); `build` is the commit the image was built from, or null when the build was not given one; `api` is the HTTP API major version, the `v1` of `/api/v1/`. See docs/versioning.md.",
+        "x-auth-need": "public"
       }
     },
     "/api/openapi.json": {
@@ -240,7 +249,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/api/docs": {
@@ -261,7 +271,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/api/v1/game/state": {
@@ -366,7 +377,8 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/v1/game/backups": {
@@ -400,7 +412,8 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "x-auth-need": "dm"
       },
       "post": {
         "tags": [
@@ -472,7 +485,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/v1/game/backups/import": {
@@ -613,7 +627,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/v1/game/backups/{id}": {
@@ -713,7 +728,8 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/v1/game/backups/{id}/restore": {
@@ -877,7 +893,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/guest-name": {
@@ -898,7 +915,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/catalog": {
@@ -924,7 +942,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/rules-catalog": {
@@ -984,7 +1003,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlainError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "UNKNOWN_KIND"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -994,12 +1028,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlainError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "RULES_UNAVAILABLE"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/rules-catalog/entry": {
@@ -1048,12 +1098,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlainError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_ENTRY"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/action": {
@@ -1095,7 +1161,7 @@
             "description": "No body."
           },
           "400": {
-            "description": "`BAD_REQUEST` (not a JSON object) or `UNKNOWN_ACTION` as JSON; or the action's own reason as plain text.",
+            "description": "`BAD_REQUEST` (not a JSON object), `UNKNOWN_ACTION`, or `ACTION_REFUSED`: the action's own reason, in `message`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1110,23 +1176,19 @@
                         "code": {
                           "enum": [
                             "BAD_REQUEST",
-                            "UNKNOWN_ACTION"
+                            "UNKNOWN_ACTION",
+                            "ACTION_REFUSED"
                           ]
                         }
                       }
                     }
                   }
                 }
-              },
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
               }
             }
           },
           "403": {
-            "description": "DM_REQUIRED: a DM-only action from a screen that is not the DM's.",
+            "description": "`DM_REQUIRED`: a DM-only action from a screen that is not the DM's (every action whose schema has `x-dm-only`). `NOT_YOUR_CHARACTER`: a player acting on another player's hero. `JOIN_REQUIRED`: no connected screen in a game started from the dashboard. `NOT_YOUR_TOKEN` / `DM_ONLY` (`tokenFly`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1140,7 +1202,39 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "DM_REQUIRED"
+                            "DM_REQUIRED",
+                            "NOT_YOUR_CHARACTER",
+                            "JOIN_REQUIRED",
+                            "NOT_YOUR_TOKEN",
+                            "DM_ONLY"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`FEATURE_OFF`: the campaign switched that part off. `STALE_CONNECTION`: a screen of a game the server has left. `NO_FLY_SPEED` / `CANNOT_FLY` (`tokenFly`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "FEATURE_OFF",
+                            "STALE_CONNECTION",
+                            "NO_FLY_SPEED",
+                            "CANNOT_FLY"
                           ]
                         }
                       }
@@ -1153,7 +1247,8 @@
           "413": {
             "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/upload": {
@@ -1230,9 +1325,24 @@
           "400": {
             "description": "Refused, with the reason in words: another Content-Type, an empty body, bytes that are not a picture, a picture of another type than declared, or a damaged or incomplete file. Nothing is stored.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_PICTURE"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1240,9 +1350,24 @@
           "413": {
             "description": "Over 5 MB.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1250,9 +1375,24 @@
           "500": {
             "description": "Could not store it.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "STORE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1260,14 +1400,31 @@
           "507": {
             "description": "Picture storage full (UPLOAD_COUNT_LIMIT, UPLOAD_BYTES_LIMIT).",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "UPLOAD_COUNT_LIMIT",
+                            "UPLOAD_BYTES_LIMIT"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/cover": {
@@ -1365,19 +1522,35 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "404": {
             "description": "That token is no longer on the map.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_TOKEN"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/area": {
@@ -1511,12 +1684,35 @@
             }
           },
           "400": {
-            "description": "A bad shape, size, origin or aim, or a room without a grid."
+            "description": "A bad shape, size, origin or aim, or a room without a grid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "403": {
-            "description": "DM connection required."
+            "$ref": "#/components/responses/DmRequired"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/hero-preview": {
@@ -1564,17 +1760,33 @@
           "400": {
             "description": "Unknown map",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/darkness-door": {
@@ -1626,20 +1838,36 @@
           "400": {
             "description": "Choose a darkness door. / Open the door first.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "413": {
-            "$ref": "#/components/responses/TooLargeText"
+            "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/exit-seal": {
@@ -1684,20 +1912,36 @@
           "400": {
             "description": "The room has no marked exit, or a bad body.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "413": {
-            "$ref": "#/components/responses/TooLargeText"
+            "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/room-light-state": {
@@ -1777,20 +2021,36 @@
           "400": {
             "description": "A bad room or body.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "413": {
-            "$ref": "#/components/responses/TooLargeText"
+            "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/map-configuration": {
@@ -1829,17 +2089,33 @@
           "400": {
             "description": "Unknown map",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           }
-        }
+        },
+        "x-auth-need": "dm"
       },
       "post": {
         "tags": [
@@ -1970,30 +2246,61 @@
           "400": {
             "description": "The reason.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "409": {
             "description": "This room was changed elsewhere... (stale `revision`).",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "ROOM_REVISION_CONFLICT"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "413": {
-            "$ref": "#/components/responses/TooLargeText"
+            "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/elevation-ground": {
@@ -2059,17 +2366,33 @@
           "400": {
             "description": "`Unknown map`, or the points cannot be read.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/map-setups/export": {
@@ -2097,17 +2420,33 @@
           "400": {
             "description": "The reason.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/map-setups/status": {
@@ -2145,17 +2484,33 @@
           "400": {
             "description": "The reason.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/map-setups/import": {
@@ -2216,30 +2571,61 @@
           "400": {
             "description": "Unknown step",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_STEP"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "413": {
-            "$ref": "#/components/responses/TooLargeText"
+            "$ref": "#/components/responses/TooLarge"
           },
           "500": {
             "description": "The reason.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "IMPORT_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/map-manage": {
@@ -2309,22 +2695,53 @@
           "400": {
             "description": "Unknown map action / Map management failed",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_ACTION",
+                            "MAP_MANAGE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "404": {
             "description": "Uploaded map not found",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NO_MAP"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2332,27 +2749,59 @@
           "409": {
             "description": "Name taken, or no start map to move heroes to.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NAME_TAKEN",
+                            "NO_START_MAP"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "413": {
-            "$ref": "#/components/responses/TooLargeText"
+            "$ref": "#/components/responses/TooLarge"
           },
           "500": {
             "description": "Could not remove map; game state was saved. Retry deletion.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "MAP_DELETE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/map-upload": {
@@ -2415,35 +2864,80 @@
           "400": {
             "description": "Wrong type, damaged, or too large (16000 px a side, 64 megapixels).",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_MAP"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/DmRequiredText"
+            "$ref": "#/components/responses/DmRequired"
           },
           "409": {
             "description": "A campaign room already uses that name.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "NAME_TAKEN"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "413": {
-            "$ref": "#/components/responses/TooLargeText"
+            "$ref": "#/components/responses/TooLarge"
           },
           "500": {
             "description": "Could not store map",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "STORE_FAILED"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2451,14 +2945,31 @@
           "507": {
             "description": "Map storage full (MAP_COUNT_LIMIT, MAP_BYTES_LIMIT).",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "MAP_COUNT_LIMIT",
+                            "MAP_BYTES_LIMIT"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/local-ai/status": {
@@ -2484,9 +2995,10 @@
             }
           },
           "403": {
-            "$ref": "#/components/responses/LocalAiForbidden"
+            "$ref": "#/components/responses/DmRequired"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/local-ai/test": {
@@ -2541,20 +3053,52 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_MODEL",
+                            "BAD_PROMPT",
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/LocalAiForbidden"
+            "$ref": "#/components/responses/DmRequired"
           },
           "409": {
             "description": "busy",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BUSY"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2564,7 +3108,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2574,12 +3133,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SERVER"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/local-ai/pull": {
@@ -2637,20 +3212,51 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BAD_MODEL",
+                            "BAD_REQUEST"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/LocalAiForbidden"
+            "$ref": "#/components/responses/DmRequired"
           },
           "409": {
             "description": "busy",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "BUSY"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2660,7 +3266,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "TOO_LARGE"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2670,12 +3291,28 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LocalAiError"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "SERVER"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/": {
@@ -2701,7 +3338,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/favicon.ico": {
@@ -2715,7 +3353,8 @@
           "204": {
             "description": "No body."
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/letter/{letter}-{hue}.svg": {
@@ -2762,7 +3401,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/map-grid.js": {
@@ -2787,7 +3427,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/creature-profiles.js": {
@@ -2812,7 +3453,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/party-ledger.js": {
@@ -2837,7 +3479,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/map-drawings.js": {
@@ -2862,7 +3505,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/vision.js": {
@@ -2887,7 +3531,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/vision-check.js": {
@@ -2922,7 +3567,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/exploration.js": {
@@ -2957,7 +3603,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/engine/bundle.js": {
@@ -3006,7 +3653,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/content/{path}": {
@@ -3046,7 +3694,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/srd/{path}": {
@@ -3085,7 +3734,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/books/{path}": {
@@ -3124,7 +3774,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/monster-profiles/{path}": {
@@ -3163,7 +3814,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/map-uploads/{path}": {
@@ -3202,7 +3854,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/uploads/{path}": {
@@ -3259,7 +3912,8 @@
           "404": {
             "$ref": "#/components/responses/NotFoundText"
           }
-        }
+        },
+        "x-auth-need": "player"
       }
     },
     "/api/auth/session": {
@@ -3280,7 +3934,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/api/auth/login": {
@@ -3438,7 +4093,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/api/auth/logout": {
@@ -3484,7 +4140,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "public"
       }
     },
     "/api/auth/players": {
@@ -3543,7 +4200,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       },
       "post": {
         "tags": [
@@ -3689,7 +4347,8 @@
           "413": {
             "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/auth/sessions": {
@@ -3748,7 +4407,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       },
       "post": {
         "tags": [
@@ -3865,7 +4525,8 @@
           "413": {
             "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/running": {
@@ -3913,7 +4574,8 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/join": {
@@ -4011,7 +4673,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/library/campaigns": {
@@ -4074,7 +4737,8 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "x-auth-need": "dm"
       },
       "post": {
         "tags": [
@@ -4181,7 +4845,8 @@
           "413": {
             "$ref": "#/components/responses/TooLarge"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/library/campaigns/rename": {
@@ -4387,7 +5052,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/library/campaigns/duplicate": {
@@ -4617,7 +5283,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/library/campaigns/delete": {
@@ -4826,7 +5493,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games": {
@@ -4897,7 +5565,8 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "x-auth-need": "dm"
       },
       "post": {
         "tags": [
@@ -5084,7 +5753,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/{id}/resume": {
@@ -5246,7 +5916,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/{id}": {
@@ -5383,7 +6054,8 @@
           "405": {
             "$ref": "#/components/responses/MethodNotAllowed"
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/{id}/rename": {
@@ -5594,7 +6266,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/{id}/duplicate": {
@@ -5832,7 +6505,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/{id}/delete": {
@@ -6076,7 +6750,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/{id}/save-to-library": {
@@ -6252,7 +6927,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/games/{id}/dm-key": {
@@ -6382,7 +7058,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator": {
@@ -6447,7 +7124,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/validate": {
@@ -6512,7 +7190,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/settings": {
@@ -6597,7 +7276,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/creature": {
@@ -6682,7 +7362,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/creature/remove": {
@@ -6737,8 +7418,8 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -6747,8 +7428,8 @@
               }
             }
           },
-          "404": {
-            "description": "NOT_FOUND",
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6767,7 +7448,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/picture": {
@@ -6884,7 +7566,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/picture/remove": {
@@ -6939,8 +7622,8 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -6949,8 +7632,8 @@
               }
             }
           },
-          "404": {
-            "description": "NOT_FOUND",
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6969,7 +7652,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/handout": {
@@ -7054,7 +7738,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/handout/remove": {
@@ -7109,8 +7794,8 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -7119,8 +7804,8 @@
               }
             }
           },
-          "404": {
-            "description": "NOT_FOUND",
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7139,7 +7824,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/event": {
@@ -7214,7 +7900,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/event/remove": {
@@ -7269,8 +7956,8 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -7279,8 +7966,8 @@
               }
             }
           },
-          "404": {
-            "description": "NOT_FOUND",
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7299,7 +7986,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/goal": {
@@ -7354,8 +8042,8 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -7364,8 +8052,8 @@
               }
             }
           },
-          "404": {
-            "description": "NOT_FOUND",
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7394,7 +8082,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/rule": {
@@ -7449,8 +8138,8 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -7459,8 +8148,8 @@
               }
             }
           },
-          "404": {
-            "description": "NOT_FOUND",
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7489,7 +8178,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/creator/rule/remove": {
@@ -7544,8 +8234,8 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -7554,8 +8244,8 @@
               }
             }
           },
-          "404": {
-            "description": "NOT_FOUND",
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7574,7 +8264,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/library/validate": {
@@ -7635,16 +8326,6 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "NO_CAMPAIGN",
             "content": {
@@ -7654,8 +8335,19 @@
                 }
               }
             }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/library/export": {
@@ -7717,16 +8409,6 @@
               }
             }
           },
-          "405": {
-            "description": "METHOD_NOT_ALLOWED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "NO_CAMPAIGN",
             "content": {
@@ -7736,8 +8418,19 @@
                 }
               }
             }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     },
     "/api/library/import": {
@@ -7745,7 +8438,7 @@
         "tags": [
           "Campaign Creator"
         ],
-        "summary": "Import a campaign ZIP into the library (checked first)",
+        "summary": "Import a campaign ZIP into the library (checked first), or only check it",
         "security": [],
         "parameters": [
           {
@@ -7755,6 +8448,19 @@
             "description": "The deployment's DM_PASSPHRASE, when it sets one.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "step",
+            "in": "query",
+            "required": false,
+            "description": "`apply` (the default) imports; `check` unpacks and checks it the same way in a scratch folder that is removed at once, and changes nothing.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "check",
+                "apply"
+              ]
             }
           }
         ],
@@ -7771,6 +8477,40 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "step=check: `{id, title, warnings, files, imported:false}`, the id it would be given; nothing was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title",
+                    "warnings",
+                    "files",
+                    "imported"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "warnings": {
+                      "type": "array"
+                    },
+                    "files": {
+                      "type": "integer"
+                    },
+                    "imported": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
           "201": {
             "description": "{id, title, warnings, files, campaign}",
             "content": {
@@ -7782,7 +8522,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST or the reason the input was refused.",
+            "description": "BAD_PACKAGE, BAD_FILES (`details`), BAD_STEP.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7831,7 +8571,8 @@
               }
             }
           }
-        }
+        },
+        "x-auth-need": "dm"
       }
     }
   },
@@ -7841,7 +8582,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "x-connection",
-        "description": "The connection id a DM screen was given in its hello (`hello.you.connection`), while that screen is connected. For one release the older `x-role: dm` with `x-name: <the DM's name>` is still accepted (logged once as deprecated)."
+        "description": "The connection id a DM screen was given in its hello (`hello.you.connection`), while that screen is connected. Deprecated, trusted mode only: a request without it may still name the DM by `x-role: dm` with `x-name: <the DM's name>`; it is answered with `Deprecation: true` and logged once."
       },
       "sessionCookie": {
         "type": "apiKey",
@@ -7869,6 +8610,13 @@
               "message": {
                 "type": "string",
                 "description": "The sentence a person is shown."
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Some refusals list what was wrong, one line each (a campaign that fails its checks)."
               }
             },
             "required": [
@@ -7878,36 +8626,6 @@
           }
         },
         "required": [
-          "error"
-        ]
-      },
-      "PlainError": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "error"
-        ]
-      },
-      "LocalAiError": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "const": false
-          },
-          "code": {
-            "type": "string"
-          },
-          "error": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "ok",
-          "code",
           "error"
         ]
       },
@@ -8037,7 +8755,8 @@
           },
           "role": {
             "type": "string",
-            "description": "Ignored for authority; kept for older pages."
+            "description": "Ignored for authority; kept for older pages.",
+            "deprecated": true
           },
           "who": {
             "type": "string",
@@ -9202,10 +9921,12 @@
             "type": "string"
           },
           "note": {
-            "type": "string"
+            "type": "string",
+            "description": "The note under the title, at most 2000 characters; may be empty."
           },
           "shown": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether players may see the pin."
           }
         },
         "required": [
@@ -9213,7 +9934,9 @@
           "map",
           "x",
           "y",
-          "title"
+          "title",
+          "note",
+          "shown"
         ],
         "x-who": "DM",
         "x-dm-only": true
@@ -11899,7 +12622,7 @@
       },
       "Action_essenceAdd": {
         "title": "essenceAdd",
-        "description": "Adds an Essence to the campaign ledger (engine/campaign-ledger.js): bottled (a hero may carry it) or absorbed by a hero who has not absorbed that type. The tracker's unique bottled list follows the ledger.\n\nWho: DM.\n\nReply: 204; 400 with the reason (unknown type, type already absorbed by that hero, the night is over).",
+        "description": "Adds an Essence to the campaign ledger (engine/campaign-ledger.js): bottled (a hero may carry it) or absorbed by a hero who has not absorbed that type. The tracker's unique bottled list follows the ledger.\n\nWho: DM.\n\nReply: 204; 400 with the reason (unknown type, type already absorbed by that hero, the night is over); non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -11931,7 +12654,7 @@
       },
       "Action_essenceChange": {
         "title": "essenceChange",
-        "description": "Hands a bottle to another hero (or nobody), smashes or sacrifices it, or ends an absorbed power.\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "description": "Hands a bottle to another hero (or nobody), smashes or sacrifices it, or ends an absorbed power.\n\nWho: DM.\n\nReply: 204; 400 with the reason; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -11962,7 +12685,7 @@
       },
       "Action_candy": {
         "title": "candy",
-        "description": "One Trick-or-Treat roll on the campaign's table (`content/candy.json`); dice not given are rolled by the server. A d4 of 1 or 3 is a Trick, 2 or 4 a Treat. The candy goes into the hero's inventory and does nothing until it is used (`candyUse`). Announced to everyone, with its card.\n\nWho: DM.\n\nReply: 204; 400 with the reason (no candy table, dead hero, a die out of range).",
+        "description": "One Trick-or-Treat roll on the campaign's table (`content/candy.json`); dice not given are rolled by the server. A d4 of 1 or 3 is a Trick, 2 or 4 a Treat. The candy goes into the hero's inventory and does nothing until it is used (`candyUse`). Announced to everyone, with its card.\n\nWho: DM.\n\nReply: 204; 400 with the reason (no candy table, dead hero, a die out of range); non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12087,7 +12810,7 @@
       },
       "Action_heroFell": {
         "title": "heroFell",
-        "description": "Confirms a hero's death: the Treats the hero has eaten and its absorbed powers are lost; bottles and the candy it still holds stay (the DM hands them on with `essenceChange` and `candyGive`).\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "description": "Confirms a hero's death: the Treats the hero has eaten and its absorbed powers are lost; bottles and the candy it still holds stay (the DM hands them on with `essenceChange` and `candyGive`).\n\nWho: DM.\n\nReply: 204; 400 with the reason; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12111,7 +12834,7 @@
       },
       "Action_heroRevive": {
         "title": "heroRevive",
-        "description": "Brings a dead hero back at half hit points; `bottleId` sacrifices that bottle (before the summoning only), without it the revival is by magic.\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "description": "Brings a dead hero back at half hit points; `bottleId` sacrifices that bottle (before the summoning only), without it the revival is by magic.\n\nWho: DM.\n\nReply: 204; 400 with the reason; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12138,7 +12861,7 @@
       },
       "Action_fifthToll": {
         "title": "fifthToll",
-        "description": "The summoning: needs five distinct bottled types and no fight. Freezes the five types, trust and the monster level, sets the clock to midnight, moves every hero to the summoning room and places the villain hidden there. Rings once.\n\nWho: DM.\n\nReply: 204; 400 with the reason (too few types, a fight running, already rung).",
+        "description": "The summoning: needs five distinct bottled types and no fight. Freezes the five types, trust and the monster level, sets the clock to midnight, moves every hero to the summoning room and places the villain hidden there. Rings once.\n\nWho: DM.\n\nReply: 204; 400 with the reason (too few types, a fight running, already rung); non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12164,7 +12887,7 @@
       },
       "Action_campaignEnd": {
         "title": "campaignEnd",
-        "description": "The DM confirms how the night ends: victory once the summoned villain is down (absorbed powers fade), midnight with fewer than five types and no summoning, defeat in the final fight or with every hero dead. Dawn is never confirmed: it comes by itself (dawnStep and the summoning room's initiative).\n\nWho: DM.\n\nReply: 204; 400 with the reason.",
+        "description": "The DM confirms how the night ends: victory once the summoned villain is down (absorbed powers fade), midnight with fewer than five types and no summoning, defeat in the final fight or with every hero dead. Dawn is never confirmed: it comes by itself (dawnStep and the summoning room's initiative).\n\nWho: DM.\n\nReply: 204; 400 with the reason; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12435,16 +13158,6 @@
           }
         }
       },
-      "DmRequiredText": {
-        "description": "`DM connection required`",
-        "content": {
-          "text/plain": {
-            "schema": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "MethodNotAllowed": {
         "description": "METHOD_NOT_ALLOWED",
         "content": {
@@ -12466,16 +13179,6 @@
                   }
                 }
               }
-            }
-          }
-        }
-      },
-      "TooLargeText": {
-        "description": "The body is over the cap.",
-        "content": {
-          "text/plain": {
-            "schema": {
-              "type": "string"
             }
           }
         }
@@ -12518,16 +13221,6 @@
       "ForbiddenEmpty": {
         "description": "The path leaves the served folder (or is private)."
       },
-      "LocalAiForbidden": {
-        "description": "forbidden: DM connection required.",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/LocalAiError"
-            }
-          }
-        }
-      },
       "AuthRequired": {
         "description": "Protected mode: nobody is signed in, or the session has ended.",
         "content": {
@@ -12551,6 +13244,21 @@
               }
             }
           }
+        }
+      }
+    },
+    "headers": {
+      "API-Version": {
+        "description": "The HTTP API generation this answer speaks: `1`.",
+        "schema": {
+          "type": "string",
+          "const": "1"
+        }
+      },
+      "Deprecation": {
+        "description": "`true` when the request used a deprecated feature; `Warning` says what to send instead.",
+        "schema": {
+          "type": "string"
         }
       }
     }

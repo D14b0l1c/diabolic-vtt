@@ -40,7 +40,7 @@
       try{
         const action={map:url,mode,...(mode==="set"?{ids,lit}:{})};
         const r=await host.fetch("/api/room-light-state",{method:"POST",headers:{...host.headers(),"Content-Type":"application/json"},body:JSON.stringify(action)});
-        if(!r.ok)throw Error((await r.text()).trim()||"The lighting did not change.");
+        if(!r.ok)throw Error((await (typeof refusalText==="function"?refusalText:x=>x.text())(r)).trim()||"The lighting did not change.");
         // The server broadcasts the authoritative state before answering.
         if(host.isDM()&&host.viewMap()===url&&map===url)message="Room lighting updated.";
         return true;

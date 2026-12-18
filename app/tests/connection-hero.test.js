@@ -12,7 +12,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { once } = require("node:events");
-const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
+const { actionHeaders, said } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/l7sRKQAAAABJRU5ErkJggg==", "base64");
@@ -49,7 +49,7 @@ async function fixture(t) {
     fs.rmSync(root, { recursive: true, force: true });
   });
   const f = { base, data, file: path.join(data, "state.json") };
-  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, await r.text()]; };
+  f.action = async (a, who = "Test DM", role = "dm") => { const r = await fetch(base + "/api/action", { method: "POST", headers: await actionHeaders(base, role, who), body: JSON.stringify({ who, role, ...a }) }); return [r.status, said(await r.text())]; };
   f.dm = async a => { const [status, text] = await f.action(a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + text); };
   // A screen that stays connected: every message it is sent. id is the connection id its hello gave it.
   f.screen = (role, name) => new Promise((resolve, reject) => {
@@ -184,7 +184,7 @@ test("an id the server does not know, or one that is somebody else's, is refused
   assert.deepEqual(await f.action({ type: "playing", id: "hero-00b", connection: one.id }), [204, ""]);
   // a body that only claims to be the DM, from no DM connection, is a player and gains nothing by it
   const claimed = await fetch(f.base + "/api/action", { method: "POST", body: JSON.stringify({ type: "playing", id: "hero-00b", connection: one.id, who: "Test DM", role: "dm" }) });
-  assert.deepEqual([claimed.status, await claimed.text()], [400, REFUSED]);
+  assert.deepEqual([claimed.status, said(await claimed.text())], [400, REFUSED]);
   assert.deepEqual(await f.saved(), bytes, "the saved game is the same");
   // each screen's own choice is still its own: Player Two leaves and Player One's hero is the one from before
   two.close();

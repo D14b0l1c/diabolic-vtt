@@ -53,7 +53,7 @@ test("the DM gets a hero's view and the room's list; a player and a request with
   // the same refusal as the DM's map-configuration read, for every way of not being a connected DM
   const refusal = await fetch(f.base + "/api/map-configuration?map=" + encodeURIComponent(HALL), { headers: { "X-Role": "player", "X-Name": "Player One" } });
   const expected = [refusal.status, await refusal.text()];
-  assert.deepEqual(expected, [403, "DM connection required"]);
+  assert.deepEqual(expected, [403, JSON.stringify({ error: { code: "DM_REQUIRED", message: "DM connection required" } })]);
   const { one } = await f.players();
   assert.ok(one.state());
   for (const headers of [{}, { "X-Role": "player", "X-Name": "Player One" }, { "X-Role": "player", "X-Name": "Test DM" }, { "X-Role": "dm", "X-Name": "Player One" }, { "X-Role": "dm", "X-Name": "Nobody Here" }, { "X-Role": "dm" }]) {
@@ -64,7 +64,7 @@ test("the DM gets a hero's view and the room's list; a player and a request with
   }
   // only GET, and only a room of the game
   assert.notEqual((await fetch(f.base + address(HALL, ONE), { method: "POST", headers: DM })).status, 200);
-  for (const map of ["/content/nowhere.png", ""]) assert.deepEqual([(await ask(f, map, ONE)).status, (await ask(f, map, ONE)).text], [400, "Unknown map"]);
+  for (const map of ["/content/nowhere.png", ""]) assert.deepEqual([(await ask(f, map, ONE)).status, JSON.parse((await ask(f, map, ONE)).text).error], [400, { code: "BAD_REQUEST", message: "Unknown map" }]);
 });
 
 test("two heroes either side of a wall get different tokens and sight, each the same as its own player's screen", async t => {

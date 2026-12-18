@@ -6,7 +6,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { fetchTimed: fetch } = require("./server-test-kit.js");
+const { fetchTimed: fetch, said } = require("./server-test-kit.js");
 const { HALL, fixture } = require("./darkness-kit.js");
 const { diceEnv } = require("./seeded-dice.js");
 const Scaling = require("../client/scaling.js");
@@ -14,7 +14,7 @@ const banshee = require("../monster-profiles/banshee.json");
 
 const post = async (f, a, screen) => {
   const r = await fetch(f.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json", "x-connection": screen.id }, body: JSON.stringify(a) });
-  return [r.status, await r.text()];
+  return [r.status, said(await r.text())];
 };
 const diceIn = expr => [...expr.matchAll(/(\d*)d\d+/g)].reduce((n, m) => n + Number(m[1] || 1), 0);
 

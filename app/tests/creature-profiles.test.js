@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const P = require("../engine/creature-profiles.js");
 const { apiFixture } = require("./api-test-kit.js");
+const { said } = require("./server-test-kit.js");
 
 const band = (levels, more) => ({ levels, ...more });
 const beast = () => ({
@@ -138,7 +139,7 @@ async function table(t) {
   await f.s.start();
   f.dm = await f.screen("dm", "Test DM");
   f.state = () => f.dm.messages.filter(m => m.type === "state" || m.type === "hello").at(-1).state;
-  f.send = async (a, sc = f.dm) => { const r = await f.post("/api/action", a, { "Content-Type": "application/json", "x-connection": sc.id }); return [r.status, await r.text()]; };
+  f.send = async (a, sc = f.dm) => { const r = await f.post("/api/action", a, { "Content-Type": "application/json", "x-connection": sc.id }); return [r.status, said(await r.text())]; };
   f.ok = async a => { const [status, text] = await f.send(a); assert.ok(status === 200 || status === 204, a.type + ": " + status + " " + text); await new Promise(r => setTimeout(r, 60)); return text; };
   f.secret = () => [...f.dm.hello.state.chat, ...f.dm.messages.filter(m => m.type === "chat").map(m => m.entry)].filter(e => e.secret).map(e => String(e.text || e.label || ""));
   f.place = async (map, name, kind = "monster") => {

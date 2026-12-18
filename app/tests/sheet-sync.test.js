@@ -19,7 +19,7 @@ const server = read("server.js");
 const plain = v => JSON.parse(JSON.stringify(v));
 const between = (from, to) => { const i = server.indexOf(from), j = server.indexOf(to, i); assert.ok(i >= 0 && j > i, "marker: " + from); return server.slice(i, j); };
 const appRequire = p => require(path.resolve(app, p));
-const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
+const { actionHeaders, said } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 const srd = Object.fromEntries(["weapons", "armor", "gear", "tools", "packs", "magic-items", "spells", "feats", "conditions"].map(f => [f, JSON.parse(read("catalogs/srd-5.1/" + f + ".json"))]));
 const catalogs = BuildSheet.catalogsFor(srd, []);
 
@@ -481,7 +481,7 @@ test("the running server: sheets from an older save get a revision, and a stale 
     assert.deepEqual([now.hp, now.notes, now.rev, now.owner], [5, "xy", 4, "Player one"]);
     assert.deepEqual(await post({ type: "sheet", who: "Player one", sheet: { ...now, hp: 6 } }), [204, null, ""], "a save from the current revision answers as it always did");
     const refused = await post({ type: "sheetPatch", who: "Player one", id: "hero-old1", patch: { owner: "Mallory" } });
-    assert.deepEqual([refused[0], refused[2]], [400, "Unknown sheet field: owner"]);
+    assert.deepEqual([refused[0], refused[1], said(refused[2])], [400, "application/json", "Unknown sheet field: owner"]);
     assert.equal((await post({ type: "sheetHp", who: "Player one", id: "hero-old1", mode: "damage", amount: 0 }))[0], 400);
     // many taps at once from several connections: every one counts
     await post({ type: "sheetPatch", who: "DM", role: "dm", id: "hero-old1", patch: { hp: 12 } });

@@ -6,13 +6,13 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { fetchTimed: fetch } = require("./server-test-kit.js");
+const { fetchTimed: fetch, said: refusalOf } = require("./server-test-kit.js");
 const { HALL, fixture } = require("./darkness-kit.js");
 
 const post = async (f, a, screen) => {
   const r = await fetch(f.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json", "x-connection": screen.id }, body: JSON.stringify(a) });
-  const text = await r.text(), type = r.headers.get("content-type") || "";
-  return [r.status, text && type.includes("json") ? JSON.parse(text) : text];
+  const raw = await r.text(), text = refusalOf(raw), type = r.headers.get("content-type") || "";
+  return [r.status, text !== raw ? text : text && type.includes("json") ? JSON.parse(text) : text];
 };
 const dm = async (f, a) => { const r = await post(f, a, f.watcher); await f.sync(f.watcher); return r; };
 async function table(t) {

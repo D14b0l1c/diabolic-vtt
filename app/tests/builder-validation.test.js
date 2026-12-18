@@ -14,7 +14,7 @@ const { spawn } = require("node:child_process");
 const { deriveSheet, toLegacySheet, OVERRIDES, cleanOverrides } = require("../engine/derive-sheet.js");
 const BuildSheet = require("../engine/build-sheet.js");
 const Core = require("../client/builder-core.js");
-const { actionHeaders } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
+const { actionHeaders, said } = require("./server-test-kit.js"); // actions carry the sender's connection, as the page sends them
 
 const app = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(app, f), "utf8");
@@ -46,7 +46,7 @@ async function start(seed) {
     ac.abort();
     return JSON.parse(text.slice(text.indexOf("data: ") + 6, text.indexOf("\n\n"))).state;
   };
-  const raw = async body => { const r = await fetch(base + "/api/action", { method: "POST", body }); return [r.status, await r.text()]; };
+  const raw = async body => { const r = await fetch(base + "/api/action", { method: "POST", body }); return [r.status, said(await r.text())]; };
   return { base, out, stop, hello, raw, post: a => raw(JSON.stringify(a)), sheet: async id => (await hello()).sheets.find(s => s.id === id) };
 }
 

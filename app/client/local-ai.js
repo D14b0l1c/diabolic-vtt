@@ -52,7 +52,9 @@
       let v=null;
       try{v=await r.json();}catch{}
       if(!v||typeof v!=="object")return {ok:false,code:r.status===403?"forbidden":"server",error:"The tabletop server's answer could not be read."};
-      if(r.status===403)return {ok:false,code:"forbidden",error:v.error||"DM connection required"};
+      if(r.status===403)return {ok:false,code:"forbidden",error:(v.error&&v.error.message)||"DM connection required"};
+      // a refusal is {"error":{"code","message"}}: its code in this panel's own words ("BAD_MODEL" is "bad-model")
+      if(v.error&&typeof v.error==="object")return {ok:false,code:String(v.error.code||"server").toLowerCase().replace(/_/g,"-"),error:String(v.error.message||""),...(v.pull?{pull:v.pull}:{})};
       return v;
     }
     // Step 2: one question gives the connection, the version, the installed models and any download's progress.

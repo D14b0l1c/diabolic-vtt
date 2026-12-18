@@ -52,9 +52,9 @@
     ["ember", "Ember", { accent: "#e0762a", bg: "#1a110c" }], ["royal", "Royal", { accent: "#9b6bd6", bg: "#150f1f" }]];
   const FEATURES = [["interactiveDoors", "Doors heroes can open", true], ["splitParty", "Heroes in different rooms", true], ["campaignClock", "A campaign clock", false],
     ["devilsDie", "The Devil's Die lair table", false], ["tricksOrTreats", "Tricks and treats (candy)", false], ["essence", "Essences and clues", false], ["finalProgression", "A final progression (toll and dawn)", false]];
-  function wizardRequest({ title, description, theme, features, vision }) {
+  function wizardRequest({ title, description, ruleset, theme, features, vision }) {
     const t = THEMES.find(x => x[0] === theme);
-    return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: "5e-2014", features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
+    return { title: String(title || "").trim(), description: String(description || "").trim(), ruleset: ruleset || "5e-2014", features: Object.fromEntries(FEATURES.map(([k]) => [k, !!(features || {})[k]])),
       ...(t && t[2] ? { theme: { name: t[1], colors: { ...t[2] } } } : {}), ...(vision ? { visionAtStart: true } : {}) };
   }
   // ---------- managing saved games and campaigns: what the DM is told before anything goes ----------
@@ -321,7 +321,7 @@
 
   // the wizard: four steps, then the campaign is made and the Campaign Creator opens in a Create session
   let step = 1;
-  const wizAnswers = () => ({ title: $("#dashTitle").value, description: $("#dashDesc").value, theme: $("#wizTheme").value, vision: $("#wizVision").checked,
+  const wizAnswers = () => ({ title: $("#dashTitle").value, description: $("#dashDesc").value, ruleset: ($("#wizRuleset") || {}).value, theme: $("#wizTheme").value, vision: $("#wizVision").checked,
     features: Object.fromEntries([...document.querySelectorAll("#wizFeatures input")].map(i => [i.name, i.checked])) });
   function wizShow(n) {
     if (n === 2 && !$("#dashTitle").value.trim()) return say("Give the campaign a title first.", true);

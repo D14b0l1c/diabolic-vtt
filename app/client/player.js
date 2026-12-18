@@ -362,7 +362,7 @@ function heroWizard(opts = {}) {
         for (const x of s.attacks) x.hit += prof(s) - 2;
       }
       const response = await send({ type: "sheet", sheet: s, ...(target.owner ? { owner: target.owner } : {}) });
-      if (!response.ok) { t.disabled = false; box.querySelector("#wzClassError").textContent = await response.text(); return; }
+      if (!response.ok) { t.disabled = false; box.querySelector("#wzClassError").textContent = await (typeof refusalText==="function"?refusalText:x=>x.text())(response); return; }
       // The DM built it for someone else: the server's update brings the sheet to every screen, and the DM's own "playing" choice is left alone.
       if (dm) { box.remove(); return toast(`${name} is ready.`, "good"); }
       addSheetOnce(state.sheets = state.sheets || [], { ...s, owner: me.name });

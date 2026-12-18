@@ -12,7 +12,7 @@ async function refreshMapConfiguration(url, force = false) {
   if(!url) {status.textContent="Vision: no map"; return;}
   try {
     const r=await fetch("/api/map-configuration?map="+encodeURIComponent(url),{headers:{"X-Role":me.role,"X-Name":me.name,"X-Connection":connection}});
-    if(!r.ok) throw Error(await r.text());
+    if(!r.ok) throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
     const v=await r.json();
     if(seq!==configRequest||viewMap()!==url) return;
     exitSealSetup={url,marked:!!v.configuration?.vision.doors.some(d=>d.exitSealed)};renderExitSeal(url);
@@ -36,7 +36,7 @@ async function mapConfigurationAction(type) {
   toggle.disabled=true; $("#mapVisionClear").disabled=true;
   try {
     const r=await fetch("/api/map-configuration",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name,"X-Connection":connection},body:JSON.stringify(action)});
-    if(!r.ok) throw Error(await r.text());
+    if(!r.ok) throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
     await refreshMapConfiguration(viewMap(),true);
   } catch(e) { await refreshMapConfiguration(viewMap(),true); if(viewMap()===url) $("#mapVisionStatus").textContent += " · "+e.message; }
 }
@@ -63,7 +63,7 @@ if($("#exitSealLift"))$("#exitSealLift").onchange=async()=>{
   const lifted=pick.checked;exitSealBusy=true;pick.disabled=true;status.textContent="";
   try{
     const r=await fetch("/api/exit-seal",{method:"POST",headers:{"Content-Type":"application/json","X-Role":me.role,"X-Name":me.name,"X-Connection":connection},body:JSON.stringify({map:url,lifted})});
-    if(!r.ok)throw Error(await r.text());
+    if(!r.ok)throw Error(await (typeof refusalText==="function"?refusalText:x=>x.text())(r));
   }catch(e){if(viewMap()===url)status.textContent=e.message;}
   finally{exitSealBusy=false;renderExitSeal(viewMap());}
 };

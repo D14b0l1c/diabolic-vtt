@@ -94,7 +94,7 @@ test("HTTP upload rejects unsupported, truncated, oversized and over-dimension i
   for (const b of [Buffer.from("<svg/>"),Buffer.from("<html/>"),Buffer.from("GIF89a"),png.subarray(0,24),jpeg.subarray(0,-2),webp.subarray(0,-2),huge,pixels]) assert.equal((await f.upload(b)).status,400);
   assert.equal((await f.upload(Buffer.alloc(20000001))).status,413);
   // each refusal names its own cause
-  const why=async b=>(await f.upload(b)).text();
+  const why=async b=>(await (await f.upload(b)).json()).error.message;
   assert.equal(await why(Buffer.from("GIF89a")),"This file type is not accepted: the map must be a PNG, JPEG or WebP image.");
   assert.equal(await why(jpeg.subarray(0,-2)),"This JPG file is damaged or incomplete and cannot be used as a map.");
   assert.equal(await why(huge),"The image is 16001 × 2 px: a map may be at most 16000 px on its longest side.");
@@ -105,18 +105,19 @@ test("HTTP upload rejects unsupported, truncated, oversized and over-dimension i
 test("HTTP upload enforces count quota", async t => {
   const f=await fixture(t,{MAP_COUNT_LIMIT:"1"}); await f.connect();
   await accepted(await f.upload(png));
-  const r=await f.upload(png); assert.equal(r.status,507); assert.equal(await r.text(),"Map storage is full: 1 uploaded map at most. Delete unused maps first.");
+  const r=await f.upload(png); assert.equal(r.status,507); assert.deepEqual((await r.json()).error,{code:"MAP_COUNT_LIMIT",message:"Map storage is full: 1 uploaded map at most. Delete unused maps first."});
 });
 test("HTTP upload enforces byte quota", async t => {
   const f=await fixture(t,{MAP_BYTES_LIMIT:String(png.length*2-1)}); await f.connect();
   await accepted(await f.upload(png));
   const full=await f.upload(png); assert.equal(full.status,507);
-  assert.match(await full.text(),/^Map storage is full: uploaded maps may take [\d.]+ MB in all\. Delete unused maps first\.$/);
+  assert.equal((await full.clone().json()).error.code,"MAP_BYTES_LIMIT");
+  assert.match((await full.json()).error.message,/^Map storage is full: uploaded maps may take [\d.]+ MB in all\. Delete unused maps first\.$/);
 });
 test("HTTP: the storage limit is given in MB, a missing favicon is an empty answer, a guest gets a name", async t => {
   const f=await fixture(t,{MAP_BYTES_LIMIT:"500000000",MAP_COUNT_LIMIT:"2"}); await f.connect();
   await accepted(await f.upload(png)); await accepted(await f.upload(png));
-  assert.equal(await (await f.upload(png)).text(),"Map storage is full: 2 uploaded maps at most. Delete unused maps first.");
+  assert.equal((await (await f.upload(png)).json()).error.message,"Map storage is full: 2 uploaded maps at most. Delete unused maps first.");
   const icon=await f.get("/favicon.ico"); assert.equal(icon.status,204);
   const guest=await f.get("/api/guest-name"); assert.equal(guest.status,200); assert.equal(await guest.text(),"Adventurer");
 });

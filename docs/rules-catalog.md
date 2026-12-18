@@ -104,7 +104,7 @@ People add their own options with three actions on `POST /api/action`, sent like
 | `customEdit` | `{ "type": "customEdit", "id": "custom:weapon:moon-blade-k3x9q1", "entry": { "name": "...", "text": "...", ... } }` | Replaces the entry's name, text and fields. Its id, kind and creator stay. |
 | `customRemove` | `{ "type": "customRemove", "id": "custom:weapon:moon-blade-k3x9q1" }` | Removes the entry. |
 
-The answer is 204 with no body, or 400 with the reason as plain text. After every change all open screens receive the event `{ "type": "rulesCatalog", "kind": "weapon" }` and should fetch that kind's list again; the event carries no entry details.
+The answer is 204 with no body, or 400 `{"error":{"code":"ACTION_REFUSED","message"}}` with the reason in `message`. After every change all open screens receive the event `{ "type": "rulesCatalog", "kind": "weapon" }` and should fetch that kind's list again; the event carries no entry details.
 
 Custom kinds: every kind except `condition`. The structured fields are the ones in the table above; all are optional, so a `race`, `class` or `background` entry with only `name` and `text` is a free-text note.
 

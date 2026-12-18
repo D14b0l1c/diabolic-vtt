@@ -414,7 +414,7 @@ test("server: the route lists a kind compactly, gives one entry with its text, a
   assert.deepEqual(g.get("/api/rules-catalog/entry", "id=campaign:weapon:bone-club"), [200, { id: "campaign:weapon:bone-club", kind: "weapon", name: "Bone Club", source: "campaign",
     damage: "1d6", damageType: "bludgeoning", properties: ["light"], text: "A femur, mostly." }]);
   for (const q of ["", "id=", "id=nope", "id=srd-5-1:weapon:no-such-weapon", "id=campaign:ability:essence-surge", "id=campaign:ability:essence-surge&role=player"])
-    assert.deepEqual(g.get("/api/rules-catalog/entry", q), [404, { error: "No such entry" }], q);
+    assert.deepEqual(g.get("/api/rules-catalog/entry", q), [404, { error: { code: "NO_ENTRY", message: "No such entry" } }], q);
   assert.equal(g.get("/api/rules-catalog/entry", "id=campaign:ability:essence-surge&role=dm")[1].dmOnly, true);
   assert.deepEqual(g.list("ability"), []);
   assert.deepEqual(g.list("ability", "role=dm").map(o => o.name), ["Essence Surge"]);
@@ -423,7 +423,7 @@ test("server: the route lists a kind compactly, gives one entry with its text, a
   assert.deepEqual(kinds.map(k => k.kind), Rules.KINDS);
   assert.deepEqual(kinds.find(k => k.kind === "weapon"), { kind: "weapon", label: "Weapon", count: N.weapon + 1, custom: true });
   assert.equal(g.get("/api/rules-catalog", "role=dm")[1].kinds.find(k => k.kind === "ability").count, 1);
-  assert.deepEqual(g.get("/api/rules-catalog", "kind=monster"), [400, { error: "Unknown kind" }]);
+  assert.deepEqual(g.get("/api/rules-catalog", "kind=monster"), [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }]);
 });
 
 test("server: a malformed campaign pack is warned about once and ignored; a corrected file is picked up", () => {
@@ -544,7 +544,7 @@ test("the running server: starts with a malformed campaign pack, serves the cata
   try {
     assert.match(server.out.text, /Campaign rules catalog rejected: entry 1 \(cart\): Unknown kind: vehicle/);
     assert.equal((await server.get("/api/rules-catalog?kind=weapon"))[1].options.length, N.weapon);
-    assert.deepEqual((await server.get("/api/rules-catalog?kind=vehicle")), [400, { error: "Unknown kind" }]);
+    assert.deepEqual((await server.get("/api/rules-catalog?kind=vehicle")), [400, { error: { code: "UNKNOWN_KIND", message: "Unknown kind" } }]);
     assert.equal((await server.get("/api/rules-catalog/entry?id=srd-5-1:spell:fireball"))[1].level, 3);
     // custom entries through the action route
     assert.deepEqual(await server.post({ type: "customAdd", who: "Ann", entry: { kind: "weapon", name: "Moon Blade", damage: "1d8", text: "Glows." } }), [204, ""]);

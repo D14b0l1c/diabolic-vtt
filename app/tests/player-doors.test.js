@@ -119,7 +119,7 @@ test("player door markers are room scoped and clickable only with an authorized 
   assert.match(client,/data.map!==viewMap\(\)/);
   assert.match(client,/type:"playerDoor",connection,map:data.map/);
   assert.match(source,/case "playerDoor": \{ if\(!dm\)return playerDoorAction/);
-  assert.match(source,/if \(!mapDM\(req\)\) \{ res.writeHead\(403\)/);
+  assert.match(source,/if \(!mapDM\(req\)\) return fail\(res, 403, "DM_REQUIRED"/);
 });
 
 test("handles are opaque, room scoped and saved ids cannot be submitted",()=>{

@@ -236,7 +236,7 @@ const Builder = (() => {
       b.disabled = true;
       try {
         const r = await send({ type: "customAdd", entry });
-        if (!r.ok) { b.disabled = false; return fail(await r.text()); }
+        if (!r.ok) { b.disabled = false; return fail(await (typeof refusalText==="function"?refusalText:x=>x.text())(r)); }
         data.options[kind] = (await json(listUrl(kind))).options; recontext();
         const made = data.options[kind].filter(o => o.source === "custom" && o.name.toLowerCase() === entry.name.toLowerCase().trim()).pop();
         box.remove();
@@ -336,7 +336,7 @@ const Builder = (() => {
     button.disabled = true; let told = ""; // what the server says about the save, when it says anything
     try {
       const r = await send({ type: "sheet", sheet, ...(B.isNew ? {} : { buildRev: B.sheet.rev }) }); // the revision this build began from: things that came from the party since are kept
-      if (!r.ok) { B.message = await r.text(); button.disabled = false; return render(); }
+      if (!r.ok) { B.message = await (typeof refusalText==="function"?refusalText:x=>x.text())(r); button.disabled = false; return render(); }
       if (typeof sheetReply === "function") sheetReply(r);
       if (r.status === 200) told = (await r.clone().json().catch(() => ({}))).message || "";
     } catch { B.message = "Could not save. Check the connection and try again."; button.disabled = false; return render(); }
