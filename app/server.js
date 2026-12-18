@@ -1738,7 +1738,7 @@ function playerDoorsFor(c) {
     const doors=ctx.config.vision.doors.flatMap((d,i)=>{
       const visible=doorVisible(ctx,d);
       if(!visible&&!doorRemembered(ctx,d))return [];
-      const token=visible&&!(typeof MANIFEST!=="undefined"&&MANIFEST&&MANIFEST.features.interactiveDoors!==true)&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid)); // doors switched off: seen, not worked
+      const token=visible&&!(typeof MANIFEST!=="undefined"&&MANIFEST&&MANIFEST.features.interactiveDoors!==true)&&ctx.owned.find(t=>DoorInteraction.inReach(d,t,ctx.grid)&&(typeof heightReach!=="function"||heightReach(t,ctx.url,[d.a,d.b]))); // doors switched off: seen, not worked
       return [{handle:doorHandle(ctx.url,ctx.config.doorIds[i]),...DoorInteraction.midpoint(d),state:d.state,...(d.darknessOnly?{outline:{a:d.a,b:d.b}}:{}),...(token?{tokenId:token.id}:{})}];
     });
     return doors.length?{playerDoors:{map:ctx.url,markers:doors}}:{};
@@ -1758,7 +1758,7 @@ function lightVisible(ctx,l){
   });
 }
 function lightReach(ctx,l,t){
-  return DoorInteraction.inReach({a:l.position,b:l.position},t,ctx.grid);
+  return DoorInteraction.inReach({a:l.position,b:l.position},t,ctx.grid)&&(typeof heightReach!=="function"||heightReach(t,ctx.url,[l.position])); // Phase 16C: height
 }
 function playerLightsFor(c){
   if(c.dm)return {};
@@ -1806,7 +1806,7 @@ function playerDoorAction(a,who) {
   const i=ctx.config.doorIds.findIndex(id=>doorHandle(ctx.url,id)===a.handle),d=ctx.config.vision.doors[i];
   if(!d||!doorVisible(ctx,d))return;
   const token=ctx.owned.find(t=>t.id===a.tokenId);
-  if(!token||!DoorInteraction.inReach(d,token,ctx.grid))return;
+  if(!token||!DoorInteraction.inReach(d,token,ctx.grid)||(typeof heightReach==="function"&&!heightReach(token,ctx.url,[d.a,d.b])))return; // Phase 16C: height
   if(d.locked===true)return {message:"This door is locked."};
   if(d.state===a.state)return;
   if(a.state==="closed"){
@@ -2106,14 +2106,15 @@ function conditionsEngine() { return typeof Conditions !== "undefined" ? Conditi
 // the token that stands for a sheet: the one in the sheet's room first
 function sheetToken(sh) { return sh ? state.tokens.find(t => t.sheetId === sh.id && t.map === sh.room) || state.tokens.find(t => t.sheetId === sh.id) || null : null; }
 // Whether two tokens are within 5 feet: on one map, with their edges at most half a square apart (diagonals count, as on the
-// grid). null when it cannot be told (another map, a room without a usable grid).
+// grid) and their heights at most 5 feet apart (Phase 16C). null when it cannot be told (another map, a room without a usable grid).
 function withinFive(a, b) {
   try {
     if (!a || !b || a.map !== b.map) return null;
     const room = catalog().maps.find(m => m.url === a.map), g = placementGrid(room, state.grid[a.map] || (room && room.cols) || 30);
     if (!g) return null;
     const sq = g.squareSizePx ?? g.width / g.squaresAcross, half = t => within(t.size, 0.5, 6, 1) * sq / 2;
-    return Math.max(Math.abs(a.x - b.x) * g.width, Math.abs(a.y - b.y) * g.height) - half(a) - half(b) <= sq / 2 + 1e-6;
+    return Math.max(Math.abs(a.x - b.x) * g.width, Math.abs(a.y - b.y) * g.height) - half(a) - half(b) <= sq / 2 + 1e-6 &&
+      (typeof heightGap !== "function" || heightGap(a, b) <= 5); // Phase 16C: and at most 5 ft apart in height
   } catch { return null; }
 }
 // a d20 roll under the conditions of the token rolling and, for an attack, of its target, and under the roller's active effects
@@ -2462,6 +2463,41 @@ function withGround(t, c) {
   const ground = tokenGround(t);
   return ground ? { ...t, ground } : t;
 }
+
+// ---------- the 3D ruler and reach with height (Phase 16C) ----------
+// Rules distance with height (owner approved, 2026-12-17): the longer of the flat grid distance and the height difference,
+// unrounded (client/ruler-core.js rulesFeet). A token's height is its flying height, else the ground under it. On a map with
+// no elevation and nothing flying every height is 0, so every check below answers exactly as before.
+function tokenHeight(t) { return Number.isInteger(t.fly) ? t.fly : tokenGround(t); }
+// The height difference between two tokens, in feet (0 when it cannot be worked out).
+function heightGap(a, b) { try { return Math.abs(tokenHeight(a) - tokenHeight(b)); } catch { return 0; } }
+// How far a token's height is from the ground at a door or a light switch (its points, picture fractions): 0 when the token's
+// height lies between the lowest and the highest ground there. A 5 ft reach needs this to be 5 ft or less.
+function reachHeightGap(t, map, points) {
+  try {
+    const areas = elevationAreas(map);
+    if (!areas.length && !Number.isInteger(t.fly)) return 0;
+    const ground = points.map(p => areas.length ? Elevation.groundAt(areas, { x: within(p.x, 0, 1, 0.5), y: within(p.y, 0, 1, 0.5) }) : 0);
+    const h = tokenHeight(t), lo = Math.min(...ground), hi = Math.max(...ground);
+    return h < lo ? lo - h : h > hi ? h - hi : 0;
+  } catch { return 0; }
+}
+const heightReach = (t, map, points) => reachHeightGap(t, map, points) <= 5;
+// GET /api/elevation-ground?map=&points=x,y;x,y (the DM's ruler): the ground under up to 64 points of a map's picture, whole
+// feet, or feet null when the map has no elevation at all. DM only: area heights never go to a player's screen.
+const ELEVATION_GROUND_POINTS = 64;
+function elevationGround(url, text) {
+  if (!validMap(url)) throw Error("Unknown map");
+  const points = String(text || "").split(";").filter(Boolean).map(pair => {
+    const parts = pair.split(",").map(Number), [x, y] = parts;
+    if (parts.length !== 2 || ![x, y].every(n => Number.isFinite(n) && n >= 0 && n <= 1)) throw Error("A point is two numbers from 0 to 1, x,y.");
+    return { x, y };
+  });
+  if (!points.length || points.length > ELEVATION_GROUND_POINTS) throw Error("Give 1 to " + ELEVATION_GROUND_POINTS + " points.");
+  const areas = elevationAreas(url);
+  return { map: url, feet: areas.length ? points.map(p => Math.round(Elevation.groundAt(areas, p)) || 0) : null };
+}
+// ---------- end of the 3D ruler block ----------
 
 // ---------- active effects in play (engine/effects.js) ----------
 // The DM puts effects on tokens (effectApply): a definition checked by engine/effects.js, on one target, from a source, for a
@@ -5533,6 +5569,14 @@ function route(req, res, url, p) {
     if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
     try {
       const text=JSON.stringify(mapSetupsStatus());
+      res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); return res.end(text);
+    } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
+  }
+  // ---- Phase 16C: the DM's ruler asks for the ground under its ends (elevationGround) ----
+  if (p === "/api/elevation-ground" && req.method === "GET") {
+    if (!mapDM(req)) { res.writeHead(403); return res.end("DM connection required"); }
+    try {
+      const q=new URL(req.url,"http://localhost").searchParams, text=JSON.stringify(elevationGround(q.get("map"),q.get("points")));
       res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"}); return res.end(text);
     } catch(e) { res.writeHead(400,{"Content-Type":"text/plain; charset=utf-8"}); return res.end(e.message); }
   }

@@ -47,6 +47,7 @@ const MATRIX = [
   ["/api/local-ai/status", 401, 403, 200],
   ["/api/hero-preview", 401, 403, 200],
   ["/api/map-configuration", 401, 403, 200],
+  ["/api/elevation-ground", 401, 403, 200],
   ["/api/map-setups/export", 401, 403, 200],
   ["/api/map-manage", 401, 403, 200],
   ["/api/map-upload", 401, 403, 200],

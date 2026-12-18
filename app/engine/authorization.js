@@ -48,6 +48,7 @@ const ROUTES = Object.freeze([
   { path: "/api/exit-seal", need: "dm" },
   { path: "/api/room-light-state", need: "dm" },
   { path: "/api/map-configuration", need: "dm" },
+  { path: "/api/elevation-ground", need: "dm" },   // the ground under the DM ruler's ends (area heights are the DM's)
   { prefix: "/api/map-setups/", need: "dm" },
   { path: "/api/map-manage", need: "dm" },
   { path: "/api/map-upload", need: "dm" },
