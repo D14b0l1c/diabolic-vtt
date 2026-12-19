@@ -21,7 +21,7 @@ The path to Diabolic VTT 1.0, in fifteen phases, followed by engine additions th
 | 15 | Winter Wonderland (15A campaign data: every listed item done; 15B playable integration delivered early, as a preview) |
 | 16 | Terrain elevation (2.5D): engine first, then Halloween and Winter Wonderland (done) |
 
-**Status, 2026-12-18.** Done: Phases 4, 5, 6, 7, 15 and 16, and Phase 10 except more than one game at once (decided: after 1.0). Nearly done: Phase 1 (full engine regression), Phase 3 (every DM category), Phase 11 (everything but the assistants), Phase 12 (browser and mobile compatibility, the assistants' security scopes) and Phase 13 (done). Open: Phase 2's shared design items, Phases 8 and 9 (the local assistants, not started) and Phase 14 (the 1.0.0 release).
+**Status, 2026-12-18.** Done: Phases 4, 5, 6, 7, 15 and 16, and Phase 10 except more than one game at once (decided: after 1.0). Nearly done: Phase 1 (full engine regression), Phase 3 (every DM category), Phase 11 (everything but the assistants), Phase 12 (browser and mobile compatibility, the assistants' security scopes) and Phase 13 (done). Phase 14: Diabolic VTT 1.0.0 with API v1 was released on 2026-12-18 (see [CHANGELOG.md](../CHANGELOG.md)); the Halloween showcase item stays open until its table playtest. Open: Phase 2's shared design items and Phases 8 and 9 (the local assistants, not started, planned after 1.0).
 
 An item is ticked only when its acceptance criteria are verified: the regression suite passes and the behaviour has been checked in a browser with a DM and players. Many items are already implemented on main; they stay unticked until that check. This list is the agreed design and its acceptance requirements, not a statement that every item still needs building.
 
@@ -586,8 +586,8 @@ Targets, test suites and the first measured baselines are in the [system accepta
 
 Previews before 1.0.0 are numbered 0.Y.Z and released as [versioning.md](versioning.md) and the release steps in [CONTRIBUTING.md](../CONTRIBUTING.md#releases) describe; the latest preview is 0.7.0, which adds the Campaign Creator and runs every campaign in one container. Each preview's release checklist, with the evidence for each item and what waits for the owner, is kept: [release-readiness-v0.7.0.md](release-readiness-v0.7.0.md), [release-readiness-v0.6.0.md](release-readiness-v0.6.0.md) and [release-readiness-v0.5.0.md](release-readiness-v0.5.0.md). Each release is listed in [CHANGELOG.md](../CHANGELOG.md).
 
-- [ ] Publish stable API v1.
-- [ ] Publish Diabolic VTT v1.0.0.
+- [x] Publish stable API v1 Done 2026-12-18: see [CHANGELOG.md](../CHANGELOG.md#100---2026-12-18).
+- [x] Publish Diabolic VTT v1.0.0 Done 2026-12-18: see [CHANGELOG.md](../CHANGELOG.md#100---2026-12-18).
 - [ ] Publish the Halloween Haunted Mansion as the validated showcase campaign.
 
 ## Phase 15: Winter Wonderland
