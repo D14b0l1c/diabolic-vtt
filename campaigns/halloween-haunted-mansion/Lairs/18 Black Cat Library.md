@@ -90,6 +90,8 @@ D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbere
   - Repeat visit: mark the Cursed Ladder at column 22, row 7, at the foot of the ladders painted on the north-east bookcase.
   - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. The south stairs are the only entry, so the groups arrive together.
 
+Heights: the south stairs (columns 13–14, rows 25–26) climb 5 ft to the doorway.
+
 ## Expanded gameplay guidance
 
 ### Arrival and earned hints

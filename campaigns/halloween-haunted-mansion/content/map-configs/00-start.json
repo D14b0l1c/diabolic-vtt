@@ -216,6 +216,60 @@
         "fromFt": 0,
         "toFt": 10
       }
+    },
+    {
+      "points": [
+        {
+          "x": 0.357143,
+          "y": 0.857143
+        },
+        {
+          "x": 0.642857,
+          "y": 0.857143
+        },
+        {
+          "x": 0.642857,
+          "y": 0.97
+        },
+        {
+          "x": 0.357143,
+          "y": 0.97
+        }
+      ],
+      "label": "South entrance stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": -5,
+        "toFt": 0
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.357143,
+          "y": 0.97
+        },
+        {
+          "x": 0.642857,
+          "y": 0.97
+        },
+        {
+          "x": 0.642857,
+          "y": 1
+        },
+        {
+          "x": 0.357143,
+          "y": 1
+        }
+      ],
+      "label": "Foot of the entrance stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": -5
     }
   ]
 }

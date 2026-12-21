@@ -75,6 +75,8 @@ Picture check: the toys, the frost letters and the peeling wallpaper are only pa
 | Frosted east window | column 15, rows 10–11 | Beside the south-east alcove, below the stairs. |
 | South-east alcove | columns 10–15, rows 12–15 | A walled room with no visible way in: a toy crate (columns 10–11, rows 13–14; DM: it matters, step 6; do not single it out), a big round stone and a barrel. See the hidden alcove in step 3. |
 
+Heights: the east stairs (columns 13–15, rows 8–10) rise 5 ft toward the east wall.
+
 - The map shows two windows, both in the east wall (column 15, rows 6–8 and rows 10–11). Heroes see through them and cannot climb through them.
 - The two painted spirits are scenery, not extra Ghosts.
 - Do: place the rolled Ghosts near the painted spirits on open squares. Good squares: column 4, row 10 (south-west); column 11, row 7 (east); column 7, row 6 (by the piano); column 8, row 8 (the circular mark).

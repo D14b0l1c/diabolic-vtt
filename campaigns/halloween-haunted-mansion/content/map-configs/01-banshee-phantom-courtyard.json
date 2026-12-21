@@ -576,6 +576,35 @@
       "obscured": false,
       "hazard": false,
       "elevation": 5
+    },
+    {
+      "points": [
+        {
+          "x": 0.41,
+          "y": 0.105
+        },
+        {
+          "x": 0.59,
+          "y": 0.105
+        },
+        {
+          "x": 0.59,
+          "y": 0.165
+        },
+        {
+          "x": 0.41,
+          "y": 0.165
+        }
+      ],
+      "label": "North steps",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
     }
   ]
 }

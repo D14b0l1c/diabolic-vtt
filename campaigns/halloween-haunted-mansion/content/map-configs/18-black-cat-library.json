@@ -785,5 +785,61 @@
     "candles-west",
     "candles-east",
     "jack-o-lantern"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.461538,
+          "y": 0.923077
+        },
+        {
+          "x": 0.538462,
+          "y": 0.923077
+        },
+        {
+          "x": 0.538462,
+          "y": 0.97
+        },
+        {
+          "x": 0.461538,
+          "y": 0.97
+        }
+      ],
+      "label": "South entry stairs",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": -5,
+        "toFt": 0
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.461538,
+          "y": 0.97
+        },
+        {
+          "x": 0.538462,
+          "y": 0.97
+        },
+        {
+          "x": 0.538462,
+          "y": 1
+        },
+        {
+          "x": 0.461538,
+          "y": 1
+        }
+      ],
+      "label": "Foot of the entry stairs",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": -5
+    }
   ]
 }

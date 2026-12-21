@@ -67,6 +67,8 @@ Then tell the players what their heroes see, and name the roads:
 | Four stairs | columns 9–10 or 16–18, rows 9–10 or 16–18 | One beside each corner of the dial. Each is the way into a walled graveyard court. |
 | Four courts | north-west (columns 3–10, rows 4–10), north-east (columns 17–24, rows 4–10), south-west (columns 3–10, rows 17–23), south-east (columns 17–24, rows 17–23) | Dead trees, headstones and urns behind low stone walls. In the north-west court a lone urn stands at column 4, rows 7–8 (DM: it matters, step 6; do not single it out). Two urns stand in the south-west court at column 9, row 20 and column 9, row 22. A tipped-over headstone lies in the south-east court at columns 18–19, rows 21–22, and a slab with a glowing circle at columns 19–21, rows 19–20. |
 
+Heights: the four graveyard courts stand 3 ft above the roads, each reached by its own stair.
+
 The north, east and west roads are closed at the map edge: nobody leaves that way. The low court walls block movement but not sight, so heroes on a road can see into the courts. To enter a court a creature must use its stair.
 
 Ask the heroes what they do. Do not start combat until hostilities begin.
