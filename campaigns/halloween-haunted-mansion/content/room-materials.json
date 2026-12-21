@@ -1,0 +1,115 @@
+{
+ "version": 1,
+ "everywhere": {
+  "creatures": ["Shadeclaw"],
+  "notes": ["00 Campaign Home.md", "Player Guide/", "DM Secrets/", "Story & Rules/Storyline.md", "Story & Rules/Campaign Clock and Progression.md", "Story & Rules/Campaign Rules.md", "Story & Rules/DM Dice and Checks.md", "Story & Rules/Dynamic Monster Profiles.md", "Story & Rules/Essence Collection and Corruption.md", "Story & Rules/Lair Scaling.md", "Story & Rules/NPC Assistance and Trust.md", "Handouts/Essence.md", "NPCs/Alistair Drevan.md", "NPCs/Shadeclaw.md"]
+ },
+ "rooms": {
+  "00 Start": {
+   "creatures": ["Alistair Drevan", "Umbraeth, Lord of Shadows"],
+   "essences": ["Essence of Dread", "Essence of Corruption", "Essence of Frenzy", "Essence of Decay", "Essence of Suffering", "Essence of Terror", "Essence of Witchcraft", "Essence of Mortality", "Essence of Madness", "Essence of Despair", "Essence of Annihilation", "Essence of Undeath", "Essence of Malice", "Essence of Torment", "Essence of Trickery", "Essence of Fear", "Essence of Deception", "Essence of Mischief", "Essence of Harvest", "Essence of Regeneration"],
+   "tools": ["candy"],
+   "notes": ["Villain/", "Handouts/Tricks-or-Treats.md", "Story & Rules/Candy Adjudication.md", "Handouts/Monster-List.md", "Story & Rules/Narrative and Endings.md", "Story & Rules/Gameplay Balance Review.md"]
+  },
+  "01 Banshee Phantom Courtyard": {
+   "creatures": ["Banshee"],
+   "essences": ["Essence of Dread"],
+   "notes": ["Monsters/Banshee.md"]
+  },
+  "02 Vampire Lair": {
+   "creatures": ["Vampire"],
+   "essences": ["Essence of Corruption"],
+   "notes": ["Monsters/Vampire.md"]
+  },
+  "03 Werewolf Hunting Grounds": {
+   "creatures": ["Werewolf"],
+   "essences": ["Essence of Frenzy"],
+   "notes": ["Monsters/Werewolf.md"]
+  },
+  "04 Mummy Cursed Tomb": {
+   "creatures": ["Mummy"],
+   "essences": ["Essence of Decay"],
+   "notes": ["Monsters/Mummy.md"]
+  },
+  "05 Zombie Graveyard": {
+   "creatures": ["Zombie"],
+   "essences": ["Essence of Suffering"],
+   "notes": ["Monsters/Zombie.md"]
+  },
+  "06 Ghost Haunting Chamber": {
+   "creatures": ["Ghost"],
+   "essences": ["Essence of Terror"],
+   "notes": ["Monsters/Ghost.md"]
+  },
+  "07 Witch Ritual Chamber": {
+   "creatures": ["Witch"],
+   "essences": ["Essence of Witchcraft"],
+   "notes": ["Monsters/Witch.md"]
+  },
+  "08 Grim Reaper Crossroad": {
+   "creatures": ["Grim Reaper"],
+   "essences": ["Essence of Mortality"],
+   "notes": ["Monsters/Grim Reaper.md"]
+  },
+  "09 Haunted Doll House": {
+   "creatures": ["Haunted Doll"],
+   "essences": ["Essence of Madness"],
+   "notes": ["Monsters/Haunted Doll.md"]
+  },
+  "10 Headless Horseman Haunted Stable": {
+   "creatures": ["Headless Horseman"],
+   "essences": ["Essence of Despair"],
+   "notes": ["Monsters/Headless Horseman.md"]
+  },
+  "11 Demon Inferno Pit": {
+   "creatures": ["Demon"],
+   "essences": ["Essence of Annihilation"],
+   "notes": ["Monsters/Demon.md"]
+  },
+  "12 Skeleton Bone Crypt": {
+   "creatures": ["Skeleton"],
+   "essences": ["Essence of Undeath"],
+   "notes": ["Monsters/Skeleton.md"]
+  },
+  "13 Frankenstein Lab": {
+   "creatures": ["Frankenstein's Monster"],
+   "essences": ["Essence of Malice"],
+   "notes": ["Monsters/Frankenstein's Monster.md"]
+  },
+  "14 Ghoul Cold Storage": {
+   "creatures": ["Ghoul"],
+   "essences": ["Essence of Torment"],
+   "notes": ["Monsters/Ghoul.md"]
+  },
+  "15 Goblin Barracks": {
+   "creatures": ["Goblin"],
+   "essences": ["Essence of Trickery"],
+   "notes": ["Monsters/Goblin.md"]
+  },
+  "16 Scarecrow Field": {
+   "creatures": ["Scarecrow"],
+   "essences": ["Essence of Fear"],
+   "notes": ["Monsters/Scarecrow.md"]
+  },
+  "17 Sinister Clown Tent": {
+   "creatures": ["Sinister Clown"],
+   "essences": ["Essence of Deception"],
+   "notes": ["Monsters/Sinister Clown.md"]
+  },
+  "18 Black Cat Library": {
+   "creatures": ["Black Cat"],
+   "essences": ["Essence of Mischief"],
+   "notes": ["Monsters/Black Cat.md"]
+  },
+  "19 Pumpkin-Headed Monster Patch": {
+   "creatures": ["Pumpkin-Headed Monster"],
+   "essences": ["Essence of Harvest"],
+   "notes": ["Monsters/Pumpkin-Headed Monster.md"]
+  },
+  "20 Troll Cave": {
+   "creatures": ["Troll"],
+   "essences": ["Essence of Regeneration"],
+   "notes": ["Monsters/Troll.md"]
+  }
+ }
+}
