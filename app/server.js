@@ -1258,7 +1258,8 @@ function handoutEntry(url) {
   return picture ? { kind: "picture", ...picture } : null;
 }
 // a picture file of the campaign by its address: { name, url } or null
-function campaignPicture(url) {
+function campaignPicture(address) {
+  const url = typeof address === "string" ? address.replace(/[?#].*$/, "") : address; // the DM's page adds its key
   if (typeof url !== "string" || url.length > 600 || !url.startsWith("/content/") || !/\.(png|jpe?g|webp|gif)$/i.test(url)) return null;
   let parts = null; try { parts = url.slice(9).split("/").map(decodeURIComponent); } catch { return null; }
   const file = parts.every(p => p && p !== "." && p !== ".." && !/[\\/]/.test(p)) ? safeJoin(CONTENT, parts.join("/")) : null;

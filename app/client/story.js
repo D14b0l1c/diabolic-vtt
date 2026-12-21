@@ -19,7 +19,9 @@ function renderStory() {
 function renderRefPick() {
   const groups = {};
   const own = typeof RoomMaterials === "object" ? RoomMaterials : null;
-  for (const n of [...menuNotes(catalog.notes).filter(n => !own || own.note(n.url)), ...(own ? own.extraNotes() : [])]) (groups[n.group] = groups[n.group] || []).push(n);
+  const add = n => (groups[n.group] = groups[n.group] || []).push(n);
+  for (const n of menuNotes(catalog.notes)) if (!own || own.note(n.url)) add(n);
+  if (own) own.extraNotes().forEach(add);
   $("#refPick").innerHTML = `<option value="">Open a note...</option>` + Object.entries(groups).map(([g, ns]) =>
     `<optgroup label="${esc(g)}">${ns.map(n => `<option value="${esc(n.url)}">${esc(n.name)}</option>`).join("")}</optgroup>`).join("");
   if (typeof refUrl === "string" && [...$("#refPick").options].some(o => o.value === refUrl)) $("#refPick").value = refUrl;

@@ -21,7 +21,6 @@ const Given = (() => {
   const nameOf = id => (id === "*" ? "All players" : (heroes().find(s => s.id === id) || {}).name || "a hero");
   const mine = () => heroes().filter(s => s.owner === me.name || (typeof rememberedHero === "function" && s.id === rememberedHero()));
   const gearOf = s => (typeof PartyLedger === "object" ? PartyLedger.gear(s) : []);
-  const src = u => (typeof ContentKey === "object" ? ContentKey.src(u) : u);
   const button = (kind, ref, label) => `<p class="gv-give"><button type="button" class="mini" data-gv="choose" data-kind="${h(kind)}" data-ref="${h(ref)}">${h(label)}</button></p>`;
   async function ask(action) {
     try {
@@ -38,7 +37,7 @@ const Given = (() => {
     chosen = { kind, ref };
     const groups = groupsOf(heroes(), state.teams, state.sent), everyone = kind !== "item" || heroes().length > 0;
     $("#audienceTitle").textContent = title;
-    $("#audienceBody").innerHTML = (kind === "picture" ? `<img class="gv-cover" src="${h(src(ref))}" alt="">` : "") +
+    $("#audienceBody").innerHTML = (kind === "picture" ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(ref) : ref)}" alt="">` : "") +
       `<label><input type="radio" name="gvTo" value="all" ${everyone ? "checked" : "disabled"}> All players</label>` +
       `<label><input type="radio" name="gvTo" value="group" ${groups.length ? "" : "disabled"}> A group <select id="gvGroup">${groups.map((g, i) => `<option value="${i}">${h(g.label + ": " + g.ids.map(nameOf).join(", "))}</option>`).join("")}</select></label>` +
       `<label><input type="radio" name="gvTo" value="some" ${heroes().length ? "" : "disabled"}> Chosen heroes</label><div class="gv-heroes">${heroes().map(s => `<label><input type="checkbox" value="${h(s.id)}"> ${h(s.name)}</label>`).join("")}</div>` +
@@ -84,9 +83,9 @@ const Given = (() => {
     open = key;
     const d = $("#reader"), body = $("#readerBody"), f = (x.grant && x.grant.files) || {};
     $("#readerTitle").textContent = x.title;
-    body.innerHTML = (f.cover ? `<img class="gv-cover" src="${h(f.cover)}" alt="Cover of ${h(x.title)}">` : "") +
+    body.innerHTML = (f.cover ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(f.cover) : f.cover)}" alt="Cover of ${h(x.title)}">` : "") +
       (x.item ? `<p>${h(x.item.note || "Nothing is written about it.")}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
-      (f.pictures || []).map(u => `<img class="note-img" src="${h(u)}" alt="${h(x.title)}">`).join("");
+      (f.pictures || []).map(u => `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(x.title)}">`).join("");
     if (!d.open) d.showModal();
     body.scrollTop = 0;
     if (f.text) {
