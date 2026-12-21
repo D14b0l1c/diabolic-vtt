@@ -723,6 +723,35 @@
         "fromFt": -10,
         "toFt": 0
       }
+    },
+    {
+      "points": [
+        {
+          "x": 0.065,
+          "y": 0
+        },
+        {
+          "x": 0.935,
+          "y": 0
+        },
+        {
+          "x": 0.935,
+          "y": 0.1
+        },
+        {
+          "x": 0.065,
+          "y": 0.1
+        }
+      ],
+      "label": "North door steps",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "up",
+        "fromFt": 0,
+        "toFt": 5
+      }
     }
   ]
 }
