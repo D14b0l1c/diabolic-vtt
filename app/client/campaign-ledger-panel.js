@@ -40,6 +40,7 @@
   }
 
   function finaleBox(c, st, opts) {
+    if (opts.toll === false) return ""; // false on a map the summoning does not belong to (room-materials.js)
     const f = c.finale, have = bottled(c), round = Number(c.round) || 0;
     if (f && f.stage !== "summoned") return `<div class="finale ended"><b>${{ victory: "🌅 Victory", midnight: "🕛 Midnight failure", defeat: "🕯 Defeat", dawn: "🌄 Dawn: the souls stay trapped" }[f.stage] || e(f.stage)}</b>. The night is over. Read the ending from the campaign notes; reset the campaign to play again.</div>`;
     if (f) {
@@ -91,7 +92,7 @@
       <select data-led-in="holder">${heroOpts(null, "nobody")}</select> <button class="mini enc" data-led="add">Add Essence</button></div>`;
     const heroRows = heroes.map(h => {
       const dead = !!fallen[h.id], spare = ledger.filter(x => x.status === "bottled");
-      const life = over ? "" : dead
+      const life = over ? "" : dead && opts.revive === false ? `<b class="dead">dead</b>` : dead
         ? `<b class="dead">dead</b> <select data-led-in="price-${e(h.id)}"><option value="">by magic (no bottle)</option>${c.finale ? "" : spare.map(x => `<option value="${e(x.id)}">sacrifice ${e(short(x.type))}${x.holder ? ", carried by " + e(name(x.holder)) : ""}</option>`).join("")}</select> <button class="mini" data-led="revive" data-id="${e(h.id)}">Revive</button>`
         : `<button class="mini danger" data-led="fell" data-id="${e(h.id)}" title="Confirmed death: the Treats eaten and absorbed powers are lost; held candy stays with the hero">Dead</button>`;
       const powers = [...new Set(ledger.filter(x => x.status === "absorbed" && x.holder === h.id).map(x => short(x.type)))];

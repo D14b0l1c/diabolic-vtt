@@ -9,10 +9,12 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const STARTER = path.join(__dirname, "..", "..", "VTT Engine", "Starter Campaign");
 const hero = (id, name, owner) => ({ id, name, owner, cls: "Fighter", level: 1, hp: 12, hpMax: 12, ac: 16 });
 
-async function table(t) {
-  const f = await apiFixture(t, { env: {} });
-  fs.rmSync(f.content, { recursive: true, force: true }); fs.cpSync(STARTER, f.content, { recursive: true });
-  fs.writeFileSync(path.join(f.content, "Lairs", "images", "Secret drawing.png"), png);
+async function table(t, cards) {
+  const f = await apiFixture(t, { env: {}, setup: content => {
+    fs.rmSync(content, { recursive: true, force: true }); fs.cpSync(STARTER, content, { recursive: true });
+    fs.writeFileSync(path.join(content, "Lairs", "images", "Secret drawing.png"), png);
+    if (cards) { fs.mkdirSync(path.join(content, "content"), { recursive: true }); fs.writeFileSync(path.join(content, "content", "room-materials.json"), JSON.stringify({ version: 1, rooms: {}, itemCards: cards })); }
+  } });
   const dm = await f.screen("dm", "DM");
   const act = (screen, a) => f.post("/api/action", a, { "content-type": "application/json", "x-connection": screen.id });
   for (const [id, name, owner] of [["hero-pat", "Hero Pat", "Pat"], ["hero-sam", "Hero Sam", "Sam"], ["hero-kim", "Hero Kim", "Kim"]]) assert.ok((await act(dm, { type: "sheet", owner, sheet: hero(id, name, owner) })).status < 300);
@@ -81,4 +83,58 @@ test("the audience picker's groups come from the party's groups and the groups s
     [{ label: "Group 1", ids: ["b"] }, { label: "Group 2", ids: ["a", "c"] }, { label: "In The Cellar", ids: ["b"] }]);
   assert.equal(Given.pictureOf("http://host:1/content/A%20b.PNG?ck=x"), "/content/A%20b.PNG");
   assert.equal(Given.pictureOf("/uploads/x.png"), "");
+});
+
+// ---------- what a hero carries is for that hero's player ----------
+const everything = screen => JSON.stringify(screen.messages) + JSON.stringify(screen.hello);
+
+test("a given item, and loot taken from the party's list, is sent to its holder and no other player", async t => {
+  const { dm, pat, sam, act, view } = await table(t);
+  assert.ok((await act(dm, { type: "grant", kind: "item", ref: "Brass Bell", to: ["hero-pat"] })).status < 300);
+  assert.ok((await act(dm, { type: "partyLoot", op: "add", name: "Silver Spoon", qty: 1 })).status < 300);
+  const id = (await view(dm)).party.items[0].id;
+  assert.ok((await act(dm, { type: "partyTake", id, sheetId: "hero-pat" })).status < 300);
+  const mine = (await view(pat)).sheets.find(s => s.id === "hero-pat"), seen = (await view(sam)).sheets.find(s => s.id === "hero-pat");
+  assert.deepEqual(mine.carried.map(c => c.name), ["Brass Bell", "Silver Spoon"]);
+  assert.ok(seen && !seen.carried, "the other player is told of the hero, not of what it carries");
+  for (const secret of ["Brass Bell", "Silver Spoon"]) {
+    assert.ok(everything(pat).includes(secret));
+    assert.ok(!everything(sam).includes(secret), "nothing sent to another player names " + secret);
+  }
+});
+
+test("another player's save of a hero keeps what that hero carries, and its attacks named after it", async t => {
+  const { dm, pat, sam, act, view } = await table(t);
+  assert.ok((await act(dm, { type: "grant", kind: "item", ref: "Moon Blade", to: ["hero-pat"] })).status < 300);
+  const before = (await view(dm)).sheets.find(s => s.id === "hero-pat");
+  assert.ok((await act(pat, { type: "sheetPatch", id: "hero-pat", patch: { attacks: [{ name: "Moon Blade", hit: 5, dmg: "1d8" }, { name: "Fist", hit: 2, dmg: "1" }], inventory: "a rope" } })).status < 300);
+  const seen = (await view(sam)).sheets.find(s => s.id === "hero-pat");
+  assert.deepEqual([seen.attacks.map(a => a.name), seen.inventory, seen.carried], [["Fist"], "", undefined]);
+  assert.ok((await act(sam, { type: "sheet", sheet: { ...seen, name: "Renamed" } })).status < 300);
+  assert.ok((await act(sam, { type: "sheetPatch", id: "hero-pat", patch: { inventory: "", attacks: [] } })).status < 300);
+  const after = (await view(dm)).sheets.find(s => s.id === "hero-pat");
+  assert.equal(after.name, "Renamed");
+  assert.equal(after.inventory, "a rope");
+  assert.deepEqual(after.carried, before.carried);
+  assert.deepEqual(after.attacks.map(a => a.name), ["Moon Blade"]);
+});
+
+// ---------- what a held item reads and shows ----------
+test("a held item's text and picture reach its holder only, and the picture's address ends when it is given back", async t => {
+  const g = await table(t, { "Brass Bell": { text: "It hums when nobody is near.", art: "Lairs/images/Secret drawing.png" } });
+  assert.ok((await g.act(g.dm, { type: "grant", kind: "item", ref: "Brass Bell", to: ["hero-pat"] })).status < 300);
+  const card = (await g.view(g.pat)).itemCards["brass bell"];
+  assert.equal(card.text, "It hums when nobody is near.");
+  assert.match(card.art, /^\/granted\/[a-f0-9]{48}\/item\.png$/);
+  assert.equal((await g.f.get(card.art)).status, 200);
+  assert.ok(!(await g.view(g.sam)).itemCards);
+  assert.ok(!everything(g.sam).includes("It hums") && !everything(g.sam).includes(card.art));
+  assert.ok((await g.act(g.pat, { type: "partyPut", sheetId: "hero-pat", index: 0, key: "Brass Bell" })).status < 300);
+  assert.equal((await g.f.get(card.art)).status, 404);
+});
+
+test("an item card needs a text or a picture inside the pack", () => {
+  const said = [], out = require("../engine/room-materials.js").normalize({ version: 1, rooms: {}, itemCards: { Bell: { text: " Ring. " }, Bad: { art: "../server.js.png" }, Empty: {} } }, m => said.push(m));
+  assert.deepEqual([...out.cards], [["bell", { text: "Ring." }]]);
+  assert.equal(said.length, 2);
 });

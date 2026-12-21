@@ -50,19 +50,21 @@ async function renderTracker() {
   const powerNote = powerNoteRef ? await getNote(powerNoteRef.url) : "";
   const have = c.essences || [], n = have.length, open = cluesUnlocked(c), r = c.round || 0, trust = c.trust || 0;
   const time = Expedition.clockTime(c); // after the toll, the dawn countdown's time
+  // what belongs to one room is on that map only (room-materials.js; "Show everything" brings it back)
+  const here = tool => typeof RoomMaterials !== "object" || RoomMaterials.of("tools", tool);
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
-      <div class="clock-box" data-feature="campaignClock">
+      ${!here("clock") ? "" : `<div class="clock-box" data-feature="campaignClock">
         <div class="clock-now">🕰 <b>${time}</b> · <b>${Expedition.roundLabel(r)}</b></div>
         <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, expedition round 1 of 10">Reset clock</button></div>
         <label class="clock-set">Set the time <select data-a="rset">${[...Array(11)].map((_, i) => { const mm = 19 * 60 + 30 * i, hh = Math.floor(mm / 60); return `<option value="${i}" ${i === r ? "selected" : ""}>${((hh + 11) % 12) + 1}:${String(mm % 60).padStart(2, "0")} ${hh >= 12 && hh < 24 ? "PM" : "AM"} · ${i >= Expedition.ROUNDS ? "all rounds played" : "round " + Expedition.roundNow(i) + " of " + Expedition.ROUNDS}</option>`; }).join("")}</select></label>
         <div><button class="mini enc" data-a="rplus" title="This round is over: advance the clock 30 minutes and announce the next round to everyone" ${r >= 10 ? "disabled" : ""}>Next round (clock strikes)</button></div>
         <small class="dimtxt">+ / − and "Set the time" change the clock quietly. "Next round" tells the players.</small>
-      </div>
+      </div>`}
       ${dieBox(c)}
-      <div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
-      ${typeof CampaignLedgerPanel === "object" ? `<div data-feature="essence">${CampaignLedgerPanel.html(c, state, { types: essences.filter(t => typeof RoomMaterials !== "object" || RoomMaterials.of("essences", t)), candy: typeof RoomMaterials !== "object" || RoomMaterials.of("tools", "candy"), open: openKeys, powerNote, tier: typeof Scaling === "object" ? Scaling.tier(Number(c.finale && c.finale.level) || 1) : 1 })}</div>` : ""}
-      <div data-feature="finalProgression">Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)" ${c.finale && c.finale.types ? `disabled title="Frozen at the summoning"` : ""}> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
+      ${!here("fifthToll") ? "" : `<div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>`}
+      ${typeof CampaignLedgerPanel === "object" ? `<div data-feature="essence">${CampaignLedgerPanel.html(c, state, { types: essences.filter(t => typeof RoomMaterials !== "object" || RoomMaterials.of("essences", t)), candy: here("candy"), toll: here("fifthToll"), revive: here("resurrection"), open: openKeys, powerNote, tier: typeof Scaling === "object" ? Scaling.tier(Number(c.finale && c.finale.level) || 1) : 1 })}</div>` : ""}
+      ${!here("trust") ? "" : `<div data-feature="finalProgression">Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)" ${c.finale && c.finale.types ? `disabled title="Frozen at the summoning"` : ""}> <b>${trust > 0 ? "+" : ""}${trust}</b></div>`}
       <details data-feature="essence" data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
         ${(clueRows || []).map((row, i) => `<label class="clue ${i < open ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
@@ -105,17 +107,19 @@ function dieBox(c) {
   const dieOn = typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "devilsDie");
   const ex = state.expedition, L = c.L || 1, heroes = partySheets(), name = id => (heroes.find(s => s.id === id) || {}).name;
   const rows = Expedition.teamRows(state.sheets, state.teams), groupsN = Math.max(1, Expedition.groupCount(state.sheets, state.teams));
+  const hall = typeof RoomMaterials !== "object" || RoomMaterials.of("tools", "devilsDie");
   const over = (c.round || 0) >= Expedition.ROUNDS; // every round is played: the Devil's Die is not rolled again
   let h = `<div class="die"><b>Expedition</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock" title="Monsters are built for the highest hero level (${L}) until the round ends.">locked</span> <button class="mini" data-a="unlock" title="Use the current highest hero level again">unlock</button>`
     : `<small>(highest hero${c.partyL ? "" : ", none yet"})</small>`}
-    <div class="step" data-feature="splitParty"><b>1. Who goes together?</b>
+    ${dieOn && !hall ? "" : `<div class="step" data-feature="splitParty"><b>1. Who goes together?</b>
       ${rows.length ? rows.map(s => `<label class="team"><span>${esc(s.name)} <small class="team-owner">${s.owner ? esc(s.owner) : "no player"}</small></span><select data-team="${esc(s.id)}">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${s.group === n ? "selected" : ""}>Group ${n}</option>`).join("")}</select></label>`
           + s.companions.map(c => `<div class="team-comp">↳ ${esc(c)} <small>companion, goes with ${esc(s.name)}</small></div>`).join("")).join("")
         + `<small>Same group number = same ${dieOn ? "door" : "map"}. Give a hero a number of their own to go solo. The players see their group.</small>`
-        : `<small>No heroes yet. Players make them from their "My hero" tab.</small>`}</div>${dieOn ? "" : teamSendStep(rows)}
-    <div class="step" data-feature="devilsDie"><b>2. Roll for each group</b><br>
-      <button class="mini enc" data-a="dieRoll" ${over ? `disabled title="All ${Expedition.ROUNDS} expedition rounds are played."` : ""}>Roll the Devil's Die (${groupsN} ${groupsN > 1 ? "groups" : "group"})</button>${over ? `<br><small>All ${Expedition.ROUNDS} expedition rounds are played: there is no round left to roll for.</small>` : ""}</div>`;
-  if (ex) h += `<div class="step die-res" data-feature="devilsDie"><b>3. Send them in</b> <small>(expedition round ${ex.round} of ${Expedition.ROUNDS}, L ${ex.L})</small>` + ex.dest.map(d => {
+        : `<small>No heroes yet. Players make them from their "My hero" tab.</small>`}</div>`}${dieOn ? "" : teamSendStep(rows)}
+    ${!hall ? "" : `<div class="step" data-feature="devilsDie"><b>2. Roll for each group</b><br>
+      <button class="mini enc" data-a="dieRoll" ${over ? `disabled title="All ${Expedition.ROUNDS} expedition rounds are played."` : ""}>Roll the Devil's Die (${groupsN} ${groupsN > 1 ? "groups" : "group"})</button>${over ? `<br><small>All ${Expedition.ROUNDS} expedition rounds are played: there is no round left to roll for.</small>` : ""}</div>`}`;
+  const doors = ex ? ex.dest.filter(d => hall || d.map === viewMap()) : [];
+  if (doors.length) h += `<div class="step die-res" data-feature="devilsDie"><b>${hall ? "3. Send them in" : "This room's group"}</b> <small>(expedition round ${ex.round} of ${Expedition.ROUNDS}, L ${ex.L})</small>` + doors.map(d => {
     // a door whose group went in and came back is done for this round: nothing more to send
     const qty = d.groups.reduce((s, g) => s + g.d4, 0), { ids, inside, here, back } = Expedition.doorState(d, state.sheets, viewMap());
     return `<div class="door ${back ? "done" : ""}"><b>Door ${d.n}</b> ${esc(d.lair || "?")}<br>
@@ -247,7 +251,7 @@ async function openRefNote(url) {
   if (!url) { box.innerHTML = ""; if (typeof Handouts === "object") Handouts.render(); return; }
   const text = await getNote(url);
   if (refUrl !== url) return;
-  box.innerHTML = refNoteHtml(text, url);
+  box.innerHTML = refNoteHtml(typeof RoomMaterials === "object" ? RoomMaterials.trim(text, url) : text, url);
   if (typeof Handouts === "object") Handouts.render(); // what of this note the DM can show the players
 }
 $("#refPick").onchange = e => openRefNote(e.target.value);

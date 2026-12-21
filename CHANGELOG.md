@@ -9,7 +9,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 ### Added
 
 - The DM's screen can show only the materials of the map on screen (tokens, monster stats, events, goals, Library books, Essences, candy, Reference notes), from a campaign's optional `content/room-materials.json`, with a **Show everything** switch ([campaign authoring](docs/campaign-authoring.md#room-materials)). The Campaign Creator chooses them per map (**Map materials**).
-- The DM can give or show a Library book, a handout, a picture (by clicking it) or an item to all players, a group or chosen heroes. Only they are sent it; it opens over the map, closes, and can be reopened.
+- The DM can give or show a Library book, a handout, a picture (by clicking it) or an item to all players, a group or chosen heroes. Only they are sent it; it opens over the map, closes, and can be reopened. A held item opens with the campaign's text and picture for it.
+- What belongs to one room (candy, the Devil's Die, the summoning, the clock, a resurrection, trust, and their parts of the guides) is on that map only. A Library roll finds any book, says where it is shelved, and offers to recover it there or mark it as located.
+- A player is no longer sent what another player's hero carries (inventory, equipment list, and attacks named after it).
 
 ## [1.1.0] - unreleased draft
 

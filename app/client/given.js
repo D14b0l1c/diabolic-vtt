@@ -82,9 +82,10 @@ const Given = (() => {
     const x = playerItems().find(i => i.key === key); if (!x) return;
     open = key;
     const d = $("#reader"), body = $("#readerBody"), f = (x.grant && x.grant.files) || {};
+    const card = (x.item && (state.itemCards || {})[String(x.item.name).toLowerCase()]) || {};
     $("#readerTitle").textContent = x.title;
     body.innerHTML = (f.cover ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(f.cover) : f.cover)}" alt="Cover of ${h(x.title)}">` : "") +
-      (x.item ? `<p>${h(x.item.note || "Nothing is written about it.")}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
+      (x.item ? (card.art ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(card.art) : card.art)}" alt="${h(x.item.name)}">` : "") + `<p>${h(card.text || x.item.note || (card.art ? "" : "Nothing is written about it."))}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
       (f.pictures || []).map(u => `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(x.title)}">`).join("");
     if (!d.open) d.showModal();
     body.scrollTop = 0;

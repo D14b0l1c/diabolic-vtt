@@ -886,6 +886,7 @@ body.dm .note-img { cursor: pointer; }
 
 /* the DM's "Show everything" switch over a map's own materials (room-materials.js) */
 .rm-switch { display: flex; align-items: center; gap: 6px; font-size: var(--fs-small); color: var(--dim); margin: 4px 0; } .rm-switch[hidden] { display: none; }
+.lib-place { display: block; color: var(--gold); }
 .rm-reminder { white-space: pre-line; font-size: var(--fs-small); border-left: 3px solid var(--dim); padding: 2px 8px; margin: 4px 0; }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }

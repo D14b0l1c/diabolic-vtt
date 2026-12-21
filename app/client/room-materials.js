@@ -12,11 +12,30 @@ const RoomMaterials = (() => {
   const allows = (L, kind, value) => !L || !L[kind] || L[kind].includes(value);
   const allowsNote = (L, url) => !L || !L.notes || L.notes.some(n => n === url || (n.endsWith("/") && url.startsWith(n)));
 
+  // A note without the sections that belong to other rooms. owned: ["<note url>#<heading>"] every room's; mine: this room's.
+  // A section runs from its heading to the next heading of its own level or higher. "|Candy" instead of a heading names
+  // the table rows whose first cell is that word.
+  function cut(text, url, owned, mine) {
+    const prefix = url + "#", drop = new Set(owned.filter(s => s.startsWith(prefix) && !mine.includes(s)).map(s => s.slice(prefix.length).toLowerCase()));
+    if (!drop.size) return text;
+    let level = 0;
+    return String(text).split("\n").filter(line => {
+      const row = /^\s*\|([^|]*)\|/.exec(line);
+      if (row && drop.has("|" + row[1].replace(/\*/g, "").trim().toLowerCase())) return false;
+      const m = /^(#{1,6})\s+(.*?)\s*$/.exec(line);
+      if (m && (!level || m[1].length <= level)) level = drop.has(m[2].toLowerCase()) ? m[1].length : 0;
+      return !level;
+    }).join("\n");
+  }
+  const owned = () => Object.values((catalog.roomMaterials && catalog.roomMaterials.rooms) || {}).flatMap(r => r.sections || []);
+  const trim = (text, url) => { const L = now(); return L ? cut(text, url, owned(), L.sections || []) : text; };
+
   let all = false, sig = "", shownMap = null, shownCat = null;
   const page = typeof document === "object" && typeof $ === "function";
   // what is filtered right now, or null (not the DM, everything asked for, or a map with no entry)
   const now = () => (page && isDM() && !all ? lists(catalog, viewMap()) : null);
-  const of = (kind, value) => allows(now(), kind, value);
+  // a tool no entry of the file names is not filtered
+  const of = (kind, value) => (kind === "tools" && !(catalog.roomMaterials && catalog.roomMaterials.tools || []).includes(value)) || allows(now(), kind, value);
   const note = url => allowsNote(now(), url);
   // a creature's token or stats: the map's own, and whatever already stands on this map
   function creature(name, url) {
@@ -56,7 +75,7 @@ const RoomMaterials = (() => {
     const dm = isDM(), vm = dm ? viewMap() : null, entry = dm && !!lists(catalog, vm);
     if (dm) drawReminders(vm);
     for (const box of document.querySelectorAll(".rm-switch")) { box.hidden = !entry; box.querySelector("input").checked = all; }
-    for (const el of document.querySelectorAll("[data-room-tool]")) el.hidden = !of("tools", el.dataset.roomTool);
+    for (const el of document.querySelectorAll("[data-room-tool]")) el.style.display = of("tools", el.dataset.roomTool) ? "" : "none";
     for (const el of document.querySelectorAll(`.hint > [data-feature="tricksOrTreats"]`)) el.style.display = of("tools", "candy") ? "" : "none";
     if (!dm || !catalog.roomMaterials) return;
     const next = JSON.stringify([vm, all, (state.tokens || []).filter(t => t.map === vm).map(t => [t.name, t.url])]);
@@ -66,11 +85,12 @@ const RoomMaterials = (() => {
     renderPalette(); renderMonsterPick(); renderRefPick();
     // a note of another map that was left open under Reference is closed when the DM changes maps
     if (moved && refUrl && !note(refUrl) && (catalog.notes || []).some(n => n.url === refUrl && (!n.hidden || Object.values(catalog.roomMaterials.rooms).some(r => (r.notes || []).includes(n.url))))) { $("#refPick").value = ""; openRefNote(""); }
+    else if (refUrl && owned().some(s => s.startsWith(refUrl + "#"))) openRefNote(refUrl); // drawn again with this room's sections
   }
   function show(value) { all = !!value; sig = ""; renderAll(); }
   if (page) for (const box of document.querySelectorAll(".rm-switch input")) box.addEventListener("change", e => show(e.target.checked));
   const mapped = () => page && isDM() && !!lists(catalog, viewMap());
-  return { items, reminders, extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
+  return { cut, trim, items, reminders, extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
 })();
 if (typeof module === "object" && module.exports) module.exports = RoomMaterials;
 // drawn with everything else a state update redraws (app.js renderAll)

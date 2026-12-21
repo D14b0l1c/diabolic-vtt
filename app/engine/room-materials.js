@@ -4,6 +4,8 @@
 //   { "version": 1, "everywhere"?: <lists>, "rooms": { "<map name>": <lists> } }
 //   <lists>: { "creatures"?: [token or monster name], "events"?: [area or event id], "books"?: [Library book title], "items"?: [the name of a thing the DM can give],
 //              "essences"?: [Essence name], "tools"?: ["candy"], "notes"?: ["Folder/Note.md" or "Folder/"] }
+//   "bookPlaces"?: { "<book title>": "<where the DM is told it is>" }, in place of the shelf rooms.
+//   "itemCards"?: { "<item name>": { "text"?, "art"? } }: what a hero who holds that item reads and sees.
 //   A room may also have "reminders": [{ "text", "until"?: Library book title }]: a line for the DM on that map, gone once
 //   that book has been shown to the players.
 // A map without an entry is shown everything, as before. On a map with an entry, a kind of material the file names anywhere
@@ -13,7 +15,10 @@ const fs = require("node:fs"), path = require("node:path");
 const FILE = "content/room-materials.json";
 const MAX_BYTES = 512 * 1024, MAX_ROOMS = 300, MAX_LIST = 500;
 const KINDS = Object.freeze(["creatures", "events", "books", "items", "essences", "tools", "notes"]);
-const TOOLS = Object.freeze(["candy"]); // the DM's controls a room can own: the Trick-or-Treat rolls, held candy and Tricks ledger
+// the DM's controls a room can own: the Trick-or-Treat rolls, held candy and Tricks ledger; the Devil's Die (grouping,
+// rolling, sending a group in); the Fifth Toll (summoning and what follows); the campaign clock; a resurrection; trust.
+// One that no entry names is not filtered.
+const TOOLS = Object.freeze(["candy", "devilsDie", "fifthToll", "clock", "resurrection", "trust"]);
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const word = v => typeof v === "string" && !!v.trim() && v.length <= 300 && !/[\u0000-\u001f]/.test(v);
 
@@ -26,6 +31,15 @@ function listsOf(v, where, warn, room) {
       const kept = (Array.isArray(list) ? list : []).slice(0, 20).filter(r => record(r) && word(r.text)).map(r => ({ text: r.text.trim(), ...(word(r.until) ? { until: r.until.trim() } : {}) }));
       if (!Array.isArray(list) || kept.length < list.length) warn(`${where}: some of its reminders could not be used.`);
       if (kept.length) out.reminders = kept;
+      continue;
+    }
+    // "warded": true on a room whose own books cannot be recovered until its ward is open
+    if (k === "warded" && room) { if (list === true) out.warded = true; else warn(`${where}: warded is true or left out.`); continue; }
+    // "sections": ["Folder/Note.md#Heading"]: a part of a note that belongs to this room; elsewhere the note is shown without it
+    if (k === "sections" && room) {
+      const kept = (Array.isArray(list) ? list : []).slice(0, MAX_LIST).filter(s => word(s) && s.indexOf("#") > 0).map(s => s.trim());
+      if (!Array.isArray(list) || kept.length < list.length) warn(`${where}: some of its sections could not be used.`);
+      if (kept.length) out.sections = [...new Set(kept)];
       continue;
     }
     if (!KINDS.includes(k)) { warn(`${where}: "${k.slice(0, 40)}" is not a kind of material and was left out.`); continue; }
@@ -47,7 +61,21 @@ function normalize(raw, warn = () => {}) {
     if (lists) rooms[name] = lists;
   }
   const everywhere = raw.everywhere === undefined ? {} : listsOf(raw.everywhere, "everywhere", warn) || {};
-  return { everywhere, rooms };
+  const places = record(raw.bookPlaces) ? Object.entries(raw.bookPlaces).filter(([t, p]) => word(t) && word(p)).slice(0, MAX_LIST) : [];
+  return { everywhere, rooms, cards: cardsOf(raw.itemCards, warn), places };
+}
+// "itemCards": { "<item name>": { "text"?: what the holder reads, "art"?: a picture in the pack } }, keyed here in lower case
+function cardsOf(v, warn) {
+  const cards = new Map();
+  if (v === undefined) return cards;
+  if (!record(v)) { warn("itemCards is not an object of items and was left out."); return cards; }
+  for (const [name, c] of Object.entries(v).slice(0, MAX_LIST)) {
+    const text = record(c) && typeof c.text === "string" ? c.text.trim().slice(0, 4000) : "";
+    const art = record(c) && word(c.art) && /\.(png|jpe?g|webp|gif)$/i.test(c.art) && c.art.split("/").every(p => p && p !== "." && p !== ".." && !p.includes("\\")) ? c.art : "";
+    if (!word(name) || (!text && !art)) warn(`the item card "${name.slice(0, 80)}" has no text or picture that can be used and was left out.`);
+    else cards.set(name.trim().toLowerCase(), { ...(text ? { text } : {}), ...(art ? { art } : {}) });
+  }
+  return cards;
 }
 
 // The checked file against what the campaign has, ready for the DM's catalog: { kinds, rooms: { <map name>: <lists> }, own: { <map name>: [kind] } }, each
@@ -70,17 +98,26 @@ function resolve(pack, known, warn = () => {}) {
     tools: n => TOOLS.includes(n) ? [n] : (unknown("tool", n), []),
     notes: n => known.noteExists(n) ? [known.url(n.replace(/\/$/, "")) + (n.endsWith("/") ? "/" : "")] : (unknown("note", n), [])
   };
-  const lists = v => Object.fromEntries(Object.entries(v || {}).filter(([k]) => k !== "reminders").map(([k, list]) => [k, list.flatMap(one[k])]));
+  const lists = v => Object.fromEntries(Object.entries(v || {}).filter(([k]) => !["reminders", "sections", "warded"].includes(k)).map(([k, list]) => [k, list.flatMap(one[k])]));
   const every = lists(pack.everywhere), rooms = {}, named = {}; // named: the kinds each room's own entry writes down
   const kinds = KINDS.filter(k => pack.everywhere[k] !== undefined || Object.values(pack.rooms).some(r => r[k] !== undefined));
+  const namedTools = new Set([...(pack.everywhere.tools || []), ...Object.values(pack.rooms).flatMap(r => r.tools || [])]);
+  const section = entry => {
+    const at = entry.indexOf("#"), note = entry.slice(0, at), heading = entry.slice(at + 1).trim();
+    return known.noteExists(note) && heading ? [known.url(note) + "#" + heading] : (unknown("note", note), []);
+  };
   for (const [name, v] of Object.entries(pack.rooms)) {
     if (!maps.has(name)) { unknown("map", name); continue; }
     const own = lists(v);
     named[name] = Object.keys(own);
     rooms[name] = Object.fromEntries(kinds.map(k => [k, [...new Set([...(every[k] || []), ...(own[k] || [])])]]));
+    if (v.warded) rooms[name].warded = true;
+    if (v.sections) rooms[name].sections = v.sections.flatMap(section);
     if (v.reminders) rooms[name].reminders = v.reminders.map(r => ({ text: r.text, ...(r.until && one.books(r.until)[0] ? { until: one.books(r.until)[0] } : {}) }));
   }
-  return { kinds, rooms, own: named };
+  // "bookPlaces": where the DM is told a book is, where the rooms' shelves do not say it well enough (a gift)
+  const places = Object.fromEntries((pack.places || []).flatMap(([title, place]) => one.books(title).map(id => [id, place])));
+  return { places, kinds, rooms, own: named, ...(namedTools.size ? { tools: [...namedTools] } : {}) };
 }
 
 // A campaign folder's file, checked, or null: without the file (nothing is said), or when it cannot be used (one warning).
@@ -108,7 +145,7 @@ function save(root, map, lists) {
   else {
     const bad = [], checked = listsOf(lists, "this map", m => bad.push(m));
     if (bad.length) fail(bad[0]);
-    if (data.rooms[map] && data.rooms[map].reminders) checked.reminders = data.rooms[map].reminders; // the Creator has no boxes for them
+    for (const k of ["reminders", "sections", "warded"]) if (data.rooms[map] && data.rooms[map][k]) checked[k] = data.rooms[map][k]; // the Creator has no boxes for them
     data.rooms[map] = checked;
   }
   const text = JSON.stringify(data, null, 1) + "\n";

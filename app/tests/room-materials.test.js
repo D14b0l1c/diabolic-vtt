@@ -130,3 +130,59 @@ test("a map's reminder is kept until its book has been shown, and a Creator save
   RoomMaterials.save(root, "00 Hall", { creatures: ["Rat"] });
   assert.equal(RoomMaterials.load(root).rooms["00 Hall"].reminders.length, 2);
 });
+
+test("a part of a note that belongs to a room is left out on other maps, down to the next heading of its level", () => {
+  const Client = require("../client/room-materials.js"), url = "/content/Guide.md";
+  const note = "# Guide\n## Candy\nrolls\n### Table\n| 1 |\n## Combat\nhit\n## Door\nroll\n";
+  const owned = [url + "#Candy", url + "#Door", "/content/Other.md#Combat"];
+  assert.equal(Client.cut(note, url, owned, []), "# Guide\n## Combat\nhit");
+  assert.equal(Client.cut(note, url, owned, [url + "#Candy"]), "# Guide\n## Candy\nrolls\n### Table\n| 1 |\n## Combat\nhit");
+  assert.equal(Client.cut(note, "/content/Else.md", owned, []), note);
+});
+
+test("a room's tools and sections: a tool no entry names is not filtered, sections are checked against the notes", () => {
+  const Engine = require("../engine/room-materials.js"), said = [];
+  const pack = Engine.normalize({ version: 1, rooms: { Hall: { tools: ["candy", "fifthToll"], sections: ["Guide.md#Candy", "Gone.md#Candy"] }, Cellar: { tools: [] } } });
+  const out = Engine.resolve(pack, { maps: ["Hall", "Cellar"], noteExists: p => p === "Guide.md", url: p => "/content/" + p }, m => said.push(m));
+  assert.deepEqual(out.tools, ["candy", "fifthToll"]); // the others are not filtered
+  assert.deepEqual(out.rooms.Cellar.tools, []);
+  assert.deepEqual(out.rooms.Hall.sections, ["/content/Guide.md#Candy"]);
+  assert.equal(said.length, 1);
+});
+
+test("the tracker leaves out the summoning and a resurrection off their room", () => {
+  const Panel = require("../client/campaign-ledger-panel.js"), st = { sheets: [{ id: "h", name: "Hero" }] };
+  const c = { fallen: { h: 1 } };
+  assert.match(Panel.html(c, st), /Fifth Toll[\s\S]*data-led="revive"/);
+  const off = Panel.html(c, st, { toll: false, revive: false });
+  assert.doesNotMatch(off, /Fifth Toll|data-led="revive"/);
+  assert.match(off, /class="dead">dead/);
+});
+
+// ---------- the Library Discovery Roll: a search in any library room finds any book ----------
+test("a rolled book is recovered in the room that shelves it and only located from another room or behind a ward", () => {
+  const LP = require("../client/library-panel.js"), book = { id: "b" };
+  const rooms = { Reception: { books: ["a", "b", "c"] }, Hall: { books: ["b"] }, Study: { books: [] }, Sealed: { books: ["c"], warded: true } };
+  assert.deepEqual(LP.shelvesOf(rooms, "b"), [{ name: "Hall", warded: false }], "a directory is not where a book stands");
+  const ops = (id, room, entry) => LP.rollResult(book, LP.shelvesOf(rooms, id), room, entry).ops.map(o => o[1]);
+  assert.equal(LP.placeOf({ rooms }, "b"), "Hall");
+  assert.equal(LP.placeOf({ rooms, places: { b: "A gift - Hall" } }, "b"), "A gift - Hall");
+  assert.deepEqual(ops("b", "Hall"), ["Recover"]);
+  assert.deepEqual(ops("b", "Study"), ["Mark as Located"]);
+  assert.deepEqual(ops("b", "Reception"), ["Mark as Located"]);
+  assert.deepEqual(ops("c", "Sealed"), ["Recover", "Mark as Located"]);
+  assert.deepEqual(ops("b", "Study", { id: "b", located: true }), []);
+  assert.deepEqual(ops("b", "Hall", { id: "b", located: true }), ["Recover"]);
+  assert.deepEqual(ops("b", "Hall", { id: "b" }), []);
+});
+
+test("the campaign's library rooms can roll every numbered book, and each book has one shelf", t => {
+  const root = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"), file = path.join(root, "content", "room-materials.json");
+  if (!fs.existsSync(file)) return t.skip("no room materials in this checkout");
+  const LP = require("../client/library-panel.js"), rooms = JSON.parse(fs.readFileSync(file, "utf8")).rooms;
+  const books = JSON.parse(fs.readFileSync(path.join(root, "campaign.json"), "utf8")).library.books.filter(b => b.discovery);
+  assert.equal(books.length, 30);
+  const titled = Object.fromEntries(Object.entries(rooms).map(([n, r]) => [n, { ...r, books: r.books || [] }]));
+  for (const b of books) assert.equal(LP.shelvesOf(titled, b.title).length, 1, b.title);
+  for (const name of Object.keys(rooms)) if (/^(0[2-9]|10) /.test(name)) assert.ok(rooms[name].books, name + " offers the roll");
+});

@@ -463,7 +463,8 @@ function materialsChoices() {
     creatures: [...new Set([...cat.monsters.map(m => m.name), ...cat.tokens.filter(t => t.kind !== "player").map(t => t.name)])].map(n => item(n)),
     events, items: [], books: typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.map(b => item(b.title)) : [],
     essences: [...new Set(cat.monsters.map(m => m.essence).filter(Boolean))].map(n => item(n)),
-    tools: (cat.features || {}).tricksOrTreats === false ? [] : [item("candy", "Candy: rolls, held candy and the Tricks ledger")],
+    tools: [["candy", "Candy: rolls, held candy and the Tricks ledger", "tricksOrTreats"], ["devilsDie", "The Devil's Die: groups, rolling, sending in", "devilsDie"], ["fifthToll", "The Fifth Toll (summoning)", "essence"],
+      ["clock", "The campaign clock", "campaignClock"], ["resurrection", "Bringing a hero back", "essence"], ["trust", "Trust", "finalProgression"]].filter(([, , feature]) => (cat.features || {})[feature] !== false).map(([v, label]) => item(v, label)),
     notes: cat.notes.map(n => { const rel = decodeURIComponent(n.url).replace(/^\/content\//, ""); return item(rel, rel.replace(/\.md$/, "")); }).sort((a, b) => a.label.localeCompare(b.label)) } };
 }
 // A lair note's front matter "victory": one quoted line saying what counts as winning the fight there when not every monster
@@ -1191,11 +1192,34 @@ function playerInit(it, seen) {
 // (the health bar on the token), for a monster only whether it is down, as for the campaign's own monsters. Never its notes,
 // numbers or attacks, and never a sheet whose token is hidden or was not placed. sight (sightFor): nor one whose tokens this
 // screen's hero cannot see.
-function playerSheets(sight) {
+// What heroes carry is their own business: a player's screen is sent the inventory of its own heroes only (the one it plays and
+// those owned under its name). Another hero's sheet goes without what it carries: the list, its text, a build's equipment and
+// the attacks named after a thing it carries. Saving such a sheet keeps the stored ones (keepBelongings).
+function ownHero(c, sh) { return !!c && ((typeof doorHero === "function" && doorHero(c) === sh) || (!!c.name && sh.owner === c.name)); }
+function belongingAttack(sh) {
+  const names = typeof PartyLedger === "undefined" ? [] : PartyLedger.gear(sh).map(g => String(g.name || "").toLowerCase()).filter(n => n.length > 2);
+  return a => names.some(n => String((a && a.name) || "").toLowerCase().includes(n));
+}
+function withoutBelongings(sh) {
+  const theirs = belongingAttack(sh), { carried, ...rest } = sh;
+  if (rest.inventory) rest.inventory = "";
+  if (Array.isArray(rest.attacks)) rest.attacks = rest.attacks.filter(a => !theirs(a));
+  if (rest.build) { const { inventoryNotes, ...build } = rest.build; rest.build = { ...build, equipment: [] }; }
+  return rest;
+}
+// a sheet sent back by a screen that was not sent the hero's belongings: they stay as stored
+function keepBelongings(raw, stored) {
+  const theirs = belongingAttack(stored);
+  const out = { ...raw, inventory: stored.inventory, attacks: [...(Array.isArray(raw.attacks) ? raw.attacks.filter(a => !theirs(a)) : []), ...(stored.attacks || []).filter(theirs)] };
+  if (raw.build && stored.build) out.build = { ...raw.build, equipment: stored.build.equipment || [], inventoryNotes: stored.build.inventoryNotes };
+  return out;
+}
+function playerSheets(sight, c) {
   const shown = new Set(state.tokens.filter(t => !t.hidden && t.sheetId && !(sight && sight.unseen.has(t.id))).map(t => t.sheetId));
   const out = [];
   for (const sh of state.sheets) {
-    if (!sh.role || companionHero(sh)) out.push(sh);
+    if (!sh.role) out.push(ownHero(c, sh) ? sh : withoutBelongings(sh));
+    else if (companionHero(sh)) out.push(sh);
     else if (shown.has(sh.id)) out.push({ id: sh.id, name: sh.name, role: sh.role, limited: true,
       ...(sh.role === "npc" ? { hp: sh.hp, hpMax: sh.hpMax } : Number.isFinite(sh.hp) && sh.hp <= 0 ? { down: true } : {}) });
   }
@@ -1285,6 +1309,20 @@ function grantFiles(g) {
   const e = handoutEntry(g.ref);
   return !e ? null : e.kind === "note" ? { name: e.name, text: e.url, pictures: e.pictures } : { name: e.name, pictures: [e.url] };
 }
+// What a held item reads and shows (content/room-materials.json "itemCards"), sent only for what this player's own heroes
+// carry. Its picture has an address made for that hero and that item, good only while the hero carries it.
+const ITEM_KEY = crypto.randomBytes(32);
+const itemToken = (sheetId, name) => crypto.createHmac("sha256", ITEM_KEY).update(sheetId + "\n" + name).digest("hex").slice(0, 48);
+function heldCards() {
+  const cards = typeof ROOM_MATERIALS !== "undefined" && ROOM_MATERIALS ? ROOM_MATERIALS.cards : null;
+  if (!cards || !cards.size || typeof PartyLedger === "undefined") return [];
+  return state.sheets.filter(s => !s.role).flatMap(sh => PartyLedger.gear(sh).map(g => String(g.name || "").toLowerCase()).filter(n => cards.has(n)).map(name => ({ sh, name, card: cards.get(name), token: itemToken(sh.id, name) })));
+}
+function itemCardsFor(c) {
+  const own = heldCards().filter(x => ownHero(c, x.sh));
+  if (!own.length) return {};
+  return { itemCards: Object.fromEntries(own.map(x => [x.name, { ...(x.card.text ? { text: x.card.text } : {}), ...(x.card.art ? { art: "/granted/" + x.token + "/item" + path.extname(x.card.art).toLowerCase() } : {}) }])) };
+}
 // a player's: what is for everybody, and what this screen's player's heroes hold, under each grant's own address
 function grantedFor(c) {
   const list = grantsList();
@@ -1301,6 +1339,8 @@ function grantedFor(c) {
 }
 // GET /granted/<token>/<cover|text|p0...>.<ext>
 function grantedRoute(res, p) {
+  const item = p.match(/^\/granted\/([a-f0-9]{48})\/item\.[a-z]+$/), held = item && heldCards().find(x => x.token === item[1] && x.card.art);
+  if (held) return sendFile(res, safeJoin(CONTENT, held.card.art), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const m = p.match(/^\/granted\/([a-f0-9]{48})\/(cover|text|p\d{1,2})\.[a-z]+$/), g = m && grantsList().find(x => x.token === m[1]), f = g && grantFiles(g);
   const url = f && (m[2] === "cover" ? f.cover : m[2] === "text" ? f.text : (f.pictures || [])[Number(m[2].slice(1))]);
   let file = null; try { file = url ? safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
@@ -1972,9 +2012,9 @@ const partyRef = o => o.source === "srd" ? String(o.id).split(":").pop() : o.id;
 function partyEntry(test, kinds) { for (const kind of kinds) { const o = rulesCatalog().list(kind, { role: "player" }).find(test); if (o) return partyRef(o); } return null; }
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
-  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
+  const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
-  if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c));
+  if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (c.dm) return { ...base, ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
@@ -2002,6 +2042,7 @@ function broadcastState() { if(typeof combatMovement!=="undefined")combatMovemen
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
+  if (e.hero) { const sh = state.sheets.find(s => s.id === e.hero); return c.dm || (!!sh && ownHero(c, sh)); }
   if (e.who && e.who === c.name) return true;
   if (e.secret) return c.dm;
   if (e.toDM) return c.dm;
@@ -3830,6 +3871,7 @@ function act(a) {
       const stored = typeof raw.id === "string" ? state.sheets.find(x => x.id === raw.id) : null;
       const stale = !!stored && Sync.isStale(raw.rev, stored.rev);
       if (stale) raw = Sync.keepPlay(raw, stored);
+      if (!dm && stored && !stored.role && !ownHero(sender.connection || { name: who }, stored)) raw = keepBelongings(raw, stored);
       // things that moved between this hero and the party while the builder was open (buildRev) stay where they are now
       const party = typeof PartyLedger !== "undefined" ? PartyLedger.mergeSave(raw, stored, a.buildRev, PARTY_TOOLS) : { raw, kept: false };
       raw = party.raw;
@@ -3863,7 +3905,7 @@ function act(a) {
       if (!old) throw Error("That character sheet is no longer in the game.");
       const raw = require("./client/sheet-sync.js").applyPatch(old, a.patch, { dm });
       if (!Object.keys(a.patch).length && !(dm && clean(a.owner))) return;
-      const next = cleanSheet(raw);
+      const next = cleanSheet(!dm && !old.role && !ownHero(sender.connection || { name: who }, old) ? keepBelongings(raw, old) : raw);
       if (next.token !== old.token && !playerPicture(next.token, dm)) next.token = old.token || "";
       putSheet(next, dm, dm ? clean(a.owner) : "", who);
       break;
@@ -4351,7 +4393,7 @@ function act(a) {
       // nothing was refused: the list and every changed sheet are stored together
       if (r.party) state.party = r.party; else delete state.party;
       for (const sh of r.sheets) state.sheets[state.sheets.findIndex(x => x.id === sh.id)] = sh;
-      for (const { text, secret } of r.chat) chat({ sys: true, ...(secret ? { secret: true } : {}), text });
+      for (const { text, secret, hero } of r.chat) chat({ sys: true, ...(secret ? { secret: true } : {}), ...(hero ? { hero } : {}), text });
       if (r.message) reply = { message: r.message };
       break;
     }
@@ -4400,7 +4442,7 @@ function act(a) {
           const given = tool({ type: "partyTake", id: added.party.items[added.party.items.length - 1].id, sheetId: sh.id }, added.party);
           if (given.party) state.party = given.party; else delete state.party;
           for (const next of given.sheets) state.sheets = state.sheets.map(s => s.id === next.id ? next : s);
-          for (const line of given.chat) chat({ sys: true, secret: true, text: line.text });
+          for (const { text, hero } of given.chat) chat({ sys: true, ...(hero ? { hero } : { secret: true }), text });
         }
         break;
       }

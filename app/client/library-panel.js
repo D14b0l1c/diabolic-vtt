@@ -59,6 +59,26 @@ const LibraryPanel = (() => {
   const suggest = (books, roll) => { const n = Number(roll); return Number.isInteger(n) ? (books || []).find(b => b.discovery === n) || null : null; };
   // "Roll 17 · Common", or the source where a book has no discovery number: "A gift · Common"
   const meta = b => [b.discovery ? "Roll " + b.discovery : b.source || "", b.rarity || ""].filter(Boolean).join(" · ");
+  // Where a book is shelved: the rooms of the campaign's materials that list it, the ones with the fewest books first (a
+  // directory that lists every book is not where any of them stands). [{ name, warded }]
+  function shelvesOf(rooms, id) {
+    const listing = Object.entries(rooms || {}).filter(([, r]) => (r.books || []).includes(id)), least = Math.min(...listing.map(([, r]) => r.books.length));
+    return listing.filter(([, r]) => r.books.length === least).map(([name, r]) => ({ name, warded: !!r.warded }));
+  }
+  // where the DM is told a book is: the campaign's own words for it, else the room that shelves it
+  const placeOf = (materials, id) => !materials ? "" : (materials.places || {})[id] || shelvesOf(materials.rooms, id).map(s => s.name).join(", ");
+  // What the DM is told of a rolled book in a library room, and what can be done with it here: { text, ops: [[op, label]] }.
+  // A search in any library room finds any book: it is recovered in the room that shelves it, and only located from another
+  // room or behind a ward.
+  function rollResult(book, shelves, room, entry) {
+    if (!shelves.length) return { text: "", ops: [] };
+    const here = shelves.some(s => s.name === room), warded = shelves.some(s => s.warded);
+    const where = "Shelved in " + shelves.map(s => s.name).join(", ") + (here ? " (this room)" : "") + (warded ? ", behind a ward" : "") + ".";
+    if (entry && !entry.located) return { text: where + " Already found: a second find follows the duplicate rule.", ops: [] };
+    const locate = entry ? [] : [["locate", "Mark as Located"]];
+    if (!here) return { text: where + (entry ? " Already marked as Located: recover it in that room." : ""), ops: locate };
+    return { text: where + (warded ? " Recover it only once the ward is open." : ""), ops: [["show", "Recover"], ...(warded ? locate : [])] };
+  }
   // the player's shelf: { title, books: [{ title, cover, located, text? }] }
   function shelfHtml(shelf) {
     const books = (shelf && shelf.books) || [];
@@ -80,10 +100,22 @@ const LibraryPanel = (() => {
     if (shelf) { const s = !isDM() && state.libraryShelf; shelf.hidden = !s; if (!s) { shelfSig = ""; shelf.innerHTML = ""; } else drawShelf(shelf, s); }
     if (!L || !box) return;
     $("#libraryTitle").textContent = L.title && L.title !== "Library" ? L.title : "";
-    if (chosen && !L.books.some(b => b.id === chosen)) { chosen = ""; bodyFor = ""; $("#libraryBookBody").innerHTML = ""; }
+    if (chosen && !lib().books.some(b => b.id === chosen)) { chosen = ""; bodyFor = ""; $("#libraryBookBody").innerHTML = ""; }
     const found = foundList(), sig = JSON.stringify([L.books.map(b => b.id + b.cover), found, chosen, suggested]);
     if (sig !== gallerySig) { gallerySig = sig; drawGallery(L, found); }
-    drawHead(L, found);
+    drawHead(lib(), found);
+    drawRoll(found);
+  }
+  // the rolled book's place, with what can be done about it in this room
+  function drawRoll(found) {
+    const box = $("#libraryRollResult"), R = typeof RoomMaterials === "object" ? RoomMaterials : null;
+    const book = suggested && R && R.mapped() ? lib().books.find(b => b.id === suggested) : null;
+    const map = book && (catalog.maps || []).find(m => m.url === viewMap());
+    const out = book ? rollResult(book, shelvesOf(catalog.roomMaterials.rooms, book.id), map && map.name, found.find(e => e.id === book.id)) : null;
+    const html = !out || !out.text ? "" : `<p><b>${h(book.title)}</b>. ${h(out.text)}</p>` + out.ops.map(([op, label]) => `<button type="button" class="mini" data-roll-op="${op}" data-book="${h(book.id)}">${h(label)}</button> `).join("") +
+      `<button type="button" class="mini" data-roll-open="${h(book.id)}">Open this book</button>`;
+    box.hidden = !html;
+    if (box.innerHTML !== html) box.innerHTML = html;
   }
   // The Library of the map on screen (room-materials.js): the books that belong there, those already shown to the players and
   // the one a roll just found. null (no section) where no book belongs, none has been found and the room rolls for none.
@@ -92,22 +124,25 @@ const LibraryPanel = (() => {
     const R = typeof RoomMaterials === "object" ? RoomMaterials : null;
     if (!L || !R) return L;
     const vm = viewMap(), moved = vm !== openMap; openMap = vm;
-    const found = new Set(foundList().map(e => e.id));
     if (moved) {
-      if (suggested && !R.of("books", suggested)) { suggested = ""; $("#libraryStatus").textContent = ""; $("#libraryRoll").value = ""; }
-      if (chosen && !R.of("books", chosen) && !found.has(chosen)) { chosen = ""; bodyFor = ""; headSig = ""; $("#libraryBookHead").innerHTML = ""; $("#libraryBookBody").innerHTML = ""; }
+      suggested = ""; $("#libraryStatus").textContent = ""; $("#libraryRoll").value = "";
+      if (chosen && !R.of("books", chosen)) { chosen = ""; bodyFor = ""; headSig = ""; $("#libraryBookHead").innerHTML = ""; $("#libraryBookBody").innerHTML = ""; }
     }
     if (!R.active()) return L;
-    const books = L.books.filter(b => b.id === suggested || b.id === chosen || found.has(b.id) || R.of("books", b.id));
-    return books.length || R.has("books") ? { ...L, books } : null;
+    const books = L.books.filter(b => R.of("books", b.id));
+    return books.length || chosen || R.has("books") ? { ...L, books } : null;
   }
   function statusOf(found, id) { const e = found.find(x => x.id === id); return !e ? "" : e.located ? "Located" : e.text ? "Shown, text shared" : "Shown"; }
+  function shelfLine(id, tag) {
+    const place = placeOf(typeof catalog === "object" && catalog && catalog.roomMaterials, id);
+    return place ? `<${tag} class="lib-place">Shelf: ${h(place)}</${tag}>` : "";
+  }
   function drawGallery(L, found) {
     const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.book : "";
     $("#libraryCovers").innerHTML = L.books.map(b => {
       const st = statusOf(found, b.id);
       return `<button type="button" class="lib-cover${b.id === suggested ? " suggested" : ""}" data-book="${h(b.id)}" aria-pressed="${b.id === chosen}">` +
-        `<img src="${h(typeof ContentKey === "object" ? ContentKey.src(b.cover) : b.cover)}" alt="" loading="lazy"><span class="lib-cap"><b>${h(b.title)}</b><small>${h(meta(b))}${st ? " · " + h(st) : ""}</small></span></button>`;
+        `<img src="${h(typeof ContentKey === "object" ? ContentKey.src(b.cover) : b.cover)}" alt="" loading="lazy"><span class="lib-cap"><b>${h(b.title)}</b><small>${h(meta(b))}${st ? " · " + h(st) + (st === "Located" ? ": recover it here" : "") : ""}</small>${shelfLine(b.id, "small")}</span></button>`;
     }).join("");
     if (focused) { const again = [...$("#libraryCovers").querySelectorAll("button")].find(x => x.dataset.book === focused); if (again) again.focus(); }
   }
@@ -118,7 +153,7 @@ const LibraryPanel = (() => {
     if (!b) { head.innerHTML = ""; return; }
     const e = found.find(x => x.id === b.id);
     head.innerHTML = `<div class="lib-book-head"><img class="lib-book-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(b.cover) : b.cover)}" alt="Cover of ${h(b.title)}">` +
-      `<div><h4>${h(b.title)}</h4><p class="hint">${h(meta(b)) || "No discovery number"}</p>` +
+      `<div><h4>${h(b.title)}</h4><p class="hint">${h(meta(b)) || "No discovery number"}</p>${shelfLine(b.id, "p")}` +
       `<p><b>Players:</b> ${e ? (e.located ? "located, not yet reachable" : e.text ? "cover, title and text shown" : "cover and title shown") : "not shown"}</p>` +
       `<div class="lib-actions">` +
       `<button type="button" class="mini" data-op="show"${e && !e.located ? " disabled" : ""}>Show to players</button>` +
@@ -171,6 +206,11 @@ const LibraryPanel = (() => {
   if (typeof document === "object" && typeof $ === "function" && $("#libraryBox")) {
     $("#libraryCovers").addEventListener("click", ev => { const b = ev.target.closest("button[data-book]"); if (b) choose(b.dataset.book); });
     $("#libraryFind").addEventListener("click", findRoll);
+    $("#libraryRollResult").addEventListener("click", async ev => {
+      const open = ev.target.closest("button[data-roll-open]"), b = ev.target.closest("button[data-roll-op]");
+      if (open) return choose(open.dataset.rollOpen);
+      if (b) { const r = await send({ type: "libraryBook", book: b.dataset.book, op: b.dataset.rollOp }); if (!r.ok) $("#libraryStatus").textContent = (await refusalText(r)).trim() || "That could not be done."; }
+    });
     $("#libraryRoll").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); findRoll(); } });
     $("#libraryBookHead").addEventListener("click", ev => { const b = ev.target.closest("button[data-op]"); if (b && !b.disabled) act(b.dataset.op); });
     $("#libraryBookBody").addEventListener("click", ev => {
@@ -190,7 +230,8 @@ const LibraryPanel = (() => {
       getNote(url).then(text => { out.innerHTML = text ? md(text, { base: url }) : `<p class="hint">The text could not be loaded.</p>`; });
     }, true);
   }
-  return { chosen: () => chosen, render, rollEntries, rollLabel, cleanText, suggest, shelfHtml, meta };
+  return { chosen: () => chosen, placeOf, shelvesOf, rollResult, render, rollEntries, rollLabel, cleanText, suggest, shelfHtml, meta };
 })();
+if (typeof module === "object" && module.exports) module.exports = LibraryPanel;
 // drawn with everything else a state update redraws (app.js renderAll)
 if (typeof renderAll === "function") renderAll = (base => function () { base(); LibraryPanel.render(); })(renderAll);

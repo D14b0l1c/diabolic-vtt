@@ -86,7 +86,7 @@
 <h3>Groups and lairs</h3>
 <div id="lairGroupTabs" role="group" aria-label="Groups: click one to open its lair"></div>
 <p id="lairGroupContext" class="hint"></p>
-<details id="lairGroupCreate" data-feature="splitParty"><summary><b>Send a group in by hand (door chosen at the table)</b></summary>
+<details id="lairGroupCreate" data-feature="splitParty" data-room-tool="devilsDie"><summary><b>Send a group in by hand (door chosen at the table)</b></summary>
 <p class="hint" data-feature="devilsDie">Normally use the Expedition box below.</p>
 <p class="hint">Tick the characters who go together (one player can run more than one), pick their lair, then create the group. They are sent into that lair and its monsters are placed hidden. Afterwards click the group above to open its lair.</p>
 <div id="lairGroupMembers"></div>
@@ -230,6 +230,7 @@
         <p class="hint">Type the players' roll to find its book, or choose any cover. Choosing opens the book here only; its buttons show it to the players.</p>
         <label>Roll result <input id="libraryRoll" type="number" min="1" max="1000" inputmode="numeric"></label> <button id="libraryFind" class="mini" type="button">Find the book</button>
         <p id="libraryStatus" role="status" class="hint"></p>
+      <div id="libraryRollResult" role="status" hidden></div>
         <div id="libraryCovers" class="lib-covers" role="group" aria-label="Book covers"></div>
       </details>
       <div id="giveBook" hidden></div>
