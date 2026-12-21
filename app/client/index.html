@@ -77,6 +77,7 @@
 <div id="app" hidden>
   <aside id="scene" class="dm-only" aria-label="Scene">
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" type="button" title="Hide the scene panel" aria-label="Hide the Scene panel" aria-controls="scene" aria-expanded="true">◀</button><span id="sceneRoomLine" class="scene-room"></span></header>
+    <label class="rm-switch dm-only" hidden><input type="checkbox"> Show everything (all maps)</label>
     <!-- the DM's mode (dm-modes.js) brings its own sections above this divider; the others are below it and can be folded away -->
     <div id="sceneModeDivider"><button id="sceneModeToggle" class="mini" type="button" aria-controls="scene" aria-expanded="false">Show the other tools</button></div>
     <p id="dmStart" class="hint">Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. set groups and roll the Devil's Die.</p>
@@ -758,6 +759,7 @@
       </section>
       <section class="dm-only">
         <h3>Tokens <small>(click to place)</small></h3>
+        <label class="rm-switch dm-only" hidden><input type="checkbox"> Show everything (all maps)</label>
         <div id="palette"></div>
         <label class="upload">Make a token from a picture
           <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif"></label>
@@ -844,6 +846,7 @@
 <script src="card-reveal.js"></script>
 <script src="counterplay-panel.js"></script>
 <script src="story.js"></script>
+<script src="room-materials.js"></script>
 <script src="player.js"></script>
 <script src="turn-helper.js"></script>
 <script src="spell-buttons.js"></script>

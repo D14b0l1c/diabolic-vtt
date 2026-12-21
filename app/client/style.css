@@ -888,3 +888,5 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
 .wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }
 .ho-bar { margin: 4px 0; } .ho-list img.note-img { display: block; margin: 6px 0; }
+/* the DM's "Show everything" switch over a map's own materials (room-materials.js) */
+.rm-switch { display: flex; align-items: center; gap: 6px; font-size: var(--fs-small); color: var(--dim); margin: 4px 0; } .rm-switch[hidden] { display: none; }

@@ -43,6 +43,7 @@ const CreatureForms = require("./engine/creature-forms.js"), MapRegions = requir
 const CreatureProfiles = require("./engine/creature-profiles.js"); // the pack's own creature profiles (content/monster-profiles)
 const CampaignManifest = require("./engine/campaign-manifest.js");
 const AreaEvents = require("./engine/area-events.js");
+const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
 const Authentication = require("./engine/authentication.js");
 const Authorization = require("./engine/authorization.js");
@@ -87,6 +88,7 @@ let GAME_ID = library.activeId();
 let GAME_RECORD = GAME_ID === library.ROOT_ID ? null : library.game(GAME_ID); // the root game's record is made only when asked for
 let GAME_DIR, CONTENT, TITLE, THEME = null, UPLOADS, MAP_UPLOADS, MAP_CONFIGS, MAP_NAMES, STATE_FILE, BACKUPS, MANIFEST = null;
 let EXTRA_NOTES = [], NAVIGATION_MAPS = new Set(), LIBRARY = null;
+let ROOM_MATERIALS = null; // the pack's content/room-materials.json (engine/room-materials.js); null without the file
 let AREA_EVENTS = null; // the pack's content/area-events.json, checked once (engine/area-events.js); null without the file
 let mapNames = {};
 let CREATURE_FORMS = []; // campaign.json "creatureForms" checked on the disk (engine/creature-forms.js)
@@ -108,6 +110,7 @@ function bindGame(rec) {
   NAVIGATION_MAPS = new Set(((MANIFEST && MANIFEST.navigationMaps) || []).map(n => n.toLowerCase()));
   LIBRARY = checkedLibrary(MANIFEST ? MANIFEST.library : null); // campaign.json "library", its files checked on the disk once
   AREA_EVENTS = AreaEvents.load(CONTENT, m => console.error("content/area-events.json: " + m)); // the DM's Events panel
+  ROOM_MATERIALS = RoomMaterials.load(CONTENT, sayRoomMaterials); // what the DM's screen shows on each map
   // the campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json "theme"), sent with the catalog
   THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
   TITLE = rec && rec.layout !== "root" ? (MANIFEST && MANIFEST.title) || rec.campaign.title || DEPLOYMENT_TITLE : DEPLOYMENT_TITLE;
@@ -441,6 +444,16 @@ function guideNotes(listMd, enc) {
   return notes;
 }
 let catCache = null, catTime = 0;
+// content/room-materials.json as the DM's screen reads it: checked against this catalog (engine/room-materials.js). The
+// catalog is made again every few seconds, so each thing wrong with the file is said once.
+const roomMaterialsSaid = new Set();
+function sayRoomMaterials(m) { if (!roomMaterialsSaid.has(m)) { roomMaterialsSaid.add(m); console.error("content/room-materials.json: " + m); } }
+function roomMaterialsCatalog(cat) {
+  return RoomMaterials.resolve(ROOM_MATERIALS, {
+    maps: cat.maps.map(m => m.name), creatures: [...cat.monsters.map(m => m.name), ...cat.tokens.filter(t => t.kind !== "player").map(t => t.name)],
+    areas: typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? AREA_EVENTS.areas : [], books: typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books : [],
+    essences: cat.monsters.map(m => m.essence).filter(Boolean), noteExists: p => !p.split("/").includes("..") && fs.existsSync(path.join(CONTENT, p)), url: enc }, sayRoomMaterials);
+}
 // A lair note's front matter "victory": one quoted line saying what counts as winning the fight there when not every monster
 // is down (shown in the DM's "After the fight"). null without one; capped at 2000 characters.
 function lairVictory(note) {
@@ -512,6 +525,7 @@ function catalog() {
   if (typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length) catCache.forms = CreatureForms.catalogEntries(CREATURE_FORMS); // the DM's alone (catalogFor)
   const pictures = packPictureEntries(); if (pictures.length) catCache.pictures = pictures; // the DM's alone (catalogFor)
   if (typeof AREA_EVENTS !== "undefined" && AREA_EVENTS) catCache.areaEvents = AREA_EVENTS; // the DM's alone (catalogFor)
+  if (typeof ROOM_MATERIALS !== "undefined" && ROOM_MATERIALS) catCache.roomMaterials = roomMaterialsCatalog(catCache); // the DM's alone (catalogFor)
   return catCache;
 }
 
@@ -1191,7 +1205,7 @@ function catalogFor(c) {
     const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
     return kept.length ? { ...cat, keptPictures: kept } : cat;
   }
-  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
   const shown = typeof shownPaths === "function" && typeof Authorization !== "undefined" ? shownPaths("note") : new Set(); // the handouts the DM has shown
   const maps = rest.maps.filter(m => !hidden.has(m.url));

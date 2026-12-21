@@ -13,12 +13,16 @@ function renderStory() {
   if (storyMap !== viewMap()) { storyMap = viewMap(); drawRoomNotes(); }
   else markProgress();
   if (typeof CounterplayPanel === "object") CounterplayPanel.render($("#counterplay"), (state.counterplay || {})[storyMap], storyMap);
-  if (!$("#refPick").options.length) {
-    const groups = {};
-    for (const n of menuNotes(catalog.notes)) (groups[n.group] = groups[n.group] || []).push(n);
-    $("#refPick").innerHTML = `<option value="">Open a note...</option>` + Object.entries(groups).map(([g, ns]) =>
-      `<optgroup label="${esc(g)}">${ns.map(n => `<option value="${esc(n.url)}">${esc(n.name)}</option>`).join("")}</optgroup>`).join("");
-  }
+  if (!$("#refPick").options.length) renderRefPick();
+}
+// the Reference list: every menu note, or the ones of the map on screen (room-materials.js)
+function renderRefPick() {
+  const groups = {};
+  const own = typeof RoomMaterials === "object" ? RoomMaterials : null;
+  for (const n of [...menuNotes(catalog.notes).filter(n => !own || own.note(n.url)), ...(own ? own.extraNotes() : [])]) (groups[n.group] = groups[n.group] || []).push(n);
+  $("#refPick").innerHTML = `<option value="">Open a note...</option>` + Object.entries(groups).map(([g, ns]) =>
+    `<optgroup label="${esc(g)}">${ns.map(n => `<option value="${esc(n.url)}">${esc(n.name)}</option>`).join("")}</optgroup>`).join("");
+  if (typeof refUrl === "string" && [...$("#refPick").options].some(o => o.value === refUrl)) $("#refPick").value = refUrl;
 }
 
 // ---------- campaign tracker ----------
@@ -55,7 +59,7 @@ async function renderTracker() {
       </div>
       ${dieBox(c)}
       <div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
-      ${typeof CampaignLedgerPanel === "object" ? `<div data-feature="essence">${CampaignLedgerPanel.html(c, state, { types: essences, open: openKeys, powerNote, tier: typeof Scaling === "object" ? Scaling.tier(Number(c.finale && c.finale.level) || 1) : 1 })}</div>` : ""}
+      ${typeof CampaignLedgerPanel === "object" ? `<div data-feature="essence">${CampaignLedgerPanel.html(c, state, { types: essences.filter(t => typeof RoomMaterials !== "object" || RoomMaterials.of("essences", t)), rolls: typeof RoomMaterials !== "object" || RoomMaterials.of("tools", "candyRolls"), open: openKeys, powerNote, tier: typeof Scaling === "object" ? Scaling.tier(Number(c.finale && c.finale.level) || 1) : 1 })}</div>` : ""}
       <div data-feature="finalProgression">Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)" ${c.finale && c.finale.types ? `disabled title="Frozen at the summoning"` : ""}> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
       <details data-feature="essence" data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
         ${(clueRows || []).map((row, i) => `<label class="clue ${i < open ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>

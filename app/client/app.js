@@ -556,12 +556,23 @@ function renderCatalog() {
   $("#maps").value = viewMap();
   $("#maps").onchange = e => jumpTo(e.target.value);
   $("#allHere").onclick = () => send({ type: "map", url: viewMap() });
-  $("#monsters").innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
-    catalog.monsters.map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("");
+  renderMonsterPick();
   if (isDM()) preloadProfiles();
+  renderPalette();
+  $("#storyRoom").textContent = "";
+}
+// The DM's lists show the materials of the map on screen (room-materials.js); a player's screen is filtered by nothing.
+function renderMonsterPick() {
+  const pick = $("#monsters"), was = pick.value;
+  pick.innerHTML = `<option value="">Pick a monster to see its stats...</option>` +
+    catalog.monsters.filter(m => typeof RoomMaterials !== "object" || m.name === was || RoomMaterials.creature(m.name)).map(m => `<option value="${esc(m.name)}">${esc(m.name)}${m.villain ? " (villain)" : ""}</option>`).join("");
+  pick.value = was;
+}
+function renderPalette() {
   const pal = $(isDM() ? "#palette" : "#palettePlayer"); pal.innerHTML = "";
   for (const t of catalog.tokens) {
     if (!isDM() && t.kind !== "player") continue; // monster tokens are the DM's to place
+    if (t.kind !== "player" && typeof RoomMaterials === "object" && !RoomMaterials.creature(t.name, t.url)) continue; // another map's
     // a button with the token's picture, so a keyboard can place it too; the picture's alt text is the token's name
     const i = document.createElement("button"), pic = document.createElement("img"); i.type = "button"; i.className = "pal"; i.title = t.name;
     pic.src = (typeof ContentKey === "object" ? ContentKey.src(t.url) : t.url); pic.alt = t.name; i.appendChild(pic);
@@ -570,8 +581,7 @@ function renderCatalog() {
       hpMax: isDM() && mon ? monsterStats(mon, monsterLevel()).hp : undefined });
     pal.appendChild(i);
   }
-  if (!pal.children.length) pal.innerHTML = `<span class="hint span-all">No tokens yet. Make one from any picture below.</span>`;
-  $("#storyRoom").textContent = "";
+  if (!pal.children.length) pal.innerHTML = `<span class="hint span-all">${typeof RoomMaterials === "object" && RoomMaterials.active() ? "No creature tokens belong to this map." : "No tokens yet. Make one from any picture below."}</span>`;
 }
 async function manageMap(type) {
   if (!isDM()) return;

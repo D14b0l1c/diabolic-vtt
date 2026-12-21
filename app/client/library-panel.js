@@ -75,15 +75,31 @@ const LibraryPanel = (() => {
   function render() {
     if (typeof document !== "object" || typeof $ !== "function") return;
     const box = $("#libraryBox"), shelf = $("#playerLibrary");
-    if (box) box.hidden = !isDM() || !lib();
+    const L = isDM() ? here(lib()) : null;
+    if (box) box.hidden = !L;
     if (shelf) { const s = !isDM() && state.libraryShelf; shelf.hidden = !s; if (!s) { shelfSig = ""; shelf.innerHTML = ""; } else drawShelf(shelf, s); }
-    if (!isDM() || !lib() || !box) return;
-    const L = lib();
+    if (!L || !box) return;
     $("#libraryTitle").textContent = L.title && L.title !== "Library" ? L.title : "";
     if (chosen && !L.books.some(b => b.id === chosen)) { chosen = ""; bodyFor = ""; $("#libraryBookBody").innerHTML = ""; }
     const found = foundList(), sig = JSON.stringify([L.books.map(b => b.id + b.cover), found, chosen, suggested]);
     if (sig !== gallerySig) { gallerySig = sig; drawGallery(L, found); }
     drawHead(L, found);
+  }
+  // The Library of the map on screen (room-materials.js): the books that belong there, those already shown to the players and
+  // the one a roll just found. null (no section) where no book belongs, none has been found and the room rolls for none.
+  let openMap = null;
+  function here(L) {
+    const R = typeof RoomMaterials === "object" ? RoomMaterials : null;
+    if (!L || !R) return L;
+    const vm = viewMap(), moved = vm !== openMap; openMap = vm;
+    const found = new Set(foundList().map(e => e.id));
+    if (moved) {
+      if (suggested && !R.of("books", suggested)) { suggested = ""; $("#libraryStatus").textContent = ""; $("#libraryRoll").value = ""; }
+      if (chosen && !R.of("books", chosen) && !found.has(chosen)) { chosen = ""; bodyFor = ""; headSig = ""; $("#libraryBookHead").innerHTML = ""; $("#libraryBookBody").innerHTML = ""; }
+    }
+    if (!R.active()) return L;
+    const books = L.books.filter(b => b.id === suggested || b.id === chosen || found.has(b.id) || R.of("books", b.id));
+    return books.length || R.has("books") ? { ...L, books } : null;
   }
   function statusOf(found, id) { const e = found.find(x => x.id === id); return !e ? "" : e.located ? "Located" : e.text ? "Shown, text shared" : "Shown"; }
   function drawGallery(L, found) {

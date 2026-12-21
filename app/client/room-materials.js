@@ -1,0 +1,61 @@
+// Diabolic VTT - the DM's screen shows only the materials of the map the DM is viewing (content/room-materials.json,
+// engine/room-materials.js, sent to the DM as catalog.roomMaterials): creature tokens and stats, events and goals, Library
+// covers, Essences, candy rolls and Reference notes. "Show everything" (off each time the page is opened) shows the rest. A
+// map without an entry, and a campaign without the file, show everything and have no switch. A player's screen is sent
+// nothing of it. lists, allows and allowsNote are pure (tests/room-materials.test.js).
+const RoomMaterials = (() => {
+  // the lists of the map at this address, or null when that map is shown everything
+  function lists(cat, url) {
+    const rooms = cat && cat.roomMaterials && cat.roomMaterials.rooms, map = rooms && (cat.maps || []).find(m => m.url === url);
+    return map && Object.prototype.hasOwnProperty.call(rooms, map.name) ? rooms[map.name] : null;
+  }
+  const allows = (L, kind, value) => !L || !L[kind] || L[kind].includes(value);
+  const allowsNote = (L, url) => !L || !L.notes || L.notes.some(n => n === url || (n.endsWith("/") && url.startsWith(n)));
+
+  let all = false, sig = "", shownMap = null, shownCat = null;
+  const page = typeof document === "object" && typeof $ === "function";
+  // what is filtered right now, or null (not the DM, everything asked for, or a map with no entry)
+  const now = () => (page && isDM() && !all ? lists(catalog, viewMap()) : null);
+  const of = (kind, value) => allows(now(), kind, value);
+  const note = url => allowsNote(now(), url);
+  // a creature's token or stats: the map's own, and whatever already stands on this map
+  function creature(name, url) {
+    if (allows(now(), "creatures", name)) return true;
+    const vm = viewMap();
+    return (state.tokens || []).some(t => t.map === vm && (url ? t.url === url : (String(t.name || "") + " ").startsWith(name + " ")));
+  }
+  // the map's own entry writes this kind down, even with nothing in it (a room that searches the Library has its roll box)
+  function has(kind) {
+    const vm = viewMap(), own = catalog.roomMaterials && catalog.roomMaterials.own, map = own && (catalog.maps || []).find(m => m.url === vm);
+    return !!map && (own[map.name] || []).includes(kind);
+  }
+  // Reference notes a map lists that the menu leaves out (a district's location note, a creature's powers): the map's own, or
+  // every map's while everything is asked for. A map without an entry has none, as before.
+  function extras(cat, url, everything) {
+    const own = lists(cat, url); if (!own) return [];
+    const wanted = new Set(everything ? Object.values(cat.roomMaterials.rooms).flatMap(r => r.notes || []) : own.notes || []);
+    return (cat.notes || []).filter(n => n.hidden && wanted.has(n.url)).map(n => ({ ...n, group: "Notes for this map", name: n.name === "00 Main" ? decodeURIComponent(n.url.split("/").slice(-2)[0]) : n.name }));
+  }
+  const extraNotes = () => (page && isDM() ? extras(catalog, viewMap(), all) : []);
+  // drawn again when the map, the switch, the catalog or what stands on the map changes
+  function render() {
+    if (!page) return;
+    const dm = isDM(), vm = dm ? viewMap() : null, entry = dm && !!lists(catalog, vm);
+    for (const box of document.querySelectorAll(".rm-switch")) { box.hidden = !entry; box.querySelector("input").checked = all; }
+    if (!dm || !catalog.roomMaterials) return;
+    const next = JSON.stringify([vm, all, (state.tokens || []).filter(t => t.map === vm).map(t => [t.name, t.url])]);
+    if (next === sig && catalog === shownCat) return;
+    const moved = vm !== shownMap;
+    sig = next; shownMap = vm; shownCat = catalog;
+    renderPalette(); renderMonsterPick(); renderRefPick();
+    // a note of another map that was left open under Reference is closed when the DM changes maps
+    if (moved && refUrl && !note(refUrl) && (catalog.notes || []).some(n => n.url === refUrl && (!n.hidden || Object.values(catalog.roomMaterials.rooms).some(r => (r.notes || []).includes(n.url))))) { $("#refPick").value = ""; openRefNote(""); }
+  }
+  function show(value) { all = !!value; sig = ""; renderAll(); }
+  if (page) for (const box of document.querySelectorAll(".rm-switch input")) box.addEventListener("change", e => show(e.target.checked));
+  const mapped = () => page && isDM() && !!lists(catalog, viewMap());
+  return { extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
+})();
+if (typeof module === "object" && module.exports) module.exports = RoomMaterials;
+// drawn with everything else a state update redraws (app.js renderAll)
+if (typeof renderAll === "function") renderAll = (base => function () { RoomMaterials.render(); base(); })(renderAll);
