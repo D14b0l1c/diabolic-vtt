@@ -9,7 +9,8 @@
    "creatures": ["Eldrivar", "Solstice", "The Forsaken Claus", "Cursed Santa", "Nicholas Restored"],
    "events": ["sanctum-of-the-first-star", "final-encounter-and-recovery"],
    "notes": ["Locations/Sanctum of the First Star.md", "Storyline/Opening scene.md", "Storyline/Chapter I - The Last Christmas Wish.md", "Storyline/The Awakening.md", "Storyline/Final Chapters - DM Procedure.md", "Magic/The Rite of Five Realms.md", "Magic/The Pentacle of Christmas.md", "Monsters/Bosses/The Forsaken Claus - Stat Block.md", "Monsters/Signature Powers/The Forsaken Claus - Powers.md", "Relics/The Five Sacred Relics.md", "Relics/The Five Corrupted Weapons.md", "DM Secrets/Corrupted Weapons.md", "DM Secrets/Cursed Santa.md", "DM Secrets/Hidden Truths.md", "DM Secrets/The Hidden Truth.md", "DM Secrets/Corrupted Weapons/Bell of Sorrow.md", "DM Secrets/Corrupted Weapons/Chains of Greed.md", "DM Secrets/Corrupted Weapons/Heart of Hatred.md", "DM Secrets/Corrupted Weapons/Lantern of Wrath.md", "DM Secrets/Corrupted Weapons/Star of Despair.md", "Locations/00 Sanctum of the First Star/Sanctum of the First Star - Area Events.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Mechanics/Eldrivar Assistance and Trust.md", "Locations/00 Sanctum of the First Star/Final Encounter/Final Encounter and Recovery - Area Events.md"],
-   "books": ["The Five Faces of Corruption"]
+   "books": ["The Five Faces of Corruption"],
+   "sections": ["DM Secrets/DM Guide.md#The Pentacle Prison (established)", "DM Secrets/DM Guide.md#13 — Final Encounters and Campaign Endings"]
   },
   "01 Winter Wonderland Village": {
    "creatures": ["Stranded Courier"],
@@ -19,7 +20,8 @@
   "02 Entrance Courtyard": {
    "creatures": ["Hollow Spirit"],
    "events": ["the-forgotten-knowledge", "the-guiding-lanterns", "the-guardians-of-forgotten-knowledge", "the-search-for-ancient-knowledge"],
-   "notes": ["Locations/Library/Entrance Courtyard.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Locations/Archives of Eternal Winter.md", "Monsters/Hollow Spirit.md", "Monsters/Spirit Creature Scaling.md", "Locations/Library/Grand Reception.md"]
+   "notes": ["Locations/Library/Entrance Courtyard.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Locations/Archives of Eternal Winter.md", "Monsters/Hollow Spirit.md", "Monsters/Spirit Creature Scaling.md", "Locations/Library/Grand Reception.md"],
+   "books": []
   },
   "03 Grand Reception": {
    "creatures": ["Hollow Spirit"],
@@ -54,19 +56,22 @@
   "08 Eldrivar's Study": {
    "creatures": ["Eldrivar"],
    "events": ["the-scholars-refuge", "the-search-for-ancient-knowledge"],
-   "notes": ["Locations/Library/Eldrivar's Study.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Mechanics/Eldrivar Assistance and Trust.md", "Mechanics/Rest, Death and Defeat.md", "Characters/Eldrivar.md", "Locations/Library/Restricted Archives.md", "Locations/Library/Celestial Vault.md", "Monsters/Spirit Creature Scaling.md"]
+   "notes": ["Locations/Library/Eldrivar's Study.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Mechanics/Eldrivar Assistance and Trust.md", "Mechanics/Rest, Death and Defeat.md", "Characters/Eldrivar.md", "Locations/Library/Restricted Archives.md", "Locations/Library/Celestial Vault.md", "Monsters/Spirit Creature Scaling.md"],
+   "books": []
   },
   "09 Restricted Archives": {
    "creatures": ["Fallen Star Sentinel", "Hollow Spirit", "Wraith of Despair"],
    "events": ["beyond-the-forbidden-seal", "the-guardians-of-forgotten-knowledge", "the-library-of-whispers", "the-search-for-ancient-knowledge"],
    "notes": ["Locations/Library/Restricted Archives.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Monsters/Signature Powers/Wraith of Despair - Powers.md", "Monsters/Fallen Star Sentinel.md", "Monsters/Wraith of Despair.md", "Library/Library Discovery Roll.md", "Locations/Library/Celestial Vault.md", "Monsters/Spirit Creature Scaling.md", "Monsters/Astravex, the Hope Eater.md", "Monsters/Hollow Spirit.md"],
-   "books": ["The Inversion of Virtue", "The Grimoire of the Black Star", "The Anatomy of a Curse", "The Realm Beyond the Veil", "The Severance of Sacred Power"]
+   "books": ["The Inversion of Virtue", "The Grimoire of the Black Star", "The Anatomy of a Curse", "The Realm Beyond the Veil", "The Severance of Sacred Power"],
+   "warded": true
   },
   "10 Celestial Vault": {
    "creatures": ["Astravex, the Hope Eater"],
    "events": ["the-seal-of-elemental-harmony", "astravex-the-hope-eater", "restore-the-celestial-current", "the-light-endures"],
    "notes": ["Locations/Library/Celestial Vault.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Relics/Star of Hope.md", "Locations/Archives of Eternal Winter/Star of Hope - Relic.md", "DM Secrets/Corrupted Weapons/Star of Despair.md", "Monsters/Signature Powers/Astravex, the Hope Eater - Powers.md", "Monsters/Astravex, the Hope Eater.md"],
-   "items": ["Star of Hope", "Star of Despair"]
+   "items": ["Star of Hope", "Star of Despair"],
+   "books": []
   },
   "11 Hall of Silent Bells": {
    "creatures": ["Vaeloria, the Silent Song", "Screaming Caroller", "Frostwind Specter", "Weeping Harpy"],
@@ -183,5 +188,20 @@
    "events": ["archives-of-eternal-winter"],
    "notes": ["Locations/Archives of Eternal Winter.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Locations/Library/Library Master Floor Plan.md"]
   }
+ },
+ "bookPlaces": {
+  "The Five Faces of Corruption": "Eldrivar's gift - Sanctum"
+ },
+ "itemCards": {
+  "Bell of Joy": {"text": "Forged from enchanted celestial silver. Its sound carries happiness, courage, and inspiration beyond physical boundaries.", "art": "Artwork/Relics/Bell of Joy.png"},
+  "Gift of Generosity": {"text": "An enchanted container capable of manifesting limited physical and magical resources. Its greatest power is awakened when its contents are shared.", "art": "Artwork/Relics/Gift of Generosity.png"},
+  "Heart of Love": {"text": "Formed from crystalline waters infused with restorative energy. It heals wounds, strengthens bonds, and protects those whose lives are threatened.", "art": "Artwork/Relics/Heart of Love.png"},
+  "Lantern of Warmth": {"text": "Contains an eternal flame that requires no fuel. It shelters living beings against the cruelty of winter and provides warmth where ordinary fire cannot survive.", "art": "Artwork/Relics/Lantern of Warmth.png"},
+  "Star of Hope": {"text": "Forged from a fragment of celestial light. Its purpose is to guide those who have lost their way and strengthen those facing overwhelming darkness.", "art": "Artwork/Relics/Star of Hope.png"},
+  "Bell of Sorrow": {"art": "Artwork/Relics/Bell of Sorrow.png"},
+  "Chains of Greed": {"art": "Artwork/Relics/Chains of Greed.png"},
+  "Heart of Hatred": {"art": "Artwork/Relics/Heart of Hatred.png"},
+  "Lantern of Wrath": {"art": "Artwork/Relics/Lantern of Wrath.png"},
+  "Star of Despair": {"art": "Artwork/Relics/Star of Despair.png"}
  }
 }
