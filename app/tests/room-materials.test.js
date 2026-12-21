@@ -186,3 +186,7 @@ test("the campaign's library rooms can roll every numbered book, and each book h
   for (const b of books) assert.equal(LP.shelvesOf(titled, b.title).length, 1, b.title);
   for (const name of Object.keys(rooms)) if (/^(0[2-9]|10) /.test(name)) assert.ok(rooms[name].books, name + " offers the roll");
 });
+
+test("the map's reminder and the show-everything switch are not folded away with the other tools", () => {
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "client", "dm-modes.js"), "utf8"), /keep = el\.id === "roomReminder" \|\|[^\n]*rm-switch/);
+});
