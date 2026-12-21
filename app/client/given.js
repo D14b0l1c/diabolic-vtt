@@ -106,6 +106,9 @@ const Given = (() => {
   }
   function render() { if (!page || !state.sheets) return; if (isDM()) renderDM(); else renderPlayer(); }
   if (page) {
+    // a book or a note opened under Library or Reference draws no state update: its give button follows what is on show
+    const watch = new MutationObserver(() => { if (isDM() && state.sheets) renderDM(); });
+    for (const id of ["#libraryBookHead", "#refNotes"]) if ($(id)) watch.observe($(id), { childList: true });
     $("#readerClose").addEventListener("click", close);
     $("#reader").addEventListener("close", () => { open = ""; });
     $("#audienceClose").addEventListener("click", () => $("#audience").close());
