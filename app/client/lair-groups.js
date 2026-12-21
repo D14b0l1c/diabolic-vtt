@@ -34,18 +34,22 @@ function renderLairGroups(){
  // a campaign whose campaign.json switches the Devil's Die off is not told to roll it
  const dieOn=typeof CampaignFeatures!=="object"||CampaignFeatures.on(catalog,"devilsDie");
  const splitOn=typeof CampaignFeatures!=="object"||CampaignFeatures.on(catalog,"splitParty");
+ const hallHere=typeof RoomMaterials!=="object"||RoomMaterials.of("tools","devilsDie"); // rolling is the entrance hall's
  context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":dieOn?"No groups yet. Roll the Devil's Die in the Expedition box below.":splitOn?"No groups yet. Send a group in by hand below.":"No hero is in a lair yet.";
- const start=$("#dmStart");if(start)start.textContent="Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. "+(splitOn?"set groups and ":"")+(dieOn?"roll the Devil's Die.":splitOn?"send them in by hand.":"move the party from room to room.");
- const ck=JSON.stringify([viewMap(),m?.name]);
+ if(dieOn&&!hallHere&&!group&&!groups.length)context.textContent="No groups yet.";
+ const start=$("#dmStart");if(start)start.style.display=dieOn&&!hallHere?"none":"";if(start)start.textContent="Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. "+(splitOn?"set groups and ":"")+(dieOn?"roll the Devil's Die.":splitOn?"send them in by hand.":"move the party from room to room.");
+ const mapped=typeof RoomMaterials==="object"&&RoomMaterials.mapped(); // the map says what belongs to it (room-materials.js)
+ const ck=JSON.stringify([viewMap(),m?.name,mapped,mapped&&RoomMaterials.active()]);
  if(ck!==lairContextKey){
   lairContextKey=ck;
   const picker=$("#monsters");
-  encounterOptions(picker,m?[[m.name,m.name]]:[["","Pick a monster"],...(catalog.monsters||[]).map(x=>[x.name,x.name])]);
+  if(mapped){delete picker.dataset.options;picker.value="";renderMonsterPick();} // every creature of the map, not the lair monster alone
+  else encounterOptions(picker,m?[[m.name,m.name]]:[["","Pick a monster"],...(catalog.monsters||[]).map(x=>[x.name,x.name])]);
   // The room's monster panel opens with the room, unless the DM closed it in this room before (remembered for the session):
   // then it stays closed until the DM picks the monster again.
   picker.value=m&&!monsterPanelClosedIn(viewMap())?m.name:"";
   picker.dispatchEvent(new Event("change"));
-  for(const b of $("#palette").querySelectorAll(".pal"))b.hidden=!!m&&b.title!==m.name; // the palette buttons (app.js renderCatalog)
+  for(const b of $("#palette").querySelectorAll(".pal"))b.hidden=!mapped&&!!m&&b.title!==m.name; // the palette buttons (app.js renderCatalog)
  }
 }
 function lairSelectCommitted(){

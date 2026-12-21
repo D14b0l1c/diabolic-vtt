@@ -96,7 +96,8 @@ const PartyPanel = (() => {
     $("#partyStashRow").hidden = !L.anyCoins(P.stash); $("#partyStash").textContent = L.coinsText(P.stash);
     put($("#partySplitHeroes"), ticksHtml(H, off.split)); $("#partySplitRow").hidden = !H.length || !L.anyCoins(P.coins);
     put($("#partyXpHeroes"), H.length ? ticksHtml(H, off.xp, s => xpLine(s, true) || `level ${s.level}`) : `<p class="hint">No hero is in the game yet.</p>`);
-    const G = goals(); $("#partyGoalsFold").hidden = !G.length;
+    // the goals of the map on screen (room-materials.js), and those the players have been told
+    const G = goals().filter(e => typeof RoomMaterials !== "object" || RoomMaterials.of("events", e.id) || (P.goals || []).includes(e.id)); $("#partyGoalsFold").hidden = !G.length;
     if (G.length) { const T = ((state.areaEvents || {}).status) || {}; $("#partyGoalsCount").textContent = `(${G.filter(e => statusOf(T, e.id) !== "resolved").length} open)`; put($("#partyGoals"), goalsHtml(G, T, P.goals)); }
     put($("#partyNotes"), notesHtml(P.notes)); $("#partyNotesCount").textContent = (P.notes || []).length ? `(${P.notes.length})` : "";
     if (editing && !(P.notes || []).some(n => n.id === editing)) noteForm();

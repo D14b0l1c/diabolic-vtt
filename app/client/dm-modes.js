@@ -56,9 +56,10 @@
       for (const el of scene.children ? [...scene.children] : []) {
         if (el.tagName === "HEADER") continue;
         if (el.id === "sceneModeDivider") { el.style.order = "50"; continue; }
-        const i = el.id ? top.indexOf(el.id) : -1;
-        el.style.order = i >= 0 ? String(i + 1) : "100";
-        el.classList.toggle("mode-other", i < 0);
+        // the map's reminder and the "show everything" switch are never folded away
+        const keep = el.id === "roomReminder" || /\brm-switch\b/.test(el.className || ""), i = el.id ? top.indexOf(el.id) : -1;
+        el.style.order = keep ? "0" : i >= 0 ? String(i + 1) : "100";
+        el.classList.toggle("mode-other", !keep && i < 0);
       }
       scene.classList.toggle("others-folded", folded());
     }

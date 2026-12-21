@@ -284,7 +284,7 @@
         if (!old) found();
         const { went, left } = part(old, a.qty, `There ${old.qty === 1 ? "is" : "are"} only ${old.qty} left. Nothing was moved.`);
         const next = changed(given(sh, went, tools), true);
-        chat.push({ text: `🎒 ${sh.name} ${dm ? "gets" : "takes"} ${times(went.qty, went.name)}${old.shown ? " from the party's things" : ""}.` });
+        chat.push({ hero: sh.id, text: `🎒 ${sh.name} ${dm ? "gets" : "takes"} ${times(went.qty, went.name)}${old.shown ? " from the party's things" : ""}.` });
         return done({ ...party, items: left ? items.map((x, j) => (j === i ? left : x)) : items.filter((x, j) => j !== i) }, [next]);
       }
       case "partyPut": {

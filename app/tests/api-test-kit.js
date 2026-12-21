@@ -16,11 +16,12 @@ async function until(what, check) {
   assert.fail("did not happen: " + what);
 }
 
-async function apiFixture(t, { env = {}, rooms = ["00 Start"] } = {}) {
+async function apiFixture(t, { env = {}, rooms = ["00 Start"], setup } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-api-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data);
   fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
   for (const r of rooms) fs.writeFileSync(path.join(content, "Lairs", "images", r + " map.png"), png);
+  if (setup) setup(content); // files a test lays in the pack before the server reads it
   const s = server(t, { root, data, content });
   if (Object.keys(env).length) {
     const start = s.start, saved = { ...process.env };

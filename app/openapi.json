@@ -8574,6 +8574,206 @@
         },
         "x-auth-need": "dm"
       }
+    },
+    "/api/creator/materials": {
+      "get": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "What belongs to each map, and what can be chosen",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ok, errors, warnings, summary}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or the reason the input was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_AUTHORING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      },
+      "post": {
+        "tags": [
+          "Campaign Creator"
+        ],
+        "summary": "Save or remove one map's materials (content/room-materials.json)",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "map": {
+                    "type": "string"
+                  },
+                  "lists": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "map",
+                  "lists"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{ok, errors, warnings, summary}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST or the reason the input was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DM_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_AUTHORING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/granted/{token}/{part}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "A file the DM gave or showed to these players",
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "part",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "description": "Only the players it is for are sent the address. 404 once taken back.",
+        "responses": {
+          "200": {
+            "description": "The file",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or taken back"
+          }
+        },
+        "x-auth-need": "public"
+      }
     }
   },
   "components": {
@@ -9117,6 +9317,12 @@
           },
           {
             "$ref": "#/components/schemas/Action_counterplayReset"
+          },
+          {
+            "$ref": "#/components/schemas/Action_grant"
+          },
+          {
+            "$ref": "#/components/schemas/Action_grantTake"
           }
         ],
         "discriminator": {
@@ -9237,7 +9443,9 @@
             "campaignEnd": "#/components/schemas/Action_campaignEnd",
             "dawnStep": "#/components/schemas/Action_dawnStep",
             "counterplay": "#/components/schemas/Action_counterplay",
-            "counterplayReset": "#/components/schemas/Action_counterplayReset"
+            "counterplayReset": "#/components/schemas/Action_counterplayReset",
+            "grant": "#/components/schemas/Action_grant",
+            "grantTake": "#/components/schemas/Action_grantTake"
           }
         }
       },
@@ -13161,6 +13369,81 @@
         "required": [
           "type",
           "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_grant": {
+        "title": "grant",
+        "description": "Gives or shows a Library book, a handout, a picture or an item to all players or the chosen heroes only.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "grant"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "book",
+              "handout",
+              "picture",
+              "item"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "to": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all"
+                ]
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "kind",
+          "ref",
+          "to"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_grantTake": {
+        "title": "grantTake",
+        "description": "Takes a given or shown book, handout or picture back.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "grantTake"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
         ],
         "x-who": "DM",
         "x-dm-only": true

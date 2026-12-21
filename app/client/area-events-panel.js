@@ -73,12 +73,22 @@ const AreaEventsPanel = (() => {
   let areaId = "", openId = "", openOnly = false, listSig = "", bodySig = "", areaSig = "";
   const pick = { hero: "", adv: "", skills: {} }, body = typeof document === "object" ? Object.assign(document.createElement("div"), { className: "ev-body" }) : null;
   const pack = () => (typeof catalog === "object" && catalog && catalog.areaEvents) || null;
+  // the areas and events of the map on screen (room-materials.js); the open event stays while the DM stays on its map
+  let openMap = null;
+  function here(P) {
+    const R = typeof RoomMaterials === "object" ? RoomMaterials : null;
+    if (!P || !R) return P;
+    const vm = viewMap();
+    if (vm !== openMap) { if (openId && !R.of("events", openId)) openId = ""; openMap = vm; }
+    if (!R.active()) return P;
+    return { ...P, areas: P.areas.map(a => ({ ...a, events: a.events.filter(e => e.id === openId || R.of("events", e.id)) })).filter(a => a.events.length) };
+  }
   const table = () => ((typeof state === "object" && state && state.areaEvents) || {}).status || {};
   const say = t => { const s = body && body.querySelector("[data-say]"); if (s) s.textContent = t; };
   function render() {
     if (typeof document !== "object" || typeof $ !== "function") return;
     const box = $("#areaEventsBox"); if (!box) return;
-    const P = isDM() ? pack() : null;
+    const P = isDM() ? here(pack()) : null;
     box.hidden = !P || !P.areas.length;
     if (box.hidden) return;
     const T = table(), area = P.areas.find(a => a.id === areaId) || P.areas[0]; areaId = area.id;
@@ -91,7 +101,7 @@ const AreaEventsPanel = (() => {
       $("#areaEventsAbout").hidden = !area.summary;
     }
     if (openId && !area.events.some(e => e.id === openId)) openId = "";
-    const sigL = JSON.stringify([areaId, openOnly, openId, area.events.map(e => statusOf(T, e.id))]);
+    const sigL = JSON.stringify([areaId, openOnly, openId, area.events.map(e => [e.id, statusOf(T, e.id)])]);
     if (sigL !== listSig) {
       listSig = sigL;
       const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.event : "";
@@ -142,7 +152,7 @@ const AreaEventsPanel = (() => {
   // Opens one event by its key, from another part of the DM's screen (lair-combat-guide.js): its area, the event, and its place in the panel.
   function open(id) {
     const P = pack(), area = P && P.areas.find(a => a.events.some(e => e.id === id)); if (!area || !isDM()) return false;
-    areaId = area.id; openId = id; pick.skills = {}; areaSig = listSig = bodySig = ""; render();
+    areaId = area.id; openId = id; openMap = viewMap(); pick.skills = {}; areaSig = listSig = bodySig = ""; render();
     if ($("#scene").hidden) sceneOpen(true);
     if (typeof DmModes === "object") DmModes.reveal($("#areaEventsBox"));
     const row = [...$("#areaEventsList").querySelectorAll("button[data-event]")].find(b => b.dataset.event === id);

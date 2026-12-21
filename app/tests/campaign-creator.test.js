@@ -460,6 +460,11 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.deepEqual([o.goals.length, o.rules.entries.length, o.handouts.filter(h => h.houseRule).length, o.ruleForm.length > 0], [1, 2, 1, true]);
   assert.ok((await json(await f.get("/api/rules-catalog?kind=weapon", {}))).options.some(x => x.name === "Bog Spear"), "offered at once, without a restart");
   assert.equal(o.maps.find(x => x.name === "Bog").uploaded, true);
+  // what belongs to the new map: chosen from the campaign's lists, kept by Save to library
+  const choose = await json(await c("/api/creator/materials", undefined, "GET"));
+  assert.ok(choose.maps.includes("Bog") && choose.choices.creatures.some(x => x.value === "Bog Wraith") && choose.choices.events.some(x => x.label.includes("Mist rises")));
+  assert.equal((await c("/api/creator/materials", { map: "Bog", lists: { creatures: ["Bog Wraith"], notes: [] } })).status, 200);
+  assert.deepEqual((await json(await c("/api/creator/materials", undefined, "GET"))).file.rooms.Bog, { creatures: ["Bog Wraith"], notes: [] });
   const v = await json(await c("/api/creator/validate", undefined, "GET"));
   assert.equal(v.ok, true, JSON.stringify(v));
 
@@ -472,6 +477,7 @@ test("the whole path: Create, set up, make a monster, place it, Save, Start, rol
   assert.equal(saved.title, "Bog Tales II"); assert.equal(saved.status, "published"); assert.equal(saved.features.essence, true); assert.equal(saved.theme.colors.accent, "#3a7d44");
   assert.ok(fs.existsSync(path.join(dir, "Monsters", "Bog Wraith.md")) && fs.existsSync(path.join(dir, "content", "monster-profiles", "Bog Wraith.json")) && fs.existsSync(path.join(dir, "Monsters", "images", "Bog Wraith token.png")));
   assert.ok(fs.existsSync(path.join(dir, "Lairs", "images", "Bog map.png")) && fs.existsSync(path.join(dir, "Handout Notes", "Bog map.md")));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "content", "room-materials.json"), "utf8")).rooms, { Bog: { creatures: ["Bog Wraith"], notes: [] } });
   const start = JSON.parse(fs.readFileSync(path.join(dir, "content", "game-start.json"), "utf8"));
   assert.equal(start.tokens.length, 1); assert.equal(start.tokens[0].map, "/content/" + encodeURI("Lairs/images/Bog map.png"));
   const check = await json(await f.get("/api/library/validate?ref=custom/bog-tales"));
