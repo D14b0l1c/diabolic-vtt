@@ -359,5 +359,36 @@
   ],
   "lightIds": [
     "north-opening-glow"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.785,
+          "y": 0.455
+        },
+        {
+          "x": 0.915,
+          "y": 0.455
+        },
+        {
+          "x": 0.915,
+          "y": 0.595
+        },
+        {
+          "x": 0.785,
+          "y": 0.595
+        }
+      ],
+      "label": "East stairs",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": 5
+      }
+    }
   ]
 }

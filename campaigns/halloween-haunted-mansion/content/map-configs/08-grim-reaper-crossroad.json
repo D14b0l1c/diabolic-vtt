@@ -697,5 +697,255 @@
     "southeast-stair-north",
     "southeast-stair-south",
     "jack-o-lantern"
+  ],
+  "terrain": [
+    {
+      "points": [
+        {
+          "x": 0.076923,
+          "y": 0.115385
+        },
+        {
+          "x": 0.384615,
+          "y": 0.115385
+        },
+        {
+          "x": 0.384615,
+          "y": 0.307692
+        },
+        {
+          "x": 0.307692,
+          "y": 0.307692
+        },
+        {
+          "x": 0.307692,
+          "y": 0.384615
+        },
+        {
+          "x": 0.076923,
+          "y": 0.384615
+        }
+      ],
+      "label": "North-west court",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 3
+    },
+    {
+      "points": [
+        {
+          "x": 0.307692,
+          "y": 0.307692
+        },
+        {
+          "x": 0.384615,
+          "y": 0.307692
+        },
+        {
+          "x": 0.384615,
+          "y": 0.384615
+        },
+        {
+          "x": 0.307692,
+          "y": 0.384615
+        }
+      ],
+      "label": "North-west court stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 3
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.615385,
+          "y": 0.115385
+        },
+        {
+          "x": 0.923077,
+          "y": 0.115385
+        },
+        {
+          "x": 0.923077,
+          "y": 0.384615
+        },
+        {
+          "x": 0.692308,
+          "y": 0.384615
+        },
+        {
+          "x": 0.692308,
+          "y": 0.307692
+        },
+        {
+          "x": 0.615385,
+          "y": 0.307692
+        }
+      ],
+      "label": "North-east court",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 3
+    },
+    {
+      "points": [
+        {
+          "x": 0.615385,
+          "y": 0.307692
+        },
+        {
+          "x": 0.692308,
+          "y": 0.307692
+        },
+        {
+          "x": 0.692308,
+          "y": 0.384615
+        },
+        {
+          "x": 0.615385,
+          "y": 0.384615
+        }
+      ],
+      "label": "North-east court stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": 3
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.076923,
+          "y": 0.615385
+        },
+        {
+          "x": 0.307692,
+          "y": 0.615385
+        },
+        {
+          "x": 0.307692,
+          "y": 0.692308
+        },
+        {
+          "x": 0.384615,
+          "y": 0.692308
+        },
+        {
+          "x": 0.384615,
+          "y": 0.884615
+        },
+        {
+          "x": 0.076923,
+          "y": 0.884615
+        }
+      ],
+      "label": "South-west court",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 3
+    },
+    {
+      "points": [
+        {
+          "x": 0.307692,
+          "y": 0.615385
+        },
+        {
+          "x": 0.384615,
+          "y": 0.615385
+        },
+        {
+          "x": 0.384615,
+          "y": 0.692308
+        },
+        {
+          "x": 0.307692,
+          "y": 0.692308
+        }
+      ],
+      "label": "South-west court stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "left",
+        "fromFt": 0,
+        "toFt": 3
+      }
+    },
+    {
+      "points": [
+        {
+          "x": 0.692308,
+          "y": 0.615385
+        },
+        {
+          "x": 0.923077,
+          "y": 0.615385
+        },
+        {
+          "x": 0.923077,
+          "y": 0.884615
+        },
+        {
+          "x": 0.615385,
+          "y": 0.884615
+        },
+        {
+          "x": 0.615385,
+          "y": 0.692308
+        },
+        {
+          "x": 0.692308,
+          "y": 0.692308
+        }
+      ],
+      "label": "South-east court",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "elevation": 3
+    },
+    {
+      "points": [
+        {
+          "x": 0.615385,
+          "y": 0.615385
+        },
+        {
+          "x": 0.692308,
+          "y": 0.615385
+        },
+        {
+          "x": 0.692308,
+          "y": 0.692308
+        },
+        {
+          "x": 0.615385,
+          "y": 0.692308
+        }
+      ],
+      "label": "South-east court stair",
+      "difficultTerrain": false,
+      "obscured": false,
+      "hazard": false,
+      "slope": {
+        "toward": "right",
+        "fromFt": 0,
+        "toFt": 3
+      }
+    }
   ]
 }
