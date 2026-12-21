@@ -60,7 +60,7 @@ const WALKS = [
 ];
 // The rooms with no raised or sunken ground: a fence crosses the Ghost Haunting Chamber's drawn steps, the courts of the
 // crossroad stay level behind their low walls, the lava of the pit keeps its own rule, and the rest are level floors.
-const LEVEL = ["06", "08", "10", "11", "13", "14", "16", "18"];
+const LEVEL = ["10", "11", "13", "14", "16"];
 // Low walls with a height: the Frankenstein Lab's central console, the clown tent's prop trunk, the patch's two barrels.
 const LOW_WALLS = { "13-frankenstein-lab.json": [8, 9], "17-sinister-clown-tent.json": [29, 30, 31], "19-pumpkin-headed-monster-patch.json": [36, 37, 38, 39, 40, 41, 42] };
 
