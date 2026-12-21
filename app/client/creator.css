@@ -27,3 +27,5 @@
 .wiz-steps li.on { color: var(--accent-ink); background: var(--accent); }
 .wiz-features label { display: block; margin: 4px 0; }
 .creator-card textarea, .creator-card input:not([type="checkbox"]):not([type="color"]):not([type="file"]), .creator-card select { background: var(--control); color: var(--ink); border: 1px solid var(--control-edge); }
+/* the Map materials tab: one scrolling list per kind */
+.creator-materials { max-height: 14em; overflow: auto; } .creator-materials label { display: block; }

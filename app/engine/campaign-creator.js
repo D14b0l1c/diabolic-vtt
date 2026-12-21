@@ -22,6 +22,7 @@ const CampaignManifest = require("./campaign-manifest.js");
 const CampaignTheme = require("./campaign-theme.js");
 const CreatureProfiles = require("./creature-profiles.js");
 const AreaEvents = require("./area-events.js");
+const RoomMaterials = require("./room-materials.js");
 const MapConfiguration = require("./map-configuration.js");
 const RulesCatalog = require("./rules-catalog.js");
 const GoalRules = require("./goal-rules.js");
@@ -707,6 +708,7 @@ function validatePack(dir) {
   // area events
   const warned = []; const ae = fs.existsSync(path.join(dir, ...EVENTS_FILE.split("/"))) ? AreaEvents.load(dir, m => warned.push(m)) : null;
   for (const m of warned) err("content/area-events.json: " + m);
+  RoomMaterials.load(dir, m => warnings.push(RoomMaterials.FILE + ": " + m));
   if (ae && ae.areas) { summary.areas = ae.areas.length; summary.events = ae.areas.reduce((n, a) => n + (a.events || []).length, 0); }
   if (ae && ae.areas) summary.goals = ae.areas.reduce((n, a) => n + a.events.filter(e => e.type === GOAL).length, 0);
   if (ae && ae.areas) for (const m of GoalRules.problems(ae)) (/wait on each other|after itself/.test(m) ? err : warn)(m);

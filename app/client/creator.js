@@ -30,13 +30,25 @@
   }
   // where to put n tokens of an encounter: a tidy block near the middle of the map
   function spread(n) { return Array.from({ length: n }, (_, i) => ({ x: Math.min(0.9, 0.35 + (i % 5) * 0.08), y: Math.min(0.9, 0.4 + Math.floor(i / 5) * 0.1) })); }
-  const pure = { creatureFromForm, goalFromForm, ruleFromForm, spread, num };
+  // The boxes of the Map materials tab: each kind the campaign has something of, ticked where this map lists it, and locked
+  // where every map does. A name the file holds that is not among the choices (a folder of notes, a book's id) is offered too,
+  // so saving keeps it. POST /api/creator/materials takes the ticked ones.
+  const MATERIALS = [["creatures", "Monsters, NPCs and tokens"], ["events", "Events and goals"], ["books", "Library books"], ["essences", "Essences"], ["tools", "Controls"], ["notes", "Reference notes and story"]];
+  function materialsBoxes(info, map) {
+    const file = info.file || { everywhere: {}, rooms: {} }, own = file.rooms[map] || {};
+    return MATERIALS.map(([kind, label]) => {
+      const every = file.everywhere[kind] || [], mine = own[kind] || [], choices = info.choices[kind] || [];
+      const extra = [...new Set([...every, ...mine])].filter(v => !choices.some(c => c.value === v)).map(v => ({ value: v, label: v }));
+      return { kind, label, items: [...choices, ...extra].map(c => ({ ...c, everywhere: every.includes(c.value), on: every.includes(c.value) || mine.includes(c.value) })) };
+    }).filter(g => g.items.length);
+  }
+  const pure = { creatureFromForm, goalFromForm, ruleFromForm, materialsBoxes, spread, num };
   if (typeof document === "undefined") return pure;
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const TABS = [["campaign", "Campaign"], ["maps", "Maps"], ["creatures", "Monsters and NPCs"], ["encounter", "Encounter"], ["handouts", "Handouts"], ["events", "Events"], ["goals", "Goals"], ["rules", "Rules"], ["check", "Check and export"]];
-  let data = null, tab = "campaign", note = "", bad = false, editing = null, goal = null, house = null, rule = null, ruleKind = "", report = null;
+  const TABS = [["campaign", "Campaign"], ["maps", "Maps"], ["materials", "Map materials"], ["creatures", "Monsters and NPCs"], ["encounter", "Encounter"], ["handouts", "Handouts"], ["events", "Events"], ["goals", "Goals"], ["rules", "Rules"], ["check", "Check and export"]];
+  let materials = null, matMap = "", data = null, tab = "campaign", note = "", bad = false, editing = null, goal = null, house = null, rule = null, ruleKind = "", report = null;
   const headers = (extra = {}) => ({ "X-Connection": connection, ...extra });
   async function api(method, path, body, raw) {
     const r = await fetch(path, { method, headers: headers(raw ? { "Content-Type": raw } : body === undefined ? {} : { "Content-Type": "application/json" }), body: raw ? body : body === undefined ? undefined : JSON.stringify(body) });
@@ -46,7 +58,7 @@
   }
   const say = (t, isBad) => { note = t; bad = !!isBad; const n = $("#creatorNote"); if (n) { n.textContent = t; n.classList.toggle("bad", bad); } };
   // the panel can be opened in the moment before the server has greeted this screen: wait for the connection the routes ask for
-  async function load() { for (let i = 0; i < 100 && !connection; i++) await new Promise(r => setTimeout(r, 100)); data = await api("GET", "/api/creator"); }
+  async function load() { for (let i = 0; i < 100 && !connection; i++) await new Promise(r => setTimeout(r, 100)); data = await api("GET", "/api/creator"); materials = await api("GET", "/api/creator/materials"); }
   const input = (name, label, v = "", extra = "") => `<label>${esc(label)} <input name="${name}" value="${esc(v)}" ${extra}></label>`;
 
   function campaignTab() {
@@ -65,7 +77,17 @@
     return `<p class="hint">Upload a map picture (PNG, JPG or WebP, 20 MB at most), then set it up in the Map Builder: grid, walls, doors, lights and vision. The setup is saved with the campaign.</p>
       <details class="creator-help"><summary>Heights, stairs and flying</summary><p class="hint">A map picture is flat. For a ledge, a pit, stairs, a balcony or a bridge, open the map in the Map Builder and draw a terrain area with a height: Raised or sunken ground for solid higher or lower ground, Stairs or ramp for ground creatures walk up, an Underside for a balcony or bridge with room beneath it, and a Wall height for crates or a parapet that a creature up high looks over. Walking up stairs is ordinary movement; climbing a sheer edge costs one extra foot per foot; a drop of 10 ft or more asks you about fall damage. Flying heights are set on a token card in play. Players see only the ground under their own tokens. A flat map needs none of it.</p></details>
       <p><input type="file" id="creatorMapFile" accept="image/png,image/jpeg,image/webp" aria-label="Map picture"> <input id="creatorMapName" placeholder="Map name" maxlength="80" aria-label="Map name"> <button data-act="mapUpload">Upload map</button></p>
-      <ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up in the Map Builder" : "no setup yet"}${m.uploaded ? "" : ", part of the campaign"}</small></span> <button class="mini" data-act="mapBuilder" data-url="${esc(m.url)}">Open in the Map Builder</button>${m.uploaded ? ` <button class="mini danger" data-act="mapDelete" data-url="${esc(m.url)}" data-name="${esc(m.name)}">Remove</button>` : ""}</li>`).join("") || "<li class=\"hint\">No map yet.</li>"}</ul>`;
+      <ul class="creator-list">${data.maps.map(m => `<li><span>${esc(m.name)} <small>${m.setup ? "set up in the Map Builder" : "no setup yet"}${m.uploaded ? "" : ", part of the campaign"}</small></span> <button class="mini" data-act="mapMaterials" data-name="${esc(m.name)}">Materials</button> <button class="mini" data-act="mapBuilder" data-url="${esc(m.url)}">Open in the Map Builder</button>${m.uploaded ? ` <button class="mini danger" data-act="mapDelete" data-url="${esc(m.url)}" data-name="${esc(m.name)}">Remove</button>` : ""}</li>`).join("") || "<li class=\"hint\">No map yet.</li>"}</ul>`;
+  }
+  function materialsTab() {
+    if (!materials.maps.length) return `<p class="hint">Add a map first.</p>`;
+    if (!materials.maps.includes(matMap)) matMap = materials.maps[0];
+    const listed = !!(materials.file && materials.file.rooms[matMap]);
+    return `<form data-form="materials"><p class="hint">What belongs to each map. While the DM views a map that has a list, the DM's screen shows only that map's materials; the players' screens are not changed.</p>
+      <label>Map <select name="map" data-act="matMap">${materials.maps.map(m => `<option${m === matMap ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+      <p class="hint">${listed ? "This map has a list." : "This map has no list, so it shows everything. Tick what belongs to it and save."}</p>
+      ${materialsBoxes(materials, matMap).map(g => `<fieldset class="creator-materials"><legend>${esc(g.label)}</legend>${g.items.map(i => `<label><input type="checkbox" name="${g.kind}" value="${esc(i.value)}"${i.on ? " checked" : ""}${i.everywhere ? " disabled" : ""}> ${esc(i.label)}${i.everywhere ? " <small>on every map</small>" : ""}</label>`).join("")}</fieldset>`).join("")}
+      <button>Save this map's materials</button>${listed ? ` <button type="button" class="ghost" data-act="matClear">Show everything on this map</button>` : ""}</form>`;
   }
   function creatureForm() {
     const c = editing || { role: "monster", attacks: [], powers: [], abilities: {} }, a = i => c.attacks[i] || {}, ab = c.abilities || {};
@@ -155,7 +177,7 @@
       ${r ? `<p class="${r.ok ? "" : "bad"}"><b>${r.ok ? "It passes." : "It does not pass."}</b></p><ul>${r.errors.map(e => `<li class="bad">${esc(e)}</li>`).join("")}${r.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
       <p class="hint">${r.summary.maps} map(s), ${r.summary.monsters} monster(s), ${r.summary.npcs} NPC(s), ${r.summary.handouts} handout(s), ${r.summary.houseRules} house rule(s), ${r.summary.rules} rules option(s), ${r.summary.events} event(s) in ${r.summary.areas} area(s), ${r.summary.goals} of them goals.</p>` : ""}`;
   }
-  const RENDER = { campaign: campaignTab, maps: mapsTab, creatures: creaturesTab, encounter: encounterTab, handouts: handoutsTab, events: eventsTab, goals: goalsTab, rules: rulesTab, check: checkTab };
+  const RENDER = { campaign: campaignTab, maps: mapsTab, materials: materialsTab, creatures: creaturesTab, encounter: encounterTab, handouts: handoutsTab, events: eventsTab, goals: goalsTab, rules: rulesTab, check: checkTab };
   function render() {
     const p = $("#creatorPanel");
     p.innerHTML = `<div class="creator-card"><header><b>Campaign Creator: ${esc(data ? data.campaign.title : "")}</b> <button class="mini" data-act="close" aria-label="Close the Creator">Close</button></header>
@@ -172,6 +194,10 @@
       const features = Object.fromEntries(Object.keys(data.campaign.featureLabels).map(k => [k, form.elements["f:" + k].checked]));
       const plain = form.elements.plainColours.checked;
       return run(() => api("POST", "/api/creator/settings", { title: v.title, description: v.description, ruleset: v.ruleset, features, visionAtStart: form.elements.visionAtStart.checked, theme: plain ? null : { name: data.campaign.theme && data.campaign.theme.name || v.title, colors: { accent: v.accent, bg: v.bg } } }), "Settings saved."); // a theme keeps its name and its other colours
+    }
+    if (kind === "materials") {
+      const lists = Object.fromEntries(materialsBoxes(materials, matMap).map(g => [g.kind, [...form.querySelectorAll(`input[name="${g.kind}"]:checked:not(:disabled)`)].map(i => i.value)]));
+      return run(() => api("POST", "/api/creator/materials", { map: matMap, lists }), "Materials of " + matMap + " saved.");
     }
     if (kind === "creature") { const body = creatureFromForm(v, editing); return run(() => api("POST", "/api/creator/creature", body), body.name + " saved.", () => { editing = null; }); }
     if (kind === "goal") return run(() => api("POST", "/api/creator/goal", goalFromForm(v, goal && goal.id)), "Goal saved.", () => { goal = null; });
@@ -193,6 +219,8 @@
     const act = b.dataset.act, d = b.dataset;
     if (act === "close") return close();
     if (act === "retry") { note = ""; bad = false; render(); return start(); }
+    if (act === "mapMaterials") { tab = "materials"; matMap = d.name; return render(); }
+    if (act === "matClear") return run(() => api("POST", "/api/creator/materials", { map: matMap, lists: null }), matMap + " shows everything.");
     if (act === "mapUpload") {
       const f = $("#creatorMapFile").files[0], name = $("#creatorMapName").value.trim() || (f ? f.name.replace(/\.\w+$/, "") : "");
       if (!f) return say("Choose a map picture first.", true);
@@ -234,7 +262,7 @@
     return run(() => api("POST", "/api/creator/picture?kind=" + inputEl.dataset.role + "&name=" + encodeURIComponent(inputEl.dataset.name), f, f.type), "Picture saved for " + inputEl.dataset.name + ".");
   }
   const start = () => refresh().catch(e => { say(e.message, true); if (!data) render(); });
-  function open() { tab = "campaign"; report = editing = goal = house = rule = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); start(); }
+  function open(to, map) { tab = typeof to === "string" ? to : "campaign"; matMap = map || matMap; report = editing = goal = house = rule = null; note = ""; bad = false; $("#creatorPanel").hidden = false; render(); start(); }
   function close() { $("#creatorPanel").hidden = true; }
   function wire() {
     const p = $("#creatorPanel");
@@ -242,11 +270,13 @@
       const t = e.target.closest("[data-tab-to]"); if (t) { tab = t.dataset.tabTo; return render(); }
       const b = e.target.closest("button[data-act]"); if (b) click(b).catch(x => say(x.message, true));
     });
-    p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true)); else if (e.target.matches('select[data-act="ruleKind"]')) { // the fields of another kind; what is typed already stays
+    p.addEventListener("change", e => { if (e.target.matches('input[data-act="tokenFile"]')) upload(e.target).catch(x => say(x.message, true)); else if (e.target.matches('select[data-act="matMap"]')) { matMap = e.target.value; render(); }
+      else if (e.target.matches('select[data-act="ruleKind"]')) { // the fields of another kind; what is typed already stays
       const v = formValues(e.target.form); ruleKind = e.target.value; render(); const f = document.querySelector('#creatorPanel form[data-form="rule"]'); f.elements.name.value = v.name; f.elements.text.value = v.text; f.elements.dmOnly.checked = v.dmOnly === "on"; } });
     p.addEventListener("submit", e => { e.preventDefault(); submit(e.target).catch(x => say(x.message, true)); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !p.hidden) close(); });
-    $("#openCreator").addEventListener("click", open);
+    $("#openCreator").addEventListener("click", () => open());
+    $("#mapMaterials").addEventListener("click", () => { const m = (catalog.maps || []).find(x => x.url === viewMap()); open("materials", m && m.name); });
     document.addEventListener("library-saved", e => { if (!p.hidden) say(e.detail.text, !e.detail.ok); }); // Save to library (app.js) is done, or was refused
   }
   wire();

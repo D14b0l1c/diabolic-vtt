@@ -18,6 +18,10 @@ The Campaign Creator makes a campaign inside the running Diabolic VTT: no files 
 3. **Save to library** writes the campaign to the library (`templateVersion` goes up). It then appears under **Start** with the shipped campaigns. A game started from it keeps its own copy and its own saves; saving the campaign later never changes a started game.
 4. **Export** (on the dashboard, beside each campaign) downloads a ZIP; **Import** loads one, checked first, under a new id when needed.
 
+## Map materials
+
+**Map materials** (also **Materials** beside a map, and **Materials for this map** on the Map tab) chooses what belongs to each map: monsters, NPCs and tokens, events and goals, Library books, Essences, candy and Reference notes, from the campaign's full lists. It is saved to `content/room-materials.json` ([format](campaign-authoring.md#room-materials)), which Save to library, export and import carry with the campaign. In play the DM's screen shows a map's own materials, with **Show everything** for the rest.
+
 ## Heights, stairs and flying
 
 A map picture is flat. When a room has a ledge, a pit, a staircase, a balcony or a bridge, open the map in the Map Builder (**Maps**, **Open in the Map Builder**) and draw it there as a terrain area with a height: **Raised or sunken ground** for solid higher or lower ground, **Stairs or ramp** for ground creatures walk up, an **Underside** for a balcony or bridge that has room beneath it, and a **Wall height** for crates or a parapet that a creature on higher ground looks over. Walking up stairs is ordinary movement; climbing a sheer edge costs one extra foot per foot, and a drop of 10 ft or more asks the DM about fall damage. A flat map needs none of it. [Elevation in five minutes](map-builder-guide.md#elevation-in-five-minutes) explains each piece, and [your first room](map-builder-first-room.md#18-try-heights-optional) builds a small example.

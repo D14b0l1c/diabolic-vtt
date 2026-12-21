@@ -78,6 +78,7 @@
   <aside id="scene" class="dm-only" aria-label="Scene">
     <header><b>Scene (DM)</b> <button id="sceneHide" class="mini" type="button" title="Hide the scene panel" aria-label="Hide the Scene panel" aria-controls="scene" aria-expanded="true">◀</button><span id="sceneRoomLine" class="scene-room"></span></header>
     <label class="rm-switch dm-only" hidden><input type="checkbox"> Show everything (all maps)</label>
+    <p id="roomReminder" class="dm-only rm-reminder" role="note" hidden></p>
     <!-- the DM's mode (dm-modes.js) brings its own sections above this divider; the others are below it and can be folded away -->
     <div id="sceneModeDivider"><button id="sceneModeToggle" class="mini" type="button" aria-controls="scene" aria-expanded="false">Show the other tools</button></div>
     <p id="dmStart" class="hint">Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. set groups and roll the Devil's Die.</p>
@@ -146,7 +147,7 @@
 <p id="mcACHint" class="hint"></p>
 <label>Attack adjustment <input id="mcAdj" type="number" min="-99" max="99" value="0"></label>
 <label>Mode <select id="mcAdv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select></label>
-<p class="hint">Confirm eligibility, range, action economy, <span data-feature="tricksOrTreats">candy modifiers </span>and critical rules. Baseline damage only; use the profile for special attacks.</p>
+<p class="hint">Confirm eligibility, range, action economy, <span data-room-tool="candy"><span data-feature="tricksOrTreats">candy modifiers </span></span>and critical rules. Baseline damage only; use the profile for special attacks.</p>
 <button id="mcRoll" class="mini">Roll baseline attack</button>
 <details><summary>Level-gated abilities</summary><div id="mcAbilities"></div></details>
 <details open><summary>Attack results and confirmed damage</summary><div id="mcHistory"></div></details>
@@ -438,6 +439,7 @@
         <h3>Map <small>(what you are viewing)</small></h3>
         <select id="maps" aria-label="Map you are viewing"></select>
         <button id="allHere" class="mini">Send all heroes here</button>
+        <button id="mapMaterials" class="mini" type="button" hidden title="Choose what belongs to this map (Create sessions)">Materials for this map</button>
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
         <div id="gridRowSquares" class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
           <label>Squares across <input type="number" id="gridCols" min="5" max="120"></label></div>

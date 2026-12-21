@@ -662,6 +662,7 @@ function showGame(g) {
   $("#games").hidden = authMode === "protected" && !isDM(); // Phase 10: a signed-in DM goes back to the dashboard too
   save.hidden = !(isDM() && game && game.mode === "authoring");
   $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
+  $("#mapMaterials").hidden = save.hidden;
 }
 $("#saveLibrary").onclick = async () => {
   if (!game || typeof Dashboard === "undefined") return;

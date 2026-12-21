@@ -3,7 +3,9 @@
 // only the materials of the map the DM is viewing (client/room-materials.js); players are sent nothing of it.
 //   { "version": 1, "everywhere"?: <lists>, "rooms": { "<map name>": <lists> } }
 //   <lists>: { "creatures"?: [token or monster name], "events"?: [area or event id], "books"?: [Library book title],
-//              "essences"?: [Essence name], "tools"?: ["candyRolls"], "notes"?: ["Folder/Note.md" or "Folder/"] }
+//              "essences"?: [Essence name], "tools"?: ["candy"], "notes"?: ["Folder/Note.md" or "Folder/"] }
+//   A room may also have "reminders": [{ "text", "until"?: Library book title }]: a line for the DM on that map, gone once
+//   that book has been shown to the players.
 // A map without an entry is shown everything, as before. On a map with an entry, a kind of material the file names anywhere
 // shows that map's list and the "everywhere" list; a kind the file never names is not filtered. A name the campaign does not
 // have is said once and passed over. Nothing here throws on what a file holds, and nothing here names a campaign.
@@ -11,15 +13,21 @@ const fs = require("node:fs"), path = require("node:path");
 const FILE = "content/room-materials.json";
 const MAX_BYTES = 512 * 1024, MAX_ROOMS = 300, MAX_LIST = 500;
 const KINDS = Object.freeze(["creatures", "events", "books", "essences", "tools", "notes"]);
-const TOOLS = Object.freeze(["candyRolls"]); // the DM's controls a room can own: the Trick-or-Treat roll buttons (held candy is used anywhere)
+const TOOLS = Object.freeze(["candy"]); // the DM's controls a room can own: the Trick-or-Treat rolls, held candy and Tricks ledger
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const word = v => typeof v === "string" && !!v.trim() && v.length <= 300 && !/[\u0000-\u001f]/.test(v);
 
 // the lists of one entry: only the known kinds, only usable words, each once
-function listsOf(v, where, warn) {
+function listsOf(v, where, warn, room) {
   const out = {};
   if (!record(v)) { warn(`${where} is not an object of lists and was left out.`); return null; }
   for (const [k, list] of Object.entries(v)) {
+    if (k === "reminders" && room) {
+      const kept = (Array.isArray(list) ? list : []).slice(0, 20).filter(r => record(r) && word(r.text)).map(r => ({ text: r.text.trim(), ...(word(r.until) ? { until: r.until.trim() } : {}) }));
+      if (!Array.isArray(list) || kept.length < list.length) warn(`${where}: some of its reminders could not be used.`);
+      if (kept.length) out.reminders = kept;
+      continue;
+    }
     if (!KINDS.includes(k)) { warn(`${where}: "${k.slice(0, 40)}" is not a kind of material and was left out.`); continue; }
     if (!Array.isArray(list)) { warn(`${where}: its ${k} is not a list and was left out.`); continue; }
     const kept = list.slice(0, MAX_LIST).filter(word).map(s => s.trim());
@@ -35,7 +43,7 @@ function normalize(raw, warn = () => {}) {
   const entries = Object.entries(raw.rooms);
   if (entries.length > MAX_ROOMS) warn(`at most ${MAX_ROOMS} rooms; the rest were left out.`);
   for (const [name, v] of entries.slice(0, MAX_ROOMS)) {
-    const lists = listsOf(v, `room "${name.slice(0, 80)}"`, warn);
+    const lists = listsOf(v, `room "${name.slice(0, 80)}"`, warn, true);
     if (lists) rooms[name] = lists;
   }
   const everywhere = raw.everywhere === undefined ? {} : listsOf(raw.everywhere, "everywhere", warn) || {};
@@ -61,7 +69,7 @@ function resolve(pack, known, warn = () => {}) {
     tools: n => TOOLS.includes(n) ? [n] : (unknown("tool", n), []),
     notes: n => known.noteExists(n) ? [known.url(n.replace(/\/$/, "")) + (n.endsWith("/") ? "/" : "")] : (unknown("note", n), [])
   };
-  const lists = v => Object.fromEntries(Object.entries(v || {}).map(([k, list]) => [k, list.flatMap(one[k])]));
+  const lists = v => Object.fromEntries(Object.entries(v || {}).filter(([k]) => k !== "reminders").map(([k, list]) => [k, list.flatMap(one[k])]));
   const every = lists(pack.everywhere), rooms = {}, named = {}; // named: the kinds each room's own entry writes down
   const kinds = KINDS.filter(k => pack.everywhere[k] !== undefined || Object.values(pack.rooms).some(r => r[k] !== undefined));
   for (const [name, v] of Object.entries(pack.rooms)) {
@@ -69,6 +77,7 @@ function resolve(pack, known, warn = () => {}) {
     const own = lists(v);
     named[name] = Object.keys(own);
     rooms[name] = Object.fromEntries(kinds.map(k => [k, [...new Set([...(every[k] || []), ...(own[k] || [])])]]));
+    if (v.reminders) rooms[name].reminders = v.reminders.map(r => ({ text: r.text, ...(r.until && one.books(r.until)[0] ? { until: one.books(r.until)[0] } : {}) }));
   }
   return { kinds, rooms, own: named };
 }
@@ -82,4 +91,29 @@ function load(root, warn = () => {}) {
   try { parsed = JSON.parse(raw.toString("utf8")); } catch { warn("it is not JSON; every map shows everything."); return null; }
   return normalize(parsed, warn);
 }
-module.exports = { FILE, MAX_BYTES, KINDS, TOOLS, normalize, resolve, load };
+// The Campaign Creator's save: one map's own lists, or null to take its entry out (that map shows everything again). The
+// other rooms and "everywhere" are kept as they were. Throws rather than write over a file that cannot be read.
+function save(root, map, lists) {
+  const fail = message => { throw Object.assign(new Error(message), { code: "BAD_MATERIALS" }); };
+  if (!word(map) || Object.prototype.hasOwnProperty.call(Object.prototype, map)) fail("Choose a map.");
+  const file = path.join(root, ...FILE.split("/"));
+  let data = { version: 1, rooms: {} };
+  try {
+    const raw = fs.readFileSync(file, "utf8");
+    try { data = JSON.parse(raw); } catch { data = null; }
+    if (!normalize(data)) fail(FILE + " cannot be read, so it was left as it is. Correct it or remove it first.");
+  } catch (e) { if (e.code !== "ENOENT") throw e; }
+  if (lists === null) delete data.rooms[map];
+  else {
+    const bad = [], checked = listsOf(lists, "this map", m => bad.push(m));
+    if (bad.length) fail(bad[0]);
+    if (data.rooms[map] && data.rooms[map].reminders) checked.reminders = data.rooms[map].reminders; // the Creator has no boxes for them
+    data.rooms[map] = checked;
+  }
+  const text = JSON.stringify(data, null, 1) + "\n";
+  if (Buffer.byteLength(text) > MAX_BYTES) fail("The room materials would be too large.");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file + ".tmp", text);
+  fs.renameSync(file + ".tmp", file);
+}
+module.exports = { FILE, MAX_BYTES, KINDS, TOOLS, normalize, resolve, load, save };

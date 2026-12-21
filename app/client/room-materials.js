@@ -1,6 +1,6 @@
 // Diabolic VTT - the DM's screen shows only the materials of the map the DM is viewing (content/room-materials.json,
 // engine/room-materials.js, sent to the DM as catalog.roomMaterials): creature tokens and stats, events and goals, Library
-// covers, Essences, candy rolls and Reference notes. "Show everything" (off each time the page is opened) shows the rest. A
+// covers, Essences, candy and Reference notes. "Show everything" (off each time the page is opened) shows the rest. A
 // map without an entry, and a campaign without the file, show everything and have no switch. A player's screen is sent
 // nothing of it. lists, allows and allowsNote are pure (tests/room-materials.test.js).
 const RoomMaterials = (() => {
@@ -37,11 +37,21 @@ const RoomMaterials = (() => {
     return (cat.notes || []).filter(n => n.hidden && wanted.has(n.url)).map(n => ({ ...n, group: "Notes for this map", name: n.name === "00 Main" ? decodeURIComponent(n.url.split("/").slice(-2)[0]) : n.name }));
   }
   const extraNotes = () => (page && isDM() ? extras(catalog, viewMap(), all) : []);
+  // the map's reminders that still stand: one that names a book goes once that book has been shown to the players
+  const reminders = (L, found) => ((L && L.reminders) || []).filter(r => !r.until || !found.includes(r.until));
+  function drawReminders(vm) {
+    const box = $("#roomReminder"), found = ((state.library && state.library.found) || []).map(e => e.id);
+    const list = reminders(lists(catalog, vm), found);
+    box.hidden = !list.length;
+    box.textContent = list.map(r => "Reminder: " + r.text).join("\n");
+  }
   // drawn again when the map, the switch, the catalog or what stands on the map changes
   function render() {
     if (!page) return;
     const dm = isDM(), vm = dm ? viewMap() : null, entry = dm && !!lists(catalog, vm);
+    if (dm) drawReminders(vm);
     for (const box of document.querySelectorAll(".rm-switch")) { box.hidden = !entry; box.querySelector("input").checked = all; }
+    for (const el of document.querySelectorAll("[data-room-tool]")) el.hidden = !of("tools", el.dataset.roomTool);
     if (!dm || !catalog.roomMaterials) return;
     const next = JSON.stringify([vm, all, (state.tokens || []).filter(t => t.map === vm).map(t => [t.name, t.url])]);
     if (next === sig && catalog === shownCat) return;
@@ -54,7 +64,7 @@ const RoomMaterials = (() => {
   function show(value) { all = !!value; sig = ""; renderAll(); }
   if (page) for (const box of document.querySelectorAll(".rm-switch input")) box.addEventListener("change", e => show(e.target.checked));
   const mapped = () => page && isDM() && !!lists(catalog, viewMap());
-  return { extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
+  return { reminders, extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
 })();
 if (typeof module === "object" && module.exports) module.exports = RoomMaterials;
 // drawn with everything else a state update redraws (app.js renderAll)

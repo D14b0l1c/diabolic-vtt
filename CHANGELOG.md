@@ -8,7 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
-- The DM's screen can show only the materials of the map on screen (tokens, monster stats, events, goals, Library books, Essences, candy rolls, Reference notes), from a campaign's optional `content/room-materials.json`, with a **Show everything** switch ([campaign authoring](docs/campaign-authoring.md#room-materials)).
+- The DM's screen can show only the materials of the map on screen (tokens, monster stats, events, goals, Library books, Essences, candy, Reference notes), from a campaign's optional `content/room-materials.json`, with a **Show everything** switch ([campaign authoring](docs/campaign-authoring.md#room-materials)). The Campaign Creator chooses them per map (**Map materials**).
 
 ## [1.1.0] - unreleased draft
 

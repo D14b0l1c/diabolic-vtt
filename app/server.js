@@ -454,6 +454,18 @@ function roomMaterialsCatalog(cat) {
     areas: typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? AREA_EVENTS.areas : [], books: typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books : [],
     essences: cat.monsters.map(m => m.essence).filter(Boolean), noteExists: p => !p.split("/").includes("..") && fs.existsSync(path.join(CONTENT, p)), url: enc }, sayRoomMaterials);
 }
+function materialsChoices() {
+  const cat = catalog(), item = (value, label = value) => ({ value, label });
+  const events = typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? AREA_EVENTS.areas.flatMap(a => [item(a.id, "All of " + a.title), ...a.events.map(e => item(e.id, a.title + ": " + e.title))]) : [];
+  let file = null;
+  try { file = RoomMaterials.normalize(JSON.parse(fs.readFileSync(path.join(CONTENT, RoomMaterials.FILE), "utf8"))); } catch {}
+  return { maps: cat.maps.map(m => m.name), file, choices: {
+    creatures: [...new Set([...cat.monsters.map(m => m.name), ...cat.tokens.filter(t => t.kind !== "player").map(t => t.name)])].map(n => item(n)),
+    events, books: typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.map(b => item(b.title)) : [],
+    essences: [...new Set(cat.monsters.map(m => m.essence).filter(Boolean))].map(n => item(n)),
+    tools: (cat.features || {}).tricksOrTreats === false ? [] : [item("candy", "Candy: rolls, held candy and the Tricks ledger")],
+    notes: cat.notes.map(n => { const rel = decodeURIComponent(n.url).replace(/^\/content\//, ""); return item(rel, rel.replace(/\.md$/, "")); }).sort((a, b) => a.label.localeCompare(b.label)) } };
+}
 // A lair note's front matter "victory": one quoted line saying what counts as winning the fight there when not every monster
 // is down (shown in the DM's "After the fight"). null without one; capped at 2000 characters.
 function lairVictory(note) {
@@ -6658,6 +6670,14 @@ function creatorRoute(req, res, url, p) {
     limits: { picture: Creator.LIMITS.tokenBytes, map: 20e6, pack: Creator.LIMITS.packBytes, creatures: Creator.LIMITS.creatures, handouts: Creator.LIMITS.handouts }, packBytes: Creator.folderBytes(CONTENT),
   });
   if (p === "/api/creator") return req.method === "GET" ? guard(() => json(200, overview())) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+  // what belongs to each map (content/room-materials.json): the campaign's full lists to choose from, and one map's save
+  if (p === "/api/creator/materials") {
+    if (req.method === "GET") return guard(() => json(200, materialsChoices()));
+    return post(input => {
+      try { RoomMaterials.save(CONTENT, input.map, input.lists === null ? null : input.lists); } catch (e) { if (e.code === "BAD_MATERIALS") throw new Creator.CreatorError(e.message, e.code, 400); throw e; }
+      return { saved: true };
+    });
+  }
   if (p === "/api/creator/validate") return req.method === "GET" ? guard(() => json(200, Creator.validatePack(CONTENT))) : refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
   if (p === "/api/creator/settings") return post(input => { Creator.putSettings(CONTENT, input); return { campaign: Creator.getSettings(CONTENT) }; });
   if (p === "/api/creator/creature") return post(input => ({ creature: Creator.putCreature(CONTENT, input) }));

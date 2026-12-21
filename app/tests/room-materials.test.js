@@ -11,14 +11,14 @@ const known = {
   books: [{ id: "b1", title: "The Old Book" }], essences: ["Essence of Rats"], noteExists: p => p !== "Notes/Gone.md", url: p => "/content/" + p
 };
 const FILE = { version: 1, everywhere: { creatures: ["Guide"], notes: ["Rules/"] }, rooms: {
-  "00 Hall": { creatures: [], events: ["house"], tools: ["candyRolls"], notes: ["Notes/Hall.md"] },
+  "00 Hall": { creatures: [], events: ["house"], tools: ["candy"], notes: ["Notes/Hall.md"] },
   "01 Cellar": { creatures: ["rat"], events: ["creak"], books: ["the old book"], essences: ["Essence of Rats"] } } };
 
 test("a room's lists are joined with everywhere, and areas, titles and note paths become ids and addresses", () => {
   const warned = [], r = RoomMaterials.resolve(RoomMaterials.normalize(FILE), known, m => warned.push(m));
   assert.deepEqual(warned, []);
   assert.deepEqual(r.kinds, ["creatures", "events", "books", "essences", "tools", "notes"]);
-  assert.deepEqual(r.rooms["00 Hall"], { creatures: ["Guide"], events: ["knock", "creak"], books: [], essences: [], tools: ["candyRolls"], notes: ["/content/Rules/", "/content/Notes/Hall.md"] });
+  assert.deepEqual(r.rooms["00 Hall"], { creatures: ["Guide"], events: ["knock", "creak"], books: [], essences: [], tools: ["candy"], notes: ["/content/Rules/", "/content/Notes/Hall.md"] });
   assert.deepEqual(r.rooms["01 Cellar"].creatures, ["Guide", "Rat"]);
   assert.deepEqual(r.rooms["01 Cellar"].books, ["b1"]);
   assert.deepEqual(r.own["00 Hall"], ["creatures", "events", "tools", "notes"]);
@@ -93,3 +93,40 @@ for (const campaign of ["halloween-haunted-mansion", "winter-wonderland"]) {
     assert.ok(!/room-materials\.json/.test(s.output), s.output);
   });
 }
+
+test("the Creator ticks a map's own materials, locks every map's and keeps names it does not offer", () => {
+  const Creator = require("../client/creator.js");
+  const boxes = Creator.materialsBoxes({ file: RoomMaterials.normalize(FILE), choices: { creatures: [{ value: "Guide", label: "Guide" }, { value: "Rat", label: "Rat" }], events: [], notes: [] } }, "00 Hall");
+  const of = kind => boxes.find(g => g.kind === kind).items.map(i => [i.value, i.on, i.everywhere]);
+  assert.deepEqual(of("creatures"), [["Guide", true, true], ["Rat", false, false]]);
+  assert.deepEqual(of("notes"), [["Rules/", true, true], ["Notes/Hall.md", true, false]]);
+  assert.deepEqual(of("events"), [["house", true, false]]);
+});
+test("a save keeps the other rooms, takes a map's list out, and never writes over a file it cannot read", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-rooms-save-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  RoomMaterials.save(root, "00 Hall", { creatures: ["Rat"], notes: [] });
+  RoomMaterials.save(root, "01 Cellar", { creatures: [] });
+  RoomMaterials.save(root, "00 Hall", { creatures: ["Ghost"] });
+  const read = () => JSON.parse(fs.readFileSync(path.join(root, "content", "room-materials.json"), "utf8")).rooms;
+  assert.deepEqual(read(), { "00 Hall": { creatures: ["Ghost"] }, "01 Cellar": { creatures: [] } });
+  RoomMaterials.save(root, "00 Hall", null);
+  assert.deepEqual(Object.keys(read()), ["01 Cellar"]);
+  for (const [map, lists] of [["", {}], ["__proto__", {}], ["01 Cellar", { pets: [] }], ["01 Cellar", []]]) assert.throws(() => RoomMaterials.save(root, map, lists), { code: "BAD_MATERIALS" }, map);
+  fs.writeFileSync(path.join(root, "content", "room-materials.json"), "not json");
+  assert.throws(() => RoomMaterials.save(root, "00 Hall", {}), { code: "BAD_MATERIALS" });
+  assert.equal(fs.readFileSync(path.join(root, "content", "room-materials.json"), "utf8"), "not json");
+});
+test("a map's reminder is kept until its book has been shown, and a Creator save keeps it", t => {
+  const file = { version: 1, rooms: { "00 Hall": { creatures: [], reminders: [{ text: "Give the book.", until: "The Old Book" }, { text: "Ring the bell." }] } } };
+  const L = RoomMaterials.resolve(RoomMaterials.normalize(file), known).rooms["00 Hall"];
+  assert.deepEqual(L.reminders, [{ text: "Give the book.", until: "b1" }, { text: "Ring the bell." }]);
+  assert.equal(Client.reminders(L, []).length, 2);
+  assert.deepEqual(Client.reminders(L, ["b1"]).map(r => r.text), ["Ring the bell."]);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-rooms-remind-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, "content"));
+  fs.writeFileSync(path.join(root, "content", "room-materials.json"), JSON.stringify(file));
+  RoomMaterials.save(root, "00 Hall", { creatures: ["Rat"] });
+  assert.equal(RoomMaterials.load(root).rooms["00 Hall"].reminders.length, 2);
+});

@@ -158,6 +158,8 @@ The routes of the [Campaign Creator](campaign-creator.md). Every refusal is JSON
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
 | GET | `/api/creator` | Create session DM | - | 200 `{"campaign","creatures","pictures","handouts","events","goals","rules","ruleForm","maps","limits","packBytes"}`: the draft as it stands. |
+| GET | `/api/creator/materials` | Create session DM | - | 200 `{"maps","file","choices"}`: what belongs to each map ([room materials](campaign-authoring.md#room-materials)) and the campaign's full lists. |
+| POST | `/api/creator/materials` | Create session DM | `{"map","lists"}` (`lists: null` removes the map's entry) | 200 `{"saved":true}`. 400 `BAD_MATERIALS`. |
 | GET | `/api/creator/validate` | Create session DM | - | 200 `{"ok","errors","warnings","summary","id","title"}`. |
 | POST | `/api/creator/settings` | Create session DM | `{"title","description","ruleset","features","visionAtStart","theme"}` (any of them) | 200 `{"campaign"}`. 400 `BAD_RULESET`, `BAD_THEME`. |
 | POST | `/api/creator/creature` | Create session DM | `{"role":"monster"\|"npc","name","ac","hp","attackBonus","saveDc","type","speed","senses","abilities","attacks":[{"name","kind","damage","damageType","reach"\|"range","bonus"}],"powers":[{"name","text"}],"description"}` | 200 `{"creature"}`: its note and, with an attack or a power, its profile. 409 `NAME_TAKEN`; 507 `TOO_MANY`, `PACK_FULL`. |
