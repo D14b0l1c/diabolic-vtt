@@ -1311,8 +1311,8 @@ function grantFiles(g) {
 }
 // What a held item reads and shows (content/room-materials.json "itemCards"), sent only for what this player's own heroes
 // carry. Its picture has an address made for that hero and that item, good only while the hero carries it.
-const ITEM_KEY = crypto.randomBytes(32);
-const itemToken = (sheetId, name) => crypto.createHmac("sha256", ITEM_KEY).update(sheetId + "\n" + name).digest("hex").slice(0, 48);
+let itemKey = null; // made when first needed; a restart gives new addresses
+const itemToken = (sheetId, name) => crypto.createHmac("sha256", itemKey = itemKey || crypto.randomBytes(32)).update(sheetId + "\n" + name).digest("hex").slice(0, 48);
 function heldCards() {
   const cards = typeof ROOM_MATERIALS !== "undefined" && ROOM_MATERIALS ? ROOM_MATERIALS.cards : null;
   if (!cards || !cards.size || typeof PartyLedger === "undefined") return [];
@@ -3871,7 +3871,7 @@ function act(a) {
       const stored = typeof raw.id === "string" ? state.sheets.find(x => x.id === raw.id) : null;
       const stale = !!stored && Sync.isStale(raw.rev, stored.rev);
       if (stale) raw = Sync.keepPlay(raw, stored);
-      if (!dm && stored && !stored.role && !ownHero(sender.connection || { name: who }, stored)) raw = keepBelongings(raw, stored);
+      if (!dm && stored && !stored.role && typeof ownHero === "function" && !ownHero(sender.connection || { name: who }, stored)) raw = keepBelongings(raw, stored);
       // things that moved between this hero and the party while the builder was open (buildRev) stay where they are now
       const party = typeof PartyLedger !== "undefined" ? PartyLedger.mergeSave(raw, stored, a.buildRev, PARTY_TOOLS) : { raw, kept: false };
       raw = party.raw;
@@ -3905,7 +3905,7 @@ function act(a) {
       if (!old) throw Error("That character sheet is no longer in the game.");
       const raw = require("./client/sheet-sync.js").applyPatch(old, a.patch, { dm });
       if (!Object.keys(a.patch).length && !(dm && clean(a.owner))) return;
-      const next = cleanSheet(!dm && !old.role && !ownHero(sender.connection || { name: who }, old) ? keepBelongings(raw, old) : raw);
+      const next = cleanSheet(!dm && !old.role && typeof ownHero === "function" && !ownHero(sender.connection || { name: who }, old) ? keepBelongings(raw, old) : raw);
       if (next.token !== old.token && !playerPicture(next.token, dm)) next.token = old.token || "";
       putSheet(next, dm, dm ? clean(a.owner) : "", who);
       break;

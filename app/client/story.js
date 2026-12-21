@@ -54,17 +54,17 @@ async function renderTracker() {
   const here = tool => typeof RoomMaterials !== "object" || RoomMaterials.of("tools", tool);
   box.innerHTML = `<h3>Campaign tracker</h3>
     <div class="trk">
-      ${!here("clock") ? "" : `<div class="clock-box" data-feature="campaignClock">
+      <div class="clock-box" data-feature="campaignClock">
         <div class="clock-now">🕰 <b>${time}</b> · <b>${Expedition.roundLabel(r)}</b></div>
         <div class="clock-btns"><button class="mini" data-a="rminus" title="Move the clock back 30 minutes (one round)" ${r <= 0 ? "disabled" : ""}>− 30 min</button><button class="mini" data-a="rup" title="Move the clock forward 30 minutes (one round) without announcing it" ${r >= 10 ? "disabled" : ""}>+ 30 min</button><button class="mini" data-a="rreset" title="Back to 7:00 PM, expedition round 1 of 10">Reset clock</button></div>
         <label class="clock-set">Set the time <select data-a="rset">${[...Array(11)].map((_, i) => { const mm = 19 * 60 + 30 * i, hh = Math.floor(mm / 60); return `<option value="${i}" ${i === r ? "selected" : ""}>${((hh + 11) % 12) + 1}:${String(mm % 60).padStart(2, "0")} ${hh >= 12 && hh < 24 ? "PM" : "AM"} · ${i >= Expedition.ROUNDS ? "all rounds played" : "round " + Expedition.roundNow(i) + " of " + Expedition.ROUNDS}</option>`; }).join("")}</select></label>
         <div><button class="mini enc" data-a="rplus" title="This round is over: advance the clock 30 minutes and announce the next round to everyone" ${r >= 10 ? "disabled" : ""}>Next round (clock strikes)</button></div>
         <small class="dimtxt">+ / − and "Set the time" change the clock quietly. "Next round" tells the players.</small>
-      </div>`}
+      </div>
       ${dieBox(c)}
-      ${!here("fifthToll") ? "" : `<div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>`}
+      <div data-feature="essence">Essences bottled (unique): <b class="${n >= 5 ? "ok" : ""}">${n}/5</b>${n >= 5 ? " · ready to summon Umbraeth!" : ""}</div>
       ${typeof CampaignLedgerPanel === "object" ? `<div data-feature="essence">${CampaignLedgerPanel.html(c, state, { types: essences.filter(t => typeof RoomMaterials !== "object" || RoomMaterials.of("essences", t)), candy: here("candy"), toll: here("fifthToll"), revive: here("resurrection"), open: openKeys, powerNote, tier: typeof Scaling === "object" ? Scaling.tier(Number(c.finale && c.finale.level) || 1) : 1 })}</div>` : ""}
-      ${!here("trust") ? "" : `<div data-feature="finalProgression">Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)" ${c.finale && c.finale.types ? `disabled title="Frozen at the summoning"` : ""}> <b>${trust > 0 ? "+" : ""}${trust}</b></div>`}
+      <div data-feature="finalProgression">Trust (secret): <input type="range" min="-10" max="10" value="${trust}" data-a="trust" aria-label="Trust (secret)" ${c.finale && c.finale.types ? `disabled title="Frozen at the summoning"` : ""}> <b>${trust > 0 ? "+" : ""}${trust}</b></div>
       <details data-feature="essence" data-k="trk-clue" ${openKeys.has("trk-clue") ? "open" : ""}><summary>Clues revealed: ${(c.clues || []).filter(Boolean).length}/5 (<span title="One clue unlocks at each new highest count of unique bottled Essences. It stays unlocked if an Essence is later sacrificed.">unlocked: ${open}</span>)</summary>
         ${(clueRows || []).map((row, i) => `<label class="clue ${i < open ? "unlocked" : ""}"><input type="checkbox" data-clue="${i}" ${(c.clues || [])[i] ? "checked" : ""}>
           <span><b>${i + 1}.</b> ${inline(row[1] || "")} <small>${inline(row[2] || "")}</small></span></label>`).join("")}</details>
@@ -74,6 +74,8 @@ async function renderTracker() {
         <label><input type="radio" name="resetHeroes" value="delete"> Delete the heroes and their companions too (NPC and monster sheets you built are kept)</label><br>
         <button class="mini danger" data-a="campReset">Reset the campaign</button></details>
     </div>`;
+  // the clock, the summoning's count and trust are taken out on a map they do not belong to
+  for (const [tool, part] of [["clock", ".clock-box"], ["fifthToll", '[data-feature="essence"]'], ["trust", '[data-feature="finalProgression"]']]) if (!here(tool)) box.querySelector(part)?.remove();
   // parts this campaign switched off in its campaign.json are hidden (client/campaign-features.js); without one all show
   if (typeof CampaignFeatures === "object") CampaignFeatures.apply(box, catalog);
 }

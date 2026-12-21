@@ -75,7 +75,7 @@ const RoomMaterials = (() => {
     const dm = isDM(), vm = dm ? viewMap() : null, entry = dm && !!lists(catalog, vm);
     if (dm) drawReminders(vm);
     for (const box of document.querySelectorAll(".rm-switch")) { box.hidden = !entry; box.querySelector("input").checked = all; }
-    for (const el of document.querySelectorAll("[data-room-tool]")) el.style.display = of("tools", el.dataset.roomTool) ? "" : "none";
+    for (const el of document.querySelectorAll("#lairGroupCreate")) el.style.display = of("tools", "devilsDie") ? "" : "none";
     for (const el of document.querySelectorAll(`.hint > [data-feature="tricksOrTreats"]`)) el.style.display = of("tools", "candy") ? "" : "none";
     if (!dm || !catalog.roomMaterials) return;
     const next = JSON.stringify([vm, all, (state.tokens || []).filter(t => t.map === vm).map(t => [t.name, t.url])]);

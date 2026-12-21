@@ -35,7 +35,8 @@ function renderLairGroups(){
  const dieOn=typeof CampaignFeatures!=="object"||CampaignFeatures.on(catalog,"devilsDie");
  const splitOn=typeof CampaignFeatures!=="object"||CampaignFeatures.on(catalog,"splitParty");
  const hallHere=typeof RoomMaterials!=="object"||RoomMaterials.of("tools","devilsDie"); // rolling is the entrance hall's
- context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":dieOn?(hallHere?"No groups yet. Roll the Devil's Die in the Expedition box below.":"No groups yet."):splitOn?"No groups yet. Send a group in by hand below.":"No hero is in a lair yet.";
+ context.textContent=group?"In this lair: "+group.heroes.map(h=>h.name).join(", ")+" · "+group.monster.name:groups.length?"Click a group to open its lair.":dieOn?"No groups yet. Roll the Devil's Die in the Expedition box below.":splitOn?"No groups yet. Send a group in by hand below.":"No hero is in a lair yet.";
+ if(dieOn&&!hallHere&&!group&&!groups.length)context.textContent="No groups yet.";
  const start=$("#dmStart");if(start)start.style.display=dieOn&&!hallHere?"none":"";if(start)start.textContent="Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. "+(splitOn?"set groups and ":"")+(dieOn?"roll the Devil's Die.":splitOn?"send them in by hand.":"move the party from room to room.");
  const mapped=typeof RoomMaterials==="object"&&RoomMaterials.mapped(); // the map says what belongs to it (room-materials.js)
  const ck=JSON.stringify([viewMap(),m?.name,mapped,mapped&&RoomMaterials.active()]);
