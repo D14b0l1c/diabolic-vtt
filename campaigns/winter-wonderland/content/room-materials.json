@@ -1,0 +1,187 @@
+{
+ "version": 1,
+ "everywhere": {
+  "creatures": [],
+  "notes": ["00 Campaign Home.md", "Player Guide/", "DM Secrets/DM Guide.md", "DM Secrets/First-Time DM Guide - Winter Wonderland.md", "Maps/Map index.md"]
+ },
+ "rooms": {
+  "00 Sanctum of the First Star": {
+   "creatures": ["Eldrivar", "Solstice", "The Forsaken Claus", "Cursed Santa", "Nicholas Restored"],
+   "events": ["sanctum-of-the-first-star", "final-encounter-and-recovery"],
+   "notes": ["Locations/Sanctum of the First Star.md", "Storyline/Opening scene.md", "Storyline/Chapter I - The Last Christmas Wish.md", "Storyline/The Awakening.md", "Storyline/Final Chapters - DM Procedure.md", "Magic/The Rite of Five Realms.md", "Magic/The Pentacle of Christmas.md", "Monsters/Bosses/The Forsaken Claus - Stat Block.md", "Monsters/Signature Powers/The Forsaken Claus - Powers.md", "Relics/The Five Sacred Relics.md", "Relics/The Five Corrupted Weapons.md", "DM Secrets/Corrupted Weapons.md", "DM Secrets/Cursed Santa.md", "DM Secrets/Hidden Truths.md", "DM Secrets/The Hidden Truth.md", "DM Secrets/Corrupted Weapons/Bell of Sorrow.md", "DM Secrets/Corrupted Weapons/Chains of Greed.md", "DM Secrets/Corrupted Weapons/Heart of Hatred.md", "DM Secrets/Corrupted Weapons/Lantern of Wrath.md", "DM Secrets/Corrupted Weapons/Star of Despair.md", "Locations/00 Sanctum of the First Star/Sanctum of the First Star - Area Events.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Mechanics/Eldrivar Assistance and Trust.md", "Locations/00 Sanctum of the First Star/Final Encounter/Final Encounter and Recovery - Area Events.md"],
+   "books": ["The Five Faces of Corruption"]
+  },
+  "01 Winter Wonderland Village": {
+   "creatures": ["Stranded Courier"],
+   "events": ["winter-wonderland-village"],
+   "notes": ["Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Locations/Sanctum of the First Star.md", "Locations/Elf Routes.md", "Locations/Outer Circular Route.md", "Locations/Inner Star Routes.md", "Locations/Village Layout.md", "Monsters/Corrupted Elf Encounters.md"]
+  },
+  "02 Entrance Courtyard": {
+   "creatures": ["Hollow Spirit"],
+   "events": ["the-forgotten-knowledge", "the-guiding-lanterns", "the-guardians-of-forgotten-knowledge", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Entrance Courtyard.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Locations/Archives of Eternal Winter.md", "Monsters/Hollow Spirit.md", "Monsters/Spirit Creature Scaling.md", "Locations/Library/Grand Reception.md"]
+  },
+  "03 Grand Reception": {
+   "creatures": ["Hollow Spirit"],
+   "events": ["the-celestial-directory", "the-library-of-whispers", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Grand Reception.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Library/Library Catalog.md", "Mechanics/Research Mechanics.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Locations/Library/Entrance Courtyard.md", "Locations/Library/Hall of Chronicles.md", "Locations/Library/Arcane Athenaeum.md", "Monsters/Hollow Spirit.md", "Monsters/Spirit Creature Scaling.md"],
+   "books": ["The Inversion of Virtue", "The Grimoire of the Black Star", "The Testament of the First Star", "The Hymns of Eternal Joy", "The Scriptures of the Eternal Hearth", "The Covenant of Giving", "The Chronicles of the Sacred Heart", "The Ashen Covenant", "The Book of Shattered Bonds", "The Codex of the Five Realms", "The Chronicles of the First Winter", "Before the First Christmas", "The Testament of the Five Virtues", "The Chronicles of the First Keeper", "The Forgotten Kingdoms of Winter", "The Legacy of Saint Nicholas", "Spirits Beyond the Veil", "The Beasts of the Howling Winds", "Children of the Eternal Flame", "Constructs of the Golden Kingdom", "Creatures of the Frozen Depths", "The Grimoire of Eternal Frost", "The Celestial Atlas", "The Alchemy of Enchantment", "The Architects of the Sacred Star", "The Arcana of Emotion", "The Laws of Elemental Harmony", "The Anatomy of a Curse", "The Realm Beyond the Veil", "The Severance of Sacred Power"]
+  },
+  "04 Hall of Chronicles": {
+   "creatures": ["Fallen Star Sentinel", "Hollow Spirit", "Wraith of Despair"],
+   "events": ["the-chronicle-of-the-five-guardians", "the-guardians-of-forgotten-knowledge", "the-library-of-whispers", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Hall of Chronicles.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Monsters/Signature Powers/Wraith of Despair - Powers.md", "Monsters/Fallen Star Sentinel.md", "Monsters/Hollow Spirit.md", "Monsters/Wraith of Despair.md", "Locations/Library/Grand Reception.md", "Monsters/Spirit Creature Scaling.md"],
+   "books": ["The Chronicles of the First Winter", "Before the First Christmas", "The Testament of the Five Virtues", "The Chronicles of the First Keeper", "The Forgotten Kingdoms of Winter", "The Legacy of Saint Nicholas", "The Architects of the Sacred Star"]
+  },
+  "05 Arcane Athenaeum": {
+   "creatures": ["Hollow Spirit", "Wraith of Despair"],
+   "events": ["the-convergence-of-five-currents", "the-guardians-of-forgotten-knowledge", "the-library-of-whispers", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Arcane Athenaeum.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Monsters/Signature Powers/Wraith of Despair - Powers.md", "Monsters/Wraith of Despair.md", "Monsters/Hollow Spirit.md", "Locations/Library/Grand Reception.md", "Monsters/Spirit Creature Scaling.md"],
+   "books": ["The Ashen Covenant", "The Book of Shattered Bonds", "The Codex of the Five Realms", "The Grimoire of Eternal Frost", "The Celestial Atlas", "The Alchemy of Enchantment", "The Arcana of Emotion", "The Laws of Elemental Harmony"]
+  },
+  "06 Bestiary Chambers": {
+   "creatures": ["Fallen Star Sentinel", "Hollow Spirit"],
+   "events": ["the-five-keepers-of-the-natural-order", "the-guardians-of-forgotten-knowledge", "the-library-of-whispers", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Bestiary Chambers.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Monsters/Fallen Star Sentinel.md", "Monsters/Hollow Spirit.md", "Monsters/Spirit Creature Scaling.md"],
+   "books": ["Spirits Beyond the Veil", "The Beasts of the Howling Winds", "Children of the Eternal Flame", "Constructs of the Golden Kingdom", "Creatures of the Frozen Depths"]
+  },
+  "07 Hall of Sacred Relics": {
+   "creatures": ["Fallen Star Sentinel", "Hollow Spirit", "Wraith of Despair"],
+   "events": ["the-testament-of-the-five-virtues", "the-guardians-of-forgotten-knowledge", "the-library-of-whispers", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Hall of Sacred Relics.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Relics/The Five Sacred Relics.md", "Mechanics/Relic Knowledge and Mastery.md", "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Monsters/Signature Powers/Wraith of Despair - Powers.md", "Monsters/Fallen Star Sentinel.md", "Monsters/Wraith of Despair.md", "Monsters/Hollow Spirit.md", "Locations/Library/Celestial Vault.md", "Monsters/Spirit Creature Scaling.md"],
+   "books": ["The Testament of the First Star", "The Hymns of Eternal Joy", "The Scriptures of the Eternal Hearth", "The Covenant of Giving", "The Chronicles of the Sacred Heart"]
+  },
+  "08 Eldrivar's Study": {
+   "creatures": ["Eldrivar"],
+   "events": ["the-scholars-refuge", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Eldrivar's Study.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Mechanics/Eldrivar Assistance and Trust.md", "Mechanics/Rest, Death and Defeat.md", "Characters/Eldrivar.md", "Locations/Library/Restricted Archives.md", "Locations/Library/Celestial Vault.md", "Monsters/Spirit Creature Scaling.md"]
+  },
+  "09 Restricted Archives": {
+   "creatures": ["Fallen Star Sentinel", "Hollow Spirit", "Wraith of Despair"],
+   "events": ["beyond-the-forbidden-seal", "the-guardians-of-forgotten-knowledge", "the-library-of-whispers", "the-search-for-ancient-knowledge"],
+   "notes": ["Locations/Library/Restricted Archives.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Monsters/Signature Powers/Wraith of Despair - Powers.md", "Monsters/Fallen Star Sentinel.md", "Monsters/Wraith of Despair.md", "Library/Library Discovery Roll.md", "Locations/Library/Celestial Vault.md", "Monsters/Spirit Creature Scaling.md", "Monsters/Astravex, the Hope Eater.md", "Monsters/Hollow Spirit.md"],
+   "books": ["The Inversion of Virtue", "The Grimoire of the Black Star", "The Anatomy of a Curse", "The Realm Beyond the Veil", "The Severance of Sacred Power"]
+  },
+  "10 Celestial Vault": {
+   "creatures": ["Astravex, the Hope Eater"],
+   "events": ["the-seal-of-elemental-harmony", "astravex-the-hope-eater", "restore-the-celestial-current", "the-light-endures"],
+   "notes": ["Locations/Library/Celestial Vault.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Relics/Star of Hope.md", "Locations/Archives of Eternal Winter/Star of Hope - Relic.md", "DM Secrets/Corrupted Weapons/Star of Despair.md", "Monsters/Signature Powers/Astravex, the Hope Eater - Powers.md", "Monsters/Astravex, the Hope Eater.md"],
+   "items": ["Star of Hope", "Star of Despair"]
+  },
+  "11 Hall of Silent Bells": {
+   "creatures": ["Vaeloria, the Silent Song", "Screaming Caroller", "Frostwind Specter", "Weeping Harpy"],
+   "events": ["hall-of-silent-bells"],
+   "notes": ["Locations/Hall of Silent Bells/00 Main.md", "Locations/Hall of Silent Bells/Bell of Joy - Relic.md", "Locations/Hall of Silent Bells/Hall of Silent Bells - Area Events.md", "Locations/Hall of Silent Bells/Creatures/Frostwind Specter - Creature.md", "Locations/Hall of Silent Bells/Creatures/Screaming Caroller - Creature.md", "Locations/Hall of Silent Bells/Creatures/Vaeloria, the Silent Song - Creature.md", "Locations/Hall of Silent Bells/Creatures/Weeping Harpy - Creature.md", "Locations/Hall of Silent Bells.md", "Relics/Bell of Joy.md", "DM Secrets/Corrupted Weapons/Bell of Sorrow.md", "Mechanics/Leyline Restoration.md", "Monsters/Signature Powers/Vaeloria, the Silent Song - Powers.md", "Monsters/Signature Powers/Screaming Caroller - Powers.md", "Monsters/Signature Powers/Frostwind Specter - Powers.md", "Monsters/Signature Powers/Weeping Harpy - Powers.md", "Monsters/Vaeloria, the Silent Song.md", "Locations/Outer Circular Route.md", "Locations/Inner Star Routes.md", "Monsters/Frostwind Specter.md"],
+   "items": ["Bell of Joy", "Bell of Sorrow"]
+  },
+  "12 House of the Hearth": {
+   "creatures": ["Ignarok, the Black Hearth", "Ember Imp", "Molten Toy Soldier", "Wrath Elemental"],
+   "events": ["house-of-the-hearth"],
+   "notes": ["Locations/House of the Hearth/00 Main.md", "Locations/House of the Hearth/House of the Hearth - Area Events.md", "Locations/House of the Hearth/Lantern of Warmth - Relic.md", "Locations/House of the Hearth/Creatures/Ember Imp - Creature.md", "Locations/House of the Hearth/Creatures/Ignarok, the Black Hearth - Creature.md", "Locations/House of the Hearth/Creatures/Molten Toy Soldier - Creature.md", "Locations/House of the Hearth/Creatures/Wrath Elemental - Creature.md", "Locations/House of the Hearth.md", "Relics/Lantern of Warmth.md", "DM Secrets/Corrupted Weapons/Lantern of Wrath.md", "Mechanics/Leyline Restoration.md", "Monsters/Signature Powers/Ignarok, the Black Hearth - Powers.md", "Monsters/Signature Powers/Ember Imp - Powers.md", "Monsters/Signature Powers/Molten Toy Soldier - Powers.md", "Monsters/Signature Powers/Wrath Elemental - Powers.md", "Monsters/Ignarok, the Black Hearth.md", "Monsters/Ember Imp.md", "Monsters/Molten Toy Soldier.md", "Monsters/Wrath Elemental.md", "Locations/Outer Circular Route.md", "Locations/Inner Star Routes.md"],
+   "items": ["Lantern of Warmth", "Lantern of Wrath"]
+  },
+  "13 Grand Workshop": {
+   "creatures": ["Gildrath, the Hoarder", "Gift Mimic", "Avarice Golem", "Corrupted Nutcracker"],
+   "events": ["grand-workshop"],
+   "notes": ["Locations/Grand Workshop/00 Main.md", "Locations/Grand Workshop/Gift of Generosity - Relic.md", "Locations/Grand Workshop/Grand Workshop - Area Events.md", "Locations/Grand Workshop/Creatures/Avarice Golem - Creature.md", "Locations/Grand Workshop/Creatures/Corrupted Nutcracker - Creature.md", "Locations/Grand Workshop/Creatures/Gift Mimic - Creature.md", "Locations/Grand Workshop/Creatures/Gildrath, the Hoarder - Creature.md", "Locations/Grand Workshop.md", "Relics/Gift of Generosity.md", "DM Secrets/Corrupted Weapons/Chains of Greed.md", "Mechanics/Leyline Restoration.md", "Monsters/Signature Powers/Gildrath, the Hoarder - Powers.md", "Monsters/Signature Powers/Gift Mimic - Powers.md", "Monsters/Signature Powers/Avarice Golem - Powers.md", "Monsters/Signature Powers/Corrupted Nutcracker - Powers.md", "Monsters/Gildrath, the Hoarder.md", "Monsters/Gift Mimic.md", "Monsters/Corrupted Nutcracker.md", "Monsters/Avarice Golem.md", "Locations/Outer Circular Route.md", "Locations/Inner Star Routes.md"],
+   "items": ["Gift of Generosity", "Chains of Greed"]
+  },
+  "14 Starlit Reindeer Barn": {
+   "creatures": ["Crysalith, the Heartless", "Frostbound Nymph", "Frozen Heart Elemental", "Ice Revenant"],
+   "events": ["starlit-reindeer-barn"],
+   "notes": ["Locations/Starlit Reindeer Barn/00 Main.md", "Locations/Starlit Reindeer Barn/Heart of Love - Relic.md", "Locations/Starlit Reindeer Barn/Starlit Reindeer Barn - Area Events.md", "Locations/Starlit Reindeer Barn/Creatures/Crysalith, the Heartless - Creature.md", "Locations/Starlit Reindeer Barn/Creatures/Frostbound Nymph - Creature.md", "Locations/Starlit Reindeer Barn/Creatures/Frozen Heart Elemental - Creature.md", "Locations/Starlit Reindeer Barn/Creatures/Ice Revenant - Creature.md", "Locations/Starlit Reindeer Barn.md", "Relics/Heart of Love.md", "DM Secrets/Corrupted Weapons/Heart of Hatred.md", "Mechanics/Leyline Restoration.md", "Monsters/Signature Powers/Crysalith, the Heartless - Powers.md", "Monsters/Signature Powers/Frostbound Nymph - Powers.md", "Monsters/Signature Powers/Frozen Heart Elemental - Powers.md", "Monsters/Signature Powers/Ice Revenant - Powers.md", "Monsters/Crysalith, the Heartless.md", "Monsters/Frostbound Nymph.md", "Monsters/Frozen Heart Elemental.md", "Monsters/Ice Revenant.md", "Locations/Outer Circular Route.md", "Locations/Inner Star Routes.md"],
+   "items": ["Heart of Love", "Heart of Hatred"]
+  },
+  "15 Underground Passage": {
+   "creatures": ["Eldrivar", "Solstice"],
+   "events": ["resonance-beneath-the-star", "beneath-the-sacred-star"],
+   "notes": ["Locations/Crown of Eternal Frost.md", "Locations/Crown of Eternal Frost/00 Main.md", "Locations/Crown of Eternal Frost/Crown of Eternal Frost - Area Events.md", "Locations/Sanctum of the First Star.md"]
+  },
+  "16 Crown of Eternal Frost - Entrance": {
+   "creatures": ["Fallen Star Sentinel"],
+   "events": ["the-gates-of-the-first-winter"],
+   "notes": ["Locations/Crown of Eternal Frost.md", "Locations/Crown of Eternal Frost/00 Main.md", "Locations/Crown of Eternal Frost/Crown of Eternal Frost - Area Events.md", "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md", "Monsters/Fallen Star Sentinel.md", "Monsters/Spirit Creature Scaling.md"]
+  },
+  "17 Crown of Eternal Frost - Interior": {
+   "creatures": ["Fallen Star Sentinel", "Frostwind Specter", "Wrath Elemental", "Avarice Golem", "Frozen Heart Elemental", "Ice Revenant"],
+   "events": ["architecture-before-christmas", "the-chamber-of-ancient-spirit", "the-chamber-of-primordial-air", "the-chamber-of-the-primordial-flame", "the-chamber-of-ancient-foundations", "the-chamber-of-preserved-waters", "the-forbidden-research-vault"],
+   "notes": ["Locations/Crown of Eternal Frost.md", "Locations/Crown of Eternal Frost/00 Main.md", "Locations/Crown of Eternal Frost/Crown of Eternal Frost - Area Events.md", "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md", "Monsters/Signature Powers/Frostwind Specter - Powers.md", "Monsters/Signature Powers/Wrath Elemental - Powers.md", "Monsters/Signature Powers/Avarice Golem - Powers.md", "Monsters/Signature Powers/Frozen Heart Elemental - Powers.md", "Monsters/Signature Powers/Ice Revenant - Powers.md", "Monsters/Fallen Star Sentinel.md", "Monsters/Frozen Heart Elemental.md", "Monsters/Ice Revenant.md", "Monsters/Frostwind Specter.md", "Monsters/Wrath Elemental.md", "Monsters/Avarice Golem.md"]
+  },
+  "18 Throne of the First Winter": {
+   "creatures": ["Morvanna"],
+   "events": ["audience-with-the-mother-of-winter", "severance-of-the-primordial-ward-network", "the-ashes-of-the-first-winter"],
+   "notes": ["Locations/Crown of Eternal Frost.md", "Locations/Crown of Eternal Frost/00 Main.md", "Locations/Crown of Eternal Frost/Crown of Eternal Frost - Area Events.md", "Locations/Crown of Eternal Frost/Morvanna - Creature.md", "Monsters/Bosses/Morvanna - Stat Block.md", "DM Secrets/Hidden Truths.md", "DM Secrets/The Hidden Truth.md", "Monsters/Signature Powers/Morvanna - Powers.md", "Characters/Morvanna.md"]
+  },
+  "19 Outer Route - Archives to Hall of Silent Bells": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Spirit Form", "Corrupted Elf - Air Form", "Hollow Spirit"],
+   "events": ["a-shadow-at-the-crossroads", "the-flickering-road-runes"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Signature Powers/Hollow Spirit - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Outer Circular Route.md", "Locations/Archives of Eternal Winter.md", "Locations/Hall of Silent Bells.md", "Monsters/Hollow Spirit.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "20 Outer Route - Hall of Silent Bells to House of the Hearth": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Air Form", "Corrupted Elf - Fire Form"],
+   "events": ["the-silent-decorations"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Outer Circular Route.md", "Locations/Hall of Silent Bells.md", "Locations/House of the Hearth.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "21 Outer Route - House of the Hearth to Grand Workshop": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Fire Form", "Corrupted Elf - Earth Form", "Stranded Courier"],
+   "events": ["the-stranded-courier"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Outer Circular Route.md", "Locations/House of the Hearth.md", "Locations/Grand Workshop.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "22 Outer Route - Grand Workshop to Starlit Reindeer Barn": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Earth Form", "Corrupted Elf - Water Form"],
+   "events": [],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Outer Circular Route.md", "Locations/Grand Workshop.md", "Locations/Starlit Reindeer Barn.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "23 Outer Route - Starlit Reindeer Barn to Archives": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Water Form", "Corrupted Elf - Spirit Form"],
+   "events": ["a-light-in-the-snow"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Outer Circular Route.md", "Locations/Starlit Reindeer Barn.md", "Locations/Archives of Eternal Winter.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "24 Inner Star Route - Archives to House of the Hearth": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Spirit Form", "Corrupted Elf - Fire Form"],
+   "events": ["echoes-along-the-inner-star"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Inner Star Routes.md", "Locations/Archives of Eternal Winter.md", "Locations/House of the Hearth.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "25 Inner Star Route - Archives to Grand Workshop": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Spirit Form", "Corrupted Elf - Earth Form"],
+   "events": ["echoes-along-the-inner-star"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Inner Star Routes.md", "Locations/Archives of Eternal Winter.md", "Locations/Grand Workshop.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "26 Inner Star Route - Hall of Silent Bells to Grand Workshop": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Air Form", "Corrupted Elf - Earth Form"],
+   "events": ["echoes-along-the-inner-star"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Inner Star Routes.md", "Locations/Hall of Silent Bells.md", "Locations/Grand Workshop.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Air Form", "Corrupted Elf - Water Form"],
+   "events": ["echoes-along-the-inner-star"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Inner Star Routes.md", "Locations/Hall of Silent Bells.md", "Locations/Starlit Reindeer Barn.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Fire Form", "Corrupted Elf - Water Form"],
+   "events": ["echoes-along-the-inner-star"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Monsters/Corrupted Elf.md", "Locations/Inner Star Routes.md", "Locations/House of the Hearth.md", "Locations/Starlit Reindeer Barn.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "29 Central Convergence": {
+   "creatures": ["Corrupted Elf", "Corrupted Elf - Spirit Form", "Corrupted Elf - Air Form", "Corrupted Elf - Fire Form", "Corrupted Elf - Earth Form", "Corrupted Elf - Water Form", "Corrupted Elf - Convergence Form"],
+   "events": ["echoes-along-the-inner-star", "beyond-the-circle"],
+   "notes": ["Locations/Elf Routes.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Monsters/Corrupted Elf Encounters.md", "Monsters/Corrupted Elf at the Table.md", "Monsters/Corrupted Elf Scaling.md", "Monsters/Corrupted Elf - Corruption Rules.md", "Locations/Sanctum of the First Star.md", "Monsters/Signature Powers/Corrupted Elf - Powers.md", "Locations/Inner Star Routes.md", "Monsters/Corrupted Elf.md"],
+   "reminders": [{"text": "After the party's first elf fight: Eldrivar gives them The Five Faces of Corruption when they return to the Sanctum.", "until": "The Five Faces of Corruption"}]
+  },
+  "Archives of Eternal Winter": {
+   "creatures": [],
+   "events": ["archives-of-eternal-winter"],
+   "notes": ["Locations/Archives of Eternal Winter.md", "Locations/Archives of Eternal Winter/Archives of Eternal Winter - Area Events.md", "Locations/Library/Library Master Floor Plan.md"]
+  }
+ }
+}
