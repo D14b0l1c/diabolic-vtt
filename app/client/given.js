@@ -1,0 +1,133 @@
+// Diabolic VTT - what the DM gives or shows to players (the grant action, state.grants): a Library book, a handout, a picture,
+// or a thing for a hero's inventory (the party ledger). The DM chooses who: all players, a group, or chosen heroes; nothing
+// is sent until then. A player opens what is theirs in a reader over the screen (Close or Escape; the map stays where it was)
+// and can reopen it any time; a picture just shown opens by itself.
+const Given = (() => {
+  const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const page = typeof document === "object" && typeof $ === "function";
+  // the groups a DM can pick: the party's groups (state.teams: hero id -> number) and the groups sent into lairs (state.sent)
+  function groupsOf(heroes, teams, sent) {
+    const ids = new Set(heroes.map(s => s.id)), byTeam = new Map();
+    for (const s of heroes) { const n = teams && teams[s.id]; if (n) byTeam.set(n, [...(byTeam.get(n) || []), s.id]); }
+    return [...[...byTeam].sort((a, b) => a[0] - b[0]).map(([n, list]) => ({ label: "Group " + n, ids: list })),
+      ...(sent || []).map(x => ({ label: "In " + (x.lair || "a lair"), ids: (x.heroes || []).filter(id => ids.has(id)) })).filter(x => x.ids.length)];
+  }
+  // the campaign picture an image on the DM's screen shows, as an address without the DM's key, or ""
+  function pictureOf(src) {
+    const s = String(src || "").replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/[?#].*$/, "");
+    return /^\/content\/.+\.(png|jpe?g|webp|gif)$/i.test(s) ? s : "";
+  }
+  const heroes = () => (state.sheets || []).filter(s => !s.role);
+  const nameOf = id => (id === "*" ? "All players" : (heroes().find(s => s.id === id) || {}).name || "a hero");
+  const mine = () => heroes().filter(s => s.owner === me.name || (typeof rememberedHero === "function" && s.id === rememberedHero()));
+  const gearOf = s => (typeof PartyLedger === "object" ? PartyLedger.gear(s) : []);
+  const src = u => (typeof ContentKey === "object" ? ContentKey.src(u) : u);
+  const button = (kind, ref, label) => `<p class="gv-give"><button type="button" class="mini" data-gv="choose" data-kind="${h(kind)}" data-ref="${h(ref)}">${h(label)}</button></p>`;
+  async function ask(action) {
+    try {
+      const r = await send(action);
+      if (!r.ok) return (typeof refusalText === "function" ? (await refusalText(r)).trim() : "") || "That could not be done.";
+      const reply = r.status === 200 ? await r.json().catch(() => ({})) : {};
+      return (reply && reply.message) || "";
+    } catch { return "Connection failed. Try again."; }
+  }
+
+  // ---------- the DM's ----------
+  let chosen = null; // what the open picker would give or show: { kind, ref }
+  function choose(kind, ref, title) {
+    chosen = { kind, ref };
+    const groups = groupsOf(heroes(), state.teams, state.sent), everyone = kind !== "item" || heroes().length > 0;
+    $("#audienceTitle").textContent = title;
+    $("#audienceBody").innerHTML = (kind === "picture" ? `<img class="gv-cover" src="${h(src(ref))}" alt="">` : "") +
+      `<label><input type="radio" name="gvTo" value="all" ${everyone ? "checked" : "disabled"}> All players</label>` +
+      `<label><input type="radio" name="gvTo" value="group" ${groups.length ? "" : "disabled"}> A group <select id="gvGroup">${groups.map((g, i) => `<option value="${i}">${h(g.label + ": " + g.ids.map(nameOf).join(", "))}</option>`).join("")}</select></label>` +
+      `<label><input type="radio" name="gvTo" value="some" ${heroes().length ? "" : "disabled"}> Chosen heroes</label><div class="gv-heroes">${heroes().map(s => `<label><input type="checkbox" value="${h(s.id)}"> ${h(s.name)}</label>`).join("")}</div>` +
+      `<p id="audienceStatus" role="status" class="hint"></p>`;
+    $("#audience").showModal();
+  }
+  async function confirmAudience() {
+    const d = $("#audience"), say = t => { $("#audienceStatus").textContent = t; };
+    const mode = (d.querySelector('input[name="gvTo"]:checked') || {}).value;
+    const groups = groupsOf(heroes(), state.teams, state.sent);
+    const to = mode === "all" ? "all" : mode === "group" ? (groups[Number($("#gvGroup").value)] || {}).ids : [...d.querySelectorAll(".gv-heroes input:checked")].map(i => i.value);
+    if (!to || !to.length) return say("Choose who gets it.");
+    const message = await ask({ type: "grant", kind: chosen.kind, ref: chosen.ref, to });
+    if (message) say(message); else d.close();
+  }
+  const sigs = {};
+  const draw = (el, sig, html) => { if (!el) return; el.hidden = !html; if (sigs[el.id] !== sig) { sigs[el.id] = sig; el.innerHTML = html; } };
+  function renderDM() {
+    const book = typeof LibraryPanel === "object" && LibraryPanel.chosen ? LibraryPanel.chosen() : "";
+    draw($("#giveBook"), book, book ? button("book", book, "Give this book to players...") : "");
+    const url = typeof refUrl === "string" ? refUrl : "", note = url && (catalog.notes || []).find(n => n.url === url && n.showable);
+    draw($("#giveNote"), note ? url : "", note ? button("handout", url, "Give this handout to chosen players...") : "");
+    const holders = name => heroes().flatMap(s => gearOf(s).filter(g => g.name === name).map(g => ({ s, g })));
+    const list = (typeof RoomMaterials === "object" && RoomMaterials.items()) || [];
+    draw($("#roomItems"), JSON.stringify([list, heroes().map(s => [s.id, s.name]), list.map(n => holders(n).map(x => [x.s.id, x.g.index, x.g.qty]))]), list.length ? `<h3>Items of this map</h3>` + list.map(n =>
+      `<div class="gv-item"><b>${h(n)}</b>${button("item", n, "Give...")}` +
+      holders(n).map(x => `<p class="hint">Held by ${h(x.s.name)} <button type="button" class="mini" data-gv="back" data-hero="${h(x.s.id)}" data-index="${x.g.index}" data-key="${h(x.g.key)}">Take back to the party</button></p>`).join("") + `</div>`).join("") : "");
+    const held = state.grants || [];
+    draw($("#givenList"), JSON.stringify([held, heroes().map(s => s.name)]), held.length ? `<details><summary>Given and shown to players (${held.length})</summary>` + held.map(g =>
+      `<p>${h(g.name)}: <b>${h(nameOf(g.sheetId))}</b> <button type="button" class="mini" data-gv="take" data-id="${h(g.id)}">Take back</button></p>`).join("") + `</details>` : "");
+  }
+
+  // ---------- a player's ----------
+  let open = "", seen = null;
+  function playerItems() {
+    const granted = (state.granted || []).map(g => ({ key: g.id, title: g.name, grant: g }));
+    const carried = mine().flatMap(s => gearOf(s).map(g => ({ key: s.id + "/" + g.key + "/" + g.index, title: (g.qty > 1 ? g.qty + " x " : "") + g.name, hero: s.name, item: g })));
+    return [...granted, ...carried];
+  }
+  const close = () => { open = ""; const d = $("#reader"); if (d.open) d.close(); };
+  async function read(key) {
+    const x = playerItems().find(i => i.key === key); if (!x) return;
+    open = key;
+    const d = $("#reader"), body = $("#readerBody"), f = (x.grant && x.grant.files) || {};
+    $("#readerTitle").textContent = x.title;
+    body.innerHTML = (f.cover ? `<img class="gv-cover" src="${h(f.cover)}" alt="Cover of ${h(x.title)}">` : "") +
+      (x.item ? `<p>${h(x.item.note || "Nothing is written about it.")}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
+      (f.pictures || []).map(u => `<img class="note-img" src="${h(u)}" alt="${h(x.title)}">`).join("");
+    if (!d.open) d.showModal();
+    body.scrollTop = 0;
+    if (f.text) {
+      const text = await getNote(f.text), out = body.querySelector(".note-body");
+      if (open === key && out) out.innerHTML = text ? md(text, { base: f.text }) : `<p class="hint">It could not be loaded.</p>`;
+    }
+  }
+  function renderPlayer() {
+    const list = playerItems();
+    draw($("#playerGiven"), JSON.stringify(list.map(x => [x.key, x.title])), list.length ? `<details class="pj" open><summary>Shown and given to you (${list.length})</summary>` +
+      list.map(x => `<p class="gv-mine"><button type="button" class="mini" data-gv="open" data-key="${h(x.key)}">Open</button> <span>${h(x.title)}</span></p>`).join("") + `</details>` : "");
+    if (open && !list.some(x => x.key === open)) close(); // taken back while it was being read
+    // a picture shown just now opens by itself; one that was there when this screen joined does not
+    const pictures = (state.granted || []).filter(g => g.kind === "picture"), fresh = seen ? pictures.filter(g => !seen.has(g.id)) : pictures.filter(g => Date.now() - g.at < 30000);
+    seen = new Set(pictures.map(g => g.id));
+    if (fresh.length) read(fresh[fresh.length - 1].id);
+  }
+  function render() { if (!page || !state.sheets) return; if (isDM()) renderDM(); else renderPlayer(); }
+  if (page) {
+    $("#readerClose").addEventListener("click", close);
+    $("#reader").addEventListener("close", () => { open = ""; });
+    $("#audienceClose").addEventListener("click", () => $("#audience").close());
+    $("#audienceShow").addEventListener("click", confirmAudience);
+    document.addEventListener("click", ev => {
+      const b = ev.target.closest && ev.target.closest("button[data-gv]");
+      if (b) {
+        const act = b.dataset.gv;
+        if (act === "open") return read(b.dataset.key);
+        if (act === "choose") return choose(b.dataset.kind, b.dataset.ref, b.dataset.kind === "item" ? "Give " + b.dataset.ref + " to" : "Show or give to");
+        if (act === "take") return ask({ type: "grantTake", id: b.dataset.id });
+        if (act === "back") return ask({ type: "partyPut", sheetId: b.dataset.hero, index: Number(b.dataset.index), key: b.dataset.key });
+        return;
+      }
+      // a campaign picture the DM clicks, outside buttons and the map, asks who is to see it
+      const img = ev.target.closest && ev.target.closest("img");
+      if (!img || !isDM() || img.closest("button, a, label, #board, #palette, #initBar, #tokCard, #audience, #reader, #mapError")) return;
+      const url = pictureOf(img.getAttribute("src"));
+      if (url) choose("picture", url, "Show this picture to");
+    });
+  }
+  return { render, groupsOf, pictureOf };
+})();
+if (typeof module === "object" && module.exports) module.exports = Given;
+if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);

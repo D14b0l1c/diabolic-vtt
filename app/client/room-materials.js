@@ -41,9 +41,14 @@ const RoomMaterials = (() => {
   const reminders = (L, found) => ((L && L.reminders) || []).filter(r => !r.until || !found.includes(r.until));
   function drawReminders(vm) {
     const box = $("#roomReminder"), found = ((state.library && state.library.found) || []).map(e => e.id);
-    const list = reminders(lists(catalog, vm), found);
+    const list = reminders(lists(catalog, vm), [...found, ...(state.grants || []).filter(g => g.kind === "book").map(g => g.ref)]);
     box.hidden = !list.length;
     box.textContent = list.map(r => "Reminder: " + r.text).join("\n");
+  }
+  // the names of the things that belong to the map on screen (every map's while everything is asked for)
+  function items() {
+    const own = page && isDM() ? lists(catalog, viewMap()) : null; if (!own) return [];
+    return [...new Set(all ? Object.values(catalog.roomMaterials.rooms).flatMap(r => r.items || []) : own.items || [])];
   }
   // drawn again when the map, the switch, the catalog or what stands on the map changes
   function render() {
@@ -64,7 +69,7 @@ const RoomMaterials = (() => {
   function show(value) { all = !!value; sig = ""; renderAll(); }
   if (page) for (const box of document.querySelectorAll(".rm-switch input")) box.addEventListener("change", e => show(e.target.checked));
   const mapped = () => page && isDM() && !!lists(catalog, viewMap());
-  return { reminders, extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
+  return { items, reminders, extras, extraNotes, lists, allows, allowsNote, of, note, creature, has, mapped, render, show, active: () => !!now() };
 })();
 if (typeof module === "object" && module.exports) module.exports = RoomMaterials;
 // drawn with everything else a state update redraws (app.js renderAll)

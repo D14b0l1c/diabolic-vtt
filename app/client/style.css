@@ -891,3 +891,11 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 /* the DM's "Show everything" switch over a map's own materials (room-materials.js) */
 .rm-switch { display: flex; align-items: center; gap: 6px; font-size: var(--fs-small); color: var(--dim); margin: 4px 0; } .rm-switch[hidden] { display: none; }
 .rm-reminder { white-space: pre-line; font-size: var(--fs-small); border-left: 3px solid var(--dim); padding: 2px 8px; margin: 4px 0; }
+/* given.js: who gets what, and the reader a player opens it in */
+.gv-give, .gv-mine { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; } .gv-item { margin-bottom: 8px; }
+.gv-dialog { box-sizing: border-box; width: min(720px, 96vw); max-height: 92vh; max-height: 92dvh; padding: 0; border: 1px solid var(--dim); border-radius: 10px; background: #1c1a22; color: #eee; }
+.gv-dialog[open] { display: flex; flex-direction: column; } .gv-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.gv-dialog header, .gv-dialog footer { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 8px 12px; } .gv-dialog button { min-height: 44px; min-width: 88px; }
+.gv-body { overflow: auto; padding: 0 14px 14px; font-size: 1.05rem; line-height: 1.5; } .gv-body img { max-width: 100%; height: auto; } .gv-body label { display: block; margin: 6px 0; } .gv-heroes { padding-left: 24px; }
+.gv-cover { display: block; max-height: 50vh; margin: 12px auto; }
+body.dm .note-img { cursor: pointer; }

@@ -461,7 +461,7 @@ function materialsChoices() {
   try { file = RoomMaterials.normalize(JSON.parse(fs.readFileSync(path.join(CONTENT, RoomMaterials.FILE), "utf8"))); } catch {}
   return { maps: cat.maps.map(m => m.name), file, choices: {
     creatures: [...new Set([...cat.monsters.map(m => m.name), ...cat.tokens.filter(t => t.kind !== "player").map(t => t.name)])].map(n => item(n)),
-    events, books: typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.map(b => item(b.title)) : [],
+    events, items: [], books: typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.map(b => item(b.title)) : [],
     essences: [...new Set(cat.monsters.map(m => m.essence).filter(Boolean))].map(n => item(n)),
     tools: (cat.features || {}).tricksOrTreats === false ? [] : [item("candy", "Candy: rolls, held candy and the Tricks ledger")],
     notes: cat.notes.map(n => { const rel = decodeURIComponent(n.url).replace(/^\/content\//, ""); return item(rel, rel.replace(/\.md$/, "")); }).sort((a, b) => a.label.localeCompare(b.label)) } };
@@ -1240,6 +1240,72 @@ function shownContent() {
   return (Array.isArray(state.shownContent) ? state.shownContent : []).filter(e => e && typeof e === "object" && (e.kind === "note" || e.kind === "picture") && typeof e.name === "string" && typeof e.url === "string" && e.url.startsWith("/content/")).slice(0, 200);
 }
 const shownPaths = kind => new Set(shownContent().filter(e => e.kind === kind).map(e => Authorization.contentPath(e.url)).filter(Boolean));
+// ----- what the DM gave or showed to chosen players (the grant action) -----
+// state.grants [{ id, token, sheetId, kind: "book" | "handout" | "picture", ref, name, at }]: sheetId a hero, or "*" for
+// everybody. Only the players it is for are told of it; its files are served from /granted/<token>/..., an address only they
+// are sent, so the campaign's own files stay as closed as they were.
+const GRANT_KINDS = new Set(["book", "handout", "picture"]);
+const grantsList = () => (Array.isArray(state.grants) ? state.grants : []).filter(g => g && typeof g.token === "string" && /^[a-f0-9]{48}$/.test(g.token) && GRANT_KINDS.has(g.kind) && typeof g.ref === "string" && (g.sheetId === "*" || state.sheets.some(s => s.id === g.sheetId && !s.role))).slice(0, 300);
+// a handout the campaign keeps: a note it lists for its players, or a picture kept for the DM
+function handoutEntry(url) {
+  const rel = typeof url === "string" && url.length <= 600 ? Authorization.contentPath(url) : null;
+  if (!rel) return null;
+  const note = catalog().notes.find(n => n.showable && Authorization.contentPath(n.url) === rel);
+  if (note) return { kind: "note", name: note.name, url: note.url, ...embedded(note.url) };
+  const cover = typeof LIBRARY !== "undefined" && LIBRARY && LIBRARY.books.some(b => Authorization.contentPath(enc(b.cover)) === rel); // a book's cover is shown with its book
+  if (cover || Authorization.contentKind(rel).kind !== "picture" || !Authorization.dmOnlyPicture(rel, dmOnlyList())) return null;
+  const picture = campaignPicture(url);
+  return picture ? { kind: "picture", ...picture } : null;
+}
+// a picture file of the campaign by its address: { name, url } or null
+function campaignPicture(url) {
+  if (typeof url !== "string" || url.length > 600 || !url.startsWith("/content/") || !/\.(png|jpe?g|webp|gif)$/i.test(url)) return null;
+  let parts = null; try { parts = url.slice(9).split("/").map(decodeURIComponent); } catch { return null; }
+  const file = parts.every(p => p && p !== "." && p !== ".." && !/[\\/]/.test(p)) ? safeJoin(CONTENT, parts.join("/")) : null;
+  let there = false; try { there = !!file && fs.statSync(file).isFile(); } catch {}
+  return there ? { name: parts[parts.length - 1].replace(/\.[^.]*$/, "").slice(0, 120), url: enc(parts.join("/")) } : null;
+}
+// the pictures a note embeds (![[Picture.png]]), by the catalog's names: { pictures } or nothing
+function embedded(url) {
+  let text = ""; try { text = fs.readFileSync(safeJoin(CONTENT, decodeURI(url.slice(9))), "utf8"); } catch {}
+  const names = [...text.matchAll(/!\[\[([^\]|#]+\.(?:png|jpe?g|webp|gif))\s*(?:\|[^\]]*)?\]\]/gi)].map(m => m[1].trim().split("/").pop().toLowerCase());
+  const pics = [...new Set(names)].map(n => (catalog().pictures || []).find(p => String(p.name).toLowerCase() === n)).filter(Boolean).map(p => p.url).slice(0, 12);
+  return pics.length ? { pictures: pics } : {};
+}
+// the campaign addresses a grant gives: { name, cover?, text?, pictures? }, or null when the campaign no longer has it
+function grantFiles(g) {
+  if (g.kind === "book") {
+    const b = typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.find(x => x.id === g.ref) : null;
+    if (!b) return null;
+    const text = b.manuscript ? enc(b.manuscript) : null;
+    return { name: b.title, cover: enc(b.cover), ...(text ? { text, ...embedded(text) } : {}) };
+  }
+  if (g.kind === "picture") { const p = campaignPicture(g.ref); return p ? { name: p.name, pictures: [p.url] } : null; }
+  const e = handoutEntry(g.ref);
+  return !e ? null : e.kind === "note" ? { name: e.name, text: e.url, pictures: e.pictures } : { name: e.name, pictures: [e.url] };
+}
+// a player's: what is for everybody, and what this screen's player's heroes hold, under each grant's own address
+function grantedFor(c) {
+  const list = grantsList();
+  if (!list.length) return {};
+  const playing = typeof doorHero === "function" ? doorHero(c) : null;
+  const own = new Set(["*", ...state.sheets.filter(s => !s.role && (s === playing || (c.name && s.owner === c.name))).map(s => s.id)]);
+  const seen = new Set(), granted = list.filter(g => own.has(g.sheetId) && !seen.has(g.kind + g.ref) && seen.add(g.kind + g.ref)).map(g => {
+    const f = grantFiles(g); if (!f) return null;
+    const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
+    return { id: g.id, name: f.name, kind: g.kind, at: g.at, files: {
+      ...(f.cover ? { cover: at("cover", f.cover) } : {}), ...(f.text ? { text: at("text", f.text) } : {}), ...(f.pictures ? { pictures: f.pictures.map((u, i) => at("p" + i, u)) } : {}) } };
+  }).filter(Boolean);
+  return granted.length ? { granted } : {};
+}
+// GET /granted/<token>/<cover|text|p0...>.<ext>
+function grantedRoute(res, p) {
+  const m = p.match(/^\/granted\/([a-f0-9]{48})\/(cover|text|p\d{1,2})\.[a-z]+$/), g = m && grantsList().find(x => x.token === m[1]), f = g && grantFiles(g);
+  const url = f && (m[2] === "cover" ? f.cover : m[2] === "text" ? f.text : (f.pictures || [])[Number(m[2].slice(1))]);
+  let file = null; try { file = url ? safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
+  if (!file) { res.writeHead(404); return res.end("not found"); }
+  return sendFile(res, file, { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+}
 function handoutsFor(c) {
   const list = shownContent();
   if (!list.length) return {};
@@ -1907,7 +1973,8 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
-  if (c.dm) return { ...base, ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c));
+  if (c.dm) return { ...base, ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}),
@@ -4210,6 +4277,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
+      delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
       delete state.goalAuto; // Phase 10: what the goals did by themselves
@@ -4317,6 +4385,39 @@ function act(a) {
     // "dm" and whose front matter says visibility: player-open) or a picture the campaign keeps for the DM
     // (content/dm-only-pictures.json), or with shown false takes it back. From then on a player's screen may load it and lists
     // it under Handouts. Anything else is refused with a message: a note is never opened to players by this alone.
+    // grant { kind: "book" | "handout" | "picture" | "item", ref, to: "all" | [sheetIds] }: gives or shows it to those players.
+    // A thing goes through the party's list to each hero (engine/party-ledger.js). grantTake { id } takes the others back.
+    case "grant": {
+      if (!dm) return;
+      const party = state.sheets.filter(s => !s.role), everyone = a.to === "all";
+      const heroes = everyone ? party : Array.isArray(a.to) ? [...new Set(a.to)].map(id => party.find(s => s.id === id)) : [];
+      if (heroes.includes(undefined) || (!everyone && !heroes.length) || (a.kind === "item" && !heroes.length)) { reply = { message: "Choose who gets it." }; break; }
+      if (a.kind === "item") {
+        const tool = (action, p) => PartyLedger.act(action, { dm, party: p, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
+        for (const sh of heroes) {
+          const added = tool({ type: "partyLoot", op: "add", name: a.ref, qty: 1 }, state.party);
+          const given = tool({ type: "partyTake", id: added.party.items[added.party.items.length - 1].id, sheetId: sh.id }, added.party);
+          if (given.party) state.party = given.party; else delete state.party;
+          for (const next of given.sheets) state.sheets = state.sheets.map(s => s.id === next.id ? next : s);
+          for (const line of given.chat) chat({ sys: true, secret: true, text: line.text });
+        }
+        break;
+      }
+      const ref = typeof a.ref === "string" ? a.ref : "", files = GRANT_KINDS.has(a.kind) ? grantFiles({ kind: a.kind, ref }) : null;
+      if (!files) { reply = { message: "Only a Library book, a campaign picture, or a handout the campaign lists for its players can be given this way." }; break; }
+      const list = grantsList(), targets = (everyone ? ["*"] : heroes.map(s => s.id)).filter(id => !list.some(g => g.sheetId === id && g.kind === a.kind && g.ref === ref));
+      if (!targets.length) { reply = { message: "They already have it." }; break; }
+      if (list.length + targets.length > 300) { reply = { message: "Too much has been given out. Take some back first." }; break; }
+      state.grants = [...list, ...targets.map(sheetId => ({ id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId, kind: a.kind, ref, name: files.name, at: Date.now() }))];
+      chat({ sys: true, secret: true, text: `🔒 ${files.name} for ${everyone ? "all players" : heroes.map(s => s.name).join(", ")}.` });
+      break;
+    }
+    case "grantTake": {
+      if (!dm) return;
+      const list = grantsList().filter(g => g.id !== a.id);
+      if (list.length) state.grants = list; else delete state.grants;
+      break;
+    }
     case "showContent": {
       if (!dm) return;
       const rel = typeof a.url === "string" && a.url.length <= 600 ? Authorization.contentPath(a.url) : null, list = shownContent();
@@ -4326,21 +4427,7 @@ function act(a) {
         list.splice(at, 1);
       } else {
         if (at >= 0) { reply = { message: "The players already have it." }; break; }
-        const note = rel && catalog().notes.find(n => n.showable && Authorization.contentPath(n.url) === rel);
-        let entry = note ? { kind: "note", name: note.name, url: note.url } : null;
-        if (entry) { // the pictures the note embeds (![[Picture.png]]), by the catalog's names
-          let text = ""; try { text = fs.readFileSync(safeJoin(CONTENT, decodeURI(note.url.slice(9))), "utf8"); } catch {}
-          const names = [...text.matchAll(/!\[\[([^\]|#]+\.(?:png|jpe?g|webp|gif))\s*(?:\|[^\]]*)?\]\]/gi)].map(m => m[1].trim().split("/").pop().toLowerCase());
-          const pics = [...new Set(names)].map(n => (catalog().pictures || []).find(p => String(p.name).toLowerCase() === n)).filter(Boolean).map(p => p.url).slice(0, 12);
-          if (pics.length) entry.pictures = pics;
-        }
-        const cover = rel && typeof LIBRARY !== "undefined" && LIBRARY && LIBRARY.books.some(b => Authorization.contentPath(enc(b.cover)) === rel); // a book's cover is shown with its book
-        if (!entry && rel && !cover && Authorization.contentKind(rel).kind === "picture" && Authorization.dmOnlyPicture(rel, dmOnlyList())) {
-          let parts = null; try { parts = a.url.replace(/[?#].*$/, "").slice(9).split("/").map(decodeURIComponent); } catch {}
-          const file = parts && parts.every(p => p && p !== "." && p !== ".." && !/[\\/]/.test(p)) ? safeJoin(CONTENT, parts.join("/")) : null;
-          let there = false; try { there = !!file && fs.statSync(file).isFile(); } catch {}
-          if (there) entry = { kind: "picture", name: parts[parts.length - 1].replace(/\.[^.]*$/, "").slice(0, 120), url: enc(parts.join("/")) };
-        }
+        const entry = handoutEntry(a.url);
         if (!entry) { reply = { message: "Only a handout the campaign lists for its players, or a picture it keeps for the DM, can be shown this way." }; break; }
         if (list.length >= 200) { reply = { message: "At most 200 handouts and pictures can be shown. Take one back first." }; break; }
         list.push(entry);
@@ -4654,7 +4741,7 @@ function act(a) {
   return reply;
 }
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
-const DM_ACTIONS = new Set(["map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
+const DM_ACTIONS = new Set(["grant", "grantTake", "map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
@@ -5788,6 +5875,7 @@ function route(req, res, url, p) {
     try { [status, out] = rulesCatalogRoute(p, url.searchParams); } catch (e) { console.error(e); [status, out] = [500, { error: { code: "RULES_UNAVAILABLE", message: "Rules catalog unavailable" } }]; }
     res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }); return res.end(JSON.stringify(out));
   }
+  if (p.startsWith("/granted/")) return grantedRoute(res, p);
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
   if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules

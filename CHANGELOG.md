@@ -9,6 +9,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 ### Added
 
 - The DM's screen can show only the materials of the map on screen (tokens, monster stats, events, goals, Library books, Essences, candy, Reference notes), from a campaign's optional `content/room-materials.json`, with a **Show everything** switch ([campaign authoring](docs/campaign-authoring.md#room-materials)). The Campaign Creator chooses them per map (**Map materials**).
+- The DM can give or show a Library book, a handout, a picture (by clicking it) or an item to all players, a group or chosen heroes. Only they are sent it; it opens over the map, closes, and can be reopened.
 
 ## [1.1.0] - unreleased draft
 

@@ -190,7 +190,7 @@ const LibraryPanel = (() => {
       getNote(url).then(text => { out.innerHTML = text ? md(text, { base: url }) : `<p class="hint">The text could not be loaded.</p>`; });
     }, true);
   }
-  return { render, rollEntries, rollLabel, cleanText, suggest, shelfHtml, meta };
+  return { chosen: () => chosen, render, rollEntries, rollLabel, cleanText, suggest, shelfHtml, meta };
 })();
 // drawn with everything else a state update redraws (app.js renderAll)
 if (typeof renderAll === "function") renderAll = (base => function () { base(); LibraryPanel.render(); })(renderAll);

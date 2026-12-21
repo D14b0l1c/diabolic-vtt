@@ -33,7 +33,7 @@
   // The boxes of the Map materials tab: each kind the campaign has something of, ticked where this map lists it, and locked
   // where every map does. A name the file holds that is not among the choices (a folder of notes, a book's id) is offered too,
   // so saving keeps it. POST /api/creator/materials takes the ticked ones.
-  const MATERIALS = [["creatures", "Monsters, NPCs and tokens"], ["events", "Events and goals"], ["books", "Library books"], ["essences", "Essences"], ["tools", "Controls"], ["notes", "Reference notes and story"]];
+  const MATERIALS = [["creatures", "Monsters, NPCs and tokens"], ["events", "Events and goals"], ["books", "Library books"], ["items", "Items the DM can give"], ["essences", "Essences"], ["tools", "Controls"], ["notes", "Reference notes and story"]];
   function materialsBoxes(info, map) {
     const file = info.file || { everywhere: {}, rooms: {} }, own = file.rooms[map] || {};
     return MATERIALS.map(([kind, label]) => {
@@ -87,6 +87,7 @@
       <label>Map <select name="map" data-act="matMap">${materials.maps.map(m => `<option${m === matMap ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
       <p class="hint">${listed ? "This map has a list." : "This map has no list, so it shows everything. Tick what belongs to it and save."}</p>
       ${materialsBoxes(materials, matMap).map(g => `<fieldset class="creator-materials"><legend>${esc(g.label)}</legend>${g.items.map(i => `<label><input type="checkbox" name="${g.kind}" value="${esc(i.value)}"${i.on ? " checked" : ""}${i.everywhere ? " disabled" : ""}> ${esc(i.label)}${i.everywhere ? " <small>on every map</small>" : ""}</label>`).join("")}</fieldset>`).join("")}
+      <label>Add an item by name <input name="newItem" maxlength="80"></label>
       <button>Save this map's materials</button>${listed ? ` <button type="button" class="ghost" data-act="matClear">Show everything on this map</button>` : ""}</form>`;
   }
   function creatureForm() {
@@ -197,6 +198,7 @@
     }
     if (kind === "materials") {
       const lists = Object.fromEntries(materialsBoxes(materials, matMap).map(g => [g.kind, [...form.querySelectorAll(`input[name="${g.kind}"]:checked:not(:disabled)`)].map(i => i.value)]));
+      if (v.newItem && v.newItem.trim()) lists.items = [...(lists.items || []), v.newItem.trim()];
       return run(() => api("POST", "/api/creator/materials", { map: matMap, lists }), "Materials of " + matMap + " saved.");
     }
     if (kind === "creature") { const body = creatureFromForm(v, editing); return run(() => api("POST", "/api/creator/creature", body), body.name + " saved.", () => { editing = null; }); }

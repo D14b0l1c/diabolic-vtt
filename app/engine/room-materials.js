@@ -2,7 +2,7 @@
 // Diabolic VTT - what belongs to each map (content/room-materials.json, optional in a campaign pack). The DM's screen shows
 // only the materials of the map the DM is viewing (client/room-materials.js); players are sent nothing of it.
 //   { "version": 1, "everywhere"?: <lists>, "rooms": { "<map name>": <lists> } }
-//   <lists>: { "creatures"?: [token or monster name], "events"?: [area or event id], "books"?: [Library book title],
+//   <lists>: { "creatures"?: [token or monster name], "events"?: [area or event id], "books"?: [Library book title], "items"?: [the name of a thing the DM can give],
 //              "essences"?: [Essence name], "tools"?: ["candy"], "notes"?: ["Folder/Note.md" or "Folder/"] }
 //   A room may also have "reminders": [{ "text", "until"?: Library book title }]: a line for the DM on that map, gone once
 //   that book has been shown to the players.
@@ -12,7 +12,7 @@
 const fs = require("node:fs"), path = require("node:path");
 const FILE = "content/room-materials.json";
 const MAX_BYTES = 512 * 1024, MAX_ROOMS = 300, MAX_LIST = 500;
-const KINDS = Object.freeze(["creatures", "events", "books", "essences", "tools", "notes"]);
+const KINDS = Object.freeze(["creatures", "events", "books", "items", "essences", "tools", "notes"]);
 const TOOLS = Object.freeze(["candy"]); // the DM's controls a room can own: the Trick-or-Treat rolls, held candy and Tricks ledger
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const word = v => typeof v === "string" && !!v.trim() && v.length <= 300 && !/[\u0000-\u001f]/.test(v);
@@ -65,6 +65,7 @@ function resolve(pack, known, warn = () => {}) {
     creatures: n => creatures.has(n.toLowerCase()) ? [creatures.get(n.toLowerCase())] : (unknown("creature or token", n), []),
     events: n => areas.has(n) ? areas.get(n) : events.has(n) ? [n] : (unknown("area or event", n), []),
     books: n => books.has(n.toLowerCase()) ? [books.get(n.toLowerCase())] : (unknown("Library book", n), []),
+    items: n => [n], // a thing by name, as the DM gives it (engine/party-ledger.js)
     essences: n => essences.has(n) ? [n] : (unknown("Essence", n), []),
     tools: n => TOOLS.includes(n) ? [n] : (unknown("tool", n), []),
     notes: n => known.noteExists(n) ? [known.url(n.replace(/\/$/, "")) + (n.endsWith("/") ? "/" : "")] : (unknown("note", n), [])

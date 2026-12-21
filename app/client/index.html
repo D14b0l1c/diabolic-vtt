@@ -208,6 +208,8 @@
 <details><summary>Encounter and reward sequence</summary><p>Use the active campaign reference and room notes for entry triggers, traps, twists, monster abilities and rewards. Use existing initiative and monster controls for battle rolls. Confirm all groups resolve before advancing campaign time.</p><button id="encounterMonster" class="mini">Open room monster profile</button></details>
 <p id="encounterStatus" role="status"></p>
 </details></section>
+    <section id="roomItems" class="dm-only" hidden></section>
+    <section id="givenList" class="dm-only" hidden></section>
     <section id="roomBox">
       <h3>This room <small id="storyRoom"></small></h3>
       <div id="counterplay" hidden></div>
@@ -217,6 +219,7 @@
       <h3>Reference</h3>
       <select id="refPick" aria-label="Open a reference note"></select>
       <div id="refShow"></div>
+      <div id="giveNote" class="dm-only" hidden></div>
       <div id="refNotes"></div>
     </section>
     <!-- the campaign's Library (campaign.json "library", library-panel.js): shown only when the campaign has one -->
@@ -229,6 +232,7 @@
         <p id="libraryStatus" role="status" class="hint"></p>
         <div id="libraryCovers" class="lib-covers" role="group" aria-label="Book covers"></div>
       </details>
+      <div id="giveBook" hidden></div>
       <div id="libraryBook"><div id="libraryBookHead"></div><div id="libraryBookBody"></div></div>
     </section>
     <!-- the campaign's events by area (content/area-events.json, area-events-panel.js): shown only when the campaign has them -->
@@ -377,6 +381,7 @@
       <section id="playerCampaign" class="player-only" hidden></section>
       <section id="playerJournal" class="player-only" hidden></section>
       <section id="playerLibrary" class="player-only" hidden></section>
+      <section id="playerGiven" class="player-only" hidden></section>
       <section id="playerHandouts" class="player-only" hidden></section>
       <section id="playerGuide" class="player-only" hidden></section>
       <section class="player-only" id="howTo">
@@ -805,6 +810,8 @@
   </aside>
 </div>
 <div id="menu" hidden></div>
+<dialog id="reader" class="gv-dialog" aria-labelledby="readerTitle"><header><b id="readerTitle"></b> <button id="readerClose" type="button">Close</button></header><div id="readerBody" class="gv-body"></div></dialog>
+<dialog id="audience" class="gv-dialog" aria-labelledby="audienceTitle"><header><b id="audienceTitle"></b> <button id="audienceClose" type="button">Cancel</button></header><div id="audienceBody" class="gv-body"></div><footer><button id="audienceShow" type="button">Send</button></footer></dialog>
 <div id="mapEditorLightChoice" role="menu" aria-label="Choose a light" hidden></div>
 <div id="mpanel" hidden></div>
 <div id="sheet" hidden><div class="sheet-card" id="sheetBody"></div></div>
@@ -862,6 +869,7 @@
 <script src="/engine/party-ledger.js"></script>
 <script src="party-ledger.js"></script>
 <script src="handouts.js"></script>
+<script src="given.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>
