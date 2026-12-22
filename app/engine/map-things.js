@@ -47,7 +47,7 @@ function choice(c) {
 // the story choices offered now; happened(event id) says whether that part of the story has been
 const story = (npc, happened) => ((npc && npc.choices) || []).filter(c => (!c.after || happened(c.after)) && (!c.before || !happened(c.before)));
 function normalize(raw, warn = () => {}) {
-  const out = { things: [], npcs: new Map(), pins: new Map(), story: [] };
+  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE };
   if (!record(raw) || raw.version !== 1) { warn("it is not a version 1 file; nothing on the maps comes from it."); return out; }
   for (const [map, list] of Object.entries(record(raw.maps) ? raw.maps : {}).slice(0, 300)) {
     for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
@@ -68,6 +68,7 @@ function normalize(raw, warn = () => {}) {
     });
   }
   for (const [title, v] of Object.entries(record(raw.pins) ? raw.pins : {}).slice(0, 300)) if (word(title) && record(v)) out.pins.set(title.trim().toLowerCase(), { pictures: pictures(v.pictures) });
+  if (record(raw.finale)) out.finale = Object.fromEntries(["pins", "tokens"].map(k => [k, (Array.isArray(raw.finale[k]) ? raw.finale[k] : []).filter(n => word(n, 120)).slice(0, 100)]));
   for (const s of (Array.isArray(raw.story) ? raw.story : []).slice(0, 60)) {
     if (!record(s) || !/^[a-z0-9-]{1,40}$/.test(s.id || "") || !word(s.event, 80) || !(word(s.map) || word(s.after))) { warn("a story step could not be used."); continue; }
     const l = s.lock, lock = record(l) && word(l.map) && Array.isArray(l.door) && l.door.length === 2 && l.door.every(Number.isFinite) ? { map: l.map, door: [...l.door],
@@ -79,12 +80,34 @@ function normalize(raw, warn = () => {}) {
   }
   return out;
 }
+// What the DM's screen leaves out until the finale starts: the DM's own pinned notes of these titles and hidden tokens of
+// these names. Built in, so games already started are tidied too; a campaign may name its own ("finale": { "pins", "tokens" }).
+const FINALE = Object.freeze({ tokens: ["The Forsaken Claus"], pins: ["The finale: order of play",
+  "Return with the ashes",
+  "The Rite of Five Realms: placements and the word",
+  "The Forsaken Claus: his token and his numbers",
+  "The Forsaken Claus: what to track and what to tell",
+  "Spirit point: the north pedestal",
+  "Air point: the north-east pedestal",
+  "Fire point: the south-east pedestal",
+  "Earth point: the south-west pedestal",
+  "Water point: the north-west pedestal",
+  "Central control: the dais",
+  "Ash-circle release: the south star of the circle",
+  "Fire control: the north-east star of the circle",
+  "Fire control: the west star of the circle",
+  "Three endings: what decides each",
+  "The Restoration of the Sacred Star: five stages",
+  "Nicholas's fate, the relics and the Returning Stars",
+  "Eldrivar's place in the finale",
+  "Leaving in the middle, and coming back",
+  "The return with the ashes"] });
 let cache = { at: -2, file: "", pack: null };
 function load(root, warn = () => {}) {
   const file = path.join(root, ...FILE.split("/"));
   let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
   if (at !== cache.at || file !== cache.file) {
-    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [] };
+    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE };
     if (at >= 0) try {
       const raw = fs.readFileSync(file);
       if (raw.length > MAX_BYTES) warn("it is too large.");

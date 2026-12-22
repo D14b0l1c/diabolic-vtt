@@ -149,6 +149,7 @@ async function session(t) {
   const f = await table(t);
   const dm = await f.screen("dm", "Test DM"), cat = dm.hello.catalog, key = dm.hello.you.contentKey;
   assert.doesNotMatch(f.s.output, /left out|was not used|could not|Error|Deprecated/i, f.s.output);
+  await f.ok(dm, { type: "finale", show: true }); // the pins of the finale are part of what is checked
   await f.ok(dm, { type: "sheet", owner: "Player One", sheet: hero(A, "Test Hero A") });
   await f.ok(dm, { type: "sheet", owner: "Player Two", sheet: hero(B, "Test Hero B", { cls: "Wizard", ac: 12, hp: 8, hpMax: 8 }) });
   await f.ok(dm, { type: "sheet", sheet: hero(PET, "Test Hound", { role: "npc", companionOf: A, cls: "", hp: 5, hpMax: 5, ac: 12 }) });

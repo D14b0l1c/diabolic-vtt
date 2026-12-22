@@ -75,13 +75,14 @@ const Given = (() => {
 
   // ---------- a player's ----------
   let open = "", seen = null;
+  const done = new Set(); // what this screen has closed
   function playerItems() {
     const granted = (state.granted || []).filter(g => !g.peek && g.kind === "book").map(g => ({ key: g.id, title: g.name, grant: g }));
     const carried = mine().flatMap(s => gearOf(s).map(g => ({ key: s.id + "/" + g.key + "/" + g.index, title: (g.qty > 1 ? g.qty + " x " : "") + g.name, hero: s.name, item: g })));
     return [...granted, ...carried];
   }
   // a story or a pinned note that was closed has been read: the next step of the story may follow
-  const readDone = () => { const g = !isDM() && (state.granted || []).find(g => g.id === open && (g.kind === "story" || g.kind === "pin")); if (g) send({ type: "storyRead", connection, id: g.id }); };
+  const readDone = () => { const g = !isDM() && (state.granted || []).find(g => g.id === open && (g.kind === "story" || g.kind === "pin")); if (g && !done.has(g.id)) { done.add(g.id); send({ type: "storyRead", connection, id: g.id }); } };
   const close = () => { readDone(); open = ""; const d = $("#reader"); if (d.open) d.close(); };
   async function read(key) {
     const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
@@ -119,7 +120,10 @@ const Given = (() => {
     const now = new Map(); // what would open -> the entry
     for (const g of state.granted || []) now.set(g.id, g.id);
     for (const x of list) if (x.item && ((state.itemCards || {})[String(x.item.name).toLowerCase()] || {}).art) now.set(x.hero + "/" + x.item.name, x.key);
-    const fresh = [...now].filter(([k]) => seen ? !seen.has(k) : (state.granted || []).some(g => g.id === k && (g.peek || g.kind === "picture") && Date.now() - g.at < 30000));
+    // A story not yet read opens however late the screen joined; several are read one after another.
+    const unread = (state.granted || []).filter(g => g.unread && !done.has(g.id));
+    let fresh = [...now].filter(([k]) => seen ? !seen.has(k) : (state.granted || []).some(g => g.id === k && (g.peek || g.kind === "picture") && Date.now() - g.at < 30000));
+    if (unread.length && !$("#reader").open) fresh = [[unread[0].id, unread[0].id]];
     seen = new Set(now.keys());
     if (fresh.length) read(fresh[fresh.length - 1][1]);
   }

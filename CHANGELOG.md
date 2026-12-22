@@ -12,6 +12,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A player's character sheet and token card are in the side panel, not a window over the map.
 - Talking to an NPC follows the story: a campaign's own choices, whose read-aloud opens for everyone in the room, and questions the DM answers in one send. Everything a player is told or shown, and pinned notes they open (in a large window), is kept in the Journal.
 - A campaign's story can play by itself, step by step: it opens on the players' screens, waits to be read, keeps a door shut until its part is done, adds quests, and the DM can play, replay or switch it off. Players see a Quests list with progress.
+- The finale's pinned controls and its hidden enemy stay off the DM's screen until the DM shows them.
 - A map, book or item a hero takes or is given opens on that player's screen and stays under Items on the hero; the DM can also just show one ("Show..."), to all or to chosen heroes, without giving it.
 - Players can use what is on the map: read and take books, papers and items their hero stands next to, and talk to an NPC with what their own sheet supports (the DM is told privately and decides). The DM puts things down, hides, gives and takes them back; a campaign can place its own with `content/map-things.json`.
 - The initiative strip has its own row above the map: the map moves down and is fitted again instead of being covered.

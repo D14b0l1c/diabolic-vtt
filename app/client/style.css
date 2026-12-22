@@ -931,7 +931,7 @@ body:not(.dm) #sidePanel #sheet[hidden] { display: none; }
 body:not(.dm) #sidePanel #sheet .sheet-card { width: auto; max-width: none; max-height: none; overflow: visible; margin: 0; padding: 0; border: 0; }
 body:not(.dm) #sidePanel #tokCard { position: static; width: auto; max-height: none; overflow: visible; margin: 8px 0; }
 body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #sidePanel #sheet:not([hidden]) ~ #tokCard [data-a="sheet"] { display: none; }
-#reader { width: min(860px, 96vw); max-height: 92vh; max-height: 92dvh; } #reader .note-img { display: block; max-width: 100%; max-height: 55vh; margin: 0 auto 8px; }
+#reader { width: min(860px, 96vw); max-height: 92vh; max-height: 92dvh; } #reader .note-img { display: block; max-width: 100%; max-height: 40vh; margin: 0 auto 8px; }
 #npcAsks { position: fixed; left: 8px; bottom: 8px; z-index: 30; box-sizing: border-box; width: 300px; max-width: calc(100vw - 16px); max-height: 50vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 10px; padding: 8px; }
 #npcAsks h4 { margin: 4px 0; } #npcAsks details p, #npcAsks li { margin: 4px 0; font-size: var(--fs-small); } #npcAsks ul { padding-left: 16px; margin: 4px 0; }
 #npcAsks textarea { box-sizing: border-box; width: 100%; }

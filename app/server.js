@@ -1451,7 +1451,7 @@ function grantedFor(c) {
     const f = grantFiles(g); if (!f) return null;
     if (g.kind === "picture" && !g.peek && f.pictures && carried.has(Authorization.contentPath(f.pictures[0]))) return null;
     const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
-    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...(f.words ? { words: f.words } : {}), files: {
+    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin") && !g.read ? { unread: true } : {}), ...(f.words ? { words: f.words } : {}), files: {
       ...(f.cover ? { cover: at("cover", f.cover) } : {}), ...(f.text ? { text: at("text", f.text) } : {}), ...(f.pictures ? { pictures: f.pictures.map((u, i) => at("p" + i, u)) } : {}) } };
   }).filter(Boolean);
   return granted.length ? { granted } : {};
@@ -1913,7 +1913,7 @@ function pinsFor(c, sight) {
   try {
     if (c.dm) {
       const out = {};
-      for (const url of Object.keys(state.pins)) { const list = MapPins.forDM(pinsOf(url)); if (list.length) out[url] = list; }
+      for (const url of Object.keys(state.pins)) { const list = MapPins.forDM(pinsOf(url)).filter(p => !(typeof finaleHides === "function" && finaleHides("pins", p.title, p.shown !== true))); if (list.length) out[url] = list; }
       return Object.keys(out).length ? { pins: out } : {};
     }
     const hero = c.heroId ? state.sheets.find(s => s.id === c.heroId && !s.role) : null, room = (hero && hero.room) || state.map; // as in sightFor
@@ -2285,6 +2285,10 @@ function pinRead(a, who) {
   return { open: granted(ctx.hero, "pin", ref) };
 }
 // ----- the story that plays by itself (content/map-things.json "story") -----
+// finale controls stay off the DM's screen until the DM shows them
+const finaleList = () => (typeof CONTENT === "undefined" ? { pins: [], tokens: [] } : MapThings.load(CONTENT).finale);
+const finaleHides = (kind, name, unseen) => !state.finale && unseen && finaleList()[kind].includes(name);
+const finaleHere = () => Object.values(state.pins || {}).some(list => list.some(p => p.shown !== true && finaleList().pins.includes(p.title)));
 const storySteps = () => (typeof CONTENT === "undefined" ? [] : MapThings.load(CONTENT).story);
 const roomHeroes = url => state.sheets.filter(sh => !sh.role && state.tokens.some(t => t.sheetId === sh.id && t.map === url));
 const mapUrlOf = name => (catalog().maps.find(m => m.name === name) || {}).url || "";
@@ -2360,6 +2364,7 @@ function storyReadBy(a, who) {
   if (!g) return;
   const step = g.kind === "pin" && storySteps().find(s => { const what = storyRef(s); return what && what[0] === g.kind && what[1] === g.ref; });
   const event = g.kind === "story" ? g.ref.split("|")[1] : step && step.event;
+  g.read = true;
   if (!event) return;
   const read = state.storyRead = state.storyRead || {};
   read[event] = [...new Set([...(read[event] || []), hero.id])];
@@ -2536,6 +2541,11 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = storyNow();
+  if (c.dm && typeof finaleHides === "function" && typeof CONTENT !== "undefined") {
+    const unseen = t => finaleHides("tokens", t.name, t.hidden === true);
+    if (base.tokens) base.tokens = base.tokens.filter(t => !unseen(t));
+    if (finaleHere() || (state.tokens || []).some(t => finaleList().tokens.includes(t.name) && t.hidden)) base.finale = { shown: state.finale === true };
+  }
   if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
@@ -4112,6 +4122,7 @@ function act(a) {
       if (a.done === true) { markHappened(step.event); delete state.storyAsked; state.storyAt = step.id; }
       break;
     }
+    case "finale": { if (!dm) return; if (a.show === true) state.finale = true; else delete state.finale; break; }
     case "storyRead": { if (dm) return; storyReadBy(a, who); break; }
     case "autoStory": { if (!dm) return; if (a.on === false) state.autoStory = false; else delete state.autoStory; break; }
     // storyPlay { id }: the DM plays a step now (skip ahead), or shows it again
@@ -4934,7 +4945,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
-      delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.storyAt; delete state.autoStory; // what lay on the maps lies there again
+      delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.finale; delete state.storyAt; delete state.autoStory; // what lay on the maps lies there again
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
@@ -5420,7 +5431,7 @@ const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate", "npcReply", "autoStory", "storyPlay", "storyAnswer",
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate", "npcReply", "autoStory", "storyPlay", "storyAnswer", "finale",
   "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow",
   // the campaign ledger's DM steps: refused with 403 like every other DM action (they used to end in a silent 204)
   "essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"]);

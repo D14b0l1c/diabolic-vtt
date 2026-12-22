@@ -9164,6 +9164,9 @@
             "$ref": "#/components/schemas/Action_storyAnswer"
           },
           {
+            "$ref": "#/components/schemas/Action_finale"
+          },
+          {
             "$ref": "#/components/schemas/Action_playerLight"
           },
           {
@@ -9536,6 +9539,7 @@
             "autoStory": "#/components/schemas/Action_autoStory",
             "storyPlay": "#/components/schemas/Action_storyPlay",
             "storyAnswer": "#/components/schemas/Action_storyAnswer",
+            "finale": "#/components/schemas/Action_finale",
             "playerLight": "#/components/schemas/Action_playerLight",
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
@@ -10218,6 +10222,30 @@
         "required": [
           "type",
           "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_finale": {
+        "title": "finale",
+        "description": "Shows or hides the finale's controls on the DM's screen.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "finale"
+          },
+          "show": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "show"
         ],
         "x-who": "DM",
         "x-dm-only": true

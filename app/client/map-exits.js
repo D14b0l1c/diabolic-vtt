@@ -1,8 +1,15 @@
 "use strict";
 // Diabolic VTT - the DM's view of a campaign's exits (content/map-exits.json; docs/map-exits.md): the switch for walking
 // through them, and "Show exits", which outlines each on the map on screen with where it leads. A player's screen has neither.
+function renderFinale() {
+  const b = $("#finaleToggle"); if (!b) return;
+  const f = isDM() && state.finale;
+  b.hidden = !f;
+  if (f) { b.textContent = f.shown ? "Hide finale controls" : "Show finale controls"; b.onclick = () => send({ type: "finale", show: !f.shown }); }
+}
 function renderExits() {
   renderStorySteps();
+  renderFinale();
   const row = $("#exitRow"), board = $("#board");
   if (!row || !board) return;
   const exits = (isDM() && catalog && catalog.exits) || [];
