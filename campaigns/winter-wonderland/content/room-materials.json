@@ -194,7 +194,7 @@
   "The Five Faces of Corruption": "Eldrivar's gift - Sanctum"
  },
  "itemCards": {
-  "Village Map": { "text": "A map of the whole village: the ring road, the roads of the great star, the five great buildings and the Sanctum in the middle. Found by looking around the Sanctum of the First Star.", "art": "Artwork/Village overview labeled - runtime.webp" },
+  "Village Map": { "text": "A map of the whole village: the ring road, the roads of the great star, the five great buildings and the Sanctum in the middle. Found on the observation balcony of the Sanctum of the First Star.", "art": "Artwork/Village overview labeled - runtime.webp" },
   "Bell of Joy": {"text": "Forged from enchanted celestial silver. Its sound carries happiness, courage, and inspiration beyond physical boundaries.", "art": "Artwork/Relics/Bell of Joy.png"},
   "Gift of Generosity": {"text": "An enchanted container capable of manifesting limited physical and magical resources. Its greatest power is awakened when its contents are shared.", "art": "Artwork/Relics/Gift of Generosity.png"},
   "Heart of Love": {"text": "Formed from crystalline waters infused with restorative energy. It heals wounds, strengthens bonds, and protects those whose lives are threatened.", "art": "Artwork/Relics/Heart of Love.png"},
