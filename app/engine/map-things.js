@@ -7,10 +7,19 @@
 //                                  "options"?: [{ "skill": name }], "pictures"?: [path],
 //                                  "choices"?: [{ "key", "label", "event"?: id, "check"?: { "skill", "dc", "pass", "fail" },
 //                                                 "after"?: event id, "before"?: event id }] } },
-//     "pins"?: { "<pin title>": { "pictures": [path] } } }
+//     "pins"?: { "<pin title>": { "pictures": [path] } },
+//     "story"?: [ { "id", "event": id, "map"?: name, "npc"?: name, "after"?: step id, "pin"?: title, "pictures"?: [path],
+//                   "now"?: one line for the players, "quests"?: [goal event id],
+//                   "lock"?: { "map", "door": [x, y], "needs": [ { "event": id, "say": what is still to do } ] } } ] }
 // A choice is a step of the story. "event": its read-aloud (content/area-events.json) opens for every hero in the room.
 // "check": the hero rolls and is told "pass" or "fail". Neither: the DM is asked and answers. "after" / "before": offered
-// only once that event has happened, or only until then. "pins": the pictures shown with a pinned note a player opens.
+// only once that event has happened, or only until then. A choice the DM answers may "mark" an event as happened.
+// "pins": the pictures shown with a pinned note a player opens. "story": steps that play by themselves, in order. A step
+// without "after" plays when a hero is on its "map". One with "after" plays once every hero in the room has read that step,
+// or a hero stands next to its "npc" (with a "map" and no "npc": once a hero is on that map). "lock": a door players cannot
+// open until everything it needs has happened and been read; the DM always can. "talk": the step plays only when the heroes
+// bring it on by talking to the NPC. "ask": once the step before is read, the NPC asks this; the story waits until the DM
+// says the questions are done ("guide": what the DM is told then; "answers": { q, hint, say } to read or send).
 // col and row count the map's squares from 1. "hidden": the DM shows it first (a search, a roll, a trap).
 const fs = require("node:fs"), path = require("node:path");
 const FILE = "content/map-things.json", MAX_BYTES = 256 * 1024;
@@ -26,7 +35,8 @@ const pictures = list => (Array.isArray(list) ? list : []).filter(p => word(p, 2
 function choice(c) {
   if (!record(c) || !/^[a-z0-9-]{1,40}$/.test(c.key || "") || !word(c.label, 60)) return null;
   const out = { key: c.key, label: c.label.trim() };
-  for (const k of ["event", "after", "before"]) if (c[k] !== undefined) { if (!word(c[k], 80)) return null; out[k] = c[k]; }
+  for (const k of ["event", "after", "before", "marks"]) if (c[k] !== undefined) { if (!word(c[k], 80)) return null; out[k] = c[k]; }
+  if (word(c.tell)) out.tell = c.tell; // a line the hero is told at once
   if (c.check !== undefined) {
     const k = c.check;
     if (!record(k) || !Object.hasOwn(SKILL_ABILITY, k.skill) || !Number.isInteger(k.dc) || !word(k.pass, 600) || !word(k.fail, 600)) return null;
@@ -37,7 +47,7 @@ function choice(c) {
 // the story choices offered now; happened(event id) says whether that part of the story has been
 const story = (npc, happened) => ((npc && npc.choices) || []).filter(c => (!c.after || happened(c.after)) && (!c.before || !happened(c.before)));
 function normalize(raw, warn = () => {}) {
-  const out = { things: [], npcs: new Map(), pins: new Map() };
+  const out = { things: [], npcs: new Map(), pins: new Map(), story: [] };
   if (!record(raw) || raw.version !== 1) { warn("it is not a version 1 file; nothing on the maps comes from it."); return out; }
   for (const [map, list] of Object.entries(record(raw.maps) ? raw.maps : {}).slice(0, 300)) {
     for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
@@ -58,6 +68,15 @@ function normalize(raw, warn = () => {}) {
     });
   }
   for (const [title, v] of Object.entries(record(raw.pins) ? raw.pins : {}).slice(0, 300)) if (word(title) && record(v)) out.pins.set(title.trim().toLowerCase(), { pictures: pictures(v.pictures) });
+  for (const s of (Array.isArray(raw.story) ? raw.story : []).slice(0, 60)) {
+    if (!record(s) || !/^[a-z0-9-]{1,40}$/.test(s.id || "") || !word(s.event, 80) || !(word(s.map) || word(s.after))) { warn("a story step could not be used."); continue; }
+    const l = s.lock, lock = record(l) && word(l.map) && Array.isArray(l.door) && l.door.length === 2 && l.door.every(Number.isFinite) ? { map: l.map, door: [...l.door],
+      needs: (Array.isArray(l.needs) ? l.needs : []).filter(n => record(n) && word(n.event, 80) && word(n.say, 120)).slice(0, 12).map(n => ({ event: n.event, say: n.say })) } : null;
+    out.story.push({ id: s.id, event: s.event, pictures: pictures(s.pictures), ...(s.talk === true ? { talk: true } : {}),
+      guide: (Array.isArray(s.guide) ? s.guide : []).filter(n => word(n, 200)).slice(0, 8),
+      answers: (Array.isArray(s.answers) ? s.answers : []).filter(n => record(n) && word(n.q, 120) && (word(n.hint) || word(n.say))).slice(0, 16).map(n => ({ q: n.q, ...(word(n.hint) ? { hint: n.hint } : {}), ...(word(n.say) ? { say: n.say } : {}) })), quests: (Array.isArray(s.quests) ? s.quests : []).filter(q => word(q, 80)).slice(0, 20),
+      ...Object.fromEntries(["map", "npc", "after", "pin", "now", "ask", "doneNow"].filter(k => word(s[k])).map(k => [k, s[k]])), ...(lock ? { lock } : {}) });
+  }
   return out;
 }
 let cache = { at: -2, file: "", pack: null };
@@ -65,7 +84,7 @@ function load(root, warn = () => {}) {
   const file = path.join(root, ...FILE.split("/"));
   let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
   if (at !== cache.at || file !== cache.file) {
-    let pack = { things: [], npcs: new Map(), pins: new Map() };
+    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [] };
     if (at >= 0) try {
       const raw = fs.readFileSync(file);
       if (raw.length > MAX_BYTES) warn("it is too large.");

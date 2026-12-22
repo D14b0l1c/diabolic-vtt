@@ -80,7 +80,9 @@ const Given = (() => {
     const carried = mine().flatMap(s => gearOf(s).map(g => ({ key: s.id + "/" + g.key + "/" + g.index, title: (g.qty > 1 ? g.qty + " x " : "") + g.name, hero: s.name, item: g })));
     return [...granted, ...carried];
   }
-  const close = () => { open = ""; const d = $("#reader"); if (d.open) d.close(); };
+  // a story or a pinned note that was closed has been read: the next step of the story may follow
+  const readDone = () => { const g = !isDM() && (state.granted || []).find(g => g.id === open && (g.kind === "story" || g.kind === "pin")); if (g) send({ type: "storyRead", connection, id: g.id }); };
+  const close = () => { readDone(); open = ""; const d = $("#reader"); if (d.open) d.close(); };
   async function read(key) {
     const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
     open = key;
@@ -108,6 +110,8 @@ const Given = (() => {
   function renderPlayer() {
     const list = playerItems(), shown = state.granted || [];
     const places = ["#heroItems", "#sheetItems"].map(id => $(id)).filter(Boolean);
+    const line = $("#storyNow");
+    if (line) { line.textContent = state.storyNow || ""; line.hidden = !state.storyNow; }
     for (const el of places) { const html = itemsHtml(el.dataset.hero); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } }
     if (open && ![...list.map(x => x.key), ...shown.map(g => g.id)].includes(open)) close(); // taken back while it was being read
     // What is given or shown opens by itself: a book, a map or a picture when it arrives (an item when it has a card with a
@@ -125,7 +129,7 @@ const Given = (() => {
     const watch = new MutationObserver(() => { if (isDM() && state.sheets) renderDM(); });
     for (const id of ["#libraryBookHead", "#refNotes"]) if ($(id)) watch.observe($(id), { childList: true });
     $("#readerClose").addEventListener("click", close);
-    $("#reader").addEventListener("close", () => { open = ""; });
+    $("#reader").addEventListener("close", () => { readDone(); open = ""; });
     $("#audienceClose").addEventListener("click", () => $("#audience").close());
     $("#audienceShow").addEventListener("click", confirmAudience);
     document.addEventListener("click", ev => {

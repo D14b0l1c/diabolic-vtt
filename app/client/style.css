@@ -933,6 +933,7 @@ body:not(.dm) #sidePanel #tokCard { position: static; width: auto; max-height: n
 body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #sidePanel #sheet:not([hidden]) ~ #tokCard [data-a="sheet"] { display: none; }
 #reader { width: min(860px, 96vw); max-height: 92vh; max-height: 92dvh; } #reader .note-img { display: block; max-width: 100%; max-height: 55vh; margin: 0 auto 8px; }
 #npcAsks { position: fixed; left: 8px; bottom: 8px; z-index: 30; box-sizing: border-box; width: 300px; max-width: calc(100vw - 16px); max-height: 50vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 10px; padding: 8px; }
+#npcAsks h4 { margin: 4px 0; } #npcAsks details p, #npcAsks li { margin: 4px 0; font-size: var(--fs-small); } #npcAsks ul { padding-left: 16px; margin: 4px 0; }
 #npcAsks textarea { box-sizing: border-box; width: 100%; }
 /* what lies on the map, and the card of an NPC (interact.js) */
 .thing-marker { position: absolute; transform: translate(-50%, -50%); z-index: 10; min-width: 0; min-height: 0; width: 26px; height: 26px; padding: 0; border-radius: 6px; border: 2px solid var(--gold); background: var(--panel); color: var(--ink); line-height: 1; pointer-events: auto; cursor: pointer; }

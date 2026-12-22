@@ -85,6 +85,8 @@ function eventOf(e, say) {
     notes: [MAX_LIST, s => label(s, 300) ? s.trim() : null], creatures: [MAX_LIST, c => record(c) && label(c.name, 120) ? Object.freeze({ name: c.name.trim(), ...(label(c.note, 300) ? { note: c.note.trim() } : {}) }) : null] };
   for (const [k, [max, one]] of Object.entries(lists)) { const list = listOf(e[k], max, one, why => say(`its ${k} ${why}`)); if (list) out[k] = list; }
   // a goal's conditions for opening and resolving by itself (engine/goal-rules.js); a list that cannot be used is left out whole
+  // counts: the things that show how far a quest has come ("2 of 5")
+  if (Array.isArray(e.counts)) out.counts = e.counts.filter(n => typeof n === "string" && n).slice(0, 20);
   for (const k of ["opensWhen", "doneWhen"]) { const list = GoalRules.conditionsOf(e[k], why => say(`its ${k} ${why} and was left out`)); if (list) out[k] = list; }
   return Object.freeze(out);
 }

@@ -9152,6 +9152,18 @@
             "$ref": "#/components/schemas/Action_pinRead"
           },
           {
+            "$ref": "#/components/schemas/Action_storyRead"
+          },
+          {
+            "$ref": "#/components/schemas/Action_autoStory"
+          },
+          {
+            "$ref": "#/components/schemas/Action_storyPlay"
+          },
+          {
+            "$ref": "#/components/schemas/Action_storyAnswer"
+          },
+          {
             "$ref": "#/components/schemas/Action_playerLight"
           },
           {
@@ -9520,6 +9532,10 @@
             "thingUpdate": "#/components/schemas/Action_thingUpdate",
             "npcReply": "#/components/schemas/Action_npcReply",
             "pinRead": "#/components/schemas/Action_pinRead",
+            "storyRead": "#/components/schemas/Action_storyRead",
+            "autoStory": "#/components/schemas/Action_autoStory",
+            "storyPlay": "#/components/schemas/Action_storyPlay",
+            "storyAnswer": "#/components/schemas/Action_storyAnswer",
             "playerLight": "#/components/schemas/Action_playerLight",
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
@@ -10099,6 +10115,112 @@
         ],
         "x-who": "non-DM screen whose hero is on the pin's map",
         "x-dm-only": false
+      },
+      "Action_storyRead": {
+        "title": "storyRead",
+        "description": "Says the player closed something the story told them; what comes next may wait for it.\n\nWho: non-DM screen.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyRead"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "id"
+        ],
+        "x-who": "non-DM screen",
+        "x-dm-only": false
+      },
+      "Action_autoStory": {
+        "title": "autoStory",
+        "description": "Switches the campaign's self-playing story on or off.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "autoStory"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "on"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_storyPlay": {
+        "title": "storyPlay",
+        "description": "Plays a story step now, or again, for every hero on a map.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyPlay"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_storyAnswer": {
+        "title": "storyAnswer",
+        "description": "Answers the questions an NPC asked for in the story, or says they are done so the story goes on.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyAnswer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       },
       "Action_playerLight": {
         "title": "playerLight",

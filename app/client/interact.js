@@ -64,26 +64,38 @@ const Interact = (() => {
     if (reply.open) setTimeout(() => Given.read(reply.open), 400); else tell(reply.message);
   }
   // ---------- the DM: what heroes asked an NPC, to answer in one send ----------
+  // the NPC takes questions: what a new DM does now, lines to read or send, and the button that moves on
+  const askingHtml = a => `<section data-id="${h(a.id)}"><h4>${h(a.npc)} takes questions</h4><ul>${a.guide.map(g => `<li>${h(g)}</li>`).join("")}</ul>` +
+    a.answers.map(x => `<details><summary>${h(x.q)}</summary>${x.hint ? `<p>${h(x.hint)}</p>` : ""}${x.say ? `<p>“${h(x.say)}” <button type="button" class="mini" data-story="say" data-say="${h(x.say)}">Send</button></p>` : ""}</details>`).join("") +
+    `<textarea rows="2" maxlength="600" aria-label="Your own answer to the players"></textarea><button type="button" class="mini" data-story="own">Send my answer</button> <button type="button" data-story="done">Questions are done</button></section>`;
   let asksSig = "";
   function renderAsks() {
     let box = $("#npcAsks");
-    const list = state.npcAsks || [];
+    const list = state.npcAsks || [], asking = (state.story || {}).asking;
     if (!box) {
-      if (!list.length || !document.body.appendChild) return;
+      if (!(list.length || asking) || !document.body.appendChild) return;
       box = document.createElement("aside"); box.id = "npcAsks"; document.body.appendChild(box);
       box.addEventListener("click", async e => {
+        const q = e.target.closest("button[data-story]");
+        if (q) {
+          const at = q.closest("section"), done = q.dataset.story === "done";
+          const text = done ? "" : q.dataset.story === "say" ? q.dataset.say : at.querySelector("textarea").value.trim();
+          if (!done && !text) return toast("Write the answer first.");
+          tell((await ask({ type: "storyAnswer", id: at.dataset.id, done, ...(text ? { text } : {}) })).message);
+          return;
+        }
         const b = e.target.closest("button[data-ask]"); if (!b) return;
         const at = b.closest("[data-id]"), send = b.dataset.ask === "send", text = send ? at.querySelector("textarea").value : "";
         if (send && !text.trim()) return toast("Write the answer first.");
         tell((await ask({ type: "npcReply", id: at.dataset.id, text })).message);
       });
     }
-    box.hidden = !list.length;
-    const sig = JSON.stringify(list.map(x => x.id));
+    box.hidden = !(list.length || asking);
+    const sig = JSON.stringify([list.map(x => x.id), asking && asking.id]);
     if (sig === asksSig) return; // what the DM is typing stays
     const typed = new Map([...box.querySelectorAll("[data-id]")].map(el => [el.dataset.id, el.querySelector("textarea").value]));
     asksSig = sig;
-    box.innerHTML = list.map(x => `<div data-id="${h(x.id)}"><p><b>${h(x.hero)}</b> to ${h(x.npc)}: ${h(x.label)}${x.words ? ` "${h(x.words)}"` : ""}</p><textarea rows="2" maxlength="500" aria-label="What ${h(x.npc)} answers"></textarea><button type="button" class="mini" data-ask="send">Send</button> <button type="button" class="mini" data-ask="drop">Dismiss</button></div>`).join("");
+    box.innerHTML = (asking ? askingHtml(asking) : "") + list.map(x => `<div data-id="${h(x.id)}"><p><b>${h(x.hero)}</b> to ${h(x.npc)}: ${h(x.label)}${x.words ? ` "${h(x.words)}"` : ""}</p><textarea rows="2" maxlength="500" aria-label="What ${h(x.npc)} answers"></textarea><button type="button" class="mini" data-ask="send">Send</button> <button type="button" class="mini" data-ask="drop">Dismiss</button></div>`).join("");
     for (const el of box.querySelectorAll("[data-id]")) el.querySelector("textarea").value = typed.get(el.dataset.id) || "";
   }
 
