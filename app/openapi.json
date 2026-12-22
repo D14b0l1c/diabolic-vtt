@@ -9161,6 +9161,12 @@
             "$ref": "#/components/schemas/Action_teamRoom"
           },
           {
+            "$ref": "#/components/schemas/Action_travel"
+          },
+          {
+            "$ref": "#/components/schemas/Action_guide"
+          },
+          {
             "$ref": "#/components/schemas/Action_carryLight"
           },
           {
@@ -9490,6 +9496,8 @@
             "playing": "#/components/schemas/Action_playing",
             "team": "#/components/schemas/Action_team",
             "teamRoom": "#/components/schemas/Action_teamRoom",
+            "travel": "#/components/schemas/Action_travel",
+            "guide": "#/components/schemas/Action_guide",
             "carryLight": "#/components/schemas/Action_carryLight",
             "tokenFly": "#/components/schemas/Action_tokenFly",
             "tokenLevel": "#/components/schemas/Action_tokenLevel",
@@ -10138,6 +10146,55 @@
           "type",
           "group",
           "url"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_travel": {
+        "title": "travel",
+        "description": "One step along the campaign's village paths (content/village-paths.json). `op` `go` takes group `group` to the neighbouring stop `to`, `arrive` ends the journey at the building it is heading for, `back` undoes one step, `set` puts the group at stop `to` without travelling, and `road` marks the road `road` (a map address) with `status` `cleared`, `patrol` or empty.\n\nWho: DM.\n\nReply: 204; 200 `{message}` if the step cannot be taken.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "travel"
+          },
+          "op": {},
+          "group": {},
+          "to": {},
+          "road": {},
+          "status": {}
+        },
+        "required": [
+          "type",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_guide": {
+        "title": "guide",
+        "description": "Puts group `group` (1-6) on step `step` of the campaign's DM guide (content/dm-guide.json).\n\nWho: DM.\n\nReply: 204; 200 `{message}` if there is no such step.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "guide"
+          },
+          "group": {},
+          "step": {}
+        },
+        "required": [
+          "type",
+          "step"
         ],
         "x-who": "DM",
         "x-dm-only": true

@@ -1,7 +1,11 @@
-// Diabolic VTT - initiative tracker (one per room), shown as a strip across the top of the map
+// Diabolic VTT - initiative tracker (one per room), shown as a strip in its own row above the map
 // The room jumper is stage-relative, but the scene/menu tabs are viewport-relative.
+// The strip has its own row above the map, so the map is fitted again when that row appears, goes or changes its height.
+let initRowHeight = 0;
 function syncInitOverlayOffset() {
   const bar = $("#initBar"), stage = $("#stage"), root = document.documentElement;
+  const height = bar.hidden ? 0 : bar.offsetHeight || 0;
+  if (Math.abs(height - initRowHeight) > 4) { initRowHeight = height; if (typeof fit === "function" && $("#map").naturalWidth) fit(); }
   if (bar.hidden) {
     root.removeAttribute("data-init-visible");
     root.style.removeProperty("--init-overlay-top");

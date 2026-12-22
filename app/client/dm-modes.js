@@ -19,8 +19,8 @@
   const KEY = "dvtt-dm-mode", AUTO_KEY = "dvtt-dm-mode-auto", FOLD_KEY = "dvtt-dm-mode-fold", MODES = ["play", "build", "combat"];
   // the Scene panel sections each mode brings to the top, in this order
   const SECTIONS = Object.freeze({
-    play: ["dmStart", "lairGroups", "tracker", "roomBox", "areaEventsBox", "libraryBox", "partyBox", "referenceBox"],
-    build: ["tracker", "lairGroups", "roomBox", "referenceBox"],
+    play: ["dmStart", "lairGroups", "villageTravel", "tracker", "roomBox", "areaEventsBox", "libraryBox", "partyBox", "referenceBox"],
+    build: ["tracker", "lairGroups", "villageTravel", "roomBox", "referenceBox"],
     combat: ["lairCombatGuide", "monsterCombat", "encounterControls", "dmDiceGuide", "roomBox"],
   });
   const TABS = Object.freeze({ play: "chat", build: "map", combat: "combat" });
@@ -57,7 +57,7 @@
         if (el.tagName === "HEADER") continue;
         if (el.id === "sceneModeDivider") { el.style.order = "50"; continue; }
         // the map's reminder and the "show everything" switch are never folded away
-        const keep = el.id === "roomReminder" || /\brm-switch\b/.test(el.className || ""), i = el.id ? top.indexOf(el.id) : -1;
+        const keep = el.id === "roomReminder" || el.id === "dmGuide" || /\brm-switch\b/.test(el.className || ""), i = el.id ? top.indexOf(el.id) : -1;
         el.style.order = keep ? "0" : i >= 0 ? String(i + 1) : "100";
         el.classList.toggle("mode-other", !keep && i < 0);
       }
