@@ -7,6 +7,7 @@ These files give the tabletop its Halloween colors and help the DM run lairs. Us
 | [Theme](theme.json) | Sets the campaign colors after you join |
 | [Room checks](room-checks.json) | Offers ability checks and saving throws for each lair |
 | [Room scenes](room-scenes.json) | Provides player descriptions, DM summaries, damage dice and arrival positions |
+| [Map exits](map-exits.json) | Each lair's way back to the hall: a player who walks a hero out goes there. The hall's numbered doors are not linked |
 | [Room materials](room-materials.json) | What belongs to each map: the DM's screen shows only that map's materials |
 | [Trick-or-Treat tables](candy.json) | Looks up candy outcomes and tracks heroes' Treats and the party's Tricks |
 | [Counterplay](counterplay.json) | Gives the DM step-by-step checklists for eight lairs |

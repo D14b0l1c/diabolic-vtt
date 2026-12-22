@@ -1,0 +1,312 @@
+{
+ "version": 1,
+ "exits": [
+  {
+   "map": "01 Banshee Phantom Courtyard",
+   "name": "South opening",
+   "area": [
+    0.409091,
+    0.954545,
+    0.590909,
+    1.0
+   ],
+   "door": [
+    0.493182,
+    0.954545
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "01 Banshee Phantom Courtyard",
+   "name": "North arch",
+   "area": [
+    0.409091,
+    0.0,
+    0.590909,
+    0.090909
+   ],
+   "door": [
+    0.5,
+    0.090909
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "02 Vampire Lair",
+   "name": "South door",
+   "area": [
+    0.441176,
+    0.970588,
+    0.529412,
+    1.0
+   ],
+   "door": [
+    0.5,
+    0.958824
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "03 Werewolf Hunting Grounds",
+   "name": "South path",
+   "area": [
+    0.521739,
+    0.913043,
+    0.608696,
+    1.0
+   ],
+   "door": [
+    0.565217,
+    0.895652
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "04 Mummy Cursed Tomb",
+   "name": "North stairs",
+   "area": [
+    0.4375,
+    0.0,
+    0.5625,
+    0.0625
+   ],
+   "door": [
+    0.5,
+    0.10625
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "05 Zombie Graveyard",
+   "name": "South gate",
+   "area": [
+    0.416667,
+    0.958333,
+    0.583333,
+    1.0
+   ],
+   "door": [
+    0.497917,
+    0.941667
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "06 Ghost Haunting Chamber",
+   "name": "North opening",
+   "area": [
+    0.4375,
+    0.0,
+    0.5625,
+    0.0625
+   ],
+   "door": [
+    0.5,
+    0.0625
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "07 Witch Ritual Chamber",
+   "name": "Trapdoor",
+   "area": [
+    0.444444,
+    0.555556,
+    0.5,
+    0.611111
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "08 Grim Reaper Crossroad",
+   "name": "South road",
+   "area": [
+    0.423077,
+    0.961538,
+    0.576923,
+    1.0
+   ],
+   "door": [
+    0.501923,
+    0.996154
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "09 Haunted Doll House",
+   "name": "North door",
+   "area": [
+    0.45,
+    0.0,
+    0.55,
+    0.1
+   ],
+   "door": [
+    0.505,
+    0.13
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "10 Headless Horseman Haunted Stable",
+   "name": "West doorway",
+   "area": [
+    0.0,
+    0.45,
+    0.1,
+    0.6
+   ],
+   "door": [
+    0.1,
+    0.53
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "11 Demon Inferno Pit",
+   "name": "West arch",
+   "area": [
+    0.0,
+    0.466667,
+    0.066667,
+    0.533333
+   ],
+   "door": [
+    0.08,
+    0.503333
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "12 Skeleton Bone Crypt",
+   "name": "South arch",
+   "area": [
+    0.444444,
+    0.944444,
+    0.555556,
+    1.0
+   ],
+   "door": [
+    0.5,
+    0.95
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "13 Frankenstein Lab",
+   "name": "North gate",
+   "area": [
+    0.416667,
+    0.0,
+    0.583333,
+    0.083333
+   ],
+   "door": [
+    0.502083,
+    0.1125
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "14 Ghoul Cold Storage",
+   "name": "North door",
+   "area": [
+    0.458333,
+    0.0,
+    0.541667,
+    0.125
+   ],
+   "door": [
+    0.5,
+    0.141667
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "15 Goblin Barracks",
+   "name": "South hatch",
+   "area": [
+    0.4375,
+    0.875,
+    0.5625,
+    1.0
+   ],
+   "door": [
+    0.49375,
+    0.875
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "16 Scarecrow Field",
+   "name": "South gate",
+   "area": [
+    0.461538,
+    0.923077,
+    0.576923,
+    1.0
+   ],
+   "door": [
+    0.525,
+    0.938462
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "17 Sinister Clown Tent",
+   "name": "North curtain",
+   "area": [
+    0.416667,
+    0.0,
+    0.583333,
+    0.125
+   ],
+   "door": [
+    0.5,
+    0.141667
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "18 Black Cat Library",
+   "name": "Bookcase passage",
+   "area": [
+    0.653846,
+    0.846154,
+    0.692308,
+    0.884615
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "19 Pumpkin-Headed Monster Patch",
+   "name": "Harvest arch",
+   "area": [
+    0.409091,
+    0.0,
+    0.590909,
+    0.136364
+   ],
+   "door": [
+    0.502273,
+    0.177273
+   ],
+   "to": "00 Start"
+  },
+  {
+   "map": "20 Troll Cave",
+   "name": "Cave mouth",
+   "area": [
+    0.0,
+    0.541667,
+    0.041667,
+    0.625
+   ],
+   "door": [
+    0.05,
+    0.591667
+   ],
+   "to": "00 Start"
+  }
+ ]
+}
