@@ -148,9 +148,9 @@ test("Tab stays inside the window; Escape clicks its own Close or Cancel button 
 });
 
 test("every window the page makes is known, with the button Escape uses", () => {
-  assert.deepEqual(Dialogs.KINDS.map(k => k.id), ["dashAsk", "bdForm", "tmaker", "wiz", "bd", "sheet"]);
+  assert.deepEqual(Dialogs.KINDS.map(k => k.id), ["dashAsk", "bdForm", "tmaker", "wiz", "savedHeroes", "bd", "sheet"]);
   const made = { dashAsk: ["dashboard.js", /box\.id = "dashAsk"/, /id="askCancel"/], bdForm: ["builder.js", /box\.id = "bdForm"/, /data-form="cancel"/], tmaker: ["tokenmaker.js", /box\.id = "tmaker"/, /id="tmCancel"/],
-    wiz: ["player.js", /box\.id = "wiz"/, /id="wzCancel"|"wzCancel"/], wizChoose: ["builder.js", /box\.id = "wiz"/, /data-how="cancel"/], bd: ["builder.js", /id="bdClose"/, /id="bdClose"/], sheet: ["index.html", /<div id="sheet" hidden>/, /id="closeSheet"/] };
+    wiz: ["player.js", /box\.id = "wiz"/, /id="wzCancel"|"wzCancel"/], wizChoose: ["builder.js", /box\.id = "wiz"/, /data-how="cancel"/], bd: ["builder.js", /id="bdClose"/, /id="bdClose"/], sheet: ["index.html", /<div id="sheet" hidden>/, /id="closeSheet"/], savedHeroes: ["saved-heroes.js", /box\.id = "savedHeroes"/, /id="shClose"/] };
   for (const [id, [file, made1, close]] of Object.entries(made)) {
     const src = read(file) + (id === "sheet" ? read("sheet.js") : "");
     assert.match(src, made1, id); assert.match(src, close, id);

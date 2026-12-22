@@ -21,6 +21,7 @@ const DoorInteraction = require("./engine/door-interaction.js");
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
+const SavedHeroes = require("./engine/saved-heroes.js");
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
@@ -123,6 +124,8 @@ function bindGame(rec) {
   CREATURE_FORMS = CreatureForms.checked(MANIFEST ? MANIFEST.creatureForms : [], CONTENT, m => console.error(m));
 }
 bindGame(GAME_RECORD);
+// The saved heroes (engine/saved-heroes.js, docs/saved-heroes.md): one folder for the whole server, whichever game is running.
+const savedHeroes = SavedHeroes.create({ dir: path.join(DATA, "saved-heroes"), warn: m => console.warn(m) });
 
 // ---------- who is asking (docs/security-model.md) ----------
 // AUTH_MODE: trusted (the default, for a home table: everything works exactly as it always has) or protected (everybody signs
@@ -1016,6 +1019,7 @@ function writeState() {
   try { writeStateFile(); }
   catch (e) { Object.assign(saveHealth, { ok: false, error: e.message }); throw e; }
   Object.assign(saveHealth, { ok: true, at: new Date().toISOString(), error: null });
+  if (typeof keepHeroes === "function") keepHeroes(); // (tests run the save on its own)
 }
 function writeStateFile() {
   const tmp = STATE_FILE + ".tmp";
@@ -1025,6 +1029,74 @@ function writeStateFile() {
     try { return fs.renameSync(tmp, STATE_FILE); }
     catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; }
   }
+}
+// The token picture of a hero as the saved heroes keep it: the sheet's own, else the one its token on the map shows.
+function heroPictureOf(sh) {
+  const t = state.tokens.find(t => t.sheetId === sh.id);
+  const url = PictureUrl.pictureUrl(sh.token) || PictureUrl.pictureUrl(t && t.url);
+  if (!url || url.startsWith("/letter/")) return null; // a lettered token is drawn again from the name
+  if (url === "/minion.svg") return { url };
+  const m = url.match(/^\/(uploads|content)\/(.+)$/);
+  if (!m) return null;
+  let rel; try { rel = decodeURIComponent(m[2]); } catch { return null; }
+  const file = safeJoin(m[1] === "uploads" ? UPLOADS : CONTENT, rel);
+  return file && IMG.test(file) ? { file, ext: path.extname(file).slice(1) } : null;
+}
+// Every hero of the running game goes to the saved heroes when it, or its picture, has changed. It never fails a save.
+function keepHeroes() {
+  try {
+    const game = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID);
+    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: sh, player: sh.owner, picture: heroPictureOf(sh) })),
+      { id: GAME_ID, name: game ? game.name : TITLE });
+  } catch (e) { console.error("The saved heroes were not updated (" + e.message + ")."); }
+}
+// A saved hero's picture becomes an uploaded token picture of this game (the same picture already there is used again).
+// Answers its address, or "" when there is none or no room for it.
+function heroPictureIn(entry) {
+  if (!entry.picture) return PictureUrl.pictureUrl(entry.token);
+  try {
+    const bytes = fs.readFileSync(savedHeroes.pictureFile(entry.picture)), ext = path.extname(entry.picture);
+    const files = fs.readdirSync(UPLOADS, { withFileTypes: true }).filter(f => f.isFile());
+    const f = "hero-" + entry.picture.slice(0, 16) + ext;
+    if (!files.some(x => x.name === f)) {
+      if (files.length >= UPLOAD_COUNT_LIMIT || files.reduce((sum, x) => sum + fs.statSync(path.join(UPLOADS, x.name)).size, 0) + bytes.length > UPLOAD_BYTES_LIMIT) return "";
+      fs.writeFileSync(path.join(UPLOADS, f), bytes);
+      catCache = null;
+    }
+    return "/uploads/" + f;
+  } catch (e) { console.error("The saved picture could not be copied: " + e.message); return ""; }
+}
+// Which saved heroes a screen is offered. The DM: all. A player: those saved under its name; with everybody (a choice, and not
+// in protected mode, where a player sees only their own) the other players' too. Never a sheet: name, class, level, picture.
+const samePlayer = (a, b) => !!a && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+function savedHeroList(who, dm, everybody) {
+  const dms = new Set([...clients].filter(c => c.dm).map(c => c.name)), here = new Set(state.sheets.map(s => s.id));
+  return savedHeroes.list().filter(e => dm || samePlayer(e.player, who) || (everybody && !PROTECTED && !dms.has(e.player)))
+    .map(e => ({ id: e.id, name: e.sheet.name, cls: e.sheet.cls || "", level: e.sheet.level || 1, player: e.player, mine: samePlayer(e.player, who),
+      picture: e.picture ? "/saved-heroes/" + e.picture : e.token || "", game: e.gameName, updatedAt: e.updatedAt, inGame: here.has(e.id) }))
+    .sort((a, b) => b.mine - a.mine || a.name.localeCompare(b.name) || b.updatedAt.localeCompare(a.updatedAt));
+}
+// heroLoad: a copy of a saved hero goes into this game as that player's, rested. Nothing already in the game is replaced.
+function loadHero(a, who, dm) {
+  const entry = savedHeroes.get(a.id);
+  if (!entry || (!dm && PROTECTED && !samePlayer(entry.player, who))) throw Error("That saved hero is no longer there.");
+  const owner = dm ? clean(a.owner) || entry.player : who;
+  if (!owner) throw Error("Say which player this hero is for.");
+  const own = samePlayer(entry.player, owner);
+  if (state.sheets.some(s => s.id === entry.id)) return { message: entry.sheet.name + " is already in this game." };
+  const stored = JSON.parse(JSON.stringify(entry.sheet)), token = heroPictureIn(entry);
+  // another player's saved hero is a copy with an id of its own: the one saved stays its player's
+  const raw = { ...stored, id: own ? entry.id : crypto.randomBytes(8).toString("hex"), token, hp: stored.build ? 999 : stored.hpMax };
+  let s, plain = false;
+  try { s = cleanSheet(raw); }
+  catch { // a build this game cannot work out (another campaign's own options): the hero comes with its numbers as they were
+    delete raw.build; delete raw.rolls; raw.hp = stored.hpMax; s = cleanSheet(raw); plain = true;
+  }
+  const xp = stored.xp;
+  putSheet(s, dm, owner, who, "loaded");
+  if (Number.isInteger(xp)) s.xp = xp; // experience is the hero's own
+  const told = [plain ? "Some of its build choices are not in this game, so its sheet is filled in by hand now." : "", entry.picture && !token ? "There was no room for its picture." : ""].filter(Boolean).join(" ");
+  return { id: s.id, ...(told ? { message: told } : {}) };
 }
 // A save waits for a quiet moment, but never longer than SAVE_MAX_WAIT_MS after the first change it holds: during steady play
 // the file on disk stays within about a second of the game (the limit is two), and a burst is still written a few times only.
@@ -1201,7 +1273,7 @@ function belongingAttack(sh) {
   return a => names.some(n => String((a && a.name) || "").toLowerCase().includes(n));
 }
 function withoutBelongings(sh) {
-  const theirs = belongingAttack(sh), { carried, ...rest } = sh;
+  const theirs = belongingAttack(sh), { carried, loot, ...rest } = sh;
   if (rest.inventory) rest.inventory = "";
   if (Array.isArray(rest.attacks)) rest.attacks = rest.attacks.filter(a => !theirs(a));
   if (rest.build) { const { inventoryNotes, ...build } = rest.build; rest.build = { ...build, equipment: [] }; }
@@ -3970,6 +4042,11 @@ function act(a) {
       tellLevel([{ sheet: next, text: levelNote(next.name, info) }]);
       break;
     }
+    case "heroLoad": reply = loadHero(a, who, dm); break;
+    case "heroRemove": {
+      if (!savedHeroes.remove(a.id)) throw Error("That saved hero is no longer there.");
+      break;
+    }
     case "sheetDelete": {
       const x = state.sheets.find(x => x.id === a.id); if (!x) return;
       if (!dm && x.owner !== who) throw dmRequired(); // a player deletes only a sheet of their own, as their sheet's Delete button offers
@@ -4784,7 +4861,7 @@ function act(a) {
   return reply;
 }
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
-const DM_ACTIONS = new Set(["grant", "grantTake", "map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
+const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
@@ -4828,7 +4905,7 @@ function backupBeforeReset() {
 // ----- what follows from an action, kept in one place -----
 // A cleaned sheet goes into the game: a new one is added (and a player's new hero walks onto the map); an existing one replaces
 // the stored sheet, keeps its owner and room, and takes the next revision number.
-function putSheet(s, dm, owner, who) {
+function putSheet(s, dm, owner, who, made = "created") {
   const i = state.sheets.findIndex(x => x.id === s.id), old = state.sheets[i] || {};
   // Only the DM assigns a sheet: to a player (owner, when building for someone or handing a hero over), or as an NPC or monster.
   // From anyone else the stored assignment is kept, whatever the request says.
@@ -4838,7 +4915,7 @@ function putSheet(s, dm, owner, who) {
   if (i < 0) roomFor("sheets", state.sheets.length);
   if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
     if (!s.role && (!dm || s.owner !== who)) putSheetToken(s, state.map); // a player's new hero walks straight onto the map, also when the DM built it for them
-    chat({ sys: true, text: s.role ? `${who} created a character sheet.` : `${who} created the hero ${s.name}${s.owner !== who ? " for " + s.owner : ""}.` }); }
+    chat({ sys: true, text: s.role ? `${who} created a character sheet.` : `${who} ${made} the hero ${s.name}${s.owner !== who ? " for " + s.owner : ""}.` }); }
   else { s.owner = owner || old.owner; s.room = old.room; state.sheets[i] = s;
     // A token already on the map follows the sheet. When the DM changes who the sheet is for, the token becomes what a new
     // token for that sheet would be: a hero's or NPC's is shown, a monster's is hidden, and a hero's is its player's to move,
@@ -5981,6 +6058,13 @@ function route(req, res, url, p) {
     } catch (e) { return fail(res, 400, "BAD_REQUEST", e.message); }
   }
   // ----- end Phase 16E -----
+  // The saved heroes a connected screen is offered (docs/saved-heroes.md).
+  if (p === "/api/saved-heroes" && req.method === "GET") {
+    const c = senderConnection(req);
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    return res.end(JSON.stringify({ heroes: savedHeroList(c.name, c.dm, url.searchParams.get("all") === "1"), everybody: !PROTECTED }));
+  }
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");
     try {
@@ -6237,6 +6321,11 @@ function route(req, res, url, p) {
   if (p.startsWith("/books/")) { const f = safeJoin(BOOKS, p.slice(7)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/monster-profiles/")) { const f = safeJoin(PROFILES, p.slice(18)); return f ? sendFile(res, f) : (res.writeHead(403), res.end()); }
   if (p.startsWith("/map-uploads/")) { const f = safeJoin(MAP_UPLOADS, p.slice(13)); return f ? sendFile(res, f, { "X-Content-Type-Options": "nosniff" }) : (res.writeHead(403), res.end()); }
+  if (p.startsWith("/saved-heroes/")) { // a saved hero's picture; its name (the hash of its contents) is told only in the list
+    const f = savedHeroes.pictureFile(p.slice(14));
+    if (!f) { res.writeHead(404, { "X-Content-Type-Options": "nosniff" }); return res.end("not found"); }
+    return sendFile(res, f, { "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=300" });
+  }
   if (p.startsWith("/uploads/")) { // only picture files, sent as the type their checked extension names, never sniffed
     const f = safeJoin(UPLOADS, p.slice(9));
     if (!f) { res.writeHead(403); return res.end(); }
@@ -6547,6 +6636,7 @@ function useGame(rec) {
   dropVision(); exploredAt.clear(); carriedTold.clear(); newDmContentKey(); // the DM's content key is the game's own
   if (!fs.existsSync(STATE_FILE)) save(true); // a new game is on disk from its first moment (autosave keeps it there)
   library.setActive(GAME_ID); library.touch(GAME_ID);
+  keepHeroes();
   for (const c of [...clients]) { retiredConnections.add(c.id); try { send(c, { type: "gameChanged", game: { id: GAME_ID, title: TITLE } }); c.res.end(); } catch {} clients.delete(c); }
   if (retiredConnections.size > 5000) retiredConnections.clear();
   presence();
@@ -6898,6 +6988,7 @@ for(const url of Object.keys(state.roomLightState||{})){
 return changed;
 }
 if (reconcileRoomStates()) save();
+keepHeroes(); // the heroes of the game now running are in the saved heroes from the start
 setInterval(() => broadcast({ type: "ping" }), 25000);
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });

@@ -94,10 +94,11 @@ function renderMyHero() {
     const card = x => `<button data-pick="${esc(x.id)}" class="${now && now.id === x.id ? "on" : ""}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}${turnMark(x)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small><small>${HeroCues.heroLine(x, catalog.maps, me.name).map(esc).join(" · ")}</small>${grp(x)}</span></button>`;
     delete box.dataset.hero;
     box.innerHTML = `<h2 class="mh-title">Who is your hero?</h2>
-      <p class="hint">${any ? "Tap your hero. If you do not have one yet, make a new one." : "Nobody has a hero yet. Make yours!"}</p>
+      <p class="hint">${any ? "Tap your hero. If you do not have one here yet, make a new one or load a saved one." : "Nobody has a hero yet. Make yours, or load a saved one!"}</p>
       <div class="mh-pick">${list.mine.length ? `<h3>Your heroes</h3>` + list.mine.map(card).join("") : ""}
       ${list.others.length ? `<h3>Not yours</h3><p class="hint">These heroes belong to other players. Only pick one when its player or the DM asks you to.</p>` + list.others.map(card).join("") : ""}</div>
       <button class="mh-big go" data-a="new">＋ Make a new hero</button>
+      <button class="mh-big" data-a="load">Load a saved hero</button>
       ${now ? `<button class="mh-big" data-a="cancel">Cancel: keep playing ${esc(now.name)}</button>` : ""}`;
     return;
   }

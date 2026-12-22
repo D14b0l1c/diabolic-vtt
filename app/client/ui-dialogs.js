@@ -15,6 +15,7 @@
     {id:"bdForm",name:"",close:['[data-form="cancel"]',"button.go"]},
     {id:"tmaker",name:"Make a token",close:["#tmCancel"]},
     {id:"wiz",name:"",close:["#wzCancel",'[data-how="cancel"]']}, // the new-hero wizard, and the builder's Quick or Guided question
+    {id:"savedHeroes",name:"Saved heroes",close:["#shClose"]},
     {id:"bd",name:"Character builder",close:["#bdClose"]},
     {id:"sheet",name:"Character sheet",close:["#closeSheet"]},
   ]);

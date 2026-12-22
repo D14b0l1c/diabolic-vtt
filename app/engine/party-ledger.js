@@ -15,6 +15,7 @@
 //   carried [{ name, qty, note?, entry? }]  on a sheet filled in by hand: what came from the party's list. A hero of the guided
 //           builder has no such list: there a thing becomes a row of the build's own equipment, to wear or wield as any other.
 //   gearRev the sheet's revision when its equipment last changed here (mergeSave)
+//   loot    [{ key, qty }] on a built sheet: which equipment rows came from the party's list (a saved hero leaves them behind)
 // entry: the builder's equipment row a thing was, so a magic sword put in the list and taken out again is the same sword.
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -100,6 +101,29 @@
       return { index, key: keyOf(e), name: line(name || e.name || tidy(e.id)).slice(0, LIMITS.name), qty, ...(note ? { note } : {}), ...(e.attuned === true ? { worn: "attuned" } : /\(carried/.test(told ? lines[index] : "") || e.equipped === false ? {} : { worn: "in use" }) };
     });
   }
+  // loot: [{ key, qty }], key as keyOf names an equipment row
+  const lootRows = v => (Array.isArray(v) ? v : []).filter(x => isObj(x) && typeof x.key === "string" && x.key && whole(x.qty, 1, LIMITS.qty)).slice(0, LIMITS.equipment).map(x => ({ key: x.key.slice(0, LIMITS.name), qty: x.qty }));
+  function looted(loot, key, n) {
+    const list = lootRows(loot), i = list.findIndex(x => x.key === key);
+    if (i < 0) return n > 0 && key ? [...list, { key, qty: Math.min(n, LIMITS.qty) }] : list;
+    const qty = Math.min(list[i].qty + n, LIMITS.qty);
+    return qty > 0 ? list.map((x, j) => (j === i ? { key, qty } : x)) : list.filter((x, j) => j !== i);
+  }
+  // A built sheet's equipment rows without what the party gave: rows not in hand go first.
+  function withoutLoot(equipment, loot) {
+    const rows = equipment.map(e => clone(typeof e === "string" ? { id: e } : e));
+    const order = rows.map((e, i) => i).sort((a, b) => (rows[a].equipped === false ? 0 : 1) - (rows[b].equipped === false ? 0 : 1) || b - a);
+    const gone = new Set();
+    for (const { key, qty } of lootRows(loot)) {
+      let left = qty;
+      for (const i of order) {
+        if (!left || gone.has(i) || keyOf(rows[i]) !== key) continue;
+        const have = whole(rows[i].quantity, 1, LIMITS.qty) ? rows[i].quantity : 1;
+        if (have <= left) { gone.add(i); left -= have; } else { rows[i].quantity = have - left; if (rows[i].quantity === 1) delete rows[i].quantity; left = 0; }
+      }
+    }
+    return rows.filter((e, i) => !gone.has(i));
+  }
   // The sheet with a thing added (a copy). match(name): the id of the rules entry of exactly that name, or null; plain(id):
   // whether that entry is ordinary gear, which is counted in one row. A thing of the list is carried, never put in hand.
   function given(sheet, t, { match = () => null, plain = () => false } = {}) {
@@ -109,7 +133,7 @@
     const same = !row.id || plain(row.id) ? list.find(e => e.equipped === false && e.attuned !== true && (e.quantity || 1) + t.qty <= LIMITS.qty && (e.note || "") === (row.note || "") && JSON.stringify(bare(e)) === JSON.stringify(bare(row))) : null;
     if (same) same.quantity = (same.quantity || 1) + t.qty;
     else { if (list.length >= LIMITS.equipment) fail(`${sheet.name} carries ${LIMITS.equipment} different things already.`); list.push({ ...row, ...(t.qty > 1 ? { quantity: t.qty } : {}) }); }
-    return { ...sheet, build: { ...sheet.build, equipment: list } };
+    return { ...sheet, loot: looted(sheet.loot, keyOf(same || row), t.qty), build: { ...sheet.build, equipment: list } };
   }
   // The sheet without qty of row index (a copy), and the thing that came off it.
   function taken(sheet, index, key, qty) {
@@ -123,7 +147,7 @@
     }
     const list = rowsOf(sheet).map(clone), entry = bare(list[index]); if (entry) out.entry = entry;
     if (left) { if (left.qty > 1) list[index].quantity = left.qty; else delete list[index].quantity; } else list.splice(index, 1);
-    return { thing: out, sheet: { ...sheet, build: { ...sheet.build, equipment: list } } };
+    return { thing: out, sheet: { ...sheet, loot: looted(sheet.loot, key, -went.qty), build: { ...sheet.build, equipment: list } } };
   }
 
   // ---------- a hero's sheet through the other sheet actions ----------
@@ -133,14 +157,16 @@
     if (anyCoins(coins)) out.coins = coins;
     if (v && whole(v.xp, 0, LIMITS.xp)) out.xp = v.xp;
     if (carried.length && !v.build) out.carried = carried;
+    const loot = lootRows(v && v.loot);
+    if (loot.length && v.build) out.loot = loot;
     if (v && whole(v.gearRev, 1, Number.MAX_SAFE_INTEGER)) out.gearRev = v.gearRev;
     return out;
   }
-  const FIELDS = ["coins", "xp", "carried", "gearRev"];
+  const FIELDS = ["coins", "xp", "carried", "gearRev", "loot"];
   // a saved sheet's fields checked when a game is loaded; a sheet without them is untouched
   function healSheet(sheet) { const ok = sheetFields(sheet); for (const k of FIELDS) if (k in sheet) { if (k in ok) sheet[k] = ok[k]; else delete sheet[k]; } return sheet; }
   // A sheet about to be stored by any other action: it has the fields the stored sheet has, whatever the sender wrote in them.
-  function keep(sheet, stored) { for (const k of FIELDS) { if (stored && stored[k] !== undefined && !(k === "carried" && sheet.build)) sheet[k] = stored[k]; else delete sheet[k]; } return sheet; }
+  function keep(sheet, stored) { for (const k of FIELDS) { if (k === "loot" && sheet.build && stored && !stored.build && stored.carried) continue; if (stored && stored[k] !== undefined && !(k === "carried" && sheet.build)) sheet[k] = stored[k]; else delete sheet[k]; } return sheet; }
   // A whole sheet sent by a screen (the guided builder) that may not know what moved meanwhile. base: the revision the sender
   // had when it began. Answers { raw, kept }: kept says that the stored equipment was used instead of the sender's, because
   // things moved between this hero and the party since. A hand-filled hero rebuilt in the builder brings its things along.
@@ -326,5 +352,5 @@
     }
     return fail("That is not something the party's list knows.");
   }
-  return Object.freeze({ COINS, LIMITS, XP_LEVELS, GOAL, ACTIONS, act, view, cleanStored, afterReset, sheetFields, healSheet, keep, mergeSave, gear, purse, anyCoins, coinsText, times, xpView, goalsOf, playerGoals, tell });
+  return Object.freeze({ COINS, LIMITS, XP_LEVELS, GOAL, ACTIONS, act, view, cleanStored, afterReset, sheetFields, healSheet, keep, mergeSave, withoutLoot, gear, purse, anyCoins, coinsText, times, xpView, goalsOf, playerGoals, tell });
 });
