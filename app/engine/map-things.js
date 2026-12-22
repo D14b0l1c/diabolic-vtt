@@ -47,7 +47,7 @@ function choice(c) {
 // the story choices offered now; happened(event id) says whether that part of the story has been
 const story = (npc, happened) => ((npc && npc.choices) || []).filter(c => (!c.after || happened(c.after)) && (!c.before || !happened(c.before)));
 function normalize(raw, warn = () => {}) {
-  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE };
+  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [] };
   if (!record(raw) || raw.version !== 1) { warn("it is not a version 1 file; nothing on the maps comes from it."); return out; }
   for (const [map, list] of Object.entries(record(raw.maps) ? raw.maps : {}).slice(0, 300)) {
     for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
@@ -69,6 +69,9 @@ function normalize(raw, warn = () => {}) {
   }
   for (const [title, v] of Object.entries(record(raw.pins) ? raw.pins : {}).slice(0, 300)) if (word(title) && record(v)) out.pins.set(title.trim().toLowerCase(), { pictures: pictures(v.pictures) });
   if (record(raw.finale)) out.finale = Object.fromEntries(["pins", "tokens"].map(k => [k, (Array.isArray(raw.finale[k]) ? raw.finale[k] : []).filter(n => word(n, 120)).slice(0, 100)]));
+  // "quests": goals of this campaign's story, listed with its area events while it is played: { id, title, text, counts }
+  out.quests = (Array.isArray(raw.quests) ? raw.quests : []).slice(0, 40).filter(q => record(q) && word(q.id, 80) && word(q.title, 120)).map(q => ({ id: q.id, title: q.title, type: "Goal",
+    ...(word(q.text) ? { readAloud: q.text } : {}), counts: (Array.isArray(q.counts) ? q.counts : []).filter(n => word(n, 80)).slice(0, 20) }));
   for (const s of (Array.isArray(raw.story) ? raw.story : []).slice(0, 60)) {
     if (!record(s) || !/^[a-z0-9-]{1,40}$/.test(s.id || "") || !word(s.event, 80) || !(word(s.map) || word(s.after))) { warn("a story step could not be used."); continue; }
     const l = s.lock, lock = record(l) && word(l.map) && Array.isArray(l.door) && l.door.length === 2 && l.door.every(Number.isFinite) ? { map: l.map, door: [...l.door],
@@ -107,7 +110,7 @@ function load(root, warn = () => {}) {
   const file = path.join(root, ...FILE.split("/"));
   let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
   if (at !== cache.at || file !== cache.file) {
-    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE };
+    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [] };
     if (at >= 0) try {
       const raw = fs.readFileSync(file);
       if (raw.length > MAX_BYTES) warn("it is too large.");

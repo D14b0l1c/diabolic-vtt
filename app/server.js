@@ -116,6 +116,10 @@ function bindGame(rec) {
   NAVIGATION_MAPS = new Set(((MANIFEST && MANIFEST.navigationMaps) || []).map(n => n.toLowerCase()));
   LIBRARY = checkedLibrary(MANIFEST ? MANIFEST.library : null); // campaign.json "library", its files checked on the disk once
   AREA_EVENTS = AreaEvents.load(CONTENT, m => console.error("content/area-events.json: " + m)); // the DM's Events panel
+  { // the story's quests (content/map-things.json) are goals like any other
+    const quests = typeof MapThings === "object" ? MapThings.load(CONTENT).quests : [];
+    if (AREA_EVENTS && quests.length) AREA_EVENTS = Object.freeze({ count: AREA_EVENTS.count + quests.length, areas: Object.freeze([...AREA_EVENTS.areas, Object.freeze({ id: "story-quests", title: "Quests", events: Object.freeze(quests) })]) });
+  }
   ROOM_MATERIALS = RoomMaterials.load(CONTENT, sayRoomMaterials); // what the DM's screen shows on each map
   // the campaign's colours (engine/campaign-theme.js: content/theme.json, else campaign.json "theme"), sent with the catalog
   THEME = (() => { try { return CampaignTheme.loadTheme(CONTENT); } catch (e) { console.error("content/theme.json was not used: " + e.message); return null; } })();
@@ -2386,7 +2390,7 @@ function storyDoorWaits(a, who) {
   const c = storySteps().some(s => s.lock) && clientsForDoor(a.connection, who), ctx = c && doorContext(c);
   const i = ctx ? ctx.config.doorIds.findIndex(id => doorHandle(ctx.url, id) === a.handle) : -1;
   if (i < 0) return "";
-  const m = DoorInteraction.midpoint(ctx.config.doors[i]);
+  const m = DoorInteraction.midpoint(ctx.config.vision.doors[i]);
   return storyLocked(ctx.url, [m.x, m.y]);
 }
 const storyNow = () => { const s = storySteps().find(s => s.id === state.storyAt); return !s ? "" : (s.ask && happened(s.event) ? s.doneNow : s.now) || ""; };
