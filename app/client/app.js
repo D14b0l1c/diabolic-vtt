@@ -341,6 +341,8 @@ function placeAt(t, px, py, dragged) {
     if (r.ok && r.status === 200) {
       const result = await r.json();
       if (result.message) refusedHere(result.message);
+      // the hero walked to another map: this screen turns to that hero's, also when it had not chosen it
+      if (result.went && !isDM() && (playing() || {}).id !== result.went && typeof switchHero === "function") switchHero(result.went);
     }
   });
   renderTokens();

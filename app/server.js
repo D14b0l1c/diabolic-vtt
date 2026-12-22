@@ -2110,7 +2110,7 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
-  if (c.dm) return { ...base, ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}),
@@ -3662,7 +3662,7 @@ function act(a) {
           if(level!==undefined)setLevel(t,level); // Phase 16F
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
           // a player's own move through a door or off a road's end (the DM's drags only place tokens)
-          if (!dm && typeof walkThrough === "function") { const shut = walkThrough(t, was); if (shut) reply = { message: shut }; }
+          if (!dm && typeof walkThrough === "function") reply = walkThrough(t, was) || reply;
         }
       }
       break; // even a refusal broadcasts the unchanged position
@@ -5249,23 +5249,24 @@ function walkTravel(sh, stop, map) {
   kept[sh.id] = VillageTravel.step(place, { stop, map, rolled });
 }
 // A player's move of a hero's token has ended at t: an exit it walked into takes the hero (and companions) to the other map.
-// was: where the move began. Answers the sentence the player is told when the way is shut.
+// was: where the move began. Answers what the player is told: { message } when the way is shut, { went: sheet id } when the
+// hero has gone (their screen turns to that hero), or nothing.
 function walkThrough(t, was) {
-  if (state.autoTravel === false) return "";
+  if (state.autoTravel === false) return null;
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
-  if (!sh || (sh.room || state.map) !== t.map) return "";
+  if (!sh || (sh.room || state.map) !== t.map) return null;
   const data = exitData(), exit = data && MapExits.entered(data, t.map, was, t);
-  if (!exit) return "";
+  if (!exit) return null;
   const door = exit.door && exitDoor(exit.map, exit.door);
-  if (door && door.state !== "open") { Object.assign(t, was); return door.locked ? "This door is locked." : "The door is closed."; }
+  if (door && door.state !== "open") { Object.assign(t, was); return { message: door.locked ? "This door is locked." : "The door is closed." }; }
   let map = exit.to, at = exit.arrive;
   if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") ({ to: map, arrive: at } = exit.closed);
   // the lair exit seal: a spot with no door (a trapdoor, a passage not yet there) simply does nothing while it holds
-  if (typeof sealedDepartures === "function" && sealedDepartures([sh], map)) { if (!exit.door) return ""; Object.assign(t, was); return LairExitSeal.MESSAGE; }
+  if (typeof sealedDepartures === "function" && sealedDepartures([sh], map)) { if (!exit.door) return null; Object.assign(t, was); return { message: LairExitSeal.MESSAGE }; }
   walkTravel(sh, exit.stop, map);
   moveHero(sh, map, at || undefined);
   chat({ sys: true, text: `${sh.name} goes to ${publicRoomLabel(map, "another room")}.` });
-  return "";
+  return { went: sh.id };
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
 // campaign.json "creatureForms" names a creature's forms; the DM marks regions with tags on a map in the Map Builder (the map's

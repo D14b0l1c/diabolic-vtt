@@ -1,6 +1,6 @@
 # Map exits
 
-A campaign pack may say where its doors and road ends lead, in `content/map-exits.json`. With the file, a player who moves a hero's token into an exit goes to that map: the hero and its companions are placed just inside the matching entrance, and the player's screen changes to that map. The DM's view stays where it is, and the chat says where the hero went. Without the file nothing changes.
+A campaign pack may say where its doors and road ends lead, in `content/map-exits.json`. With the file, a player who moves a hero's token into an exit goes to that map: the hero and its companions are placed just inside the matching entrance, and the player's screen changes to that map and hero. The DM's view stays where it is, and the chat says where the hero went. Without the file nothing changes.
 
 ## At the table
 

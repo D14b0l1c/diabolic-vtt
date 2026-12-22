@@ -77,7 +77,7 @@ test("a player walks through a door: the hero and companion go, nobody else's vi
   await f.put(0.325, 0.525);
   assert.equal(await f.room(), HALL, "the DM's own drag takes nobody");
   const before = f.watcher.state().map;
-  assert.deepEqual(await f.walk(0.425, 0.525), [204, ""]);
+  assert.deepEqual(await f.walk(0.425, 0.525), [200, JSON.stringify({ went: "hero-00a" })]);
   const hero = await f.token(), pal = await f.token("pal-0001");
   assert.equal(await f.room(), YARD);
   assert.deepEqual([hero.map, hero.x, hero.y], [YARD, 0.225, 0.525]);
@@ -106,6 +106,7 @@ test("a companion's token, or a table with it switched off, takes nobody", async
   await f.dm({ type: "autoTravel", on: false });
   await f.walk(0.425, 0.525);
   assert.equal(await f.room(), HALL);
+  assert.equal(f.watcher.state().autoTravel, false, "the DM's switch shows it off");
   await f.dm({ type: "autoTravel", on: true });
   await f.put(0.325, 0.525);
   await f.walk(0.425, 0.525);
