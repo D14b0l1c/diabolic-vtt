@@ -13,13 +13,22 @@ const PlayerJournal = (() => {
     if (isDM()) { box.hidden = true; return; }
     // the room the hero is in first (the pins the map shows, state.pins), then the other rooms visited (state.journal)
     const here = Object.entries(state.pins || {}).flatMap(([map, list]) => (Array.isArray(list) ? list : []).map(p => ({ map, title: p.title, note: p.note })));
-    const pins = [...here, ...((state.journal || {}).pins || [])].filter(p => p && typeof p.map === "string");
+    let pins = [...here, ...((state.journal || {}).pins || [])].filter(p => p && typeof p.map === "string");
     const clues = ((state.campaign || {}).revealedClues || []).filter(Boolean);
+    // everything told or shown to this player, newest first (given.js opens it); carried books and items are under Items
+    const told = (state.granted || []).filter(g => g.peek || g.kind !== "book").sort((a, b) => b.at - a.at);
+    const opened = new Set(told.filter(g => g.kind === "pin").map(g => g.name)); // listed once: as what was opened
+    pins = pins.filter(p => !opened.has(p.title));
     box.hidden = false; box.innerHTML = "";
-    const fold = el("details", "pj"), head = el("summary", "", `Journal (${pins.length + clues.length})`);
+    const fold = el("details", "pj"), head = el("summary", "", `Journal (${told.length + pins.length + clues.length})`);
     fold.open = open; fold.addEventListener("toggle", () => { open = fold.open; });
     fold.appendChild(head);
-    if (!pins.length && !clues.length) fold.appendChild(el("p", "hint", "Nothing yet. Notes the DM shares on maps your hero visits, and the clues you find, appear here."));
+    if (!told.length && !pins.length && !clues.length) fold.appendChild(el("p", "hint", "Nothing yet. Notes the DM shares on maps your hero visits, and the clues you find, appear here."));
+    for (const g of told) {
+      const line = el("p", "gv-mine"), b = el("button", "mini", "Open");
+      b.type = "button"; b.setAttribute("data-gv", "open"); b.setAttribute("data-key", g.id);
+      line.appendChild(b); line.appendChild(el("span", "", " " + g.name)); fold.appendChild(line);
+    }
     const byMap = new Map();
     for (const p of pins) { if (!byMap.has(p.map)) byMap.set(p.map, []); byMap.get(p.map).push(p); }
     for (const [url, list] of byMap) {

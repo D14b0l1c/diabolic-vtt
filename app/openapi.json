@@ -9146,6 +9146,12 @@
             "$ref": "#/components/schemas/Action_thingUpdate"
           },
           {
+            "$ref": "#/components/schemas/Action_npcReply"
+          },
+          {
+            "$ref": "#/components/schemas/Action_pinRead"
+          },
+          {
             "$ref": "#/components/schemas/Action_playerLight"
           },
           {
@@ -9512,6 +9518,8 @@
             "npcDo": "#/components/schemas/Action_npcDo",
             "thingAdd": "#/components/schemas/Action_thingAdd",
             "thingUpdate": "#/components/schemas/Action_thingUpdate",
+            "npcReply": "#/components/schemas/Action_npcReply",
+            "pinRead": "#/components/schemas/Action_pinRead",
             "playerLight": "#/components/schemas/Action_playerLight",
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
@@ -10036,6 +10044,61 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_npcReply": {
+        "title": "npcReply",
+        "description": "Answers what a hero asked an NPC: `text` opens on that hero's screen; without it the question is put aside.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "npcReply"
+          },
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_pinRead": {
+        "title": "pinRead",
+        "description": "Opens a pinned note the player can see: it is kept for that hero, once, with the campaign's pictures for it.\n\nWho: non-DM screen whose hero is on the pin's map.\n\nReply: 200 `{open}` or `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pinRead"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "id"
+        ],
+        "x-who": "non-DM screen whose hero is on the pin's map",
+        "x-dm-only": false
       },
       "Action_playerLight": {
         "title": "playerLight",

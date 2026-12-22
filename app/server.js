@@ -1367,8 +1367,7 @@ const shownPaths = kind => new Set(shownContent().filter(e => e.kind === kind).m
 // everybody. Only the players it is for are told of it; its files are served from /granted/<token>/..., an address only they
 // are sent, so the campaign's own files stay as closed as they were.
 const GRANT_KINDS = new Set(["book", "handout", "picture"]);
-const grantsList = () => (Array.isArray(state.grants) ? state.grants : []).filter(g => g && typeof g.token === "string" && /^[a-f0-9]{48}$/.test(g.token) && (GRANT_KINDS.has(g.kind) || (g.peek && g.kind === "card")) && typeof g.ref === "string" && (g.sheetId === "*" || state.sheets.some(s => s.id === g.sheetId && !s.role))).slice(0, 300);
-const PEEK_MS = 10 * 60 * 1000; // something only shown: how long a screen that joins late is still sent it
+const grantsList = () => (Array.isArray(state.grants) ? state.grants : []).filter(g => g && typeof g.token === "string" && /^[a-f0-9]{48}$/.test(g.token) && (GRANT_KINDS.has(g.kind) || g.kind === "story" || g.kind === "said" || g.kind === "pin" || (g.peek && g.kind === "card")) && typeof g.ref === "string" && (g.sheetId === "*" || state.sheets.some(s => s.id === g.sheetId && !s.role))).slice(0, 300);
 // what an item's card says and shows (content/room-materials.json "itemCards"), or nothing
 const itemCard = name => (typeof ROOM_MATERIALS !== "undefined" && ROOM_MATERIALS && ROOM_MATERIALS.cards && ROOM_MATERIALS.cards.get(String(name).toLowerCase())) || null;
 // a picture by its name for a player: the name of the item it is the card of, else the file's without its "runtime" mark
@@ -1413,6 +1412,14 @@ function grantFiles(g) {
     return { name: b.title, cover: enc(b.cover), ...(text ? { text, ...embedded(text) } : {}) };
   }
   if (g.kind === "picture") { const p = campaignPicture(g.ref); return p ? { name: pictureName(p), pictures: [p.url] } : null; }
+  // a story told at the table (ref "<npc>|<event id>"), a line the DM answered with (ref "<npc>\n<words>") and a pinned
+  // note a player opened (ref "<title>\n<note>")
+  if (g.kind === "story") { const [npc, id] = g.ref.split("|"), e = storyEvent(id); if (!e) return null;
+    const pictures = keptPictures((MapThings.load(CONTENT).npcs.get(String(npc).toLowerCase()) || {}).pictures);
+    return { name: npc + ": " + e.title, words: e.readAloud, ...(pictures.length ? { pictures } : {}) }; }
+  if (g.kind === "said" || g.kind === "pin") { const at = g.ref.indexOf("\n"), head = g.ref.slice(0, at), words = g.ref.slice(at + 1);
+    const pictures = g.kind === "pin" ? keptPictures((MapThings.load(CONTENT).pins.get(head.toLowerCase()) || {}).pictures) : [];
+    return { name: g.kind === "said" ? head + " says" : head, words, ...(pictures.length ? { pictures } : {}) }; }
   if (g.kind === "card") { const card = itemCard(g.ref) || {}; return { name: g.ref, words: card.text || "Nothing is written about it.", ...(card.art ? { pictures: [enc(card.art)] } : {}) }; }
   const e = handoutEntry(g.ref);
   return !e ? null : e.kind === "note" ? { name: e.name, text: e.url, pictures: e.pictures } : { name: e.name, pictures: [e.url] };
@@ -1438,7 +1445,7 @@ function grantedFor(c) {
   const own = new Set(["*", ...state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => s.id)]);
   // one entry per picture: a picture that is the card of an item this player's hero carries is that item
   const carried = new Set(heldCards().filter(x => x.card.art && ownHero(c, x.sh)).map(x => Authorization.contentPath(enc(x.card.art))));
-  const mine = list.filter(g => own.has(g.sheetId) && !(g.peek && Date.now() - g.at > PEEK_MS));
+  const mine = list.filter(g => own.has(g.sheetId)); // what was only shown stays for the Journal
   const seen = new Set(), granted = mine.filter(g => !seen.has(!!g.peek + g.kind + g.ref) && seen.add(!!g.peek + g.kind + g.ref)).map(g => {
     const f = grantFiles(g); if (!f) return null;
     if (g.kind === "picture" && !g.peek && f.pictures && carried.has(Authorization.contentPath(f.pictures[0]))) return null;
@@ -2254,6 +2261,28 @@ function heroLanguages(sh, asked) {
   const written = [sh.features, sh.notes].filter(x => typeof x === "string").join("\n").split("\n").filter(l => /languages?\b/i.test(l)).join(" ").toLowerCase();
   return [...out, ...asked.filter(l => written.includes(l.toLowerCase()))];
 }
+const storyEvent = id => (typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? AREA_EVENTS.areas.flatMap(x => x.events).find(e => e.id === id && e.readAloud) : null) || null;
+const keptPictures = list => (list || []).map(enc).filter(u => campaignPicture(u));
+const happened = id => (state.npcHeard || []).includes(id) || (state.areaEvents?.status || {})[id] === "resolved";
+// gives a story or a spoken line to heroes who do not have it: it opens on their screens and stays in their Journal
+function tellGrant(kind, ref, heroes) {
+  const files = grantFiles({ kind, ref }); if (!files) return false;
+  const list = grantsList(), fresh = heroes.filter(sh => !list.some(g => g.sheetId === sh.id && g.kind === kind && g.ref === ref));
+  if (list.length + fresh.length > 300) return false;
+  state.grants = [...list, ...fresh.map(sh => ({ id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId: sh.id, kind, ref, name: files.name, at: Date.now() }))];
+  return true;
+}
+const granted = (hero, kind, ref) => (grantsList().find(g => g.sheetId === hero.id && g.kind === kind && g.ref === ref) || {}).id;
+// a player opens a pinned note they can see on their hero's map: it is kept for them, once, with its pictures
+function pinRead(a, who) {
+  const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
+  const pin = ctx && ((viewFor(c).pins || {})[ctx.url] || []).find(p => p.id === a.id);
+  if (!pin || !pin.note) return { message: "You cannot read that now." };
+  const ref = String(pin.title).replace(/\n/g, " ") + "\n" + pin.note;
+  if (!tellGrant("pin", ref, [ctx.hero])) return { message: "That could not be opened." };
+  save();
+  return { open: granted(ctx.hero, "pin", ref) };
+}
 function npcAsked(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
   if (!ctx) return null;
@@ -2264,7 +2293,8 @@ function npcAsked(a, who) {
     && (typeof heightReach !== "function" || heightReach(o, ctx.url, [{ x: npc.x, y: npc.y }])));
   const known = MapThings.load(CONTENT).npcs.get(String(npc.name).toLowerCase()) || { languages: [], skills: [], animal: false };
   const options = token ? MapThings.options({ skills: ctx.hero.skills, spells: ctx.hero.spells, languages: heroLanguages(ctx.hero, known.languages) }, known) : [];
-  return { ctx, npc, token, known, options };
+  const told = token ? MapThings.story(known, happened).filter(c => !c.event || storyEvent(c.event)) : [];
+  return { ctx, npc, token, known, options: [...told.map(c => ({ key: "story:" + c.key, label: c.label, story: c })), ...options] };
 }
 function npcCard(a, who) {
   const found = npcAsked(a, who);
@@ -2277,17 +2307,35 @@ function npcDo(a, who) {
   const found = npcAsked(a, who), option = found && found.options.find(o => o.key === a.key);
   if (!option) return { message: "You cannot do that from here." };
   const { ctx, npc } = found, hero = ctx.hero, words = clean(a.say, 200).trim(), said = words ? ` "${words}"` : "";
-  if (option.skill) {
-    const bonus = require("./client/hero-cues.js").checkBonus(hero, "check", option.ability, option.skill);
-    const request = { type: "roll", expr: "1d20" + Scaling.sign(bonus), label: `${hero.name}: ${option.skill} check` };
+  const step = option.story;
+  if (step && step.event) {
+    const here = state.sheets.filter(sh => !sh.role && (sh.room || state.map) === npc.map);
+    const ref = npc.name + "|" + step.event;
+    if (!tellGrant("story", ref, here)) return { message: "That could not be told now." };
+    state.npcHeard = [...new Set([...(state.npcHeard || []), step.event])].slice(-200);
+    chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}. The story is shown to ${here.map(sh => sh.name).join(", ")}.${said}` });
+    save();
+    return { open: granted(hero, "story", ref) };
+  }
+  if (step && !step.check) {
+    state.npcAsks = [...(state.npcAsks || []), { id: crypto.randomUUID(), sheetId: hero.id, hero: hero.name, npc: npc.name, label: step.label, words, at: Date.now() }].slice(-20);
+    chat({ who, sys: true, toDM: true, text: `💬 ${hero.name} to ${npc.name}: ${step.label}.${said}` });
+    save();
+    return { message: "The DM will answer." };
+  }
+  const skill = step ? step.check : option.skill ? option : null;
+  if (skill) {
+    const bonus = require("./client/hero-cues.js").checkBonus(hero, "check", skill.ability, skill.skill);
+    const request = { type: "roll", expr: "1d20" + Scaling.sign(bonus), label: `${hero.name}: ${skill.skill} check` };
     const adv = ["adv", "dis"].includes(a.adv) ? a.adv : null;
     const context = typeof rollContext === "function" ? rollContext(request, request.label, false, who) : null;
     const rules = context ? conditionRoll(context.kind, context.ability, context.token, context.target, adv) : null;
     const r = roll(request.expr, rules ? rules.mode : adv);
     if (rules && rules.autoFail) r.autoFail = rules.autoFail;
-    chat({ who, roll: r, label: `${hero.name}: ${option.skill} with ${npc.name}${said}`, ...(rules && rules.publicWhy ? { why: rules.publicWhy } : {}), toDM: true });
+    chat({ who, roll: r, label: `${hero.name}: ${skill.skill} with ${npc.name}${said}`, ...(rules && rules.publicWhy ? { why: rules.publicWhy } : {}), toDM: true });
     save();
-    return { message: "The DM has your roll." };
+    // a check the campaign wrote answers the hero; the number to beat is never sent
+    return { message: step ? (!r.autoFail && r.total >= skill.dc ? skill.pass : skill.fail) : "The DM has your roll." };
   }
   const what = option.key === "talk" ? "wants to talk to" : `wants to ${option.label.charAt(0).toLowerCase() + option.label.slice(1)} with`;
   chat({ who, sys: true, toDM: true, text: `💬 ${hero.name} ${what} ${npc.name}.${said}` });
@@ -2297,7 +2345,7 @@ function npcDo(a, who) {
 // the DM's: everything that lies on a map or was taken from one
 function thingsForDM() {
   const list = typeof CONTENT === "undefined" ? [] : thingList();
-  return list.length ? { things: list.map(({ id, map, x, y, kind, name, hidden, holder }) => ({ id, map, x, y, kind, name, hidden, ...(holder ? { holder } : {}) })) } : {};
+  return { ...(list.length ? { things: list.map(({ id, map, x, y, kind, name, hidden, holder }) => ({ id, map, x, y, kind, name, hidden, ...(holder ? { holder } : {}) })) } : {}), ...((state.npcAsks || []).length ? { npcAsks: state.npcAsks } : {}) };
 }
 function doorMarkerSnapshot(urls) {
   const rooms=new Set(urls),before=new Map();
@@ -3934,6 +3982,17 @@ function act(a) {
     case "thingTake": return dm ? undefined : thingTake(a, who);
     case "npcCard": return dm ? undefined : npcCard(a, who);
     case "npcDo": return dm ? undefined : npcDo(a, who);
+    case "pinRead": return dm ? undefined : pinRead(a, who);
+    // npcReply { id, text }: the DM answers what a hero asked an NPC; it opens on that hero's screen. No text: put aside.
+    case "npcReply": {
+      if (!dm) return;
+      const ask = (state.npcAsks || []).find(x => x.id === a.id);
+      if (!ask) { reply = { message: "That was already answered." }; break; }
+      const text = clean(a.text, 500).trim(), sh = state.sheets.find(s => s.id === ask.sheetId && !s.role);
+      if (text && sh && !tellGrant("said", ask.npc + "\n" + text, [sh])) { reply = { message: "It could not be sent." }; break; }
+      state.npcAsks = state.npcAsks.filter(x => x !== ask);
+      break;
+    }
     case "thingAdd": {
       if (!dm || !validMap(a.map) || !MapThings.KINDS.includes(a.kind)) return;
       const ref = typeof a.ref === "string" ? a.ref.slice(0, 600) : "";
@@ -4732,7 +4791,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
-      delete state.things; // what lay on the maps lies there again
+      delete state.things; delete state.npcHeard; delete state.npcAsks; // what lay on the maps lies there again
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
@@ -4855,7 +4914,7 @@ function act(a) {
         const kind = a.kind === "item" ? "card" : a.kind, ref = typeof a.ref === "string" ? a.ref.slice(0, 600) : "";
         const files = ref && (GRANT_KINDS.has(a.kind) || kind === "card") ? grantFiles({ kind, ref }) : null;
         if (!files) { reply = { message: "That cannot be shown." }; break; }
-        const list = grantsList().filter(g => !(g.peek && (Date.now() - g.at > PEEK_MS || (g.kind === kind && g.ref === ref))));
+        const list = grantsList().filter(g => !(g.peek && g.kind === kind && g.ref === ref));
         const targets = everyone ? ["*"] : heroes.map(s => s.id);
         if (list.length + targets.length > 300) { reply = { message: "Too much has been given out. Take some back first." }; break; }
         state.grants = [...list, ...targets.map(sheetId => ({ id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId, kind, ref, name: files.name, at: Date.now(), peek: true }))];
@@ -5218,7 +5277,7 @@ const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate",
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate", "npcReply",
   "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow",
   // the campaign ledger's DM steps: refused with 403 like every other DM action (they used to end in a silent 204)
   "essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"]);

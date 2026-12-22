@@ -55,6 +55,36 @@ const Interact = (() => {
     const say = ($("#npcSay") || {}).value || "", npcId = talking;
     const reply = await ask({ type: "npcDo", connection, npcId, key, say });
     closeNpc(); tell(reply.message);
+    // a story opens by itself when it is new; asked again, it is opened here
+    if (reply.open) setTimeout(() => Given.read(reply.open), 400);
+  }
+  // a pinned note a player opens: read over the screen, and kept in the Journal
+  async function pin(id) {
+    const reply = await ask({ type: "pinRead", connection, id });
+    if (reply.open) setTimeout(() => Given.read(reply.open), 400); else tell(reply.message);
+  }
+  // ---------- the DM: what heroes asked an NPC, to answer in one send ----------
+  let asksSig = "";
+  function renderAsks() {
+    let box = $("#npcAsks");
+    const list = state.npcAsks || [];
+    if (!box) {
+      if (!list.length || !document.body.appendChild) return;
+      box = document.createElement("aside"); box.id = "npcAsks"; document.body.appendChild(box);
+      box.addEventListener("click", async e => {
+        const b = e.target.closest("button[data-ask]"); if (!b) return;
+        const at = b.closest("[data-id]"), send = b.dataset.ask === "send", text = send ? at.querySelector("textarea").value : "";
+        if (send && !text.trim()) return toast("Write the answer first.");
+        tell((await ask({ type: "npcReply", id: at.dataset.id, text })).message);
+      });
+    }
+    box.hidden = !list.length;
+    const sig = JSON.stringify(list.map(x => x.id));
+    if (sig === asksSig) return; // what the DM is typing stays
+    const typed = new Map([...box.querySelectorAll("[data-id]")].map(el => [el.dataset.id, el.querySelector("textarea").value]));
+    asksSig = sig;
+    box.innerHTML = list.map(x => `<div data-id="${h(x.id)}"><p><b>${h(x.hero)}</b> to ${h(x.npc)}: ${h(x.label)}${x.words ? ` "${h(x.words)}"` : ""}</p><textarea rows="2" maxlength="500" aria-label="What ${h(x.npc)} answers"></textarea><button type="button" class="mini" data-ask="send">Send</button> <button type="button" class="mini" data-ask="drop">Dismiss</button></div>`).join("");
+    for (const el of box.querySelectorAll("[data-id]")) el.querySelector("textarea").value = typed.get(el.dataset.id) || "";
   }
 
   // ---------- the DM's markers and "Put on map" ----------
@@ -90,6 +120,7 @@ const Interact = (() => {
   function render(box) {
     if (talking && !(state.tokens || []).some(t => t.id === talking && t.map === viewMap())) closeNpc();
     if (isDM()) {
+      renderAsks();
       for (const t of state.things || []) {
         if (t.map !== viewMap()) continue;
         const b = marker(box, t.x, t.y, GLYPH[t.kind] || "◆", t.name, t.holder ? "taken" : t.hidden ? "unshown" : "");
@@ -126,6 +157,6 @@ const Interact = (() => {
       else if (talking) closeNpc();
     }, true);
   }
-  return { isNpc, npc, render };
+  return { isNpc, npc, render, pin };
 })();
 if (typeof module === "object" && module.exports) module.exports = Interact;

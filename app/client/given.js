@@ -76,21 +76,21 @@ const Given = (() => {
   // ---------- a player's ----------
   let open = "", seen = null;
   function playerItems() {
-    const granted = (state.granted || []).filter(g => !g.peek).map(g => ({ key: g.id, title: g.name, grant: g }));
+    const granted = (state.granted || []).filter(g => !g.peek && g.kind === "book").map(g => ({ key: g.id, title: g.name, grant: g }));
     const carried = mine().flatMap(s => gearOf(s).map(g => ({ key: s.id + "/" + g.key + "/" + g.index, title: (g.qty > 1 ? g.qty + " x " : "") + g.name, hero: s.name, item: g })));
     return [...granted, ...carried];
   }
   const close = () => { open = ""; const d = $("#reader"); if (d.open) d.close(); };
   async function read(key) {
-    const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.peek && g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
+    const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
     open = key;
     const d = $("#reader"), body = $("#readerBody"), f = (x.grant && x.grant.files) || {};
     const card = (x.item && (state.itemCards || {})[String(x.item.name).toLowerCase()]) || {};
     $("#readerTitle").textContent = x.title;
     body.innerHTML = (f.cover ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(f.cover) : f.cover)}" alt="Cover of ${h(x.title)}">` : "") +
       (x.item ? (card.art ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(card.art) : card.art)}" alt="${h(x.item.name)}">` : "") + `<p>${h(card.text || x.item.note || (card.art ? "" : "Nothing is written about it."))}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
-      (x.grant && x.grant.words ? `<p>${h(x.grant.words)}</p>` : "") +
-      (f.pictures || []).map(u => `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(x.title)}">`).join("");
+      (f.pictures || []).map(u => `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(x.title)}">`).join("") +
+      (x.grant && x.grant.words ? `<p>${h(x.grant.words)}</p>` : "");
     if (!d.open) d.showModal();
     body.scrollTop = 0;
     if (f.text) {
@@ -106,11 +106,9 @@ const Given = (() => {
     return `<h3>Items</h3>` + (list.map(row).join("") || `<p class="hint">Nothing yet.</p>`);
   }
   function renderPlayer() {
-    const list = playerItems(), shown = (state.granted || []).filter(g => g.peek);
+    const list = playerItems(), shown = state.granted || [];
     const places = ["#heroItems", "#sheetItems"].map(id => $(id)).filter(Boolean);
     for (const el of places) { const html = itemsHtml(el.dataset.hero); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } }
-    // the list further down is for a screen that has no hero panel yet: never the same thing twice
-    draw($("#playerGiven"), JSON.stringify([!!$("#heroItems"), list.map(x => [x.key, x.title])]), list.length && !$("#heroItems") ? `<details class="pj" open><summary>Shown and given to you (${list.length})</summary>` + list.map(row).join("") + `</details>` : "");
     if (open && ![...list.map(x => x.key), ...shown.map(g => g.id)].includes(open)) close(); // taken back while it was being read
     // What is given or shown opens by itself: a book, a map or a picture when it arrives (an item when it has a card with a
     // picture). What was there when this screen joined does not, apart from something shown a moment ago.
@@ -147,7 +145,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to", true);
     });
   }
-  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml };
+  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);
