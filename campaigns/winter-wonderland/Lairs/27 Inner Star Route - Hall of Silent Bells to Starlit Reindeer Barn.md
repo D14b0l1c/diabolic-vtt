@@ -23,7 +23,7 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 | Right edge | The way on to the [[Starlit Reindeer Barn]] (Water) |
 | Road | 4 squares wide, meeting both edges at rows 11–14; it runs straight |
 | Elemental boundary | Between columns 20 and 21, never painted; the elf is in Air form to its left and Water form to its right (the default boundary, which the DM may move) |
-| Star-road crossing | One real crossing with the Archives to Hearth road, shown as a star-marked footpath; it is that road's access point to the center |
+| Star-road crossing | One real crossing with the Archives to Hearth road, with a painted star footpath beside it that is not a village road and leads nowhere |
 
 ## Arrival and exits
 
@@ -33,13 +33,13 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 ## Creatures and encounter
 
-The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: Air, then Water after the boundary. Countermeasures ([[Corrupted Elf - Powers]]): Air: DC 12 Charisma (Performance) against Drifting Sorrow and Windborne Escape. Water: DC 12 Strength (Athletics) or Wisdom (Medicine) to free an icebound creature. One roll is made on entering the segment ([[Corrupted Elf Encounters]], When to roll); a group guarding the route stands at the boundary or a crossing, a group on the move stands on the road heading for its boundary, and an ambush uses nearby cover. Tokens: the [[Corrupted Elf]] form tokens in the tabletop's token menu. Start squares are under Encounter placement below.
+The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: Air, then Water after the boundary. Countermeasures ([[Corrupted Elf - Powers]]): Air: DC 12 Charisma (Performance) against Drifting Sorrow and Windborne Escape. Water: DC 12 Strength (Athletics) or Wisdom (Medicine) to free an icebound creature. The road d20 is rolled here only when this is the journey's first road not cleared ([[Corrupted Elf Encounters]], When to roll); a patrol keeps to this road and never turns onto a crossing road; a group guarding the route stands at the boundary or a crossing, a group on the move stands on the road heading for its boundary, and an ambush uses nearby cover. Tokens: the [[Corrupted Elf]] form tokens in the tabletop's token menu. Start squares are under Encounter placement below.
 
 ## Map setup
 
 Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
 
-**Roads and movement.** The road runs straight on rows 11–14 from edge to edge. The crossing road (the Archives to House of the Hearth road) is 4 squares wide and runs on a slant from the top edge (columns 3–6) across the main road (columns 6–11) to the bottom edge (columns 11–14); it is normal ground on which heroes and elves can move and fight, and its two ends are not exits. The star footpath, a square and a half wide, leaves the north side of the main road at columns 10–11 beside the star marker stone at (12,9) and reaches the top edge at columns 17–18; it is normal ground and the way to the [[29 Central Convergence]], arriving at its north mouth on columns 19–22. The marker stone is a landmark only: it blocks nothing. All open ground beside the roads can be walked, to the picture's edge.
+**Roads and movement.** The road runs straight on rows 11–14 from edge to edge. The crossing road (the Archives to House of the Hearth road) is 4 squares wide and runs on a slant from the top edge (columns 3–6) across the main road (columns 6–11) to the bottom edge (columns 11–14); it is normal ground on which heroes and elves can move and fight, and its two ends are not exits. The star footpath, a square and a half wide, leaves the north side of the main road at columns 10–11 beside the star marker stone at (12,9) and reaches the top edge at columns 17–18; it is normal ground and leads nowhere (the village picture has no road from here to the Sanctum). The marker stone is a landmark only: it blocks nothing. All open ground beside the roads can be walked, to the picture's edge.
 
 **Walls and blocking terrain.** Boulder pile (1–2, 3–4): block movement and sight. Stone block (18, 21); Hay bale (31, 8); Hay bale (32, 7–8); Frozen trough (24–25, 17): block movement, not sight, and give half cover. Fence (26–30, 20): half cover only; not walls, nothing is blocked. Unlit bell posts at (18,10), (2,15), (15,15): scenery, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
 
@@ -80,8 +80,8 @@ Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a
 - Two hidden preparation elves per road at levels 1 and 2, with the level 1 card (AC 12, HP 11) until the scaling lock; they do nothing until the road dice put them in play. The squares above are the review's standard squares moved onto this picture's road and cover.
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
-- The crossing road is normal ground of this map and its ends are not exits: a party changes road through the village overview or the Central Convergence. It takes the element of the side it is drawn on; there is still one boundary only, between columns 20 and 21.
-- The star footpath is normal ground and a two-way entrance to the Central Convergence, usable at any time, in a fight too; entering the center follows the center's own encounter rule. The star marker stone blocks nothing and carries no check; a pinned note tells the players where the footpath leads.
+- The crossing road is normal ground of this map and its ends are not exits: a party turns onto that road with the village travel map. It takes the element of the side it is drawn on; there is still one boundary only, between columns 20 and 21.
+- The star footpath is normal ground and painted detail only: the village picture has no road from here to the Sanctum, so it is not a way off this map. The star marker stone blocks nothing and carries no check; a pinned note tells the players it soon disappears under the snow.
 - Guarding groups start on the crossing of the two roads, not at the boundary, and may stand on the crossing road.
 - Echoes Along the Inner Star has a place at the crossing on all five star roads (DC 12 Intelligence (Arcana or Investigation)). It is one event for the whole campaign: the first time it is played uses it up, whatever the check gives, here or on the village overview. It is not needed to find or use the footpath.
 - On this map the snow drifts are difficult terrain and give no cover.

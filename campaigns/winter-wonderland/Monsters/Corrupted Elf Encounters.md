@@ -10,13 +10,16 @@ This is the explicit local mechanic that allows random events on the roads (see 
 
 ## When to roll
 
-Roll once when the party enters a new road segment: a stretch of a route between two districts, or between a district and the center. Do not roll each combat round, and do not roll each time an elemental boundary is crossed. Use the circular and the direct roads alike.
+Roll once for each **journey**: from leaving a building (the Sanctum or one of the five districts) until arriving at a building. A road is a whole ring link, a whole star road, or the road from the Sanctum's door; crossings cut star roads into stretches and add no roll. The DM's travel map says when the roll is due. Do not roll each combat round, and do not roll each time an elemental boundary is crossed.
 
-Repeats and later trips (confirmed in the design review (2026-12-15)):
+Where and how often (decided 2026-12-21, when the village paths were built to match the village picture, so that more stretches do not mean more fights):
 
-- The same result may come up on different segments in one trip.
-- Roll once for each eligible segment in a trip, and keep that result if the party backtracks along the segment or crosses a boundary on it.
-- On a later trip, roll again only for eligible unresolved segments. Where a surviving patrol is recorded, resume that patrol with its saved state. Skip cleared segments.
+- The journey's roll is made on its first road that is not cleared. A group it brings is met on that road.
+- A road with a recorded surviving patrol: resume that patrol with its saved state. That is the journey's encounter; do not roll.
+- The result stands if the party backtracks, changes road at a crossing or crosses a boundary during the journey.
+- The next journey rolls afresh. A cleared road takes no roll and stays cleared.
+
+A patrol keeps to its own road (or the Sanctum's forecourt). At a crossing it never turns onto the other road: a wandering or moving group walks along its road, a guarding group stands at the boundary or the crossing drawn on the road's map, and an ambush uses nearby cover.
 
 The elf's form is not rolled. Geography decides it ([[Corrupted Elf#Transformation]]); the dice decide whether, how many, how they behave and, for the center, which element is dominant.
 

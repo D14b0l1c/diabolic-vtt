@@ -14,13 +14,41 @@ The village is laid out as a pentacle ([[Village Layout]]): the Sanctum of the F
 |---|---|---|
 | Outer circle | The ring road. Each segment joins two neighboring districts, and the last one closes the circle. Heroes can travel it clockwise or counterclockwise without going back to the center | 5 |
 | Inner star | The direct roads. Each segment joins two districts that are not neighbors, straight across the village | 5 |
-| Center | The mixed-element region around the [[Sanctum of the First Star]], reached by access routes shown as markers on the route maps | 1 region (one map) |
+| Center | The road from the door of the [[Sanctum of the First Star]] down to the crossing below | 1 road (one map) |
 
 The Pentacle Prison ([[Village Layout]]) is unchanged: the outer circle is the one-way boundary, and these roads lie inside it.
 
+## Travel paths
+
+The village picture has 11 places to stop (the Sanctum, the five districts and the five crossings of the star roads) and 21 paths between them: the road from the Sanctum's door, five ring links and three stretches of each of the five star roads. Every path is fought on an existing road map. No road goes through the Sanctum. The bridges and steps that lead outward past the ring are not paths here: the ring is the boundary, and no map covers them. The DM travels these with **Open the travel map** in the Scene panel.
+
+| From | To | Heading (there, back) | Battle map | Elves |
+|---|---|---|---:|---|
+| The Sanctum of the First Star | The crossing below the Sanctum door | south, north | 29 | Convergence Form |
+| The Archives of Eternal Winter | The Hall of Silent Bells | east, west | 19 | Spirit Form, changing to Air Form past the boundary |
+| The Hall of Silent Bells | The House of the Hearth | south, north | 20 | Air Form, changing to Fire Form past the boundary |
+| The House of the Hearth | The Grand Workshop | west, east | 21 | Fire Form, changing to Earth Form past the boundary |
+| The Grand Workshop | The Starlit Reindeer Barn | north, south | 22 | Earth Form, changing to Water Form past the boundary |
+| The Starlit Reindeer Barn | The Archives of Eternal Winter | east, west | 23 | Water Form, changing to Spirit Form past the boundary |
+| The Archives of Eternal Winter | The north-east crossing | south-east, north-west | 24 | Spirit Form |
+| The north-east crossing | The east crossing | south-east, north-west | 24 | Spirit Form, changing to Fire Form past the boundary |
+| The east crossing | The House of the Hearth | south, north | 24 | Fire Form |
+| The Archives of Eternal Winter | The north-west crossing | south-west, north-east | 25 | Spirit Form |
+| The north-west crossing | The west crossing | south-west, north-east | 25 | Spirit Form, changing to Earth Form past the boundary |
+| The west crossing | The Grand Workshop | south, north | 25 | Earth Form |
+| The Hall of Silent Bells | The east crossing | south-west, north-east | 26 | Air Form |
+| The east crossing | The crossing below the Sanctum door | south-west, north-east | 26 | Air Form, changing to Earth Form past the boundary |
+| The crossing below the Sanctum door | The Grand Workshop | south-west, north-east | 26 | Earth Form |
+| The Hall of Silent Bells | The north-east crossing | west, east | 27 | Air Form |
+| The north-east crossing | The north-west crossing | west, east | 27 | Air Form, changing to Water Form past the boundary |
+| The north-west crossing | The Starlit Reindeer Barn | west, east | 27 | Water Form |
+| The House of the Hearth | The crossing below the Sanctum door | north-west, south-east | 28 | Fire Form |
+| The crossing below the Sanctum door | The west crossing | north-west, south-east | 28 | Fire Form, changing to Water Form past the boundary |
+| The west crossing | The Starlit Reindeer Barn | north-west, south-east | 28 | Water Form |
+
 ## Elemental influence along a road
 
-Each district's element reaches along the roads toward its neighbors. An elf takes the form of the nearest district's element; it changes form where the DM's fixed boundary lies, by default just past the midpoint toward the district ahead. In the center every elf is Convergence. Details and the boundary rule: [[Corrupted Elf Encounters#Elemental boundaries]].
+Each district's element reaches along the roads toward its neighbors. An elf takes the form of the nearest district's element; it changes form where the DM's fixed boundary lies, by default just past the midpoint toward the district ahead. On the road from the Sanctum's door every elf is Convergence. Details and the boundary rule: [[Corrupted Elf Encounters#Elemental boundaries]].
 
 | District | Element | Form of the elf nearby |
 |---|---|---|
@@ -33,8 +61,9 @@ Each district's element reaches along the roads toward its neighbors. An elf tak
 
 ## Placing encounters
 
-- Roll when the party enters a new segment, not at every boundary ([[Corrupted Elf Encounters]]). One roll per eligible segment per trip; the result stands on a backtrack or a boundary crossing, and the same result may come up on different segments.
-- On a later trip, roll only for eligible unresolved segments, resume a recorded surviving patrol with its saved state and skip cleared segments.
+- One d20 for each journey from a building to the next, on its first road not cleared; a crossing or a boundary adds none ([[Corrupted Elf Encounters#When to roll]]).
+- A recorded surviving patrol is resumed with its saved state instead of a roll; a cleared road stays cleared.
+- A patrol keeps to its own road and never turns onto a crossing road.
 - Put a "guarding the route" group at the boundary or at a crossing; a "moving toward another region" group on the road itself, heading for its boundary; an ambush near cover and obstacles.
 - A fight on or beside a boundary is the moment to let the heroes see a form change; pushing or luring an elf across the line is a legitimate tactic.
 - A cleared segment stays cleared. Write down each group the party leaves alive.
@@ -45,7 +74,7 @@ The roads add no new check. The checks that matter are the countermeasures of th
 
 ## Maps still to make
 
-Art made 2026-12-15; map setup and elemental boundary configuration made 2026-12-16: eleven route maps in all (five outer, five inner star, and one for the central region). Access routes to the center are shown as markers on the route maps, with no extra access maps (confirmed in the design review (2026-12-15)). Full list with status: [[Map index]].
+Art made 2026-12-15; map setup and elemental boundary configuration made 2026-12-16: eleven route maps in all (five outer, five inner star, and one for the central region). The Central Convergence map serves the road from the Sanctum's door; the footpaths painted on the star road maps are not village roads (2026-12-21). Full list with status: [[Map index]].
 
 Order of making (confirmed in the design review (2026-12-15)): the eleven route maps are appended after the original approved map queue ([[VTT Map Standard]] section 5), in this order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated.
 

@@ -36,7 +36,8 @@ The sacred central hub of Winter Wonderland:
 ## Roads
 
 - **Outer circle:** a ring road connects all five districts. It forms the circle of the pentacle, is the main travel route, and marks the edge of the sacred settlement.
-- **Inner star roads:** major roads run between the districts and toward the center, forming the star inside the circle.
+- **Inner star roads:** five straight roads run from district to district, forming the star inside the circle. They cross at five crossings around the Sanctum.
+- **The Sanctum's door** faces south, onto the crossing of the House of the Hearth to Barn road and the Bells to Workshop road. No road goes through the Sanctum. The paths and their battle maps: [[Elf Routes#Travel paths]].
 
 Where the corrupted elves roam and how the roads change them: [[Elf Routes]], [[Outer Circular Route]], [[Inner Star Routes]].
 

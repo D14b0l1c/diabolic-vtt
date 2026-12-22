@@ -20,7 +20,7 @@ visibility: dm-only
 | Map | Picture | Grid | Notes to open | What happens there |
 |---|---|---|---|---|
 | 00 Sanctum of the First Star | ![[Sanctum of the First Star - Battle Map.png\|160]] | 28 × 28 | [[Sanctum of the First Star]] · [[Sanctum of the First Star - Area Events]] · [[Chapter I - The Last Christmas Wish]] | The heroes are summoned onto the dais; Eldrivar's briefing and the five-relic mission; the party's refuge between district visits; later the Rite of Five Realms and the final encounter ([[00 The Forsaken Claus]]) |
-| 01 Winter Wonderland Village, travel overview | ![[Winter Wonderland Village - Travel Map.png\|160]] | none (travel only) | [[Winter Wonderland Village]] · [[Winter Wonderland Village - Area Events]] · [[Village Layout]] | Chapter II: the barrier, the five districts and the roads between them; the heroes choose where to go. Travel along a known road needs no navigation roll; entering a road segment calls for the [[Corrupted Elf at the Table\|elf road roll]] |
+| 01 Winter Wonderland Village, travel overview | ![[Winter Wonderland Village - Travel Map.png\|160]] | none (travel only) | [[Winter Wonderland Village]] · [[Winter Wonderland Village - Area Events]] · [[Village Layout]] | Chapter II: the barrier, the five districts and the roads between them; the heroes choose where to go. Travel along a known road needs no navigation roll; a journey between buildings calls for one [[Corrupted Elf at the Table\|elf road roll]] |
 
 ## Archives of Eternal Winter (Library)
 
@@ -73,6 +73,6 @@ Ten road maps and the central region, where the [[Corrupted Elf]] roams. Every r
 | Inner star route, Hall of Silent Bells to Grand Workshop | ![[Inner Star Route - Hall of Silent Bells to Grand Workshop - Battle Map.png\|160]] | Air | Earth | The Hearth to Barn road |
 | Inner star route, Hall of Silent Bells to Starlit Reindeer Barn | ![[Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn - Battle Map.png\|160]] | Air | Water | The Archives to Hearth road |
 | Inner star route, House of the Hearth to Starlit Reindeer Barn | ![[Inner Star Route - House of the Hearth to Starlit Reindeer Barn - Battle Map.png\|160]] | Fire | Water | The Archives to Workshop road |
-| Central Convergence region | ![[Central Convergence - Battle Map.png\|160]] | Convergence everywhere (d6 influence at the start of each elf's turn) | | Five road mouths, 4 squares wide: north edge columns 7–10 (Archives to Workshop access) and 19–22 (Bells to Barn access), west edge rows 16–19 (Hearth to Barn access), east edge rows 16–19 (Archives to Hearth access), south edge columns 13–16 (Bells to Workshop access) |
+| Central Convergence region | ![[Central Convergence - Battle Map.png\|160]] | Convergence everywhere (d6 influence at the start of each elf's turn) | | Only the south lane is a village road (to the crossing below the door). Five lanes, 4 squares wide: north edge columns 7–10 (Archives to Workshop access) and 19–22 (Bells to Barn access), west edge rows 16–19 (Hearth to Barn access), east edge rows 16–19 (Archives to Hearth access), south edge columns 13–16 (Bells to Workshop access) |
 
-The central region is 28 × 28, centred on the Sanctum's exterior plaza.
+The central region is 28 × 28, centred on the Sanctum's exterior plaza; it is where the road from the Sanctum's door down to the crossing below is fought.
