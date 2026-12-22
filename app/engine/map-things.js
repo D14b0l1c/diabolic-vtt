@@ -1,0 +1,138 @@
+"use strict";
+// Diabolic VTT - the things a hero can use on a map, and what a hero can try with an NPC.
+// content/map-things.json (optional in a campaign pack; the DM's file, players are sent nothing of it):
+//   { "version": 1,
+//     "maps"?: { "<map name>": [ { "item" | "book" | "handout" | "picture": "<name or path>", "col", "row", "hidden"?: true } ] },
+//     "npcs"?: { "<token name>": { "about"?: what every player may read, "languages"?: [name], "animal"?: true,
+//                                  "options"?: [{ "skill": name }], "pictures"?: [path],
+//                                  "choices"?: [{ "key", "label", "event"?: id, "check"?: { "skill", "dc", "pass", "fail" },
+//                                                 "after"?: event id, "before"?: event id }] } },
+//     "pins"?: { "<pin title>": { "pictures": [path] } },
+//     "story"?: [ { "id", "event": id, "map"?: name, "npc"?: name, "after"?: step id, "pin"?: title, "pictures"?: [path],
+//                   "now"?: one line for the players, "quests"?: [goal event id],
+//                   "lock"?: { "map", "door": [x, y], "needs": [ { "event": id, "say": what is still to do } ] } } ] }
+// A choice is a step of the story. "event": its read-aloud (content/area-events.json) opens for every hero in the room.
+// "check": the hero rolls and is told "pass" or "fail". Neither: the DM is asked and answers. "after" / "before": offered
+// only once that event has happened, or only until then. A choice the DM answers may "mark" an event as happened.
+// "pins": the pictures shown with a pinned note a player opens. "story": steps that play by themselves, in order. A step
+// without "after" plays when a hero is on its "map". One with "after" plays once every hero in the room has read that step,
+// or a hero stands next to its "npc" (with a "map" and no "npc": once a hero is on that map). "lock": a door players cannot
+// open until everything it needs has happened and been read; the DM always can. "talk": the step plays only when the heroes
+// bring it on by talking to the NPC. "ask": once the step before is read, the NPC asks this; the story waits until the DM
+// says the questions are done ("guide": what the DM is told then; "answers": { q, hint, say } to read or send).
+// col and row count the map's squares from 1. "hidden": the DM shows it first (a search, a roll, a trap).
+const fs = require("node:fs"), path = require("node:path");
+const FILE = "content/map-things.json", MAX_BYTES = 256 * 1024;
+const KINDS = Object.freeze(["item", "book", "handout", "picture"]);
+const SKILL_ABILITY = Object.freeze({ "Animal Handling": "wis", Arcana: "int", Deception: "cha", History: "int", Insight: "wis", Intimidation: "cha",
+  Investigation: "int", Medicine: "wis", Nature: "int", Perception: "wis", Performance: "cha", Persuasion: "cha", Religion: "int", "Sleight of Hand": "dex" });
+const TALK_SKILLS = ["Persuasion", "Deception", "Intimidation", "Insight", "Performance"];
+const TALK_SPELLS = ["Comprehend Languages", "Tongues", "Charm Person", "Friends", "Detect Thoughts", "Suggestion", "Zone of Truth", "Message"];
+const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const word = (v, n = 300) => typeof v === "string" && !!v.trim() && v.length <= n && !/[\u0000-\u001f]/.test(v);
+
+const pictures = list => (Array.isArray(list) ? list : []).filter(p => word(p, 200) && !p.split("/").includes("..")).slice(0, 4);
+function choice(c) {
+  if (!record(c) || !/^[a-z0-9-]{1,40}$/.test(c.key || "") || !word(c.label, 60)) return null;
+  const out = { key: c.key, label: c.label.trim() };
+  for (const k of ["event", "after", "before", "marks"]) if (c[k] !== undefined) { if (!word(c[k], 80)) return null; out[k] = c[k]; }
+  if (word(c.tell)) out.tell = c.tell; // a line the hero is told at once
+  if (c.once === true) out.once = true; // one try for each hero
+  if (c.check !== undefined) {
+    const k = c.check;
+    if (!record(k) || !Object.hasOwn(SKILL_ABILITY, k.skill) || !Number.isInteger(k.dc) || !word(k.pass, 600) || !word(k.fail, 600)) return null;
+    out.check = { skill: k.skill, ability: SKILL_ABILITY[k.skill], dc: k.dc, pass: k.pass, fail: k.fail };
+  }
+  return out;
+}
+// the story choices offered now; happened(event id) says whether that part of the story has been
+const story = (npc, happened) => ((npc && npc.choices) || []).filter(c => (!c.after || happened(c.after)) && (!c.before || !happened(c.before)));
+function normalize(raw, warn = () => {}) {
+  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [] };
+  if (!record(raw) || raw.version !== 1) { warn("it is not a version 1 file; nothing on the maps comes from it."); return out; }
+  for (const [map, list] of Object.entries(record(raw.maps) ? raw.maps : {}).slice(0, 300)) {
+    for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
+      const kinds = record(e) ? KINDS.filter(k => word(e[k])) : [];
+      if (kinds.length !== 1 || !Number.isInteger(e.col) || !Number.isInteger(e.row) || e.col < 1 || e.row < 1 || e.col > 200 || e.row > 200) { warn(`a thing on "${map.slice(0, 80)}" could not be used.`); continue; }
+      out.things.push({ map, kind: kinds[0], ref: e[kinds[0]].trim(), col: e.col, row: e.row, ...(e.hidden === true ? { hidden: true } : {}) });
+    }
+  }
+  for (const [name, n] of Object.entries(record(raw.npcs) ? raw.npcs : {}).slice(0, 300)) {
+    if (!word(name) || !record(n)) continue;
+    out.npcs.set(name.trim().toLowerCase(), {
+      ...(word(n.about, 600) ? { about: n.about.trim() } : {}),
+      languages: (Array.isArray(n.languages) ? n.languages : []).filter(l => word(l, 40)).slice(0, 12),
+      animal: n.animal === true, ...(n.protected === true ? { protected: true } : {}),
+      skills: (Array.isArray(n.options) ? n.options : []).map(o => record(o) ? o.skill : null).filter(s => Object.hasOwn(SKILL_ABILITY, s)),
+      pictures: pictures(n.pictures),
+      choices: (Array.isArray(n.choices) ? n.choices : []).slice(0, 20).map(c => choice(c) || (warn(`a choice of "${name.slice(0, 80)}" could not be used.`), null)).filter(Boolean)
+    });
+  }
+  for (const [title, v] of Object.entries(record(raw.pins) ? raw.pins : {}).slice(0, 300)) if (word(title) && record(v)) out.pins.set(title.trim().toLowerCase(), { pictures: pictures(v.pictures) });
+  if (record(raw.finale)) out.finale = Object.fromEntries(["pins", "tokens"].map(k => [k, (Array.isArray(raw.finale[k]) ? raw.finale[k] : []).filter(n => word(n, 120)).slice(0, 100)]));
+  // "quests": goals of this campaign's story, listed with its area events while it is played: { id, title, text, counts }
+  out.quests = (Array.isArray(raw.quests) ? raw.quests : []).slice(0, 40).filter(q => record(q) && word(q.id, 80) && word(q.title, 120)).map(q => ({ id: q.id, title: q.title, type: "Goal",
+    ...(word(q.text) ? { readAloud: q.text } : {}), counts: (Array.isArray(q.counts) ? q.counts : []).filter(n => word(n, 80)).slice(0, 20) }));
+  for (const s of (Array.isArray(raw.story) ? raw.story : []).slice(0, 60)) {
+    if (!record(s) || !/^[a-z0-9-]{1,40}$/.test(s.id || "") || !word(s.event, 80) || !(word(s.map) || word(s.after))) { warn("a story step could not be used."); continue; }
+    const l = s.lock, lock = record(l) && word(l.map) && Array.isArray(l.door) && l.door.length === 2 && l.door.every(Number.isFinite) ? { map: l.map, door: [...l.door],
+      needs: (Array.isArray(l.needs) ? l.needs : []).filter(n => record(n) && word(n.event, 80) && word(n.say, 120)).slice(0, 12).map(n => ({ event: n.event, say: n.say })) } : null;
+    out.story.push({ id: s.id, event: s.event, pictures: pictures(s.pictures), ...(s.talk === true ? { talk: true } : {}),
+      guide: (Array.isArray(s.guide) ? s.guide : []).filter(n => word(n, 200)).slice(0, 8),
+      answers: (Array.isArray(s.answers) ? s.answers : []).filter(n => record(n) && word(n.q, 120) && (word(n.hint) || word(n.say))).slice(0, 16).map(n => ({ q: n.q, ...(word(n.hint) ? { hint: n.hint } : {}), ...(word(n.say) ? { say: n.say } : {}) })), quests: (Array.isArray(s.quests) ? s.quests : []).filter(q => word(q, 80)).slice(0, 20),
+      ...Object.fromEntries(["map", "npc", "after", "pin", "now", "ask", "doneNow"].filter(k => word(s[k])).map(k => [k, s[k]])), ...(lock ? { lock } : {}) });
+  }
+  return out;
+}
+// What the DM's screen leaves out until the finale starts: the DM's own pinned notes of these titles and hidden tokens of
+// these names. Built in, so games already started are tidied too; a campaign may name its own ("finale": { "pins", "tokens" }).
+const FINALE = Object.freeze({ tokens: ["The Forsaken Claus"], pins: ["The finale: order of play",
+  "Return with the ashes",
+  "The Rite of Five Realms: placements and the word",
+  "The Forsaken Claus: his token and his numbers",
+  "The Forsaken Claus: what to track and what to tell",
+  "Spirit point: the north pedestal",
+  "Air point: the north-east pedestal",
+  "Fire point: the south-east pedestal",
+  "Earth point: the south-west pedestal",
+  "Water point: the north-west pedestal",
+  "Central control: the dais",
+  "Ash-circle release: the south star of the circle",
+  "Fire control: the north-east star of the circle",
+  "Fire control: the west star of the circle",
+  "Three endings: what decides each",
+  "The Restoration of the Sacred Star: five stages",
+  "Nicholas's fate, the relics and the Returning Stars",
+  "Eldrivar's place in the finale",
+  "Leaving in the middle, and coming back",
+  "The return with the ashes"] });
+let cache = { at: -2, file: "", pack: null };
+function load(root, warn = () => {}) {
+  const file = path.join(root, ...FILE.split("/"));
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
+  if (at !== cache.at || file !== cache.file) {
+    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [] };
+    if (at >= 0) try {
+      const raw = fs.readFileSync(file);
+      if (raw.length > MAX_BYTES) warn("it is too large.");
+      else pack = normalize(JSON.parse(raw.toString("utf8")), warn);
+    } catch (e) { warn("it could not be read: " + e.message); }
+    cache = { at, file, pack };
+  }
+  return cache.pack;
+}
+
+// What a hero may try with an NPC: [{ key, label, skill?, ability? }]. Talk is everybody's; the rest is what the hero's own
+// sheet supports, and the checks the campaign gives this NPC. hero: { skills, spells (text), languages: [name] }.
+function options(hero, npc) {
+  const n = npc || {}, h = hero || {}, out = [{ key: "talk", label: "Talk" }];
+  const has = s => Number((h.skills || {})[s]) > 0;
+  const skills = new Set([...TALK_SKILLS.filter(has), ...(n.animal && has("Animal Handling") ? ["Animal Handling"] : []), ...(n.skills || [])]);
+  for (const skill of skills) out.push({ key: "skill:" + skill, label: skill, skill, ability: SKILL_ABILITY[skill] });
+  const spoken = new Set((h.languages || []).map(l => String(l).toLowerCase()));
+  for (const l of n.languages || []) if (l.toLowerCase() !== "common" && spoken.has(l.toLowerCase())) out.push({ key: "language:" + l, label: "Speak " + l });
+  const spells = String(h.spells || "").toLowerCase();
+  for (const s of [...(n.animal ? ["Speak with Animals"] : []), ...TALK_SPELLS]) if (new RegExp("\\b" + s.toLowerCase() + "\\b").test(spells)) out.push({ key: "spell:" + s, label: "Use " + s });
+  return out;
+}
+module.exports = Object.freeze({ FILE, KINDS, SKILL_ABILITY, normalize, load, options, story });

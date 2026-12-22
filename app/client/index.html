@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="creator.css">
 </head>
-<body>
+<body class="no-build">
 <div id="join" class="banner-bg">
   <div class="card">
     <h1 id="title" class="visually-hidden">Diabolic VTT</h1>
@@ -453,6 +453,8 @@
         <select id="maps" aria-label="Map you are viewing"></select>
         <button id="allHere" class="mini">Send all heroes here</button>
         <div id="exitRow" class="gridrow" hidden><label title="A player who moves a hero through a door or off a road goes to that map"><input type="checkbox" id="autoTravel"> Walk through doors</label> <label><input type="checkbox" id="showExits"> Show exits</label></div>
+        <div id="storySteps" hidden></div>
+        <button id="finaleToggle" class="mini" type="button" hidden>Show finale controls</button>
         <button id="mapMaterials" class="mini" type="button" hidden title="Choose what belongs to this map (Create sessions)">Materials for this map</button>
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
         <div id="gridRowSquares" class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
@@ -819,10 +821,12 @@
   </aside>
 </div>
 <div id="menu" hidden></div>
+<aside id="npcCard" aria-label="Character on the map" hidden></aside>
 <button id="guideBack" type="button" class="enc dm-only" hidden>Back to the guide</button>
 <dialog id="villageDialog" class="gv-dialog vt-dialog" aria-labelledby="villageTitle"><header><b id="villageTitle"></b> <button id="villageClose" type="button">Close</button></header><div id="villageBody" class="gv-body vt-body"></div></dialog>
+<p id="storyNow" class="player-only" role="status" hidden></p>
 <dialog id="reader" class="gv-dialog" aria-labelledby="readerTitle"><header><b id="readerTitle"></b> <button id="readerClose" type="button">Close</button></header><div id="readerBody" class="gv-body"></div></dialog>
-<dialog id="audience" class="gv-dialog" aria-labelledby="audienceTitle"><header><b id="audienceTitle"></b> <button id="audienceClose" type="button">Cancel</button></header><div id="audienceBody" class="gv-body"></div><footer><button id="audienceShow" type="button">Send</button></footer></dialog>
+<dialog id="audience" class="gv-dialog" aria-labelledby="audienceTitle"><header><b id="audienceTitle"></b> <button id="audienceClose" type="button">Cancel</button></header><div id="audienceBody" class="gv-body"></div><footer><button id="audiencePlace" type="button">Put on map</button><button id="audienceShow" type="button">Send</button></footer></dialog>
 <div id="mapEditorLightChoice" role="menu" aria-label="Choose a light" hidden></div>
 <div id="mpanel" hidden></div>
 <div id="sheet" hidden><div class="sheet-card" id="sheetBody"></div></div>
@@ -884,6 +888,7 @@
 <script src="party-ledger.js"></script>
 <script src="handouts.js"></script>
 <script src="given.js"></script>
+<script src="interact.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>

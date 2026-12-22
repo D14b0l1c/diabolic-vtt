@@ -200,9 +200,13 @@ const formIsCur = () => !!cur && $("#sheetBody").dataset.sheet === cur.id;
 function openSheet(id) {
   const s = (state.sheets || []).find(x => x.id === id); if (!s || s.limited) return; // limited: the DM's NPC or monster, sent to players only as far as its token shows
   flush(); // edits still waiting to be saved belong to the sheet that was open: send them before changing sheets
-  showSheet(s);
+  if (!showSheet(s) || isDM()) return;
+  // a player's sheet is in the side panel (app.js sideSheet): bring the panel to it
+  if (typeof showTab === "function") showTab("party");
+  if (typeof drawer === "function" && typeof phone === "function" && phone()) drawer(true);
+  if (typeof renderTokCard === "function") renderTokCard();
 }
-function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; }
+function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; if (typeof renderTokCard === "function" && !isDM()) renderTokCard(); }
 $("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); };
 $("#playAs").onchange = e => switchHero(e.target.value); // the same switch as the hero chooser: everything is redrawn for that hero
 
@@ -217,6 +221,7 @@ function drawSheet() {
     <label>Race ${f("race", s.race || "", "text", 'placeholder="Human"')}</label>
     <label>Level ${s.classes ? `<b>${s.level}</b>` : f("level", s.level, "number", 'min="1" max="20"')}</label>
     ${isDM() ? assignControls(s) : ""}${companionLinks(s)}
+    ${!isDM() && typeof Given === "object" && Given.itemsHtml && SheetRoles.isHero(s) ? `<section id="sheetItems" data-hero="${esc(s.id)}">${Given.itemsHtml(s.id)}</section>` : ""}
     <div class="sh-tools">
       <select id="adv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
       <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>

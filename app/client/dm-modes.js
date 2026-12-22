@@ -32,6 +32,15 @@
   const read = (k, fallback) => { const s = store(); try { const v = s && s.getItem(k); return v === null || v === undefined ? fallback : v; } catch (e) { return fallback; } };
   const write = (k, v) => { const s = store(); try { if (s) s.setItem(k, String(v)); } catch (e) {} };
   const dm = () => typeof isDM === "function" && isDM();
+  // Building the map (Build, here and in the Map tab) belongs to a Create session. index.html starts with "no-build", and
+  // app.js says which kind of game this is: a game being played shows none of it (style.css).
+  const canBuild = () => { const d = doc(), c = d && d.body && d.body.classList; return !(c && c.contains("no-build")); };
+  function building(on) {
+    const d = doc(); if (d && d.body) d.body.classList.toggle("no-build", !on);
+    if (typeof MapTabMode === "object" && MapTabMode) MapTabMode.set(on && mode === "build" ? "build" : "play", true);
+    if (!on && mode === "build") { mode = "play"; write(KEY, mode); }
+    paint();
+  }
 
   // no mode stored yet: the Map tab's own Play or Build is the start
   let mode = valid(read(KEY, typeof MapTabMode === "object" && MapTabMode && MapTabMode.current() === "build" ? "build" : "play"));
@@ -74,6 +83,7 @@
   // tab's own toggle: no tab change), "load" (no tab change)
   function set(next, how) {
     next = valid(next);
+    if (next === "build" && !canBuild()) next = "play";
     if (how === "click" || how === "map") auto = null; // the DM chose: that stands
     mode = next; write(KEY, mode); paint();
     if ((how === "click" || how === "auto") && dm()) {
@@ -154,5 +164,5 @@
   if (autoBox) { autoBox.checked = autoOn(); if (autoBox.addEventListener) autoBox.addEventListener("change", () => { write(AUTO_KEY, autoBox.checked ? "1" : "0"); if (!autoBox.checked) auto = null; }); }
   paint();
   if (typeof MapTabMode === "object" && MapTabMode) { const want = mode === "build" ? "build" : "play"; if (MapTabMode.current() !== want) MapTabMode.set(want, true); }
-  root.DmModes = Object.freeze({ KEY, AUTO_KEY, FOLD_KEY, MODES, SECTIONS, TABS, stored, current, set, mapModeChanged, fold, folded, reveal, autoOn, render, workspace, clearPrepared });
+  root.DmModes = Object.freeze({ KEY, AUTO_KEY, FOLD_KEY, MODES, SECTIONS, TABS, stored, current, set, mapModeChanged, fold, folded, reveal, autoOn, render, workspace, clearPrepared, canBuild, building });
 })(this);

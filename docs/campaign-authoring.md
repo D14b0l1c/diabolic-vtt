@@ -319,3 +319,15 @@ A campaign kept in its own directory is not touched by those updates.
 - **Your network:** in trusted-table mode (the default) joining is on the honor system, guarded only by a `DM_PASSPHRASE` and each game's codes. For a game others could reach, turn on [protected mode](security-model.md) (`AUTH_MODE=protected`: sign-in for the DM and every player), and still do not expose the tabletop directly to the internet.
 
 Once configured, your campaign can run on your own computer or trusted local network, without an external service for ordinary play.
+
+## Things on maps and NPC cards
+
+`content/map-things.json` (optional, the DM's file) places a campaign's own books, papers and items, and says what an NPC card shows.
+
+```json
+{ "version": 1,
+  "maps": { "02 Study": [ { "item": "Old Map", "col": 4, "row": 7 }, { "book": "Library book title", "col": 9, "row": 3, "hidden": true } ] },
+  "npcs": { "Keeper": { "about": "Words every player may read.", "languages": ["Elvish"], "animal": false, "options": [ { "skill": "Insight" } ] } } }
+```
+
+`col` and `row` count squares from 1. A thing is `item` (a name; `itemCards` in `room-materials.json` gives its words and picture), `book` (a Library title), `handout` (a note listed for the players) or `picture` (a picture kept for the DM). `hidden` things wait until the DM shows them: use it for anything behind a search, roll or trap. A hero reads or takes a thing from within 5 ft. Every player may read `about`; put nothing secret there. A game keeps the campaign files it was started with, so a new file reaches games started afterwards; in an older game the DM uses "Put on map".

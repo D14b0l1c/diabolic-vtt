@@ -118,6 +118,7 @@ function joinAs(name, role, guest) {
   me.role = role; setName(name, guest);
   $("#join").hidden = true; $("#app").hidden = false;
   document.body.classList.toggle("dm", me.role === "dm");
+    if (me.role !== "dm") sideSheet();
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
   showTab(localStorage.getItem("dvtt-tab") || (isDM() ? "map" : "party"));
   if (isDM()) sceneOpen(!phone() && localStorage.getItem("dvtt-scene") !== "0");
@@ -173,6 +174,8 @@ function connect() {
       if(m.playerDoors)state.playerDoors=m.playerDoors;
       delete state.playerLights;
       if(m.playerLights)state.playerLights=m.playerLights;
+      delete state.playerThings;
+      if(m.playerThings)state.playerThings=m.playerThings;
       renderTokens();
     }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
@@ -385,7 +388,7 @@ function renderTokens() {
     const el = document.createElement("div");
     const it = (state.init || {})[viewMap()], act = it && !it.waiting && it.order[it.turn];
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
-    el.className = "token" + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "") + (mine && t.sheetId === mine ? " mine" : "") +
+    el.className = "token" + (t.name && t.name === state.storyTarget ? " story-target" : "") + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "") + (mine && t.sheetId === mine ? " mine" : "") +
       (typeof HeroPreviewPanel === "object" && HeroPreviewPanel.unseen(t.id) ? " unseen" : ""); // the DM's preview of a hero: what that hero cannot see is dimmed (hero-preview-panel.js)
     const px = typeof currentMapGrid === "function" ? currentMapGrid().tokenSize(t.size) : cell() * t.size;
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
@@ -408,6 +411,7 @@ function renderTokens() {
   }
   renderPlayerDoors(box);
   if(typeof renderPlayerLights==="function")renderPlayerLights(box);
+  if (typeof Interact === "object") Interact.render(box); // what lies on the map (interact.js)
   if(typeof RoomLightPanel==="object") RoomLightPanel.render();
   if (typeof MapEditorPanel === "object" && MapEditorPanel && typeof MapEditorPanel.stateChanged === "function") MapEditorPanel.stateChanged(); // a darkness door opened or closed: its DM marker follows
   const t = state.tokens.find(t => t.id === sel);
@@ -472,7 +476,7 @@ function dragToken(e, t, el) {
   const lp = e.pointerType !== "mouse" && setTimeout(() => { held = true; tokenMenu({ clientX: e.clientX, clientY: e.clientY }, t); }, 550);
   if (!canMove(t)) { // can't drag it: a tap still selects it for its card, a long-press still opens the menu
     e.stopPropagation();
-    el.onpointerup = el.onpointercancel = () => { clearTimeout(lp); if (!held) { sel = sel === t.id ? null : t.id; renderTokens(); } };
+    el.onpointerup = el.onpointercancel = ev => { clearTimeout(lp); if (!held) { sel = sel === t.id ? null : t.id; renderTokens(); if (ev.type === "pointerup" && !isDM() && typeof Interact === "object" && Interact.isNpc(t)) Interact.npc(t); } };
     return;
   }
   e.stopPropagation(); el.setPointerCapture(e.pointerId);
@@ -498,6 +502,7 @@ function dragToken(e, t, el) {
   };
 }
 function tokenMenu(e, t) {
+  if (!isDM() && typeof Interact === "object" && Interact.isNpc(t)) return Interact.npc(t); // what this hero can try with them
   const m = $("#menu"); m.innerHTML = ""; m.hidden = false; menuAt = Date.now();
   Object.assign(m.style, { left: Math.min(e.clientX, innerWidth - 170) + "px", top: Math.min(e.clientY, innerHeight - 180) + "px" });
   const item = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b); };
@@ -516,7 +521,7 @@ document.addEventListener("click", e => { if (Date.now() - menuAt > 400 && !e.ta
 
 // keyboard: arrows move the selected token one square
 document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !$("#sheet").hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (isDM() && !$("#sheet").hidden)) return;
   const t = state.tokens.find(t => t.id === sel); if (!t || !canMove(t)) return;
   const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
   if (e.key === "Escape") { sel = null; return renderTokens(); }
@@ -697,6 +702,7 @@ function showGame(g) {
   save.hidden = !(isDM() && game && game.mode === "authoring");
   $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
   $("#mapMaterials").hidden = save.hidden;
+  if (typeof DmModes === "object" && DmModes && DmModes.building) DmModes.building(!save.hidden); // building tools belong to a Create session
 }
 $("#saveLibrary").onclick = async () => {
   if (!game || typeof Dashboard === "undefined") return;
@@ -798,7 +804,7 @@ const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRol
 // old health or an old "Reveal". The one exception: while a number is being typed in the card its fields are left alone and
 // only what stands around them is brought up to date. The buttons always act on the token as it is now, never on a copy
 // from an earlier update.
-const cardToken = () => state.tokens.find(t => t.id === $("#tokCard").dataset.id && t.id === sel);
+const cardToken = () => { const t = cardAbout(); return t && t.id === $("#tokCard").dataset.id ? t : undefined; };
 const cardSheet = t => (t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId)) || null;
 const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name)) || (typeof CreatureProfileView === "object" && CreatureProfileView.monsterOf(t)) || undefined;
 const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0;
@@ -807,8 +813,22 @@ const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 
 const CARRIED_LIGHTS = [["", "None"], ["candle", "Candle"], ["torch", "Torch"], ["lamp", "Lamp"], ["hooded-lantern", "Hooded lantern"], ["light", "Light spell"]];
 const carriesLight = (t, sh) => !!sh && SheetRoles.isHero(sh) && t.kind === "player" && (isDM() || mySheet(sh));
 const carriedLight = sh => { const of = state.carriedLights || {}; return Object.hasOwn(of, sh.id) ? of[sh.id] : ""; };
+// A player's sheet and token card sit in the side panel (My hero), never as a small window over the map: the two elements
+// move there once, with all their buttons.
+function sideSheet() {
+  const at = $("#myHero"), sheet = $("#sheet"), card = $("#tokCard");
+  if (!at || !sheet || !card || !at.before || sheet.parentNode === at.parentNode) return;
+  at.before(sheet); at.after(card);
+}
+// the token the card is about: the selected one, and for a player with the sheet open, their hero's when none is selected
+function cardAbout() {
+  const t = state.tokens.find(t => t.id === sel);
+  if (isDM() || (t && t.kind === "player") || !$("#sheet") || $("#sheet").hidden !== false) return t;
+  const hero = playing();
+  return hero ? state.tokens.find(t => t.sheetId === hero.id && t.map === viewMap()) : undefined;
+}
 function renderTokCard() {
-  const card = $("#tokCard"), t = state.tokens.find(t => t.id === sel);
+  const card = $("#tokCard"), t = cardAbout();
   if (!t || t.map !== viewMap() || (!isDM() && t.kind !== "player")) { card.hidden = true; return; }
   const sh = cardSheet(t), focus = document.activeElement;
   if (!card.hidden && card.dataset.id === t.id && focus && card.contains(focus) && /^(INPUT|SELECT|TEXTAREA)$/.test(focus.tagName)) return patchTokCard(card, t, sh);

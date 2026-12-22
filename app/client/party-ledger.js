@@ -41,7 +41,7 @@ const PartyPanel = (() => {
     const done = goals.filter(e => statusOf(table, e.id) === "resolved"), open = goals.filter(e => !done.includes(e));
     return `<h5>Open (${open.length})</h5>${open.length ? `<ul class="pl-list">${open.map(row).join("")}</ul>` : `<p class="hint">Every goal is done.</p>`}` + (done.length ? `<h5>Done (${done.length})</h5><ul class="pl-list">${done.map(row).join("")}</ul>` : "");
   }
-  const playerGoalsHtml = goals => `<ul class="pl-list">${[...goals].sort((a, b) => a.done - b.done).map(g => `<li class="${g.done ? "resolved" : ""}"><span class="pl-what"><b>${g.done ? "✓ " : ""}${h(g.title)}${g.done ? " (done)" : ""}</b>${g.text ? `<small class="pl-tell">${h(g.text)}</small>` : ""}</span></li>`).join("")}</ul>`;
+  const playerGoalsHtml = goals => `<ul class="pl-list">${[...goals].sort((a, b) => a.done - b.done).map(g => `<li class="${g.done ? "resolved" : ""}"><span class="pl-what"><b>${g.done ? "✓ " : ""}${h(g.title) + (g.of ? ` (${g.done ? g.of : g.have} of ${g.of})` : "")}${g.done ? " (done)" : ""}</b>${g.text ? `<small class="pl-tell">${h(g.text)}</small>` : ""}</span></li>`).join("")}</ul>`;
   function notesHtml(notes) {
     if (!notes || !notes.length) return `<p class="hint">No notes yet.</p>`;
     return notes.map((n, i) => [n, i]).sort(([a, i], [b, j]) => b.date.localeCompare(a.date) || j - i).map(([n]) => `<details class="pl-note" data-id="${h(n.id)}"><summary>${h(n.date)}${n.title ? " · " + h(n.title) : ""}</summary><p>${h(n.text)}</p><button type="button" class="mini" data-a="noteEdit">Edit</button> <button type="button" class="mini" data-a="noteRemove">Delete</button></details>`).join("");
@@ -114,7 +114,7 @@ const PartyPanel = (() => {
         `<h4 id="plGearName"></h4><div id="plGear"></div></div><p data-say="1" role="status" class="hint"></p></details>`;
     }
     const xp = s ? xpLine(s) : ""; $("#plXp").hidden = !xp; $("#plXp").textContent = xp ? `${s.name}: ${xp}` : "";
-    $("#plGoalsFold").hidden = !G.length; $("#plGoalsFold summary").textContent = `Goals (${G.filter(g => !g.done).length} open)`; if (G.length) put($("#plGoals"), playerGoalsHtml(G));
+    $("#plGoalsFold").hidden = !G.length; $("#plGoalsFold summary").textContent = `Quests (${G.filter(g => g.done).length} of ${G.length} done)`; if (G.length) put($("#plGoals"), playerGoalsHtml(G));
     $("#plThings summary").textContent = `Party things${items.length ? ` (${items.length})` : ""}`;
     put($("#plItems"), itemsHtml(items, { who: s && s.name })); $("#plPurse").textContent = L.coinsText(P.coins) || "none";
     $("#plHero").hidden = !s; if (!s) return;

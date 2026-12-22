@@ -1,0 +1,201 @@
+// Diabolic VTT - using what is on the map (engine/map-things.js).
+// A player's: a marker for each book, paper or item the hero can see; next to it, a press opens it to read and to take.
+// A press, right click or long press on an NPC opens a card with what this hero can try; the DM is told and decides.
+// The DM's: markers for everything that lies on a map (hide, show, give, put back, remove), and "Put on map".
+// Lights have their own markers (app.js renderPlayerLights). Every text is put on the page as text.
+const Interact = (() => {
+  const page = typeof document === "object" && typeof $ === "function";
+  const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const GLYPH = { book: "📖", handout: "📜", picture: "📜", item: "◆" };
+  const isNpc = t => {
+    const sh = t && t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
+    return !!t && (sh ? sh.role === "npc" && !SheetRoles.companionHero(sh, state.sheets) : t.kind === "npc");
+  };
+  async function ask(action) {
+    try {
+      const r = await send(action);
+      if (!r.ok) return { message: (typeof refusalText === "function" ? (await refusalText(r)).trim() : "") || "That could not be done." };
+      return r.status === 200 ? await r.json() : {};
+    } catch { return { message: "Connection failed. Try again." }; }
+  }
+  const tell = m => { if (m) toast(m); };
+
+  // ---------- a thing: read it, take it ----------
+  async function look(marker, map) {
+    const at = { connection, map, handle: marker.handle, tokenId: marker.tokenId };
+    const reply = await ask({ type: "thingLook", ...at }), x = reply.thing;
+    if (!x) return tell(reply.message);
+    const d = $("#reader"), body = $("#readerBody");
+    $("#readerTitle").textContent = x.name;
+    body.innerHTML = `<p><button type="button" class="gv-take">Take it</button></p>` +
+      x.pictures.map(u => `<img class="note-img" src="${h(ContentKey.src(u))}" alt="${h(x.name)}">`).join("") +
+      `<div class="note-body">${x.text ? md(x.text) : x.pictures.length ? "" : "<p>Nothing is written about it.</p>"}</div>`;
+    body.querySelector(".gv-take").onclick = async () => { d.close(); tell((await ask({ type: "thingTake", ...at })).message); }; // closed first: what was taken may open by itself
+    if (!d.open) d.showModal();
+    body.scrollTop = 0;
+  }
+
+  // ---------- an NPC ----------
+  let talking = "";
+  const closeNpc = () => { talking = ""; const c = $("#npcCard"); c.hidden = true; c.innerHTML = ""; };
+  async function npc(t) {
+    talking = t.id;
+    let reply = await ask({ type: "npcCard", connection, npcId: t.id });
+    if (reply.npc && !reply.npc.near) reply = await walkTo(t) || reply;
+    const n = reply.npc;
+    if (talking !== t.id) return;
+    if (!n) { closeNpc(); return tell(reply.message); }
+    const card = $("#npcCard");
+    card.innerHTML = `<header><img src="${h(ContentKey.src(n.picture))}" alt=""><b>${h(n.name)}</b><button type="button" class="mini" data-npc="close">Close</button></header>` +
+      (n.about ? `<p>${h(n.about)}</p>` : "") +
+      (n.near ? `<div class="npc-do">${n.options.map(o => `<button type="button"${o.next ? ` class="npc-next"` : ""} data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`).join("")}</div>`
+        : `<p class="hint">Move your hero next to them.</p>`) +
+      (n.attack ? `<button type="button" class="mini npc-attack" data-npc="attack">Attack</button>` : "");
+    card.dataset.name = n.name;
+    card.hidden = false;
+  }
+  // the player's own hero steps up beside them: below, to a side, then above; walls and doors are the server's to refuse
+  async function walkTo(t) {
+    const own = (state.sheets || []).filter(s => !s.role && s.owner === me.name).map(s => s.id);
+    const hero = (state.tokens || []).find(k => own.includes(k.sheetId) && k.map === t.map), img = $("#map");
+    if (!hero || !img || !img.naturalHeight) return null;
+    const dx = cell() / W(), dy = cell() / (W() * img.naturalHeight / img.naturalWidth), size = t.size || 1;
+    for (const [x, y] of [[0, size], [-1, 0], [size, 0], [0, -1], [-1, size], [size, size]]) {
+      await ask({ type: "move", id: hero.id, x: t.x + x * dx, y: t.y + y * dy });
+      const reply = await ask({ type: "npcCard", connection, npcId: t.id });
+      if (reply.npc && reply.npc.near) return reply;
+    }
+    return null;
+  }
+  // two presses, never one: the first only asks
+  async function attack(button) {
+    const card = $("#npcCard");
+    if (!button.dataset.sure) { button.dataset.sure = "1"; button.textContent = `Attack ${card.dataset.name}? Something bad may happen. Press again.`; return; }
+    const reply = await ask({ type: "npcDo", connection, npcId: talking, key: "attack", confirm: true });
+    closeNpc(); tell(reply.message);
+  }
+  async function act(key) {
+    const say = ($("#npcSay") || {}).value || "", npcId = talking;
+    const reply = await ask({ type: "npcDo", connection, npcId, key, say });
+    closeNpc(); tell(reply.message);
+    // a story opens by itself when it is new; asked again, it is opened here
+    if (reply.open) setTimeout(() => Given.read(reply.open), 400);
+  }
+  // a pinned note a player opens: read over the screen, and kept in the Journal
+  async function pin(id) {
+    const reply = await ask({ type: "pinRead", connection, id });
+    if (reply.open) setTimeout(() => Given.read(reply.open), 400); else tell(reply.message);
+  }
+  // ---------- the DM: what heroes asked an NPC, to answer in one send ----------
+  // the NPC takes questions: what a new DM does now, lines to read or send, and the button that moves on
+  const askingHtml = a => `<section data-id="${h(a.id)}"><h4>${h(a.npc)} takes questions</h4><ul>${a.guide.map(g => `<li>${h(g)}</li>`).join("")}</ul>` +
+    a.answers.map(x => `<details><summary>${h(x.q)}</summary>${x.hint ? `<p>${h(x.hint)}</p>` : ""}${x.say ? `<p>“${h(x.say)}” <button type="button" class="mini" data-story="say" data-q="${h(x.q)}" data-say="${h(x.say)}">Send</button></p>` : ""}</details>`).join("") +
+    `<textarea rows="2" maxlength="600" aria-label="Your own answer to the players"></textarea><button type="button" class="mini" data-story="own">Send my answer</button> <button type="button" data-story="done">Questions are done</button></section>`;
+  let asksSig = "";
+  function renderAsks() {
+    let box = $("#npcAsks");
+    const list = state.npcAsks || [], asking = (state.story || {}).asking, costs = state.penalties || [];
+    if (!box) {
+      if (!(list.length || asking || costs.length) || !document.body.appendChild) return;
+      box = document.createElement("aside"); box.id = "npcAsks"; document.body.appendChild(box);
+      box.addEventListener("click", async e => {
+        const u = e.target.closest("button[data-undo]");
+        if (u) return void tell((await ask({ type: "penaltyUndo", id: u.dataset.undo })).message);
+        const w = e.target.closest("button[data-apply]");
+        if (w) return void tell((await ask({ type: "penaltyApply", id: w.dataset.cost, what: w.dataset.apply })).message);
+        const q = e.target.closest("button[data-story]");
+        if (q) {
+          const at = q.closest("section"), done = q.dataset.story === "done";
+          const text = done ? "" : q.dataset.story === "say" ? q.dataset.say : at.querySelector("textarea").value.trim();
+          if (!done && !text) return toast("Write the answer first.");
+          tell((await ask({ type: "storyAnswer", id: at.dataset.id, done, ...(text ? { text } : {}), ...(q.dataset.q ? { q: q.dataset.q } : {}) })).message);
+          return;
+        }
+        const b = e.target.closest("button[data-ask]"); if (!b) return;
+        const at = b.closest("[data-id]"), send = b.dataset.ask === "send", text = send ? at.querySelector("textarea").value : "";
+        if (send && !text.trim()) return toast("Write the answer first.");
+        tell((await ask({ type: "npcReply", id: at.dataset.id, text })).message);
+      });
+    }
+    box.hidden = !(list.length || asking || costs.length);
+    const sig = JSON.stringify([list.map(x => x.id), asking && asking.id, costs.map(x => x.id)]);
+    if (sig === asksSig) return; // what the DM is typing stays
+    const typed = new Map([...box.querySelectorAll("[data-id]")].map(el => [el.dataset.id, el.querySelector("textarea").value]));
+    asksSig = sig;
+    box.innerHTML = costs.map(c => c.pending ? `<p data-id-cost="${h(c.id)}">${h(c.hero)} attacks ${h(c.npc)}. What happens? ${[["half", "Lose half HP"], ["evil", "Toward evil"], ["hostile", "Turns hostile"], ["none", "Nothing"]].map(([w, l]) => `<button type="button" class="mini" data-apply="${w}" data-cost="${h(c.id)}">${l}</button>`).join(" ")}</p>` : `<p>${h(c.hero)} attacked ${h(c.npc)}: lost ${h(c.lost)} HP, now ${h(c.after)}. <button type="button" class="mini" data-undo="${h(c.id)}">Undo</button></p>`).join("") + (asking ? askingHtml(asking) : "") + list.map(x => `<div data-id="${h(x.id)}"><p><b>${h(x.hero)}</b> to ${h(x.npc)}: ${h(x.label)}${x.words ? ` "${h(x.words)}"` : ""}</p><textarea rows="2" maxlength="500" aria-label="What ${h(x.npc)} answers"></textarea><button type="button" class="mini" data-ask="send">Send</button> <button type="button" class="mini" data-ask="drop">Dismiss</button></div>`).join("");
+    for (const el of box.querySelectorAll("[data-id]")) el.querySelector("textarea").value = typed.get(el.dataset.id) || "";
+  }
+
+  // ---------- the DM's markers and "Put on map" ----------
+  let placing = null; // { kind, ref }: the DM's next press on the map puts it there
+  function setPlacing(next) {
+    placing = next;
+    $("#stage").classList.toggle("pinning", !!next);
+    if (next) toast("Click the map where it goes. Esc cancels.");
+  }
+  function dmMenu(e, t) {
+    const m = $("#menu"); m.innerHTML = ""; m.hidden = false; menuAt = Date.now();
+    Object.assign(m.style, { left: Math.min(e.clientX, innerWidth - 200) + "px", top: Math.min(e.clientY, innerHeight - 260) + "px" });
+    const holder = t.holder && (state.sheets || []).find(s => s.id === t.holder);
+    const title = document.createElement("b"); title.textContent = t.name + (holder ? " (" + holder.name + " has it)" : t.hidden ? " (hidden)" : ""); m.appendChild(title);
+    const item = (label, op, more) => { const b = document.createElement("button"); b.textContent = label; b.onclick = async () => { m.hidden = true; tell((await ask({ type: "thingUpdate", id: t.id, op, ...more })).message); }; m.appendChild(b); };
+    if (holder) item("Take back", "back");
+    else {
+      item(t.hidden ? "Show to players" : "Hide from players", t.hidden ? "show" : "hide");
+      for (const s of (state.sheets || []).filter(s => !s.role)) item("Give to " + s.name, "give", { sheetId: s.id });
+    }
+    item("Remove from map", "remove");
+  }
+
+  // ---------- the markers ----------
+  function marker(box, x, y, glyph, label, cls) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "thing-marker " + cls; b.textContent = glyph; b.title = label; b.setAttribute("aria-label", label);
+    Object.assign(b.style, { left: x * W() + "px", top: y * Hh() + "px" });
+    b.onpointerdown = e => e.stopPropagation();
+    box.appendChild(b);
+    return b;
+  }
+  function render(box) {
+    if (talking && !(state.tokens || []).some(t => t.id === talking && t.map === viewMap())) closeNpc();
+    if (isDM()) {
+      renderAsks();
+      for (const t of state.things || []) {
+        if (t.map !== viewMap()) continue;
+        const b = marker(box, t.x, t.y, GLYPH[t.kind] || "◆", t.name, t.holder ? "taken" : t.hidden ? "unshown" : "");
+        b.onclick = e => { e.stopPropagation(); dmMenu(e, t); };
+      }
+      return;
+    }
+    const data = state.playerThings;
+    if (!data || data.map !== viewMap()) return;
+    for (const x of data.markers) {
+      const b = marker(box, x.x, x.y, GLYPH[x.kind] || "◆", x.name || "Move next to it", x.tokenId ? "" : "far");
+      b.onclick = e => { e.stopPropagation(); if (x.tokenId) look(x, data.map); else toast("Move next to it."); };
+    }
+  }
+
+  if (page && $("#npcCard")) {
+    $("#npcCard").addEventListener("click", e => {
+      const b = e.target.closest("button[data-npc]"); if (!b) return;
+      if (b.dataset.npc === "close") closeNpc(); else if (b.dataset.npc === "attack") attack(b); else act(b.dataset.key);
+    });
+    $("#audiencePlace").addEventListener("click", () => { const c = Given.chosen(); $("#audience").close(); if (c) setPlacing(c); });
+    $("#stage").addEventListener("pointerdown", e => {
+      if (!placing || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (e.target.closest("#initBar,#tokCard,#roomJump,#drawerBtn")) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const r = $("#map").getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return toast("Click on the map picture.");
+      const what = placing; setPlacing(null);
+      ask({ type: "thingAdd", map: viewMap(), x, y, ...what }).then(reply => tell(reply.message));
+    }, true);
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (placing) { e.preventDefault(); e.stopImmediatePropagation(); setPlacing(null); }
+      else if (talking) closeNpc();
+    }, true);
+  }
+  return { isNpc, npc, render, pin };
+})();
+if (typeof module === "object" && module.exports) module.exports = Interact;

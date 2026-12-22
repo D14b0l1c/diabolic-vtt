@@ -9128,6 +9128,51 @@
             "$ref": "#/components/schemas/Action_playerDoorMarkers"
           },
           {
+            "$ref": "#/components/schemas/Action_thingLook"
+          },
+          {
+            "$ref": "#/components/schemas/Action_thingTake"
+          },
+          {
+            "$ref": "#/components/schemas/Action_npcCard"
+          },
+          {
+            "$ref": "#/components/schemas/Action_npcDo"
+          },
+          {
+            "$ref": "#/components/schemas/Action_thingAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_thingUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/Action_npcReply"
+          },
+          {
+            "$ref": "#/components/schemas/Action_pinRead"
+          },
+          {
+            "$ref": "#/components/schemas/Action_storyRead"
+          },
+          {
+            "$ref": "#/components/schemas/Action_autoStory"
+          },
+          {
+            "$ref": "#/components/schemas/Action_storyPlay"
+          },
+          {
+            "$ref": "#/components/schemas/Action_storyAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/Action_finale"
+          },
+          {
+            "$ref": "#/components/schemas/Action_penaltyUndo"
+          },
+          {
+            "$ref": "#/components/schemas/Action_penaltyApply"
+          },
+          {
             "$ref": "#/components/schemas/Action_playerLight"
           },
           {
@@ -9488,6 +9533,21 @@
             "add": "#/components/schemas/Action_add",
             "move": "#/components/schemas/Action_move",
             "playerDoorMarkers": "#/components/schemas/Action_playerDoorMarkers",
+            "thingLook": "#/components/schemas/Action_thingLook",
+            "thingTake": "#/components/schemas/Action_thingTake",
+            "npcCard": "#/components/schemas/Action_npcCard",
+            "npcDo": "#/components/schemas/Action_npcDo",
+            "thingAdd": "#/components/schemas/Action_thingAdd",
+            "thingUpdate": "#/components/schemas/Action_thingUpdate",
+            "npcReply": "#/components/schemas/Action_npcReply",
+            "pinRead": "#/components/schemas/Action_pinRead",
+            "storyRead": "#/components/schemas/Action_storyRead",
+            "autoStory": "#/components/schemas/Action_autoStory",
+            "storyPlay": "#/components/schemas/Action_storyPlay",
+            "storyAnswer": "#/components/schemas/Action_storyAnswer",
+            "finale": "#/components/schemas/Action_finale",
+            "penaltyUndo": "#/components/schemas/Action_penaltyUndo",
+            "penaltyApply": "#/components/schemas/Action_penaltyApply",
             "playerLight": "#/components/schemas/Action_playerLight",
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
@@ -9790,6 +9850,467 @@
         ],
         "x-who": "any non-DM screen under who",
         "x-dm-only": false
+      },
+      "Action_thingLook": {
+        "title": "thingLook",
+        "description": "Reads a thing on the map (a book, handout, picture or item) that this screen's hero can see, is within 5 ft of, and that is not hidden or taken.\n\nWho: non-DM screen whose hero stands next to it.\n\nReply: 200 `{thing: {name, kind, text, pictures}}`, or `{message}` when it cannot be reached; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingLook"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "map",
+          "handle",
+          "tokenId"
+        ],
+        "x-who": "non-DM screen whose hero stands next to it",
+        "x-dm-only": false
+      },
+      "Action_thingTake": {
+        "title": "thingTake",
+        "description": "Takes it: an item joins what the hero carries, a book, handout or picture what the hero was given. The DM gets a private chat line.\n\nWho: non-DM screen whose hero stands next to it.\n\nReply: 200 `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingTake"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "map",
+          "handle",
+          "tokenId"
+        ],
+        "x-who": "non-DM screen whose hero stands next to it",
+        "x-dm-only": false
+      },
+      "Action_npcCard": {
+        "title": "npcCard",
+        "description": "What a player may know of an NPC token: name, picture, the campaign's player-safe line and, within 5 ft, what this hero can try.\n\nWho: non-DM screen whose hero sees the NPC.\n\nReply: 200 `{npc: {id, name, picture, about, near, options}}` or `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "npcCard"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "npcId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "npcId"
+        ],
+        "x-who": "non-DM screen whose hero sees the NPC",
+        "x-dm-only": false
+      },
+      "Action_npcDo": {
+        "title": "npcDo",
+        "description": "Tries one of the card's options. A skill rolls the hero's check; the DM and the sender get the line, nobody else.\n\nWho: non-DM screen whose hero is within 5 ft of the NPC.\n\nReply: 200 `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "npcDo"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "npcId": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "adv": {
+            "type": "string"
+          },
+          "say": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "npcId",
+          "key"
+        ],
+        "x-who": "non-DM screen whose hero is within 5 ft of the NPC",
+        "x-dm-only": false
+      },
+      "Action_thingAdd": {
+        "title": "thingAdd",
+        "description": "Puts a book (Library book id), handout or picture (campaign address) or item (name) on a map.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingAdd"
+          },
+          "map": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "item",
+              "book",
+              "handout",
+              "picture"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "x",
+          "y",
+          "kind",
+          "ref"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_thingUpdate": {
+        "title": "thingUpdate",
+        "description": "Hides or shows a thing on a map, gives it to a hero (`sheetId`), takes it back onto the map, or removes it.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingUpdate"
+          },
+          "id": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "hide",
+              "show",
+              "give",
+              "back",
+              "remove"
+            ]
+          },
+          "sheetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_npcReply": {
+        "title": "npcReply",
+        "description": "Answers what a hero asked an NPC: `text` opens on that hero's screen; without it the question is put aside.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "npcReply"
+          },
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_pinRead": {
+        "title": "pinRead",
+        "description": "Opens a pinned note the player can see: it is kept for that hero, once, with the campaign's pictures for it.\n\nWho: non-DM screen whose hero is on the pin's map.\n\nReply: 200 `{open}` or `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pinRead"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "id"
+        ],
+        "x-who": "non-DM screen whose hero is on the pin's map",
+        "x-dm-only": false
+      },
+      "Action_storyRead": {
+        "title": "storyRead",
+        "description": "Says the player closed something the story told them; what comes next may wait for it.\n\nWho: non-DM screen.\n\nReply: 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyRead"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "id"
+        ],
+        "x-who": "non-DM screen",
+        "x-dm-only": false
+      },
+      "Action_autoStory": {
+        "title": "autoStory",
+        "description": "Switches the campaign's self-playing story on or off.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "autoStory"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "on"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_storyPlay": {
+        "title": "storyPlay",
+        "description": "Plays a story step now, or again, for every hero on a map.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyPlay"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_storyAnswer": {
+        "title": "storyAnswer",
+        "description": "Answers the questions an NPC asked for in the story, or says they are done so the story goes on.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyAnswer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_finale": {
+        "title": "finale",
+        "description": "Shows or hides the finale's controls on the DM's screen.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "finale"
+          },
+          "show": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "show"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_penaltyUndo": {
+        "title": "penaltyUndo",
+        "description": "Gives back what attacking someone protected cost a hero.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "penaltyUndo"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_penaltyApply": {
+        "title": "penaltyApply",
+        "description": "Applies the DM's choice after a hero attacks someone the campaign says nothing about.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "penaltyApply"
+          },
+          "id": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       },
       "Action_playerLight": {
         "title": "playerLight",
@@ -13612,6 +14133,10 @@
         ],
         "type": "object",
         "properties": {
+          "show": {
+            "type": "boolean",
+            "description": "Only opens it on those screens; nothing is given. `item` shows the item's card."
+          },
           "type": {
             "const": "grant"
           },

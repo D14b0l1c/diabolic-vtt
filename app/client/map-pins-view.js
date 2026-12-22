@@ -59,10 +59,12 @@
     };
     el.addEventListener("pointerup",end(true));
     for(const type of ["pointercancel","lostpointercapture"])el.addEventListener(type,end(false));
-    el.addEventListener("click",e=>{e.stopPropagation();if(!moved)show(p.id);});
-    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();show(p.id);}});
+    el.addEventListener("click",e=>{e.stopPropagation();if(!moved)press(p);});
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();press(p);}});
     return el;
   }
+  // a player reads a pinned note over the screen and keeps it (interact.js); the small card is the DM's, to change it
+  function press(p){if(!dm()&&p.note&&typeof Interact==="object"&&Interact.pin)Interact.pin(p.id);else show(p.id);}
   // Called whenever the tokens are drawn again (app.js renderTokens): a new view from the server, another map, the picture loaded.
   function render(){
     if(drag)return; // drawn again when the marker is let go

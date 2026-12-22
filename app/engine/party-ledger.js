@@ -198,7 +198,8 @@
   // What the players know of the goals: the title, what they are told and whether the DM marked it resolved. Nothing else.
   function playerGoals(party, events, status) {
     const told = new Set((party && party.goals) || []), st = status || {};
-    return goalsOf(events).filter(e => told.has(e.id)).map(e => ({ title: e.title, ...(e.readAloud ? { text: e.readAloud } : {}), done: st[e.id] === "resolved" }));
+    const have = new Set(((party && party.items) || []).map(x => x.name));
+    return goalsOf(events).filter(e => told.has(e.id)).map(e => ({ title: e.title, ...(e.readAloud ? { text: e.readAloud } : {}), ...(e.counts && e.counts.length ? { have: e.counts.filter(n => have.has(n)).length, of: e.counts.length } : {}), done: st[e.id] === "resolved" }));
   }
   // the party after the players were told of a goal (its read-aloud sent, or shown by the DM); the same party when nothing changes
   function tell(party, id) { const told = (party && party.goals) || []; return told.includes(id) || told.length >= LIMITS.goals ? party : { ...(party || {}), goals: [...told, id] }; }

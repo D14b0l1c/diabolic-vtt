@@ -112,6 +112,7 @@ function renderMyHero() {
   const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)), it = (state.init || {})[viewMap()], comps = SheetRoles.companions(s, sheets);
   box.innerHTML = `${strip}${group}
     <div class="mh-card">${heroPic(s, "mh-pic")}<div><b class="mh-name">${esc(s.name)}</b><small>${esc(s.cls || "Hero")}${s.classes ? "" : ` · Level ${s.level}`} · Armor ${s.ac}</small></div></div>
+    <section id="heroItems" data-hero="${esc(s.id)}">${typeof Given === "object" && Given.itemsHtml ? Given.itemsHtml(s.id) : ""}</section>
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
       <div class="bar big"><i></i></div>
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
@@ -240,7 +241,7 @@ function tellPlaying() {
   if (toldPlaying === id) return;
   toldPlaying = id;
   const screen=connection;
-  delete state.playerDoors;delete state.playerLights;
+  delete state.playerDoors;delete state.playerLights;delete state.playerThings;
   send({ type: "playing", id, connection }).then(async r=>{
     if(!r.ok||connection!==screen||toldPlaying!==id)return;
     const before=state, markers=state.playerDoors, lights=state.playerLights;
@@ -248,7 +249,7 @@ function tellPlaying() {
     if(!reply.ok||reply.status!==200)return;
     const data=await reply.json();
     if(connection!==screen||toldPlaying!==id||(playing()?.id||"")!==id||state!==before||state.playerDoors!==markers||state.playerLights!==lights)return;
-    delete state.playerDoors;delete state.playerLights;
+    delete state.playerDoors;delete state.playerLights;delete state.playerThings;
     Object.assign(state,data);
     renderTokens();
   }).catch(()=>{});
