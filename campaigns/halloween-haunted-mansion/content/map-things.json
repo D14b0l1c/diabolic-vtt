@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "maps": {
+    "01 Banshee Phantom Courtyard": [
+      { "item": "Lost locket", "col": 8, "row": 12, "hidden": true }
+    ],
+    "04 Mummy Cursed Tomb": [
+      { "item": "Sealed burial relic", "col": 6, "row": 9, "hidden": true },
+      { "item": "Faded trick-or-treat bag", "col": 6, "row": 9 }
+    ],
+    "06 Ghost Haunting Chamber": [
+      { "item": "Music box", "col": 7, "row": 5, "hidden": true },
+      { "item": "Faceless doll", "col": 4, "row": 7, "hidden": true },
+      { "item": "Hidden drawing", "col": 6, "row": 13, "hidden": true }
+    ],
+    "07 Witch Ritual Chamber": [
+      { "item": "Newt-shaped bead", "col": 4, "row": 4 },
+      { "item": "Tooth-shaped sweet", "col": 16, "row": 4 },
+      { "item": "Smiling mask", "col": 4, "row": 12 }
+    ],
+    "10 Headless Horseman Haunted Stable": [
+      { "item": "Bridle", "col": 10, "row": 4 }
+    ],
+    "13 Frankenstein Lab": [
+      { "item": "Cracked Halloween mask", "col": 21, "row": 16 },
+      { "item": "Unfinished note", "col": 22, "row": 16 }
+    ],
+    "18 Black Cat Library": [
+      { "item": "Horseshoe", "col": 6, "row": 8, "hidden": true },
+      { "item": "Silver bell", "col": 11, "row": 8, "hidden": true },
+      { "item": "Unbroken mirror", "col": 21, "row": 8, "hidden": true }
+    ]
+  },
+  "npcs": {
+    "Alistair Drevan": { "about": "The butler. \"I attend to the affairs of this house.\"" },
+    "Shadeclaw": { "about": "A tiny dragon that shares pictures in your mind.", "animal": true, "options": [{ "skill": "Animal Handling" }] }
+  }
+}
