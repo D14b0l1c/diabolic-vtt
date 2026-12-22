@@ -452,6 +452,7 @@
         <h3>Map <small>(what you are viewing)</small></h3>
         <select id="maps" aria-label="Map you are viewing"></select>
         <button id="allHere" class="mini">Send all heroes here</button>
+        <div id="exitRow" class="gridrow" hidden><label title="A player who moves a hero through a door or off a road goes to that map"><input type="checkbox" id="autoTravel"> Walk through doors</label> <label><input type="checkbox" id="showExits"> Show exits</label></div>
         <button id="mapMaterials" class="mini" type="button" hidden title="Choose what belongs to this map (Create sessions)">Materials for this map</button>
         <div id="mapManage" hidden><button id="mapRename" class="mini">Rename uploaded map</button> <button id="mapDelete" class="mini">Delete uploaded map</button></div>
         <div id="gridRowSquares" class="gridrow"><label><input type="checkbox" id="gridOn"> Grid</label>
@@ -918,6 +919,7 @@
 <script src="builder-spells.js"></script>
 <script src="builder-equipment.js"></script>
 <script src="builder.js"></script>
+<script src="map-exits.js"></script>
 <script src="ui-dialogs.js"></script>
 <script src="ui-panels.js"></script>
 </body>
