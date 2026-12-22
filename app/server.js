@@ -1367,7 +1367,16 @@ const shownPaths = kind => new Set(shownContent().filter(e => e.kind === kind).m
 // everybody. Only the players it is for are told of it; its files are served from /granted/<token>/..., an address only they
 // are sent, so the campaign's own files stay as closed as they were.
 const GRANT_KINDS = new Set(["book", "handout", "picture"]);
-const grantsList = () => (Array.isArray(state.grants) ? state.grants : []).filter(g => g && typeof g.token === "string" && /^[a-f0-9]{48}$/.test(g.token) && GRANT_KINDS.has(g.kind) && typeof g.ref === "string" && (g.sheetId === "*" || state.sheets.some(s => s.id === g.sheetId && !s.role))).slice(0, 300);
+const grantsList = () => (Array.isArray(state.grants) ? state.grants : []).filter(g => g && typeof g.token === "string" && /^[a-f0-9]{48}$/.test(g.token) && (GRANT_KINDS.has(g.kind) || (g.peek && g.kind === "card")) && typeof g.ref === "string" && (g.sheetId === "*" || state.sheets.some(s => s.id === g.sheetId && !s.role))).slice(0, 300);
+const PEEK_MS = 10 * 60 * 1000; // something only shown: how long a screen that joins late is still sent it
+// what an item's card says and shows (content/room-materials.json "itemCards"), or nothing
+const itemCard = name => (typeof ROOM_MATERIALS !== "undefined" && ROOM_MATERIALS && ROOM_MATERIALS.cards && ROOM_MATERIALS.cards.get(String(name).toLowerCase())) || null;
+// a picture by its name for a player: the name of the item it is the card of, else the file's without its "runtime" mark
+function pictureName(picture) {
+  const rel = Authorization.contentPath(picture.url), cards = typeof ROOM_MATERIALS !== "undefined" && ROOM_MATERIALS && ROOM_MATERIALS.cards;
+  if (cards) for (const [name, card] of cards) if (card.art && Authorization.contentPath(enc(card.art)) === rel) return name.replace(/(^|\s)(\w)/g, (m, a, b) => a + b.toUpperCase());
+  return picture.name.replace(/\s*-\s*runtime$/i, "");
+}
 // a handout the campaign keeps: a note it lists for its players, or a picture kept for the DM
 function handoutEntry(url) {
   const rel = typeof url === "string" && url.length <= 600 ? Authorization.contentPath(url) : null;
@@ -1377,7 +1386,7 @@ function handoutEntry(url) {
   const cover = typeof LIBRARY !== "undefined" && LIBRARY && LIBRARY.books.some(b => Authorization.contentPath(enc(b.cover)) === rel); // a book's cover is shown with its book
   if (cover || Authorization.contentKind(rel).kind !== "picture" || !Authorization.dmOnlyPicture(rel, dmOnlyList())) return null;
   const picture = campaignPicture(url);
-  return picture ? { kind: "picture", ...picture } : null;
+  return picture ? { kind: "picture", ...picture, name: pictureName(picture) } : null;
 }
 // a picture file of the campaign by its address: { name, url } or null
 function campaignPicture(address) {
@@ -1403,7 +1412,8 @@ function grantFiles(g) {
     const text = b.manuscript ? enc(b.manuscript) : null;
     return { name: b.title, cover: enc(b.cover), ...(text ? { text, ...embedded(text) } : {}) };
   }
-  if (g.kind === "picture") { const p = campaignPicture(g.ref); return p ? { name: p.name, pictures: [p.url] } : null; }
+  if (g.kind === "picture") { const p = campaignPicture(g.ref); return p ? { name: pictureName(p), pictures: [p.url] } : null; }
+  if (g.kind === "card") { const card = itemCard(g.ref) || {}; return { name: g.ref, words: card.text || "Nothing is written about it.", ...(card.art ? { pictures: [enc(card.art)] } : {}) }; }
   const e = handoutEntry(g.ref);
   return !e ? null : e.kind === "note" ? { name: e.name, text: e.url, pictures: e.pictures } : { name: e.name, pictures: [e.url] };
 }
@@ -1426,10 +1436,14 @@ function grantedFor(c) {
   const list = grantsList();
   if (!list.length) return {};
   const own = new Set(["*", ...state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => s.id)]);
-  const seen = new Set(), granted = list.filter(g => own.has(g.sheetId) && !seen.has(g.kind + g.ref) && seen.add(g.kind + g.ref)).map(g => {
+  // one entry per picture: a picture that is the card of an item this player's hero carries is that item
+  const carried = new Set(heldCards().filter(x => x.card.art && ownHero(c, x.sh)).map(x => Authorization.contentPath(enc(x.card.art))));
+  const mine = list.filter(g => own.has(g.sheetId) && !(g.peek && Date.now() - g.at > PEEK_MS));
+  const seen = new Set(), granted = mine.filter(g => !seen.has(!!g.peek + g.kind + g.ref) && seen.add(!!g.peek + g.kind + g.ref)).map(g => {
     const f = grantFiles(g); if (!f) return null;
+    if (g.kind === "picture" && !g.peek && f.pictures && carried.has(Authorization.contentPath(f.pictures[0]))) return null;
     const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
-    return { id: g.id, name: f.name, kind: g.kind, at: g.at, files: {
+    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...(f.words ? { words: f.words } : {}), files: {
       ...(f.cover ? { cover: at("cover", f.cover) } : {}), ...(f.text ? { text: at("text", f.text) } : {}), ...(f.pictures ? { pictures: f.pictures.map((u, i) => at("p" + i, u)) } : {}) } };
   }).filter(Boolean);
   return granted.length ? { granted } : {};
@@ -4836,6 +4850,18 @@ function act(a) {
       const party = state.sheets.filter(s => !s.role), everyone = a.to === "all";
       const heroes = everyone ? party : Array.isArray(a.to) ? [...new Set(a.to)].map(id => party.find(s => s.id === id)) : [];
       if (heroes.includes(undefined) || (!everyone && !heroes.length) || (a.kind === "item" && !heroes.length)) { reply = { message: "Choose who gets it." }; break; }
+      // show: it opens on those screens and they close it; nobody is given anything
+      if (a.show === true) {
+        const kind = a.kind === "item" ? "card" : a.kind, ref = typeof a.ref === "string" ? a.ref.slice(0, 600) : "";
+        const files = ref && (GRANT_KINDS.has(a.kind) || kind === "card") ? grantFiles({ kind, ref }) : null;
+        if (!files) { reply = { message: "That cannot be shown." }; break; }
+        const list = grantsList().filter(g => !(g.peek && (Date.now() - g.at > PEEK_MS || (g.kind === kind && g.ref === ref))));
+        const targets = everyone ? ["*"] : heroes.map(s => s.id);
+        if (list.length + targets.length > 300) { reply = { message: "Too much has been given out. Take some back first." }; break; }
+        state.grants = [...list, ...targets.map(sheetId => ({ id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId, kind, ref, name: files.name, at: Date.now(), peek: true }))];
+        chat({ sys: true, secret: true, text: `🔒 ${files.name} shown to ${everyone ? "all players" : heroes.map(s => s.name).join(", ")}.` });
+        break;
+      }
       if (a.kind === "item") {
         const tool = (action, p) => PartyLedger.act(action, { dm, party: p, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
         for (const sh of heroes) {
@@ -4849,7 +4875,7 @@ function act(a) {
       }
       const ref = typeof a.ref === "string" ? a.ref : "", files = GRANT_KINDS.has(a.kind) ? grantFiles({ kind: a.kind, ref }) : null;
       if (!files) { reply = { message: "Only a Library book, a campaign picture, or a handout the campaign lists for its players can be given this way." }; break; }
-      const list = grantsList(), targets = (everyone ? ["*"] : heroes.map(s => s.id)).filter(id => !list.some(g => g.sheetId === id && g.kind === a.kind && g.ref === ref));
+      const list = grantsList(), targets = (everyone ? ["*"] : heroes.map(s => s.id)).filter(id => !list.some(g => !g.peek && g.sheetId === id && g.kind === a.kind && g.ref === ref));
       if (!targets.length) { reply = { message: "They already have it." }; break; }
       if (list.length + targets.length > 300) { reply = { message: "Too much has been given out. Take some back first." }; break; }
       state.grants = [...list, ...targets.map(sheetId => ({ id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId, kind: a.kind, ref, name: files.name, at: Date.now() }))];

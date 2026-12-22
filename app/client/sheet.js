@@ -217,6 +217,7 @@ function drawSheet() {
     <label>Race ${f("race", s.race || "", "text", 'placeholder="Human"')}</label>
     <label>Level ${s.classes ? `<b>${s.level}</b>` : f("level", s.level, "number", 'min="1" max="20"')}</label>
     ${isDM() ? assignControls(s) : ""}${companionLinks(s)}
+    ${!isDM() && typeof Given === "object" && Given.itemsHtml && SheetRoles.isHero(s) ? `<section id="sheetItems" data-hero="${esc(s.id)}">${Given.itemsHtml(s.id)}</section>` : ""}
     <div class="sh-tools">
       <select id="adv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
       <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>

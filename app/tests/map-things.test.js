@@ -132,3 +132,21 @@ test("an NPC card gives player-safe words and what this hero can try; the DM is 
   assert.equal(roll.roll.total - roll.roll.dice[0], 4, "Charisma 14 and proficiency at level 3");
   assert.doesNotMatch(f.two.raw, /wants to talk|Persuasion with/);
 });
+
+test("show opens a thing on the chosen screens without giving it; a given picture that is an item's card is listed once", async t => {
+  const f = await game(t);
+  await f.dm({ type: "grant", kind: "item", ref: "Village Map", to: ["hero-00a"], show: true });
+  await f.sync(f.one, f.two, f.watcher);
+  const shown = f.one.state().granted;
+  assert.deepEqual(shown.map(g => [g.name, g.peek, g.words]), [["Village Map", true, "Roads of the village."]]);
+  assert.equal(shown[0].files.pictures.length, 1);
+  assert.equal(f.two.state().granted, undefined);
+  assert.ok(!(f.watcher.state().sheets.find(s => s.id === "hero-00a").inventoryItems || []).length, "nobody was given it");
+  await f.dm({ type: "grant", kind: "picture", ref: "/content/Artwork/plan.png", to: "all" });
+  await f.sync(f.one, f.two);
+  assert.ok(f.two.state().granted.some(g => g.name === "Village Map" && g.kind === "picture" && !g.peek), "named as the item, never by its file");
+  await f.dm({ type: "grant", kind: "item", ref: "Village Map", to: ["hero-00a"] });
+  await f.sync(f.one, f.two);
+  assert.ok(!f.one.state().granted.some(g => g.kind === "picture"), "the carrier has the item alone");
+  assert.ok(f.two.state().granted.some(g => g.kind === "picture"));
+});

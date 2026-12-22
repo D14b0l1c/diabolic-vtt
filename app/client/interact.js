@@ -30,7 +30,7 @@ const Interact = (() => {
     body.innerHTML = `<p><button type="button" class="gv-take">Take it</button></p>` +
       x.pictures.map(u => `<img class="note-img" src="${h(ContentKey.src(u))}" alt="${h(x.name)}">`).join("") +
       `<div class="note-body">${x.text ? md(x.text) : x.pictures.length ? "" : "<p>Nothing is written about it.</p>"}</div>`;
-    body.querySelector(".gv-take").onclick = async () => { const taken = await ask({ type: "thingTake", ...at }); d.close(); tell(taken.message); };
+    body.querySelector(".gv-take").onclick = async () => { d.close(); tell((await ask({ type: "thingTake", ...at })).message); }; // closed first: what was taken may open by itself
     if (!d.open) d.showModal();
     body.scrollTop = 0;
   }

@@ -13858,6 +13858,10 @@
         ],
         "type": "object",
         "properties": {
+          "show": {
+            "type": "boolean",
+            "description": "Only opens it on those screens; nothing is given. `item` shows the item's card."
+          },
           "type": {
             "const": "grant"
           },
