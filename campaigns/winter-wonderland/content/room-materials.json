@@ -10,6 +10,7 @@
    "events": ["sanctum-of-the-first-star", "final-encounter-and-recovery"],
    "notes": ["Locations/Sanctum of the First Star.md", "Storyline/Opening scene.md", "Storyline/Chapter I - The Last Christmas Wish.md", "Storyline/The Awakening.md", "Storyline/Final Chapters - DM Procedure.md", "Magic/The Rite of Five Realms.md", "Magic/The Pentacle of Christmas.md", "Monsters/Bosses/The Forsaken Claus - Stat Block.md", "Monsters/Signature Powers/The Forsaken Claus - Powers.md", "Relics/The Five Sacred Relics.md", "Relics/The Five Corrupted Weapons.md", "DM Secrets/Corrupted Weapons.md", "DM Secrets/Cursed Santa.md", "DM Secrets/Hidden Truths.md", "DM Secrets/The Hidden Truth.md", "DM Secrets/Corrupted Weapons/Bell of Sorrow.md", "DM Secrets/Corrupted Weapons/Chains of Greed.md", "DM Secrets/Corrupted Weapons/Heart of Hatred.md", "DM Secrets/Corrupted Weapons/Lantern of Wrath.md", "DM Secrets/Corrupted Weapons/Star of Despair.md", "Locations/00 Sanctum of the First Star/Sanctum of the First Star - Area Events.md", "Locations/Winter Wonderland Village/Winter Wonderland Village - Area Events.md", "Mechanics/Eldrivar Assistance and Trust.md", "Locations/00 Sanctum of the First Star/Final Encounter/Final Encounter and Recovery - Area Events.md"],
    "books": ["The Five Faces of Corruption"],
+   "items": ["Village Map"],
    "sections": ["DM Secrets/DM Guide.md#The Pentacle Prison (established)", "DM Secrets/DM Guide.md#13 — Final Encounters and Campaign Endings"]
   },
   "01 Winter Wonderland Village": {
@@ -193,6 +194,7 @@
   "The Five Faces of Corruption": "Eldrivar's gift - Sanctum"
  },
  "itemCards": {
+  "Village Map": { "text": "A map of the whole village: the ring road, the roads of the great star, the five great buildings and the Sanctum in the middle. Found by looking around the Sanctum of the First Star.", "art": "Artwork/Village overview labeled - runtime.webp" },
   "Bell of Joy": {"text": "Forged from enchanted celestial silver. Its sound carries happiness, courage, and inspiration beyond physical boundaries.", "art": "Artwork/Relics/Bell of Joy.png"},
   "Gift of Generosity": {"text": "An enchanted container capable of manifesting limited physical and magical resources. Its greatest power is awakened when its contents are shared.", "art": "Artwork/Relics/Gift of Generosity.png"},
   "Heart of Love": {"text": "Formed from crystalline waters infused with restorative energy. It heals wounds, strengthens bonds, and protects those whose lives are threatened.", "art": "Artwork/Relics/Heart of Love.png"},
