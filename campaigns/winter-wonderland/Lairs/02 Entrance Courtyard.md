@@ -41,7 +41,7 @@ Snowy benches and low walls give half cover. Cleared paths are normal ground. No
 ## Arrival and exits
 
 - **Arrival from the village:** the village entrance, columns 7–10, row 15, then row 14.
-- **To the village:** always open through the gate. The tabletop's doors do not lead to other maps: the DM moves the party to the village overview with the map list.
+- **To the village:** always open through the gate. Walking a hero into a linked door or road end moves them (Map tab, Show exits); otherwise the DM moves the party to the village overview with the map list.
 - **To the Grand Reception:** the main Library doors in the north wall. The encounter is not an entry gate. The Grand Reception is not set up yet, so the first session ends at these doors (design review (2026-12-16)).
 
 ## Encounter start

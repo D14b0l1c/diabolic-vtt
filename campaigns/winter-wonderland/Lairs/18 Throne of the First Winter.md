@@ -58,7 +58,7 @@ Made 2026-12-16 from the picture and the notes above; where the notes were silen
 
 - **Arrival:** from the palace interior (map 17), after the five chambers are resolved: inside the south entrance, columns 12–15, row 25 and then row 24.
 - **Retreat:** the south entrance, always open. Heroes may leave during the fight by ordinary movement; neither she nor her barriers may seal it and she never follows. Her hit points, the wards' states and her spent powers persist, and a rest elsewhere resets nothing.
-- The tabletop's entrance does not lead to another map: the DM moves the party with the map list.
+- Walking a hero into a linked door or road end moves them (Map tab, Show exits); otherwise the DM uses the map list.
 - Rests are taken at the Sanctum only, after victory too.
 - Leaving the Crown for good requires her resolved, the ashes recovered and all five relics held ([[Crown of Eternal Frost - Area Events]], The Ashes of the First Winter).
 

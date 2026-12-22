@@ -85,7 +85,7 @@ The archway is open and has no door object: none is drawn, and none is to be add
 - **The stable wing:** through the archway, rows 12–13. Heroes may withdraw there, but that does not end initiative, restore anything or reset the encounter; Crysalith never enters it.
 - **Retreat from the map:** back out of the south doors, the only exit. They stay open, her powers never seal them or the archway and she never leaves the sanctuary; her hit points, restored and Prepared subsystems and spent powers persist, and a rest outside resets nothing.
 - **Returning:** by the same doors; the rescue does not reset and gives no second Starlit Companionship.
-- **To the village:** the tabletop's doors do not lead to other maps: the DM moves the party to the village overview with the map list. The roads are in [[Outer Circular Route]] and [[Inner Star Routes]].
+- **To the village:** walking a hero through the open doors moves them there (Map tab, Show exits); or the DM moves the party with the map list. The roads are in [[Outer Circular Route]] and [[Inner Star Routes]].
 
 ## Encounter start
 

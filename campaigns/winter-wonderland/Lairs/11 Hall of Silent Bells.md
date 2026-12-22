@@ -66,7 +66,7 @@ No windows, secret doors or other exits. The room fills the picture, so there is
 - **Arrival:** inside the doors, columns 12–15, rows 25 and 24.
 - **Retreat:** back out of the same doors, the only exit. They stay open, Vaeloria's powers never seal them and she never follows; her hit points, restored and Prepared mechanisms and spent powers persist, and a rest outside resets nothing.
 - **Returning:** by the same doors; the sequence does not reset.
-- **To the village:** the tabletop's doors do not lead to other maps: the DM moves the party to the village overview with the map list. The roads are in [[Outer Circular Route]] and [[Inner Star Routes]].
+- **To the village:** walking a hero through the open doors moves them there (Map tab, Show exits); or the DM moves the party with the map list. The roads are in [[Outer Circular Route]] and [[Inner Star Routes]].
 
 ## Encounter start
 
