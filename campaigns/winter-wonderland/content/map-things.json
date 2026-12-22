@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "maps": {
+    "00 Sanctum of the First Star": [
+      { "item": "Village Map", "col": 14, "row": 3 }
+    ]
+  },
+  "npcs": {
+    "Eldrivar": { "about": "An elderly elf who leans heavily on his staff.", "languages": ["Elvish"] },
+    "Solstice": { "about": "A snowy owl.", "animal": true }
+  }
+}
