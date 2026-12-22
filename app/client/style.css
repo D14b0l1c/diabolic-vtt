@@ -918,6 +918,11 @@ body.dm .note-img { cursor: pointer; }
 .rm-switch { display: flex; align-items: center; gap: 6px; font-size: var(--fs-small); color: var(--dim); margin: 4px 0; } .rm-switch[hidden] { display: none; }
 .lib-place { display: block; color: var(--gold); }
 .rm-reminder { white-space: pre-line; font-size: var(--fs-small); border-left: 3px solid var(--dim); padding: 2px 8px; margin: 4px 0; }
+/* the DM's "Show exits" (map-exits.js) */
+#exitMarks { position: absolute; inset: 0; pointer-events: none; } #board.map-editing #exitMarks { display: none; }
+.exit-mark { position: absolute; box-sizing: border-box; border: 3px dashed var(--gold); background: var(--warn-soft); }
+.exit-mark span { position: absolute; left: 0; top: 0; padding: 1px 4px; white-space: nowrap; font-size: calc(12px * var(--exit-zoom, 1)); color: var(--blood-ink); background: var(--scrim); }
+.exit-mark.from-right span { left: auto; right: 0; } .exit-mark.from-bottom span { top: auto; bottom: 0; }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
@@ -931,8 +936,3 @@ body.dm .note-img { cursor: pointer; }
 .class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
 .wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }
 .ho-bar { margin: 4px 0; } .ho-list img.note-img { display: block; margin: 6px 0; }
-/* the DM's "Show exits" (map-exits.js) */
-#exitMarks { position: absolute; inset: 0; pointer-events: none; } #board.map-editing #exitMarks { display: none; }
-.exit-mark { position: absolute; box-sizing: border-box; border: 3px dashed #ffd23f; background: #ffd23f33; }
-.exit-mark span { position: absolute; left: 0; top: 0; padding: 1px 4px; white-space: nowrap; font-size: calc(12px * var(--exit-zoom, 1)); color: #fff; background: #000c; }
-.exit-mark.from-right span { left: auto; right: 0; } .exit-mark.from-bottom span { top: auto; bottom: 0; }
