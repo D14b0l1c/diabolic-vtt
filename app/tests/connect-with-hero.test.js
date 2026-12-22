@@ -86,6 +86,7 @@ async function fixture(t, { vision = true } = {}) {
     s.play = id => f.action({ type: "playing", id, connection: s.id }, name, "player");
   });
   f.watcher = await f.screen("dm", "Test DM");
+  await f.dm({ type: "autoFight", on: false }); // these tests place their own monsters and run their own turns: nothing comes or starts by itself
   // what everybody is shown about who plays which hero, once it reads as expected: name -> hero id (null: none)
   f.shown = (expected, screen = f.watcher) => until("presence " + JSON.stringify(expected), () => {
     const p = screen.last("presence");

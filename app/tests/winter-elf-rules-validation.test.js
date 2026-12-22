@@ -68,6 +68,7 @@ async function game(t) {
   };
   g.ok = async (a, sc) => { const [status, text] = await g.act(a, sc); assert.ok(status === 200 || status === 204, `${a.type}: ${status} ${text}`); return text; };
   g.dm = await g.screen("dm", "DM");
+  await g.ok({ type: "autoFight", on: false }); // these tests place their own monsters and run their own turns: nothing comes or starts by itself
   g.token = id => g.dm.state().tokens.find(x => x.id === id);
   // an elf put down by the DM: the destination decides its form
   g.elf = async (map, at, { tag = "spirit", level = 1, hidden = false } = {}) => {

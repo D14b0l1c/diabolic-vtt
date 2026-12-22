@@ -36,6 +36,14 @@ const Interact = (() => {
   }
 
   // ---------- an NPC ----------
+  // a few choices first: the story, talking, one way to look them over; the rest behind "More"
+  const LOOK = ["skill:Insight", "skill:Perception", "skill:Investigation"];
+  function fewFirst(options) {
+    const look = LOOK.map(k => options.find(o => o.key === k)).find(Boolean);
+    const first = [...options.filter(o => o.key.startsWith("story:")).slice(0, 2), options.find(o => o.key === "talk"), look].filter(Boolean);
+    for (const o of options) if (first.length < 2 && !first.includes(o)) first.push(o);
+    return { first, more: options.filter(o => !first.includes(o)) };
+  }
   let talking = "";
   const closeNpc = () => { talking = ""; const c = $("#npcCard"); c.hidden = true; c.innerHTML = ""; };
   async function npc(t) {
@@ -45,12 +53,15 @@ const Interact = (() => {
     const n = reply.npc;
     if (talking !== t.id) return;
     if (!n) { closeNpc(); return tell(reply.message); }
-    const card = $("#npcCard");
+    const card = $("#npcCard"), few = fewFirst(n.options || []);
+    const choiceHtml = o => `<button type="button"${o.next ? ` class="npc-next"` : ""} data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`;
+    if (typeof Fight === "object") Fight.close();
     card.innerHTML = `<header><img src="${h(ContentKey.src(n.picture))}" alt=""><b>${h(n.name)}</b><button type="button" class="mini" data-npc="close">Close</button></header>` +
       (n.about ? `<p>${h(n.about)}</p>` : "") +
-      (n.near ? `<div class="npc-do">${n.options.map(o => `<button type="button"${o.next ? ` class="npc-next"` : ""} data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`).join("")}</div>`
+      (n.near ? `<div class="npc-do">${few.first.map(choiceHtml).join("")}</div>`
         : `<p class="hint">Move your hero next to them.</p>`) +
-      (n.attack ? `<button type="button" class="mini npc-attack" data-npc="attack">Attack</button>` : "");
+      (n.attack ? `<button type="button" class="npc-attack" data-npc="attack">Attack</button>` : "") +
+      (n.near && few.more.length ? `<button type="button" class="mini" data-npc="more" aria-expanded="false">More</button><div class="npc-do npc-rest" hidden>${few.more.map(choiceHtml).join("")}</div>` : "");
     card.dataset.name = n.name;
     card.hidden = false;
   }
@@ -178,7 +189,15 @@ const Interact = (() => {
   if (page && $("#npcCard")) {
     $("#npcCard").addEventListener("click", e => {
       const b = e.target.closest("button[data-npc]"); if (!b) return;
-      if (b.dataset.npc === "close") closeNpc(); else if (b.dataset.npc === "attack") attack(b); else act(b.dataset.key);
+      if (b.dataset.npc === "close") closeNpc(); else if (b.dataset.npc === "attack") attack(b);
+      else if (b.dataset.npc === "more") { const rest = $("#npcCard .npc-rest"); rest.hidden = !rest.hidden; b.textContent = rest.hidden ? "More" : "Fewer"; b.setAttribute("aria-expanded", String(!rest.hidden)); }
+      else act(b.dataset.key);
+    });
+    // the big "what next" line looks like a button, so it is one: it goes to whoever it names on this map
+    const next = $("#storyNow");
+    if (next) next.addEventListener("click", () => {
+      const t = (state.tokens || []).find(k => k.map === viewMap() && isNpc(k) && k.name && next.textContent.includes(k.name));
+      if (t) npc(t); else toast(next.textContent);
     });
     $("#audiencePlace").addEventListener("click", () => { const c = Given.chosen(); $("#audience").close(); if (c) setPlacing(c); });
     $("#stage").addEventListener("pointerdown", e => {
@@ -196,6 +215,6 @@ const Interact = (() => {
       else if (talking) closeNpc();
     }, true);
   }
-  return { isNpc, npc, render, pin };
+  return { isNpc, npc, render, pin, fewFirst };
 })();
 if (typeof module === "object" && module.exports) module.exports = Interact;

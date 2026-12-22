@@ -34,13 +34,14 @@ test("the dice: the outcome, the number capped by level and heroes, the side a m
   assert.equal(Encounters.tableFor(data, HALL), null);
 });
 
-async function game(t, table) {
+async function game(t, table, auto = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-enc-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data); fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true }); fs.mkdirSync(path.join(content, "content", "monster-profiles"), { recursive: true });
   for (const name of names) fs.writeFileSync(path.join(content, "Lairs", "images", name + " map.png"), png());
   for (const [f, v] of [["map-exits", EXITS], ["village-paths", PATHS], ["encounters", table], ["monster-profiles/Road Imp", PROFILE]]) fs.writeFileSync(path.join(content, "content", f + ".json"), JSON.stringify(v));
   const f = await serve(t, { root, data, content });
   f.watcher = await f.screen("dm", "Test DM");
+  if (!auto) await f.dm({ type: "autoFight", on: false }); // most of these tests are about the dice alone: nothing comes or starts by itself
   for (const map of names.map(url)) await f.dm({ type: "grid", url: map, cols: 20 });
   await f.dm({ type: "map", url: HALL });
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", { room: HALL }) });
@@ -77,4 +78,23 @@ test("an ambush is put down hidden, and no roll means no token", async t => {
   const none = await game(t, TABLE(1, "none"));
   await none.walk();
   assert.deepEqual(await none.imps(), []);
+});
+
+test("a party's first walked road always has monsters, a few squares from the hero; after that the dice decide", async t => {
+  const f = await game(t, TABLE(1, "none"), true);
+  await f.walk();
+  const [imp, ...more] = await f.imps(), hero = f.watcher.state().tokens.find(k => k.sheetId === "hero-00a");
+  assert.equal(more.length, 0);
+  assert.equal(imp.hidden, false);
+  assert.ok(Math.hypot(imp.x - hero.x, imp.y - hero.y) <= 0.31, "close enough to be seen: " + [imp.x, imp.y, hero.x, hero.y]);
+  await f.dm({ type: "remove", id: imp.id });
+  await f.dm({ type: "room", id: "hero-00a", url: HALL });
+  await f.walk();
+  assert.deepEqual(await f.imps(), [], "the second road rolls as the table says");
+});
+
+test("heroes the DM sends to a road meet what its table rolls", async t => {
+  const f = await game(t, TABLE(1, "patrol"), true);
+  await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+  assert.equal((await f.imps()).length, 1);
 });

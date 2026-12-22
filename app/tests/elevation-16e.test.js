@@ -123,6 +123,7 @@ test("only a creature with a flying speed may be lifted by its player; the DM ma
 
 test("a flyer without hover that goes prone or down falls: the DM's fall request, its player told; a hoverer stays up",async t=>{
  const f=await fixture(t,{configuration:envelope(HALL,{},{terrain:[LEDGE]}),enabled:false});
+ await f.dm({type:"autoFight",on:false}); // these tests place their own monsters and run their own turns: nothing comes or starts by itself
  // a campaign creature that hovers (its profile's speed line), read when the server starts
  const dir=path.join(path.dirname(f.data),"content","content","monster-profiles");fs.mkdirSync(dir,{recursive:true});
  fs.writeFileSync(path.join(dir,"ember-wisp.json"),JSON.stringify({version:1,name:"Ember Wisp",speed:"20 ft., fly 40 ft. (hover)",attacks:[{name:"Touch",kind:"melee",damage:"touch"}],statLines:[{levels:"1-20",hp:10,ac:12,attack:3,damage:{touch:"1d6"}}]}));

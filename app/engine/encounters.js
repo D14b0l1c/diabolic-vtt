@@ -42,9 +42,11 @@ const tableFor = (data, map) => data.tables.find(t => Object.hasOwn(t.maps, map)
 
 // One encounter for a group of `heroes` heroes where the highest hero is `level`.
 // side: "right" when the group comes in on the right of the picture; a group on the move is then the one listed for that side.
-function generate(table, map, { level, heroes, side }, roll) {
+// sure: a patrol comes whatever the first die says (a party's first road)
+function generate(table, map, { level, heroes, side, sure }, roll) {
   const at = table.maps[map], d = roll(table.dice.encounter), outcome = table.outcomes.find(o => d >= o.from && d <= o.to);
-  const out = { kind: outcome ? outcome.kind : "none", encounter: d, count: 0, behaviour: "", group: "", squares: [] };
+  const out = { kind: outcome ? outcome.kind : "none", encounter: d, count: 0, behaviour: "", group: "", squares: [], sure: !!sure };
+  if (sure && !["patrol", "enhanced"].includes(out.kind)) out.kind = "patrol";
   if (!["patrol", "ambush", "enhanced"].includes(out.kind)) return out;
   const L = Math.min(20, Math.max(1, Math.floor(level) || 1)), band = table.counts.find(b => L >= b.from && L <= b.to) || table.counts[table.counts.length - 1];
   const cap = Math.min(MAX_GROUP, Math.max(1, band.cap === "heroes" ? heroes : band.cap));
@@ -53,7 +55,7 @@ function generate(table, map, { level, heroes, side }, roll) {
   out.behaviourRoll = roll(table.dice.behaviour);
   const act = table.behaviours[(out.behaviourRoll - 1) % table.behaviours.length];
   out.behaviour = act.text;
-  out.group = out.kind === "ambush" ? "ambush" : act.group;
+  out.group = out.kind === "ambush" ? "ambush" : sure && act.group === "ambush" ? "moving" : act.group; // the sure one is in plain sight
   const listed = at[out.group], half = Math.ceil(listed.length / 2);
   out.squares = squares(at.grid, out.group === "moving" && side === "right" ? [...listed.slice(half), ...listed.slice(0, half)] : listed, out.count);
   if (table.element && at.element) {

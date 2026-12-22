@@ -1,0 +1,150 @@
+// Diabolic VTT - playing an encounter with one press (server.js "encounter play"; engine/encounter-play.js).
+// A player's: tap a monster (or a button under My hero) and a card offers what this hero can do there, in plain words; one
+// press does it. The DM's: on a monster's turn, one button plays it. Everybody: each thing that happens is shown in one
+// large sentence. The server decides everything; this file only draws what it answers. Every text is put on the page as text.
+const Fight = (() => {
+  const node = typeof module === "object" && module && module.exports;
+  const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const isFoe = t => !!t && !t.sheetId && (t.kind === "monster" || t.kind === "villain");
+  const BIG = 4;
+  // the few buttons shown large, and the rest behind "More": ready attacks, magic and powers first
+  function split(choices) {
+    const main = choices.filter(c => c.group !== "trick"), sorted = [...main].sort((a, b) => !!a.off - !!b.off);
+    const big = sorted.slice(0, BIG), rest = choices.filter(c => !big.includes(c));
+    return big.length ? { big, rest } : { big: rest.slice(0, BIG), rest: rest.slice(BIG) };
+  }
+  const button = c => `<button type="button" class="fc-do fc-${h(c.group)}" data-fight="do" data-key="${h(c.key)}"${c.off ? " disabled" : ""}><b>${h(c.label)}</b><small>${h(c.off || c.sub || "")}</small></button>`;
+  function cardHtml(card, said, more) {
+    const { big, rest } = split(card.choices);
+    return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
+      (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") +
+      `<div class="fc-list">${big.map(button).join("")}</div>` +
+      (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
+      (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
+  }
+  // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up
+  function monsterTurn(state, map) {
+    const it = ((state && state.init) || {})[map], o = it && !it.waiting && it.order[it.turn];
+    const t = o && (state.tokens || []).find(t => t.id === o.tokenId && t.map === map);
+    return isFoe(t) ? { tokenId: t.id, name: t.name } : null;
+  }
+  const heroRooms = state => Object.fromEntries(((state && state.sheets) || []).filter(s => !s.role && s.room && (state.tokens || []).some(t => t.sheetId === s.id && t.map === s.room)).map(s => [s.id, s.room]));
+  // the map the DM's screen should turn to, or "": a fight that has just started by itself, else the one map the heroes who
+  // left the map on screen went to, when nobody stayed behind
+  function whereTo(before, now, fought, init, view) {
+    if (!before) return "";
+    const fresh = Object.keys(init || {}).find(m => init[m].auto && !(fought || []).includes(m));
+    if (fresh) return fresh;
+    const left = Object.keys(before).filter(id => before[id] === view && now[id] && now[id] !== view);
+    return left.length && !Object.values(now).includes(view) ? now[left[0]] : "";
+  }
+  const api = { isFoe, split, cardHtml, monsterTurn, heroRooms, whereTo };
+  if (node) { module.exports = api; return api; }
+
+  // ---------- on the page ----------
+  let open = null; // { targetId, card, said, more, sig }
+  const box = () => $("#fightCard");
+  async function ask(action) {
+    try {
+      const r = await send(action);
+      if (!r.ok) return { message: (await refusalText(r)).trim() || "That could not be done." };
+      return r.status === 200 ? await r.json() : {};
+    } catch { return { message: "Connection failed. Try again." }; }
+  }
+  function draw() {
+    const el = box(); if (!el) return;
+    el.hidden = !open || !open.card;
+    el.innerHTML = el.hidden ? "" : cardHtml(open.card, open.said, open.more);
+  }
+  const close = () => { open = null; draw(); };
+  async function show(targetId) {
+    const npc = $("#npcCard"); if (npc) { npc.hidden = true; npc.innerHTML = ""; }
+    const mine = open = { targetId, card: null, said: "", more: false, sig: signature() };
+    const reply = await ask({ type: "fightCard", connection, targetId });
+    if (open !== mine) return;
+    if (!reply.card) { close(); if (reply.message) toast(reply.message); return; }
+    open.card = reply.card; draw();
+  }
+  async function press(key) {
+    const mine = open; if (!mine) return;
+    for (const b of box().querySelectorAll("button[data-fight=do]")) b.disabled = true; // one press, one thing
+    const reply = await ask({ type: "fightDo", connection, targetId: mine.targetId, key });
+    if (open !== mine) return;
+    mine.said = reply.message || ""; if (reply.card) mine.card = reply.card;
+    mine.sig = signature(); draw();
+  }
+  // what would change the buttons of an open card: the turn, who is on the map, anybody's health
+  function signature() {
+    const it = (state.init || {})[viewMap()];
+    return JSON.stringify([viewMap(), it && [it.round, it.turn, it.order.length], (state.tokens || []).filter(t => t.map === viewMap()).map(t => [t.id, t.x, t.y, !!t.down]),
+      (state.sheets || []).filter(s => !s.role).map(s => [s.hp, s.play]), state.turnGuide]);
+  }
+  async function refresh() {
+    if (!open || !open.card || isDM()) return;
+    const mine = open, sig = signature(); if (sig === mine.sig) return;
+    mine.sig = sig;
+    const reply = await ask({ type: "fightCard", connection, targetId: mine.targetId });
+    if (open !== mine) return;
+    if (reply.card) { mine.card = reply.card; draw(); } else close();
+  }
+  // under My hero: a button for every monster in the room, one for the hero's own moves, and friends who need help
+  function picker() {
+    const el = $("#fightPick"); if (!el) return;
+    const hero = !isDM() && playing(), own = hero && (state.tokens || []).find(t => t.sheetId === hero.id && t.map === viewMap());
+    const foes = own ? state.tokens.filter(t => t.map === own.map && isFoe(t) && !t.down) : [];
+    const hurt = own && (foes.length || (state.init || {})[own.map]) ? state.tokens.filter(t => t.map === own.map && t.sheetId && t.sheetId !== hero.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role && s.hp < s.hpMax)) : [];
+    const fighting = foes.length > 0;
+    const count = new Map(), name = t => { const n = (count.get(t.name) || 0) + 1; count.set(t.name, n); return t.name + (foes.filter(x => x.name === t.name).length > 1 ? " " + n : ""); };
+    const html = !fighting && !hurt.length ? "" : `<h3>Fight!</h3><p class="hint">Tap who you want to do something to.</p>` +
+      foes.map(t => `<button type="button" class="mh-big fp-foe" data-fight="open" data-id="${h(t.id)}">${h(name(t))}</button>`).join("") +
+      hurt.map(t => `<button type="button" class="mh-big" data-fight="open" data-id="${h(t.id)}">Help ${h(t.name)}</button>`).join("") +
+      `<button type="button" class="mh-big" data-fight="open" data-id="${h(own.id)}">My moves</button>`;
+    el.hidden = !html;
+    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+  }
+  // the DM: one button plays the monster whose turn it is
+  function dmButton() {
+    const el = $("#monsterGo"); if (!el) return;
+    const up = isDM() && monsterTurn(state, viewMap());
+    el.hidden = !up;
+    if (up) { el.textContent = `▶ ${up.name}'s turn: play it`; el.dataset.map = viewMap(); }
+  }
+  let timer = 0;
+  function banner(text) {
+    const el = $("#fightBanner"); if (!el) return;
+    el.textContent = text; el.hidden = false;
+    clearTimeout(timer); timer = setTimeout(() => { el.hidden = true; }, 6000);
+  }
+  // the DM's screen goes where the heroes go: when the room on screen is left by its last heroes, and to a fight that starts
+  let rooms = null, fights = null;
+  function follow() {
+    if (!isDM()) return;
+    const now = heroRooms(state), live = Object.keys(state.init || {});
+    const to = whereTo(rooms, now, fights, state.init, viewMap());
+    rooms = now; fights = live;
+    if (to && to !== viewMap()) jumpTo(to);
+  }
+  function render() {
+    follow(); picker(); dmButton(); refresh();
+    const auto = $("#autoFight"); if (auto && isDM()) auto.checked = state.autoFight !== false;
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("button[data-fight]"); if (!b) return;
+    const what = b.dataset.fight;
+    if (what === "open") return show(b.dataset.id);
+    if (what === "close") return close();
+    if (what === "more" && open) { open.more = !open.more; return draw(); }
+    if (what === "do") return press(b.dataset.key);
+    if (what === "end") { const hero = playing(), it = hero && (state.init || {})[viewMap()]; close(); if (it) endMyTurn(viewMap(), hero.id); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && open) close(); });
+  const go = $("#monsterGo");
+  if (go) go.addEventListener("click", async () => { go.disabled = true; const reply = await ask({ type: "monsterGo", map: go.dataset.map }); go.disabled = false; if (reply.message && !reply.message.startsWith("The ")) toast(reply.message); });
+  const auto = $("#autoFight");
+  if (auto) auto.addEventListener("change", () => send({ type: "autoFight", on: auto.checked }));
+  const logBefore = addLog;
+  addLog = function (m, old) { logBefore(m, old); if (!old && m.fight) banner(m.text); };
+  const renderInitBefore = renderInit;
+  renderInit = function () { renderInitBefore(); render(); };
+  return { ...api, open: show, close, render };
+})();
