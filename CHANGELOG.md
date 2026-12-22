@@ -23,6 +23,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - What belongs to one room (candy, the Devil's Die, the summoning, the clock, a resurrection, trust, and their parts of the guides) is on that map only. A Library roll finds any book, says where it is shelved, and offers to recover it there or mark it as located.
 - A player is no longer sent what another player's hero carries (inventory, equipment list, and attacks named after it).
 
+### Fixed
+
+- Where vision is applied, the painted walls of a room are drawn with what a player sees: a hero who sees the foot of a wall sees the art behind it, out to the picture's edge, and remembers it like floor. The thin black wedges beside the steps of an outer wall are filled. Another room, what lies behind a closed door, and every token are as before. It is worked out from the walls of the map's vision setup, so games already under way have it too.
+
 ## [1.1.0] - unreleased draft
 
 The next release. Its notes are gathered under [Unreleased] above until it is released.

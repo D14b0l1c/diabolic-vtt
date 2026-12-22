@@ -49,3 +49,7 @@ For N > 0, maximum lights = min(64, floor(4500000 / ((8*N + 156 + 2*C)*N)) - 2).
 | 500 | 0 | 0 |
 
 For example, 100 segments without crossings cost 95,600 tests per reserved footprint, so floor(4,500,000 / 95,600) - 2 = 45 lights. A typical room with 80 walls, 6 doors, 8 lights and no proper crossings reserves 725,840 tests (about 16.1% of the budget). The refusal message reports the room's segment and light counts and its allowed light count.
+
+## Painted walls
+
+Walls are traced at the foot of the drawn walls, so the engine's sight stops there. `app/engine/wall-art.js` works out from the walls, windows and doors which half squares are the painted wall behind a wall's foot (and the narrow strip of floor along an outer wall, whose small shadows it fills outside dark rooms). A player's `sight` gains `art`, rectangles `[x0, y0, x1, y1]` in fractions of the picture that are drawn like what is seen, and the `explored` sent gains the squares of the art of what was explored. It changes the drawing only: tokens, line of sight, movement, the stored exploration and the engine are as before. An enclosed area with a door that does not reach the picture's edge is a room and is never art, nor is what lies straight behind a door.
