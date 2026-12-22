@@ -344,7 +344,7 @@ test("Winter Wonderland on a running game: resolve, defer and reset; a check rea
   const game = await made.json(), f = kit(s, role => role === "dm" ? "&gamekey=" + encodeURIComponent(game.dmKey) : "&code=" + game.game.joinCode);
   const dm = await f.screen("dm", "Test DM");
   assert.ok(!/area-events\.json/.test(s.output), s.output);
-  const areas = dm.catalog().areaEvents.areas, all = areas.flatMap(a => a.events);
+  const areas = dm.catalog().areaEvents.areas.filter(a => a.id !== "story-quests"), all = areas.flatMap(a => a.events);
   assert.equal(areas.length, 9); assert.equal(all.length, 128);
   await f.ok(dm, { type: "sheet", owner: "Player One", sheet: hero("hero-test-a", "Test Hero A") });
   await f.ok(dm, { type: "sheet", owner: "Player Two", sheet: hero("hero-test-b", "Test Hero B") });

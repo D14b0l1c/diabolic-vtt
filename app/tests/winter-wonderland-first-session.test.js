@@ -202,6 +202,7 @@ async function openingPart(f) {
   const rolled = await until("the check is rolled", () => dm.state().encounterRolls.find(r => r.id === asked.id && r.status === "rolled"));
   assert.equal(rolled.success, rolled.result.total >= 10);
   assert.ok(rolled.result.total >= 2 && rolled.result.total <= 21);
+  await f.ok(dm, { type: "autoStory", on: false }); // the story would keep the doors shut until Eldrivar is heard
   // a player moves its own hero, not Eldrivar; the closed village doors stop it until it opens them from beside them
   const eldrivar = dm.token("Eldrivar");
   await f.act(one, { type: "move", id: eldrivar.id, x: 0.1, y: 0.1 });
