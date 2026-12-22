@@ -96,7 +96,7 @@
       actions = button("light", s.r.lit ? "Put out" : "Relight") + " " + button("lightReset", "Reset room lighting");
     } else {
       title = s.facts.title; facts = s.facts.kinds.join(" · ");
-      actions = s.facts.asks.map((q, i) => button("ask" + i, C.askText(q))).join(" ") + " " + button("edit", "Edit in the Map Builder");
+      actions = s.facts.asks.map((q, i) => button("ask" + i, C.askText(q))).join(" ") + (typeof DmModes === "object" && DmModes && DmModes.canBuild && !DmModes.canBuild() ? "" : " " + button("edit", "Edit in the Map Builder"));
       hint = s.facts.asks.length ? "Asking fills in the roll request in the Scene panel; you choose the hero and send it." : "";
     }
     return `<div class="tc-head"><b>${esc(title)}</b> <button class="mini" type="button" data-mc="close" aria-label="Close the card" title="Close">✕</button></div>`

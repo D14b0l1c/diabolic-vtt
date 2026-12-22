@@ -13,6 +13,8 @@
   // quiet: the DM's mode switch (dm-modes.js) asked for it, so it is not told back
   function set(mode, quiet) {
     mode = valid(mode);
+    // a game being played has no Build (dm-modes.js); the stored choice stays for the next Create session
+    if (mode === "build" && typeof DmModes === "object" && DmModes && DmModes.canBuild && !DmModes.canBuild()) return current();
     const was = current();
     const t = tab(); if (t) t.dataset.mode = mode;
     for (const [m, id] of [["play", "mapModePlay"], ["build", "mapModeBuild"]]) {

@@ -701,6 +701,7 @@ function showGame(g) {
   save.hidden = !(isDM() && game && game.mode === "authoring");
   $("#openCreator").hidden = save.hidden; // the Campaign Creator (creator.js) belongs to a Create session
   $("#mapMaterials").hidden = save.hidden;
+  if (typeof DmModes === "object" && DmModes && DmModes.building) DmModes.building(!save.hidden); // building tools belong to a Create session
 }
 $("#saveLibrary").onclick = async () => {
   if (!game || typeof Dashboard === "undefined") return;
