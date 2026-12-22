@@ -1,0 +1,847 @@
+{
+  "version": 1,
+  "title": "Village travel",
+  "picture": "Artwork/Village overview labeled - runtime.webp",
+  "size": [
+    1536,
+    1024
+  ],
+  "rule": "One road d20 for each journey from a building to the next, made on the first road of the journey not marked cleared; crossings add no roll. Resume a surviving patrol instead of rolling. A patrol keeps to its own road.",
+  "stops": [
+    {
+      "id": "sanctum",
+      "name": "the Sanctum of the First Star",
+      "x": 772,
+      "y": 545,
+      "building": true,
+      "map": "00 Sanctum of the First Star"
+    },
+    {
+      "id": "archives",
+      "name": "the Archives of Eternal Winter",
+      "x": 775,
+      "y": 245,
+      "building": true,
+      "map": "02 Entrance Courtyard",
+      "maps": [
+        "03 Grand Reception",
+        "04 Hall of Chronicles",
+        "05 Arcane Athenaeum",
+        "06 Bestiary Chambers",
+        "07 Hall of Sacred Relics",
+        "08 Eldrivar's Study",
+        "09 Restricted Archives",
+        "10 Celestial Vault"
+      ]
+    },
+    {
+      "id": "bells",
+      "name": "the Hall of Silent Bells",
+      "x": 1200,
+      "y": 395,
+      "building": true,
+      "map": "11 Hall of Silent Bells"
+    },
+    {
+      "id": "hearth",
+      "name": "the House of the Hearth",
+      "x": 1075,
+      "y": 790,
+      "building": true,
+      "map": "12 House of the Hearth"
+    },
+    {
+      "id": "workshop",
+      "name": "the Grand Workshop",
+      "x": 470,
+      "y": 790,
+      "building": true,
+      "map": "13 Grand Workshop"
+    },
+    {
+      "id": "barn",
+      "name": "the Starlit Reindeer Barn",
+      "x": 340,
+      "y": 385,
+      "building": true,
+      "map": "14 Starlit Reindeer Barn"
+    },
+    {
+      "id": "south",
+      "name": "the crossing below the Sanctum door",
+      "x": 772,
+      "y": 655,
+      "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop"
+    },
+    {
+      "id": "east",
+      "name": "the east crossing",
+      "x": 987,
+      "y": 528,
+      "map": "24 Inner Star Route - Archives to House of the Hearth"
+    },
+    {
+      "id": "northeast",
+      "name": "the north-east crossing",
+      "x": 880,
+      "y": 350,
+      "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn"
+    },
+    {
+      "id": "northwest",
+      "name": "the north-west crossing",
+      "x": 665,
+      "y": 350,
+      "map": "25 Inner Star Route - Archives to Grand Workshop"
+    },
+    {
+      "id": "west",
+      "name": "the west crossing",
+      "x": 553,
+      "y": 530,
+      "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn"
+    }
+  ],
+  "paths": [
+    {
+      "ends": [
+        "sanctum",
+        "south"
+      ],
+      "map": "29 Central Convergence",
+      "road": "the road from the Sanctum door",
+      "text": "Elves: Convergence Form (d6 for the first influence). They keep out of the Sanctum.",
+      "enter": {
+        "sanctum": {
+          "x": [
+            0.4821,
+            0.5179,
+            0.4464,
+            0.5536
+          ],
+          "y": [
+            0.7321,
+            0.8036
+          ]
+        },
+        "south": {
+          "x": [
+            0.4464,
+            0.4821,
+            0.5179,
+            0.5536
+          ],
+          "y": [
+            0.9107,
+            0.9821
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "archives",
+        "bells"
+      ],
+      "map": "19 Outer Route - Archives to Hall of Silent Bells",
+      "road": "the ring road",
+      "clockwise": true,
+      "text": "Elves: Spirit Form, changing to Air Form past the middle of the map. Countermeasures: Spirit: none; Air: DC 12 Charisma (Performance).",
+      "enter": {
+        "archives": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "bells": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "bells",
+        "hearth"
+      ],
+      "map": "20 Outer Route - Hall of Silent Bells to House of the Hearth",
+      "road": "the ring road",
+      "clockwise": true,
+      "text": "Elves: Air Form, changing to Fire Form past the middle of the map. Countermeasures: Air: DC 12 Charisma (Performance); Fire: none.",
+      "enter": {
+        "bells": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "hearth": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "hearth",
+        "workshop"
+      ],
+      "map": "21 Outer Route - House of the Hearth to Grand Workshop",
+      "road": "the ring road",
+      "clockwise": true,
+      "text": "Elves: Fire Form, changing to Earth Form past the middle of the map. Countermeasures: Fire: none; Earth: DC 12 Strength (Athletics).",
+      "enter": {
+        "hearth": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "workshop": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "workshop",
+        "barn"
+      ],
+      "map": "22 Outer Route - Grand Workshop to Starlit Reindeer Barn",
+      "road": "the ring road",
+      "clockwise": true,
+      "text": "Elves: Earth Form, changing to Water Form past the middle of the map. Countermeasures: Earth: DC 12 Strength (Athletics); Water: DC 12 Strength (Athletics) or Wisdom (Medicine).",
+      "enter": {
+        "workshop": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "barn": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "barn",
+        "archives"
+      ],
+      "map": "23 Outer Route - Starlit Reindeer Barn to Archives",
+      "road": "the ring road",
+      "clockwise": true,
+      "text": "Elves: Water Form, changing to Spirit Form past the middle of the map. Countermeasures: Water: DC 12 Strength (Athletics) or Wisdom (Medicine); Spirit: none.",
+      "enter": {
+        "barn": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "archives": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "archives",
+        "northeast"
+      ],
+      "map": "24 Inner Star Route - Archives to House of the Hearth",
+      "road": "the Archives to Hearth road",
+      "text": "Elves: Spirit Form. Countermeasures: Spirit: none.",
+      "enter": {
+        "archives": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "northeast": {
+          "x": [
+            0.3472,
+            0.375,
+            0.4028,
+            0.3194
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "northeast",
+        "east"
+      ],
+      "map": "24 Inner Star Route - Archives to House of the Hearth",
+      "road": "the Archives to Hearth road",
+      "text": "Elves: Spirit Form, changing to Fire Form past the middle of the map. Countermeasures: Spirit: none; Fire: none.",
+      "enter": {
+        "northeast": {
+          "x": [
+            0.3472,
+            0.375,
+            0.4028,
+            0.3194
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "east": {
+          "x": [
+            0.7639,
+            0.7917,
+            0.8194,
+            0.7361
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "east",
+        "hearth"
+      ],
+      "map": "24 Inner Star Route - Archives to House of the Hearth",
+      "road": "the Archives to Hearth road",
+      "text": "Elves: Fire Form. Countermeasures: Fire: none.",
+      "enter": {
+        "east": {
+          "x": [
+            0.7639,
+            0.7917,
+            0.8194,
+            0.7361
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "hearth": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "archives",
+        "northwest"
+      ],
+      "map": "25 Inner Star Route - Archives to Grand Workshop",
+      "road": "the Archives to Workshop road",
+      "text": "Elves: Spirit Form. Countermeasures: Spirit: none.",
+      "enter": {
+        "archives": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "northwest": {
+          "x": [
+            0.2083,
+            0.2361,
+            0.1806,
+            0.2639
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "northwest",
+        "west"
+      ],
+      "map": "25 Inner Star Route - Archives to Grand Workshop",
+      "road": "the Archives to Workshop road",
+      "text": "Elves: Spirit Form, changing to Earth Form past the middle of the map. Countermeasures: Spirit: none; Earth: DC 12 Strength (Athletics).",
+      "enter": {
+        "northwest": {
+          "x": [
+            0.2083,
+            0.2361,
+            0.1806,
+            0.2639
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "west": {
+          "x": [
+            0.625,
+            0.6528,
+            0.5972,
+            0.6806
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "west",
+        "workshop"
+      ],
+      "map": "25 Inner Star Route - Archives to Grand Workshop",
+      "road": "the Archives to Workshop road",
+      "text": "Elves: Earth Form. Countermeasures: Earth: DC 12 Strength (Athletics).",
+      "enter": {
+        "west": {
+          "x": [
+            0.625,
+            0.6528,
+            0.5972,
+            0.6806
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "workshop": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "bells",
+        "east"
+      ],
+      "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+      "road": "the Bells to Workshop road",
+      "text": "Elves: Air Form. Countermeasures: Air: DC 12 Charisma (Performance).",
+      "enter": {
+        "bells": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "east": {
+          "x": [
+            0.3472,
+            0.375,
+            0.4028,
+            0.3194
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "east",
+        "south"
+      ],
+      "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+      "road": "the Bells to Workshop road",
+      "text": "Elves: Air Form, changing to Earth Form past the middle of the map. Countermeasures: Air: DC 12 Charisma (Performance); Earth: DC 12 Strength (Athletics).",
+      "enter": {
+        "east": {
+          "x": [
+            0.3472,
+            0.375,
+            0.4028,
+            0.3194
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "south": {
+          "x": [
+            0.7639,
+            0.7917,
+            0.8194,
+            0.7361
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "south",
+        "workshop"
+      ],
+      "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+      "road": "the Bells to Workshop road",
+      "text": "Elves: Earth Form. Countermeasures: Earth: DC 12 Strength (Athletics).",
+      "enter": {
+        "south": {
+          "x": [
+            0.7639,
+            0.7917,
+            0.8194,
+            0.7361
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "workshop": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "bells",
+        "northeast"
+      ],
+      "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+      "road": "the Bells to Barn road",
+      "text": "Elves: Air Form. Countermeasures: Air: DC 12 Charisma (Performance).",
+      "enter": {
+        "bells": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "northeast": {
+          "x": [
+            0.2083,
+            0.2361,
+            0.1806,
+            0.2639
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "northeast",
+        "northwest"
+      ],
+      "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+      "road": "the Bells to Barn road",
+      "text": "Elves: Air Form, changing to Water Form past the middle of the map. Countermeasures: Air: DC 12 Charisma (Performance); Water: DC 12 Strength (Athletics) or Wisdom (Medicine).",
+      "enter": {
+        "northeast": {
+          "x": [
+            0.2083,
+            0.2361,
+            0.1806,
+            0.2639
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "northwest": {
+          "x": [
+            0.625,
+            0.6528,
+            0.5972,
+            0.6806
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "northwest",
+        "barn"
+      ],
+      "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+      "road": "the Bells to Barn road",
+      "text": "Elves: Water Form. Countermeasures: Water: DC 12 Strength (Athletics) or Wisdom (Medicine).",
+      "enter": {
+        "northwest": {
+          "x": [
+            0.625,
+            0.6528,
+            0.5972,
+            0.6806
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "barn": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "hearth",
+        "south"
+      ],
+      "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+      "road": "the Hearth to Barn road",
+      "text": "Elves: Fire Form. Countermeasures: Fire: none.",
+      "enter": {
+        "hearth": {
+          "x": [
+            0.0417,
+            0.0694,
+            0.0972,
+            0.125
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "south": {
+          "x": [
+            0.3472,
+            0.375,
+            0.4028,
+            0.3194
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "south",
+        "west"
+      ],
+      "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+      "road": "the Hearth to Barn road",
+      "text": "Elves: Fire Form, changing to Water Form past the middle of the map. Countermeasures: Fire: none; Water: DC 12 Strength (Athletics) or Wisdom (Medicine).",
+      "enter": {
+        "south": {
+          "x": [
+            0.3472,
+            0.375,
+            0.4028,
+            0.3194
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "west": {
+          "x": [
+            0.7639,
+            0.7917,
+            0.8194,
+            0.7361
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    },
+    {
+      "ends": [
+        "west",
+        "barn"
+      ],
+      "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+      "road": "the Hearth to Barn road",
+      "text": "Elves: Water Form. Countermeasures: Water: DC 12 Strength (Athletics) or Wisdom (Medicine).",
+      "enter": {
+        "west": {
+          "x": [
+            0.7639,
+            0.7917,
+            0.8194,
+            0.7361
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        },
+        "barn": {
+          "x": [
+            0.9583,
+            0.9306,
+            0.9028,
+            0.875
+          ],
+          "y": [
+            0.4375,
+            0.5625
+          ]
+        }
+      }
+    }
+  ]
+}

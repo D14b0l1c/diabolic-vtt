@@ -6,7 +6,7 @@ type: location-dashboard
 
 The direct roads of the pentacle. Each of the five segments joins two districts that are not neighbors, straight across the village, so a party can cross without going round the ring. Overview: [[Elf Routes]]. Outer ring: [[Outer Circular Route]]. Creature: [[Corrupted Elf]]. Encounters: [[Corrupted Elf Encounters]]. Status: proposed design; the art for the five route maps and the central region was made on 2026-12-15 ([[Map index]]). The pairs follow from the compass in the [[VTT Map Standard]] (Archives north, Hall of Silent Bells northeast, House of the Hearth southeast, Grand Workshop southwest, Starlit Reindeer Barn northwest); the pairs are kept as they are (confirmed in the design review (2026-12-15)) and the joins are verified against the labelled village overview before the route maps are generated. The five inner maps follow the five outer ones in the queue, in this order: Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn ([[Map index]]).
 
-The star roads run across the village between the districts and toward the center, crossing one another. Along a direct road an elf wears the form of the nearest district and changes at the route's boundary (default: just past the midpoint toward the district ahead). Only the central region around the [[Sanctum of the First Star]] is mixed-element, where every elf is Convergence. Countermeasures are in [[Corrupted Elf - Powers]].
+The star roads run straight across the village from district to district, crossing one another at five crossings around the Sanctum. No star road goes through the Sanctum or leads to it. Along a direct road an elf wears the form of the nearest district and changes at the route's boundary (default: just past the midpoint toward the district ahead). Only the forecourt of the [[Sanctum of the First Star]] (the road from its door) is mixed-element, where every elf is Convergence. Countermeasures are in [[Corrupted Elf - Powers]].
 
 ## 1. Archives to House of the Hearth
 
@@ -48,13 +48,13 @@ The star roads run across the village between the districts and toward the cente
 
 **Forms.** Fire, then Water after the boundary. **Checks.** Fire: none. Water: DC 12 Strength (Athletics) or Wisdom (Medicine).
 
-## The central region and its access routes
+## The Sanctum's forecourt
 
-The Sanctum of the First Star stands at the center of the pentacle. Around it the five elements converge, and every elf there is Convergence; at the start of each of its turns it rolls the affinity d6 ([[Corrupted Elf - Powers]]). Elves keep out of any protected sanctuary. The access routes from the Sanctum to the star roads are shown as markers on the route maps, with no maps of their own; the central region is one map, made last of the eleven, with its access points marked on the route maps (confirmed in the design review (2026-12-15)).
+The Sanctum's door faces south. One road leads from it down to the crossing of the House of the Hearth to Barn road and the Bells to Workshop road, fought on the Central Convergence map; every elf there is Convergence and rolls the affinity d6 at the start of each of its turns ([[Corrupted Elf - Powers]]). Elves keep out of any protected sanctuary. No other road reaches the Sanctum: the star footpaths painted on the road maps are not village roads ([[Elf Routes#Travel paths]]).
 
 ## Encounter notes
 
-- One roll on entering each segment, and one when the party enters the central region, once per trip; the result stands on a backtrack or a boundary crossing. Later trips: [[Corrupted Elf Encounters#When to roll]].
+- One roll for each journey from a building to the next; crossings add none: [[Corrupted Elf Encounters#When to roll]].
 - A star road crosses other roads; crossings are good places for guarding groups.
-- Convergence elves are met only in the central region, where the "dominant element" d6 applies.
-- Route map status: art made for all five and for the central region; each star road map shows one real crossing with another star road and a star-marked footpath as its access point to the center; map setup and boundary configuration made 2026-12-16 ([[Map index]]; the rulings are in each map's room note).
+- Convergence elves are met only on the road from the Sanctum's door, where the "dominant element" d6 applies.
+- Route map status: art made for all five and for the central region; each star road map shows one real crossing with another star road and a painted star footpath, which is not a village road; map setup and boundary configuration made 2026-12-16 ([[Map index]]; the rulings are in each map's room note).

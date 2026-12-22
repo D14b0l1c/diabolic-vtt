@@ -1,0 +1,1356 @@
+{
+ "version": 1,
+ "title": "Winter Wonderland",
+ "steps": [
+  {
+   "id": "ready",
+   "part": "1. The start",
+   "title": "Before you play",
+   "do": [
+    "Open Characters. One sheet per hero.",
+    "Check hit points, Armor Class, initiative and attacks.",
+    "Heroes start at level 1."
+   ],
+   "buttons": [
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "note",
+     "label": "First-time guide",
+     "ref": "DM Secrets/First-Time DM Guide - Winter Wonderland.md"
+    }
+   ]
+  },
+  {
+   "id": "opening",
+   "part": "1. The start",
+   "title": "Read the opening",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "note": "Storyline/Opening scene.md"
+   },
+   "do": [
+    "Read it aloud.",
+    "Then show it to the players."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Show the Opening scene to players",
+     "ref": "Storyline/Opening scene.md"
+    }
+   ]
+  },
+  {
+   "id": "arrive",
+   "part": "1. The start",
+   "title": "The heroes arrive",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "room": "00 Sanctum of the First Star"
+   },
+   "do": [
+    "Each player: what do the others see?",
+    "What does your hero do first?",
+    "No rolls. No harm."
+   ],
+   "buttons": [
+    {
+     "type": "picture",
+     "label": "Show the summoning picture",
+     "ref": "Artwork/Head Elf summoning - runtime.webp"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    }
+   ]
+  },
+  {
+   "id": "eldrivar",
+   "part": "1. The start",
+   "title": "Meet Eldrivar",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "event": "the-first-keeper"
+   },
+   "do": [
+    "He is very tired. He answers questions.",
+    "Santa is missing. The magic is fading.",
+    "Give these facts freely."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Eldrivar's introduction",
+     "ref": "the-first-keeper"
+    },
+    {
+     "type": "picture",
+     "label": "Show Eldrivar",
+     "ref": "Artwork/Head Elf portrait.png"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ]
+  },
+  {
+   "id": "relics",
+   "part": "1. The start",
+   "title": "The five relics",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "event": "five-relics-one-hope"
+   },
+   "do": [
+    "Name the five relics.",
+    "Write down: relics 0 of 5.",
+    "Never mention their dark forms."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Five relics",
+     "ref": "five-relics-one-hope"
+    }
+   ]
+  },
+  {
+   "id": "village",
+   "part": "2. The village",
+   "title": "See the village",
+   "map": "01 Winter Wonderland Village",
+   "say": {
+    "event": "a-wonderland-forgotten"
+   },
+   "do": [
+    "Name the five buildings.",
+    "The Archives is a good first lead.",
+    "The players choose."
+   ],
+   "buttons": [
+    {
+     "type": "picture",
+     "label": "Show the village picture",
+     "ref": "Artwork/Village overview labeled - runtime.webp"
+    },
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    },
+    {
+     "type": "event",
+     "label": "Village event",
+     "ref": "a-wonderland-forgotten"
+    }
+   ]
+  },
+  {
+   "id": "boundary",
+   "part": "2. The village",
+   "title": "The boundary (only if they try to leave)",
+   "map": "01 Winter Wonderland Village",
+   "say": {
+    "event": "beyond-the-circle"
+   },
+   "do": [
+    "Frost and golden light stop them.",
+    "No roll. No damage."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Boundary event",
+     "ref": "beyond-the-circle"
+    }
+   ]
+  },
+  {
+   "id": "decorations",
+   "part": "2. The village",
+   "title": "Silent decorations (optional)",
+   "map": "01 Winter Wonderland Village",
+   "say": {
+    "event": "the-silent-decorations"
+   },
+   "do": [
+    "Only if a hero looks.",
+    "5 minutes. DC 10 Investigation or Arcana.",
+    "Success: the magic is becoming unstable."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Decorations event",
+     "ref": "the-silent-decorations"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ]
+  },
+  {
+   "id": "road",
+   "part": "2. The village",
+   "title": "Walk to a building",
+   "do": [
+    "Open the Travel map. Click the next stop.",
+    "It says when to roll a d20. Once per journey.",
+    "1-8 nothing. 9-12 sign: DC 12 Perception or Investigation.",
+    "13-16 patrol. 17-19 ambush. 20 bigger fight.",
+    "No fight? Arrive and go on."
+   ],
+   "buttons": [
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    },
+    {
+     "type": "note",
+     "label": "Road rules",
+     "ref": "Monsters/Corrupted Elf at the Table.md"
+    }
+   ]
+  },
+  {
+   "id": "road-fight",
+   "part": "2. The village",
+   "title": "Road fight (only if the roll says so)",
+   "do": [
+    "The Travel map puts the group on the road's Map.",
+    "Use the elf form the Travel map names."
+   ],
+   "buttons": [
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    },
+    {
+     "type": "monsters",
+     "label": "Corrupted Elf tokens",
+     "ref": "Corrupted Elf"
+    },
+    {
+     "type": "note",
+     "label": "Road rules",
+     "ref": "Monsters/Corrupted Elf at the Table.md"
+    }
+   ],
+   "fight": {
+    "when": "Level 1-2: roll a d4. 1-2: one elf. 3-4: two elves.",
+    "creatures": [
+     "Corrupted Elf"
+    ],
+    "turn": [
+     "On a d20 of 20 add one elf, two at most.",
+     "Roll a d6 for what they are doing."
+    ],
+    "end": [
+     "All elves down or fled: the fight is won.",
+     "Heroes retreat: write down each elf's hit points.",
+     "First elf fight: Eldrivar gives The Five Faces of Corruption."
+    ]
+   }
+  },
+  {
+   "id": "shadow",
+   "part": "2. The village",
+   "title": "A shadow on the road (optional)",
+   "map": "19 Outer Route - Archives to Hall of Silent Bells",
+   "say": {
+    "event": "a-shadow-at-the-crossroads"
+   },
+   "do": [
+    "Only if they look into it.",
+    "They may go around."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Shadow event",
+     "ref": "a-shadow-at-the-crossroads"
+    }
+   ],
+   "fight": {
+    "when": "One Hollow Spirit.",
+    "creatures": [
+     "Hollow Spirit"
+    ],
+    "turn": [
+     "Its lantern works once per fight."
+    ],
+    "end": [
+     "Down or fled: done.",
+     "It never blocks the road."
+    ]
+   }
+  },
+  {
+   "id": "courtyard",
+   "part": "3. The Archives",
+   "title": "Entrance Courtyard",
+   "map": "02 Entrance Courtyard",
+   "say": {
+    "room": "02 Entrance Courtyard"
+   },
+   "do": [
+    "Let them look around.",
+    "Lanterns: turn all four to the doors."
+   ],
+   "buttons": [
+    {
+     "type": "picture",
+     "label": "Show the Archives picture",
+     "ref": "Artwork/Library concept - runtime.webp"
+    },
+    {
+     "type": "event",
+     "label": "Guiding Lanterns",
+     "ref": "the-guiding-lanterns"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "The Wandering Guide: warn them first. Violet lantern, whispering figure.",
+    "creatures": [
+     "Hollow Spirit"
+    ],
+    "turn": [
+     "2-4 heroes: one spirit. 5 heroes: two.",
+     "It goes for a lone hero."
+    ],
+    "end": [
+     "Win, retreat or go around. The doors stay open."
+    ]
+   }
+  },
+  {
+   "id": "reception",
+   "part": "3. The Archives",
+   "title": "Grand Reception",
+   "map": "03 Grand Reception",
+   "say": {
+    "room": "03 Grand Reception"
+   },
+   "do": [
+    "No fight here.",
+    "Let them choose a wing.",
+    "A good place to stop for the day."
+   ]
+  },
+  {
+   "id": "chronicles",
+   "part": "3. The Archives",
+   "title": "Hall of Chronicles",
+   "map": "04 Hall of Chronicles",
+   "say": {
+    "room": "04 Hall of Chronicles"
+   },
+   "do": [
+    "Puzzle: match each guardian to its element.",
+    "Wrong answers do no harm."
+   ],
+   "buttons": [
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    },
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Locations/Library/Hall of Chronicles.md"
+    }
+   ],
+   "fight": {
+    "when": "Starts near the lectern, if they intrude.",
+    "creatures": [
+     "Fallen Star Sentinel",
+     "Hollow Spirit"
+    ],
+    "turn": [
+     "3-4 heroes: 1 and 1. 5 heroes: 1 Sentinel, 2 spirits.",
+     "Show both marks before the line fires."
+    ],
+    "end": [
+     "Lectern and shelves are safe.",
+     "They may also retreat."
+    ]
+   }
+  },
+  {
+   "id": "athenaeum",
+   "part": "3. The Archives",
+   "title": "Arcane Athenaeum",
+   "map": "05 Arcane Athenaeum",
+   "say": {
+    "room": "05 Arcane Athenaeum"
+   },
+   "do": [
+    "Puzzle (optional): element to function."
+   ],
+   "buttons": [
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    },
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Locations/Library/Arcane Athenaeum.md"
+    }
+   ],
+   "fight": {
+    "when": "The wraith is seen first. Spirits join when it turns hostile.",
+    "creatures": [
+     "Wraith of Despair",
+     "Hollow Spirit"
+    ],
+    "turn": [
+     "3-4 heroes: 1 wraith, 1 spirit. 5 heroes: 2 spirits.",
+     "The wraith blocks healing."
+    ],
+    "end": [
+     "Win, retreat or go around."
+    ]
+   }
+  },
+  {
+   "id": "bestiary",
+   "part": "3. The Archives",
+   "title": "Bestiary Chambers",
+   "map": "06 Bestiary Chambers",
+   "say": {
+    "room": "06 Bestiary Chambers"
+   },
+   "do": [
+    "Puzzle (optional): sort the creatures."
+   ],
+   "buttons": [
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    },
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Locations/Library/Bestiary Chambers.md"
+    }
+   ],
+   "fight": {
+    "when": "Starts if they touch the guardian exhibit.",
+    "creatures": [
+     "Fallen Star Sentinel",
+     "Hollow Spirit"
+    ],
+    "turn": [
+     "3-4 heroes: 1 and 1. 5 heroes: 2 Sentinels, 1 spirit."
+    ],
+    "end": [
+     "The exhibit is safe afterwards."
+    ]
+   }
+  },
+  {
+   "id": "relic-hall",
+   "part": "3. The Archives",
+   "title": "Hall of Sacred Relics",
+   "map": "07 Hall of Sacred Relics",
+   "say": {
+    "room": "07 Hall of Sacred Relics"
+   },
+   "do": [
+    "Puzzle (optional): relic, virtue, element."
+   ],
+   "buttons": [
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    },
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Locations/Library/Hall of Sacred Relics.md"
+    }
+   ],
+   "fight": {
+    "when": "Starts at the lectern or a protected book. A hard fight.",
+    "creatures": [
+     "Fallen Star Sentinel",
+     "Wraith of Despair",
+     "Hollow Spirit"
+    ],
+    "turn": [
+     "3 heroes: 1, 1, 1. 4 heroes: 2, 1, 0. 5 heroes: 2, 1, 1."
+    ],
+    "end": [
+     "Win, retreat or go around."
+    ]
+   }
+  },
+  {
+   "id": "study",
+   "part": "3. The Archives",
+   "title": "Eldrivar's Study",
+   "map": "08 Eldrivar's Study",
+   "say": {
+    "room": "08 Eldrivar's Study"
+   },
+   "do": [
+    "Safe. No fights.",
+    "Good place to read and rest."
+   ]
+  },
+  {
+   "id": "restricted",
+   "part": "3. The Archives",
+   "title": "Restricted Archives",
+   "map": "09 Restricted Archives",
+   "say": {
+    "room": "09 Restricted Archives"
+   },
+   "do": [
+    "Book wards: 10 minutes, DC 12 to make safe."
+   ],
+   "buttons": [
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    },
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Locations/Library/Restricted Archives.md"
+    }
+   ],
+   "fight": {
+    "when": "Starts when they near the lectern or displays. A hard fight.",
+    "creatures": [
+     "Fallen Star Sentinel",
+     "Wraith of Despair"
+    ],
+    "turn": [
+     "3 heroes: 1 Sentinel, 2 wraiths. 4: 2 and 1. 5: 2 and 2."
+    ],
+    "end": [
+     "Win, retreat or go around."
+    ]
+   }
+  },
+  {
+   "id": "vault",
+   "part": "3. The Archives",
+   "title": "Celestial Vault: Astravex",
+   "map": "10 Celestial Vault",
+   "say": {
+    "room": "10 Celestial Vault"
+   },
+   "do": [
+    "Seal order: Spirit, Air, Fire, Earth, Water.",
+    "Braziers: action, DC 12 to purify."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Guardian event",
+     "ref": "astravex-the-hope-eater"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    },
+    {
+     "type": "note",
+     "label": "Vault note",
+     "ref": "Locations/Library/Celestial Vault.md"
+    }
+   ],
+   "fight": {
+    "when": "One guardian, no helpers.",
+    "creatures": [
+     "Astravex, the Hope Eater"
+    ],
+    "turn": [
+     "Each purified brazier removes one of his powers."
+    ],
+    "end": [
+     "He drops to 0, or all five braziers are pure.",
+     "Then the Star of Hope can be taken."
+    ]
+   }
+  },
+  {
+   "id": "star",
+   "part": "3. The Archives",
+   "title": "Take the Star of Hope",
+   "do": [
+    "Give the relic to a hero.",
+    "Count it: one more of five.",
+    "One level for all. Update Characters."
+   ],
+   "buttons": [
+    {
+     "type": "give",
+     "label": "Give the Star of Hope",
+     "ref": "Star of Hope"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    }
+   ]
+  },
+  {
+   "id": "bells-arrive",
+   "part": "4. Hall of Silent Bells",
+   "title": "Hall of Silent Bells: arrive",
+   "map": "11 Hall of Silent Bells",
+   "say": {
+    "event": "where-the-bells-fell-silent"
+   },
+   "do": [
+    "Read it. Let them look around.",
+    "Run its events in any order.",
+    "Solve the entrance task to reach the guardian."
+   ],
+   "buttons": [
+    {
+     "type": "picture",
+     "label": "Show the picture",
+     "ref": "Artwork/Bell hall concept - runtime.webp"
+    },
+    {
+     "type": "event",
+     "label": "Arrival event",
+     "ref": "where-the-bells-fell-silent"
+    },
+    {
+     "type": "event",
+     "label": "Broken carol",
+     "ref": "the-broken-carol"
+    },
+    {
+     "type": "event",
+     "label": "Lost procession",
+     "ref": "the-lost-procession-and-unanswered-choir"
+    },
+    {
+     "type": "event",
+     "label": "Ring the bells",
+     "ref": "the-ceremonial-bell-sequence"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ]
+  },
+  {
+   "id": "bells-guardian",
+   "part": "4. Hall of Silent Bells",
+   "title": "Hall of Silent Bells: the guardian",
+   "map": "11 Hall of Silent Bells",
+   "say": {
+    "room": "11 Hall of Silent Bells"
+   },
+   "do": [
+    "Let them prepare first.",
+    "Its event has the other ways to win."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Guardian preparation",
+     "ref": "before-the-eternal-melody"
+    },
+    {
+     "type": "event",
+     "label": "Guardian event",
+     "ref": "vaeloria-the-silent-song"
+    }
+   ],
+   "fight": {
+    "when": "One guardian. Beat it or restore it.",
+    "creatures": [
+     "Vaeloria, the Silent Song"
+    ],
+    "turn": [
+     "Each signature power works once."
+    ],
+    "end": [
+     "Guardian resolved: the Bell of Joy can be taken."
+    ]
+   }
+  },
+  {
+   "id": "bells-relic",
+   "part": "4. Hall of Silent Bells",
+   "title": "Take the Bell of Joy",
+   "do": [
+    "Give the relic to a hero.",
+    "Count it: one more of five.",
+    "One level for all. Update Characters."
+   ],
+   "buttons": [
+    {
+     "type": "give",
+     "label": "Give the Bell of Joy",
+     "ref": "Bell of Joy"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    }
+   ]
+  },
+  {
+   "id": "hearth-arrive",
+   "part": "5. House of the Hearth",
+   "title": "House of the Hearth: arrive",
+   "map": "12 House of the Hearth",
+   "say": {
+    "event": "the-home-without-warmth"
+   },
+   "do": [
+    "Read it. Let them look around.",
+    "Run its events in any order.",
+    "Solve the entrance task to reach the guardian."
+   ],
+   "buttons": [
+    {
+     "type": "picture",
+     "label": "Show the picture",
+     "ref": "Artwork/House concept - runtime.webp"
+    },
+    {
+     "type": "event",
+     "label": "Arrival event",
+     "ref": "the-home-without-warmth"
+    },
+    {
+     "type": "event",
+     "label": "Restless ember",
+     "ref": "the-restless-ember"
+    },
+    {
+     "type": "event",
+     "label": "Household guard",
+     "ref": "the-burning-household-guard"
+    },
+    {
+     "type": "event",
+     "label": "Regulate the hearths",
+     "ref": "regulate-the-hearths"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ]
+  },
+  {
+   "id": "hearth-guardian",
+   "part": "5. House of the Hearth",
+   "title": "House of the Hearth: the guardian",
+   "map": "12 House of the Hearth",
+   "say": {
+    "room": "12 House of the Hearth"
+   },
+   "do": [
+    "Let them prepare first.",
+    "Its event has the other ways to win."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Guardian preparation",
+     "ref": "before-the-black-hearth"
+    },
+    {
+     "type": "event",
+     "label": "Guardian event",
+     "ref": "ignarok-the-black-hearth"
+    }
+   ],
+   "fight": {
+    "when": "One guardian. Beat it or restore it.",
+    "creatures": [
+     "Ignarok, the Black Hearth"
+    ],
+    "turn": [
+     "Each signature power works once."
+    ],
+    "end": [
+     "Guardian resolved: the Lantern of Warmth can be taken."
+    ]
+   }
+  },
+  {
+   "id": "hearth-relic",
+   "part": "5. House of the Hearth",
+   "title": "Take the Lantern of Warmth",
+   "do": [
+    "Give the relic to a hero.",
+    "Count it: one more of five.",
+    "One level for all. Update Characters."
+   ],
+   "buttons": [
+    {
+     "type": "give",
+     "label": "Give the Lantern of Warmth",
+     "ref": "Lantern of Warmth"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    }
+   ]
+  },
+  {
+   "id": "workshop-arrive",
+   "part": "6. Grand Workshop",
+   "title": "Grand Workshop: arrive",
+   "map": "13 Grand Workshop",
+   "say": {
+    "event": "the-workshop-that-stopped-giving"
+   },
+   "do": [
+    "Read it. Let them look around.",
+    "Run its events in any order.",
+    "Solve the entrance task to reach the guardian."
+   ],
+   "buttons": [
+    {
+     "type": "picture",
+     "label": "Show the picture",
+     "ref": "Artwork/Workshop concept.png"
+    },
+    {
+     "type": "event",
+     "label": "Arrival event",
+     "ref": "the-workshop-that-stopped-giving"
+    },
+    {
+     "type": "event",
+     "label": "Unwanted present",
+     "ref": "the-unwanted-present"
+    },
+    {
+     "type": "event",
+     "label": "Hoard's protectors",
+     "ref": "the-hoards-protectors"
+    },
+    {
+     "type": "event",
+     "label": "Restore the flow",
+     "ref": "restore-the-flow-of-giving"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ]
+  },
+  {
+   "id": "workshop-guardian",
+   "part": "6. Grand Workshop",
+   "title": "Grand Workshop: the guardian",
+   "map": "13 Grand Workshop",
+   "say": {
+    "room": "13 Grand Workshop"
+   },
+   "do": [
+    "Let them prepare first.",
+    "Its event has the other ways to win."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Guardian preparation",
+     "ref": "before-the-golden-treasury"
+    },
+    {
+     "type": "event",
+     "label": "Guardian event",
+     "ref": "gildrath-the-hoarder"
+    }
+   ],
+   "fight": {
+    "when": "One guardian. Beat it or restore it.",
+    "creatures": [
+     "Gildrath, the Hoarder"
+    ],
+    "turn": [
+     "Each signature power works once."
+    ],
+    "end": [
+     "Guardian resolved: the Gift of Generosity can be taken."
+    ]
+   }
+  },
+  {
+   "id": "workshop-relic",
+   "part": "6. Grand Workshop",
+   "title": "Take the Gift of Generosity",
+   "do": [
+    "Give the relic to a hero.",
+    "Count it: one more of five.",
+    "One level for all. Update Characters."
+   ],
+   "buttons": [
+    {
+     "type": "give",
+     "label": "Give the Gift of Generosity",
+     "ref": "Gift of Generosity"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    }
+   ]
+  },
+  {
+   "id": "barn-arrive",
+   "part": "7. Reindeer Barn",
+   "title": "Starlit Reindeer Barn: arrive",
+   "map": "14 Starlit Reindeer Barn",
+   "say": {
+    "event": "the-forgotten-starlit-grounds"
+   },
+   "do": [
+    "Read it. Let them look around.",
+    "Run its events in any order.",
+    "Solve the entrance task to reach the guardian."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Arrival event",
+     "ref": "the-forgotten-starlit-grounds"
+    },
+    {
+     "type": "event",
+     "label": "Disturbed spring",
+     "ref": "the-disturbed-spring"
+    },
+    {
+     "type": "event",
+     "label": "Frozen watch",
+     "ref": "the-frozen-watch"
+    },
+    {
+     "type": "event",
+     "label": "Rescue the reindeer",
+     "ref": "rescue-the-starlit-reindeer"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ]
+  },
+  {
+   "id": "barn-guardian",
+   "part": "7. Reindeer Barn",
+   "title": "Starlit Reindeer Barn: the guardian",
+   "map": "14 Starlit Reindeer Barn",
+   "say": {
+    "room": "14 Starlit Reindeer Barn"
+   },
+   "do": [
+    "Let them prepare first.",
+    "Its event has the other ways to win."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Guardian preparation",
+     "ref": "before-the-living-waters"
+    },
+    {
+     "type": "event",
+     "label": "Guardian event",
+     "ref": "crysalith-the-heartless"
+    }
+   ],
+   "fight": {
+    "when": "One guardian. Beat it or restore it.",
+    "creatures": [
+     "Crysalith, the Heartless"
+    ],
+    "turn": [
+     "Each signature power works once."
+    ],
+    "end": [
+     "Guardian resolved: the Heart of Love can be taken."
+    ]
+   }
+  },
+  {
+   "id": "barn-relic",
+   "part": "7. Reindeer Barn",
+   "title": "Take the Heart of Love",
+   "do": [
+    "Give the relic to a hero.",
+    "Count it: one more of five.",
+    "One level for all. Update Characters."
+   ],
+   "buttons": [
+    {
+     "type": "give",
+     "label": "Give the Heart of Love",
+     "ref": "Heart of Love"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "travel",
+     "label": "Open the Travel map"
+    }
+   ]
+  },
+  {
+   "id": "resonance",
+   "part": "8. The Crown of Eternal Frost",
+   "title": "All five relics",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "event": "resonance-beneath-the-star"
+   },
+   "do": [
+    "Morvanna banished Santa. Her ashes are needed.",
+    "A hidden passage opens."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Resonance event",
+     "ref": "resonance-beneath-the-star"
+    },
+    {
+     "type": "note",
+     "label": "Chapters II-VIII",
+     "ref": "Storyline/Chapters II-VIII - DM Outline.md"
+    }
+   ]
+  },
+  {
+   "id": "passage",
+   "part": "8. The Crown of Eternal Frost",
+   "title": "The passage down",
+   "map": "15 Underground Passage",
+   "say": {
+    "room": "15 Underground Passage"
+   },
+   "do": [
+    "No roll to find the way."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Passage event",
+     "ref": "beneath-the-sacred-star"
+    }
+   ]
+  },
+  {
+   "id": "gates",
+   "part": "8. The Crown of Eternal Frost",
+   "title": "The palace gates",
+   "map": "16 Crown of Eternal Frost - Entrance",
+   "say": {
+    "room": "16 Crown of Eternal Frost - Entrance"
+   },
+   "do": [
+    "Run the event."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Gates event",
+     "ref": "the-gates-of-the-first-winter"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "If the protectors turn hostile.",
+    "creatures": [
+     "Fallen Star Sentinel"
+    ],
+    "turn": [],
+    "end": [
+     "Then go inside."
+    ]
+   }
+  },
+  {
+   "id": "wards",
+   "part": "8. The Crown of Eternal Frost",
+   "title": "Five chambers",
+   "map": "17 Crown of Eternal Frost - Interior",
+   "do": [
+    "One chamber per element.",
+    "Solve by fight, research or a relic."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Spirit",
+     "ref": "the-chamber-of-ancient-spirit"
+    },
+    {
+     "type": "event",
+     "label": "Air",
+     "ref": "the-chamber-of-primordial-air"
+    },
+    {
+     "type": "event",
+     "label": "Fire",
+     "ref": "the-chamber-of-the-primordial-flame"
+    },
+    {
+     "type": "event",
+     "label": "Earth",
+     "ref": "the-chamber-of-ancient-foundations"
+    },
+    {
+     "type": "event",
+     "label": "Water",
+     "ref": "the-chamber-of-preserved-waters"
+    }
+   ],
+   "fight": {
+    "when": "Creatures are on the Map.",
+    "creatures": [
+     "Frostwind Specter",
+     "Wrath Elemental",
+     "Avarice Golem"
+    ],
+    "turn": [],
+    "end": [
+     "Wards cleared: go to the throne."
+    ]
+   }
+  },
+  {
+   "id": "morvanna",
+   "part": "8. The Crown of Eternal Frost",
+   "title": "Morvanna",
+   "map": "18 Throne of the First Winter",
+   "say": {
+    "room": "18 Throne of the First Winter"
+   },
+   "do": [
+    "Let them question her before initiative."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Audience",
+     "ref": "audience-with-the-mother-of-winter"
+    },
+    {
+     "type": "event",
+     "label": "Boss event",
+     "ref": "severance-of-the-primordial-ward-network"
+    },
+    {
+     "type": "note",
+     "label": "Her stat block",
+     "ref": "Monsters/Bosses/Morvanna - Stat Block.md"
+    }
+   ],
+   "fight": {
+    "when": "After the talk.",
+    "creatures": [
+     "Morvanna"
+    ],
+    "turn": [
+     "The five ward objectives can also end it."
+    ],
+    "end": [
+     "Read her final words.",
+     "Heroes collect her ashes."
+    ]
+   }
+  },
+  {
+   "id": "ashes",
+   "part": "8. The Crown of Eternal Frost",
+   "title": "Home with the ashes",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "event": "ashes-of-the-first-winter"
+   },
+   "do": [
+    "One level for all.",
+    "Let them rest and prepare."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Reunion",
+     "ref": "ashes-of-the-first-winter"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    }
+   ]
+  },
+  {
+   "id": "rite",
+   "part": "9. The ending",
+   "title": "The Rite",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "event": "the-rite-of-five-realms"
+   },
+   "do": [
+    "Ask: is everyone ready?",
+    "Start only when the players say yes."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "The Rite",
+     "ref": "the-rite-of-five-realms"
+    },
+    {
+     "type": "note",
+     "label": "Final chapters",
+     "ref": "Storyline/Final Chapters - DM Procedure.md"
+    }
+   ]
+  },
+  {
+   "id": "awakening",
+   "part": "9. The ending",
+   "title": "The Awakening",
+   "map": "00 Sanctum of the First Star",
+   "say": {
+    "text": "The five relics rise from the pentacle, suspended in brilliant golden light. The Head Elf watches with tears of relief.\n\n\"He's coming home...\"\n\nSuddenly, the golden light turns crimson. The chamber trembles. Frost begins spreading across the floor as the sound of Christmas bells becomes distorted.\n\nA massive figure emerges from the portal.\n\nOne by one, the five relics fly toward him, transforming into instruments of destruction. Enchanted chains wrap around his arms. His eyes ignite with supernatural power.\n\nThe Head Elf stumbles backward in horror."
+   },
+   "do": [
+    "The relics turn into weapons.",
+    "Then roll initiative."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "The Awakening",
+     "ref": "the-awakening"
+    }
+   ]
+  },
+  {
+   "id": "claus",
+   "part": "9. The ending",
+   "title": "The Forsaken Claus",
+   "map": "00 Sanctum of the First Star",
+   "do": [
+    "Heroes may kill, cleanse or contain him."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "Final fight",
+     "ref": "the-forsaken-claus"
+    },
+    {
+     "type": "event",
+     "label": "Restore the virtues",
+     "ref": "restore-the-five-virtues"
+    },
+    {
+     "type": "note",
+     "label": "His stat block",
+     "ref": "Monsters/Bosses/The Forsaken Claus - Stat Block.md"
+    }
+   ],
+   "fight": {
+    "when": "Right after the Awakening.",
+    "creatures": [
+     "The Forsaken Claus"
+    ],
+    "turn": [
+     "Each countered weapon makes him weaker."
+    ],
+    "end": [
+     "One ending is done. One level for all."
+    ]
+   }
+  },
+  {
+   "id": "restore",
+   "part": "9. The ending",
+   "title": "Break the binding",
+   "map": "00 Sanctum of the First Star",
+   "do": [
+    "Run the three events in order."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "His fate",
+     "ref": "the-fate-of-saint-nicholas"
+    },
+    {
+     "type": "event",
+     "label": "Silence the corruption",
+     "ref": "silence-the-corrupted-resonance"
+    },
+    {
+     "type": "event",
+     "label": "Restore the circle",
+     "ref": "restore-the-protective-circle"
+    }
+   ]
+  },
+  {
+   "id": "farewell",
+   "part": "9. The ending",
+   "title": "Farewell",
+   "map": "00 Sanctum of the First Star",
+   "do": [
+    "Each hero goes home or stays.",
+    "The end."
+   ],
+   "buttons": [
+    {
+     "type": "event",
+     "label": "The future of Christmas",
+     "ref": "the-future-of-christmas"
+    }
+   ]
+  }
+ ]
+}

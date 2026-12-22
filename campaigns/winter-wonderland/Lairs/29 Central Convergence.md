@@ -9,13 +9,13 @@ status: map registered in the tabletop 2026-12-16; map setup made 2026-12-16, fo
 
 ![[29 Central Convergence map.webp]]
 
-**DM only.** The tabletop's room note for this map: where things stand on its battle map. It moves nothing and adds no rule. The place, its events and its encounter stay in [[Elf Routes]]; the map list and its status are in the [[Map index]]. It is the central region of the village, the last of the eleven route maps; its access points are also marked on the route maps.
+**DM only.** The tabletop's room note for this map: where things stand on its battle map. It moves nothing and adds no rule. The place, its events and its encounter stay in [[Elf Routes]]; the map list and its status are in the [[Map index]]. It is the central region of the village, the last of the eleven route maps; it is where the road from the Sanctum's door is fought.
 
 Positions are written column, row. Column 1 is the left edge, row 1 is the top, north is the top, one square is 5 feet.
 
 ## The map and the region
 
-The picture is 1024 × 1024 for 28 × 28 squares, centred on the Sanctum's exterior plaza, with five road mouths, one for each star-road crossing.
+The picture is 1024 × 1024 for 28 × 28 squares, centred on the Sanctum's exterior plaza, with five lanes drawn into the plaza. On the village picture only one road reaches the Sanctum, the one from its south door, so only the south lane is a road ([[Elf Routes#Travel paths]]); the other four lead nowhere.
 
 | Feature | Notes |
 |---|---|
@@ -28,12 +28,12 @@ The picture is 1024 × 1024 for 28 × 28 squares, centred on the Sanctum's exter
 
 ## Arrival and exits
 
-- **Arrival:** by any of the five road mouths, each reached from the star road named in the table ([[Inner Star Routes]]).
+- **Arrival:** out of the Sanctum's door, or up the south road mouth from the crossing below.
 - **To the Sanctum:** the door at the head of the short south stair of the round building at the center (columns 14–15, row 20); the Sanctum itself is map 00.
 
 ## Creatures and encounter
 
-Every [[Corrupted Elf]] here is in Convergence form: at the start of each of its turns it rolls the affinity d6 ([[Corrupted Elf - Powers]]). One roll is made when the party enters the central region, once per trip ([[Corrupted Elf Encounters]]). Elves keep out of any protected sanctuary. Start squares are under Arrival, exits and encounter placement below.
+Every [[Corrupted Elf]] here is in Convergence form: at the start of each of its turns it rolls the affinity d6 ([[Corrupted Elf - Powers]]). The road d20 is rolled here when a journey starts here or first comes here ([[Corrupted Elf Encounters]], When to roll). Elves keep out of any protected sanctuary. Start squares are under Arrival, exits and encounter placement below.
 
 ## Map setup
 
@@ -53,21 +53,21 @@ Made 2026-12-16 from the picture, checked square by square against it, following
 
 | Way | Where on this map | Leads to |
 |---|---|---|
-| Road mouth | north edge, columns 7–10 | The star footpath on [[25 Inner Star Route - Archives to Grand Workshop]] (its top edge, columns 17–18) |
-| Road mouth | north edge, columns 19–22 | The star footpath on [[27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn]] (its top edge, columns 17–18) |
-| Road mouth | east edge, rows 16–19 | The star footpath on [[24 Inner Star Route - Archives to House of the Hearth]] (its bottom edge, columns 19–20) |
-| Road mouth | south edge, columns 13–16 | The star footpath on [[26 Inner Star Route - Hall of Silent Bells to Grand Workshop]] (its bottom edge, columns 19–20) |
-| Road mouth | west edge, rows 16–19 | The star footpath on [[28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn]] (its bottom edge, columns 19–20) |
+| Lane | north edge, columns 7–10 | Nowhere: not a village road |
+| Lane | north edge, columns 19–22 | Nowhere: not a village road |
+| Lane | east edge, rows 16–19 | Nowhere: not a village road |
+| Road mouth | south edge, columns 13–16 | The crossing below the Sanctum door ([[Elf Routes#Travel paths]]) |
+| Lane | west edge, rows 16–19 | Nowhere: not a village road |
 | The Sanctum's door | head of the south stair, columns 14–15, row 20 | [[00 Sanctum of the First Star]], inside its village doors |
 
-All six ways are two-way and need nothing: no check, key or relic. Heroes coming out of the Sanctum arrive at the foot of the stair (columns 13–16, rows 21–22), which is where the room scene puts arriving heroes; heroes coming by a footpath are moved to its road mouth by hand. The tabletop's doors do not lead to other maps: the DM moves the party with the map list.
+The door and the south road are two-way and need nothing: no check, key or relic. Heroes coming out of the Sanctum arrive at the foot of the stair (columns 13–16, rows 21–22), which is where the room scene puts arriving heroes; heroes coming up from the crossing arrive at the south road mouth. The DM moves the party with the travel map.
 
 Start squares for a fresh group, checked against the picture so that none is inside the building or a tree clump. Every elf here is in Convergence form.
 
 | Group | Column, row |
 |---|---|
 | Guarding, watching the Sanctum's door | (11,21) and (18,21), on the south of the plaza |
-| On the move, around the edge of the plaza | (7,17) and (22,17), at the west and east road mouths |
+| On the move, around the edge of the plaza | (7,17) and (22,17), at the west and east lanes |
 | In ambush | (4,25) beside the south-west tree clump and (24,25) beside the south-east one |
 
 Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a game, as the design review (2026-12-16) asked here (in the starting data since 2026-12-16): one on each guarding square above, in Convergence form, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). They do nothing until the dice put them in play; the DM then moves them, still hidden, to the squares above for what the group is doing, and takes a further token from the token menu only when the dice call for more. Never more elves than the dice and the cap allow.
@@ -75,11 +75,11 @@ Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
 | Where the five paths meet (the read-aloud) | 15, 22 | From the start, once a hero can see its square |
-| To the Archives - Grand Workshop road | 9, 2 | From the start, once a hero can see its square |
-| To the Hall of Silent Bells - Starlit Reindeer Barn road | 21, 2 | From the start, once a hero can see its square |
-| To the Archives - House of the Hearth road | 27, 18 | From the start, once a hero can see its square |
-| To the Hall of Silent Bells - Grand Workshop road | 15, 27 | From the start, once a hero can see its square |
-| To the House of the Hearth - Starlit Reindeer Barn road | 2, 18 | From the start, once a hero can see its square |
+| A snowed-in lane (north-west) | 9, 2 | From the start, once a hero can see its square |
+| A snowed-in lane (north-east) | 21, 2 | From the start, once a hero can see its square |
+| A snowed-in lane (east) | 27, 18 | From the start, once a hero can see its square |
+| To the crossing below | 15, 27 | From the start, once a hero can see its square |
+| A snowed-in lane (west) | 2, 18 | From the start, once a hero can see its square |
 | The Sanctum of the First Star (its door) | 14–15, 21 | From the start, once a hero can see its square |
 | Corrupted Elf at the center (region, dice, dominant element) | 15, 2 | No: kept for the DM |
 | Where the elves stand, and the ways off | 15, 26 | No: kept for the DM |
@@ -92,10 +92,10 @@ Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a
 - The south doorway is a two-way way between this map and the Sanctum, unlocked, with no check, key or relic, usable in a fight by legal movement. The Sanctum's own doors keep their state on map 00.
 - The plaza, the stair and the roads are normal ground and the deep snow is difficult terrain. The Sanctum and the five tree clumps block movement and sight; the two curved benches give half cover and block nothing; the five star marker stones block nothing. Ambient light is dim; the five lanterns shed bright light for 20 feet and dim light for 20 feet more. No hazards.
 - Two hidden preparation elves in Convergence form with the level 1 card (AC 12, HP 11): guarding at (11,21) and (18,21), on the move at (7,17) and (22,17), in ambush at (5,22) and (24,22). On this picture the two ambush squares are moved to (4,25) and (24,25), beside the southern tree clumps and out of the bright light of the amber lanterns; the others stand as ruled.
-- One encounter roll for the center on each trip, with the same d20, d4 and d6 as the roads; coming out of the Sanctum onto the plaza counts as entering the center, and coming back by another way on the same trip does not roll again. A new group shares one dominant element d6, which is the first influence of each of its elves: no second entry d6 for each elf. In a fight each elf rolls its own d6 at the start of its turn. A defeated group is never brought back and a surviving one is never refreshed.
-- All six ways on and off the map are approved as two-way: the five road mouths to their star footpaths and the Sanctum's door.
+- One encounter roll for the center on each trip, with the same d20, d4 and d6 as the roads; coming out of the Sanctum onto the plaza counts as entering the center, and coming back on the same journey does not roll again. A new group shares one dominant element d6, which is the first influence of each of its elves: no second entry d6 for each elf. In a fight each elf rolls its own d6 at the start of its turn. A defeated group is never brought back and a surviving one is never refreshed.
+- Two ways on and off the map: the south road mouth to the crossing below, and the Sanctum's door. The village picture has no other road to the Sanctum, so the other four lanes lead nowhere.
 - Room checks: the DC 12 sign check (the DM picks one influence the sign shows and reveals its countermeasure) and the Air, Earth and Water countermeasure checks. An effect already on a hero keeps its own countermeasure when the elf's influence changes. No other event belongs here: Echoes Along the Inner Star stays on the five star roads, and the Sanctum's own scenes stay on map 00.
-- The read-aloud pinned for the players is the one given in the review. Players see it, the five paths and the Sanctum's door from the start; the region, the dice, the placement and the behaviour are kept for the DM, and a countermeasure is told when it is discovered.
+- The read-aloud pinned for the players is the one given in the review. Players see it, the road, the lanes and the Sanctum's door from the start; the region, the dice, the placement and the behaviour are kept for the DM, and a countermeasure is told when it is discovered.
 
 One difference to know at the table: the tabletop logs a first-influence d6 for every elf token as it is put down on this map. For a new group use the shared dominant element roll and ignore those lines.
 

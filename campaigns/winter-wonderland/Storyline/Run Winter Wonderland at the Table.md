@@ -70,6 +70,6 @@ Decided 2026-12-16, after the first-session acceptance run. The full list and th
 - **Party size.** Two to five heroes are supported in the opening session. A party of two uses the lowest established encounter quantity, with monsters at full hit points and normal level-scaled statistics.
 - **Opening scene.** The DM reads it aloud and then reveals the handout; players do not open it before that.
 - **Village.** The whole travel overview is shown when the heroes arrive. Destination notes are revealed as their places come up.
-- **Roads.** A road fight is run on its road battle map, never on the village overview, and only when the road roll gives one. The default first walk to the Archives is the Central Convergence and then the star road Archives to House of the Hearth, one road roll each.
+- **Roads.** A road fight is run on its road battle map, never on the village overview, and only when the road roll gives one. The default first walk to the Archives leaves by the Sanctum's door to the crossing below, then goes up the right or left side of the star, with one road roll for the whole walk. The DM moves the party with the travel map.
 - **Artwork.** A picture is the players' when its character, place, relic or scene is introduced.
 - **In the tabletop.** Vision starts switched on for every map that has a vision setup, and the DM can switch any map off or on; monster attacks are rolled on the Combat tab from the pack's creature profiles; planning notes are not part of the DM's screen.

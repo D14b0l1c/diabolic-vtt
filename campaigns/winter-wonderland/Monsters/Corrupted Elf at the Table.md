@@ -10,7 +10,7 @@ ruleset: dnd-5e-2014
 
 ## 1. Entering a road: roll the d20
 
-Roll once when the party enters a new road segment (between two districts, or between a district and the center). Do not roll every round or at each boundary. Keep the result if the party backtracks along that segment or crosses a boundary on it. On a later trip roll only for unresolved segments; resume a recorded surviving group with its saved state; skip cleared segments.
+Roll once for each journey from a building to the next, on its first road not yet cleared. Do not roll at each crossing, round or boundary. Keep the result if the party backtracks or changes road on that journey. On a later journey resume a recorded surviving group with its saved state; skip cleared segments.
 
 | d20 | Outcome |
 |---:|---|

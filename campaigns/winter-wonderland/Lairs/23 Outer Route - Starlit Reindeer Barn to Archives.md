@@ -33,7 +33,7 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 ## Creatures and encounter
 
-The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: Water, then Spirit after the boundary. Countermeasures ([[Corrupted Elf - Powers]]): Water: DC 12 Strength (Athletics) or Wisdom (Medicine) to free an icebound creature. Spirit: none (Restore Hope). One roll is made on entering the segment ([[Corrupted Elf Encounters]], When to roll); a group guarding the route stands at the boundary or a crossing, a group on the move stands on the road heading for its boundary, and an ambush uses nearby cover. Tokens: the [[Corrupted Elf]] form tokens in the tabletop's token menu. Start squares are under Encounter placement below.
+The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: Water, then Spirit after the boundary. Countermeasures ([[Corrupted Elf - Powers]]): Water: DC 12 Strength (Athletics) or Wisdom (Medicine) to free an icebound creature. Spirit: none (Restore Hope). The road d20 is rolled here only when this is the journey's first road not cleared ([[Corrupted Elf Encounters]], When to roll); a patrol keeps to this road and never turns onto a crossing road; a group guarding the route stands at the boundary or a crossing, a group on the move stands on the road heading for its boundary, and an ambush uses nearby cover. Tokens: the [[Corrupted Elf]] form tokens in the tabletop's token menu. Start squares are under Encounter placement below.
 
 ## Map setup
 
