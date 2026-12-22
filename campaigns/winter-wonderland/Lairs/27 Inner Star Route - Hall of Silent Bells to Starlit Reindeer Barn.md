@@ -61,7 +61,7 @@ Start squares for a fresh group, checked against the picture so that none is ins
 | In ambush | (3,4), beside the boulder pile, west of the crossing road | Air |
 | In ambush | (32,6), behind the hay bales | Water |
 
-Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a game, as the design review (2026-12-16) asked for every road (in the starting data since 2026-12-16): one on each guarding square above, in the form of the square it stands on, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). They do nothing until the road dice put them in play; the DM then moves them, still hidden, to the squares above for what the group is doing, and takes a further form token from the token menu only when the dice call for more. Never more elves than the dice and the cap allow.
+The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -77,7 +77,7 @@ Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a
 - Tree clumps and boulder piles block movement and sight. Crates, carts, log piles, fallen bells, tool chests, hay bales, anvils, troughs and the lectern block movement only and give half cover. Low walls, fences and benches give half cover and are not walls. Bell posts, wind-chimes and scattered scraps are scenery.
 - Ambient light is dim on every road. A lit lantern or lamp sheds bright light for 20 feet and dim light for 20 feet more; an ember pit 10 feet and 10 feet more; scorched patches and unlit bell posts shed none.
 - No new hazard: scorched patches are scenery, an ember pit is a blocked square that gives light, a frozen pond is difficult terrain. No save, fire damage, slipping or ice-breaking rule.
-- Two hidden preparation elves per road at levels 1 and 2, with the level 1 card (AC 12, HP 11) until the scaling lock; they do nothing until the road dice put them in play. The squares above are the review's standard squares moved onto this picture's road and cover.
+- The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
 - The crossing road is normal ground of this map and its ends lead on to that road's map; at the other crossing, which the picture does not draw, the top and bottom edges beside it do the same. It takes the element of the side it is drawn on; there is still one boundary only, between columns 20 and 21.

@@ -6,7 +6,7 @@
     1536,
     1024
   ],
-  "rule": "One road d20 for each journey from a building to the next, made on the first road of the journey not marked cleared; crossings add no roll. Resume a surviving patrol instead of rolling. A patrol keeps to its own road.",
+  "rule": "One road roll for each journey from a building to the next, on the first road of the journey not marked cleared; crossings add none. The table rolls it and places the monsters when the group arrives. A surviving patrol keeps to its own road and is resumed, not rolled again.",
   "stops": [
     {
       "id": "sanctum",

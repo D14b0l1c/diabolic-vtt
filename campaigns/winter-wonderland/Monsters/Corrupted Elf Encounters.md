@@ -8,6 +8,10 @@ How the [[Corrupted Elf]] turns up on the village roads: the dice, the tables, t
 
 This is the explicit local mechanic that allows random events on the roads (see the shared rules in [[Area Events Index]]). It does not roll a destination, run a clock or reset anything: the heroes still choose where to go ([[Winter Wonderland Village]]).
 
+## The table rolls
+
+In the tabletop every roll on this page is made by the app (ruled 2026-12-22, `content/encounters.json`): when a group sets out on a road that takes the journey's roll, and the elves are placed as it arrives, their numbers set by the highest-level hero in the campaign. Nobody, the DM included, reads the result before then. After the reveal the DM may remove an elf or change it. The tables below are what the app follows, and what to roll at a table without it.
+
 ## When to roll
 
 Roll once for each **journey**: from leaving a building (the Sanctum or one of the five districts) until arriving at a building. A road is a whole ring link, a whole star road, or the road from the Sanctum's door; crossings cut star roads into stretches and add no roll. The DM's travel map says when the roll is due. Do not roll each combat round, and do not roll each time an elemental boundary is crossed.

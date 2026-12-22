@@ -200,10 +200,9 @@
    "title": "Walk to a building",
    "do": [
     "Open the Travel map. Click the next stop.",
-    "It says when to roll a d20. Once per journey.",
-    "1-8 nothing. 9-12 sign: DC 12 Perception or Investigation.",
-    "13-16 patrol. 17-19 ambush. 20 bigger fight.",
-    "No fight? Arrive and go on."
+        "The table rolls for the road by itself.",
+        "Elves appear only when the group arrives.",
+        "No fight? Arrive and go on."
    ],
    "buttons": [
     {
@@ -242,13 +241,13 @@
     }
    ],
    "fight": {
-    "when": "Level 1-2: roll a d4. 1-2: one elf. 3-4: two elves.",
+    "when": "Elves on the road map after the group arrives.",
     "creatures": [
      "Corrupted Elf"
     ],
     "turn": [
-     "On a d20 of 20 add one elf, two at most.",
-     "Roll a d6 for what they are doing."
+     "The DM note on the log says what they are doing.",
+     "Roll initiative to start the fight."
     ],
     "end": [
      "All elves down or fled: the fight is won.",

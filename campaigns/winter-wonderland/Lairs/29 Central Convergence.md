@@ -82,7 +82,7 @@ Start squares for a fresh group, all on open road.
 | On the move | (7,8) and (22,8), on the top road |
 | In ambush | (6,18) and (23,18), on the upper roads beside the tree clumps |
 
-Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a game, one on each guarding square, in Convergence form, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). They do nothing until the dice put them in play. Never more elves than the dice and the cap allow.
+The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -104,7 +104,7 @@ Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a
 - Only the inside of the Sanctum is protected ground. Elves move and fight on the plaza, the roads, the snow and the stair, and may chase heroes to the door, but never go in; when the heroes go in, the surviving elves stay outside with their squares, hit points, locked scaling and spent powers. Going in heals nothing and ends no condition by itself. The finale is a separate job.
 - The south doorway is a two-way way between this map and the Sanctum, unlocked, with no check, key or relic, usable in a fight by legal movement. The Sanctum's own doors keep their state on map 00.
 - The roads and the door path are normal ground and the deep snow is difficult terrain. The Sanctum and the tree clumps block movement and sight. Ambient light is dim; the five lanterns shed bright light for 20 feet and dim light for 20 feet more. No hazards.
-- Two hidden preparation elves in Convergence form with the level 1 card (AC 12, HP 11): guarding at (11,20) and (18,20); on the move at (7,8) and (22,8); in ambush at (6,18) and (23,18) (moved with the new picture, 2026-12-22).
+- The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - One encounter roll for the center on each trip, with the same d20, d4 and d6 as the roads; coming out of the Sanctum onto the plaza counts as entering the center, and coming back on the same journey does not roll again. A new group shares one dominant element d6, which is the first influence of each of its elves: no second entry d6 for each elf. In a fight each elf rolls its own d6 at the start of its turn. A defeated group is never brought back and a surviving one is never refreshed.
 - The five star roads all lead somewhere, at both ends, and each road map leads back by its star path; with the Sanctum's door these are the ways on and off the map (ruled 2026-12-22, replacing the earlier four dead-end lanes).
 - Room checks: the DC 12 sign check (the DM picks one influence the sign shows and reveals its countermeasure) and the Air, Earth and Water countermeasure checks. An effect already on a hero keeps its own countermeasure when the elf's influence changes. No other event belongs here: Echoes Along the Inner Star stays on the five star roads, and the Sanctum's own scenes stay on map 00.
