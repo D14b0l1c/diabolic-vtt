@@ -1,12 +1,207 @@
 {
-  "version": 1,
-  "maps": {
-    "00 Sanctum of the First Star": [
-      { "item": "Village Map", "col": 14, "row": 3 }
-    ]
+ "version": 1,
+ "maps": {
+  "00 Sanctum of the First Star": [
+   {
+    "item": "Village Map",
+    "col": 14,
+    "row": 3
+   }
+  ]
+ },
+ "npcs": {
+  "Eldrivar": {
+   "about": "An elderly elf who leans heavily on his staff.",
+   "languages": [
+    "Elvish"
+   ],
+   "pictures": [
+    "Artwork/Head Elf portrait.png",
+    "Artwork/Head Elf summoning - runtime.webp"
+   ],
+   "choices": [
+    {
+     "key": "greet",
+     "label": "Greet him",
+     "event": "the-first-keeper",
+     "before": "the-first-keeper"
+    },
+    {
+     "key": "summoned",
+     "label": "Ask why we were summoned",
+     "before": "five-relics-one-hope"
+    },
+    {
+     "key": "condition",
+     "label": "Look at his condition",
+     "check": {
+      "skill": "Medicine",
+      "dc": 10,
+      "pass": "His exhaustion is severe, and it is magical.",
+      "fail": "He is plainly exhausted."
+     }
+    },
+    {
+     "key": "help",
+     "label": "Offer to help"
+    },
+    {
+     "key": "santa",
+     "label": "Ask how to find Santa",
+     "event": "five-relics-one-hope",
+     "before": "five-relics-one-hope"
+    },
+    {
+     "key": "relics",
+     "label": "Ask about the five relics",
+     "event": "five-relics-one-hope",
+     "after": "five-relics-one-hope"
+    },
+    {
+     "key": "rest",
+     "label": "Ask about a safe place to rest",
+     "event": "a-place-of-refuge",
+     "after": "five-relics-one-hope"
+    }
+   ]
   },
-  "npcs": {
-    "Eldrivar": { "about": "An elderly elf who leans heavily on his staff.", "languages": ["Elvish"] },
-    "Solstice": { "about": "A snowy owl.", "animal": true }
+  "Solstice": {
+   "about": "A snowy owl.",
+   "animal": true,
+   "pictures": [
+    "Artwork/Solstice.png"
+   ],
+   "choices": [
+    {
+     "key": "watch",
+     "label": "Watch the owl",
+     "event": "solstice-the-silent-companion"
+    }
+   ]
   }
+ },
+ "pins": {
+  "The Last Christmas Wish": {
+   "pictures": [
+    "Artwork/Head Elf summoning - runtime.webp"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "wish",
+   "event": "the-last-christmas-wish",
+   "map": "00 Sanctum of the First Star",
+   "pin": "The Last Christmas Wish",
+   "now": "Say what your hero does first, then talk to Eldrivar."
+  },
+  {
+   "id": "keeper",
+   "event": "the-first-keeper",
+   "after": "wish",
+   "npc": "Eldrivar",
+   "pictures": [
+    "Artwork/Head Elf portrait.png",
+    "Artwork/Head Elf summoning - runtime.webp"
+   ],
+   "now": "Talk to Eldrivar again.",
+   "talk": true
+  },
+  {
+   "id": "relics",
+   "event": "five-relics-one-hope",
+   "after": "keeper",
+   "npc": "Eldrivar",
+   "pictures": [
+    "Artwork/Head Elf portrait.png"
+   ],
+   "quests": [
+    "recover-the-five-relics"
+   ],
+   "now": "Read your mission. Eldrivar will ask for your questions.",
+   "talk": true
+  },
+  {
+   "id": "questions",
+   "event": "eldrivar-questions",
+   "after": "relics",
+   "npc": "Eldrivar",
+   "ask": "Do you have any questions?",
+   "now": "Ask Eldrivar your questions.",
+   "doneNow": "The south doors are open. A place to rest is yours if you want it.",
+   "guide": [
+    "The heroes may now ask Eldrivar anything. You speak for him.",
+    "Listen, then tap an answer to read it or send it. No roll is needed.",
+    "If you don't know: say Eldrivar doesn't know yet.",
+    "Never reveal what binds Morvanna, corrupted weapon forms, Santa's true state or the final enemy.",
+    "When they are finished, press Questions are done. The south doors then open."
+   ],
+   "answers": [
+    {
+     "q": "Who is Santa?",
+     "say": "Nicholas is the keeper of our Christmas traditions and of the village magic. He is missing."
+    },
+    {
+     "q": "What happened here?",
+     "say": "The magic that sustains Winter Wonderland is failing."
+    },
+    {
+     "q": "Why summon us?",
+     "say": "I spent my last reserves because I could not retrieve Nicholas myself."
+    },
+    {
+     "q": "Where should we go?",
+     "hint": "Name the five places. Suggest the Archives only if asked; never require it.",
+     "say": "The Archives of Eternal Winter, the Hall of Silent Bells, the House of the Hearth, the Grand Workshop and the Starlit Reindeer Barn."
+    },
+    {
+     "q": "Can we leave?",
+     "say": "I cannot reopen your gateway now."
+    },
+    {
+     "q": "How do the relics work?",
+     "hint": "Explain the virtues and that each needs study. Do not grant use of them.",
+     "say": "Each relic holds one virtue. You must find it, and then learn how to wield it."
+    },
+    {
+     "q": "Who was Morvanna?",
+     "hint": "Only old founder history he already knows. Nothing about a binding or a curse."
+    },
+    {
+     "q": "Can you teach me?",
+     "hint": "Advice is free. Learning from a manuscript needs its text and normal study."
+    }
+   ],
+   "lock": {
+    "map": "00 Sanctum of the First Star",
+    "door": [
+     0.5,
+     0.892857
+    ],
+    "needs": [
+     {
+      "event": "the-first-keeper",
+      "say": "Talk to Eldrivar."
+     },
+     {
+      "event": "five-relics-one-hope",
+      "say": "Ask Eldrivar how Santa can be found."
+     },
+     {
+      "event": "eldrivar-questions",
+      "say": "Ask Eldrivar your questions."
+     }
+    ]
+   }
+  },
+  {
+   "id": "village",
+   "event": "a-wonderland-forgotten",
+   "after": "questions",
+   "map": "29 Central Convergence",
+   "pictures": [
+    "Artwork/Scenes/First Sight of Winter Wonderland.png"
+   ]
+  }
+ ]
 }
