@@ -68,7 +68,7 @@ The five chamber archways and the south entry are open and have no door. No wind
 - **Arrival from the throne room:** the east corridor, columns 34–35, rows 12–13. The tabletop keeps one arrival place per map, the south one; a party coming back from the throne room is placed by the DM.
 - **To the throne:** the east door, once the five chamber wards are resolved, into the Throne of the First Winter (map 18).
 - **Back:** the south corridor to the entrance courtyard, always open, and on to the passage and the Sanctum.
-- The tabletop's doors do not lead to other maps: the DM moves the party with the map list.
+- Walking a hero into a linked door or road end moves them (Map tab, Show exits); otherwise the DM uses the map list.
 - Rests are taken at the Sanctum; neither the galleries nor the vault is a resting place. Going back resets nothing.
 
 ## The wards

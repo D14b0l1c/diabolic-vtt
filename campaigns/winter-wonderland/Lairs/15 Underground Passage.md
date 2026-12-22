@@ -45,7 +45,7 @@ Made 2026-12-16 from the picture and the notes above; where the notes were silen
 - **Arrival from the Sanctum:** the foot of the west stair, columns 5–6, rows 5–6 (further heroes on columns 7–8). The party must not be moved here before Resonance Beneath the Star is complete.
 - **Arrival from the Crown:** by the east arch, columns 34–35, rows 15–16. The tabletop keeps one arrival place per map, the west one; a party coming back from the Crown is placed by the DM.
 - **West:** the stair to the Sanctum of the First Star (map 00). **East:** the arch to the Crown's entrance courtyard (map 16). Both work in both directions, with no check, for good.
-- The tabletop's stairs and arches do not lead to other maps: the DM moves the party with the map list.
+- Walking a hero into a linked door or road end moves them (Map tab, Show exits); otherwise the DM uses the map list.
 - Eldrivar and Solstice stay at the Sanctum. The passage is not a resting place: short and long rests are taken at the Sanctum under the normal recovery rules.
 
 ## Encounter start

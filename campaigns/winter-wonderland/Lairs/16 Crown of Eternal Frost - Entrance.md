@@ -56,7 +56,7 @@ No windows, secret doors or other exits.
 - **Arrival from the palace interior:** inside the gates, columns 15–16, row 5. The tabletop keeps one arrival place per map, the south one; a party coming back out of the palace is placed by the DM.
 - **On:** the palace gates, once the entrance ward is released (The Gates of the First Winter in [[Crown of Eternal Frost - Area Events]]), to the interior, map 17.
 - **Back:** the south stair to the passage and the Sanctum. It is always open, in a fight too.
-- The tabletop's stairs and gates do not lead to other maps: the DM moves the party with the map list.
+- Walking a hero into a linked door or road end moves them (Map tab, Show exits); otherwise the DM uses the map list.
 - Rests are taken at the Sanctum, not here.
 
 ## The entrance ward
