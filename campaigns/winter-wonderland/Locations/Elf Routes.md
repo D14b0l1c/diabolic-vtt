@@ -20,7 +20,7 @@ The Pentacle Prison ([[Village Layout]]) is unchanged: the outer circle is the o
 
 ## Travel paths
 
-The village picture has 11 places to stop (the Sanctum, the five districts and the five crossings of the star roads) and 21 paths between them: the road from the Sanctum's door, five ring links and three stretches of each of the five star roads. Every path is fought on an existing road map. No road goes through the Sanctum. The bridges and steps that lead outward past the ring are not paths here: the ring is the boundary, and no map covers them. The DM travels these with **Open the travel map** in the Scene panel.
+The village picture has 11 places to stop (the Sanctum, the five districts and the five crossings of the star roads) and 21 paths between them: the road from the Sanctum's door, five ring links and three stretches of each of the five star roads. Every path is fought on an existing road map. No road goes through the Sanctum. The Central Convergence map (29) shows the Sanctum inside the pentagon of the five star roads: each of its ten road ends leads to that road's battle map (24 to 28) at the matching end, and the star path painted on each of those maps leads back. The bridges and steps that lead outward past the ring are not paths here: the ring is the boundary, and no map covers them. The DM travels these with **Open the travel map** in the Scene panel.
 
 | From | To | Heading (there, back) | Battle map | Elves |
 |---|---|---|---:|---|
@@ -48,7 +48,7 @@ The village picture has 11 places to stop (the Sanctum, the five districts and t
 
 ## Elemental influence along a road
 
-Each district's element reaches along the roads toward its neighbors. An elf takes the form of the nearest district's element; it changes form where the DM's fixed boundary lies, by default just past the midpoint toward the district ahead. On the road from the Sanctum's door every elf is Convergence. Details and the boundary rule: [[Corrupted Elf Encounters#Elemental boundaries]].
+Each district's element reaches along the roads toward its neighbors. An elf takes the form of the nearest district's element; it changes form where the DM's fixed boundary lies, by default just past the midpoint toward the district ahead. In the crossroads around the Sanctum every elf is Convergence; out on a road arm of that map it takes that district's element. Details and the boundary rule: [[Corrupted Elf Encounters#Elemental boundaries]].
 
 | District | Element | Form of the elf nearby |
 |---|---|---|
@@ -74,7 +74,7 @@ The roads add no new check. The checks that matter are the countermeasures of th
 
 ## Maps still to make
 
-Art made 2026-12-15; map setup and elemental boundary configuration made 2026-12-16: eleven route maps in all (five outer, five inner star, and one for the central region). The Central Convergence map serves the road from the Sanctum's door; the footpaths painted on the star road maps are not village roads (2026-12-21). Full list with status: [[Map index]].
+Art made 2026-12-15; map setup and elemental boundary configuration made 2026-12-16: eleven route maps in all (five outer, five inner star, and one for the central region). The Central Convergence map was redrawn on 2026-12-22 to match the village overview; all five star roads cross it, and the star paths on the star road maps lead back to it. Full list with status: [[Map index]].
 
 Order of making (confirmed in the design review (2026-12-15)): the eleven route maps are appended after the original approved map queue ([[VTT Map Standard]] section 5), in this order: the five outer links clockwise from the Archives (Archives to Bells, Bells to Hearth, Hearth to Workshop, Workshop to Barn, Barn to Archives), then the five inner links (Archives to Hearth, Archives to Workshop, Bells to Workshop, Bells to Barn, Hearth to Barn), then the central Convergence region last, with its access points marked on the route maps. The joins are verified against the labelled village overview before any route map is generated.
 

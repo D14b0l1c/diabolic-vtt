@@ -23,7 +23,7 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 | Right edge | The way on to the [[Grand Workshop]] (Earth) |
 | Road | 4 squares wide, meeting both edges at rows 11–14; it runs straight |
 | Elemental boundary | Between columns 20 and 21, never painted; the elf is in Air form to its left and Earth form to its right (the default boundary, which the DM may move) |
-| Star-road crossing | One real crossing with the Hearth to Barn road, with a painted star footpath beside it that is not a village road and leads nowhere |
+| Star-road crossing | One real crossing with the Hearth to Barn road, with a painted star path beside it that leads to the Sanctum (map 29) |
 
 ## Arrival and exits
 
@@ -39,7 +39,7 @@ The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: 
 
 Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
 
-**Roads and movement.** The road runs straight on rows 11–14 from edge to edge. The crossing road (the House of the Hearth to Starlit Reindeer Barn road) is 4 squares wide and runs on a slant from the top edge (columns 23–26) across the main road (columns 26–31) to the bottom edge (columns 31–34); it is normal ground on which heroes and elves can move and fight, and its two ends lead on to that road's map. The other crossing on this road is not drawn: the same turn is at the top and bottom edges beside it. The star footpath, a square and a half wide, leaves the south side of the main road at columns 27–28 beside the star marker stone at (25,16) and reaches the bottom edge at columns 19–20; it is normal ground and leads nowhere (the village picture has no road from here to the Sanctum). The marker stone is a landmark only: it blocks nothing. All open ground beside the roads can be walked, to the picture's edge.
+**Roads and movement.** The road runs straight on rows 11–14 from edge to edge. The crossing road (the House of the Hearth to Starlit Reindeer Barn road) is 4 squares wide and runs on a slant from the top edge (columns 23–26) across the main road (columns 26–31) to the bottom edge (columns 31–34); it is normal ground on which heroes and elves can move and fight, and its two ends lead on to that road's map. The other crossing on this road is not drawn: the same turn is at the top and bottom edges beside it. The star footpath, a square and a half wide, leaves the south side of the main road at columns 27–28 beside the star marker stone at (25,16) and reaches the bottom edge at columns 19–20; it is normal ground and leads to the Sanctum (map 29). The marker stone is a landmark only: it blocks nothing. All open ground beside the roads can be walked, to the picture's edge.
 
 **Walls and blocking terrain.** Boulder pile (14–15, 4–5): block movement and sight. Fallen bronze bell (6–7, 5–6); Stone block (4, 18); Crate (20, 5); Crates (20–21, 6); Tool bench (30–32, 7); Chain coil (34–35, 17); Cart wheel (35–36, 17–18): block movement, not sight, and give half cover. Low wall (10–13, 19): half cover only; not walls, nothing is blocked. Unlit bell posts at (3,10), (15,10), (9,15): scenery, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
 
@@ -81,7 +81,7 @@ Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
 - The crossing road is normal ground of this map and its ends lead on to that road's map; at the other crossing, which the picture does not draw, the top and bottom edges beside it do the same. It takes the element of the side it is drawn on; there is still one boundary only, between columns 20 and 21.
-- The star footpath is normal ground and painted detail only: the village picture has no road from here to the Sanctum, so it is not a way off this map. The star marker stone blocks nothing and carries no check; a pinned note tells the players it soon disappears under the snow.
+- The star path is normal ground and a two-way way to the Central Convergence (map 29). The star marker stone blocks nothing and carries no check; a pinned note tells the players it soon disappears under the snow.
 - Guarding groups start on the crossing of the two roads, not at the boundary, and may stand on the crossing road.
 - Echoes Along the Inner Star has a place at the crossing on all five star roads (DC 12 Intelligence (Arcana or Investigation)). It is one event for the whole campaign: the first time it is played uses it up, whatever the check gives, here or on the village overview. It is not needed to find or use the footpath.
 - On this map the tool bench, the chain coil and the cart wheel block movement only and give half cover.

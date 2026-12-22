@@ -122,7 +122,11 @@ test("the pack's data: one creature in six forms, ten road setups of two regions
     pairs.add([a.tag, b.tag].sort().join("-"));
   }
   assert.equal(pairs.size, 10, "every pair of the five districts has its road");
-  assert.deepEqual(center.regions.map(r => [r.tag, r.x, r.y, r.w, r.h]), [["convergence", 0, 0, 1, 1]]);
+  // the crossroads is Convergence; each road arm beyond it takes the element of the district it leads to (square column, row of 28)
+  const at = (c, r) => MapRegions.tagAt(center.regions, { x: (c - 0.5) / 28, y: (r - 0.5) / 28 });
+  assert.deepEqual([[15, 8], [15, 23], [11, 20], [18, 20], [12, 3], [17, 3], [27, 8], [27, 13], [2, 8], [2, 13], [2, 27], [7, 27], [27, 27], [22, 27]].map(([c, r]) => at(c, r)),
+    ["convergence", "convergence", "convergence", "convergence", "spirit", "spirit", "air", "air", "water", "water", "earth", "earth", "fire", "fire"]);
+  for (let c = 1; c <= 28; c++) for (let r = 1; r <= 28; r++) assert.ok(!MapRegions.overlapAt(center.regions, { x: (c - 0.5) / 28, y: (r - 0.5) / 28 }), `square ${c},${r} has one element`);
 });
 
 // ---------- 1, 2, 3: crossing, crossing back, staying ----------
@@ -165,11 +169,11 @@ test("scenario 4: in the Central Convergence the elf takes the sixth form, with 
   assert.ok(m, line);
   assert.deepEqual(tok.form.rolled, { n: Number(m[1]), result: formOf("convergence").entryRoll.results[Number(m[1]) - 1] }, "the influence is kept on the token for the DM");
   assert.equal(changes(pat.sc.texts()).length, 0, "put down hidden: the player was told nothing");
-  // moving about inside the center rolls nothing more (no boundary is crossed)
+  // moving about inside the crossroads rolls nothing more (no boundary is crossed)
   const said = g.secret().length;
-  await g.move(id, { x: 0.1, y: 0.1 }); await g.move(id, { x: 0.9, y: 0.9 });
+  await g.move(id, { x: 0.4, y: 0.3 }); await g.move(id, { x: 0.6, y: 0.75 });
   assert.equal(g.secret().length, said);
-  // leaving the form and taking it again (here by the DM's hand: the whole map is the center) rolls a fresh first influence
+  // leaving the form and taking it again (here by the DM's hand: it stands in the crossroads) rolls a fresh first influence
   await g.ok({ type: "update", id, hidden: false });
   await g.ok({ type: "creatureForm", id, form: "fire" }); await settle();
   assert.equal(g.token(id).form.rolled, undefined, "another form holds no influence");

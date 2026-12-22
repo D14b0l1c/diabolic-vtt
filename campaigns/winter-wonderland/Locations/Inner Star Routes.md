@@ -50,11 +50,11 @@ The star roads run straight across the village from district to district, crossi
 
 ## The Sanctum's forecourt
 
-The Sanctum's door faces south. One road leads from it down to the crossing of the House of the Hearth to Barn road and the Bells to Workshop road, fought on the Central Convergence map; every elf there is Convergence and rolls the affinity d6 at the start of each of its turns ([[Corrupted Elf - Powers]]). Elves keep out of any protected sanctuary. No other road reaches the Sanctum: the star footpaths painted on the road maps are not village roads ([[Elf Routes#Travel paths]]).
+The Sanctum's door faces south, onto a short path down to the crossing of the House of the Hearth to Barn road and the Bells to Workshop road. The Central Convergence map shows the Sanctum inside the pentagon of all five star roads ([[29 Central Convergence]]): around it every elf is Convergence and rolls the affinity d6 at the start of each of its turns ([[Corrupted Elf - Powers]]), and out on a road arm an elf takes that district's form. Elves keep out of any protected sanctuary. All ten road ends there lead to their road's own map, and each of those maps leads back by its star path.
 
 ## Encounter notes
 
 - One roll for each journey from a building to the next; crossings add none: [[Corrupted Elf Encounters#When to roll]].
 - A star road crosses other roads; crossings are good places for guarding groups.
 - Convergence elves are met only on the road from the Sanctum's door, where the "dominant element" d6 applies.
-- Route map status: art made for all five and for the central region; each star road map shows one real crossing with another star road and a painted star footpath, which is not a village road; map setup and boundary configuration made 2026-12-16 ([[Map index]]; the rulings are in each map's room note).
+- Route map status: art made for all five and for the central region; each star road map shows one real crossing with another star road and a painted star footpath, which leads to the Sanctum; map setup and boundary configuration made 2026-12-16 ([[Map index]]; the rulings are in each map's room note).
