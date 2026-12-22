@@ -44,6 +44,7 @@ const CreatureForms = require("./engine/creature-forms.js"), MapRegions = requir
 const CreatureProfiles = require("./engine/creature-profiles.js"); // the pack's own creature profiles (content/monster-profiles)
 const CampaignManifest = require("./engine/campaign-manifest.js");
 const AreaEvents = require("./engine/area-events.js");
+const VillageTravel = require("./engine/village-travel.js"); // travel between places (content/village-paths.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
 const Authentication = require("./engine/authentication.js");
@@ -979,7 +980,7 @@ function dawnTick(map) {
   const it = state.init[map];
   if (it && !it.waiting) dawnTold(CampaignLedger.dawnAdvance(c, { round: it.round, villainDown: villainDown(), at: Date.now() }));
 }
-function putSheetToken(sh, map) { // move (or create) a hero's token into a room
+function putSheetToken(sh, map, at) { // move (or create) a hero's token into a room; at: where on it, for a party coming by road
   let t = state.tokens.find(t => t.sheetId === sh.id);
   if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
   // heroes arrive side by side, not stacked: the squares the other characters with a sheet stand on are taken
@@ -988,7 +989,7 @@ function putSheetToken(sh, map) { // move (or create) a hero's token into a room
   // x = preferred columns, y = [first row, last row]); they fill free squares from the first row. Otherwise: the free square
   // nearest the middle of the map.
   let x, y;
-  const room = catalog().maps.find(m => m.url === map), arr = room && roomScenes()[room.name]?.arrival;
+  const room = catalog().maps.find(m => m.url === map), arr = room && (at || roomScenes()[room.name]?.arrival);
   if (arr && Array.isArray(arr.x) && Array.isArray(arr.y) && arr.x.length && arr.y.length === 2 && [...arr.x, ...arr.y].every(v => typeof v === "number" && v >= 0 && v <= 1)) {
     const cols = state.grid[map] || room.cols || 30;
     const grid = typeof placementGrid === "function" ? placementGrid(room,cols) : null;
@@ -2105,7 +2106,7 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
-  if (c.dm) return { ...base, ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}),
@@ -3606,7 +3607,7 @@ function act(a) {
   if (!dm && a.type !== "playing" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
-  const priorRooms = ["map", "room", "teamRoom", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
+  const priorRooms = ["map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); } break;
@@ -3722,6 +3723,12 @@ function act(a) {
       if (typeof sealedDepartures === "function" && sealedDepartures(who2, a.url)) { reply = { message: LairExitSeal.MESSAGE }; break; }
       who2.forEach(s => moveHero(s, a.url));
       chat({ sys: true, text: `Group ${g} (${who2.map(s => s.name).join(", ")}) ${who2.length > 1 ? "go" : "goes"} to ${publicRoomLabel(a.url, "another room")}.` });
+      break;
+    }
+    // travel { op, group, to, road, status }: a group goes from stop to stop along the campaign's paths (engine/village-travel.js)
+    case "travel": {
+      if (!dm) return;
+      const refused = travel(a); if (refused) { reply = { message: refused }; }
       break;
     }
     // carryLight { id, source }: the light a hero carries. id: the hero's sheet id · source: a key of engine/carried-light.js
@@ -4427,6 +4434,7 @@ function act(a) {
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
+      delete state.travel; // where each hero is on the village paths, and the DM's marks on its roads
       delete state.goalAuto; // Phase 10: what the goals did by themselves
       if(state.roomLightState)state.roomLightState={};
       if(state.darknessDoorState)state.darknessDoorState={};
@@ -4888,7 +4896,7 @@ function act(a) {
   return reply;
 }
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
-const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "team", "teamRoom", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
+const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "team", "teamRoom", "travel", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
@@ -5032,7 +5040,7 @@ function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheet
 // way. A companion's token that is on a map is put on a free square next to the hero; one the DM never placed stays unplaced.
 // A hero who leaves a room leaves that room's fight: the hero's entry and the companions' come out of every other room's
 // initiative order (the turn moves on as for any entry that leaves).
-function moveHero(sh, map) {
+function moveHero(sh, map, at) {
   const party = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
   const leaving = new Set(state.tokens.filter(t => party.has(t.sheetId)).map(t => t.id));
   for (const [room, it] of Object.entries(state.init || {})) if (room !== map) {
@@ -5045,7 +5053,7 @@ function moveHero(sh, map) {
       if(recipients.length)chat({sys:true,to:recipients,text});
     }
   }
-  sh.room = map; putSheetToken(sh, map);
+  sh.room = map; putSheetToken(sh, map, at);
   const ht = state.tokens.find(t => t.sheetId === sh.id) || {};
   for (const c of state.sheets) {
     if (companionHero(c) !== sh) continue;
@@ -5054,6 +5062,109 @@ function moveHero(sh, map) {
     // the free square nearest the hero: the hero stands on its own square, so that is a square beside it
     Object.assign(t, { map }, freeSquare(map, Number.isFinite(ht.x) ? ht.x : 0.5, Number.isFinite(ht.y) ? ht.y : 0.5, state.tokens.filter(o => o !== t && o.map === map)));
   }
+}
+// ----- travel between places (engine/village-travel.js; content/village-paths.json) -----
+// Read again when the file or the maps change. state.travel: { heroes: { sheet id: place }, roads: { map address: mark } }.
+let travelFile = { key: "", data: null };
+function travelData() {
+  if (typeof CONTENT === "undefined") return null; // (tests run act and viewFor on their own)
+  const file = path.join(CONTENT, VillageTravel.FILE);
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
+  const maps = catalog().maps, key = [file, at, maps.map(m => m.url).join("|")].join("|");
+  if (key === travelFile.key) return travelFile.data;
+  let data = null;
+  if (at >= 0) try {
+    const say = m => console.error(VillageTravel.FILE + ": " + m);
+    data = VillageTravel.normalize(JSON.parse(fs.readFileSync(file, "utf8")), name => maps.find(m => m.name === name)?.url || "", say);
+    if (data) data.picture = data.picture && !data.picture.split("/").includes("..") && fs.existsSync(path.join(CONTENT, data.picture)) ? enc(data.picture) : "";
+  } catch (e) { console.error(VillageTravel.FILE + " was not used: " + e.message); }
+  travelFile = { key, data };
+  return data;
+}
+// a group is the heroes with one group number; it stands where they all stand, or nowhere the screen can offer paths from
+function travelGroup(data, group) {
+  const heroes = state.sheets.filter(s => !s.role && teamOf(s.id) === group), kept = state.travel?.heroes || {};
+  const places = heroes.map(s => VillageTravel.positionOf(data, Object.hasOwn(kept, s.id) ? kept[s.id] : null, s.room || state.map));
+  const same = places.length > 0 && places.every(p => p && p.stop === places[0].stop && p.toward === places[0].toward && p.map === places[0].map);
+  return { heroes, places, place: same ? places[0] : null };
+}
+function travelRoadName(data, map) {
+  const p = data.paths.find(p => p.map === map), n = p && /^\d+/.exec(p.mapName);
+  return p ? p.road + (n ? " (map " + n[0] + ")" : "") : "another road";
+}
+function travelView() {
+  const data = travelData();
+  if (!data) return {};
+  const roads = state.travel?.roads || {}, name = id => VillageTravel.stopOf(data, id)?.name || "";
+  const number = map => Number(/^\d+/.exec(data.paths.find(p => p.map === map)?.mapName || "")?.[0] ?? NaN);
+  const groups = [...new Set(state.sheets.filter(s => !s.role).map(s => teamOf(s.id)))].sort((a, b) => a - b).map(group => {
+    const { heroes, places, place } = travelGroup(data, group);
+    const out = { group, heroes: heroes.map(s => s.name), heroId: heroes[0].id, options: [] };
+    if (!place) {
+      const at = [...new Set(places.map((p, i) => heroes[i].name + ": " + (p ? name(p.stop) : "not on the village paths")))];
+      return { ...out, note: places.every(p => !p) ? "Not on a village road or at one of its buildings. Set where this group is." : "This group is not all in one place (" + at.join("; ") + "). Set where it is to bring it together." };
+    }
+    const rolled = place.rolled || null, road = map => ({ map, number: number(map), mark: roads[map] || "" });
+    out.at = place.stop;
+    if (place.toward) {
+      const path = VillageTravel.pathBetween(data, place.stop, place.toward);
+      out.toward = place.toward;
+      out.road = { ...road(path.map), name: path.road, text: path.text, roll: VillageTravel.roll(roads[path.map], rolled === path.map ? null : rolled, path.map, m => travelRoadName(data, m)) };
+    } else {
+      const here = data.paths.find(p => p.map === place.map && p.ends.includes(place.stop));
+      if (here) out.road = { ...road(here.map), name: here.road, text: here.text };
+      out.options = VillageTravel.options(data, place.stop).map(o => ({ to: o.to, name: o.name, building: o.building, direction: o.direction, road: o.road, ...road(o.path.map), text: o.path.text,
+        roll: VillageTravel.roll(roads[o.path.map], rolled, o.path.map, m => travelRoadName(data, m)) }));
+    }
+    const back = VillageTravel.stepBack(place);
+    if (back) out.back = place.toward ? "Turn back to " + name(back.stop) : "Undo: back to " + name(back.stop);
+    return out;
+  });
+  return { travel: { title: data.title, picture: data.picture, size: data.size, rule: data.rule,
+    stops: data.stops.map(({ id, name, x, y, building }) => ({ id, name, x, y, building })), paths: data.paths.map(p => p.ends), groups } };
+}
+// one step of travel; answers the sentence the DM is told when it cannot be done
+function travel(a) {
+  const data = travelData();
+  if (!data) return "This campaign has no village paths.";
+  const store = state.travel = state.travel || {}, kept = store.heroes = store.heroes || {}, roads = store.roads = store.roads || {};
+  if (a.op === "road") {
+    if (!data.paths.some(p => p.map === a.road)) return "That road is not one of the village paths.";
+    if (VillageTravel.STATUSES.includes(a.status)) roads[a.road] = a.status; else delete roads[a.road];
+    return "";
+  }
+  const group = num(a.group, 1, 6, 1), { heroes, place } = travelGroup(data, group);
+  if (!heroes.length) return `Group ${group} has no heroes.`;
+  if (heroes.some(s => s.id in Object.prototype)) return "A hero's sheet has an id that cannot be used here. Make the hero again.";
+  let next, map, at;
+  if (a.op === "set") {
+    const stop = VillageTravel.stopOf(data, a.to); if (!stop) return "That place is not on the village paths.";
+    const room = heroes[0].room || state.map;
+    map = heroes.every(s => (s.room || state.map) === room) && stop.maps.includes(room) ? room : stop.map;
+    next = VillageTravel.step(place, { stop: stop.id, map, rolled: stop.building ? null : place?.rolled || null });
+  } else if (!place) return "This group is not in one place on the village paths. Set where it is first.";
+  else if (a.op === "go") {
+    if (place.toward) return "This group is still on the road. Arrive, or turn back.";
+    const path = VillageTravel.pathBetween(data, place.stop, a.to), stop = path && VillageTravel.stopOf(data, a.to);
+    if (!path || place.stop === a.to) return "That place cannot be reached from here in one step.";
+    map = path.map; at = path.enter[place.stop];
+    // toward a building the group stands on the road until it arrives; a crossing is reached at once
+    next = VillageTravel.step(place, { ...(stop.building ? { stop: place.stop, toward: stop.id } : { stop: stop.id }), map, rolled: VillageTravel.rolledAfter(roads[map], place.rolled, map) });
+  } else if (a.op === "arrive") {
+    const stop = place.toward && VillageTravel.stopOf(data, place.toward); if (!stop) return "This group is not on the way to a building.";
+    map = stop.map;
+    next = VillageTravel.step(place, { stop: stop.id, map, rolled: null }); // the journey ends here
+  } else if (a.op === "back") {
+    next = VillageTravel.stepBack(place); if (!next) return "There is no step to go back.";
+    map = next.map;
+    at = data.paths.find(p => p.map === map && p.ends.includes(next.stop))?.enter[next.stop];
+  } else return "That is not a travel step.";
+  if (typeof sealedDepartures === "function" && sealedDepartures(heroes, map)) return LairExitSeal.MESSAGE;
+  const moving = heroes.filter(s => (s.room || state.map) !== map);
+  for (const s of moving) moveHero(s, map, at);
+  for (const s of heroes) kept[s.id] = next;
+  if (moving.length) chat({ sys: true, text: `Group ${group} (${moving.map(s => s.name).join(", ")}) ${moving.length > 1 ? "go" : "goes"} to ${publicRoomLabel(map, "another room")}.` });
+  return "";
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
 // campaign.json "creatureForms" names a creature's forms; the DM marks regions with tags on a map in the Map Builder (the map's

@@ -3,6 +3,7 @@ let lairFormKey="",lairTabKey="",lairContextKey="",lairFormRound="";
 function lairMonster(url){const room=(catalog.maps||[]).find(m=>m.url===url);return room&&room.note&&(catalog.monsters||[]).find(m=>!m.villain&&m.lair===room.note);} // a map without a room note (a navigation map) is nobody's lair
 function lairGroups(){return (catalog.maps||[]).filter(m=>lairMonster(m.url)).map(m=>({map:m,monster:lairMonster(m.url),heroes:SheetRoles.heroes(state.sheets).filter(s=>s.room===m.url)})).filter(g=>g.heroes.length);}
 function renderLairGroups(){
+ if(typeof VillageTravelPanel==="object")VillageTravelPanel.render();
  if(!isDM())return;
  const heroes=SheetRoles.heroes(state.sheets),ex=state.expedition,maps=(catalog.maps||[]).filter(m=>lairMonster(m.url));
  const available=ex?maps.filter(m=>ex.dest.some(d=>d.map===m.url)):maps;

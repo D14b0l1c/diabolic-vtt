@@ -95,6 +95,11 @@
 <p id="lairGroupStatus" role="status"></p>
 </details>
 </section>
+<section id="villageTravel" class="dm-only" hidden>
+<h3 id="villageHead">Travel</h3>
+<p id="villageWhere" class="hint"></p>
+<button id="villageOpen" type="button" class="enc">Open the travel map</button>
+</section>
 <section id="tracker"></section>
     <section id="lairCombatGuide" class="dm-only" hidden>
       <details open>
@@ -811,6 +816,7 @@
   </aside>
 </div>
 <div id="menu" hidden></div>
+<dialog id="villageDialog" class="gv-dialog vt-dialog" aria-labelledby="villageTitle"><header><b id="villageTitle"></b> <button id="villageClose" type="button">Close</button></header><div id="villageBody" class="gv-body vt-body"></div></dialog>
 <dialog id="reader" class="gv-dialog" aria-labelledby="readerTitle"><header><b id="readerTitle"></b> <button id="readerClose" type="button">Close</button></header><div id="readerBody" class="gv-body"></div></dialog>
 <dialog id="audience" class="gv-dialog" aria-labelledby="audienceTitle"><header><b id="audienceTitle"></b> <button id="audienceClose" type="button">Cancel</button></header><div id="audienceBody" class="gv-body"></div><footer><button id="audienceShow" type="button">Send</button></footer></dialog>
 <div id="mapEditorLightChoice" role="menu" aria-label="Choose a light" hidden></div>
@@ -855,6 +861,7 @@
 <script src="campaign-ledger-panel.js"></script>
 <script src="card-reveal.js"></script>
 <script src="counterplay-panel.js"></script>
+<script src="village-travel.js"></script>
 <script src="story.js"></script>
 <script src="room-materials.js"></script>
 <script src="player.js"></script>

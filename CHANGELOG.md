@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- A campaign may bring travel paths (`content/village-paths.json`): the DM opens a travel map showing where each group is, is offered only the next stops with their compass direction, battle map and road roll, and moves a group there in one click, with a step back. Players are sent none of it. See [docs/village-travel.md](docs/village-travel.md).
 - The DM's Groups box lists every group on any map: look at its map with all the DM's tools (nobody is moved), go back in one click, or watch it in a second window. Send a group has a Send everyone row.
 - A player's screen plays the hero it chose, never one picked by the typed name, and follows the DM's sends under any name. A screen whose connection silently died (a slept phone or tablet) connects again by itself.
 - Saved heroes: every hero and its token picture is saved by the server itself, and a player (My hero, **Load a saved hero**) or the DM can load it into any game, rested and without the party's loot. Kept in the data folder only, never in a campaign, an export or the repository ([saved heroes](docs/saved-heroes.md)).

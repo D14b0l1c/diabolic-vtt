@@ -19,8 +19,8 @@
   const KEY = "dvtt-dm-mode", AUTO_KEY = "dvtt-dm-mode-auto", FOLD_KEY = "dvtt-dm-mode-fold", MODES = ["play", "build", "combat"];
   // the Scene panel sections each mode brings to the top, in this order
   const SECTIONS = Object.freeze({
-    play: ["dmStart", "lairGroups", "tracker", "roomBox", "areaEventsBox", "libraryBox", "partyBox", "referenceBox"],
-    build: ["tracker", "lairGroups", "roomBox", "referenceBox"],
+    play: ["dmStart", "lairGroups", "villageTravel", "tracker", "roomBox", "areaEventsBox", "libraryBox", "partyBox", "referenceBox"],
+    build: ["tracker", "lairGroups", "villageTravel", "roomBox", "referenceBox"],
     combat: ["lairCombatGuide", "monsterCombat", "encounterControls", "dmDiceGuide", "roomBox"],
   });
   const TABS = Object.freeze({ play: "chat", build: "map", combat: "combat" });

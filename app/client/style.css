@@ -886,6 +886,20 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .gv-dialog[open] { display: flex; flex-direction: column; } .gv-dialog::backdrop { background: var(--scrim); }
 .gv-dialog header, .gv-dialog footer { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 8px 12px; } .gv-dialog button { min-height: 44px; min-width: 88px; }
 .gv-body { overflow: auto; padding: 0 14px 14px; font-size: 1.05rem; line-height: 1.5; } .gv-body img { max-width: 100%; height: auto; } .gv-body label { display: block; margin: 6px 0; } .gv-heroes { padding-left: 24px; }
+/* the DM's travel map (village-travel.js): the campaign's picture with its stops, and the next steps beside it */
+.gv-dialog.vt-dialog { width: min(1400px, 98vw); }
+.vt-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.vt-picture { position: relative; flex: 3 1 520px; min-width: 0; } .vt-picture img { display: block; width: 100%; height: auto; }
+.vt-controls { flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; }
+.gv-dialog .vt-mark { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; min-width: 14px; min-height: 14px; height: 14px; border-radius: 999px; border: 2px solid var(--ink); background: var(--scrim); color: var(--ink); padding: 0; display: flex; align-items: center; justify-content: center; font-size: var(--fs-compact); font-weight: bold; line-height: 1; white-space: nowrap; }
+.gv-dialog .vt-mark.next { min-width: 34px; height: 34px; min-height: 34px; background: var(--gold); color: var(--accent-ink); border-color: var(--bg); cursor: pointer; }
+.gv-dialog .vt-mark.here { min-width: 30px; height: 30px; min-height: 30px; padding: 0 7px; background: var(--blood); color: var(--blood-ink); }
+.gv-dialog .vt-mark.here.mine { outline: 3px solid var(--gold); }
+.gv-dialog .vt-go { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; }
+.vt-go small { font-weight: normal; }
+.vt-tabs { display: flex; flex-wrap: wrap; gap: 6px; } .vt-tabs .on { outline: 2px solid var(--accent); }
+.vt-road { border: 1px solid var(--dim); border-radius: 8px; padding: 8px 10px; } .vt-road p { margin: 4px 0; }
+.vt-due { font-weight: 700; color: var(--accent); } .vt-warn { font-weight: 700; } .vt-now, .vt-warn { margin: 0; }
 .gv-cover { display: block; max-height: 50vh; margin: 12px auto; }
 body.dm .note-img { cursor: pointer; }
 
