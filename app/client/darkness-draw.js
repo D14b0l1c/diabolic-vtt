@@ -98,11 +98,16 @@
     }
     const known=new Set(cells),cellPath=squares([...known]);
     function fill(color){ctx.fillStyle=color;ctx.fillRect(0,0,width,height);}
-    const veil=()=>obscured(0,()=>{
+    // shape.art: the painted walls seen with the room (engine/wall-art.js), rectangles [x0,y0,x1,y1] in fractions of the
+    // picture that do not overlap. They are left clear like what the sight polygons hold.
+    const art=shape.art??[];
+    if(!Array.isArray(art)||art.some(r=>!Array.isArray(r)||r.length!==4||!r.every(n=>Number.isFinite(n)&&n>=0&&n<=1)))throw new TypeError("Invalid wall art");
+    const shaded=()=>obscured(0,()=>{
       if(!cells.length)return fill(dark);
       clipped(()=>{rect();cellPath();},"evenodd",()=>fill(dark));
       clipped(cellPath,"nonzero",()=>fill(remembered));
     });
+    const veil=()=>art.length?clipped(()=>{rect();for(const [x0,y0,x1,y1] of art)ctx.rect(x0*width,y0*height,(x1-x0)*width,(y1-y0)*height);},"evenodd",shaded):shaded();
     ctx.save();
     try{
       if(!hid.length)veil();

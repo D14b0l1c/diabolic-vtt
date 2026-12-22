@@ -26,6 +26,7 @@ const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
 const SightShape = require("./engine/sight-shape.js");
+const WallArt = require("./engine/wall-art.js"); // the painted walls behind the traced ones, drawn with what is seen
 const Exploration = require("./engine/exploration.js");
 const ExplorationStore = require("./engine/exploration-store.js");
 const HeroPreview = require("./engine/hero-preview.js");
@@ -1673,6 +1674,25 @@ function darkvisionFeet(sh) {
   darkvisionOf.set(sh.build, { catalogs, feet });
   return feet;
 }
+// The painted walls of a map (engine/wall-art.js), worked out once for each set of walls: null when it cannot be done,
+// and then the walls stay dark. Kept by the walls, so that the engine with the carried lights shares it.
+const wallArts = new WeakMap();
+const ART_RECTS = 600; // the most rectangles of wall art one screen is sent
+function artFor(url, v) {
+  const walls = v.config.walls, kept = wallArts.get(walls);
+  if (kept && kept.ambient === v.config.ambient && kept.doors === v.config.doors) return kept.art;
+  let art = null;
+  try { art = WallArt.build(v.config, v.grid); }
+  catch (e) { console.error("The painted walls could not be worked out for " + url + ": they are shown dark. " + (e && e.message)); }
+  wallArts.set(walls, { ambient: v.config.ambient, doors: v.config.doors, art });
+  return art;
+}
+// The explored squares of a map with the painted walls of what was explored
+function withWallArt(url, v, squares) {
+  const art = artFor(url, v), areas = areasFor(url, v);
+  if (!art) return squares;
+  try { return WallArt.remembered(art, squares, areas && areas.hidden); } catch { return squares; }
+}
 // The picture of what a screen's viewers see on one map (engine/sight-shape.js): { map, ambient, see }, polygons in fractions of
 // the picture and nothing else; a large one is packed, { map, ambient, see, areas }, and passed on as it is. Walls, doors, lights
 // and the configuration stay here. viewers: the same token positions the token filter looks from. Kept with the map's prepared
@@ -1687,6 +1707,8 @@ function sightShapeFor(url, v, viewers) {
     else {
       try {
         shape = SightShape.sightShape({ engine: v.engine, grid: v.grid, viewers, ambient: v.config.ambient });
+        const art = viewers.length && artFor(url, v), walls = art ? WallArt.seen(art, v.engine, viewers).slice(0, ART_RECTS) : [];
+        if (walls.length) shape = { ...shape, art: walls };
         if (shape.reduced && !v.shapeLogged) { v.shapeLogged = true; console.error("What is seen in " + url + " is more than one shape holds: players are not shown the lit areas farthest from the heroes. Fewer lights or walls there would show all of it."); }
       }
       catch (e) {
@@ -1781,7 +1803,7 @@ function explore(maps) {
 // heroes have between them, as one line of text (Exploration.encode). Nothing when it cannot be had.
 function exploredFor(url, v, viewers, heroIds) {
   if (v.failed) return undefined;
-  try { return exploredText(url, v, ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid })); } catch { return undefined; }
+  try { return exploredText(url, v, withWallArt(url, v, ExplorationStore.table(explored, { map: url, heroIds, grid: v.grid }))); } catch { return undefined; }
 }
 // What one player's screen can see on the maps vision is applied to; null for the DM and when it is applied nowhere.
 // The viewer is the hero this screen shows (c.heroId, while that sheet is still a hero) with its companions; a screen with no
@@ -1842,9 +1864,11 @@ function heroPreview(url, heroId) {
   // the DM's hand-made areas, as the hero's player has them: tokens withheld, hidden squares dark, revealed ones explored
   const areas = areasFor(url, v), hero = heroes.find(h => h.heroId === heroId), mine = new Set([heroId, ...hero.companionIds]);
   const tokenIds = areas && areas.rects.length ? r.tokenIds.filter(id => { const t = state.tokens.find(t => t.id === id); return mine.has(t.sheetId) || !inHiddenArea(areas, v, t); }) : r.tokenIds;
-  const sight = areas && !areas.hidden ? { ambient: "dark", see: [] } : areas && areas.hide ? { ...r.sight, hide: areas.hide } : r.sight;
+  const art = v && !v.failed && artFor(url, v), walls = art ? WallArt.seen(art, v.engine, r.viewers).slice(0, ART_RECTS) : [];
+  const drawn = walls.length ? { ...r.sight, art: walls } : r.sight;
+  const sight = areas && !areas.hidden ? { ambient: "dark", see: [] } : areas && areas.hide ? { ...drawn, hide: areas.hide } : drawn;
   let exploredCount = r.exploredCount;
-  try { text = exploredText(url, v, r.explored); if (areas) exploredCount = Exploration.count(Exploration.decode(text, v.grid)); } catch {}
+  try { text = exploredText(url, v, withWallArt(url, v, r.explored)); if (areas) exploredCount = Exploration.count(Exploration.decode(text, v.grid)); } catch {}
   const previewHero=state.sheets.find(h=>h.id===heroId&&!h.role);
   const doors=typeof playerDoorsFor==="function"&&previewHero?playerDoorsFor({dm:false,name:previewHero.owner,heroId}):{};
   return { ...r, tokenIds, sight, explored: text, exploredCount, map: url, choices, ...doors };
