@@ -203,5 +203,19 @@
     "Artwork/Scenes/First Sight of Winter Wonderland.png"
    ]
   }
+ ],
+ "quests": [
+  {
+   "id": "recover-the-five-relics",
+   "title": "Recover the five relics",
+   "text": "Find the five relics of Christmas and learn how to wield them.",
+   "counts": [
+    "Bell of Joy",
+    "Gift of Generosity",
+    "Heart of Love",
+    "Lantern of Warmth",
+    "Star of Hope"
+   ]
+  }
  ]
 }
