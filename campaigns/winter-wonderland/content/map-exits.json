@@ -1710,6 +1710,30 @@
   },
   {
    "map": "01 Winter Wonderland Village",
+   "name": "Sanctum square",
+   "area": [
+    0.464286,
+    0.5,
+    0.535714,
+    0.571429
+   ],
+   "to": "29 Central Convergence",
+   "arrive": {
+    "x": [
+     0.482143,
+     0.517857,
+     0.446429,
+     0.553571
+    ],
+    "y": [
+     0.696429,
+     0.732143
+    ]
+   },
+   "stop": "sanctum"
+  },
+  {
+   "map": "01 Winter Wonderland Village",
    "name": "Archives gate",
    "area": [
     0.464286,
