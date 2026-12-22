@@ -200,9 +200,13 @@ const formIsCur = () => !!cur && $("#sheetBody").dataset.sheet === cur.id;
 function openSheet(id) {
   const s = (state.sheets || []).find(x => x.id === id); if (!s || s.limited) return; // limited: the DM's NPC or monster, sent to players only as far as its token shows
   flush(); // edits still waiting to be saved belong to the sheet that was open: send them before changing sheets
-  showSheet(s);
+  if (!showSheet(s) || isDM()) return;
+  // a player's sheet is in the side panel (app.js sideSheet): bring the panel to it
+  if (typeof showTab === "function") showTab("party");
+  if (typeof drawer === "function" && typeof phone === "function" && phone()) drawer(true);
+  if (typeof renderTokCard === "function") renderTokCard();
 }
-function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; }
+function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; if (typeof renderTokCard === "function" && !isDM()) renderTokCard(); }
 $("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); };
 $("#playAs").onchange = e => switchHero(e.target.value); // the same switch as the hero chooser: everything is redrawn for that hero
 

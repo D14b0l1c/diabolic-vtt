@@ -118,6 +118,7 @@ function joinAs(name, role, guest) {
   me.role = role; setName(name, guest);
   $("#join").hidden = true; $("#app").hidden = false;
   document.body.classList.toggle("dm", me.role === "dm");
+    if (me.role !== "dm") sideSheet();
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
   showTab(localStorage.getItem("dvtt-tab") || (isDM() ? "map" : "party"));
   if (isDM()) sceneOpen(!phone() && localStorage.getItem("dvtt-scene") !== "0");
@@ -520,7 +521,7 @@ document.addEventListener("click", e => { if (Date.now() - menuAt > 400 && !e.ta
 
 // keyboard: arrows move the selected token one square
 document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !$("#sheet").hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (isDM() && !$("#sheet").hidden)) return;
   const t = state.tokens.find(t => t.id === sel); if (!t || !canMove(t)) return;
   const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
   if (e.key === "Escape") { sel = null; return renderTokens(); }
@@ -803,7 +804,7 @@ const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRol
 // old health or an old "Reveal". The one exception: while a number is being typed in the card its fields are left alone and
 // only what stands around them is brought up to date. The buttons always act on the token as it is now, never on a copy
 // from an earlier update.
-const cardToken = () => state.tokens.find(t => t.id === $("#tokCard").dataset.id && t.id === sel);
+const cardToken = () => { const t = cardAbout(); return t && t.id === $("#tokCard").dataset.id ? t : undefined; };
 const cardSheet = t => (t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId)) || null;
 const cardMonster = t => catalog.monsters.find(m => t.name.startsWith(m.name)) || (typeof CreatureProfileView === "object" && CreatureProfileView.monsterOf(t)) || undefined;
 const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 0;
@@ -812,8 +813,22 @@ const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 
 const CARRIED_LIGHTS = [["", "None"], ["candle", "Candle"], ["torch", "Torch"], ["lamp", "Lamp"], ["hooded-lantern", "Hooded lantern"], ["light", "Light spell"]];
 const carriesLight = (t, sh) => !!sh && SheetRoles.isHero(sh) && t.kind === "player" && (isDM() || mySheet(sh));
 const carriedLight = sh => { const of = state.carriedLights || {}; return Object.hasOwn(of, sh.id) ? of[sh.id] : ""; };
+// A player's sheet and token card sit in the side panel (My hero), never as a small window over the map: the two elements
+// move there once, with all their buttons.
+function sideSheet() {
+  const at = $("#myHero"), sheet = $("#sheet"), card = $("#tokCard");
+  if (!at || !sheet || !card || !at.before || sheet.parentNode === at.parentNode) return;
+  at.before(sheet); at.after(card);
+}
+// the token the card is about: the selected one, and for a player with the sheet open, their hero's when none is selected
+function cardAbout() {
+  const t = state.tokens.find(t => t.id === sel);
+  if (isDM() || (t && t.kind === "player") || !$("#sheet") || $("#sheet").hidden !== false) return t;
+  const hero = playing();
+  return hero ? state.tokens.find(t => t.sheetId === hero.id && t.map === viewMap()) : undefined;
+}
 function renderTokCard() {
-  const card = $("#tokCard"), t = state.tokens.find(t => t.id === sel);
+  const card = $("#tokCard"), t = cardAbout();
   if (!t || t.map !== viewMap() || (!isDM() && t.kind !== "player")) { card.hidden = true; return; }
   const sh = cardSheet(t), focus = document.activeElement;
   if (!card.hidden && card.dataset.id === t.id && focus && card.contains(focus) && /^(INPUT|SELECT|TEXTAREA)$/.test(focus.tagName)) return patchTokCard(card, t, sh);
