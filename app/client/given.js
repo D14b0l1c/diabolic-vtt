@@ -42,6 +42,7 @@ const Given = (() => {
       `<label><input type="radio" name="gvTo" value="group" ${groups.length ? "" : "disabled"}> A group <select id="gvGroup">${groups.map((g, i) => `<option value="${i}">${h(g.label + ": " + g.ids.map(nameOf).join(", "))}</option>`).join("")}</select></label>` +
       `<label><input type="radio" name="gvTo" value="some" ${heroes().length ? "" : "disabled"}> Chosen heroes</label><div class="gv-heroes">${heroes().map(s => `<label><input type="checkbox" value="${h(s.id)}"> ${h(s.name)}</label>`).join("")}</div>` +
       `<p id="audienceStatus" role="status" class="hint"></p>`;
+    $("#audiencePlace").hidden = false;
     $("#audience").showModal();
   }
   async function confirmAudience() {
@@ -130,7 +131,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to");
     });
   }
-  return { render, choose, groupsOf, pictureOf };
+  return { render, choose, chosen: () => chosen, groupsOf, pictureOf };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);

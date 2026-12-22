@@ -1,0 +1,69 @@
+"use strict";
+// Diabolic VTT - the things a hero can use on a map, and what a hero can try with an NPC.
+// content/map-things.json (optional in a campaign pack; the DM's file, players are sent nothing of it):
+//   { "version": 1,
+//     "maps"?: { "<map name>": [ { "item" | "book" | "handout" | "picture": "<name or path>", "col", "row", "hidden"?: true } ] },
+//     "npcs"?: { "<token name>": { "about"?: what every player may read, "languages"?: [name], "animal"?: true,
+//                                  "options"?: [{ "skill": name }] } } }
+// col and row count the map's squares from 1. "hidden": the DM shows it first (a search, a roll, a trap).
+const fs = require("node:fs"), path = require("node:path");
+const FILE = "content/map-things.json", MAX_BYTES = 256 * 1024;
+const KINDS = Object.freeze(["item", "book", "handout", "picture"]);
+const SKILL_ABILITY = Object.freeze({ "Animal Handling": "wis", Arcana: "int", Deception: "cha", History: "int", Insight: "wis", Intimidation: "cha",
+  Investigation: "int", Medicine: "wis", Nature: "int", Perception: "wis", Performance: "cha", Persuasion: "cha", Religion: "int", "Sleight of Hand": "dex" });
+const TALK_SKILLS = ["Persuasion", "Deception", "Intimidation", "Insight", "Performance"];
+const TALK_SPELLS = ["Comprehend Languages", "Tongues", "Charm Person", "Friends", "Detect Thoughts", "Suggestion", "Zone of Truth", "Message"];
+const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const word = (v, n = 300) => typeof v === "string" && !!v.trim() && v.length <= n && !/[\u0000-\u001f]/.test(v);
+
+function normalize(raw, warn = () => {}) {
+  const out = { things: [], npcs: new Map() };
+  if (!record(raw) || raw.version !== 1) { warn("it is not a version 1 file; nothing on the maps comes from it."); return out; }
+  for (const [map, list] of Object.entries(record(raw.maps) ? raw.maps : {}).slice(0, 300)) {
+    for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
+      const kinds = record(e) ? KINDS.filter(k => word(e[k])) : [];
+      if (kinds.length !== 1 || !Number.isInteger(e.col) || !Number.isInteger(e.row) || e.col < 1 || e.row < 1 || e.col > 200 || e.row > 200) { warn(`a thing on "${map.slice(0, 80)}" could not be used.`); continue; }
+      out.things.push({ map, kind: kinds[0], ref: e[kinds[0]].trim(), col: e.col, row: e.row, ...(e.hidden === true ? { hidden: true } : {}) });
+    }
+  }
+  for (const [name, n] of Object.entries(record(raw.npcs) ? raw.npcs : {}).slice(0, 300)) {
+    if (!word(name) || !record(n)) continue;
+    out.npcs.set(name.trim().toLowerCase(), {
+      ...(word(n.about, 600) ? { about: n.about.trim() } : {}),
+      languages: (Array.isArray(n.languages) ? n.languages : []).filter(l => word(l, 40)).slice(0, 12),
+      animal: n.animal === true,
+      skills: (Array.isArray(n.options) ? n.options : []).map(o => record(o) ? o.skill : null).filter(s => Object.hasOwn(SKILL_ABILITY, s))
+    });
+  }
+  return out;
+}
+let cache = { at: -2, file: "", pack: null };
+function load(root, warn = () => {}) {
+  const file = path.join(root, ...FILE.split("/"));
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
+  if (at !== cache.at || file !== cache.file) {
+    let pack = { things: [], npcs: new Map() };
+    if (at >= 0) try {
+      const raw = fs.readFileSync(file);
+      if (raw.length > MAX_BYTES) warn("it is too large.");
+      else pack = normalize(JSON.parse(raw.toString("utf8")), warn);
+    } catch (e) { warn("it could not be read: " + e.message); }
+    cache = { at, file, pack };
+  }
+  return cache.pack;
+}
+
+// What a hero may try with an NPC: [{ key, label, skill?, ability? }]. Talk is everybody's; the rest is what the hero's own
+// sheet supports, and the checks the campaign gives this NPC. hero: { skills, spells (text), languages: [name] }.
+function options(hero, npc) {
+  const n = npc || {}, h = hero || {}, out = [{ key: "talk", label: "Talk" }];
+  const has = s => Number((h.skills || {})[s]) > 0;
+  const skills = new Set([...TALK_SKILLS.filter(has), ...(n.animal && has("Animal Handling") ? ["Animal Handling"] : []), ...(n.skills || [])]);
+  for (const skill of skills) out.push({ key: "skill:" + skill, label: skill, skill, ability: SKILL_ABILITY[skill] });
+  const spoken = new Set((h.languages || []).map(l => String(l).toLowerCase()));
+  for (const l of n.languages || []) if (l.toLowerCase() !== "common" && spoken.has(l.toLowerCase())) out.push({ key: "language:" + l, label: "Speak " + l });
+  const spells = String(h.spells || "").toLowerCase();
+  for (const s of [...(n.animal ? ["Speak with Animals"] : []), ...TALK_SPELLS]) if (new RegExp("\\b" + s.toLowerCase() + "\\b").test(spells)) out.push({ key: "spell:" + s, label: "Use " + s });
+  return out;
+}
+module.exports = Object.freeze({ FILE, KINDS, SKILL_ABILITY, normalize, load, options });

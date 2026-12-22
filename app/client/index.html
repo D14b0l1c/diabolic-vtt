@@ -819,10 +819,11 @@
   </aside>
 </div>
 <div id="menu" hidden></div>
+<aside id="npcCard" aria-label="Character on the map" hidden></aside>
 <button id="guideBack" type="button" class="enc dm-only" hidden>Back to the guide</button>
 <dialog id="villageDialog" class="gv-dialog vt-dialog" aria-labelledby="villageTitle"><header><b id="villageTitle"></b> <button id="villageClose" type="button">Close</button></header><div id="villageBody" class="gv-body vt-body"></div></dialog>
 <dialog id="reader" class="gv-dialog" aria-labelledby="readerTitle"><header><b id="readerTitle"></b> <button id="readerClose" type="button">Close</button></header><div id="readerBody" class="gv-body"></div></dialog>
-<dialog id="audience" class="gv-dialog" aria-labelledby="audienceTitle"><header><b id="audienceTitle"></b> <button id="audienceClose" type="button">Cancel</button></header><div id="audienceBody" class="gv-body"></div><footer><button id="audienceShow" type="button">Send</button></footer></dialog>
+<dialog id="audience" class="gv-dialog" aria-labelledby="audienceTitle"><header><b id="audienceTitle"></b> <button id="audienceClose" type="button">Cancel</button></header><div id="audienceBody" class="gv-body"></div><footer><button id="audiencePlace" type="button">Put on map</button><button id="audienceShow" type="button">Send</button></footer></dialog>
 <div id="mapEditorLightChoice" role="menu" aria-label="Choose a light" hidden></div>
 <div id="mpanel" hidden></div>
 <div id="sheet" hidden><div class="sheet-card" id="sheetBody"></div></div>
@@ -884,6 +885,7 @@
 <script src="party-ledger.js"></script>
 <script src="handouts.js"></script>
 <script src="given.js"></script>
+<script src="interact.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>

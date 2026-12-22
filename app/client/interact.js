@@ -1,0 +1,131 @@
+// Diabolic VTT - using what is on the map (engine/map-things.js).
+// A player's: a marker for each book, paper or item the hero can see; next to it, a press opens it to read and to take.
+// A press, right click or long press on an NPC opens a card with what this hero can try; the DM is told and decides.
+// The DM's: markers for everything that lies on a map (hide, show, give, put back, remove), and "Put on map".
+// Lights have their own markers (app.js renderPlayerLights). Every text is put on the page as text.
+const Interact = (() => {
+  const page = typeof document === "object" && typeof $ === "function";
+  const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const GLYPH = { book: "📖", handout: "📜", picture: "📜", item: "◆" };
+  const isNpc = t => {
+    const sh = t && t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
+    return !!t && (sh ? sh.role === "npc" && !SheetRoles.companionHero(sh, state.sheets) : t.kind === "npc");
+  };
+  async function ask(action) {
+    try {
+      const r = await send(action);
+      if (!r.ok) return { message: (typeof refusalText === "function" ? (await refusalText(r)).trim() : "") || "That could not be done." };
+      return r.status === 200 ? await r.json() : {};
+    } catch { return { message: "Connection failed. Try again." }; }
+  }
+  const tell = m => { if (m) toast(m); };
+
+  // ---------- a thing: read it, take it ----------
+  async function look(marker, map) {
+    const at = { connection, map, handle: marker.handle, tokenId: marker.tokenId };
+    const reply = await ask({ type: "thingLook", ...at }), x = reply.thing;
+    if (!x) return tell(reply.message);
+    const d = $("#reader"), body = $("#readerBody");
+    $("#readerTitle").textContent = x.name;
+    body.innerHTML = `<p><button type="button" class="gv-take">Take it</button></p>` +
+      x.pictures.map(u => `<img class="note-img" src="${h(ContentKey.src(u))}" alt="${h(x.name)}">`).join("") +
+      `<div class="note-body">${x.text ? md(x.text) : x.pictures.length ? "" : "<p>Nothing is written about it.</p>"}</div>`;
+    body.querySelector(".gv-take").onclick = async () => { const taken = await ask({ type: "thingTake", ...at }); d.close(); tell(taken.message); };
+    if (!d.open) d.showModal();
+    body.scrollTop = 0;
+  }
+
+  // ---------- an NPC ----------
+  let talking = "";
+  const closeNpc = () => { talking = ""; const c = $("#npcCard"); c.hidden = true; c.innerHTML = ""; };
+  async function npc(t) {
+    talking = t.id;
+    const reply = await ask({ type: "npcCard", connection, npcId: t.id }), n = reply.npc;
+    if (talking !== t.id) return;
+    if (!n) { closeNpc(); return tell(reply.message); }
+    const card = $("#npcCard");
+    card.innerHTML = `<header><img src="${h(ContentKey.src(n.picture))}" alt=""><b>${h(n.name)}</b><button type="button" class="mini" data-npc="close">Close</button></header>` +
+      (n.about ? `<p>${h(n.about)}</p>` : "") +
+      (n.near ? `<input id="npcSay" maxlength="200" placeholder="What do you say? (optional)" aria-label="What do you say?">` +
+        `<div class="npc-do">${n.options.map(o => `<button type="button" data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`).join("")}</div>`
+        : `<p class="hint">Move next to them to talk.</p>`);
+    card.hidden = false;
+  }
+  async function act(key) {
+    const say = ($("#npcSay") || {}).value || "", npcId = talking;
+    const reply = await ask({ type: "npcDo", connection, npcId, key, say });
+    closeNpc(); tell(reply.message);
+  }
+
+  // ---------- the DM's markers and "Put on map" ----------
+  let placing = null; // { kind, ref }: the DM's next press on the map puts it there
+  function setPlacing(next) {
+    placing = next;
+    $("#stage").classList.toggle("pinning", !!next);
+    if (next) toast("Click the map where it goes. Esc cancels.");
+  }
+  function dmMenu(e, t) {
+    const m = $("#menu"); m.innerHTML = ""; m.hidden = false; menuAt = Date.now();
+    Object.assign(m.style, { left: Math.min(e.clientX, innerWidth - 200) + "px", top: Math.min(e.clientY, innerHeight - 260) + "px" });
+    const holder = t.holder && (state.sheets || []).find(s => s.id === t.holder);
+    const title = document.createElement("b"); title.textContent = t.name + (holder ? " (" + holder.name + " has it)" : t.hidden ? " (hidden)" : ""); m.appendChild(title);
+    const item = (label, op, more) => { const b = document.createElement("button"); b.textContent = label; b.onclick = async () => { m.hidden = true; tell((await ask({ type: "thingUpdate", id: t.id, op, ...more })).message); }; m.appendChild(b); };
+    if (holder) item("Take back", "back");
+    else {
+      item(t.hidden ? "Show to players" : "Hide from players", t.hidden ? "show" : "hide");
+      for (const s of (state.sheets || []).filter(s => !s.role)) item("Give to " + s.name, "give", { sheetId: s.id });
+    }
+    item("Remove from map", "remove");
+  }
+
+  // ---------- the markers ----------
+  function marker(box, x, y, glyph, label, cls) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "thing-marker " + cls; b.textContent = glyph; b.title = label; b.setAttribute("aria-label", label);
+    Object.assign(b.style, { left: x * W() + "px", top: y * Hh() + "px" });
+    b.onpointerdown = e => e.stopPropagation();
+    box.appendChild(b);
+    return b;
+  }
+  function render(box) {
+    if (talking && !(state.tokens || []).some(t => t.id === talking && t.map === viewMap())) closeNpc();
+    if (isDM()) {
+      for (const t of state.things || []) {
+        if (t.map !== viewMap()) continue;
+        const b = marker(box, t.x, t.y, GLYPH[t.kind] || "◆", t.name, t.holder ? "taken" : t.hidden ? "unshown" : "");
+        b.onclick = e => { e.stopPropagation(); dmMenu(e, t); };
+      }
+      return;
+    }
+    const data = state.playerThings;
+    if (!data || data.map !== viewMap()) return;
+    for (const x of data.markers) {
+      const b = marker(box, x.x, x.y, GLYPH[x.kind] || "◆", x.name || "Move next to it", x.tokenId ? "" : "far");
+      b.onclick = e => { e.stopPropagation(); if (x.tokenId) look(x, data.map); else toast("Move next to it."); };
+    }
+  }
+
+  if (page && $("#npcCard")) {
+    $("#npcCard").addEventListener("click", e => {
+      const b = e.target.closest("button[data-npc]"); if (!b) return;
+      if (b.dataset.npc === "close") closeNpc(); else act(b.dataset.key);
+    });
+    $("#audiencePlace").addEventListener("click", () => { const c = Given.chosen(); $("#audience").close(); if (c) setPlacing(c); });
+    $("#stage").addEventListener("pointerdown", e => {
+      if (!placing || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (e.target.closest("#initBar,#tokCard,#roomJump,#drawerBtn")) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const r = $("#map").getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return toast("Click on the map picture.");
+      const what = placing; setPlacing(null);
+      ask({ type: "thingAdd", map: viewMap(), x, y, ...what }).then(reply => tell(reply.message));
+    }, true);
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (placing) { e.preventDefault(); e.stopImmediatePropagation(); setPlacing(null); }
+      else if (talking) closeNpc();
+    }, true);
+  }
+  return { isNpc, npc, render };
+})();
+if (typeof module === "object" && module.exports) module.exports = Interact;

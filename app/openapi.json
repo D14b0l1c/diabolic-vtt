@@ -9128,6 +9128,24 @@
             "$ref": "#/components/schemas/Action_playerDoorMarkers"
           },
           {
+            "$ref": "#/components/schemas/Action_thingLook"
+          },
+          {
+            "$ref": "#/components/schemas/Action_thingTake"
+          },
+          {
+            "$ref": "#/components/schemas/Action_npcCard"
+          },
+          {
+            "$ref": "#/components/schemas/Action_npcDo"
+          },
+          {
+            "$ref": "#/components/schemas/Action_thingAdd"
+          },
+          {
+            "$ref": "#/components/schemas/Action_thingUpdate"
+          },
+          {
             "$ref": "#/components/schemas/Action_playerLight"
           },
           {
@@ -9488,6 +9506,12 @@
             "add": "#/components/schemas/Action_add",
             "move": "#/components/schemas/Action_move",
             "playerDoorMarkers": "#/components/schemas/Action_playerDoorMarkers",
+            "thingLook": "#/components/schemas/Action_thingLook",
+            "thingTake": "#/components/schemas/Action_thingTake",
+            "npcCard": "#/components/schemas/Action_npcCard",
+            "npcDo": "#/components/schemas/Action_npcDo",
+            "thingAdd": "#/components/schemas/Action_thingAdd",
+            "thingUpdate": "#/components/schemas/Action_thingUpdate",
             "playerLight": "#/components/schemas/Action_playerLight",
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
@@ -9790,6 +9814,228 @@
         ],
         "x-who": "any non-DM screen under who",
         "x-dm-only": false
+      },
+      "Action_thingLook": {
+        "title": "thingLook",
+        "description": "Reads a thing on the map (a book, handout, picture or item) that this screen's hero can see, is within 5 ft of, and that is not hidden or taken.\n\nWho: non-DM screen whose hero stands next to it.\n\nReply: 200 `{thing: {name, kind, text, pictures}}`, or `{message}` when it cannot be reached; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingLook"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "map",
+          "handle",
+          "tokenId"
+        ],
+        "x-who": "non-DM screen whose hero stands next to it",
+        "x-dm-only": false
+      },
+      "Action_thingTake": {
+        "title": "thingTake",
+        "description": "Takes it: an item joins what the hero carries, a book, handout or picture what the hero was given. The DM gets a private chat line.\n\nWho: non-DM screen whose hero stands next to it.\n\nReply: 200 `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingTake"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "map": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "tokenId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "map",
+          "handle",
+          "tokenId"
+        ],
+        "x-who": "non-DM screen whose hero stands next to it",
+        "x-dm-only": false
+      },
+      "Action_npcCard": {
+        "title": "npcCard",
+        "description": "What a player may know of an NPC token: name, picture, the campaign's player-safe line and, within 5 ft, what this hero can try.\n\nWho: non-DM screen whose hero sees the NPC.\n\nReply: 200 `{npc: {id, name, picture, about, near, options}}` or `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "npcCard"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "npcId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "npcId"
+        ],
+        "x-who": "non-DM screen whose hero sees the NPC",
+        "x-dm-only": false
+      },
+      "Action_npcDo": {
+        "title": "npcDo",
+        "description": "Tries one of the card's options. A skill rolls the hero's check; the DM and the sender get the line, nobody else.\n\nWho: non-DM screen whose hero is within 5 ft of the NPC.\n\nReply: 200 `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "npcDo"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "npcId": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "adv": {
+            "type": "string"
+          },
+          "say": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "npcId",
+          "key"
+        ],
+        "x-who": "non-DM screen whose hero is within 5 ft of the NPC",
+        "x-dm-only": false
+      },
+      "Action_thingAdd": {
+        "title": "thingAdd",
+        "description": "Puts a book (Library book id), handout or picture (campaign address) or item (name) on a map.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingAdd"
+          },
+          "map": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "item",
+              "book",
+              "handout",
+              "picture"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map",
+          "x",
+          "y",
+          "kind",
+          "ref"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_thingUpdate": {
+        "title": "thingUpdate",
+        "description": "Hides or shows a thing on a map, gives it to a hero (`sheetId`), takes it back onto the map, or removes it.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "thingUpdate"
+          },
+          "id": {
+            "type": "string"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "hide",
+              "show",
+              "give",
+              "back",
+              "remove"
+            ]
+          },
+          "sheetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       },
       "Action_playerLight": {
         "title": "playerLight",

@@ -173,6 +173,8 @@ function connect() {
       if(m.playerDoors)state.playerDoors=m.playerDoors;
       delete state.playerLights;
       if(m.playerLights)state.playerLights=m.playerLights;
+      delete state.playerThings;
+      if(m.playerThings)state.playerThings=m.playerThings;
       renderTokens();
     }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
@@ -408,6 +410,7 @@ function renderTokens() {
   }
   renderPlayerDoors(box);
   if(typeof renderPlayerLights==="function")renderPlayerLights(box);
+  if (typeof Interact === "object") Interact.render(box); // what lies on the map (interact.js)
   if(typeof RoomLightPanel==="object") RoomLightPanel.render();
   if (typeof MapEditorPanel === "object" && MapEditorPanel && typeof MapEditorPanel.stateChanged === "function") MapEditorPanel.stateChanged(); // a darkness door opened or closed: its DM marker follows
   const t = state.tokens.find(t => t.id === sel);
@@ -472,7 +475,7 @@ function dragToken(e, t, el) {
   const lp = e.pointerType !== "mouse" && setTimeout(() => { held = true; tokenMenu({ clientX: e.clientX, clientY: e.clientY }, t); }, 550);
   if (!canMove(t)) { // can't drag it: a tap still selects it for its card, a long-press still opens the menu
     e.stopPropagation();
-    el.onpointerup = el.onpointercancel = () => { clearTimeout(lp); if (!held) { sel = sel === t.id ? null : t.id; renderTokens(); } };
+    el.onpointerup = el.onpointercancel = ev => { clearTimeout(lp); if (!held) { sel = sel === t.id ? null : t.id; renderTokens(); if (ev.type === "pointerup" && !isDM() && typeof Interact === "object" && Interact.isNpc(t)) Interact.npc(t); } };
     return;
   }
   e.stopPropagation(); el.setPointerCapture(e.pointerId);
@@ -498,6 +501,7 @@ function dragToken(e, t, el) {
   };
 }
 function tokenMenu(e, t) {
+  if (!isDM() && typeof Interact === "object" && Interact.isNpc(t)) return Interact.npc(t); // what this hero can try with them
   const m = $("#menu"); m.innerHTML = ""; m.hidden = false; menuAt = Date.now();
   Object.assign(m.style, { left: Math.min(e.clientX, innerWidth - 170) + "px", top: Math.min(e.clientY, innerHeight - 180) + "px" });
   const item = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b); };

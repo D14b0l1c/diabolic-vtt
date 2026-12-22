@@ -18,6 +18,7 @@ const Elevation = require("./engine/elevation.js");
 const TurnGuide = require("./engine/turn-guide.js"); // what each hero in a fight has left to do this turn
 const combatMovement = require("./engine/combat-movement.js").create({ baseSpeed: (t, own) => effectSpeed(t, own) }); // speed under active effects (effectSpeed)
 const DoorInteraction = require("./engine/door-interaction.js");
+const MapThings = require("./engine/map-things.js"); // what a hero can use on a map and try with an NPC
 const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
@@ -1437,6 +1438,8 @@ function grantedFor(c) {
 function grantedRoute(res, p) {
   const item = p.match(/^\/granted\/([a-f0-9]{48})\/item\.[a-z]+$/), held = item && heldCards().find(x => x.token === item[1] && x.card.art);
   if (held) return sendFile(res, safeJoin(CONTENT, held.card.art), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  const thing = p.match(/^\/granted\/([a-f0-9]{48})\/t(\d{1,2})\.[a-z]+$/), shown = thing && typeof thingPicture === "function" ? thingPicture(thing[1], Number(thing[2])) : null;
+  if (shown) return sendFile(res, safeJoin(CONTENT, shown.slice(9).split("/").map(decodeURIComponent).join("/")), { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   const m = p.match(/^\/granted\/([a-f0-9]{48})\/(cover|text|p\d{1,2})\.[a-z]+$/), g = m && grantsList().find(x => x.token === m[1]), f = g && grantFiles(g);
   const url = f && (m[2] === "cover" ? f.cover : m[2] === "text" ? f.text : (f.pictures || [])[Number(m[2].slice(1))]);
   let file = null; try { file = url ? safeJoin(CONTENT, url.slice(9).split("/").map(decodeURIComponent).join("/")) : null; } catch {}
@@ -2065,14 +2068,231 @@ function playerLightAction(a,who){
   try{save(true);}catch(e){state.roomLightState=previous;throw e;}
   dropVision(ctx.url);broadcastState();
 }
+// ----- things on a map (books, handouts, pictures, items) and NPCs: what a player's hero can use (engine/map-things.js) -----
+// The campaign's content/map-things.json says where a pack's own things lie; the DM puts more down by hand. state.things
+// { "<id>": { map, x, y, kind, ref, name } for one the DM put down, and for any: hidden?, holder? (a hero), gone? }.
+const thingId = d => "c-" + crypto.createHash("sha256").update(JSON.stringify([d.map, d.kind, d.ref, d.col, d.row])).digest("hex").slice(0, 16);
+function thingList() {
+  const kept = state.things && typeof state.things === "object" ? state.things : {}, out = [], seen = new Set();
+  for (const d of MapThings.load(CONTENT, m => console.warn("content/map-things.json: " + m)).things) {
+    const room = catalog().maps.find(m => m.name === d.map), id = thingId(d);
+    if (!room || seen.has(id)) continue;
+    seen.add(id);
+    let ref = d.ref, name = d.ref;
+    if (d.kind === "book") {
+      const b = typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.find(x => x.id === d.ref.toLowerCase() || x.title.toLowerCase() === d.ref.toLowerCase()) : null;
+      if (!b) continue;
+      ref = b.id; name = b.title;
+    } else if (d.kind !== "item") {
+      ref = enc(d.ref);
+      const f = grantFiles({ kind: d.kind, ref });
+      if (!f) continue;
+      name = f.name;
+    }
+    const cols = state.grid[room.url] || room.cols || 30, g = placementGrid(room, cols);
+    if (!g) continue;
+    const size = g.calibrated ? g.squareSizePx : g.width / cols;
+    const x = ((g.calibrated ? g.offsetXPx : 0) + (d.col - 0.5) * size) / g.width, y = ((g.calibrated ? g.offsetYPx : 0) + (d.row - 0.5) * size) / g.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) continue;
+    const own = Object.hasOwn(kept, id) ? kept[id] : {};
+    out.push({ id, map: room.url, x, y, kind: d.kind, ref, name, hidden: own.hidden ?? !!d.hidden, ...(own.holder ? { holder: own.holder } : {}), ...(own.gone ? { gone: true } : {}) });
+  }
+  for (const [id, t] of Object.entries(kept)) if (t && !seen.has(id) && MapThings.KINDS.includes(t.kind) && typeof t.map === "string") out.push({ ...t, id, hidden: !!t.hidden });
+  // a holder that is no longer a hero of the game holds nothing: the thing lies there again
+  return out.filter(t => !t.gone).map(t => t.holder && !state.sheets.some(s => s.id === t.holder && !s.role) ? { ...t, holder: undefined } : t);
+}
+function thingSet(id, change) {
+  const all = { ...(state.things || {}) }, next = { ...(all[id] || {}), ...change };
+  for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+  all[id] = next;
+  state.things = all;
+}
+// a book the Library only knows the place of cannot be reached yet
+const thingReachable = t => !t.hidden && !t.holder && !(t.kind === "book" && typeof libraryFound === "function" && libraryFound().some(e => e.id === t.ref && e.located));
+function thingGrid(url) {
+  const room = catalog().maps.find(m => m.url === url), cols = state.grid[url] || room?.cols || 30, g = placementGrid(room, cols);
+  if (!g) return null;
+  return g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { width: g.width, height: g.height, squaresAcross: cols };
+}
+// where a player's screen stands: its hero's map, grid, sight and own token there (as for doors and lights)
+function thingContext(c) {
+  try {
+    const hero = doorHero(c), url = hero?.room || state.map;
+    const grid = hero && url && thingGrid(url);
+    if (!grid) return null;
+    const here = state.tokens.filter(t => t.map === url && !t.hidden && t.sheetId === hero.id);
+    const enabled = state.visionEnabled?.[url] === true, v = enabled ? carriedVision(url, mapVision(url)) : null;
+    if (enabled && (!v || v.failed)) return null;
+    return { url, hero, grid, enabled, v, origins: here.map(token => ({ token, hero })), owned: hero.owner === c.name ? here : [] };
+  } catch { return null; }
+}
+const thingSeen = (ctx, t) => lightVisible(ctx, { position: { x: t.x, y: t.y } });
+const thingNear = (ctx, t, token) => lightReach(ctx, { position: { x: t.x, y: t.y } }, token);
+const thingHandle = t => doorHandle(t.map, "thing:" + t.id);
+// What a player's screen is told: a marker for each thing its hero sees; the name only when the hero stands next to it.
+function playerThingsFor(c) {
+  if (c.dm) return {};
+  try {
+    const ctx = thingContext(c);
+    if (!ctx) return {};
+    const markers = thingList().filter(t => t.map === ctx.url && thingReachable(t) && thingSeen(ctx, t)).map(t => {
+      const token = ctx.owned.find(o => thingNear(ctx, t, o));
+      return { handle: thingHandle(t), x: t.x, y: t.y, kind: t.kind, ...(token ? { tokenId: token.id, name: t.name } : {}) };
+    });
+    return markers.length ? { playerThings: { map: ctx.url, markers } } : {};
+  } catch (e) { console.error("things on the map: " + e.message); return {}; }
+}
+// the thing a player's request is about, only while it may have it
+function thingAsked(a, who) {
+  const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
+  if (!ctx || a.map !== ctx.url || typeof a.handle !== "string") return null;
+  const t = thingList().find(t => t.map === ctx.url && thingHandle(t) === a.handle);
+  const token = ctx.owned.find(o => o.id === a.tokenId);
+  return t && token && thingReachable(t) && thingSeen(ctx, t) && thingNear(ctx, t, token) ? { ctx, t } : null;
+}
+// The pictures of a thing being looked at have an address made for that hero and thing, good only while the hero stands there.
+const thingKey = crypto.randomBytes(32);
+const thingToken = (sheetId, id) => crypto.createHmac("sha256", thingKey).update(sheetId + "\n" + id).digest("hex").slice(0, 48);
+function thingFiles(t) {
+  if (t.kind === "item") {
+    const card = typeof ROOM_MATERIALS !== "undefined" && ROOM_MATERIALS && ROOM_MATERIALS.cards ? ROOM_MATERIALS.cards.get(t.ref.toLowerCase()) : null;
+    return { words: card?.text || "", pictures: card?.art ? [enc(card.art)] : [] };
+  }
+  const f = grantFiles({ kind: t.kind, ref: t.ref });
+  if (!f) return null;
+  let words = "";
+  if (f.text) try { words = fs.readFileSync(safeJoin(CONTENT, f.text.slice(9).split("/").map(decodeURIComponent).join("/")), "utf8").replace(/\r\n?/g, "\n").replace(/^---\n[\s\S]*?\n---\n/, "").replace(/!\[\[[^\]]*\]\]/g, "").slice(0, 200000); } catch {}
+  return { words, pictures: [...(f.cover ? [f.cover] : []), ...(f.pictures || [])] };
+}
+function thingLook(a, who) {
+  const found = thingAsked(a, who), files = found && thingFiles(found.t);
+  if (!files) return { message: "You cannot reach that now." };
+  const { t, ctx } = found, token = thingToken(ctx.hero.id, t.id);
+  return { thing: { name: t.name, kind: t.kind, text: files.words, pictures: files.pictures.map((u, i) => "/granted/" + token + "/t" + i + path.extname(u).toLowerCase()) } };
+}
+// GET /granted/<token>/t<n>.<ext>: a picture of a thing some hero stands next to
+function thingPicture(token, index) {
+  for (const t of thingList()) for (const sh of state.sheets) {
+    if (sh.role || thingToken(sh.id, t.id) !== token) continue;
+    const at = state.tokens.find(o => o.sheetId === sh.id && o.map === t.map && !o.hidden), grid = at && thingGrid(t.map);
+    if (!thingReachable(t) || !grid || !DoorInteraction.inReach({ a: t, b: t }, at, grid)) return null;
+    return (thingFiles(t)?.pictures || [])[index] || null;
+  }
+  return null;
+}
+const thingTool = (action, party) => PartyLedger.act(action, { dm: true, party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
+function thingKeep(out) {
+  if (out.party) state.party = out.party; else delete state.party;
+  for (const next of out.sheets) state.sheets = state.sheets.map(s => s.id === next.id ? next : s);
+}
+// a hero gets a thing: an item goes to what the hero carries, a book, handout or picture to what the hero was given
+function thingGiveTo(t, sh) {
+  if (t.kind === "item") {
+    const added = thingTool({ type: "partyLoot", op: "add", name: t.ref, qty: 1 }, state.party);
+    thingKeep(thingTool({ type: "partyTake", id: added.party.items[added.party.items.length - 1].id, sheetId: sh.id }, added.party));
+  } else {
+    const list = grantsList();
+    if (!list.some(g => (g.sheetId === sh.id || g.sheetId === "*") && g.kind === t.kind && g.ref === t.ref)) {
+      if (list.length >= 300) return false;
+      state.grants = [...list, { id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId: sh.id, kind: t.kind, ref: t.ref, name: t.name, at: Date.now() }];
+    }
+  }
+  thingSet(t.id, { holder: sh.id });
+  return true;
+}
+// back on the map: the holder no longer has it
+function thingPutBack(t) {
+  const sh = state.sheets.find(s => s.id === t.holder);
+  if (t.kind !== "item") {
+    const list = grantsList().filter(g => !(g.sheetId === t.holder && g.kind === t.kind && g.ref === t.ref));
+    if (list.length) state.grants = list; else delete state.grants;
+  } else if (sh) {
+    const row = PartyLedger.gear(sh).find(g => String(g.name).toLowerCase() === t.ref.toLowerCase());
+    if (row) {
+      thingKeep(thingTool({ type: "partyPut", sheetId: sh.id, index: row.index, key: row.key, qty: 1 }, state.party));
+      const listed = state.party.items.find(x => String(x.name).toLowerCase() === t.ref.toLowerCase());
+      if (listed) {
+        const less = thingTool(listed.qty > 1 ? { type: "partyLoot", op: "edit", id: listed.id, qty: listed.qty - 1 } : { type: "partyLoot", op: "remove", id: listed.id }, state.party);
+        thingKeep(less);
+      }
+    }
+  }
+  thingSet(t.id, { holder: undefined });
+}
+function thingTake(a, who) {
+  const found = thingAsked(a, who);
+  if (!found) return { message: "You cannot reach that now." };
+  const { t, ctx } = found;
+  if (!thingGiveTo(t, ctx.hero)) return { message: "Ask the DM: too much has been given out." };
+  chat({ sys: true, secret: true, text: `🔒 ${ctx.hero.name} takes ${t.name}.` });
+  save(); broadcastState();
+  return { message: `${t.name} is yours. It is under "Shown and given to you".` };
+}
+// ----- NPCs -----
+function isNpcToken(t) {
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId);
+  return sh ? sh.role === "npc" && !companionHero(sh) : t.kind === "npc";
+}
+// the languages a hero speaks: a built hero's own, and any of those asked about that its sheet writes on a languages line
+function heroLanguages(sh, asked) {
+  let out = [];
+  if (sh.build) try { out = require("./engine/derive-sheet.js").deriveSheet(sh.build, deriveCatalogs()).languages || []; } catch {}
+  const written = [sh.features, sh.notes].filter(x => typeof x === "string").join("\n").split("\n").filter(l => /languages?\b/i.test(l)).join(" ").toLowerCase();
+  return [...out, ...asked.filter(l => written.includes(l.toLowerCase()))];
+}
+function npcAsked(a, who) {
+  const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
+  if (!ctx) return null;
+  const npc = state.tokens.find(t => t.id === a.npcId && t.map === ctx.url && !t.hidden && isNpcToken(t));
+  if (!npc || sightFor(c)?.unseen.has(npc.id)) return null;
+  // next to it: within 5 ft of the near edge of its square, however large it is
+  const token = ctx.owned.find(o => DoorInteraction.distance({ a: npc, b: npc }, o, ctx.grid) - (npc.size - 1) * 2.5 <= 5 + 1e-8
+    && (typeof heightReach !== "function" || heightReach(o, ctx.url, [{ x: npc.x, y: npc.y }])));
+  const known = MapThings.load(CONTENT).npcs.get(String(npc.name).toLowerCase()) || { languages: [], skills: [], animal: false };
+  const options = token ? MapThings.options({ skills: ctx.hero.skills, spells: ctx.hero.spells, languages: heroLanguages(ctx.hero, known.languages) }, known) : [];
+  return { ctx, npc, token, known, options };
+}
+function npcCard(a, who) {
+  const found = npcAsked(a, who);
+  if (!found) return { message: "You cannot see them now." };
+  const { npc, known, options, token } = found;
+  return { npc: { id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label }) => ({ key, label })) } };
+}
+// the hero tries something: the DM is told who, what and, where a die applies, the result. The DM says what happens.
+function npcDo(a, who) {
+  const found = npcAsked(a, who), option = found && found.options.find(o => o.key === a.key);
+  if (!option) return { message: "You cannot do that from here." };
+  const { ctx, npc } = found, hero = ctx.hero, words = clean(a.say, 200).trim(), said = words ? ` "${words}"` : "";
+  if (option.skill) {
+    const bonus = require("./client/hero-cues.js").checkBonus(hero, "check", option.ability, option.skill);
+    const request = { type: "roll", expr: "1d20" + Scaling.sign(bonus), label: `${hero.name}: ${option.skill} check` };
+    const adv = ["adv", "dis"].includes(a.adv) ? a.adv : null;
+    const context = typeof rollContext === "function" ? rollContext(request, request.label, false, who) : null;
+    const rules = context ? conditionRoll(context.kind, context.ability, context.token, context.target, adv) : null;
+    const r = roll(request.expr, rules ? rules.mode : adv);
+    if (rules && rules.autoFail) r.autoFail = rules.autoFail;
+    chat({ who, roll: r, label: `${hero.name}: ${option.skill} with ${npc.name}${said}`, ...(rules && rules.publicWhy ? { why: rules.publicWhy } : {}), toDM: true });
+    save();
+    return { message: "The DM has your roll." };
+  }
+  const what = option.key === "talk" ? "wants to talk to" : `wants to ${option.label.charAt(0).toLowerCase() + option.label.slice(1)} with`;
+  chat({ who, sys: true, toDM: true, text: `💬 ${hero.name} ${what} ${npc.name}.${said}` });
+  save();
+  return { message: "The DM has been told." };
+}
+// the DM's: everything that lies on a map or was taken from one
+function thingsForDM() {
+  const list = typeof CONTENT === "undefined" ? [] : thingList();
+  return list.length ? { things: list.map(({ id, map, x, y, kind, name, hidden, holder }) => ({ id, map, x, y, kind, name, hidden, ...(holder ? { holder } : {}) })) } : {};
+}
 function doorMarkerSnapshot(urls) {
   const rooms=new Set(urls),before=new Map();
-  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify({...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})}));
+  for(const c of clients)if(!c.dm&&rooms.has(doorHero(c)?.room||state.map))before.set(c,JSON.stringify({...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{})}));
   return before;
 }
 function refreshDoorMarkers(before) {
   for(const [c,old] of before){
-    const next={...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})};
+    const next={...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{})};
     if(JSON.stringify(next)!==old)send(c,{type:"playerDoorMarkers",...next});
   }
 }
@@ -2134,7 +2354,7 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
-  if (c.dm) return { ...base, ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}),
@@ -2151,7 +2371,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && ownHero(c, sh) && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && ownHero(c, sh) && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof turnGuideFor === "function" ? turnGuideFor(c, hidden) : {}), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -3695,7 +3915,36 @@ function act(a) {
     case "tokenFly": { reply = tokenFly(a, who, dm); break; }
     case "tokenLevel": { if (!dm) throw dmRequired(); reply = tokenLevel(a); break; } // Phase 16F: the DM puts a token on another level
     case "fallResolve": { if (!dm) throw dmRequired(); reply = fallResolve(a); break; }
-    case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?{...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{})}:undefined; }
+    case "playerDoorMarkers": { const c=clientsForDoor(a.connection,who); return !dm&&c?{...playerDoorsFor(c),...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{})}:undefined; }
+    case "thingLook": return dm ? undefined : thingLook(a, who);
+    case "thingTake": return dm ? undefined : thingTake(a, who);
+    case "npcCard": return dm ? undefined : npcCard(a, who);
+    case "npcDo": return dm ? undefined : npcDo(a, who);
+    case "thingAdd": {
+      if (!dm || !validMap(a.map) || !MapThings.KINDS.includes(a.kind)) return;
+      const ref = typeof a.ref === "string" ? a.ref.slice(0, 600) : "";
+      const name = a.kind === "item" ? clean(ref, 80).trim() : grantFiles({ kind: a.kind, ref })?.name;
+      if (!name) { reply = { message: "That cannot be put on the map." }; break; }
+      if (Object.keys(state.things || {}).length >= 300) { reply = { message: "Too many things are on the maps. Remove some first." }; break; }
+      thingSet("d-" + crypto.randomBytes(8).toString("hex"), { map: a.map, x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5), kind: a.kind, ref: a.kind === "item" ? name : ref, name });
+      break;
+    }
+    case "thingUpdate": {
+      if (!dm) return;
+      const t = thingList().find(t => t.id === a.id);
+      if (!t) { reply = { message: "That is no longer on the map." }; break; }
+      if (a.op === "hide" || a.op === "show") thingSet(t.id, { hidden: a.op === "hide" });
+      else if (a.op === "give") {
+        const sh = state.sheets.find(s => s.id === a.sheetId && !s.role);
+        if (!sh || t.holder || !thingGiveTo(t, sh)) { reply = { message: "It could not be given." }; break; }
+        chat({ sys: true, secret: true, text: `🔒 ${sh.name} gets ${t.name}.` });
+      } else if (a.op === "back" && t.holder) thingPutBack(t);
+      else if (a.op === "remove") {
+        if (t.id.startsWith("c-")) thingSet(t.id, { gone: true });
+        else { const all = { ...state.things }; delete all[t.id]; state.things = all; }
+      } else return;
+      break;
+    }
     case "playerLight": { if(!dm)return playerLightAction(a,who); return; }
     case "playerDoor": { if(!dm)return playerDoorAction(a,who); return; }
     case "update": {
@@ -4469,6 +4718,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
+      delete state.things; // what lay on the maps lies there again
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
@@ -4608,7 +4858,9 @@ function act(a) {
     }
     case "grantTake": {
       if (!dm) return;
-      const list = grantsList().filter(g => g.id !== a.id);
+      const list = grantsList().filter(g => g.id !== a.id), taken = grantsList().find(g => g.id === a.id);
+      // a thing taken from a map lies there again once the DM takes it back
+      if (taken && typeof thingList === "function") for (const t of thingList()) if (t.holder === taken.sheetId && t.kind === taken.kind && t.ref === taken.ref) thingSet(t.id, { holder: undefined });
       if (list.length) state.grants = list; else delete state.grants;
       break;
     }
@@ -4940,7 +5192,7 @@ const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent",
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate",
   "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow",
   // the campaign ledger's DM steps: refused with 403 like every other DM action (they used to end in a silent 204)
   "essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"]);
