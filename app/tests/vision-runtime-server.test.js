@@ -121,6 +121,7 @@ async function fixture(t, { enabled = true } = {}) {
     return until("the game is saved", () => { const b = fs.readFileSync(f.file); JSON.parse(b.toString("utf8")); return b; });
   };
   f.watcher = await f.screen("dm", "Test DM");
+  await f.dm({ type: "autoFight", on: false }); // these tests place their own monsters and run their own turns: nothing comes or starts by itself
   f.token = name => f.watcher.state().tokens.find(k => k.name === name);
   f.put = async (name, x, y, extra) => f.dm({ type: "add", name, kind: "monster", map: HALL, x, y, hpMax: 10, url: "", ...extra });
   await f.dm({ type: "grid", url: HALL, cols: 20 });

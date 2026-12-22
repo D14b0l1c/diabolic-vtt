@@ -93,6 +93,7 @@ async function table(t) {
   // a DM and two players, each with a hero of their own (made once, in the opening room)
   f.party = async () => {
     const dm = await f.screen("dm", "Test DM");
+    await f.ok(dm, { type: "autoFight", on: false }); // these tests place their own monsters and run their own turns: nothing comes or starts by itself
     if (!dm.state().sheets.some(sh => sh.id === A)) {
       await f.ok(dm, { type: "sheet", owner: "Player One", sheet: hero(A, "Test Hero A") });
       await f.ok(dm, { type: "sheet", owner: "Player Two", sheet: hero(B, "Test Hero B", { cls: "Wizard", ac: 12, hp: 8, hpMax: 8 }) });

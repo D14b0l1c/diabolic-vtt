@@ -116,6 +116,7 @@ async function scenario(t, plan) {
   lap("start");
   const dm = await screen("dm", "Test DM", "&gamekey=" + encodeURIComponent(game.dmKey));
   assert.equal(dm.hello.you.dm, true);
+  await fetch(s.base + "/api/action", { method: "POST", headers: { "content-type": "application/json", "x-connection": dm.id }, body: JSON.stringify({ type: "autoFight", on: false }) }); // these tests place their own monsters and run their own turns: nothing comes or starts by itself
   const PLAYERS = ["Player One", "Player Two", "Player Three", "Player Four"], HEROES = ["hero-int-a", "hero-int-b", "hero-int-c", "hero-int-d"];
   const players = [];
   for (const name of PLAYERS) players.push(await screen("player", name, "&code=" + game.game.joinCode));

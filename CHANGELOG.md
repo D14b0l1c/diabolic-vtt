@@ -20,6 +20,11 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- Encounters play with one press. A player taps a monster (or a button under My hero) and sees a few plain choices from their own sheet: weapons, spells, class powers and simple tricks; the server walks up, rolls, checks reach and Armor Class, applies damage and healing, counts uses and turns, and tells the room in one sentence. A choice that cannot be used says why.
+- On a monster's turn the DM has one button: the app picks the nearest hero, moves, attacks and goes on. Monsters' numbers stay on the DM's side.
+- A fight starts by itself when a player's hero sees a monster and ends when the monsters are down. The DM can switch off monsters and fights coming by themselves.
+- A party's first road always has monsters on it; heroes the DM sends to a road meet them like walking heroes do; the DM's screen follows the heroes and a new fight.
+- A door the story keeps shut opens by itself once its part is done. An NPC card shows a few large choices first, the rest under More.
 - A campaign may bring a step-by-step guide (`content/dm-guide.json`): the DM's left panel shows one short step at a time (where, what to read aloud, what to do, the fight). Buttons and feature names in the text go to that feature, with a way back; the other tools are under More. Players are sent none of it. See [docs/dm-guide.md](docs/dm-guide.md).
 - A campaign may bring exits (`content/map-exits.json`): a player who moves a hero through a door or off the end of a road goes to that map, companions too, and the screen follows. Closed and locked doors and the lair exit seal hold. The DM is told in the chat, can outline the exits (**Show exits**) and can switch it off (**Walk through doors**). See [docs/map-exits.md](docs/map-exits.md).
 - A campaign may bring travel paths (`content/village-paths.json`): the DM opens a travel map showing where each group is, is offered only the next stops with their compass direction, battle map and road roll, and moves a group there in one click, with a step back. Players are sent none of it. See [docs/village-travel.md](docs/village-travel.md).

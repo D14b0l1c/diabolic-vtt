@@ -24,6 +24,7 @@ const since = (screen, from) => screen.raw.slice(from);
 // DM's Built Beast (a monster sheet) stand in squares (2,4) and (3,5), where Hero A sees them; Ghoul Right in (17,4).
 async function hall(t, options) {
   const f = await fixture(t, options);
+  await f.dm({ type: "autoFight", on: false }); // these tests place their own monsters and run their own turns: nothing comes or starts by itself
   f.add = async (kind, ...at) => f.dm({ type: "revealAreaAdd", map: HALL, patch: patch(kind, ...at) });
   if (options && options.state) return f;
   await f.dm({ type: "sheet", sheet: sheet("beast-01", "Built Beast", { role: "monster" }) });

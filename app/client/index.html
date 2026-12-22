@@ -381,6 +381,7 @@
     <div class="tab" data-tab="party">
       <section id="encounterRequests" class="player-only" hidden></section>
       <!-- what the hero has left to do in a fight (turn-helper.js) -->
+      <section id="fightPick" class="player-only" aria-label="Fight" hidden></section>
       <section id="turnHelp" class="player-only" aria-label="Turn helper" hidden></section>
       <section id="myHero" class="player-only"></section>
       <!-- read only, while initiative runs in the hero's room (combat-tab.js) -->
@@ -799,6 +800,7 @@
         <button class="mini" type="button" data-scene="encounterHPBox" title="Open the Scene panel at Damage and healing">Damage and healing</button>
       </section>
       <!-- what each hero in this room's fight has left this turn, with the DM's corrections (turn-helper.js) -->
+      <label class="dm-only"><input type="checkbox" id="autoFight" checked> Monsters and fights come by themselves</label>
       <section id="combatTurns" hidden></section>
       <!-- the active effects in this room; each token's are put on, inspected and taken off on its token card (active-effects.js) -->
       <section id="combatEffects" hidden></section>
@@ -822,6 +824,9 @@
 </div>
 <div id="menu" hidden></div>
 <aside id="npcCard" aria-label="Character on the map" hidden></aside>
+<aside id="fightCard" aria-label="What your hero can do" hidden></aside>
+<button type="button" id="monsterGo" class="dm-only go" hidden>▶ Play the monster's turn</button>
+<div id="fightBanner" role="status" aria-live="polite" hidden></div>
 <button id="guideBack" type="button" class="enc dm-only" hidden>Back to the guide</button>
 <dialog id="villageDialog" class="gv-dialog vt-dialog" aria-labelledby="villageTitle"><header><b id="villageTitle"></b> <button id="villageClose" type="button">Close</button></header><div id="villageBody" class="gv-body vt-body"></div></dialog>
 <p id="storyNow" class="player-only" role="status" hidden></p>
@@ -889,6 +894,7 @@
 <script src="handouts.js"></script>
 <script src="given.js"></script>
 <script src="interact.js"></script>
+<script src="fight.js"></script>
 <script src="player-guide.js"></script>
 <script src="lookup.js"></script>
 <script src="encounter-controls.js"></script>

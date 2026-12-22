@@ -9140,6 +9140,18 @@
             "$ref": "#/components/schemas/Action_npcDo"
           },
           {
+            "$ref": "#/components/schemas/Action_fightCard"
+          },
+          {
+            "$ref": "#/components/schemas/Action_fightDo"
+          },
+          {
+            "$ref": "#/components/schemas/Action_monsterGo"
+          },
+          {
+            "$ref": "#/components/schemas/Action_autoFight"
+          },
+          {
             "$ref": "#/components/schemas/Action_thingAdd"
           },
           {
@@ -9537,6 +9549,10 @@
             "thingTake": "#/components/schemas/Action_thingTake",
             "npcCard": "#/components/schemas/Action_npcCard",
             "npcDo": "#/components/schemas/Action_npcDo",
+            "fightCard": "#/components/schemas/Action_fightCard",
+            "fightDo": "#/components/schemas/Action_fightDo",
+            "monsterGo": "#/components/schemas/Action_monsterGo",
+            "autoFight": "#/components/schemas/Action_autoFight",
             "thingAdd": "#/components/schemas/Action_thingAdd",
             "thingUpdate": "#/components/schemas/Action_thingUpdate",
             "npcReply": "#/components/schemas/Action_npcReply",
@@ -9988,6 +10004,112 @@
         ],
         "x-who": "non-DM screen whose hero is within 5 ft of the NPC",
         "x-dm-only": false
+      },
+      "Action_fightCard": {
+        "title": "fightCard",
+        "description": "What the hero can do to a monster, a friend or (without `targetId`) itself: plain-worded choices from its own sheet.\n\nWho: non-DM screen playing a hero.\n\nReply: 200 `{card}` or `{message}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightCard"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection"
+        ],
+        "x-who": "non-DM screen playing a hero",
+        "x-dm-only": false
+      },
+      "Action_fightDo": {
+        "title": "fightDo",
+        "description": "Does one choice of the card: walks up if needed, rolls, applies it, marks the turn and tells the room.\n\nWho: non-DM screen playing a hero.\n\nReply: 200 `{message, card?}`; DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightDo"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "connection",
+          "key"
+        ],
+        "x-who": "non-DM screen playing a hero",
+        "x-dm-only": false
+      },
+      "Action_monsterGo": {
+        "title": "monsterGo",
+        "description": "Plays the turn of the monster that is up: nearest hero, move, attack, damage, next turn.\n\nWho: DM.\n\nReply: 200 `{message}`; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterGo"
+          },
+          "map": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "map"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_autoFight": {
+        "title": "autoFight",
+        "description": "Whether monsters and fights come by themselves: fights start and end, heroes the DM sends to a road roll its encounter, and a first walked road always has monsters.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "autoFight"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "on"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
       },
       "Action_thingAdd": {
         "title": "thingAdd",
