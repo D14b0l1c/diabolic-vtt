@@ -46,6 +46,7 @@ const CampaignManifest = require("./engine/campaign-manifest.js");
 const AreaEvents = require("./engine/area-events.js");
 const DmGuide = require("./engine/dm-guide.js"); // the DM's step-by-step guide (content/dm-guide.json)
 const VillageTravel = require("./engine/village-travel.js"); // travel between places (content/village-paths.json)
+const MapExits = require("./engine/map-exits.js"); // walking to another map (content/map-exits.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
 const Authentication = require("./engine/authentication.js");
@@ -541,6 +542,7 @@ function catalog() {
   catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}), ...(typeof THEME !== "undefined" && THEME ? { theme: { colors: { ...THEME.colors } } } : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: libraryCatalog() } : {}) }; // (tests run this function on its own, without MANIFEST)
   catTime = Date.now();
   if (typeof guideData === "function") { const guide = guideData(catCache); if (guide) catCache.guide = guide; } // the DM's alone (catalogFor)
+  if (typeof exitData === "function") { const ways = exitData(maps); if (ways) catCache.exits = ways.exits.map(({ map, to, name, area }) => ({ map, to, name, area })); } // the DM's alone (catalogFor)
   if (typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length) catCache.forms = CreatureForms.catalogEntries(CREATURE_FORMS); // the DM's alone (catalogFor)
   const pictures = packPictureEntries(); if (pictures.length) catCache.pictures = pictures; // the DM's alone (catalogFor)
   if (typeof AREA_EVENTS !== "undefined" && AREA_EVENTS) catCache.areaEvents = AREA_EVENTS; // the DM's alone (catalogFor)
@@ -1335,7 +1337,7 @@ function catalogFor(c) {
     const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
     return kept.length ? { ...cat, keptPictures: kept } : cat;
   }
-  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, guide: _dmGuide, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, guide: _dmGuide, exits: _dmExits, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
   const shown = typeof shownPaths === "function" && typeof Authorization !== "undefined" ? shownPaths("note") : new Set(); // the handouts the DM has shown
   const maps = rest.maps.filter(m => !hidden.has(m.url));
@@ -3609,7 +3611,7 @@ function act(a) {
   if (!dm && a.type !== "playing" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
-  const priorRooms = ["map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
+  const priorRooms = ["move", "map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
     ? new Set(state.sheets.filter(sh => !sh.role).map(sh => sh.room)) : null;
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); } break;
@@ -3659,6 +3661,8 @@ function act(a) {
           const was = { x: t.x, y: t.y }; Object.assign(t,to);
           if(level!==undefined)setLevel(t,level); // Phase 16F
           if (typeof formMoved === "function") formMoved(t, was); // a creature with forms that crossed into another region
+          // a player's own move through a door or off a road's end (the DM's drags only place tokens)
+          if (!dm && typeof walkThrough === "function") { const shut = walkThrough(t, was); if (shut) reply = { message: shut }; }
         }
       }
       break; // even a refusal broadcasts the unchanged position
@@ -3733,6 +3737,8 @@ function act(a) {
       const refused = travel(a); if (refused) { reply = { message: refused }; }
       break;
     }
+    // autoTravel { on }: whether a player's move through an exit takes the hero to the other map
+    case "autoTravel": { if (!dm) return; if (a.on === false) state.autoTravel = false; else delete state.autoTravel; break; }
     // guide { group, step }: where a group is in the campaign's step-by-step guide (engine/dm-guide.js)
     case "guide": {
       if (!dm) return;
@@ -4905,7 +4911,7 @@ function act(a) {
   return reply;
 }
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
-const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "team", "teamRoom", "travel", "guide", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
+const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "team", "teamRoom", "travel", "autoTravel", "guide", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
@@ -5200,6 +5206,65 @@ function travel(a) {
   for (const s of moving) moveHero(s, map, at);
   for (const s of heroes) kept[s.id] = next;
   if (moving.length) chat({ sys: true, text: `Group ${group} (${moving.map(s => s.name).join(", ")}) ${moving.length > 1 ? "go" : "goes"} to ${publicRoomLabel(map, "another room")}.` });
+  return "";
+}
+// ----- walking to another map (engine/map-exits.js; content/map-exits.json) -----
+// Read again when the file or the maps change. state.autoTravel === false: the DM has switched it off.
+var exitFile; // var: the catalog is first built while the server starts, before this line is reached
+function exitData(maps) {
+  if (typeof CONTENT === "undefined") return null; // (tests run act on its own)
+  const file = path.join(CONTENT, MapExits.FILE);
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
+  maps = maps || catalog().maps;
+  const key = [file, at, maps.map(m => m.url).join("|")].join("|");
+  if (exitFile?.key === key) return exitFile.data;
+  let data = null;
+  if (at >= 0) try {
+    data = MapExits.normalize(JSON.parse(fs.readFileSync(file, "utf8")), name => maps.find(m => m.name === name)?.url || "", m => console.error(MapExits.FILE + ": " + m));
+  } catch (e) { console.error(MapExits.FILE + " was not used: " + e.message); }
+  exitFile = { key, data };
+  return data;
+}
+// the door of a map's setup at a point an exit names, as it stands now; null when the setup has no door there
+function exitDoor(map, at) {
+  try {
+    const saved = resolvedMapConfig(map), config = (typeof DarknessDoors === "undefined" ? saved.configuration : DarknessDoors.effective(saved.configuration, state.darknessDoorState))?.vision;
+    return (config?.doors || []).find(d => Math.hypot((d.a.x + d.b.x) / 2 - at[0], (d.a.y + d.b.y) / 2 - at[1]) < 0.03) || null;
+  } catch { return null; }
+}
+// Where the hero now is on the village paths, and for a road the DM's one roll of this journey (as travel() keeps them).
+function walkTravel(sh, stop, map) {
+  const data = stop && typeof travelData === "function" ? travelData() : null;
+  if (!data || !VillageTravel.stopOf(data, stop) || sh.id in Object.prototype) return;
+  const store = state.travel = state.travel || {}, kept = store.heroes = store.heroes || {}, roads = store.roads = store.roads || {};
+  const place = VillageTravel.positionOf(data, Object.hasOwn(kept, sh.id) ? kept[sh.id] : null, sh.room || state.map);
+  let rolled = null;
+  if (data.paths.some(p => p.map === map)) {
+    // a hero of the same group already on this road has had the DM told
+    const mate = state.sheets.find(s => s !== sh && !s.role && teamOf(s.id) === teamOf(sh.id) && s.room === map && kept[s.id]?.map === map);
+    const before = place?.rolled || mate && kept[mate.id].rolled || null;
+    if (!mate) chat({ sys: true, secret: true, text: `${sh.name} is on ${travelRoadName(data, map)}. ${VillageTravel.roll(roads[map], before, map, m => travelRoadName(data, m)).words}` });
+    rolled = VillageTravel.rolledAfter(roads[map], before, map);
+  }
+  kept[sh.id] = VillageTravel.step(place, { stop, map, rolled });
+}
+// A player's move of a hero's token has ended at t: an exit it walked into takes the hero (and companions) to the other map.
+// was: where the move began. Answers the sentence the player is told when the way is shut.
+function walkThrough(t, was) {
+  if (state.autoTravel === false) return "";
+  const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
+  if (!sh || (sh.room || state.map) !== t.map) return "";
+  const data = exitData(), exit = data && MapExits.entered(data, t.map, was, t);
+  if (!exit) return "";
+  const door = exit.door && exitDoor(exit.map, exit.door);
+  if (door && door.state !== "open") { Object.assign(t, was); return door.locked ? "This door is locked." : "The door is closed."; }
+  let map = exit.to, at = exit.arrive;
+  if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") ({ to: map, arrive: at } = exit.closed);
+  // the lair exit seal: a spot with no door (a trapdoor, a passage not yet there) simply does nothing while it holds
+  if (typeof sealedDepartures === "function" && sealedDepartures([sh], map)) { if (!exit.door) return ""; Object.assign(t, was); return LairExitSeal.MESSAGE; }
+  walkTravel(sh, exit.stop, map);
+  moveHero(sh, map, at || undefined);
+  chat({ sys: true, text: `${sh.name} goes to ${publicRoomLabel(map, "another room")}.` });
   return "";
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----

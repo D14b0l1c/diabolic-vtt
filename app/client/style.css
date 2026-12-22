@@ -931,3 +931,8 @@ body.dm .note-img { cursor: pointer; }
 .class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
 .wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }
 .ho-bar { margin: 4px 0; } .ho-list img.note-img { display: block; margin: 6px 0; }
+/* the DM's "Show exits" (map-exits.js) */
+#exitMarks { position: absolute; inset: 0; pointer-events: none; } #board.map-editing #exitMarks { display: none; }
+.exit-mark { position: absolute; box-sizing: border-box; border: 3px dashed #ffd23f; background: #ffd23f33; }
+.exit-mark span { position: absolute; left: 0; top: 0; padding: 1px 4px; white-space: nowrap; font-size: calc(12px * var(--exit-zoom, 1)); color: #fff; background: #000c; }
+.exit-mark.from-right span { left: auto; right: 0; } .exit-mark.from-bottom span { top: auto; bottom: 0; }

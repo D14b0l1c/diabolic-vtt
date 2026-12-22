@@ -197,7 +197,7 @@ function connect() {
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.
 function renderState(newMap) { if (typeof followGroup === "function" && followGroup()) newMap = true; renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
-function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ if (typeof renderCombatTab === "function") renderCombatTab(); }
+function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ if (typeof renderCombatTab === "function") renderCombatTab(); if (typeof renderExits === "function") renderExits(); }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
