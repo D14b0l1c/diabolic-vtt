@@ -1,0 +1,1043 @@
+{
+ "version": 1,
+ "title": "Halloween Haunted Mansion",
+ "steps": [
+  {
+   "id": "ready",
+   "part": "1. The invitation",
+   "title": "Before you play",
+   "do": [
+    "Open Characters. Levels 1 to 4.",
+    "Agree on a stop word.",
+    "Clock 7 PM. Bottles 0. Clues 0. Trust 0."
+   ],
+   "buttons": [
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "note",
+     "label": "First-time guide",
+     "ref": "DM Secrets/First-Time Dungeon Master Guide.md"
+    }
+   ]
+  },
+  {
+   "id": "street",
+   "part": "1. The invitation",
+   "title": "Halloween night",
+   "map": "00 Start",
+   "say": {
+    "text": "Halloween night. Your candy bags are growing heavier, and the houses along the street are beginning to turn off their lights. One house remains at the end of the street. Its porch is dark, its front door stands open, and somewhere inside, a bowl of candy rattles like teeth. A faint light spills across the threshold."
+   },
+   "do": [
+    "Ask each player: what costume?",
+    "Let them talk and knock."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Opening note",
+     "ref": "Lairs/00 Start.md"
+    }
+   ]
+  },
+  {
+   "id": "door",
+   "part": "1. The invitation",
+   "title": "The door slams",
+   "map": "00 Start",
+   "say": {
+    "text": "The door slams. The candles flare green. Your skin splits like a costume being torn off, and what crawls out underneath is you, but sharper: steel in your hand, magic in your blood, a heartbeat like a war drum. Above you, an iron chandelier of candles casts long shadows across the dark stone tiles. On the staircase, a tall, pale man in a butler's coat bows. \"Welcome, honored guests. We have been expecting you for a very long time.\""
+   },
+   "do": [
+    "Ask what each hero turned into."
+   ],
+   "buttons": [
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    }
+   ]
+  },
+  {
+   "id": "butler",
+   "part": "1. The invitation",
+   "title": "Meet Alistair and Shadeclaw",
+   "map": "00 Start",
+   "say": {
+    "text": "A small dragon glides from behind Alistair's shoulder. An image of a piece of candy enters your mind, accompanied by unmistakable excitement. Alistair sighs. \"Shadeclaw. Forgive him, honored guests. He has grown rather lonely in this house.\""
+   },
+   "do": [
+    "Alistair is polite. He burns his hand; it heals.",
+    "Kind: trust +1. Mocking: trust -1. Keep it secret."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Opening note",
+     "ref": "Lairs/00 Start.md"
+    }
+   ]
+  },
+  {
+   "id": "tour",
+   "part": "1. The invitation",
+   "title": "The tour",
+   "map": "00 Start",
+   "say": {
+    "text": "Alistair gestures around the hall. Along the walls, twenty numbered doors bear carved faces of creatures you recognize from Halloween stories. A grandfather clock stands without hands, yet you hear it ticking. On a stone altar lie five empty hollows. A large die carved from bone rests beside them."
+   },
+   "do": [
+    "Say the goal: five different bottled Essences.",
+    "Wake the master by midnight. Beat him before dawn."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Opening note",
+     "ref": "Lairs/00 Start.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ]
+  },
+  {
+   "id": "vials",
+   "part": "1. The invitation",
+   "title": "The five vials",
+   "map": "00 Start",
+   "say": {
+    "text": "\"There is one more matter, honored guests. The creatures behind these doors possess Evil Essences. You must return with five different Essences safely bottled. If you consume one, its power is yours, but it cannot wake the master. Should you possess the strength of will to resist their influence, these vessels will contain them. Should you fail, their power will become your own. You may also embrace their power willingly. But I caution you, not every gift comes without a price.\""
+   },
+   "do": [
+    "Give five empty vials.",
+    "Bottle: DC 15 Wisdom save. Or absorb it."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Opening note",
+     "ref": "Lairs/00 Start.md"
+    }
+   ]
+  },
+  {
+   "id": "candy",
+   "part": "1. The invitation",
+   "title": "Trick or treat",
+   "map": "00 Start",
+   "say": {
+    "text": "\"As caretaker of this establishment, I am permitted to offer certain courtesies to our honored guests. I cannot choose what fortune grants you, but surely there is no harm in offering a little Halloween candy. Shall we allow fate to decide? Trick... or Treat?\""
+   },
+   "do": [
+    "Each hero: 1d4. Odd is Trick, even is Treat.",
+    "Then 1d20 on that table. Hold the candy."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Candy rules",
+     "ref": "Handouts/Tricks-or-Treats.md"
+    },
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    }
+   ]
+  },
+  {
+   "id": "die",
+   "part": "2. The loop",
+   "title": "Roll the Devil's Die",
+   "map": "00 Start",
+   "say": {
+    "text": "The bone die clatters across the altar. A carved face opens its eyes. The numbered door swings open, and the air beyond it pulls you toward the darkness."
+   },
+   "do": [
+    "Ask: together or split? Who rolls?",
+    "Make Groups. Roll d20, d4 and d6 for each.",
+    "Then pick the step for that door number."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Expedition rules",
+     "ref": "Lairs/00 Start.md"
+    }
+   ]
+  },
+  {
+   "id": "door-01",
+   "part": "3. The twenty doors",
+   "title": "Door 1: Banshee Phantom Courtyard",
+   "map": "01 Banshee Phantom Courtyard",
+   "say": {
+    "text": "The courtyard lies under a motionless Halloween moon. A paper lantern swings without wind, and a tiny voice hums a tune from a forgotten doorstep. The sound becomes a woman's sob. Silver mist gathers into figures."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/01 Banshee Phantom Courtyard.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Banshee"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-02",
+   "part": "3. The twenty doors",
+   "title": "Door 2: Vampire Lair",
+   "map": "02 Vampire Lair",
+   "say": {
+    "text": "The bone die stops on two. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, and a cold seal settles over the doorway behind you."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/02 Vampire Lair.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Vampire"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-03",
+   "part": "3. The twenty doors",
+   "title": "Door 3: Werewolf Hunting Grounds",
+   "map": "03 Werewolf Hunting Grounds",
+   "say": {
+    "text": "The door opens onto a forest that cannot possibly fit inside a house, under a moon so big it fills half the sky. The trees are hung with things: torn cloaks, a child's mitten, ribs picked clean and tied up with string like wind chimes. They clatter in the breeze. Somewhere close, something is breathing in your direction. Then a howl, right behind you."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/03 Werewolf Hunting Grounds.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Werewolf"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-04",
+   "part": "3. The twenty doors",
+   "title": "Door 4: Mummy Cursed Tomb",
+   "map": "04 Mummy Cursed Tomb",
+   "say": {
+    "text": "A carved stone door opens upon a tomb lit by dying orange lanterns. Sand drifts over a faded trick-or-treat bag beside a sealed burial relic. Scratching comes from beneath the linen shrouds. A voice whispers, 'All gifts have a price.'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/04 Mummy Cursed Tomb.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Mummy"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-05",
+   "part": "3. The twenty doors",
+   "title": "Door 5: Zombie Graveyard",
+   "map": "05 Zombie Graveyard",
+   "say": {
+    "text": "Cold rain falls beneath an impossible ceiling. A graveyard stretches beneath a bruised sky. Headstones lean in the mud, their names and dates worn away. A muddy hand pushes from the earth and grasps at your ankle. Somewhere in the darkness a funeral bell tolls."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/05 Zombie Graveyard.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Zombie"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-06",
+   "part": "3. The twenty doors",
+   "title": "Door 6: Ghost Haunting Chamber",
+   "map": "06 Ghost Haunting Chamber",
+   "say": {
+    "text": "A ruined music room that was once a playroom, frozen in time. A broken piano strikes a note by itself; a rocking horse can be heard in the shadows. Your breath fogs. Letters form in frost on the window: G E T O U T. Wallpaper peels by itself. A little voice asks, 'Will you play with me? Forever?'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/06 Ghost Haunting Chamber.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Ghost"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-07",
+   "part": "3. The twenty doors",
+   "title": "Door 7: Witch Ritual Chamber",
+   "map": "07 Witch Ritual Chamber",
+   "say": {
+    "text": "A stone ritual chamber glows around a pentagram altar; beside it bubbles a green cauldron. A little rubber duck bobs among herbs and mysterious ingredients. A pickled hand waves from a shelf. The Witch smiles: 'Fresh ingredients. Toes first, I think.'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/07 Witch Ritual Chamber.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Witch"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-08",
+   "part": "3. The twenty doors",
+   "title": "Door 8: Grim Reaper Crossroad",
+   "map": "08 Grim Reaper Crossroad",
+   "say": {
+    "text": "Four roads stretch into darkness beneath a moon like a broken clock face. An enormous hourglass stands at their intersection. Each falling grain whispers a name. A cloaked figure steps forward, dragging a scythe across the stones. 'The house has borrowed your time. I have come to collect it.'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/08 Grim Reaper Crossroad.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Grim Reaper"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-09",
+   "part": "3. The twenty doors",
+   "title": "Door 9: Haunted Doll House",
+   "map": "09 Haunted Doll House",
+   "say": {
+    "text": "A miniature tea set waits on a table in the middle of a worn rug. Porcelain dolls stand along the walls and beside the staircase, every painted face turned toward you. The chairs lie tipped over, all but one, which waits upright at the table. Above you, a voice whispers, 'Sit still. You will be our favorite toy.'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/09 Haunted Doll House.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Haunted Doll"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-10",
+   "part": "3. The twenty doors",
+   "title": "Door 10: Headless Horseman Haunted Stable",
+   "map": "10 Headless Horseman Haunted Stable",
+   "say": {
+    "text": "Stalls rattle with invisible hooves; ghostly horse shapes stand in the moonlight. A headless rider turns toward you as a lantern carved into a grinning face rolls across the hay."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/10 Headless Horseman Haunted Stable.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Headless Horseman"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-11",
+   "part": "3. The twenty doors",
+   "title": "Door 11: Demon Inferno Pit",
+   "map": "11 Demon Inferno Pit",
+   "say": {
+    "text": "A pit of red lantern fire lights a ring of cracked stone. A horned silhouette offers a bargain: 'One little gift, and you need never fear the flames.'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/11 Demon Inferno Pit.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Demon"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-12",
+   "part": "3. The twenty doors",
+   "title": "Door 12: Skeleton Bone Crypt",
+   "map": "12 Skeleton Bone Crypt",
+   "say": {
+    "text": "Rows of empty skulls turn as you enter. Paper masks hang from old shields. A bone key turns in a lock by itself, and the sentries raise their weapons."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/12 Skeleton Bone Crypt.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Skeleton"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-13",
+   "part": "3. The twenty doors",
+   "title": "Door 13: Frankenstein Lab",
+   "map": "13 Frankenstein Lab",
+   "say": {
+    "text": "Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' Behind the machinery, straps creak and something heavy stirs."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/13 Frankenstein Lab.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Frankenstein's Monster"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-14",
+   "part": "3. The twenty doors",
+   "title": "Door 14: Ghoul Cold Storage",
+   "map": "14 Ghoul Cold Storage",
+   "say": {
+    "text": "Frost coats steel drawers and trays of tools along every wall. Hooks sway overhead on rattling chains. In the middle of the tiled floor a long table draped in a white sheet is set as if for a feast, and the covered dishes scrape against their lids. A hungry figure whispers, 'Just one more bite.'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/14 Ghoul Cold Storage.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Ghoul"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-15",
+   "part": "3. The twenty doors",
+   "title": "Door 15: Goblin Barracks",
+   "map": "15 Goblin Barracks",
+   "say": {
+    "text": "Candy wrappers carpet a cramped barracks. A sign reads 'NO TRICKS WITHOUT PAYMENT.' A tiny goblin peeks over a barricade and pulls a string attached to a bell."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/15 Goblin Barracks.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Goblin"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-16",
+   "part": "3. The twenty doors",
+   "title": "Door 16: Scarecrow Field",
+   "map": "16 Scarecrow Field",
+   "say": {
+    "text": "A cornfield stretches beneath an impossible harvest moon. Every scarecrow wears a different Halloween mask. When you look away, the nearest one changes position."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/16 Scarecrow Field.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Scarecrow"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-17",
+   "part": "3. The twenty doors",
+   "title": "Door 17: Sinister Clown Tent",
+   "map": "17 Sinister Clown Tent",
+   "say": {
+    "text": "String lights and one swinging spotlight show a cracked floor, a huge clown face and a raised stage. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/17 Sinister Clown Tent.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Sinister Clown"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-18",
+   "part": "3. The twenty doors",
+   "title": "Door 18: Black Cat Library",
+   "map": "18 Black Cat Library",
+   "say": {
+    "text": "Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'"
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/18 Black Cat Library.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Black Cat"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-19",
+   "part": "3. The twenty doors",
+   "title": "Door 19: Pumpkin-Headed Monster Patch",
+   "map": "19 Pumpkin-Headed Monster Patch",
+   "say": {
+    "text": "Jack-o'-lanterns line a path through twisted vines. Each lantern smiles until you pass, then turns to watch. Something tall shifts among the tangled vines."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/19 Pumpkin-Headed Monster Patch.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Pumpkin-Headed Monster"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "door-20",
+   "part": "3. The twenty doors",
+   "title": "Door 20: Troll Cave",
+   "map": "20 Troll Cave",
+   "say": {
+    "text": "A damp cave smells of burnt sugar. Broken candy buckets sit beside a bubbling stew pot. A huge figure grumbles, 'My treats. All mine.' At L2 or above, describe it scratching a wound that closes before your eyes."
+   },
+   "do": [
+    "Before the door: lock the level. Roll d4 monsters, d6 twist.",
+    "Read it. Let them look before anyone attacks.",
+    "Release the Essence as the room note says."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Room note",
+     "ref": "Lairs/20 Troll Cave.md"
+    },
+    {
+     "type": "roll",
+     "label": "Ask a hero to roll"
+    }
+   ],
+   "fight": {
+    "when": "When the monsters act.",
+    "creatures": [
+     "Troll"
+    ],
+    "turn": [
+     "Numbers are on the monster's card in Tokens."
+    ],
+    "end": [
+     "Won only when every monster is gone.",
+     "Releasing the Essence is not a win.",
+     "Then go to Back in the hall."
+    ]
+   }
+  },
+  {
+   "id": "reunion",
+   "part": "4. Back in the hall",
+   "title": "Back in the hall",
+   "map": "00 Start",
+   "do": [
+    "Bring back the fallen.",
+    "Each Essence: DC 15 Wisdom to bottle, or absorb.",
+    "New kind bottled: one level and one clue.",
+    "Offer candy and rests. Clock +30 minutes once."
+   ],
+   "buttons": [
+    {
+     "type": "sheets",
+     "label": "Open Characters"
+    },
+    {
+     "type": "note",
+     "label": "Essence rules",
+     "ref": "Story & Rules/Essence Collection and Corruption.md"
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "part": "4. Back in the hall",
+   "title": "Again or midnight?",
+   "map": "00 Start",
+   "do": [
+    "Under five kinds: roll the Devil's Die again.",
+    "Ten rounds done with under five: midnight, the failure ending."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Clock rules",
+     "ref": "Story & Rules/Campaign Clock and Progression.md"
+    }
+   ]
+  },
+  {
+   "id": "fifth",
+   "part": "4. Back in the hall",
+   "title": "The fifth toll",
+   "map": "00 Start",
+   "say": {
+    "text": "The chandelier falls still. Every candle leans toward the stone altar, and the handless clock gives one clear toll. The portraits seem to listen. Alistair looks from the five vials to the faces of his guests. \"Five. After all these years ... five.\""
+   },
+   "do": [
+    "Five different bottled Essences: wake the master."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Opening note",
+     "ref": "Lairs/00 Start.md"
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "part": "5. The end",
+   "title": "Umbraeth",
+   "map": "00 Start",
+   "do": [
+    "Pick five bottled Essences.",
+    "Lock the highest level and the secret trust.",
+    "Twelve rounds until dawn."
+   ],
+   "buttons": [
+    {
+     "type": "note",
+     "label": "Final encounter",
+     "ref": "Villain/Umbraeth Final Encounter.md"
+    }
+   ],
+   "fight": {
+    "when": "When the five are placed.",
+    "creatures": [
+     "Umbraeth"
+    ],
+    "turn": [
+     "One action each turn. Smashing a vial stops that power for a while."
+    ],
+    "end": [
+     "At 0 hit points before dawn: the heroes win."
+    ]
+   }
+  }
+ ]
+}
