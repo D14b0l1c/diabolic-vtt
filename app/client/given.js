@@ -82,8 +82,22 @@ const Given = (() => {
     return [...granted, ...carried];
   }
   // a story or a pinned note that was closed has been read: the next step of the story may follow
-  const readDone = () => { const g = !isDM() && (state.granted || []).find(g => g.id === open && (g.kind === "story" || g.kind === "pin")); if (g && !done.has(g.id)) { done.add(g.id); send({ type: "storyRead", connection, id: g.id }); } };
+  const readDone = () => { const g = !isDM() && (state.granted || []).find(g => g.id === open && (g.kind === "story" || g.kind === "pin" || g.kind === "said")); if (g && !done.has(g.id)) { done.add(g.id); send({ type: "storyRead", connection, id: g.id }); } };
   const close = () => { readDone(); open = ""; const d = $("#reader"); if (d.open) d.close(); };
+  // told in short pieces, a picture above each, and one big button: Next, then Done
+  function pages(g, body) {
+    const parts = String(g.words).match(/[^.!?\n]+(?:[.!?]+["”’)]*|\n|$)\s*/g) || [String(g.words)], pieces = [];
+    for (let i = 0; i < parts.length; i += 2) pieces.push(parts.slice(i, i + 2).join("").trim());
+    const pictures = (g.files && g.files.pictures) || [];
+    let n = 0;
+    const show = () => {
+      const u = pictures[Math.min(n, pictures.length - 1)], last = n >= pieces.length - 1;
+      body.innerHTML = (u ? `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(g.name)}">` : "") +
+        `<p class="story-words">${h(pieces[n])}</p><button type="button" class="story-next">${last ? "Done" : "Next"}</button>`;
+      body.querySelector(".story-next").onclick = () => { if (last) close(); else { n++; show(); } };
+    };
+    show();
+  }
   async function read(key) {
     const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
     open = key;
@@ -94,6 +108,7 @@ const Given = (() => {
       (x.item ? (card.art ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(card.art) : card.art)}" alt="${h(x.item.name)}">` : "") + `<p>${h(card.text || x.item.note || (card.art ? "" : "Nothing is written about it."))}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
       (f.pictures || []).map(u => `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(x.title)}">`).join("") +
       (x.grant && x.grant.words ? `<p>${h(x.grant.words)}</p>` : "");
+    if (x.grant && x.grant.words && ["story", "pin", "said"].includes(x.grant.kind)) pages(x.grant, body);
     if (!d.open) d.showModal();
     body.scrollTop = 0;
     if (f.text) {

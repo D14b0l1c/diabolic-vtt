@@ -377,5 +377,5 @@ test("Winter Wonderland on a running game: resolve, defer and reset; a check rea
   assert.deepEqual(two.state().encounterRolls, [], "and with everything sent, Player Two still has no request");
   for (const sc of [one, two]) for (const secret of ["areaEvents", other.id, withChecks.checks[0].success, withChecks.checks[0].trigger]) assert.ok(!sc.text().includes(secret), sc.name + " was sent: " + secret);
   await f.ok(dm, { type: "campaignReset" });
-  await until("the reset clears the events", () => Object.keys(dm.state().areaEvents.status).length === 0);
+  await until("the reset clears the events", () => Object.keys(dm.state().areaEvents.status).every(id => id === "the-last-christmas-wish")); // a story that plays by itself opens again
 });

@@ -40,16 +40,39 @@ const Interact = (() => {
   const closeNpc = () => { talking = ""; const c = $("#npcCard"); c.hidden = true; c.innerHTML = ""; };
   async function npc(t) {
     talking = t.id;
-    const reply = await ask({ type: "npcCard", connection, npcId: t.id }), n = reply.npc;
+    let reply = await ask({ type: "npcCard", connection, npcId: t.id });
+    if (reply.npc && !reply.npc.near) reply = await walkTo(t) || reply;
+    const n = reply.npc;
     if (talking !== t.id) return;
     if (!n) { closeNpc(); return tell(reply.message); }
     const card = $("#npcCard");
     card.innerHTML = `<header><img src="${h(ContentKey.src(n.picture))}" alt=""><b>${h(n.name)}</b><button type="button" class="mini" data-npc="close">Close</button></header>` +
       (n.about ? `<p>${h(n.about)}</p>` : "") +
-      (n.near ? `<input id="npcSay" maxlength="200" placeholder="What do you say? (optional)" aria-label="What do you say?">` +
-        `<div class="npc-do">${n.options.map(o => `<button type="button" data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`).join("")}</div>`
-        : `<p class="hint">Move next to them to talk.</p>`);
+      (n.near ? `<div class="npc-do">${n.options.map(o => `<button type="button"${o.next ? ` class="npc-next"` : ""} data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`).join("")}</div>`
+        : `<p class="hint">Move your hero next to them.</p>`) +
+      (n.attack ? `<button type="button" class="mini npc-attack" data-npc="attack">Attack</button>` : "");
+    card.dataset.name = n.name;
     card.hidden = false;
+  }
+  // the player's own hero steps up beside them: below, to a side, then above; walls and doors are the server's to refuse
+  async function walkTo(t) {
+    const own = (state.sheets || []).filter(s => !s.role && s.owner === me.name).map(s => s.id);
+    const hero = (state.tokens || []).find(k => own.includes(k.sheetId) && k.map === t.map), img = $("#map");
+    if (!hero || !img || !img.naturalHeight) return null;
+    const dx = cell() / W(), dy = cell() / (W() * img.naturalHeight / img.naturalWidth), size = t.size || 1;
+    for (const [x, y] of [[0, size], [-1, 0], [size, 0], [0, -1], [-1, size], [size, size]]) {
+      await ask({ type: "move", id: hero.id, x: t.x + x * dx, y: t.y + y * dy });
+      const reply = await ask({ type: "npcCard", connection, npcId: t.id });
+      if (reply.npc && reply.npc.near) return reply;
+    }
+    return null;
+  }
+  // two presses, never one: the first only asks
+  async function attack(button) {
+    const card = $("#npcCard");
+    if (!button.dataset.sure) { button.dataset.sure = "1"; button.textContent = `Attack ${card.dataset.name}? Something bad may happen. Press again.`; return; }
+    const reply = await ask({ type: "npcDo", connection, npcId: talking, key: "attack", confirm: true });
+    closeNpc(); tell(reply.message);
   }
   async function act(key) {
     const say = ($("#npcSay") || {}).value || "", npcId = talking;
@@ -66,22 +89,26 @@ const Interact = (() => {
   // ---------- the DM: what heroes asked an NPC, to answer in one send ----------
   // the NPC takes questions: what a new DM does now, lines to read or send, and the button that moves on
   const askingHtml = a => `<section data-id="${h(a.id)}"><h4>${h(a.npc)} takes questions</h4><ul>${a.guide.map(g => `<li>${h(g)}</li>`).join("")}</ul>` +
-    a.answers.map(x => `<details><summary>${h(x.q)}</summary>${x.hint ? `<p>${h(x.hint)}</p>` : ""}${x.say ? `<p>“${h(x.say)}” <button type="button" class="mini" data-story="say" data-say="${h(x.say)}">Send</button></p>` : ""}</details>`).join("") +
+    a.answers.map(x => `<details><summary>${h(x.q)}</summary>${x.hint ? `<p>${h(x.hint)}</p>` : ""}${x.say ? `<p>“${h(x.say)}” <button type="button" class="mini" data-story="say" data-q="${h(x.q)}" data-say="${h(x.say)}">Send</button></p>` : ""}</details>`).join("") +
     `<textarea rows="2" maxlength="600" aria-label="Your own answer to the players"></textarea><button type="button" class="mini" data-story="own">Send my answer</button> <button type="button" data-story="done">Questions are done</button></section>`;
   let asksSig = "";
   function renderAsks() {
     let box = $("#npcAsks");
-    const list = state.npcAsks || [], asking = (state.story || {}).asking;
+    const list = state.npcAsks || [], asking = (state.story || {}).asking, costs = state.penalties || [];
     if (!box) {
-      if (!(list.length || asking) || !document.body.appendChild) return;
+      if (!(list.length || asking || costs.length) || !document.body.appendChild) return;
       box = document.createElement("aside"); box.id = "npcAsks"; document.body.appendChild(box);
       box.addEventListener("click", async e => {
+        const u = e.target.closest("button[data-undo]");
+        if (u) return void tell((await ask({ type: "penaltyUndo", id: u.dataset.undo })).message);
+        const w = e.target.closest("button[data-apply]");
+        if (w) return void tell((await ask({ type: "penaltyApply", id: w.dataset.cost, what: w.dataset.apply })).message);
         const q = e.target.closest("button[data-story]");
         if (q) {
           const at = q.closest("section"), done = q.dataset.story === "done";
           const text = done ? "" : q.dataset.story === "say" ? q.dataset.say : at.querySelector("textarea").value.trim();
           if (!done && !text) return toast("Write the answer first.");
-          tell((await ask({ type: "storyAnswer", id: at.dataset.id, done, ...(text ? { text } : {}) })).message);
+          tell((await ask({ type: "storyAnswer", id: at.dataset.id, done, ...(text ? { text } : {}), ...(q.dataset.q ? { q: q.dataset.q } : {}) })).message);
           return;
         }
         const b = e.target.closest("button[data-ask]"); if (!b) return;
@@ -90,12 +117,12 @@ const Interact = (() => {
         tell((await ask({ type: "npcReply", id: at.dataset.id, text })).message);
       });
     }
-    box.hidden = !(list.length || asking);
-    const sig = JSON.stringify([list.map(x => x.id), asking && asking.id]);
+    box.hidden = !(list.length || asking || costs.length);
+    const sig = JSON.stringify([list.map(x => x.id), asking && asking.id, costs.map(x => x.id)]);
     if (sig === asksSig) return; // what the DM is typing stays
     const typed = new Map([...box.querySelectorAll("[data-id]")].map(el => [el.dataset.id, el.querySelector("textarea").value]));
     asksSig = sig;
-    box.innerHTML = (asking ? askingHtml(asking) : "") + list.map(x => `<div data-id="${h(x.id)}"><p><b>${h(x.hero)}</b> to ${h(x.npc)}: ${h(x.label)}${x.words ? ` "${h(x.words)}"` : ""}</p><textarea rows="2" maxlength="500" aria-label="What ${h(x.npc)} answers"></textarea><button type="button" class="mini" data-ask="send">Send</button> <button type="button" class="mini" data-ask="drop">Dismiss</button></div>`).join("");
+    box.innerHTML = costs.map(c => c.pending ? `<p data-id-cost="${h(c.id)}">${h(c.hero)} attacks ${h(c.npc)}. What happens? ${[["half", "Lose half HP"], ["evil", "Toward evil"], ["hostile", "Turns hostile"], ["none", "Nothing"]].map(([w, l]) => `<button type="button" class="mini" data-apply="${w}" data-cost="${h(c.id)}">${l}</button>`).join(" ")}</p>` : `<p>${h(c.hero)} attacked ${h(c.npc)}: lost ${h(c.lost)} HP, now ${h(c.after)}. <button type="button" class="mini" data-undo="${h(c.id)}">Undo</button></p>`).join("") + (asking ? askingHtml(asking) : "") + list.map(x => `<div data-id="${h(x.id)}"><p><b>${h(x.hero)}</b> to ${h(x.npc)}: ${h(x.label)}${x.words ? ` "${h(x.words)}"` : ""}</p><textarea rows="2" maxlength="500" aria-label="What ${h(x.npc)} answers"></textarea><button type="button" class="mini" data-ask="send">Send</button> <button type="button" class="mini" data-ask="drop">Dismiss</button></div>`).join("");
     for (const el of box.querySelectorAll("[data-id]")) el.querySelector("textarea").value = typed.get(el.dataset.id) || "";
   }
 
@@ -151,7 +178,7 @@ const Interact = (() => {
   if (page && $("#npcCard")) {
     $("#npcCard").addEventListener("click", e => {
       const b = e.target.closest("button[data-npc]"); if (!b) return;
-      if (b.dataset.npc === "close") closeNpc(); else act(b.dataset.key);
+      if (b.dataset.npc === "close") closeNpc(); else if (b.dataset.npc === "attack") attack(b); else act(b.dataset.key);
     });
     $("#audiencePlace").addEventListener("click", () => { const c = Given.chosen(); $("#audience").close(); if (c) setPlacing(c); });
     $("#stage").addEventListener("pointerdown", e => {

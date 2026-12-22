@@ -1455,7 +1455,7 @@ function grantedFor(c) {
     const f = grantFiles(g); if (!f) return null;
     if (g.kind === "picture" && !g.peek && f.pictures && carried.has(Authorization.contentPath(f.pictures[0]))) return null;
     const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
-    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin") && !g.read ? { unread: true } : {}), ...(f.words ? { words: f.words } : {}), files: {
+    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin" || g.kind === "said") && !g.read ? { unread: true } : {}), ...(f.words ? { words: f.words } : {}), files: {
       ...(f.cover ? { cover: at("cover", f.cover) } : {}), ...(f.text ? { text: at("text", f.text) } : {}), ...(f.pictures ? { pictures: f.pictures.map((u, i) => at("p" + i, u)) } : {}) } };
   }).filter(Boolean);
   return granted.length ? { granted } : {};
@@ -2364,7 +2364,7 @@ function storyRun() {
 // a player closed something told to them: what comes next waits for this
 function storyReadBy(a, who) {
   const c = clientsForDoor(a.connection, who), hero = c && doorHero(c);
-  const g = hero && grantsList().find(g => g.id === a.id && g.sheetId === hero.id && (g.kind === "story" || g.kind === "pin"));
+  const g = hero && grantsList().find(g => g.id === a.id && g.sheetId === hero.id && (g.kind === "story" || g.kind === "pin" || g.kind === "said"));
   if (!g) return;
   const step = g.kind === "pin" && storySteps().find(s => { const what = storyRef(s); return what && what[0] === g.kind && what[1] === g.ref; });
   const event = g.kind === "story" ? g.ref.split("|")[1] : step && step.event;
@@ -2394,6 +2394,8 @@ function storyDoorWaits(a, who) {
   return storyLocked(ctx.url, [m.x, m.y]);
 }
 const storyNow = () => { const s = storySteps().find(s => s.id === state.storyAt); return !s ? "" : (s.ask && happened(s.event) ? s.doneNow : s.now) || ""; };
+// who the story waits for: the NPC of the next step heroes bring on by talking
+const storyTarget = () => state.autoStory === false ? "" : (storySteps().find(s => (s.talk || s.ask) && !happened(s.event)) || {}).npc || "";
 // what the DM is told while the NPC takes questions
 function storyAsking() {
   const s = storySteps().find(s => s.id === state.storyAsked && s.ask && !happened(s.event));
@@ -2402,24 +2404,51 @@ function storyAsking() {
 function npcAsked(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
   if (!ctx) return null;
-  const npc = state.tokens.find(t => t.id === a.npcId && t.map === ctx.url && !t.hidden && isNpcToken(t));
+  const npc = state.tokens.find(t => t.id === a.npcId && t.map === ctx.url && !t.hidden && !t.hostile && isNpcToken(t));
   if (!npc || sightFor(c)?.unseen.has(npc.id)) return null;
   // next to it: within 5 ft of the near edge of its square, however large it is
   const token = ctx.owned.find(o => DoorInteraction.distance({ a: npc, b: npc }, o, ctx.grid) - (npc.size - 1) * 2.5 <= 5 + 1e-8
     && (typeof heightReach !== "function" || heightReach(o, ctx.url, [{ x: npc.x, y: npc.y }])));
   const known = MapThings.load(CONTENT).npcs.get(String(npc.name).toLowerCase()) || { languages: [], skills: [], animal: false };
   const options = token ? MapThings.options({ skills: ctx.hero.skills, spells: ctx.hero.spells, languages: heroLanguages(ctx.hero, known.languages) }, known) : [];
-  const told = token ? MapThings.story(known, happened).filter(c => !c.event || storyEvent(c.event)) : [];
-  return { ctx, npc, token, known, options: [...told.map(c => ({ key: "story:" + c.key, label: c.label, story: c })), ...options] };
+  const tried = state.tried || [];
+  const told = token ? MapThings.story(known, happened).filter(c => (!c.event || storyEvent(c.event)) && !(c.once && tried.includes(ctx.hero.id + "|" + npc.name + "|" + c.key))) : [];
+  // what the story waits for is first and stands out
+  const needed = storySteps().flatMap(s => [s.talk ? s.event : "", ...((s.lock || {}).needs || []).map(n => n.event)]).find(id => id && !happened(id) && told.some(c => c.event === id));
+  const stories = told.map(c => ({ key: "story:" + c.key, label: c.label, story: c, ...(needed && c.event === needed ? { next: true } : {}) })).sort((a, b) => !!b.next - !!a.next);
+  return { ctx, npc, token, known, options: [...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
+}
+const protectedNpc = t => !!t && typeof CONTENT !== "undefined" && (MapThings.load(CONTENT).npcs.get(String(t.name).toLowerCase()) || {}).protected === true;
+const ALIGNMENTS = ["good", "neutral", "evil"];
+function attackPenalty(hero, name) {
+  const lost = Math.floor(Math.max(0, hero.hp || 0) / 2), before = (state.alignment || {})[hero.id] || "good";
+  const after = ALIGNMENTS[Math.min(ALIGNMENTS.indexOf(before) + 1, ALIGNMENTS.length - 1)];
+  hero.hp = (hero.hp || 0) - lost;
+  (state.alignment = state.alignment || {})[hero.id] = after;
+  state.penalties = [...(state.penalties || []), { id: crypto.randomUUID(), sheetId: hero.id, hero: hero.name, npc: name, lost, before, after }].slice(-10);
+  chat({ sys: true, secret: true, text: `🔒 ${hero.name} attacked ${name}: ${name} is unharmed. ${hero.name} lost ${lost} hit points and turns from ${before} to ${after}. Undo is on your screen.` });
+  save(); broadcastState();
+  return { message: "A cold light throws you back. You feel weaker." };
 }
 function npcCard(a, who) {
   const found = npcAsked(a, who);
   if (!found) return { message: "You cannot see them now." };
   const { npc, known, options, token } = found;
-  return { npc: { id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label }) => ({ key, label })) } };
+  return { npc: { id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label, next }) => ({ key, label, ...(next ? { next } : {}) })), ...(token ? { attack: true } : {}) } };
 }
 // the hero tries something: the DM is told who, what and, where a die applies, the result. The DM says what happens.
 function npcDo(a, who) {
+  if (a.key === "attack") {
+    const near = npcAsked(a, who);
+    if (!near || !near.token || a.confirm !== true) return { message: "You cannot do that from here." };
+    if (protectedNpc(near.npc)) return attackPenalty(near.ctx.hero, near.npc.name);
+    // the campaign says nothing about this one: the DM is told and decides; nothing happens by itself
+    const hero = near.ctx.hero;
+    state.penalties = [...(state.penalties || []), { id: crypto.randomUUID(), sheetId: hero.id, hero: hero.name, npc: near.npc.name, tokenId: near.npc.id, pending: true }].slice(-10);
+    chat({ sys: true, secret: true, text: `🔒 ${hero.name} attacks ${near.npc.name}. Choose what happens on your screen.` });
+    save(); broadcastState();
+    return { message: "The DM will say what happens." };
+  }
   const found = npcAsked(a, who), option = found && found.options.find(o => o.key === a.key);
   if (!option) return { message: "You cannot do that from here." };
   const { ctx, npc } = found, hero = ctx.hero, words = clean(a.say, 200).trim(), said = words ? ` "${words}"` : "";
@@ -2436,7 +2465,7 @@ function npcDo(a, who) {
   }
   if (step && step.tell) {
     const ref = npc.name + "\n" + step.tell;
-    if (!tellGrant("said", ref, [hero])) return { message: "That could not be told now." };
+    if (!tellGrant("said", ref, roomHeroes(npc.map))) return { message: "That could not be told now." };
     if (step.marks) markHappened(step.marks);
     chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}.${said}` });
     save(); broadcastState();
@@ -2460,7 +2489,12 @@ function npcDo(a, who) {
     chat({ who, roll: r, label: `${hero.name}: ${skill.skill} with ${npc.name}${said}`, ...(rules && rules.publicWhy ? { why: rules.publicWhy } : {}), toDM: true });
     save(); broadcastState();
     // a check the campaign wrote answers the hero; the number to beat is never sent
-    return { message: step ? (!r.autoFail && r.total >= skill.dc ? skill.pass : skill.fail) : "The DM has your roll." };
+    if (!step) return { message: "The DM has your roll." };
+    if (step.once) state.tried = [...(state.tried || []), hero.id + "|" + npc.name + "|" + step.key].slice(-500);
+    const found = npc.name + "\n" + hero.name + " tries: " + step.label + ".\n" + (!r.autoFail && r.total >= skill.dc ? skill.pass : skill.fail);
+    if (!tellGrant("said", found, roomHeroes(npc.map))) return { message: "That could not be told now." };
+    save(); broadcastState();
+    return { open: granted(hero, "said", found) };
   }
   const what = option.key === "talk" ? "wants to talk to" : `wants to ${option.label.charAt(0).toLowerCase() + option.label.slice(1)} with`;
   chat({ who, sys: true, toDM: true, text: `💬 ${hero.name} ${what} ${npc.name}.${said}` });
@@ -2470,7 +2504,7 @@ function npcDo(a, who) {
 // the DM's: everything that lies on a map or was taken from one
 function thingsForDM() {
   const list = typeof CONTENT === "undefined" ? [] : thingList();
-  return { ...(list.length ? { things: list.map(({ id, map, x, y, kind, name, hidden, holder }) => ({ id, map, x, y, kind, name, hidden, ...(holder ? { holder } : {}) })) } : {}), ...((state.npcAsks || []).length ? { npcAsks: state.npcAsks } : {}),
+  return { ...(list.length ? { things: list.map(({ id, map, x, y, kind, name, hidden, holder }) => ({ id, map, x, y, kind, name, hidden, ...(holder ? { holder } : {}) })) } : {}), ...((state.npcAsks || []).length ? { npcAsks: state.npcAsks } : {}), ...((state.penalties || []).length ? { penalties: state.penalties } : {}),
     ...(typeof CONTENT !== "undefined" && storySteps().length ? { story: { on: state.autoStory !== false, steps: storySteps().map(s => ({ id: s.id, title: (storyEvent(s.event) || {}).title || s.pin || s.ask || s.id, done: happened(s.event) })), ...(storyAsking() ? { asking: storyAsking() } : {}) } } : {}) };
 }
 function doorMarkerSnapshot(urls) {
@@ -2545,6 +2579,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = storyNow();
+  if (!c.dm && typeof storyTarget === "function" && typeof CONTENT !== "undefined" && storyTarget()) base.storyTarget = storyTarget();
   if (c.dm && typeof finaleHides === "function" && typeof CONTENT !== "undefined") {
     const unseen = t => finaleHides("tokens", t.name, t.hidden === true);
     if (base.tokens) base.tokens = base.tokens.filter(t => !unseen(t));
@@ -4121,9 +4156,30 @@ function act(a) {
     case "storyAnswer": {
       if (!dm) return;
       const step = storySteps().find(s => s.id === a.id && s.ask); if (!step) return;
-      const heroes = state.sheets.filter(sh => !sh.role && state.tokens.some(t => t.sheetId === sh.id)), text = clean(a.text, 600).trim();
-      if (text && !tellGrant("said", (step.npc || "") + "\n" + text, heroes)) { reply = { message: "That could not be told." }; break; }
+      const npc = state.tokens.find(t => t.name === step.npc && !t.hidden && isNpcToken(t)), text = clean(a.text, 600).trim(), q = clean(a.q, 120).trim();
+      const heroes = npc ? roomHeroes(npc.map) : state.sheets.filter(sh => !sh.role && state.tokens.some(t => t.sheetId === sh.id));
+      if (text && !tellGrant("said", (step.npc || "") + "\n" + (q ? q + "\n" : "") + text, heroes)) { reply = { message: "That could not be told." }; break; }
       if (a.done === true) { markHappened(step.event); delete state.storyAsked; state.storyAt = step.id; }
+      break;
+    }
+    // penaltyApply { id, what }: the DM's choice after an attack on someone the campaign says nothing about
+    case "penaltyApply": {
+      if (!dm) return;
+      const p = (state.penalties || []).find(x => x.id === a.id && x.pending), hero = p && state.sheets.find(s => s.id === p.sheetId);
+      if (!p || !["half", "evil", "hostile", "none"].includes(a.what)) break;
+      if (a.what === "hostile") { const t = state.tokens.find(t => t.id === p.tokenId); if (t) { t.kind = "monster"; t.hostile = true; } }
+      if (hero && a.what === "half") hero.hp = (hero.hp || 0) - Math.floor(Math.max(0, hero.hp || 0) / 2);
+      if (hero && a.what === "evil") (state.alignment = state.alignment || {})[hero.id] = ALIGNMENTS[Math.min(ALIGNMENTS.indexOf((state.alignment || {})[hero.id] || "good") + 1, 2)];
+      chat({ sys: true, secret: true, text: `🔒 ${p.hero} and ${p.npc}: ${{ half: "half hit points lost", evil: "one step toward evil", hostile: p.npc + " turns hostile", none: "nothing happens" }[a.what]}.` });
+      state.penalties = state.penalties.filter(x => x !== p);
+      break;
+    }
+    case "penaltyUndo": {
+      if (!dm) return;
+      const p = (state.penalties || []).find(x => x.id === a.id), hero = p && state.sheets.find(s => s.id === p.sheetId);
+      if (!p) break;
+      if (hero) { hero.hp = Math.min(hero.hpMax || 9999, (hero.hp || 0) + p.lost); state.alignment[p.sheetId] = p.before; }
+      state.penalties = state.penalties.filter(x => x !== p);
       break;
     }
     case "finale": { if (!dm) return; if (a.show === true) state.finale = true; else delete state.finale; break; }
@@ -4146,7 +4202,8 @@ function act(a) {
       const ask = (state.npcAsks || []).find(x => x.id === a.id);
       if (!ask) { reply = { message: "That was already answered." }; break; }
       const text = clean(a.text, 500).trim(), sh = state.sheets.find(s => s.id === ask.sheetId && !s.role);
-      if (text && sh && !tellGrant("said", ask.npc + "\n" + text, [sh])) { reply = { message: "It could not be sent." }; break; }
+      const at = sh && (state.tokens.find(t => t.sheetId === sh.id) || {}).map;
+      if (text && sh && !tellGrant("said", ask.npc + "\n" + ask.hero + " asks: " + ask.label + ".\n" + text, at ? roomHeroes(at) : [sh])) { reply = { message: "It could not be sent." }; break; }
       if (ask.marks) markHappened(ask.marks);
       state.npcAsks = state.npcAsks.filter(x => x !== ask);
       break;
@@ -4326,6 +4383,11 @@ function act(a) {
     // a roll: a d20 roll for a token with conditions is rolled under them (rollContext), and the chat line says why
     case "roll": {
       const requested = ["adv", "dis"].includes(a.adv) ? a.adv : null, label = clean(a.label, 90), ctx = rollContext(a, label, dm, who);
+      // an attack aimed at someone protected is not rolled: it does nothing to them, and costs the hero
+      if (!dm && ctx && ctx.target && typeof protectedNpc === "function" && protectedNpc(ctx.target)) {
+        const hero = state.sheets.find(s => !s.role && s.id === ctx.token.sheetId && s.owner === who);
+        if (hero) { reply = attackPenalty(hero, ctx.target.name); break; }
+      }
       const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, requested) : null;
       if (rules && rules.cannotAct && !dm) return { message: ctx.name + " cannot attack: " + rules.cannotAct + " (no actions)." };
       const hush = dm && !!a.secret;
@@ -4949,7 +5011,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
-      delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.finale; delete state.storyAt; delete state.autoStory; // what lay on the maps lies there again
+      delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.finale; delete state.storyAt; delete state.alignment; delete state.penalties; delete state.tried; delete state.autoStory; // what lay on the maps lies there again
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
@@ -5435,7 +5497,7 @@ const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
   "initEnd", "removeDefeated", "campaignReset", "forgetExploration", "revealAreaAdd", "revealAreaRemove", "revealAreasClear",
-  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate", "npcReply", "autoStory", "storyPlay", "storyAnswer", "finale",
+  "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate", "npcReply", "autoStory", "storyPlay", "storyAnswer", "finale", "penaltyUndo", "penaltyApply",
   "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow",
   // the campaign ledger's DM steps: refused with 403 like every other DM action (they used to end in a silent 204)
   "essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"]);

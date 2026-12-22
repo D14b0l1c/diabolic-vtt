@@ -9167,6 +9167,12 @@
             "$ref": "#/components/schemas/Action_finale"
           },
           {
+            "$ref": "#/components/schemas/Action_penaltyUndo"
+          },
+          {
+            "$ref": "#/components/schemas/Action_penaltyApply"
+          },
+          {
             "$ref": "#/components/schemas/Action_playerLight"
           },
           {
@@ -9540,6 +9546,8 @@
             "storyPlay": "#/components/schemas/Action_storyPlay",
             "storyAnswer": "#/components/schemas/Action_storyAnswer",
             "finale": "#/components/schemas/Action_finale",
+            "penaltyUndo": "#/components/schemas/Action_penaltyUndo",
+            "penaltyApply": "#/components/schemas/Action_penaltyApply",
             "playerLight": "#/components/schemas/Action_playerLight",
             "playerDoor": "#/components/schemas/Action_playerDoor",
             "update": "#/components/schemas/Action_update",
@@ -10215,6 +10223,9 @@
           "text": {
             "type": "string"
           },
+          "q": {
+            "type": "string"
+          },
           "done": {
             "type": "boolean"
           }
@@ -10246,6 +10257,57 @@
         "required": [
           "type",
           "show"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_penaltyUndo": {
+        "title": "penaltyUndo",
+        "description": "Gives back what attacking someone protected cost a hero.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "penaltyUndo"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_penaltyApply": {
+        "title": "penaltyApply",
+        "description": "Applies the DM's choice after a hero attacks someone the campaign says nothing about.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "penaltyApply"
+          },
+          "id": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
         ],
         "x-who": "DM",
         "x-dm-only": true

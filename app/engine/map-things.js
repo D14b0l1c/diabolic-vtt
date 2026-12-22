@@ -37,6 +37,7 @@ function choice(c) {
   const out = { key: c.key, label: c.label.trim() };
   for (const k of ["event", "after", "before", "marks"]) if (c[k] !== undefined) { if (!word(c[k], 80)) return null; out[k] = c[k]; }
   if (word(c.tell)) out.tell = c.tell; // a line the hero is told at once
+  if (c.once === true) out.once = true; // one try for each hero
   if (c.check !== undefined) {
     const k = c.check;
     if (!record(k) || !Object.hasOwn(SKILL_ABILITY, k.skill) || !Number.isInteger(k.dc) || !word(k.pass, 600) || !word(k.fail, 600)) return null;
@@ -61,7 +62,7 @@ function normalize(raw, warn = () => {}) {
     out.npcs.set(name.trim().toLowerCase(), {
       ...(word(n.about, 600) ? { about: n.about.trim() } : {}),
       languages: (Array.isArray(n.languages) ? n.languages : []).filter(l => word(l, 40)).slice(0, 12),
-      animal: n.animal === true,
+      animal: n.animal === true, ...(n.protected === true ? { protected: true } : {}),
       skills: (Array.isArray(n.options) ? n.options : []).map(o => record(o) ? o.skill : null).filter(s => Object.hasOwn(SKILL_ABILITY, s)),
       pictures: pictures(n.pictures),
       choices: (Array.isArray(n.choices) ? n.choices : []).slice(0, 20).map(c => choice(c) || (warn(`a choice of "${name.slice(0, 80)}" could not be used.`), null)).filter(Boolean)
