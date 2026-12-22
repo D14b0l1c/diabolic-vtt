@@ -1,0 +1,92 @@
+// Run from repository root: node --test app/tests/screen-hero.test.js
+// A player's screen is the hero it chose, whatever name was typed on it: it follows the DM's sends without a reload, it is
+// asked its hero's rolls, a name alone gives nothing, and a connection that silently died is opened again.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { apiFixture, until } = require("./api-test-kit.js");
+
+const client = f => fs.readFileSync(path.join(__dirname, "..", "client", f), "utf8").replace(/\r/g, "");
+const between = (text, from, to) => { const i = text.indexOf(from), j = text.indexOf(to, i); assert.ok(i >= 0 && j > i, from); return text.slice(i, j); };
+
+test("a chosen hero follows the DM's sends on its screen under any name; a name alone gives nothing", { timeout: 120000 }, async t => {
+  const f = await apiFixture(t, { rooms: ["00 Start", "Cellar", "Attic"] });
+  const dm = await f.screen("dm", "Test DM");
+  const [, cellar, attic] = dm.hello.catalog.maps.map(m => m.url);
+  const act = async (screen, a) => { const r = await f.post("/api/action", a, { "x-connection": screen.id }); assert.ok(r.status < 300, a.type + ": " + r.status + " " + await r.clone().text()); return r; };
+  await act(dm, { type: "sheet", owner: "A", sheet: { id: "hero-one-01", name: "Ardent", cls: "Fighter", level: 1, hp: 10, hpMax: 10, inventory: "a private locket" } });
+  await act(dm, { type: "team", id: "hero-one-01", group: 2 });
+  const hero = screen => (screen.last("state") || screen.hello).state.sheets.find(s => s.id === "hero-one-01");
+
+  const namesake = await f.screen("player", "A"), other = await f.screen("player", "A3");
+  assert.equal(hero(namesake).inventory, "", "the name it typed does not make the hero its own");
+  await act(other, { type: "playing", id: "hero-one-01", connection: other.id });
+  await until("the choice is told to the screen", () => hero(other).owner === "A3");
+  assert.equal(hero(other).inventory, "a private locket");
+
+  await act(dm, { type: "teamRoom", group: 2, url: cellar });
+  await until("the group move reaches the screen", () => hero(other).room === cellar);
+  assert.ok(other.last("state").state.tokens.some(k => k.sheetId === "hero-one-01" && k.map === cellar), "with its token");
+
+  await act(dm, { type: "encounterRequest", sheetId: "hero-one-01", map: cellar, label: "Perception check", dc: 10, bonus: 0 });
+  await until("the roll is asked of that screen", () => other.last("state").state.encounterRolls.length === 1);
+  const token = other.last("state").state.tokens.find(k => k.sheetId === "hero-one-01");
+  await act(other, { type: "move", id: token.id, x: 0.1, y: 0.1 });
+
+  // the same screen rejoining under yet another name, with the hero it remembers: its very first view follows, then it is its own
+  const again = await f.screen("player", "A4", "&hero=hero-one-01");
+  assert.equal(again.hello.state.sheets.find(s => s.id === "hero-one-01").inventory, "a private locket");
+  await act(again, { type: "playing", id: "hero-one-01", connection: again.id });
+  assert.equal(hero(again).owner, "A3", "only looking takes nothing from the screen that is playing it");
+  await act(again, { type: "sheetHp", id: "hero-one-01", mode: "damage", amount: 1 });
+  await act(dm, { type: "teamRoom", group: 2, url: attic });
+  await until("the move reaches it", () => hero(again).room === attic && hero(again).owner === "A4");
+  await until("and the pending roll is still asked somewhere sensible", () => !!again.last("state"));
+});
+
+test("the page plays only the chosen hero, keeps the choice under a new name, and reopens a silent connection", () => {
+  const app = client("app.js");
+  const store = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
+  const ctx = vm.createContext({ me: { name: "A" }, state: { sheets: [{ id: "h1", owner: "A" }, { id: "h2", owner: "B" }] }, SheetRoles: require("../client/sheet-roles.js"), localStorage: store(), sessionStorage: store() });
+  vm.runInContext(between(app, "function playing()", "// whether a hero's sheet") + between(app, "function rememberedHero()", "// ---------- join ----------"), ctx);
+  const playing = () => vm.runInContext("(playing() || {}).id || ''", ctx);
+  assert.equal(playing(), "", "no choice: no hero, though one is owned by this name");
+  ctx.localStorage.setItem("dvtt-play", "h2");
+  assert.equal(playing(), "h2", "the browser's last choice, whoever owns it");
+  ctx.sessionStorage.setItem("dvtt-play", "h1"); ctx.me.name = "Somebody else";
+  assert.equal(playing(), "h1", "the tab's own choice first, kept under a new name");
+
+  let now = 1000, closed = 0, opened = 0;
+  const net = vm.createContext({ window: {}, Date: { now: () => now }, connect: () => opened++ });
+  vm.runInContext(between(app, "var lastHeard = 0;", "if (typeof setInterval"), net);
+  net.window.es = { close: () => closed++ };
+  vm.runInContext("lastHeard = 1000", net);
+  now = 40000; assert.equal(vm.runInContext("stillHearing()", net), true);
+  now = 62000; assert.equal(vm.runInContext("stillHearing()", net), false);
+  assert.deepEqual([closed, opened], [1, 1]);
+  assert.match(app, /visibilitychange.*stillHearing/);
+});
+
+test("the DM looks at a group's map and comes back, a watching window follows the group, and nobody is moved", () => {
+  const app = client("app.js"), opened = [];
+  const ctx = vm.createContext({ state: { map: "/hall", sheets: [{ id: "h1", room: "/cellar" }] }, me: { name: "Test DM" }, location: { pathname: "/" }, window: { open: (...a) => opened.push(a) },
+    renderMap() {}, renderMonster() {}, renderAll() {} });
+  vm.runInContext("var dmView = null, sel = null; function viewMap() { return dmView || state.map; }\n" + between(app, "function jumpTo(url)", '$("#roomJump").onclick'), ctx);
+  const run = code => vm.runInContext(code, ctx);
+  run('lookAtGroup("/cellar", "h1")');
+  assert.deepEqual([run("viewMap()"), !!run("dmBack"), ctx.state.map], ["/cellar", true, "/hall"]);
+  ctx.state.sheets[0].room = "/attic";
+  assert.equal(run("followGroup()"), true);
+  assert.equal(run("viewMap()"), "/attic", "the view goes where the group goes");
+  run("backToMyView()");
+  assert.deepEqual([run("dmView"), run("viewMap()"), run("dmBack"), run("followGroup()")], [null, "/hall", null, false], "back to following the party map");
+  run('openGroupWindow("h1")');
+  assert.deepEqual(opened, [["/?join=dm&name=Test%20DM#watch=h1", "_blank"]], "no key in the address, and the tab's storage goes with the new window");
+
+  const story = client("story.js");
+  assert.match(story, /data-team-send="all"/);
+  assert.match(story, /teamSend === "all"\) return sendTold\(\{ type: "map"/);
+});

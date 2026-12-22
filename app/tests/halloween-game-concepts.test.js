@@ -28,7 +28,7 @@ async function night(t) {
   const dm = await s.screen("dm", "Test DM");
   await s.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-a", "Test Hero A", { hpMax: 20 }) });
   await s.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-b", "Test Hero B", { hpMax: 21 }) });
-  const one = await s.screen("player", "Player One"), two = await s.screen("player", "Player Two");
+  const one = await s.screen("player", "Player One", "hero-a"), two = await s.screen("player", "Player Two", "hero-b");
   const refused = async (a, words) => { const [status, body] = await s.action(a); assert.ok(status >= 400 && new RegExp(words).test(body), a.type + ": " + status + " " + body); };
   return { s, dm, one, two, refused, cat: dm.hello.catalog, camp: () => dm.state().campaign };
 }

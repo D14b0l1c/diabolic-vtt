@@ -90,19 +90,19 @@ function renderMyHero() {
   const grp = x => { const g = grouped() && Expedition.groupShort(state, x.id); return g ? `<small class="mh-grp">${esc(g)}</small>` : ""; };
   if (!s) {
     // heroes only, never an NPC or a monster: the player's own first, then everybody else's
-    const dms = dmNames(), mine = SheetRoles.pickable(sheets, dms), list = HeroCues.chooser(mine, me.name), any = mine.length;
-    const card = x => `<button data-pick="${esc(x.id)}" class="${now && now.id === x.id ? "on" : ""}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}${turnMark(x)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small><small>${HeroCues.heroLine(x, catalog.maps, me.name).map(esc).join(" · ")}</small>${grp(x)}</span></button>`;
+    const dms = dmNames(), mine = SheetRoles.pickable(sheets, dms), list = HeroCues.chooser(mine, screenName()), any = mine.length;
+    const card = x => `<button data-pick="${esc(x.id)}" class="${now && now.id === x.id ? "on" : ""}">${heroPic(x, "mh-pic")}<span><b>${esc(x.name)}${turnMark(x)}</b><small>${esc(x.cls || "Hero")}${x.classes ? "" : ` · Level ${x.level}`}</small><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small>${grp(x)}</span></button>`;
     delete box.dataset.hero;
     box.innerHTML = `<h2 class="mh-title">Who is your hero?</h2>
-      <p class="hint">${any ? "Tap your hero. If you do not have one yet, make a new one." : "Nobody has a hero yet. Make yours!"}</p>
-      <div class="mh-pick">${list.mine.length ? `<h3>Your heroes</h3>` + list.mine.map(card).join("") : ""}
-      ${list.others.length ? `<h3>Not yours</h3><p class="hint">These heroes belong to other players. Only pick one when its player or the DM asks you to.</p>` + list.others.map(card).join("") : ""}</div>
+      <p class="hint">${any ? "Tap your hero. If you do not have one here yet, make a new one or load a saved one." : "Nobody has a hero yet. Make yours, or load a saved one!"}</p>
+      <div class="mh-pick">${[...list.mine, ...list.others].map(card).join("")}</div>
       <button class="mh-big go" data-a="new">＋ Make a new hero</button>
+      <button class="mh-big" data-a="load">Load a saved hero</button>
       ${now ? `<button class="mh-big" data-a="cancel">Cancel: keep playing ${esc(now.name)}</button>` : ""}`;
     return;
   }
   box.dataset.hero = s.id; // the hero this panel shows: its buttons act only while that is still the hero being played
-  const own = HeroCues.owned(sheets, me.name), strip = own.length > 1 ? `<div class="mh-strip"><b>My heroes</b>${own.map(x =>
+  const own = HeroCues.owned(sheets, screenName()), strip = own.length > 1 ? `<div class="mh-strip"><b>My heroes</b>${own.map(x =>
     `<button data-pick="${esc(x.id)}" class="${x.id === s.id ? "on" : ""}" title="${x.id === s.id ? "You are playing this hero" : "Switch to " + esc(x.name)}"><span>${esc(x.name)}${x.id === s.id ? " (playing)" : ""}${turnMark(x)}</span><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small>${grp(x)}</button>`).join("")}</div>` : "";
   // which group this hero is in and where it is going: "Group 2 with Hero C → Door 9: Haunted Doll House"
   // (a campaign whose campaign.json switches the clock or the Devil's Die off is shown neither the round nor the wait for the die)
@@ -222,7 +222,7 @@ $("#myHero").addEventListener("click", e => {
 // initiative, turn banners, the hero panel), so nothing is left showing the previous hero's room.
 function switchHero(id) {
   const before = viewMap();
-  localStorage.setItem("dvtt-play", id || ""); localStorage.setItem("dvtt-play-by", me.name); mhChoosing = false; sel = null;
+  localStorage.setItem("dvtt-play", id || ""); if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", id || ""); mhChoosing = false; sel = null;
   renderState(viewMap() !== before);
   const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id });
   return s;
@@ -385,7 +385,7 @@ addLog = function (m, old) {
   if (!old && !isDM() && m.levelNote && m.sys) toast(m.text, "good"); // my hero's level or classes changed: the new level, hit points and proficiency
   if (old || isDM() || !m.roll || m.who !== me.name) return;
   const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
-  const hero = HeroCues.mine(state.sheets, me.name, (playing() || {}).id).find(h => HeroCues.canDeathSave(h) && m.label === `${h.name}: Death save`);
+  const hero = HeroCues.mine(state.sheets, screenName(), (playing() || {}).id).find(h => HeroCues.canDeathSave(h) && m.label === `${h.name}: Death save`);
   if (hero && nat) { // keep the count for them
     const c = structuredClone(hero); c.death = { s: (c.death || {}).s || 0, f: (c.death || {}).f || 0 };
     if (nat === 20) { c.hp = 1; c.death = { s: 0, f: 0 }; } else if (nat === 1) c.death.f = Math.min(3, c.death.f + 2); else if (nat >= 10) c.death.s = Math.min(3, c.death.s + 1); else c.death.f = Math.min(3, c.death.f + 1);
@@ -410,7 +410,7 @@ const cueGone = new Set(), deathRolled = new Set(); let cueSeen = new Set();
 function renderTurnCues() {
   const b = $("#turn"); if (isDM()) { b.hidden = true; return; }
   const p = playing(), asked = (state.encounterRolls || []).map(r => ({ key: "roll:" + r.id, request: r, hero: state.sheets.find(s => s.id === r.sheetId) || { name: "Your hero" } }));
-  const cues = [...asked, ...HeroCues.turnCues(state, me.name, p && p.id), ...HeroCues.askCues(state, me.name, p && p.id), ...HeroCues.sentCues(state, me.name, p && p.id)], live = new Set(cues.map(c => c.key));
+  const cues = [...asked, ...HeroCues.turnCues(state, screenName(), p && p.id), ...HeroCues.askCues(state, screenName(), p && p.id), ...HeroCues.sentCues(state, screenName(), p && p.id)], live = new Set(cues.map(c => c.key));
   for (const k of [...cueGone]) if (!live.has(k)) cueGone.delete(k);
   for (const k of [...deathRolled]) if (!live.has(k)) deathRolled.delete(k);
   const here = c => !!p && c.hero.id === p.id && c.map === viewMap(), room = c => HeroCues.roomName(catalog.maps, c.map);

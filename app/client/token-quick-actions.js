@@ -3,9 +3,8 @@
 // chat. Only on a player's screen and only for a hero the player owns, or that hero's companion: the DM's card, and the card
 // of somebody else's hero, are left as they are.
 const TokenQuickActions = (() => {
-  const ownerOf = sh => SheetRoles.isHero(sh) ? sh.owner : ((SheetRoles.companionHero(sh, state.sheets) || {}).owner);
   // a whole sheet (not the part the players are sent of the DM's own characters) that is this player's to roll for
-  const mine = sh => !isDM() && !!sh && !sh.limited && Array.isArray(sh.attacks) && !!me.name && ownerOf(sh) === me.name;
+  const mine = sh => !isDM() && !!sh && !sh.limited && Array.isArray(sh.attacks) && mySheet(SheetRoles.isHero(sh) ? sh : SheetRoles.companionHero(sh, state.sheets));
   // an attack row with something to roll: a name or damage dice, as the hero panel counts them
   const ready = sh => sh.attacks.map((a, i) => [a, i]).filter(([a]) => a && (a.name || a.dmg));
   function attackButtons(sh) {

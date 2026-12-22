@@ -134,7 +134,7 @@ async function night(t, mode) {
     who = { dmScreen, dm: { key }, player: {}, act: a => s.act(null, a, dmScreen.id) };
     await who.act({ type: "sheet", owner: "Brin", sheet: s.sheet("hero-brin", "Hero One") });
     await who.act({ type: "sheet", owner: "Rowan", sheet: s.sheet("hero-rowan", "Hero Two") });
-    who.one = await s.screen(null, "role=player&name=Brin"); who.two = await s.screen(null, "role=player&name=Rowan");
+    who.one = await s.screen(null, "role=player&name=Brin&hero=hero-brin"); who.two = await s.screen(null, "role=player&name=Rowan&hero=hero-rowan");
     assert.equal(who.one.res.headers["set-cookie"], undefined, "a player's screen is given no cookie");
     assert.equal(who.one.hello.you.contentKey, undefined, "nor the key");
   }

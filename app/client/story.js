@@ -103,7 +103,8 @@ function teamSendStep(rows) {
   return `<div class="step" data-feature="splitParty"><b>2. Send a group</b>` + groups.map(n => {
     const pick = teamMapPick[n] || viewMap(), names = rows.filter(r => r.group === n).map(r => esc(r.name)).join(", ");
     return `<div class="team"><span>Group ${n} <small>${names}</small></span><select data-team-map="${n}" aria-label="Map for group ${n}">${maps.map(m => `<option value="${esc(m.url)}" ${m.url === pick ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select> <button class="mini enc" data-team-send="${n}">Send</button></div>`;
-  }).join("") + `<small>Each group goes to its map with its companions; its players see only that map. To join up again, send the groups to the same map, or send all heroes there from the Map tab.</small></div>`;
+  }).join("") + `<div class="team"><span>Send everyone <small>all heroes and companions</small></span><select data-team-map="all" aria-label="Map for everyone">${maps.map(m => `<option value="${esc(m.url)}" ${m.url === (teamMapPick.all || viewMap()) ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select> <button class="mini enc" data-team-send="all">Send</button></div>`
+    + `<small>Each group goes to its map with its companions; its players see only that map. Send everyone moves the whole party to one map.</small></div>`;
 }
 function dieBox(c) {
   const dieOn = typeof CampaignFeatures !== "object" || CampaignFeatures.on(catalog, "devilsDie");
@@ -152,6 +153,7 @@ $("#tracker").addEventListener("click", e => {
     if (!buildEncounter(e.target.dataset.build)) e.target.disabled = false;
     return;
   }
+  if (e.target.dataset.teamSend === "all") return sendTold({ type: "map", url: teamMapPick.all || viewMap() });
   if (e.target.dataset.teamSend) { const n = Number(e.target.dataset.teamSend); return sendTold({ type: "teamRoom", group: n, url: teamMapPick[n] || viewMap() }); }
   if (e.target.dataset.embark) { const d = state.expedition.dest.find(x => String(x.n) === e.target.dataset.embark); send({ type: "embark", n: d.n }); return jumpTo(d.map); }
   if (a === "unlock") return send({ type: "campaign", lock: false });

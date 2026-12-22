@@ -70,7 +70,7 @@ test("the request also stays on the banner above the map, with its own Roll butt
   const player = fs.readFileSync(path.join(__dirname, "../client/player.js"), "utf8"), from = player.indexOf("const cueGone = new Set()"), to = player.indexOf("const renderSheetsBase");
   assert.ok(from > 0 && to > from);
   const box = element("div"), sent = [], toasts = []; let click; box.addEventListener = (type, f) => { click = f; };
-  const ctx = { $: () => box, isDM: () => false, playing: () => ({ id: "h" }), me: { name: "Player One" }, HeroCues, state: { sheets: [{ id: "h", name: "<Ash>", owner: "Player One", hp: 5 }], init: {}, tokens: [], encounterRolls: [{ id: "a", sheetId: "h", label: "Wisdom saving throw" }] },
+  const ctx = { $: () => box, isDM: () => false, playing: () => ({ id: "h" }), screenName: () => "", me: { name: "Player One" }, HeroCues, state: { sheets: [{ id: "h", name: "<Ash>", owner: "Player One", hp: 5 }], init: {}, tokens: [], encounterRolls: [{ id: "a", sheetId: "h", label: "Wisdom saving throw" }] },
     viewMap: () => "/m", catalog: { maps: [] }, toast: t => toasts.push(t), esc: s => String(s).replace(/</g, "&lt;").replace(/>/g, "&gt;"), encounterSend: a => sent.push(a) };
   vm.createContext(ctx); vm.runInContext(player.slice(from, to) + ";globalThis.draw = renderTurnCues;", ctx);
   ctx.draw(); assert.equal(box.hidden, false);

@@ -97,8 +97,8 @@ test("the server: an old hero still loads and plays; a save that holds too much 
   const s = server(t, { root, data, content });
   await s.start();
   const post = async a => { const r = await fetch(s.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) }); return [r.status, said(await r.text())]; };
-  const sheets = async () => {
-    const ac = new AbortController(), r = await fetch(s.base + "/api/events?role=player&name=Ann", { signal: ac.signal }), reader = r.body.getReader();
+  const sheets = async (hero = "old-hero-1") => {
+    const ac = new AbortController(), r = await fetch(s.base + "/api/events?role=player&name=Ann&hero=" + hero, { signal: ac.signal }), reader = r.body.getReader();
     let text = "";
     while (!text.includes("\n\n")) { const { value, done } = await reader.read(); if (done) break; text += Buffer.from(value).toString("utf8"); }
     ac.abort();
@@ -123,7 +123,7 @@ test("the server: an old hero still loads and plays; a save that holds too much 
   assert.equal((await post({ type: "sheet", who: "Ann", sheet: { ...fresh, build: overFull } }))[0], 400);
   const settled = fighter(["chain-mail", "battleaxe", { id: "crossbow-light", equipped: false }, "shield"]);
   assert.deepEqual(await post({ type: "sheet", who: "Ann", sheet: { ...fresh, build: settled } }), [204, ""]);
-  const made = (await sheets()).find(x => x.id === "new-hero-1");
+  const made = (await sheets("new-hero-1")).find(x => x.id === "new-hero-1");
   assert.deepEqual(made.attacks.map(a => a.name), ["Battleaxe", "Unarmed strike"]);
   assert.equal((await sheets()).find(x => x.id === "old-hero-1").hp, 7);
 });

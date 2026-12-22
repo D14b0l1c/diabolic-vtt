@@ -604,7 +604,8 @@ aside .tab[data-tab="party"] { flex-shrink: 0; } /* a long fold (the Guide, Star
 .mh-abils, .mh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-abils b { color: var(--accent); }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
-#wiz { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
+#wiz, #savedHeroes { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
+#savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger { flex: none; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
 .wz-cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wz-cls button { min-height: 44px; }
 #toast { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 12; pointer-events: none; background: var(--overlay); border: 2px solid var(--accent);
@@ -634,6 +635,8 @@ aside .tab[data-tab="party"] { flex-shrink: 0; } /* a long fold (the Guide, Star
 .die .step { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; } .die .step small { color: var(--dim); display: inline-block; }
 .die .team { display: flex; align-items: center; gap: 6px; margin: 3px 0; } .die .team span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .die .team select { margin: 0; } .die .team .team-owner { color: var(--dim); }
+/* sending a group: its map list and its Send button each get their own line, so a narrow panel does not squeeze the button */
+.die .team:has(select[data-team-map]) { flex-direction: column; align-items: stretch; } .die .team:has(select[data-team-map]) span { flex: none; }
 .die .team-comp { margin: 0 0 3px 14px; font-size: var(--fs-small); color: var(--dim); }
 .mh-group { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--shade); }
 .mh-group b { font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
@@ -671,6 +674,8 @@ button:disabled { opacity: .4; cursor: default; }
 /* Encounter group tabs */
 #lairGroupTabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
 #lairGroupTabs button { text-align:left; flex:1 1 120px; }
+#lairGroupTabs .group-view { display:flex; gap:5px; flex:1 1 100%; }
+#lairGroupTabs .group-view button:last-child { flex:0 0 auto; text-align:center; }
 #lairGroupTabs button small { display:block; font-size: var(--fs-small); opacity:.8; }
 #lairGroupTabs button.on { border-color:var(--accent); color:var(--accent); }
 #lairGroupMembers { max-height:180px; overflow:auto; margin:6px 0; }

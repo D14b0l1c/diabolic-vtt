@@ -23,7 +23,7 @@
     const out = [];
     for (const [k, label] of Object.entries(SOURCE)) {
       const list = (campaigns || []).filter(c => c.status !== "draft" && String(c.ref).startsWith(k + "/"));
-      if (list.length) out.push({ label, campaigns: list.map(c => ({ ref: c.ref, title: c.title + (c.templateVersion ? " (version " + c.templateVersion + ")" : "") })) });
+      if (list.length) out.push({ label, campaigns: list.map(c => ({ ref: c.ref, title: c.title })) });
     }
     return out;
   }
@@ -186,7 +186,7 @@
     $("#dashCampaign").innerHTML = startGroups(lib.out).map(g => `<optgroup label="${esc(g.label)}">${g.campaigns.map(c => `<option value="${esc(c.ref)}">${esc(c.title)}</option>`).join("")}</optgroup>`).join("") || `<option value="">No campaign yet: use Create</option>`;
     const more = (name, kind, key, acts, note = "", codes = "") => `<details class="dash-more"><summary aria-label="More for ${esc(name)}">More</summary><div>${codes}${acts.map(([a, label]) => `<button class="mini${a === "delete" ? " danger" : ""}" data-${kind}="${a}" data-key="${esc(key)}">${label}</button>`).join(" ")}${note ? `<small class="hint">${esc(note)}</small>` : ""}</div></details>`;
     camps = lib.out;
-    $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : " (version " + esc(c.templateVersion) + ")"}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button> ${c.kind === "custom" ? more(c.title, "camp", c.ref, [["rename", "Rename"], ["duplicate", "Duplicate"], ["delete", "Delete"]]) : `<button class="mini" data-camp="duplicate" data-key="${esc(c.ref)}">Duplicate</button>`}</li>`).join("");
+    $("#dashDrafts").innerHTML = lib.out.map(c => `<li><span>${esc(c.title)}${c.kind !== "custom" ? " (read only)" : c.status === "draft" ? " (draft)" : ""}</span> ${c.kind === "custom" ? `<button class="mini" data-edit="${esc(c.ref)}">Edit</button> ` : ""}<button class="mini" data-check="${esc(c.ref)}">Check</button> <button class="mini" data-export="${esc(c.ref)}">Export</button> ${c.kind === "custom" ? more(c.title, "camp", c.ref, [["rename", "Rename"], ["duplicate", "Duplicate"], ["delete", "Delete"]]) : `<button class="mini" data-camp="duplicate" data-key="${esc(c.ref)}">Duplicate</button>`}</li>`).join("");
     const games = await call("GET", "/api/games");
     if (!games.ok) return say(games.message, true);
     saved = games.out.games;

@@ -41,6 +41,7 @@ const ROUTES = Object.freeze([
   { path: "/api/rules-catalog", need: "player" },
   { path: "/api/rules-catalog/entry", need: "player" },
   { path: "/api/upload", need: "player" },
+  { path: "/api/saved-heroes", need: "player" },  // which of them a player is offered is decided by the server (savedHeroList)
   // the DM's own routes
   { prefix: "/api/local-ai/", need: "dm" },
   { path: "/api/hero-preview", need: "dm" },
@@ -72,6 +73,7 @@ const ROUTES = Object.freeze([
   { prefix: "/content/", need: "player" },
   { prefix: "/map-uploads/", need: "player" },
   { prefix: "/uploads/", need: "player" },
+  { prefix: "/saved-heroes/", need: "player" },
   { prefix: "/books/", need: (p, o) => (o.playerBooks ? "player" : "dm") },
   { prefix: "/monster-profiles/", need: "dm" },
   { prefix: "/srd/", need: "public" },      // the free rules (CC BY 4.0)

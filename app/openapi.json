@@ -8774,6 +8774,145 @@
         },
         "x-auth-need": "public"
       }
+    },
+    "/api/saved-heroes": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "The saved heroes this screen may load",
+        "security": [],
+        "description": "A connected screen only (`x-connection`). Every saved hero, whatever name the screen typed; in protected mode a player is listed only their own. No sheet is sent: no abilities, inventory or notes.",
+        "parameters": [
+          {
+            "name": "x-connection",
+            "in": "header",
+            "required": true,
+            "description": "The screen's connection id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "heroes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "cls": {
+                            "type": "string"
+                          },
+                          "level": {
+                            "type": "integer"
+                          },
+                          "player": {
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "picture": {
+                            "type": "string"
+                          },
+                          "game": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "inGame": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No connected screen: `JOIN_REQUIRED`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "player"
+      }
+    },
+    "/saved-heroes/{file}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "A saved hero's token picture",
+        "security": [],
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "description": "The picture's name as `/api/saved-heroes` gives it (the SHA-256 of its contents and its extension).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file, as the image type its extension names (never sniffed).",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "player"
+      }
     }
   },
   "components": {
@@ -9323,6 +9462,12 @@
           },
           {
             "$ref": "#/components/schemas/Action_grantTake"
+          },
+          {
+            "$ref": "#/components/schemas/Action_heroLoad"
+          },
+          {
+            "$ref": "#/components/schemas/Action_heroRemove"
           }
         ],
         "discriminator": {
@@ -9445,7 +9590,9 @@
             "counterplay": "#/components/schemas/Action_counterplay",
             "counterplayReset": "#/components/schemas/Action_counterplayReset",
             "grant": "#/components/schemas/Action_grant",
-            "grantTake": "#/components/schemas/Action_grantTake"
+            "grantTake": "#/components/schemas/Action_grantTake",
+            "heroLoad": "#/components/schemas/Action_heroLoad",
+            "heroRemove": "#/components/schemas/Action_heroRemove"
           }
         }
       },
@@ -13436,6 +13583,57 @@
         "properties": {
           "type": {
             "const": "grantTake"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_heroLoad": {
+        "title": "heroLoad",
+        "description": "Puts a saved hero into the game, rested, with its token picture, as the hero of whoever chose it.\n\nWho: a player (any saved hero; in protected mode their own) or the DM (any, for any player).\n\nReply: 200 `{id, message?}`; a hero already in the game is answered with its id and a message, and nothing is replaced; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "heroLoad"
+          },
+          "id": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "a player or the DM",
+        "x-dm-only": false
+      },
+      "Action_heroRemove": {
+        "title": "heroRemove",
+        "description": "Removes a hero from the saved heroes.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`; 400.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "heroRemove"
           },
           "id": {
             "type": "string"

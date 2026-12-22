@@ -45,18 +45,18 @@ test("vision off, two groups in two rooms: each player is sent only its own hero
   assert.deepEqual(names(f.watcher, OTHER), ["Hero B", "Lurker", "Wight"]);
 });
 
-test("a hero sent back to the hall is sent the hall again; a player with heroes in both rooms is sent both", async t => {
+test("a hero sent back to the hall is sent the hall again; a second hero under the same name adds no room", async t => {
   const { f, one, two } = await split(t);
   await f.dm({ type: "room", id: "hero-00b", url: HALL });
   await f.sync(one, two);
   assert.deepEqual(names(two, HALL), ["Hall Ghoul", "Hero A", "Hero B"], "back in the hall: the hall");
   assert.deepEqual(names(two, OTHER), [], "and nothing of the room it left");
-  // Player One also plays a second hero, sent to the other room: both of that player's rooms, its own heroes' only
+  // a second hero under Player One's name, sent to the other room: the screen is the hero it chose, the typed name adds nothing
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00c", "Hero C") });
   await f.sync(f.watcher);
   await f.dm({ type: "room", id: "hero-00c", url: OTHER });
   await f.sync(one, two);
-  assert.deepEqual(names(one, OTHER), ["Hero C", "Wight"]);
+  assert.deepEqual(names(one, OTHER), []);
   assert.deepEqual(names(one, HALL), ["Hall Ghoul", "Hero A", "Hero B"]);
   assert.deepEqual(names(two, OTHER), [], "Player Two has no hero there");
 });

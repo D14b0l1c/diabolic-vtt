@@ -108,13 +108,14 @@ async function table(t, mode) {
   const s = await game(t, { mode, campaign }), safe = mode === "protected", f = { s };
   const dmCookie = safe ? await s.dmLogin() : undefined, pat = safe ? (await s.player(dmCookie, "Pat")).cookie : undefined, sam = safe ? (await s.player(dmCookie, "Sam")).cookie : undefined;
   f.cookies = { dm: dmCookie, pat, sam };
-  f.open = async () => { f.dm = await s.screen(dmCookie, "role=dm&name=DM"); f.pat = await s.screen(pat, "role=player&name=Pat"); f.sam = await s.screen(sam, "role=player&name=Sam"); };
+  f.open = async () => { f.dm = await s.screen(dmCookie, "role=dm&name=DM"); f.pat = await s.screen(pat, "role=player&name=Pat&hero=hero-pat1"); f.sam = await s.screen(sam, "role=player&name=Sam&hero=hero-sam1"); };
   await f.open();
   f.act = (who, a) => s.act(f.cookies[who], a, f[who].id);
   f.ok = async (who, a) => { const [status, body] = await f.act(who, a); assert.ok(status === 204 || status === 200, a.type + ": " + status + " " + JSON.stringify(body)); return body; };
   f.sheet = id => f.dm.state().sheets.find(x => x.id === id); f.party = () => f.dm.state().party || {};
   await f.ok("dm", { type: "sheet", owner: "Pat", sheet: s.sheet("hero-pat1", "Ash") }); await f.ok("dm", { type: "sheet", owner: "Sam", sheet: s.sheet("hero-sam1", "Oak") });
   let marks = 0; f.sync = async () => { const text = "sync " + (++marks); await f.ok("dm", { type: "chat", text }); for (const c of [f.dm, f.pat, f.sam]) await until("the screens are up to date", () => c.raw.includes(`"${text}"`)); };
+  await f.open(); // the screens again, now that their heroes are there to be chosen
   await f.sync(); return f;
 }
 const DM_ONLY = [{ type: "partyLoot", op: "add", name: "Mine" }, { type: "partyCoins", op: "add", coins: { gp: 5 }, shown: true }, { type: "partySplit", heroes: ["hero-pat1"] }, { type: "partyXp", heroes: ["hero-pat1"], xp: 300 },
@@ -140,7 +141,7 @@ for (const mode of ["trusted", "protected"]) test(mode + ": a player's payload n
   await f.ok("dm", { type: "areaEventReadAloud", event: "goal-well" }); await f.ok("dm", { type: "areaEvent", event: "goal-well", status: "resolved" }); await f.sync();
   assert.deepEqual(f.pat.state().party.goals, [{ title: "Find the well", text: "The village needs water.", done: true }]);
   // what a player can read again later: a fresh screen with the whole log, and everything both players were ever sent
-  const again = await f.s.screen(f.cookies.pat, "role=player&name=Pat");
+  const again = await f.s.screen(f.cookies.pat, "role=player&name=Pat&hero=hero-pat1");
   for (const raw of [f.pat.raw, f.sam.raw, again.raw]) for (const word of ["HIDDEN-LOOT", "HIDDEN-NOTE", '"pp"', "NOTE-TITLE", "NOTE-TEXT", "HIDDEN-GOAL", "OPENS-SECRET", "PLAY-SECRET", "REWARD-SECRET", "goal-queen", "stash", secret.id]) assert.ok(!raw.includes(word), "a player was sent " + word);
   for (const p of ["/api/v1/game/state", "/api/v1/game/backups"]) { const [status, body] = await f.s.req(p, { cookie: f.cookies.pat, headers: { "x-connection": f.pat.id } }); assert.equal(status, 403, p); assert.ok(!JSON.stringify(body).includes("NOTE")); }
   // the DM gives the hidden thing: now, and only now, it is on the hero's sheet
@@ -164,7 +165,8 @@ test("two people who click at once: one gets the thing, the coins add up, nothin
 test("a hero of the guided builder: a rules item keeps its numbers both ways, and an open builder does not undo a transfer", async t => {
   const f = await table(t, "trusted"), build = { version: 1, ruleset: "5e-2014", race: { id: "human" }, backgroundId: "acolyte", baseAbilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, abilityMethod: "standard", advancement: [{ classId: "fighter" }], subclasses: {}, choices: { skills: {}, tools: {}, options: {} },
     equipment: [{ id: "longsword", name: "Moonblade", attackBonus: 2 }, { id: "torch", quantity: 3, equipped: false }], spells: [] };
-  await f.ok("pat", { type: "sheet", sheet: { id: "hero-built", name: "Birch", build } }); await f.sync();
+  await f.ok("pat", { type: "sheet", sheet: { id: "hero-built", name: "Birch", build } });
+  await f.ok("pat", { type: "playing", id: "hero-built", connection: f.pat.id }); await f.sync();
   const opened = structuredClone(f.sheet("hero-built")); assert.ok(opened.attacks.some(a => a.name === "Moonblade"), JSON.stringify(opened.attacks));
   assert.deepEqual(P.gear(opened).map(x => [x.key, x.name, x.qty, x.worn || ""]), [["longsword", "Moonblade", 1, "in use"], ["torch", "Torch", 3, ""]]);
   await f.ok("pat", { type: "partyPut", sheetId: "hero-built", index: 0, key: "longsword" }); await f.ok("pat", { type: "partyPut", sheetId: "hero-built", index: 0, key: "torch", qty: 2 }); await f.sync();
@@ -181,6 +183,7 @@ test("a hero of the guided builder: a rules item keeps its numbers both ways, an
   // a builder that has seen all of it saves what it likes
   const now = structuredClone(f.sheet("hero-built")); delete now.build.equipment[1].equipped; await f.ok("pat", { type: "sheet", sheet: now, buildRev: now.rev }); await f.sync(); assert.ok(f.sheet("hero-built").attacks.some(a => a.name === "Moonblade"));
   // a hand-filled hero rebuilt in the builder brings its things along
+  await f.ok("pat", { type: "playing", id: "hero-pat1", connection: f.pat.id });
   await f.ok("dm", { type: "partyLoot", op: "add", name: "Lucky coin" }); await f.sync(); await f.ok("dm", { type: "partyTake", id: f.party().items.find(x => x.name === "Lucky coin").id, sheetId: "hero-pat1" }); await f.sync();
   const { carried, ...ash } = f.sheet("hero-pat1"); await f.ok("pat", { type: "sheet", sheet: { ...ash, build: { ...build, equipment: [] } } }); await f.sync();
   assert.deepEqual([f.sheet("hero-pat1").build.equipment, f.sheet("hero-pat1").carried], [[{ name: "Lucky coin", equipped: false }], undefined]);

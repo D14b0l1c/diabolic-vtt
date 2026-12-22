@@ -18,7 +18,7 @@ async function table(t, cards) {
   const dm = await f.screen("dm", "DM");
   const act = (screen, a) => f.post("/api/action", a, { "content-type": "application/json", "x-connection": screen.id });
   for (const [id, name, owner] of [["hero-pat", "Hero Pat", "Pat"], ["hero-sam", "Hero Sam", "Sam"], ["hero-kim", "Hero Kim", "Kim"]]) assert.ok((await act(dm, { type: "sheet", owner, sheet: hero(id, name, owner) })).status < 300);
-  const pat = await f.screen("player", "Pat"), sam = await f.screen("player", "Sam"), kim = await f.screen("player", "Kim");
+  const pat = await f.screen("player", "Pat", "&hero=hero-pat"), sam = await f.screen("player", "Sam", "&hero=hero-sam"), kim = await f.screen("player", "Kim", "&hero=hero-kim");
   // what a screen has been sent last; a chat line sent after the action tells when its state has arrived
   let marks = 0;
   const view = async s => {

@@ -21,13 +21,26 @@ function renderLairGroups(){
   if(fresh)$("#lairGroupMap").selectedIndex=0;
   lairSelectCommitted();
  }
- const groups=lairGroups(),tabkey=JSON.stringify([viewMap(),groups.map(g=>[g.map.url,g.heroes.map(h=>h.name),state.init?.[g.map.url]?.round])]);
+ // every group on any map: the heroes by the map they are on. Each opens that map for the DM (nobody is moved), here or in a
+ // window beside this one.
+ const groups=lairGroups(),places=new Map();
+ for(const h of heroes){const url=h.room||state.map;if(!places.has(url))places.set(url,[]);places.get(url).push(h);}
+ const back=typeof dmBack!=="undefined"&&!!dmBack,teams=state.teams||{};
+ const tabkey=JSON.stringify([viewMap(),back,[...places].map(([url,hs])=>[url,hs.map(h=>[h.id,h.name,teams[h.id]]),state.init?.[url]?.round])]);
  if(tabkey!==lairTabKey){
   lairTabKey=tabkey;const tabs=$("#lairGroupTabs");tabs.replaceChildren();
+  const button=(title,sub,on,act)=>{const b=document.createElement("button");b.type="button";b.className="mini"+(on?" on":"");b.setAttribute("aria-pressed",String(!!on));b.textContent=title;if(sub){const sm=document.createElement("small");sm.textContent=sub;b.append(sm);}b.onclick=act;return b;};
+  if(back)tabs.append(button("Back to my view","",false,()=>backToMyView()));
   const hall=(catalog.maps||[]).find(m=>!lairMonster(m.url));
-  const add=(url,title,sub)=>{const b=document.createElement("button");b.className="mini"+(url===viewMap()?" on":"");b.setAttribute("aria-pressed",String(url===viewMap()));b.textContent=title;const sm=document.createElement("small");sm.textContent=sub;b.append(sm);b.onclick=()=>jumpTo(url);tabs.append(b);};
-  if(hall)add(hall.url,hall.name,"Overview");
-  for(const g of groups)add(g.map.url,g.map.name,g.heroes.map(h=>h.name).join(", ")+(state.init?.[g.map.url]?" · Combat round "+state.init[g.map.url].round:""));
+  if(hall&&!places.has(hall.url))tabs.append(button(hall.name,"Overview",hall.url===viewMap(),()=>jumpTo(hall.url)));
+  for(const [url,hs] of places){
+   const map=(catalog.maps||[]).find(m=>m.url===url);if(!map)continue;
+   const numbers=[...new Set(hs.map(h=>teams[h.id]).filter(Boolean))].sort((x,y)=>x-y);
+   const sub=(numbers.length?"Group "+numbers.join(" and ")+": ":"")+hs.map(h=>h.name).join(", ")+(state.init?.[url]?" · Combat round "+state.init[url].round:"");
+   const row=document.createElement("div");row.className="group-view";
+   const beside=button("New window","",false,()=>openGroupWindow(hs[0].id));beside.title="Watch this group in a second DM window";
+   row.append(button(map.name,sub,url===viewMap(),()=>lookAtGroup(url,hs[0].id)),beside);tabs.append(row);
+  }
  }
  const m=lairMonster(viewMap()),group=groups.find(g=>g.map.url===viewMap());
  const context=$("#lairGroupContext");

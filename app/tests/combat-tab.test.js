@@ -48,7 +48,7 @@ function page(state, { dm = false, who = "Ana", playing = null } = {}) {
     querySelector: () => ({ querySelector: () => null, getBoundingClientRect: () => ({}) }), addEventListener(t, fn) { this.handlers[t] = fn; } }; };
   const tabButton = el();
   const ctx = vm.createContext({ $: s => els[s] || (els[s] = el()), state, viewMap: () => "/lair", isDM: () => dm, esc, me: { name: who }, connection: "c1",
-    playing: () => state.sheets.find(s => s.id === playing) || null, HeroCues: { turns: () => [], turnCues: () => [], defeated: () => [] },
+    playing: () => state.sheets.find(s => s.id === playing) || null, screenName: () => "", mySheet: sh => !!sh && sh.id === playing, HeroCues: { turns: () => [], turnCues: () => [], defeated: () => [] },
     send: a => sent.push(a), sendTold: async a => { sent.push(a); return { ok: true, status: 200, json: async () => ({ message: "You have 20 feet of movement left this turn." }) }; },
     alertLog: t => logs.push(t), confirm: () => true,
     document: { activeElement: null, documentElement: { style, setAttribute() {}, removeAttribute() {} }, querySelector: s => (s === '#tabs button[data-tab="combat"]' ? tabButton : null) },

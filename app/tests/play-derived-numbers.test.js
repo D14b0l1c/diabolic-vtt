@@ -315,7 +315,7 @@ function panel(sheets, playing) {
   const ctx = vm.createContext({
     $: sel => elements[sel] || (elements[sel] = element()),
     document: { body: { classList: { toggle() {} } }, activeElement: null, querySelectorAll: () => [], createElement: element },
-    state, catalog: { maps: MAPS, monsters: [] }, me: { name: "Player one", role: "player" }, users: [], sel: null,
+    state, catalog: { maps: MAPS, monsters: [] }, me: { name: "Player one", role: "player" }, users: [], sel: null, authMode: "protected",
     SheetRoles: Roles, HeroCues: Cues, SheetSync: Sync, Expedition, esc, structuredClone, console,
     endMyTurn() {}, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
     isDM: () => false, phone: () => false, send: a => { sent.push(plain(a)); return Promise.resolve({ ok: true }); },

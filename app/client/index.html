@@ -390,7 +390,7 @@
           <summary><b>New to the game? Start here</b></summary>
           <h4>Make your hero</h4>
           <ol>
-            <li>Tap <b>Make a new hero</b> and give your hero a name.</li>
+            <li>Tap <b>Make a new hero</b> and give your hero a name. Played here before? Tap <b>Load a saved hero</b>: your hero comes back with its picture.</li>
             <li>Pick a kind of hero. Fighter, Barbarian and Rogue are the easiest to start with. Your health, armor, weapon and numbers are filled in for you.</li>
             <li>Pick a picture or a letter for your token, then tap <b>Start playing</b>.</li>
             <li>Later, open <b>My hero sheet</b> to pick the skills you are good at. Ask the DM before changing other numbers.</li>
@@ -410,7 +410,7 @@
         <button class="mini" type="button" data-filter="monster" aria-pressed="false" title="The campaign's monsters and monsters you built">Monsters</button>
       </div>
       <section class="player-more">
-        <h3>Characters <button id="newChar" class="mini" title="A blank character sheet to fill in by hand">+ Blank sheet</button> <button id="buildChar" class="mini dm-only" title="Build a character for a player, or an NPC or monster of your own">Build a character</button></h3>
+        <h3>Characters <button id="newChar" class="mini" title="A blank character sheet to fill in by hand">+ Blank sheet</button> <button id="buildChar" class="mini dm-only" title="Build a character for a player, or an NPC or monster of your own">Build a character</button> <button id="loadHero" class="mini dm-only" title="Put a saved hero in this game, for any player">Load a saved hero</button></h3>
         <label class="player-only playas">Playing as <select id="playAs"></select></label>
         <select id="charPick" class="player-only" aria-label="Open a hero sheet"></select>
         <div id="charList" class="dm-only"></div>
@@ -858,6 +858,7 @@
 <script src="story.js"></script>
 <script src="room-materials.js"></script>
 <script src="player.js"></script>
+<script src="saved-heroes.js"></script>
 <script src="turn-helper.js"></script>
 <script src="spell-buttons.js"></script>
 <script src="lookup-index.js"></script>

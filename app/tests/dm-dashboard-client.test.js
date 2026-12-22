@@ -32,7 +32,7 @@ test("the Start list: published campaigns only, grouped by source, nothing writt
   ]);
   assert.deepEqual(groups.map(g => [g.label, g.campaigns.map(c => c.ref)]), [
     ["This server's campaign", ["mounted/halloween-haunted-mansion"]], ["Prebuilt", ["prebuilt/winter"]], ["Custom", ["custom/crypt"]]]);
-  assert.equal(groups[2].campaigns[0].title, "Crypt (version 3)");
+  assert.equal(groups[2].campaigns[0].title, "Crypt");
   assert.doesNotMatch(html, /Haunted Mansion<\/option>/, "no campaign is written into the page");
 });
 

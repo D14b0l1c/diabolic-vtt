@@ -32,7 +32,7 @@ function page({ role = "player", name = "Ana", sheets } = {}) {
     $: sel => elements[sel] || (elements[sel] = element()),
     document: { querySelectorAll: () => [], querySelector: () => null, createElement: element, activeElement: null },
     state: { map: "/hall", sheets, tokens: [] }, catalog: { maps: [{ url: "/hall", name: "Hall" }] }, me: { name, role }, users: [],
-    SheetRoles: Roles, SheetSync: Sync, HeroCues: Cues, esc, isDM: () => role === "dm", playing: () => null, localStorage: { getItem: () => null, setItem() {} },
+    SheetRoles: Roles, SheetSync: Sync, HeroCues: Cues, esc, isDM: () => role === "dm", playing: () => null, screenName: () => "", mySheet: sh => !!sh && sh.owner === name, localStorage: { getItem: () => null, setItem() {} },
     send: a => { sent.push(plain(a)); return Promise.resolve({ ok: true, status: 204 }); }, toast: t => toasts.push(t), alertLog() {},
     structuredClone, console, Promise, setTimeout: () => 0, clearTimeout() {},
   });
