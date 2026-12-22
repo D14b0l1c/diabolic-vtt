@@ -81,6 +81,7 @@
     <p id="roomReminder" class="dm-only rm-reminder" role="note" hidden></p>
     <!-- the DM's mode (dm-modes.js) brings its own sections above this divider; the others are below it and can be folded away -->
     <div id="sceneModeDivider"><button id="sceneModeToggle" class="mini" type="button" aria-controls="scene" aria-expanded="false">Show the other tools</button></div>
+    <section id="dmGuide" class="dm-only" hidden aria-label="Step by step guide"></section>
     <p id="dmStart" class="hint">Start here: 1. wait for players to make heroes · 2. read 'This room' below · 3. set groups and roll the Devil's Die.</p>
     <section id="lairGroups" class="dm-only">
 <h3>Groups and lairs</h3>
@@ -319,9 +320,10 @@
       <button id="diceBtn" class="mini" type="button" title="Open Chat at the dice">Dice</button>
       <button id="findBtn" class="mini" type="button" title="Find a spell, a rule or a character. Key /">Find</button>
     </div>
+    <!-- the initiative strip has its own row: the map moves down under it and is fitted again (initiative.js) -->
+    <div id="initBar" hidden></div>
     <div id="stage">
       <div id="board"><img id="map" alt="map"><div id="tokens"></div></div>
-      <div id="initBar" hidden></div>
       <div id="tokCard" class="map-card" hidden></div>
       <!-- the card of the door, light or terrain area the DM selected on the map (map-cards.js) -->
       <div id="mapCard" class="map-card dm-only" role="region" aria-label="Selected on the map" hidden></div>
@@ -816,6 +818,7 @@
   </aside>
 </div>
 <div id="menu" hidden></div>
+<button id="guideBack" type="button" class="enc dm-only" hidden>Back to the guide</button>
 <dialog id="villageDialog" class="gv-dialog vt-dialog" aria-labelledby="villageTitle"><header><b id="villageTitle"></b> <button id="villageClose" type="button">Close</button></header><div id="villageBody" class="gv-body vt-body"></div></dialog>
 <dialog id="reader" class="gv-dialog" aria-labelledby="readerTitle"><header><b id="readerTitle"></b> <button id="readerClose" type="button">Close</button></header><div id="readerBody" class="gv-body"></div></dialog>
 <dialog id="audience" class="gv-dialog" aria-labelledby="audienceTitle"><header><b id="audienceTitle"></b> <button id="audienceClose" type="button">Cancel</button></header><div id="audienceBody" class="gv-body"></div><footer><button id="audienceShow" type="button">Send</button></footer></dialog>
@@ -875,6 +878,7 @@
 <script src="player-journal.js"></script>
 <script src="library-panel.js"></script>
 <script src="area-events-panel.js"></script>
+<script src="dm-guide.js"></script>
 <script src="/engine/party-ledger.js"></script>
 <script src="party-ledger.js"></script>
 <script src="handouts.js"></script>

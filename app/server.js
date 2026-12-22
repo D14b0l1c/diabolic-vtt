@@ -44,6 +44,7 @@ const CreatureForms = require("./engine/creature-forms.js"), MapRegions = requir
 const CreatureProfiles = require("./engine/creature-profiles.js"); // the pack's own creature profiles (content/monster-profiles)
 const CampaignManifest = require("./engine/campaign-manifest.js");
 const AreaEvents = require("./engine/area-events.js");
+const DmGuide = require("./engine/dm-guide.js"); // the DM's step-by-step guide (content/dm-guide.json)
 const VillageTravel = require("./engine/village-travel.js"); // travel between places (content/village-paths.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
@@ -539,6 +540,7 @@ function catalog() {
   }
   catCache = { title: TITLE, maps, monsters, notes, doors, books, tokens: tokens.concat(uploads), cover: cover && cover.url, ...(typeof MANIFEST !== "undefined" && MANIFEST ? { features: { ...MANIFEST.features } } : {}), ...(typeof THEME !== "undefined" && THEME ? { theme: { colors: { ...THEME.colors } } } : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: libraryCatalog() } : {}) }; // (tests run this function on its own, without MANIFEST)
   catTime = Date.now();
+  if (typeof guideData === "function") { const guide = guideData(catCache); if (guide) catCache.guide = guide; } // the DM's alone (catalogFor)
   if (typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length) catCache.forms = CreatureForms.catalogEntries(CREATURE_FORMS); // the DM's alone (catalogFor)
   const pictures = packPictureEntries(); if (pictures.length) catCache.pictures = pictures; // the DM's alone (catalogFor)
   if (typeof AREA_EVENTS !== "undefined" && AREA_EVENTS) catCache.areaEvents = AREA_EVENTS; // the DM's alone (catalogFor)
@@ -1333,7 +1335,7 @@ function catalogFor(c) {
     const kept = typeof dmOnlyList === "function" && typeof Authorization !== "undefined" ? dmOnlyList() : [];
     return kept.length ? { ...cat, keptPictures: kept } : cat;
   }
-  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
+  const { doors, library: _dmLibrary, forms, pictures: _dmPictures, areaEvents: _dmEvents, roomMaterials: _dmRooms, guide: _dmGuide, ...rest } = cat, lairs = new Set(doors.map(d => d.lair)), isLair = m => !m.custom && lairs.has(m.name);
   const hidden = typeof hiddenRooms === "function" ? hiddenRooms() : new Set(); // (tests run this function on its own)
   const shown = typeof shownPaths === "function" && typeof Authorization !== "undefined" ? shownPaths("note") : new Set(); // the handouts the DM has shown
   const maps = rest.maps.filter(m => !hidden.has(m.url));
@@ -2106,7 +2108,7 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
-  if (c.dm) return { ...base, ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}),
@@ -3731,6 +3733,12 @@ function act(a) {
       const refused = travel(a); if (refused) { reply = { message: refused }; }
       break;
     }
+    // guide { group, step }: where a group is in the campaign's step-by-step guide (engine/dm-guide.js)
+    case "guide": {
+      if (!dm) return;
+      if (!catalog().guide?.steps.some(s => s.id === a.step)) { reply = { message: "That step is not in the campaign's guide." }; break; }
+      (state.guideAt = state.guideAt || {})[num(a.group, 1, 6, 1)] = a.step; break;
+    }
     // carryLight { id, source }: the light a hero carries. id: the hero's sheet id · source: a key of engine/carried-light.js
     // sources(), or "" or null for none. The DM for any hero; a player for a hero that is theirs: the sheet's owner, the same
     // test that makes a companion's token its hero's player's to move (companionOwner). Anything else is refused in words.
@@ -4434,6 +4442,7 @@ function act(a) {
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
+      delete state.guideAt; // the step of the guide each group is on
       delete state.travel; // where each hero is on the village paths, and the DM's marks on its roads
       delete state.goalAuto; // Phase 10: what the goals did by themselves
       if(state.roomLightState)state.roomLightState={};
@@ -4896,7 +4905,7 @@ function act(a) {
   return reply;
 }
 // The actions only the DM may take. From any other screen they are refused (403 DM_REQUIRED) before anything is looked at.
-const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "team", "teamRoom", "travel", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
+const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "team", "teamRoom", "travel", "guide", "teamsImport", "pinAdd", "pinUpdate", "pinMove", "pinRemove",
   "drawingAdd", "drawingUpdate", "drawingMove", "drawingRemove", "drawingsClear", "monsterCombatRoll", "monsterCombatResolve",
   "encounterRequest", "encounterCancel", "fallResolve", "tokenLevel", "encounterHP", "grid", "gridStyle", "kick", "levelUp", "expedition", "embark",
   "lairGroupOpen", "encounter", "initRoll", "initAsk", "initFill", "initAdd", "initSet", "initRemove", "initNext", "initPrev",
@@ -5063,6 +5072,33 @@ function moveHero(sh, map, at) {
     Object.assign(t, { map }, freeSquare(map, Number.isFinite(ht.x) ? ht.x : 0.5, Number.isFinite(ht.y) ? ht.y : 0.5, state.tokens.filter(o => o !== t && o.map === map)));
   }
 }
+// ----- the DM's guide (engine/dm-guide.js; content/dm-guide.json), part of the DM's catalog -----
+function guideData(cat) {
+  if (typeof CONTENT === "undefined") return null; // (tests run the catalog on its own)
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(path.join(CONTENT, DmGuide.FILE), "utf8")); }
+  catch (e) { if (e.code !== "ENOENT") console.error(DmGuide.FILE + " was not used: " + e.message); return null; }
+  const file = rel => typeof rel === "string" && !rel.split("/").includes("..") && fs.existsSync(path.join(CONTENT, rel)) ? rel : "";
+  let scenes = {}; // read here: the catalog is first built before roomScenes() has its cache
+  try { const d = JSON.parse(fs.readFileSync(path.join(CONTENT, "content", "room-scenes.json"), "utf8")); scenes = d.rooms || d; } catch {}
+  return DmGuide.normalize(raw, {
+    map: name => cat.maps.find(m => m.name === name)?.url || "",
+    note: rel => (file(rel) ? enc(rel) : ""), picture: rel => (file(rel) ? enc(rel) : ""),
+    read: rel => (file(rel) ? fs.readFileSync(path.join(CONTENT, rel), "utf8") : ""),
+    room: name => (Object.hasOwn(scenes, name) && typeof scenes[name]?.player === "string" ? scenes[name].player : ""),
+    event: id => (AREA_EVENTS && AreaEvents.find(AREA_EVENTS, id)?.event) || null,
+    creature: name => {
+      const rel = `content/monster-profiles/${name}.json`;
+      if (!file(rel)) return null;
+      try {
+        const p = JSON.parse(fs.readFileSync(path.join(CONTENT, rel), "utf8"));
+        return { attacks: (p.attacks || []).map(x => x.name), powers: (p.powers || []).filter(x => x.name !== "Multiattack").map(x => ({ name: x.name, level: x.level || 1, once: x.uses === 1 })) };
+      } catch { return null; }
+    }
+  }, sayGuide);
+}
+const guideSaid = new Set();
+function sayGuide(m) { if (!guideSaid.has(m)) { guideSaid.add(m); console.error("content/dm-guide.json: " + m); } }
 // ----- travel between places (engine/village-travel.js; content/village-paths.json) -----
 // Read again when the file or the maps change. state.travel: { heroes: { sheet id: place }, roads: { map address: mark } }.
 let travelFile = { key: "", data: null };

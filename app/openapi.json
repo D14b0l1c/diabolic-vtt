@@ -9164,6 +9164,9 @@
             "$ref": "#/components/schemas/Action_travel"
           },
           {
+            "$ref": "#/components/schemas/Action_guide"
+          },
+          {
             "$ref": "#/components/schemas/Action_carryLight"
           },
           {
@@ -9494,6 +9497,7 @@
             "team": "#/components/schemas/Action_team",
             "teamRoom": "#/components/schemas/Action_teamRoom",
             "travel": "#/components/schemas/Action_travel",
+            "guide": "#/components/schemas/Action_guide",
             "carryLight": "#/components/schemas/Action_carryLight",
             "tokenFly": "#/components/schemas/Action_tokenFly",
             "tokenLevel": "#/components/schemas/Action_tokenLevel",
@@ -10168,6 +10172,29 @@
         "required": [
           "type",
           "op"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_guide": {
+        "title": "guide",
+        "description": "Puts group `group` (1-6) on step `step` of the campaign's DM guide (content/dm-guide.json).\n\nWho: DM.\n\nReply: 204; 200 `{message}` if there is no such step.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "guide"
+          },
+          "group": {},
+          "step": {}
+        },
+        "required": [
+          "type",
+          "step"
         ],
         "x-who": "DM",
         "x-dm-only": true

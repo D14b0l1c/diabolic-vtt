@@ -130,7 +130,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to");
     });
   }
-  return { render, groupsOf, pictureOf };
+  return { render, choose, groupsOf, pictureOf };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);

@@ -323,8 +323,8 @@ aside .tab.chat #log { min-height: 200px; }
 aside section { margin-bottom: 4px; }
 #clock { color: var(--accent); }
 body:not(.dm) #tabs .dm-only { display: none; }
-/* initiative strip */
-#initBar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 0; background: var(--overlay-soft); border: 1px solid var(--line); border-radius: 10px; padding: 6px; z-index: 5; cursor: default; }
+/* initiative strip: its own row above the map */
+#initBar { position: relative; flex: none; margin: 6px 8px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 0; background: var(--overlay-soft); border: 1px solid var(--line); border-radius: 10px; padding: 6px; z-index: 5; cursor: default; }
 #initBar .init-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
 #initBar .init-list { display: flex; gap: 6px; align-items: center; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x; padding: 3px; }
 #initBar .init-list .ini { flex: 0 0 auto; }
@@ -527,7 +527,7 @@ body.menu-closed aside:not(#scene) { display: none; }
   body.scene-open #drawerBtn { display: none; }
   body.drawer-open #drawerBtn::before { content: "✕ "; }
   #sceneShow { top: 64px; transform: none; }
-  #initBar { top: 6px; left: 6px; right: 6px; }
+  #initBar { margin: 6px; }
   #tokCard, #mapCard { left: 6px; right: 6px; width: auto; bottom: 64px; max-height: 45dvh; }
   #roomJump { top: 64px; bottom: auto; right: 6px; max-width: 46vw; }
   #mpanel { left: 0 !important; right: 0; top: 0; width: 100vw; max-height: 100dvh; border-radius: 0; z-index: 16; }
@@ -886,6 +886,17 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .gv-dialog[open] { display: flex; flex-direction: column; } .gv-dialog::backdrop { background: var(--scrim); }
 .gv-dialog header, .gv-dialog footer { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 8px 12px; } .gv-dialog button { min-height: 44px; min-width: 88px; }
 .gv-body { overflow: auto; padding: 0 14px 14px; font-size: 1.05rem; line-height: 1.5; } .gv-body img { max-width: 100%; height: auto; } .gv-body label { display: block; margin: 6px 0; } .gv-heroes { padding-left: 24px; }
+/* the DM's step-by-step guide (dm-guide.js): one step, short; the rest of the panel is folded away until "More" */
+#scene.guide-only > :not(header):not(#dmGuide) { display: none !important; }
+#dmGuide { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-compact); line-height: 1.4; } #dmGuide[hidden] { display: none; }
+#dmGuide h3, #dmGuide h4, #dmGuide p, #dmGuide ul { margin: 0; } #dmGuide ul { padding-left: 20px; } #dmGuide h4 { color: var(--dim); font-size: var(--fs-small); text-transform: uppercase; }
+#dmGuide button { min-height: 36px; } #dmGuide select { max-width: 100%; }
+#dmGuide button.guide-link { min-height: 24px; padding: 0 2px; margin: 0; vertical-align: baseline; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.guide-say { margin: 0; padding: 8px 10px; border-left: 3px solid var(--gold); white-space: pre-line; max-height: 30vh; overflow: auto; }
+.guide-fight { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.guide-row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; } .guide-row .on { outline: 2px solid var(--accent); }
+#guideBack { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; min-height: 44px; }
+.guide-mark { outline: 3px solid var(--gold) !important; outline-offset: 2px; }
 /* the DM's travel map (village-travel.js): the campaign's picture with its stops, and the next steps beside it */
 .gv-dialog.vt-dialog { width: min(1400px, 98vw); }
 .vt-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }

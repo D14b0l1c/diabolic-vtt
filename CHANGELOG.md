@@ -6,8 +6,13 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Changed
+
+- The initiative strip has its own row above the map: the map moves down and is fitted again instead of being covered.
+
 ### Added
 
+- A campaign may bring a step-by-step guide (`content/dm-guide.json`): the DM's left panel shows one short step at a time (where, what to read aloud, what to do, the fight). Buttons and feature names in the text go to that feature, with a way back; the other tools are under More. Players are sent none of it. See [docs/dm-guide.md](docs/dm-guide.md).
 - A campaign may bring travel paths (`content/village-paths.json`): the DM opens a travel map showing where each group is, is offered only the next stops with their compass direction, battle map and road roll, and moves a group there in one click, with a step back. Players are sent none of it. See [docs/village-travel.md](docs/village-travel.md).
 - The DM's Groups box lists every group on any map: look at its map with all the DM's tools (nobody is moved), go back in one click, or watch it in a second window. Send a group has a Send everyone row.
 - A player's screen plays the hero it chose, never one picked by the typed name, and follows the DM's sends under any name. A screen whose connection silently died (a slept phone or tablet) connects again by itself.
