@@ -23,14 +23,12 @@ function heroPage(name, store) {
   return () => (vm.runInContext("playing()", ctx) || {}).id || null;
 }
 
-test("a browser shared by two players starts each on their own hero, not on the hero the other one chose", () => {
-  // the first player chose Hero X (not theirs, which the hero list allows); the second joins in the same browser
-  assert.equal(heroPage("Player two", { "dvtt-play": "hx", "dvtt-play-by": "Player one" })(), "hb", "their own hero, not Hero X");
-  assert.equal(heroPage("Player one", { "dvtt-play": "hx", "dvtt-play-by": "Player one" })(), "hx", "the first player keeps the choice");
-  assert.equal(heroPage("Player one", { "dvtt-play": "hx" })(), "hx", "a choice stored before the name was kept stays as it was");
-  assert.equal(heroPage("Newcomer", { "dvtt-play": "ha", "dvtt-play-by": "Player one" })(), null, "nobody's hero: the hero chooser");
-  // the one switch stores the name with the choice; the connection asks for the same remembered hero
-  assert.match(player, /localStorage\.setItem\("dvtt-play", id \|\| ""\); localStorage\.setItem\("dvtt-play-by", me\.name\);/);
+test("the screen keeps the hero it chose under any name; a name alone picks none", () => {
+  assert.equal(heroPage("Player two", { "dvtt-play": "hx" })(), "hx", "the browser's choice, kept when another name is typed");
+  assert.equal(heroPage("Player two", {})(), null, "a hero stored under this name is not picked: the hero chooser");
+  assert.equal(heroPage("Player one", { "dvtt-play": "gone" })(), null);
+  // the one switch stores the choice for the browser and the tab; the connection asks for the same remembered hero
+  assert.match(player, /localStorage\.setItem\("dvtt-play", id \|\| ""\); if \(typeof sessionStorage === "object"\) sessionStorage\.setItem\("dvtt-play", id \|\| ""\);/);
   assert.match(app, /const hero = me\.role === "dm" \? "" : rememberedHero\(\);/);
   assert.equal(app.split('localStorage.getItem("dvtt-play")').length, 2, "read in one place only");
 });

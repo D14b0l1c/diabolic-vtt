@@ -23,7 +23,7 @@ test("a Halloween night from the first Essence to the victory, and the reset", a
   assert.equal(types.length, 20, "twenty Essence types");
   await s.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-a", "Test Hero A", { hpMax: 20 }) });
   await s.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-b", "Test Hero B", { hpMax: 21 }) });
-  const one = await s.screen("player", "Player One"), two = await s.screen("player", "Player Two");
+  const one = await s.screen("player", "Player One", "hero-a"), two = await s.screen("player", "Player Two", "hero-b");
   const camp = () => dm.state().campaign;
   const refused = async (a, words) => { const [status, body] = await s.action(a); assert.ok(status >= 400 && new RegExp(words).test(body), a.type + ": " + status + " " + body); };
   // dawnSteps that must be refused: the campaign is as it was and the only new line in the log is the next sync

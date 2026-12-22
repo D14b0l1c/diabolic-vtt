@@ -8,8 +8,8 @@
     const letter = esc((String(h.name).match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase());
     const pic = h.picture ? `<img class="mh-pic" src="${esc(typeof ContentKey === "object" ? ContentKey.src(h.picture) : h.picture)}" alt="">` : `<span class="mh-pic mh-letter">${letter}</span>`;
     const about = `${h.cls || "Hero"}${/\d/.test(h.cls || "") ? "" : ` · Level ${h.level}`}`;
-    const whose = dm || !h.mine ? `Player: ${h.player || "nobody"}` : "Yours";
-    return `<div class="sh-row"><button type="button" data-load="${esc(h.id)}"${h.inGame && (dm || h.mine) ? " disabled" : ""}>${pic}<span><b>${esc(h.name)}</b><small>${esc(about)}</small><small>${esc(whose)}${h.game ? " · " + esc(h.game) : ""}${h.inGame ? " · In this game" : ""}</small></span></button>${
+    const whose = `Last played by ${h.player || "nobody"}`;
+    return `<div class="sh-row"><button type="button" data-load="${esc(h.id)}"${h.inGame && dm ? " disabled" : ""}>${pic}<span><b>${esc(h.name)}</b><small>${esc(about)}</small><small>${esc(whose)}${h.game ? " · " + esc(h.game) : ""}${h.inGame ? " · In this game" : ""}</small></span></button>${
       dm ? `<button type="button" class="danger" data-remove="${esc(h.id)}" aria-label="Remove ${esc(h.name)} from the saved heroes">Remove</button>` : ""}</div>`;
   };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
@@ -21,7 +21,7 @@
     box.innerHTML = `<div class="tm-card"><h2>Load a saved hero</h2>
       ${dm ? `<label class="wz">For which player?<select id="shPlayer"><option value="">The player it was saved for</option>${known.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select></label>
       <input id="shPlayerName" maxlength="30" autocomplete="off" aria-label="Another player's name" placeholder="or type another player's name">`
-        : `<label id="shAllRow"><input type="checkbox" id="shAll"> Show all on this table</label>`}
+        : `<p class="hint">Tap your hero.</p>`}
       <div class="mh-pick" id="shList"><p class="hint">Looking...</p></div>
       <p class="hint" id="shError" role="alert"></p>
       <p class="hint">A hero is saved by itself, with its picture, while it is played. It comes back rested: full health and every spell slot. The party's coins and things stay with the party.</p>
@@ -30,13 +30,11 @@
     const list = box.querySelector("#shList"), error = box.querySelector("#shError");
     let heroes = [];
     const fill = async () => {
-      const all = box.querySelector("#shAll");
-      const r = await fetch("/api/saved-heroes" + (all && all.checked ? "?all=1" : ""), { cache: "no-store", headers: { "x-connection": connection } });
+      const r = await fetch("/api/saved-heroes", { cache: "no-store", headers: { "x-connection": connection } });
       if (!r.ok) { list.innerHTML = ""; error.textContent = await refusalText(r); return; }
       const data = await r.json(); heroes = data.heroes;
-      if (all) box.querySelector("#shAllRow").hidden = !data.everybody;
       list.innerHTML = heroes.map(h => api.row(h, dm, esc)).join("")
-        || `<p class="hint">${dm ? "No hero has been saved yet." : all && all.checked ? "No hero has been saved on this table yet." : "No hero is saved under your name yet. Tick Show all on this table to look at the others."}</p>`;
+        || `<p class="hint">No hero has been saved yet.</p>`;
     };
     const load = async (h, button) => {
       const owner = dm ? box.querySelector("#shPlayerName").value.trim() || box.querySelector("#shPlayer").value : "";
@@ -51,7 +49,6 @@
       for (let i = 0; i < 50 && !state.sheets.some(s => s.id === out.id); i++) await new Promise(done => setTimeout(done, 100));
       switchHero(out.id);
     };
-    box.onchange = e => { if (e.target.id === "shAll") fill(); };
     box.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "shClose") return box.remove();

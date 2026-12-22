@@ -22,6 +22,7 @@ function newCharHandler(answer) {
     openSheet: id => { log.opened.push(id); ctx.cur = { id }; },
     closeSheet: () => { log.closed++; ctx.cur = null; },
     renderSheets: () => { log.drawn++; },
+    isDM: () => false, switchHero: () => {},
   };
   const els = {};
   ctx.$ = sel => (els[sel] = els[sel] || {});

@@ -8782,17 +8782,8 @@
         ],
         "summary": "The saved heroes this screen may load",
         "security": [],
-        "description": "A connected screen only (`x-connection`). The DM is listed every saved hero; a player those saved under its name, and with `all=1` (not in protected mode) the other players' too. No sheet is sent: no abilities, inventory or notes.",
+        "description": "A connected screen only (`x-connection`). Every saved hero, whatever name the screen typed; in protected mode a player is listed only their own. No sheet is sent: no abilities, inventory or notes.",
         "parameters": [
-          {
-            "name": "all",
-            "in": "query",
-            "required": false,
-            "description": "`1`: the other players' heroes too.",
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "x-connection",
             "in": "header",
@@ -8811,9 +8802,6 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "everybody": {
-                      "type": "boolean"
-                    },
                     "heroes": {
                       "type": "array",
                       "items": {
@@ -13609,7 +13597,7 @@
       },
       "Action_heroLoad": {
         "title": "heroLoad",
-        "description": "Puts a copy of a saved hero into the game, rested, with its token picture.\n\nWho: a player (their own saved heroes; outside protected mode another player's too, as a copy) or the DM (any, for any player).\n\nReply: 200 `{id, message?}`; 200 `{message}` when that hero is already in the game; 400.",
+        "description": "Puts a saved hero into the game, rested, with its token picture, as the hero of whoever chose it.\n\nWho: a player (any saved hero; in protected mode their own) or the DM (any, for any player).\n\nReply: 200 `{id, message?}`; a hero already in the game is answered with its id and a message, and nothing is replaced; 400.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"

@@ -44,7 +44,7 @@ function playerPage(state, who = "Player one", playing = "hb") {
   const ctx = vm.createContext({
     $: sel => elements[sel] || (elements[sel] = element()),
     document: { body: { classList: { toggle() {} } }, activeElement: null, querySelectorAll: () => [], createElement: element },
-    state, catalog: { maps: MAPS, monsters: [] }, me: { name: who, role: "player" }, users: [], sel: "tb",
+    state, catalog: { maps: MAPS, monsters: [] }, me: { name: who, role: "player" }, users: [], sel: "tb", authMode: "protected", // signed in: the player's own heroes by name too
     SheetRoles: Roles, HeroCues: Cues, Expedition, esc, structuredClone, console,
     endMyTurn: (map, sheetId) => { sent.push({ type: "initDone", map, sheetId }); },
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
@@ -139,7 +139,7 @@ test("the Playing as list, the My heroes strip and the turn banner all use the s
   assert.deepEqual(q.sent, [{ type: "place", id: "hb" }]);
 });
 
-test("a player with one hero gets no strip; the chooser lists own heroes first, then the others with their owner", () => {
+test("a player with one hero gets no strip; the chooser is one list of heroes, whoever owns them", () => {
   const solo = playerPage(world(), "Player two", "hc");
   solo.run("renderMyHero()");
   assert.equal(solo.box.innerHTML.includes("mh-strip"), false);
@@ -149,13 +149,13 @@ test("a player with one hero gets no strip; the chooser lists own heroes first, 
   const html = p.box.innerHTML;
   assert.ok(p.box.scrolled > 0, "the chooser opens at the top of the panel: it is scrolled into view");
   assert.equal(Object.hasOwn(p.box.dataset, "hero"), false);
-  const yours = html.indexOf("<h3>Your heroes</h3>"), others = html.indexOf("<h3>Not yours</h3>");
+  assert.equal(/Your heroes|Not yours|other players/.test(html), false, "no split by player name");
   const at = id => html.indexOf(`data-pick="${id}"`);
-  assert.ok(yours > 0 && yours < at("ha") && at("ha") < at("hb") && at("hb") < others && others < at("hc"));
+  assert.ok(at("ha") > 0 && at("ha") < at("hb") && at("hb") < at("hc"));
   assert.equal(at("pet") + at("mon"), -2, "never an NPC or a monster");
-  assert.match(html, /<b>Hero A <span class="mh-turn">Their turn!<\/span><\/b><small>Fighter · Level 1<\/small><small>19 Den · Health 10\/10 · Yours<\/small>/);
-  assert.match(html, /<b>Hero B<\/b><small>Fighter · Level 1<\/small><small>16 Lair · Health 10\/10 · Yours<\/small>/);
-  assert.match(html, /<b>Hero C<\/b><small>Fighter · Level 1<\/small><small>16 Lair · Health 10\/10 · Player: Player two<\/small>/);
+  assert.match(html, /<b>Hero A <span class="mh-turn">Their turn!<\/span><\/b><small>Fighter · Level 1<\/small><small>19 Den · Health 10\/10<\/small>/);
+  assert.match(html, /<b>Hero B<\/b><small>Fighter · Level 1<\/small><small>16 Lair · Health 10\/10<\/small>/);
+  assert.match(html, /<b>Hero C<\/b><small>Fighter · Level 1<\/small><small>16 Lair · Health 10\/10<\/small>/);
   assert.match(html, /<button data-pick="hb" class="on">/, "the hero being played is marked");
   // Cancel goes back to the hero being played without switching
   assert.match(html, /<button class="mh-big" data-a="cancel">Cancel: keep playing Hero B<\/button>/);
@@ -376,7 +376,7 @@ test("token badges: Down at 0 health, Bloodied written out, and who may move a c
   // moving: players move player tokens, and the hero's player moves the companion's
   const st = world(); st.tokens.push({ id: "tp", sheetId: "pet", kind: "npc", map: "/l19" });
   const can = who => vm.runInNewContext(slice(app, "const ownToken =", "function dragToken(") + "\n({ canMove, ownToken })",
-    { state: st, me: { name: who }, isDM: () => who === "DM", SheetRoles: Roles });
+    { state: st, me: { name: who }, isDM: () => who === "DM", SheetRoles: Roles, mySheet: sh => !!sh && sh.owner === who });
   const pet = st.tokens.at(-1), mon = st.tokens[3], heroTok = st.tokens[1];
   assert.deepEqual([pet, mon, heroTok].map(can("Player one").canMove), [true, false, true]);
   assert.deepEqual([pet, mon, heroTok].map(can("Player two").canMove), [false, false, true]);
@@ -420,8 +420,8 @@ test("the hero panel, the My heroes strip and the chooser show each hero's group
   assert.match(p.box.innerHTML, /<span>Hero A<\/span><small>19 Den · Health 10\/10<\/small><small class="mh-grp">Group 2 → Door 4<\/small>/);
   assert.match(p.box.innerHTML, /<span>Hero B \(playing\)<\/span><small>16 Lair · Health 10\/10<\/small><small class="mh-grp">Group 1 → Door 9<\/small>/);
   p.click({ a: "switch" });
-  assert.match(p.box.innerHTML, /<small>19 Den · Health 10\/10 · Yours<\/small><small class="mh-grp">Group 2 → Door 4<\/small><\/span><\/button>/);
-  assert.match(p.box.innerHTML, /<small>16 Lair · Health 10\/10 · Player: Player two<\/small><small class="mh-grp">Group 1 → Door 9<\/small>/);
+  assert.match(p.box.innerHTML, /<small>19 Den · Health 10\/10<\/small><small class="mh-grp">Group 2 → Door 4<\/small><\/span><\/button>/);
+  assert.match(p.box.innerHTML, /<small>16 Lair · Health 10\/10<\/small><small class="mh-grp">Group 1 → Door 9<\/small>/);
   p.click({ pick: "ha" });
   assert.match(p.box.innerHTML, /<span>Group 2 \(on their own\) → Door 4: 19 Den<\/span>/);
   // a screen that was told nothing about groups shows no group box

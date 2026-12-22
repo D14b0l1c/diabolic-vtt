@@ -4,7 +4,7 @@ Every hero and its token picture is saved by the server itself, so that any game
 
 ## Using it
 
-- **Player:** on **My hero**, next to **Make a new hero**, tap **Load a saved hero**. The list shows the heroes saved under your player name, with their pictures. **Show all on this table** adds the other players' (not in protected mode).
+- **Player:** on **My hero**, next to **Make a new hero**, tap **Load a saved hero**. The list shows every saved hero, with its picture, whatever name you typed. Tap yours and your screen plays it.
 - **DM:** under **Characters**, **Load a saved hero** lists all of them. Choose the player, then tap the hero. **Remove** takes a hero out of the list.
 
 ## When a hero is saved
@@ -21,7 +21,15 @@ The sheet travels: name, class and level, abilities, skills, attacks, spells kno
 
 A loaded hero starts rested: full hit points, no damage, death saves, conditions or inspiration, every spell slot and feature. What it took from the party stays behind: coins, and things from the party's list. (Things a hero of the guided builder took before saved heroes existed are not marked and do travel.) Handouts and items the DM gave by hand belong to the game.
 
-Nothing in the game is replaced. A hero already in the game is not loaded again. Another player's saved hero is loaded as a copy, and the one saved stays its player's.
+Nothing in the game is replaced. A hero already in the game is not loaded again: a player who taps it simply plays it.
+
+## The DM and groups
+
+In the Run panel, **Groups and lairs** lists every map with heroes on it. A group's button opens that map for the DM with everything the DM has for it; nobody is moved, and **Back to my view** returns. **New window** opens a second DM screen on that group's map, which follows the group when it is sent elsewhere. **Send a group** ends with **Send everyone**.
+
+## The screen is its hero
+
+At a trusted table the typed name picks nothing. A screen plays a hero only once it is chosen: in **Who is your hero?**, made new, or loaded. It keeps that choice through a reload or a reconnect, under any name; **Play a different hero** changes it. The chosen hero moves its token, is asked its rolls, gets its private lines, sees what it carries, and follows the DM's sends. When two screens choose the same hero, the one that chose or acted last has its token. A screen that hears nothing from the server for a minute (a tablet that slept) connects again by itself. Protected mode is different: players sign in, and each hero stays its signed-in player's.
 
 ## Where it is, and privacy
 
@@ -29,6 +37,6 @@ Nothing in the game is replaced. A hero already in the game is not loaded again.
 
 **The saved-game backups do not include it**: a backup is one game. To keep the library, copy the data folder (the whole Docker volume holds it).
 
-A player is sent a list only: name, class, level, player name, game and picture. No sheet or inventory. Outside protected mode a player's name is what they type, as everywhere else at a trusted table.
+A player is sent a list only: name, class, level, the name it was last played under, game and picture. No sheet or inventory. In protected mode a player is sent only their own.
 
 The library holds 500 heroes at most.

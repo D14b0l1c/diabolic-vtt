@@ -25,12 +25,15 @@ async function refusalText(r) {
 }
 const isDM = () => me.role === "dm";
 // which room this screen shows: the DM picks freely; a player sees the room of the hero they play
-function playing() { const s = SheetRoles.heroes(state.sheets), id = rememberedHero(); return s.find(x => x.id === id) || s.find(x => x.owner === me.name) || null; }
+// A screen plays the hero it chose, never one because of the name typed on it. Protected mode: the signed-in player's own too.
+function playing() { const s = SheetRoles.heroes(state.sheets), id = rememberedHero(), own = screenName(); return s.find(x => x.id === id) || (own && s.find(x => x.owner === own)) || null; }
+function screenName() { return typeof authMode === "string" && authMode === "protected" ? me.name : ""; }
+// whether a hero's sheet is this screen's
+function mySheet(sh) { return !!sh && (screenName() ? sh.owner === screenName() : (playing() || {}).id === sh.id); }
 function viewMap() { if (isDM()) return dmView || state.map; const p = playing(); return (p && p.room) || state.map; }
-// The hero this browser remembers playing, for the name joined under only: a browser shared by two players (two tabs, or one
-// tablet passed round the table) does not start the second player as the first one's hero. A choice stored before
-// "dvtt-play-by" existed carries no name and is kept.
-function rememberedHero() { const by = localStorage.getItem("dvtt-play-by"); return by === null || by === me.name ? localStorage.getItem("dvtt-play") || "" : ""; }
+// The hero this screen chose, kept through a reload or a reconnect whatever name it joins under: the tab's own choice, else
+// (a tab opened again) the last one made in this browser.
+function rememberedHero() { const own = typeof sessionStorage === "object" ? sessionStorage.getItem("dvtt-play") : null; return own ?? localStorage.getItem("dvtt-play") ?? ""; }
 
 // ---------- join ----------
 $("#name").value = me.name;
@@ -124,7 +127,7 @@ function joinAs(name, role, guest) {
 
 // a link like /?join=dm&name=DM (or join=player) skips the join screen
 addEventListener("load", async () => { const q = new URLSearchParams(location.search), j = q.get("join");
-  if (j === "dm" || j === "player") { await runningKnown; if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); joinButton(j, true); } });
+  if (j === "dm" || j === "player") { await runningKnown; if (j === "dm") dmFollow = new URLSearchParams(location.hash.slice(1)).get("watch") || ""; if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); joinButton(j, true); } });
 
 // ---------- live connection ----------
 let menuOffered = false; // the menu opens by itself once, for a player on a phone who has no hero yet
@@ -137,7 +140,9 @@ function connect() {
   const running = typeof Dashboard !== "undefined" && Dashboard.running(), gameKey = me.role === "dm" && running ? Dashboard.keyOf(running.id) : "";
   const code = me.role === "dm" ? "" : sessionStorage.getItem("dvtt-join-code") || "";
   const es = window.es = new EventSource(`/api/events?role=${me.role}&name=${encodeURIComponent(me.name)}` + (key ? `&key=${encodeURIComponent(key)}` : "") + (gameKey ? `&gamekey=${encodeURIComponent(gameKey)}` : "") + (code ? `&code=${encodeURIComponent(code)}` : "") + (me.guest ? "&guest=1" : "") + (me.guest || (me.role === "dm" && running && running.oneCode) ? `&device=${encodeURIComponent(deviceId())}` : "") + (hero ? `&hero=${encodeURIComponent(hero)}` : ""));
+  lastHeard = Date.now();
   es.onmessage = e => {
+    lastHeard = Date.now();
     const m = JSON.parse(e.data);
     // The server gave this guest another name (the one asked for is somebody else's): take it and connect again under it, so
     // that a later reconnect asks for the new name and not the old one.
@@ -161,7 +166,7 @@ function connect() {
       if (typed) { sessionStorage.setItem("dvtt-dm-key", typed); return connect(); }
       sessionStorage.removeItem("dvtt-dm-key"); location.href = location.pathname; return;
     }
-    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
+    if (m.type === "hello") { toldPlaying = null; connection = (m.you && m.you.connection) || ""; state = m.state; if (typeof followGroup === "function") followGroup(); if (typeof ContentKey === "object") ContentKey.set(m.you && m.you.contentKey); /* the DM's content key: this tab only */ catalog = m.catalog; state = m.state; CampaignTheme.apply(document.body, catalog); $("#gtitle").textContent = catalog.title; document.title = catalog.title; /* the start page keeps the app's own name */ renderCatalog(); renderMap(true); renderSheets(); renderMonster(); $("#log").innerHTML = ""; m.state.chat.forEach(e => addLog(e, true)); renderAll(); }
     if (m.type === "state") { const changed = m.state.map !== state.map; state = m.state; renderState(changed); }
     if (m.type === "playerDoorMarkers") {
       delete state.playerDoors;
@@ -191,24 +196,51 @@ function connect() {
 
 // Everything a state update redraws. Also used when this screen changes what it looks at (a player switching hero), so that
 // no part of the page is left showing the previous hero's room.
-function renderState(newMap) { renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
+function renderState(newMap) { if (typeof followGroup === "function" && followGroup()) newMap = true; renderMap(newMap); renderSheets(); renderMonster(); renderAll(); }
 function renderAll() { renderInit(); renderStory(); renderTokCard(); renderClock(); renderRoomJump(); renderEncounterControls(); renderMonsterCombat(); renderLairGroups(); renderLairCombatGuide(); if (typeof DmModes === "object") DmModes.render(); /* Phase 3 modes: Combat by itself, the workspace follows the room (dm-modes.js) */ if (typeof renderCombatTab === "function") renderCombatTab(); }
 // DM only, and only when the party has split up: one button per room that has heroes in it
 function renderRoomJump() {
   const box = $("#roomJump"), rooms = new Map();
   for (const s of SheetRoles.heroes(state.sheets)) { const r = s.room || state.map; if (!rooms.has(r)) rooms.set(r, []); rooms.get(r).push(s.name); }
-  if (!isDM() || rooms.size < 2) { box.hidden = true; return; }
+  const back = typeof dmBack !== "undefined" && !!dmBack;
+  if (!isDM() || (rooms.size < 2 && !back)) { box.hidden = true; return; }
   box.hidden = false;
-  box.innerHTML = `<b>Party split</b>` + [...rooms].map(([url, names]) => {
+  box.innerHTML = (back ? `<button type="button" data-back="1">Back to my view</button>` : "") + `<b>Party split</b>` + [...rooms].map(([url, names]) => {
     const m = catalog.maps.find(m => m.url === url), fight = (state.init || {})[url];
     return `<button type="button" class="${url === viewMap() ? "on" : ""}" aria-pressed="${url === viewMap()}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
   }).join("");
 }
 function jumpTo(url) {
   if (typeof MapEditorPanel === "object" && !MapEditorPanel.mayLeave(url)) { $("#maps").value = viewMap(); return; } // unsaved walls and lights: the DM chose to stay
-  dmView = url; sel = null; renderMap(true); renderMonster(); renderAll();
+  dmView = url; dmFollow = ""; sel = null; renderMap(true); renderMonster(); renderAll();
 }
-$("#roomJump").onclick = e => { const b = e.target.closest("button"); if (b) jumpTo(b.dataset.room); };
+// The DM looks at a group's map, with everything the DM has for a map, without moving anyone: dmBack keeps the view left, for
+// one click back, and dmFollow is a hero of that group, so the view goes where the group goes until the DM picks another map.
+var dmBack = null, dmFollow = "";
+function lookAtGroup(url, heroId) {
+  const back = dmBack || { view: dmView };
+  jumpTo(url);
+  if (viewMap() !== url) return; // unsaved walls and lights: the DM chose to stay
+  dmBack = back; dmFollow = heroId; renderAll();
+}
+function backToMyView() {
+  if (!dmBack) return;
+  const b = dmBack; dmBack = null;
+  jumpTo(b.view || state.map); dmView = b.view; renderAll();
+}
+// the map a window opened beside the main one is to watch (index.html#watch=<hero>)
+function followGroup() {
+  if (!dmFollow) return false;
+  const h = (state.sheets || []).find(s => s.id === dmFollow);
+  if (!h || !h.room || h.room === dmView) return false;
+  dmView = h.room; sel = null;
+  return true;
+}
+function openGroupWindow(heroId) {
+  // the same browser and tab storage, so the new window has this DM's name and keys; no key goes in the address
+  window.open(location.pathname + "?join=dm&name=" + encodeURIComponent(me.name) + "#watch=" + encodeURIComponent(heroId), "_blank");
+}
+$("#roomJump").onclick = e => { const b = e.target.closest("button"); if (b) return b.dataset.back ? backToMyView() : jumpTo(b.dataset.room); };
 function renderClock() {
   const r = (state.campaign || {}).round || 0;
   $("#clock").textContent = `· 🕰 ${Expedition.clockTime(state.campaign)} · ${Expedition.roundLabel(r)}`;
@@ -430,7 +462,7 @@ function renderPlayerDoors(box) {
 }
 const ownToken = t => isDM() || t.kind === "player"; // players resize and remove player tokens only
 // a companion's token is also its hero's player's to move
-const myCompanion = t => { const s = t.sheetId && (state.sheets || []).find(x => x.id === t.sheetId), h = s && SheetRoles.companionHero(s, state.sheets); return !!h && h.owner === me.name; };
+const myCompanion = t => { const s = t.sheetId && (state.sheets || []).find(x => x.id === t.sheetId), h = s && SheetRoles.companionHero(s, state.sheets); return mySheet(h); };
 const canMove = t => ownToken(t) || myCompanion(t);
 function dragToken(e, t, el) {
   if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -759,7 +791,7 @@ const levelLine = t => Array.isArray(t.levels) && t.levels.length > 1 ? `On leve
 const levelButtons = t => isDM() && !Number.isInteger(t.fly) && Array.isArray(t.levels) && t.levels.length > 1 ? " " + t.levels.map(ft => `<button class="mini" data-a="level" data-ft="${Number(ft)}" title="Put it on the ${Number(ft)} ft level here"${ft === (t.ground || 0) ? " disabled" : ""}>${Number(ft)} ft</button>`).join("") : "";
 // ----- end Phase 16F -----
 // whose flying height this screen may set: the DM's any; a player's own hero or player token (the server decides, ownsToken)
-const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRoles.companionHero(sh, state.sheets || []) : null; return sh ? (!sh.role && sh.owner === me.name) || (!!hero && hero.owner === me.name) : t.kind === "player" && t.owner === me.name; };
+const flyOwner = t => { const sh = cardSheet(t), hero = sh && sh.role ? SheetRoles.companionHero(sh, state.sheets || []) : null; return sh ? (!sh.role && mySheet(sh)) || mySheet(hero) : t.kind === "player" && t.owner === me.name; };
 // The card is redrawn from the state on every update, also right after one of its own buttons was used, so it never shows an
 // old health or an old "Reveal". The one exception: while a number is being typed in the card its fields are left alone and
 // only what stands around them is brought up to date. The buttons always act on the token as it is now, never on a copy
@@ -771,7 +803,7 @@ const hpPct = t => t.hpMax ? Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) : 
 // The light a hero carries (the server's "carryLight", engine/carried-light.js): the DM chooses for any hero's token, a
 // player for a hero of their own. It lights a dark room for the players where the DM has vision on; nothing is drawn for it.
 const CARRIED_LIGHTS = [["", "None"], ["candle", "Candle"], ["torch", "Torch"], ["lamp", "Lamp"], ["hooded-lantern", "Hooded lantern"], ["light", "Light spell"]];
-const carriesLight = (t, sh) => !!sh && SheetRoles.isHero(sh) && t.kind === "player" && (isDM() || sh.owner === me.name);
+const carriesLight = (t, sh) => !!sh && SheetRoles.isHero(sh) && t.kind === "player" && (isDM() || mySheet(sh));
 const carriedLight = sh => { const of = state.carriedLights || {}; return Object.hasOwn(of, sh.id) ? of[sh.id] : ""; };
 function renderTokCard() {
   const card = $("#tokCard"), t = state.tokens.find(t => t.id === sel);
@@ -911,3 +943,18 @@ $("#tokCard").onchange = e => {
   // refused (said by sendTold): the list goes back to what the hero carries
   if (a === "light" && t.sheetId) { const list = e.target; sendTold({ type: "carryLight", id: t.sheetId, source: list.value }).then(r => { const sh = cardSheet(t); if (!r.ok && sh) list.value = carriedLight(sh); }).catch(() => {}); }
 };
+
+// ---------- a stream that went quiet ----------
+// A connection can die without the browser saying so (a phone or tablet that slept, a change of network), and the screen then
+// stands still until it is reloaded. The server says something at least every 25 seconds: a screen that has heard nothing for
+// longer connects again, and tells the server its hero again as at any hello.
+var lastHeard = 0;
+function stillHearing(quietMs = 60000) {
+  if (!window.es || !lastHeard || Date.now() - lastHeard <= quietMs) return true;
+  window.es.close(); connect(); return false;
+}
+if (typeof setInterval === "function" && typeof addEventListener === "function") {
+  setInterval(() => stillHearing(), 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) stillHearing(35000); });
+  addEventListener("online", () => stillHearing(0));
+}

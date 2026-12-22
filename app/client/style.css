@@ -672,6 +672,8 @@ button:disabled { opacity: .4; cursor: default; }
 /* Encounter group tabs */
 #lairGroupTabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
 #lairGroupTabs button { text-align:left; flex:1 1 120px; }
+#lairGroupTabs .group-view { display:flex; gap:5px; flex:1 1 100%; }
+#lairGroupTabs .group-view button:last-child { flex:0 0 auto; text-align:center; }
 #lairGroupTabs button small { display:block; font-size: var(--fs-small); opacity:.8; }
 #lairGroupTabs button.on { border-color:var(--accent); color:var(--accent); }
 #lairGroupMembers { max-height:180px; overflow:auto; margin:6px 0; }

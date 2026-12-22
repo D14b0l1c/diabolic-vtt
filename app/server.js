@@ -567,7 +567,7 @@ const runningEncounters = () => Object.values(state.init || {}).map(it => it && 
 // c: the player's screen. Its own heroes' candy, absorbed powers and bottles come from the campaign ledger, never anyone else's.
 function playerCampaign(c) {
   const camp = state.campaign || {}, titles = clueTitles(), revealed = Array.isArray(camp.clues) ? camp.clues : [];
-  const mine = c ? state.sheets.filter(sh => !sh.role && sh.owner === c.name && typeof sh.id === "string").map(sh => sh.id) : [];
+  const mine = c ? state.sheets.filter(sh => !sh.role && ownHero(c, sh) && typeof sh.id === "string").map(sh => sh.id) : [];
   const ledger = Array.isArray(camp.essenceLedger) || Array.isArray(camp.candyLog) || camp.finale || camp.fallen ? CampaignLedger.playerView(camp, mine, { encounters: runningEncounters() }) : {};
   // the Essence cards a player may see: every awarded one with who has it, the visual effect once absorbed, and the buff only
   // for its own hero that absorbed it; the names of the heroes the cards and candy rolls speak of
@@ -1030,6 +1030,24 @@ function writeStateFile() {
     catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; }
   }
 }
+// At a trusted table a screen is its chosen hero, not the name typed on it (docs/saved-heroes.md): the hero it chooses becomes
+// that name's, so everything that goes by a hero's player (its token, rolls asked of it, private lines, deleting it, a group
+// chat) reaches this screen. Only looking at a hero another screen is playing takes nothing from it (choosing: true);
+// doing something with it does. Protected mode: signed-in owners stay.
+function claimHero(c, choosing) {
+  if (PROTECTED || !c || c.dm || !c.name || !c.heroId) return false;
+  const sh = state.sheets.find(s => s.id === c.heroId && !s.role);
+  if (!sh || sh.owner === c.name || [...clients].some(o => o.dm && o.name === sh.owner)) return false; // a hero the DM keeps stays the DM's
+  if (choosing && [...clients].some(o => o !== c && !o.dm && o.heroId === sh.id && o.name === sh.owner)) return false;
+  const was = sh.owner;
+  sh.owner = c.name;
+  for (const t of state.tokens) if (t.sheetId === sh.id) t.owner = c.name;
+  for (const r of state.encounterRolls || []) if (r.sheetId === sh.id) r.owner = c.name;
+  // the group chats of a name nobody is using any more go with its hero
+  if (was && ![...clients].some(o => o.name === was) && !state.sheets.some(s => !s.role && s.owner === was))
+    for (const g of state.groups || []) if (Array.isArray(g.members) && g.members.includes(was)) g.members = [...new Set(g.members.map(m => m === was ? c.name : m))];
+  return true;
+}
 // The token picture of a hero as the saved heroes keep it: the sheet's own, else the one its token on the map shows.
 function heroPictureOf(sh) {
   const t = state.tokens.find(t => t.sheetId === sh.id);
@@ -1066,27 +1084,28 @@ function heroPictureIn(entry) {
     return "/uploads/" + f;
   } catch (e) { console.error("The saved picture could not be copied: " + e.message); return ""; }
 }
-// Which saved heroes a screen is offered. The DM: all. A player: those saved under its name; with everybody (a choice, and not
-// in protected mode, where a player sees only their own) the other players' too. Never a sheet: name, class, level, picture.
+// Which saved heroes a screen is offered: all of them, whatever name it typed. In protected mode a player is offered only
+// their own. Never a sheet: name, class, level, picture.
 const samePlayer = (a, b) => !!a && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
-function savedHeroList(who, dm, everybody) {
+function savedHeroList(who, dm) {
   const dms = new Set([...clients].filter(c => c.dm).map(c => c.name)), here = new Set(state.sheets.map(s => s.id));
-  return savedHeroes.list().filter(e => dm || samePlayer(e.player, who) || (everybody && !PROTECTED && !dms.has(e.player)))
-    .map(e => ({ id: e.id, name: e.sheet.name, cls: e.sheet.cls || "", level: e.sheet.level || 1, player: e.player, mine: samePlayer(e.player, who),
+  return savedHeroes.list().filter(e => dm || (PROTECTED ? samePlayer(e.player, who) : !dms.has(e.player)))
+    .map(e => ({ id: e.id, name: e.sheet.name, cls: e.sheet.cls || "", level: e.sheet.level || 1, player: e.player, mine: PROTECTED && samePlayer(e.player, who),
       picture: e.picture ? "/saved-heroes/" + e.picture : e.token || "", game: e.gameName, updatedAt: e.updatedAt, inGame: here.has(e.id) }))
-    .sort((a, b) => b.mine - a.mine || a.name.localeCompare(b.name) || b.updatedAt.localeCompare(a.updatedAt));
+    .sort((a, b) => a.name.localeCompare(b.name) || b.updatedAt.localeCompare(a.updatedAt));
 }
-// heroLoad: a copy of a saved hero goes into this game as that player's, rested. Nothing already in the game is replaced.
+// heroLoad: a saved hero goes into this game, rested, as the hero of whoever chose it. Nothing already in the game is replaced:
+// a hero that is here already is answered with its id, and the screen plays that one.
 function loadHero(a, who, dm) {
   const entry = savedHeroes.get(a.id);
   if (!entry || (!dm && PROTECTED && !samePlayer(entry.player, who))) throw Error("That saved hero is no longer there.");
   const owner = dm ? clean(a.owner) || entry.player : who;
   if (!owner) throw Error("Say which player this hero is for.");
-  const own = samePlayer(entry.player, owner);
-  if (state.sheets.some(s => s.id === entry.id)) return { message: entry.sheet.name + " is already in this game." };
+  const here = state.sheets.find(s => s.id === entry.id);
+  if (here) return { ...(here.role ? {} : { id: here.id }), message: entry.sheet.name + " is already in this game." };
   const stored = JSON.parse(JSON.stringify(entry.sheet)), token = heroPictureIn(entry);
-  // another player's saved hero is a copy with an id of its own: the one saved stays its player's
-  const raw = { ...stored, id: own ? entry.id : crypto.randomBytes(8).toString("hex"), token, hp: stored.build ? 999 : stored.hpMax };
+  // protected mode: a hero the DM gives to another player is a copy with an id of its own, and the one saved stays its player's
+  const raw = { ...stored, id: PROTECTED && !samePlayer(entry.player, owner) ? crypto.randomBytes(8).toString("hex") : entry.id, token, hp: stored.build ? 999 : stored.hpMax };
   let s, plain = false;
   try { s = cleanSheet(raw); }
   catch { // a build this game cannot work out (another campaign's own options): the hero comes with its numbers as they were
@@ -1267,7 +1286,7 @@ function playerInit(it, seen) {
 // What heroes carry is their own business: a player's screen is sent the inventory of its own heroes only (the one it plays and
 // those owned under its name). Another hero's sheet goes without what it carries: the list, its text, a build's equipment and
 // the attacks named after a thing it carries. Saving such a sheet keeps the stored ones (keepBelongings).
-function ownHero(c, sh) { return !!c && ((typeof doorHero === "function" && doorHero(c) === sh) || (!!c.name && sh.owner === c.name)); }
+function ownHero(c, sh) { return !!c && ((typeof doorHero === "function" && doorHero(c) === sh) || (!!c.name && sh.owner === c.name && ((typeof PROTECTED !== "undefined" && PROTECTED) || !c.res))); } // a connected screen: the hero it chose
 function belongingAttack(sh) {
   const names = typeof PartyLedger === "undefined" ? [] : PartyLedger.gear(sh).map(g => String(g.name || "").toLowerCase()).filter(n => n.length > 2);
   return a => names.some(n => String((a && a.name) || "").toLowerCase().includes(n));
@@ -1399,8 +1418,7 @@ function itemCardsFor(c) {
 function grantedFor(c) {
   const list = grantsList();
   if (!list.length) return {};
-  const playing = typeof doorHero === "function" ? doorHero(c) : null;
-  const own = new Set(["*", ...state.sheets.filter(s => !s.role && (s === playing || (c.name && s.owner === c.name))).map(s => s.id)]);
+  const own = new Set(["*", ...state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => s.id)]);
   const seen = new Set(), granted = list.filter(g => own.has(g.sheetId) && !seen.has(g.kind + g.ref) && seen.add(g.kind + g.ref)).map(g => {
     const f = grantFiles(g); if (!f) return null;
     const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
@@ -1635,7 +1653,7 @@ function carriedLightsFor(c) {
   const of = state.carriedLights || {}, out = {};
   if (!Object.keys(of).length) return out;
   const known = CarriedLight.sources();
-  for (const s of state.sheets) if (!s.role && typeof s.id === "string" && Object.hasOwn(of, s.id) && Object.hasOwn(known, of[s.id]) && (c.dm || s.owner === c.name)) out[s.id] = of[s.id];
+  for (const s of state.sheets) if (!s.role && typeof s.id === "string" && Object.hasOwn(of, s.id) && Object.hasOwn(known, of[s.id]) && (c.dm || ownHero(c, s))) out[s.id] = of[s.id];
   return Object.keys(out).length ? { carriedLights: out } : {};
 }
 // A hero's darkvision in feet: the derived senses of a sheet with a build (race, items and effects). A hand-filled sheet has
@@ -2098,13 +2116,13 @@ function viewFor(c, sight = sightFor(c)) {
   // a screen playing a hero is sent only the rooms its player's heroes are in (the hero it plays and the player's others), whatever
   // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
-  const rooms = playing ? new Set(state.sheets.filter(s => !s.role && (s === playing || (c.name && s.owner === c.name))).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
+  const rooms = playing ? new Set(state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
   const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.owner === c.name && r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && sh.owner === c.name && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && ownHero(c, sh) && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof turnGuideFor === "function" ? turnGuideFor(c, hidden) : {}), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -2530,7 +2548,7 @@ function dashTakesAction(t) {
 // what a screen is told: the DM every hero in a fight, a player the heroes that are theirs and the one they play
 function turnGuideFor(c, hidden) {
   if (typeof TurnGuide === "undefined") return {}; // (tests run viewFor on its own)
-  const list = TurnGuide.rows({ ...state, sheets: state.sheets.filter(s => c.dm || s.owner === c.name || s.id === c.heroId), tokens: state.tokens.filter(t => c.dm || !t.hidden && !(hidden && hidden.has(t.map))) }, (sh, t, up) => {
+  const list = TurnGuide.rows({ ...state, sheets: state.sheets.filter(s => c.dm || ownHero(c, s) || s.id === c.heroId), tokens: state.tokens.filter(t => c.dm || !t.hidden && !(hidden && hidden.has(t.map))) }, (sh, t, up) => {
     const stuck = typeof Conditions === "undefined" ? null : Conditions.incapacitated(t.conds), move = up ? combatMovement.allowance(state, t, sh.owner, companionOwner) : null;
     const left = move ? combatMovement.remaining(state, t, sh.owner, companionOwner) : null;
     return { ...(stuck ? { stuck } : {}), ...(move ? { move: { speed: Math.ceil(move.speed - 1e-9), ...(left === null ? {} : { left: Math.ceil(left - 1e-9) }), ...(combatMovement.dashed(state, t) ? { dash: true } : {}) } } : {}) };
@@ -3379,6 +3397,11 @@ function effectOwnedBy(t, name) {
   const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId);
   return !!sh && !!name && (sh.role ? companionOwner(t) === name : sh.owner === name);
 }
+// The same for a screen: its hero's, or its hero's companion's.
+function effectMine(c, t) {
+  const sh = t && t.sheetId && state.sheets.find(s => s.id === t.sheetId), hero = sh && sh.role ? companionHero(sh) : sh;
+  return !!hero && ownHero(c, hero);
+}
 // What a screen is sent. The DM: every active effect (source, target, duration, rounds left, what it does, secret) and the
 // ended ones with their reasons. A player, only of public effects (effectPublic) on the tokens that screen is sent (tokens:
 // the tokens of its view, so never a hidden one or one its hero cannot see) in the room it is in, or its own: onTokens, the names on each token, for the
@@ -3398,14 +3421,14 @@ function effectsView(c, sight, tokens) {
   // only the room this screen is in (its chosen hero's, else its player's heroes' rooms, else the table's) and its own
   // heroes and companions wherever they are: a token of another room is sent for the party, its effects are not
   const hero = typeof doorHero === "function" ? doorHero(c) : null;
-  const rooms = new Set(hero ? [hero.room] : state.sheets.filter(s => !s.role && s.owner && s.owner === c.name).map(s => s.room));
+  const rooms = new Set(hero ? [hero.room] : state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => s.room));
   rooms.delete(undefined); rooms.delete(null); if (!rooms.size) rooms.add(state.map);
-  const sent = new Set((tokens || []).filter(t => rooms.has(t.map) || effectOwnedBy(t, c.name)).map(t => t.id)), onTokens = {};
+  const sent = new Set((tokens || []).filter(t => rooms.has(t.map) || effectMine(c, t)).map(t => t.id)), onTokens = {};
   const pub = fx.ledger.effects.filter(effectPublic).map(e => [e, effectToken(e.targetId)]).filter(([, t]) => sent.has(t.id));
   for (const [e, t] of pub) { const list = onTokens[t.id] || (onTokens[t.id] = []); if (!list.includes(effectName(e))) list.push(effectName(e)); }
   // the source is named only when this screen may know it: the DM, or a token it is sent
   const sourceKnown = e => { if (e.sourceId === "dm") return true; const src = effectToken(e.sourceId); return !!src && sent.has(src.id); };
-  const mine = pub.filter(([, t]) => effectOwnedBy(t, c.name)).map(([e]) => { const v = shown(e); if (!sourceKnown(e)) delete v.source; return v; });
+  const mine = pub.filter(([, t]) => effectMine(c, t)).map(([e]) => { const v = shown(e); if (!sourceKnown(e)) delete v.source; return v; });
   const out = { ...(pub.length ? { ...(mine.length ? { active: mine } : {}), onTokens } : {}), ...(typeof concentrationView === "function" ? concentrationView(c, sent) : {}) };
   return Object.keys(out).length ? { effects: out } : {};
 }
@@ -3562,7 +3585,7 @@ function concentrationView(c, sent) {
   const mine = [], named = {};
   for (const rec of list) {
     const t = effectToken(rec.creature); if (rec.visibility === "secret" || !t || t.hidden) continue;
-    if (effectOwnedBy(t, c.name)) mine.push({ tokenId: t.id, target: t.name, name: rec.name, saves: rec.saves.length });
+    if (effectMine(c, t)) mine.push({ tokenId: t.id, target: t.name, name: rec.name, saves: rec.saves.length });
     else if (rec.visibility === "named" && sent.has(t.id)) named[t.id] = rec.name;
   }
   return { ...(mine.length ? { concentration: mine } : {}), ...(Object.keys(named).length ? { concentrationOn: named } : {}) };
@@ -3579,6 +3602,8 @@ function act(a) {
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
+  // the screen's chosen hero is its own for whatever it does, even if another screen chose it since
+  if (!dm && a.type !== "playing" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
   const priorRooms = ["map", "room", "teamRoom", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
@@ -3675,7 +3700,9 @@ function act(a) {
       const sh = state.sheets.find(s => s.id === a.id && !s.role);
       c.heroId = sh ? sh.id : null; // viewFor(c) reads c.heroId for what this screen's hero can see
       c.heroPick = ++heroPicks;
+      const claimed = typeof claimHero === "function" && claimHero(c, true);
       presence();
+      if (claimed) { save(); broadcastState(); return; }
       const maps = visionMaps();
       if (maps.size) { explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
       return;
@@ -6063,7 +6090,7 @@ function route(req, res, url, p) {
     const c = senderConnection(req);
     if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify({ heroes: savedHeroList(c.name, c.dm, url.searchParams.get("all") === "1"), everybody: !PROTECTED }));
+    return res.end(JSON.stringify({ heroes: savedHeroList(c.name, c.dm) }));
   }
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");

@@ -8,6 +8,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- The DM's Groups box lists every group on any map: look at its map with all the DM's tools (nobody is moved), go back in one click, or watch it in a second window. Send a group has a Send everyone row.
+- A player's screen plays the hero it chose, never one picked by the typed name, and follows the DM's sends under any name. A screen whose connection silently died (a slept phone or tablet) connects again by itself.
 - Saved heroes: every hero and its token picture is saved by the server itself, and a player (My hero, **Load a saved hero**) or the DM can load it into any game, rested and without the party's loot. Kept in the data folder only, never in a campaign, an export or the repository ([saved heroes](docs/saved-heroes.md)).
 - The DM's screen can show only the materials of the map on screen (tokens, monster stats, events, goals, Library books, Essences, candy, Reference notes), from a campaign's optional `content/room-materials.json`, with a **Show everything** switch ([campaign authoring](docs/campaign-authoring.md#room-materials)). The Campaign Creator chooses them per map (**Map materials**).
 - The DM can give or show a Library book, a handout, a picture (by clicking it) or an item to all players, a group or chosen heroes. Only they are sent it; it opens over the map, closes, and can be reopened. A held item opens with the campaign's text and picture for it.

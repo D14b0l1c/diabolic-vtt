@@ -368,7 +368,7 @@ function strip(state, { dm = false, who = "Player one", playing = null } = {}) {
   const style = { setProperty() {}, removeProperty() {} }, sent = [], els = { "#initBar": bar };
   const other = () => ({ style, clientTop: 0, getBoundingClientRect: () => ({ top: 0 }), addEventListener() {} });
   const ctx = vm.createContext({ $: sel => els[sel] || (els[sel] = other()), state, viewMap: () => "/lair", isDM: () => dm, esc, HeroCues: Cues,
-    me: { name: who }, playing: () => state.sheets.find(s => s.id === playing) || null, send: a => sent.push(plain(a)), confirm: () => true, alertLog() {},
+    me: { name: who }, playing: () => state.sheets.find(s => s.id === playing) || null, screenName: () => who, mySheet: sh => !!sh && sh.id === playing, send: a => sent.push(plain(a)), confirm: () => true, alertLog() {},
     document: { activeElement: null, documentElement: { style, setAttribute() {}, removeAttribute() {} } }, window: { addEventListener() {} } });
   vm.runInContext(source, ctx);
   vm.runInContext("renderInit()", ctx);

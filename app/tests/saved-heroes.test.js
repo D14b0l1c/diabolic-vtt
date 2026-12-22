@@ -1,6 +1,6 @@
 // Run from repository root: node --test app/tests/saved-heroes.test.js
 // Saved heroes (engine/saved-heroes.js, docs/saved-heroes.md): every hero and its token picture is kept by the server, any game
-// can load it, nothing already in a game is replaced, a player is offered its own, and it never goes into a campaign,
+// can load it, nothing already in a game is replaced, a player is offered all of them, and it never goes into a campaign,
 // an export or the repository.
 "use strict";
 const test = require("node:test");
@@ -100,12 +100,12 @@ test("saved heroes: saved by itself, loaded into a new game with the picture, pr
   await act(one, { type: "sheetHp", id: "hero-one-01", mode: "damage", amount: 12 });
 
   const mine = await list(one);
-  assert.deepEqual(mine.map(h => h.name), ["Ardent"], "a player is offered its own");
+  assert.deepEqual(mine.map(h => h.name), ["Ardent", "Bramble"], "a player is offered every saved hero, whatever its name");
   assert.equal(mine[0].inGame, true);
   assert.match(mine[0].picture, /^\/saved-heroes\/[a-f0-9]{64}\.png$/);
   assert.deepEqual(Buffer.from(await (await f.get(mine[0].picture)).arrayBuffer()), png);
-  const everybody = await list(two, "?all=1");
-  assert.deepEqual(everybody.map(h => h.name), ["Bramble", "Ardent"]);
+  const everybody = await list(two);
+  assert.deepEqual(everybody.map(h => h.name), ["Ardent", "Bramble"]);
   assert.ok(!JSON.stringify(everybody).includes("locket"), "no sheet or inventory in the list");
   assert.deepEqual((await list(dm)).map(h => h.name).sort(), ["Ardent", "Bramble"]);
   assert.equal((await f.get("/api/saved-heroes")).status, 403, "a connected screen only");

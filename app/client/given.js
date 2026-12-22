@@ -19,7 +19,7 @@ const Given = (() => {
   }
   const heroes = () => (state.sheets || []).filter(s => !s.role);
   const nameOf = id => (id === "*" ? "All players" : (heroes().find(s => s.id === id) || {}).name || "a hero");
-  const mine = () => heroes().filter(s => s.owner === me.name || (typeof rememberedHero === "function" && s.id === rememberedHero()));
+  const mine = () => heroes().filter(s => mySheet(s));
   const gearOf = s => (typeof PartyLedger === "object" ? PartyLedger.gear(s) : []);
   const button = (kind, ref, label) => `<p class="gv-give"><button type="button" class="mini" data-gv="choose" data-kind="${h(kind)}" data-ref="${h(ref)}">${h(label)}</button></p>`;
   async function ask(action) {

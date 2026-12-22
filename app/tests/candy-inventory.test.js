@@ -35,7 +35,7 @@ test("held candy: inventory, own-hero permissions, 5 feet, the eater's effect, a
   const { s, dm, camp } = await night(t);
   await s.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-a", "Test Hero A", { hpMax: 20 }) });
   await s.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-b", "Test Hero B", { hp: 21, hpMax: 21 }) });
-  const one = await s.screen("player", "Player One"), two = await s.screen("player", "Player Two");
+  const one = await s.screen("player", "Player One", "hero-a"), two = await s.screen("player", "Player Two", "hero-b");
   const mine = (screen, id) => (screen.state().campaign.heroes || {})[id];
 
   // rolled: held, no effect yet; the card data is sent as today
@@ -125,7 +125,7 @@ test("a saved game whose candy was applied at once (no inventory) loads safely",
     sheets: [sheet("hero-a", "Test Hero A", { owner: "Player One", hpMax: 20 })] };
   const { s, camp } = await night(t, state);
   assert.deepEqual(camp().candyLog.map(r => [r.id, r.state]), [["o1", "used"], ["o2", "used"]], "migrated as already used");
-  const one = await s.screen("player", "Player One");
+  const one = await s.screen("player", "Player One", "hero-a");
   const v = one.state().campaign;
   assert.deepEqual([v.heroes["hero-a"].treats, v.heroes["hero-a"].held, v.tricks], [{ str: 1 }, [], { ac: -1 }]);
   await s.dm({ type: "candy", heroId: "hero-a", d4: 2, d20: 3 });

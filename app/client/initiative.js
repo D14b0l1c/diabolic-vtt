@@ -19,7 +19,7 @@ function movementAskToken(it) {
   if (isDM() || !it || it.waiting) return null;
   const hero=playing(), activeToken=it.order[it.turn]&&state.tokens.find(t=>t.id===it.order[it.turn].tokenId&&t.map===viewMap()&&!t.hidden);
   const activeSheet=activeToken&&state.sheets.find(s=>s.id===activeToken.sheetId);
-  return hero&&hero.owner===me.name&&activeSheet&&(activeSheet.id===hero.id||activeSheet.companionOf===hero.id&&Number.isFinite(activeSheet.speed))?activeToken:null;
+  return hero&&mySheet(hero)&&activeSheet&&(activeSheet.id===hero.id||activeSheet.companionOf===hero.id&&Number.isFinite(activeSheet.speed))?activeToken:null;
 }
 function renderInit() {
   const bar = $("#initBar"), it = (state.init || {})[viewMap()];
@@ -59,7 +59,7 @@ function renderInit() {
 function myTurnHere() {
   if (!HeroCues.turns(state).some(t => t.map === viewMap() && t.sheetId)) return null;
   const p = playing();
-  return HeroCues.turnCues(state, me.name, p && p.id).find(c => c.map === viewMap()) || null;
+  return HeroCues.turnCues(state, screenName(), p && p.id).find(c => c.map === viewMap()) || null;
 }
 // "End my turn": moves the tracker on exactly like the DM's Next, and only while that hero is still the one who is up
 function endMyTurn(map, sheetId) { return send({ type: "initDone", map, sheetId }); }

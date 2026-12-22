@@ -136,7 +136,7 @@ $("#newChar").onclick = () => {
     abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
   (state.sheets = state.sheets || []).push({ ...s, owner: me.name });
   sendTold({ type: "sheet", sheet: s }).then(r => { // refused (the game is full): the sheet was never made, so it leaves this screen's list too
-    if (r.ok) return;
+    if (r.ok) { if (!isDM()) switchHero(s.id); return; } // a sheet a player makes is the hero of that screen
     state.sheets = (state.sheets || []).filter(x => x.id !== s.id);
     if (cur && cur.id === s.id) { dirty.clear(); closeSheet(); }
     if (typeof renderSheets === "function") renderSheets();
