@@ -39,7 +39,8 @@
       "dc": 10,
       "pass": "His exhaustion is severe, and it is magical.",
       "fail": "He is plainly exhausted."
-     }
+     },
+     "once": true
     },
     {
      "key": "help",
@@ -62,8 +63,53 @@
      "label": "Ask about a safe place to rest",
      "event": "a-place-of-refuge",
      "after": "five-relics-one-hope"
+    },
+    {
+     "key": "look",
+     "label": "Look closely (Perception)",
+     "once": true,
+     "check": {
+      "skill": "Perception",
+      "dc": 10,
+      "pass": "He leans hard on his staff. His hands shake because he is so tired.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "feel",
+     "label": "How does he feel? (Insight)",
+     "once": true,
+     "check": {
+      "skill": "Insight",
+      "dc": 12,
+      "pass": "He is worried, and he truly wants your help.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "story",
+     "label": "Remember his story (History)",
+     "once": true,
+     "check": {
+      "skill": "History",
+      "dc": 13,
+      "pass": "Eldrivar is the oldest elf in Winter Wonderland. He saw it being built.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "magic",
+     "label": "Sense his magic (Arcana)",
+     "once": true,
+     "check": {
+      "skill": "Arcana",
+      "dc": 13,
+      "pass": "The spell that brought you here used up his own strongest magic.",
+      "fail": "You do not notice anything new."
+     }
     }
-   ]
+   ],
+   "protected": true
   },
   "Solstice": {
    "about": "A snowy owl.",
@@ -76,8 +122,42 @@
      "key": "watch",
      "label": "Watch the owl",
      "event": "solstice-the-silent-companion"
+    },
+    {
+     "key": "look",
+     "label": "Look closely (Perception)",
+     "once": true,
+     "check": {
+      "skill": "Perception",
+      "dc": 10,
+      "pass": "A snowy owl. It watches everything and never goes far from Eldrivar.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "animal",
+     "label": "What kind of owl? (Nature)",
+     "once": true,
+     "check": {
+      "skill": "Nature",
+      "dc": 12,
+      "pass": "This is no ordinary owl. It is Eldrivar's own companion.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "magic",
+     "label": "Sense its magic (Arcana)",
+     "once": true,
+     "check": {
+      "skill": "Arcana",
+      "dc": 14,
+      "pass": "The owl has a starry kind of magic. It is bound to Eldrivar as his familiar.",
+      "fail": "You do not notice anything new."
+     }
     }
-   ]
+   ],
+   "protected": true
   }
  },
  "pins": {
@@ -93,7 +173,7 @@
    "event": "the-last-christmas-wish",
    "map": "00 Sanctum of the First Star",
    "pin": "The Last Christmas Wish",
-   "now": "Say what your hero does first, then talk to Eldrivar."
+   "now": "Talk to Eldrivar."
   },
   {
    "id": "keeper",
@@ -118,7 +198,7 @@
    "quests": [
     "recover-the-five-relics"
    ],
-   "now": "Read your mission. Eldrivar will ask for your questions.",
+   "now": "Good! Wait for Eldrivar.",
    "talk": true
   },
   {
@@ -128,7 +208,7 @@
    "npc": "Eldrivar",
    "ask": "Do you have any questions?",
    "now": "Ask Eldrivar your questions.",
-   "doneNow": "The south doors are open. A place to rest is yours if you want it.",
+   "doneNow": "The big doors are open. Go to them.",
    "guide": [
     "The heroes may now ask Eldrivar anything. You speak for him.",
     "Listen, then tap an answer to read it or send it. No roll is needed.",
