@@ -2281,7 +2281,7 @@ function pinRead(a, who) {
   if (!pin || !pin.note) return { message: "You cannot read that now." };
   const ref = String(pin.title).replace(/\n/g, " ") + "\n" + pin.note;
   if (!tellGrant("pin", ref, [ctx.hero])) return { message: "That could not be opened." };
-  save();
+  save(); broadcastState();
   return { open: granted(ctx.hero, "pin", ref) };
 }
 // ----- the story that plays by itself (content/map-things.json "story") -----
@@ -2422,7 +2422,7 @@ function npcDo(a, who) {
     markHappened(step.event);
     state.npcHeard = [...new Set([...(state.npcHeard || []), step.event])].slice(-200);
     chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}. The story is shown to ${here.map(sh => sh.name).join(", ")}.${said}` });
-    save();
+    save(); broadcastState();
     return { open: granted(hero, "story", ref) };
   }
   if (step && step.tell) {
@@ -2430,13 +2430,13 @@ function npcDo(a, who) {
     if (!tellGrant("said", ref, [hero])) return { message: "That could not be told now." };
     if (step.marks) markHappened(step.marks);
     chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}.${said}` });
-    save();
+    save(); broadcastState();
     return { open: granted(hero, "said", ref) };
   }
   if (step && !step.check) {
     state.npcAsks = [...(state.npcAsks || []), { id: crypto.randomUUID(), sheetId: hero.id, hero: hero.name, npc: npc.name, label: step.label, words, ...(step.marks ? { marks: step.marks } : {}), at: Date.now() }].slice(-20);
     chat({ who, sys: true, toDM: true, text: `💬 ${hero.name} to ${npc.name}: ${step.label}.${said}` });
-    save();
+    save(); broadcastState();
     return { message: "The DM will answer." };
   }
   const skill = step ? step.check : option.skill ? option : null;
@@ -2449,13 +2449,13 @@ function npcDo(a, who) {
     const r = roll(request.expr, rules ? rules.mode : adv);
     if (rules && rules.autoFail) r.autoFail = rules.autoFail;
     chat({ who, roll: r, label: `${hero.name}: ${skill.skill} with ${npc.name}${said}`, ...(rules && rules.publicWhy ? { why: rules.publicWhy } : {}), toDM: true });
-    save();
+    save(); broadcastState();
     // a check the campaign wrote answers the hero; the number to beat is never sent
     return { message: step ? (!r.autoFail && r.total >= skill.dc ? skill.pass : skill.fail) : "The DM has your roll." };
   }
   const what = option.key === "talk" ? "wants to talk to" : `wants to ${option.label.charAt(0).toLowerCase() + option.label.slice(1)} with`;
   chat({ who, sys: true, toDM: true, text: `💬 ${hero.name} ${what} ${npc.name}.${said}` });
-  save();
+  save(); broadcastState();
   return { message: "The DM has been told." };
 }
 // the DM's: everything that lies on a map or was taken from one
