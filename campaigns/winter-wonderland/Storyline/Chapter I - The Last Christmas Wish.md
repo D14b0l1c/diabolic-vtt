@@ -126,6 +126,8 @@ If he cannot establish something, say so; do not invent evidence or require a su
 
 **Record:** questions, actual discoveries, spent resources and eligible trust. Repeated discussion cannot duplicate rewards.
 
+**Harming Eldrivar or Solstice.** Any deliberate attack or harmful action against either does nothing to them, hit or miss. The attacker at once loses half their current hit points (round down), and their alignment moves one step toward evil (good to neutral to evil; law or chaos is unchanged; evil stays evil). Ask once before it happens ("Something bad may happen"). The DM may undo it.
+
 ### 05 — Preparation and departure (A Place of Refuge if resting)
 
 **Trigger:** party understands its objectives and decides what to do next.

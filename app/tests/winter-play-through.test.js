@@ -331,6 +331,9 @@ async function splitPart(ctx) {
   assert.ok(one.state().tokens.some(k => k.sheetId === PET) && !two.state().tokens.some(k => k.sheetId === A || k.sheetId === PET), "Player Two does not see group 1");
   // a fight on each road: initiative per map, each with its own group and its own elves
   const elves = url => dm.state().tokens.filter(k => k.map === url && foe(k));
+  // no elf waits on a road before the dice bring one (content/encounters.json): the DM puts one down on each for the fight
+  for (const road of [ROAD_ONE, ROAD_TWO]) if (!elves(road).length) await f.ok(dm, { type: "add", map: road, url: "/content/Monsters/images/Corrupted%20Elf%20-%20Spirit%20Form%20token.webp", name: "Corrupted Elf - Spirit Form", kind: "monster", x: 0.5, y: 0.5, hpMax: 11, hidden: true });
+  await f.sync(dm, one, two);
   assert.ok(elves(ROAD_ONE).length && elves(ROAD_TWO).length, "the roads have their waiting elves");
   await f.ok(dm, { type: "update", id: elves(ROAD_ONE)[0].id, hidden: false }); ctx.shownByUs.add(elves(ROAD_ONE)[0].id);
   await f.ok(dm, { type: "initAsk", map: ROAD_ONE });

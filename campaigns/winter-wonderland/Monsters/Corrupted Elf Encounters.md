@@ -8,6 +8,10 @@ How the [[Corrupted Elf]] turns up on the village roads: the dice, the tables, t
 
 This is the explicit local mechanic that allows random events on the roads (see the shared rules in [[Area Events Index]]). It does not roll a destination, run a clock or reset anything: the heroes still choose where to go ([[Winter Wonderland Village]]).
 
+## The table rolls
+
+In the tabletop every roll on this page is made by the app (ruled 2026-12-22, `content/encounters.json`): when a group sets out on a road that takes the journey's roll, and the elves are placed as it arrives, their numbers set by the highest-level hero in the campaign. Nobody, the DM included, reads the result before then. After the reveal the DM may remove an elf or change it. The tables below are what the app follows, and what to roll at a table without it.
+
 ## When to roll
 
 Roll once for each **journey**: from leaving a building (the Sanctum or one of the five districts) until arriving at a building. A road is a whole ring link, a whole star road, or the road from the Sanctum's door; crossings cut star roads into stretches and add no roll. The DM's travel map says when the roll is due. Do not roll each combat round, and do not roll each time an elemental boundary is crossed.
@@ -98,7 +102,7 @@ During a fight each Convergence elf rolls its own affinity d6 at the start of it
 
 Use the district's element for the form of an elf that is nearer that district than any boundary: Spirit by the Archives, Air by the Hall of Silent Bells, Fire by the House of the Hearth, Earth by the Grand Workshop, Water by the Starlit Reindeer Barn.
 
-In the tabletop the boundaries are regions of each road map (between columns 20 and 21; the whole Central Convergence map is Convergence). An elf token that ends a move across one changes form by itself on the same token, keeping its hit points, conditions and effects; the DM's log gets the change and, for Convergence, the d6. A defeated elf (0 hit points) keeps the form it fell in. For a Convergence elf in initiative the tabletop rolls the affinity d6 at the start of each of its turns and writes it in the DM's log; players whose heroes are on that map and can see the elf read the change and the influence by name, never the die (design review 2026-12-16). On the elf's token card the DM can pick a form by hand or untick **Change form by region**, and move a boundary in the Map Builder's Regions.
+In the tabletop the boundaries are regions of each road map (between columns 20 and 21; on the Central Convergence map the crossroads around the Sanctum is Convergence and each road arm beyond it takes its district's element). An elf token that ends a move across one changes form by itself on the same token, keeping its hit points, conditions and effects; the DM's log gets the change and, for Convergence, the d6. A defeated elf (0 hit points) keeps the form it fell in. For a Convergence elf in initiative the tabletop rolls the affinity d6 at the start of each of its turns and writes it in the DM's log; players whose heroes are on that map and can see the elf read the change and the influence by name, never the die (design review 2026-12-16). On the elf's token card the DM can pick a form by hand or untick **Change form by region**, and move a boundary in the Map Builder's Regions.
 
 ## Regional threat
 

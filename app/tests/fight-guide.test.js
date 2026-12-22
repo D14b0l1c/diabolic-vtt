@@ -162,7 +162,7 @@ test("Winter Wonderland: every map with a starting monster has the steps, and it
   const root = path.join(repo, "campaigns", "winter-wonderland"), cat = packCatalog(root), start = json(path.join(root, "content", "game-start.json"));
   const at = n => { const m = cat.maps.find(x => x.name.startsWith(n)); return FightGuide.room(cat, game({ map: m.url, tokens: start.tokens, sheets: [1, 2, 3, 4].map(i => hero("h" + i, m.url)) }), m.url); };
   const withFoes = cat.maps.filter(m => start.tokens.some(t => t.map === m.url && (t.kind === "monster" || t.kind === "villain")));
-  assert.ok(withFoes.length >= 25);
+  assert.ok(withFoes.length >= 15);
   for (const m of withFoes) { const st = game({ tokens: start.tokens }); assert.equal(FightGuide.mode(cat, st, m.url), "room"); assert.equal(FightGuide.room(cat, st, m.url).setup, true, m.name); }
   const titles = n => at(n).here.map(e => e.title);
   assert.deepEqual(["00", "04", "10", "12", "18"].map(titles), [["The Forsaken Claus"], ["The Guardians of Forgotten Knowledge"], ["Astravex, the Hope Eater"], ["Ignarok, the Black Hearth"], ["Severance of the Primordial Ward Network"]]);

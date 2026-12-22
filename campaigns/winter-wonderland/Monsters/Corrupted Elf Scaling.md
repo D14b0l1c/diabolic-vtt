@@ -17,6 +17,8 @@ The elf is deliberately a little less durable than the district creatures ([[Spi
 
 **Encounter lock.** Set the scaling when initiative is rolled. Maximum HP, AC, attack modifier and save DC stay fixed until the encounter ends, the same rule as every district creature. A transformation never changes the lock. Design review (2026-12-16): the lock is set once for a group, by the highest-level hero present on that map when initiative is first rolled for it, and it is permanent. Heroes elsewhere and heroes who arrive during the fight do not change it, and a group met again after a retreat keeps its first L, maximum HP, AC, attack, DCs and level unlocks even if the heroes have gained levels.
 
+In the tabletop (ruled 2026-12-22) L is the highest hero level in the whole campaign, and it is set when the elf is placed; this replaces "the heroes in the encounter" above. The same applies to every Winter Wonderland creature when its fight starts. The number of elves still counts the heroes who enter.
+
 ## Shared statistics
 
 | Statistic | Corrupted Elf |

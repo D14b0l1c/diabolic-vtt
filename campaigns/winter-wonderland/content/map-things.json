@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "maps": {
+  "00 Sanctum of the First Star": [
+   {
+    "item": "Village Map",
+    "col": 14,
+    "row": 3
+   }
+  ]
+ },
+ "npcs": {
+  "Eldrivar": {
+   "about": "An elderly elf who leans heavily on his staff.",
+   "languages": [
+    "Elvish"
+   ],
+   "pictures": [
+    "Artwork/Head Elf portrait.png",
+    "Artwork/Head Elf summoning - runtime.webp"
+   ],
+   "choices": [
+    {
+     "key": "greet",
+     "label": "Greet him",
+     "event": "the-first-keeper",
+     "before": "the-first-keeper"
+    },
+    {
+     "key": "summoned",
+     "label": "Ask why we were summoned",
+     "before": "five-relics-one-hope"
+    },
+    {
+     "key": "condition",
+     "label": "Look at his condition",
+     "check": {
+      "skill": "Medicine",
+      "dc": 10,
+      "pass": "His exhaustion is severe, and it is magical.",
+      "fail": "He is plainly exhausted."
+     },
+     "once": true
+    },
+    {
+     "key": "help",
+     "label": "Offer to help"
+    },
+    {
+     "key": "santa",
+     "label": "Ask how to find Santa",
+     "event": "five-relics-one-hope",
+     "before": "five-relics-one-hope"
+    },
+    {
+     "key": "relics",
+     "label": "Ask about the five relics",
+     "event": "five-relics-one-hope",
+     "after": "five-relics-one-hope"
+    },
+    {
+     "key": "rest",
+     "label": "Ask about a safe place to rest",
+     "event": "a-place-of-refuge",
+     "after": "five-relics-one-hope"
+    },
+    {
+     "key": "look",
+     "label": "Look closely (Perception)",
+     "once": true,
+     "check": {
+      "skill": "Perception",
+      "dc": 10,
+      "pass": "He leans hard on his staff. His hands shake because he is so tired.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "feel",
+     "label": "How does he feel? (Insight)",
+     "once": true,
+     "check": {
+      "skill": "Insight",
+      "dc": 12,
+      "pass": "He is worried, and he truly wants your help.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "story",
+     "label": "Remember his story (History)",
+     "once": true,
+     "check": {
+      "skill": "History",
+      "dc": 13,
+      "pass": "Eldrivar is the oldest elf in Winter Wonderland. He saw it being built.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "magic",
+     "label": "Sense his magic (Arcana)",
+     "once": true,
+     "check": {
+      "skill": "Arcana",
+      "dc": 13,
+      "pass": "The spell that brought you here used up his own strongest magic.",
+      "fail": "You do not notice anything new."
+     }
+    }
+   ],
+   "protected": true
+  },
+  "Solstice": {
+   "about": "A snowy owl.",
+   "animal": true,
+   "pictures": [
+    "Artwork/Solstice.png"
+   ],
+   "choices": [
+    {
+     "key": "watch",
+     "label": "Watch the owl",
+     "event": "solstice-the-silent-companion"
+    },
+    {
+     "key": "look",
+     "label": "Look closely (Perception)",
+     "once": true,
+     "check": {
+      "skill": "Perception",
+      "dc": 10,
+      "pass": "A snowy owl. It watches everything and never goes far from Eldrivar.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "animal",
+     "label": "What kind of owl? (Nature)",
+     "once": true,
+     "check": {
+      "skill": "Nature",
+      "dc": 12,
+      "pass": "This is no ordinary owl. It is Eldrivar's own companion.",
+      "fail": "You do not notice anything new."
+     }
+    },
+    {
+     "key": "magic",
+     "label": "Sense its magic (Arcana)",
+     "once": true,
+     "check": {
+      "skill": "Arcana",
+      "dc": 14,
+      "pass": "The owl has a starry kind of magic. It is bound to Eldrivar as his familiar.",
+      "fail": "You do not notice anything new."
+     }
+    }
+   ],
+   "protected": true
+  }
+ },
+ "pins": {
+  "The Last Christmas Wish": {
+   "pictures": [
+    "Artwork/Head Elf summoning - runtime.webp"
+   ]
+  }
+ },
+ "story": [
+  {
+   "id": "wish",
+   "event": "the-last-christmas-wish",
+   "map": "00 Sanctum of the First Star",
+   "pin": "The Last Christmas Wish",
+   "now": "Talk to Eldrivar."
+  },
+  {
+   "id": "keeper",
+   "event": "the-first-keeper",
+   "after": "wish",
+   "npc": "Eldrivar",
+   "pictures": [
+    "Artwork/Head Elf portrait.png",
+    "Artwork/Head Elf summoning - runtime.webp"
+   ],
+   "now": "Talk to Eldrivar again.",
+   "talk": true
+  },
+  {
+   "id": "relics",
+   "event": "five-relics-one-hope",
+   "after": "keeper",
+   "npc": "Eldrivar",
+   "pictures": [
+    "Artwork/Head Elf portrait.png"
+   ],
+   "quests": [
+    "recover-the-five-relics"
+   ],
+   "now": "Good! Wait for Eldrivar.",
+   "talk": true
+  },
+  {
+   "id": "questions",
+   "event": "eldrivar-questions",
+   "after": "relics",
+   "npc": "Eldrivar",
+   "ask": "Do you have any questions?",
+   "now": "Ask Eldrivar your questions.",
+   "doneNow": "The big doors are open. Go to them.",
+   "guide": [
+    "The heroes may now ask Eldrivar anything. You speak for him.",
+    "Listen, then tap an answer to read it or send it. No roll is needed.",
+    "If you don't know: say Eldrivar doesn't know yet.",
+    "Never reveal what binds Morvanna, corrupted weapon forms, Santa's true state or the final enemy.",
+    "When they are finished, press Questions are done. The south doors then open."
+   ],
+   "answers": [
+    {
+     "q": "Who is Santa?",
+     "say": "Nicholas is the keeper of our Christmas traditions and of the village magic. He is missing."
+    },
+    {
+     "q": "What happened here?",
+     "say": "The magic that sustains Winter Wonderland is failing."
+    },
+    {
+     "q": "Why summon us?",
+     "say": "I spent my last reserves because I could not retrieve Nicholas myself."
+    },
+    {
+     "q": "Where should we go?",
+     "hint": "Name the five places. Suggest the Archives only if asked; never require it.",
+     "say": "The Archives of Eternal Winter, the Hall of Silent Bells, the House of the Hearth, the Grand Workshop and the Starlit Reindeer Barn."
+    },
+    {
+     "q": "Can we leave?",
+     "say": "I cannot reopen your gateway now."
+    },
+    {
+     "q": "How do the relics work?",
+     "hint": "Explain the virtues and that each needs study. Do not grant use of them.",
+     "say": "Each relic holds one virtue. You must find it, and then learn how to wield it."
+    },
+    {
+     "q": "Who was Morvanna?",
+     "hint": "Only old founder history he already knows. Nothing about a binding or a curse."
+    },
+    {
+     "q": "Can you teach me?",
+     "hint": "Advice is free. Learning from a manuscript needs its text and normal study."
+    }
+   ],
+   "lock": {
+    "map": "00 Sanctum of the First Star",
+    "door": [
+     0.5,
+     0.892857
+    ],
+    "needs": [
+     {
+      "event": "the-first-keeper",
+      "say": "Talk to Eldrivar."
+     },
+     {
+      "event": "five-relics-one-hope",
+      "say": "Ask Eldrivar how Santa can be found."
+     },
+     {
+      "event": "eldrivar-questions",
+      "say": "Ask Eldrivar your questions."
+     }
+    ]
+   }
+  },
+  {
+   "id": "village",
+   "event": "a-wonderland-forgotten",
+   "after": "questions",
+   "map": "29 Central Convergence",
+   "pictures": [
+    "Artwork/Scenes/First Sight of Winter Wonderland.png"
+   ]
+  }
+ ],
+ "quests": [
+  {
+   "id": "recover-the-five-relics",
+   "title": "Recover the five relics",
+   "text": "Find the five relics of Christmas and learn how to wield them.",
+   "counts": [
+    "Bell of Joy",
+    "Gift of Generosity",
+    "Heart of Love",
+    "Lantern of Warmth",
+    "Star of Hope"
+   ]
+  }
+ ]
+}

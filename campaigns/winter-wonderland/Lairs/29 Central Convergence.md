@@ -15,90 +15,103 @@ Positions are written column, row. Column 1 is the left edge, row 1 is the top, 
 
 ## The map and the region
 
-The picture is 1024 × 1024 for 28 × 28 squares, centred on the Sanctum's exterior plaza, with five lanes drawn into the plaza. On the village picture only one road reaches the Sanctum, the one from its south door, so only the south lane is a road ([[Elf Routes#Travel paths]]); the other four lead nowhere.
+The picture is 1024 × 1024 for 28 × 28 squares (redrawn 2026-12-22 to match the village overview). The [[Sanctum of the First Star]] stands in the middle of the pentagon formed by the five star roads, point down; each road runs on past the corners to the edge of the picture, so there are ten road ends. A short path goes from the Sanctum's south door down to the bottom corner, where the two lower roads cross.
 
-| Feature | Notes |
-|---|---|
-| Center | The Sanctum's exterior plaza, [[Sanctum of the First Star]], in the middle of the picture |
-| North edge, columns 7–10 | Road mouth, 4 squares wide: access from the Archives to Grand Workshop road |
-| North edge, columns 19–22 | Road mouth: access from the Hall of Silent Bells to Starlit Reindeer Barn road |
-| West edge, rows 16–19 | Road mouth: access from the House of the Hearth to Starlit Reindeer Barn road |
-| East edge, rows 16–19 | Road mouth: access from the Archives to House of the Hearth road |
-| South edge, columns 13–16 | Road mouth: access from the Hall of Silent Bells to Grand Workshop road |
+| Side of the pentagon | Road | Joins | Its road map |
+|---|---|---|---:|
+| Top | straight across, rows 7–9 | Starlit Reindeer Barn (west) and Hall of Silent Bells (east) | 27 |
+| Upper left | north end columns 11–13, south-west end columns 1–3 | Archives and Grand Workshop | 25 |
+| Upper right | north end columns 16–18, south-east end columns 26–28 | Archives and House of the Hearth | 24 |
+| Lower left | west end rows 12–14, south-east end columns 21–23 | Starlit Reindeer Barn and House of the Hearth | 28 |
+| Lower right | east end rows 12–14, south-west end columns 6–8 | Hall of Silent Bells and Grand Workshop | 26 |
 
 ## Arrival and exits
 
-- **Arrival:** out of the Sanctum's door, or up the south road mouth from the crossing below.
-- **To the Sanctum:** the door at the head of the short south stair of the round building at the center (columns 14–15, row 20); the Sanctum itself is map 00.
+- **Arrival:** out of the Sanctum's door, up the path from the crossing below, from a road map's star path, or with the travel map.
+- **To the Sanctum:** the door on the south side of the round building (columns 14–15, row 18); the Sanctum itself is map 00.
+- **All five roads lead somewhere**, at both ends. That is what makes this crossroads a trap.
 
 ## Creatures and encounter
 
-Every [[Corrupted Elf]] here is in Convergence form: at the start of each of its turns it rolls the affinity d6 ([[Corrupted Elf - Powers]]). The road d20 is rolled here when a journey starts here or first comes here ([[Corrupted Elf Encounters]], When to roll). Elves keep out of any protected sanctuary. Start squares are under Arrival, exits and encounter placement below.
+In the crossroads around the Sanctum every [[Corrupted Elf]] is in Convergence form: at the start of each of its turns it rolls the affinity d6 ([[Corrupted Elf - Powers]]). Out on a road arm beyond the crossroads an elf takes the form of the district that arm leads to. The road d20 is rolled here when a journey starts here or first comes here ([[Corrupted Elf Encounters]], When to roll). Elves keep out of any protected sanctuary.
 
 ## Map setup
 
-Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+Made 2026-12-22 from the new picture, following the [[VTT Map Standard]].
 
-**The plaza and movement.** A round paved plaza 16 squares across fills the middle of the map (columns 7–22, rows 7–22). The round building at its center, 10 squares across (columns 10–19, rows 10–19), with the gold four-pointed star on its dark roof, is the [[Sanctum of the First Star]] seen from above: it is solid, and nobody stands on its roof. Its doorway is in the south of its wall at the head of a short stair (columns 14–15, row 20). The plaza, the stair and the five cobbled road mouths are normal ground; all the open snow between them can be walked, to the picture's edge.
+**Movement.** The five roads and the door path are normal ground; the snow between them is difficult terrain. The round building (columns 11–18, rows 10–17) is the Sanctum seen from above: solid, and nobody stands on its roof.
 
-**Walls and blocking terrain.** The Sanctum of the First Star, the round roofed building (columns 10–19, rows 10–19); Snowy tree clump, north-west (1–4, 1–3); Snowy tree clump, south-west (1–3, 24–26); Snowy tree clump, north-east (26–28, 1–3); Snowy tree clump, east (23–26, 7–10); Snowy tree clump, south-east (25–27, 24–26): block movement and sight. Curved stone bench (5–7, 22–23); Curved stone bench (21–23, 6): half cover only; not walls, nothing is blocked. The five star marker stones at (11,2), (18,2), (2,15), (27,15), (12,27) are landmarks: nothing is blocked. No doors are set on this map: the Sanctum's own doors are on map 00.
+**Walls and blocking terrain.** The Sanctum and the snowy tree clumps (north-west, north-east, west, east and the two by the bottom edge) block movement and sight. The small stones and lanterns block nothing. No doors are set on this map: the Sanctum's own doors are on map 00.
 
-**Light.** Ambient dim. Three lit violet lanterns at (14,6), (6,11), (23,11) and two lit amber lanterns at (9,23), (20,23): bright light for 20 feet and dim light for 20 feet more. The gold star on the roof gives no light. Light does not pass through the Sanctum or the tree clumps.
+**Light.** Ambient dim. Five lanterns at (8,5), (21,5), (5,13), (24,13) and (15,25): bright light for 20 feet and dim light for 20 feet more. No hazards.
 
-**Terrain.** Difficult terrain: the deep snow in the five fields between the road mouths, around the plaza. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+**Regions.** Configuration only, never painted and never shown to players.
 
-**Region.** Configuration only, never painted and never shown to players: the one region "Central Convergence" over the whole map (Convergence form). Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+| Area | Element of an elf there |
+|---|---|
+| The crossroads around the Sanctum | Convergence |
+| Road arms to the north (Archives) | Spirit |
+| Road arms to the east (Hall of Silent Bells) | Air |
+| Road arms to the south-east (House of the Hearth) | Fire |
+| Road arms to the south-west (Grand Workshop) | Earth |
+| Road arms to the west (Starlit Reindeer Barn) | Water |
 
 ## Arrival, exits and encounter placement
 
 | Way | Where on this map | Leads to |
 |---|---|---|
-| Lane | north edge, columns 7–10 | Nowhere: not a village road |
-| Lane | north edge, columns 19–22 | Nowhere: not a village road |
-| Lane | east edge, rows 16–19 | Nowhere: not a village road |
-| Road mouth | south edge, columns 13–16 | The crossing below the Sanctum door ([[Elf Routes#Travel paths]]) |
-| Lane | west edge, rows 16–19 | Nowhere: not a village road |
-| The Sanctum's door | head of the south stair, columns 14–15, row 20 | [[00 Sanctum of the First Star]], inside its village doors |
+| Top road, west end | west edge, rows 7–9 | Map 27, its Barn end |
+| Top road, east end | east edge, rows 7–9 | Map 27, its Hall of Silent Bells end |
+| Upper left road, north end | north edge, columns 11–13 | Map 25, its Archives end |
+| Upper left road, south-west end | south edge, columns 1–3 | Map 25, its Grand Workshop end |
+| Upper right road, north end | north edge, columns 16–18 | Map 24, its Archives end |
+| Upper right road, south-east end | south edge, columns 26–28 | Map 24, its House of the Hearth end |
+| Lower left road, west end | west edge, rows 12–14 | Map 28, its Barn end |
+| Lower left road, south-east end | south edge, columns 21–23 | Map 28, its House of the Hearth end |
+| Lower right road, east end | east edge, rows 12–14 | Map 26, its Hall of Silent Bells end |
+| Lower right road, south-west end | south edge, columns 6–8 | Map 26, its Grand Workshop end |
+| The Sanctum's door | columns 14–15, row 18 | [[00 Sanctum of the First Star]], inside its village doors |
 
-The door and the south road are two-way and need nothing: no check, key or relic. Heroes coming out of the Sanctum arrive at the foot of the stair (columns 13–16, rows 21–22), which is where the room scene puts arriving heroes; heroes coming up from the crossing arrive at the south road mouth. The DM moves the party with the travel map.
+Every way is two-way and needs nothing: no check, key or relic. The star path on each of maps 24 to 28 leads back to the matching road here.
 
-Start squares for a fresh group, checked against the picture so that none is inside the building or a tree clump. Every elf here is in Convergence form.
+Start squares for a fresh group, all on open road.
 
 | Group | Column, row |
 |---|---|
-| Guarding, watching the Sanctum's door | (11,21) and (18,21), on the south of the plaza |
-| On the move, around the edge of the plaza | (7,17) and (22,17), at the west and east lanes |
-| In ambush | (4,25) beside the south-west tree clump and (24,25) beside the south-east one |
+| Guarding, watching the Sanctum's door | (11,20) and (18,20), on the two lower roads |
+| On the move | (7,8) and (22,8), on the top road |
+| In ambush | (6,18) and (23,18), on the upper roads beside the tree clumps |
 
-Two hidden preparation [[Corrupted Elf]] tokens are on the map at the start of a game, as the design review (2026-12-16) asked here (in the starting data since 2026-12-16): one on each guarding square above, in Convergence form, with the level 1 card (AC 12, HP 11) until the scaling is locked at initiative ([[Corrupted Elf Scaling]]). They do nothing until the dice put them in play; the DM then moves them, still hidden, to the squares above for what the group is doing, and takes a further token from the token menu only when the dice call for more. Never more elves than the dice and the cap allow.
+The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
-| Where the five paths meet (the read-aloud) | 15, 22 | From the start, once a hero can see its square |
-| A snowed-in lane (north-west) | 9, 2 | From the start, once a hero can see its square |
-| A snowed-in lane (north-east) | 21, 2 | From the start, once a hero can see its square |
-| A snowed-in lane (east) | 27, 18 | From the start, once a hero can see its square |
-| To the crossing below | 15, 27 | From the start, once a hero can see its square |
-| A snowed-in lane (west) | 2, 18 | From the start, once a hero can see its square |
-| The Sanctum of the First Star (its door) | 14–15, 21 | From the start, once a hero can see its square |
-| Corrupted Elf at the center (region, dice, dominant element) | 15, 2 | No: kept for the DM |
+| Where the five paths meet (the read-aloud) | 15, 21 | From the start, once a hero can see its square |
+| The top road | 3, 8 | From the start, once a hero can see its square |
+| The upper left road | 12, 3 | From the start, once a hero can see its square |
+| The upper right road | 17, 3 | From the start, once a hero can see its square |
+| The lower left road | 3, 14 | From the start, once a hero can see its square |
+| The lower right road | 26, 14 | From the start, once a hero can see its square |
+| To the crossing below | 15, 23 | From the start, once a hero can see its square |
+| The Sanctum of the First Star (its door) | 14, 19 | From the start, once a hero can see its square |
+| Corrupted Elf at the center (region, dice, dominant element) | 15, 3 | No: kept for the DM |
 | Where the elves stand, and the ways off | 15, 26 | No: kept for the DM |
-| Countermeasures by influence | 27, 14 | No: kept for the DM |
+| Countermeasures by influence | 26, 23 | No: kept for the DM |
 
 ## Design decisions (2026-12-16)
 
-- The round structure in the middle is the Sanctum of the First Star seen from above, not an open dais: its whole footprint blocks movement and sight, nobody stands on its roof, and the south doorway with its stair is the only way in. The gold star is decoration and gives no light.
+- The round structure in the middle is the Sanctum of the First Star seen from above: its whole footprint blocks movement and sight, nobody stands on its roof, and the south door is the only way in.
 - Only the inside of the Sanctum is protected ground. Elves move and fight on the plaza, the roads, the snow and the stair, and may chase heroes to the door, but never go in; when the heroes go in, the surviving elves stay outside with their squares, hit points, locked scaling and spent powers. Going in heals nothing and ends no condition by itself. The finale is a separate job.
 - The south doorway is a two-way way between this map and the Sanctum, unlocked, with no check, key or relic, usable in a fight by legal movement. The Sanctum's own doors keep their state on map 00.
-- The plaza, the stair and the roads are normal ground and the deep snow is difficult terrain. The Sanctum and the five tree clumps block movement and sight; the two curved benches give half cover and block nothing; the five star marker stones block nothing. Ambient light is dim; the five lanterns shed bright light for 20 feet and dim light for 20 feet more. No hazards.
-- Two hidden preparation elves in Convergence form with the level 1 card (AC 12, HP 11): guarding at (11,21) and (18,21), on the move at (7,17) and (22,17), in ambush at (5,22) and (24,22). On this picture the two ambush squares are moved to (4,25) and (24,25), beside the southern tree clumps and out of the bright light of the amber lanterns; the others stand as ruled.
+- The roads and the door path are normal ground and the deep snow is difficult terrain. The Sanctum and the tree clumps block movement and sight. Ambient light is dim; the five lanterns shed bright light for 20 feet and dim light for 20 feet more. No hazards.
+- The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - One encounter roll for the center on each trip, with the same d20, d4 and d6 as the roads; coming out of the Sanctum onto the plaza counts as entering the center, and coming back on the same journey does not roll again. A new group shares one dominant element d6, which is the first influence of each of its elves: no second entry d6 for each elf. In a fight each elf rolls its own d6 at the start of its turn. A defeated group is never brought back and a surviving one is never refreshed.
-- Two ways on and off the map: the south road mouth to the crossing below, and the Sanctum's door. The village picture has no other road to the Sanctum, so the other four lanes lead nowhere.
+- The five star roads all lead somewhere, at both ends, and each road map leads back by its star path; with the Sanctum's door these are the ways on and off the map (ruled 2026-12-22, replacing the earlier four dead-end lanes).
 - Room checks: the DC 12 sign check (the DM picks one influence the sign shows and reveals its countermeasure) and the Air, Earth and Water countermeasure checks. An effect already on a hero keeps its own countermeasure when the elf's influence changes. No other event belongs here: Echoes Along the Inner Star stays on the five star roads, and the Sanctum's own scenes stay on map 00.
-- The read-aloud pinned for the players is the one given in the review. Players see it, the road, the lanes and the Sanctum's door from the start; the region, the dice, the placement and the behaviour are kept for the DM, and a countermeasure is told when it is discovered.
+- The players see the read-aloud, the five roads, the door path and the Sanctum's door from the start; the regions, the dice, the placement and the behaviour are kept for the DM, and a countermeasure is told when it is discovered.
 
 One difference to know at the table: the tabletop logs a first-influence d6 for every elf token as it is put down on this map. For a new group use the shared dominant element roll and ignore those lines.
 
-The room scene (arrival at the foot of the Sanctum's stair, the four dice) and the room checks (the DC 12 sign check and the Air, Earth and Water countermeasures) are in the campaign's room data.
+The room scene (arrival on the path below the Sanctum's door, the four dice) and the room checks (the DC 12 sign check and the Air, Earth and Water countermeasures) are in the campaign's room data.
 
 Size: 28 x 28 squares

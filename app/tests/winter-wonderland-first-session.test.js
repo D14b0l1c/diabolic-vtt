@@ -415,7 +415,7 @@ async function elfPart(f) {
   // a player can neither set a form nor walk the elf across
   assert.deepEqual(await f.act(one, { type: "creatureForm", id, form: "air" }), [403, DM_REQUIRED]);
   assert.equal((await walk(one, 30)).name, "Corrupted Elf - Spirit Form");
-  // the whole of the Central Convergence is one region: an elf put down there takes the Convergence Form and its first influence
+  // the crossroads of the Central Convergence is one element: an elf put down there takes the Convergence Form and its first influence
   await f.ok(dm, { type: "add", map: CONVERGENCE, url: spirit.url, name: "Corrupted Elf - Spirit Form", kind: "monster", x: 0.5, y: 0.5, hpMax: 11, hidden: true });
   await f.sync(dm, one);
   assert.ok(dm.state().tokens.some(k => k.map === CONVERGENCE && k.name === "Corrupted Elf - Convergence Form" && k.form.tag === "convergence"));

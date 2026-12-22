@@ -18,13 +18,11 @@
    "arrive": {
     "x": [
      0.482143,
-     0.517857,
-     0.446429,
-     0.553571
+     0.517857
     ],
     "y": [
-     0.732143,
-     0.767857
+     0.696429,
+     0.732143
     ]
    },
    "stop": "south"
@@ -34,9 +32,9 @@
    "name": "Sanctum door",
    "area": [
     0.464286,
-    0.678571,
+    0.607143,
     0.535714,
-    0.714286
+    0.642857
    ],
    "to": "00 Sanctum of the First Star",
    "arrive": {
@@ -52,30 +50,6 @@
     ]
    },
    "stop": "sanctum"
-  },
-  {
-   "map": "29 Central Convergence",
-   "name": "South road",
-   "area": [
-    0.428571,
-    0.964286,
-    0.571429,
-    1.0
-   ],
-   "to": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
-   "arrive": {
-    "x": [
-     0.791667,
-     0.763889,
-     0.819444,
-     0.736111
-    ],
-    "y": [
-     0.4375,
-     0.5625
-    ]
-   },
-   "stop": "south"
   },
   {
    "map": "02 Entrance Courtyard",
@@ -1293,6 +1267,898 @@
      ]
     }
    }
+  },
+  {
+   "map": "24 Inner Star Route - Archives to House of the Hearth",
+   "name": "Road toward the Hall of Bells",
+   "area": [
+    0.611111,
+    0,
+    0.722222,
+    0.041667
+   ],
+   "to": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.347222,
+     0.319444
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "east"
+  },
+  {
+   "map": "24 Inner Star Route - Archives to House of the Hearth",
+   "name": "Road toward the Workshop",
+   "area": [
+    0.805556,
+    0.958333,
+    0.944444,
+    1
+   ],
+   "to": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.402778,
+     0.430556
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "east"
+  },
+  {
+   "map": "25 Inner Star Route - Archives to Grand Workshop",
+   "name": "Road toward the Hall of Bells",
+   "area": [
+    0.055556,
+    0,
+    0.194444,
+    0.041667
+   ],
+   "to": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.625,
+     0.597222
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northwest"
+  },
+  {
+   "map": "25 Inner Star Route - Archives to Grand Workshop",
+   "name": "Road toward the Barn",
+   "area": [
+    0.25,
+    0.958333,
+    0.388889,
+    1
+   ],
+   "to": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.680556,
+     0.708333
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northwest"
+  },
+  {
+   "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "name": "Road toward the Hearth",
+   "area": [
+    0.611111,
+    0,
+    0.722222,
+    0.041667
+   ],
+   "to": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.347222,
+     0.319444
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "south"
+  },
+  {
+   "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "name": "Road toward the Barn",
+   "area": [
+    0.833333,
+    0.958333,
+    0.944444,
+    1
+   ],
+   "to": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.402778,
+     0.430556
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "south"
+  },
+  {
+   "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "name": "Road toward the Hearth",
+   "area": [
+    0.055556,
+    0,
+    0.166667,
+    0.041667
+   ],
+   "to": "24 Inner Star Route - Archives to House of the Hearth",
+   "arrive": {
+    "x": [
+     0.402778,
+     0.430556
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northeast"
+  },
+  {
+   "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "name": "Road toward the Archives",
+   "area": [
+    0.25,
+    0.958333,
+    0.388889,
+    1
+   ],
+   "to": "24 Inner Star Route - Archives to House of the Hearth",
+   "arrive": {
+    "x": [
+     0.347222,
+     0.319444
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northeast"
+  },
+  {
+   "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "name": "Road toward the Workshop",
+   "area": [
+    0.583333,
+    0,
+    0.722222,
+    0.041667
+   ],
+   "to": "25 Inner Star Route - Archives to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.680556,
+     0.708333
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "west"
+  },
+  {
+   "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "name": "Road toward the Archives",
+   "area": [
+    0.833333,
+    0.958333,
+    0.944444,
+    1
+   ],
+   "to": "25 Inner Star Route - Archives to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.625,
+     0.597222
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "west"
+  },
+  {
+   "map": "24 Inner Star Route - Archives to House of the Hearth",
+   "name": "Road toward the Hall of Bells",
+   "area": [
+    0.444444,
+    0,
+    0.555556,
+    0.041667
+   ],
+   "to": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.208333,
+     0.180556
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northeast"
+  },
+  {
+   "map": "24 Inner Star Route - Archives to House of the Hearth",
+   "name": "Road toward the Barn",
+   "area": [
+    0.222222,
+    0.958333,
+    0.333333,
+    1
+   ],
+   "to": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.263889,
+     0.291667
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northeast"
+  },
+  {
+   "map": "25 Inner Star Route - Archives to Grand Workshop",
+   "name": "Road toward the Hearth",
+   "area": [
+    0.722222,
+    0,
+    0.833333,
+    0.041667
+   ],
+   "to": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.763889,
+     0.736111
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "west"
+  },
+  {
+   "map": "25 Inner Star Route - Archives to Grand Workshop",
+   "name": "Road toward the Barn",
+   "area": [
+    0.472222,
+    0.958333,
+    0.583333,
+    1
+   ],
+   "to": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.819444,
+     0.847222
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "west"
+  },
+  {
+   "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "name": "Road toward the Hearth",
+   "area": [
+    0.444444,
+    0,
+    0.555556,
+    0.041667
+   ],
+   "to": "24 Inner Star Route - Archives to House of the Hearth",
+   "arrive": {
+    "x": [
+     0.819444,
+     0.847222
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "east"
+  },
+  {
+   "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "name": "Road toward the Archives",
+   "area": [
+    0.222222,
+    0.958333,
+    0.333333,
+    1
+   ],
+   "to": "24 Inner Star Route - Archives to House of the Hearth",
+   "arrive": {
+    "x": [
+     0.763889,
+     0.736111
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "east"
+  },
+  {
+   "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "name": "Road toward the Workshop",
+   "area": [
+    0.722222,
+    0,
+    0.833333,
+    0.041667
+   ],
+   "to": "25 Inner Star Route - Archives to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.263889,
+     0.291667
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northwest"
+  },
+  {
+   "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "name": "Road toward the Archives",
+   "area": [
+    0.472222,
+    0.958333,
+    0.583333,
+    1
+   ],
+   "to": "25 Inner Star Route - Archives to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.208333,
+     0.180556
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "northwest"
+  },
+  {
+   "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "name": "Road toward the Workshop",
+   "area": [
+    0.444444,
+    0,
+    0.555556,
+    0.041667
+   ],
+   "to": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.819444,
+     0.847222
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "south"
+  },
+  {
+   "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "name": "Road toward the Hall of Bells",
+   "area": [
+    0.222222,
+    0.958333,
+    0.333333,
+    1
+   ],
+   "to": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.763889,
+     0.736111
+    ],
+    "y": [
+     0.4375,
+     0.5625
+    ]
+   },
+   "stop": "south"
+  },
+  {
+   "map": "01 Winter Wonderland Village",
+   "name": "Archives gate",
+   "area": [
+    0.464286,
+    0.107143,
+    0.535714,
+    0.142857
+   ],
+   "to": "02 Entrance Courtyard",
+   "arrive": {
+    "x": [
+     0.46875,
+     0.53125,
+     0.40625,
+     0.59375
+    ],
+    "y": [
+     0.90625,
+     0.84375
+    ]
+   },
+   "stop": "archives"
+  },
+  {
+   "map": "01 Winter Wonderland Village",
+   "name": "Hall of Silent Bells door",
+   "area": [
+    0.892857,
+    0.321429,
+    0.928571,
+    0.428571
+   ],
+   "to": "11 Hall of Silent Bells",
+   "arrive": {
+    "x": [
+     0.480769,
+     0.519231,
+     0.442308,
+     0.557692
+    ],
+    "y": [
+     0.942308,
+     0.903846
+    ]
+   },
+   "stop": "bells"
+  },
+  {
+   "map": "01 Winter Wonderland Village",
+   "name": "Starlit Reindeer Barn door",
+   "area": [
+    0.071429,
+    0.321429,
+    0.107143,
+    0.428571
+   ],
+   "to": "14 Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.625,
+     0.652778,
+     0.597222,
+     0.680556
+    ],
+    "y": [
+     0.9375,
+     0.895833
+    ]
+   },
+   "stop": "barn"
+  },
+  {
+   "map": "01 Winter Wonderland Village",
+   "name": "House of the Hearth door",
+   "area": [
+    0.714286,
+    0.821429,
+    0.785714,
+    0.857143
+   ],
+   "to": "12 House of the Hearth",
+   "arrive": {
+    "x": [
+     0.479167,
+     0.520833,
+     0.4375,
+     0.5625
+    ],
+    "y": [
+     0.9375,
+     0.895833
+    ]
+   },
+   "stop": "hearth"
+  },
+  {
+   "map": "01 Winter Wonderland Village",
+   "name": "Grand Workshop door",
+   "area": [
+    0.214286,
+    0.821429,
+    0.285714,
+    0.857143
+   ],
+   "to": "13 Grand Workshop",
+   "arrive": {
+    "x": [
+     0.479167,
+     0.520833,
+     0.4375,
+     0.5625
+    ],
+    "y": [
+     0.9375,
+     0.895833
+    ]
+   },
+   "stop": "workshop"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Top road, west end",
+   "area": [
+    0.0,
+    0.214286,
+    0.035714,
+    0.321429
+   ],
+   "to": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.930556,
+     0.902778
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "northwest"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Top road, east end",
+   "area": [
+    0.964286,
+    0.214286,
+    1.0,
+    0.321429
+   ],
+   "to": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.069444,
+     0.097222
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "northeast"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Upper left road, north end",
+   "area": [
+    0.357143,
+    0.0,
+    0.464286,
+    0.035714
+   ],
+   "to": "25 Inner Star Route - Archives to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.069444,
+     0.097222
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "northwest"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Upper left road, south-west end",
+   "area": [
+    0.0,
+    0.964286,
+    0.107143,
+    1.0
+   ],
+   "to": "25 Inner Star Route - Archives to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.930556,
+     0.902778
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "west"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Upper right road, north end",
+   "area": [
+    0.535714,
+    0.0,
+    0.642857,
+    0.035714
+   ],
+   "to": "24 Inner Star Route - Archives to House of the Hearth",
+   "arrive": {
+    "x": [
+     0.069444,
+     0.097222
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "northeast"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Upper right road, south-east end",
+   "area": [
+    0.892857,
+    0.964286,
+    1.0,
+    1.0
+   ],
+   "to": "24 Inner Star Route - Archives to House of the Hearth",
+   "arrive": {
+    "x": [
+     0.930556,
+     0.902778
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "east"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Lower left road, west end",
+   "area": [
+    0.0,
+    0.392857,
+    0.035714,
+    0.5
+   ],
+   "to": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.930556,
+     0.902778
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "west"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Lower left road, south-east end",
+   "area": [
+    0.714286,
+    0.964286,
+    0.821429,
+    1.0
+   ],
+   "to": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "arrive": {
+    "x": [
+     0.069444,
+     0.097222
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "south"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Lower right road, east end",
+   "area": [
+    0.964286,
+    0.392857,
+    1.0,
+    0.5
+   ],
+   "to": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.069444,
+     0.097222
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "east"
+  },
+  {
+   "map": "29 Central Convergence",
+   "name": "Lower right road, south-west end",
+   "area": [
+    0.178571,
+    0.964286,
+    0.285714,
+    1.0
+   ],
+   "to": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "arrive": {
+    "x": [
+     0.930556,
+     0.902778
+    ],
+    "y": [
+     0.479167,
+     0.520833
+    ]
+   },
+   "stop": "south"
+  },
+  {
+   "map": "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn",
+   "name": "Star path to the Sanctum",
+   "area": [
+    0.416667,
+    0,
+    0.5,
+    0.041667
+   ],
+   "to": "29 Central Convergence",
+   "arrive": {
+    "x": [
+     0.482143,
+     0.517857,
+     0.446429,
+     0.553571
+    ],
+    "y": [
+     0.267857,
+     0.267857
+    ]
+   },
+   "stop": "sanctum"
+  },
+  {
+   "map": "25 Inner Star Route - Archives to Grand Workshop",
+   "name": "Star path to the Sanctum",
+   "area": [
+    0.416667,
+    0,
+    0.5,
+    0.041667
+   ],
+   "to": "29 Central Convergence",
+   "arrive": {
+    "x": [
+     0.267857,
+     0.303571
+    ],
+    "y": [
+     0.375,
+     0.410714
+    ]
+   },
+   "stop": "sanctum"
+  },
+  {
+   "map": "24 Inner Star Route - Archives to House of the Hearth",
+   "name": "Star path to the Sanctum",
+   "area": [
+    0.5,
+    0.958333,
+    0.611111,
+    1
+   ],
+   "to": "29 Central Convergence",
+   "arrive": {
+    "x": [
+     0.732143,
+     0.696429
+    ],
+    "y": [
+     0.375,
+     0.410714
+    ]
+   },
+   "stop": "sanctum"
+  },
+  {
+   "map": "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn",
+   "name": "Star path to the Sanctum",
+   "area": [
+    0.5,
+    0.958333,
+    0.611111,
+    1
+   ],
+   "to": "29 Central Convergence",
+   "arrive": {
+    "x": [
+     0.339286,
+     0.375
+    ],
+    "y": [
+     0.696429,
+     0.696429
+    ]
+   },
+   "stop": "sanctum"
+  },
+  {
+   "map": "26 Inner Star Route - Hall of Silent Bells to Grand Workshop",
+   "name": "Star path to the Sanctum",
+   "area": [
+    0.5,
+    0.958333,
+    0.611111,
+    1
+   ],
+   "to": "29 Central Convergence",
+   "arrive": {
+    "x": [
+     0.660714,
+     0.625
+    ],
+    "y": [
+     0.696429,
+     0.696429
+    ]
+   },
+   "stop": "sanctum"
   }
  ]
 }
