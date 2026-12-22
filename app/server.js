@@ -49,6 +49,7 @@ const AreaEvents = require("./engine/area-events.js");
 const DmGuide = require("./engine/dm-guide.js"); // the DM's step-by-step guide (content/dm-guide.json)
 const VillageTravel = require("./engine/village-travel.js"); // travel between places (content/village-paths.json)
 const MapExits = require("./engine/map-exits.js"); // walking to another map (content/map-exits.json)
+const Encounters = require("./engine/encounters.js"); // monsters the table rolls and places (content/encounters.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
 const GoalRules = require("./engine/goal-rules.js"); // Phase 10: goals that open or resolve by themselves
 const Authentication = require("./engine/authentication.js");
@@ -5732,12 +5733,12 @@ function travelView() {
     if (place.toward) {
       const path = VillageTravel.pathBetween(data, place.stop, place.toward);
       out.toward = place.toward;
-      out.road = { ...road(path.map), name: path.road, text: path.text, roll: VillageTravel.roll(roads[path.map], rolled === path.map ? null : rolled, path.map, m => travelRoadName(data, m)) };
+      out.road = { ...road(path.map), name: path.road, text: path.text, roll: roadRoll(path.map, VillageTravel.roll(roads[path.map], rolled === path.map ? null : rolled, path.map, m => travelRoadName(data, m))) };
     } else {
       const here = data.paths.find(p => p.map === place.map && p.ends.includes(place.stop));
       if (here) out.road = { ...road(here.map), name: here.road, text: here.text };
       out.options = VillageTravel.options(data, place.stop).map(o => ({ to: o.to, name: o.name, building: o.building, direction: o.direction, road: o.road, ...road(o.path.map), text: o.path.text,
-        roll: VillageTravel.roll(roads[o.path.map], rolled, o.path.map, m => travelRoadName(data, m)) }));
+        roll: roadRoll(o.path.map, VillageTravel.roll(roads[o.path.map], rolled, o.path.map, m => travelRoadName(data, m))) }));
     }
     const back = VillageTravel.stepBack(place);
     if (back) out.back = place.toward ? "Turn back to " + name(back.stop) : "Undo: back to " + name(back.stop);
@@ -5759,7 +5760,7 @@ function travel(a) {
   const group = num(a.group, 1, 6, 1), { heroes, place } = travelGroup(data, group);
   if (!heroes.length) return `Group ${group} has no heroes.`;
   if (heroes.some(s => s.id in Object.prototype)) return "A hero's sheet has an id that cannot be used here. Make the hero again.";
-  let next, map, at;
+  let next, map, at, due = false; // due: this step is where the journey's one roll falls
   if (a.op === "set") {
     const stop = VillageTravel.stopOf(data, a.to); if (!stop) return "That place is not on the village paths.";
     const room = heroes[0].room || state.map;
@@ -5771,6 +5772,7 @@ function travel(a) {
     const path = VillageTravel.pathBetween(data, place.stop, a.to), stop = path && VillageTravel.stopOf(data, a.to);
     if (!path || place.stop === a.to) return "That place cannot be reached from here in one step.";
     map = path.map; at = path.enter[place.stop];
+    due = VillageTravel.roll(roads[map], place.rolled, map, m => travelRoadName(data, m)).due;
     // toward a building the group stands on the road until it arrives; a crossing is reached at once
     next = VillageTravel.step(place, { ...(stop.building ? { stop: place.stop, toward: stop.id } : { stop: stop.id }), map, rolled: VillageTravel.rolledAfter(roads[map], place.rolled, map) });
   } else if (a.op === "arrive") {
@@ -5784,10 +5786,65 @@ function travel(a) {
   } else return "That is not a travel step.";
   if (typeof sealedDepartures === "function" && sealedDepartures(heroes, map)) return LairExitSeal.MESSAGE;
   const moving = heroes.filter(s => (s.room || state.map) !== map);
+  const ahead = due && moving.length ? encounterAhead(map, heroes, at) : null;
   for (const s of moving) moveHero(s, map, at);
   for (const s of heroes) kept[s.id] = next;
   if (moving.length) chat({ sys: true, text: `Group ${group} (${moving.map(s => s.name).join(", ")}) ${moving.length > 1 ? "go" : "goes"} to ${publicRoomLabel(map, "another room")}.` });
+  encounterArrives(ahead);
   return "";
+}
+// ----- encounters the table rolls by itself (engine/encounters.js; content/encounters.json) -----
+// The dice are rolled when a group sets out for a map and the creatures are put down as it gets there, so nobody, the DM
+// included, reads the result in advance. Their numbers are their profiles' at the level of the campaign's highest hero.
+var encounterFile; // var: read by functions that may run before this line is reached
+function encounterData() {
+  if (typeof CONTENT === "undefined") return null; // (tests run act on its own)
+  const file = path.join(CONTENT, Encounters.FILE);
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch { return null; }
+  const maps = catalog().maps, key = [file, at, maps.map(m => m.url).join("|")].join("|");
+  if (encounterFile?.key === key) return encounterFile.data;
+  let data = null;
+  try {
+    data = Encounters.normalize(JSON.parse(fs.readFileSync(file, "utf8")), name => maps.find(m => m.name === name)?.url || "", m => console.error(Encounters.FILE + ": " + m));
+  } catch (e) { console.error(Encounters.FILE + " was not used: " + e.message); }
+  encounterFile = { key, data };
+  return data;
+}
+const encounterTable = map => { const data = encounterData(); return data ? Encounters.tableFor(data, map) : null; };
+// What the travel screen says of a road's roll: with a table of its own there is nothing for the DM to roll or to read.
+const roadRoll = (map, roll) => encounterTable(map) ? { due: false, words: "The table rolls for this road and places whatever is there when the group arrives." } : roll;
+// The journey's roll for a group of hero sheets going to a map: null when the map has no table, or creatures the table put
+// there earlier still stand (a surviving patrol is resumed, never rolled again).
+function encounterAhead(map, heroes, at) {
+  const table = encounterTable(map);
+  if (!table || state.tokens.some(t => t.map === map && t.encounter === table.name && !(t.hp <= 0))) return null;
+  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || Math.max(1, ...all.map(s => Number(s.level) || 1));
+  return { table, map, level, rolled: Encounters.generate(table, map, { level, heroes: heroes.length, side: at && at.x[0] > 0.5 ? "right" : "left" }, n => crypto.randomInt(1, n + 1)) };
+}
+// The group has arrived: the creatures are put down, and only now is the DM told.
+function encounterArrives(ahead) {
+  if (!ahead) return;
+  const { table, map, level, rolled } = ahead, label = publicRoomLabel(map, "this road");
+  const say = text => chat({ sys: true, secret: true, text: "🔒 " + text });
+  if (rolled.kind === "none") return say(`${label}: no monsters here.`);
+  if (rolled.kind === "sign") return say(`${label}: no monsters, only a sign of corruption to read (the check is in Room-specific checks).`);
+  for (const spot of rolled.squares) {
+    roomFor("tokens", state.tokens.length);
+    const t = { id: crypto.randomUUID(), url: require("./engine/picture-url.js").pictureUrl(table.token), name: table.creature, kind: "monster", owner: "", sheetId: "", map,
+      ...freeSquare(map, spot.x, spot.y, state.tokens.filter(o => o.map === map)), size: 1, hidden: rolled.group === "ambush", conds: [], encounter: table.name };
+    state.tokens.push(t);
+    // a creature with forms takes the form of the ground it stands on, quietly: nothing changed that anyone had seen
+    const forms = typeof CREATURE_FORMS !== "undefined" ? CREATURE_FORMS : [], who = forms.length ? CreatureForms.identify(t, forms) : null;
+    if (who) {
+      const change = CreatureForms.onMove(t, null, spot, formRegions(map), forms);
+      if (change) CreatureForms.apply(t, change, n => crypto.randomInt(1, n + 1));
+      const form = who.creature.forms.find(f => f.tag === (t.form?.tag || who.form?.tag));
+      if (form?.entryRoll && rolled.element) t.form = { creature: who.creature.creature, tag: form.tag, auto: true, rolled: { n: rolled.element, ...(form.entryRoll.results?.[rolled.element - 1] ? { result: form.entryRoll.results[rolled.element - 1] } : {}) } };
+    }
+    const p = packProfileFor(t);
+    if (p) CreatureProfiles.lock(t, p, { L: level, heroes: Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length) });
+  }
+  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRoll}, d${table.dice.behaviour} ${rolled.behaviourRoll}.`);
 }
 // ----- walking to another map (engine/map-exits.js; content/map-exits.json) -----
 // Read again when the file or the maps change. state.autoTravel === false: the DM has switched it off.
@@ -5814,20 +5871,23 @@ function exitDoor(map, at) {
   } catch { return null; }
 }
 // Where the hero now is on the village paths, and for a road the DM's one roll of this journey (as travel() keeps them).
-function walkTravel(sh, stop, map) {
+function walkTravel(sh, stop, map, at) {
   const data = stop && typeof travelData === "function" ? travelData() : null;
-  if (!data || !VillageTravel.stopOf(data, stop) || sh.id in Object.prototype) return;
+  if (!data || !VillageTravel.stopOf(data, stop) || sh.id in Object.prototype) return null;
   const store = state.travel = state.travel || {}, kept = store.heroes = store.heroes || {}, roads = store.roads = store.roads || {};
   const place = VillageTravel.positionOf(data, Object.hasOwn(kept, sh.id) ? kept[sh.id] : null, sh.room || state.map);
-  let rolled = null;
+  let rolled = null, due = false;
   if (data.paths.some(p => p.map === map)) {
     // a hero of the same group already on this road has had the DM told
     const mate = state.sheets.find(s => s !== sh && !s.role && teamOf(s.id) === teamOf(sh.id) && s.room === map && kept[s.id]?.map === map);
     const before = place?.rolled || mate && kept[mate.id].rolled || null;
-    if (!mate) chat({ sys: true, secret: true, text: `${sh.name} is on ${travelRoadName(data, map)}. ${VillageTravel.roll(roads[map], before, map, m => travelRoadName(data, m)).words}` });
+    const roll = VillageTravel.roll(roads[map], before, map, m => travelRoadName(data, m));
+    due = roll.due && !mate;
+    if (!mate && !encounterTable(map)) chat({ sys: true, secret: true, text: `${sh.name} is on ${travelRoadName(data, map)}. ${roll.words}` });
     rolled = VillageTravel.rolledAfter(roads[map], before, map);
   }
   kept[sh.id] = VillageTravel.step(place, { stop, map, rolled });
+  return due ? encounterAhead(map, state.sheets.filter(s => !s.role && teamOf(s.id) === teamOf(sh.id)), at) : null;
 }
 // A player's move of a hero's token has ended at t: an exit it walked into takes the hero (and companions) to the other map.
 // was: where the move began. Answers what the player is told: { message } when the way is shut, { went: sheet id } when the
@@ -5846,9 +5906,10 @@ function walkThrough(t, was) {
   if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") ({ to: map, arrive: at } = exit.closed);
   // the lair exit seal: a spot with no door (a trapdoor, a passage not yet there) simply does nothing while it holds
   if (typeof sealedDepartures === "function" && sealedDepartures([sh], map)) { if (!exit.door) return null; Object.assign(t, was); return { message: LairExitSeal.MESSAGE }; }
-  walkTravel(sh, exit.stop, map);
+  const ahead = walkTravel(sh, exit.stop, map, at);
   moveHero(sh, map, at || undefined);
   chat({ sys: true, text: `${sh.name} goes to ${publicRoomLabel(map, "another room")}.` });
+  encounterArrives(ahead);
   return { went: sh.id };
 }
 // ----- creatures with forms (engine/creature-forms.js, engine/map-regions.js) -----
@@ -5964,7 +6025,8 @@ function packForm(t) {
 function fightLevel(map) {
   const heroes = state.sheets.filter(s => !s.role), here = heroes.filter(s => (s.room || state.map) === map);
   const top = list => Math.max(1, ...list.map(s => Number(s.level) || 1));
-  return { L: state.campaign.lockL || (here.length ? top(here) : partyL()), heroes: (here.length ? here : heroes).length };
+  const whole = typeof encounterData === "function" && encounterData()?.level === "campaign" && heroes.length;
+  return { L: state.campaign.lockL || (whole ? top(heroes) : here.length ? top(here) : partyL()), heroes: (here.length ? here : heroes).length };
 }
 function packLock(t, p, level) {
   const f = fightLevel(t.map);
