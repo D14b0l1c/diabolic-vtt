@@ -49,6 +49,7 @@ const AreaEvents = require("./engine/area-events.js");
 const DmGuide = require("./engine/dm-guide.js"); // the DM's step-by-step guide (content/dm-guide.json)
 const VillageTravel = require("./engine/village-travel.js"); // travel between places (content/village-paths.json)
 const MapExits = require("./engine/map-exits.js"); // walking to another map (content/map-exits.json)
+const VillainPowers = require("./engine/villain-powers.js"); // what the summoning Essences give the villain (content/villain-powers.json)
 const NightRun = require("./engine/night-run.js"); // a night that plays by itself (content/no-dm-night.json)
 const Encounters = require("./engine/encounters.js"); // monsters the table rolls and places (content/encounters.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
@@ -4400,8 +4401,9 @@ function monsterNumbers(t) {
       attacks: s.attackList.filter(a => a.expr).map(a => ({ name: a.name, kind: a.kind, reach: a.reach || 5, range: a.range || 60, bonus: a.bonus, expr: a.expr, type: a.damageType || "" })) };
   }
   const data = profileOf(t.name)?.data, s = data ? Scaling.build(data, monsterL()) : t.kind === "villain" ? Scaling.umbraeth(monsterL()) : null;
+  const kit = !data && s && typeof villainKit === "function" ? villainKit(t) : null; // the summoning Essences: a longer reach, an attack from afar
   return s ? { ac: s.ac, hp: s.hp, saves: typeof s.saves === "object" ? s.saves : {}, count: s.attacks || s.claws || 1, defenses: s.defenses, speed: 30, wis: (s.saves && s.saves.wis) || 0, ...HeroOptions.senses(data),
-    attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: s.atk, expr: s.dmg || s.claw, type: "" }] }
+    attacks: [{ name: "attack", kind: "melee", reach: 5 + (kit ? kit.reach : 0), bonus: s.atk, expr: s.dmg || s.claw, type: "" }, ...(kit && kit.ranged ? [kit.ranged] : [])] }
     : { ac: 12, hp: t.hpMax || 10, saves: {}, count: 1, defenses: {}, speed: 30, wis: 0, ...HeroOptions.senses(null), attacks: [{ name: "attack", kind: "melee", reach: 5, bonus: 3, expr: "1d6+1", type: "" }] };
 }
 function monsterReady(t) {
@@ -4412,6 +4414,12 @@ function monsterReady(t) {
 // damage to a monster; at 0 it is down: its turn leaves the order
 function hurtMonster(t, amount) {
   const left = typeof CreatureProfiles === "undefined" ? amount : amount - CreatureProfiles.absorb(t, amount);
+  const kit = left >= t.hp && t.hp > 0 && typeof villainKit === "function" ? villainKit(t) : null;
+  if (kit && kit.returns > (t.returned || 0)) { // an Essence of his summoning: a Constitution save (5 + the damage) keeps him at 1 hit point, a few times
+    t.returned = (t.returned || 0) + 1;
+    const r = roll(d20Plus(Scaling.umbraeth(monsterL()).saves));
+    if (r.total >= 5 + left) { t.hp = 1; return ` ${EncounterPlay.capital(spoken(t))} will not fall: the shadow knits itself together again!`; }
+  }
   t.hp = Math.max(0, t.hp - left);
   if (t.hp > 0) return "";
   initDrop(state.init[t.map], o => o.tokenId === t.id);
@@ -5512,7 +5520,7 @@ var Powers = require("./engine/play-powers.js").create({
   canReact: o => canReact(o), prompt: ask => { state.pendingHit = { id: crypto.randomUUID(), at: Date.now(), ...ask }; return { message: "Waiting for a hero to choose." }; },
   monsterDone: (...a) => monsterDone(...a), monsterGo: a => monsterGo(a), monsterL: () => monsterL(),
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
-  packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc,
+  packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
   spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh),
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled")
@@ -5926,6 +5934,8 @@ function monsterSwings() {
     const hit = { attack, ac, total: attack.total, nat: attack.nat, ranged: turn.use.kind === "ranged", damage: null, amount: 0 };
     if (!(attack.nat === 20 || (attack.nat !== 1 && attack.total >= ac))) { record(turn, sh, t, hit, "miss"); tableRoll(t, `${spoken(t)} rolls to hit ${sh.name}: ${attack.nat} on the die, a miss.`); continue; }
     hit.damage = roll(attack.nat === 20 || rules.critical ? critDice(turn.use.expr) : turn.use.expr); hit.amount = hit.damage.total;
+    const rider = turn.use.kind !== "ranged" && typeof villainRider === "function" ? villainRider(t, it) : null; // one empowered hit each round
+    if (rider) { const more = roll(rider.dice).total; hit.amount += more; turn.note = (turn.note || "") + ` ${rider.name}: ${more} more ${rider.type ? rider.type + " " : ""}damage.` + villainHeal(t, it, rider.heal); }
     tableRoll(t, `${spoken(t)} rolls to hit ${sh.name}: ${attack.nat} on the die, a hit for ${hit.amount} ${turn.use.type ? turn.use.type + " " : ""}damage (${turn.use.expr}).`);
     const options = screenOf(sh.id) ? defenses(sh, token, hit) : [];
     if (options.length) {
@@ -6018,6 +6028,7 @@ function monsterGo(a) {
   const next = text => monsterDone(a.map, it, o, text);
   if (!standing(t)) { initDrop(it, x => x === o); return {}; }
   monsterReady(t);
+  if (typeof villainKit === "function" && o.regrown !== it.round) { const kit = villainKit(t), back = kit && kit.regen ? villainHeal(t, it, kit.regen) : ""; o.regrown = it.round; if (back) fightSay(`${EncounterPlay.capital(spoken(t))}'s wounds close.` + back, a.map); }
   const stuck = typeof Conditions === "undefined" ? null : Conditions.incapacitated(t.conds);
   if (stuck) { if (o.stunned) { delete o.stunned; t.conds = t.conds.filter(c => c !== "stunned"); } return next(`${spoken(t)} is ${stuck} and cannot act.`); }
   if ((t.conds || []).includes("charmed")) return next(`${spoken(t)} is friendly now and does not attack.`);
@@ -8307,6 +8318,42 @@ function clearEmptyLairs() {
   if (cleared.length) chat({ sys: true, secret: true, text: `🔒 Monsters cleared from lairs the heroes have left: ${cleared.join(", ")}.` });
   return cleared.length;
 }
+// ----- the villain's Essence powers (engine/villain-powers.js; content/villain-powers.json) -----
+// Once the toll has rung, the five types that summoned the villain decide what he can do. The table plays what the campaign's
+// file gives each type; a DM who runs the fight by hand is not held to it.
+var villainFile; // var: read by functions that may run before this line is reached
+function villainData() {
+  if (typeof CONTENT === "undefined" || typeof VillainPowers === "undefined") return null;
+  const file = path.join(CONTENT, VillainPowers.FILE);
+  let at = -1; try { at = fs.statSync(file).mtimeMs; } catch { return null; }
+  if (villainFile && villainFile.key === file + "|" + at) return villainFile.data;
+  let data = null;
+  try { data = VillainPowers.normalize(JSON.parse(fs.readFileSync(file, "utf8"))); } catch (e) { console.error(VillainPowers.FILE + " was not used: " + e.message); }
+  villainFile = { key: file + "|" + at, data };
+  return data;
+}
+function villainKit(t) {
+  const types = t && t.kind === "villain" && state.campaign.finale && state.campaign.finale.types;
+  const data = types && villainData();
+  return data ? VillainPowers.build(data, types, Scaling.umbraeth(monsterL())) : null;
+}
+// the rider of this round's one empowered hit, each of his riders in its turn; null once the round has had one
+function villainRider(t, it) {
+  const kit = villainKit(t);
+  if (!kit || !kit.riders.length || t.riderRound === it.round) return null;
+  t.riderRound = it.round;
+  return VillainPowers.rotate(kit.riders, it.round)[0];
+}
+// health an Essence gives back: never above his full health, and in one round never more than his level allows
+function villainHeal(t, it, amount) {
+  const kit = amount > 0 && villainKit(t); if (!kit || !(t.hp > 0)) return "";
+  if (!t.healed || t.healed.round !== it.round) t.healed = { round: it.round, n: 0 };
+  const n = Math.max(0, Math.min(amount, kit.healCap - t.healed.n, t.hpMax - t.hp));
+  if (!n) return "";
+  t.healed.n += n; t.hp += n;
+  return ` ${EncounterPlay.capital(spoken(t))} draws ${n} health back.`;
+}
+
 // ----- the night that plays by itself with no DM (engine/night-run.js; content/no-dm-night.json) -----
 // A campaign with a Devil's Die table may say how its night goes when nobody is the DM. Then the table does what the DM would:
 // the host's welcome and the first candy; the die, rolled when every hero stands around it (the door is told, how many wait
@@ -8353,6 +8400,7 @@ function nightRun() {
     if (heroes.every(sh => !up(sh))) { press({ type: "campaignEnd", outcome: "defeat" }); return true; }
     if (!boss.hidden) return false;
     boss.hidden = false; n.now = N.words.now.finale;
+    { const data = villainData(), kit = data && villainKit(boss); if (kit) say(VillainPowers.shape(data, kit, boss.name)); }
     if (state.calm) delete state.calm[hall];
     if (state.autoFight !== false && !state.init[hall]) startFight(hall, [boss], `${boss.name} stands in the hall.`);
     return true;

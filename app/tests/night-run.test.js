@@ -8,6 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const NightRun = require("../engine/night-run.js");
+const VillainPowers = require("../engine/villain-powers.js");
 const { HALL, OTHER, seg, envelope, fixture, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
@@ -51,6 +52,8 @@ async function night(t, change, { dm = false, setup } = {}) {
   fs.writeFileSync(path.join(content, "Monsters", "Goblin.md"), "---\ntype: \"monster\"\nlair: \"[[01 Other]]\"\nessence:\n  - \"Essence of Trickery\"\n---\n# Goblin\n");
   fs.writeFileSync(path.join(content, "Villain", "The Master.md"), "---\ntype: \"villain\"\n---\n# The Master\n");
   fs.writeFileSync(path.join(content, NightRun.FILE), JSON.stringify(NIGHT));
+  fs.writeFileSync(path.join(content, VillainPowers.FILE), JSON.stringify({ version: 1, shape: "{name} takes shape:", powers: {
+    B: { power: "Cloak of Mist", form: "a cloak of mist", move: { save: "wis", cond: "frightened", feet: 60, area: true, once: true } }, C: { power: "Long Fangs", form: "long fangs", rider: { dice: "Hd6", type: "necrotic" } }, D: { power: "Not played" } } }));
   fs.writeFileSync(path.join(content, "content", "candy.json"), JSON.stringify({ version: 1, treats: [{ lo: 1, hi: 20, name: "Candy of Strength", stat: "str", delta: 1 }], tricks: [{ lo: 1, hi: 20, name: "Trick of Weakness", stat: "str", delta: -1 }] }));
   if (setup) await setup(f);
   const saved = await f.saved();
@@ -162,6 +165,9 @@ test("five kinds bottled: gathering wakes the master, and his fall ends the nigh
   await until("the toll", () => (f.one.state().campaign.finale || {}).stage === "summoned");
   await until("the master is seen and the fight starts", () => f.one.state().tokens.some(k => k.kind === "villain" && k.name === "The Master") && f.one.state().init[HALL]);
   assert.ok(f.chat().some(x => x.includes("The master wakes.")));
+  // the Essences that summoned him show in his shape, and the table plays what they give him
+  assert.ok(f.chat().some(x => x === "The Master takes shape: a cloak of mist; long fangs."), "his shape is told, with no numbers");
+  await until("he uses a power of his summoning", () => f.chat().some(x => /uses Cloak of Mist!/.test(x)));
   // he falls (the save is changed as a blow would)
   await f.saved(); await f.stop();
   const s = JSON.parse(fs.readFileSync(f.file, "utf8"));

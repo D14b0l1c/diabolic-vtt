@@ -293,6 +293,7 @@ function create(api) {
       for (const w of pack.powers || []) { const m = Moves.fromPower(w); if (m) out.push({ ...m, power: w.name }); }
       if (pack.spells) for (const s of pack.spells.list || []) { const m = api.spellMove(s.name, pack.spells.dc); if (m) out.push({ ...m, cast: s.name, ...(pack.spells.cap !== undefined ? { cap: pack.spells.cap } : {}) }); }
     } else {
+      if (api.villainMoves) out.push(...api.villainMoves(t)); // a villain: what the Essences of his summoning give him
       const data = api.profile(t.name);
       if (data) {
         const dc = api.scalingDC(data);
