@@ -270,7 +270,7 @@ function drawSheet() {
   </div>
   <div class="sh-sec" data-sec="actions">
     <h4>Attacks <button id="addAtk" class="mini edit">+ add</button></h4>
-    <div class="atks">${(s.attacks || []).map((a, i) => a.save ? saveRow(a, i, f) : `<div class="atk">
+    <div class="atks">${(s.attacks || []).map((a, i) => a.save || (typeof HeroCues !== "undefined" && HeroCues.attackInfo(a).sure) ? saveRow(a, i, f) : `<div class="atk">
       ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword"')}
       ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus"')}
       ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing"')}
@@ -307,7 +307,7 @@ const sheetSection = s => (typeof SheetSections === "object" ? SheetSections.pic
 function saveRow(a, i, f) {
   const info = HeroCues.attackInfo(a);
   return `<div class="atk save">${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Sacred Flame"')}
-    <span class="atk-save" title="No attack roll: the target rolls this saving throw">${info.save ? "target rolls a " + esc(HeroCues.saveText(info.save)) : ""}</span>
+    <span class="atk-save" title="${info.sure ? "No attack roll: it always hits" : "No attack roll: the target rolls this saving throw"}">${info.sure ? "always hits" : info.save ? "target rolls a " + esc(HeroCues.saveText(info.save)) : ""}</span>
     ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8 radiant"')}
     <button class="r" data-roll="dmg:${i}">Dmg</button><button class="mini edit" data-del="${i}">✕</button></div>`;
 }
@@ -343,6 +343,7 @@ function sheetRoll(s, key, advantage = "") {
   const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
     skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
     dmg: i => (s.attacks[i].name || "Attack") + " damage" + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };
+  if (kind === "atk" && info.sure) return { error: "No attack roll: it always hits. Roll the damage." };
   if (kind === "atk" && info.save) return { error: `No attack roll: the target rolls a ${HeroCues.saveText(info.save)}.` };
   let expr = "1d20" + sg(bonus(key, s)), a = advantage;
   if (kind === "dmg") { expr = info.expr; a = ""; }

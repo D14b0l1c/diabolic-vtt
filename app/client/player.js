@@ -65,7 +65,7 @@ const heroBonus = (s, k, save) => HeroCues.derivedBonus(s, save ? "save" : "abil
 // One attack of the panel. A spell with a saving throw has no attack roll: it says who rolls what and has Damage alone.
 function heroAttack(a, i) {
   const info = HeroCues.attackInfo(a);
-  if (info.save) return `<div class="mh-atk"><b>${esc(a.name || "Spell")}: <small>target rolls a ${esc(HeroCues.saveText(info.save))}</small></b>
+  if (info.save || info.sure) return `<div class="mh-atk"><b>${esc(a.name || "Spell")}: <small>${info.save ? "target rolls a " + esc(HeroCues.saveText(info.save)) : "no attack roll"}</small></b>
       <button data-dmg="${i}" class="mh-wide">Damage ${esc([info.expr, info.type].filter(Boolean).join(" "))}</button></div>`;
   return `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
       <button data-atk="${i}">Attack ${sg(Number(a.hit) || 0)}</button><button data-dmg="${i}">Damage ${esc(info.typed ? info.expr : (a.dmg || "").split(" ")[0])}</button></div>`;

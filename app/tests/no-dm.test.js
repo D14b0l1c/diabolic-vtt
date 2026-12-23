@@ -106,7 +106,20 @@ test("a fight won gives every hero the same experience", async t => {
     await new Promise(r => setTimeout(r, 150));
   }
   await until("experience is given to both", () => f.chat().some(x => /Every hero gets \d+ experience/.test(x)) && f.hero(f.two).xp > 0, 20000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init[HALL], f.one.state().tokens.map(k => [k.name, k.hp, k.down]), f.chat().slice(-8), f.hero().xp]) + f.output.slice(-800)); });
+  // the share announced is the share each hero got (counted from where its level starts)
+  const share = Number(f.chat().map(x => /Every hero gets (\d+) experience/.exec(x)).find(Boolean)[1]);
+  const start = sh => require("../engine/party-ledger.js").XP_LEVELS[sh.level - 1];
+  assert.deepEqual([f.hero(), f.hero(f.two)].map(sh => sh.xp - start(sh)), [share, share]);
   await until("what the victory leaves is laid out", () => f.chat().some(x => /Silver Bell is here/.test(x)));
+});
+
+test("a player's own level-up names that hero and no one else", async t => {
+  const f = await table(t, { heroes: [made("hero-00a", "Hero A", [["cleric", 4]]), sheet("hero-00b", "Hero B")], state: s => { s.sheets.find(x => x.id === "hero-00a").xp = 6500; } });
+  await f.send({ type: "levelMine", sheetId: "hero-00a" }, f.one);
+  await until("the level is told", () => f.chat().some(x => x === "Hero A gains a level!"));
+  assert.ok(!f.chat().some(x => /every hero|Essence/i.test(x)));
+  const flame = f.hero().attacks.find(a => a.name === "Sacred Flame");
+  assert.match(flame.dmg, /^2d8 radiant/, "the cantrip has its level 5 dice");
 });
 
 test("falling: the damage rolls itself, and Feather Fall is offered to the one who has it", async t => {

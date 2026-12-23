@@ -19,6 +19,19 @@ const NAMES = CLASSES.map(c => c[0].toUpperCase() + c.slice(1));
 // sheet's spellcasting ability. A test keeps this in step with the kits.
 const KIT_ATTACKS = Object.freeze({ "Greataxe": "str", "Rapier": "dex", "Mace": "str", "Scimitar": "dex", "Longsword": "str", "Unarmed strike": "dex",
   "Shortsword": "dex", "Longbow": "dex", "Shortbow": "dex", "Fire Bolt (spell)": "cast", "Dagger": "dex", "Eldritch Blast (spell)": "cast", "Quarterstaff": "str" });
+// The die of each SRD damage cantrip. A character's level gives the number of dice (Eldritch Blast gains beams instead).
+const CANTRIP_DIE = Object.freeze({ "acid splash": 6, "chill touch": 8, "fire bolt": 10, "poison spray": 12, "produce flame": 8,
+  "ray of frost": 8, "sacred flame": 8, "shocking grasp": 8, "vicious mockery": 4 });
+const cantripDice = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
+// Only dice that are the single die of the spell, or what the old level gave, follow the level: anything else was typed by hand.
+function scaleCantrips(attacks, from, to) {
+  const want = cantripDice(to);
+  for (const a of attacks) {
+    const die = a && CANTRIP_DIE[squash(String(a.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""))];
+    if (!die || typeof a.dmg !== "string") continue;
+    a.dmg = a.dmg.replace(new RegExp("\\b(\\d)d" + die + "\\b"), (all, n) => (Number(n) === 1 || Number(n) === cantripDice(from) ? want + "d" + die : all));
+  }
+}
 const mod = score => Math.floor(((Number.isFinite(Number(score)) ? Number(score) : 10) - 10) / 2);
 const proficiency = level => 2 + Math.floor((Math.min(20, Math.max(1, Number(level) || 1)) - 1) / 4);
 const signed = n => (n >= 0 ? "+" : "") + n;
@@ -68,6 +81,7 @@ function relevel(before, after) {
     if (squash(after.hitDice) === squash(dice(oldRows))) after.hitDice = dice(newRows);
     if (squash(after.cls) === squash(ClassText.label(oldRows, NAMES))) after.cls = ClassText.label(newRows, NAMES);
   }
+  if (to !== from && Array.isArray(after.attacks)) scaleCantrips(after.attacks, from, to);
   if (out.proficiency !== out.proficiencyFrom && Array.isArray(after.attacks)) {
     for (const a of after.attacks) {
       const uses = a && Object.hasOwn(KIT_ATTACKS, a.name) ? KIT_ATTACKS[a.name] : null, key = uses === "cast" ? after.spellAbil : uses;

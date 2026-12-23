@@ -76,6 +76,9 @@ function normalize(raw, warn = () => {}) {
       pictures: pictures(n.pictures),
       choices: (Array.isArray(n.choices) ? n.choices : []).slice(0, 20).map(c => choice(c) || (warn(`a choice of "${name.slice(0, 80)}" could not be used.`), null)).filter(Boolean)
     });
+    // an object (a panel, a mechanism): something to work, with nothing that says it is a creature. No talk, no attack.
+    const it = out.npcs.get(name.trim().toLowerCase());
+    if (it.choices.length && !it.languages.length && !it.animal && !it.protected && !it.skills.length && !it.pictures.length) it.object = true;
   }
   for (const [title, v] of Object.entries(record(raw.pins) ? raw.pins : {}).slice(0, 300)) if (word(title) && record(v)) out.pins.set(title.trim().toLowerCase(), { pictures: pictures(v.pictures) });
   // "shelves": rooms whose books a search turns up by the campaign's discovery numbers (a d20 and a d10); books shelved on
@@ -143,6 +146,7 @@ function load(root, warn = () => {}) {
 // sheet supports, and the checks the campaign gives this NPC. hero: { skills, spells (text), languages: [name] }.
 function options(hero, npc) {
   const n = npc || {}, h = hero || {}, out = [{ key: "talk", label: "Talk" }];
+  if (n.object) return []; // only its own story choices
   const has = s => Number((h.skills || {})[s]) > 0;
   const skills = new Set([...TALK_SKILLS.filter(has), ...(n.animal && has("Animal Handling") ? ["Animal Handling"] : []), ...(n.skills || [])]);
   for (const skill of skills) out.push({ key: "skill:" + skill, label: skill, skill, ability: SKILL_ABILITY[skill] });

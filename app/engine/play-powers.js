@@ -158,7 +158,8 @@ function create(api) {
     for (const x of (S().timed || []).filter(x => x.tokenId === token.id)) {
       x.rounds--;
       let over = x.rounds <= 0 || (x.conc && !api.holds(x.conc.by, x.conc.name));
-      if (!over && x.abil && !x.keep) over = sh ? save(sh, token, { abil: x.abil, dc: x.dc, cond: x.cond }).made : api.monsterSave(token, x.abil) >= x.dc;
+      // a hero who is down or dead rolls nothing here
+      if (!over && x.abil && !x.keep && !(sh && !(sh.hp > 0))) over = sh ? save(sh, token, { abil: x.abil, dc: x.dc, cond: x.cond }).made : api.monsterSave(token, x.abil) >= x.dc;
       if (over) { lift(token, x.cond); api.say(`${api.capital(api.spoken(token))} is no longer ${x.cond}.`, map); }
     }
     for (const k of ["shaky", "slow"]) if (token[k] && --token[k] <= 0) delete token[k];

@@ -6,6 +6,17 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Fixed
+
+- With no DM, the experience for a fight is the announced share for each hero, not the whole amount for each.
+- A quest counts the things the heroes carry as well as the party's list.
+- A spell that always hits has no attack roll on the sheet, the hero panel or the token card.
+- Damage cantrips on a hand-filled sheet gain their dice when the hero gains a level.
+- A hero who is down rolls no saving throw at the end of a turn and is not asked for a concentration save.
+- A player's own level-up names that hero; a campaign without Essences no longer mentions them.
+- A story object such as a panel offers only its own choices: no social skills and no attack.
+- Several things found by one search read as separate sentences.
+
 ### Changed
 
 - A less crowded DM screen, above all at half a laptop screen: the creature-form region outlines show only in Build; below 1280 px the Scene panel starts folded and the DM's choice is remembered; the Map tab's story scenes fold into one line, and its long lists no longer run over "Keys for these tabs".

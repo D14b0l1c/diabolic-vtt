@@ -2530,13 +2530,13 @@ function npcCard(a, who) {
   const found = npcAsked(a, who);
   if (!found) return { message: "You cannot see them now." };
   const { npc, known, options, token } = found;
-  return { npc: { id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label, next }) => ({ key, label, ...(next ? { next } : {}) })), ...(token ? { attack: true } : {}) } };
+  return { npc: { id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label, next }) => ({ key, label, ...(next ? { next } : {}) })), ...(token && !known.object ? { attack: true } : {}) } };
 }
 // the hero tries something: the DM is told who, what and, where a die applies, the result. The DM says what happens.
 function npcDo(a, who) {
   if (a.key === "attack") {
     const near = npcAsked(a, who);
-    if (!near || !near.token || a.confirm !== true) return { message: "You cannot do that from here." };
+    if (!near || !near.token || near.known.object || a.confirm !== true) return { message: "You cannot do that from here." };
     if (protectedNpc(near.npc)) return attackPenalty(near.ctx.hero, near.npc.name);
     // the campaign says nothing about this one: the DM is told and decides; with no DM nothing comes of it
     const hero = near.ctx.hero;
@@ -2692,7 +2692,8 @@ function visionOnView() {
 function partyView(c) {
   if (typeof PartyLedger === "undefined" || !state.party) return {};
   const events = typeof AREA_EVENTS !== "undefined" ? AREA_EVENTS : null;
-  return PartyLedger.view(state.party, { dm: c.dm, events, status: events ? AreaEvents.statusOf(state.areaEvents, events) : {} });
+  const held = state.sheets.filter(s => !s.role).flatMap(s => PartyLedger.gear(s).map(g => g.name)); // a quest counts what heroes carry too
+  return PartyLedger.view(state.party, { dm: c.dm, events, held, status: events ? AreaEvents.statusOf(state.areaEvents, events) : {} });
 }
 // The rules entry of exactly this name that players may see, as an equipment row of the builder names it, or null; and whether
 // an entry is ordinary gear, which is counted in one row.
@@ -4200,6 +4201,7 @@ function concentrationChips() {
 function concentrationDamage(k, damage) {
   const fx = state.effects, rec = fx && fx.concentration && k && fx.concentration.by[k];
   if (!rec || !Number.isInteger(damage) || damage < 1) return;
+  if (k.startsWith("sheet:") && (state.sheets.find(s => s.id === k.slice(6)) || {}).hp <= 0) return; // down: it just ends (concentrationChecks)
   const C = concentrationEngine(), saveId = "save-" + crypto.randomUUID(), dc = C.saveDc(damage), who = concentrationWho(rec);
   const t = effectToken(k), sh = k.startsWith("sheet:") ? state.sheets.find(s => s.id === k.slice(6)) : null;
   const player = !!sh && !sh.role && !!sh.owner && rec.visibility !== "secret" && !!t && !t.hidden;
@@ -5220,8 +5222,9 @@ function roomLore(sh, token) {
     if (c.kind !== "check" || c.search === false || was.by || was.tried.includes(sh.id) || !Number.isInteger(c.dc)) continue;
     const skill = (c.skills || [])[0], bonus = Math.max(...(c.skills && c.skills.length ? c.skills : [null]).map(s => heroBonus(sh, c.ability || "int", s))), n = 1 + crypto.randomInt(20), total = n + bonus, ok = total >= c.dc;
     done[key] = { tried: [...was.tried, sh.id], ...(ok ? { by: sh.id } : {}) };
-    chat({ sys: true, text: `${sh.name} rolls ${skill || String(c.ability || "int").toUpperCase()}: ${n} on the die, ${total} in all.${ok ? ` ${c.label}: ${c.success}` : ""}` });
-    if (ok) out.push(c.success);
+    const found = /[.!?…]["'”’)]*\s*$/.test(c.success) ? c.success : c.success + "."; // several finds are read as one answer
+    chat({ sys: true, text: `${sh.name} rolls ${skill || String(c.ability || "int").toUpperCase()}: ${n} on the die, ${total} in all.${ok ? ` ${c.label}: ${found}` : ""}` });
+    if (ok) out.push(found);
   }
   state.loreDone = done;
   return out.join(" ");
@@ -5586,7 +5589,7 @@ function fightReward(map) {
   let total = 0;
   for (const t of beaten) { t.rewarded = true; total += XP_BY_HP.find(([hp]) => (Number(t.hpMax) || 1) <= hp)[1]; }
   const each = Math.floor(total / heroes.length); if (each < 1) return;
-  const r = PartyLedger.act({ type: "partyXp", xp: each * heroes.length, heroes: heroes.map(s => s.id) }, { dm: true, party: state.party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
+  const r = PartyLedger.act({ type: "partyXp", xp: each, heroes: heroes.map(s => s.id) }, { dm: true, party: state.party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
   thingKeep(r);
   chat({ sys: true, text: `Every hero gets ${each} experience points.` });
 }
@@ -6649,8 +6652,10 @@ function act(a) {
         }
       });
       if (!gained.length && !skipped.length) throw Error("There are no heroes yet, so nobody gains a level.");
-      // "every hero" is only said when it is true; otherwise the heroes who gained a level are named
-      if (gained.length) chat({ sys: true, text: skipped.length ? `The Essence surges through the party: ${gained.join(", ")} ${gained.length > 1 ? "gain" : "gains"} a level!` : `The Essence surges through the party: every hero gains a level!` });
+      // "every hero" is only said when it is true; otherwise the heroes who gained a level are named. A player's own press is
+      // one hero's level. The Essence is named only by a campaign that has it.
+      const surge = typeof MANIFEST !== "undefined" && MANIFEST && MANIFEST.features && MANIFEST.features.essence === false ? "Level up! " : "The Essence surges through the party: ";
+      if (gained.length) chat({ sys: true, text: own ? `${own.name} gains a level!` : surge + (skipped.length ? `${gained.join(", ")} ${gained.length > 1 ? "gain" : "gains"} a level!` : `${surge === "Level up! " ? "Every" : "every"} hero gains a level!`) });
       if (skipped.length) chat({ sys: true, secret: true, text: `🔒 No level gained: ${skipped.join("; ")}. ${skipped.length > 1 ? "Their sheets are" : "That sheet is"} unchanged; raise the level on the sheet or in the guided builder.` });
       tellLevel(notes); break;
     }

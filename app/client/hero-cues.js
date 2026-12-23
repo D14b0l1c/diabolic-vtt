@@ -101,7 +101,9 @@
     const rest = m ? text.slice(m[0].length) : text, dice = (rest.match(/^[\dd+\-\s]+/i) || [""])[0];
     const dc = a.save && typeof a.save === "object" ? Number(a.save.dc) : NaN;
     const save = Number.isInteger(dc) && dc > 0 && Object.hasOwn(ABIL_SHORT, a.save.abil) ? { dc, abil: a.save.abil } : null;
-    return { save, expr: dice.replace(/\s/g, "").replace(/[+-]$/, ""), type: rest.slice(dice.length).trim(),
+    // a spell that never misses has no attack roll either
+    const sure = /magic missile|always hits/i.test(String(a.name || ""));
+    return { ...(sure ? { sure } : {}), save, expr: dice.replace(/\s/g, "").replace(/[+-]$/, ""), type: rest.slice(dice.length).trim(),
       typed: m ? { dc: Number(m[1]), abil: m[2] ? m[2].toLowerCase() : "" } : null };
   }
   // "Dex save, DC 15"
