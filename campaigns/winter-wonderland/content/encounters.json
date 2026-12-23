@@ -171,6 +171,37 @@
      "element": true
     }
    }
-  }
+  },
+  {"name": "Hollow Spirit in its rooms", "creature": "Hollow Spirit", "token": "/content/Artwork/Tokens/Spirit/Hollow%20Spirit%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "02 Entrance Courtyard": {"once": true, "grid": [16, 16]},
+    "03 Grand Reception": {"once": true, "grid": [21, 14]},
+    "04 Hall of Chronicles": {"once": true, "grid": [20, 20]},
+    "05 Arcane Athenaeum": {"once": true, "grid": [27, 18]},
+    "06 Bestiary Chambers": {"once": true, "grid": [22, 22]},
+    "07 Hall of Sacred Relics": {"once": true, "grid": [26, 26]},
+    "10 Celestial Vault": {"once": true, "grid": [24, 24]}}},
+  {"name": "Wraith of Despair in its rooms", "creature": "Wraith of Despair", "token": "/content/Artwork/Tokens/Spirit/Wraith%20of%20Despair%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "09 Restricted Archives": {"once": true, "grid": [24, 24]}}},
+  {"name": "Screaming Caroller in its rooms", "creature": "Screaming Caroller", "token": "/content/Artwork/Tokens/Air/Screaming%20Caroller%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "11 Hall of Silent Bells": {"once": true, "grid": [26, 26]}}},
+  {"name": "Ember Imp in its rooms", "creature": "Ember Imp", "token": "/content/Artwork/Tokens/Fire/Ember%20Imp%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "12 House of the Hearth": {"once": true, "grid": [24, 24]}}},
+  {"name": "Corrupted Nutcracker in its rooms", "creature": "Corrupted Nutcracker", "token": "/content/Artwork/Tokens/Earth/Corrupted%20Nutcracker%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "13 Grand Workshop": {"once": true, "grid": [24, 24]}}},
+  {"name": "Frostbound Nymph in its rooms", "creature": "Frostbound Nymph", "token": "/content/Artwork/Tokens/Water/Frostbound%20Nymph%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "14 Starlit Reindeer Barn": {"once": true, "grid": [36, 24]}}},
+  {"name": "Fallen Star Sentinel in its rooms", "creature": "Fallen Star Sentinel", "token": "/content/Artwork/Tokens/Spirit/Fallen%20Star%20Sentinel%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "16 Crown of Eternal Frost - Entrance": {"once": true, "grid": [30, 30]},
+    "18 Throne of the First Winter": {"once": true, "grid": [26, 26]}}},
+  {"name": "Frostwind Specter in its rooms", "creature": "Frostwind Specter", "token": "/content/Artwork/Tokens/Air/Frostwind%20Specter%20-%20Token%20-%20512.webp", "dice": {"encounter": 20, "count": 4, "behaviour": 2}, "outcomes": [{"from": 1, "to": 20, "kind": "patrol"}], "behaviours": [{"text": "Wandering", "group": "moving"}, {"text": "Keeping watch", "group": "guarding"}],
+   "maps": {
+    "17 Crown of Eternal Frost - Interior": {"once": true, "grid": [36, 24]}}}
  ]
 }
