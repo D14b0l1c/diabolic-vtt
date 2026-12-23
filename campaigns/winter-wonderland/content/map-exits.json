@@ -2272,6 +2272,11 @@
   {"map": "09 Restricted Archives", "name": "Library corridor", "area": [0.416667, 0.958333, 0.583333, 1.0], "to": "Archives of Eternal Winter", "arrive": {"x": [0.730469, 0.740885], "y": [0.341797, 0.353516]}},
   {"map": "Archives of Eternal Winter", "name": "Celestial Vault", "area": [0.905599, 0.292969, 0.927734, 0.326172], "to": "10 Celestial Vault", "arrive": {"x": [0.479167, 0.520833, 0.4375, 0.5625], "y": [0.9375, 0.895833]}, "closed": {"door": [0.5, 0.989583], "to": "Archives of Eternal Winter", "arrive": {"x": [0.911458, 0.921875], "y": [0.341797, 0.353516]}}},
   {"map": "10 Celestial Vault", "name": "South doors", "area": [0.416667, 0.958333, 0.583333, 1.0], "door": [0.5, 0.989583], "to": "Archives of Eternal Winter", "arrive": {"x": [0.911458, 0.921875], "y": [0.341797, 0.353516]}},
-  {"map": "Archives of Eternal Winter", "name": "Arcane Athenaeum, west door", "area": [0.389323, 0.605469, 0.404948, 0.634766], "to": "05 Arcane Athenaeum", "arrive": {"x": [0.12963, 0.166667], "y": [0.527778, 0.583333]}}
+  {"map": "Archives of Eternal Winter", "name": "Arcane Athenaeum, west door", "area": [0.389323, 0.605469, 0.404948, 0.634766], "to": "05 Arcane Athenaeum", "arrive": {"x": [0.12963, 0.166667], "y": [0.527778, 0.583333]}},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Archives to the Hall of Bells", "area": [0.75, 0.214286, 0.785714, 0.25], "to": "19 Outer Route - Archives to Hall of Silent Bells"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Hall of Bells to the Hearth", "area": [0.857143, 0.571429, 0.892857, 0.607143], "to": "20 Outer Route - Hall of Silent Bells to House of the Hearth"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Hearth to the Workshop", "area": [0.464286, 0.857143, 0.535714, 0.892857], "to": "21 Outer Route - House of the Hearth to Grand Workshop"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Workshop to the Barn", "area": [0.107143, 0.571429, 0.178571, 0.607143], "to": "22 Outer Route - Grand Workshop to Starlit Reindeer Barn"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Barn to the Archives", "area": [0.214286, 0.214286, 0.25, 0.25], "to": "23 Outer Route - Starlit Reindeer Barn to Archives"}
  ]
 }

@@ -73,3 +73,17 @@ test("every exit of a map can be walked into from wherever heroes arrive on that
   assert.ok(checked > 100, "the exits were looked at: " + checked);
   assert.deepEqual(wrong, []);
 });
+
+test("every map of the campaign can be reached from the Sanctum through exits, the ring roads included", () => {
+  const maps = fs.readdirSync(path.join(pack, "Lairs", "images")).filter(f => / map\.webp$/.test(f)).map(f => f.replace(/ map\.webp$/, ""));
+  const start = maps.find(m => m.startsWith("00 ")), seen = new Set([start]), queue = [start];
+  for (let i = 0; i < queue.length; i++)
+    for (const e of exits.filter(e => e.map === queue[i]))
+      for (const to of [e.to, e.closed && e.closed.to]) if (to && !seen.has(to)) { seen.add(to); queue.push(to); }
+  assert.deepEqual(maps.filter(m => !seen.has(m)), []);
+  // a ring road is walked from the village, and leads to the two buildings at its ends
+  for (const road of maps.filter(m => /^(19|2[0-3]) /.test(m))) {
+    assert.equal(exits.filter(e => e.map.startsWith("01 ") && e.to === road).length, 1, "the village leads to " + road);
+    assert.equal(exits.filter(e => e.map === road).length, 2, road + " has two ends");
+  }
+});
