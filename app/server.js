@@ -4560,7 +4560,9 @@ function hasWay(m, targets) {
 }
 
 // ----- noticing each other -----
-const clearLine = (a, b) => !playerMoveBlocked(a, { x: b.x, y: b.y });
+// a line from the middle of one to the middle of the other: a big creature's whole body is not what has to fit along it (a
+// Large one beside a hero could otherwise neither strike nor throw past the corner its own shoulder touched)
+const clearLine = (a, b) => !playerMoveBlocked({ ...a, size: 1 }, { x: b.x, y: b.y });
 const heroBonus = (sh, ability, skill) => require("./client/hero-cues.js").checkBonus(sh, "check", ability, skill);
 function passiveSight(sh) {
   // disadvantage on looking (poisoned) takes 5 off, as advantage adds it
@@ -5999,7 +6001,9 @@ function monsterSwings() {
   }
   delete mine.unseen; delete state.monsterTurn;
   afterSwings(turn, it, t, token, sh);
-  const line = `${spoken(t)} ${turn.walked ? "rushes up and " : ""}${turn.hits ? `hits ${sh.name} for ${turn.total} damage.` + turn.down : `misses ${sh.name}.`}${turn.note || ""}`;
+  // what the villain throws from afar is named: it is one of his Essences at work
+  const thrown = t.kind === "villain" && turn.use && turn.use.kind === "ranged" && turn.use.name ? `hurls ${turn.use.name} and ` : "";
+  const line = `${spoken(t)} ${thrown || (turn.walked ? "rushes up and " : "")}${turn.hits ? `hits ${sh.name} for ${turn.total} damage.` + turn.down : `misses ${sh.name}.`}${turn.note || ""}`;
   const more = turn.more > 0 && standing(t) ? groupNext(turn, it, t) : null;
   if (more) { fightSay(line, turn.map); state.monsterTurn = more; return monsterSwings(); }
   return monsterDone(turn.map, it, o, line);
@@ -6107,6 +6111,8 @@ function monsterGo(a) {
   // a ward may turn an attacker aside: it picks somebody else
   // a fight the table sized for the heroes: each hero takes at most one of the group's attacks in a round
   const fair = t.group ? groupStruck(it) : null;
+  // and it strikes at a hero it has in reach before it walks after a nearer one it cannot get to
+  if (fair) { const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5)), near = k => (EncounterPlay.feet(t, k, grid) <= reach && clearLine(t, k) ? 0 : 1); heroes.sort((x, y) => near(x) - near(y)); }
   const target = heroes.find(k => !(fair && fair.includes(k.id)) && !Powers.warded(t, heroSheetOf(k)));
   if (!target) return next(fair && heroes.some(k => fair.includes(k.id)) ? `${spoken(t)} circles, waiting for an opening.` : `${spoken(t)} cannot bring itself to attack.`);
   const sh = heroSheetOf(target);
@@ -6132,14 +6138,16 @@ function monsterGo(a) {
       if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM" }); walked = true; stepped = path.length; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee) || inReach(ranged); }
     }
   }
-  if (!use && !walked && squares && melee.length && dist <= melee[0].reach && !clearLine(t, target)) {
-    // beside the hero but for the corner of a wall, where neither can strike the other: it comes round the corner, to the
-    // nearest free square beside the hero that has a clear line, no further than it may walk this turn
+  if (fair && !use && !walked && !shut && squares && melee.length) {
+    // A way to the hero there is, and no square of it to stop on: beside the hero but for the corner of a wall, where neither
+    // can strike the other, or a step from a hero who fills the only way through. It comes round, to the nearest free square
+    // beside the hero that has a clear line, no further than it may walk this turn. With no such square it is shut off.
     const cols = Math.round(grid.squaresAcross), rows = Math.max(1, Math.round(cols * grid.height / grid.width)), others = state.tokens.filter(k => k.map === t.map && k !== t), spots = [];
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) spots.push({ map: t.map, x: target.x + dx / cols, y: target.y + dy / rows });
     const to = spots.filter(p => p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1 && !others.some(k => Math.abs(k.x - p.x) < 0.5 / cols && Math.abs(k.y - p.y) < 0.5 / rows) && clearLine(p, target) && EncounterPlay.feet(t, p, grid) <= squares * 5)
       .sort((p, q) => EncounterPlay.feet(t, p, grid) - EncounterPlay.feet(t, q, grid))[0];
     if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM" }); walked = true; stepped = squares; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee); }
+    else shut = true;
   }
   if (!use && shut && !walked) {
     // shut off from every hero, and unhurt since its last turn: after a second such turn it is out of the fight, and a
