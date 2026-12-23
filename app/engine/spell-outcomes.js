@@ -116,7 +116,7 @@ const OUTCOMES = {
   "protection-from-poison": buff("friend", { immune: ["poisoned"], resist: ["poison"] }, "{target} is safe from poison.", { until: "rest", clear: ["poisoned"] }),
   "ray-of-enfeeblement": area("", "con", "{target} goes weak and wobbly.", { radius: 0, shaken: true }),
   "rope-trick": tell("A rope leads up to a hidden hideaway. A safe place to rest.", { safe: true }),
-  "see-invisibility": tell("{who} can see hidden and invisible things.", { reveal: 60 }),
+  "see-invisibility": tell("{who} can see hidden and invisible things.", { reveal: 60, invisible: true }),
   "silence": area("", "", "Everything goes perfectly quiet. No monster spells in here.", { radius: 20, silence: true }),
   "spider-climb": buff("friend", { climb: true }, "{target} can walk up walls like a spider."),
   "spike-growth": hurt("area", "2d4", "piercing", "", "Sharp thorns burst from the ground!", { half: false }),

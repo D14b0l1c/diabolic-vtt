@@ -165,7 +165,10 @@ test("leaving: the others are asked, and whoever joins goes along", async t => {
   } });
   const a = f.tokenOf("hero-00a");
   const moved = await f.send({ type: "move", id: a.id, x: 0.225, y: 0.075 }, f.one);
-  assert.equal(moved.message, "Who's with you? Waiting for an answer.", f.output);
+  // the one leaving chooses first (tests/sneak.test.js): here, to ask the others
+  assert.equal(moved.message, "Go to 01 Other: how do you want to leave?", f.output);
+  const how = await until("the leaver is asked how", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
+  assert.equal((await f.send({ type: "exitAnswer", id: how.id, key: "ask" }, f.one)).message, "Who's with you? Waiting for an answer.");
   const ask = await until("the other player is asked", () => f.two.state().fightAsk && f.two.state().fightAsk.exit);
   assert.deepEqual(ask.options.map(o => o.key), ["join", "stay"]);
   await f.send({ type: "exitAnswer", id: ask.id, key: "join" }, f.two);

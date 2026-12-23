@@ -14546,7 +14546,7 @@
       },
       "Action_exitAnswer": {
         "title": "exitAnswer",
-        "description": "Answers \"Who's with me?\": join or stay; the one leaving may send stay to call it off.",
+        "description": "Answers \"Who's with me?\": join or stay; the one leaving may send stay to call it off. The one leaving first chooses how: ask (the others are asked) or quiet (alone, nobody is told). Also the answer to \"Roll to notice\" a hero who went out of sight: roll.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -14565,7 +14565,10 @@
             "enum": [
               "join",
               "stay",
-              "go"
+              "go",
+              "ask",
+              "quiet",
+              "roll"
             ]
           }
         },
