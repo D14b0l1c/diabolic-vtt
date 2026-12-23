@@ -185,6 +185,7 @@ function connect() {
       for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; }
     }
     if (m.type === "chat") addLog(m.entry);
+    if (m.type === "openGiven" && typeof Given === "object") setTimeout(() => Given.read(m.id), 600);
     if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
@@ -476,7 +477,7 @@ function dragToken(e, t, el) {
   const lp = e.pointerType !== "mouse" && setTimeout(() => { held = true; tokenMenu({ clientX: e.clientX, clientY: e.clientY }, t); }, 550);
   if (!canMove(t)) { // can't drag it: a tap still selects it for its card, a long-press still opens the menu
     e.stopPropagation();
-    el.onpointerup = el.onpointercancel = ev => { clearTimeout(lp); if (!held) { sel = sel === t.id ? null : t.id; renderTokens(); if (ev.type === "pointerup" && !isDM() && typeof Interact === "object" && Interact.isNpc(t)) Interact.npc(t); else if (ev.type === "pointerup" && !isDM() && typeof Fight === "object" && Fight.isFoe(t)) Fight.open(t.id); } };
+    el.onpointerup = el.onpointercancel = ev => { clearTimeout(lp); if (!held) { sel = sel === t.id ? null : t.id; renderTokens(); if (ev.type === "pointerup" && !isDM() && typeof Interact === "object" && Interact.isNpc(t)) Interact.npc(t); else if (ev.type === "pointerup" && !isDM() && typeof Fight === "object" && (Fight.isFoe(t) || Fight.isFriend(t))) Fight.open(t.id); } };
     return;
   }
   e.stopPropagation(); el.setPointerCapture(e.pointerId);

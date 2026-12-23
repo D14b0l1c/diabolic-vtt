@@ -45,6 +45,8 @@ const Fight = (() => {
     if (!dm) {
       const ask = state.fightAsk || {};
       if (ask.defend) return [{ text: ask.defend.text, buttons: ask.defend.options.map(o => ({ does: "defend", id: ask.defend.id, ...o })) }];
+      if (ask.exit) return [{ text: ask.exit.text, buttons: ask.exit.options.map(o => ({ does: "exit", id: ask.exit.id, ...o })) }];
+      if (ask.join) return [{ text: ask.join.text, buttons: ask.join.options.map(o => ({ does: "join", id: ask.join.id, ...o })) }];
       if (ask.roll) return [{ text: "A fight! Roll to see who goes first.", buttons: [{ does: "roll", id: ask.roll.sheetId, key: "", label: "Roll Initiative" }] }];
       if (ask.react) return [{ text: ask.react.text, buttons: [...ask.react.options.map(o => ({ does: "react", id: ask.react.id, ...o })), { does: "react", id: ask.react.id, key: "no", label: "Let it go" }] }];
       return [];
@@ -57,7 +59,9 @@ const Fight = (() => {
     return out;
   }
   const askHtml = parts => parts.map(p => `<section><p>${h(p.text)}</p><div class="fc-list">${p.buttons.map(askButton).join("")}</div></section>`).join("");
-  const api = { isFoe, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml };
+  // another hero's token: its card offers help, things to give and asking to join
+  const isFriend = t => { if (node) return false; const mine = playing(); return !!mine && !!t.sheetId && t.sheetId !== mine.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role) && (state.tokens || []).some(x => x.sheetId === mine.id && x.map === t.map); };
+  const api = { isFoe, isFriend, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml };
   if (node) { module.exports = api; return api; }
 
   // ---------- on the page ----------
@@ -111,10 +115,10 @@ const Fight = (() => {
     const el = $("#fightPick"); if (!el) return;
     const hero = !isDM() && playing(), own = hero && (state.tokens || []).find(t => t.sheetId === hero.id && t.map === viewMap());
     const foes = own ? state.tokens.filter(t => t.map === own.map && isFoe(t) && !t.down) : [];
-    const hurt = own && (foes.length || (state.init || {})[own.map]) ? state.tokens.filter(t => t.map === own.map && t.sheetId && t.sheetId !== hero.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role && s.hp < s.hpMax)) : [];
+    const hurt = own ? state.tokens.filter(t => t.map === own.map && t.sheetId && t.sheetId !== hero.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role && s.hp < s.hpMax)) : [];
     const fighting = foes.length > 0;
     const count = new Map(), name = t => { const n = (count.get(t.name) || 0) + 1; count.set(t.name, n); return t.name + (foes.filter(x => x.name === t.name).length > 1 ? " " + n : ""); };
-    const html = !fighting && !hurt.length ? "" : `<h3>Fight!</h3><p class="hint">Tap who you want to do something to.</p>` +
+    const html = !own ? "" : (fighting ? `<h3>Fight!</h3><p class="hint">Tap who you want to do something to.</p>` : "") +
       foes.map(t => `<button type="button" class="mh-big fp-foe" data-fight="open" data-id="${h(t.id)}">${h(name(t))}</button>`).join("") +
       hurt.map(t => `<button type="button" class="mh-big" data-fight="open" data-id="${h(t.id)}">Help ${h(t.name)}</button>`).join("") +
       `<button type="button" class="mh-big" data-fight="open" data-id="${h(own.id)}">My moves</button>`;
@@ -155,6 +159,8 @@ const Fight = (() => {
     if (does === "roll") await rollMyInitiative(id);
     else {
       const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }
+        : does === "level" ? { type: "levelMine", connection, sheetId: id }
+        : does === "exit" ? { type: "exitAnswer", connection, id, key } : does === "join" ? { type: "joinAnswer", connection, id, key }
         : does === "fill" ? { type: "initFill", map: id } : does === "door" ? { type: "doorTry", connection, handle: id, key } : { type: "fightSeen", id });
       if (reply.message) toast(reply.message);
     }

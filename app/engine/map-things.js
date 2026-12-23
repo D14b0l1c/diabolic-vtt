@@ -2,7 +2,8 @@
 // Diabolic VTT - the things a hero can use on a map, and what a hero can try with an NPC.
 // content/map-things.json (optional in a campaign pack; the DM's file, players are sent nothing of it):
 //   { "version": 1,
-//     "maps"?: { "<map name>": [ { "item" | "book" | "handout" | "picture": "<name or path>", "col", "row", "hidden"?: true } ] },
+//     "maps"?: { "<map name>": [ { "item" | "book" | "handout" | "picture": "<name or path>", "col", "row", "hidden"?: true,
+//                                  "find"?: { "dc", "skill"? }, "party"?: true } ] },
 //     "npcs"?: { "<token name>": { "about"?: what every player may read, "languages"?: [name], "animal"?: true,
 //                                  "options"?: [{ "skill": name }], "pictures"?: [path],
 //                                  "choices"?: [{ "key", "label", "event"?: id, "check"?: { "skill", "dc", "pass", "fail" },
@@ -54,7 +55,9 @@ function normalize(raw, warn = () => {}) {
     for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
       const kinds = record(e) ? KINDS.filter(k => word(e[k])) : [];
       if (kinds.length !== 1 || !Number.isInteger(e.col) || !Number.isInteger(e.row) || e.col < 1 || e.row < 1 || e.col > 200 || e.row > 200) { warn(`a thing on "${map.slice(0, 80)}" could not be used.`); continue; }
-      out.things.push({ map, kind: kinds[0], ref: e[kinds[0]].trim(), col: e.col, row: e.row, ...(e.hidden === true ? { hidden: true } : {}) });
+      // "find": the search that turns it up (a hidden thing with no "find" stays the DM's to show); "party": everybody may read it
+      const f = record(e.find) && Number.isInteger(e.find.dc) ? { dc: e.find.dc, ...(Object.hasOwn(SKILL_ABILITY, e.find.skill) ? { skill: e.find.skill } : {}) } : null;
+      out.things.push({ map, kind: kinds[0], ref: e[kinds[0]].trim(), col: e.col, row: e.row, ...(e.hidden === true ? { hidden: true } : {}), ...(f ? { find: f } : {}), ...(e.party === true ? { party: true } : {}) });
     }
   }
   for (const [name, n] of Object.entries(record(raw.npcs) ? raw.npcs : {}).slice(0, 300)) {
