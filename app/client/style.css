@@ -194,6 +194,96 @@ body:not(.dm) .dm-only { display: none !important; }
 .sh-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .sh-sec > label { display: block; margin-top: 6px; }
 .sh-notes.one { grid-template-columns: 1fr; } .sh-notes.one textarea { height: 200px; }
 @media (max-width: 800px) { .sh-grid, .sh-notes, .sh-two { grid-template-columns: 1fr; } }
+/* ----- the character sheet in the standard sheet layout (standard-sheet.js): three pages; page 1 is three columns where there
+   is room (the DM's sheet, a player's full page, the builder's last step) and one readable column in the side panel ----- */
+.ss { container-type: inline-size; max-width: 1320px; margin: 0 auto; } .ss [hidden] { display: none !important; }
+.ss h4 { margin: 0 0 4px; color: var(--accent); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 1px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ss h5 { margin: 6px 0 2px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+.ss input, .ss select, .ss textarea { box-sizing: border-box; max-width: 100%; }
+.ss textarea { width: 100%; min-height: 70px; display: block; color: var(--ink); background: var(--control); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; resize: vertical; }
+.ss textarea.tall { min-height: 200px; } .ss-profs textarea { min-height: 120px; }
+.ss-head { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: end; }
+.ss-f { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; } .ss-f > small { color: var(--dim); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .5px; border-top: 1px solid var(--line); padding-top: 2px; }
+.ss-f input:not([type=checkbox]), .ss-f select { width: 100%; min-height: 36px; } .sh-head.ss-head label input { width: 100%; }
+.ss-v { min-height: 36px; display: flex; align-items: center; overflow-wrap: anywhere; } .ss-pair { display: flex; gap: 4px; } .ss-pair input[type=number] { flex: 0 0 64px; }
+.ss-name .big { width: 100%; min-height: 44px; } .ss-class .mini { align-self: flex-start; }
+.ss-id { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.ss-head .sh-tools { margin: 0; flex-wrap: wrap; order: -1; justify-content: flex-end; } .ss-head .sh-tools > * { min-height: 36px; } .ss-head .sh-tools a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.ss-tabs { display: flex; gap: 4px; margin: 10px 0 8px; border-bottom: 1px solid var(--line); }
+.ss-tabs button { flex: 1; min-height: 44px; font-size: var(--fs-player); border-radius: 8px 8px 0 0; border-bottom: 0; }
+.ss-tabs button.on { border-color: var(--accent); color: var(--accent-ink); background: var(--accent); font-weight: 600; }
+.ss-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } .ss-area { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ss-box { background: var(--shade); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-width: 0; }
+.ss-box > small { display: block; color: var(--dim); font-size: var(--fs-small); text-transform: uppercase; letter-spacing: .5px; text-align: center; margin-top: 4px; }
+.ss-scores { display: flex; flex-direction: column; gap: 8px; }
+.ss-abils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ss-abil { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-align: center; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ss-abil small { color: var(--dim); font-size: var(--fs-small); text-transform: uppercase; }
+.ss-abil .r.big, .ss-stat .r.big, .ss-cast .r.big { font-size: var(--fs-display); min-width: 64px; min-height: 44px; margin: 0; }
+.ss-abil input[type=number] { width: 56px; text-align: center; padding: 2px; border-radius: 12px; }
+.ss-beside { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ss-line { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; font-size: var(--fs-player); color: var(--ink); } .ss-line small { color: var(--dim); }
+.sheet-card .ss-line, #bdBody .ss .ss-line { font-size: var(--fs-player); color: var(--ink); }
+.ss-line .r { min-width: 48px; min-height: 36px; flex: none; } .ss-line .dot { width: 28px; height: 28px; display: grid; place-items: center; font-size: var(--fs-large); flex: none; }
+.ss-line input[type=checkbox] { width: 22px; height: 22px; flex: none; margin: 0 3px; } .ss-dot { border-radius: 50%; }
+.ss-prof b, .ss-passive b { min-width: 48px; text-align: center; font-size: var(--fs-large); color: var(--accent); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.ss-passive { display: flex; align-items: center; gap: 8px; }
+.ss-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ss-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ss-stat { background: var(--shade); border: 1px solid var(--line); border-radius: 10px; padding: 6px; align-items: center; text-align: center; }
+.ss-stat input[type=number] { width: 100%; text-align: center; font-size: var(--fs-display); min-height: 44px; }
+.ss-hprow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: start; } .ss-hprow input[type=number] { width: 100%; text-align: center; font-size: var(--fs-large); min-height: 44px; }
+.ss-hpnow input[type=number] { font-size: var(--fs-display); border-color: var(--accent); }
+.ss-hp .bar { margin: 6px 0; } .ss-hp .dmg { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; } .ss-hp .dmg > * { min-height: 44px; } .ss-hp .dmg input { width: 100%; }
+.ss-cond { display: block; margin-top: 6px; } .ss-cond input { width: 100%; min-height: 36px; display: block; }
+.ss-hd { display: flex; flex-direction: column; justify-content: space-between; text-align: center; } .ss-hd input { width: 100%; text-align: center; min-height: 36px; } .ss-hd .ss-v { justify-content: center; }
+.ss-death { display: flex; flex-direction: column; gap: 4px; align-items: center; } .ss-death .r { min-height: 36px; align-self: stretch; }
+.ss-bubbles { display: flex; align-items: center; justify-content: space-between; gap: 4px; align-self: stretch; font-size: var(--fs-small); color: var(--dim); }
+.ss .trk button, .ss .trk-rest button, .ss .mini { min-height: 36px; }
+.ss-bubble { width: 32px; height: 32px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid var(--dim); background: none; }
+.ss-bubble.on { background: var(--ok); border-color: var(--ok); } [data-death-set^="f"].ss-bubble.on { background: var(--bad); border-color: var(--bad); }
+.ss-atkhead { display: none; }
+.ss .atk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; padding: 6px 0; border-top: 1px solid var(--line); margin: 0; }
+.ss .atk > input:first-child { grid-column: 1 / -1; } .ss .atk input[type=number] { width: 100%; } .ss .atk .r, .ss .atk .mini { min-height: 40px; }
+.ss .atk.save { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ss-under { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; } .ss-under button { min-height: 40px; }
+.ss-equip { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; } .ss-equip textarea { min-height: 190px; height: 100%; }
+.ss-coins { display: flex; flex-direction: column; gap: 4px; } .ss-coin { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); text-align: center; padding: 2px; display: flex; flex-direction: column; }
+.ss-coin b { font-size: var(--fs-small); color: var(--gold); } #shParty { margin-top: 6px; } #sheetItems { margin-top: 8px; }
+.ss-a-features .ss-box, .ss-a-traits .ss-box { display: flex; flex-direction: column; }
+.ss-story { display: flex; flex-direction: column; gap: 10px; } .ss-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ss-name2 { grid-column: 1 / -1; } .ss-name2 .ss-v { font-size: var(--fs-title); font-family: var(--font-book); color: var(--accent); }
+.ss-story-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ss-portrait { display: grid; place-items: center; min-height: 140px; } .ss-pic { width: 160px; height: 160px; border-radius: 12px; object-fit: cover; display: grid; place-items: center; }
+span.ss-pic.mh-letter { font-size: 72px; }
+.ss-cast { margin-bottom: 10px; } .ss-spells { display: flex; flex-direction: column; gap: 10px; } .ss-spells[hidden] { display: none; } #shSpellBook { display: flex; flex-direction: column; gap: 8px; } #shSpellBook:empty { display: none; }
+.ss-slots { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-left: auto; color: var(--dim); text-transform: none; letter-spacing: 0; } .ss-slots b { color: var(--ink); font-size: var(--fs-large); } .ss-slots button { min-height: 36px; }
+.ss-spell-list { list-style: none; margin: 0; padding: 0; } .ss-spell-list li { display: flex; align-items: center; gap: 8px; min-height: 40px; border-top: 1px solid var(--line); font-size: var(--fs-player); } .ss-spell-list li .mini { margin-left: auto; }
+.ss-prep { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--dim); flex: none; } .ss-prep.on { background: var(--accent); border-color: var(--accent); }
+.ss-preview input:disabled, .ss-preview select:disabled, .ss-preview button:disabled { opacity: 1; cursor: default; } .ss-preview .r:disabled { color: var(--accent); }
+@container (min-width: 520px) {
+  .ss-head { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .ss-head .sh-tools, .ss-head > :not(.ss-name):not(.ss-id) { grid-column: 1 / -1; }
+  .ss-id { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ss-cast { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ss-looks { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ss-name2 { grid-column: 1 / -1; }
+  .ss-story-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ss-atkhead { display: grid; grid-template-columns: 1.3fr 64px 1.3fr 124px; gap: 4px; color: var(--dim); font-size: var(--fs-small); text-transform: uppercase; }
+  .ss .atk { grid-template-columns: 1.3fr 64px 1.3fr auto auto auto; border-top: 0; padding: 2px 0; } .ss .atk > input:first-child { grid-column: auto; } .ss .atk.save { grid-template-columns: 1.3fr 1.3fr 1fr auto auto; }
+}
+@container (min-width: 900px) {
+  .ss-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "abil combat traits" "abil attacks features"; }
+  .ss-a-abil { grid-area: abil; } .ss-a-combat { grid-area: combat; } .ss-a-attacks { grid-area: attacks; } .ss-a-traits { grid-area: traits; } .ss-a-features { grid-area: features; }
+  .ss-scores { flex-direction: row; } .ss-abils { grid-template-columns: 1fr; flex: 0 0 96px; align-content: start; } .ss-beside { flex: 1; }
+  .ss-line { min-height: 30px; font-size: var(--fs-body); } .ss-line .r { min-height: 28px; padding: 2px 6px; } .ss-line .dot { width: 22px; height: 22px; }
+  .sheet-card .ss-line, #bdBody .ss .ss-line { font-size: var(--fs-body); }
+  .ss-a-features .ss-box { flex: 1; } .ss-a-features textarea.tall { flex: 1; min-height: 260px; } .ss-a-attacks .ss-box:last-child { flex: 1; }
+  .ss-story-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .ss-tabs button { flex: 0 1 180px; }
+  .ss-atkhead { grid-template-columns: 1.3fr 54px 1.3fr 124px; } .ss .atk { grid-template-columns: 1.3fr 54px 1.3fr auto auto auto; }
+}
+/* in the side panel the card is as wide as the panel (it holds a container for its own layout, so it cannot size itself by its content) */
+body:not(.dm) #sidePanel #sheet { justify-items: stretch; } body:not(.dm) #sidePanel #sheet .sheet-card { justify-self: stretch; }
+/* a player's "Full page": the sheet over the whole screen instead of in the side panel */
+body.sheet-wide:not(.dm) #sidePanel #sheet:not([hidden]) { position: fixed; inset: 0; z-index: 40; background: var(--panel); overflow-y: auto; padding: 12px; box-sizing: border-box; }
+/* the same sheet on the last step of the guided builder */
+.bd-card.wide { width: min(1180px, 100vw); }
+#bdBody .ss label { margin: 0; flex-wrap: nowrap; } #bdBody .ss label.ss-f { flex-direction: column; align-items: stretch; gap: 2px; } #bdBody .ss h4 { margin: 0 0 4px; }
+#bdBody .ss textarea { min-height: 70px; font-size: inherit; } #bdBody .ss textarea.tall { min-height: 200px; } #bdBody .ss .ss-cond { display: block; }
 
 /* the DM's Map tab in Play or Build (map-tab-mode.js): only what is shown changes, by id, so no control moves or is renamed */
 #mapMode { display: flex; gap: 4px; } #mapMode button { flex: 1; min-width: 0; } #mapMode button.on { background: var(--accent); color: var(--accent-ink); }
