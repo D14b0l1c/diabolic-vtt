@@ -2485,7 +2485,103 @@ function storyDoorWaits(a, who) {
   const m = DoorInteraction.midpoint(ctx.config.vision.doors[i]);
   return storyLocked(ctx.url, [m.x, m.y]);
 }
-const storyNow = () => { const s = storySteps().find(s => s.id === state.storyAt); return !s ? "" : (s.ask && happened(s.event) ? s.doneNow : s.now) || ""; };
+const storyNow = () => { if (state.ending && state.ending.next) return state.ending.next; const s = storySteps().find(s => s.id === state.storyAt); return !s ? "" : (s.ask && happened(s.event) ? s.doneNow : s.now) || ""; };
+// ----- the ending that plays by itself with no DM (content/map-things.json "ending") -----
+// Steps in order; each waits for what it needs (things the heroes hold, a creature beaten, everybody in the room, a player's
+// choice on the NPC's card) and then tells what happens and what to do next. state.ending { done: [step id], next: words }.
+const endingData = () => (typeof CONTENT === "undefined" || typeof MapThings !== "object" || state.autoStory === false ? null : MapThings.load(CONTENT).ending);
+const playingHeroes = () => atScreen(state.sheets.filter(sh => !sh.role && state.tokens.some(t => t.sheetId === sh.id)));
+function heldByParty(name) {
+  const key = GoalRules.nameKey(name);
+  return ((state.party && state.party.items) || []).some(x => x.shown && GoalRules.nameKey(x.name) === key) ||
+    state.sheets.some(sh => !sh.role && PartyLedger.gear(sh).some(g => GoalRules.nameKey(g.name) === key));
+}
+function beaten(name) {
+  const all = state.tokens.filter(t => isFoeToken(t) && GoalRules.creatureKey(t.name) === GoalRules.creatureKey(name));
+  return all.length > 0 && !all.some(standing);
+}
+const endingHas = step => step.items.every(heldByParty) && (!step.defeated || beaten(step.defeated));
+function endingGathered(end) {
+  const url = mapUrlOf(end.map), heroes = playingHeroes();
+  return heroes.length > 0 && heroes.every(sh => state.tokens.some(t => t.sheetId === sh.id && t.map === url));
+}
+// the next step that may happen now: an optional one that is not ready is passed over, any other one is waited for
+function endingStep(end) {
+  const done = (state.ending || {}).done || [], at = end.steps.reduce((n, s, i) => (done.includes(s.id) ? i + 1 : n), 0);
+  for (const step of end.steps.slice(at)) {
+    if (endingHas(step)) return step;
+    if (!step.optional) return null;
+  }
+  return null;
+}
+function endingRun() {
+  const end = noDM() && endingData();
+  if (!end || !playingHeroes().length) return false;
+  const step = endingStep(end);
+  if (!step || step.press || (step.here && (!endingGathered(end) || state.init[mapUrlOf(end.map)]))) return false;
+  endingPlay(end, step);
+  return true;
+}
+function endingPlay(end, step) {
+  const heroes = state.sheets.filter(sh => !sh.role), url = mapUrlOf(end.map);
+  for (const id of step.events) { if (storyEvent(id)) tellGrant("story", end.npc + "|" + id, heroes); markHappened(id); }
+  if (step.tell) { tellGrant("said", end.npc + "\n" + step.tell, heroes); chat({ sys: true, text: `💬 ${end.npc}: "${step.tell}"` }); }
+  if (step.pin && url && !pinsOf(url).some(p => p.title === step.pin.title)) try {
+    state.pins = { ...(state.pins || {}), [url]: MapPins.add(pinsOf(url), { id: crypto.randomUUID(), ...step.pin, shown: true }) };
+  } catch (e) { console.error("the ending's note: " + e.message); }
+  if (step.becomes) for (const t of state.tokens.filter(t => t.map === url && t.name === end.boss)) {
+    Object.assign(t, { name: step.becomes.name, url: enc(step.becomes.art), kind: "npc", conds: [] });
+    delete t.stat; delete t.hp; delete t.hpMax;
+  }
+  state.ending = { done: [...((state.ending || {}).done || []), step.id], next: step.next };
+  fightSay(step.next);
+  if (step.summon) endingSummon(end);
+}
+// the boss steps out in the middle of the room; heroes standing there are moved back first, and the fight starts
+function endingSummon(end) {
+  const url = mapUrlOf(end.map), [x, y] = end.spot;
+  if (!url || !end.boss) return;
+  let boss = state.tokens.find(t => t.map === url && t.name === end.boss && isFoeToken(t));
+  if (!boss) {
+    const m = catalog().monsters.find(m => m.name === end.boss);
+    state.tokens.push(boss = { id: crypto.randomUUID(), url: (m && m.token) || "/minion.svg", name: end.boss, kind: "villain", owner: "DM", map: url, x, y, size: (m && m.size) || 2, hidden: true, conds: [] });
+  }
+  Object.assign(boss, { x, y, hidden: false });
+  const grid = fightGrid(url), spots = [...end.stand];
+  for (const t of state.tokens.filter(t => t.map === url && heroSheetOf(t))) if (EncounterPlay.feet(boss, t, grid) <= 5 && spots.length) [t.x, t.y] = spots.shift();
+  state.finale = true; // a DM who sits down now has the finale's controls
+  if (state.calm) delete state.calm[url];
+  if (state.autoFight !== false && !state.init[url]) startFight(url, [boss], `${end.boss} stands in the middle of the room.`);
+}
+// every hero fell to the boss: it waits, unseen and whole again, until the players choose to try once more
+function endingRetreat(foes) {
+  const end = endingData(), boss = end && foes.find(t => t.name === end.boss);
+  const step = boss && end.steps.find(s => s.summon);
+  if (!step || !((state.ending || {}).done || []).includes(step.id)) return;
+  boss.hidden = true;
+  state.ending = { done: state.ending.done.filter(id => id !== step.id), next: step.again || step.next };
+  fightSay(state.ending.next);
+}
+// what the ending's NPC offers on the card: the choice that is waiting, and what to do now
+function endingChoices(name) {
+  const end = noDM() && endingData();
+  if (!end || end.npc !== name) return [];
+  const step = endingStep(end), out = [];
+  if (step && step.press) out.push({ key: "story:ending", label: step.press, story: { ending: step.id } });
+  if (state.ending && state.ending.next) out.push({ key: "story:ending-next", label: "What do we do now?", story: { ending: "" } });
+  return out;
+}
+function endingAsked(id, name) {
+  const end = endingData(), step = id && end && endingStep(end);
+  if (!id) return { message: state.ending.next };
+  if (!step || step.id !== id || !step.press) return { message: "That moment has passed." };
+  if (!endingGathered(end)) return { message: "Wait for everyone. All the heroes must be here first." };
+  if (state.init[mapUrlOf(end.map)]) return { message: "Finish the fight first." };
+  chat({ sys: true, text: `${name} chooses: ${step.press}` });
+  endingPlay(end, step);
+  save(); broadcastState();
+  return { message: step.next };
+}
 // who the story waits for: the NPC of the next step heroes bring on by talking
 const storyTarget = () => state.autoStory === false ? "" : (storySteps().find(s => (s.talk || s.ask) && !happened(s.event)) || {}).npc || "";
 // what the DM is told while the NPC takes questions
@@ -2512,7 +2608,8 @@ function npcAsked(a, who) {
   if (asking && typeof waits !== "undefined") waits.delete("asked:" + asking.id);
   if (asking) asking.answers.filter(x => x.say).forEach((x, i) => stories.unshift({ key: "story:ask-" + i, label: x.q, story: { key: "ask-" + i, label: x.q, tell: x.say, public: true } }));
   if (asking) stories.push({ key: "story:no-more", label: "We have no more questions", story: { key: "no-more", label: "No more questions", tell: asking.doneNow || "Then let us go on.", marks: asking.event } });
-  return { ctx, npc, token, known, options: [...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
+  const ending = token ? endingChoices(npc.name).map((c, i) => ({ ...c, ...(c.story.ending ? { next: true } : {}) })) : [];
+  return { ctx, npc, token, known, options: [...ending, ...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
 }
 const protectedNpc = t => !!t && typeof CONTENT !== "undefined" && (MapThings.load(CONTENT).npcs.get(String(t.name).toLowerCase()) || {}).protected === true;
 const ALIGNMENTS = ["good", "neutral", "evil"];
@@ -2550,6 +2647,7 @@ function npcDo(a, who) {
   if (!option) return { message: "You cannot do that from here." };
   const { ctx, npc } = found, hero = ctx.hero, words = clean(a.say, 200).trim(), said = words ? ` "${words}"` : "";
   const step = option.story;
+  if (step && step.ending !== undefined) return endingAsked(step.ending, hero.name);
   if (step && step.event) {
     const here = state.sheets.filter(sh => !sh.role && (sh.room || state.map) === npc.map);
     const ref = npc.name + "|" + step.event, part = !happened(step.event) && storySteps().find(s => s.event === step.event);
@@ -6935,7 +7033,7 @@ function act(a) {
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
       delete state.shownContent; // the handouts and pictures the DM showed by hand
-      delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.finale; delete state.storyAt; delete state.alignment; delete state.penalties; delete state.tried; delete state.autoStory; // what lay on the maps lies there again
+      delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.finale; delete state.ending; delete state.storyAt; delete state.alignment; delete state.penalties; delete state.tried; delete state.autoStory; // what lay on the maps lies there again
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
@@ -7868,6 +7966,7 @@ function walkThrough(t, was) {
   if (!sh || (sh.room || state.map) !== t.map) return null;
   const data = exitData(), exit = data && MapExits.entered(data, t.map, was, t);
   if (!exit) return null;
+  if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) return null; // a passage not yet opened
   const waits = typeof storyLocked === "function" ? storyLocked(exit.map, exit.door) : "";
   if (waits) { Object.assign(t, was); return { message: waits }; }
   const door = exit.door && exitDoor(exit.map, exit.door);
@@ -9909,6 +10008,7 @@ function rescueParty() {
     moveHero(sh, home); // not a walk: no road is rolled and no sealed door holds them
     for (const c of state.sheets) if (companionHero(c) === sh && !(c.hp > 0)) nightRest(c);
   }
+  endingRetreat(foes);
   trackRound();
   const name = publicRoomLabel(home, "").replace(/^\d+ /, ""), place = !name || /^start$/i.test(name) ? "back where the adventure began" : "in the " + name;
   tellRescue("safe", `Help came! Your heroes wake up safe ${place}, rested and healthy. You keep everything you found.` +
@@ -9939,6 +10039,7 @@ function autoTick() {
   const done = () => { save(); broadcastState(); };
   const press = a => act(a, TABLE);
   let changed = false;
+  if (endingRun()) changed = true;
   // everybody down: nobody has anything left to press, so after a short pause help comes
   if (partyDown()) {
     if (!state.rescue || state.rescue.stage !== "coming") { tellRescue("coming", "Everyone is down! Hold on, help is on the way."); changed = true; }

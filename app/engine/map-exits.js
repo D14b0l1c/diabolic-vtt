@@ -6,7 +6,8 @@
 //       "door"?: [x, y] (the middle of a door of this map that must be open),
 //       "arrive"?: { "x": [fractions], "y": [first, last] } (without it, the other map's arrival squares),
 //       "stop"?: "<village-paths.json stop the hero is then at>",
-//       "closed"?: { "door": [x, y] (a door of the other map), "to": "<map name>", "arrive"? } (where the hero goes while it is shut) }] }
+//       "closed"?: { "door": [x, y] (a door of the other map), "to": "<map name>", "arrive"? } (where the hero goes while it is shut),
+//       "after"?: "<step id of content/map-things.json ending>" (no way here until that step has played: a hidden passage) }] }
 // Pure: nothing here touches the game or names a campaign.
 const FILE = "content/map-exits.json";
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -25,7 +26,7 @@ function normalize(raw, mapUrl, warn = () => {}) {
     const a = record(e) && Array.isArray(e.area) && e.area.length === 4 && e.area.every(fraction) && e.area[0] < e.area[2] && e.area[1] < e.area[3] ? [...e.area] : null;
     if (!map || !to || map === to || !a) { warn(`an exit was left out (${record(e) ? String(e.map).slice(0, 80) : "not an object"}): it needs two maps the campaign has and an area of the first.`); continue; }
     const shut = record(e.closed) ? e.closed : null, other = shut && word(shut.to) ? mapUrl(shut.to) : "";
-    exits.push({ map, to, area: a, name: word(e.name, 80) ? e.name.trim() : "Exit", door: point(e.door), arrive: arrival(e.arrive), stop: word(e.stop, 60) ? e.stop : "",
+    exits.push({ map, to, area: a, name: word(e.name, 80) ? e.name.trim() : "Exit", door: point(e.door), arrive: arrival(e.arrive), stop: word(e.stop, 60) ? e.stop : "", ...(word(e.after, 80) ? { after: e.after } : {}),
       closed: shut && point(shut.door) && other ? { door: point(shut.door), to: other, arrive: arrival(shut.arrive) } : null });
   }
   return exits.length ? { exits } : null;
