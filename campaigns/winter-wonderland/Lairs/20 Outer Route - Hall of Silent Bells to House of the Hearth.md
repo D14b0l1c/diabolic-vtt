@@ -19,16 +19,18 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 | Feature | Notes |
 |---|---|
-| Left edge | The way back to the [[Hall of Silent Bells]] (Air) |
-| Right edge | The way on to the [[House of the Hearth]] (Fire) |
-| Road | 4 squares wide, meeting both edges at rows 11–14; it curves gently |
-| Elemental boundary | Between columns 20 and 21, never painted; the elf is in Air form to its left and Fire form to its right (the default boundary, which the DM may move) |
-| Crossings | None described for this ring road |
+| Way back to the [[Hall of Silent Bells]] (Air) | The top edge, columns 20–24 |
+| Way on to the [[House of the Hearth]] (Fire) | The bottom edge, columns 11–17 |
+| Road | The road is 4 squares wide and curves the way the ring road does on the village travel map, from the top edge, columns 20–24 to the bottom edge, columns 11–17 |
+| Elemental boundary | A line straight across the road at about (21,15), never painted; the elf is in Air form on the side toward the Hall of Silent Bells and Fire form on the side toward the House of the Hearth (the default boundary, which the DM may move) |
+| Crossings | None on this ring road |
+
+The picture is drawn north-up: the road lies and turns as it does on the village travel map.
 
 ## Arrival and exits
 
-- **Leaving the Hall of Silent Bells:** the left edge, road rows 11–14.
-- **Reaching the House of the Hearth:** the right edge, road rows 11–14.
+- **Leaving the Hall of Silent Bells:** the top edge, columns 20–24.
+- **Reaching the House of the Hearth:** the bottom edge, columns 11–17.
 - **Coming the other way:** the same edges in reverse; the road is the same either way.
 
 ## Creatures and encounter
@@ -37,17 +39,17 @@ The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: 
 
 ## Map setup
 
-Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+Remade 2026-12-22 with the picture, so that the road lies as it does on the village travel map, following the [[VTT Map Standard]].
 
-**Road and movement.** The road is 4 squares wide and curves gently: it meets the left edge on rows 11–14, runs on rows 9–12 through the middle of the map (about columns 12–25) and meets the right edge on rows 11–14 again. All open ground beside it can be walked, to the picture's edge; only the two road ends lead off the map.
+**Roads and movement.** The road is 4 squares wide and curves the way the ring road does on the village travel map, from the top edge, columns 20–24 to the bottom edge, columns 11–17. All open ground beside the road can be walked, to the picture's edge.
 
-**Walls and blocking terrain.** Boulder pile (15–16, 4–5): block movement and sight. Cracked bronze bell (6–7, 5–6); Firewood rack (23–26, 19–20); Ember pit (30,14): block movement, not sight, and give half cover. Low wall (10–13, 18); Low wall (28–32, 4): half cover only; not walls, nothing is blocked. Frozen wind-chimes at (13,8), (3,10), (8,15), (18,13): scenery, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
+**Walls and blocking terrain.** The Hall of Silent Bells front (11–18, 1–6); The House of the Hearth front (4–11, 19–24); House (4–9, 1–3); House (2–7, 9–11); House (11–15, 12–15); House (30–35, 2–4); House (27–33, 9–12); House (26–29, 20–22): block movement and sight. Trees, fences, lamp posts, snowmen and gifts are scenery: nothing is blocked. No doors, windows, locks or secret ways.
 
-**Light.** Ambient dim. The ember pit at (30,14): bright light for 10 feet and dim light for 10 feet more. No lit lantern or lamp on this map. The glow of the scorched patches is described, not set as a light. Light does not pass through the trees and boulders.
+**Light.** Ambient dim. 3 lit lamps beside the road at (20,5), (25,12), (18,17): bright light for 20 feet and dim light for 20 feet more. Light does not pass through the buildings.
 
-**Terrain.** Off the road, deep snow (columns 1–18) and slush (columns 19–30) are difficult terrain; the bare warm earth from column 31 on is normal ground. Scorched patches, where drawn, are scenery on normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+**Terrain.** Deep snow lies everywhere off the road and is difficult terrain; the road, its crossings and the footpath are normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
 
-**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Hall of Silent Bells side of the boundary" on columns 1–20 (Air form) and the region "House of the Hearth side of the boundary" on columns 21–36 (Fire form). Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Hall of Silent Bells side of the boundary" (Air form) and the region "House of the Hearth side of the boundary" (Fire form), divided by a line straight across the road at about (21,15).
 
 ## Encounter placement
 
@@ -55,20 +57,20 @@ Start squares for a fresh group, checked against the picture so that none is ins
 
 | Group | Column, row | Form there |
 |---|---|---|
-| Guarding the route (either side of the boundary) | (20,10) and (21,11) | Air, Fire |
-| On the move, party coming from the Hall of Silent Bells | (14,10) and (12,11), heading for the boundary | Air |
-| On the move, party coming from the House of the Hearth | (23,10) and (25,11), heading for the boundary | Fire |
-| In ambush | (16,3), behind the boulder pile north of the road | Air |
-| In ambush | (25,22), behind the firewood rack | Fire |
+| Guarding the route (either side of the boundary) | (21,15) and (21,17) | Air, Fire |
+| On the move, party coming from the Hall of Silent Bells | (23,10) and (23,11), heading for the boundary | Air |
+| On the move, party coming from the House of the Hearth | (19,20) and (19,19), heading for the boundary | Fire |
+| In ambush | (19,9), off the road | Air |
+| In ambush | (22,21), off the road | Fire |
 
 The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
-| Hall of Silent Bells to House of the Hearth (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
-| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
-| Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
-| The Silent Decorations (an eligible place for the event) | 13, 8 | No: kept for the DM |
+| Hall of Silent Bells to House of the Hearth (the road's read-aloud) | 22, 4 | From the start, once a hero can see its square |
+| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | 18, 14 | No: kept for the DM |
+| Where the elves stand, and the ways off | 25, 16 | No: kept for the DM |
+| The Silent Decorations (an eligible place for the event) | 20, 9 | No: kept for the DM |
 
 ## Design decisions (2026-12-16)
 
@@ -79,10 +81,10 @@ The table rolls the road dice when a group sets out and puts the elves down as i
 - The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
-- The north and south edges are not ways off the map.
+- Only the linked road ends lead off the map.
 - The four optional road events have their places on the ring road: The Flickering Road Runes on the Archives to Hall of Silent Bells road, The Silent Decorations on the Hall of Silent Bells to House of the Hearth road, The Stranded Courier on the House of the Hearth to Grand Workshop road and A Light in the Snow on the Starlit Reindeer Barn to Archives road. They are places for the existing events of [[Winter Wonderland Village - Area Events]], with their written triggers, DCs and rewards, not second copies; the Grand Workshop to Starlit Reindeer Barn road has none.
 - Players see the road's read-aloud from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
 
-The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, The Silent Decorations) are in the campaign's room data.
+The room scene (arrival on the road at the end toward the Hall of Silent Bells, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, The Silent Decorations) are in the campaign's room data.
 
 Size: 36 x 24 squares

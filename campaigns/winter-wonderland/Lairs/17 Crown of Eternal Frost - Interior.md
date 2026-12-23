@@ -96,6 +96,14 @@ Three optional fights wait in the Air, Fire and Earth chambers (design decision 
 | [[Wrath Elemental]] (Fire, five heroes only) | 29, 21 | 19, 12 | The same, for a party of five |
 | [[Avarice Golem]] (Earth) | 4, 17 | 21, 14 | When the heroes first enter the Earth chamber |
 | [[Avarice Golem]] (Earth, five heroes only) | 9, 17 | 21, 14 | The same, for a party of five |
+| Vault Ward | 10, 13 | Card | Yes, a puzzle object the heroes click (lettered marker) |
+| Star Compass Ring | 18, 3 | Card | Yes, a puzzle object the heroes click (lettered marker) |
+| Two-Wheel Console | 31, 6 | Card | Yes, a puzzle object the heroes click (lettered marker) |
+| Valve Wheels | 31, 22 | Card | Yes, a puzzle object the heroes click (lettered marker) |
+| Storage Mechanism | 6, 22 | Card | Yes, a puzzle object the heroes click (lettered marker) |
+| Water Basins | 6, 5 | Card | Yes, a puzzle object the heroes click (lettered marker) |
+
+**Without a DM.** A hero beside each object clicks it and picks an answer. The right answer, or the slow guaranteed method where the notes give one, opens the door for good (design decision 2026-12-22). A wrong answer does nothing and can be tried again. A DM may still open the door by hand.
 
 A chamber's creatures turn hostile when attacked or when the heroes begin working that chamber's ward. The heroes may retreat, avoid them or hold them off while the ward is worked; the creatures never leave their chamber. Resolving the ward ends the fight and the survivors are removed; defeating them is never required. No reinforcements or replacements.
 

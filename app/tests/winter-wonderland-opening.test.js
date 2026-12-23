@@ -52,7 +52,7 @@ test("heroes arrive on the dais, Eldrivar stands north of it, and Solstice is no
   const here = start.tokens.filter(t => t.map === MAP);
   assert.deepEqual(here.filter(t => t.hidden === false).map(t => [t.name, t.map, square(t.x), square(t.y)]), [["Eldrivar", MAP, 14, 11]]);
   assert.ok(here.filter(t => t.name !== "Eldrivar").every(t => t.hidden === true && !t.sheetId), "any other token on the opening map starts hidden and is nobody's sheet");
-  for (const url of [...start.sheets.map(s => s.token), ...start.tokens.map(t => t.url)]) assert.ok(fs.existsSync(fileOf(url)), url);
+  for (const url of [...start.sheets.map(s => s.token), ...start.tokens.map(t => t.url)].filter(u => !u.startsWith("/letter/"))) assert.ok(fs.existsSync(fileOf(url)), url);
 });
 
 test("the pinned notes: the opening is shown, the five-relic mission waits for the DM, and neither gives a secret away", { skip }, () => {

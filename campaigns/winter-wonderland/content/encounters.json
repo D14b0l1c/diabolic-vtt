@@ -96,173 +96,63 @@
    "maps": {
     "19 Outer Route - Archives to Hall of Silent Bells": {
      "grid": [36, 24],
-     "guarding": [
-      [20, 10],
-      [21, 11]
-     ],
-     "moving": [
-      [14, 10],
-      [12, 11],
-      [23, 10],
-      [25, 11]
-     ],
-     "ambush": [
-      [18, 4],
-      [27, 18]
-     ]
+     "guarding": [[23, 8], [25, 8]],
+     "moving": [[20, 5], [20, 6], [27, 12], [27, 11]],
+     "ambush": [[13, 6], [32, 11]]
     },
     "20 Outer Route - Hall of Silent Bells to House of the Hearth": {
      "grid": [36, 24],
-     "guarding": [
-      [20, 10],
-      [21, 11]
-     ],
-     "moving": [
-      [14, 10],
-      [12, 11],
-      [23, 10],
-      [25, 11]
-     ],
-     "ambush": [
-      [16, 3],
-      [25, 22]
-     ]
+     "guarding": [[21, 15], [21, 17]],
+     "moving": [[19, 20], [19, 19], [23, 10], [23, 11]],
+     "ambush": [[19, 9], [22, 21]]
     },
     "21 Outer Route - House of the Hearth to Grand Workshop": {
      "grid": [36, 24],
-     "guarding": [
-      [20, 10],
-      [21, 11]
-     ],
-     "moving": [
-      [14, 10],
-      [12, 11],
-      [23, 10],
-      [25, 11]
-     ],
-     "ambush": [
-      [16, 17],
-      [24, 3]
-     ]
+     "guarding": [[17, 15], [15, 15]],
+     "moving": [[11, 15], [11, 14], [21, 15], [21, 16]],
+     "ambush": [[25, 11], [9, 18]]
     },
     "22 Outer Route - Grand Workshop to Starlit Reindeer Barn": {
      "grid": [36, 24],
-     "guarding": [
-      [20, 10],
-      [21, 11]
-     ],
-     "moving": [
-      [14, 10],
-      [12, 11],
-      [23, 10],
-      [25, 11]
-     ],
-     "ambush": [
-      [14, 4],
-      [27, 21]
-     ]
+     "guarding": [[15, 13], [15, 11]],
+     "moving": [[14, 7], [14, 8], [16, 17], [16, 16]],
+     "ambush": [[20, 16], [11, 8]]
     },
     "23 Outer Route - Starlit Reindeer Barn to Archives": {
      "grid": [36, 24],
-     "guarding": [
-      [20, 10],
-      [21, 11]
-     ],
-     "moving": [
-      [14, 10],
-      [12, 11],
-      [23, 10],
-      [25, 11]
-     ],
-     "ambush": [
-      [17, 5],
-      [30, 4]
-     ]
+     "guarding": [[17, 5], [19, 5]],
+     "moving": [[13, 8], [13, 9], [22, 3], [22, 4]],
+     "ambush": [[12, 14], [25, 6]]
     },
     "24 Inner Star Route - Archives to House of the Hearth": {
      "grid": [36, 24],
-     "guarding": [
-      [27, 12],
-      [29, 13]
-     ],
-     "moving": [
-      [14, 12],
-      [12, 13],
-      [23, 12],
-      [25, 13]
-     ],
-     "ambush": [
-      [17, 4],
-      [22, 20]
-     ]
+     "guarding": [[21, 19], [21, 18]],
+     "moving": [[17, 9], [17, 10], [20, 20], [19, 19]],
+     "ambush": [[14, 9], [15, 19]]
     },
     "25 Inner Star Route - Archives to Grand Workshop": {
      "grid": [36, 24],
-     "guarding": [
-      [8, 12],
-      [10, 13]
-     ],
-     "moving": [
-      [14, 12],
-      [12, 13],
-      [23, 12],
-      [25, 13]
-     ],
-     "ambush": [
-      [16, 19],
-      [25, 21]
-     ]
+     "guarding": [[21, 6], [21, 7]],
+     "moving": [[17, 19], [17, 18], [20, 9], [20, 10]],
+     "ambush": [[23, 9], [22, 19]]
     },
     "26 Inner Star Route - Hall of Silent Bells to Grand Workshop": {
      "grid": [36, 24],
-     "guarding": [
-      [27, 12],
-      [29, 13]
-     ],
-     "moving": [
-      [14, 12],
-      [12, 13],
-      [23, 12],
-      [25, 13]
-     ],
-     "ambush": [
-      [15, 3],
-      [31, 6]
-     ]
+     "guarding": [[13, 16], [13, 17]],
+     "moving": [[13, 18], [11, 17], [21, 11], [21, 10]],
+     "ambush": [[28, 13], [15, 23]]
     },
     "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn": {
      "grid": [36, 24],
-     "guarding": [
-      [8, 12],
-      [10, 13]
-     ],
-     "moving": [
-      [14, 12],
-      [12, 13],
-      [23, 12],
-      [25, 13]
-     ],
-     "ambush": [
-      [3, 4],
-      [32, 6]
-     ]
+     "guarding": [[25, 12], [25, 13]],
+     "moving": [[11, 12], [11, 13], [21, 12], [21, 13]],
+     "ambush": [[25, 21], [11, 7]]
     },
     "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn": {
      "grid": [36, 24],
-     "guarding": [
-      [27, 12],
-      [29, 13]
-     ],
-     "moving": [
-      [14, 12],
-      [12, 13],
-      [23, 12],
-      [25, 13]
-     ],
-     "ambush": [
-      [14, 21],
-      [21, 21]
-     ]
+     "guarding": [[13, 9], [13, 8]],
+     "moving": [[13, 7], [11, 8], [21, 14], [21, 15]],
+     "ambush": [[21, 22], [9, 10]]
     },
     "29 Central Convergence": {
      "grid": [28, 28],

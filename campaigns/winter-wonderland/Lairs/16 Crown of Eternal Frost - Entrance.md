@@ -71,6 +71,9 @@ The optional courtyard fight uses the [[Fallen Star Sentinel]] as a spectral war
 |---|---|---|
 | [[Fallen Star Sentinel]] (the first keeper) | 15, 6 | Yes, from the start |
 | [[Fallen Star Sentinel]] (the second keeper, five heroes only) | 16, 6 | No: hidden until the DM shows it for a party of five; deleted for a smaller party |
+| Ward Stone | 12, 7 | Yes, a puzzle object the heroes click (lettered marker) |
+
+**Without a DM.** A hero beside the Ward Stone clicks it and picks an answer. The right answer, or the slow guaranteed method where the notes give one, opens the door for good (design decision 2026-12-22). A wrong answer does nothing and can be tried again. A DM may still open the door by hand.
 
 Both tokens are placed at the start of a new game with the level 1 card: 17 hit points, armor class 13. For a higher-level party the DM applies the scaling at initiative.
 

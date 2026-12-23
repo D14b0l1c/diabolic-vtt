@@ -75,6 +75,9 @@ No windows, secret doors or other exits. The room fills the picture, so there is
 | Token | Columns, rows | Shown to players |
 |---|---|---|
 | [[Vaeloria, the Silent Song]] (Large) | 13–14, 11–12 | Yes, from the moment the heroes enter |
+| Ceremonial Bells | 11, 25 | Yes, a puzzle object the heroes click (lettered marker) |
+
+**Without a DM.** A hero beside the Ceremonial Bells clicks it and picks an answer. The right answer, or the slow guaranteed method where the notes give one, opens the door for good (design decision 2026-12-22). A wrong answer does nothing and can be tried again. A DM may still open the door by hand.
 
 Level 1 card: AC 12; HP 45 for two or three heroes, 57 for four, 69 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks her stat line from her level table at initiative.
 

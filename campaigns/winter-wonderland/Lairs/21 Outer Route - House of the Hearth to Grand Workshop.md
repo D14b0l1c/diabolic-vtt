@@ -19,16 +19,18 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 | Feature | Notes |
 |---|---|
-| Left edge | The way back to the [[House of the Hearth]] (Fire) |
-| Right edge | The way on to the [[Grand Workshop]] (Earth) |
-| Road | 4 squares wide, meeting both edges at rows 11–14; it curves gently |
-| Elemental boundary | Between columns 20 and 21, never painted; the elf is in Fire form to its left and Earth form to its right (the default boundary, which the DM may move) |
-| Crossings | None described for this ring road |
+| Way back to the [[House of the Hearth]] (Fire) | The right edge, rows 7–12 |
+| Way on to the [[Grand Workshop]] (Earth) | The left edge, rows 7–12 |
+| Road | The road is 4 squares wide and curves the way the ring road does on the village travel map, from the right edge, rows 7–12 to the left edge, rows 7–12 |
+| Elemental boundary | A line straight across the road at about (16,15), never painted; the elf is in Fire form on the side toward the House of the Hearth and Earth form on the side toward the Grand Workshop (the default boundary, which the DM may move) |
+| Crossings | None on this ring road |
+
+The picture is drawn north-up: the road lies and turns as it does on the village travel map.
 
 ## Arrival and exits
 
-- **Leaving the House of the Hearth:** the left edge, road rows 11–14.
-- **Reaching the Grand Workshop:** the right edge, road rows 11–14.
+- **Leaving the House of the Hearth:** the right edge, rows 7–12.
+- **Reaching the Grand Workshop:** the left edge, rows 7–12.
 - **Coming the other way:** the same edges in reverse; the road is the same either way.
 
 ## Creatures and encounter
@@ -37,17 +39,17 @@ The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: 
 
 ## Map setup
 
-Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+Remade 2026-12-22 with the picture, so that the road lies as it does on the village travel map, following the [[VTT Map Standard]].
 
-**Road and movement.** The road is 4 squares wide and curves gently: it meets the left edge on rows 11–14, runs on rows 9–12 through the middle of the map (about columns 12–25) and meets the right edge on rows 11–14 again. All open ground beside it can be walked, to the picture's edge; only the two road ends lead off the map.
+**Roads and movement.** The road is 4 squares wide and curves the way the ring road does on the village travel map, from the right edge, rows 7–12 to the left edge, rows 7–12. All open ground beside the road can be walked, to the picture's edge.
 
-**Walls and blocking terrain.** Ember pit (7,15); Handcart (15–18, 15–16); Log pile and chain (23–25, 4–5); Crate (29, 6); Crates (29–30, 7); Tool chest (31–34, 17–18): block movement, not sight, and give half cover. Low wall (8–12, 5): half cover only; not walls, nothing is blocked. The scattered gilded scraps are scenery. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
+**Walls and blocking terrain.** The Grand Workshop front (1–8, 1–6); The House of the Hearth front (29–36, 1–6); House (12–15, 7–10); House (20–24, 7–10); House (3–8, 19–22); House (14–19, 19–21); House (22–27, 18–21); House (31–35, 16–19): block movement and sight. Trees, fences, lamp posts, snowmen and gifts are scenery: nothing is blocked. No doors, windows, locks or secret ways.
 
-**Light.** Ambient dim. One lit amber lamp at (34,10): bright light for 20 feet and dim light for 20 feet more. The ember pit at (7,15): bright light for 10 feet and dim light for 10 feet more. The glow of the scorched patches is described, not set as a light. Light does not pass through the trees and boulders.
+**Light.** Ambient dim. 5 lit lamps beside the road at (32,10), (27,17), (20,13), (12,17), (7,11): bright light for 20 feet and dim light for 20 feet more. Light does not pass through the buildings.
 
-**Terrain.** No difficult terrain: the bare scorched earth and the hard, cold ground are normal ground. Scorched patches, where drawn, are scenery on normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+**Terrain.** Deep snow lies everywhere off the road and is difficult terrain; the road, its crossings and the footpath are normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
 
-**Elemental boundary.** Configuration only, never painted and never shown to players: the region "House of the Hearth side of the boundary" on columns 1–20 (Fire form) and the region "Grand Workshop side of the boundary" on columns 21–36 (Earth form). Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+**Elemental boundary.** Configuration only, never painted and never shown to players: the region "House of the Hearth side of the boundary" (Fire form) and the region "Grand Workshop side of the boundary" (Earth form), divided by a line straight across the road at about (16,15).
 
 ## Encounter placement
 
@@ -55,20 +57,20 @@ Start squares for a fresh group, checked against the picture so that none is ins
 
 | Group | Column, row | Form there |
 |---|---|---|
-| Guarding the route (either side of the boundary) | (20,10) and (21,11) | Fire, Earth |
-| On the move, party coming from the House of the Hearth | (14,10) and (12,11), heading for the boundary | Fire |
-| On the move, party coming from the Grand Workshop | (23,10) and (25,11), heading for the boundary | Earth |
-| In ambush | (16,17), behind the handcart | Fire |
-| In ambush | (24,3), behind the log pile north of the road | Earth |
+| Guarding the route (either side of the boundary) | (17,15) and (15,15) | Fire, Earth |
+| On the move, party coming from the House of the Hearth | (21,15) and (21,16), heading for the boundary | Fire |
+| On the move, party coming from the Grand Workshop | (11,15) and (11,14), heading for the boundary | Earth |
+| In ambush | (25,11), off the road | Fire |
+| In ambush | (9,18), off the road | Earth |
 
 The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
-| House of the Hearth to Grand Workshop (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
-| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
-| Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
-| The Stranded Courier (an eligible place for the event) | 17, 15 | No: kept for the DM |
+| House of the Hearth to Grand Workshop (the road's read-aloud) | 33, 10 | From the start, once a hero can see its square |
+| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | 17, 12 | No: kept for the DM |
+| Where the elves stand, and the ways off | 16, 19 | No: kept for the DM |
+| The Stranded Courier (an eligible place for the event) | 20, 13 | No: kept for the DM |
 
 ## Design decisions (2026-12-16)
 
@@ -79,10 +81,10 @@ The table rolls the road dice when a group sets out and puts the elves down as i
 - The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
-- The north and south edges are not ways off the map.
+- Only the linked road ends lead off the map.
 - The four optional road events have their places on the ring road: The Flickering Road Runes on the Archives to Hall of Silent Bells road, The Silent Decorations on the Hall of Silent Bells to House of the Hearth road, The Stranded Courier on the House of the Hearth to Grand Workshop road and A Light in the Snow on the Starlit Reindeer Barn to Archives road. They are places for the existing events of [[Winter Wonderland Village - Area Events]], with their written triggers, DCs and rewards, not second copies; the Grand Workshop to Starlit Reindeer Barn road has none.
 - Players see the road's read-aloud from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
 
-The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Earth countermeasure, The Stranded Courier) are in the campaign's room data.
+The room scene (arrival on the road at the end toward the House of the Hearth, the three road dice) and the room checks (the DC 12 road sign check, the Earth countermeasure, The Stranded Courier) are in the campaign's room data.
 
 Size: 36 x 24 squares

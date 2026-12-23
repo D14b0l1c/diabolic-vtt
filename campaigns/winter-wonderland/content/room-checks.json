@@ -2009,7 +2009,7 @@
           "Arcana"
         ],
         "dc": 10,
-        "trigger": "Optional, once in the campaign: the party spends 5 minutes examining the frozen wind-chimes and abandoned decorations beside the road",
+        "trigger": "Optional, once in the campaign: the party spends 5 minutes examining the abandoned decorations beside the road",
         "success": "The village's ordinary enchantments are losing stability, not simply running down",
         "failure": "The interrupted work and obvious disturbances are still seen",
         "fixedAbility": true

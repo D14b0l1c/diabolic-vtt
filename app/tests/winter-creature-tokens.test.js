@@ -80,7 +80,7 @@ test("every creature an area event fights has a profile, and so a token", { skip
 test("every token a new game places exists and is a 512 x 512 WebP", { skip }, () => {
   const start = readJson("content", "game-start.json");
   assert.ok(start.tokens.length > 0);
-  for (const t of start.tokens) {
+  for (const t of start.tokens.filter(k => !k.url.startsWith("/letter/"))) { // puzzle objects use lettered markers
     const rel = decodeURI(t.url.replace(/^\/content\//, ""));
     assert.ok(there(...rel.split("/")), `${t.name}: ${rel} exists`);
     const i = webpInfo(path.join(pack, ...rel.split("/")));

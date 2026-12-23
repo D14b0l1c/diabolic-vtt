@@ -13,6 +13,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const Terrain = require("../engine/terrain.js");
+const MapRegions = require("../engine/map-regions.js");
 const os = require("node:os");
 const path = require("node:path");
 const { server, fetchTimed: fetch, START_GAME_MS } = require("./server-test-kit.js");
@@ -382,14 +384,27 @@ async function elfPart(f) {
   // the road's regions are the pack's and the DM's: the first district to column 20, the second from column 21
   const [status, road] = await f.setup(dm, ROAD);
   assert.equal(status, 200);
-  assert.deepEqual(road.configuration.regions.map(r => [r.tag, Math.round(r.x * 36), Math.round(r.w * 36)]), [["spirit", 0, 20], ["air", 20, 16]]);
+  // the road lies as it does in the village, so its boundary is a line across it, drawn as areas of whole squares per side
+  const regions = road.configuration.regions;
+  assert.deepEqual([...new Set(regions.map(r => r.tag))], ["spirit", "air"]);
+  // squares of the road itself (the ground that is not deep snow): columns 20 and 21 stand for the two that meet at the boundary
+  const open = [];
+  for (let c = 1; c <= 36; c++) for (let r = 1; r <= 24; r++) {
+    const p = { x: at(c, 36), y: at(r, 24) };
+    if (!road.configuration.terrain.some(area => Terrain.contains(area.points, p))) open.push({ c, r, p, tag: MapRegions.tagAt(regions, p) });
+  }
+  const gap = (m, n) => Math.hypot(m.c - n.c, m.r - n.r);
+  const [last, first] = open.filter(k => k.tag === "spirit").flatMap(m => open.filter(n => n.tag === "air" && Math.abs(m.c - n.c) + Math.abs(m.r - n.r) === 1).map(n => [m, n]))
+    .sort((m, n) => gap(m[0], { c: 18, r: 12 }) - gap(n[0], { c: 18, r: 12 }))[0];
+  const side = (from, tag) => open.filter(k => k.tag === tag).sort((m, n) => gap(m, from) - gap(n, from));
+  const onRoad = col => (col <= 20 ? side(last, "spirit")[20 - col] : side(first, "air")[col - 21]).p;
   assert.equal((await f.setup(one, ROAD))[0], 403);
   await f.ok(dm, { type: "map", url: ROAD });
-  await f.ok(dm, { type: "add", map: ROAD, url: spirit.url, name: "Corrupted Elf - Spirit Form", kind: "monster", x: at(10, 36), y: 0.5, hpMax: 11, hidden: true });
+  await f.ok(dm, { type: "add", map: ROAD, url: spirit.url, name: "Corrupted Elf - Spirit Form", kind: "monster", ...onRoad(10), hpMax: 11, hidden: true });
   await f.sync(dm, one);
   // the elf just put down: the last of the road's elves (the pack may place its own there)
   const id = dm.state().tokens.filter(k => k.map === ROAD && /^Corrupted Elf/.test(k.name)).pop().id, elf = () => dm.state().tokens.find(k => k.id === id);
-  const walk = async (sc, col) => { await f.act(sc, { type: "move", id, x: at(col, 36), y: 0.5 }); await f.sync(dm, one); return elf(); };
+  const walk = async (sc, col) => { await f.act(sc, { type: "move", id, ...onRoad(col) }); await f.sync(dm, one); return elf(); };
   // hidden: it changes for the DM, and the players hear and are sent nothing
   assert.deepEqual([(await walk(dm, 30)).name, elf().url], ["Corrupted Elf - Air Form", air.url]);
   assert.deepEqual([(await walk(dm, 10)).name, elf().url], ["Corrupted Elf - Spirit Form", spirit.url]);
