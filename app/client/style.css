@@ -885,6 +885,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 #quickSpells .mini { min-height: 36px; padding: 4px 10px; } .qs-list { margin: 4px 0; overflow-wrap: anywhere; }
 /* given.js: who gets what, and the reader a player opens it in */
 .gv-give, .gv-mine { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; } .gv-item { margin-bottom: 8px; }
+.gv-mine { flex-wrap: nowrap; justify-content: space-between; margin: 0; padding: 4px 0; border-bottom: 1px solid var(--dim); } .gv-mine span { min-width: 0; overflow-wrap: anywhere; }
 .gv-dialog { box-sizing: border-box; width: min(720px, 96vw); max-height: 92vh; max-height: 92dvh; padding: 0; border: 1px solid var(--dim); border-radius: 10px; background: var(--panel); color: var(--ink); }
 .gv-dialog[open] { display: flex; flex-direction: column; } .gv-dialog::backdrop { background: var(--scrim); }
 .gv-dialog header, .gv-dialog footer { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 8px 12px; } .gv-dialog button { min-height: 44px; min-width: 88px; }

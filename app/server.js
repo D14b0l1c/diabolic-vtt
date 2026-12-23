@@ -1361,7 +1361,8 @@ function catalogFor(c) {
   // the room's player-facing line (content/room-scenes.json "player"): the file itself is the DM's, so a player's screen is sent
   // only this line, for the rooms it is shown
   const scenes = typeof roomScenes === "function" ? roomScenes() : {}, line = m => Object.hasOwn(scenes, m.name) && typeof scenes[m.name]?.player === "string" ? { scene: scenes[m.name].player.slice(0, 2000) } : {};
-  return { ...rest, maps: maps.map(m => ({ ...(isLair(m) ? titled[next++] : m), ...line(m) })), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
+  const plain = m => (typeof MANIFEST !== "undefined" && MANIFEST?.hideMapNumbers && /^\d\d /.test(m.name) ? { ...m, title: m.name.slice(3) } : m); // "hideMapNumbers"
+  return { ...rest, maps: maps.map(m => ({ ...(isLair(m) ? titled[next++] : plain(m)), ...line(m) })), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
     notes: (rest.notes || []).filter(n => typeof n.url === "string" && (n.extra ? n.players === true || (n.showable === true && shown.has(Authorization.contentPath(n.url))) : n.url.startsWith(PLAYER_GUIDE_URL)))
       .map(n => n.showable ? { group: n.group, name: n.name, url: n.url, extra: true, players: true } : n) };
 }
@@ -2562,6 +2563,21 @@ function endingRetreat(foes) {
   state.ending = { done: state.ending.done.filter(id => id !== step.id), next: step.again || step.next };
   fightSay(state.ending.next);
 }
+// the last question of a finished ending: each hero's own, with a button for each answer. null when there is none to ask.
+function endingFarewell() {
+  const end = endingData(), done = (state.ending || {}).done || [];
+  return (end && end.steps.find(s => s.farewell && done.includes(s.id)) || {}).farewell || null;
+}
+function farewellAnswer(a, who) {
+  const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), ask = noDM() && endingFarewell();
+  const choice = ask && ask.choices.find(x => x.key === a.key);
+  if (!sh || !choice || (state.ending.chose || {})[sh.id]) return { message: "That moment has passed." };
+  state.ending.chose = { ...state.ending.chose, [sh.id]: choice.key };
+  const line = choice.line.split("{name}").join(sh.name);
+  fightSay(line);
+  if (ask.closing && playingHeroes().every(h => state.ending.chose[h.id])) { state.ending.next = ask.closing; fightSay(ask.closing); }
+  return { message: line };
+}
 // what the ending's NPC offers on the card: the choice that is waiting, and what to do now
 function endingChoices(name) {
   const end = noDM() && endingData();
@@ -3339,18 +3355,22 @@ function sealedDepartures(heroes,destination){
   }
   return blocked.length>0;
 }
-function playerMoveBlocked(t, to) {
+function playerMoveBlocked(t, to) { return moveBlocker(t)({ x: t.x, y: t.y }, to); }
+// the same for many steps of one token: the map's setup is read once
+function moveBlocker(t) {
+  const open = () => false;
   try {
     const saved = resolvedMapConfig(t.map);
     const config = (typeof DarknessDoors==="undefined"?saved.configuration:DarknessDoors.effective(saved.configuration,state.darknessDoorState))?.vision;
-    if (saved.warnings.length || !config || !(config.walls.length || config.windows.length || config.doors.some(d => d.state === "closed"))) return false;
+    if (saved.warnings.length || !config || !(config.walls.length || config.windows.length || config.doors.some(d => d.state === "closed"))) return open;
     const room = catalog().maps.find(m => m.url === t.map), cols = state.grid[t.map] || (room && room.cols) || 30;
     const g = placementGrid(room, cols);
-    if (!g) return false;
+    if (!g) return open;
     const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
     const kept = typeof levelWalls === "function" ? levelWalls(config, t) : config; // Phase 16F: only the walls at its height, on a map with levels
-    return Movement.blocked({ config: kept, grid, from: { x: t.x, y: t.y }, to, size: Math.max(1, within(t.size, 0.5, 6, 1)), escapeOverlap: true }).blocked;
-  } catch { return false; } // an unreadable setup or grid must not prevent movement
+    const size = Math.max(1, within(t.size, 0.5, 6, 1));
+    return (from, to) => { try { return Movement.blocked({ config: kept, grid, from, to, size, escapeOverlap: true }).blocked; } catch { return false; } };
+  } catch { return open; } // an unreadable setup or grid must not prevent movement
 }
 
 // Terrain is advisory only, and uses the actual token footprint.
@@ -3378,8 +3398,9 @@ function springHazard(t,sh,label){
 function playerTerrainMessage(t,to,who,elev) {
   try {
     const saved=resolvedMapConfig(t.map), areas=saved.configuration?.terrain;
+    const level=elev?.text?.replace(/the ground here is -(\d+(?:\.\d+)?) ft/,"you are $1 ft below the main floor"); // a minus height reads oddly
     const budget=typeof combatMovement!=="undefined"&&combatMovement.allowance(state,t,who,companionOwner);
-    if(saved.warnings.length||(!areas?.length&&!budget)||(t.x===to.x&&t.y===to.y))return elev?.text?elev.text[0].toUpperCase()+elev.text.slice(1)+".":null;
+    if(saved.warnings.length||(!areas?.length&&!budget)||(t.x===to.x&&t.y===to.y))return level?level[0].toUpperCase()+level.slice(1)+".":null;
     const room=catalog().maps.find(m=>m.url===t.map),cols=state.grid[t.map]||(room&&room.cols)||30;
     const g=placementGrid(room,cols);
     if(!g)return null;
@@ -3395,7 +3416,7 @@ function playerTerrainMessage(t,to,who,elev) {
     const feet=n=>String(Math.ceil(n-1e-9));
     const detail=climb>0?" ("+feet(total)+" feet of movement"+(cost.difficultFeet>0?" with difficult terrain":"")+", climbing "+Elevation.feetText(elev.climbFeet)+" ft)"
       :cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
-    const tail=[advice&&advice.slice(0,-1),elev?.text].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
+    const tail=[advice&&advice.slice(0,-1),level].filter(Boolean).map(x=>"; "+x[0].toLowerCase()+x.slice(1)).join("");
     const message="You moved "+feet(cost.distanceFeet)+" feet"+detail+tail+".";
     return warning?message.slice(0,-1)+"; "+warning[0].toLowerCase()+warning.slice(1):message;
   }catch{return null;}
@@ -4469,12 +4490,31 @@ const overlaps = (spot, size, o, grid) => {
   const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross;
   return Math.max(Math.abs(spot.x - o.x) * grid.width / sq, Math.abs(spot.y - o.y) * grid.height / sq) < (size + (o.size || 1)) / 2 - 0.25;
 };
-function pathTo(t, target, reach, squares, grid) {
-  const others = state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
+// anyway: as if nobody stood in the way (whether there is a way at all, not whether a square is free now)
+function pathTo(t, target, reach, squares, grid, anyway) {
+  const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
+  const wall = moveBlocker(t);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet({ ...at, size: t.size }, target, grid) <= reach,
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)),
-    blocked: (from, to) => playerMoveBlocked({ ...t, x: from.x, y: from.y }, to) });
+    blocked: (from, to) => wall({ x: from.x, y: from.y }, to) });
+}
+// The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
+// lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
+function wayRound(t, targets, reach, squares, grid) {
+  for (const k of targets) {
+    if (!pathTo(t, k, reach, 40, grid, true).found) continue;
+    const whole = pathTo(t, k, reach, 40, grid), path = (whole.found ? whole : pathTo(t, k, reach, 40, grid, true)).path.slice(0, squares);
+    const others = state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
+    while (path.length && others.some(o => overlaps(path[path.length - 1], t.size || 1, o, grid))) path.pop();
+    return path;
+  }
+  return null;
+}
+// a way to hurt one of these heroes, by walking there or by a shot from where it stands
+function hasWay(m, targets) {
+  const grid = fightGrid(m.map), ranged = monsterNumbers(m).attacks.filter(a => a.kind === "ranged");
+  return targets.some(k => pathTo(m, k, 5, 40, grid, true).found || ranged.some(a => EncounterPlay.feet(m, k, grid) <= a.range && clearLine(m, k)));
 }
 
 // ----- noticing each other -----
@@ -4515,6 +4555,7 @@ const screenOf = sheetId => [...clients].find(c => !c.dm && doorHero(c) && doorH
 function startFight(map, foes, why) {
   foes = foes.filter(m => !asleep(m));
   if (!foes.length) return;
+  for (const m of foes) delete m.lost;
   if (typeof markHappened === "function") for (const m of foes) markHappened("met:" + String(m.name).replace(/ \d+$/, "").replace(/(?: \d+)? - .+ Form$/, "")); // one creature, whatever form it wears
   const here = state.tokens.filter(t => t.map === map && !t.hidden && (foes.includes(t) || (t.sheetId && state.sheets.some(s => s.id === t.sheetId && (!s.role || companionHero(s))))));
   for (const m of foes) if (!here.includes(m)) here.push(m);
@@ -4608,7 +4649,7 @@ function fightWatch() {
     if (state.init[map]) continue;
     const here = heroesOn(map);
     if (!here.length) continue;
-    const calm = new Set((state.calm || {})[map]), grid = fightGrid(map), inPlay = foes.filter(t => t.map === map && !calm.has(t.id));
+    const calm = new Set((state.calm || {})[map]), grid = fightGrid(map), inPlay = foes.filter(t => t.map === map && !calm.has(t.id) && (!t.lost || hasWay(t, here)));
     const strikes = inPlay.find(m => { const reach = Math.min(strikeRange(monsterNumbers(m)), SIGHT_FEET); return here.some(k => EncounterPlay.feet(m, k, grid) <= reach && monsterSees(m, k, grid)); });
     if (strikes) startFight(map, inPlay.filter(m => m === strikes || here.some(k => clearLine(m, k))), `${EncounterPlay.capital(spoken(strikes))} saw a hero and attacks.`);
   }
@@ -5467,7 +5508,7 @@ var Powers = require("./engine/play-powers.js").create({
   hurtMonster, numbers: monsterNumbers, ready: monsterReady, conditionRoll: (...a) => conditionRoll(...a), saveBonus: (sh, a) => require("./client/hero-cues.js").checkBonus(sh, "save", a),
   checkBonus: (sh, a, s) => heroBonus(sh, a, s), holds: (by, name) => ((concentrationTable().by["sheet:" + by] || {}).name === name), screenOf: id => screenOf(id), sheetToken: sh => sheetToken(sh),
   canReact: o => canReact(o), prompt: ask => { state.pendingHit = { id: crypto.randomUUID(), at: Date.now(), ...ask }; return { message: "Waiting for a hero to choose." }; },
-  monsterDone: (...a) => monsterDone(...a), monsterL: () => monsterL(),
+  monsterDone: (...a) => monsterDone(...a), monsterGo: a => monsterGo(a), monsterL: () => monsterL(),
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc,
   spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh),
@@ -5791,6 +5832,9 @@ function fightAskFor(c) {
   const out = {}, p = state.pendingHit;
   if (typeof groupAsks === "function") Object.assign(out, groupAsks(sh));
   if (state.rescue && Date.now() - state.rescue.at < 120000) out.rescue = { id: state.rescue.id, text: state.rescue.text };
+  // the story's last question, to each hero who has not answered
+  const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && endingFarewell();
+  if (bye) out.farewell = { text: bye.question, options: bye.choices.map(({ key, label }) => ({ key, label })) };
   // a question of its own (a hit, a fall, a save) is shown with or without a fight
   if (p && p.sheetId === sh.id) out.defend = { id: p.id, text: p.text || `${p.from} is about to hit you!`, options: p.options.map(({ key, label, sub }) => ({ key, label, sub })) };
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
@@ -5853,7 +5897,7 @@ function landHit(turn, sh, token, t, hit) {
 function monsterDone(map, it, o, text) {
   delete state.monsterTurn; delete state.monsterMove;
   if (text) fightSay(text, map);
-  if (it.order.includes(o)) { delete o.shaken; delete o.stopped; initStep(it, 1); formTurn(map); if (typeof dawnTick === "function") dawnTick(map); skipSurprised(map); }
+  if (it.order.includes(o)) { delete o.shaken; delete o.stopped; delete o.powered; initStep(it, 1); formTurn(map); if (typeof dawnTick === "function") dawnTick(map); skipSurprised(map); }
   return { message: text ? EncounterPlay.capital(text) : "" };
 }
 // the monster's swings, one by one; stops to ask a hero who can do something about a hit
@@ -5991,17 +6035,33 @@ function monsterGo(a) {
   if ((t.conds || []).includes("prone") && speed) { t.conds = t.conds.filter(c => c !== "prone"); speed = Math.floor(speed / 2); fightSay(`${spoken(t)} gets up.`, a.map); }
   const squares = o.stopped ? 0 : Math.floor(speed / 5);
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
-  let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false;
+  let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false;
   const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && clearLine(t, target));
   use = inReach(melee);
   if (!use) {
     const go = melee.length && squares ? pathTo(t, target, melee[0].reach, squares, grid) : null;
     if (!(go && go.found)) use = inReach(ranged);
     if (!use && squares) {
-      const path = go && go.path.length ? go.path : pathTo(t, target, 5, squares, grid).path, to = path[path.length - 1];
+      let path = go && go.path.length ? go.path : pathTo(t, target, 5, squares, grid).path;
+      if (!(go && go.found)) {
+        // out of this turn's reach: the way round the walls, to the nearest hero there is a way to
+        const round = wayRound(t, [target, ...heroes.filter(k => k !== target)], melee.length ? melee[0].reach : 5, squares, grid);
+        if (round) path = round; else shut = true;
+      }
+      const to = path[path.length - 1];
       if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM" }); walked = true; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee) || inReach(ranged); }
     }
   }
+  if (!use && shut && !walked) {
+    // shut off from every hero, and unhurt since its last turn: after a second such turn it is out of the fight, and a
+    // fight with nothing else left in it ends
+    o.shutOut = o.shutHp === t.hp ? (o.shutOut || 0) + 1 : 1; o.shutHp = t.hp;
+    if (o.shutOut >= 2) t.lost = true;
+    if (state.tokens.filter(m => m.map === a.map && (it.foes || []).includes(m.id) && standing(m)).every(m => m.lost)) {
+      endFight(a.map); fightTidy(a.map); fightSay(`${spoken(t)} cannot get to anyone. The fight is over.`, a.map);
+      return { message: "The fight is over." };
+    }
+  } else { delete o.shutOut; delete t.lost; }
   if (!use) return next(walked ? `${spoken(t)} moves closer to ${sh.name}.` : `${spoken(t)} cannot reach anyone.`);
   // a hero waiting with a readied swing gets it as the monster comes close
   if (walked) for (const k of heroes) {
@@ -6129,6 +6189,7 @@ function act(a) {
           if (typeof provoke === "function" && !(dm && (a.drag === true || heroSheetOf(t)))) { const hit = provoke(t, start || was); if (hit) reply = { ...reply, message: hit }; }
           // a player's own move through a door or off a road's end (the DM's drags only place tokens)
           if (!dm && typeof walkThrough === "function") { const walked = walkThrough(t, was); if (walked) reply = { ...reply, ...walked }; }
+          if (!dm && typeof standApart === "function") standApart(t, was);
         }
       }
       break; // even a refusal broadcasts the unchanged position
@@ -6148,6 +6209,7 @@ function act(a) {
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
     case "joinAnswer": { if (dm) return; reply = joinAnswer(a, who); break; }
+    case "farewell": { if (dm) return; reply = farewellAnswer(a, who); break; }
     case "fightSeen": { if (!dm) return; dmAnswer(a); break; }
     case "doorTry": { if (dm) return; reply = doorTry(a, who); break; }
     case "autoFight": { if (!dm) return; if (a.on === false) state.autoFight = false; else delete state.autoFight; delete state.calm; break; }
@@ -7025,7 +7087,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -7651,9 +7713,30 @@ function freeSquare(map, x, y, taken) {
   }
   return middle(c0, r0); // every square is taken
 }
+// Two characters never end on one square, where one token would hide the other: a player's move that ends on one goes on to
+// the free square beside it, ahead first, never through a wall.
+function standApart(t, was) {
+  if (!t.sheetId || t.map === undefined || (t.x === was.x && t.y === was.y)) return;
+  if (typeof fightGrid !== "function") return; // (tests run the move action on its own)
+  const others = state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && o.kind !== "object" && !(o.hp <= 0 && !o.sheetId)); // (the fallen lie underfoot)
+  const grid = fightGrid(t.map), sq = grid.squareSizePx ?? grid.width / grid.squaresAcross, sx = sq / grid.width, sy = sq / grid.height;
+  const taken = p => others.some(o => Math.abs(o.x - p.x) < sx * 0.5 && Math.abs(o.y - p.y) < sy * 0.5);
+  if (!taken(t)) return;
+  const ahead = { x: t.x + Math.sign(Math.round((t.x - was.x) / sx)) * sx, y: t.y + Math.sign(Math.round((t.y - was.y) / sy)) * sy };
+  const far = (p, q) => Math.hypot((p.x - q.x) / sx, (p.y - q.y) / sy), wall = moveBlocker(t);
+  for (let ring = 1; ring <= 3; ring++) {
+    const around = [];
+    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++)
+      if (Math.max(Math.abs(i), Math.abs(j)) === ring) around.push({ x: t.x + i * sx, y: t.y + j * sy });
+    const spot = around.filter(p => p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1 && !taken(p) && !wall({ x: t.x, y: t.y }, p))
+      .sort((p, q) => far(p, ahead) - far(q, ahead) || far(p, was) - far(q, was))[0];
+    if (spot) { Object.assign(t, spot); return; }
+  }
+}
 const roomLabel = (url, otherwise) => (catalog().maps.find(m => m.url === url) || {}).name || otherwise;
-// the same in a line every player reads: a Devil's Die lair by its title, since its number is its door (die-numbered-lairs)
-const publicRoomLabel = (url, otherwise) => { const n = roomLabel(url, ""); return !n ? otherwise : (catalog().doors || []).some(d => d.lair === n) ? n.replace(/^\d\d /, "") : n; };
+// the same in a line every player reads: a Devil's Die lair by its title, since its number is its door (die-numbered-lairs),
+// and every map so in a campaign whose campaign.json says "hideMapNumbers"
+const publicRoomLabel = (url, otherwise) => { const n = roomLabel(url, ""); return !n ? otherwise : (typeof MANIFEST !== "undefined" && MANIFEST?.hideMapNumbers) || (catalog().doors || []).some(d => d.lair === n) ? n.replace(/^\d\d /, "") : n; };
 // ----- companions: an NPC sheet whose companionOf is a hero travels with that hero and never counts as party -----
 function companionHero(sh) { return (sh && sh.role === "npc" && sh.companionOf && state.sheets.find(h => h.id === sh.companionOf && !h.role)) || null; }
 function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheets.find(s => s.id === t.sheetId)); return hero ? hero.owner : null; }
@@ -7683,6 +7766,7 @@ function moveHero(sh, map, at) {
     // the free square nearest the hero: the hero stands on its own square, so that is a square beside it
     Object.assign(t, { map }, freeSquare(map, Number.isFinite(ht.x) ? ht.x : 0.5, Number.isFinite(ht.y) ? ht.y : 0.5, state.tokens.filter(o => o !== t && o.map === map)));
   }
+  if (typeof encounterJoin === "function") encounterJoin(sh, map); // (tests run this function on its own)
 }
 // ----- the DM's guide (engine/dm-guide.js; content/dm-guide.json), part of the DM's catalog -----
 function guideData(cat) {
@@ -7838,20 +7922,40 @@ function encounterData() {
 const encounterTable = map => { const data = encounterData(); return data ? Encounters.tableFor(data, map) : null; };
 // What the travel screen says of a road's roll: with a table of its own there is nothing for the DM to roll or to read.
 const roadRoll = (map, roll) => encounterTable(map) ? { due: false, words: "The table rolls for this road and places whatever is there when the group arrives." } : roll;
-// The journey's roll for a group of hero sheets going to a map: null when the map has no table, or creatures the table put
-// there earlier still stand (a surviving patrol is resumed, never rolled again).
+// The journey's roll for a group of hero sheets going to a map: null when the map has no table, or the table has rolled for it
+// before: what still stands there waits where it is, and a map that was cleared stays clear.
 function encounterAhead(map, heroes, at, walking) {
   const table = encounterTable(map);
   if (!table || state.tokens.some(t => t.map === map && t.encounter === table.name && !(t.hp <= 0))) return null;
-  // every map of a table has its creatures the first time a group comes in; a room of its own is rolled that once only
+  // a room of its own is rolled that once only; with no DM, so is every map, so a cleared one stays clear
   const room = table.maps[map], been = (state.rolledRooms || []).includes(map);
-  if (room.once && been) return null;
+  if (been && (room.once || noDM())) return null;
   if (!been) state.rolledRooms = [...(state.rolledRooms || []), map];
+  // who was counted: a hero who gets there later adds their own (encounterJoin)
+  state.counted = { ...(state.counted || {}), [map]: heroes.map(s => s.id) };
   const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || averageLevel(all);
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
   return { table, map, level, rolled: Encounters.generate(table, map, { level, heroes: heroes.length, from: at ? { x: at.x[0], y: at.y[0] } : null, sure, ...openGround(map, at) }, n => crypto.randomInt(1, n + 1)) };
+}
+// A hero who was not counted when a map's creatures were put down brings their own (a d4, halved) on getting there, while any
+// of them still stands. A boss or a lone guardian stays one. A party coming back finds the defeated gone.
+function encounterJoin(sh, map) {
+  const table = encounterTable(map); if (!table || sh.role) return;
+  const theirs = state.tokens.filter(t => t.map === map && t.encounter === table.name);
+  const others = state.tokens.some(t => t.map === map && t.sheetId && t.sheetId !== sh.id && state.sheets.some(s => s.id === t.sheetId && !s.role));
+  if (!others && noDM() && !(state.init || {})[map]) dropTokens(theirs.filter(t => !standing(t)));
+  const counted = (state.counted || {})[map];
+  if (!counted || counted.includes(sh.id) || state.autoFight === false) return;
+  counted.push(sh.id);
+  const up = theirs.filter(standing);
+  if (!up.length || table.maps[map].one) return;
+  const level = (up.find(t => t.stat) || {}).stat?.L || state.campaign.lockL || averageLevel(state.sheets.filter(s => !s.role));
+  const token = state.tokens.find(t => t.sheetId === sh.id && t.map === map), from = token && { x: token.x, y: token.y };
+  const rolled = Encounters.generate(table, map, { level, heroes: 1, from, sure: true, ...openGround(map, from && { x: [from.x], y: [from.y] }) }, n => crypto.randomInt(1, n + 1));
+  if (up.every(t => t.hidden && t.ambush)) rolled.group = "ambush"; // they lie in wait with the others
+  encounterArrives({ table, map, level, rolled });
 }
 // heroes the DM sends to a map meet what is there, unless the DM switched off monsters and fights coming by themselves
 // The squares of a map the dice may pick: inside the picture's whole squares and not cut off by a wall from where the
@@ -9985,9 +10089,11 @@ function tellRescue(stage, text) { state.rescue = { id: crypto.randomUUID(), sta
 // The fight ends, every fallen hero wakes at the start as after a long rest, and whoever beat them waits where it was, as
 // strong as before. What the party has (things, experience, story, goals) is not touched.
 function rescueParty() {
-  const fallen = state.sheets.filter(s => !s.role && !(s.hp > 0) && sheetToken(s)), ids = new Set(fallen.map(s => s.id));
-  const rooms = new Set(fallen.map(mapOfHero)), home = safeRoom();
+  const down = () => state.sheets.filter(s => !s.role && !(s.hp > 0) && sheetToken(s));
+  const rooms = new Set(down().map(mapOfHero)), home = safeRoom();
   for (const map of rooms) endFight(map); // experience for what they did beat is still theirs
+  // read again: giving that experience puts new sheets in the old ones' place, and a change to an old one is lost
+  const fallen = down(), ids = new Set(fallen.map(s => s.id));
   const foes = state.tokens.filter(t => rooms.has(t.map) && isFoeToken(t) && standing(t));
   for (const t of foes) {
     const profile = t.stat && packProfileFor(t);

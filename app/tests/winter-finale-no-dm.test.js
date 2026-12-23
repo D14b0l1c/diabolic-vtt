@@ -92,7 +92,9 @@ async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
       const p = centre(c, r), out = await f.walk(i, p.x, p.y);
       assert.doesNotMatch(String(out.message || ""), /wall|door is/i, nameOf(url) + " " + [c, r]);
       if ((f.state(i).fightAsk || {}).exit || out.message === "Who's with you? Waiting for an answer." || out.went) return;
-      await until("the step is made", () => f.token(i).map !== url || Math.abs(f.token(i).x - p.x) < 0.02 && Math.abs(f.token(i).y - p.y) < 0.02, 5000);
+      // (a square someone else stands on is not shared: the walker ends beside them)
+      const there = k => Math.abs(k.x - p.x) < 0.02 && Math.abs(k.y - p.y) < 0.02;
+      await until("the step is made", () => f.token(i).map !== url || there(f.token(i)) || f.state(i).tokens.some(k => k.id !== f.token(i).id && k.map === url && there(k)), 5000);
     }
   };
   // one hero walks into an exit, the others say they come along

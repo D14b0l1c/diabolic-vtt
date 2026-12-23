@@ -225,7 +225,7 @@ test("in play: a hero climbs the stairs of every room with heights, the player a
       const said = status === 200 ? JSON.parse(body).message : "";
       assert.doesNotMatch(said, /wall|blocked|cannot/i, w.file + " " + w.what + " leg " + i + ": " + said);
       // a leg that changes the ground (in whole feet) is reported; a leg on ground of the same height may be quiet
-      if (want !== Math.round(groundAt(w.file, w.walk[i - 1])) || said) assert.match(said, new RegExp("the ground here is " + want + " ft"), w.file + " " + w.what + " leg " + i + ": " + said);
+      if (want !== Math.round(groundAt(w.file, w.walk[i - 1])) || said) assert.match(said, new RegExp(want < 0 ? "you are " + -want + " ft below the main floor" : "the ground here is " + want + " ft"), w.file + " " + w.what + " leg " + i + ": " + said);
       if (!w.climb) assert.doesNotMatch(said, /climb/, w.file + " " + w.what + ": the stairs are walked");
       assert.doesNotMatch(said, /dropped/, w.file + " " + w.what + ": nothing dropped");
     }

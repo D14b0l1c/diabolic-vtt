@@ -99,6 +99,8 @@
     // a band of levels at which the power is held back ("5-8")
     if (p.except !== undefined) { if (!levels(p.except)) return why(`the except of ${name} is not a level or a band of levels`); out.except = p.except; }
     if (p.attack === true) out.attack = true;
+    // the most creatures one use of the power catches (none: every one in its range)
+    if (p.targets !== undefined) { if (int(p.targets, 1, 12) === null) return why(`the targets of ${name} is not 1 to 12`); out.targets = p.targets; }
     if (p.save !== undefined) { if (!ABIL.includes(p.save)) return why(`the save of ${name} is not an ability`); out.save = p.save; }
     if (p.onSave !== undefined) { if (!["half", "none"].includes(p.onSave)) return why(`the onSave of ${name} is not half or none`); out.onSave = p.onSave; }
     if (p.damage !== undefined) { const v = text(p.damage, 60); if (!v) return why(`the damage of ${name} does not name a damage column`); out.damage = v; }
@@ -168,6 +170,7 @@
       if (!record(raw.abilities) || !ABIL.every(k => int(raw.abilities[k], 1, 30) !== null)) return why("its abilities are not six scores");
       out.abilities = Object.fromEntries(ABIL.map(k => [k, raw.abilities[k]]));
     }
+    if (raw.powersWithAttacks === true) out.powersWithAttacks = true; // a power comes on top of its attacks, not in their place
     if (raw.initiative !== undefined) { if (int(raw.initiative, -5, 20) === null) return why("its initiative is not a bonus"); out.initiative = raw.initiative; }
     if (raw.defenses !== undefined) {
       if (!record(raw.defenses)) return why("its defenses are not an object");
@@ -262,6 +265,7 @@
     const pools = { ...Object.fromEntries(p.pools.map(x => [x.name, { start: x.start, max: x.max }])), ...Object.fromEntries(Object.entries(l.pools).map(([n, v]) => [n, { start: v, max: v }])) };
     return {
       L, pack: true, name: p.name, pb: l.pb, hp: forHeroes(l.hp, heroes), hpByHeroes: record(l.hp) ? l.hp : null, ac: l.ac, atk: l.attack, dc: l.dc,
+      ...(p.powersWithAttacks ? { powersWithAttacks: true } : {}),
       attacks: l.attacksPerAction || 1, dmg: first ? first.damageText : "", init: p.initiative !== undefined ? p.initiative : p.abilities ? mod(p.abilities.dex) : null,
       saves: l.saves, values: Object.fromEntries(Object.entries(l.values).map(([k, v]) => [k, forHeroes(v, heroes)])),
       legendaryActions: forHeroes(l.legendaryActions, heroes), legendaryResistance: forHeroes(l.legendaryResistance, heroes),

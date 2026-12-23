@@ -140,7 +140,8 @@ function normalizeManifest(v, warn = () => {}) {
   return {version:1, ruleset:v.ruleset, id:v.id, title:v.title.trim(), features:Object.fromEntries(FEATURES.map(k=>[k,v.features[k]===true])),
     extraNotes:extraNotes(v.extraNotes, warn), navigationMaps:navigationMaps(v.navigationMaps, warn), library:library(v.library, warn),
     creatureForms:require("./creature-forms.js").normalize(v.creatureForms, warn), // creatures with forms (engine/creature-forms.js)
-    visionAtStart:visionAtStart(v.visionAtStart, warn)};
+    visionAtStart:visionAtStart(v.visionAtStart, warn),
+    ...(v.hideMapNumbers === true ? {hideMapNumbers:true} : {})}; // players see a map's name without its file number
 }
 function loadManifest(root, warn) {
   const filename = path.join(root,"campaign.json");

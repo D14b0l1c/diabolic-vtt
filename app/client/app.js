@@ -212,7 +212,7 @@ function renderRoomJump() {
   box.hidden = false;
   box.innerHTML = (back ? `<button type="button" data-back="1">Back to my view</button>` : "") + `<b>Party split</b>` + [...rooms].map(([url, names]) => {
     const m = catalog.maps.find(m => m.url === url), fight = (state.init || {})[url];
-    return `<button type="button" class="${url === viewMap() ? "on" : ""}" aria-pressed="${url === viewMap()}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
+    return `<button type="button" class="${url === viewMap() ? "on" : ""}" aria-pressed="${url === viewMap()}" data-room="${esc(url)}" title="${esc(names.join(", "))}">${fight ? "⚔ " : ""}${esc(m ? m.title || m.name : "?")}<small>${esc(names.join(", "))}</small></button>`;
   }).join("");
 }
 function jumpTo(url) {
