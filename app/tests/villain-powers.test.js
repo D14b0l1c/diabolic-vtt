@@ -73,7 +73,11 @@ test("a lair's group is one fair fight: its health and attacks follow the heroes
   assert.deepEqual([g.ac, g.atk, g.dmg, g.area, g.dc, g.slots], [15, 5, "2d4+3", "2d4+2", 12, 4]);
   assert.deepEqual([h.ac, h.atk, h.dmg, h.area, h.dc], [15, 6, "2d4+5", "2d4+3", 13]);
   assert.equal(Scaling.group(1, 1, 4).dmg, "1d4+0");
-  assert.equal(Scaling.group(8, 1, 4).total, 48, "a hero alone meets a quarter of it");
+  // a hero alone (ruling of 2026-12-23, lone hero): a tenth less health for each creature past the first, a strike one point lighter
+  assert.deepEqual([1, 2, 3, 4].map(n => Scaling.group(8, 1, n).total), [48, 44, 39, 34]);
+  assert.deepEqual([Scaling.group(8, 1, 2).dmg, Scaling.group(8, 2, 2).dmg, Scaling.group(3, 1, 1).dmg], ["2d4+2", "2d4+3", "1d4+0"]);
+  assert.deepEqual([g.twist, g.trap], [12, 14], "what the lair's twist and its trap ask");
+  assert.deepEqual(Scaling.unstruck(["a", "b", "c"], ["b"]), ["a", "c"], "one attack on each hero in a round");
   // four attacks among three, two or one standing; one attack among four takes turns
   assert.deepEqual([0, 1, 2].map(i => Scaling.share(4, 3, i, 0)), [2, 1, 1]);
   assert.deepEqual([0, 1, 2].map(i => Scaling.share(4, 3, i, 1)), [1, 1, 2]);

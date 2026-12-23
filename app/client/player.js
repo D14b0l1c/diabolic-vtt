@@ -140,7 +140,7 @@ function renderMyHero() {
     ${typeof SpellButtons === "object" ? SpellButtons.html(s) : ""}
     <h3>My hero</h3>
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
-      <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
+      <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button>${state.night && state.night.groups ? `<label class="btn" title="Heroes with the same number go through the same door">My group <select id="mhTeam">${[1, 2, 3, 4].map(g => `<option value="${g}"${((state.teams || {})[s.id] || 1) === g ? " selected" : ""}>${g}</option>`).join("")}</select></label>` : ""}</div>
     <p class="hint">To move: drag your hero on the map, or tap your hero and then tap where to go.</p>
     ${comps.length ? `<h3>${comps.length > 1 ? "My companions" : "My companion"}</h3><div class="mh-grid">${comps.map(c => `<button data-comp="${esc(c.id)}">${esc(c.name)}: open sheet</button>`).join("")}</div>
     <p class="hint">A companion travels with your hero: once its token is on the map it follows your hero from room to room, and you can move it.</p>` : ""}
@@ -183,7 +183,8 @@ $("#myHero").addEventListener("click", e => {
     if (!HeroCues.canDeathSave(s)) { toast("Death saves are only rolled at 0 health.", "bad"); return renderMyHero(); }
     return rollDeathSave(s);
   }
-  if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the story gives you a night's rest.")) return;
+  if (a === "rest") { if (state.night && state.night.rest) return toast(state.night.rest, "bad"); // a night that plays by itself: its own rule for rests
+    if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the story gives you a night's rest.")) return;
     SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
@@ -228,6 +229,7 @@ function switchHero(id) {
   const before = viewMap();
   localStorage.setItem("dvtt-play", id || ""); if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", id || ""); mhChoosing = false; sel = null;
   pickedHero = id || ""; toldPlaying = null; // a tap: the server is told it was meant
+  if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play-tapped", id || ""); // and this tab keeps that it was, for when it connects again
   renderState(viewMap() !== before);
   const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id });
   return s;
@@ -244,7 +246,9 @@ function tellPlaying() {
   const p = playing(), id = p ? p.id : "";
   if (toldPlaying === id) return;
   toldPlaying = id;
-  const tapped = typeof pickedHero === "string" && pickedHero === id; pickedHero = null;
+  // a hero tapped on this tab is still this tab's choice when the screen connects again (the game was restarted, the network
+  // dropped): it is told as meant again, so the tab does not lose it to another screen that plays the same hero
+  const tapped = (typeof pickedHero === "string" && pickedHero === id) || (!!id && typeof sessionStorage === "object" && sessionStorage.getItem("dvtt-play-tapped") === id); pickedHero = null;
   // this tab keeps its own choice from now on: another tab of this browser choosing does not change it
   if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", id);
   const screen=connection;
@@ -273,6 +277,7 @@ function panelTop() { const box = $("#myHero"); if (box && box.scrollIntoView) b
 $("#myHero").addEventListener("input", e => { if (e.target.id === "mhAmt") mhAmt = Math.max(1, Number(e.target.value) || 1); });
 $("#myHero").addEventListener("change", async e => {
   if (typeof SpellButtons === "object" && playing() && SpellButtons.pick(e.target, playing())) return;
+  if (e.target.id === "mhTeam" && playing()) return send({ type: "team", id: playing().id, group: Number(e.target.value) || 1 }); // with no DM: which group this hero goes with
   if (e.target.id !== "mhPic") return;
   const file = e.target.files[0], s = playing(); e.target.value = ""; if (!file || !s) return;
   const blob = await makeToken(file); if (!blob) return;

@@ -16,7 +16,7 @@ const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200",
 const NIGHT = { version: 1, host: "The Keeper", hall: "00 Start", die: { x: 0.525, y: 0.225, title: "The die", note: "Stand around it." }, bottle: { ability: "wis", dc: 1 },
   opening: "Welcome to the house.", clues: ["The first clue.", "The second clue.", "", "", ""], hours: { 1: "One round gone." },
   words: { now: { gather: "Gather at the die.", leave: "Leave now.", summon: "Gather to summon." }, bottled: "{hero} bottles the {essence}: {count} of 5.", midnight: "The master wakes." },
-  endings: { victory: "The house is quiet.", midnight: "The clock stops." } };
+  endings: { victory: "The house is quiet.", midnight: "The clock stops.", dawn: "The sun finds him still here." } };
 
 test("the night's file is made safe: words it leaves out have plain ones, numbers out of range are not used", () => {
   const n = NightRun.normalize({ version: 1, host: "H", die: { x: 4, y: "no" }, bottle: { ability: "luck", dc: 15 }, clues: ["a"], hours: { 2: "two", x: "no" }, words: { now: { gather: "Go." } } });
@@ -105,8 +105,8 @@ test("with no DM the house welcomes the heroes, rolls the die when they gather a
   const fair = require("../client/scaling.js").group(3, 2, there.length);
   assert.ok(there.every(k => k.hpMax === fair.hp && k.group.N === there.length && k.group.P === 2), "the group shares the health of one fair fight for two heroes");
   await until("the fight starts by itself", () => f.one.state().init[OTHER]);
-  const game = await until("the night knows who is out", () => { const g = f.game(); return g.night && g.night.out && g; });
-  assert.equal(game.night.out.monster, "Goblin");
+  const game = await until("the night knows who is out", () => { const g = f.game(); return g.night && (g.night.outs || [])[0] && g; });
+  assert.equal(game.night.outs[0].monster, "Goblin");
   assert.equal(game.campaign.lockL, 3, "monsters at the heroes' average level");
   assert.equal(f.chat().some(x => /Monster level locked|Encounter in |twist/i.test(x)), false, "how many and the twist stay hidden");
 });
@@ -127,7 +127,7 @@ test("a cleared lair left behind: the Essence is bottled, the first clue and a l
   assert.deepEqual(f.one.state().sheets.filter(s => !s.role).map(s => s.level), [4, 4], "one level for the first kind bottled");
   assert.equal(lines.filter(x => /experience points/.test(x)).length, 0, "levels come with the Essences, not with experience");
   assert.equal(f.one.state().storyNow, "Gather at the die.");
-  const game = await until("the settled round is saved", () => { const g = f.game(); return g.night && !g.night.out && g.campaign.round === 1 && g; });
+  const game = await until("the settled round is saved", () => { const g = f.game(); return g.night && !g.night.out && !g.night.outs && g.campaign.round === 1 && g; });
   assert.equal(game.tokens.some(k => k.map === OTHER && k.kind === "monster"), false, "the lair is empty again");
   assert.equal(game.expedition, null);
 });
@@ -140,7 +140,7 @@ test("a lair creature set down behind a wall is put where the heroes can meet it
     s.tokens.push({ id: "foe-1", url: "/minion.svg", name: "Goblin 1", kind: "monster", owner: "", map: OTHER, x: 0.85, y: 0.5, size: 1, hidden: false, conds: [], hp: 12, hpMax: 12 });
     s.tokens.push({ id: "foe-2", url: "/minion.svg", name: "Goblin 2", kind: "monster", owner: "", map: OTHER, x: 0.45, y: 0.3, size: 1, hidden: false, conds: [], hp: 12, hpMax: 12 });
   }, { setup: f => f.config({ type: "save", url: OTHER, configuration: envelope(OTHER, { walls: [seg(0.7, 0, 0.7, 1)] }) }) });
-  const game = await until("the lair is looked at", () => { const g = f.game(); return g.night && g.night.out && g.night.out.placed && g; });
+  const game = await until("the lair is looked at", () => { const g = f.game(); return g.night && (g.night.outs || [])[0] && g.night.outs[0].placed && g; });
   const [far, near] = ["foe-1", "foe-2"].map(id => game.tokens.find(k => k.id === id));
   assert.ok(far.x < 0.7 && far.x > 0.6 && Math.abs(far.y - 0.5) < 0.06, "the nearest free square on the heroes' side: " + JSON.stringify([far.x, far.y]));
   assert.deepEqual([near.x, near.y], [0.45, 0.3], "one that stands well is left where it is");
@@ -211,4 +211,157 @@ test("where a lair's creatures stand: squares the dice pick, off the outer ring,
   }
   const other = Encounters.squares([10, 10], from, 4, max => max, open);
   assert.notDeepEqual(other, spots, "other dice, other squares");
+});
+
+// ----- what a DM used to do in the night, done by the table (rulings of 2026-12-23) -----
+const lairOut = more => ({ map: OTHER, lair: "01 Other", monster: "Goblin", heroes: ["hero-00a", "hero-00b"], placed: true, begun: true, ...more });
+const goblin = (id, hp) => ({ id, url: "/minion.svg", name: "Goblin " + id.slice(-1), kind: "monster", owner: "", map: OTHER, x: 0.5, y: 0.5, size: 1, hidden: false, conds: [], hp, hpMax: 12 });
+
+test("trust and the groups of the night", () => {
+  assert.deepEqual([NightRun.trust(0).tier, NightRun.trust(0).from, NightRun.trust(0).blasts], ["neutral", "half", 0]);
+  assert.equal(NightRun.trust(undefined).tier, "neutral", "nobody judged the talk: the host is neutral");
+  const kind = NightRun.trust(99), cold = NightRun.trust(-99);
+  assert.ok(kind.hints >= 1 && kind.from === "start" && kind.blasts === 0);
+  assert.ok(cold.hints === 0 && cold.blasts >= 1 && cold.blasts <= 2);
+  // the heroes by the group number each player chose, in order; nobody chose: one group
+  assert.deepEqual(NightRun.groups(["a", "b", "c"], id => ({ a: 2, b: 1, c: 2 })[id]).map(g => g.heroes), [["b"], ["a", "c"]]);
+  assert.deepEqual(NightRun.groups(["a", "b"], () => 1).map(g => g.heroes), [["a", "b"]]);
+});
+
+test("with no DM the rests follow the night: one long rest before the first door, none on demand after", async t => {
+  const f = await night(t, s => { s.sheets.find(x => x.id === "hero-00a").hp = 5; });
+  await f.walk(f.one, "hero-00a", 0.225, 0.525);
+  await until("the welcome", () => f.chat().some(x => x.includes("Welcome to the house.")));
+  await until("the player's screen knows the night", () => f.one.state().night && f.one.state().night.groups === true);
+  assert.equal(f.one.state().night.rest, undefined, "the long rest is still to be had");
+  await f.send({ type: "sheetRest", id: "hero-00a" }, f.one);
+  await until("rested", () => f.one.state().sheets.find(s => s.id === "hero-00a").hp === 20);
+  const again = await f.send({ type: "sheetRest", id: "hero-00a" }, f.one);
+  assert.match(again.message, /long rest/i, "a second one is refused in words");
+  await until("the screen is told why", () => /long rest/i.test(f.one.state().night.rest || ""));
+  assert.equal(f.two.state().night.rest, undefined, "the other hero has not had theirs");
+});
+
+test("with no DM a player picks the group of their own hero, and each group rolls its own door", async t => {
+  const f = await night(t);
+  await f.walk(f.one, "hero-00a", 0.225, 0.525);
+  await until("the welcome", () => f.chat().some(x => x.includes("Welcome to the house.")));
+  await f.send({ type: "team", id: "hero-00b", group: 2 }, f.two);
+  await f.send({ type: "team", id: "hero-00b", group: 5 }, f.one); // not this player's hero
+  await until("the group is known", () => f.one.state().teams["hero-00b"] === 2);
+  await f.walk(f.one, "hero-00a", 0.525, 0.275);
+  await f.walk(f.two, "hero-00b", 0.575, 0.275);
+  await until("both are through a door", () => f.one.state().expedition && f.one.state().sheets.every(s => s.room === OTHER));
+  assert.deepEqual(f.one.state().expedition.groups.map(g => g.heroes), [["hero-00a"], ["hero-00b"]], "two groups, two rolls");
+  const game = await until("the night knows who is out", () => { const g = f.game(); return g.night && (g.night.outs || []).length && g; });
+  // in this small campaign every door leads to the one lair: doors to the same lair are one visit of it
+  assert.equal(game.night.outs.length, 1);
+  assert.deepEqual([...game.night.outs[0].heroes].sort(), ["hero-00a", "hero-00b"]);
+  assert.equal(f.one.state().night.groups, false, "no changing groups while a door is open");
+  assert.equal(f.one.state().storyNow, "Defeat the monsters of this lair.");
+});
+
+test("a lair's fight begins by itself, no hero is attacked twice in a round, and the lair's trap springs in round 3", async t => {
+  const f = await night(t, null, { setup: f => fs.writeFileSync(path.join(path.dirname(f.data), "content", "content", "room-checks.json"),
+    JSON.stringify({ version: 1, rooms: { "01 Other": [{ kind: "save", label: "Falling Net", ability: "dex", dc: "hard", failure: "The net comes down." }] } })) });
+  await f.walk(f.one, "hero-00a", 0.525, 0.275);
+  await f.walk(f.two, "hero-00b", 0.575, 0.275);
+  await until("the fight starts by itself", () => f.one.state().init[OTHER]);
+  await until("the trap", () => f.chat().some(x => /A trap springs: Falling Net!/.test(x)), 60000);
+  const lines = f.chat(), upTo = lines.findIndex(x => /A trap springs/.test(x)), before = lines.slice(0, upTo);
+  // two full rounds are over, and the third may have begun: three attacks on one hero at the most (four creatures sharing
+  // two attacks a round could otherwise put all of them on one hero)
+  for (const name of ["Hero A", "Hero B"]) assert.ok(before.filter(x => new RegExp("rolls to hit " + name).test(x)).length <= 3, name + " is attacked once a round");
+  assert.ok(before.filter(x => /rolls to hit Hero/.test(x)).length <= 6);
+  assert.match(lines[upTo], /Hero [AB]/, "one hero rolls the trap's save");
+});
+
+test("a lair group with nobody left standing is carried home: the living wake with 1 hit point, the dead cost a bottle", async t => {
+  const f = await night(t, s => {
+    s.campaign.round = 0; s.night = { greeted: ["hero-00a", "hero-00b"], outs: [lairOut()] };
+    s.campaign.essenceLedger = [{ id: "e0", type: "B", status: "bottled", holder: null, at: 1 }]; s.campaign.essences = ["B"]; s.campaign.essenceHigh = 1;
+    s.tokens.filter(k => k.sheetId).forEach((k, i) => Object.assign(k, { map: OTHER, x: 0.15, y: 0.45 + i * 0.1 }));
+    for (const sh of s.sheets) { sh.room = OTHER; sh.hp = 0; sh.death = sh.id === "hero-00a" ? { s: 3, f: 0 } : { s: 0, f: 3 }; }
+    s.tokens.push(goblin("foe-1", 12));
+  });
+  await f.send({ type: "chat", text: "..." }, f.one);
+  await until("the round is settled", () => f.one.state().campaign.round === 1);
+  const lines = f.chat(), sheets = f.one.state().sheets;
+  assert.ok(lines.some(x => /Every hero in the lair is down/.test(x)), "the lair is lost in words");
+  assert.ok(lines.some(x => /Hero A wakes/.test(x)), "the one who lived wakes");
+  assert.deepEqual(sheets.map(s => s.room), [HALL, HALL], "both are in the hall again");
+  assert.ok(sheets.every(s => s.hp >= 1), "one woke with 1 hit point, the other was brought back for the bottle");
+  const game = await until("saved", () => { const g = f.game(); return g.campaign.round === 1 && !g.night.outs && g; });
+  assert.equal(game.campaign.essenceLedger.filter(e => e.status === "bottled").length, 0, "the bottle is spent");
+  assert.equal(game.tokens.some(k => k.map === OTHER && k.kind === "monster"), false);
+  assert.equal((game.campaign.finale || {}).stage, undefined, "the night goes on");
+});
+
+test("every hero dead and no bottle left: the house keeps them, and both screens are told", async t => {
+  const f = await night(t, s => {
+    s.campaign.round = 2; s.night = { greeted: ["hero-00a", "hero-00b"], outs: [lairOut()] };
+    s.tokens.filter(k => k.sheetId).forEach((k, i) => Object.assign(k, { map: OTHER, x: 0.15, y: 0.45 + i * 0.1 }));
+    for (const sh of s.sheets) { sh.room = OTHER; sh.hp = 0; sh.death = { s: 0, f: 3 }; }
+    s.tokens.push(goblin("foe-1", 12));
+  });
+  await f.send({ type: "chat", text: "..." }, f.one);
+  await until("the night ends in defeat", () => (f.one.state().campaign.finale || {}).stage === "defeat");
+  const heard = screen => [...screen.hello.state.chat, ...screen.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || e.label || "");
+  await until("the last words on both screens", () => [f.one, f.two].every(s => heard(s).some(x => /No hero is left alive/.test(x))));
+  assert.equal(f.two.state().storyNow, "The night is over.");
+});
+
+test("the final fight with no DM: a host who trusts the heroes lets in the light, and a spare vial smashed stops its power", async t => {
+  const types = ["Essence of Trickery", "B", "C", "D", "E"];
+  const f = await night(t, s => {
+    s.campaign.round = 4; s.campaign.trust = 8; s.night = { greeted: ["hero-00a", "hero-00b"] };
+    s.campaign.essenceLedger = [...types, "B"].map((type, i) => ({ id: "e" + i, type, status: "bottled", holder: null, at: i })); s.campaign.essences = [...types].sort(); s.campaign.essenceHigh = 5;
+    for (const sh of s.sheets) { sh.hp = sh.hpMax = 90; }
+  });
+  await f.walk(f.one, "hero-00a", 0.525, 0.275);
+  await f.walk(f.two, "hero-00b", 0.575, 0.275);
+  await until("the master is seen and the fight starts", () => f.one.state().tokens.some(k => k.kind === "villain") && f.one.state().init[HALL]);
+  await until("the host lets in the light", () => f.chat().some(x => /The Keeper tears the curtain from a window: light finds The Master/.test(x)));
+  const master = () => f.one.state().tokens.find(k => k.kind === "villain");
+  // on the hero's own turn the vial of a kind that summoned him can be smashed at him
+  let told = "";
+  for (let i = 0; i < 300 && !told && f.one.state().init[HALL]; i++) {
+    const card = (await f.send({ type: "fightCard", targetId: master().id }, f.one)).card, vial = card && card.choices.find(c => /^vial:/.test(c.key) && !c.off);
+    const out = vial ? await f.send({ type: "fightDo", targetId: master().id, key: vial.key }, f.one) : null;
+    if (out && /smashes the vial of B/.test(out.message || "")) told = out.message; else await new Promise(r => setTimeout(r, 150));
+  }
+  assert.match(told, /Cloak of Mist is stopped/);
+  const game = await until("saved", () => { const g = f.game(); return g.campaign.essenceLedger.some(e => e.status === "destroyed") && g; });
+  assert.deepEqual(game.campaign.essenceLedger.filter(e => e.type === "B").map(e => e.status).sort(), ["bottled", "destroyed"], "one vial of the kind is gone");
+  assert.ok(game.tokens.find(k => k.kind === "villain").suppressed.B >= 1, "its power is stopped for now");
+  assert.deepEqual([...game.campaign.finale.types].sort(), [...types].sort(), "what summoned him is not changed by it");
+});
+
+test("dawn with the master still standing ends the night, and each player's screen gets the last words", async t => {
+  const types = ["Essence of Trickery", "B", "C", "D", "E"];
+  const f = await night(t, s => {
+    s.campaign.round = 4; s.night = { greeted: ["hero-00a", "hero-00b"] };
+    s.campaign.essenceLedger = types.map((type, i) => ({ id: "e" + i, type, status: "bottled", holder: null, at: i })); s.campaign.essences = [...types].sort(); s.campaign.essenceHigh = 5;
+    s.campaign.finale = { stage: "dawn", types: [...types].sort(), at: 1, trust: 0, level: 3, dawn: 12, signals: [], endedAt: 2 };
+  });
+  await f.walk(f.one, "hero-00a", 0.225, 0.525);
+  for (const screen of [f.one, f.two]) {
+    await until("the last words in the log", () => [...screen.hello.state.chat, ...screen.messages.filter(m => m.type === "chat").map(m => m.entry)].some(e => String(e.text || "").includes("The sun finds him still here.")));
+    await until("and as a card of the hero's own", () => (screen.state().granted || []).some(g => g.kind === "said" && g.words === "The sun finds him still here."));
+    assert.equal(screen.state().storyNow, "The night is over.");
+  }
+});
+
+test("while a group is out, each screen is told what its own hero is to do", async t => {
+  const f = await night(t, s => {
+    s.campaign.round = 0; s.night = { greeted: ["hero-00a", "hero-00b"], outs: [lairOut({ won: true })] };
+    // the lair is cleared; one hero has left it and is back in the hall, the other is still inside
+    const b = s.sheets.find(x => x.id === "hero-00b"); b.room = OTHER;
+    Object.assign(s.tokens.find(k => k.sheetId === "hero-00b"), { map: OTHER, x: 0.15, y: 0.5 });
+    s.tokens.push(goblin("foe-1", 0));
+  });
+  await f.walk(f.one, "hero-00a", 0.225, 0.525);
+  await until("the one in the hall waits", () => f.one.state().storyNow === "Wait in the hall for the others to come back.");
+  assert.equal(f.two.state().storyNow, "Leave now.");
+  assert.equal(f.one.state().campaign.round, 0, "the round is not settled before everybody is back");
 });

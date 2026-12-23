@@ -10,6 +10,9 @@
 //   summon  a creature of the campaign rises beside him (uses), one at a time
 //   copies  false shapes that may take a hero's blow instead of him      luck   the first attack on him each round from close by loses a die
 //   returns how many times he may stay at 1 hit point instead of falling (a Constitution save, 5 + the damage taken)
+//   A rider may also ask a saving throw (save, cond): a hero who fails has the condition for a round.
+//   back    once a round a hero who hits him from close by is hurt in turn: { dice, type, save } (half on a save)
+//   weapons true: weapons that are not magical do half damage to him      stops  damage types that stop his regen for a turn
 // A number may be one value or three, for the villain's tier (levels 1-4, 5-10, 11-20). In dice and amounts H is half his
 // level rounded up and L his level: "Hd6", "2Hd8", "L", "2L". What a type's entry does not give, the table does not play.
 const FILE = "content/villain-powers.json";
@@ -34,7 +37,11 @@ function normalize(raw) {
       out.move = { save: m.save, feet: tiered(m.feet), ...(m.dice ? { dice: tiered(m.dice) } : {}), ...(TYPES.includes(m.type) ? { type: m.type } : {}), ...(m.cond ? { cond: m.cond } : {}),
         half: m.half === true, area: m.area === true, once: m.once === true, ...(m.targets !== undefined && tiered(m.targets).every(n => Number.isInteger(n) && n > 0 && n <= 8) ? { targets: tiered(m.targets) } : {}) };
     const r = p.rider;
-    if (r && typeof r === "object" && okDice(r.dice)) out.rider = { dice: tiered(r.dice), type: TYPES.includes(r.type) ? r.type : "" };
+    if (r && typeof r === "object" && okDice(r.dice)) out.rider = { dice: tiered(r.dice), type: TYPES.includes(r.type) ? r.type : "", ...(ABIL.includes(r.save) && tiered(r.cond).every(x => CONDS.includes(x)) ? { save: r.save, cond: tiered(r.cond) } : {}) };
+    const b = p.back;
+    if (b && typeof b === "object" && tiered(b.dice).every(x => x === "" || (typeof x === "string" && DICE.test(x))) && ABIL.includes(b.save)) out.back = { dice: tiered(b.dice), type: TYPES.includes(b.type) ? b.type : "", save: b.save };
+    if (p.weapons !== undefined && tiered(p.weapons).every(x => typeof x === "boolean")) out.weapons = tiered(p.weapons);
+    if (Array.isArray(p.stops) && p.stops.length && p.stops.every(x => TYPES.includes(x))) out.stops = [...p.stops];
     const g = p.ranged;
     if (g && typeof g === "object" && okDice(g.dice) && okFeet(g.feet) && text(g.name, 60)) out.ranged = { name: text(g.name, 60), dice: tiered(g.dice), type: TYPES.includes(g.type) ? g.type : "", feet: tiered(g.feet) };
     if (p.reach !== undefined && okFeet(p.reach)) out.reach = tiered(p.reach);
@@ -58,14 +65,17 @@ function build(data, types, u) {
   const i = Math.min(2, Math.max(0, (u.T || 1) - 1)), H = u.H, L = u.L;
   const dice = v => { const m = DICE.exec(v[i]); return (m[2] ? (Number(m[1]) || 1) * H : Number(m[1]) || 1) + "d" + m[3]; };
   const amount = v => { const x = v[i]; if (typeof x === "number") return x; const m = AMOUNT.exec(x); return m[2] ? (Number(m[1]) || 1) * (m[2] === "H" ? H : L) : Number(m[1]) || 0; };
-  const kit = { powers: [], forms: [], moves: [], riders: [], ranged: null, reach: 0, regen: 0, returns: 0, frenzy: null, strikes: [], summon: null, copies: 0, luck: null, healCap: L * (i + 1), unplayed: [] };
+  const kit = { powers: [], forms: [], moves: [], riders: [], ranged: null, reach: 0, regen: 0, returns: 0, frenzy: null, strikes: [], summon: null, copies: 0, luck: null, back: null, weapons: false, stops: [], healCap: L * (i + 1), unplayed: [] };
   for (const type of [...new Set(types || [])]) {
     const p = (data.powers || {})[type]; if (!p) continue;
     kit.powers.push(p.power); if (p.form) kit.forms.push(p.form);
     let played = false;
     if (p.move) { const m = p.move; played = true;
       kit.moves.push({ name: p.power, abil: m.save, dc: u.dc, dice: m.dice ? dice(m.dice) : "", type: m.type || "", half: m.half, cond: m.cond || "", area: m.area || !!m.targets, range: m.feet[i], once: m.once, magic: true, ...(m.targets ? { targets: m.targets[i] } : {}) }); }
-    if (p.rider) { played = true; kit.riders.push({ name: p.power, dice: dice(p.rider.dice), type: p.rider.type, heal: p.heal ? amount(p.heal) : 0 }); }
+    if (p.rider) { played = true; kit.riders.push({ name: p.power, dice: dice(p.rider.dice), type: p.rider.type, heal: p.heal ? amount(p.heal) : 0, ...(p.rider.save ? { abil: p.rider.save, cond: p.rider.cond[i], dc: u.dc } : {}) }); }
+    if (p.back && p.back.dice[i] && !kit.back) { played = true; kit.back = { name: p.power, dice: dice(p.back.dice), type: p.back.type, abil: p.back.save, dc: u.dc }; }
+    if (p.weapons && p.weapons[i]) { played = true; kit.weapons = true; }
+    if (p.stops && p.regen) kit.stops.push(...p.stops);
     if (p.ranged && !kit.ranged) { played = true; kit.ranged = { name: p.ranged.name, kind: "ranged", range: p.ranged.feet[i], bonus: u.atk, expr: dice(p.ranged.dice), type: p.ranged.type }; }
     if (p.reach && p.reach[i]) { played = true; kit.reach += p.reach[i]; }
     if (p.regen && amount(p.regen)) { played = true; kit.regen += amount(p.regen); }
@@ -84,7 +94,8 @@ function build(data, types, u) {
 // one budget for the whole fight, a little each turn, and each time he will not fall.
 function limit(kit, u) {
   return { ...kit, frenzy: kit.frenzy ? { ...kit.frenzy, heal: Math.min(kit.frenzy.heal, u.empowered) } : null, strikes: kit.strikes.map(k => ({ ...k, dc: u.dc })), total: true, healCap: u.budget, stand: kit.returns ? u.stand : 0, regen: kit.regen ? u.regen : 0,
-    riders: kit.riders.map(r => ({ ...r, flat: u.empowered, heal: r.heal ? Math.min(r.heal, u.empowered) : 0 })),
+    riders: kit.riders.map(r => ({ ...r, flat: u.empowered, heal: r.heal ? Math.min(r.heal, u.empowered) : 0, ...(r.cond ? { dc: u.dc } : {}) })),
+    back: kit.back ? { ...kit.back, dice: u.back || kit.back.dice, dc: u.dc } : null,
     ranged: kit.ranged ? { ...kit.ranged, bonus: u.atk, expr: u.claw } : null,
     moves: kit.moves.map(m => ({ ...m, dc: u.dc, dice: m.dice ? u.burst : "", half: !!m.dice, rounds: 1, once: !!m.dice || m.once, ...(m.dice ? {} : { area: false }) })) };
 }
