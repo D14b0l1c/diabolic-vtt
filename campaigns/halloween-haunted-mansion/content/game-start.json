@@ -101,5 +101,28 @@
       "room": "/content/Lairs/images/00%20Start%20map.jpg"
     }
   ],
-  "tokens": []
+  "tokens": [
+    {
+      "name": "Alistair Drevan",
+      "kind": "npc",
+      "url": "/content/NPCs/images/Alistair%20Drevan%20token.png",
+      "map": "/content/Lairs/images/00%20Start%20map.jpg",
+      "x": 0.696429,
+      "y": 0.625,
+      "size": 1,
+      "hidden": false,
+      "sheetId": "alistair-drevan-butler"
+    },
+    {
+      "name": "Shadeclaw",
+      "kind": "npc",
+      "url": "/content/NPCs/images/Shadeclaw%20token.png",
+      "map": "/content/Lairs/images/00%20Start%20map.jpg",
+      "x": 0.732143,
+      "y": 0.625,
+      "size": 1,
+      "hidden": false,
+      "sheetId": "shadeclaw-familiar"
+    }
+  ]
 }

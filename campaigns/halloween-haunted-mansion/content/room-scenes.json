@@ -2,7 +2,7 @@
   "version": 1,
   "rooms": {
     "00 Start": {
-      "player": "An iron chandelier of candles throws long shadows across dark stone tiles and a red rug. Twenty carved doors line the walls, a grandfather clock ticks without hands, and a bone die waits on a stone altar. Tell the DM what you look at or who you talk to.",
+      "player": "An iron chandelier of candles throws long shadows across dark stone tiles and a red rug. Twenty carved doors line the walls, a grandfather clock ticks without hands, and a bone die waits on a stone altar. Click Alistair or his little dragon to talk. Gather at the bone die when you are ready.",
       "dm": "The hub. No fight, trap or required check here. First visit: costumes, transformation, meet Alistair and Shadeclaw, candy roll, vials, then the Devil's Die. Every return: bottle or absorb each Essence, clues and levels for new bottled types, optional candy roll, short rest, then advance the clock once.",
       "arrival": {
         "x": [
@@ -21,7 +21,7 @@
       }
     },
     "02 Vampire Lair": {
-      "player": "A faint waltz echoes through the hall. Candlelight flickers over a long banquet table. What do you want to look at, touch or try?",
+      "player": "A faint waltz echoes through the hall. Candlelight flickers over a long banquet table.",
       "dm": "Heroes enter by the south passage. Banquet table in the centre; the Blood Waltz dance floor is the round chamber to the north; the resting coffin and clue are in the northwest chamber. The first time a hero crosses the dance floor while the music plays: Dexterity (Performance or Acrobatics), medium DC; on a failure H d8 necrotic and pulled 10 ft toward the throne. The sheet music (AC 10, 5 HP) ends the trap when destroyed and earns one bonus Tricks-or-Treats roll. Reveal the hidden Vampires yourself. Award the goblet (Essence of Corruption) from the big carved coffin in the northwest chamber, behind two hidden doors, released at any time (an action to lift the lid). Nobody leaves until every Vampire falls.",
       "rolls": [
         {
@@ -59,7 +59,7 @@
       }
     },
     "03 Werewolf Hunting Grounds": {
-      "player": "A moonlit clearing surrounds a wooden hunting lodge. Old lanterns clatter in the trees, and something is breathing nearby. Do you move on quietly, set a trap or explore?",
+      "player": "A moonlit clearing surrounds a wooden hunting lodge. Old lanterns clatter in the trees, and something is breathing nearby.",
       "dm": "Heroes enter by the south dirt path. The hunting lodge (clue spot) is in the northwest; trees ring the clearing. Each round before the fight the heroes choose one action together and one lead hero rolls for it: move on (Stealth, medium DC; on a failure one Werewolf rakes one hero for H d8 slashing and vanishes) or set a trap (Survival or Wisdom, medium DC; on a success one Werewolf starts the fight restrained for 1 round). Bear traps hide in the leaves: Perception, hard DC, to spot; H d10 piercing and stuck; Strength, medium DC, to pull free. Once per encounter the first surviving Werewolf below half HP may retreat into the trees and return 1 round later. A thrown stick may distract one Werewolf (its Wisdom save, DC 10). No extra monsters. Award the ember (Essence of Frenzy) from the big X-braced crate in the south-east stores, released at any time (an action and a medium Strength check). Nobody leaves until every Werewolf falls.",
       "rolls": [
         {

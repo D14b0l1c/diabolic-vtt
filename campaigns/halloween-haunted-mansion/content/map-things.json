@@ -2,16 +2,16 @@
   "version": 1,
   "maps": {
     "01 Banshee Phantom Courtyard": [
-      { "item": "Lost locket", "col": 8, "row": 12, "hidden": true }
+      { "item": "Lost locket", "col": 8, "row": 12, "hidden": true, "find": { "dc": 10 } }
     ],
     "04 Mummy Cursed Tomb": [
-      { "item": "Sealed burial relic", "col": 6, "row": 9, "hidden": true },
+      { "item": "Sealed burial relic", "col": 6, "row": 9, "hidden": true, "find": { "dc": 10 } },
       { "item": "Faded trick-or-treat bag", "col": 6, "row": 9 }
     ],
     "06 Ghost Haunting Chamber": [
-      { "item": "Music box", "col": 7, "row": 5, "hidden": true },
-      { "item": "Faceless doll", "col": 4, "row": 7, "hidden": true },
-      { "item": "Hidden drawing", "col": 6, "row": 13, "hidden": true }
+      { "item": "Music box", "col": 7, "row": 5, "hidden": true, "find": { "dc": 10 } },
+      { "item": "Faceless doll", "col": 4, "row": 7, "hidden": true, "find": { "dc": 10 } },
+      { "item": "Hidden drawing", "col": 6, "row": 13, "hidden": true, "find": { "dc": 10 } }
     ],
     "07 Witch Ritual Chamber": [
       { "item": "Newt-shaped bead", "col": 4, "row": 4 },
@@ -26,13 +26,20 @@
       { "item": "Unfinished note", "col": 22, "row": 16 }
     ],
     "18 Black Cat Library": [
-      { "item": "Horseshoe", "col": 6, "row": 8, "hidden": true },
-      { "item": "Silver bell", "col": 11, "row": 8, "hidden": true },
-      { "item": "Unbroken mirror", "col": 21, "row": 8, "hidden": true }
+      { "item": "Horseshoe", "col": 6, "row": 8, "hidden": true, "find": { "dc": 10 } },
+      { "item": "Silver bell", "col": 11, "row": 8, "hidden": true, "find": { "dc": 10 } },
+      { "item": "Unbroken mirror", "col": 21, "row": 8, "hidden": true, "find": { "dc": 10 } }
     ]
   },
   "npcs": {
-    "Alistair Drevan": { "about": "The butler. \"I attend to the affairs of this house.\"" },
-    "Shadeclaw": { "about": "A tiny dragon that shares pictures in your mind.", "animal": true, "options": [{ "skill": "Animal Handling" }] }
+    "Alistair Drevan": { "about": "The butler. \"I attend to the affairs of this house.\"", "choices": [
+      { "key": "what", "label": "What must we do?", "tell": "Explore the twenty doors and collect the five different Essences." },
+      { "key": "begin", "label": "How do we begin?", "tell": "Gather around the bone die upon the altar." },
+      { "key": "escape", "label": "How do we escape?", "tell": "You must wake and defeat the master before dawn." }
+    ] },
+    "Shadeclaw": { "about": "A tiny dragon that shares pictures in your mind.", "choices": [
+      { "key": "who", "label": "Who are you?", "tell": "A picture forms in your mind: a tiny dragon on the butler's shoulder. I am Shadeclaw, Alistair's little companion and your watchful friend." },
+      { "key": "advice", "label": "Any advice?", "tell": "Three pictures, one after another: stay together, search carefully, and look after one another." }
+    ] }
   }
 }

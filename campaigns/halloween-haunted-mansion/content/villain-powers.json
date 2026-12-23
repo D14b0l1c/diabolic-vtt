@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "shape": "{name} takes shape from the five Essences:",
+  "powers": {
+    "Essence of Dread": { "power": "Aura of Dread", "form": "a cloak of wailing mist", "move": { "save": "wis", "cond": "frightened", "feet": [10, 20, 30], "area": true } },
+    "Essence of Corruption": { "power": "Corrupting Bite", "form": "long pale fangs", "rider": { "dice": "Hd6", "type": "necrotic", "save": "con", "cond": "poisoned" }, "heal": [0, "H", "L"] },
+    "Essence of Frenzy": { "power": "Blood Frenzy", "form": "a wolf's bristling mane", "frenzy": true, "heal": [0, "H", "L"] },
+    "Essence of Decay": { "power": "Rotting Touch", "form": "hands wrapped in rotting linen", "rider": { "dice": ["Hd8", "Hd8", "Hd10"], "type": "necrotic" } },
+    "Essence of Suffering": { "power": "Undying Resilience", "form": "grave earth that knits his wounds shut", "returns": [1, 2, 3], "weapons": [false, true, true] },
+    "Essence of Terror": { "power": "Spectral Terror", "form": "a body that flickers like a ghost", "move": { "save": "cha", "dice": "Hd6", "type": "bludgeoning", "cond": "charmed", "feet": [30, 30, 60], "targets": 1, "once": true } },
+    "Essence of Witchcraft": { "power": "Dark Arcana", "form": "a crown of green witch-fire", "ranged": { "name": "Arcane Bolt", "dice": "Hd10", "type": "force", "feet": 60 } },
+    "Essence of Mortality": { "power": "Reaper's Scythe", "form": "one arm drawn out into a scythe", "reach": 5, "rider": { "dice": ["Hd6", "Hd8", "Hd10"], "type": "necrotic" } },
+    "Essence of Madness": { "power": "Mind Shatter", "form": "a ring of cracked porcelain faces", "move": { "save": "int", "dice": "Hd6", "type": "psychic", "feet": [10, 15, 20], "area": true } },
+    "Essence of Despair": { "power": "Despairing Strike", "form": "a headless rider's tattered cloak", "strike": { "save": "cha", "cond": "poisoned" } },
+    "Essence of Annihilation": { "power": "Infernal Annihilation", "form": "veins of molten fire", "rider": { "dice": "Hd6", "type": "fire" }, "move": { "save": "dex", "dice": "2Hd8", "type": "fire", "half": true, "feet": [10, 20, 30], "area": true, "once": true } },
+    "Essence of Undeath": { "power": "Raise Undead", "form": "a mantle of rattling bones", "summon": { "monster": "Skeleton", "uses": [1, 2, 3] } },
+    "Essence of Malice": { "power": "Charged Malice", "form": "stitches that crackle with lightning", "rider": { "dice": "Hd6", "type": "lightning" }, "back": { "dice": ["", "Hd4", "Hd6"], "type": "lightning", "save": "con" } },
+    "Essence of Torment": { "power": "Tormented Hunger", "form": "a jaw that opens far too wide", "rider": { "dice": "Hd6", "type": "psychic", "save": "con", "cond": ["restrained", "paralyzed", "paralyzed"] } },
+    "Essence of Trickery": { "power": "Master of Deception", "form": "a shape that will not hold still", "copies": [1, 2, 3] },
+    "Essence of Fear": { "power": "Fearful Gaze", "form": "eyes of burning straw", "move": { "save": "wis", "cond": "frightened", "feet": 60, "targets": [1, 1, 2] } },
+    "Essence of Deception": { "power": "Illusions of Madness", "form": "a painted, laughing mask", "move": { "save": "int", "dice": "Hd10", "type": "psychic", "half": true, "cond": "frightened", "feet": 60, "targets": [1, 1, 2] } },
+    "Essence of Mischief": { "power": "Bad Luck Aura", "form": "a swarm of grinning sparks", "luck": { "die": [4, 4, 6], "feet": [10, 15, 20] } },
+    "Essence of Harvest": { "power": "Harvest Reaper", "form": "a grin of jagged candle-fire", "move": { "save": "dex", "dice": "Hd10", "type": "slashing", "half": true, "feet": 60, "targets": [1, 2, 3] } },
+    "Essence of Regeneration": { "power": "Unending Regeneration", "form": "skin like knotted stone that grows back", "regen": ["L", "2L", "3L"], "stops": ["fire", "acid"] }
+  }
+}

@@ -19,6 +19,8 @@ On Halloween night, a mysterious mansion draws adventurers into a dangerous supe
 
 Enter at 7 PM. Collect five different bottled Evil Essences, summon the master no later than midnight and defeat him before dawn. Failure means permanent imprisonment.
 
+**Playing with no DM?** The tabletop runs the night. Wherever this guide says "the DM", the tabletop does it for you: click Alistair to hear the rules, gather at the bone die to pick a door, use Search to find what is hidden, and leave by the way out once the monsters are beaten.
+
 When the party returns with five different bottled Essences, finish the current expedition together and prepare in the entrance hall before the midnight ritual.
 
 ## 02 — What You Need to Play
