@@ -101,7 +101,7 @@
       } else if (kind === "assign") { if (!dm) continue; if (v) out[p] = v; else delete out[p]; }
       else if (kind === "used") {
         const key = p.slice(10), n = Math.round(Number(v));
-        if (!(out.build || out.casting) || !key || key.length > 80 || UNSAFE.has(key)) continue;
+        if (!(out.build || out.casting || out.growth) || !key || key.length > 80 || UNSAFE.has(key)) continue;
         const used = { ...(isObj(out.play) && isObj(out.play.used) ? out.play.used : {}) };
         if (Number.isFinite(n) && n > 0) used[key] = n; else delete used[key];
         out.play = { used };
@@ -153,7 +153,7 @@
   function longRest(sheet) {
     if (Number.isFinite(sheet.hpMax)) sheet.hp = sheet.hpMax;
     sheet.temp = 0; sheet.death = { s: 0, f: 0 };
-    if (sheet.build || sheet.casting) sheet.play = { used: {} };
+    if (sheet.build || sheet.casting || sheet.growth) sheet.play = { used: {} };
     return sheet;
   }
 

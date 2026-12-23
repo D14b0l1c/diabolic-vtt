@@ -115,6 +115,7 @@ const PartyPanel = (() => {
     }
     const xp = s ? xpLine(s) : ""; $("#plXp").hidden = !xp; $("#plXp").textContent = xp ? `${s.name}: ${xp.replace(": ask your DM", "")}` : "";
     if (s && (L.xpView(s) || {}).ready) $("#plXp").insertAdjacentHTML("beforeend", ` <button type="button" class="mh-big" data-ask="level" data-id="${h(s.id)}">Level up!</button>`);
+    if (typeof LevelUpView === "object") LevelUpView.check(s); // enough experience: the hero's own screen says so once
     $("#plGoalsFold").hidden = !G.length; $("#plGoalsFold summary").textContent = `Quests (${G.filter(g => g.done).length} of ${G.length} done)`; if (G.length) put($("#plGoals"), playerGoalsHtml(G));
     $("#plThings summary").textContent = `Party things${items.length ? ` (${items.length})` : ""}`;
     put($("#plItems"), itemsHtml(items, { who: s && s.name })); $("#plPurse").textContent = L.coinsText(P.coins) || "none";

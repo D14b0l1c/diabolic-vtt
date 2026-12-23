@@ -133,6 +133,8 @@ function cleanRaceCustom(raw){
  if(ABIL.includes(d.spellAbility))out.spellAbility=d.spellAbility;
  return out;
 }
+// what a player wrote beside something added by hand from a rulebook, and that it was added by hand
+function handNote(x){const o=obj(x);return {...(typeof o.note==="string"&&o.note.trim()?{note:o.note.slice(0,400)}:{}),...(o.added===true?{added:true}:{})};}
 // A limited use of a feat or feature: a whole number of uses, or none.
 function cleanUses(u){
  const o=obj(u);
@@ -724,7 +726,7 @@ function deriveSheet(input,catalogs){
     if(spellLevel>c.maxSpellLevel)warn("spell-level-too-high",(def.name||def.id)+" is above the "+title(classId)+" spell level available",{spellId:def.id,classId});
    }
   }
-  spells.push(spellRecord(def,{classId,ability:c?c.ability:e.ability||null,source,prepared,alwaysPrepared:false,...(arcanum?{uses:{max:1,recharge:LONG}}:{})}));
+  spells.push(spellRecord(def,{classId,ability:c?c.ability:e.ability||null,source,prepared,alwaysPrepared:false,...(arcanum?{uses:{max:1,recharge:LONG}}:cleanUses(e.uses)?{uses:cleanUses(e.uses)}:{}),...handNote(e)}));
  }
  for(const id of castingClasses){
   const c=casting[id],n=counts[id];
@@ -804,7 +806,7 @@ function deriveSheet(input,catalogs){
  const tier=SC.cantripTier(level);
  for(const s of spells.filter(x=>x.level===0)){
   const def=cat.spells.get(s.id)||arr(build.spells).find(x=>x&&typeof x==="object"&&(x.id===s.id||slug(x.name||"")===s.id))||{};
-  const n=cantripNumbers({...def,id:s.id}),c=s.classId?casting[s.classId]:s.source==="race"?racialCasting:null;
+  const n=cantripNumbers({...def,id:s.id}),c=s.classId?casting[s.classId]:s.source==="race"?racialCasting:s.source==="added"&&["int","wis","cha"].includes(s.ability)?{ability:s.ability,mod:am(s.ability),saveDc:8+pb+am(s.ability)+spellDcBonus,attackBonus:pb+am(s.ability)+spellAttackBonus}:null; // added from the rulebooks: cast with the ability the hero named
   if(!n||!c)continue;
   const m=/^(\d+)d(\d+)$/.exec(n.damage),notes=[];
   let bonus=0;
@@ -907,8 +909,8 @@ function deriveSheet(input,catalogs){
   features.push(f);
  }
  if(background)features.push({id:background.feature.id,name:background.feature.name,source:"background",level:1,uses:null});
- for(const f of feats)features.push({id:f.id,name:f.name,source:f.source,level:null,uses:cleanUses(f.def.uses)});
- for(const f of customFeatures)features.push({id:f.id||slug(f.name||"feature"),name:f.name||title(f.id),source:f.source||"custom",level:Number.isInteger(f.level)?f.level:null,uses:cleanUses(f.uses),...(f.values?{values:f.values}:{})});
+ for(const f of feats)features.push({id:f.id,name:f.name,source:f.source,level:null,uses:cleanUses(f.def.uses),...handNote(f.def)});
+ for(const f of customFeatures)features.push({id:f.id||slug(f.name||"feature"),name:f.name||title(f.id),source:f.source||"custom",level:Number.isInteger(f.level)?f.level:null,uses:cleanUses(f.uses),...(f.values?{values:f.values}:{}),...handNote(f)});
 
  // ---- Defences and senses.
  const defenses={resistance:new Set([...race.resistances,...M.resistances]),immunity:new Set(M.immunities),vulnerability:new Set(M.vulnerabilities)};
@@ -1068,7 +1070,7 @@ function toLegacySheet(derived,build){
   spellAbil:first&&["int","wis","cha"].includes(first.ability)?first.ability:"",
   attacks:derived.attacks.slice(0,12).map(a=>attackRow(a,text)),
   rolls:rollBonuses(derived),
-  features:text(derived.features.map(f=>f.name+uses(f.uses)).join("\n"),6000),
+  features:text(derived.features.map(f=>f.name+uses(f.uses)+(f.note?": "+f.note:"")).join("\n"),6000),
   spells:text(spellLines.join("\n"),6000),
   inventory:text(inventory.join("\n"),6000)
  };

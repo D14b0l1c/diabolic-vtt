@@ -162,6 +162,7 @@ const Fight = (() => {
     const { ask: does, id, key } = b.dataset;
     if (does === "ok") { gotIt.add(id); prompts(); if (typeof Given === "object") Given.render(); return; } // a card that waited may open now
     b.disabled = true;
+    if (does === "level" && typeof LevelUpView === "object") { LevelUpView.open(id); return; } // the level-up screen asks the rest
     if (does === "roll") await rollMyInitiative(id);
     else {
       const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }

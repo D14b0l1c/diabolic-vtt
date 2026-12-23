@@ -11,6 +11,7 @@
 const { deriveSheet, toLegacySheet, heldHands, cleanOverrides, cleanRaceCustom, cleanUses, CONDITIONS } = require("./derive-sheet");
 const { normalizeBuild, CLASSES, ABILITIES } = require("./character-build");
 const { normalizeDefinition } = require("./effects");
+const { EXTRA_SUBCLASSES } = require("./feature-notes-2014");
 
 const BUILD_LIMIT = 30000; // characters of JSON
 const KEYS = ["version", "ruleset", "race", "backgroundId", "background", "baseAbilities", "abilityMethod", "advancement", "subclasses", "choices",
@@ -77,11 +78,11 @@ const ITEM = { id, name: str(80), note: str(200), equipped: bool, attuned: bool,
   dex: any(oneOf("full", "none", "max2", false), v => (typeof v === "string" && /^max\d$/.test(v) ? v : undefined), int(0, 10)), strength: int(0, 30), stealthDisadvantage: bool,
   attunement: bool, attunementBy: shape({ kind: oneOf("class", "race", "alignment", "spellcaster"), values: names(12, 30) }), charges: shape({ max: int(0, 999), roll: str(20), recharge: str(80) }),
   consumable: bool, ...BAG };
-const FEAT = { id, name: str(80), prerequisite: str(200), uses, ...BAG };
-const FEATURE = { id, name: str(80), source: str(60), level: int(1, 20), uses, values: table(word(30), any(int(-100000, 100000), str(60)), 12), ...BAG };
+const FEAT = { id, name: str(80), prerequisite: str(200), uses, note: str(400), added: bool, ...BAG };
+const FEATURE = { id, name: str(80), source: str(60), level: int(1, 20), uses, note: str(400), added: bool, values: table(word(30), any(int(-100000, 100000), str(60)), 12), ...BAG };
 const SPELL = { id, name: str(80), classId: oneOf(...CLASSES), source: v => (typeof v === "string" && /^[a-z][a-z0-9-]{0,39}$/.test(v) ? v : undefined), prepared: bool, arcanum: bool, anyList: bool,
   ability, level: int(0, 9), school: str(30), ritual: bool, concentration: bool, castingTime: str(160), range: str(80), components: names(3, 2), duration: str(80), classes: names(12, 30),
-  description: names(10, 600), damage: dice, damageType: str(20), attack: oneOf("ranged", "melee"), save: ability, beams: bool };
+  description: names(10, 600), damage: dice, damageType: str(20), attack: oneOf("ranged", "melee"), save: ability, beams: bool, uses, note: str(400), added: bool };
 // one inline entry: an object with at least an id or a name
 const entry = parts => v => { const out = shape(parts)(v); return out && (out.id !== undefined || out.name !== undefined) ? out : undefined; };
 const ref = parts => any(id, entry(parts)); // named by id, or given inline
@@ -148,7 +149,7 @@ function cleanBuild(raw) {
 function catalogsFor(srd, extras) {
   const f = n => (Array.isArray(srd && srd[n]) ? srd[n] : []);
   const out = { weapons: [...f("weapons")], armor: [...f("armor")], gear: [...f("gear")], tools: [...f("tools")], packs: [...f("packs")],
-    magicItems: [...f("magic-items")], spells: [...f("spells")], feats: [...f("feats")], conditions: f("conditions") };
+    magicItems: [...f("magic-items")], spells: [...f("spells")], feats: [...f("feats")], conditions: f("conditions"), subclasses: EXTRA_SUBCLASSES.map(x => ({ ...x })) };
   for (const o of Array.isArray(extras) ? extras : []) {
     if (!o || typeof o !== "object" || o.source === "srd" || typeof o.id !== "string") continue;
     const { kind, source, creator, dmOnly, text, weaponKind, ...rest } = o;

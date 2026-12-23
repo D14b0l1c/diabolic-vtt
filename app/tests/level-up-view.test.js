@@ -1,0 +1,81 @@
+// Run from repository root: node --test app/tests/level-up-view.test.js
+// The level-up screen and "Add from the rulebooks" (client/level-up.js): what they draw from the server's plan and lists.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const View = require("../client/level-up.js");
+const LevelUp = require("../engine/level-up.js");
+const HeroAdd = require("../engine/hero-add.js");
+const BuildSheet = require("../engine/build-sheet.js");
+
+const srd = Object.fromEntries(["weapons", "armor", "gear", "tools", "packs", "magic-items", "spells", "feats", "conditions"].map(n => [n, require("../catalogs/srd-5.1/" + n + ".json")]));
+const catalogs = BuildSheet.catalogsFor(srd, []);
+const hero = (cls, level, extra = {}) => ({ id: "test-hero-1", name: "Test <b>Hero</b>", cls: cls + " " + level, classes: [{ classId: cls, level }], level, hpMax: 20, hp: 20, hitDice: level + "d8",
+  abil: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, skills: { Stealth: 1, Perception: 1 }, attacks: [], features: "", spells: "", ...extra });
+
+test("the level-up screen: what the level gives, every question with its default ticked, and a way to name a path of one's own", () => {
+  const plan = LevelUp.plan(hero("rogue", 2), catalogs), picks = Object.fromEntries(plan.choices.map(c => [c.key, c.picked]));
+  const html = View.planHtml(plan, picks, {}, [{ name: "Free rules", url: "/srd/rules.pdf" }]);
+  assert.match(html, /Test &lt;b&gt;Hero&lt;\/b&gt; reaches <b>level 3<\/b> \(Rogue 3\)/, "a name is text, never markup");
+  assert.match(html, /<b>Hit points<\/b> 20 → 26/);
+  assert.match(html, /<b>Sneak Attack<\/b> 1d6 → 2d6/);
+  assert.match(html, /value="thief" checked/); assert.match(html, /value="assassin">/);
+  assert.match(html, /Not in the list\? Write its name/);
+  assert.match(html, /Read it in the rulebooks: <a href="\/srd\/rules.pdf" target="_blank" rel="noopener">Free rules<\/a>/);
+  // the features of the path that is ticked are shown under it
+  assert.match(html, /<b>Fast Hands<\/b>: /);
+  assert.match(View.planHtml(plan, { ...picks, subclass: ["assassin"] }, {}, []), /<b>Assassinate<\/b>: /);
+});
+
+test("an improvement is two pickers with the default chosen, or a feat from the list or written by hand", () => {
+  const plan = LevelUp.plan(hero("fighter", 3, { growth: { subclasses: { fighter: "champion" } } }), catalogs), c = plan.choices.find(x => x.kind === "asi");
+  const html = View.choiceHtml(c, c.picked);
+  assert.equal((html.match(/data-lv="asi"/g) || []).length, 2);
+  assert.match(html, /<option value="str" selected>Strength \(15\)<\/option>/);
+  assert.match(html, /value="asi" checked/);
+  assert.match(html, /<option value="grappler">Grappler<\/option>/);
+  assert.match(View.choiceHtml(c, { feat: { name: "Sentinel \"Stance\"", note: "x" } }), /value="feat" checked[\s\S]*value="Sentinel &quot;Stance&quot;"/);
+});
+
+test("a long list is searched: what is ticked stays shown, the rest is narrowed", () => {
+  const plan = LevelUp.plan(hero("wizard", 1, { spellAbil: "int" }), catalogs), c = plan.choices.find(x => x.kind === "spell");
+  assert.ok(c.options.length > 12);
+  const html = View.choiceHtml(c, c.picked, "zzzz");
+  assert.equal((html.match(/data-lv="pick"/g) || []).length, c.picked.length);
+  assert.equal((html.match(/ checked/g) || []).length, c.picked.length);
+  assert.match(html, /type="search" data-lv="filter"/);
+});
+
+test("Add from the rulebooks: the list narrows by kind and words, the hero's own things first; the form and what was added are there", () => {
+  const sheet = hero("rogue", 5), options = HeroAdd.options(sheet, catalogs);
+  const feats = View.found(options.list, "feat", "grap");
+  assert.deepEqual(feats.map(o => o.name), ["Grappler"]);
+  const features = View.found(options.list, "feature", "");
+  assert.ok(features.findIndex(o => o.other) > features.findIndex(o => !o.other), "the paths the hero did not take come after");
+  const html = View.addHtml({ ...options, name: "A & B", added: [{ key: "feature:storm-step", kind: "feature", name: "Storm <Step>", uses: { max: 2 } }] }, { kind: "spell", words: "shield", hand: false, said: "" }, []);
+  assert.match(html, /It goes on A &amp; B's sheet/);
+  assert.match(html, /data-add="spell:shield"/); assert.ok(!/data-add="feat:/.test(html));
+  for (const id of ["addKind", "addName", "addNote", "addUses", "addRest", "addLevel", "addHandGo"]) assert.match(html, new RegExp('id="' + id + '"'));
+  assert.match(html, /<b>Storm &lt;Step&gt;<\/b> <small>Feature · 2 uses<\/small><\/span><button type="button" class="mini" data-remove="feature:storm-step">Remove<\/button>/);
+});
+
+test("the page has the two screens, loads the script before the fight card, and the sheet and the ledger call it", () => {
+  const read = f => fs.readFileSync(path.join(__dirname, "..", "client", f), "utf8");
+  const page = read("index.html");
+  for (const id of ["levelDialog", "levelBody", "levelAuto", "levelGo", "levelClose", "addDialog", "addBody", "addClose"]) assert.match(page, new RegExp('id="' + id + '"'));
+  assert.ok(page.indexOf('src="level-up.js"') > 0 && page.indexOf('src="level-up.js"') < page.indexOf('src="fight.js"'));
+  assert.match(read("fight.js"), /does === "level" && typeof LevelUpView === "object"/);
+  assert.match(read("sheet.js"), /LevelUpView\.decorateSheet\(s\)/);
+  assert.match(read("party-ledger.js"), /LevelUpView\.check\(s\)/);
+});
+
+test("one of a name: the same thing is not added twice, so removing it takes its line and nothing else", () => {
+  const sheet = hero("rogue", 5, { features: "Typed by the player." });
+  const once = HeroAdd.add(sheet, catalogs, { kind: "feature", name: "Storm Step", note: "Move far." }).sheet;
+  assert.throws(() => HeroAdd.add(once, catalogs, { kind: "feature", name: "storm step" }), /Storm Step is already on this hero|storm step is already on this hero/);
+  assert.throws(() => HeroAdd.add(HeroAdd.add(sheet, catalogs, { ref: "feat:grappler" }).sheet, catalogs, { ref: "feat:grappler" }), /already on this hero/);
+  const back = HeroAdd.remove(once, catalogs, "feature:storm-step").sheet;
+  assert.equal(back.features, "Typed by the player.");
+});

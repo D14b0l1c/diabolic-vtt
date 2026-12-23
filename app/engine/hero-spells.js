@@ -10,6 +10,7 @@
 const { deriveSheet } = require("./derive-sheet");
 const { VERSION, RULESET, CLASSES, ABILITIES } = require("./character-build");
 const BuildSheet = require("./build-sheet");
+const Growth = require("./hero-growth");
 
 const CASTERS = Object.freeze(["bard", "cleric", "druid", "paladin", "ranger", "sorcerer", "warlock", "wizard"]);
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -40,22 +41,25 @@ const casterRows = sheet => (Array.isArray(sheet && sheet.classes) ? sheet.class
 const canCast = sheet => casterRows(sheet).length > 0;
 
 // A quick-made hero as a build record: its classes and levels, its ability scores as they stand, no race bonuses.
-// null: a sheet without casting, or without a class list to work from.
+// What the hero chose as it grew (sheet.growth, engine/hero-growth.js) goes in as the build parts of the same meaning: its
+// subclasses, options, feats and what was added by hand. null: a sheet with neither casting nor growth, or without a class list.
 function buildOf(sheet) {
-  if (!isObj(sheet) || sheet.build || !isObj(sheet.casting)) return null;
+  if (!isObj(sheet) || sheet.build || (!isObj(sheet.casting) && !isObj(sheet.growth))) return null;
   const rows = (Array.isArray(sheet.classes) ? sheet.classes : []).filter(c => c && CLASSES.includes(c.classId) && Number.isInteger(c.level) && c.level >= 1);
   const advancement = rows.flatMap(c => Array.from({ length: c.level }, () => ({ classId: c.classId }))).slice(0, 20);
   if (!advancement.length) return null;
   const abil = isObj(sheet.abil) ? sheet.abil : {}, over = {};
   const baseAbilities = Object.fromEntries(ABILITIES.map(k => { const n = score(abil[k]); if (n > 20) over["abilities." + k] = n; return [k, Math.min(20, n)]; }));
-  return { version: VERSION, ruleset: RULESET, race: { id: "quick-hero", custom: { name: "Hero" } }, baseAbilities, advancement,
-    spells: Array.isArray(sheet.casting.spells) ? sheet.casting.spells : [], ...(Object.keys(over).length ? { overrides: over } : {}) };
+  const { spells: added, ...grown } = Growth.buildParts(sheet), own = isObj(sheet.casting) && Array.isArray(sheet.casting.spells) ? sheet.casting.spells : [];
+  return { version: VERSION, ruleset: RULESET, race: { id: "quick-hero", custom: { name: "Hero" } }, baseAbilities, advancement, ...grown,
+    spells: [...own, ...added], ...(Object.keys(over).length ? { overrides: over } : {}) };
 }
-// The derived sheet a hero's magic is read from. Of a quick-made hero only the magic is taken: its features stay its own text.
+// The derived sheet a hero's magic and counters are read from. A quick-made hero's numbers stay the ones on its sheet; its
+// class features are kept here for the ones that run out (rages, second wind...), which the sheet counts like spell slots.
 function derivedOf(sheet, catalogs) {
   if (isObj(sheet) && sheet.build) return deriveSheet(sheet.build, catalogs);
   const build = buildOf(sheet);
-  return build ? { ...deriveSheet(build, catalogs), features: [] } : null;
+  return build ? deriveSheet(build, catalogs) : null;
 }
 
 // The picks still open for each class, filled from the starter list. A wizard writes its spellbook and prepares from it.
@@ -85,9 +89,9 @@ function starter(sheet, catalogs, spells = []) {
 // What a client sent as casting, made safe: the same rules a build's spells are held to. auto: true asks for the starter
 // spells (for the picks still open). Answers { casting, play }.
 function clean(sheet, catalogs) {
-  const raw = isObj(sheet.casting) ? sheet.casting : {}, of = spells => ({ ...sheet, build: undefined, casting: { spells } });
+  const raw = isObj(sheet.casting) ? sheet.casting : {}, of = spells => ({ ...sheet, build: undefined, casting: { spells } }), bare = spells => ({ ...of(spells), growth: undefined });
   let spells = [];
-  const build = buildOf(of(Array.isArray(raw.spells) ? raw.spells : []));
+  const build = buildOf(bare(Array.isArray(raw.spells) ? raw.spells : [])); // the class spells alone: what was added by hand is kept in growth
   if (build) {
     try { spells = BuildSheet.cleanBuild(build).spells || []; } catch { spells = []; }
     if (raw.auto === true) spells = starter(of(spells), catalogs, spells);
@@ -140,7 +144,12 @@ function list(derived, play, catalogs) {
   const trackers = BuildSheet.trackers(derived), used = BuildSheet.cleanPlay(play, derived).used, left = t => t.max - (used[t.key] || 0);
   const out = [];
   for (const s of derived.spells) {
-    const c = derived.spellcasting.classes[s.classId] || (s.source === "race" ? derived.spellcasting.racial : null) || null, def = defs.get(s.id) || {};
+    // a spell added from the rulebooks without a casting class is cast with the ability the hero named; one written by hand
+    // is read from the line the player wrote (its dice, "spell attack", "... saving throw")
+    const ownAbility = s.source === "added" && !s.classId && derived.abilities && derived.abilities[s.ability] ? derived.abilities[s.ability].mod : null;
+    const own0 = ownAbility === null ? null : { mod: ownAbility, saveDc: 8 + derived.proficiencyBonus + ownAbility, attackBonus: derived.proficiencyBonus + ownAbility };
+    const c = derived.spellcasting.classes[s.classId] || (s.source === "race" ? derived.spellcasting.racial : null) || own0 || null, written = !defs.has(s.id) && !!s.note;
+    const def = defs.get(s.id) || (written ? { id: s.id, description: [s.note] } : {});
     const numbers = s.level === 0 ? (derived.attacks || []).find(a => a.spellId === s.id) : null, d = s.level > 0 && c ? diceOf(def, c.mod) : null;
     const text = (Array.isArray(def.description) ? def.description : []).join(" "), ways = [];
     const rolled = n => (d ? { dice: scaled(d, n - s.level), type: d.type, heal: d.heal, ...(d.per ? { each: d.per[1] + n - s.level + " " + d.per[0] + "s" } : {}) } : numbers && numbers.damage ? { dice: numbers.damage, type: numbers.damageType || "", heal: false } : null);
@@ -153,7 +162,8 @@ function list(derived, play, catalogs) {
       if (s.ritual && c && c.ritual && (c.ritual === "spellbook" || s.prepared)) way("ritual", "As a ritual: no slot, 10 minutes longer", null, s.level);
     }
     if (!ways.length) continue;
-    const attack = s.level === 0 ? !!numbers && numbers.toHit != null : /(ranged|melee) spell attack/i.test(text), save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(text);
+    const save0 = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(text);
+    const attack = s.level === 0 && !written ? !!numbers && numbers.toHit != null : /(ranged|melee) spell attack/i.test(text) || (written && !!d && !d.heal && !save0), save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(text);
     out.push({ id: s.id, name: s.name, level: s.level, classId: s.classId || "", time: timeOf(s.castingTime), timeText: TIME_WORDS[timeOf(s.castingTime)] || s.castingTime || "", concentration: s.concentration, range: s.range || "", duration: s.duration || "",
       ways, ...(attack && c ? { attack: c.attackBonus } : {}), ...(!attack && save && c && (s.level > 0 || numbers) ? { save: { dc: c.saveDc, abil: save[1].slice(0, 3).toLowerCase() } } : {}) });
   }

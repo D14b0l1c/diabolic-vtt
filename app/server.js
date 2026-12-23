@@ -1217,7 +1217,7 @@ function deriveCatalogs() {
 // the page with the very code the server uses on save. Built once per start; the ETag lets a browser keep its copy.
 const ENGINE_MODULES = { races: "races-2014", classes: "classes-2014", subclasses: "subclasses-2014", backgrounds: "backgrounds-2014",
   multiclass: "multiclass-2014", build: "character-build", options: "class-options-2014", spellcasting: "spellcasting-2014", effects: "effects",
-  abilities: "abilities-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroSpells: "hero-spells" };
+  abilities: "abilities-2014", featureNotes: "feature-notes-2014", derive: "derive-sheet", buildSheet: "build-sheet", heroGrowth: "hero-growth", heroSpells: "hero-spells" };
 let engineBundleCache = null;
 const ENGINE_LOADER = [
   "const cache={};",
@@ -3063,8 +3063,13 @@ function cleanSheet(a) {
     return s;
   }
   applyHeroClasses(s, a.classes);
-  // the spells and spell slots of a quick-made hero (engine/hero-spells.js); a sheet without them stays without
-  if (a.casting && typeof a.casting === "object" && !Array.isArray(a.casting)) Object.assign(s, require("./engine/hero-spells.js").clean({ ...s, casting: a.casting, play: a.play }, deriveCatalogs()));
+  // what the hero chose as it grew and what was added from the rulebooks (engine/hero-growth.js); only a hero has it
+  const grown = !s.role && a.growth && typeof a.growth === "object" && !Array.isArray(a.growth);
+  if (grown) s.growth = require("./engine/hero-growth.js").clean(a.growth);
+  // the spells and spell slots of a quick-made hero (engine/hero-spells.js), and with growth the counters of its features; a
+  // sheet without them stays without
+  const casts = a.casting && typeof a.casting === "object" && !Array.isArray(a.casting);
+  if (casts || grown) { const magic = require("./engine/hero-spells.js").clean({ ...s, casting: a.casting, play: a.play }, deriveCatalogs()); s.play = magic.play; if (casts) s.casting = magic.casting; }
   return s;
 }
 // A stored sheet that lacks a part cleanSheet always writes (an older save, or one damaged by an earlier campaign reset) gets that
@@ -4467,10 +4472,11 @@ const DM_IDLE_MS = Number(process.env.AUTO_DM_IDLE_MS) || 60000;
 var dmActed = 0; // when a DM screen last did something
 const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_IDLE_MS;
 const entryOf = (it, tokenId) => (!it ? null : (it.order[it.turn] && it.order[it.turn].tokenId === tokenId ? it.order[it.turn] : it.order.find(o => o.tokenId === tokenId)) || null);
-// limited powers: a builder's hero counts them in sheet.play; a quick-made hero's are counted here until a long rest
+// limited powers: a builder's hero, and a hand-filled one that has grown (sheet.growth), counts them in sheet.play, where the
+// sheet shows them; any other quick-made hero's are counted here until a long rest
 function powerUses(sh, derived, id, quickMax) {
   const Build = require("./engine/build-sheet.js");
-  const t = sh.build && derived ? Build.trackers(derived).find(t => t.group === "feature" && t.key.endsWith(":" + id)) : null;
+  const t = (sh.build || sh.growth) && derived ? Build.trackers(derived).find(t => t.group === "feature" && t.key.endsWith(":" + id)) : null;
   if (t) {
     const used = (Build.cleanPlay(sh.play, derived).used[t.key]) || 0;
     return { left: t.max - used, spend(n = 1) { const now = Build.cleanPlay(sh.play, derived).used; sh.play = { used: { ...now, [t.key]: (now[t.key] || 0) + n } }; sh.rev = (sh.rev || 0) + 1; } };
@@ -5721,7 +5727,7 @@ function giveThing(sh, thing, friend) {
 
 // ----- experience for a fight, the same to every hero -----
 // The pack's monsters carry no challenge rating, so the amount follows their hit points (the 2014 rating table by size).
-const XP_BY_HP = [[6, 10], [35, 25], [49, 50], [70, 100], [85, 200], [100, 450], [115, 700], [130, 1100], [145, 1800], [160, 2300], [175, 2900], [190, 3900], [205, 5000], [220, 5900], [Infinity, 7200]];
+const XP_BY_HP = [[6, 10], [35, 25], [49, 50], [70, 100], [85, 200], [100, 450], [115, 700], [130, 1100], [145, 1800], [160, 2300], [175, 2900], [190, 3900], [205, 5000], [220, 5900], [235, 7200], [250, 8400], [265, 10000], [280, 11500], [295, 13000], [310, 15000], [325, 18000], [340, 20000], [355, 22000], [Infinity, 25000]];
 function fightReward(map) {
   if (!noDM()) return; // the DM who is there gives experience as before
   const beaten = state.tokens.filter(t => t.map === map && isFoeToken(t) && !standing(t) && !t.rewarded);
@@ -5733,6 +5739,9 @@ function fightReward(map) {
   const r = PartyLedger.act({ type: "partyXp", xp: each, heroes: heroes.map(s => s.id) }, { dm: true, party: state.party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
   thingKeep(r);
   chat({ sys: true, text: `Every hero gets ${each} experience points.` });
+  // who has enough for the next level is told so; their own screen offers it
+  const ready = state.sheets.filter(s => heroes.some(h => h.id === s.id) && (PartyLedger.xpView(s) || {}).ready).map(s => s.name);
+  if (ready.length) chat({ sys: true, text: `⭐ ${ready.join(", ")} ${ready.length > 1 ? "have" : "has"} enough experience to level up!` });
 }
 
 // ----- what only the DM can judge -----
@@ -6649,6 +6658,8 @@ function act(a) {
         if (stored && Number.isFinite(stored.hp)) raw = { ...raw, hp: stored.hp };
         else if (!stored && raw.build != null) raw = { ...raw, hp: 9999 };
       }
+      // what a hero chose as it grew changes only by gaining a level or adding from the rulebooks: a saved sheet keeps the stored one
+      raw = { ...raw, growth: stored ? stored.growth : undefined };
       const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
@@ -6777,13 +6788,46 @@ function act(a) {
       if (typeof auth !== "undefined" && auth) auth.revokeName(name, "player"); // protected mode: they sign in again to come back
       presence(); chat({ sys: true, text: `${name} was sent back to the entrance.` }); save(); return;
     }
-    case "levelMine": // the same, for a player's own hero with enough experience and no DM at the table
+    // levelMine { sheetId, classId?, picks?, preview? }: a player's own hero with enough experience takes its next level, with or
+    // without a DM at the table (engine/level-up.js). preview: answers { plan }, what the level gives and the choices it leaves
+    // to the player, each with its default, and changes nothing. classId: the class of a multiclass hero that grows. picks: the
+    // choices made; whatever is left out is chosen by default, so the level never waits for anybody.
+    case "levelMine": {
+      const own = state.sheets.find(s => s.id === a.sheetId && !s.role), c = clientsForDoor(a.connection, who), x = own && PartyLedger.xpView(own);
+      if (dm || !c || doorHero(c) !== own || !x || !x.ready) return { message: "You cannot level up yet." };
+      const LevelUp = require("./engine/level-up.js"), was = { hp: own.hp, hpMax: own.hpMax };
+      if (a.preview) return { plan: LevelUp.plan(own, deriveCatalogs(), { classId: a.classId }) };
+      let done;
+      try { done = LevelUp.apply(own, deriveCatalogs(), { classId: a.classId, picks: a.picks }); growSheet(own, done.sheet); }
+      catch (e) { if (typeof console === "object") console.error("level up", own.name, e.message); return { message: `${own.name} could not gain the level (${e.message}). Nothing was changed.` }; }
+      // the hit points gained are there at once (a hero at 0 stays down)
+      if (was.hp > 0 && own.hpMax > was.hpMax && own.hp <= was.hp) own.hp = Math.min(own.hpMax, was.hp + own.hpMax - was.hpMax);
+      const told = LevelUp.note(own.name, { ...done.plan, hp: { ...done.plan.hp, from: was.hpMax, to: own.hpMax } }, done.lines);
+      chat({ sys: true, text: `${own.name} gains a level!` });
+      tellLevel([{ sheet: own, text: told }]);
+      reply = { message: told, level: own.level, again: !!(PartyLedger.xpView(own) || {}).ready };
+      break;
+    }
+    // sheetAdd { id, op: "options" | "add" | "remove", entry?, key? }: "Add from the rulebooks" (engine/hero-add.js). A player
+    // adds a feature, feat, spell, skill, language or other proficiency to a hero of their own, from the rules catalog
+    // (entry.ref) or written by hand (entry.kind, name, note, uses, level), and removes what was added this way (key).
+    // options: answers the list to choose from and what was added, and changes nothing. No DM is asked.
+    case "sheetAdd": {
+      const sh = state.sheets.find(x => x.id === a.id && !x.role);
+      if (!sh) throw Error("That hero is no longer in the game.");
+      if (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection, who) || {}) !== sh) throw Error("That is another player's hero.");
+      const HeroAdd = require("./engine/hero-add.js");
+      if (a.op === "options") return { options: HeroAdd.options(sh, deriveCatalogs()) };
+      let done;
+      try { done = a.op === "remove" ? HeroAdd.remove(sh, deriveCatalogs(), String(a.key || "")) : HeroAdd.add(sh, deriveCatalogs(), a.entry); growSheet(sh, done.sheet); }
+      catch (e) { return { message: e.message }; }
+      chat({ who, sys: true, text: a.op === "remove" ? `${sh.name} no longer has ${done.name}.` : `${sh.name} adds ${done.name} from the rulebooks.` });
+      reply = { message: a.op === "remove" ? `${done.name} was removed.` : `${done.name} was added: see ${done.where} on the sheet.`, done: true, added: HeroAdd.added(sh, deriveCatalogs()) };
+      break;
+    }
     case "levelUp": {
-      const own = a.type === "levelMine" ? state.sheets.find(s => s.id === a.sheetId && !s.role) : null;
-      if (a.type === "levelMine") {
-        const c = clientsForDoor(a.connection, who), x = own && PartyLedger.xpView(own);
-        if (dm || !noDM() || !c || doorHero(c) !== own || !x || !x.ready) return { message: "You cannot level up yet." };
-      } else if (!dm || !state.sheets.length) return;
+      const own = null;
+      if (!dm || !state.sheets.length) return;
       const notes = [], gained = [], skipped = []; // skipped: the heroes who got no level, each with the reason
       state.sheets.forEach(x => {
         if (x.role || (own && x !== own)) return; // heroes only
@@ -7653,6 +7697,16 @@ function putSheet(s, dm, owner, who, made = "created") {
   return s;
 }
 // "Test Hero A is now level 3: HP 12 → 28, proficiency +2"
+// A hero's sheet as the level-up or the add-from-the-rulebooks engine left it: cleaned like any saved sheet and put in the
+// place of the stored one, which stays the same object for everything that holds it. Throws, and changes nothing, when the
+// sheet cannot be worked out.
+function growSheet(old, raw) {
+  const next = cleanSheet(raw);
+  next.owner = old.owner; next.room = old.room; next.rev = (old.rev || 0) + 1;
+  if (typeof PartyLedger !== "undefined") PartyLedger.keep(next, old);
+  for (const k of Object.keys(old)) delete old[k];
+  return Object.assign(old, next);
+}
 function levelNote(name, info) { return require("./engine/legacy-level.js").note(name, info); }
 // A level or class change is told to the hero's player (one private line, shown as a pop-up too) and, in one line, to the DM.
 function tellLevel(notes) {
@@ -8659,7 +8713,7 @@ function heroOwnership(a, who) {
   let sh = null;
   switch (a.type) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
-    case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": sh = sheet(a.id); break;
+    case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
     case "candyUse": case "candyGive": case "candyFeed": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
