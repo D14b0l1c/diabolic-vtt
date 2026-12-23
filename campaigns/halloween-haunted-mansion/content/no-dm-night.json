@@ -33,7 +33,8 @@
    "leave": "The lair is quiet and its Essence is yours. Leave by the way out to return to the hall.",
    "summon": "You have five different Essences bottled. When you are ready, gather every hero around the altar to wake the master.",
    "finale": "Defeat Umbraeth before dawn: you have twelve rounds.",
-   "over": "The night is over."
+   "over": "The night is over.",
+   "wait": "Wait in the hall. The others are still behind their door."
   },
   "welcome": "Welcome back, honored guests. Another half hour gone.",
   "won": "The last creature falls and the lair grows quiet. Its Essence is yours. Leave by the way out to carry it to the hall.",
@@ -45,12 +46,117 @@
   "level": "Every hero gains a level.",
   "rest": "Alistair offers each returning hero another piece of candy, and there is time to catch your breath: a short rest.",
   "toll": "The candles flicker, the clock chimes once, and Alistair looks from the five vials to the faces of his guests. \"Five. After all these years... five.\"\n\nWhen you are ready, gather around the altar. At midnight the master of the house wakes, and you must defeat him before dawn.",
-  "midnight": "The clock strikes twelve. Five lights rise from the vials and gather above the altar, and the shadows of the hall draw together into a towering shape with a crown of horns and eyes like dying stars. Your vials remain with you.\n\nUmbraeth, Lord of Shadows, has awakened. Twelve rounds remain until dawn at 6:00 AM: defeat him before then."
+  "midnight": "The clock strikes twelve. Five lights rise from the vials and gather above the altar, and the shadows of the hall draw together into a towering shape with a crown of horns and eyes like dying stars. Your vials remain with you.\n\nUmbraeth, Lord of Shadows, has awakened. Twelve rounds remain until dawn at 6:00 AM: defeat him before then.",
+  "torch": "{heroes} cannot see in this darkness. Alistair's parting gift, a torch, flares in each hand. A torch can be put out again from the hero's own light list.",
+  "twist": "Something is different behind this door: {twist}.",
+  "trap": "A trap of the lair springs: {trap}!",
+  "wiped": "The last hero in the lair falls. The creatures turn away, and unseen hands carry the fallen back to the hall.",
+  "woke": "{hero} wakes on the hall floor with 1 hit point. Alistair looks relieved.",
+  "claimed": "No hero is left alive, and no vial is left to break. The mansion claims them all.",
+  "shortRest": "There is no time to rest now. A short rest comes by itself after a lair is cleared.",
+  "longRest": "A long rest belongs to the time between game nights. Tonight it could be taken once, before the first door.",
+  "hint": "Alistair lowers his voice. \"{hint}\""
  },
  "endings": {
   "victory": "The shadow breaks apart. From every crack in the mansion, lights drift upward like lanterns released into the sky. The voices that once cried from the walls are laughing now. The marks on your hands fade. For the first time tonight, the house is silent.\n\nAlistair walks out through the front door into the sunrise.\n\nYou wake on the porch of a burnt-out ruin, in your costumes, with your candy bags full. In each bag is an empty glass vial.",
   "midnight": "The twelfth chime falls silent. The altar remains empty of the power it needs. The doors disappear one by one, and the portraits turn toward you. When the clock begins ticking again, the hall looks as it did when you arrived. Only now, your faces are on the walls.",
   "dawn": "Dawn breaks with the master of the house still standing. The last light in the hall fades. The mansion settles into silence, then the clock begins to tick again. It is seven o'clock. The front door opens to another group of Halloween guests. From the wall, a familiar portrait watches them enter.",
   "defeat": "The last light in the hall fades. The mansion settles into silence, then the clock begins to tick again. It is seven o'clock. The front door opens to another group of Halloween guests. From the wall, a familiar portrait watches them enter."
+ },
+ "hints": {
+  "01 Banshee Phantom Courtyard": [
+   "Not every sound in that courtyard comes from the dead.",
+   "Stone may shelter you from sight, but not necessarily from sorrow."
+  ],
+  "02 Vampire Lair": [
+   "Some secrets are best discovered after the lights go out.",
+   "The lady of the house is particularly fond of her possessions."
+  ],
+  "03 Werewolf Hunting Grounds": [
+   "Predators prefer prey that wanders alone.",
+   "The hunters who came before you left more than footprints."
+  ],
+  "04 Mummy Cursed Tomb": [
+   "The walls may offer more wisdom than the treasures.",
+   "Not every burial relic is intended to be disturbed."
+  ],
+  "05 Zombie Graveyard": [
+   "Even the dead recognize the sound of a funeral bell.",
+   "Disturbed earth is rarely a safe place to stand."
+  ],
+  "06 Ghost Haunting Chamber": [
+   "Children often remember their favorite toys.",
+   "A familiar melody can be surprisingly comforting."
+  ],
+  "07 Witch Ritual Chamber": [
+   "A Witch is only as powerful as the magic protecting her.",
+   "Recipes are sometimes written to confuse the uninitiated."
+  ],
+  "08 Grim Reaper Crossroad": [
+   "Even death cannot endure certain kinds of light.",
+   "The hourglass measures more than sand, but less than eternity."
+  ],
+  "09 Haunted Doll House": [
+   "Not every doll in that room is alive.",
+   "A puppet is only as obedient as the strings that guide it."
+  ],
+  "10 Headless Horseman Haunted Stable": [
+   "Even a rider must sometimes leave his horse behind.",
+   "Every horse once answered to a name."
+  ],
+  "11 Demon Inferno Pit": [
+   "Even infernal creatures fear certain kinds of light.",
+   "Three seals feed the furnace."
+  ],
+  "12 Skeleton Bone Crypt": [
+   "Even forgotten names once belonged to someone.",
+   "A hammer may serve you better than a sword."
+  ],
+  "13 Frankenstein Lab": [
+   "Three switches sustain the experiment.",
+   "Lightning may strengthen what you intend to destroy."
+  ],
+  "14 Ghoul Cold Storage": [
+   "A hungry creature is remarkably easy to distract.",
+   "The table separates more than the dinner guests."
+  ],
+  "15 Goblin Barracks": [
+   "Sometimes you must stop looking to begin seeing.",
+   "Not every alarm is as dangerous as it sounds."
+  ],
+  "16 Scarecrow Field": [
+   "Count the figures before you look away.",
+   "A little light can make a considerable difference."
+  ],
+  "17 Sinister Clown Tent": [
+   "Every performance has someone controlling the stage.",
+   "Not every performer you see is actually there."
+  ],
+  "18 Black Cat Library": [
+   "Three symbols of good fortune may undo one terrible omen.",
+   "Not every shadow belongs to something alive."
+  ],
+  "19 Pumpkin-Headed Monster Patch": [
+   "The fruit is not always the source of its strength.",
+   "A harvest cannot survive forever without its roots."
+  ],
+  "20 Troll Cave": [
+   "A little sourness may ruin an otherwise excellent meal.",
+   "Fire and acid have rather permanent consequences for certain creatures."
+  ]
+ },
+ "aid": {
+  "host": {
+   "ends": "Alistair speaks one sharp word in an old tongue, and {hero} is no longer {condition}.",
+   "light": "Alistair tears the black drape from the great window. Cold light falls across {villain}: for this round, radiant damage against him is doubled!",
+   "joins": "\"The binding weakens. Now, honored guests!\" Alistair steps out of the shadows to help.",
+   "blast": "\"I am bound to obey.\" Alistair's hand rises against his will, and a bolt of dark force flies at {hero}.",
+   "falls": "Alistair sinks to the floor, spent. \"I warned you that the house would demand its price.\""
+  },
+  "companion": {
+   "name": "Shadeclaw",
+   "guard": "{name} darts between {hero} and the shadow. An image of a warm hearth and a handful of candy fills their thoughts. When the light fades, he is gone, and {hero} is still standing with 1 hit point.",
+   "shield": "A small dragon drops out of nowhere onto the blow: {name} takes {amount} of the damage for {hero}, and is gone again."
+  }
  }
 }
