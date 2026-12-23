@@ -12,6 +12,7 @@ These files give the tabletop its Halloween colors and help the DM run lairs. Us
 | [Trick-or-Treat tables](candy.json) | Looks up candy outcomes and tracks heroes' Treats and the party's Tricks |
 | [Counterplay](counterplay.json) | Gives the DM step-by-step checklists for eight lairs |
 | [Rules catalog](rules-catalog.json) | The campaign's own items for the character builder: the Treats and Tricks of the candy tables |
+| [Game start](game-start.json) | What a new game starts with: the DM's sheets for Alistair Drevan and Shadeclaw |
 | Map configurations (`map-configs/`) | One file for each of the 21 maps (walls, doors, lights, ambient light and terrain as fractions of the picture) |
 
 [Dungeon Master's Guide (spoilers)](../DM%20Secrets/Dungeon%20Master%27s%20Guide.md) · [Start screen and themes guide](https://github.com/D14b0l1c/diabolic-vtt/blob/main/docs/start-screen-and-themes.md)

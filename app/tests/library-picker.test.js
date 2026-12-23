@@ -251,7 +251,7 @@ test("the Halloween pack (no campaign.json) is unchanged: no Library, no shelf, 
   const s = server(t, { root, data, content: halloween }); await s.start();
   const dm = await hello(s, "dm", "DM"), p = await hello(s, "player", "Pat");
   assert.ok(!("library" in dm.catalog) && !("library" in dm.state) && !("libraryShelf" in p.state));
-  assert.deepEqual([dm.catalog.notes.length, dm.catalog.maps.length], [29, 21]);
+  assert.deepEqual([dm.catalog.notes.length, dm.catalog.maps.length], [31, 21]);
   assert.ok(!dm.catalog.notes.some(n => n.group === "Library"));
   assert.ok(!/campaign\.json: library/.test(s.output), s.output);
 });

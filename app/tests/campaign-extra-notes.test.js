@@ -185,13 +185,13 @@ test("the board draws no grid on a navigation map, and the map list names it", (
 });
 
 // ---------- the Halloween pack (no campaign.json): exactly the catalog it had ----------
-test("the Halloween catalog is unchanged: 29 notes, 21 maps, 21 monsters, 23 tokens, 20 doors for the DM", async t => {
+test("the Halloween catalog is unchanged: 31 notes, 21 maps, 21 monsters, 23 tokens, 20 doors for the DM", async t => {
   const halloween = path.join(__dirname, "..", "..", "campaigns", "halloween-haunted-mansion");
   assert.ok(!fs.existsSync(path.join(halloween, "campaign.json")));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-extra-notes-h-")), data = path.join(root, "data"); fs.mkdirSync(data);
   const s = server(t, { root, data, content: halloween }); await s.start();
   const cat = (await dmHello(s)).catalog;
-  assert.deepEqual([cat.notes.length, cat.maps.length, cat.monsters.length, cat.tokens.length, cat.doors.length], [29, 21, 21, 23, 20]);
+  assert.deepEqual([cat.notes.length, cat.maps.length, cat.monsters.length, cat.tokens.length, cat.doors.length], [31, 21, 21, 23, 20]);
   assert.ok(!cat.notes.some(n => "extra" in n || "players" in n));
   assert.ok(!cat.maps.some(m => "navigation" in m || "grid" in m));
   assert.ok(cat.maps.every(m => Number.isInteger(m.cols)), "every Halloween room keeps its grid size");
