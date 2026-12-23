@@ -15,20 +15,22 @@ Positions are written column, row. Column 1 is the left edge, row 1 is the top, 
 
 ## The map and the road
 
-The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its elemental boundary, not the whole road (the village travel map shows the full network). Leaving the Library gate the road is quiet and lantern-lit; farther on the wind picks up and the road bends toward the silent bell towers.
+The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its elemental boundary, not the whole road (the village travel map shows the full network). Leaving the Library gate the road is quiet and lantern-lit; farther on the wind picks up and the road leads to the silent bell towers.
 
 | Feature | Notes |
 |---|---|
-| Left edge | The way back to the [[Archives of Eternal Winter]] (Spirit) |
-| Right edge | The way on to the [[Hall of Silent Bells]] (Air) |
-| Road | 4 squares wide, meeting both edges at rows 11–14; it curves gently |
-| Elemental boundary | Between columns 20 and 21, never painted; the elf is in Spirit form to its left and Air form to its right (the default boundary, which the DM may move) |
-| Crossings | None described for this ring road |
+| Way back to the [[Archives of Eternal Winter]] (Spirit) | The left edge, rows 1–3 |
+| Way on to the [[Hall of Silent Bells]] (Air) | The bottom edge, columns 33–36 |
+| Road | The road is 4 squares wide and curves the way the ring road does on the village travel map, from the left edge, rows 1–3 to the bottom edge, columns 33–36 |
+| Elemental boundary | A line straight across the road at about (24,8), never painted; the elf is in Spirit form on the side toward the Archives of Eternal Winter and Air form on the side toward the Hall of Silent Bells (the default boundary, which the DM may move) |
+| Crossings | None on this ring road |
+
+The picture is drawn north-up: the road lies and turns as it does on the village travel map.
 
 ## Arrival and exits
 
-- **Leaving the Archives of Eternal Winter:** the left edge, road rows 11–14.
-- **Reaching the Hall of Silent Bells:** the right edge, road rows 11–14.
+- **Leaving the Archives of Eternal Winter:** the left edge, rows 1–3.
+- **Reaching the Hall of Silent Bells:** the bottom edge, columns 33–36.
 - **Coming the other way:** the same edges in reverse; the road is the same either way.
 
 ## Creatures and encounter
@@ -37,17 +39,17 @@ The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: 
 
 ## Map setup
 
-Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+Remade 2026-12-22 with the picture, so that the road lies as it does on the village travel map, following the [[VTT Map Standard]].
 
-**Road and movement.** The road is 4 squares wide and curves gently: it meets the left edge on rows 11–14, runs on rows 9–12 through the middle of the map (about columns 12–25) and meets the right edge on rows 11–14 again. All open ground beside it can be walked, to the picture's edge; only the two road ends lead off the map.
+**Roads and movement.** The road is 4 squares wide and curves the way the ring road does on the village travel map, from the left edge, rows 1–3 to the bottom edge, columns 33–36. All open ground beside the road can be walked, to the picture's edge.
 
-**Walls and blocking terrain.** Snowy tree clump north of the road (14–17, 2–5); Snowy tree clump south-west (2–5, 17–20); Boulder pile (23–24, 4–5): block movement and sight. Fallen great bell (26–28, 16–17): block movement, not sight, and give half cover. Broken low wall (6–9, 7); Low wall (29–33, 6); Stone bench and curved wall (11–14, 15–17): half cover only; not walls, nothing is blocked. Unlit bell posts at (29,8), (24,13), (34,15): scenery, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
+**Walls and blocking terrain.** The Archives of Eternal Winter front (1–8, 5–10); The Hall of Silent Bells front (22–29, 19–24); House (28–30, 3–5); House (30–36, 7–10); House (11–14, 9–11); House (2–7, 13–15); House (15–21, 14–16); House (5–11, 18–21): block movement and sight. Trees, fences, lamp posts, snowmen and gifts are scenery: nothing is blocked. No doors, windows, locks or secret ways.
 
-**Light.** Ambient dim. Three lit violet lanterns at (4,10), (16,8), (10,14): bright light for 20 feet and dim light for 20 feet more. The bell posts are unlit. Light does not pass through the trees and boulders.
+**Light.** Ambient dim. 5 lit lamps beside the road at (4,3), (19,2), (22,10), (31,11), (30,20): bright light for 20 feet and dim light for 20 feet more. Light does not pass through the buildings.
 
-**Terrain.** Deep snow lies everywhere off the road and is difficult terrain. Scorched patches, where drawn, are scenery on normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+**Terrain.** Deep snow lies everywhere off the road and is difficult terrain; the road, its crossings and the footpath are normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
 
-**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Archives of Eternal Winter side of the boundary" on columns 1–20 (Spirit form) and the region "Hall of Silent Bells side of the boundary" on columns 21–36 (Air form). Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Archives of Eternal Winter side of the boundary" (Spirit form) and the region "Hall of Silent Bells side of the boundary" (Air form), divided by a line straight across the road at about (24,8).
 
 ## Encounter placement
 
@@ -55,27 +57,27 @@ Start squares for a fresh group, checked against the picture so that none is ins
 
 | Group | Column, row | Form there |
 |---|---|---|
-| Guarding the route (either side of the boundary) | (20,10) and (21,11) | Spirit, Air |
-| On the move, party coming from the Archives | (14,10) and (12,11), heading for the boundary | Spirit |
-| On the move, party coming from the Hall of Silent Bells | (23,10) and (25,11), heading for the boundary | Air |
-| In ambush | (18,4), beside the snowy tree clump north of the road | Spirit |
-| In ambush | (27,18), behind the fallen great bell | Air |
+| Guarding the route (either side of the boundary) | (23,8) and (25,8) | Spirit, Air |
+| On the move, party coming from the Archives of Eternal Winter | (20,5) and (20,6), heading for the boundary | Spirit |
+| On the move, party coming from the Hall of Silent Bells | (27,12) and (27,11), heading for the boundary | Air |
+| In ambush | (13,6), off the road | Spirit |
+| In ambush | (32,11), off the road | Air |
 
 The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Token | Column, row | Shown to players |
 |---|---|---|
-| Hollow Spirit (A Shadow at the Crossroads) | 6, 9 | No: hidden until the party investigates |
+| Hollow Spirit (A Shadow at the Crossroads) | 6, 5 | No: hidden until the party investigates |
 
-A hidden [[Hollow Spirit]] waits at (6,9), by the lantern near the Archives end of the road, on the Spirit side of the boundary (in the starting data since 2026-12-17). It is the one spawn point of A Shadow at the Crossroads ([[Winter Wonderland Village - Area Events]]), not a new encounter: it does nothing until, in Chapters II to IV and while the Archives guardian is unresolved, the party investigates the lone violet figure. The DM then reveals it and starts the fight; if the guardian is resolved first, the DM removes it without a fight. Defeated, it never returns. The road d20 is rolled as usual, apart from it.
+A hidden [[Hollow Spirit]] waits at (6,5), near the Archives end of the road, on the Spirit side of the boundary (in the starting data since 2026-12-17). It is the one spawn point of A Shadow at the Crossroads ([[Winter Wonderland Village - Area Events]]), not a new encounter: it does nothing until, in Chapters II to IV and while the Archives guardian is unresolved, the party investigates the lone violet figure. The DM then reveals it and starts the fight; if the guardian is resolved first, the DM removes it without a fight. Defeated, it never returns. The road d20 is rolled as usual, apart from it.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
-| Archives to Hall of Silent Bells (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
-| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
-| Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
-| The Flickering Road Runes (an eligible place for the event) | 18, 9 | No: kept for the DM |
-| A Shadow at the Crossroads (the place of the event) | 5, 8 | No: kept for the DM |
+| Archives to Hall of Silent Bells (the road's read-aloud) | 3, 2 | From the start, once a hero can see its square |
+| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | 22, 11 | No: kept for the DM |
+| Where the elves stand, and the ways off | 26, 5 | No: kept for the DM |
+| The Flickering Road Runes (an eligible place for the event) | 20, 9 | No: kept for the DM |
+| A Shadow at the Crossroads (the place of the event) | 6, 4 | No: kept for the DM |
 
 ## Design decisions (2026-12-16)
 
@@ -86,11 +88,11 @@ A hidden [[Hollow Spirit]] waits at (6,9), by the lantern near the Archives end 
 - The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
-- The north and south edges are not ways off the map.
+- Only the linked road ends lead off the map.
 - The four optional road events have their places on the ring road: The Flickering Road Runes on the Archives to Hall of Silent Bells road, The Silent Decorations on the Hall of Silent Bells to House of the Hearth road, The Stranded Courier on the House of the Hearth to Grand Workshop road and A Light in the Snow on the Starlit Reindeer Barn to Archives road. They are places for the existing events of [[Winter Wonderland Village - Area Events]], with their written triggers, DCs and rewards, not second copies; the Grand Workshop to Starlit Reindeer Barn road has none.
-- A Shadow at the Crossroads has its one spawn point here (owner-approved recommendation, 2026-12-17): one hidden, inactive Hollow Spirit at (6,9) near the Archives end, in the Spirit region, and a pinned note kept for the DM at (5,8). No new encounter roll and no second copy of the event; its trigger, fight and reward stay as written in [[Winter Wonderland Village - Area Events]].
+- A Shadow at the Crossroads has its one spawn point here (owner-approved recommendation, 2026-12-17): one hidden, inactive Hollow Spirit at (6,5) near the Archives end, in the Spirit region, and a pinned note kept for the DM at (6,4). No new encounter roll and no second copy of the event; its trigger, fight and reward stay as written in [[Winter Wonderland Village - Area Events]].
 - Players see the road's read-aloud from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
 
-The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, The Flickering Road Runes) are in the campaign's room data.
+The room scene (arrival on the road at the end toward the Archives of Eternal Winter, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, The Flickering Road Runes) are in the campaign's room data.
 
 Size: 36 x 24 squares

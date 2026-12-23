@@ -18,6 +18,7 @@ const os = require("node:os");
 const path = require("node:path");
 const CreatureForms = require("../engine/creature-forms.js");
 const MapRegions = require("../engine/map-regions.js");
+const Terrain = require("../engine/terrain.js");
 const MapConfiguration = require("../engine/map-configuration.js");
 const Manifest = require("../engine/campaign-manifest.js");
 const vm = require("node:vm");
@@ -36,9 +37,31 @@ const tokenUrl = tag => urlOf(formOf(tag).token);
 const nameOf = tag => "Corrupted Elf - " + formOf(tag).name;
 const setups = skip ? [] : fs.readdirSync(path.join(pack, "content", "map-configs")).filter(f => f.endsWith(".json")).sort()
   .map(f => ({ file: f, ...readJson("content", "map-configs", f) })).filter(c => Array.isArray(c.regions) && c.regions.length);
-const roads = setups.filter(c => c.regions.length === 2), center = setups.find(c => c.regions.some(r => r.tag === "convergence"));
+// a road has two sides, each drawn as one or more areas of whole squares: the first area is one side's, the last the other's
+const sides = list => [list[0], list[list.length - 1]];
+const roads = setups.filter(c => new Set(c.regions.map(r => r.tag)).size === 2), center = setups.find(c => c.regions.some(r => r.tag === "convergence"));
 // a road map is 36 squares wide and 24 high: the centre of a square, in fractions of the picture
 const sq = (col, row = 12) => ({ x: (col - 0.5) / 36, y: (row - 0.5) / 24 });
+// Each road is drawn as it lies in the village, so its boundary is a line across that road. roadSq(road)(col, row) keeps the
+// old reading of a column: 1-20 is the first district's side and 21-36 the second's, with 20 and 21 the two squares that meet
+// at the boundary. Squares are taken from the road itself (the ground that is not deep snow).
+function roadSq(c) {
+  const [a, b] = sides(c.regions), open = [];
+  for (let col = 1; col <= 36; col++) for (let row = 1; row <= 24; row++) {
+    const at = sq(col, row);
+    if (!(c.terrain || []).some(area => Terrain.contains(area.points, at))) open.push({ col, row, at, tag: MapRegions.tagAt(c.regions, at) });
+  }
+  let pair = null;
+  for (const p of open.filter(k => k.tag === a.tag)) for (const q of open.filter(k => k.tag === b.tag))
+    if (Math.abs(p.col - q.col) + Math.abs(p.row - q.row) === 1) {
+      const far = Math.hypot(p.col - 18, p.row - 12);
+      if (!pair || far < pair.far) pair = { p, q, far };
+    }
+  assert.ok(pair, c.file + ": the boundary crosses the road");
+  const near = (from, tag) => open.filter(k => k.tag === tag).sort((m, n) => Math.hypot(m.col - from.col, m.row - from.row) - Math.hypot(n.col - from.col, n.row - from.row));
+  const first = near(pair.p, a.tag), second = near(pair.q, b.tag);
+  return (col, row = 12) => ({ ...(col <= 20 ? first[20 - col + Math.abs(row - 12)] : second[col - 21 + Math.abs(row - 12)]).at });
+}
 const INFLUENCES = ["Spirit — Despair", "Air — Sorrow", "Fire — Wrath", "Earth — Greed", "Water — Hatred", "Perfect Convergence"];
 const settle = (ms = 150) => new Promise(r => setTimeout(r, ms));
 
@@ -114,12 +137,13 @@ test("the pack's data: one creature in six forms, ten road setups of two regions
   const pairs = new Set();
   for (const c of roads) {
     const { file, ...env } = c, regions = MapConfiguration.validateEnvelope(env, c.map).regions;
-    const [a, b] = regions;
+    const [a, b] = sides(regions);
     assert.ok(a.tag !== b.tag && TAGS.slice(0, 5).includes(a.tag) && TAGS.slice(0, 5).includes(b.tag), c.file);
-    // one fixed boundary between columns 20 and 21 of 36, the whole height: nothing overlaps and nothing is left out
-    assert.deepEqual([a.x, a.y, a.h, b.y, b.h], [0, 0, 1, 0, 1], c.file);
-    assert.ok(Math.abs(a.w - 20 / 36) < 1e-9 && Math.abs(b.x - 20 / 36) < 1e-9 && Math.abs(b.x + b.w - 1) < 1e-9, c.file);
-    assert.equal(MapRegions.tagAt(regions, sq(20)), a.tag); assert.equal(MapRegions.tagAt(regions, sq(21)), b.tag);
+    // one fixed boundary across the road: every square is on exactly one side, and the road passes from one to the other
+    for (let col = 1; col <= 36; col++) for (let row = 1; row <= 24; row++)
+      assert.ok([a.tag, b.tag].includes(MapRegions.tagAt(regions, sq(col, row))) && !MapRegions.overlapAt(regions, sq(col, row)), `${c.file}: square ${col},${row} has one side`);
+    const on = roadSq({ ...c, regions });
+    assert.equal(MapRegions.tagAt(regions, on(20)), a.tag); assert.equal(MapRegions.tagAt(regions, on(21)), b.tag);
     pairs.add([a.tag, b.tag].sort().join("-"));
   }
   assert.equal(pairs.size, 10, "every pair of the five districts has its road");
@@ -135,7 +159,8 @@ test("scenarios 1 to 3 on all ten roads: a crossing activates the district's for
   const g = await game(t);
   assert.deepEqual(g.dm.hello.catalog.forms[0].forms.map(f => f.tag), TAGS, "the DM's catalog has the six forms");
   for (const c of roads) {
-    const [a, b] = c.regions, id = await g.elf(c.map, sq(5), { tag: a.tag === "spirit" ? "air" : "spirit" });
+    const sq = roadSq(c);
+    const [a, b] = sides(c.regions), id = await g.elf(c.map, sq(5), { tag: a.tag === "spirit" ? "air" : "spirit" });
     // put down with another form's picture: the region it stands in decides (the destination decides)
     let tok = g.token(id);
     assert.deepEqual([tok.url, tok.name, tok.form.tag], [tokenUrl(a.tag), nameOf(a.tag), a.tag], c.file + ": placed");
@@ -222,14 +247,16 @@ test("scenario 4 by the rules alone: the turn roll is the living creature's, onc
   assert.equal(CreatureForms.turnRoll({ ...t }, quiet, roll), null);
   // a defeated creature is not changed by a move, whatever the regions
   const regions = roads[0].regions, body = { id: "e3", url: tokenUrl(regions[0].tag), name: nameOf(regions[0].tag), hp: 0, hpMax: 11 };
+  const sq = roadSq(roads[0]);
   assert.equal(CreatureForms.onMove(body, sq(20), sq(21), regions, list), null);
-  assert.equal(CreatureForms.onMove({ ...body, hp: 1 }, sq(20), sq(21), regions, list).to.tag, regions[1].tag);
-  assert.equal(CreatureForms.onMove({ ...body, hp: undefined, hpMax: undefined }, sq(20), sq(21), regions, list).to.tag, regions[1].tag, "a token without hit points is not a defeated one");
+  assert.equal(CreatureForms.onMove({ ...body, hp: 1 }, sq(20), sq(21), regions, list).to.tag, sides(regions)[1].tag);
+  assert.equal(CreatureForms.onMove({ ...body, hp: undefined, hpMax: undefined }, sq(20), sq(21), regions, list).to.tag, sides(regions)[1].tag, "a token without hit points is not a defeated one");
 });
 
 // ---------- 5: in combat ----------
 test("scenario 5: a crossing in combat is immediate and keeps the whole combat state; a defeated elf keeps its form", { skip }, async t => {
-  const g = await game(t), road = roads[0], [a, b] = road.regions;
+  const g = await game(t), road = roads[0], [a, b] = sides(road.regions);
+  const sq = roadSq(road);
   const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12));
   const id = await g.elf(road.map, sq(19, 12)), fallen = await g.elf(road.map, sq(19, 14));
   await g.ok({ type: "update", id, hp: 4, conds: ["poisoned", "concentrating", "restrained"] });
@@ -262,7 +289,7 @@ test("scenario 5: a crossing in combat is immediate and keeps the whole combat s
   // the defeated elf dragged across: the form it fell in, no line for anybody
   const dmSaid = g.secret().length, patSaid = pat.sc.chat().length;
   const body = await g.move(fallen, sq(25, 14));
-  assert.deepEqual([body.url, body.name, body.hp, body.x], [tokenUrl(a.tag), nameOf(a.tag), 0, sq(25).x], "moved, not changed");
+  assert.deepEqual([body.url, body.name, body.hp, body.x], [tokenUrl(a.tag), nameOf(a.tag), 0, sq(25, 14).x], "moved, not changed");
   assert.deepEqual([g.secret().length, pat.sc.chat().length], [dmSaid, patSaid]);
   // brought back above 0 by the DM it is a living elf again and the next crossing changes it (nothing here heals it by itself)
   await g.ok({ type: "update", id: fallen, hp: 1 });
@@ -326,7 +353,8 @@ test("scenario 5 in the center: when the players roll their own initiative, the 
 
 // ---------- 6: repeated crossings ----------
 test("scenario 6: twelve crossings in a row heal nothing, restore nothing and reward nobody", { skip }, async t => {
-  const g = await game(t), road = roads[3], [a, b] = road.regions;
+  const g = await game(t), road = roads[3], [a, b] = sides(road.regions);
+  const sq = roadSq(road);
   const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12), 5); // level 5, as the elf: its statistics are those of the highest hero when initiative is rolled
   const id = await g.elf(road.map, sq(20, 12), { level: 5 });
   await g.ok({ type: "update", id, hp: 3, conds: ["bloodied", "frightened"] });
@@ -349,14 +377,15 @@ test("scenario 6: twelve crossings in a row heal nothing, restore nothing and re
 
 // ---------- 7 and 9: a split party, several observers ----------
 test("scenarios 7 and 9: observers on the road see the same elf and one notice each; a hero elsewhere is told nothing; players never get the DM's part", { skip }, async t => {
-  const g = await game(t), road = roads[1], other = roads[2], [a, b] = road.regions;
+  const g = await game(t), road = roads[1], other = roads[2], [a, b] = sides(road.regions);
+  const sq = roadSq(road);
   const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12), 2);
   const sam = await g.hero("hero-sam01", "Birch", "Sam", road.map, sq(17, 13), 5);
   const far = await g.hero("hero-far01", "Cedar", "Robin", other.map, sq(5, 5), 9);
   const dm2 = await g.screen("dm", "Second DM");
   for (const p of [pat, sam, far]) assert.equal(p.sc.hello.catalog.forms, undefined, "no forms in a player's catalog");
-  const id = await g.elf(road.map, sq(19, 12)), away = await g.elf(other.map, sq(19, 12));
-  assert.deepEqual([g.token(id).url, g.token(away).url], [tokenUrl(a.tag), tokenUrl(other.regions[0].tag)], "each elf wears the form of the side it stands on");
+  const id = await g.elf(road.map, sq(19, 12)), away = await g.elf(other.map, roadSq(other)(19, 12));
+  assert.deepEqual([g.token(id).url, g.token(away).url], [tokenUrl(a.tag), tokenUrl(sides(other.regions)[0].tag)], "each elf wears the form of the side it stands on");
   await g.ok({ type: "update", id, hp: 7 });
   await g.move(id, sq(22, 12));
   // every observer on the road: the same picture and name, no hit points, no form record
@@ -370,7 +399,7 @@ test("scenarios 7 and 9: observers on the road see the same elf and one notice e
   assert.deepEqual(changes(far.sc.texts()), [], "the hero on another road is told nothing");
   for (const d of [g.dm, dm2]) assert.equal(d.chat().filter(e => e.secret && e.text.includes(`changes form entering ${b.name}: ${formOf(a.tag).name} to ${formOf(b.tag).name}`)).length, 1, "each DM screen has the log line");
   // the elf on the other road changes: only the hero there is told
-  await g.move(away, sq(22, 12));
+  await g.move(away, roadSq(other)(22, 12));
   assert.equal(changes(far.sc.texts()).length, 1);
   for (const p of [pat, sam]) assert.equal(changes(p.sc.texts()).length, 1, "nothing of the other road");
   // a hidden elf changes for the DM alone
@@ -394,7 +423,8 @@ test("scenarios 7 and 9: observers on the road see the same elf and one notice e
 
 // ---------- 8: save and reload ----------
 test("scenario 8: a restart keeps the form, the influence, hit points, conditions, effects, initiative and the regions", { skip }, async t => {
-  const g = await game(t), road = roads[4], [a, b] = road.regions;
+  const g = await game(t), road = roads[4], [a, b] = sides(road.regions);
+  const sq = roadSq(road);
   const id = await g.elf(road.map, sq(19, 12), { level: 3 }), mid = await g.elf(center.map, { x: 0.5, y: 0.5 }, { tag: "earth" });
   await g.ok({ type: "update", id, hp: 8, conds: ["restrained", "concentrating"] });
   await g.move(id, sq(23, 7));
@@ -412,7 +442,7 @@ test("scenario 8: a restart keeps the form, the influence, hit points, condition
   assert.deepEqual(st.init[road.map], kept.init, "the fight: round, turn and order");
   assert.deepEqual(st.effects.active.map(e => [e.name, e.tokenId]), kept.effects.map(e => [e.name, e.tokenId]));
   const r = await (await fetch(g.s.base + "/api/map-configuration?map=" + encodeURIComponent(road.map), { headers: { "x-connection": again.id } })).json();
-  assert.deepEqual(r.configuration.regions.map(x => x.tag), [a.tag, b.tag]);
+  assert.deepEqual(r.configuration.regions.map(x => x.tag), road.regions.map(x => x.tag));
   // met again: still switched off it keeps its form; switched on, the next crossing changes it and nothing was restored
   const act = async x => { const res = await fetch(g.s.base + "/api/action", { method: "POST", headers: { "Content-Type": "application/json", "x-connection": again.id }, body: JSON.stringify(x) }); assert.ok(res.status < 300, x.type); await settle(); };
   await act({ type: "move", id, ...sq(19, 7) });
@@ -444,10 +474,11 @@ test("scenario 10: the level 1 to 20 table follows the approved formulas, and a 
   assert.match(note("Monsters", "Corrupted Elf.md"), /\*\*Initiative\*\* \+2\./);
   // every level: the change keeps the locked maximum and the hit points left (the engine with the pack's forms and a road's regions)
   const regions = roads[0].regions, list = manifest.creatureForms;
+  const sq = roadSq(roads[0]);
   for (let L = 1; L <= 20; L++) {
     const t = { id: "e" + L, url: tokenUrl(regions[0].tag), name: nameOf(regions[0].tag), hpMax: 7 + 4 * L, hp: 1 + L, ...sq(20) };
     for (const [from, to] of [[sq(20), sq(21)], [sq(21), sq(20)], [sq(20), sq(21)]]) CreatureForms.apply(t, CreatureForms.onMove(t, from, to, regions, list), () => 1);
-    assert.deepEqual([t.hpMax, t.hp, t.form.tag], [7 + 4 * L, 1 + L, regions[1].tag], "level " + L);
+    assert.deepEqual([t.hpMax, t.hp, t.form.tag], [7 + 4 * L, 1 + L, sides(regions)[1].tag], "level " + L);
   }
 });
 
@@ -533,7 +564,7 @@ test("the neutral token from the monster list: no form on unmarked ground, the F
   }
   assert.match(g.secret().filter(x => /changes form/.test(x))[0], /\(set by the DM\): no form to Fire Form, now Corrupted Elf - Fire Form\. HP 6\/11 kept\./);
   // put down on a road: the region decides at once, and a crossing changes it as for any elf
-  const road = roads[0], [a, b] = road.regions, second = await put(road.map, sq(5), "Corrupted Elf 2");
+  const road = roads[0], [a, b] = sides(road.regions), sq = roadSq(road), second = await put(road.map, sq(5), "Corrupted Elf 2");
   tok = g.token(second);
   assert.deepEqual([tok.url, tok.name, tok.form.tag], [tokenUrl(a.tag), "Corrupted Elf 2 - " + formOf(a.tag).name, a.tag]);
   tok = await g.move(second, sq(21));

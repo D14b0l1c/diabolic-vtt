@@ -19,16 +19,18 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 | Feature | Notes |
 |---|---|
-| Left edge | The way back to the [[Hall of Silent Bells]] (Air) |
-| Right edge | The way on to the [[Starlit Reindeer Barn]] (Water) |
-| Road | 4 squares wide, meeting both edges at rows 11–14; it runs straight |
-| Elemental boundary | Between columns 20 and 21, never painted; the elf is in Air form to its left and Water form to its right (the default boundary, which the DM may move) |
-| Star-road crossing | One real crossing with the Archives to Hearth road, with a painted star path beside it that leads to the Sanctum (map 29) |
+| Way back to the [[Hall of Silent Bells]] (Air) | The right edge, rows 11–15 |
+| Way on to the [[Starlit Reindeer Barn]] (Water) | The left edge, rows 10–14 |
+| Road | The road is 4 squares wide and runs straight, from the right edge, rows 11–15 to the left edge, rows 10–14 |
+| Elemental boundary | A line straight across the road at about (17,13), never painted; the elf is in Air form on the side toward the Hall of Silent Bells and Water form on the side toward the Starlit Reindeer Barn (the default boundary, which the DM may move) |
+| Star-road crossings | The Archives of Eternal Winter to House of the Hearth road and the Archives of Eternal Winter to Grand Workshop road; a painted star path leads to the Sanctum (map 29) at the bottom edge, columns 18–20 |
+
+The picture is drawn north-up: the road lies and turns as it does on the village travel map.
 
 ## Arrival and exits
 
-- **Leaving the Hall of Silent Bells:** the left edge, road rows 11–14.
-- **Reaching the Starlit Reindeer Barn:** the right edge, road rows 11–14.
+- **Leaving the Hall of Silent Bells:** the right edge, rows 11–15.
+- **Reaching the Starlit Reindeer Barn:** the left edge, rows 10–14.
 - **Coming the other way:** the same edges in reverse; the road is the same either way.
 
 ## Creatures and encounter
@@ -37,17 +39,17 @@ The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: 
 
 ## Map setup
 
-Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+Remade 2026-12-22 with the picture, so that the road lies as it does on the village travel map, following the [[VTT Map Standard]].
 
-**Roads and movement.** The road runs straight on rows 11–14 from edge to edge. The crossing road (the Archives to House of the Hearth road) is 4 squares wide and runs on a slant from the top edge (columns 3–6) across the main road (columns 6–11) to the bottom edge (columns 11–14); it is normal ground on which heroes and elves can move and fight, and its two ends lead on to that road's map. The other crossing on this road is not drawn: the same turn is at the top and bottom edges beside it. The star footpath, a square and a half wide, leaves the north side of the main road at columns 10–11 beside the star marker stone at (12,9) and reaches the top edge at columns 17–18; it is normal ground and leads to the Sanctum (map 29). The marker stone is a landmark only: it blocks nothing. All open ground beside the roads can be walked, to the picture's edge.
+**Roads and movement.** The road is 4 squares wide and runs straight, from the right edge, rows 11–15 to the left edge, rows 10–14. The Archives of Eternal Winter to House of the Hearth road crosses it at about (25,13), 4 squares wide, and leaves the picture at the bottom edge, columns 27–31 and the top edge, columns 19–23; it is normal ground on which heroes and elves can move and fight, and both ends lead on to that road's map. The Archives of Eternal Winter to Grand Workshop road crosses it at about (12,13), 4 squares wide, and leaves the picture at the bottom edge, columns 6–10 and the top edge, columns 14–18; it is normal ground on which heroes and elves can move and fight, and both ends lead on to that road's map. The star footpath leaves the road and reaches the bottom edge, columns 18–20; it is normal ground and leads to the Sanctum (map 29). All open ground beside the road can be walked, to the picture's edge.
 
-**Walls and blocking terrain.** Boulder pile (1–2, 3–4): block movement and sight. Stone block (18, 21); Hay bale (31, 8); Hay bale (32, 7–8); Frozen trough (24–25, 17): block movement, not sight, and give half cover. Fence (26–30, 20): half cover only; not walls, nothing is blocked. Unlit bell posts at (18,10), (2,15), (15,15): scenery, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
+**Walls and blocking terrain.** The Hall of Silent Bells front (29–36, 4–9); The Starlit Reindeer Barn front (1–8, 4–9); House (1–5, 16–20); House (12–17, 20–23); House (20–24, 20–23); House (31–35, 16–19): block movement and sight. Trees, fences, lamp posts, snowmen and gifts are scenery: nothing is blocked. No doors, windows, locks or secret ways.
 
-**Light.** Ambient dim. One lit amber lamp at (33,15): bright light for 20 feet and dim light for 20 feet more. The bell posts are unlit. Light does not pass through the trees and boulders.
+**Light.** Ambient dim. 5 lit lamps beside the road at (33,10), (25,15), (19,10), (12,15), (4,10): bright light for 20 feet and dim light for 20 feet more. Light does not pass through the buildings.
 
-**Terrain.** Deep snow lies everywhere off the roads and is difficult terrain, with the two snow drifts and the three frozen ponds. Marked: Snow drift (14–17, 18); Snow drift (2–5, 20); Frozen pond (23–24, 6–7); Frozen pond (34–35, 5–6); Frozen pond (29–30, 17–18). Scorched patches, where drawn, are scenery on normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+**Terrain.** Deep snow lies everywhere off the road and is difficult terrain; the road, its crossings and the footpath are normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
 
-**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Hall of Silent Bells side of the boundary" on columns 1–20 (Air form) and the region "Starlit Reindeer Barn side of the boundary" on columns 21–36 (Water form); the crossing road takes the element of the side it is drawn on, Air. Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Hall of Silent Bells side of the boundary" (Air form) and the region "Starlit Reindeer Barn side of the boundary" (Water form), divided by a line straight across the road at about (17,13).
 
 ## Encounter placement
 
@@ -55,21 +57,21 @@ Start squares for a fresh group, checked against the picture so that none is ins
 
 | Group | Column, row | Form there |
 |---|---|---|
-| Guarding the route (on the crossing of the two roads) | (8,12) and (10,13) | Air |
-| On the move, party coming from the Hall of Silent Bells | (14,12) and (12,13), heading for the boundary | Air |
-| On the move, party coming from the Starlit Reindeer Barn | (23,12) and (25,13), heading for the boundary | Water |
-| In ambush | (3,4), beside the boulder pile, west of the crossing road | Air |
-| In ambush | (32,6), behind the hay bales | Water |
+| Guarding the route (on the crossing of two roads) | (25,12) and (25,13) | Air |
+| On the move, party coming from the Hall of Silent Bells | (21,12) and (21,13), heading for the boundary | Air |
+| On the move, party coming from the Starlit Reindeer Barn | (11,12) and (11,13), heading for the boundary | Water |
+| In ambush | (25,21), off the road | Air |
+| In ambush | (11,7), off the road | Water |
 
 The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
-| Hall of Silent Bells to Starlit Reindeer Barn (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
-| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
-| Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
-| Echoes Along the Inner Star (an eligible place for the event) | 9, 13 | No: kept for the DM |
-| The star footpath (where it leads) | 12, 9 | From the start, once a hero can see its square |
+| Hall of Silent Bells to Starlit Reindeer Barn (the road's read-aloud) | 34, 12 | From the start, once a hero can see its square |
+| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | 17, 9 | No: kept for the DM |
+| Where the elves stand, and the ways off | 17, 16 | No: kept for the DM |
+| Echoes Along the Inner Star (an eligible place for the event) | 25, 12 | No: kept for the DM |
+| The star footpath (where it leads) | 19, 16 | From the start, once a hero can see its square |
 
 ## Design decisions (2026-12-16)
 
@@ -80,13 +82,12 @@ The table rolls the road dice when a group sets out and puts the elves down as i
 - The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
-- The crossing road is normal ground of this map and its ends lead on to that road's map; at the other crossing, which the picture does not draw, the top and bottom edges beside it do the same. It takes the element of the side it is drawn on; there is still one boundary only, between columns 20 and 21.
-- The star path is normal ground and a two-way way to the Central Convergence (map 29). The star marker stone blocks nothing and carries no check; a pinned note tells the players it soon disappears under the snow.
+- Both crossing roads are normal ground of this map and their ends lead on to those roads' maps; an elf on them takes the element of the side of the boundary it stands on, and there is still one boundary only.
+- The star path is normal ground and a two-way way to the Central Convergence (map 29); a pinned note tells the players where it leads.
 - Guarding groups start on the crossing of the two roads, not at the boundary, and may stand on the crossing road.
 - Echoes Along the Inner Star has a place at the crossing on all five star roads (DC 12 Intelligence (Arcana or Investigation)). It is one event for the whole campaign: the first time it is played uses it up, whatever the check gives, here or on the village overview. It is not needed to find or use the footpath.
-- On this map the snow drifts are difficult terrain and give no cover.
 - Players see the road's read-aloud and the footpath note from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
 
-The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, the Water countermeasure, Echoes Along the Inner Star) are in the campaign's room data.
+The room scene (arrival on the road at the end toward the Hall of Silent Bells, the three road dice) and the room checks (the DC 12 road sign check, the Air countermeasure, the Water countermeasure, Echoes Along the Inner Star) are in the campaign's room data.
 
 Size: 36 x 24 squares

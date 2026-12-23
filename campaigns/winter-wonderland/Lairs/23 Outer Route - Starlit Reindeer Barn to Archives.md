@@ -19,16 +19,18 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 | Feature | Notes |
 |---|---|
-| Left edge | The way back to the [[Starlit Reindeer Barn]] (Water) |
-| Right edge | The way on to the [[Archives of Eternal Winter]] (Spirit) |
-| Road | 4 squares wide, meeting both edges at rows 11–14; it curves gently |
-| Elemental boundary | Between columns 20 and 21, never painted; the elf is in Water form to its left and Spirit form to its right (the default boundary, which the DM may move) |
-| Crossings | None described for this ring road |
+| Way back to the [[Starlit Reindeer Barn]] (Water) | The bottom edge, columns 1–4 |
+| Way on to the [[Archives of Eternal Winter]] (Spirit) | The right edge, rows 1–3 |
+| Road | The road is 4 squares wide and curves the way the ring road does on the village travel map, from the bottom edge, columns 1–4 to the right edge, rows 1–3 |
+| Elemental boundary | A line straight across the road at about (17,5), never painted; the elf is in Water form on the side toward the Starlit Reindeer Barn and Spirit form on the side toward the Archives of Eternal Winter (the default boundary, which the DM may move) |
+| Crossings | None on this ring road |
+
+The picture is drawn north-up: the road lies and turns as it does on the village travel map.
 
 ## Arrival and exits
 
-- **Leaving the Starlit Reindeer Barn:** the left edge, road rows 11–14.
-- **Reaching the Archives of Eternal Winter:** the right edge, road rows 11–14.
+- **Leaving the Starlit Reindeer Barn:** the bottom edge, columns 1–4.
+- **Reaching the Archives of Eternal Winter:** the right edge, rows 1–3.
 - **Coming the other way:** the same edges in reverse; the road is the same either way.
 
 ## Creatures and encounter
@@ -37,17 +39,17 @@ The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: 
 
 ## Map setup
 
-Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+Remade 2026-12-22 with the picture, so that the road lies as it does on the village travel map, following the [[VTT Map Standard]].
 
-**Road and movement.** The road is 4 squares wide and curves gently: it meets the left edge on rows 11–14, runs on rows 9–12 through the middle of the map (about columns 12–25) and meets the right edge on rows 11–14 again. All open ground beside it can be walked, to the picture's edge; only the two road ends lead off the map.
+**Roads and movement.** The road is 4 squares wide and curves the way the ring road does on the village travel map, from the bottom edge, columns 1–4 to the right edge, rows 1–3. All open ground beside the road can be walked, to the picture's edge.
 
-**Walls and blocking terrain.** Snowy tree clump (31–34, 2–5): block movement and sight. Sled (16–17, 6); Hay bale (12–14, 19–20); Stone lectern (30, 18): block movement, not sight, and give half cover. Fence (5–9, 18); Low wall (23–27, 5): half cover only; not walls, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
+**Walls and blocking terrain.** The Starlit Reindeer Barn front (8–15, 19–24); The Archives of Eternal Winter front (29–36, 5–10); House (1–5, 1–3); House (8–11, 2–4); House (2–5, 9–11); House (30–34, 15–17); House (17–22, 20–23); House (21–26, 13–15): block movement and sight. Trees, fences, lamp posts, snowmen and gifts are scenery: nothing is blocked. No doors, windows, locks or secret ways.
 
-**Light.** Ambient dim. Three lit violet lanterns at (27,8), (22,13), (33,15): bright light for 20 feet and dim light for 20 feet more. Two lit amber lamps at (11,8), (3,15): the same. Light does not pass through the trees and boulders.
+**Light.** Ambient dim. 5 lit lamps beside the road at (6,22), (5,13), (13,11), (16,3), (24,5): bright light for 20 feet and dim light for 20 feet more. Light does not pass through the buildings.
 
-**Terrain.** Deep snow lies everywhere off the road and is difficult terrain, and so are the snow-covered ruts of the road on columns 1–17 and the two frozen ponds; the cleared cobbles from column 18 on are normal ground. Marked: Frozen pond (5–7, 5–6); Frozen pond (14–17, 16–18). Scorched patches, where drawn, are scenery on normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+**Terrain.** Deep snow lies everywhere off the road and is difficult terrain; the road, its crossings and the footpath are normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
 
-**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Starlit Reindeer Barn side of the boundary" on columns 1–20 (Water form) and the region "Archives of Eternal Winter side of the boundary" on columns 21–36 (Spirit form). Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Starlit Reindeer Barn side of the boundary" (Water form) and the region "Archives of Eternal Winter side of the boundary" (Spirit form), divided by a line straight across the road at about (17,5).
 
 ## Encounter placement
 
@@ -55,20 +57,20 @@ Start squares for a fresh group, checked against the picture so that none is ins
 
 | Group | Column, row | Form there |
 |---|---|---|
-| Guarding the route (either side of the boundary) | (20,10) and (21,11) | Water, Spirit |
-| On the move, party coming from the Starlit Reindeer Barn | (14,10) and (12,11), heading for the boundary | Water |
-| On the move, party coming from the Archives | (23,10) and (25,11), heading for the boundary | Spirit |
-| In ambush | (17,5), behind the sled north of the road | Water |
-| In ambush | (30,4), beside the snowy tree clump | Spirit |
+| Guarding the route (either side of the boundary) | (17,5) and (19,5) | Water, Spirit |
+| On the move, party coming from the Starlit Reindeer Barn | (13,8) and (13,9), heading for the boundary | Water |
+| On the move, party coming from the Archives of Eternal Winter | (22,3) and (22,4), heading for the boundary | Spirit |
+| In ambush | (12,14), off the road | Water |
+| In ambush | (25,6), off the road | Spirit |
 
 The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
-| Starlit Reindeer Barn to Archives (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
-| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
-| Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
-| A Light in the Snow (an eligible place for the event) | 11, 8 | No: kept for the DM |
+| Starlit Reindeer Barn to Archives (the road's read-aloud) | 4, 22 | From the start, once a hero can see its square |
+| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | 19, 8 | No: kept for the DM |
+| Where the elves stand, and the ways off | 16, 2 | No: kept for the DM |
+| A Light in the Snow (an eligible place for the event) | 22, 6 | No: kept for the DM |
 
 ## Design decisions (2026-12-16)
 
@@ -79,10 +81,10 @@ The table rolls the road dice when a group sets out and puts the elves down as i
 - The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
-- The north and south edges are not ways off the map.
+- Only the linked road ends lead off the map.
 - The four optional road events have their places on the ring road: The Flickering Road Runes on the Archives to Hall of Silent Bells road, The Silent Decorations on the Hall of Silent Bells to House of the Hearth road, The Stranded Courier on the House of the Hearth to Grand Workshop road and A Light in the Snow on the Starlit Reindeer Barn to Archives road. They are places for the existing events of [[Winter Wonderland Village - Area Events]], with their written triggers, DCs and rewards, not second copies; the Grand Workshop to Starlit Reindeer Barn road has none.
 - Players see the road's read-aloud from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
 
-The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Water countermeasure, A Light in the Snow) are in the campaign's room data.
+The room scene (arrival on the road at the end toward the Starlit Reindeer Barn, the three road dice) and the room checks (the DC 12 road sign check, the Water countermeasure, A Light in the Snow) are in the campaign's room data.
 
 Size: 36 x 24 squares

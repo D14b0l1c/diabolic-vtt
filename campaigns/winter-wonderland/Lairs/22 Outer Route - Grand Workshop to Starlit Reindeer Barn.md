@@ -19,16 +19,18 @@ The picture is 1536 × 1024 for 36 × 24 squares: the stretch of road around its
 
 | Feature | Notes |
 |---|---|
-| Left edge | The way back to the [[Grand Workshop]] (Earth) |
-| Right edge | The way on to the [[Starlit Reindeer Barn]] (Water) |
-| Road | 4 squares wide, meeting both edges at rows 11–14; it curves gently |
-| Elemental boundary | Between columns 20 and 21, never painted; the elf is in Earth form to its left and Water form to its right (the default boundary, which the DM may move) |
-| Crossings | None described for this ring road |
+| Way back to the [[Grand Workshop]] (Earth) | The bottom edge, columns 20–26 |
+| Way on to the [[Starlit Reindeer Barn]] (Water) | The top edge, columns 13–17 |
+| Road | The road is 4 squares wide and curves the way the ring road does on the village travel map, from the bottom edge, columns 20–26 to the top edge, columns 13–17 |
+| Elemental boundary | A line straight across the road at about (15,12), never painted; the elf is in Earth form on the side toward the Grand Workshop and Water form on the side toward the Starlit Reindeer Barn (the default boundary, which the DM may move) |
+| Crossings | None on this ring road |
+
+The picture is drawn north-up: the road lies and turns as it does on the village travel map.
 
 ## Arrival and exits
 
-- **Leaving the Grand Workshop:** the left edge, road rows 11–14.
-- **Reaching the Starlit Reindeer Barn:** the right edge, road rows 11–14.
+- **Leaving the Grand Workshop:** the bottom edge, columns 20–26.
+- **Reaching the Starlit Reindeer Barn:** the top edge, columns 13–17.
 - **Coming the other way:** the same edges in reverse; the road is the same either way.
 
 ## Creatures and encounter
@@ -37,17 +39,17 @@ The [[Corrupted Elf]] changes form where the boundary lies. Forms on this road: 
 
 ## Map setup
 
-Made 2026-12-16 from the picture, checked square by square against it, following the [[VTT Map Standard]]. What the notes left open was settled in the design review (2026-12-16); those rulings are listed under Design decisions.
+Remade 2026-12-22 with the picture, so that the road lies as it does on the village travel map, following the [[VTT Map Standard]].
 
-**Road and movement.** The road is 4 squares wide and curves gently: it meets the left edge on rows 11–14, runs on rows 9–12 through the middle of the map (about columns 12–25) and meets the right edge on rows 11–14 again. All open ground beside it can be walked, to the picture's edge; only the two road ends lead off the map.
+**Roads and movement.** The road is 4 squares wide and curves the way the ring road does on the village travel map, from the bottom edge, columns 20–26 to the top edge, columns 13–17. All open ground beside the road can be walked, to the picture's edge.
 
-**Walls and blocking terrain.** Crate (4, 6); Crates (4–5, 7); Log pile (13–15, 5); Cart wheel (9, 16); Chain coil (10, 17); Anvil on a stump (16, 17); Frozen trough (32–33, 15); Hay bale (26, 20); Hay bale (27, 19): block movement, not sight, and give half cover. Fence (24–29, 4): half cover only; not walls, nothing is blocked. Cover depends on where the attacker stands. No doors, windows, locks or secret ways.
+**Walls and blocking terrain.** The Starlit Reindeer Barn front (19–26, 1–6); The Grand Workshop front (26–33, 19–24); House (4–10, 3–4); House (3–8, 12–14); House (7–12, 17–22); House (18–22, 9–11); House (29–33, 7–10); House (21–28, 12–16): block movement and sight. Trees, fences, lamp posts, snowmen and gifts are scenery: nothing is blocked. No doors, windows, locks or secret ways.
 
-**Light.** Ambient dim. Two lit amber lamps at (6,15), (30,10): bright light for 20 feet and dim light for 20 feet more. Light does not pass through the trees and boulders.
+**Light.** Ambient dim. 3 lit lamps beside the road at (22,20), (14,17), (17,9): bright light for 20 feet and dim light for 20 feet more. Light does not pass through the buildings.
 
-**Terrain.** The hard ground on the Workshop side is normal. From column 19 on, the deep snow off the road, the snow-covered ruts of the road itself and the frozen ponds are difficult terrain. Marked: Frozen pond (28–29, 6–7); Frozen pond (23–24, 16–17); Frozen pond (31–32, 18–19); Frozen pond (34, 9). Scorched patches, where drawn, are scenery on normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
+**Terrain.** Deep snow lies everywhere off the road and is difficult terrain; the road, its crossings and the footpath are normal ground. No obscured areas and no hazards: nothing on this map deals damage or calls for a save by itself.
 
-**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Grand Workshop side of the boundary" on columns 1–20 (Earth form) and the region "Starlit Reindeer Barn side of the boundary" on columns 21–36 (Water form). Checked 2026-12-16 against [[Elf Routes]] and the creature's forms in the campaign file: correct as registered, left unchanged.
+**Elemental boundary.** Configuration only, never painted and never shown to players: the region "Grand Workshop side of the boundary" (Earth form) and the region "Starlit Reindeer Barn side of the boundary" (Water form), divided by a line straight across the road at about (15,12).
 
 ## Encounter placement
 
@@ -55,19 +57,19 @@ Start squares for a fresh group, checked against the picture so that none is ins
 
 | Group | Column, row | Form there |
 |---|---|---|
-| Guarding the route (either side of the boundary) | (20,10) and (21,11) | Earth, Water |
-| On the move, party coming from the Grand Workshop | (14,10) and (12,11), heading for the boundary | Earth |
-| On the move, party coming from the Starlit Reindeer Barn | (23,10) and (25,11), heading for the boundary | Water |
-| In ambush | (14,4), behind the log pile north of the road | Earth |
-| In ambush | (27,21), behind the hay bales | Water |
+| Guarding the route (either side of the boundary) | (15,13) and (15,11) | Earth, Water |
+| On the move, party coming from the Grand Workshop | (16,17) and (16,16), heading for the boundary | Earth |
+| On the move, party coming from the Starlit Reindeer Barn | (14,7) and (14,8), heading for the boundary | Water |
+| In ambush | (20,16), off the road | Earth |
+| In ambush | (11,8), off the road | Water |
 
 The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
-| Grand Workshop to Starlit Reindeer Barn (the road's read-aloud) | 3, 13 | From the start, once a hero can see its square |
-| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | on the boundary line, row 2 | No: kept for the DM |
-| Where the elves stand, and the ways off | on the boundary line, row 23 | No: kept for the DM |
+| Grand Workshop to Starlit Reindeer Barn (the road's read-aloud) | 21, 22 | From the start, once a hero can see its square |
+| Corrupted Elf on this road (boundary, forms, road dice, countermeasures) | 18, 11 | No: kept for the DM |
+| Where the elves stand, and the ways off | 11, 13 | No: kept for the DM |
 
 ## Design decisions (2026-12-16)
 
@@ -78,10 +80,10 @@ The table rolls the road dice when a group sets out and puts the elves down as i
 - The squares above are where the app places the elves its roll brings (ruled 2026-12-22, replacing the two hidden preparation elves).
 - Hiding in an ambush is the ordinary contest of Dexterity (Stealth) against passive Perception or a searching hero's Wisdom (Perception); no fixed DC, and an ambush is not automatic surprise.
 - Heroes may leave by either road end at any time by legal movement, also in a fight; when all have left, the fight ends and the surviving elves keep their squares, hit points, locked scaling and spent powers. Elves never follow to another map. Nothing is needed to enter, in either direction.
-- The north and south edges are not ways off the map.
+- Only the linked road ends lead off the map.
 - The four optional road events have their places on the ring road: The Flickering Road Runes on the Archives to Hall of Silent Bells road, The Silent Decorations on the Hall of Silent Bells to House of the Hearth road, The Stranded Courier on the House of the Hearth to Grand Workshop road and A Light in the Snow on the Starlit Reindeer Barn to Archives road. They are places for the existing events of [[Winter Wonderland Village - Area Events]], with their written triggers, DCs and rewards, not second copies; the Grand Workshop to Starlit Reindeer Barn road has none.
 - Players see the road's read-aloud from the start. The boundary, the forms, the dice, the placement and the event notes are kept for the DM; a countermeasure is told when it is discovered.
 
-The room scene (arrival on the road at the left edge, the three road dice) and the room checks (the DC 12 road sign check, the Earth countermeasure, the Water countermeasure) are in the campaign's room data.
+The room scene (arrival on the road at the end toward the Grand Workshop, the three road dice) and the room checks (the DC 12 road sign check, the Earth countermeasure, the Water countermeasure) are in the campaign's room data.
 
 Size: 36 x 24 squares
