@@ -5,7 +5,7 @@ visibility: player-open
 status: draft
 ruleset: dnd-5e-2014
 ---
-# Winter Wonderland: A Not So Silent Night — Player's Guide
+# Winter Wonderland — Player's Guide
 
 A spoiler-free introduction and play reference for D&D 5e (2014), in twelve sections. It works on paper at a table and in Diabolic VTT. Your DM will provide additional discoveries during the adventure.
 

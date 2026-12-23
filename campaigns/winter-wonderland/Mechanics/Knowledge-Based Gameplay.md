@@ -1,6 +1,6 @@
 # Knowledge-Based Gameplay
 
-Exactly. Winter Wonderland: A Not So Silent Night should be a lore-heavy, high-magic campaign centered on ancient knowledge, forgotten history, elemental powers, and interdimensional magic.
+Exactly. Winter Wonderland should be a lore-heavy, high-magic campaign centered on ancient knowledge, forgotten history, elemental powers, and interdimensional magic.
 
 Unlike Halloween Haunted Mansion, which focuses heavily on survival, randomized encounters, and time pressure, this campaign could reward investigation, exploration, problem-solving, and understanding magical phenomena alongside combat.
 

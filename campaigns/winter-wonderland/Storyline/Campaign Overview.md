@@ -1,6 +1,6 @@
 # Campaign Overview
 
-> Established title: **Winter Wonderland: A Not So Silent Night** (owner-approved planning recommendation 2026-12-12). "A Not So Silent Christmas" and "The Five Seals of Christmas" are retired working titles. The eight chapters in [[Campaign Chapters]] replace the five acts below, which are kept as history. Canon: [[Campaign Lore - Canon Reference]].
+> Established title: **Winter Wonderland** (owner-approved planning recommendation 2026-12-12). "A Not So Silent Christmas" and "The Five Seals of Christmas" are retired working titles. The eight chapters in [[Campaign Chapters]] replace the five acts below, which are kept as history. Canon: [[Campaign Lore - Canon Reference]].
 
 ## Premise and five acts (historical)
 
@@ -46,7 +46,7 @@ The pentacle virtues and the ritual are now established ([[Final Chapters - DM P
 
 The official campaign title already in the Diabolic VTT repository is:
 
-🎄 Winter Wonderland: A Not So Silent Night
+🎄 Winter Wonderland
 
 Under Upcoming Campaigns, the README states:
 
@@ -54,7 +54,7 @@ The upcoming Christmas-themed D&D campaign. Coming soon to Diabolic VTT.
 
 The roadmap also states:
 
-Next campaign pack: 🎄 Winter Wonderland: A Not So Silent Night (coming soon, after the Halloween showcase is complete).
+Next campaign pack: 🎄 Winter Wonderland (coming soon, after the Halloween showcase is complete).
 
 Source: Diabolic VTT — README.md
 

@@ -2257,8 +2257,8 @@
    "stop": "sanctum"
   },
   {"map": "Archives of Eternal Winter", "name": "Grand Reception", "area": [0.300781, 0.544922, 0.322917, 0.570312], "to": "03 Grand Reception", "arrive": {"x": [0.452381, 0.5, 0.404762, 0.547619], "y": [0.107143, 0.178571]}},
-  {"map": "03 Grand Reception", "name": "North doors", "area": [0.380952, 0.0, 0.571429, 0.035714], "door": [0.47619, 0.017857], "to": "Archives of Eternal Winter", "arrive": {"x": [0.306641, 0.315755], "y": [0.517578, 0.525391]}},
-  {"map": "Archives of Eternal Winter", "name": "Hall of Chronicles, north door", "area": [0.099609, 0.356445, 0.120443, 0.378906], "to": "04 Hall of Chronicles", "arrive": {"x": [0.475, 0.525, 0.425, 0.575], "y": [0.125, 0.175]}},
+  {"map": "03 Grand Reception", "name": "North doors", "area": [0.380952, 0.0, 0.571429, 0.071429], "door": [0.47619, 0.017857], "to": "Archives of Eternal Winter", "arrive": {"x": [0.306641, 0.315755], "y": [0.517578, 0.525391]}},
+  {"map": "Archives of Eternal Winter", "name": "Hall of Chronicles, north door", "area": [0.099609, 0.356445, 0.120443, 0.378906], "to": "04 Hall of Chronicles", "arrive": {"x": [0.475, 0.525, 0.425, 0.575], "y": [0.075, 0.075]}},
   {"map": "04 Hall of Chronicles", "name": "North doors", "area": [0.4, 0.0, 0.6, 0.05], "door": [0.5, 0.0625], "to": "Archives of Eternal Winter", "arrive": {"x": [0.104818, 0.113932], "y": [0.339844, 0.347656]}},
   {"map": "Archives of Eternal Winter", "name": "Arcane Athenaeum, south door", "area": [0.463542, 0.705078, 0.486979, 0.726562], "to": "05 Arcane Athenaeum", "arrive": {"x": [0.5, 0.537037, 0.462963, 0.574074], "y": [0.916667, 0.861111]}},
   {"map": "05 Arcane Athenaeum", "name": "South doors", "area": [0.444444, 0.972222, 0.592593, 1.0], "door": [0.518518, 0.972222], "to": "Archives of Eternal Winter", "arrive": {"x": [0.469401, 0.478516], "y": [0.738281, 0.746094]}},
@@ -2272,6 +2272,11 @@
   {"map": "09 Restricted Archives", "name": "Library corridor", "area": [0.416667, 0.958333, 0.583333, 1.0], "to": "Archives of Eternal Winter", "arrive": {"x": [0.730469, 0.740885], "y": [0.341797, 0.353516]}},
   {"map": "Archives of Eternal Winter", "name": "Celestial Vault", "area": [0.905599, 0.292969, 0.927734, 0.326172], "to": "10 Celestial Vault", "arrive": {"x": [0.479167, 0.520833, 0.4375, 0.5625], "y": [0.9375, 0.895833]}, "closed": {"door": [0.5, 0.989583], "to": "Archives of Eternal Winter", "arrive": {"x": [0.911458, 0.921875], "y": [0.341797, 0.353516]}}},
   {"map": "10 Celestial Vault", "name": "South doors", "area": [0.416667, 0.958333, 0.583333, 1.0], "door": [0.5, 0.989583], "to": "Archives of Eternal Winter", "arrive": {"x": [0.911458, 0.921875], "y": [0.341797, 0.353516]}},
-  {"map": "Archives of Eternal Winter", "name": "Arcane Athenaeum, west door", "area": [0.389323, 0.605469, 0.404948, 0.634766], "to": "05 Arcane Athenaeum", "arrive": {"x": [0.12963, 0.166667], "y": [0.527778, 0.583333]}}
+  {"map": "Archives of Eternal Winter", "name": "Arcane Athenaeum, west door", "area": [0.389323, 0.605469, 0.404948, 0.634766], "to": "05 Arcane Athenaeum", "arrive": {"x": [0.12963, 0.166667], "y": [0.527778, 0.583333]}},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Archives to the Hall of Bells", "area": [0.75, 0.214286, 0.785714, 0.25], "to": "19 Outer Route - Archives to Hall of Silent Bells"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Hall of Bells to the Hearth", "area": [0.857143, 0.571429, 0.892857, 0.607143], "to": "20 Outer Route - Hall of Silent Bells to House of the Hearth"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Hearth to the Workshop", "area": [0.464286, 0.857143, 0.535714, 0.892857], "to": "21 Outer Route - House of the Hearth to Grand Workshop"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Workshop to the Barn", "area": [0.107143, 0.571429, 0.178571, 0.607143], "to": "22 Outer Route - Grand Workshop to Starlit Reindeer Barn"},
+  {"map": "01 Winter Wonderland Village", "name": "Ring road, Barn to the Archives", "area": [0.214286, 0.214286, 0.25, 0.25], "to": "23 Outer Route - Starlit Reindeer Barn to Archives"}
  ]
 }

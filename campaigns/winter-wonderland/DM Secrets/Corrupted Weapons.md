@@ -50,7 +50,7 @@ Proposed approach: keep relic mastery separate from character level. A level 1 f
 
 ## Chosen design
 
-Recommended: the second design for Winter Wonderland: A Not So Silent Night.
+Recommended: the second design for Winter Wonderland.
 
 It has a more refined, cinematic dark-fantasy aesthetic that matches [[Morvanna]] and the Head Elf.
 

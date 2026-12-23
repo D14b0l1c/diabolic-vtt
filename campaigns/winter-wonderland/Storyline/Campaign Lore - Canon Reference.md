@@ -11,7 +11,7 @@ status: established (owner-approved planning recommendation 2026-12-12)
 
 | Attribute | Canon |
 |---|---|
-| Title | Winter Wonderland: A Not So Silent Night |
+| Title | Winter Wonderland |
 | Setting | Winter Wonderland, also called the North Pole |
 | Genre | Dark Christmas fantasy, mystery, horror and adventure |
 | Ruleset | D&D 5e (2014) |

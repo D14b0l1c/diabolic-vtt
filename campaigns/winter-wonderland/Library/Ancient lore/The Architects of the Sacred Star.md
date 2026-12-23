@@ -20,7 +20,7 @@ The Architects of the Sacred Star
 
 Archives of Eternal Winter — Ancient Manuscript 06
 
-Campaign: Winter Wonderland: A Not So Silent Night
+Campaign: Winter Wonderland
 Classification: Sacred Architecture and Arcane Engineering
 Location: Hall of Chronicles
 Author: [[Vaelthorin]], the First Architect

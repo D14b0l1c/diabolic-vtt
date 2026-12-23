@@ -4,7 +4,7 @@
 
 > Approved layout: pentacle of five landmarks, outer circle road, inner star roads, Sanctum at the center.
 
-Established as the official Winter Wonderland: A Not So Silent Night village structure.
+Established as the official Winter Wonderland village structure.
 
 Official North Pole Layout
 Center
@@ -281,7 +281,7 @@ and a clean travel flow through the village.
 
 The original five elemental districts (Celestial Sanctuary, District of Endless Bells, Eternal Hearth, Grand Workshop, Frozen Heart Gardens) are a superseded draft ([[Elemental Districts (Draft)]]); the current districts and their monsters are in [[Monster index]].
 
-Winter Wonderland: A Not So Silent Night
+Winter Wonderland
 The Five Districts of the North Pole
 
 Rather than having randomized lairs like Halloween Haunted Mansion, Winter Wonderland will be an interconnected village that the heroes must investigate and explore.
