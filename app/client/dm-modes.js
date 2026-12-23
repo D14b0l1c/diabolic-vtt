@@ -88,7 +88,8 @@
     mode = next; write(KEY, mode); paint();
     if ((how === "click" || how === "auto") && dm()) {
       if (typeof showTab === "function") showTab(TABS[mode]);
-      if (mode === "combat" && typeof sceneOpen === "function" && typeof phone === "function" && !phone()) { const s = byId("scene"); if (s && s.hidden) sceneOpen(true); }
+      if (mode === "combat" && typeof sceneOpen === "function" && typeof phone === "function" && !phone()) { const s = byId("scene"), kept = typeof sceneNarrow === "function" && sceneNarrow() && !sceneWanted(); // a narrow screen keeps the DM's fold
+        if (s && s.hidden && !kept) sceneOpen(true); }
     }
     if (how !== "map" && typeof MapTabMode === "object" && MapTabMode) {
       const want = mode === "build" ? "build" : "play";

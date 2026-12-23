@@ -22,6 +22,7 @@
       if (b) { b.classList.toggle("on", m === mode); b.setAttribute("aria-pressed", String(m === mode)); }
     }
     try { localStorage.setItem(KEY, mode); } catch (e) {}
+    if (was !== mode && typeof FormRegionsPanel === "object" && FormRegionsPanel) FormRegionsPanel.render(); // the region outlines are Build's (creature-forms.js)
     if (!quiet && was !== mode && typeof DmModes === "object" && DmModes) DmModes.mapModeChanged(mode); // Phase 3 modes: the main switch follows
     return mode;
   }
