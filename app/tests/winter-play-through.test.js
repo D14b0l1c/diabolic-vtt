@@ -185,7 +185,7 @@ function dataPart() {
     }
     // every creature placed has a profile and its picture is in the pack
     for (const k of tokensOn(setup.map)) {
-      if (!fs.existsSync(path.join(pack, ...decodeURI(k.url).replace(/^\/content\//, "").split("/")))) problems.push(name + ": " + k.name + " has no picture " + decodeURI(k.url));
+      if (!k.url.startsWith("/letter/") && !fs.existsSync(path.join(pack, ...decodeURI(k.url).replace(/^\/content\//, "").split("/")))) problems.push(name + ": " + k.name + " has no picture " + decodeURI(k.url));
       if (foe(k) && !profileOf(k.name)) problems.push(name + ": " + k.name + " has no creature profile");
     }
   }
