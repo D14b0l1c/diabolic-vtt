@@ -352,3 +352,18 @@ The game runs itself when no DM screen is open, or the open one has done nothing
 Otherwise a search also rolls each of the room's `check` entries once for that hero, and a success is told to everybody.
 
 House rules: a falling hero may try an Acrobatics check (15 or more) to halve the damage, and a plain locked door gives way to 15 or more when picked or forced.
+
+### An ending that plays itself
+
+`ending` in `content/map-things.json` carries a campaign to its last page when no DM is there. With a DM nothing in it happens.
+
+```json
+"ending": { "map": "00 Hall", "npc": "Keeper", "boss": "The Shadow", "spot": [0.5, 0.5], "stand": [[0.5, 0.7]],
+  "steps": [
+    { "id": "found", "items": ["Silver Key"], "next": "Take the key to the Keeper in the Hall." },
+    { "id": "door", "items": ["Silver Key"], "here": true, "tell": "A stair has opened.", "next": "Go down the stair." },
+    { "id": "call", "press": "Call the Shadow", "here": true, "summon": true, "next": "Stop it!", "again": "Rest, then call it again." },
+    { "id": "won", "defeated": "The Shadow", "next": "You did it." } ] }
+```
+
+Steps play in order. Each waits for what it names: `items` the heroes hold, a creature `defeated`, everybody `here` on `map`, or a player choosing `press` on the card of `npc` (who also answers "What do we do now?"). A step with `"optional": true` is passed over while a later one is ready. When it plays, `events` (their read-aloud) and `tell` (the words of `npc`) are given to every hero, `pin` puts a shown note (`x`, `y`, `title`, `note`) on `map`, and `next` is shown to the players as what to do. `summon` brings `boss` out at `spot`, moves heroes standing there to `stand`, and starts the fight; if the party is beaten, the boss leaves and the choice is offered again with the words of `again`. `becomes` (`name`, `art`) turns the boss token into a friendly character. A [map exit](map-exits.md) with `after` opens with its step.

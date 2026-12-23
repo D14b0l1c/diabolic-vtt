@@ -21,6 +21,10 @@
 // open until everything it needs has happened and been read; the DM always can. "talk": the step plays only when the heroes
 // bring it on by talking to the NPC. "ask": once the step before is read, the NPC asks this; the story waits until the DM
 // says the questions are done ("guide": what the DM is told then; "answers": { q, hint, say } to read or send).
+// "ending": what the story does by itself with no DM once the party holds what it came for (docs/campaign-authoring.md):
+//   { "map", "npc", "boss", "spot": [x, y], "stand": [[x, y]], "steps": [ { "id", "items"?: [name], "defeated"?: creature,
+//     "here"?: true, "press"?: label, "summon"?: true, "becomes"?: { "name", "art" }, "events"?: [id], "tell"?: words,
+//     "pin"?: { "x", "y", "title", "note" }, "next": words, "again"?: words, "optional"?: true } ] }
 // col and row count the map's squares from 1. "hidden": the DM shows it first (a search, a roll, a trap).
 // With no DM at work (docs/campaign-authoring.md, "With no DM"): "find" on a hidden thing, "reveal": "victory" (with "at":
 // "fallen" and "opens": [x, y]), "gives": book on a choice, and at the top "shelves" and "guardians".
@@ -49,10 +53,26 @@ function choice(c) {
   }
   return out;
 }
+const spot = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && v >= 0 && v <= 1) ? [p[0], p[1]] : null;
+const names = list => (Array.isArray(list) ? list : []).filter(n => word(n, 120)).slice(0, 20);
+function ending(raw, warn) {
+  if (!record(raw) || !word(raw.map, 120) || !word(raw.npc, 120) || !Array.isArray(raw.steps)) return null;
+  const steps = [];
+  for (const s of raw.steps.slice(0, 30)) {
+    if (!record(s) || !/^[a-z0-9-]{1,40}$/.test(s.id || "") || !word(s.next, 300)) { warn("a step of the ending could not be used."); return null; }
+    const pin = record(s.pin) && spot([s.pin.x, s.pin.y]) && word(s.pin.title, 60) && word(s.pin.note, 600) ? { x: s.pin.x, y: s.pin.y, title: s.pin.title, note: s.pin.note } : null;
+    const becomes = record(s.becomes) && word(s.becomes.name, 80) && pictures([s.becomes.art]).length ? { name: s.becomes.name, art: s.becomes.art } : null;
+    steps.push({ id: s.id, next: s.next, items: names(s.items), events: names(s.events), ...(word(s.defeated, 120) ? { defeated: s.defeated } : {}),
+      ...Object.fromEntries(["here", "summon", "optional"].filter(k => s[k] === true).map(k => [k, true])), ...(word(s.press, 60) ? { press: s.press } : {}),
+      ...(word(s.tell, 900) ? { tell: s.tell } : {}), ...(word(s.again, 300) ? { again: s.again } : {}), ...(pin ? { pin } : {}), ...(becomes ? { becomes } : {}) });
+  }
+  return steps.length ? { map: raw.map, npc: raw.npc, boss: word(raw.boss, 120) ? raw.boss : "", spot: spot(raw.spot) || [0.5, 0.5],
+    stand: (Array.isArray(raw.stand) ? raw.stand : []).map(spot).filter(Boolean).slice(0, 12), steps } : null;
+}
 // the story choices offered now; happened(event id) says whether that part of the story has been
 const story = (npc, happened) => ((npc && npc.choices) || []).filter(c => (!c.after || happened(c.after)) && (!c.before || !happened(c.before)));
 function normalize(raw, warn = () => {}) {
-  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [], shelves: null, guardians: [] };
+  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [], shelves: null, guardians: [], ending: null };
   if (!record(raw) || raw.version !== 1) { warn("it is not a version 1 file; nothing on the maps comes from it."); return out; }
   for (const [map, list] of Object.entries(record(raw.maps) ? raw.maps : {}).slice(0, 300)) {
     for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
@@ -86,6 +106,7 @@ function normalize(raw, warn = () => {}) {
   // "guardians": creatures of a room that do not stir until every event in "until" has happened
   out.guardians = (Array.isArray(raw.guardians) ? raw.guardians : []).filter(g => record(g) && word(g.map, 120) && Array.isArray(g.names) && Array.isArray(g.until)).slice(0, 60)
     .map(g => ({ map: g.map, names: g.names.filter(n => word(n, 120)), until: g.until.filter(n => word(n, 80)), ...(word(g.say) ? { say: g.say } : {}) }));
+  out.ending = ending(raw.ending, warn);
   if (record(raw.finale)) out.finale = Object.fromEntries(["pins", "tokens"].map(k => [k, (Array.isArray(raw.finale[k]) ? raw.finale[k] : []).filter(n => word(n, 120)).slice(0, 100)]));
   // "quests": goals of this campaign's story, listed with its area events while it is played: { id, title, text, counts }
   out.quests = (Array.isArray(raw.quests) ? raw.quests : []).slice(0, 40).filter(q => record(q) && word(q.id, 80) && word(q.title, 120)).map(q => ({ id: q.id, title: q.title, type: "Goal",
@@ -128,7 +149,7 @@ function load(root, warn = () => {}) {
   const file = path.join(root, ...FILE.split("/"));
   let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
   if (at !== cache.at || file !== cache.file) {
-    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [], shelves: null, guardians: [] };
+    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [], shelves: null, guardians: [], ending: null };
     if (at >= 0) try {
       const raw = fs.readFileSync(file);
       if (raw.length > MAX_BYTES) warn("it is too large.");
