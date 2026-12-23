@@ -89,7 +89,7 @@ DEFAULT_PROFILE = {
         {"pattern": r"## Players\n.*?(?=\n## Heroes)", "flags": "s", "replace": ""},
         {"pattern": r"## Heroes\n.*?(?=\n## NPCs)", "flags": "s",
          "replace": "## Heroes\nPlayers bring their own characters (any 2014 5E class, level 1–4 to start). "
-                    "The campaign scales to the highest-level hero; see [[Lair Scaling]].\n"},
+                    "The campaign scales to the average hero level; see [[Lair Scaling]].\n"},
         {"pattern": r"\| (?:Characters/)?Heroes \| .*\|\n", "replace": ""},
         {"pattern": r"\| Characters \| .*\|\n", "replace": ""},  # in this campaign it only holds the heroes
         {"pattern": r"\| Sessions \| .*\|\n", "replace": "| Templates | Session and Lair Run note templates |\n"},

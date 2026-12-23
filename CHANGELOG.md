@@ -8,6 +8,9 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Changed
 
+- Monsters are built for the party's average hero level (to the nearest whole, halves up), no longer the highest; the DM's level lock still wins.
+- Players see a monster only while a hero can see it; hiding and invisible creatures must be spotted. A hero another screen is playing is never taken over without asking.
+- A monster's own turn pays its powers' charges and uses and its spell points, and keeps spell damage within its limit. The Winter Wonderland Corrupted Elf is eased at levels 5 to 8.
 - The DM's screen shows the map building tools (Build: grid, walls and lights, room setups, uploads) only in a Create session. A game being played has none of them.
 - A player's character sheet and token card are in the side panel, not a window over the map.
 - Talking to an NPC follows the story: a campaign's own choices, whose read-aloud opens for everyone in the room, and questions the DM answers in one send. Everything a player is told or shown, and pinned notes they open (in a large window), is kept in the Journal.
