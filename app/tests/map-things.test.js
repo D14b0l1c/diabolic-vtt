@@ -86,7 +86,7 @@ test("a player reads and takes only what their hero stands next to; the DM keeps
   assert.equal(f.one.state().itemCards["village map"].text, "Roads of the village.");
   assert.doesNotMatch(f.two.raw, /Roads of the village/);
   const line = [...f.watcher.messages].filter(m => m.type === "chat").map(m => m.entry).find(e => /Hero A takes Village Map/.test(e.text));
-  assert.ok(line?.secret);
+  assert.ok(line && !line.secret, "what a hero takes is told to everybody");
   assert.equal((await fetch(f.base + seen.pictures[0])).status, 404, "the looking address ends once it is taken");
   // the DM takes it back: it lies there again and the hero no longer has it
   const taken = f.watcher.state().things.find(x => x.name === "Village Map");
@@ -112,7 +112,7 @@ test("a player reads and takes only what their hero stands next to; the DM keeps
   assert.deepEqual(f.markers(f.one), []);
 });
 
-test("an NPC card gives player-safe words and what this hero can try; the DM is told", async t => {
+test("an NPC card gives player-safe words and what this hero can try; the table is told", async t => {
   const f = await game(t), butler = f.token("Butler").id;
   const card = (await reply(f, { type: "npcCard", npcId: butler })).npc;
   assert.equal(card.about, "The butler of the house.");
@@ -130,7 +130,7 @@ test("an NPC card gives player-safe words and what this hero can try; the DM is 
   const roll = lines(f.watcher).find(e => e.roll);
   assert.equal(roll.label, "Hero A: Persuasion with Butler");
   assert.equal(roll.roll.total - roll.roll.dice[0], 4, "Charisma 14 and proficiency at level 3");
-  assert.doesNotMatch(f.two.raw, /wants to talk|Persuasion with/);
+  assert.match(f.two.raw, /wants to talk/, "everybody sees who speaks to whom");
 });
 
 test("show opens a thing on the chosen screens without giving it; a given picture that is an item's card is listed once", async t => {

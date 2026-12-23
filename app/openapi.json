@@ -9546,6 +9546,15 @@
           },
           {
             "$ref": "#/components/schemas/Action_heroRemove"
+          },
+          {
+            "$ref": "#/components/schemas/Action_exitAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/Action_joinAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/Action_levelMine"
           }
         ],
         "discriminator": {
@@ -9696,7 +9705,10 @@
             "grant": "#/components/schemas/Action_grant",
             "grantTake": "#/components/schemas/Action_grantTake",
             "heroLoad": "#/components/schemas/Action_heroLoad",
-            "heroRemove": "#/components/schemas/Action_heroRemove"
+            "heroRemove": "#/components/schemas/Action_heroRemove",
+            "exitAnswer": "#/components/schemas/Action_exitAnswer",
+            "joinAnswer": "#/components/schemas/Action_joinAnswer",
+            "levelMine": "#/components/schemas/Action_levelMine"
           }
         }
       },
@@ -14504,6 +14516,92 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_exitAnswer": {
+        "title": "exitAnswer",
+        "description": "Answers \"Who's with me?\": join or stay; the one leaving may send stay to call it off.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "exitAnswer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "join",
+              "stay",
+              "go"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "key"
+        ],
+        "x-who": "player"
+      },
+      "Action_joinAnswer": {
+        "title": "joinAnswer",
+        "description": "The group's leader says yes or no to a hero asking to join.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "joinAnswer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "key"
+        ],
+        "x-who": "player"
+      },
+      "Action_levelMine": {
+        "title": "levelMine",
+        "description": "A player gains a level with their own hero, when no DM is at work and the experience is there.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "levelMine"
+          },
+          "sheetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "sheetId"
+        ],
+        "x-who": "player"
       }
     },
     "responses": {

@@ -152,7 +152,7 @@ const rollDeathSave = s => send({ type: "roll", expr: "1d20", label: `${s.name}:
 // at 0 health: the death saving throws, explained
 function downBox(s) {
   const d = s.death || { s: 0, f: 0 }, pips = (n, cls) => [0, 1, 2].map(i => `<i class="pip ${i < n ? cls : ""}"></i>`).join("");
-  if (d.f >= 3) return `<div class="mh-down-box dead"><b>${esc(s.name)} has died.</b><p class="hint">Tell the DM. Powerful magic, or the story, may bring a hero back.</p></div>`;
+  if (d.f >= 3) return `<div class="mh-down-box dead"><b>${esc(s.name)} has died.</b><p class="hint">Powerful magic, or the story, may bring a hero back.</p></div>`;
   if (d.s >= 3) return `<div class="mh-down-box"><b>You are stable.</b><p class="hint">You are knocked out but safe. Any healing wakes you up.</p></div>`;
   return `<div class="mh-down-box"><b>You are knocked out!</b>
     <div class="pips">Saved ${pips(d.s, "ok")} &nbsp; Failed ${pips(d.f, "bad")}</div>
