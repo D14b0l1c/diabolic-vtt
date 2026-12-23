@@ -4430,6 +4430,7 @@ function hurtMonster(t, amount) {
   }
   t.hp = Math.max(0, t.hp - left);
   if (t.hp > 0) return "";
+  if (t.kind === "villain") { const raised = state.tokens.filter(k => k.raisedBy === t.id); for (const k of raised) initDrop(state.init[t.map], o => o.tokenId === k.id); if (raised.length) dropTokens(raised); } // what he raised falls with him
   initDrop(state.init[t.map], o => o.tokenId === t.id);
   return ` ${EncounterPlay.capital(spoken(t))} is down!`;
 }
