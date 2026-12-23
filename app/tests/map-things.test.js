@@ -34,7 +34,8 @@ async function game(t) {
   // squares of 50 px: hero A starts on column 5, row 11
   fs.writeFileSync(path.join(content, "content", "map-things.json"), JSON.stringify({ version: 1,
     maps: { "00 Start": [{ item: "Village Map", col: 6, row: 11 }, { item: "Secret Key", col: 4, row: 11, hidden: true }] },
-    npcs: { Butler: { about: "The butler of the house.", languages: ["Elvish"] } } }));
+    npcs: { Butler: { about: "The butler of the house.", languages: ["Elvish"] },
+      "Old Panel": { about: "Two old panels.", choices: [{ key: "work", label: "Work it", tell: "It turns." }] } } }));
   const f = await serve(t, { root, data, content });
   f.watcher = await f.screen("dm", "Test DM");
   f.token = name => f.watcher.state().tokens.find(k => k.name === name);
@@ -142,6 +143,17 @@ test("an NPC card gives player-safe words and what this hero can try; the table 
   assert.equal(roll.label, "Hero A: Persuasion with Butler");
   assert.equal(roll.roll.total - roll.roll.dice[0], 4, "Charisma 14 and proficiency at level 3");
   assert.match(f.two.raw, /wants to talk/, "everybody sees who speaks to whom");
+});
+
+test("a panel offers its own choices only and cannot be attacked", async t => {
+  const f = await game(t);
+  await f.dm({ type: "add", kind: "npc", name: "Old Panel", map: HALL, x: 0.225, y: 0.475 });
+  await f.sync(f.one, f.watcher);
+  const panel = f.token("Old Panel").id;
+  const card = (await reply(f, { type: "npcCard", npcId: panel })).npc;
+  assert.deepEqual(card.options.map(o => o.label), ["Work it"]);
+  assert.equal(card.attack, undefined);
+  assert.equal((await reply(f, { type: "npcDo", npcId: panel, key: "attack", confirm: true })).message, "You cannot do that from here.");
 });
 
 test("show opens a thing on the chosen screens without giving it; a given picture that is an item's card is listed once", async t => {

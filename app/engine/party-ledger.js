@@ -196,10 +196,11 @@
   // ---------- goals ----------
   const goalsOf = events => (events && Array.isArray(events.areas) ? events.areas.flatMap(a => (a.events || []).filter(e => e.type === GOAL)) : []);
   // What the players know of the goals: the title, what they are told and whether the DM marked it resolved. Nothing else.
-  function playerGoals(party, events, status) {
-    const told = new Set((party && party.goals) || []), st = status || {};
-    const have = new Set(((party && party.items) || []).map(x => x.name));
-    return goalsOf(events).filter(e => told.has(e.id)).map(e => ({ title: e.title, ...(e.readAloud ? { text: e.readAloud } : {}), ...(e.counts && e.counts.length ? { have: e.counts.filter(n => have.has(n)).length, of: e.counts.length } : {}), done: st[e.id] === "resolved" }));
+  // held: the names of what the heroes carry; a thing a hero took counts as one the party has
+  function playerGoals(party, events, status, held) {
+    const told = new Set((party && party.goals) || []), st = status || {}, key = n => String(n).trim().toLowerCase();
+    const have = new Set([...((party && party.items) || []).map(x => x.name), ...(held || [])].map(key));
+    return goalsOf(events).filter(e => told.has(e.id)).map(e => ({ title: e.title, ...(e.readAloud ? { text: e.readAloud } : {}), ...(e.counts && e.counts.length ? { have: e.counts.filter(n => have.has(key(n))).length, of: e.counts.length } : {}), done: st[e.id] === "resolved" }));
   }
   // the party after the players were told of a goal (its read-aloud sent, or shown by the DM); the same party when nothing changes
   function tell(party, id) { const told = (party && party.goals) || []; return told.includes(id) || told.length >= LIMITS.goals ? party : { ...(party || {}), goals: [...told, id] }; }
@@ -230,9 +231,9 @@
   const afterReset = party => packed({ notes: party && party.notes });
   // What a screen is sent: { party } or nothing at all. The DM: everything but the builder rows. A player: the shown things, the
   // coins and the goals it has been told of, with nothing that says there is more.
-  function view(party, { dm, events, status } = {}) {
+  function view(party, { dm, events, status, held } = {}) {
     const shape = x => ({ id: x.id, name: x.name, qty: x.qty, ...(x.note ? { note: x.note } : {}) }), p = party || {};
-    const out = dm ? packed({ ...p, items: (p.items || []).map(x => ({ ...shape(x), shown: !!x.shown })) }) : packed({ items: (p.items || []).filter(x => x.shown).map(shape), coins: p.coins, goals: playerGoals(p, events, status) });
+    const out = dm ? packed({ ...p, items: (p.items || []).map(x => ({ ...shape(x), shown: !!x.shown })) }) : packed({ items: (p.items || []).filter(x => x.shown).map(shape), coins: p.coins, goals: playerGoals(p, events, status, held) });
     return out ? { party: out } : {};
   }
 

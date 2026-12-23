@@ -112,7 +112,7 @@ test("a number somebody typed is left alone: only an untouched quick-builder bon
   g.dm({ type: "levelUp" }); // level 5: proficiency +2 -> +3
   const up = g.sheet("hero-001");
   assert.deepEqual(up.attacks.map(x => x.hit), [5, 6, 4, 4, 4, 4, 4]);
-  assert.deepEqual(up.attacks.map(x => x.dmg), s.attacks.map(x => x.dmg), "damage is never touched");
+  assert.deepEqual(up.attacks.map(x => x.dmg), s.attacks.map(x => x.dmg === "1d10 fire" ? "2d10 fire" : x.dmg), "only the cantrip gains its level 5 die");
   // the hit point maximum was typed higher than the rule gives (41, not 36): the gain is added to it, the extra stays
   assert.deepEqual([up.hpMax, up.hp], [49, 38]);
   // typed ability scores, Armor Class, speed, saves, skills and every text field stay as they were

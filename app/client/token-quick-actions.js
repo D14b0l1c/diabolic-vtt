@@ -11,8 +11,8 @@ const TokenQuickActions = (() => {
     return ready(sh).map(([a, i]) => {
       const info = HeroCues.attackInfo(a), name = esc(a.name || "Attack");
       // a spell with a saving throw has no attack roll: its damage button alone, as on the sheet
-      return (info.save ? "" : `<button class="mini" data-q="atk:${i}" title="Roll to hit">${name} ${sg(bonus("atk:" + i, sh))}</button>`) +
-        `<button class="mini" data-q="dmg:${i}" title="Roll damage">${info.save ? name + " " : ""}Dmg</button>`;
+      return (info.save || info.sure ? "" : `<button class="mini" data-q="atk:${i}" title="Roll to hit">${name} ${sg(bonus("atk:" + i, sh))}</button>`) +
+        `<button class="mini" data-q="dmg:${i}" title="Roll damage">${info.save || info.sure ? name + " " : ""}Dmg</button>`;
     }).join("");
   }
   function checkList() {
