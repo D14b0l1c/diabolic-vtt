@@ -139,7 +139,9 @@
   }
   const rest = (play, derived, kind) => E().buildSheet.restPlay(play, derived, kind);
   const RECHARGE = { "short-or-long-rest": "back after a short or long rest", "long-rest": "back after a long rest" };
-  function countersHtml(derived, play) {
+  const restHtml = () => `<div class="trk-rest"><button type="button" class="mini" data-trk-rest="short">Short rest: get those back</button><button type="button" class="mini" data-trk-rest="long" title="A full night's sleep: full hit points too">Long rest: get everything back</button></div>`;
+  // only "features": the features and spells that run out, without the spell slots (the sheet's Spells page has those)
+  function countersHtml(derived, play, only) {
     const list = counters(derived, play);
     if (!list.length) return "";
     const pips = t => t.max <= 12 ? Array.from({ length: t.max }, (_, i) => `<i class="pip${i < t.max - t.used ? " ok" : ""}"></i>`).join("") : "";
@@ -147,8 +149,21 @@
       <span class="trk-pips">${pips(t)}</span><span class="trk-num">${esc(t.max - t.used)} of ${esc(t.max)}${t.unit ? " " + esc(t.unit) : ""} left</span>
       <button type="button" class="mini" data-trk-use="${esc(t.key)}"${t.used >= t.max ? " disabled" : ""}>Use</button><button type="button" class="mini" data-trk-back="${esc(t.key)}"${t.used <= 0 ? " disabled" : ""}>Undo</button></div>`;
     const part = (name, group) => { const rows = list.filter(t => group.includes(t.group)); return rows.length ? `<h4>${name}</h4>` + rows.map(row).join("") : ""; };
-    return part("Spell slots", ["slot", "pact"]) + part("Features and spells that run out", ["feature", "spell"]) +
-      `<div class="trk-rest"><button type="button" class="mini" data-trk-rest="short">Short rest: get those back</button><button type="button" class="mini" data-trk-rest="long" title="A full night's sleep: full hit points too">Long rest: get everything back</button></div>`;
+    return (only === "features" ? "" : part("Spell slots", ["slot", "pact"])) + part("Features and spells that run out", ["feature", "spell"]) + restHtml();
+  }
+  // The Spells page of the sheet (standard-sheet.js spellBook): cantrips, then every spell level the hero has slots or spells
+  // of, with the slots it has and has spent, and pact magic as a row of its own.
+  function book(derived, play) {
+    const list = counters(derived, play), spells = Array.isArray(derived.spells) ? derived.spells : [], levels = [];
+    const of = n => spells.filter(x => x.level === n).map(x => ({ id: x.id, name: x.name, prepared: !!(x.prepared || x.alwaysPrepared), always: !!x.alwaysPrepared }));
+    if (of(0).length) levels.push({ level: 0, total: 0, used: 0, key: "", spells: of(0) });
+    for (let n = 1; n <= 9; n++) {
+      const t = list.find(x => x.group === "slot" && x.level === n), mine = of(n);
+      if (t || mine.length) levels.push({ level: n, total: t ? t.max : 0, used: t ? t.used : 0, key: t ? t.key : "", spells: mine });
+    }
+    const pact = list.find(x => x.group === "pact");
+    if (pact) levels.push({ level: pact.level, pact: true, total: pact.max, used: pact.used, key: pact.key, spells: [] });
+    return { levels };
   }
 
   // ---------- drawing the picker ----------
@@ -189,6 +204,6 @@
     return `<section class="sp-class" data-class="${esc(view.classId)}">${head}<input type="search" class="sp-filter" data-filter="${esc(view.classId)}" placeholder="Find a spell by name" value="${esc(u.filter || "")}">${always}${body || `<p class="hint">No spell matches.</p>`}${bonus}${any}</section>`;
   }
 
-  const api = { casting, status, otherSpells, toggleSpell, toggleBonus, counters, useCounter, rest, countersHtml, castingHtml, levelName };
+  const api = { casting, status, otherSpells, toggleSpell, toggleBonus, counters, useCounter, rest, countersHtml, restHtml, book, castingHtml, levelName };
   if (node) module.exports = api; else root.BuilderSpells = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

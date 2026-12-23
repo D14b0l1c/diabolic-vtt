@@ -123,11 +123,11 @@ const PartyPanel = (() => {
   }
   // the hero's purse, points and things from the party on the open sheet, under Equipment; nothing when it has none of them
   function renderSheet() {
-    const body = $("#sheetBody"), at = body && body.querySelector('[data-sec="equipment"]'); let el = body && body.querySelector("#shParty");
+    const body = $("#sheetBody"), at = body && body.querySelector('[data-box="equipment"]'); let el = body && body.querySelector("#shParty");
     const s = at && (state.sheets || []).find(x => x.id === body.dataset.sheet), lines = !s || s.role ? [] : [["Coins", L.coinsText(s.coins)], ["Experience", xpLine(s, isDM())], ["From the party", (s.carried || []).map(c => L.times(c.qty, c.name) + (c.note ? ` (${c.note})` : "")).join(", ")]].filter(x => x[1]);
     if (!lines.length) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement("div"); el.id = "shParty"; el.className = "sh-sec"; el.dataset.sec = "equipment"; at.after(el); }
-    el.hidden = at.hidden; put(el, lines.map(([k, v]) => `<p><b>${k}:</b> ${h(v)}</p>`).join("") + `<p class="hint">Changed under ${isDM() ? "Scene, Party" : "My hero, Party things"}.</p>`);
+    if (!el) { el = document.createElement("div"); el.id = "shParty"; at.append(el); }
+    put(el, lines.map(([k, v]) => `<p><b>${k}:</b> ${h(v)}</p>`).join("") + `<p class="hint">Changed under ${isDM() ? "Scene, Party" : "My hero, Party things"}.</p>`);
   }
   function render() { if (isDM()) { renderDm(); mine.hidden = true; } else renderPlayer(); renderSheet(); }
 

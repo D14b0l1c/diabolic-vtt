@@ -206,91 +206,40 @@ function openSheet(id) {
   if (typeof drawer === "function" && typeof phone === "function" && phone()) drawer(true);
   if (typeof renderTokCard === "function") renderTokCard();
 }
-function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; $("#charPick").value = ""; if (typeof renderTokCard === "function" && !isDM()) renderTokCard(); }
+// A player's sheet sits in the side panel, one column wide. "Full page" lays the same sheet over the whole screen, where the
+// three columns of the page fit; closing the sheet goes back to the panel.
+function sheetWide(on) { if (typeof document.body === "object" && document.body && document.body.classList) document.body.classList.toggle("sheet-wide", !!on); }
+function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; sheetWide(false); $("#charPick").value = ""; if (typeof renderTokCard === "function" && !isDM()) renderTokCard(); }
 $("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); };
 $("#playAs").onchange = e => switchHero(e.target.value); // the same switch as the hero chooser: everything is redrawn for that hero
 
+// The open sheet, in the standard sheet layout (client/standard-sheet.js draws it; the guided builder shows the same drawing
+// on its last step). This screen adds what belongs to a game: the roll setting and token buttons, the DM's "assigned as",
+// companions, the hero's found items, and the page last looked at.
+let castPage = ""; // the hand-filled sheet whose Spells page was asked for with "This hero casts spells"
+function sheetPages(s) {
+  const extra = castPage === s.id || (typeof Builder !== "undefined" && Builder.canCast && Builder.canCast(s));
+  return StandardSheet.pages(s, extra);
+}
 function drawSheet() {
-  const s = whole(cur), edit = canEdit(s), sec = sheetSection(s);
-  const f = (k, v, type = "text", attrs = "") => `<input data-k="${k}" type="${type}" value="${esc(v)}" ${attrs}>`;
-  const area = (k, ph) => `<textarea data-k="${k}" placeholder="${ph}">${esc(s[k])}</textarea>`;
-  $("#sheetBody").innerHTML = `
-  <div class="sh-head">
-    ${f("name", s.name, "text", 'class="big" maxlength="40" placeholder="Character name"')}
-    ${s.classes ? `<div><small>Classes</small><div>${esc(s.cls)}</div><button type="button" id="editClasses" class="mini edit">Edit classes</button></div>` : `<label>Class ${f("cls", s.cls || "", "text", 'placeholder="Fighter"')}</label><button type="button" id="editClasses" class="mini edit">Add classes</button>`}
-    <label>Race ${f("race", s.race || "", "text", 'placeholder="Human"')}</label>
-    <label>Level ${s.classes ? `<b>${s.level}</b>` : f("level", s.level, "number", 'min="1" max="20"')}</label>
-    ${isDM() ? assignControls(s) : ""}${companionLinks(s)}
-    ${!isDM() && typeof Given === "object" && Given.itemsHtml && SheetRoles.isHero(s) ? `<section id="sheetItems" data-hero="${esc(s.id)}">${Given.itemsHtml(s.id)}</section>` : ""}
-    <div class="sh-tools">
-      <select id="adv"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
+  const s = whole(cur), edit = canEdit(s), pages = sheetPages(s), sec = sheetSection(s, pages), player = !isDM();
+  const wide = player && typeof document.body === "object" && document.body && document.body.classList.contains("sheet-wide");
+  const printable = ($("#printableSheet") || {}).href; // the paper sheet this layout follows: a plain link, written in index.html
+  const tools = `<div class="sh-tools">
+      <select id="adv" aria-label="How the next roll is made"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
       <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>
       ${SheetRoles.isHero(s) || isDM() ? `<button id="placeTok">Place token</button>` : ""}
+      ${player ? `<button type="button" id="sheetWide" aria-pressed="${wide}" title="Show the whole page, three columns wide">${wide ? "Back to the side panel" : "Full page"}</button>` : ""}
+      ${printable ? `<a class="btn" id="sheetPrint" href="${esc(printable)}" target="_blank" rel="noopener noreferrer" title="A printable, fillable copy of the standard sheet, from its publisher. Opens in a new tab.">Printable sheet</a>` : ""}
       <button id="delSheet" class="danger edit">Delete</button>
       <button id="closeSheet" type="button" aria-label="Close the sheet" title="Close">✕</button>
-    </div>
-  </div>
-  ${sec ? SheetSections.buttons(sec, esc) : ""}
-  <div class="sh-sec" data-sec="overview">
-    <div class="stats">
-      <label>AC ${f("ac", s.ac, "number")}</label><label>Speed ${f("speed", s.speed, "number")}</label>
-      <label>Initiative <button class="r" data-roll="init"></button></label>
-      <label>Proficiency <b data-c="prof"></b></label><label>Passive Perception <b data-c="pp"></b></label>
-    </div>
-    <div class="hp">
-      <label>HP ${f("hp", s.hp, "number")}</label><span>/</span><label>Max ${f("hpMax", s.hpMax, "number")}</label>
-      <label>Temp ${f("temp", s.temp || 0, "number")}</label>
-    </div>
-    <div class="bar big"><i data-c="hpbar"></i></div>
-    <div class="dmg edit-row"><input id="hpAmt" type="number" min="0" placeholder="amount">
-      <button id="hurt" class="danger">Damage</button><button id="heal">Heal</button></div>
-    <div class="stats">
-      <label>Hit dice ${s.classes ? `<b>${esc(s.hitDice)}</b>` : f("hitDice", s.hitDice || "", "text", 'placeholder="1d10"')}</label>
-      <label class="chk"><input type="checkbox" data-k="insp" ${s.insp ? "checked" : ""}> Inspiration</label>
-    </div>
-    <div class="death">Death saves:
-      ✓ ${f("death.s", s.death.s, "number", 'min="0" max="3"')} ✗ ${f("death.f", s.death.f, "number", 'min="0" max="3"')}
-      <button class="r" data-roll="death">Roll</button></div>
-    <label>Conditions ${f("conditions", s.conditions || "", "text", 'placeholder="poisoned, frightened..."')}</label>
-  </div>
-  <div class="sh-sec sh-two" data-sec="abilities">
-    <div class="col">
-      <h4>Abilities</h4>
-      <div class="abils">${ABILS.map(([k, n]) => `<div class="abil"><small>${n}</small>
-        <button class="r big" data-roll="abil:${k}"></button>${f("abil." + k, s.abil[k], "number", 'min="1" max="30"')}</div>`).join("")}</div>
-      <h4>Saving throws</h4>
-      ${ABILS.map(([k, n]) => `<div class="line"><input type="checkbox" data-k="saves.${k}" ${s.saves[k] ? "checked" : ""}>
-        <button class="r" data-roll="save:${k}"></button> ${n}</div>`).join("")}
-    </div>
-    <div class="col">
-      <h4>Skills <small>(click the dot: proficient / expertise)</small></h4>
-      ${SKILLS.map(([n, a]) => `<div class="line"><span class="dot edit" data-skill="${n}">${["○", "●", "◆"][s.skills[n] || 0]}</span>
-        <button class="r" data-roll="skill:${n}"></button> ${n} <small>(${a})</small></div>`).join("")}
-    </div>
-  </div>
-  <div class="sh-sec" data-sec="actions">
-    <h4>Attacks <button id="addAtk" class="mini edit">+ add</button></h4>
-    <div class="atks">${(s.attacks || []).map((a, i) => a.save || (typeof HeroCues !== "undefined" && HeroCues.attackInfo(a).sure) ? saveRow(a, i, f) : `<div class="atk">
-      ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword"')}
-      ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus"')}
-      ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing"')}
-      <button class="r" data-roll="atk:${i}">Hit</button><button class="r" data-roll="dmg:${i}">Dmg</button>
-      <button class="mini edit" data-del="${i}">✕</button></div>`).join("")}</div>
-  </div>
-  <div class="sh-sec" data-sec="spells">
-    <h4>Spellcasting</h4>
-    <div class="stats"><label>Ability <select data-k="spellAbil">
-      ${["", "int", "wis", "cha"].map(k => `<option value="${k}" ${s.spellAbil === k ? "selected" : ""}>${k ? k.toUpperCase() : "none"}</option>`).join("")}
-      </select></label><label>Save DC <b data-c="dc"></b></label><label>Spell attack <button class="r" data-roll="spell"></button></label></div>
-    <div class="sh-notes one"><label>${s.casting ? "Spell notes" : "Spells"} ${area("spells", "Cantrips, prepared spells, slots...")}</label></div>
-  </div>
-  <div class="sh-sec sh-notes one" data-sec="equipment">
-    <label>Inventory ${area("inventory", "Gear, gold, candy, bottled Essences...")}</label>
-  </div>
-  <div class="sh-sec sh-notes" data-sec="notes">
-    <label>Features &amp; traits ${area("features", "Class features, racial traits, feats...")}</label>
-    <label>Notes ${area("notes", "Backstory, bonds, clues...")}</label>
-  </div>`;
+    </div>`;
+  $("#sheetBody").innerHTML = StandardSheet.html(s, { esc, page: sec, pageList: pages, prof: prof(s), bonus: k => bonus(k, s), slots: {
+    tools, assign: isDM() ? assignControls(s) : "", links: companionLinks(s), player: s.owner || "",
+    items: player && typeof Given === "object" && Given.itemsHtml && SheetRoles.isHero(s) ? `<section id="sheetItems" data-hero="${esc(s.id)}">${Given.itemsHtml(s.id)}</section>` : "",
+    picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
+    attack: (a, i, f) => (a.save || (typeof HeroCues !== "undefined" && HeroCues.attackInfo(a).sure) ? saveRow(a, i, f) : null),
+  } });
   $("#sheetBody").dataset.sheet = s.id;
   if (sec) SheetSections.show($("#sheetBody"), sec);
   $("#adv").value = adv;
@@ -300,7 +249,8 @@ function drawSheet() {
 }
 
 // The section of the sheet that shows (client/sheet-sections.js): the one last chosen for this sheet. null: no sections.
-const sheetSection = s => (typeof SheetSections === "object" ? SheetSections.pick(typeof localStorage === "object" ? localStorage : null, s.id) : null);
+const sheetSection = (s, pages) => { const sec = typeof SheetSections === "object" ? SheetSections.pick(typeof localStorage === "object" ? localStorage : null, s.id) : null;
+  return sec && pages && !pages.some(p => p[0] === sec) ? pages[0][0] : sec; };
 
 // An attack row with a saving throw (a cantrip like Sacred Flame on a sheet made with the guided builder): there is no attack
 // roll, so the row says who rolls what and has the damage button alone.
@@ -365,6 +315,12 @@ function computed() {
   set("prof", sg(prof(s)));
   set("pp", 10 + bonus("skill:Perception"));
   set("dc", s.spellAbil ? 8 + bonus("spell") : "—");
+  set("name", s.name || ""); set("xp", Number.isFinite(s.xp) ? s.xp : "");
+  // the death save bubbles: as many filled as the sheet counts
+  document.querySelectorAll("#sheetBody [data-death-set]").forEach(b => {
+    const [kind, n] = b.dataset.deathSet.split(":"), on = Number(n) <= (Number((s.death || {})[kind]) || 0);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
   const bar = document.querySelector('#sheetBody [data-c="hpbar"]');
   if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax)) + "%";
 }
@@ -470,6 +426,7 @@ $("#sheetBody").addEventListener("click", async e => {
   if (t.dataset.open) { flush(); return openSheet(t.dataset.open); }
   // a section button: only what is shown changes; the form is not drawn again, so nothing typed is lost
   if (t.dataset.secPick && typeof SheetSections === "object") return SheetSections.show($("#sheetBody"), SheetSections.remember(localStorage, s.id, t.dataset.secPick));
+  if (t.id === "sheetWide") { sheetWide(!document.body.classList.contains("sheet-wide")); return redrawKeepingFocus(); }
   if (t.dataset.roll) {
     const r = sheetRoll(s, t.dataset.roll, adv);
     if (r && r.error) return r.bad ? toast(r.error, "bad") : toast(r.error);
@@ -480,6 +437,11 @@ $("#sheetBody").addEventListener("click", async e => {
   if (t.id === "editClasses") return editHeroClasses(s);
   if (t.dataset.skill && s.build) return toast("Skills on this sheet come from the guided builder. Tap Guided builder to change them.");
   if (t.dataset.skill) { const n = t.dataset.skill; s.skills[n] = ((s.skills[n] || 0) + 1) % 3; t.textContent = ["○", "●", "◆"][s.skills[n]]; return changed("skills." + n); }
+  // a death save bubble: tap the third to count three, tap the last filled one to take it back
+  if (t.dataset.deathSet) { const [kind, n] = t.dataset.deathSet.split(":"), now = Number(s.death[kind]) || 0;
+    s.death[kind] = now === Number(n) ? now - 1 : Number(n); return changed("death." + kind); }
+  // a hand-filled hero that casts spells: its Spells page, where the spellcasting ability is chosen
+  if (t.id === "addCasting") { castPage = s.id; if (typeof SheetSections === "object") SheetSections.remember(localStorage, s.id, "spells"); return drawSheet(); }
   if (t.id === "addAtk") { s.attacks.push({ name: "", hit: 0, dmg: "" }); changed("attacks"); return drawSheet(); }
   if (t.dataset.del) { s.attacks.splice(Number(t.dataset.del), 1); changed("attacks"); return drawSheet(); }
   if (t.id === "hurt" || t.id === "heal") {

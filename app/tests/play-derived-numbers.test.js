@@ -417,6 +417,7 @@ function sheetPage(sheets, more = {}) {
     send: a => { sent.push(plain(a)); return Promise.resolve({ ok: true, status: 204 }); }, toast: t => toasts.push(t), alertLog() {},
     structuredClone, console, Promise, setTimeout: () => 0, clearTimeout() {}, ...more,
   });
+  vm.runInContext(read("client/standard-sheet.js"), ctx); // the drawing of the sheet
   vm.runInContext(read("client/sheet.js"), ctx);
   const body = ctx.$("#sheetBody");
   return { ctx, sent, toasts, body,

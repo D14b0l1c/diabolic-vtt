@@ -395,6 +395,7 @@ test("the Roll button for death saves on an open sheet only rolls at 0 health, f
     send: a => { sent.push(plain(a)); return Promise.resolve({ ok: true }); }, toast: t => toasts.push(t), alertLog() {},
     structuredClone, console, setTimeout: () => 0, clearTimeout() {},
   });
+  vm.runInContext(read("client/standard-sheet.js"), ctx); // the drawing of the sheet
   vm.runInContext(sheetJs, ctx);
   const click = () => Promise.all(ctx.$("#sheetBody").handlers.click.map(fn => fn({ target: { dataset: { roll: "death" } } })));
   vm.runInContext("openSheet", ctx)("ha");

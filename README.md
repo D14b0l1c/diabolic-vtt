@@ -37,6 +37,8 @@ Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon 
 3. Enter your name and select **Join as Player**.
 4. Pick or create your hero and start playing!
 
+The built-in sheet follows the standard fifth-edition sheet layout. A printable, fillable copy of the standard sheet is available from its publisher: [printable character sheet](https://media.wizards.com/2016/dnd/downloads/5E_CharacterSheet_Fillable.pdf).
+
 ### Start a game
 
 Only the host needs to install anything. Ask an adult for help if needed.
