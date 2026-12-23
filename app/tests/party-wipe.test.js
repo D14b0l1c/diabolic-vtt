@@ -88,7 +88,7 @@ test("one hero down with a friend standing: nothing is carried anywhere", async 
   await f.play();
   await sleep(2500);
   assert.equal(f.at(A), OTHER);
-  assert.equal(f.hero(A).hp, 0);
+  assert.equal(f.hero(A).hp, 1, "safe, and soon on their feet where they fell");
   assert.ok(!f.chat().some(x => /Everyone is down|Help came/.test(x)));
 });
 

@@ -65,8 +65,8 @@ const Fight = (() => {
   // another hero's token: its card offers help, things to give and asking to join
   const isFriend = t => { if (node) return false; const mine = playing(); return !!mine && !!t.sheetId && t.sheetId !== mine.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role) && (state.tokens || []).some(x => x.sheetId === mine.id && x.map === t.map); };
   // whether this player has something to answer now, or is in a fight: a story card waits until then
-  const busy = (state, map) => askParts(state, false, map).length > 0 || !!(state.init || {})[map];
-  const api = { isFoe, isFriend, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, busy };
+  const waitingOn = (state, map) => [...askParts(state, false, map).map(p => p.text), ...((state.init || {})[map] ? ["fight " + map] : [])];
+  const api = { isFoe, isFriend, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn };
   if (node) { module.exports = api; return api; }
 
   // ---------- on the page ----------

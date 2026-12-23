@@ -4566,7 +4566,8 @@ function startFight(map, foes, why) {
   const quietHeroes = heroes.map(t => quietOf(heroSheetOf(t)));
   for (const m of lurkers) reveal(m);
   Powers.fightStart(map);
-  const entries = here.map(t => initEntry(t, !!(t.sheetId && screenOf(t.sheetId))));
+  // with no DM a hero who is down is not waited for: the table rolls for them
+  const entries = here.map(t => initEntry(t, !!(t.sheetId && screenOf(t.sheetId) && !(noDM() && (heroSheetOf(t) || {}).hp <= 0))));
   const shared = new Map();
   for (const e of entries) {
     if (e.hero || e.pending) continue; // identical creatures act together, on one roll
@@ -5370,7 +5371,7 @@ function roomLore(sh, token) {
 }
 // a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it
 function asleep(t) {
-  if (!t || !noDM()) return null;
+  if (!t || t.encounter || !noDM()) return null; // only the placed guardians wait: what a table rolled acts, whatever its name
   const list = campaignThings().guardians || [];
   if (!list.length) return null;
   const room = roomNameOf(t.map), name = String(t.name).replace(/ \d+$/, "");
@@ -10197,7 +10198,8 @@ function autoTick() {
     const token = sheetToken(sh);
     if (!token || (state.init || {})[token.map]) continue;
     if (dying(sh)) after("death:" + sh.id + ":" + ((sh.death || {}).s || 0) + ":" + ((sh.death || {}).f || 0), AUTO.step * 4, () => { deathSave(sh); changed = true; });
-    else if ((sh.death || {}).s >= 3) after("wake:" + sh.id, AUTO.answer, () => { healHero(sh, 1); fightSay(`${sh.name} wakes up, weak but alive.`, token.map); changed = true; });
+    else if ((sh.death || {}).s >= 3 && !partyDown()) after("wake:" + sh.id, AUTO.step * 4, // soon: the others walk on (a whole party down is help's to carry home)
+      () => { healHero(sh, 1); fightSay(`${sh.name} wakes up, weak but alive.`, token.map); changed = true; });
   }
   for (const key of [...waits.keys()]) if (!seen.has(key)) waits.delete(key);
   if (changed) done();
