@@ -24,6 +24,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Added
 
+- With no DM, a party that is all down no longer gets stuck: after a short pause the fight ends and the heroes wake at the campaign's start, rested, keeping what they have found, while the monsters that beat them wait where they were at full strength.
 - Encounters play with one press. A player taps a monster (or a button under My hero) and sees a few plain choices from their own sheet: weapons, spells, class powers and simple tricks; the server walks up, rolls, checks reach and Armor Class, applies damage and healing, counts uses and turns, and tells the room in one sentence. A choice that cannot be used says why.
 - On a monster's turn the DM has one button: the app picks the nearest hero, moves, attacks and goes on. Monsters' numbers stay on the DM's side.
 - A fight starts by itself when a player's hero sees a monster and ends when the monsters are down. The DM can switch off monsters and fights coming by themselves.

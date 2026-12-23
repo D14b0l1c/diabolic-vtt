@@ -5689,6 +5689,7 @@ function fightAskFor(c) {
   if (!sh) return {};
   const out = {}, p = state.pendingHit;
   if (typeof groupAsks === "function") Object.assign(out, groupAsks(sh));
+  if (state.rescue && Date.now() - state.rescue.at < 120000) out.rescue = { id: state.rescue.id, text: state.rescue.text };
   // a question of its own (a hit, a fall, a save) is shown with or without a fight
   if (p && p.sheetId === sh.id) out.defend = { id: p.id, text: p.text || `${p.from} is about to hit you!`, options: p.options.map(({ key, label, sub }) => ({ key, label, sub })) };
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
@@ -6921,7 +6922,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -9862,16 +9863,67 @@ if (reconcileRoomStates()) save();
 keepHeroes(); // the heroes of the game now running are in the saved heroes from the start
 setInterval(() => broadcast({ type: "ping" }), 25000);
 
+// ----- everybody down with no DM: help comes, so the game goes on -----
+// The heroes in play: those with a token that a player here plays or owns, and whoever stands in the same room as one of them.
+function heroesInPlay() {
+  const names = new Set([...clients].filter(c => !c.dm).map(c => c.name)), all = state.sheets.filter(s => !s.role && sheetToken(s));
+  const theirs = all.filter(s => screenOf(s.id) || names.has(s.owner)), rooms = new Set(theirs.map(mapOfHero));
+  return all.filter(s => theirs.includes(s) || rooms.has(mapOfHero(s)));
+}
+const partyDown = () => { const heroes = heroesInPlay(); return heroes.length > 0 && heroes.every(s => !(s.hp > 0)); };
+// where the campaign starts: its "00 Start" map, else its first one
+function safeRoom() {
+  const maps = catalog().maps;
+  return (maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || maps.find(m => !m.custom) || maps[0] || {}).url || state.map;
+}
+// what every player's screen shows until OK is pressed, and the same words in the chat
+function tellRescue(stage, text) { state.rescue = { id: crypto.randomUUID(), stage, text, at: Date.now() }; fightSay(text); }
+// The fight ends, every fallen hero wakes at the start as after a long rest, and whoever beat them waits where it was, as
+// strong as before. What the party has (things, experience, story, goals) is not touched.
+function rescueParty() {
+  const fallen = state.sheets.filter(s => !s.role && !(s.hp > 0) && sheetToken(s)), ids = new Set(fallen.map(s => s.id));
+  const rooms = new Set(fallen.map(mapOfHero)), home = safeRoom();
+  for (const map of rooms) endFight(map); // experience for what they did beat is still theirs
+  const foes = state.tokens.filter(t => rooms.has(t.map) && isFoeToken(t) && standing(t));
+  for (const t of foes) {
+    const profile = t.stat && packProfileFor(t);
+    if (profile) { const { L, heroes } = t.stat; delete t.stat; CreatureProfiles.lock(t, profile, { L, heroes }); } // its powers are unused again
+    if (t.hpMax) t.hp = t.hpMax;
+    delete t.slow; delete t.turned;
+    t.conds = (t.conds || []).filter(c => c === "invisible" || c === "concentrating");
+  }
+  // nothing is left asking about the moment that has passed
+  for (const k of ["pendingHit", "monsterTurn", "monsterMove", "fall", "exitAsk"]) delete state[k];
+  state.reactions = (state.reactions || []).filter(r => !ids.has(r.sheetId) && !rooms.has(r.map));
+  state.joinAsks = (state.joinAsks || []).filter(j => !ids.has(j.from) && !ids.has(j.leader));
+  state.dmAsks = (state.dmAsks || []).filter(x => !ids.has(x.death) && !rooms.has(x.map));
+  for (const sh of fallen) {
+    for (const k of ["leaveAsks", "sneak"]) if (state[k]) delete state[k][sh.id];
+    if (state.travel && state.travel.heroes) delete state.travel.heroes[sh.id];
+    nightRest(sh);
+    moveHero(sh, home); // not a walk: no road is rolled and no sealed door holds them
+    for (const c of state.sheets) if (companionHero(c) === sh && !(c.hp > 0)) nightRest(c);
+  }
+  trackRound();
+  const name = publicRoomLabel(home, "").replace(/^\d+ /, ""), place = !name || /^start$/i.test(name) ? "back where the adventure began" : "in the " + name;
+  tellRescue("safe", `Help came! Your heroes wake up safe ${place}, rested and healthy. You keep everything you found.` +
+    (foes.length ? " The monsters that beat you are still out there." : ""));
+}
+
 // ----- playing without a DM: nothing waits for a press that nobody is there to make -----
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
-  questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000 };
+  questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 function autoTick() {
-  if (!clients.size || !noDM() || state.autoFight === false) { waits.clear(); return; }
+  if (!clients.size || !noDM() || state.autoFight === false) {
+    waits.clear();
+    if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; save(); broadcastState(); }
+    return;
+  }
   const seen = new Set(), live = id => !!screenOf(id);
   const after = (key, ms, run) => {
     seen.add(key);
@@ -9882,6 +9934,11 @@ function autoTick() {
   const done = () => { save(); broadcastState(); };
   const press = a => act(a, TABLE);
   let changed = false;
+  // everybody down: nobody has anything left to press, so after a short pause help comes
+  if (partyDown()) {
+    if (!state.rescue || state.rescue.stage !== "coming") { tellRescue("coming", "Everyone is down! Hold on, help is on the way."); changed = true; }
+    after("wipe", AUTO.wipe, () => { rescueParty(); changed = true; });
+  } else if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; changed = true; }
   // questions left over from a DM screen that has gone
   for (const ask of [...(state.dmAsks || [])]) { dmAnswer({ id: ask.id }); state.dmAsks = (state.dmAsks || []).filter(x => x !== ask && x.id !== ask.id); changed = true; }
   for (const r of [...(state.reactions || [])]) after("react:" + r.id, live(r.sheetId) ? AUTO.answer : AUTO.gone, () => { state.reactions = state.reactions.filter(x => x.id !== r.id); changed = true; });

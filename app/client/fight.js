@@ -40,6 +40,7 @@ const Fight = (() => {
   }
   // the pop-up a screen must answer: [heading, buttons as { does, id, key, label, sub }]. A player: a hit coming in first,
   // then initiative, then a creature walking away. The DM: who is still to roll, a hit being decided, and each ruling.
+  const gotIt = new Set(); // notices this screen has said OK to
   const askButton = b => `<button type="button" class="fc-do" data-ask="${h(b.does)}" data-id="${h(b.id)}" data-key="${h(b.key)}"><b>${h(b.label)}</b>${b.sub ? `<small>${h(b.sub)}</small>` : ""}</button>`;
   function askParts(state, dm, map) {
     if (!dm) {
@@ -49,6 +50,7 @@ const Fight = (() => {
       if (ask.join) return [{ text: ask.join.text, buttons: ask.join.options.map(o => ({ does: "join", id: ask.join.id, ...o })) }];
       if (ask.roll) return [{ text: "A fight! Roll to see who goes first.", buttons: [{ does: "roll", id: ask.roll.sheetId, key: "", label: "Roll Initiative" }] }];
       if (ask.react) return [{ text: ask.react.text, buttons: [...ask.react.options.map(o => ({ does: "react", id: ask.react.id, ...o })), { does: "react", id: ask.react.id, key: "no", label: "Let it go" }] }];
+      if (ask.rescue && !gotIt.has(ask.rescue.id)) return [{ text: ask.rescue.text, buttons: [{ does: "ok", id: ask.rescue.id, key: "", label: "OK" }] }];
       return [];
     }
     const out = [], it = (state.init || {})[map];
@@ -155,6 +157,7 @@ const Fight = (() => {
   }
   async function answer(b) {
     const { ask: does, id, key } = b.dataset;
+    if (does === "ok") { gotIt.add(id); return prompts(); }
     b.disabled = true;
     if (does === "roll") await rollMyInitiative(id);
     else {
