@@ -370,54 +370,6 @@
      "after": "met:Corrupted Elf",
      "before": "given:the five faces of corruption",
      "tell": "So you have met one. Take this book. It shows their five faces."
-    },
-    {
-     "key": "faces-spirit",
-     "label": "Ask about the Spirit Form elf we met",
-     "gives": "The Five Faces of Corruption",
-     "after": "met:Corrupted Elf - Spirit Form",
-     "before": "given:the five faces of corruption",
-     "tell": "So you have met one. Take this book. It shows their five faces."
-    },
-    {
-     "key": "faces-air",
-     "label": "Ask about the Air Form elf we met",
-     "gives": "The Five Faces of Corruption",
-     "after": "met:Corrupted Elf - Air Form",
-     "before": "given:the five faces of corruption",
-     "tell": "So you have met one. Take this book. It shows their five faces."
-    },
-    {
-     "key": "faces-fire",
-     "label": "Ask about the Fire Form elf we met",
-     "gives": "The Five Faces of Corruption",
-     "after": "met:Corrupted Elf - Fire Form",
-     "before": "given:the five faces of corruption",
-     "tell": "So you have met one. Take this book. It shows their five faces."
-    },
-    {
-     "key": "faces-earth",
-     "label": "Ask about the Earth Form elf we met",
-     "gives": "The Five Faces of Corruption",
-     "after": "met:Corrupted Elf - Earth Form",
-     "before": "given:the five faces of corruption",
-     "tell": "So you have met one. Take this book. It shows their five faces."
-    },
-    {
-     "key": "faces-water",
-     "label": "Ask about the Water Form elf we met",
-     "gives": "The Five Faces of Corruption",
-     "after": "met:Corrupted Elf - Water Form",
-     "before": "given:the five faces of corruption",
-     "tell": "So you have met one. Take this book. It shows their five faces."
-    },
-    {
-     "key": "faces-convergence",
-     "label": "Ask about the Convergence Form elf we met",
-     "gives": "The Five Faces of Corruption",
-     "after": "met:Corrupted Elf - Convergence Form",
-     "before": "given:the five faces of corruption",
-     "tell": "So you have met one. Take this book. It shows their five faces."
     }
    ],
    "protected": true
