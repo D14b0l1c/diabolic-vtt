@@ -16,6 +16,7 @@
       },
       {
         "label": "Purify the Spirit point: Rekindle the First Light",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -29,6 +30,7 @@
       },
       {
         "label": "Purify the Air point: Restore the Sacred Harmony",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -42,6 +44,7 @@
       },
       {
         "label": "Purify the Fire point: Return the Protective Flame",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -55,6 +58,7 @@
       },
       {
         "label": "Purify the Earth point: Release the Entrusted Gift",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -68,6 +72,7 @@
       },
       {
         "label": "Purify the Water point: Restore the Living Bond",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -81,6 +86,7 @@
       },
       {
         "label": "Break the Chains (self)",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -108,6 +114,7 @@
       },
       {
         "label": "Neutralize the Spirit connection: Rekindle the First Light",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -121,6 +128,7 @@
       },
       {
         "label": "Neutralize the Air connection: Restore the Sacred Harmony",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -134,6 +142,7 @@
       },
       {
         "label": "Neutralize the Fire connection: Return the Protective Flame",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -147,6 +156,7 @@
       },
       {
         "label": "Neutralize the Earth connection: Release the Entrusted Gift",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -160,6 +170,7 @@
       },
       {
         "label": "Neutralize the Water connection: Restore the Living Bond",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -173,6 +184,7 @@
       },
       {
         "label": "Sever the binding enchantment",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -616,6 +628,7 @@
       },
       {
         "label": "Broken Oath: erase a Sentinel's mark",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -630,6 +643,7 @@
       },
       {
         "label": "Rekindle the Spark: return captured healing",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -826,6 +840,7 @@
       },
       {
         "label": "Rekindle the Spark: return captured healing",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -1035,6 +1050,7 @@
       },
       {
         "label": "Broken Oath: erase a Sentinel's mark",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -1231,6 +1247,7 @@
       },
       {
         "label": "Broken Oath: erase a Sentinel's mark",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -1245,6 +1262,7 @@
       },
       {
         "label": "Rekindle the Spark: return captured healing",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -1480,6 +1498,7 @@
     "09 Restricted Archives": [
       {
         "label": "Entrance ward: open the Restricted Archives",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -1495,6 +1514,7 @@
       },
       {
         "label": "Manuscript ward: safe release",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -1695,6 +1715,7 @@
       },
       {
         "label": "Broken Oath: erase a Sentinel's mark",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -1709,6 +1730,7 @@
       },
       {
         "label": "Rekindle the Spark: return captured healing",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -1797,6 +1819,7 @@
       },
       {
         "label": "Purify a brazier (Arcana or Religion)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -1811,6 +1834,7 @@
       },
       {
         "label": "Purify a brazier (Insight)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -1947,6 +1971,7 @@
       },
       {
         "label": "Restore Joy: Air form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -1989,6 +2014,7 @@
       },
       {
         "label": "Restore Joy: Air form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2031,6 +2057,7 @@
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2072,6 +2099,7 @@
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2085,6 +2113,7 @@
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2113,6 +2142,7 @@
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2183,6 +2213,7 @@
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2225,6 +2256,7 @@
       },
       {
         "label": "Restore Joy: Air form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2238,6 +2270,7 @@
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2280,6 +2313,7 @@
       },
       {
         "label": "Restore Joy: Air form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2293,6 +2327,7 @@
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2335,6 +2370,7 @@
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2377,6 +2413,7 @@
       },
       {
         "label": "Restore Joy: Air countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2390,6 +2427,7 @@
       },
       {
         "label": "Break the Chains: Earth countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2403,6 +2441,7 @@
       },
       {
         "label": "Rekindle Compassion: Water countermeasure",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2470,6 +2509,7 @@
       },
       {
         "label": "Restore Voice: Silver Echo Chimes (Performance)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2483,6 +2523,7 @@
       },
       {
         "label": "Restore Voice: Silver Echo Chimes (Arcana)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2496,6 +2537,7 @@
       },
       {
         "label": "Restore Resonance: Grand Resonance Bell (Arcana)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2509,6 +2551,7 @@
       },
       {
         "label": "Restore Resonance: Grand Resonance Bell (Perception)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -2522,6 +2565,7 @@
       },
       {
         "label": "Restore Procession: Rhythm Pedestal (Performance)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2535,6 +2579,7 @@
       },
       {
         "label": "Restore Procession: Rhythm Pedestal (Sleight of Hand)",
+        "search": false,
         "kind": "check",
         "ability": "dex",
         "skills": [
@@ -2548,6 +2593,7 @@
       },
       {
         "label": "Restore Joy: Harmonic Harp (Insight)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -2561,6 +2607,7 @@
       },
       {
         "label": "Restore Joy: Harmonic Harp (Performance)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2775,6 +2822,7 @@
       },
       {
         "label": "Outer Hall: Countermelody (Performance)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2788,6 +2836,7 @@
       },
       {
         "label": "Outer Hall: Countermelody (History)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2801,6 +2850,7 @@
       },
       {
         "label": "Resonant Leystone: Restore the Eternal Harmony",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2815,6 +2865,7 @@
       },
       {
         "label": "Resonant Leystone: Restore the Eternal Harmony (Performance)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -2830,6 +2881,7 @@
     "12 House of the Hearth": [
       {
         "label": "Regulate the Hearths: the supply shutter",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2843,6 +2895,7 @@
       },
       {
         "label": "Regulate the Hearths: pressure release",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2856,6 +2909,7 @@
       },
       {
         "label": "Regulate the Hearths: safe distribution",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -2882,6 +2936,7 @@
       },
       {
         "label": "Restore the Furnace Intake",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2896,6 +2951,7 @@
       },
       {
         "label": "Restore the Pressure Regulator (Athletics)",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -2909,6 +2965,7 @@
       },
       {
         "label": "Restore the Pressure Regulator (Arcana)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2922,6 +2979,7 @@
       },
       {
         "label": "Restore the Heat Distribution Manifold (Investigation)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2935,6 +2993,7 @@
       },
       {
         "label": "Restore the Heat Distribution Manifold (Survival)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -2948,6 +3007,7 @@
       },
       {
         "label": "Restore the Tempering Chamber (Arcana)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -2961,6 +3021,7 @@
       },
       {
         "label": "Restore the Tempering Chamber (Sleight of Hand)",
+        "search": false,
         "kind": "check",
         "ability": "dex",
         "skills": [
@@ -3161,6 +3222,7 @@
       },
       {
         "label": "Ember Leystone: Restore the Eternal Hearth Current",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3175,6 +3237,7 @@
       },
       {
         "label": "Ember Leystone: Restore the Eternal Hearth Current (Survival)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -3242,6 +3305,7 @@
       },
       {
         "label": "Restore the Treasury Reservoir",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3256,6 +3320,7 @@
       },
       {
         "label": "Restore the Storehouse Release (Athletics)",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -3269,6 +3334,7 @@
       },
       {
         "label": "Restore the Storehouse Release (Sleight of Hand)",
+        "search": false,
         "kind": "check",
         "ability": "dex",
         "skills": [
@@ -3282,6 +3348,7 @@
       },
       {
         "label": "Restore the Distribution Manifold (Investigation)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3295,6 +3362,7 @@
       },
       {
         "label": "Restore the Distribution Manifold (Survival)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -3308,6 +3376,7 @@
       },
       {
         "label": "Restore the Covenant of Stewardship (History)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3321,6 +3390,7 @@
       },
       {
         "label": "Restore the Covenant of Stewardship (Persuasion)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -3334,6 +3404,7 @@
       },
       {
         "label": "Release the Tribute",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3347,6 +3418,7 @@
       },
       {
         "label": "Release the Tribute (Persuasion)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -3360,6 +3432,7 @@
       },
       {
         "label": "Sever the Claim: an ally's help",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -3373,6 +3446,7 @@
       },
       {
         "label": "Sever the Claim: an ally's help (Arcana)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3560,6 +3634,7 @@
       },
       {
         "label": "Outer Workshop: Jammed Mechanism",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -3573,6 +3648,7 @@
       },
       {
         "label": "Outer Workshop: Reclaim the Hoard",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -3586,6 +3662,7 @@
       },
       {
         "label": "Foundation Leystone: Restore the Foundation of Abundance",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3600,6 +3677,7 @@
       },
       {
         "label": "Foundation Leystone: Restore the Foundation of Abundance (Athletics)",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -3615,6 +3693,7 @@
     "14 Starlit Reindeer Barn": [
       {
         "label": "Rescue the Starlit Reindeer: Clear the Shelter (Athletics)",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -3628,6 +3707,7 @@
       },
       {
         "label": "Rescue the Starlit Reindeer: Clear the Shelter (Investigation)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3641,6 +3721,7 @@
       },
       {
         "label": "Rescue the Starlit Reindeer: Restore the Basin (Arcana)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3654,6 +3735,7 @@
       },
       {
         "label": "Rescue the Starlit Reindeer: Restore the Basin (Medicine)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -3667,6 +3749,7 @@
       },
       {
         "label": "Rescue the Starlit Reindeer: Reassure the Reindeer",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -3681,6 +3764,7 @@
       },
       {
         "label": "Restore the Restorative Wellspring (Arcana)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3694,6 +3778,7 @@
       },
       {
         "label": "Restore the Restorative Wellspring (Medicine)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -3707,6 +3792,7 @@
       },
       {
         "label": "Restore the Circulation Channels (Investigation)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3720,6 +3806,7 @@
       },
       {
         "label": "Restore the Circulation Channels (Survival)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -3733,6 +3820,7 @@
       },
       {
         "label": "Restore the Sanctuary of Care",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -3747,6 +3835,7 @@
       },
       {
         "label": "Restore the Covenant of Fellowship (History)",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3760,6 +3849,7 @@
       },
       {
         "label": "Restore the Covenant of Fellowship (Persuasion)",
+        "search": false,
         "kind": "check",
         "ability": "cha",
         "skills": [
@@ -3973,6 +4063,7 @@
       },
       {
         "label": "Glacial Leystone: Restore the Waters of Compassion",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -3987,6 +4078,7 @@
       },
       {
         "label": "Glacial Leystone: Restore the Waters of Compassion (Medicine)",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -4002,6 +4094,7 @@
     "16 Crown of Eternal Frost - Entrance": [
       {
         "label": "Entrance ward: release the palace gates",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4018,6 +4111,7 @@
     "17 Crown of Eternal Frost - Interior": [
       {
         "label": "Spirit chamber ward: the star compass ring",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4033,6 +4127,7 @@
       },
       {
         "label": "Air chamber ward: the two-wheel console",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4047,6 +4142,7 @@
       },
       {
         "label": "Fire chamber ward: the valve wheels",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4061,6 +4157,7 @@
       },
       {
         "label": "Earth chamber ward: the storage mechanism",
+        "search": false,
         "kind": "check",
         "ability": "str",
         "skills": [
@@ -4075,6 +4172,7 @@
       },
       {
         "label": "Water chamber ward: the basins",
+        "search": false,
         "kind": "check",
         "ability": "wis",
         "skills": [
@@ -4089,6 +4187,7 @@
       },
       {
         "label": "Forbidden Research Vault: the entrance ward",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4184,6 +4283,7 @@
     "18 Throne of the First Winter": [
       {
         "label": "Sever the Winter Font",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4197,6 +4297,7 @@
       },
       {
         "label": "Break the Bastion Lattice",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4210,6 +4311,7 @@
       },
       {
         "label": "Disrupt the Rune Archive",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [
@@ -4224,6 +4326,7 @@
       },
       {
         "label": "Break the Throne Seal",
+        "search": false,
         "kind": "check",
         "ability": "int",
         "skills": [

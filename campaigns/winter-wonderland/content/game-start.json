@@ -657,7 +657,7 @@
       "y": 0.5,
       "shown": true,
       "title": "The Last Christmas Wish",
-      "note": "Without warning, your world fades into swirling snow and golden light. The sound of sleigh bells falls silent. You stand with strangers in an ancient chamber, five points glowing beneath your feet. An elderly elf leans heavily on his staff.\n\nTell the DM what the others see when your hero appears, and what your hero does first."
+      "note": "Without warning, your world fades into swirling snow and golden light. The sound of sleigh bells falls silent. You stand with strangers in an ancient chamber, five points glowing beneath your feet. An elderly elf leans heavily on his staff.\n\nSay what the others see when your hero appears, and what your hero does first."
     },
     {
       "map": "/content/Lairs/images/00%20Sanctum%20of%20the%20First%20Star%20map.webp",
@@ -833,7 +833,7 @@
       "y": 0.57,
       "shown": true,
       "title": "A Wonderland Forgotten",
-      "note": "The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist.\n\nTell the DM where you want to go first."
+      "note": "The streets of Winter Wonderland lie under untouched snow. Decorations hang still from frozen rooftops, lanterns flicker without warmth, and the distant bell towers are silent. Five great landmarks rise around the village, joined by roads that vanish into the winter mist.\n\nWhere do you want to go first?"
     },
     {
       "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
@@ -897,7 +897,7 @@
       "y": 0.64,
       "shown": false,
       "title": "The Five Crossroads",
-      "note": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads.\n\nChoose any landmark you can reach, return to the Sanctum, or follow the outer ring road or one of the star roads. Tell the DM where you go and how you travel."
+      "note": "Snow-covered signposts point toward the great landmarks. Under the ice, faint golden inscriptions trace the roads.\n\nChoose any landmark you can reach, return to the Sanctum, or follow the outer ring road or one of the star roads. Choose where you go and how you travel."
     },
     {
       "map": "/content/Lairs/images/01%20Winter%20Wonderland%20Village%20map.webp",
@@ -1025,7 +1025,7 @@
       "y": 0.328,
       "shown": false,
       "title": "The Seal of Elemental Harmony",
-      "note": "A huge circular door carved with five rotating celestial symbols. Golden inscriptions ring it, violet light moving between them, and above the entrance are the words: \"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters.\" Something vast resonates beyond.\n\nThe five symbols now stand in this order: Fire, Water, Spirit, Air, Earth. Each can be turned on its own. Tell the DM the order you set."
+      "note": "A huge circular door carved with five rotating celestial symbols. Golden inscriptions ring it, violet light moving between them, and above the entrance are the words: \"The soul precedes the breath. The breath feeds the flame. The flame shapes the earth. The earth guides the waters.\" Something vast resonates beyond.\n\nThe five symbols now stand in this order: Fire, Water, Spirit, Air, Earth. Each can be turned on its own. Set your order at the Seal beside the Vault door."
     },
     {
       "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
@@ -1049,7 +1049,7 @@
       "y": 0.607143,
       "shown": false,
       "title": "The Celestial Directory",
-      "note": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star.\n\nEngraved around the mosaic: \"Let purpose awaken breath, let breath sustain flame, let flame shape form, and let form guide the flowing waters.\"\n\nThe five symbols can be turned into any order. Tell the DM the order you set."
+      "note": "Catalog pages turn with no librarian, and five rotating symbols glow above a mosaic of a golden star.\n\nEngraved around the mosaic: \"Let purpose awaken breath, let breath sustain flame, let flame shape form, and let form guide the flowing waters.\"\n\nThe five symbols can be turned into any order. Agree on your order together."
     },
     {
       "map": "/content/Lairs/images/03%20Grand%20Reception%20map.webp",
@@ -1089,7 +1089,7 @@
       "y": 0.475,
       "shown": false,
       "title": "The Chronicle of the Five Guardians",
-      "note": "Five ancient figures stand around a celestial settlement. Their names have faded, but their emblems still show beneath centuries of frost.\n\nThe mosaic has five empty places, one for each element: Spirit, Air, Fire, Earth and Water. The plaques nearby give five old titles:\n\nThe Eternal Melody\nThe Guardian of Abundance\nThe Heart of Winter\nThe Keeper of the Hearth\nThe Light of Eternity\n\nMatch each title to its element and say what that guardian's duty was. Tell the DM your matches."
+      "note": "Five ancient figures stand around a celestial settlement. Their names have faded, but their emblems still show beneath centuries of frost.\n\nThe mosaic has five empty places, one for each element: Spirit, Air, Fire, Earth and Water. The plaques nearby give five old titles:\n\nThe Eternal Melody\nThe Guardian of Abundance\nThe Heart of Winter\nThe Keeper of the Hearth\nThe Light of Eternity\n\nMatch each title to its element and say what that guardian's duty was. Agree on your matches together."
     },
     {
       "map": "/content/Lairs/images/04%20Hall%20of%20Chronicles%20map.webp",
@@ -1137,7 +1137,7 @@
       "y": 0.638889,
       "shown": false,
       "title": "The Convergence of Five Currents",
-      "note": "Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly.\n\nFive movable inscriptions ring the apparatus, one for each element: Spirit, Air, Fire, Earth and Water. Five functions are engraved on the mechanism:\n\nCarries intention\nEstablishes identity and purpose\nGives form and stability\nGuides transformation and passage\nProvides energy\n\nMatch each element to its function. Tell the DM your matches."
+      "note": "Five channels of elemental energy flow toward an intricate celestial mechanism. Several inscriptions look wrongly connected, and its light pulses unevenly.\n\nFive movable inscriptions ring the apparatus, one for each element: Spirit, Air, Fire, Earth and Water. Five functions are engraved on the mechanism:\n\nCarries intention\nEstablishes identity and purpose\nGives form and stability\nGuides transformation and passage\nProvides energy\n\nMatch each element to its function. Agree on your matches together."
     },
     {
       "map": "/content/Lairs/images/05%20Arcane%20Athenaeum%20map.webp",
@@ -1185,7 +1185,7 @@
       "y": 0.590909,
       "shown": false,
       "title": "The Five Keepers of the Natural Order",
-      "note": "Illustrations of creatures from the five elemental realms surround a celestial classification table. Each display keeps clues to how its magic may be understood and opposed.\n\nFive elemental plaques and twenty small creature figures lie scrambled on the table. Sort the figures into the five collections, Spirit, Air, Fire, Earth and Water, four to each, and for each element name one real way to answer its creatures. Tell the DM your groups and your answers."
+      "note": "Illustrations of creatures from the five elemental realms surround a celestial classification table. Each display keeps clues to how its magic may be understood and opposed.\n\nFive elemental plaques and twenty small creature figures lie scrambled on the table. Sort the figures into the five collections, Spirit, Air, Fire, Earth and Water, four to each, and for each element name one real way to answer its creatures. Agree on your groups and your answers together."
     },
     {
       "map": "/content/Lairs/images/06%20Bestiary%20Chambers%20map.webp",
@@ -1233,7 +1233,7 @@
       "y": 0.596154,
       "shown": false,
       "title": "The Testament of the Five Virtues",
-      "note": "Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic.\n\nThe mosaic has five places. Each takes a relic, a virtue and an element.\n\nRelics: Bell of Joy, Gift of Generosity, Heart of Love, Lantern of Warmth, Star of Hope\nVirtues: Generosity, Hope, Joy, Love, Warmth\nElements: Air, Earth, Fire, Spirit, Water\n\nMatch them, then name one real way to live each virtue. Explaining is enough. Tell the DM your matches."
+      "note": "Five luminous replicas stand beneath pictures of the original sacred artifacts. Their inscriptions speak not of conquest or power, but of the duties carried by those trusted with Christmas magic.\n\nThe mosaic has five places. Each takes a relic, a virtue and an element.\n\nRelics: Bell of Joy, Gift of Generosity, Heart of Love, Lantern of Warmth, Star of Hope\nVirtues: Generosity, Hope, Joy, Love, Warmth\nElements: Air, Earth, Fire, Spirit, Water\n\nMatch them, then name one real way to live each virtue. Explaining is enough. Agree on your matches together."
     },
     {
       "map": "/content/Lairs/images/07%20Hall%20of%20Sacred%20Relics%20map.webp",
@@ -1297,7 +1297,7 @@
       "y": 0.6,
       "shown": false,
       "title": "The Scholar's Reconstruction",
-      "note": "Three columns are ruled on Eldrivar's research table: what the old writings establish, what you have seen yourselves, and what that reasonably suggests.\n\nPresent one record you have read and one thing you have observed, and explain a link the evidence supports. Tell the DM your reasoning."
+      "note": "Three columns are ruled on Eldrivar's research table: what the old writings establish, what you have seen yourselves, and what that reasonably suggests.\n\nPresent one record you have read and one thing you have observed, and explain a link the evidence supports. Share your reasoning with each other."
     },
     {
       "map": "/content/Lairs/images/08%20Eldrivar's%20Study%20map.webp",
@@ -1361,7 +1361,7 @@
       "y": 0.583333,
       "shown": false,
       "title": "The Five Principles of Forbidden Knowledge",
-      "note": "Five movable inscriptions lie on the central lectern, each describing a problem the old scholars faced:\n\nAn enchantment twists a creature's original emotional intent.\nHostile spiritual energy threatens a mind.\nA harmful enchantment persists through a sustaining anchor.\nA gateway threatens unwanted transport.\nAn artifact sustains an unwanted magical link.\n\nFive disciplines are named around the lectern: artifact suppression and severance, curse diagnosis and containment, dimensional protection, emotional restoration, psychic defense.\n\nMatch each problem to its discipline. Tell the DM your matches."
+      "note": "Five movable inscriptions lie on the central lectern, each describing a problem the old scholars faced:\n\nAn enchantment twists a creature's original emotional intent.\nHostile spiritual energy threatens a mind.\nA harmful enchantment persists through a sustaining anchor.\nA gateway threatens unwanted transport.\nAn artifact sustains an unwanted magical link.\n\nFive disciplines are named around the lectern: artifact suppression and severance, curse diagnosis and containment, dimensional protection, emotional restoration, psychic defense.\n\nMatch each problem to its discipline. Agree on your matches together."
     },
     {
       "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
@@ -2273,7 +2273,7 @@
       "y": 0.1875,
       "shown": true,
       "title": "Return to the Sanctum",
-      "note": "The stair climbs back to the Sanctum of the First Star. The way stays open: tell the DM when you want to go back up."
+      "note": "The stair climbs back to the Sanctum of the First Star. The way stays open: walk back when you want to go up."
     },
     {
       "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
@@ -2281,7 +2281,7 @@
       "y": 0.60417,
       "shown": true,
       "title": "The arch at the end of the passage",
-      "note": "The passage ends at an open arch between two ancient posts. No door stands in it. Cold air moves from beyond, and the stone past the arch is older still. Tell the DM when you step through."
+      "note": "The passage ends at an open arch between two ancient posts. No door stands in it. Cold air moves from beyond, and the stone past the arch is older still. Walk into the arch when you are ready."
     },
     {
       "map": "/content/Lairs/images/15%20Underground%20Passage%20map.webp",
@@ -2329,7 +2329,7 @@
       "y": 0.91667,
       "shown": true,
       "title": "Return to the Underground Passage",
-      "note": "The stair goes back down to the passage beneath the village, and from there to the Sanctum. The way stays open: tell the DM when you want to go back."
+      "note": "The stair goes back down to the passage beneath the village, and from there to the Sanctum. The way stays open: walk back when you want to."
     },
     {
       "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
@@ -2345,7 +2345,7 @@
       "y": 0.21667,
       "shown": false,
       "title": "The west ward stone",
-      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Tell the DM who tries."
+      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Click the Ward Stone marker by the west stone to try."
     },
     {
       "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
@@ -2353,7 +2353,7 @@
       "y": 0.21667,
       "shown": false,
       "title": "The east ward stone",
-      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Tell the DM who tries."
+      "note": "Old silver letters run under the black ice of this standing stone. They set out, plainly, how the ward on the great doors is laid to rest: follow the inscription with a hand, in the order its letters brighten. Anyone can read it, and either stone will do. Working it through takes a few minutes. Click the Ward Stone marker by the west stone to try."
     },
     {
       "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
@@ -2401,7 +2401,7 @@
       "y": 0.97917,
       "shown": true,
       "title": "Return to the entrance courtyard",
-      "note": "The corridor leads back out through the palace gates to the courtyard, the passage and the Sanctum. The way stays open: tell the DM when you want to go back."
+      "note": "The corridor leads back out through the palace gates to the courtyard, the passage and the Sanctum. The way stays open: walk back when you want to."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
@@ -2409,7 +2409,7 @@
       "y": 0.89583,
       "shown": true,
       "title": "The five wards of the palace",
-      "note": "Five ancient wards bar the way deeper into the palace, one in each chamber off this hall. The DM marks each one here as it is laid to rest.\n\nSpirit: not yet\nAir: not yet\nFire: not yet\nEarth: not yet\nWater: not yet"
+      "note": "Five ancient wards bar the way deeper into the palace, one in each chamber off this hall. Lay all five to rest to open the way to the throne.\n\nSpirit: not yet\nAir: not yet\nFire: not yet\nEarth: not yet\nWater: not yet"
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
@@ -2433,7 +2433,7 @@
       "y": 0.10417,
       "shown": false,
       "title": "The star compass ring",
-      "note": "The carved names around the great ring have come loose from the star pattern they belong to. The inscription shows what is asked: join each name to its place in the pattern again. It is patient work, a few minutes of it, for someone who knows old lore, the heavens or history. Tell the DM who tries."
+      "note": "The carved names around the great ring have come loose from the star pattern they belong to. The inscription shows what is asked: join each name to its place in the pattern again. It is patient work, a few minutes of it, for someone who knows old lore, the heavens or history. Stand beside the Star Compass Ring and click it to try."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
@@ -2449,7 +2449,7 @@
       "y": 0.22917,
       "shown": false,
       "title": "The two-wheel console",
-      "note": "Two silver wheels on a low console govern the four vents in the floor. The currents are out of step. The markings show what is asked: turn the wheels until the four flows run evenly. It takes a few minutes, and a sharp eye or a sound grasp of the mechanism. Tell the DM who tries."
+      "note": "Two silver wheels on a low console govern the four vents in the floor. The currents are out of step. The markings show what is asked: turn the wheels until the four flows run evenly. It takes a few minutes, and a sharp eye or a sound grasp of the mechanism. Stand beside the Two-Wheel Console and click it to try."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
@@ -2465,7 +2465,7 @@
       "y": 0.85417,
       "shown": false,
       "title": "The valve wheels",
-      "note": "Three valve wheels below the furnace govern its intake and pressure. The markings show what is asked: bring the pressure down and steady the intake without putting out the old flame. It takes a few minutes. Tell the DM who tries."
+      "note": "Three valve wheels below the furnace govern its intake and pressure. The markings show what is asked: bring the pressure down and steady the intake without putting out the old flame. It takes a few minutes. Stand beside the Valve Wheels and click them to try."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
@@ -2481,7 +2481,7 @@
       "y": 0.89583,
       "shown": false,
       "title": "The storage mechanism",
-      "note": "The retaining locks of the great mechanism sit out of line, and the crystal channels around it are broken. The markings show what is asked: free the locks and join the channels again, by strength or by working out the order. It takes a few minutes. Tell the DM who tries."
+      "note": "The retaining locks of the great mechanism sit out of line, and the crystal channels around it are broken. The markings show what is asked: free the locks and join the channels again, by strength or by working out the order. It takes a few minutes. Stand beside the Storage Mechanism and click it to try."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
@@ -2497,7 +2497,7 @@
       "y": 0.1875,
       "shown": false,
       "title": "The four basins",
-      "note": "The silver channels between the four basins are closed and the water stands still under the ice. The inscriptions show what is asked: open the circulation again and set its protective pattern in line. Any basin will do. It takes a few minutes. Tell the DM who tries."
+      "note": "The silver channels between the four basins are closed and the water stands still under the ice. The inscriptions show what is asked: open the circulation again and set its protective pattern in line. Any basin will do. It takes a few minutes. Stand beside the Water Basins and click them to try."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
@@ -2505,7 +2505,7 @@
       "y": 0.47917,
       "shown": false,
       "title": "The sealed vault door",
-      "note": "A heavy door of black ice and silver stands shut at the end of the west passage, in plain sight. Its ward is written on the frame: a longer and harder working than the others, ten minutes for someone who knows old lore, the heavens or careful method. Nothing says you must open it. Tell the DM who tries."
+      "note": "A heavy door of black ice and silver stands shut at the end of the west passage, in plain sight. Its ward is written on the frame: a longer and harder working than the others, ten minutes for someone who knows old lore, the heavens or careful method. Nothing says you must open it. Stand beside the Vault Ward and click it to try."
     },
     {
       "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
