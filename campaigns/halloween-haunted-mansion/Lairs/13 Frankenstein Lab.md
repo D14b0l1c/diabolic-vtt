@@ -28,7 +28,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' Behind the machinery, straps creak and something heavy stirs.
 >

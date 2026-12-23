@@ -28,7 +28,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. A walled stone arena fills columns 8–23, rows 10–21, on a lake of lava; two stone arms cross the lava to doors at the west and east edges. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. A walled stone arena fills columns 8–23, rows 10–21, on a lake of lava; two stone arms cross the lava to doors at the west and east edges. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* A pit of red lantern fire lights a ring of cracked stone. A horned silhouette offers a bargain: 'One little gift, and you need never fear the flames.'
 >

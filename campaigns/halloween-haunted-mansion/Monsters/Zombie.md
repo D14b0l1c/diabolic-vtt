@@ -47,7 +47,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 5. L = highest active hero level (1–20), locked for the expedition; H = ceil(L/2). One D4 Zombies per committed group; sum matching destinations. Unique individual HP = 20 + 12L; AC = 8 + floor(L/3). Attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size HP discount. Shared Tricks apply after scaling. Special actions replace the Attack action; one attack at L1–4, two at L5–10, three at L11–20. Skills and saves use attribute modifier + proficiency. See [[Dynamic Monster Profiles]].
+D20 destination 5. L = average hero level (1–20), locked for the expedition; H = ceil(L/2). One D4 Zombies per committed group; sum matching destinations. Unique individual HP = 20 + 12L; AC = 8 + floor(L/3). Attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size HP discount. Shared Tricks apply after scaling. Special actions replace the Attack action; one attack at L1–4, two at L5–10, three at L11–20. Skills and saves use attribute modifier + proficiency. See [[Dynamic Monster Profiles]].
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

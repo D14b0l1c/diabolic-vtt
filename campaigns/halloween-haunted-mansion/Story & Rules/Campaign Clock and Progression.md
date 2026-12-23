@@ -30,7 +30,7 @@ Clock time before the ritual equals 7 PM plus 30 minutes times the completed-rou
 ## Expedition state and transition
 
 1. Hall preparation: confirm at least one surviving hero, fewer than five distinct bottled types, fewer than ten completed rounds, and no active expedition. Record groups and designated rollers.
-2. Commitment: lock highest active hero level for all encounters. Record one valid destination and quantity per group, plus twist adjudication. Merge matching doors before determining actual encounter membership. Invalid or duplicate technical rolls create no extra commitment.
+2. Commitment: lock average hero level for all encounters. Record one valid destination and quantity per group, plus twist adjudication. Merge matching doors before determining actual encounter membership. Invalid or duplicate technical rolls create no extra commitment.
 3. Active expedition: resolve each committed encounter independently or as a merged encounter. No new expedition while any committed encounter remains unresolved. Keep clock and locked level unchanged. Use separate combat initiative and duration tracking per encounter.
 4. Reunion: resolve all successes and failures, recover bodies, collect earned rewards, reconcile bottles and resurrection sacrifices, award new highest ordinal milestones and ordered clues, award held candy and resolve eligible short rests.
 5. Close the round exactly once: increment completed rounds and advance 30 mansion minutes. Record outcome and finalization of the round identifier. Reloading a session or retrying an operation must not produce another increment or duplicate rewards.

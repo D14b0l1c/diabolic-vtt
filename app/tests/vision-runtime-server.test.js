@@ -165,7 +165,7 @@ test("each player is sent the tokens their own hero sees, the table what the her
   assert.equal(f.watcher.state().tokens.find(k => k.name === "Ghoul Vault").hp, 10, "and whole");
   // a room no hero of theirs is in: nothing of it for a screen playing a hero, vision or not; the table view, every revealed room as ever
   for (const s of [one, two]) assert.deepEqual(s.names(OTHER), [], s.name + ": nothing of a room its heroes are not in");
-  assert.deepEqual(table.names(OTHER), ["Far Ghoul"], "the table view: a room without vision is sent as ever");
+  assert.deepEqual(table.names(OTHER), [], "no hero in that room: nobody has its ghoul in view");
   // a move is broadcast to every screen as its own view
   await f.dm({ type: "move", id: f.token("Ghoul Left").id, x: 0.625, y: 0.825 });
   await until("the ghoul is seen from the other side", () => { assert.deepEqual(two.names(HALL), sorted([...TWO, "Ghoul Left"])); return true; });
@@ -227,7 +227,7 @@ test("the preference off sends the whole public list again in the next state mes
   assert.equal((await f.config({ type: "toggle", url: HALL, enabled: false })).runtimeActive, false);
   await until("a state message after the toggle", () => one.messages.slice(before).some(m => m.type === "state"));
   await f.sync(one, two, table);
-  for (const s of [one, two, table]) assert.deepEqual(s.names(HALL), PUBLIC, s.name);
+  for (const s of [one, two, table]) assert.deepEqual(s.names(HALL), TABLE, s.name + ": what the group sees; the walls still hide the vault");
   before = one.messages.length;
   assert.equal((await f.config({ type: "toggle", url: HALL, enabled: true })).runtimeActive, true);
   await until("a state message after the toggle", () => one.messages.slice(before).some(m => m.type === "state"));
@@ -418,7 +418,7 @@ test("a configuration that cannot be read fails closed: a screen gets its own to
   assert.deepEqual(one.state().init[HALL].order.map(o => o.name).sort(), ["Hero A", "Wolf"]);
   assert.deepEqual(two.state().sheets.filter(x => x.limited), []);
   for (const s of [one, two]) assert.deepEqual(s.names(OTHER), []);
-  assert.deepEqual(table.names(OTHER), ["Far Ghoul"]);
+  assert.deepEqual(table.names(OTHER), []);
   const status = await f.status(HALL);
   assert.equal(status.runtimeActive, false);
   assert.equal(status.warnings.length, 1);
@@ -459,7 +459,7 @@ test("state.json is the same bytes, apart from the preference the toggle stores 
   const { exploration, ...rest } = during;
   assert.equal(JSON.stringify({ ...rest, visionEnabled: {} }), before.toString("utf8"), "with vision on: only the stored preference and the exploration differ");
   await f.config({ type: "toggle", url: HALL, enabled: false });
-  await until("the whole list", () => one.names(HALL).join() === PUBLIC.join());
+  await until("what the group sees", () => one.names(HALL).join() === TABLE.join());
   const after = JSON.parse(await f.saved());
   assert.deepEqual(after.exploration, exploration, "switched off: what was explored is kept");
   delete after.exploration;
@@ -488,7 +488,7 @@ test("runtimeActive is true only while players really are sent the filtered room
   await f.config({ type: "toggle", url: TINY, enabled: true });
   assert.deepEqual(await active(TINY), [true, false]);
   await f.sync(s);
-  assert.deepEqual(s.names(TINY), ["Tiny Ghoul"]);
+  assert.deepEqual(s.names(TINY), [], "no hero there to see it");
 });
 
 // ----- the campaign's own rooms, vision never turned on: a player is sent what the server on main sends -----

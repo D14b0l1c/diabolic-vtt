@@ -63,7 +63,7 @@ If any hero asks about their existing Halloween candy before the first expeditio
 **Alistair's warning (say it the first time anyone suggests splitting up):**
 > "A word of caution, honored guests. The house measures you by your **strongest**. Whatever waits behind that door was made for the mightiest among you, whether or not the mightiest walks through it. Go alone only if you are ready to die alone."
 
-This is on purpose: the house warns heroes about splitting but never pushes them either way. Splitting is a risk the heroes may choose, not something the story asks of them. A lower-level hero who goes alone faces monsters built for the highest-level hero (L), with no level catch-up. Individual monster stats do not decrease for solo heroes; Shadeclaw's one use applies only to actual solo encounters.
+This is on purpose: the house warns heroes about splitting but never pushes them either way. Splitting is a risk the heroes may choose, not something the story asks of them. A lower-level hero who goes alone faces monsters built for the average hero level (L), with no level catch-up. Individual monster stats do not decrease for solo heroes; Shadeclaw's one use applies only to actual solo encounters.
 
 **How they tell him matters (play it in character):**
 
@@ -140,7 +140,7 @@ If the tenth round resolves without five distinct bottled types, the heroes are 
 >
 > *Turn it down:* "...the shadows gather into a towering shape with a crown of horns and eyes like dying stars."
 
-- Build Umbraeth with [[Umbraeth Scaling]] (L = highest active living hero level, locked at summoning) and the 5 powers from [[Umbraeth Essence Powers]]. Follow [[Umbraeth Final Encounter]] for action limits, phase thresholds, suppression and assistance order; the approved final countdown allows twelve combat rounds from midnight, advancing thirty supernatural minutes per completed unresolved round to 6 AM; victory before the round-twelve advance succeeds.
+- Build Umbraeth with [[Umbraeth Scaling]] (L = average hero level, locked at summoning) and the 5 powers from [[Umbraeth Essence Powers]]. Follow [[Umbraeth Final Encounter]] for action limits, phase thresholds, suppression and assistance order; the approved final countdown allows twelve combat rounds from midnight, advancing thirty supernatural minutes per completed unresolved round to 6 AM; victory before the round-twelve advance succeeds.
 - Umbraeth draws an echo of only the five unique bottled summoning Essences, not their physical substance. Absorbed heroes retain their powers and marks (no damage; marks flare throughout the fight). Bottled Essences of his summoning types remain available to smash as an action, suppressing the corresponding power until the end of his next turn. See [[Umbraeth Essence Powers]].
 - **Alistair's choice (by trust):**
   - **Devoted (+6 to +10):** aids the party immediately. Each round performs one existing support action; once per fight may perform a second different support action in the same round. Reveals the light weakness at the start of combat (radiant damage counts double for one round).

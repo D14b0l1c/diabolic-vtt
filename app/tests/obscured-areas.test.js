@@ -95,7 +95,7 @@ test("running server hides fog occupants and far-side tokens, DM sees all, visio
  await f.sync(f.watcher);
  const one=await f.screen("player","Player One","hero-00a");
  const before=one.state();
- assert.deepEqual(names(one),["Clear occupant","Fog occupant","Hero A","Hero B"]);
+ assert.deepEqual(names(one),["Clear occupant","Hero A","Hero B"],"fog of war off: still nobody sees into the fog");
  assert.equal("sight" in before,false);
  await f.config({type:"toggle",url:HALL,enabled:true});
  await until("fog hides occupants",()=>one.state().sight&&!names(one).includes("Fog occupant"));
@@ -108,7 +108,7 @@ test("running server hides fog occupants and far-side tokens, DM sees all, visio
  assert.doesNotMatch(fresh.raw,/Fog occupant/);
  noSetup(fresh);noSetup(one);
  await f.config({type:"toggle",url:HALL,enabled:false});
- await until("vision off restores token view",()=>!("sight" in one.state())&&names(one).includes("Fog occupant"));
+ await until("vision off restores token view",()=>!("sight" in one.state())&&names(one).includes("Hero B"));
  assert.deepEqual(one.state().tokens,before.tokens);
  assert.equal("sight" in one.state(),false);
 });

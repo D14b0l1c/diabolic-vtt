@@ -259,7 +259,9 @@ async function mapPart(ctx, room) {
     const shown = dm.state().tokens.filter(k => k.map === url && !k.hidden).map(k => k.id).sort();
     const notes = (dm.state().pins[url] || []).filter(n => n.shown).map(n => n.title);
     for (const p of players) {
-      assert.deepEqual(p.on(url).map(k => k.id).sort(), shown, name + ": with vision off " + p.name + " is sent every token not hidden");
+      // every one that is not a monster; a monster only while the group has it in view (monsters-in-view.test.js)
+      const got = p.on(url).map(k => k.id).sort(), calm = dm.state().tokens.filter(k => k.map === url && !k.hidden && !foe(k)).map(k => k.id);
+      assert.ok(got.every(id => shown.includes(id)) && calm.every(id => got.includes(id)), name + ": with vision off " + p.name + " is sent no hidden token and every other");
       assert.deepEqual((p.state().pins[url] || []).map(n => n.title), notes, name + ": and every shown note");
     }
     assert.equal(await f.config(dm, { type: "toggle", url, enabled: true }), 200);
@@ -274,9 +276,12 @@ async function mapPart(ctx, room) {
     await f.ok(dm, { type: "update", id: waiting.id, hidden: false });
     ctx.shownByUs.add(waiting.id); ctx.shownByUs.add(waiting.url);
     if (!room.navigation) await f.config(dm, { type: "toggle", url, enabled: false });
+    const stood = heroOn(dm, A); // a hero walks up to it: in view
+    await f.ok(dm, { type: "move", id: stood.id, x: waiting.x, y: waiting.y });
     await until("the players are sent " + waiting.name, () => players.every(p => p.on(url).some(k => k.id === waiting.id)));
     for (const p of players) assert.deepEqual(Object.keys(p.on(url).find(k => k.id === waiting.id)).filter(k => ["hp", "hpMax", "ac", "form"].includes(k)), [], name + ": not its numbers");
     assert.equal(await f.status(waiting.url), 200, name + ": its picture");
+    await f.ok(dm, { type: "move", id: stood.id, x: stood.x, y: stood.y }); // back first: a hero standing on it would spot it again
     await f.ok(dm, { type: "update", id: waiting.id, hidden: true });
     await until("the players no longer have " + waiting.name, () => players.every(p => !p.on(url).some(k => k.id === waiting.id)));
     if (!room.navigation && await f.setup(dm, url) === 200) await f.config(dm, { type: "toggle", url, enabled: true });

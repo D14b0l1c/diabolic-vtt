@@ -83,7 +83,7 @@ Source inspection: app/server.js, app/client/story.js, app/client/scaling.js and
 | Feature | Status at baseline |
 |---|---|
 | Dynamic monster profile builder, quantities and merged destinations | Implemented in source |
-| Locked highest active level | Implemented, with manual unlock control |
+| Locked average hero level | Implemented, with manual unlock control |
 | Clock, unique Essence list, trust, clue flags | Manual DM tracking |
 | Expedition commitment | Reroll confirmation in client; server can replace existing expedition |
 | Ten-round and five-type stop conditions | Not enforced by expedition action |

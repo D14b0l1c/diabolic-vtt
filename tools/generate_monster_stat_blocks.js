@@ -27,7 +27,7 @@ function render(p, note) {
   const languages = baseLine(note, "Languages");
   const lines = [front + "# " + p.name + " — printable stat blocks", "",
     "**DM only. Generated; do not edit.** Source: [[" + p.name + "]]. Lair: " + lair + ".",
-    "Choose the section for the locked highest active hero level (L). Keep a separate HP record per monster. Apply the shared crushed Trick ledger once after scaling under [[Candy Adjudication]]. Read the room note for terrain, twists, encounter-wide limits and tactics.",
+    "Choose the section for the locked average hero level (L). Keep a separate HP record per monster. Apply the shared crushed Trick ledger once after scaling under [[Candy Adjudication]]. Read the room note for terrain, twists, encounter-wide limits and tactics.",
     "Movement and senses quote the canonical reference, including level qualifiers. Never grant a higher-level mode, sense or defense before its unlock. Level-gated defenses appear in unlocked traits. H = half L rounded up. H d6 means H six-sided dice; 2H d10 means twice H ten-sided dice. Special actions replace the Attack action unless specified otherwise.", ""];
   for (let L = 1; L <= 20; L++) {
     const s = Scaling.build(p, L);

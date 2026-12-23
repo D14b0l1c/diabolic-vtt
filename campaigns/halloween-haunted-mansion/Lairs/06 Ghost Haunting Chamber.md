@@ -28,7 +28,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 6 leads here. The map is 16 squares across and 16 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares, not necessarily printed on the map.
+**DM only.** D20 result 6 leads here. The map is 16 squares across and 16 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked average hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares, not necessarily printed on the map.
 
 ### 1. Before opening the door (in the entrance hall)
 

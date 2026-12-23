@@ -32,7 +32,7 @@ audience: dm
 
 ### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of Banshees per declared group. Sum matching destinations. All use locked L, without party-size HP reduction.
 - Each group rolls one D6 twist on the table in Encounter setup. Identical effects apply once.
 - Work out the medium DC: 12 + floor(L/3).

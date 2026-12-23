@@ -10723,7 +10723,7 @@
       },
       "Action_monsterLevel": {
         "title": "monsterLevel",
-        "description": "Chooses the level a creature with a profile in the campaign pack (content/monster-profiles) has its statistics at: for one token, or for every such creature in a room. Without `level` it is the level a fight in that room has now (the campaign's locked level, else the highest hero in the room). The token's hit points and armor class become the profile's (damage already taken stays taken), what it has spent stays spent, and the DM's log says so.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 no creature with a profile, or a level outside 1-20; non-DM 403 `DM_REQUIRED`.",
+        "description": "Chooses the level a creature with a profile in the campaign pack (content/monster-profiles) has its statistics at: for one token, or for every such creature in a room. Without `level` it is the level a fight in that room has now (the campaign's locked level, else the average level of the heroes in the room). The token's hit points and armor class become the profile's (damage already taken stays taken), what it has spent stays spent, and the DM's log says so.\n\nWho: DM.\n\nReply: 200 `{message}`; 400 no creature with a profile, or a level outside 1-20; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"

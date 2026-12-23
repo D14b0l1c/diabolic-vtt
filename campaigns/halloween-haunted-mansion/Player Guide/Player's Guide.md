@@ -27,7 +27,7 @@ Bring an approved character sheet, a token, dice or the tabletop dice roller, an
 
 ## 03 — Creating Your Character
 
-Bring a level 1–4 character, character sheet, token and Halloween costume concept. Confirm starting level with the DM and discuss horror boundaries. Start at the same level as the other heroes, or within one level: the highest hero level sets the difficulty of every monster, so a wide spread makes ordinary lairs much harder for the lower-level heroes.
+Bring a level 1–4 character, character sheet, token and Halloween costume concept. Confirm starting level with the DM and discuss horror boundaries. Start at the same level as the other heroes, or within one level: the average hero level sets the difficulty of every monster, so a wide spread makes ordinary lairs much harder for the lower-level heroes.
 
 Choose a permitted race, class and background with the DM. Confirm equipment, ability scores, optional rules and any multiclassing. Give your character a reason to cooperate with the group. Record HP, AC, movement, attacks, proficiencies, features, equipment and spells if applicable.
 
@@ -57,7 +57,7 @@ Common actions include Attack, Cast a Spell when applicable, Dash, Disengage, Do
 
 Declare all groups and designated rollers before rolling. Each group rolls one Devil's Die (d20); solo heroes roll for themselves. Valid results bind the groups to their numbered doors. No swapping or voluntary rerolls. After the d20, each independently declared group rolls one d4 for monster quantity (not a candy roll). A group of any size rolls once. Matching destinations combine their quantities into one encounter, with one Essence per successful committed group roll, not per monster. Splitting up is a risk you may choose, never something the story requires: it never lowers the monsters' statistics, and a hero who goes alone faces every monster the group's roll brings. Repeat visits are possible and more dangerous.
 
-Each expedition round costs 30 minutes total, even if the party splits or fails. All groups resolve their encounters before the next round starts. Ten rounds are available; individual dice rolls have no separate cap. Stop launching rounds at five distinct bottled types or midnight. The tenth round may complete the objective. Early completion permits preparation until midnight, not further expeditions. Individual monster difficulty scales to the highest-level active hero in the campaign, even if in another lair. A higher-level hero joining, the highest-level hero leaving, or a level increase changes the next round's scaling. Lock the level for each expedition round. Splitting does not reduce individual monster statistics.
+Each expedition round costs 30 minutes total, even if the party splits or fails. All groups resolve their encounters before the next round starts. Ten rounds are available; individual dice rolls have no separate cap. Stop launching rounds at five distinct bottled types or midnight. The tenth round may complete the objective. Early completion permits preparation until midnight, not further expeditions. Individual monster difficulty scales to the average hero level in the campaign, even if in another lair. A hero joining or leaving, or a level increase changes the next round's scaling. Lock the level for each expedition round. Splitting does not reduce individual monster statistics.
 
 ### Devil's Die validation and commitment
 

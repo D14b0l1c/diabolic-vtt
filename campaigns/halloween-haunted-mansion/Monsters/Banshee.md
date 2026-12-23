@@ -47,7 +47,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 1. Level L is the highest active hero level, clamped to 1–20 and frozen for an expedition round. H = ceil(L/2). Each independently declared group rolls 1d4 Banshees; matching destinations sum quantities. All use L. Individual HP = 15 + 10L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), normal damage = (1 + floor(L/4))d8 + H; attacks per Attack action: 1 at L1–4, 2 at L5–10, 3 at L11–20. Special actions replace the Attack action. Shared Tricks apply after scaling. No party-size HP discount. Skills and saves use ability modifier plus proficiency; passive Perception = 10 + Perception. The original CR is historical, not the campaign scaling level.
+D20 destination 1. Level L is the average hero level, clamped to 1–20 and frozen for an expedition round. H = ceil(L/2). Each independently declared group rolls 1d4 Banshees; matching destinations sum quantities. All use L. Individual HP = 15 + 10L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), normal damage = (1 + floor(L/4))d8 + H; attacks per Attack action: 1 at L1–4, 2 at L5–10, 3 at L11–20. Special actions replace the Attack action. Shared Tricks apply after scaling. No party-size HP discount. Skills and saves use ability modifier plus proficiency; passive Perception = 10 + Perception. The original CR is historical, not the campaign scaling level.
 
 | L | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|

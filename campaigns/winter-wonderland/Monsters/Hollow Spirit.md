@@ -34,7 +34,7 @@ A translucent hooded figure in ragged ceremonial robes that float as if in a cur
 - **Languages** Common and Celestial; understands Elvish. No telepathy; its whispers do not read minds.
 - **Challenge** by scaling level, Calculated (see Challenge Rating below); scaling numbers are unchanged by it.
 
-L = highest participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
+L = average participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
 
 ### Traits
 
@@ -110,7 +110,7 @@ Party size never changes a Hollow Spirit's own numbers; it changes how many appe
 
 **Two heroes (design decision 2026-12-16, first-session acceptance).** The opening session supports a party of two: one Hollow Spirit in the [[Entrance Courtyard]], and the lowest quantity in the table for any other encounter of the opening session. The spirit keeps full hit points and its normal level-scaled statistics; there is no weaker variant. Beyond the opening session a party of two is still outside the validated baseline.
 
-**In the tabletop.** The Hollow Spirit has a creature profile in the pack (`content/monster-profiles/Hollow Spirit.json`, the numbers of the table above). When initiative is rolled in its room, its token takes the hit points and Armor Class for the highest hero level in that room and keeps them for the fight; the DM's log says so. On the Combat tab its attack button rolls Spectral Touch and the damage in secret, and its powers are listed with their save DC. The token card marks Lantern of Lost Courage as used. The card above stays the reference (design decision 2026-12-16).
+**In the tabletop.** The Hollow Spirit has a creature profile in the pack (`content/monster-profiles/Hollow Spirit.json`, the numbers of the table above). When initiative is rolled in its room, its token takes the hit points and Armor Class for the average hero level in that room and keeps them for the fight; the DM's log says so. On the Combat tab its attack button rolls Spectral Touch and the damage in secret, and its powers are listed with their save DC. The token card marks Lantern of Lost Courage as used. The card above stays the reference (design decision 2026-12-16).
 
 **Courtyard.** It drifts around the fountain toward anyone separated from the group. This is where players first meet spectral movement, Wisdom saves, the frightened condition and the cooperative countermeasure. Give a low-level party the chance to notice the spark and discover Borrowed Courage. Finishing the Guiding Lanterns puzzle before hostility may avoid the fight under the room's rules. It cannot lock the Library doors.
 

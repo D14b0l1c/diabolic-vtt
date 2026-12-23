@@ -288,8 +288,9 @@ function create(api) {
   function movesOf(t) {
     const L = api.monsterL(), pack = api.packStats(t), out = [];
     if (pack) {
-      for (const w of pack.powers || []) { const m = Moves.fromPower(w); if (m) out.push(m); }
-      if (pack.spells) for (const s of pack.spells.list || []) { const m = api.spellMove(s.name, pack.spells.dc); if (m) out.push(m); }
+      // what the profile limits stays limited here: a power's uses and cost, a spell's points and the damage cap
+      for (const w of pack.powers || []) { const m = Moves.fromPower(w); if (m) out.push({ ...m, power: w.name }); }
+      if (pack.spells) for (const s of pack.spells.list || []) { const m = api.spellMove(s.name, pack.spells.dc); if (m) out.push({ ...m, cast: s.name, ...(pack.spells.cap !== undefined ? { cap: pack.spells.cap } : {}) }); }
     } else {
       const data = api.profile(t.name);
       if (data) {
@@ -306,7 +307,7 @@ function create(api) {
     const grid = api.grid(t.map);
     const heroes = tokensOn(t.map).filter(k => !k.hidden && api.heroSheetOf(k) && api.heroSheetOf(k).hp > 0 && api.clear(t, k)).sort((a, b) => api.feet(t, a, grid) - api.feet(t, b, grid));
     const used = t.usedMoves || [], round = (S().moveRound = S().moveRound || {});
-    const usable = movesOf(t).filter(m => m.dc && (m.dice || m.cond) && !(m.once && used.includes(m.name)) && round[m.name] !== it.round)
+    const usable = movesOf(t).filter(m => m.dc && (m.dice || m.cond) && !(m.once && !m.power && used.includes(m.name)) && round[m.name] !== it.round && (!(m.power || m.cast) || api.pay(t, m, true) !== null))
       .map(m => ({ move: m, targets: heroes.filter(k => api.feet(t, k, grid) <= Math.max(5, m.range) && !(m.cond && !m.dice && (k.conds || []).includes(m.cond))) })).filter(x => x.targets.length);
     // a limited move is used when it can be; the others every other round, so ordinary attacks still happen
     const pick = usable.find(x => x.move.once) || (it.round % 2 === 0 ? usable[0] : null);
@@ -317,9 +318,10 @@ function create(api) {
     const found = pickMove(t, it);
     if (!found) return null;
     const { move, targets } = found;
-    if (move.once) t.usedMoves = [...(t.usedMoves || []), move.name];
+    if (move.once && !move.power) t.usedMoves = [...(t.usedMoves || []), move.name];
+    if (move.power || move.cast) api.pay(t, move);
     S().moveRound[move.name] = it.round;
-    S().monsterMove = { map, tokenId: t.id, move, queue: targets.map(k => k.sheetId), amount: move.dice ? dice(move.dice) : 0, lines: [], counter: !!move.spell };
+    S().monsterMove = { map, tokenId: t.id, move, queue: targets.map(k => k.sheetId), amount: move.dice ? Math.min(dice(move.dice), move.cap ?? Infinity) : 0, lines: [], counter: !!move.spell };
     api.say(`${api.capital(api.spoken(t))} uses ${move.name}!`, map);
     return runMove();
   }

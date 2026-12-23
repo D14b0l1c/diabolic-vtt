@@ -522,7 +522,7 @@ test("the monster card explains L, H and Tier in tooltips", () => {
   vm.runInContext(src, context);
   vm.runInContext('monster = { name: "Witch", note: "/content/Monsters/Witch.md" }; renderMonster()', context);
   const html = el("#mpanel").innerHTML;
-  assert.match(html, /<span title="L = the monster level: the highest hero level, locked when the Devil's Die is rolled[^"]*"><b>L 5<\/b>/);
+  assert.match(html, /<span title="L = the monster level: the average hero level, locked when the Devil's Die is rolled[^"]*"><b>L 5<\/b>/);
   assert.match(html, /<span title="H = half of L, rounded up\.[^"]*">H 3<\/span>/);
   assert.match(html, /<span title="Tier follows L: T1 = L 1-4, T2 = L 5-10, T3 = L 11-20\.">Tier T2<\/span>/);
   assert.match(html, /Each group that enters rolls 1d4 Witches; matching doors add up\./);

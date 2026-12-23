@@ -251,7 +251,8 @@ async function scenario(t, plan) {
   const fightOf = sc => { const f = sc.state().init[room.url], ids = f.order.map(e => e.id); return { round: f.round, now: ids[f.turn], ids }; };
   const mine = fightOf(back), theirs = fightOf(dm), hidden = new Set(dm.state().tokens.filter(k => k.hidden).map(k => k.id));
   assert.deepEqual([mine.round, mine.now], [theirs.round, theirs.now], "the player who came back is on the same turn");
-  assert.deepEqual(mine.ids, dm.state().init[room.url].order.filter(e => !hidden.has(e.tokenId || e.id)).map(e => e.id), "and has the order, the hidden creature left out");
+  const inView = new Set(back.state().tokens.map(k => k.id)); // nor a creature the group cannot see
+  assert.deepEqual(mine.ids, dm.state().init[room.url].order.filter(e => !hidden.has(e.tokenId || e.id) && (!e.tokenId || inView.has(e.tokenId))).map(e => e.id), "and has the order, the hidden creature left out");
   assert.ok(mine.ids.length < theirs.ids.length, "the hidden creature is in the DM's order only");
   // the monster falls: the goal resolves by itself, once
   await ok(dm, { type: "update", id: foe().id, hp: 0 });

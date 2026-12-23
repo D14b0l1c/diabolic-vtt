@@ -28,7 +28,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The hut fills columns 2–15, rows 2–14; outside it is dark paving. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The hut fills columns 2–15, rows 2–14; outside it is dark paving. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* Candy wrappers carpet a cramped barracks. A sign reads 'NO TRICKS WITHOUT PAYMENT.' A tiny goblin peeks over a barricade and pulls a string attached to a bell.
 >

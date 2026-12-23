@@ -47,7 +47,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 2. Level L is the highest active hero level (1–20), frozen for the expedition round. H = ceil(L/2). Roll one d4 Vampires per independently declared group; add matching groups' quantities. Individual HP = 15 + 10L; AC = 12 + floor(L/3); attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size HP reduction. Shared Tricks apply after scaling. Special actions replace the Attack action. Skills and saves use attribute modifier plus proficiency; passive Perception = 10 + Perception. Original CR 13 is historical, not scaling level. See [[Dynamic Monster Profiles]].
+D20 destination 2. Level L is the average hero level (1–20), frozen for the expedition round. H = ceil(L/2). Roll one d4 Vampires per independently declared group; add matching groups' quantities. Individual HP = 15 + 10L; AC = 12 + floor(L/3); attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size HP reduction. Shared Tricks apply after scaling. Special actions replace the Attack action. Skills and saves use attribute modifier plus proficiency; passive Perception = 10 + Perception. Original CR 13 is historical, not scaling level. See [[Dynamic Monster Profiles]].
 
 | L | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|

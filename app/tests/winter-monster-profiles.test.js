@@ -100,14 +100,21 @@ test("the Corrupted Elf by level: 7 + 4L hit points, AC 12 + L/5, +2 initiative,
   const elf = byName("Corrupted Elf"), points = L => L >= 17 ? 12 : L >= 13 ? 9 : L >= 9 ? 7 : L >= 5 ? 5 : L >= 3 ? 3 : 2;
   for (let L = 1; L <= 20; L++) {
     const s = Profiles.stats(elf, L, { form: "fire" });
-    assert.deepEqual([s.hp, s.ac, s.init], [7 + 4 * L, 12 + Math.floor(L / 5), 2], "level " + L);
-    assert.equal(s.pools["Corruption charges"].start, L >= 5 ? 2 : 1, "charges at level " + L);
+    const low = L >= 5 && L <= 8; // the balance row of 2026-12-22
+    assert.deepEqual([s.hp, s.ac, s.init], [low ? 24 : 7 + 4 * L, 12 + Math.floor(L / 5), 2], "level " + L);
+    assert.equal(s.pools["Corruption charges"].start, L >= 9 ? 2 : 1, "charges at level " + L);
+    if (low) assert.deepEqual([s.atk, s.dc, s.attacks, s.attackList[0].expr, s.spells.maxSpellLevel], [5, 12, 2, "1d6+1", 0], "level " + L);
     assert.equal(s.pools["Spell points"].start, points(L), "spell points at level " + L);
     assert.equal(s.spells.dc, 8 + s.pb + s.spells.modifier, "spell save DC at level " + L);
     assert.equal(s.spells.attack, s.pb + s.spells.modifier, "spell attack at level " + L);
     for (const x of s.spells.list) assert.ok(x.spellLevel !== undefined && x.spellLevel <= s.spells.maxSpellLevel, `${x.name} at level ${L}`);
   }
   assert.deepEqual(elf.spellcasting.costs, [0, 2, 3, 5, 6, 7, 9]);
+  const kept = { spirit: "Shattered Hope", air: "Cry of Sorrow", fire: "Wrathful Ember", earth: "Golden Shackles", water: "Frozen Hatred" };
+  for (const [tag, name] of Object.entries(kept)) for (const L of [5, 8]) {
+    const own = Profiles.stats(elf, L, { form: tag }).powers.filter(w => w.cost);
+    assert.deepEqual(own.map(w => [w.name, w.uses, w.expr]), [[name, 1, "2d6"]], tag + ": one power at level " + L);
+  }
   for (const tag of ["spirit", "air", "fire", "earth", "water"]) {
     const s = Profiles.stats(elf, 20, { form: tag }), charged = s.powers.filter(w => w.cost && w.cost["Corruption charges"]);
     assert.deepEqual(charged.map(w => w.level).sort((a, b) => a - b), [1, 5, 13], tag + ": the action powers of levels 1, 5 and 13 cost a charge, nothing else does");
@@ -266,16 +273,16 @@ test("a token the game start seeded takes its profile's values when its fight st
   await g.hero("hero-test02", "Tester Two", "Bea", seeded.map, 3);
   await g.ok({ type: "initRoll", map: seeded.map }); await settle();
   const now = g.token(seeded.id);
-  assert.deepEqual([now.stat.L, now.hpMax, now.hp, now.ac], [5, 28, 28, 12], "the highest hero in the room is level 5");
-  const said = g.secret().find(x => x.startsWith("🔒 Hollow Spirit: level 5 statistics from its profile"));
-  assert.ok(said && said.includes("HP 28/28, AC 12") && said.includes("The token had HP 12/12, AC 11"), "the DM's log: " + said);
+  assert.deepEqual([now.stat.L, now.hpMax, now.hp, now.ac], [4, 24, 24, 11], "heroes of levels 5 and 3: the average, level 4");
+  const said = g.secret().find(x => x.startsWith("🔒 Hollow Spirit: level 4 statistics from its profile"));
+  assert.ok(said && said.includes("HP 24/24, AC 11") && said.includes("The token had HP 12/12, AC 11"), "the DM's log: " + said);
   // her token is a villain token under her title: it rolls with her own profile
   await g.ok({ type: "room", id: "hero-test01", url: mother.map }); await g.ok({ type: "room", id: "hero-test02", url: mother.map }); await settle();
   if (mother.hidden) await g.ok({ type: "update", id: mother.id, hidden: false });
-  const rec = await g.attack(mother.map, mother.id, "hero-test01"), s = Profiles.stats(byName("Morvanna"), 5, { heroes: 2 });
-  assert.deepEqual([rec.L, bonusOf(rec), rec.attackName, rec.monster], [5, s.atk, s.attackList[0].name, "The Mother of Winter"]);
+  const rec = await g.attack(mother.map, mother.id, "hero-test01"), s = Profiles.stats(byName("Morvanna"), 4, { heroes: 2 });
+  assert.deepEqual([rec.L, bonusOf(rec), rec.attackName, rec.monster], [4, s.atk, s.attackList[0].name, "The Mother of Winter"]);
   assert.equal(g.token(mother.id).hpMax, s.hp, "two heroes: the three-hero column");
-  assert.ok(g.secret().some(x => x.startsWith("🔒 The Mother of Winter: level 5 statistics")), "her log line carries her title only");
+  assert.ok(g.secret().some(x => x.startsWith("🔒 The Mother of Winter: level 4 statistics")), "her log line carries her title only");
   assert.ok(!g.secret().some(x => /Morvanna/.test(x)), "her own name is in no log line");
 });
 
@@ -287,32 +294,32 @@ test("the Corrupted Elf's charges, spell points, used powers and temporary hit p
   const [a, b] = setup.regions, mid = r => ({ x: r.x + r.w / 2, y: 0.5 });
   const manifest = JSON.parse(fs.readFileSync(path.join(pack, "campaign.json"), "utf8")).creatureForms.find(c => c.creature === "Corrupted Elf");
   const formOf = tag => manifest.forms.find(f => f.tag === tag);
-  await g.hero("hero-test01", "Tester One", "Ann", map.url, 5);
+  await g.hero("hero-test01", "Tester One", "Ann", map.url, 9); // above the 5-8 row: two charges and levelled spells
   const player = await g.screen("player", "Ann");
   await g.ok({ type: "playing", id: "hero-test01" }, player);
   const id = await g.place(map.url, "Corrupted Elf - " + formOf(a.tag).name, urlOf(formOf(a.tag).token), mid(a));
   await g.ok({ type: "update", id, hidden: false }); await settle();
   await g.ok({ type: "initRoll", map: map.url }); await settle();
   let tok = g.token(id);
-  assert.deepEqual([tok.stat.L, tok.hpMax, tok.ac, tok.stat.pools], [5, 27, 13, { "Spell points": 5, "Corruption charges": 2 }].map((v, i) => i === 3 ? { ...tok.stat.pools, ...v } : v));
+  assert.deepEqual([tok.stat.L, tok.hpMax, tok.ac, tok.stat.pools], [9, 43, 13, { "Spell points": 7, "Corruption charges": 2 }].map((v, i) => i === 3 ? { ...tok.stat.pools, ...v } : v));
   assert.equal(g.dm.state().init[map.url].order.find(e => e.tokenId === id).mod, 2);
 
   // a power of this form, a spell of this form, temporary hit points
   const here = Profiles.tokenStats(tok, elf, undefined, a.tag), first = here.powers.find(w => w.level === 1 && w.cost), spell = here.spells.list.find(x => x.spellLevel === 1);
   assert.ok(first && spell, "the form has a charged level 1 power and a 1st-level spell");
   assert.match(await g.ok({ type: "monsterPower", tokenId: id, power: first.name }), /Corruption charges: 1 left/);
-  assert.match(await g.ok({ type: "monsterPower", tokenId: id, spell: spell.name }), /2 of Spell points; 3 left/);
+  assert.match(await g.ok({ type: "monsterPower", tokenId: id, spell: spell.name }), /2 of Spell points; 5 left/);
   await g.ok({ type: "monsterTrack", tokenId: id, temp: 5 }); await settle();
   const locked = here.locked[0];
   if (locked) assert.equal((await g.act({ type: "monsterPower", tokenId: id, power: locked.name }))[0], 400, "a power above its level is refused");
   tok = g.token(id);
-  assert.deepEqual([tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.stat.used, tok.temp], [1, 3, { [first.name]: 1 }, 5]);
+  assert.deepEqual([tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.stat.used, tok.temp], [1, 5, { [first.name]: 1 }, 5]);
 
   // across the boundary: the form changes, nothing it spent comes back and nothing it holds is lost
   await g.ok({ type: "update", id, hp: tok.hp - 6 }); await g.ok({ type: "move", id, ...mid(b) }); await settle(250);
   tok = g.token(id);
   assert.equal(tok.form.tag, b.tag, "the elf changed form");
-  assert.deepEqual([tok.stat.L, tok.hp, tok.hpMax, tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.stat.used, tok.temp], [5, 21, 27, 1, 3, { [first.name]: 1 }, 5]);
+  assert.deepEqual([tok.stat.L, tok.hp, tok.hpMax, tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.stat.used, tok.temp], [9, 37, 43, 1, 5, { [first.name]: 1 }, 5]);
   const there = Profiles.tokenStats(tok, elf), next = there.powers.find(w => w.level === 5 && w.cost);
   assert.notEqual(there.attackList[0].name, here.attackList[0].name, "the new form's attack");
   await g.ok({ type: "monsterPower", tokenId: id, power: next.name }); await settle(60);
@@ -322,14 +329,14 @@ test("the Corrupted Elf's charges, spell points, used powers and temporary hit p
   // back again: still spent
   await g.ok({ type: "move", id, ...mid(a) }); await settle(250);
   tok = g.token(id);
-  assert.deepEqual([tok.form.tag, tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.temp], [a.tag, 0, 3, 5]);
+  assert.deepEqual([tok.form.tag, tok.stat.pools["Corruption charges"], tok.stat.pools["Spell points"], tok.temp], [a.tag, 0, 5, 5]);
   assert.deepEqual(Object.keys(tok.stat.used).sort(), [first.name, next.name].sort());
   // temporary hit points take damage first
   await g.ok({ type: "encounterHP", map: map.url, tokenId: id, mode: "damage", amount: 7 }); await settle(60);
-  assert.deepEqual([g.token(id).hp, g.token(id).temp], [19, undefined]);
+  assert.deepEqual([g.token(id).hp, g.token(id).temp], [35, undefined]);
   // the attack carries the form's name and type
   const rec = await g.attack(map.url, id, "hero-test01");
-  assert.deepEqual([rec.L, rec.attackName, rec.damageType], [5, here.attackList[0].name, here.attackList[0].damageType]);
+  assert.deepEqual([rec.L, rec.attackName, rec.damageType], [9, here.attackList[0].name, here.attackList[0].damageType]);
   // a correction by hand
   await g.ok({ type: "monsterTrack", tokenId: id, pools: { "Corruption charges": 1 }, used: { [first.name]: 0 } }); await settle(60);
   assert.deepEqual([g.token(id).stat.pools["Corruption charges"], Object.keys(g.token(id).stat.used)], [1, [next.name]]);

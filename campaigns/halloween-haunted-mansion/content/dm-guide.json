@@ -1016,7 +1016,7 @@
    "map": "00 Start",
    "do": [
     "Pick five bottled Essences.",
-    "Lock the highest level and the secret trust.",
+    "Lock the average level and the secret trust.",
     "Twelve rounds until dawn."
    ],
    "buttons": [

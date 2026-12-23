@@ -222,8 +222,12 @@ $("#myHero").addEventListener("click", e => {
 // turn banner all come here. It stores the choice and redraws everything a state update would (map, tokens, room text,
 // initiative, turn banners, the hero panel), so nothing is left showing the previous hero's room.
 function switchHero(id) {
+  // tapping a hero another screen is playing right now is asked about first (any player may play any hero)
+  if (id && (playing() || {}).id !== id && typeof users === "object" && users.some(u => !u.dm && u.playing === id) &&
+    !confirm("Someone else is playing this hero right now. Play it anyway?")) { renderState(false); return playing(); }
   const before = viewMap();
   localStorage.setItem("dvtt-play", id || ""); if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", id || ""); mhChoosing = false; sel = null;
+  pickedHero = id || ""; toldPlaying = null; // a tap: the server is told it was meant
   renderState(viewMap() !== before);
   const s = playing(); if (s && !heroTok(s)) send({ type: "place", id: s.id });
   return s;
@@ -240,10 +244,19 @@ function tellPlaying() {
   const p = playing(), id = p ? p.id : "";
   if (toldPlaying === id) return;
   toldPlaying = id;
+  const tapped = typeof pickedHero === "string" && pickedHero === id; pickedHero = null;
+  // this tab keeps its own choice from now on: another tab of this browser choosing does not change it
+  if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", id);
   const screen=connection;
   delete state.playerDoors;delete state.playerLights;delete state.playerThings;
-  send({ type: "playing", id, connection }).then(async r=>{
+  send({ type: "playing", id, connection, ...(tapped ? {} : { remembered: true }) }).then(async r=>{
     if(!r.ok||connection!==screen||toldPlaying!==id)return;
+    // the server may name another hero: the one this name owns, or none while somebody else plays the remembered one
+    const said = r.status === 200 && r.json ? await r.json().catch(() => null) : null;
+    if (said && typeof said.play === "string" && connection === screen && toldPlaying === id) {
+      if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", said.play);
+      toldPlaying = null; renderState(true); tellPlaying(); return;
+    }
     const before=state, markers=state.playerDoors, lights=state.playerLights;
     const reply=await send({type:"playerDoorMarkers",connection:screen});
     if(!reply.ok||reply.status!==200)return;

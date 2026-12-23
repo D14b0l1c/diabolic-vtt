@@ -32,7 +32,7 @@ audience: dm
 
 ### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of [[Pumpkin-Headed Monster]] per committed group. Sum matching destinations. Each Monster has full individual HP. No automatic minions.
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the medium DC: 12 + floor(L/3). The scaled save DC uses the profile.

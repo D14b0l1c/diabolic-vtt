@@ -28,7 +28,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 3–24, rows 6–23; wall bookcases and stone surround it. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 3–24, rows 6–23; wall bookcases and stone surround it. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'
 >

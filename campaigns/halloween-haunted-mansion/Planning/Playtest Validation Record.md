@@ -247,7 +247,7 @@ Each balance finding above is addressed by Dungeon Master guidance only. No rule
 |---|---|---|
 | 8. Lone low-level hero | Keep the roll; signal danger early, make the hint, puzzle, retreat and rescue clear | [[Story & Rules/Storyline\|Storyline]], [[Dungeon Master's Guide]] Session Zero, [[First-Time Dungeon Master Guide]], [[Gameplay Balance Review]] |
 | 9. Splitting the party | Storyline reworded: splitting is a risk the heroes may choose; two groups at one door combine their encounters | [[Story & Rules/Storyline\|Storyline]], [[Dungeon Master's Guide]] Session Zero, [[First-Time Dungeon Master Guide]], [[Gameplay Balance Review]] |
-| 10. Mixed starting levels | Session Zero: start at the same level or within one; the highest hero level sets scaling | [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]] |
+| 10. Mixed starting levels | Session Zero: start at the same level or within one; the average hero level sets scaling | [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]] |
 | 11. Midnight failure | Difficulty 15 kept; about half of parties fail, normal outcome; ways to improve the save shown early | [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]], [[Story & Rules/Storyline\|Storyline]] |
 | 12. Candy pooling | Kept as an earned reward; to be watched in live play | [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]] |
 | 19. Short finale | Accepted; hit points and dawn countdown kept; a short finale is expected and fine | [[Umbraeth Final Encounter]], [[Dungeon Master's Guide]], [[First-Time Dungeon Master Guide]], [[Story & Rules/Storyline\|Storyline]] |

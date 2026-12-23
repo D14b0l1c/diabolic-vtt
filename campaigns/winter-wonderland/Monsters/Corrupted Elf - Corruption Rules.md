@@ -12,7 +12,7 @@ Status. Corruption charges belong to the approved mechanical build (owner-approv
 
 Signature powers use corruption charges only; they never cost spell points. Spell points pay for spells only (confirmed in the design review (2026-12-15)).
 
-All named active signature powers draw on one pool of corruption charges per encounter, whatever the form: one charge at levels 1–4 and two from level 5. Basic attacks, passive features, reactions marked as passive and countermeasures cost no charge. The pool is shared so that an elf never gets a fresh supply of powers each time it transforms. Convergence Burst uses one charge. A charge spent in one form stays spent in the next.
+All named active signature powers draw on one pool of corruption charges per encounter, whatever the form: one charge at levels 1–8 and two from level 9. Basic attacks, passive features, reactions marked as passive and countermeasures cost no charge. The pool is shared so that an elf never gets a fresh supply of powers each time it transforms. Convergence Burst uses one charge. A charge spent in one form stays spent in the next.
 
 ## Spell points
 
@@ -22,7 +22,7 @@ Instead of player-style spell slots each elf has a pool of spell points for the 
 |---|---:|---|
 | 1–2 | 2 | 1st |
 | 3–4 | 3 | 2nd |
-| 5–8 | 5 | 3rd |
+| 5–8 | 5 | Cantrips only (balance, 2026-12-22) |
 | 9–12 | 7 | 4th |
 | 13–16 | 9 | 5th |
 | 17–20 | 12 | 6th |
