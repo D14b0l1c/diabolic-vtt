@@ -5763,7 +5763,7 @@ function act(a) {
   const sender = arguments[1] || { dm: a.role === "dm", who: clean(a.who) }; // see the note above act; tests read "function act(a)"
   const who = sender.who || "Someone", dm = !!sender.dm;
   if (sender.connection) a.connection = sender.connection.id; // a screen speaks for its own connection only
-  if (dm) dmActed = Date.now();
+  if (dm && !sender.auto) dmActed = Date.now(); // the game's own presses do not count as a DM at work
   if (!dm && DM_ACTIONS.has(a.type)) throw dmRequired();
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
@@ -9639,7 +9639,7 @@ setInterval(() => broadcast({ type: "ping" }), 25000);
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
   questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000 };
-const TABLE = Object.freeze({ dm: true, who: "The table" });
+const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 function autoTick() {
   if (!clients.size || !noDM() || state.autoFight === false) { waits.clear(); return; }

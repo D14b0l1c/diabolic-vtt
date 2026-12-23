@@ -30,8 +30,8 @@ const made = (id, name, classes, extra = {}) => {
 };
 
 // a table whose DM screen sets the scene and then leaves: only players' screens stay connected
-async function table(t, { heroes, state, prepare } = {}) {
-  const f = await fixture(t, { configuration: null, env: FAST });
+async function table(t, { heroes, state, prepare, env } = {}) {
+  const f = await fixture(t, { configuration: null, env: { ...FAST, ...env } });
   if (heroes) for (const [i, h] of heroes.entries()) await f.dm({ type: "sheet", owner: i ? "Player Two" : "Player One", sheet: h });
   if (prepare) await prepare(f);
   const saved = await f.saved();
@@ -80,6 +80,13 @@ test("with no DM the monsters play their turns and an absent player's turn is pa
   await until("the monster attacks by itself", () => f.chat().some(x => /rolls to hit/.test(x)), 20000);
   f.one.res.destroy();
   await until("the player who left is passed over", () => f.two.messages.some(m => m.type === "chat" && /Hero A waits this turn out/.test(m.entry.text)), 30000);
+});
+
+test("a DM screen left open and idle does not slow the monsters after their first press", async t => {
+  const f = await table(t, { env: { AUTO_DM_IDLE_MS: "30000" }, prepare: async f => { await addMonster(f, 0.275, 0.525); } });
+  await f.screen("dm", "Idle DM");
+  await fightOn(f);
+  await until("the monster attacks twice", () => f.chat().filter(x => /rolls to hit/.test(x)).length >= 2, 15000);
 });
 
 test("a fight won gives every hero the same experience", async t => {
