@@ -49,12 +49,31 @@
       legendary: T, resist: L <= 4 ? 0 : L <= 8 ? 1 : L <= 12 ? 2 : 3 };
   }
   // "Haunted Dolls" / "Frankenstein’s Monster" -> "haunteddoll" / "frankensteinsmonster"
+  // A lair's whole group as one fair fight (balance ruling, 2026-12-23): L the heroes' average level, P the heroes who went
+  // in, N the creatures the hidden die gave. The group's health and its attacks each round follow P and are shared out among
+  // the N, so four creatures are no deadlier than one. K = ceil(L/6).
+  function group(L, P, N) {
+    L = clampL(L); P = Math.min(12, Math.max(1, fl(Number(P)) || 1)); N = Math.min(12, Math.max(1, fl(Number(N)) || 1));
+    const H = Math.ceil(L / 2), K = Math.ceil(L / 6), total = P * (8 + 4 * L + Math.min(8, L)), plus = Math.max(0, H - 1 - (L === 1 ? 1 : 0));
+    return { L, H, K, P, N, total, hp: Math.ceil(total / N), ac: 13 + fl(L / 4), atk: 3 + fl(L / 3), dmg: `${K}d4+${plus}`, dc: 10 + fl(L / 3),
+      area: `${K}d4+${fl(H / 2)}`, slots: P };
+  }
+  // how many of the group's P attacks one creature makes this round: shared among the A still standing, the rest taking turns
+  const share = (P, A, i, round) => (A > 0 ? fl(P / A) + ((((i + round) % A) + A) % A < P % A ? 1 : 0) : 0);
+  // The villain of that ruling, for P heroes: his claws follow P, and what his Essences add is held to these limits
+  // (one empowered hit a round, a burst, health back from one budget for the whole fight).
+  function villain(L, P) {
+    L = clampL(L); P = Math.min(12, Math.max(1, fl(Number(P)) || 1));
+    const H = Math.ceil(L / 2), K = Math.ceil(L / 6), hp = P * (12 + 2 * L);
+    return { L, H, T: tier(L), K, P, hp, ac: 13 + fl(L / 4), atk: 4 + fl(L / 3), dc: 11 + fl(L / 3), saves: 1 + H, claw: `${K}d4+${Math.max(0, H - 2)}`, claws: P,
+      empowered: Math.ceil(H * Math.min(P, 4) / 4), burst: `${K}d6`, regen: Math.ceil(L / 2), stand: Math.ceil(hp / 12), budget: Math.ceil(hp / 4) };
+  }
   const key = n => String(n || "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z]/g, "").replace(/s$/, "");
   // scaled trap and hazard difficulties (campaign note: Lair Scaling). H = half the level, rounded up
   function traps(L) {
     L = clampL(L); const H = Math.ceil(L / 2);
     return [{ name: "Easy", dc: 10 + fl(L / 4), dmg: `${H}d6` }, { name: "Medium", dc: 12 + fl(L / 3), dmg: `${H}d8` }, { name: "Hard", dc: 14 + fl(L / 2), dmg: `${H}d10` }];
   }
-  const api = { build, saveDC, umbraeth, traps, key, mod, sign, tier, clampL, ABIL };
+  const api = { build, saveDC, umbraeth, group, share, villain, traps, key, mod, sign, tier, clampL, ABIL };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Scaling = api;
 })(this);

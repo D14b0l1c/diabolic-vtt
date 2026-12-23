@@ -301,7 +301,7 @@ function create(api) {
         for (const s of (data.spellcasting && data.spellcasting.spells) || []) if (!s.level || s.level <= L) { const m = api.spellMove(s.name, dc); if (m) out.push(m); }
       }
     }
-    return out;
+    return api.fitMoves ? api.fitMoves(t, out) : out;
   }
   // The move this monster makes now instead of attacking, with the heroes it catches, or null.
   function pickMove(t, it) {
@@ -325,7 +325,8 @@ function create(api) {
     if (move.once && !move.power) t.usedMoves = [...(t.usedMoves || []), move.name];
     if (move.power || move.cast) api.pay(t, move);
     S().moveRound[move.name] = it.round;
-    const then = !!(api.packStats(t) || {}).powersWithAttacks; // this creature still attacks after its power
+    if (api.moveUsed) api.moveUsed(t, move);
+    const then = !!(api.packStats(t) || {}).powersWithAttacks || !!(api.alsoAttacks && api.alsoAttacks(t)); // this creature still attacks after its power
     S().monsterMove = { map, tokenId: t.id, move, then, queue: targets.map(k => k.sheetId), amount: move.dice ? Math.min(dice(move.dice), move.cap ?? Infinity) : 0, lines: [], counter: !!move.spell };
     api.say(`${api.capital(api.spoken(t))} uses ${move.name}!`, map);
     return runMove();

@@ -98,7 +98,12 @@ test("with no DM the house welcomes the heroes, rolls the die when they gather a
   const ex = f.one.state().expedition;
   assert.deepEqual(Object.keys(ex.groups[0]).sort(), ["door", "g", "heroes", "lair"], "a player is told the door, never how many wait behind it nor the twist");
   const seen = f.one.state().tokens.filter(k => k.map === OTHER && k.kind === "monster");
-  assert.ok(seen.length >= 1 && seen.length <= 4 && seen.every(k => /^Goblin/.test(k.name) && !("hp" in k)), "the lair's own monster, one to four of them");
+  // where they stand is new each game, so they may be out of sight: what a player is sent of them never has their numbers
+  assert.ok(seen.every(k => /^Goblin/.test(k.name) && !("hp" in k) && !("group" in k)), "no health and no count for a player");
+  const there = (await until("the lair is saved", () => { const g = f.game(); return g.tokens.some(k => k.map === OTHER && k.kind === "monster") && g; })).tokens.filter(k => k.map === OTHER && k.kind === "monster");
+  assert.ok(there.length >= 1 && there.length <= 4 && there.every(k => /^Goblin/.test(k.name)), "the lair's own monster, one to four of them");
+  const fair = require("../client/scaling.js").group(3, 2, there.length);
+  assert.ok(there.every(k => k.hpMax === fair.hp && k.group.N === there.length && k.group.P === 2), "the group shares the health of one fair fight for two heroes");
   await until("the fight starts by itself", () => f.one.state().init[OTHER]);
   const game = await until("the night knows who is out", () => { const g = f.game(); return g.night && g.night.out && g; });
   assert.equal(game.night.out.monster, "Goblin");

@@ -5,6 +5,10 @@
 //   rider   more damage on one hit each round ("one empowered hit per round": only one rider is used in a round)
 //   ranged  an attack from afar          reach   feet added to his melee reach
 //   regen   health back at the start of his turn        heal   health back when his rider lands
+//   frenzy  his first claw of a turn against a wounded hero is rolled twice (heal: health back on a critical hit)
+//   strike  one hit each round also asks a saving throw, or the hero has a condition for a round
+//   summon  a creature of the campaign rises beside him (uses), one at a time
+//   copies  false shapes that may take a hero's blow instead of him      luck   the first attack on him each round from close by loses a die
 //   returns how many times he may stay at 1 hit point instead of falling (a Constitution save, 5 + the damage taken)
 // A number may be one value or three, for the villain's tier (levels 1-4, 5-10, 11-20). In dice and amounts H is half his
 // level rounded up and L his level: "Hd6", "2Hd8", "L", "2L". What a type's entry does not give, the table does not play.
@@ -37,6 +41,14 @@ function normalize(raw) {
     if (p.regen !== undefined && okAmount(p.regen)) out.regen = tiered(p.regen);
     if (p.heal !== undefined && okAmount(p.heal)) out.heal = tiered(p.heal);
     if (p.returns !== undefined && tiered(p.returns).every(n => Number.isInteger(n) && n >= 0 && n <= 5)) out.returns = tiered(p.returns);
+    if (p.frenzy === true) out.frenzy = true;
+    const k = p.strike;
+    if (k && typeof k === "object" && ABIL.includes(k.save) && CONDS.includes(k.cond)) out.strike = { save: k.save, cond: k.cond };
+    const w = p.summon;
+    if (w && typeof w === "object" && text(w.monster, 80) && tiered(w.uses).every(n => Number.isInteger(n) && n >= 0 && n <= 5)) out.summon = { monster: text(w.monster, 80), uses: tiered(w.uses) };
+    if (p.copies !== undefined && tiered(p.copies).every(n => Number.isInteger(n) && n >= 0 && n <= 3)) out.copies = tiered(p.copies);
+    const l = p.luck;
+    if (l && typeof l === "object" && tiered(l.die).every(n => [4, 6, 8].includes(n)) && okFeet(l.feet)) out.luck = { die: tiered(l.die), feet: tiered(l.feet) };
     powers[type] = out;
   }
   return { version: 1, shape: text(raw.shape, 300), powers };
@@ -46,7 +58,7 @@ function build(data, types, u) {
   const i = Math.min(2, Math.max(0, (u.T || 1) - 1)), H = u.H, L = u.L;
   const dice = v => { const m = DICE.exec(v[i]); return (m[2] ? (Number(m[1]) || 1) * H : Number(m[1]) || 1) + "d" + m[3]; };
   const amount = v => { const x = v[i]; if (typeof x === "number") return x; const m = AMOUNT.exec(x); return m[2] ? (Number(m[1]) || 1) * (m[2] === "H" ? H : L) : Number(m[1]) || 0; };
-  const kit = { powers: [], forms: [], moves: [], riders: [], ranged: null, reach: 0, regen: 0, returns: 0, healCap: L * (i + 1), unplayed: [] };
+  const kit = { powers: [], forms: [], moves: [], riders: [], ranged: null, reach: 0, regen: 0, returns: 0, frenzy: null, strikes: [], summon: null, copies: 0, luck: null, healCap: L * (i + 1), unplayed: [] };
   for (const type of [...new Set(types || [])]) {
     const p = (data.powers || {})[type]; if (!p) continue;
     kit.powers.push(p.power); if (p.form) kit.forms.push(p.form);
@@ -58,9 +70,23 @@ function build(data, types, u) {
     if (p.reach && p.reach[i]) { played = true; kit.reach += p.reach[i]; }
     if (p.regen && amount(p.regen)) { played = true; kit.regen += amount(p.regen); }
     if (p.returns && p.returns[i]) { played = true; kit.returns += p.returns[i]; }
+    if (p.frenzy) { played = true; kit.frenzy = { name: p.power, heal: p.heal && !p.rider ? amount(p.heal) : 0 }; }
+    if (p.strike) { played = true; kit.strikes.push({ name: p.power, abil: p.strike.save, dc: u.dc, cond: p.strike.cond, rounds: 1, magic: true }); }
+    if (p.summon && p.summon.uses[i] && !kit.summon) { played = true; kit.summon = { name: p.power, monster: p.summon.monster, uses: p.summon.uses[i] }; }
+    if (p.copies && p.copies[i]) { played = true; kit.copies = Math.min(3, kit.copies + p.copies[i]); }
+    if (p.luck && !kit.luck) { played = true; kit.luck = { name: p.power, die: p.luck.die[i], feet: p.luck.feet[i] }; }
     if (!played) kit.unplayed.push(p.power);
   }
   return kit;
+}
+// The same villain held to the limits of the fair-fight ruling: u = Scaling.villain(L, P). One empowered hit adds a set
+// amount; a burst or a blow from afar does what u allows; a condition holds one hero for one round; health comes back from
+// one budget for the whole fight, a little each turn, and each time he will not fall.
+function limit(kit, u) {
+  return { ...kit, frenzy: kit.frenzy ? { ...kit.frenzy, heal: Math.min(kit.frenzy.heal, u.empowered) } : null, strikes: kit.strikes.map(k => ({ ...k, dc: u.dc })), total: true, healCap: u.budget, stand: kit.returns ? u.stand : 0, regen: kit.regen ? u.regen : 0,
+    riders: kit.riders.map(r => ({ ...r, flat: u.empowered, heal: r.heal ? Math.min(r.heal, u.empowered) : 0 })),
+    ranged: kit.ranged ? { ...kit.ranged, bonus: u.atk, expr: u.claw } : null,
+    moves: kit.moves.map(m => ({ ...m, dc: u.dc, dice: m.dice ? u.burst : "", half: !!m.dice, rounds: 1, once: !!m.dice || m.once, ...(m.dice ? {} : { area: false }) })) };
 }
 // which of his moves comes first this round, so that every one of them gets its turn
 const rotate = (list, by) => (list.length ? list.map((_, k) => list[(k + (((by % list.length) + list.length) % list.length)) % list.length]) : []);
@@ -69,4 +95,6 @@ function shape(data, kit, name) {
   if (!kit.forms.length) return "";
   return (data.shape || "{name} takes shape:").replace("{name}", name) + " " + kit.forms.join("; ") + ".";
 }
-module.exports = Object.freeze({ FILE, normalize, build, rotate, shape });
+// the die a blow must reach to tear through one of his false shapes instead of striking him, by how many are left
+const COPY = [0, 11, 8, 6];
+module.exports = Object.freeze({ FILE, COPY, normalize, build, limit, rotate, shape });
