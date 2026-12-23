@@ -83,7 +83,10 @@ test("with no DM the monsters play their turns and an absent player's turn is pa
 });
 
 test("a fight won gives every hero the same experience", async t => {
-  const f = await table(t, { heroes: [made("hero-00a", "Hero A", [["wizard", 5]]), sheet("hero-00b", "Hero B")], prepare: async f => { await addMonster(f, 0.275, 0.525, 1); } });
+  const f = await table(t, { heroes: [made("hero-00a", "Hero A", [["wizard", 5]]), sheet("hero-00b", "Hero B")], prepare: async f => {
+    pack(f, { maps: { "00 Start": [{ item: "Silver Bell", col: 1, row: 1, hidden: true, reveal: "victory", at: "fallen", party: true }] } });
+    await addMonster(f, 0.275, 0.525, 1);
+  } });
   await fightOn(f);
   const m = () => f.one.state().tokens.find(k => k.name === "Grumble");
   for (let i = 0; i < 60 && f.one.state().init[HALL]; i++) {
@@ -96,6 +99,7 @@ test("a fight won gives every hero the same experience", async t => {
     await new Promise(r => setTimeout(r, 150));
   }
   await until("experience is given to both", () => f.chat().some(x => /Every hero gets \d+ experience/.test(x)) && f.hero(f.two).xp > 0, 20000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init[HALL], f.one.state().tokens.map(k => [k.name, k.hp, k.down]), f.chat().slice(-8), f.hero().xp]) + f.output.slice(-800)); });
+  await until("what the victory leaves is laid out", () => f.chat().some(x => /Silver Bell is here/.test(x)));
 });
 
 test("falling: the damage rolls itself, and Feather Fall is offered to the one who has it", async t => {
@@ -146,6 +150,66 @@ test("leaving: the others are asked, and whoever joins goes along", async t => {
   assert.deepEqual(ask.options.map(o => o.key), ["join", "stay"]);
   await f.send({ type: "exitAnswer", id: ask.id, key: "join" }, f.two);
   await until("both arrive", () => f.hero().room === OTHER && f.hero(f.two).room === OTHER);
+});
+
+// a campaign's own files for a table: shelves, a book's cover, things and NPCs
+const pack = (f, things, books) => {
+  const content = path.join(path.dirname(f.data), "content");
+  for (const dir of ["content", "Artwork"]) fs.mkdirSync(path.join(content, dir), { recursive: true });
+  fs.copyFileSync(path.join(content, "Lairs", "images", "00 Start map.png"), path.join(content, "Artwork", "cover.png"));
+  fs.writeFileSync(path.join(content, "content", "map-things.json"), JSON.stringify({ version: 1, ...things }));
+  if (books) fs.writeFileSync(path.join(content, "campaign.json"), JSON.stringify({ version: 1, ruleset: "5e-2014", id: "shelves", title: "Shelves", features: {},
+    library: { books: books.map(n => ({ title: "Book " + n, cover: "Artwork/cover.png", discovery: n })) } }));
+};
+const numbers = Array.from({ length: 30 }, (_, i) => i + 1);
+for (const [where, expected] of [["00 Start", /^You find Book \d+!$/], ["01 Other", /^Book \d+ lies behind a ward\.$/]]) {
+  test(`searching the shelves with the books shelved on ${where}`, async t => {
+    const f = await table(t, { prepare: async f => pack(f, { shelves: { maps: ["00 Start"], restricted: { map: "01 Other", until: "ward-open" } },
+      maps: { [where]: numbers.map(n => ({ book: "Book " + n, col: 1 + (n % 10), row: 1 + Math.floor(n / 10), hidden: true })) } }, numbers) });
+    const out = await f.send({ type: "fightDo", targetId: f.tokenOf("hero-00a").id, key: "trick:search:Perception" }, f.one);
+    assert.match(out.message, expected, f.output);
+    await until("the roll is in the chat", () => f.chat().some(x => /searches the shelves: \d+ on the d20 and \d on the d10/.test(x)));
+    assert.ok(!f.two.messages.some(m => m.type === "openGiven"));
+  });
+}
+
+test("a guardian waits for its puzzle: no fight with it and no blow reaches it", async t => {
+  const f = await table(t, { prepare: async f => {
+    pack(f, { guardians: [{ map: "00 Start", names: ["Grumble"], until: ["solved"], say: "It does not wake." }] });
+    await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x: 0.275, y: 0.525, hpMax: 20 });
+  } });
+  const grumble = f.one.state().tokens.find(k => k.name === "Grumble");
+  assert.ok(!f.one.state().init[HALL], "no fight starts by itself");
+  const card = (await f.send({ type: "fightCard", targetId: grumble.id }, f.one)).card;
+  const blow = card.choices.find(c => /attack|hit|swing|longsword|dagger|unarmed/i.test(c.key + " " + c.label)) || card.choices[0];
+  assert.ok(blow, JSON.stringify(card)); assert.equal((await f.send({ type: "fightDo", targetId: grumble.id, key: blow.key }, f.one)).message, "It does not wake.");
+});
+
+test("an NPC's gift of a book is every hero's", async t => {
+  const f = await table(t, { prepare: async f => {
+    pack(f, { npcs: { Elder: { choices: [{ key: "gift", label: "Ask about the foes", gives: "Book 31", after: "met:Grumble", tell: "Read this." }] } } }, [31]);
+    await f.dm({ type: "add", map: HALL, url: "", name: "Elder", kind: "npc", x: 0.275, y: 0.525 });
+  }, state: s => { s.npcHeard = ["met:Grumble"]; } });
+  const elder = f.one.state().tokens.find(k => k.name === "Elder");
+  const out = await f.send({ type: "npcDo", npcId: elder.id, key: "story:gift" }, f.one);
+  assert.ok(out.open, JSON.stringify(out) + f.output);
+  await until("both heroes hold it", () => f.two.messages.some(m => m.type === "chat" && /gives the heroes a book: Book 31/.test(m.entry.text)));
+});
+
+test("the story's questions are the players' buttons, with a DM screen open", async t => {
+  const f = await table(t, { prepare: async f => {
+    pack(f, { npcs: { Elder: { about: "The old keeper." } }, story: [{ id: "hello", event: "hello", map: "00 Start" },
+      { id: "questions", event: "asked", after: "hello", npc: "Elder", ask: "Any questions?", doneNow: "Go now.", answers: [{ q: "Where are we?", say: "In the hall." }] }] });
+    await f.dm({ type: "add", map: HALL, url: "", name: "Elder", kind: "npc", x: 0.275, y: 0.525 });
+  }, state: s => { s.storyAsked = "questions"; s.npcHeard = ["hello"]; s.autoStory = true; } });
+  await f.screen("dm", "Test DM");
+  const elder = f.one.state().tokens.find(k => k.name === "Elder");
+  const card = (await f.send({ type: "npcCard", npcId: elder.id }, f.one)).npc;
+  assert.deepEqual(card.options.slice(0, 1).concat(card.options.filter(o => /no more/i.test(o.label))).map(o => o.label), ["Where are we?", "We have no more questions"], JSON.stringify(card));
+  await f.send({ type: "npcDo", npcId: elder.id, key: "story:ask-0" }, f.one);
+  await until("everybody reads the answer", () => f.two.messages.some(m => m.type === "chat" && /In the hall\./.test(m.entry.text)));
+  await f.send({ type: "npcDo", npcId: elder.id, key: "story:no-more" }, f.one);
+  await until("the story goes on", () => f.two.messages.some(m => m.type === "chat" && /no more questions/.test(m.entry.text)));
 });
 
 // every button a hero of this make is offered is pressed once, on a monster, their own card and a friend's. A DM screen

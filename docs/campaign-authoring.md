@@ -331,3 +331,24 @@ Once configured, your campaign can run on your own computer or trusted local net
 ```
 
 `col` and `row` count squares from 1. A thing is `item` (a name; `itemCards` in `room-materials.json` gives its words and picture), `book` (a Library title), `handout` (a note listed for the players) or `picture` (a picture kept for the DM). `hidden` things wait until the DM shows them: use it for anything behind a search, roll or trap. A hero reads or takes a thing from within 5 ft. Every player may read `about`; put nothing secret there. A game keeps the campaign files it was started with, so a new file reaches games started afterwards; in an older game the DM uses "Put on map".
+
+### With no DM
+
+The game runs itself when no DM screen is open, or the open one has done nothing for a minute. These keys tell it what a DM would otherwise decide.
+
+| Key | Where | What it does |
+|---|---|---|
+| `find`: `{ "dc": 12, "skill": "Investigation" }` | a hidden thing | a search beside it turns it up; it opens on the finder's screen only |
+| `party`: `true` | a thing | taken by one hero, readable by all |
+| `reveal`: `"victory"` | a hidden thing | appears when the room's fight is won |
+| `at`: `"fallen"` | with `reveal` | it lies where the strongest foe fell |
+| `opens`: `[x, y]` | with `reveal` | the door at that point of the same map opens |
+| `gives`: `"<book title>"` | an NPC choice | every hero is given that Library book |
+| `after`: `"met:<creature>"` | an NPC choice | offered once a fight with that creature has started |
+| `shelves`: `{ "maps": [name], "restricted": { "map": name, "until": event } }` | top level | a search in those rooms rolls a d20 and a d10 against the books' `discovery` numbers; books are the `book` things placed on maps; restricted ones are only located until the event |
+| `guardians`: `[{ "map": name, "names": [creature], "until": [event], "say": line }]` | top level | those creatures neither fight nor can be attacked until every event has happened |
+| `search`: `false` | a check in `content/room-checks.json` | a search does not roll it (use for checks that something else works, such as a ward on a door) |
+
+Otherwise a search also rolls each of the room's `check` entries once for that hero, and a success is told to everybody.
+
+House rules: a falling hero may try an Acrobatics check (15 or more) to halve the damage, and a plain locked door gives way to 15 or more when picked or forced.

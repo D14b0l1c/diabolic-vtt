@@ -2122,8 +2122,9 @@ function thingList() {
     const x = ((g.calibrated ? g.offsetXPx : 0) + (d.col - 0.5) * size) / g.width, y = ((g.calibrated ? g.offsetYPx : 0) + (d.row - 0.5) * size) / g.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) continue;
     const own = Object.hasOwn(kept, id) ? kept[id] : {};
-    out.push({ id, map: room.url, x, y, kind: d.kind, ref, name, ...(d.find ? { find: d.find } : {}), ...(d.party ? { party: true } : {}), hidden: own.hidden ?? !!d.hidden, ...(own.holder ? { holder: own.holder } : {}), ...(own.gone ? { gone: true } : {}) });
+    out.push({ id, map: room.url, x, y, kind: d.kind, ref, name, ...(d.find ? { find: d.find } : {}), ...(d.party ? { party: true } : {}), ...(d.reveal ? { reveal: d.reveal, at: d.at, opens: d.opens } : {}), hidden: own.hidden ?? !!d.hidden, ...(own.holder ? { holder: own.holder } : {}), ...(own.gone ? { gone: true } : {}) });
   }
+  for (const t of out) { const at = (kept[t.id] || {}).at; if (Array.isArray(at)) [t.x, t.y] = at; }
   for (const [id, t] of Object.entries(kept)) if (t && !seen.has(id) && MapThings.KINDS.includes(t.kind) && typeof t.map === "string") out.push({ ...t, id, hidden: !!t.hidden });
   // a holder that is no longer a hero of the game holds nothing: the thing lies there again
   return out.filter(t => !t.gone).map(t => t.holder && !state.sheets.some(s => s.id === t.holder && !s.role) ? { ...t, holder: undefined } : t);
@@ -2392,19 +2393,22 @@ function storyDoors() {
   for (const s of storySteps()) {
     if (!s.lock || (state.storyOpened || []).includes(s.id)) continue;
     const url = mapUrlOf(s.lock.map); if (!url || storyLocked(url, s.lock.door)) continue;
-    const config = resolvedMapConfig(url).configuration, doors = (config && config.vision && config.vision.doors) || [];
-    const near = d => Math.hypot((d.a.x + d.b.x) / 2 - s.lock.door[0], (d.a.y + d.b.y) / 2 - s.lock.door[1]) < 0.03;
     state.storyOpened = [...(state.storyOpened || []), s.id];
-    if (!doors.some(d => near(d) && d.state !== "open")) continue;
-    const next = { ...config, vision: { ...config.vision, doors: doors.map(d => near(d) ? { ...d, state: "open", locked: false } : d) } };
-    try {
-      const before = mapGridText(url);
-      writeMapConfiguration(url, checkedMapSave(url, next));
-      mapConfigChanged(url, before, false);
-      broadcastCatalog(); broadcast({ type: "mapConfiguration" }, true);
-      chat({ sys: true, text: "The doors swing open.", fight: true, at: url });
-    } catch (e) { console.error("story door: " + e.message); }
+    openMapDoor(url, s.lock.door);
   }
+}
+function openMapDoor(url, at) {
+  const config = resolvedMapConfig(url).configuration, doors = (config && config.vision && config.vision.doors) || [];
+  const near = d => Math.hypot((d.a.x + d.b.x) / 2 - at[0], (d.a.y + d.b.y) / 2 - at[1]) < 0.03;
+  if (!doors.some(d => near(d) && d.state !== "open")) return;
+  const next = { ...config, vision: { ...config.vision, doors: doors.map(d => near(d) ? { ...d, state: "open", locked: false } : d) } };
+  try {
+    const before = mapGridText(url);
+    writeMapConfiguration(url, checkedMapSave(url, next));
+    mapConfigChanged(url, before, false);
+    broadcastCatalog(); broadcast({ type: "mapConfiguration" }, true);
+    chat({ sys: true, text: "The doors swing open.", fight: true, at: url });
+  } catch (e) { console.error("story door: " + e.message); }
 }
 // the same for a player's press on a door
 function storyDoorWaits(a, who) {
@@ -2487,6 +2491,15 @@ function npcDo(a, who) {
     chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}. The story is shown to ${here.map(sh => sh.name).join(", ")}.${said}` });
     save(); broadcastState();
     return { open: granted(hero, "story", ref) };
+  }
+  if (step && step.gives) {
+    const book = typeof LIBRARY !== "undefined" && LIBRARY && LIBRARY.books.find(b => b.title === step.gives || b.id === step.gives.toLowerCase());
+    if (!book || !tellGrant("book", book.id, state.sheets.filter(s => !s.role))) return { message: "That could not be given now." };
+    markBook(book.id, false); markHappened("given:" + book.id);
+    if (step.marks) markHappened(step.marks);
+    chat({ sys: true, text: `📖 ${npc.name} gives the heroes a book: ${book.title}.${step.tell ? " " + step.tell : ""}` });
+    save(); broadcastState();
+    return { open: granted(hero, "book", book.id) };
   }
   if (step && step.tell) {
     const ref = npc.name + "\n" + step.tell;
@@ -3072,6 +3085,7 @@ function endFight(map) {
   }
   if (state.init[map] && typeof Powers !== "undefined") Powers.fightEnd(map);
   if (state.init[map] && typeof fightReward === "function") fightReward(map);
+  if (state.init[map] && typeof winReveal === "function") winReveal(map);
   delete state.init[map];
 }
 // ---------- the turn helper (engine/turn-guide.js, client/turn-helper.js): a guide, it never refuses a roll or a move ----------
@@ -4313,6 +4327,9 @@ function reveal(m) {
 const screenOf = sheetId => [...clients].find(c => !c.dm && doorHero(c) && doorHero(c).id === sheetId) || null;
 // foes: the monsters in it. why: a sentence for the DM. Heroes at a screen roll their own initiative.
 function startFight(map, foes, why) {
+  foes = foes.filter(m => !asleep(m));
+  if (!foes.length) return;
+  if (typeof markHappened === "function") for (const m of foes) markHappened("met:" + String(m.name).replace(/ \d+$/, ""));
   const here = state.tokens.filter(t => t.map === map && !t.hidden && (foes.includes(t) || (t.sheetId && state.sheets.some(s => s.id === t.sheetId && (!s.role || companionHero(s))))));
   for (const m of foes) if (!here.includes(m)) here.push(m);
   if (typeof packFightStarts === "function") packFightStarts(map);
@@ -4388,7 +4405,7 @@ function fightWatch() {
       } else { fightSay("Ambush!", m.map); startFight(m.map, pack, `An ambush: ${pack.map(t => t.name).join(", ")} sprang at ${near.map(k => k.name).join(", ")}.`); }
     }
   }
-  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t));
+  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t));
   for (const [map, it] of Object.entries(state.init)) {
     if (!it.auto) continue;
     for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id))) {
@@ -4987,7 +5004,90 @@ function fightChoices(sh, token, target, sender, opt = {}) {
 }
 
 // what a search turns up that the map was given to hide (the discovery section); "" when nothing
-function searchFinds(sh, token, skill, total) { return typeof discover === "function" ? discover(sh, token, skill, total) : ""; }
+function searchFinds(sh, token, skill, total) {
+  if (typeof discover !== "function") return "";
+  return discover(sh, token, skill, total) || [roomLore(sh, token), shelfSearch(sh, token)].filter(Boolean).join(" ");
+}
+// ----- a library's shelves, a room's own checks, guardians and what a victory leaves (content/map-things.json) -----
+const campaignThings = () => (typeof CONTENT === "undefined" || typeof MapThings !== "object" ? { shelves: null, guardians: [] } : MapThings.load(CONTENT));
+const roomNameOf = url => (catalog().maps.find(m => m.url === url) || {}).name || "";
+const booksFound = () => libraryFound();
+function markBook(id, located) {
+  const found = libraryFound(), e = found.find(x => x.id === id);
+  if (e) e.located = located; else found.push({ id, located, text: false, at: Date.now() });
+  state.library = { found };
+}
+// One search of the shelves: a d20 and a d10 name a book by its discovery number. A book shelved in this room is taken
+// down and opens for the finder alone; one shelved elsewhere, or behind a ward, is only located. A book already found
+// gives a catalog note, and three notes pay for one book of the finder's choosing from these shelves.
+function shelfSearch(sh, token) {
+  const shelves = campaignThings().shelves, here = roomNameOf(token.map);
+  if (!shelves || !shelves.maps.includes(here) || typeof LIBRARY === "undefined" || !LIBRARY) return "";
+  const shelved = thingList().filter(t => t.kind === "book" && !t.holder), lock = shelves.restricted;
+  const shut = t => !!lock && roomNameOf(t.map) === lock.map && !happened(lock.until);
+  const take = t => {
+    thingSet(t.id, { hidden: false });
+    if (!thingGiveTo(t, sh)) return "";
+    markBook(t.ref, false); openFor(sh, t);
+    chat({ sys: true, text: `📖 ${sh.name} finds a book: ${t.name}.` });
+    return `You find ${t.name}!`;
+  };
+  const known = booksFound(), waiting = shelved.find(t => t.map === token.map && !shut(t) && known.some(e => e.id === t.ref && e.located));
+  if (waiting) return take(waiting);
+  const d20 = 1 + crypto.randomInt(20), d10 = crypto.randomInt(10), roll = d20 + (d20 === 20 && d10 === 0 ? 10 : d10);
+  chat({ sys: true, text: `${sh.name} searches the shelves: ${d20} on the d20 and ${d10} on the d10, ${roll} in all.` });
+  const book = LIBRARY.books.find(b => Number(b.discovery) === roll), thing = book && shelved.find(t => t.ref === book.id);
+  if (!book || !thing || known.some(e => e.id === book.id)) {
+    state.catalogNotes = (Number(state.catalogNotes) || 0) + 1;
+    const next = state.catalogNotes >= 3 && shelved.find(t => t.map === token.map && !shut(t) && !known.some(e => e.id === t.ref));
+    if (next) { state.catalogNotes -= 3; return take(next); }
+    chat({ sys: true, text: `${sh.name} finds a catalog note (${Math.min(3, state.catalogNotes)} of 3).` });
+    return "Nothing new this time, but you find a catalog note.";
+  }
+  if (thing.map === token.map && !shut(thing)) return take(thing);
+  markBook(book.id, true);
+  const where = shut(thing) ? "behind a ward" : "in " + roomNameOf(thing.map).replace(/^\d+ /, "");
+  chat({ sys: true, text: `📖 ${sh.name} finds where a book lies: ${book.title}, ${where}.` });
+  return `${book.title} lies ${where}.`;
+}
+// The room's own checks (content/room-checks.json): a hero who searches also tries each one once; a success is recorded
+// and told to everybody. A check marked "search": false is left to whatever else works it.
+function roomLore(sh, token) {
+  if (!noDM()) return "";
+  let rooms = {}; try { rooms = JSON.parse(fs.readFileSync(path.join(CONTENT, "content", "room-checks.json"), "utf8")).rooms || {}; } catch { return ""; }
+  const room = roomNameOf(token.map), done = { ...(state.loreDone || {}) }, out = [];
+  for (const c of Array.isArray(rooms[room]) ? rooms[room] : []) {
+    const key = room + "|" + c.label, was = done[key] || { tried: [] };
+    if (c.kind !== "check" || c.search === false || was.by || was.tried.includes(sh.id) || !Number.isInteger(c.dc)) continue;
+    const skill = (c.skills || [])[0], bonus = Math.max(...(c.skills && c.skills.length ? c.skills : [null]).map(s => heroBonus(sh, c.ability || "int", s))), n = 1 + crypto.randomInt(20), total = n + bonus, ok = total >= c.dc;
+    done[key] = { tried: [...was.tried, sh.id], ...(ok ? { by: sh.id } : {}) };
+    chat({ sys: true, text: `${sh.name} rolls ${skill || String(c.ability || "int").toUpperCase()}: ${n} on the die, ${total} in all.${ok ? ` ${c.label}: ${c.success}` : ""}` });
+    if (ok) out.push(c.success);
+  }
+  state.loreDone = done;
+  return out.join(" ");
+}
+// a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it
+function asleep(t) {
+  if (!t || !noDM()) return null;
+  const list = campaignThings().guardians || [];
+  if (!list.length) return null;
+  const room = roomNameOf(t.map), name = String(t.name).replace(/ \d+$/, "");
+  return list.find(g => g.map === room && g.names.includes(name) && !g.until.every(happened)) || null;
+}
+// the fight in a room is won: what waited for that is laid out (the guardian's own, where the room has one)
+function winReveal(map) {
+  const foes = state.tokens.filter(t => t.map === map && isFoeToken(t)), room = roomNameOf(map);
+  const guards = (campaignThings().guardians || []).filter(g => g.map === room).flatMap(g => g.names);
+  const must = guards.length ? foes.filter(t => guards.includes(String(t.name).replace(/ \d+$/, ""))) : foes.filter(t => !t.hidden);
+  if (!foes.some(t => !standing(t)) || must.some(standing)) return;
+  const fallen = foes.filter(t => !standing(t)).sort((a, b) => (b.hpMax || 0) - (a.hpMax || 0))[0];
+  for (const thing of thingList().filter(t => t.map === map && t.reveal === "victory" && t.hidden && !t.holder)) {
+    thingSet(thing.id, { hidden: false, ...(thing.at === "fallen" ? { at: [fallen.x, fallen.y] } : {}) });
+    chat({ sys: true, text: `✨ ${thing.name} is here to be taken.` });
+    if (thing.opens) openMapDoor(map, thing.opens);
+  }
+}
 
 // ----- class features, spells, rests and monster moves (engine/play-powers.js) -----
 function spellsOfHero(sh) {
@@ -5362,6 +5462,8 @@ function fightDo(a, who) {
     return { message: deathSave(found.sh), card: fightView(found) };
   }
   if (!found || !(found.sh.hp > 0)) return { message: "You cannot do that now." };
+  const sleeping = found.target && found.target.id !== found.token.id && isFoeToken(found.target) && asleep(found.target);
+  if (sleeping) return { message: sleeping.say || "It does not stir yet." };
   const choice = fightChoices(found.sh, found.token, found.target, found.sender).find(c => c.key === a.key);
   if (!choice) return { message: "You cannot do that now." };
   if (choice.off) return { message: choice.off };
@@ -6600,7 +6702,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "bands", "exitAsk", "joinAsks", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "bands", "exitAsk", "joinAsks", "loreDone", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }

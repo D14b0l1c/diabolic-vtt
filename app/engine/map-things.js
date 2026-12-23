@@ -22,6 +22,8 @@
 // bring it on by talking to the NPC. "ask": once the step before is read, the NPC asks this; the story waits until the DM
 // says the questions are done ("guide": what the DM is told then; "answers": { q, hint, say } to read or send).
 // col and row count the map's squares from 1. "hidden": the DM shows it first (a search, a roll, a trap).
+// With no DM at work (docs/campaign-authoring.md, "With no DM"): "find" on a hidden thing, "reveal": "victory" (with "at":
+// "fallen" and "opens": [x, y]), "gives": book on a choice, and at the top "shelves" and "guardians".
 const fs = require("node:fs"), path = require("node:path");
 const FILE = "content/map-things.json", MAX_BYTES = 256 * 1024;
 const KINDS = Object.freeze(["item", "book", "handout", "picture"]);
@@ -39,6 +41,7 @@ function choice(c) {
   for (const k of ["event", "after", "before", "marks"]) if (c[k] !== undefined) { if (!word(c[k], 80)) return null; out[k] = c[k]; }
   if (word(c.tell)) out.tell = c.tell; // a line the hero is told at once
   if (c.once === true) out.once = true; // one try for each hero
+  if (word(c.gives, 120)) out.gives = c.gives.trim(); // a book of the Library, given to every hero
   if (c.check !== undefined) {
     const k = c.check;
     if (!record(k) || !Object.hasOwn(SKILL_ABILITY, k.skill) || !Number.isInteger(k.dc) || !word(k.pass, 600) || !word(k.fail, 600)) return null;
@@ -49,7 +52,7 @@ function choice(c) {
 // the story choices offered now; happened(event id) says whether that part of the story has been
 const story = (npc, happened) => ((npc && npc.choices) || []).filter(c => (!c.after || happened(c.after)) && (!c.before || !happened(c.before)));
 function normalize(raw, warn = () => {}) {
-  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [] };
+  const out = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [], shelves: null, guardians: [] };
   if (!record(raw) || raw.version !== 1) { warn("it is not a version 1 file; nothing on the maps comes from it."); return out; }
   for (const [map, list] of Object.entries(record(raw.maps) ? raw.maps : {}).slice(0, 300)) {
     for (const e of (Array.isArray(list) ? list : []).slice(0, 100)) {
@@ -57,7 +60,10 @@ function normalize(raw, warn = () => {}) {
       if (kinds.length !== 1 || !Number.isInteger(e.col) || !Number.isInteger(e.row) || e.col < 1 || e.row < 1 || e.col > 200 || e.row > 200) { warn(`a thing on "${map.slice(0, 80)}" could not be used.`); continue; }
       // "find": the search that turns it up (a hidden thing with no "find" stays the DM's to show); "party": everybody may read it
       const f = record(e.find) && Number.isInteger(e.find.dc) ? { dc: e.find.dc, ...(Object.hasOwn(SKILL_ABILITY, e.find.skill) ? { skill: e.find.skill } : {}) } : null;
-      out.things.push({ map, kind: kinds[0], ref: e[kinds[0]].trim(), col: e.col, row: e.row, ...(e.hidden === true ? { hidden: true } : {}), ...(f ? { find: f } : {}), ...(e.party === true ? { party: true } : {}) });
+      out.things.push({ map, kind: kinds[0], ref: e[kinds[0]].trim(), col: e.col, row: e.row, ...(e.hidden === true ? { hidden: true } : {}), ...(f ? { find: f } : {}), ...(e.party === true ? { party: true } : {}),
+        // "reveal": "victory": hidden until the fight in its room is won; "at": "fallen" lays it where the strongest foe fell;
+        // "opens": [x, y] of a door on the same map that opens with it
+        ...(e.reveal === "victory" ? { reveal: "victory", ...(e.at === "fallen" ? { at: "fallen" } : {}), ...(Array.isArray(e.opens) && e.opens.length === 2 && e.opens.every(Number.isFinite) ? { opens: [...e.opens] } : {}) } : {}) });
     }
   }
   for (const [name, n] of Object.entries(record(raw.npcs) ? raw.npcs : {}).slice(0, 300)) {
@@ -72,6 +78,14 @@ function normalize(raw, warn = () => {}) {
     });
   }
   for (const [title, v] of Object.entries(record(raw.pins) ? raw.pins : {}).slice(0, 300)) if (word(title) && record(v)) out.pins.set(title.trim().toLowerCase(), { pictures: pictures(v.pictures) });
+  // "shelves": rooms whose books a search turns up by the campaign's discovery numbers (a d20 and a d10); books shelved on
+  // the "restricted" map are only located until the event "until" has happened
+  const sh = raw.shelves;
+  if (record(sh) && Array.isArray(sh.maps)) out.shelves = { maps: sh.maps.filter(m => word(m, 120)).slice(0, 40),
+    ...(record(sh.restricted) && word(sh.restricted.map, 120) && word(sh.restricted.until, 80) ? { restricted: { map: sh.restricted.map, until: sh.restricted.until } } : {}) };
+  // "guardians": creatures of a room that do not stir until every event in "until" has happened
+  out.guardians = (Array.isArray(raw.guardians) ? raw.guardians : []).filter(g => record(g) && word(g.map, 120) && Array.isArray(g.names) && Array.isArray(g.until)).slice(0, 60)
+    .map(g => ({ map: g.map, names: g.names.filter(n => word(n, 120)), until: g.until.filter(n => word(n, 80)), ...(word(g.say) ? { say: g.say } : {}) }));
   if (record(raw.finale)) out.finale = Object.fromEntries(["pins", "tokens"].map(k => [k, (Array.isArray(raw.finale[k]) ? raw.finale[k] : []).filter(n => word(n, 120)).slice(0, 100)]));
   // "quests": goals of this campaign's story, listed with its area events while it is played: { id, title, text, counts }
   out.quests = (Array.isArray(raw.quests) ? raw.quests : []).slice(0, 40).filter(q => record(q) && word(q.id, 80) && word(q.title, 120)).map(q => ({ id: q.id, title: q.title, type: "Goal",
@@ -114,7 +128,7 @@ function load(root, warn = () => {}) {
   const file = path.join(root, ...FILE.split("/"));
   let at = -1; try { at = fs.statSync(file).mtimeMs; } catch {}
   if (at !== cache.at || file !== cache.file) {
-    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [] };
+    let pack = { things: [], npcs: new Map(), pins: new Map(), story: [], finale: FINALE, quests: [], shelves: null, guardians: [] };
     if (at >= 0) try {
       const raw = fs.readFileSync(file);
       if (raw.length > MAX_BYTES) warn("it is too large.");
