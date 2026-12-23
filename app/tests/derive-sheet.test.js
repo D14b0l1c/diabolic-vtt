@@ -704,7 +704,10 @@ test("legacy mapping gives the flat fields the current sheet stores",()=>{
   choices:{skills:{paladin:["Athletics","Persuasion"]},options:{paladin:{"fighting-style":["dueling"]},warlock:{"eldritch-invocation":["agonizing-blast","devils-sight"],"pact-boon":["blade"]}}},
   equipment:["chain-mail","shield","longsword",{id:"javelin",quantity:5},{id:"rope-hempen-50-feet",equipped:false}],spells:[{id:"eldritch-blast",classId:"warlock"},{id:"bless",classId:"paladin",prepared:true},{id:"command",classId:"paladin"}]});
  const legacy=toLegacySheet(derive(b),b);
- assert.deepEqual(Object.keys(legacy),["cls","race","level","ac","hpMax","speed","hitDice","abil","saves","skills","spellAbil","attacks","rolls","features","spells","inventory"]);
+ assert.deepEqual(Object.keys(legacy),["background","profs","cls","race","level","ac","hpMax","speed","hitDice","abil","saves","skills","spellAbil","attacks","rolls","features","spells","inventory"]);
+ assert.equal(legacy.background,"Acolyte");
+ const profLines=legacy.profs.split("\n");
+ assert.match(profLines[0],/^Languages: Common, Draconic\b.*Giant.*Dwarvish/);assert.match(profLines[1],/^Armor: .*heavy armor.*shields/);assert.equal(profLines[2],"Weapons: simple weapons, martial weapons");
  assert.equal(legacy.cls,"Paladin 6 / Warlock 3");assert.equal(legacy.race,"Dragonborn");assert.equal(legacy.level,9);assert.equal(legacy.ac,18);assert.equal(legacy.hpMax,64);assert.equal(legacy.speed,30);assert.equal(legacy.hitDice,"6d10 + 3d8");
  assert.deepEqual(legacy.abil,{str:17,dex:10,con:13,int:8,wis:12,cha:17});
  assert.deepEqual(legacy.saves,{str:false,dex:false,con:false,int:false,wis:true,cha:true});

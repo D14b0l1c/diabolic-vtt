@@ -36,6 +36,7 @@ function page({ role = "player", name = "Ana", sheets } = {}) {
     send: a => { sent.push(plain(a)); return Promise.resolve({ ok: true, status: 204 }); }, toast: t => toasts.push(t), alertLog() {},
     structuredClone, console, Promise, setTimeout: () => 0, clearTimeout() {},
   });
+  vm.runInContext(read("standard-sheet.js"), ctx); // the drawing of the sheet
   vm.runInContext(read("sheet.js") + "\n" + read("token-quick-actions.js"), ctx);
   const card = element(), Q = vm.runInContext("TokenQuickActions", ctx);
   const decorate = id => { card.children = []; const sh = ctx.state.sheets.find(s => s.id === id); Q.decorate(card, { id: "t-" + id, sheetId: id, kind: "player" }, sh); return card.children[0]; };

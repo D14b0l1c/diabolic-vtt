@@ -10,6 +10,17 @@
   const PLAY_FIELDS = ["hp", "temp", "death", "conditions", "insp", "play"];
   const SCALAR = ["name", "cls", "race", "level", "ac", "hp", "hpMax", "temp", "speed", "hitDice", "conditions", "insp", "spellAbil",
     "features", "spells", "inventory", "notes", "token"];
+  // The boxes of the standard sheet layout that are plain text somebody types: who the hero is and what they look like. Each
+  // is optional, with the most characters it keeps. A sheet saved before these boxes existed simply has none of them.
+  const STORY = { background: 40, alignment: 40, traits: 600, ideals: 600, bonds: 600, flaws: 600, profs: 1500,
+    age: 20, height: 20, weight: 20, eyes: 20, skin: 20, hair: 20, backstory: 6000, allies: 3000, features2: 6000, treasure: 3000 };
+  // The story boxes of any sheet-shaped object, cleaned: only the ones with something in them.
+  function storyFields(v) {
+    const out = {};
+    if (!isObj(v)) return out;
+    for (const [k, max] of Object.entries(STORY)) { const t = typeof v[k] === "string" ? v[k].slice(0, max) : ""; if (t.trim()) out[k] = t; }
+    return out;
+  }
   // On a sheet with a build, a number typed into one of these boxes is stored as an override of the worked-out number.
   const OVERRIDE = { ac: "ac", hpMax: "hpMax", speed: "speed", "abil.str": "abilities.str", "abil.dex": "abilities.dex", "abil.con": "abilities.con",
     "abil.int": "abilities.int", "abil.wis": "abilities.wis", "abil.cha": "abilities.cha" };
@@ -39,7 +50,7 @@
     return k;
   }
   const kindOf = path => {
-    if (SCALAR.includes(path)) return "scalar";
+    if (SCALAR.includes(path) || Object.hasOwn(STORY, path)) return "scalar";
     if (path === "attacks") return "attacks";
     if (path === "casting") return "casting"; // the spells of a quick-made hero (engine/hero-spells.js)
     if (path === "role" || path === "companionOf") return "assign";
@@ -185,6 +196,6 @@
     return (fields || []).filter(k => !not.has(k)).map(k => ({ k, value: getPath(sheet, k) }));
   }
 
-  const api = { ABIL, PLAY_FIELDS, OVERRIDE, getPath, setPath, pathOf, buildPatch, applyPatch, isStale, keepPlay, hpChange, longRest, mergeOpen, structKey, fieldValues };
+  const api = { ABIL, PLAY_FIELDS, OVERRIDE, STORY, storyFields, getPath, setPath, pathOf, buildPatch, applyPatch, isStale, keepPlay, hpChange, longRest, mergeOpen, structKey, fieldValues };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.SheetSync = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -350,6 +350,7 @@ function page(sheets, who = { name: "Player one", role: "player" }) {
     structuredClone, console: { error() {} }, Promise,
     setTimeout: fn => timers.push(fn), clearTimeout: id => { if (id) timers[id - 1] = null; },
   });
+  vm.runInContext(read("client/standard-sheet.js"), ctx); // the drawing of the sheet
   vm.runInContext(read("client/sheet.js"), ctx);
   const field = k => fields.find(f => f.dataset.k === k);
   return {

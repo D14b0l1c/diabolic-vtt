@@ -3053,6 +3053,7 @@ function cleanSheet(a) {
   if (a.role === "npc" || a.role === "monster") s.role = a.role;
   // an NPC may be the companion of one hero: that hero's sheet id
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
+  Object.assign(s, require("./client/sheet-sync.js").storyFields(a)); // the story boxes of the standard sheet layout: only the ones filled in
   if (typeof PartyLedger !== "undefined") Object.assign(s, PartyLedger.sheetFields(a)); // purse, experience points, things from the party's list (putSheet keeps the stored ones)
   // A sheet with a build record: the numbers above are worked out from the build (and its overrides) on every save, so the rest
   // of the tabletop keeps reading the same flat fields. A sheet without one is exactly the hand-filled sheet it always was.

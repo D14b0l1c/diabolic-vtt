@@ -1,25 +1,22 @@
 "use strict";
-// The character sheet in sections (sheet.js): one row of buttons at the top of the sheet, and only the chosen section shows.
-// Every section stays in the page while another one shows, so nothing typed is lost by switching. The section last chosen
-// is remembered for each sheet in this browser only.
+// The pages of the character sheet (standard-sheet.js draws them, with one row of buttons at the top): Sheet, Story and, for a
+// hero that casts spells, Spells. Only the chosen page shows. Every page stays in the document while another one shows, so
+// nothing typed is lost by switching. The page last chosen is remembered for each sheet in this browser only.
 (function(root,factory){
   if(typeof module==="object"&&module.exports)module.exports=factory();
   else root.SheetSections=factory();
 })(typeof globalThis==="object"?globalThis:this,function(){
   const LIST=Object.freeze([
-    Object.freeze({id:"overview",label:"Overview"}),
-    Object.freeze({id:"abilities",label:"Abilities & Skills"}),
-    Object.freeze({id:"actions",label:"Actions"}),
-    Object.freeze({id:"spells",label:"Spells"}),
-    Object.freeze({id:"equipment",label:"Equipment"}),
-    Object.freeze({id:"notes",label:"Notes"})
+    Object.freeze({id:"sheet",label:"Sheet"}),
+    Object.freeze({id:"story",label:"Story"}),
+    Object.freeze({id:"spells",label:"Spells"})
   ]);
   const KEY="dvtt-sheet-section",KEEP=200,FIRST=LIST[0].id;
   const known=id=>LIST.some(s=>s.id===id);
   function read(store){
     try{const v=JSON.parse(store.getItem(KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch{return {};}
   }
-  // The section to show for a sheet: the one last chosen for it, or Overview.
+  // The page to show for a sheet: the one last chosen for it, or Sheet.
   function pick(store,sheetId){
     const v=store?read(store)[sheetId]:null;
     return known(v)?v:FIRST;
@@ -32,11 +29,7 @@
     try{store.setItem(KEY,JSON.stringify(all));}catch{}
     return section;
   }
-  // The row of buttons, for the top of the sheet.
-  function buttons(chosen,esc){
-    return '<nav class="sh-secs" role="group" aria-label="Sheet sections">'+LIST.map(s=>'<button type="button" class="mini'+(s.id===chosen?" on":"")+'" data-sec-pick="'+s.id+'" aria-pressed="'+(s.id===chosen)+'">'+esc(s.label)+'</button>').join("")+"</nav>";
-  }
-  // Show one section: every block of the sheet that belongs to another section is hidden, and the buttons say which is on.
+  // Show one page: every block of the sheet that belongs to another page is hidden, and the buttons say which is on.
   function show(body,section){
     if(!body||typeof body.querySelectorAll!=="function")return;
     const sec=known(section)?section:FIRST;
@@ -44,5 +37,5 @@
     body.querySelectorAll("[data-sec-pick]").forEach(b=>{const on=b.dataset.secPick===sec;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});
     if(body.dataset)body.dataset.section=sec;
   }
-  return Object.freeze({LIST,KEY,pick,remember,buttons,show,known});
+  return Object.freeze({LIST,KEY,pick,remember,show,known});
 });

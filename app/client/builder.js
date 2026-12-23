@@ -11,6 +11,7 @@ const Builder = (() => {
   let data = null, loading = null; // the rule lists, fetched once: { srd, options: { kind: [...] }, ctx }
   let B = null;                    // the open draft: { sheet, build, derived, step, steps, ui, ... }
   const engine = () => (typeof DiabolicEngine === "undefined" ? null : DiabolicEngine);
+  const STORY_KEYS = Object.keys(SheetSync.STORY).filter(k => k !== "background" && k !== "profs"); // the story boxes somebody types; those two come from the build
   const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + " answered " + r.status); return r.json(); };
   const listUrl = kind => `/api/rules-catalog?kind=${kind}${isDM() ? "&role=dm" : ""}`;
   function recontext() {
@@ -79,7 +80,7 @@ const Builder = (() => {
     if (B) return;
     try { await load(); } catch (e) { return toast("The character builder could not load its lists. " + e.message, "bad"); }
     B = { sheet: structuredClone(sheet), build: sheet.build ? structuredClone(sheet.build) : C.newBuild(), isNew: !!opts.isNew, rebuild: !sheet.build && !opts.isNew, step: opts.step || "race",
-      ui: { spells: {}, start: [] }, message: "" };
+      ui: { spells: {}, start: [] }, message: "", story: {} };
     const box = document.createElement("div"); box.id = "bd";
     box.innerHTML = `<div class="bd-card"><header class="bd-top"><input id="bdName" maxlength="40" placeholder="Character name" aria-label="Character name" value="${esc(sheet.name || "")}">
       <button type="button" id="bdClose" title="Close without saving" aria-label="Close the builder without saving">✕</button><div id="bdSum"></div></header>
@@ -106,6 +107,7 @@ const Builder = (() => {
     const { derived, error } = C.derive(B.build, data.ctx.catalogs);
     if (error) { body.innerHTML = `<p class="bd-warn">That choice cannot be worked out (${esc(error)}).</p>`; return; }
     B.derived = derived;
+    const card = document.querySelector("#bd .bd-card"); card?.classList?.toggle?.("wide", B.step === "review"); // the last step shows the whole sheet: room for its three columns
     const sp = S.status(B.build, derived, data.ctx);
     B.views = sp.views;
     B.steps = C.steps(B.build, derived, data.ctx, { spells: sp.todo, showSpells: sp.show }).filter(s => s.show);
@@ -123,6 +125,18 @@ const Builder = (() => {
     body.scrollTop = scroll;
     const again = refocus && document.querySelector("#bd " + refocus);
     if (again) { again.focus(); const n = again.value.length; try { again.setSelectionRange(n, n); } catch {} }
+  }
+  // The sheet this build makes, as the open sheet of a game shows it (client/standard-sheet.js): the same drawing, with nothing
+  // to roll yet. Only the story boxes can be typed in here; they are saved with the character.
+  function sheetPreview() {
+    const d = B.derived, legacy = engine().derive.toLegacySheet(d, B.build), typed = (document.querySelector("#bdName") || {}).value;
+    const s = { ...B.sheet, ...B.story, ...legacy, name: (typed || "").trim() || B.sheet.name || "", hp: legacy.hpMax, temp: 0, death: { s: 0, f: 0 },
+      classes: d.classes.map(c => ({ classId: c.id, level: c.level })), build: B.build };
+    const pages = StandardSheet.pages(s, d.spells.length > 0);
+    return StandardSheet.html(s, { esc, preview: true, storyKeys: STORY_KEYS, page: B.ui.page, pageList: pages, prof: d.proficiencyBonus,
+      bonus: key => { const [kind, arg] = key.split(":"); return HeroCues.derivedBonus(s, kind, arg); },
+      slots: { player: B.sheet.owner || (isDM() ? "" : me.name), picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
+        castClass: Object.keys(d.spellcasting.classes).map(C.title).join(" / "), spellBook: StandardSheet.spellBook(S.book(d, {}), esc, false) } });
   }
   const groupsOf = step => C.groups(B.build, B.derived, data.ctx).filter(g => g.step === step);
   const drawGroups = step => groupsOf(step).map(C.groupHtml).join("");
@@ -193,18 +207,13 @@ const Builder = (() => {
         (B.views.length ? "" : `<p class="hint">Your class does not cast spells${d.spells.length ? "; these come from elsewhere" : ""}.</p>`);
     },
     review() {
-      const d = B.derived, skills = Object.entries(d.proficiencies.skills).filter(([, s]) => s.proficient).map(([n, s]) => n + " " + C.signed(s.bonus) + (s.expertise ? " (doubled)" : ""));
+      const d = B.derived;
       const open = B.steps.filter(s => s.id !== "review" && s.todo), over = B.build.overrides || {};
       const field = (key, label, derivedValue) => `<label>${label} <input type="number" data-override="${esc(key)}" value="${esc(over[key] ?? "")}" placeholder="${esc(derivedValue)}"></label>`;
       return (open.length ? `<div class="bd-warn"><b>Still to choose</b>${open.map(s => `<p><button type="button" class="mini" data-step="${esc(s.id)}">${esc(s.label)}</button> ${esc(s.todo)} to pick</p>`).join("")}<p>You can save now and finish later.</p></div>` : `<p class="bd-gives"><b>Everything is chosen.</b> Tap Save character.</p>`) +
         (d.warnings.length ? `<div class="bd-warn"><b>To check</b>${d.warnings.map(w => `<p>${esc(w.message)}</p>`).join("")}</div>` : "") +
-        `<div class="bd-group"><h4>Your hero</h4>
-        <p>${C.ABILS.map(([k, n]) => `<span class="bd-chip">${n} <b>${esc(d.abilities[k].score)}</b> (${C.signed(d.abilities[k].mod)})</span>`).join("")}</p>
-        <p><b>Saving throws:</b> ${C.ABILS.map(([k, n]) => n + " " + C.signed(d.proficiencies.saves[k].bonus) + (d.proficiencies.saves[k].proficient ? " (trained)" : "")).join(", ")}</p>
-        <p><b>Trained skills:</b> ${esc(skills.join(", ") || "none yet")}</p>
-        <p><b>Languages:</b> ${esc(d.languages.join(", "))} · <b>Passive Perception:</b> ${esc(d.passive.perception)} · <b>Initiative:</b> ${C.signed(d.initiative)}</p>
-        <p><b>Trained with:</b> ${esc([...d.proficiencies.armor.map(a => (/^shields?$/.test(a) ? "shields" : a + " armor")), ...d.proficiencies.weapons.map(w => (/^(simple|martial)$/.test(w) ? w + " weapons" : C.title(w).toLowerCase())), ...d.proficiencies.tools.map(t => C.title(t.id).toLowerCase())].join(", ") || "nothing special")}</p>
-        <p><b>Features:</b> ${esc(d.features.map(f => f.name + (f.uses ? " (" + f.uses.max + (f.uses.unit ? " " + f.uses.unit : "") + ")" : "")).join(", "))}</p></div>
+        `<p class="hint">This is your hero's sheet. The numbers come from your choices. You can type who your hero is (personality, looks, backstory) now or later on the sheet.</p>
+        <div class="bd-sheet">${sheetPreview()}</div>
         <details class="bd-group"><summary>Change a number by hand</summary><p class="hint">Only when your DM says so. Leave a box empty to use the number worked out from your choices (shown in grey).</p>
         ${field("ac", "Armor Class", d.overridden.find(o => o.field === "ac")?.derived ?? d.ac.value)}${field("hpMax", "Maximum hit points", d.overridden.find(o => o.field === "hpMax")?.derived ?? d.hp.max)}${field("speed", "Speed", d.overridden.find(o => o.field === "speed")?.derived ?? d.speed)}</details>`;
     },
@@ -264,7 +273,7 @@ const Builder = (() => {
   // ---------- listening ----------
   function onChange(e) {
     const t = e.target, d = t.dataset;
-    if (!B || t.id === "bdName") return;
+    if (!B || t.id === "bdName" || d.k) return; // a box of the sheet on the last step is taken as it is typed (onInput)
     if (d.group) {
       const g = groupByKey(d.group); if (!g) return render();
       if (t.tagName === "SELECT") return t.value === C.CUSTOM ? customForGroup(g) : change(b => C.setChoice(b, g.key, t.value ? [t.value] : [], data.ctx));
@@ -301,6 +310,7 @@ const Builder = (() => {
   }
   function onInput(e) {
     const d = e.target.dataset;
+    if (B && d.k && STORY_KEYS.includes(d.k)) { B.story[d.k] = e.target.value; return; }
     if (B && d.filter) { (B.ui.spells[d.filter] = B.ui.spells[d.filter] || {}).filter = e.target.value; render(); }
   }
   function onClick(e) {
@@ -309,6 +319,7 @@ const Builder = (() => {
     if (t.id === "bdClose") { if (confirm("Close the builder? Choices you have not saved are lost.")) close(); return; }
     if (t.id === "bdSave") return save(t);
     if (t.id === "bdBack" || t.id === "bdNext") { const at = B.steps.findIndex(s => s.id === B.step), to = B.steps[at + (t.id === "bdNext" ? 1 : -1)]; if (to) { B.step = to.id; B.message = ""; render(); document.querySelector("#bdBody").scrollTop = 0; } return; }
+    if (d.secPick) { B.ui.page = d.secPick; return SheetSections.show(document.querySelector("#bdBody .ss"), d.secPick); } // a page of the sheet on the last step
     if (d.step) { B.step = d.step; B.message = ""; render(); document.querySelector("#bdBody").scrollTop = 0; return; }
     if (d.levelUp) return change(b => C.addLevel(b, d.levelUp));
     if (d.levelDown) return change(b => C.removeLevel(b, d.levelDown));
@@ -332,7 +343,8 @@ const Builder = (() => {
       (moved.cut ? "\n\nThe old text is too long to fit in Notes whole: your notes stay, and the copy is cut where the room ends (marked \"cut: too long\"). Copy what you need from the sheet before you go on." : ""))) return;
     const play = live ? Object.fromEntries(["rev", ...SheetSync.PLAY_FIELDS].filter(k => live[k] !== undefined).map(k => [k, structuredClone(live[k])])) : {};
     const sheet = C.saveSheet({ opened: B.sheet, live, play, typed: document.querySelector("#bdName").value.trim(), fallback: isDM() ? "New character" : me.name,
-      build: Q.settleHands(B.build, data.ctx), isNew: B.isNew, rebuild: B.rebuild }), name = sheet.name; // a weapon with no free hand is saved as carried
+      build: Q.settleHands(B.build, data.ctx), isNew: B.isNew, rebuild: B.rebuild }), name = sheet.name;
+    Object.assign(sheet, B.story); // what was typed into the story boxes of the sheet on the last step // a weapon with no free hand is saved as carried
     button.disabled = true; let told = ""; // what the server says about the save, when it says anything
     try {
       const r = await send({ type: "sheet", sheet, ...(B.isNew ? {} : { buildRev: B.sheet.rev }) }); // the revision this build began from: things that came from the party since are kept
@@ -350,7 +362,7 @@ const Builder = (() => {
   // A built sheet shows a button into the builder and its counters, and takes typed numbers as overrides; a hand-filled
   // sheet shows "Rebuild with the guided builder", which does nothing until it is tapped and confirmed.
   const OVERRIDE = SheetSync.OVERRIDE; // the boxes whose typed number is kept as an override: one list, shared with the patch paths
-  const FREE = new Set(["name", "hp", "temp", "insp", "conditions", "notes", "death.s", "death.f", ...Object.keys(OVERRIDE)]);
+  const FREE = new Set(["name", "hp", "temp", "insp", "conditions", "notes", "death.s", "death.f", ...Object.keys(OVERRIDE), ...STORY_KEYS]);
   function decorateSheet(s) {
     const body = document.querySelector("#sheetBody"), tools = body && body.querySelector(".sh-tools");
     if (!tools || !engine()) return;
@@ -358,25 +370,30 @@ const Builder = (() => {
       : `<button type="button" id="bdRebuild" class="edit" title="Choose everything from lists and have the numbers worked out. Nothing changes until you save there.">Rebuild with the guided builder</button>`);
     if (!s.build) return drawQuick(s);
     body.querySelectorAll("[data-k]").forEach(el => { if (!FREE.has(el.dataset.k)) { el.disabled = true; el.classList.add("ro"); } });
-    body.querySelectorAll("#addAtk, [data-del]").forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
+    body.querySelectorAll("#addAtk, [data-del], #addCasting").forEach(el => el.remove()); // "Edit classes" stays: here it opens the builder's class step
     const head = body.querySelector(".sh-head");
     head.insertAdjacentHTML("afterend", `<p class="hint bd-note">This sheet is filled in by the guided builder. To change a choice, tap Guided builder. A number you type into Armor Class, Max HP, Speed or an ability score is kept as your own; empty the box to get the worked-out number back.</p>`);
-    const hp = body.querySelector(".dmg");
-    if (hp) hp.insertAdjacentHTML("afterend", `<div id="shTrack"></div>`);
     drawCounters(s);
     if (!data) load().then(() => { if (typeof cur !== "undefined" && cur && cur.id === s.id) { drawCounters(cur); computed(); } }).catch(() => {});
   }
   function drawCounters(s) {
     if (!s.build) return drawQuick(s);
-    const box = document.querySelector("#shTrack"), d = derivedOf(s);
-    if (box) box.innerHTML = d ? S.countersHtml(d, s.play) : "";
+    drawBook(s, derivedOf(s));
+  }
+  // What runs out, in the two places the standard sheet layout has for it: features with a number of uses under Features &
+  // Traits (#shTrack), and the spell slots on the Spells page with the spells of each level (#shSpellBook).
+  function drawBook(s, d) {
+    const box = document.querySelector("#sheetBody #shTrack"), book = document.querySelector("#sheetBody #shSpellBook"), cls = document.querySelector('#sheetBody [data-c="castClass"]');
+    if (box) box.innerHTML = d ? S.countersHtml(d, s.play, "features") : "";
+    if (book) book.innerHTML = d ? StandardSheet.spellBook(S.book(d, s.play), esc, true) + (S.counters(d, s.play).some(t => t.group === "slot" || t.group === "pact") ? S.restHtml() : "") : "";
+    if (cls && d && Object.keys(d.spellcasting.classes).length) cls.textContent = Object.keys(d.spellcasting.classes).map(C.title).join(" / ");
   }
   // ----- the Spells section of a quick-made hero: slots with Use and Undo, and the spells, chosen with the builder's own picker -----
   let quickPick = "", quickUi = {}, quickSaid = ""; // the sheet whose picker is open, its filters, and the last answer
   function drawQuick(s) {
     const sec = document.querySelector('#sheetBody [data-sec="spells"]'); if (!sec || !engine().heroSpells.canCast(s)) return;
     let box = sec.querySelector("#quickSpells");
-    if (!box) { sec.querySelector("h4").insertAdjacentHTML("afterend", `<div id="quickSpells"></div>`); box = sec.querySelector("#quickSpells");
+    if (!box) { sec.querySelector("#shSpellBook").insertAdjacentHTML("afterend", `<div id="quickSpells"></div>`); box = sec.querySelector("#quickSpells");
       box.addEventListener("input", e => { const f = e.target.dataset.filter; if (f && cur) { (quickUi[f] = quickUi[f] || {}).filter = e.target.value; drawQuick(cur); const again = box.querySelector(`[data-filter="${f}"]`); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); } } });
       box.addEventListener("change", e => quickChange(e.target)); }
     // a hero saved before quick-made heroes had spell buttons: nothing changes until this is tapped
@@ -385,9 +402,8 @@ const Builder = (() => {
     if (!derived) { box.innerHTML = `<p class="hint">${data ? "The spells could not be worked out." : "Loading the spells..."}</p>`; if (!data) load().then(() => { if (typeof cur !== "undefined" && cur && cur.id === s.id) drawQuick(cur); }).catch(() => { box.innerHTML = `<p class="hint">The spell lists could not be loaded.</p>`; }); return; }
     const st = S.status(quickBuild(s), derived, data.ctx), picking = quickPick === s.id;
     if (!st.views.length) { box.innerHTML = `<p class="hint">This hero casts no spells yet. Spells come at a higher level.</p>`; return; }
-    const names = st.views.map(v => { const mine = v.list.filter(x => x.chosen); return `<p class="qs-list"><b>${esc(v.name)}:</b> ${esc(mine.map(x => x.name + (v.mode === "spellbook" && x.level > 0 && !x.prepared ? " (in the book)" : "")).join(", ") || "no spells chosen")}</p>`; }).join("");
-    box.innerHTML = `<div id="shTrack">${S.countersHtml(derived, s.play)}</div>${names}
-      ${st.todo ? `<p class="hint"><b>You can still choose ${esc(st.todo)}.</b></p><button type="button" class="mini" data-quick="fill">Choose for me</button>` : ""}
+    drawBook(s, derived); // the slots and the chosen spells, level by level
+    box.innerHTML = `${st.todo ? `<p class="hint"><b>You can still choose ${esc(st.todo)}.</b></p><button type="button" class="mini" data-quick="fill">Choose for me</button>` : ""}
       <button type="button" class="mini" data-quick="pick" aria-expanded="${picking}">${picking ? "Done choosing" : "Choose spells"}</button>
       <p class="hint">The Cast buttons are under <b>My hero</b>.</p>${quickSaid ? `<p class="bd-warn" role="status">${esc(quickSaid)}</p>` : ""}
       ${picking ? `<div class="qs-pick">${st.views.map(v => S.castingHtml(v, quickUi[v.classId], data.ctx)).join("")}</div>` : ""}`;
@@ -437,6 +453,7 @@ const Builder = (() => {
     if (t.id === "bdOpen" || t.id === "bdRebuild") { if (typeof flush === "function") flush(); open(s); return true; }
     // on a built sheet the class levels live in the build: "Edit classes" opens the builder at its class step
     if (t.id === "editClasses" && s.build) { if (typeof flush === "function") flush(); open(s, { step: "class" }); return true; }
+    if (d.lookup && s.build) { lookup(d.lookup); return true; } // "What does it do?" next to a spell on the Spells page
     if (!s.build && quickClick(t, s)) return true;
     if (!(s.build || s.casting) || !(d.trkUse || d.trkBack || d.trkRest)) return false;
     // A long rest is the hero panel's long rest: full hit points, no temporary ones, death saves cleared and every counter
@@ -462,5 +479,6 @@ const Builder = (() => {
   const quickWizard = heroWizard;
   heroWizard = function (opts) { choose(() => quickWizard(opts), {}); }; // "Make a new hero" and the DM's "Build a character"
 
-  return { load, open, create, choose, close, catalogChanged, decorateSheet, sheetInput, sheetClick, derivedOf, spellsOf, spellText, bonus, refreshCounters: drawCounters };
+  const canCast = s => !!engine() && !!s && !s.build && engine().heroSpells.canCast(s); // a quick-made hero whose classes cast spells
+  return { load, open, create, choose, close, catalogChanged, decorateSheet, canCast, sheetInput, sheetClick, derivedOf, spellsOf, spellText, bonus, refreshCounters: drawCounters };
 })();

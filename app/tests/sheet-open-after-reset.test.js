@@ -90,6 +90,7 @@ function page(sheetList) {
     structuredClone, console: { error() {} },
     setTimeout: fn => timers.push(fn), clearTimeout: id => { if (id) timers[id - 1] = null; },
   });
+  vm.runInContext(read("client/standard-sheet.js"), ctx); // the drawing of the sheet
   vm.runInContext(read("client/sheet.js"), ctx);
   const body = ctx.$("#sheetBody"), overlay = ctx.$("#sheet");
   return {
@@ -111,13 +112,13 @@ test("a sheet with no death saves opens and shows them at zero", () => {
   assert.equal(p.overlay.hidden, false);
   assert.equal(p.body.dataset.sheet, "hero-001");
   assert.match(p.body.innerHTML, /value="Aldric"/);
-  assert.match(p.body.innerHTML, /data-k="death\.s" type="number" value="0"/);
-  assert.match(p.body.innerHTML, /data-k="death\.f" type="number" value="0"/);
+  // three bubbles for each, none of them filled
+  for (const kind of ["s", "f"]) for (const n of [1, 2, 3]) assert.match(p.body.innerHTML, new RegExp(`class="ss-bubble" data-death-set="${kind}:${n}" aria-pressed="false"`));
   // a whole sheet still shows its own death saves
   const q = page([hero("hero-002", "Brenna")]);
   q.open("hero-002");
-  assert.match(q.body.innerHTML, /data-k="death\.s" type="number" value="1"/);
-  assert.match(q.body.innerHTML, /data-k="death\.f" type="number" value="2"/);
+  const filled = kind => [...q.body.innerHTML.matchAll(new RegExp(`class="ss-bubble on" data-death-set="${kind}:\\d"`, "g"))].length;
+  assert.deepEqual([filled("s"), filled("f")], [1, 2]);
 });
 
 test("a sheet missing any part an older save may lack still opens and still lists", () => {

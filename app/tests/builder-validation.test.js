@@ -60,12 +60,12 @@ async function page(server, opts = {}) {
   const ctx = vm.createContext({ structuredClone, console, setTimeout, URLSearchParams,
     document: { body: { appendChild() {} }, activeElement: null, createElement: () => { const e = element(); made.push(e); return e; }, querySelector: el },
     fetch: url => fetch(server.base + url), isDM: () => !!opts.dm, me: { name: "Player one" }, state: { sheets: opts.sheets || [] }, newId: () => "page-new-0001",
-    toast: text => toasts.push(text), confirm: text => { confirms.push(text); return true; }, heroWizard() {}, HeroCues: {},
+    toast: text => toasts.push(text), confirm: text => { confirms.push(text); return true; }, heroWizard() {}, HeroCues: require("../client/hero-cues.js"),
     send: async a => { sent.push(plain(a)); return fetch(server.base + "/api/action", { method: "POST", headers: await actionHeaders(server.base, a.role, a.who), body: JSON.stringify(a) }); } });
   vm.runInContext(await (await fetch(server.base + "/engine/bundle.js")).text(), ctx);
   // opts.forge: the engine in this page hands out a derived sheet that was changed on the way (what the builder must survive)
   if (opts.forge) { ctx.forge = opts.forge; vm.runInContext("{ const real = DiabolicEngine.derive.deriveSheet; DiabolicEngine.derive.deriveSheet = (...a) => { const d = real(...a); forge(d); return d; }; }", ctx); }
-  for (const f of ["builder-core.js", "builder-spells.js", "builder-equipment.js", "sheet-sync.js", "builder.js"]) vm.runInContext(read("client/" + f), ctx, { filename: f });
+  for (const f of ["builder-core.js", "builder-spells.js", "builder-equipment.js", "sheet-sync.js", "sheet-sections.js", "standard-sheet.js", "builder.js"]) vm.runInContext(read("client/" + f), ctx, { filename: f });
   const Builder = vm.runInContext("Builder", ctx);
   const html = () => [...named.values(), ...made].map(e => e.innerHTML).join("\n");
   return { Builder, el, made, confirms, sent, toasts, html,

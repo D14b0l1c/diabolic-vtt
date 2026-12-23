@@ -1053,7 +1053,11 @@ function toLegacySheet(derived,build){
  const first=Object.values(sc.classes)[0]||sc.racial;
  const inventory=derived.equipment.map(i=>(i.quantity>1?i.quantity+" x ":"")+i.name+(i.note?" - "+i.note:"")+(i.attuned?" (attuned)":i.equipped?"":i.handsFull?" (carried: no free hand)":" (carried)"));
  if(typeof b.inventoryNotes==="string")inventory.push(b.inventoryNotes);
+ // the "other proficiencies and languages" box of the standard sheet layout, one line a kind
+ const p=derived.proficiencies,trained=[["Languages",derived.languages],["Armor",p.armor.map(x=>/^shields?$/.test(x)?"shields":x+" armor")],["Weapons",p.weapons.map(x=>/^(simple|martial)$/.test(x)?x+" weapons":title(x).toLowerCase())],["Tools",p.tools.map(t=>title(t.id).toLowerCase()+(t.expertise?" (doubled)":""))]];
  return {
+  background:text(derived.background?derived.background.name:"",40),
+  profs:text(trained.filter(x=>x[1].length).map(x=>x[0]+": "+x[1].join(", ")).join("\n"),1500),
   cls:text(derived.classes.map(c=>c.name+" "+c.level).join(" / "),40),
   race:text(derived.race.name,40),
   level:clamp(Math.round(derived.level),1,20,1),ac:clamp(Math.round(derived.ac.value),0,40,10),hpMax:clamp(Math.round(derived.hp.max),1,999,1),speed:clamp(Math.round(derived.speed),0,200,30),

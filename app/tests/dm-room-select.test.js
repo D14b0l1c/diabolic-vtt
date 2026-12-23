@@ -40,6 +40,7 @@ function page(reply) {
   // the real sendTold and refusalText of app.js, so the test covers the same error path the page uses
   const app = read("client/app.js");
   vm.runInContext(app.slice(app.indexOf("const sendTold ="), app.indexOf("const isDM =")), ctx);
+  vm.runInContext(read("client/standard-sheet.js"), ctx); // the drawing of the sheet
   vm.runInContext(read("client/sheet.js"), ctx);
   vm.runInContext("renderSheets()", ctx);
   const row = ctx.$("#charList").children.find(d => d.dataset.kind === "hero");
