@@ -81,6 +81,14 @@ test("companionOf is kept only on an NPC and only as a sane sheet id", () => {
   assert.deepEqual(plain(cleanSheet(plain(s))), plain(s));
 });
 
+test("the monsters' level is the heroes' average to the nearest whole, not the highest", () => {
+  const state = { sheets: [], campaign: {} };
+  const { cleanSheet, partyL, monsterL } = vm.runInNewContext(sheets + "\n({ cleanSheet, partyL, monsterL })", { crypto, state, require: appRequire });
+  state.sheets = [10, 4, 4, 4].map((level, i) => cleanSheet({ ...old, id: "hero-avg" + i, level }));
+  assert.deepEqual([partyL(), monsterL()], [6, 6], "5.5 rounds up");
+  assert.equal(require("../client/sheet-roles.js").partyLevel(state.sheets), 6);
+});
+
 test("NPC and monster sheets never count toward the scaling level", () => {
   const state = { sheets: [], campaign: {} };
   const { cleanSheet, partyL, monsterL } = vm.runInNewContext(sheets + "\n({ cleanSheet, partyL, monsterL })", { crypto, state, require: appRequire });

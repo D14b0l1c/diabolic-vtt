@@ -31,8 +31,8 @@ test("multiclass sheet round trips with derived class label, level and hit dice"
 });
 test("derived total level feeds existing party and monster scaling", () => {
   state.sheets = [cleanSheet({ ...legacy, level: 1 }), cleanSheet({ ...legacy, level: 1, classes })];
-  assert.equal(partyL(), 4);
-  assert.equal(monsterL(), 4);
+  assert.equal(partyL(), 3, "levels 1 and 4: the average, halves up");
+  assert.equal(monsterL(), 3);
   state.campaign.lockL = 2;
   assert.equal(monsterL(), 2);
   delete state.campaign.lockL;

@@ -1,5 +1,5 @@
 // Diabolic VTT - DM monster panel. Each monster is built from its level 1-20 profile (app/monster-profiles)
-// at L = the highest hero level, frozen for the expedition round once the Devil's Die is rolled.
+// at L = the average hero level, frozen for the expedition round once the Devil's Die is rolled.
 let monster = null, monsterMd = "", lairMd = "", groupsIn = 1;
 const profCache = {};
 function partyLevel() { return SheetRoles.partyLevel(state.sheets); } // heroes only: NPC and monster sheets never count
@@ -52,11 +52,11 @@ function plural(name) {
   return n + "s";
 }
 const LEVEL_TIPS = {
-  L: "L = the monster level: the highest hero level, locked when the Devil's Die is rolled and kept until the clock strikes.",
+  L: "L = the monster level: the average hero level, locked when the Devil's Die is rolled and kept until the clock strikes.",
   H: "H = half of L, rounded up. Notes use it for dice and bonuses: H d8 means that many d8.",
   T: "Tier follows L: T1 = L 1-4, T2 = L 5-10, T3 = L 11-20."
 };
-const lockTip = n => `Monsters are built for the highest hero level (${n}) until the round ends.`;
+const lockTip = n => `Monsters are built for the average hero level (${n}) until the round ends.`;
 // This round's encounter for a monster's lair is built: its Devil's Die door is marked built, or a group is inside the lair with
 // an encounter placed (the visit is open). The panel then offers no second "Build encounter here".
 function encounterBuilt(m) {
@@ -74,11 +74,11 @@ function renderMonster() {
   const heroes = SheetRoles.heroes(state.sheets).length, ex = state.expedition, dest = ex && !u && dieOn() && ex.dest.find(x => x.monster === who && !x.built);
   const built = !u && encounterBuilt(m);
   const lvl = c.lockL ? `<b>L ${L}</b> <span class="lock" title="${esc(lockTip(L))}">locked for this round</span>` :
-    heroes ? `Scaled to the highest hero: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
+    heroes ? `Scaled to the average hero level: <b>L ${L}</b>` : `<b>L 1</b> (no heroes yet)`;
   let html = `
   <div class="mp-head">
     ${m.token ? `<img src="${esc((typeof ContentKey === "object" ? ContentKey.src(m.token) : m.token))}" alt="">` : ""}<div><h2>${esc(who)}</h2>
-    <small>${s.pack ? `Level <b>${L}</b>: the highest hero in this room${c.lockL ? " (campaign level locked)" : ""}` : `<span title="${esc(LEVEL_TIPS.L)}">${lvl}</span> · <span title="${esc(LEVEL_TIPS.H)}">H ${s.H}</span> · <span title="${esc(LEVEL_TIPS.T)}">Tier T${s.T}</span>`}</small></div>
+    <small>${s.pack ? `Level <b>${L}</b>: the average of the heroes in this room${c.lockL ? " (campaign level locked)" : ""}` : `<span title="${esc(LEVEL_TIPS.L)}">${lvl}</span> · <span title="${esc(LEVEL_TIPS.H)}">H ${s.H}</span> · <span title="${esc(LEVEL_TIPS.T)}">Tier T${s.T}</span>`}</small></div>
     <button id="mClose" type="button" aria-label="Close the monster card" title="Close">✕</button>
   </div>
   <div class="mp-tools">

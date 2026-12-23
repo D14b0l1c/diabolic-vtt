@@ -299,8 +299,8 @@ test("the monster panel offers no second Build encounter once this round's encou
   assert.match(p.panel.innerHTML, /id="mEnc"/);
   // the level lock explains itself
   p.ctx.state.campaign = { round: 0, lockL: 3, L: 3 }; p.draw();
-  assert.match(p.panel.innerHTML, /<span class="lock" title="Monsters are built for the highest hero level \(3\) until the round ends\.">locked for this round<\/span>/);
-  assert.match(read("client/story.js"), /<span class="lock" title="Monsters are built for the highest hero level \(\$\{L\}\) until the round ends\.">locked<\/span>/);
+  assert.match(p.panel.innerHTML, /<span class="lock" title="Monsters are built for the average hero level \(3\) until the round ends\.">locked for this round<\/span>/);
+  assert.match(read("client/story.js"), /<span class="lock" title="Monsters are built for the average hero level \(\$\{L\}\) until the round ends\.">locked<\/span>/);
 });
 test("the monster panel starts below the initiative strip while a fight is on", () => {
   const css = read("client/style.css");

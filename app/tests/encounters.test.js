@@ -1,6 +1,6 @@
 // Run from repository root: node --test app/tests/encounters.test.js
 // Encounters the table rolls by itself (engine/encounters.js, content/encounters.json): rolled when a group sets out for a
-// road, put down as it arrives, at the level of the highest hero in the game; nobody is told anything before that.
+// road, put down as it arrives, at the level of the average hero in the game; nobody is told anything before that.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -59,17 +59,17 @@ async function game(t, table, auto = false) {
   return f;
 }
 
-test("nothing is said or placed before the heroes reach the road; on arrival the imps stand at the campaign's highest level", async t => {
+test("nothing is said or placed before the heroes reach the road; on arrival the imps stand at the campaign's average level", async t => {
   const f = await game(t, TABLE(1, "patrol"));
   assert.deepEqual(await f.imps(), []);
   assert.ok(!f.watcher.messages.some(m => m.type === "chat" && /Road Imp/.test(m.entry.text)), "the DM is told nothing of it");
   await f.walk();
   const imps = await f.imps();
   assert.ok(imps.length >= 1 && imps.length <= 2, "one hero in the group brings one or two");
-  assert.deepEqual([imps[0].hpMax, imps[0].ac, imps[0].stat.L, imps[0].hidden, imps[0].map], [40, 15, 9, false, ROAD], "level 9 of the hero who stayed behind sets the numbers");
+  assert.deepEqual([imps[0].hpMax, imps[0].ac, imps[0].stat.L, imps[0].hidden, imps[0].map], [40, 15, 6, false, ROAD], "the average with the hero who stayed behind sets the numbers");
   assert.ok(imps[0].x > 0.05 && imps[0].x < 0.95 && imps[0].y > 0.05 && imps[0].y < 0.95);
   for (const more of imps.slice(1)) await f.dm({ type: "remove", id: more.id });
-  assert.ok(f.watcher.messages.some(m => m.type === "chat" && m.entry.secret && /[12] Road Imp( tokens)?, guarding the road, level 9\./.test(m.entry.text)));
+  assert.ok(f.watcher.messages.some(m => m.type === "chat" && m.entry.secret && /[12] Road Imp( tokens)?, guarding the road, level 6\./.test(m.entry.text)));
   await f.dm({ type: "remove", id: imps[0].id });
   assert.deepEqual(await f.imps(), [], "the DM may take it off again");
 });

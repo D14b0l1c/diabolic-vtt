@@ -112,8 +112,8 @@ function dieBox(c) {
   const rows = Expedition.teamRows(state.sheets, state.teams), groupsN = Math.max(1, Expedition.groupCount(state.sheets, state.teams));
   const hall = typeof RoomMaterials !== "object" || RoomMaterials.of("tools", "devilsDie");
   const over = (c.round || 0) >= Expedition.ROUNDS; // every round is played: the Devil's Die is not rolled again
-  let h = `<div class="die"><b>Expedition</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock" title="Monsters are built for the highest hero level (${L}) until the round ends.">locked</span> <button class="mini" data-a="unlock" title="Use the current highest hero level again">unlock</button>`
-    : `<small>(highest hero${c.partyL ? "" : ", none yet"})</small>`}
+  let h = `<div class="die"><b>Expedition</b> · monster level <b>L ${L}</b> ${c.lockL ? `<span class="lock" title="Monsters are built for the average hero level (${L}) until the round ends.">locked</span> <button class="mini" data-a="unlock" title="Use the current average hero level again">unlock</button>`
+    : `<small>(average level${c.partyL ? "" : ", none yet"})</small>`}
     ${dieOn && !hall ? "" : `<div class="step" data-feature="splitParty"><b>1. Who goes together?</b>
       ${rows.length ? rows.map(s => `<label class="team"><span>${esc(s.name)} <small class="team-owner">${s.owner ? esc(s.owner) : "no player"}</small></span><select data-team="${esc(s.id)}">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${s.group === n ? "selected" : ""}>Group ${n}</option>`).join("")}</select></label>`
           + s.companions.map(c => `<div class="team-comp">↳ ${esc(c)} <small>companion, goes with ${esc(s.name)}</small></div>`).join("")).join("")

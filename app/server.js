@@ -2970,9 +2970,11 @@ function repairBuilt(sh, warn) {
 }
 
 // ---------- scaling (Lair Scaling / Umbraeth Scaling) ----------
-// L = highest active hero level; frozen for an expedition round once the Devil's Die is rolled (unfrozen when the clock strikes)
+// L = average active hero level (to the nearest whole, at least 1); frozen for an expedition round once the Devil's Die is rolled (unfrozen when the clock strikes)
 // NPC and monster sheets are not the party and never count.
-const partyL = () => Math.max(1, ...state.sheets.filter(s => !s.role).map(s => s.level));
+// the level monsters are built for: the heroes' average, halves rounded up (levels 10, 4, 4 and 4 give 6)
+const averageLevel = list => Math.max(1, Math.round(list.reduce((n, s) => n + (Number(s.level) || 1), 0) / (list.length || 1)));
+const partyL = () => averageLevel(state.sheets.filter(s => !s.role));
 const monsterL = () => state.campaign.lockL || partyL();
 const CONDS = ["blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible", "paralyzed",
   "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious", "exhaustion 1", "exhaustion 2", "exhaustion 3",
@@ -7594,7 +7596,7 @@ function travel(a) {
 }
 // ----- encounters the table rolls by itself (engine/encounters.js; content/encounters.json) -----
 // The dice are rolled when a group sets out for a map and the creatures are put down as it gets there, so nobody, the DM
-// included, reads the result in advance. Their numbers are their profiles' at the level of the campaign's highest hero.
+// included, reads the result in advance. Their numbers are their profiles' at the level of the campaign's average hero.
 var encounterFile; // var: read by functions that may run before this line is reached
 function encounterData() {
   if (typeof CONTENT === "undefined") return null; // (tests run act on its own)
@@ -7620,7 +7622,7 @@ function encounterAhead(map, heroes, at, walking) {
   // a room of its own is rolled once, when the group first comes in
   const room = table.maps[map];
   if (room.once) { if ((state.rolledRooms || []).includes(map)) return null; state.rolledRooms = [...(state.rolledRooms || []), map]; }
-  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || Math.max(1, ...all.map(s => Number(s.level) || 1));
+  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || averageLevel(all);
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
@@ -7804,7 +7806,7 @@ function formAction(a) {
 // A campaign pack may bring the statistics of its own creatures, content/monster-profiles/*.json: stat lines by level, attacks,
 // powers and, for a creature with forms, what each form changes. Such a creature is never built by client/scaling.js. Its
 // level is chosen when the fight starts in its room (initiative is rolled, or its first attack or power) and kept on the token
-// from then on, t.stat: the campaign's locked level when there is one (monsterL), else the highest level among the heroes in
+// from then on, t.stat: the campaign's locked level when there is one (monsterL), else the average level of the heroes in
 // that room, else the party's. A later level-up changes nothing for it; the DM may choose again (monsterLevel). The token's hit
 // points and armor class become the profile's then (damage already taken stays taken) and the DM is told in the log. t.stat and
 // t.temp (temporary hit points) are the DM's alone (viewFor). Files are read once per campaign folder; a bad one is left out.
@@ -7865,9 +7867,8 @@ function packForm(t) {
 // The level a fight in this room is played at, and how many heroes are in it.
 function fightLevel(map) {
   const heroes = state.sheets.filter(s => !s.role), here = heroes.filter(s => (s.room || state.map) === map);
-  const top = list => Math.max(1, ...list.map(s => Number(s.level) || 1));
   const whole = typeof encounterData === "function" && encounterData()?.level === "campaign" && heroes.length;
-  return { L: state.campaign.lockL || (whole ? top(heroes) : here.length ? top(here) : partyL()), heroes: (here.length ? here : heroes).length };
+  return { L: state.campaign.lockL || (whole ? averageLevel(heroes) : here.length ? averageLevel(here) : partyL()), heroes: (here.length ? here : heroes).length };
 }
 function packLock(t, p, level) {
   const f = fightLevel(t.map);
