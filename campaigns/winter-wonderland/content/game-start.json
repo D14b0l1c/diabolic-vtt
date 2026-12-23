@@ -4,7 +4,7 @@
     {
       "id": "eldrivar-first-keeper",
       "name": "Eldrivar",
-      "cls": "Wizard",
+      "cls": "Wizard (Abjuration)",
       "race": "Ancient Winter Elf",
       "level": 20,
       "ac": 13,
@@ -23,6 +23,31 @@
         "int": true,
         "wis": true
       },
+      "hitDice": "0 of 20d6",
+      "conditions": "Keeper's Exhaustion",
+      "skills": {
+        "Arcana": 1,
+        "History": 1,
+        "Religion": 1,
+        "Insight": 1,
+        "Perception": 1
+      },
+      "spellAbil": "int",
+      "attacks": [
+        {
+          "name": "Quarterstaff",
+          "hit": 5,
+          "dmg": "1d6-1 bludgeoning"
+        },
+        {
+          "name": "Dagger (thrown 20/60)",
+          "hit": 9,
+          "dmg": "1d4+3 piercing"
+        }
+      ],
+      "features": "Proficiency +6. Saves: Int +11, Wis +9. Skills: Arcana, History, Religion +11; Insight, Perception +9; Investigation, Nature +5.\nPassive Perception 19, Insight 19, Investigation 15. Darkvision 60 ft.\nLanguages: Common, Elvish, Celestial, Draconic, Dwarvish; reads the realm's old scholarly notation.\nHigh Elf: Keen Senses, Fey Ancestry (advantage against charm; magic cannot put him to sleep), Trance, elf weapon training.\nResearcher: usually knows where or from whom an unknown thing could be learned.\nAlways available: Arcane Identification, Ancient Translation, Scholarly Guidance.\nKeeper's Exhaustion (starting state): HP maximum 42 (full 142), Hit Dice 0, spell slots 0 of 22, no cantrips, Arcane Ward inactive. Suppressed: Arcane Recovery, Projected Ward, Improved Abjuration, Spell Resistance, Spell Mastery, free signature spells, ritual casting. Long rests do not restore slots. Recovery follows story milestones (see his character sheet note).\nCompanion: Solstice (dismissed until Returning Strength).",
+      "spells": "Intelligence; save DC 19, attack +11. At the start he can cast nothing: 0 of 22 slots and no cantrips.\nFull slots: 4/3/3/3/3/2/2/1/1.\nSpellbook (returns by recovery stage):\nCantrips: Light, Mage Hand, Prestidigitation, Mending, Ray of Frost, Fire Bolt\n1st: Alarm, Comprehend Languages, Detect Magic, Find Familiar, Identify, Mage Armor, Magic Missile, Shield, Protection from Evil and Good\n2nd: Arcane Lock, Invisibility, Locate Object, Mirror Image, Misty Step, See Invisibility\n3rd: Counterspell, Dispel Magic, Fly, Protection from Energy, Remove Curse, Tiny Hut\n4th: Arcane Eye, Banishment, Dimension Door, Resilient Sphere, Stone Shape\n5th: Contact Other Plane, Legend Lore, Scrying, Teleportation Circle, Wall of Force\n6th: Contingency, Globe of Invulnerability, True Seeing, Guards and Wards\n7th: Forcecage, Plane Shift, Teleport\n8th: Antimagic Field, Mind Blank, Demiplane\n9th: Gate, Foresight, Prismatic Wall",
+      "inventory": "Keeper's Staff (quarterstaff and arcane focus), the First Keeper's Spellbook, winter robes, fur-lined mantle, dagger, component pouch, scholar's pack, spectacles, celestial brooch of office, research journals, manuscript authentication seal, 10 gp.",
       "notes": "The First Keeper of Christmas, run by the DM. He guides the party and does not fight beside it.",
       "token": "/content/Artwork/Tokens/Characters/Eldrivar%20-%20Token%20-%20512.webp",
       "role": "npc",
@@ -31,7 +56,7 @@
     {
       "id": "solstice-snowy-owl",
       "name": "Solstice",
-      "cls": "",
+      "cls": "Familiar of Eldrivar",
       "race": "Snowy owl",
       "level": 1,
       "ac": 11,
@@ -46,6 +71,13 @@
         "wis": 12,
         "cha": 7
       },
+      "hitDice": "1d4",
+      "skills": {
+        "Perception": 1,
+        "Stealth": 1
+      },
+      "attacks": [],
+      "features": "Companion of Eldrivar: a celestial familiar in owl form. Tiny.\nSpeed 5 ft., fly 60 ft. Darkvision 120 ft. Passive Perception 13. Perception +3, Stealth +3.\nFlyby: no opportunity attacks when it flies out of reach.\nKeen Hearing and Sight: advantage on Perception checks that rely on hearing or sight.\nTelepathy with Eldrivar within 100 ft.\nDoes: stays near him, carries small messages, appears in secured Library areas, watches the area around the base.\nDoes not: fight, give Help, deliver spells, scout districts, fetch relics, open sealed rooms, cross the binding or foresee encounters. No initiative.\nDismissed at the start; he can return it at Returning Strength. At 0 HP it vanishes until Christmas Restored.",
       "notes": "Eldrivar's owl companion, run by the DM. It does not fight. Dismissed at the start: no token is on the map until it returns.",
       "token": "/content/Artwork/Tokens/Characters/Solstice%20-%20Token%20-%20512.webp",
       "role": "npc",
