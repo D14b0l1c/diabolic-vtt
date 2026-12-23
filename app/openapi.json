@@ -9152,6 +9152,18 @@
             "$ref": "#/components/schemas/Action_autoFight"
           },
           {
+            "$ref": "#/components/schemas/Action_fightReact"
+          },
+          {
+            "$ref": "#/components/schemas/Action_fightDefend"
+          },
+          {
+            "$ref": "#/components/schemas/Action_fightSeen"
+          },
+          {
+            "$ref": "#/components/schemas/Action_doorTry"
+          },
+          {
             "$ref": "#/components/schemas/Action_thingAdd"
           },
           {
@@ -9553,6 +9565,10 @@
             "fightDo": "#/components/schemas/Action_fightDo",
             "monsterGo": "#/components/schemas/Action_monsterGo",
             "autoFight": "#/components/schemas/Action_autoFight",
+            "fightReact": "#/components/schemas/Action_fightReact",
+            "fightDefend": "#/components/schemas/Action_fightDefend",
+            "fightSeen": "#/components/schemas/Action_fightSeen",
+            "doorTry": "#/components/schemas/Action_doorTry",
             "thingAdd": "#/components/schemas/Action_thingAdd",
             "thingUpdate": "#/components/schemas/Action_thingUpdate",
             "npcReply": "#/components/schemas/Action_npcReply",
@@ -10086,6 +10102,120 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_fightReact": {
+        "title": "fightReact",
+        "description": "The playing screen swings at a creature leaving reach, or lets it go (key \"no\").",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightReact"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "key"
+        ],
+        "x-who": "DM"
+      },
+      "Action_fightDefend": {
+        "title": "fightDefend",
+        "description": "What a hero does about a hit before it lands; the DM may only take the hit for them.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightDefend"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "key"
+        ],
+        "x-who": "DM"
+      },
+      "Action_fightSeen": {
+        "title": "fightSeen",
+        "description": "The DM clears a prompt, with its default answer.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightSeen"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_doorTry": {
+        "title": "doorTry",
+        "description": "The playing screen tries a locked door: pick, force or knock.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "doorTry"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "handle",
+          "key"
+        ],
+        "x-who": "DM"
       },
       "Action_autoFight": {
         "title": "autoFight",

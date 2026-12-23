@@ -96,6 +96,8 @@ async function game(t) {
   f.monster = async (x, y, hp = 200) => {
     await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x, y, hpMax: hp });
     await f.sync(f.watcher, f.one, f.two);
+    // the heroes' players have screens, so they roll their own; here the DM presses "Roll for them"
+    if (f.it()?.waiting) { await f.dm({ type: "initFill", map: HALL }); await f.sync(f.watcher, f.one, f.two); }
     return f.watcher.state().tokens.filter(k => k.name === "Grumble").at(-1);
   };
   f.it = () => f.watcher.state().init[HALL];
@@ -106,7 +108,7 @@ async function game(t) {
   return f;
 }
 
-test("a fight starts when a hero sees a monster; the player gets plain choices and never the monster's numbers", async t => {
+test("a fight starts when a monster has a hero in range; the player gets plain choices and never the monster's numbers", async t => {
   const f = await game(t);
   const m = await f.monster(0.275, 0.525);
   assert.ok(f.it(), "a fight is on");
@@ -141,7 +143,7 @@ test("one press attacks: the server rolls, applies the damage, counts the action
   assert.equal(again.message, "You already did your big thing this turn.");
   // a second wind is the fighter's quick extra: once until a rest
   const self = (await reply(f, { type: "fightCard" }, "Player One", f.one)).card;
-  assert.equal(self.choices.find(c => c.key === "power:second-wind").off, "You are at full health.");
+  assert.equal(self.choices.find(c => c.key === "power:second-wind"), undefined, "nothing is offered that cannot be done: no healing at full health");
 });
 
 test("a far monster is walked up to; a monster's turn is one press and ends the turn", async t => {

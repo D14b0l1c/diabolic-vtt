@@ -127,6 +127,7 @@ test("a closed or locked door keeps the hero in", async t => {
 
 test("the lair exit seal holds while a monster stands", async t => {
   const f = await game(t, { state: "open", exitSealed: true });
+  await f.dm({ type: "autoFight", on: false }); // no initiative or turns: this is about the seal alone
   await f.dm({ type: "add", map: HALL, x: 0.875, y: 0.875, kind: "monster", name: "Foe", hpMax: 5 });
   await f.put(0.325, 0.525);
   const [status, text] = await f.walk(0.425, 0.525);
