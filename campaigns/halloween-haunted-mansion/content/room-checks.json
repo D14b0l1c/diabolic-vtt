@@ -14,7 +14,8 @@
         "trigger": "Cross active dance floor",
         "success": "Pass safely",
         "failure": "H d8 necrotic; pull 10 ft toward throne",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "search": false
       },
       {
         "label": "Coffin Grasp",
@@ -36,7 +37,8 @@
         "dc": "easy",
         "trigger": "An action beside the big carved coffin in the north-west chamber, when its lid resists; any time during the visit, before, during or after the fight",
         "success": "The goblet (Essence of Corruption) is released. It is awarded when every monster here is down",
-        "failure": "The lid stays shut; the hero may try again"
+        "failure": "The lid stays shut; the hero may try again",
+        "say": "You find the Essence of Corruption by the big carved coffin in the north-west chamber: a goblet. It is yours once every monster here is down."
       }
     ],
     "03 Werewolf Hunting Grounds": [
@@ -50,7 +52,8 @@
         "dc": "medium",
         "trigger": "Choose to move before combat",
         "success": "Avoid rake",
-        "failure": "One hero takes H d8 slashing"
+        "failure": "One hero takes H d8 slashing",
+        "search": false
       },
       {
         "label": "The Hunt: trap",
@@ -62,7 +65,8 @@
         "dc": "medium",
         "trigger": "Choose to set trap before combat",
         "success": "One Werewolf restrained for 1 round at fight start",
-        "failure": "No restraint"
+        "failure": "No restraint",
+        "search": false
       },
       {
         "label": "Bear trap detection",
@@ -74,7 +78,8 @@
         "dc": "hard",
         "trigger": "Search leaves",
         "success": "Spot trap",
-        "failure": "Unspotted; trigger deals H d10 piercing and stuck"
+        "failure": "Unspotted; trigger deals H d10 piercing and stuck",
+        "say": "You spot a bear trap hidden under the leaves. Walk around it."
       },
       {
         "label": "Bear trap escape",
@@ -84,7 +89,8 @@
         "dc": "medium",
         "trigger": "Pull free",
         "success": "Free hero",
-        "failure": "Remains stuck"
+        "failure": "Remains stuck",
+        "search": false
       },
       {
         "label": "Lost mitten",
@@ -96,7 +102,8 @@
         "dc": "easy",
         "trigger": "Only mitten twist",
         "success": "Find prop to lure one Werewolf once",
-        "failure": "Not found"
+        "failure": "Not found",
+        "search": false
       },
       {
         "label": "Release the Essence",
@@ -106,7 +113,8 @@
         "dc": "medium",
         "trigger": "An action beside the big X-braced crate in the south-east stores (a Strength check to pry off the braced lid); any time during the visit, before, during or after the fight",
         "success": "The ember (Essence of Frenzy) is released. It is awarded when every monster here is down",
-        "failure": "The lid holds; the hero may try again"
+        "failure": "The lid holds; the hero may try again",
+        "say": "You find the Essence of Frenzy by the big X-braced crate in the south-east stores: an ember. It is yours once every monster here is down."
       }
     ],
     "06 Ghost Haunting Chamber": [
@@ -120,7 +128,8 @@
         "dc": "easy",
         "trigger": "Search one object; one attempt per hero per object",
         "success": "Object found. Finding all three before combat gives each participating hero advantage on their first attack in that encounter",
-        "failure": "Flying furniture"
+        "failure": "Flying furniture",
+        "search": false
       },
       {
         "label": "Flying furniture",
@@ -152,7 +161,8 @@
         "dc": "easy",
         "trigger": "An action beside the toy crate in the hidden south-east alcove; any time during the visit, before, during or after the fight",
         "success": "The snow globe (Essence of Terror) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Terror by the toy crate in the hidden south-east alcove: a snow globe. It is yours once every monster here is down."
       },
       {
         "label": "Playtime",
@@ -176,7 +186,8 @@
         "dc": "hard",
         "trigger": "Spot concealed pit",
         "success": "Spot pit",
-        "failure": "Unspotted; falling deals H d6 bludgeoning and restraint"
+        "failure": "Unspotted; falling deals H d6 bludgeoning and restraint",
+        "say": "You spot an open grave hidden in the mud. Walk around it."
       },
       {
         "label": "Escape grave",
@@ -186,7 +197,8 @@
         "dc": "medium",
         "trigger": "Start of restrained hero turn or adjacent ally action",
         "success": "End restraint",
-        "failure": "H d6 bludgeoning on trapped hero's failed attempt"
+        "failure": "H d6 bludgeoning on trapped hero's failed attempt",
+        "search": false
       },
       {
         "label": "Funeral Bell",
@@ -198,7 +210,8 @@
         "dc": "easy",
         "trigger": "Action at mausoleum; one successful activation",
         "success": "All active Zombies incapacitated and speed 0 through end of respective next turns",
-        "failure": "Activation not consumed"
+        "failure": "Activation not consumed",
+        "search": false
       },
       {
         "label": "Costume distraction",
@@ -211,7 +224,8 @@
         "dc": "medium",
         "trigger": "Action; one successful distraction per encounter",
         "success": "One Zombie disadvantage next attack before end of next turn",
-        "failure": "No distraction"
+        "failure": "No distraction",
+        "search": false
       },
       {
         "label": "Shifting headstone",
@@ -233,7 +247,8 @@
         "dc": "easy",
         "trigger": "An action beside the north-east sarcophagus, to lift its slab lid; any time during the visit, before, during or after the fight",
         "success": "The beating heart (Essence of Suffering) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Suffering by the north-east sarcophagus: a beating heart. It is yours once every monster here is down."
       },
       {
         "label": "Rain of rot",
@@ -263,7 +278,8 @@
         "dc": "monster",
         "trigger": "Twist 3–4; a hero grappled by the emerged Zombie",
         "success": "Escapes the grapple",
-        "failure": "Still grappled"
+        "failure": "Still grappled",
+        "search": false
       }
     ],
     "07 Witch Ritual Chamber": [
@@ -278,7 +294,8 @@
         "dc": "medium",
         "trigger": "Identify prop; correct interpretation can bypass roll",
         "success": "Identify correct prop",
-        "failure": "No identification"
+        "failure": "No identification",
+        "search": false
       },
       {
         "label": "Recipe eruption",
@@ -301,7 +318,8 @@
         "dc": "medium",
         "trigger": "Adjacent action; use STR for Athletics",
         "success": "Disable ward and hazards",
-        "failure": "One recipe eruption"
+        "failure": "One recipe eruption",
+        "search": false
       },
       {
         "label": "Cursed Ingredient Cabinet",
@@ -323,7 +341,8 @@
         "dc": "medium",
         "trigger": "An action beside the crystal globe by the east pedestals; any time during the visit, before, during or after the fight",
         "success": "The jar (Essence of Witchcraft) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Witchcraft by the crystal globe by the east pedestals: a jar. It is yours once every monster here is down."
       },
       {
         "label": "Bubbling over",
@@ -348,7 +367,8 @@
         "dc": "medium",
         "trigger": "Before disturbing burial relic",
         "success": "Disarm seal",
-        "failure": "Seal remains"
+        "failure": "Seal remains",
+        "search": false
       },
       {
         "label": "Curse of the Pharaoh",
@@ -380,7 +400,8 @@
         "dc": "medium",
         "trigger": "Study the visible protective seal (or simply watch the curse fade as a creature enters)",
         "success": "Consecrated square found: Mummies there cannot use Rotting Presence or Mummy Rot",
-        "failure": "Not recognised yet"
+        "failure": "Not recognised yet",
+        "search": false
       },
       {
         "label": "Release the Essence",
@@ -393,7 +414,8 @@
         "dc": "medium",
         "trigger": "An action beside the west canopic jar of the north-east row; any time during the visit, before, during or after the fight",
         "success": "The amber dust (Essence of Decay) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Decay by the west canopic jar of the north-east row: amber dust. It is yours once every monster here is down."
       },
       {
         "label": "The curse awakes",
@@ -418,7 +440,8 @@
         "dc": "medium",
         "trigger": "Action per nameplate match",
         "success": "Three matches silence choir and prevent twist reassembly",
-        "failure": "No match"
+        "failure": "No match",
+        "search": false
       },
       {
         "label": "Bone Lock",
@@ -462,7 +485,8 @@
         "dc": "medium",
         "trigger": "Inspect candy sacks",
         "success": "Reveal safe sack",
-        "failure": "Not revealed"
+        "failure": "Not revealed",
+        "search": false
       },
       {
         "label": "Disarm alarm",
@@ -474,7 +498,8 @@
         "dc": "medium",
         "trigger": "Disarm decoy alarm",
         "success": "Disarm",
-        "failure": "Alarm remains"
+        "failure": "Alarm remains",
+        "search": false
       },
       {
         "label": "Candy Toll distraction",
@@ -486,7 +511,8 @@
         "dc": "medium",
         "trigger": "Clever riddle or prop candy; once per encounter",
         "success": "Distract one Goblin until end of next turn",
-        "failure": "No distraction"
+        "failure": "No distraction",
+        "search": false
       },
       {
         "label": "Tripwire detection",
@@ -498,7 +524,8 @@
         "dc": "medium",
         "trigger": "Booby-trapped barracks twist",
         "success": "Detect tripwire",
-        "failure": "Unspotted"
+        "failure": "Unspotted",
+        "search": false
       },
       {
         "label": "Spring-loaded Candy Chest",
@@ -528,7 +555,8 @@
         "dc": "monster",
         "trigger": "Twist 5–6; the netted hero or an adjacent ally spends an action",
         "success": "Target freed",
-        "failure": "Still restrained"
+        "failure": "Still restrained",
+        "search": false
       }
     ],
     "11 Demon Inferno Pit": [
@@ -543,7 +571,8 @@
         "dc": "medium",
         "trigger": "Action per infernal seal",
         "success": "Three seals extinguish aura and lava hazards",
-        "failure": "Nearby fire eruption"
+        "failure": "Nearby fire eruption",
+        "search": false
       },
       {
         "label": "Seal eruption",
@@ -576,7 +605,8 @@
         "dc": "medium",
         "trigger": "An action beside the large fire bowl in the north-west corner of the arena; any time during the visit, before, during or after the fight",
         "success": "The coal (Essence of Annihilation) is released. It is awarded when every monster here is down",
-        "failure": "The hero takes H d8 fire (Fire bowl backlash save for half); the hero may try again"
+        "failure": "The hero takes H d8 fire (Fire bowl backlash save for half); the hero may try again",
+        "say": "You find the Essence of Annihilation by the large fire bowl in the north-west corner of the arena: a coal. It is yours once every monster here is down."
       },
       {
         "label": "Fire bowl backlash",
@@ -621,7 +651,8 @@
         "dc": "medium",
         "trigger": "Action per marked switch",
         "success": "Three grounded switches disable hazards and absorption",
-        "failure": "Lightning eruption"
+        "failure": "Lightning eruption",
+        "search": false
       },
       {
         "label": "Circuit eruption",
@@ -666,7 +697,8 @@
         "dc": "medium",
         "trigger": "Identify plaque; use WIS for Animal Handling",
         "success": "Plaque identified. Hanging the matching bridle on the empty stall (once per encounter): all riders lose mounted movement until end of their next turns",
-        "failure": "Not identified"
+        "failure": "Not identified",
+        "search": false
       },
       {
         "label": "Stall gate",
@@ -678,7 +710,8 @@
         "dc": "medium",
         "trigger": "Open marked gate",
         "success": "Create half cover",
-        "failure": "Gate remains"
+        "failure": "Gate remains",
+        "search": false
       },
       {
         "label": "Burning stable",
@@ -691,7 +724,8 @@
         "dc": "medium",
         "trigger": "Burning stable twist; adjacent action; use WIS for Survival",
         "success": "Extinguish fire",
-        "failure": "Fire remains"
+        "failure": "Fire remains",
+        "search": false
       },
       {
         "label": "Falling Stall Gate",
@@ -714,7 +748,8 @@
         "dc": "medium",
         "trigger": "An action beside the tangled harness in the north-east stall; any time during the visit, before, during or after the fight",
         "success": "The spectral spur (Essence of Despair) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Despair by the tangled harness in the north-east stall: a spectral spur. It is yours once every monster here is down."
       },
       {
         "label": "The ride",
@@ -749,7 +784,8 @@
         "dc": "medium",
         "trigger": "Attempt to quiet lantern",
         "success": "Quiet lantern",
-        "failure": "Still active"
+        "failure": "Still active",
+        "search": false
       },
       {
         "label": "Lost locket",
@@ -761,7 +797,8 @@
         "dc": "medium",
         "trigger": "Locket twist",
         "success": "Find locket; return as action for hesitation",
-        "failure": "Not found"
+        "failure": "Not found",
+        "search": false
       },
       {
         "label": "Cracked lantern",
@@ -784,7 +821,8 @@
         "dc": "medium",
         "trigger": "An action beside the lidded funeral urn north-west of the lantern; any time during the visit, before, during or after the fight",
         "success": "The silver tear (Essence of Dread) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Dread by the lidded funeral urn north-west of the lantern: a silver tear. It is yours once every monster here is down."
       }
     ],
     "14 Ghoul Cold Storage": [
@@ -799,7 +837,8 @@
         "dc": "medium",
         "trigger": "Find marked tin; use WIS for Survival",
         "success": "Find a tin. As an action, place it on the banquet table to distract one Ghoul per round; each tin is used once",
-        "failure": "Not found"
+        "failure": "Not found",
+        "search": false
       },
       {
         "label": "Freezer switch",
@@ -812,7 +851,8 @@
         "dc": "medium",
         "trigger": "Disable switch; use INT for Arcana",
         "success": "End freezer burn",
-        "failure": "Switch remains"
+        "failure": "Switch remains",
+        "search": false
       },
       {
         "label": "Freezer burn",
@@ -845,7 +885,8 @@
         "dc": "medium",
         "trigger": "An action beside the frozen sheet at the south end of the slab; any time during the visit, before, during or after the fight",
         "success": "The silver banquet fork (Essence of Torment) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Torment by the frozen sheet at the south end of the slab: a silver banquet fork. It is yours once every monster here is down."
       }
     ],
     "20 Troll Cave": [
@@ -860,7 +901,8 @@
         "dc": "medium",
         "trigger": "Find jar; use INT for Investigation",
         "success": "Find jar; add as action",
-        "failure": "Not found"
+        "failure": "Not found",
+        "search": false
       },
       {
         "label": "No fire here",
@@ -872,7 +914,8 @@
         "dc": "medium",
         "trigger": "Twist; light nonmagical flame",
         "success": "Flame remains",
-        "failure": "Flame extinguishes"
+        "failure": "Flame extinguishes",
+        "search": false
       },
       {
         "label": "Falling Stalactite",
@@ -897,7 +940,8 @@
         "dc": "medium",
         "trigger": "Locate lantern; use INT for Investigation",
         "success": "Locate lantern; light or uncover as action",
-        "failure": "Not located"
+        "failure": "Not located",
+        "search": false
       },
       {
         "label": "Harvest Tripline",
@@ -929,7 +973,8 @@
         "dc": "monster",
         "trigger": "Twist 3–4; a hero studies the figures to find the Scarecrows among the props",
         "success": "Reveals the Scarecrow",
-        "failure": "No information"
+        "failure": "No information",
+        "search": false
       }
     ],
     "17 Sinister Clown Tent": [
@@ -944,7 +989,8 @@
         "dc": "medium",
         "trigger": "Locate control; use CHA for Performance",
         "success": "Locate control; switch off as action",
-        "failure": "Not located"
+        "failure": "Not located",
+        "search": false
       },
       {
         "label": "Big top",
@@ -956,7 +1002,8 @@
         "dc": "easy",
         "trigger": "Trapeze twist; spend movement",
         "success": "Swing up to 30 ft",
-        "failure": "Land prone at nearest safe square"
+        "failure": "Land prone at nearest safe square",
+        "search": false
       },
       {
         "label": "Spring-loaded Spotlight",
@@ -979,7 +1026,8 @@
         "dc": "medium",
         "trigger": "An action beside the giant north-west mask; any time during the visit, before, during or after the fight",
         "success": "The tiny cracked comedy mask (Essence of Deception) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Deception by the giant north-west mask: a tiny cracked comedy mask. It is yours once every monster here is down."
       },
       {
         "label": "Funhouse mirrors",
@@ -1014,7 +1062,8 @@
         "dc": "medium",
         "trigger": "Find prop; use WIS for Perception",
         "success": "Find prop; place as action",
-        "failure": "Not found"
+        "failure": "Not found",
+        "search": false
       },
       {
         "label": "Cursed Ladder",
@@ -1037,7 +1086,8 @@
         "dc": "medium",
         "trigger": "An action beside the bookcase sticking out from the west wall (columns 3–5, rows 11–13); any time during the visit, before, during or after the fight",
         "success": "The tiny black paw print (Essence of Mischief) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Mischief by the bookcase sticking out from the west wall: a tiny black paw print. It is yours once every monster here is down."
       },
       {
         "label": "Toppling shelves",
@@ -1062,7 +1112,8 @@
         "dc": "medium",
         "trigger": "Hourglass twist; adjacent action per distinct seal",
         "success": "Three disrupted seals stop countdown",
-        "failure": "Seal remains"
+        "failure": "Seal remains",
+        "search": false
       },
       {
         "label": "Consecrated stones",
@@ -1074,7 +1125,8 @@
         "dc": "medium",
         "trigger": "Identify protective inscriptions; observation may suffice",
         "success": "Reveal the consecrated ground: Reapers standing there lose Aura of Dread and cannot use Reaping Soul or The Last Grain",
-        "failure": "Not identified"
+        "failure": "Not identified",
+        "search": false
       },
       {
         "label": "Chains of the Departed",
@@ -1097,7 +1149,8 @@
         "dc": "medium",
         "trigger": "An action beside the lone urn in the north-west court; any time during the visit, before, during or after the fight",
         "success": "The black grain (Essence of Mortality) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Mortality by the lone urn in the north-west court: a black grain. It is yours once every monster here is down."
       }
     ],
     "09 Haunted Doll House": [
@@ -1112,7 +1165,8 @@
         "dc": "medium",
         "trigger": "Inspect threads",
         "success": "Identify threads",
-        "failure": "Not identified"
+        "failure": "Not identified",
+        "search": false
       },
       {
         "label": "Locate music box",
@@ -1124,7 +1178,8 @@
         "dc": "medium",
         "trigger": "Search room",
         "success": "Locate box",
-        "failure": "Not located"
+        "failure": "Not located",
+        "search": false
       },
       {
         "label": "Cut the Strings",
@@ -1137,7 +1192,8 @@
         "dc": "medium",
         "trigger": "Action per distinct thread; use INT for Arcana",
         "success": "One thread severed (one action each); three distinct successes sever the threads",
-        "failure": "Thread remains"
+        "failure": "Thread remains",
+        "search": false
       },
       {
         "label": "Marionette's Snare",
@@ -1160,7 +1216,8 @@
         "dc": "medium",
         "trigger": "An action beside the teapot on the tea table; any time during the visit, before, during or after the fight",
         "success": "The cracked porcelain heart (Essence of Madness) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Madness by the teapot on the tea table: a cracked porcelain heart. It is yours once every monster here is down."
       },
       {
         "label": "Tea party",
@@ -1195,7 +1252,8 @@
         "dc": "medium",
         "trigger": "Find lantern root",
         "success": "Locate root",
-        "failure": "Not located"
+        "failure": "Not located",
+        "search": false
       },
       {
         "label": "Sever root",
@@ -1208,7 +1266,8 @@
         "dc": "medium",
         "trigger": "Adjacent action; use INT for Nature",
         "success": "Sever root; all three suppress regeneration and vine hazards",
-        "failure": "Root remains"
+        "failure": "Root remains",
+        "search": false
       },
       {
         "label": "Bursting Jack-o'-Lantern",
@@ -1231,7 +1290,8 @@
         "dc": "medium",
         "trigger": "An action beside the inner south-east giant jack-o'-lantern, to carve it open; any time during the visit, before, during or after the fight",
         "success": "The glowing black pumpkin seed (Essence of Harvest) is released. It is awarded when every monster here is down",
-        "failure": "It stays shut; the hero may try again"
+        "failure": "It stays shut; the hero may try again",
+        "say": "You find the Essence of Harvest by the inner south-east giant jack-o'-lantern: a glowing black pumpkin seed. It is yours once every monster here is down."
       },
       {
         "label": "Carving night",
