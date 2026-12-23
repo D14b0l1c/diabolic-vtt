@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Fallen Star Sentinel",
  "note": "Monsters/Fallen Star Sentinel.md",
  "powersNote": "Monsters/Signature Powers/Fallen Star Sentinel - Powers.md",
@@ -46,6 +46,7 @@
    "per": "encounter",
    "range": "two stars within 30 ft., a 5-ft. line between them",
    "save": "dex",
+   "targets": 2,
    "onSave": "half",
    "damage": "Fractured Constellation",
    "damageType": "psychic",
@@ -96,6 +97,13 @@
   { "levels": "1-4", "damage": {"Celestial Blade": "1d6+1", "Fractured Constellation": "1d8"} },
   { "levels": "5-10", "damage": {"Celestial Blade": "1d8+2", "Fractured Constellation": "2d8"} },
   { "levels": "11-16", "damage": {"Celestial Blade": "2d6+3", "Fractured Constellation": "3d8"} },
-  { "levels": "17-20", "damage": {"Celestial Blade": "2d8+4", "Fractured Constellation": "4d8"} }
+  { "levels": "17-20", "damage": {"Celestial Blade": "2d8+4", "Fractured Constellation": "4d8"} },
+  {"levels": "3", "hp": 24},
+  {"levels": "4", "hp": 24},
+  {"levels": "1-4", "damage": {"Fractured Constellation": "1d6"}},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Celestial Blade": "1d6+1", "Fractured Constellation": "1d6"}}
  ]
 }

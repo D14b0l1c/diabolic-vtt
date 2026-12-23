@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Weeping Harpy",
  "note": "Monsters/Weeping Harpy.md",
  "powersNote": "Monsters/Signature Powers/Weeping Harpy - Powers.md",
@@ -41,6 +41,7 @@
    "per": "encounter",
    "range": "30 ft.",
    "save": "wis",
+   "targets": 2,
    "onSave": "none",
    "text": "One creature that can hear it: on a failed save incapacitated until the end of its next turn. Ends early on damage or the harpy's defeat.",
    "counter": "Answer the Lament: an ally's action within 5 ft., no check."
@@ -89,6 +90,11 @@
   { "levels": "1-4", "damage": {"Raking Talons": "1d6+1"} },
   { "levels": "5-10", "damage": {"Raking Talons": "1d8+2"} },
   { "levels": "11-16", "damage": {"Raking Talons": "2d6+3"} },
-  { "levels": "17-20", "damage": {"Raking Talons": "2d8+4"} }
+  { "levels": "17-20", "damage": {"Raking Talons": "2d8+4"} },
+  {"levels": "4", "hp": 24},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Raking Talons": "1d6+1"}}
  ]
 }

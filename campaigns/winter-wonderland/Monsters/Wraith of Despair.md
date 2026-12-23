@@ -21,6 +21,8 @@ Ragged flowing robes, an elongated shadowed humanoid shape, pale violet light ar
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Wraith of Despair.** Medium undead, neutral evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -67,11 +69,11 @@ Its reaction is either an opportunity attack or Extinguished Recovery. Because i
 | 1 | +2 | 14 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
 | 2 | +2 | 18 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
 | 3 | +2 | 22 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
-| 4 | +2 | 26 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
-| 5 | +3 | 30 | 13 | +5 | 13 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
-| 6 | +3 | 34 | 13 | +5 | 13 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
-| 7 | +3 | 38 | 13 | +5 | 13 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
-| 8 | +3 | 42 | 13 | +6 | 14 | +5 | +4 | 15 | 1d8+2 | 2 | 3 |
+| 4 | +2 | 24 | 12 | +4 | 12 | +4 | +3 | 14 | 1d6+1 | 1 | 2 |
+| 5 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | 15 | 1d6+1 | 2 | 3 |
+| 6 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | 15 | 1d6+1 | 2 | 3 |
+| 7 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | 15 | 1d6+1 | 2 | 3 |
+| 8 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | 15 | 1d6+1 | 2 | 3 |
 | 9 | +4 | 46 | 13 | +7 | 15 | +6 | +5 | 16 | 1d8+2 | 2 | 4 |
 | 10 | +4 | 50 | 14 | +7 | 15 | +6 | +5 | 16 | 1d8+2 | 2 | 4 |
 | 11 | +4 | 54 | 14 | +7 | 15 | +6 | +5 | 16 | 2d6+3 | 2 | 4 |

@@ -23,6 +23,8 @@ A carved wooden figure in a deep evergreen and antique-gold ceremonial uniform; 
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, its saving-throw power does 1d6, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Corrupted Nutcracker.** Medium construct (5 × 5 ft.), lawful evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -59,12 +61,12 @@ One action, one reaction, no bonus actions, legendary actions, lair actions or s
 |---|---|---|---|---|---|---|---|---|
 | 1 | +2 | 17 | 13 | +4 | 12 | 1d6+1 | 1 | 1d6 |
 | 2 | +2 | 22 | 13 | +4 | 12 | 1d6+1 | 1 | 1d6 |
-| 3 | +2 | 27 | 13 | +4 | 12 | 1d6+1 | 1 | 1d6 |
-| 4 | +2 | 32 | 13 | +4 | 12 | 1d6+1 | 1 | 1d6 |
-| 5 | +3 | 37 | 14 | +5 | 13 | 1d8+2 | 2 | 2d6 |
-| 6 | +3 | 42 | 14 | +5 | 13 | 1d8+2 | 2 | 2d6 |
-| 7 | +3 | 47 | 14 | +5 | 13 | 1d8+2 | 2 | 2d6 |
-| 8 | +3 | 52 | 14 | +6 | 14 | 1d8+2 | 2 | 2d6 |
+| 3 | +2 | 24 | 13 | +4 | 12 | 1d6+1 | 1 | 1d6 |
+| 4 | +2 | 24 | 13 | +4 | 12 | 1d6+1 | 1 | 1d6 |
+| 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
+| 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
+| 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
+| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
 | 9 | +4 | 57 | 14 | +7 | 15 | 1d8+2 | 2 | 2d6 |
 | 10 | +4 | 62 | 15 | +7 | 15 | 1d8+2 | 2 | 2d6 |
 | 11 | +4 | 67 | 15 | +7 | 15 | 2d6+3 | 2 | 3d6 |

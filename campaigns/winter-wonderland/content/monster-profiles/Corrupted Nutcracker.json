@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Corrupted Nutcracker",
  "note": "Monsters/Corrupted Nutcracker.md",
  "powersNote": "Monsters/Signature Powers/Corrupted Nutcracker - Powers.md",
@@ -52,6 +52,7 @@
    "attack": true,
    "range": "reach 5 ft.",
    "save": "str",
+   "targets": 2,
    "onSave": "none",
    "damage": "Crushing Inventory follow-up",
    "damageType": "bludgeoning",
@@ -102,6 +103,13 @@
   { "levels": "1-4", "damage": {"Crushing Jaw": "1d6+1", "Crushing Inventory follow-up": "1d6"} },
   { "levels": "5-10", "damage": {"Crushing Jaw": "1d8+2", "Crushing Inventory follow-up": "2d6"} },
   { "levels": "11-16", "damage": {"Crushing Jaw": "2d6+3", "Crushing Inventory follow-up": "3d6"} },
-  { "levels": "17-20", "damage": {"Crushing Jaw": "2d8+4", "Crushing Inventory follow-up": "4d6"} }
+  { "levels": "17-20", "damage": {"Crushing Jaw": "2d8+4", "Crushing Inventory follow-up": "4d6"} },
+  {"levels": "3", "hp": 24},
+  {"levels": "4", "hp": 24},
+  {"levels": "1-4", "damage": {"Crushing Inventory follow-up": "1d6"}},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Crushing Jaw": "1d6+1", "Crushing Inventory follow-up": "1d6"}}
  ]
 }

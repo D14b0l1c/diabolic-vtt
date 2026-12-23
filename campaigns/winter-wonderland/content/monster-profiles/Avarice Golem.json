@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Avarice Golem",
  "note": "Monsters/Avarice Golem.md",
  "powersNote": "Monsters/Signature Powers/Avarice Golem - Powers.md",
@@ -51,6 +51,7 @@
    "per": "encounter",
    "range": "10 ft.",
    "save": "str",
+   "targets": 2,
    "onSave": "none",
    "text": "One creature holding an eligible item: on a failed save it chooses one held item, which is drawn into the chest. Never relics, worn gear or protected items; no damage. The item returns when the Golem is defeated or the encounter ends.",
    "counter": "Reclaim the Hoard: an action within 5 ft., DC 12 Athletics or Dexterity with thieves' tools."
@@ -99,6 +100,13 @@
   { "levels": "1-4", "damage": {"Hoardbound Slam": "1d6+1"} },
   { "levels": "5-10", "damage": {"Hoardbound Slam": "1d8+2"} },
   { "levels": "11-16", "damage": {"Hoardbound Slam": "2d6+3"} },
-  { "levels": "17-20", "damage": {"Hoardbound Slam": "2d8+4"} }
+  { "levels": "17-20", "damage": {"Hoardbound Slam": "2d8+4"} },
+  {"levels": "2", "hp": 24},
+  {"levels": "3", "hp": 24},
+  {"levels": "4", "hp": 24},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Hoardbound Slam": "1d6+1"}}
  ]
 }

@@ -19,6 +19,8 @@ A carved wooden humanoid in a crimson and antique-gold ceremonial uniform, tall 
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Molten Toy Soldier.** Medium construct (5 × 5 ft.), lawful evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -57,12 +59,12 @@ A carved wooden humanoid in a crimson and antique-gold ceremonial uniform, tall 
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | +2 | 17 | 13 | +4 | 12 | 1d6+1 | 1 | 1d4 | 1d4 |
 | 2 | +2 | 22 | 13 | +4 | 12 | 1d6+1 | 1 | 1d4 | 1d4 |
-| 3 | +2 | 27 | 13 | +4 | 12 | 1d6+1 | 1 | 1d4 | 1d4 |
-| 4 | +2 | 32 | 13 | +4 | 12 | 1d6+1 | 1 | 1d4 | 1d4 |
-| 5 | +3 | 37 | 14 | +5 | 13 | 1d8+2 | 2 | 1d6 | 1d6 |
-| 6 | +3 | 42 | 14 | +5 | 13 | 1d8+2 | 2 | 1d6 | 1d6 |
-| 7 | +3 | 47 | 14 | +5 | 13 | 1d8+2 | 2 | 1d6 | 1d6 |
-| 8 | +3 | 52 | 14 | +6 | 14 | 1d8+2 | 2 | 1d6 | 1d6 |
+| 3 | +2 | 24 | 13 | +4 | 12 | 1d6+1 | 1 | 1d4 | 1d4 |
+| 4 | +2 | 24 | 13 | +4 | 12 | 1d6+1 | 1 | 1d4 | 1d4 |
+| 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 | 1d6 |
+| 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 | 1d6 |
+| 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 | 1d6 |
+| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 | 1d6 |
 | 9 | +4 | 57 | 14 | +7 | 15 | 1d8+2 | 2 | 1d6 | 1d6 |
 | 10 | +4 | 62 | 15 | +7 | 15 | 1d8+2 | 2 | 1d6 | 1d6 |
 | 11 | +4 | 67 | 15 | +7 | 15 | 2d6+3 | 2 | 1d8 | 1d8 |

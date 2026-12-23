@@ -21,6 +21,8 @@ Luminous, translucent frost-blue skin; long hair like flowing water mixed with c
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Frostbound Nymph.** Medium fey (5 × 5 ft.), neutral evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -59,11 +61,11 @@ One action, one reaction, no bonus actions, concentration, legendary or lair act
 | 1 | +2 | 13 | 11 | +4 | 12 | 1d6+1 | 1 |
 | 2 | +2 | 17 | 11 | +4 | 12 | 1d6+1 | 1 |
 | 3 | +2 | 21 | 11 | +4 | 12 | 1d6+1 | 1 |
-| 4 | +2 | 25 | 11 | +4 | 12 | 1d6+1 | 1 |
-| 5 | +3 | 29 | 12 | +5 | 13 | 1d8+2 | 2 |
-| 6 | +3 | 33 | 12 | +5 | 13 | 1d8+2 | 2 |
-| 7 | +3 | 37 | 12 | +5 | 13 | 1d8+2 | 2 |
-| 8 | +3 | 41 | 12 | +6 | 14 | 1d8+2 | 2 |
+| 4 | +2 | 24 | 11 | +4 | 12 | 1d6+1 | 1 |
+| 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
+| 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
+| 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
+| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 |
 | 9 | +4 | 45 | 12 | +7 | 15 | 1d8+2 | 2 |
 | 10 | +4 | 49 | 13 | +7 | 15 | 1d8+2 | 2 |
 | 11 | +4 | 53 | 13 | +7 | 15 | 2d6+3 | 2 |

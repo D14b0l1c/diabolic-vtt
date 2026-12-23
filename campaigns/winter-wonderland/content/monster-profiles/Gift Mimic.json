@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Gift Mimic",
  "note": "Monsters/Gift Mimic.md",
  "powersNote": "Monsters/Signature Powers/Gift Mimic - Powers.md",
@@ -103,6 +103,11 @@
   { "levels": "1-4", "damage": {"Gift Maw": "1d6+1", "Ribbon of Possession": "1d4+1"} },
   { "levels": "5-10", "damage": {"Gift Maw": "1d8+2", "Ribbon of Possession": "1d6+2"} },
   { "levels": "11-16", "damage": {"Gift Maw": "2d6+3", "Ribbon of Possession": "2d4+3"} },
-  { "levels": "17-20", "damage": {"Gift Maw": "2d8+4", "Ribbon of Possession": "2d6+4"} }
+  { "levels": "17-20", "damage": {"Gift Maw": "2d8+4", "Ribbon of Possession": "2d6+4"} },
+  {"levels": "4", "hp": 24},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Gift Maw": "1d6+1"}}
  ]
 }

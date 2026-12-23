@@ -1235,7 +1235,23 @@
      "farewell-to-the-first-keeper"
     ],
     "tell": "Together you put your hands on the five points. The lines of the sacred star light up, and the spell that shut the village in breaks. You are free, and you may go home when you like.",
-    "next": "The End! You saved Christmas. Now each of you say: does your hero go home, or stay a while?"
+    "next": "The End! You saved Christmas. Now each of you choose: does your hero go home, or stay a while?",
+    "farewell": {
+     "question": "Does your hero go home, or stay a while?",
+     "choices": [
+      {
+       "key": "home",
+       "label": "Go home",
+       "line": "{name} steps through a gate of stars and goes home."
+      },
+      {
+       "key": "stay",
+       "label": "Stay a while",
+       "line": "{name} stays a while among friends in the village."
+      }
+     ],
+     "closing": "The stars shine over Winter Wonderland once more. Every hero has chosen a path, and there will always be a warm place by the fire for them. Merry Christmas. The End."
+    }
    }
   ]
  }
