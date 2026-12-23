@@ -158,6 +158,7 @@ audience: dm
 ## Connections
 - Bound servant of [[Umbraeth, Lord of Shadows]] until his master is defeated.
 - Familiar (Pact of the Chain): [[Shadeclaw]]
+- Table numbers: [[Alistair Drevan - Character Sheet]]; companion sheet: [[Shadeclaw - Character Sheet]].
 - Greets the heroes at [[00 Start]].
 
 ## Campaign trust and encounter restrictions (DM only)
