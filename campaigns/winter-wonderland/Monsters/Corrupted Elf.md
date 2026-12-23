@@ -55,6 +55,7 @@ A change of form is visible: appearance and token change at once when the elf cr
 |---|---|---|---|---|---|
 | 10 (+0) | 14 (+2) | 12 (+1) | 10 (+0) | 10 (+0) | 12 (+1) |
 
+- **Levels 5 to 8** (balance, 2026-12-22): 24 HP, AC 13, two strikes at +5 for 1d6 + 1, signature DC 12 with 2d6, one corruption charge, cantrips only, and one signature power per form used once per elf ([[Corrupted Elf Scaling]]). The formulas below are for the other levels.
 - **Armor Class** 12 + floor(L/5). **Hit points** 7 + 4L (level 1: 11, 2d8 + 2). **Initiative** +2.
 - **Speed** 30 ft.
 - **Saving throws** Dex PB+2, Wis PB (level 1: +4, +2). **Skills** Perception PB, Stealth PB+2 (level 1: +2, +4).
@@ -83,7 +84,8 @@ L = highest participating hero level when initiative begins (encounter lock). PB
 | L | Corrupted Strike damage | Attacks | Signature damage |
 |---|---|---|---|
 | 1–4 | 1d6 + 2 | 1 | 1d8 |
-| 5–10 | 1d8 + 2 | 2 | 2d8 |
+| 5–8 | 1d6 + 1 | 2 | 2d6 |
+| 9–10 | 1d8 + 2 | 2 | 2d8 |
 | 11–16 | 2d6 + 3 | 2 | 3d8 |
 | 17–20 | 2d8 + 4 | 2 | 4d8 |
 
@@ -184,7 +186,7 @@ Every form has an answer that needs no manuscript, relic or spell, in the style 
 - **Group size is set once.** The d4 is capped by the number of heroes who enter the segment when the encounter is generated; later arrivals and departures do not change the group.
 - **Who is told of a change.** Every player whose hero can see the elf gets the same single notice for each change; players whose heroes cannot see it, or are on another map, get none. The DM is always told.
 
-Example: heroes of levels 4, 5 and 6 meet a group, so L is 6 and each elf has 31 maximum HP and two corruption charges. An elf left at 12 HP with one charge spent is met again when the heroes are level 10: L is still 6, maximum HP 31, current HP 12, one charge left, initiative +2.
+Example: heroes of levels 4, 5 and 6 meet a group, so L is 5 and each elf has 24 maximum HP and one corruption charge. An elf left at 12 HP with its charge spent is met again when the heroes are level 10: L is still 5, maximum HP 24, current HP 12, no charge left, initiative +2.
 
 Defeated patrols stay defeated: they do not respawn when the heroes use the road again, so clearing a route is meaningful. A group the heroes have already met keeps its state (current HP, spent charges, spell points and powers) if the heroes retreat and meet the same group later. Corrupted Elves drop no items and give no per-kill XP: the campaign advances by milestones (confirmed in the design review (2026-12-15)).
 

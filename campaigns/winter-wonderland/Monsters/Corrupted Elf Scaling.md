@@ -38,11 +38,16 @@ The Spirit form's basic attack is Soul Claw (psychic), Air's is Wailing Slash (t
 | Scaling level | Basic attack damage | Attacks per Attack action | Signature power damage |
 |---|---|---|---|
 | 1–4 | 1d6 + 2 | 1 | 1d8 |
-| 5–10 | 1d8 + 2 | 2 (Multiattack from level 5) | 2d8 |
+| 5–8 | 1d6 + 1 | 2 (Multiattack from level 5) | 2d6 |
+| 9–10 | 1d8 + 2 | 2 | 2d8 |
 | 11–16 | 2d6 + 3 | 2 | 3d8 |
 | 17–20 | 2d8 + 4 | 2 | 4d8 |
 
 A signature power replaces the Attack action unless its own rule names another action type (reaction, bonus action or passive).
+
+## Levels 5 to 8 (balance, 2026-12-22)
+
+At levels 5 to 8 the elf has its own row instead of the formulas above: 24 HP, AC 13, two Corrupted Strikes at +5 for 1d6 + 1, signature DC 12 with 2d6 (half on a successful save), one corruption charge and cantrips only (each form keeps its own). Each form keeps one signature power, Shattered Hope (Spirit), Cry of Sorrow (Air), Wrathful Ember (Fire), Golden Shackles (Earth) and Frozen Hatred (Water); each strikes a single target and each elf uses it once. The tabletop's monster turns pay the same charges and uses and hold spell damage to the damage cap.
 
 ## Level 1–20 reference
 
@@ -54,10 +59,10 @@ Spell points and the highest spell level are the proposed spellcasting layer ([[
 | 2 | +2 | 15 | 12 | +4 | 12 | 1d6 + 2 | 1 | 1d8 | 2 | 1st | 1 |
 | 3 | +2 | 19 | 12 | +4 | 12 | 1d6 + 2 | 1 | 1d8 | 3 | 2nd | 1 |
 | 4 | +2 | 23 | 12 | +4 | 12 | 1d6 + 2 | 1 | 1d8 | 3 | 2nd | 1 |
-| 5 | +3 | 27 | 13 | +5 | 13 | 1d8 + 2 | 2 | 2d8 | 5 | 3rd | 2 |
-| 6 | +3 | 31 | 13 | +5 | 13 | 1d8 + 2 | 2 | 2d8 | 5 | 3rd | 2 |
-| 7 | +3 | 35 | 13 | +5 | 13 | 1d8 + 2 | 2 | 2d8 | 5 | 3rd | 2 |
-| 8 | +3 | 39 | 13 | +6 | 14 | 1d8 + 2 | 2 | 2d8 | 5 | 3rd | 2 |
+| 5 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
+| 6 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
+| 7 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
+| 8 | +3 | 24 | 13 | +5 | 12 | 1d6 + 1 | 2 | 2d6 | 5 | cantrips | 1 |
 | 9 | +4 | 43 | 13 | +7 | 15 | 1d8 + 2 | 2 | 2d8 | 7 | 4th | 2 |
 | 10 | +4 | 47 | 14 | +7 | 15 | 1d8 + 2 | 2 | 2d8 | 7 | 4th | 2 |
 | 11 | +4 | 51 | 14 | +7 | 15 | 2d6 + 3 | 2 | 3d8 | 7 | 4th | 2 |
