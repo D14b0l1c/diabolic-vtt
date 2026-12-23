@@ -82,7 +82,7 @@ Start squares for a fresh group, all on open road.
 | On the move | (7,8) and (22,8), on the top road |
 | In ambush | (6,18) and (23,18), on the upper roads beside the tree clumps |
 
-The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the level of the campaign's highest hero; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
+The table rolls the road dice when a group sets out and puts the elves down as it arrives, at the campaign's average hero level; no one reads the result before then, and there is nothing for the DM to roll. The squares above are where the app stands them (`content/encounters.json`).
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|

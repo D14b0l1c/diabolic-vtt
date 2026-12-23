@@ -10,7 +10,7 @@
   const isHero = s => role(s) === "hero";
   // the party: only these count for the scaling level, party size, levelling up and expedition groups
   const heroes = sheets => (sheets || []).filter(isHero);
-  const partyLevel = sheets => { const h = heroes(sheets); return h.length ? Math.max(...h.map(s => s.level)) : 1; };
+  const partyLevel = sheets => { const h = heroes(sheets); return h.length ? Math.max(1, Math.round(h.reduce((n, s) => n + (Number(s.level) || 1), 0) / h.length)) : 1; }; // the average, halves up
   // the heroes offered to a player as "Who is your hero?": never an NPC or a monster, and not a hero the DM keeps
   const pickable = (sheets, dmNames) => heroes(sheets).filter(s => !(dmNames && dmNames.has(s.owner)));
   // the hero an NPC travels with; null for a plain NPC, and when that hero was deleted or is no longer a hero

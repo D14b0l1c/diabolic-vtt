@@ -41,7 +41,7 @@ Every lair drops an **Essence**. Gather **5 unique bottled types** to summon [[U
 
 
 ## Heroes
-Players bring their own characters (any 2014 5E class, level 1–4 to start). The campaign scales to the highest-level hero; see [[Lair Scaling]].
+Players bring their own characters (any 2014 5E class, level 1–4 to start). The campaign scales to the average hero level; see [[Lair Scaling]].
 
 ## NPCs
 - [[Alistair Drevan]]: the mansion's cursed servant (DM-run, level 20)

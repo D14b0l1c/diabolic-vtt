@@ -45,7 +45,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 3. Level L is the highest active hero level (1–20), frozen for the expedition round. H = ceil(L/2). Roll one d4 Werewolves per independently declared group; add matching groups' quantities. Individual HP = 15 + 10L; AC = 12 + floor(L/3); attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. One attack at L1–4, two at L5–10, three at L11–20. No party-size HP discount. Shared Tricks apply after scaling. Special actions replace the Attack action. Skills and saves use ability modifier plus proficiency; passive Perception = 10 + Perception. Original CR 3 is historical. See [[Dynamic Monster Profiles]].
+D20 destination 3. Level L is the average hero level (1–20), frozen for the expedition round. H = ceil(L/2). Roll one d4 Werewolves per independently declared group; add matching groups' quantities. Individual HP = 15 + 10L; AC = 12 + floor(L/3); attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. One attack at L1–4, two at L5–10, three at L11–20. No party-size HP discount. Shared Tricks apply after scaling. Special actions replace the Attack action. Skills and saves use ability modifier plus proficiency; passive Perception = 10 + Perception. Original CR 3 is historical. See [[Dynamic Monster Profiles]].
 
 | L | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|

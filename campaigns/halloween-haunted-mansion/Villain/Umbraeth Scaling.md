@@ -15,7 +15,7 @@ audience: dm
 
 Run [[Umbraeth, Lord of Shadows]] using the base statistics below, exactly five selected powers from [[Umbraeth Essence Powers]], and the trust-dependent assistance in [[Umbraeth Final Encounter]].
 
-**L** = highest-level active hero at summoning, after reunion advancement; exclude NPCs and dead heroes awaiting resurrection. Lock L for the entire final fight.
+**L** = average hero level at summoning, after reunion advancement; exclude NPCs and dead heroes awaiting resurrection. Lock L for the entire final fight.
 **H** = **half of L, rounded up**.
 
 | L | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |

@@ -47,7 +47,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 8. L = highest active hero level (1–20), locked for expedition; H = ceil(L/2). One D4 Reapers per committed group; sum matching destinations. HP = 18 + 11L; AC = 12 + floor(L/3); attack = 3 + H; DC = 11 + floor(L/2); scythe damage = (1 + floor(L/4))d10 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. No group-size HP discount. Shared Tricks apply after scaling. Skills and saves use ability modifier plus proficiency. See [[Dynamic Monster Profiles]].
+D20 destination 8. L = average hero level (1–20), locked for expedition; H = ceil(L/2). One D4 Reapers per committed group; sum matching destinations. HP = 18 + 11L; AC = 12 + floor(L/3); attack = 3 + H; DC = 11 + floor(L/2); scythe damage = (1 + floor(L/4))d10 + H. One attack L1–4, two L5–10, three L11–20. Special actions replace Attack action. No group-size HP discount. Shared Tricks apply after scaling. Skills and saves use ability modifier plus proficiency. See [[Dynamic Monster Profiles]].
 
 | L | HP | AC | DC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|---|

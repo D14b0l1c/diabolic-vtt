@@ -105,7 +105,7 @@ const DmGuide = (() => {
     for (const c of f.creatures) box.append(button("Place " + c.name, "mini", () => follow({ type: "monsters", ref: c.name }, step)));
     box.append(line("p", "Stats lock when you roll initiative.", step));
     box.append(button("Go to initiative", "mini enc", () => follow({ type: "combat" }, step)));
-    const level = Math.max(1, ...members().map(s => Number(s.level) || 1));
+    const level = SheetRoles.partyLevel(members()); // the average, as the monsters are built
     for (const c of f.creatures) {
       const powers = c.powers.filter(p => p.level <= level);
       if (c.attacks.length || powers.length) box.append(line("p", c.name + " on its turn: " + c.attacks.join(" or ") + (powers.length ? ". Or: " + powers.map(p => p.name + (p.once ? " (once)" : "")).join(", ") : "") + ".", step));

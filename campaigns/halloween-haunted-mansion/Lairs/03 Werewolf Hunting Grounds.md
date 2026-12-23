@@ -28,7 +28,7 @@ audience: dm
 
 ## Scene — DM runbook
 
-**DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition; H = ceil(L/2)). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
+**DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = average hero level locked for this expedition; H = ceil(L/2)). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
 
 **Reading the map.** Positions are written column, row. The map is 23 squares across and 23 rows down: column 1 is the left edge, row 1 is the top, north is the top. To check your count: the lodge floor is columns 8–10, rows 6–8, and the blue barrel sits on the line between columns 8 and 9 in row 10. The ground the heroes can use is the clearing inside the trees, roughly columns 2–21, rows 2–20.
 

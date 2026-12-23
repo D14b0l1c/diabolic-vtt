@@ -47,7 +47,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 4. Highest active hero level L (1–20) is locked per expedition. H = ceil(L/2). D4 Mummies per declared group; sum matching destinations. Individual HP = 15 + 10L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), normal damage = (1 + floor(L/4))d8 + H. No party-size discount. Shared Tricks apply after scaling. Special actions replace Attack action. Skills and saves use modifier + proficiency. See [[Dynamic Monster Profiles]].
+D20 destination 4. Average hero level L (1–20) is locked per expedition. H = ceil(L/2). D4 Mummies per declared group; sum matching destinations. Individual HP = 15 + 10L, AC = 12 + floor(L/3), attack = 3 + H, DC = 10 + floor(L/2), normal damage = (1 + floor(L/4))d8 + H. No party-size discount. Shared Tricks apply after scaling. Special actions replace Attack action. Skills and saves use modifier + proficiency. See [[Dynamic Monster Profiles]].
 
 | L | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|

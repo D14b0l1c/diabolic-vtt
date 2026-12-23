@@ -23,7 +23,7 @@ The door chapters are a reference directory, not a fixed adventure order: follow
 
 ## B. At-table controls and common rules
 
-- L = highest active hero level locked for the expedition (NPCs excluded); H = ceil(L/2). Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Explicit room/profile DCs override these values. Use the exact check/save and consequences in the room chapter; no invented damage.
+- L = average hero level locked for the expedition (NPCs excluded); H = ceil(L/2). Easy DC = 10 + floor(L/4); medium = 12 + floor(L/3); hard = 14 + floor(L/2). Explicit room/profile DCs override these values. Use the exact check/save and consequences in the room chapter; no invented damage.
 - Ask for an ability check when a hero attempts an uncertain task. A saving throw resists an effect. An attack roll meets or exceeds AC to hit. A check or save meets or exceeds its DC to succeed. A natural 20 on an ordinary ability check is not automatic success. Follow the room's actual consequence, including half damage only when specified.
 - Combat begins when the scene says it begins or actions provoke hostilities. On paper, write initiative order (heroes d20 + DEX modifier; campaign creatures their specified modifier). If using VTT, use Combat to roll or request initiative. On each turn resolve movement, action, applicable bonus action, reaction, attacks/saves, damage, conditions, concentration and limited uses. Move down the paper initiative list and start the next combat round at the top; if using the VTT, use Next and End only after the encounter resolves. Use a separate tracker for each occupied room. At 0 HP apply ordinary death-save rules, not immediate confirmed death.
 - On paper, ask for the named check/save and compare its total to the DC from the room or [[DM Dice and Checks]]. Roll specified damage only when triggered; keep secret rolls DM-only. Optional VTT: Scene > Room-specific checks or Chat dice. For puzzles or hazards use the actual triggers, not a second roll for a result already resolved. The map itself does not grant automatic mechanical effects.
@@ -102,7 +102,7 @@ Canonical source: [[00 Start]].
 
 - Confirm each player's 2014 D&D 5E character, starting level (1–4), sheet and token. Characters are supplied by the players. Ask what Halloween costume each is wearing before the transformation.
 - Review the table's horror boundaries and agree a stop word. Use the gentler narration whenever needed.
-- Create a Session note. Record starting hero levels, highest level L, trust = 0 (secret, shared, clamped −10 to +10), unique bottled Essences = 0/5, expedition rounds = 0/10, Devil's Die rolls tracked separately, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
+- Create a Session note. Record starting hero levels, average level L, trust = 0 (secret, shared, clamped −10 to +10), unique bottled Essences = 0/5, expedition rounds = 0/10, Devil's Die rolls tracked separately, clues revealed = 0/5, clock = 7:00 PM, and any candy effects.
 - Prepare the entrance hall map and the NPC cards and tokens. Keep monster pages, secret clues and trust on the DM side. Share [[Player's Guide]] as the player-facing handout when Alistair explains the challenge.
 - The opening is not counted as a lair, Essence, level-up or Devil's Die roll.
 
@@ -298,7 +298,7 @@ This is a one-time party-wide discovery, separate from the mandatory opening D4 
 | Undecided after one real-time minute | Alistair rolls for everyone as one team. |
 
 5. Roll the Devil's Die (1d20) for each committed group. Record each result in the ten-round expedition ledger. Roll one D4 monster quantity and one D6 twist per committed group (apply the rude-plan and repeat rules where applicable). Open the lair identified by [[Monster-List]]; its filename number is the same as the die result. No swapping, rerolls or backing out.
-6. Open the appropriate lair note and create a Lair Run note. Build each monster using the highest active hero level locked for the expedition (excluding NPCs), H = ceil(L/2), D4 quantity, level-gated profile, twist and trap DC from [[Lair Scaling]]. No group-size HP adjustment.
+6. Open the appropriate lair note and create a Lair Run note. Build each monster using the average hero level locked for the expedition (excluding NPCs), H = ceil(L/2), D4 quantity, level-gated profile, twist and trap DC from [[Lair Scaling]]. No group-size HP adjustment.
 7. For same-number simultaneous rolls, sum each group's D4 monster quantity and merge identical twist effects; award an Essence per roll; release ordered clues only as new unique bottled types advance progress. For repeat visits use the repeat rules in [[Story & Rules/Storyline|Storyline]]. For different split lairs, alternate every 15–20 minutes on cliffhangers.
 
 > *Read aloud:* The bone die clatters across the altar. A carved face opens its eyes. The numbered door swings open, and the air beyond it pulls you toward the darkness.
@@ -433,7 +433,7 @@ Canonical source: [[01 Banshee Phantom Courtyard]].
 
 #### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of Banshees per declared group. Sum matching destinations. All use locked L, without party-size HP reduction.
 - Each group rolls one D6 twist on the table in Encounter setup. Identical effects apply once.
 - Work out the medium DC: 12 + floor(L/3).
@@ -680,7 +680,7 @@ Canonical source: [[02 Vampire Lair]].
 - Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
 - Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
 - If the actual encounter begins solo after matching groups merge, send Shadeclaw; the hero may choose one of the three aids in [[Shadeclaw]]. Remind the party of the strongest-hero rule when they first suggest splitting.
-- Lock L from the highest-level active hero in the campaign, H = ceil(L/2). Roll one d4 Vampires per independently declared group, adding quantities for matching destinations. Each Vampire uses its full scaled profile, without a party-size HP adjustment. Calculate medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
+- Lock L from the average hero level in the campaign, H = ceil(L/2). Roll one d4 Vampires per independently declared group, adding quantities for matching destinations. Each Vampire uses its full scaled profile, without a party-size HP adjustment. Calculate medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
 
 > *Read aloud:* The bone die stops on two. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, and a cold seal settles over the doorway behind you.
 >
@@ -992,7 +992,7 @@ Canonical source: [[03 Werewolf Hunting Grounds]].
 
 ### Scene — DM runbook
 
-**DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = highest active hero level locked for this expedition; H = ceil(L/2)). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
+**DM only.** D20 result 3 leads here. Use [[Werewolf]] and [[Dynamic Monster Profiles]] (L = average hero level locked for this expedition; H = ceil(L/2)). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]].
 
 **Reading the map.** Positions are written column, row. The map is 23 squares across and 23 rows down: column 1 is the left edge, row 1 is the top, north is the top. To check your count: the lodge floor is columns 8–10, rows 6–8, and the blue barrel sits on the line between columns 8 and 9 in row 10. The ground the heroes can use is the clearing inside the trees, roughly columns 2–21, rows 2–20.
 
@@ -1257,7 +1257,7 @@ Canonical source: [[04 Mummy Cursed Tomb]].
 
 ### Scene — DM runbook
 
-D20 result 4 leads here. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 2–14, rows 3–14; the thick carved walls fill the rest. Place props in accessible locations; do not assume they are printed on the map. L is the locked highest active hero level and H = ceil(L/2).
+D20 result 4 leads here. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 2–14, rows 3–14; the thick carved walls fill the rest. Place props in accessible locations; do not assume they are printed on the map. L is the locked average hero level and H = ceil(L/2).
 
 > *Read aloud:* A carved stone door opens upon a tomb lit by dying orange lanterns. Sand drifts over a faded trick-or-treat bag beside a sealed burial relic. Scratching comes from beneath the linen shrouds. A voice whispers, 'All gifts have a price.'
 >
@@ -1484,7 +1484,7 @@ Canonical source: [[05 Zombie Graveyard]].
 
 ### Scene — DM runbook
 
-**DM only.** D20 result 5 leads here. The map is 24 squares across and 24 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.
+**DM only.** D20 result 5 leads here. The map is 24 squares across and 24 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is the locked average hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place described props in accessible map positions without assuming they are printed on the map.
 
 #### 1. Before opening the door (in the entrance hall)
 
@@ -1735,7 +1735,7 @@ Canonical source: [[06 Ghost Haunting Chamber]].
 
 ### Scene — DM runbook
 
-**DM only.** D20 result 6 leads here. The map is 16 squares across and 16 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares, not necessarily printed on the map.
+**DM only.** D20 result 6 leads here. The map is 16 squares across and 16 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked average hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares, not necessarily printed on the map.
 
 #### 1. Before opening the door (in the entrance hall)
 
@@ -2025,7 +2025,7 @@ Canonical source: [[07 Witch Ritual Chamber]].
 
 ### Scene — DM runbook
 
-**DM only.** D20 result 7 leads here. The map is 18 squares across and 18 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L locked highest active hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares; do not assume printed positions.
+**DM only.** D20 result 7 leads here. The map is 18 squares across and 18 rows down. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L locked average hero level; H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props on accessible squares; do not assume printed positions.
 
 #### 1. Before opening the door (in the entrance hall)
 
@@ -2328,7 +2328,7 @@ Canonical source: [[08 Grim Reaper Crossroad]].
 
 #### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of Reapers per committed group. Sum matching quantities. There is no group-size discount.
 - Each group rolls one twist on the table in Encounter setup. Identical effects apply once.
 - Work out the medium DC: 12 + floor(L/3).
@@ -2681,7 +2681,7 @@ Canonical source: [[09 Haunted Doll House]].
 
 #### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of [[Haunted Doll]] per committed group. Sum matching destinations. Each Doll has full individual HP. No automatic minions.
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the medium DC: 12 + floor(L/3).
@@ -2954,7 +2954,7 @@ Canonical source: [[10 Headless Horseman Haunted Stable]].
 
 #### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of [[Headless Horseman]] per committed group. Sum matching destinations. Each rider has full individual HP. No automatic minions.
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the medium DC: 12 + floor(L/3).
@@ -3209,7 +3209,7 @@ Canonical source: [[11 Demon Inferno Pit]].
 
 ### Scene — DM runbook
 
-D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. A walled stone arena fills columns 8–23, rows 10–21, on a lake of lava; two stone arms cross the lava to doors at the west and east edges. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 11. The map is 30 squares across and 30 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. A walled stone arena fills columns 8–23, rows 10–21, on a lake of lava; two stone arms cross the lava to doors at the west and east edges. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* A pit of red lantern fire lights a ring of cracked stone. A horned silhouette offers a bargain: 'One little gift, and you need never fear the flames.'
 >
@@ -3465,7 +3465,7 @@ Canonical source: [[12 Skeleton Bone Crypt]].
 
 ### Scene — DM runbook
 
-D20 result 12. The map is 18 squares across and 18 rows down; every position in this note uses that grid. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. Follow the steps in order with the map in front of you. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 12. The map is 18 squares across and 18 rows down; every position in this note uses that grid. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. Follow the steps in order with the map in front of you. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 **Step 1. Before opening the door.** Finish the dice in the entrance hall before you show the map. Follow the round procedure in [[Dungeon Master's Guide]].
 
@@ -3731,7 +3731,7 @@ Canonical source: [[13 Frankenstein Lab]].
 
 ### Scene — DM runbook
 
-D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 13. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The laboratory floor is columns 2–23, rows 2–23, inside riveted iron walls. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* Lightning flashes across a laboratory. A cracked Halloween mask lies on an operating table beside a note reading 'Not finished.' Behind the machinery, straps creak and something heavy stirs.
 >
@@ -3965,7 +3965,7 @@ Canonical source: [[14 Ghoul Cold Storage]].
 
 #### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of [[Ghoul]] per committed group. Sum matching destinations. Each Ghoul has full individual HP. No automatic minions.
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the DCs: medium 12 + floor(L/3), easy 10 + floor(L/4). The scaled save DC uses the profile.
@@ -4225,7 +4225,7 @@ Canonical source: [[15 Goblin Barracks]].
 
 ### Scene — DM runbook
 
-D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The hut fills columns 2–15, rows 2–14; outside it is dark paving. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 15. The map is 16 squares across and 16 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The hut fills columns 2–15, rows 2–14; outside it is dark paving. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* Candy wrappers carpet a cramped barracks. A sign reads 'NO TRICKS WITHOUT PAYMENT.' A tiny goblin peeks over a barricade and pulls a string attached to a bell.
 >
@@ -4477,7 +4477,7 @@ Canonical source: [[16 Scarecrow Field]].
 
 ### Scene — DM runbook
 
-**DM only.** D20 result 16 leads here. The map is 26 squares across and 26 rows tall. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked highest active hero level, H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props in accessible positions; most are not printed on the map.
+**DM only.** D20 result 16 leads here. The map is 26 squares across and 26 rows tall. Positions below are written column, row: column 1 is the left edge, row 1 is the top, north is the top. L is locked average hero level, H = ceil(L/2). Use [[Story & Rules/Storyline|Storyline]], [[Lair Scaling]] and a fresh note from [[Lair Run]]. Place props in accessible positions; most are not printed on the map.
 
 #### 1. Before opening the door (in the entrance hall)
 
@@ -4763,7 +4763,7 @@ Canonical source: [[17 Sinister Clown Tent]].
 
 ### Scene — DM runbook
 
-D20 result 17. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is roughly columns 2–23, rows 4–22; striped canvas walls it in. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 17. The map is 24 squares across and 24 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is roughly columns 2–23, rows 4–22; striped canvas walls it in. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* String lights and one swinging spotlight show a cracked floor, a huge clown face and a raised stage. Painted smiles stare from the canvas. A balloon animal bows, and a clown announces, 'For my next trick, I make your courage disappear!'
 >
@@ -5015,7 +5015,7 @@ Canonical source: [[18 Black Cat Library]].
 
 ### Scene — DM runbook
 
-D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 3–24, rows 6–23; wall bookcases and stone surround it. Place props in accessible positions, not necessarily printed on map. L is locked highest active hero level, H = ceil(L/2).
+D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbered steps in order with the map in front of you. Squares are written as column and row: column 1 is the left edge, row 1 is the top, and north is the top. The floor in play is columns 3–24, rows 6–23; wall bookcases and stone surround it. Place props in accessible positions, not necessarily printed on map. L is locked average hero level, H = ceil(L/2).
 
 > *Read aloud:* Books turn their own pages beneath a crooked ladder. A black cat crosses your path, then another reflection crosses in the opposite direction. A book falls open to a page titled 'Nine Lives.'
 >
@@ -5260,7 +5260,7 @@ Canonical source: [[19 Pumpkin-Headed Monster Patch]].
 
 #### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of [[Pumpkin-Headed Monster]] per committed group. Sum matching destinations. Each Monster has full individual HP. No automatic minions.
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the medium DC: 12 + floor(L/3). The scaled save DC uses the profile.
@@ -5518,7 +5518,7 @@ Canonical source: [[20 Troll Cave]].
 
 #### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of [[Troll]] per committed group. Sum matching destinations. Each Troll has full individual HP. No automatic minions.
 - Each group rolls a D6 on the twist table in Encounter setup. Identical twist effects apply once.
 - Work out the DCs: medium 12 + floor(L/3), easy 10 + floor(L/4). The scaled save DC uses the profile.
@@ -5808,7 +5808,7 @@ DM-only runbook. Use [[Umbraeth Scaling]], [[Umbraeth Essence Powers]], [[Story 
 Dungeon Master guidance: a short finale is expected and fine for a fresh, full party; Umbraeth's hit points and the dawn countdown do not change. If the fifth bottle arrives late in a session, plan the session break around the existing long rest and start this encounter at the next session. This is the first thing to recheck in live play.
 
 - Resolve the final expedition, body recovery, resurrection sacrifices, milestones, clues, candy and eligible short rests before the midnight ritual, including the full tenth-round reunion. Five distinct bottled types are required at summoning. If fewer, permanent trapped-souls ending. If more, party selects exactly five. No extra expeditions or free rest after objective reached.
-- Record selected types and bottle counts, absorbed powers, shared Tricks and surviving personal Treats, highest active living hero level L, H, trust snapshot and Shadeclaw availability. Lock L and trust. Do not count NPCs. Apply shared Tricks once to boss and any hostile summon.
+- Record selected types and bottle counts, absorbed powers, shared Tricks and surviving personal Treats, average hero level L, H, trust snapshot and Shadeclaw availability. Lock L and trust. Do not count NPCs. Apply shared Tricks once to boss and any hostile summon.
 - Build base HP, AC, damage, saves and resources from [[Umbraeth Scaling]]. Prepare five named power cards (active/suppressed, expiry and limited uses). Record actual damage dealt and healing spent per round. No bonus HP or abilities for duplicate or consumed Essences.
 - Place heroes and Umbraeth on accessible positions on existing hall map; ensure reachable routes, describe dim light and any safe bright areas before initiative. Alistair and Shadeclaw are narrative support, not extra unrestricted combatants. Allow heroes to inspect the five manifested powers and know the bottle tactic.
 
@@ -5828,7 +5828,7 @@ The toll and midnight boxes below narrate the same two moments as the boxes in [
 
 > The chandelier stops swaying. Every candle leans toward the altar. The clock tolls. Alistair looks at the vials. “Five. After all these years... five.”
 
-If any committed group remains unresolved, this is foreshadowing only. Complete body recovery, resurrection sacrifices, milestones, candy and eligible rests; close the round once. If fewer than five distinct types remain, resume expeditions only when remaining slots permit. Otherwise select exactly five, record physical bottle ownership/counts, surviving absorbed powers, personal Treats, shared Tricks, living hero levels, trust and Shadeclaw. Record actual current/max HP, spent class and Essence resources; no automatic recharge, extra rest or candy at midnight. Advance directly to midnight if early. DM confirmation is bookkeeping, not a new check. Lock highest active living hero L and H, trust and five types; apply shared Tricks once to boss and each hostile summon, not NPCs.
+If any committed group remains unresolved, this is foreshadowing only. Complete body recovery, resurrection sacrifices, milestones, candy and eligible rests; close the round once. If fewer than five distinct types remain, resume expeditions only when remaining slots permit. Otherwise select exactly five, record physical bottle ownership/counts, surviving absorbed powers, personal Treats, shared Tricks, living hero levels, trust and Shadeclaw. Record actual current/max HP, spent class and Essence resources; no automatic recharge, extra rest or candy at midnight. Advance directly to midnight if early. DM confirmation is bookkeeping, not a new check. Lock average hero level L and H, trust and five types; apply shared Tricks once to boss and each hostile summon, not NPCs.
 
 > The clock strikes twelve. Five streams rise from the vials above the altar, leaving the glass in your hands. A towering shadow forms beneath the chandelier. “Every guest leaves something behind. Tonight, you have brought me five.”
 

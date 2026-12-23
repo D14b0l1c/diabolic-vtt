@@ -10,6 +10,8 @@ The elf is one creature in six forms. The form is set by the region it stands in
 
 Level pattern, the same for every form: level 1 basic attack and a primary signature power; level 5 Multiattack, a secondary signature power and the form's resistance; level 9 an enhanced passive feature; level 13 an advanced signature power; level 17 a mastered elemental feature.
 
+At levels 5 to 8 each form uses only one signature power, once per elf: Shattered Hope (Spirit), Cry of Sorrow (Air), Wrathful Ember (Fire), Golden Shackles (Earth) and Frozen Hatred (Water). The others return from level 9 (balance, 2026-12-22).
+
 ## Spirit — Despair (Archives of Eternal Winter)
 
 Hope corrupted into Despair. Role: fear and psychological disruption; isolates and frightens heroes. Basic attack Soul Claw, psychic. Resistance psychic (from L5). Primary save Wisdom.
@@ -32,7 +34,7 @@ Joy corrupted into Sorrow. Role: displacement and sound disruption. Basic attack
 | L | Power | Effect |
 |---|---|---|
 | 1 | Wailing Slash | Melee attack, reach 5 ft. |
-| 1 | Cry of Sorrow | Action, 15-ft. cone: Constitution save or signature thunder damage, half on a success |
+| 1 | Cry of Sorrow | Action, one creature within 15 ft.: Constitution save or signature thunder damage, half on a success |
 | 5 | Sorrowful Gust | Action, 15-ft. cone: Strength save or signature thunder damage and pushed 10 ft.; half damage and no push on a success |
 | 9 | Drifting Sorrow | Once per turn after hitting with Wailing Slash, the elf moves 5 ft. without provoking from the creature it hit, using its remaining movement |
 | 13 | Silent Procession | Action, 10-ft. radius centered within 30 ft.: a silenced area until the start of the elf's next turn |

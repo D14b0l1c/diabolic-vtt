@@ -200,6 +200,7 @@ test("scenario 4: in the Central Convergence the elf takes the sixth form, with 
   await g.move(id, { x: 0.4, y: 0.3 }); await g.move(id, { x: 0.6, y: 0.75 });
   assert.equal(g.secret().length, said);
   // leaving the form and taking it again (here by the DM's hand: it stands in the crossroads) rolls a fresh first influence
+  await g.move(id, { x: 0.5, y: 0.5 }); // back inside the walls, where the hero sees it
   await g.ok({ type: "update", id, hidden: false });
   await g.ok({ type: "creatureForm", id, form: "fire" }); await settle();
   assert.equal(g.token(id).form.rolled, undefined, "another form holds no influence");
@@ -355,8 +356,8 @@ test("scenario 5 in the center: when the players roll their own initiative, the 
 test("scenario 6: twelve crossings in a row heal nothing, restore nothing and reward nobody", { skip }, async t => {
   const g = await game(t), road = roads[3], [a, b] = sides(road.regions);
   const sq = roadSq(road);
-  const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12), 5); // level 5, as the elf: its statistics are those of the highest hero when initiative is rolled
-  const id = await g.elf(road.map, sq(20, 12), { level: 5 });
+  const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12), 9); // level 9, as the elf: its statistics are those of the average hero level when initiative is rolled
+  const id = await g.elf(road.map, sq(20, 12), { level: 9 });
   await g.ok({ type: "update", id, hp: 3, conds: ["bloodied", "frightened"] });
   await g.ok({ type: "initRoll", map: road.map });
   await g.ok({ type: "effectApply", tokenId: id, effect: { id: "slow", name: "Slowed", duration: { kind: "rounds", rounds: 10 }, operations: [{ kind: "add", stat: "ac", value: -2 }] } });
@@ -366,11 +367,11 @@ test("scenario 6: twelve crossings in a row heal nothing, restore nothing and re
   const before = strip(g.dm.state()), said = g.secret().length;
   for (let i = 0; i < 12; i++) {
     const tok = await g.move(id, sq(i % 2 ? 20 : 21, 12));
-    assert.deepEqual([tok.form.tag, tok.hp, tok.hpMax, tok.conds], [i % 2 ? a.tag : b.tag, 3, 27, ["bloodied", "frightened"]], "crossing " + (i + 1));
+    assert.deepEqual([tok.form.tag, tok.hp, tok.hpMax, tok.conds], [i % 2 ? a.tag : b.tag, 3, 43, ["bloodied", "frightened"]], "crossing " + (i + 1));
   }
   assert.equal(strip(g.dm.state()), before, "but for the elf's picture, name, form and place the whole game is as it was: heroes, effects, initiative, campaign record");
   assert.equal(g.secret().length, said + 12, "twelve changes, twelve lines, nothing else said to the DM");
-  assert.ok(g.secret().slice(-12).every(x => /HP 3\/27 kept\.$/.test(x)));
+  assert.ok(g.secret().slice(-12).every(x => /HP 3\/43 kept\.$/.test(x)));
   assert.equal(changes(pat.sc.texts()).length, 12, "one notice for each change");
   assert.ok(!g.dm.texts().slice(-30).some(x => /reward|heal|regain|experience|XP|treasure/i.test(x)));
 });
@@ -381,7 +382,7 @@ test("scenarios 7 and 9: observers on the road see the same elf and one notice e
   const sq = roadSq(road);
   const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12), 2);
   const sam = await g.hero("hero-sam01", "Birch", "Sam", road.map, sq(17, 13), 5);
-  const far = await g.hero("hero-far01", "Cedar", "Robin", other.map, sq(5, 5), 9);
+  const far = await g.hero("hero-far01", "Cedar", "Robin", other.map, sq(17, 12), 9);
   const dm2 = await g.screen("dm", "Second DM");
   for (const p of [pat, sam, far]) assert.equal(p.sc.hello.catalog.forms, undefined, "no forms in a player's catalog");
   const id = await g.elf(road.map, sq(19, 12)), away = await g.elf(other.map, roadSq(other)(19, 12));
@@ -466,6 +467,7 @@ test("scenario 10: the level 1 to 20 table follows the approved formulas, and a 
   const points = L => L <= 2 ? [2, "1st"] : L <= 4 ? [3, "2nd"] : L <= 8 ? [5, "3rd"] : L <= 12 ? [7, "4th"] : L <= 16 ? [9, "5th"] : [12, "6th"];
   table.forEach((r, i) => {
     const L = i + 1, pb = pbOf(L);
+    if (L >= 5 && L <= 8) return assert.deepEqual(r, [String(L), "+3", "24", "13", "+5", "12", "1d6 + 1", "2", "2d6", "5", "cantrips", "1"], "level " + L); // balance, 2026-12-22
     assert.deepEqual(r, [String(L), "+" + pb, String(7 + 4 * L), String(12 + Math.floor(L / 5)), "+" + (pb + 2 + Math.floor(L / 8)), String(10 + pb + Math.floor(L / 8)),
       band(L)[0], String(band(L)[1]), band(L)[2], String(points(L)[0]), points(L)[1], String(L <= 4 ? 1 : 2)], "level " + L);
   });
@@ -525,9 +527,9 @@ test("scenario 10: every form's powers unlock at levels 1, 5, 9, 13 and 17, and 
     assert.ok(table.length >= 5 && table.every(r => r[1] && r[2]), f.name + ": each row names a power and its effect");
   }
   assert.match(powers, /^\| 13 \| Convergence Burst \|.*Uses one corruption charge \|$/m);
-  // the charge pool: one at levels 1 to 4, two from level 5, shared by the forms and never reset by a change
+  // the charge pool: one at levels 1 to 8, two from level 9, shared by the forms and never reset by a change
   const rules = note("Monsters", "Corrupted Elf - Corruption Rules.md");
-  assert.match(rules, /one charge at levels 1–4 and two from level 5/);
+  assert.match(rules, /one charge at levels 1–8 and two from level 9/);
   assert.match(rules, /A charge spent in one form stays spent in the next\./);
   assert.match(rules, /Spell points, corruption charges, reactions and actions do not reset\./);
 });

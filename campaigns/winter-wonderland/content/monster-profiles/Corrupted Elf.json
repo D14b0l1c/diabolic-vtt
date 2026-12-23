@@ -70,6 +70,7 @@
    "powers": [
     {
      "name": "Whisper of Despair",
+     "except": "5-8",
      "level": 1,
      "kind": "action",
      "cost": {
@@ -82,6 +83,8 @@
     },
     {
      "name": "Shattered Hope",
+     "uses": 1,
+     "per": "encounter",
      "level": 5,
      "kind": "action",
      "cost": {
@@ -210,20 +213,23 @@
    "powers": [
     {
      "name": "Cry of Sorrow",
+     "uses": 1,
+     "per": "encounter",
      "level": 1,
      "kind": "action",
      "cost": {
       "Corruption charges": 1
      },
-     "range": "15-ft. cone",
+     "range": "15 ft.",
      "save": "con",
      "onSave": "half",
      "damage": "Signature",
      "damageType": "thunder",
-     "text": "Thunder damage to every creature in the cone."
+     "text": "Thunder damage to one creature."
     },
     {
      "name": "Sorrowful Gust",
+     "except": "5-8",
      "level": 5,
      "kind": "action",
      "cost": {
@@ -336,6 +342,8 @@
    "powers": [
     {
      "name": "Wrathful Ember",
+     "uses": 1,
+     "per": "encounter",
      "level": 1,
      "kind": "action",
      "cost": {
@@ -350,6 +358,7 @@
     },
     {
      "name": "Burning Rage",
+     "except": "5-8",
      "level": 5,
      "kind": "action",
      "cost": {
@@ -468,6 +477,7 @@
    "powers": [
     {
      "name": "Grasp of Greed",
+     "except": "5-8",
      "level": 1,
      "kind": "action",
      "cost": {
@@ -480,6 +490,8 @@
     },
     {
      "name": "Golden Shackles",
+     "uses": 1,
+     "per": "encounter",
      "level": 5,
      "kind": "action",
      "cost": {
@@ -566,6 +578,8 @@
    "powers": [
     {
      "name": "Frozen Hatred",
+     "uses": 1,
+     "per": "encounter",
      "level": 1,
      "kind": "action",
      "cost": {
@@ -580,6 +594,7 @@
     },
     {
      "name": "Icebound Heart",
+     "except": "5-8",
      "level": 5,
      "kind": "action",
      "cost": {
@@ -741,10 +756,10 @@
   { "levels": "2", "hp": 15 },
   { "levels": "3", "hp": 19 },
   { "levels": "4", "hp": 23 },
-  { "levels": "5", "hp": 27 },
-  { "levels": "6", "hp": 31 },
-  { "levels": "7", "hp": 35 },
-  { "levels": "8", "hp": 39 },
+  { "levels": "5", "hp": 24 },
+  { "levels": "6", "hp": 24 },
+  { "levels": "7", "hp": 24 },
+  { "levels": "8", "hp": 24 },
   { "levels": "9", "hp": 43 },
   { "levels": "10", "hp": 47 },
   { "levels": "11", "hp": 51 },
@@ -763,21 +778,22 @@
   { "levels": "15-19", "ac": 15 },
   { "levels": "20", "ac": 16 },
   { "levels": "1-4", "attack": 4, "dc": 12 },
-  { "levels": "5-7", "attack": 5, "dc": 13 },
-  { "levels": "8", "attack": 6, "dc": 14 },
+  { "levels": "5-8", "attack": 5, "dc": 12 },
   { "levels": "9-12", "attack": 7, "dc": 15 },
   { "levels": "13-15", "attack": 8, "dc": 16 },
   { "levels": "16", "attack": 9, "dc": 17 },
   { "levels": "17-20", "attack": 10, "dc": 18 },
   { "levels": "1-4", "attacksPerAction": 1, "pools": {"Corruption charges": 1} },
-  { "levels": "5-20", "attacksPerAction": 2, "pools": {"Corruption charges": 2} },
+  { "levels": "5-8", "attacksPerAction": 2, "pools": {"Corruption charges": 1} },
+  { "levels": "9-20", "attacksPerAction": 2, "pools": {"Corruption charges": 2} },
   { "levels": "1-4", "damage": {"Corrupted Strike": "1d6+2", "Signature": "1d8"} },
-  { "levels": "5-10", "damage": {"Corrupted Strike": "1d8+2", "Signature": "2d8"} },
+  { "levels": "5-8", "damage": {"Corrupted Strike": "1d6+1", "Signature": "2d6"} },
+  { "levels": "9-10", "damage": {"Corrupted Strike": "1d8+2", "Signature": "2d8"} },
   { "levels": "11-16", "damage": {"Corrupted Strike": "2d6+3", "Signature": "3d8"} },
   { "levels": "17-20", "damage": {"Corrupted Strike": "2d8+4", "Signature": "4d8"} },
   { "levels": "1-2", "pools": {"Spell points": 2}, "maxSpellLevel": 1 },
   { "levels": "3-4", "pools": {"Spell points": 3}, "maxSpellLevel": 2 },
-  { "levels": "5-8", "pools": {"Spell points": 5}, "maxSpellLevel": 3 },
+  { "levels": "5-8", "pools": {"Spell points": 5}, "maxSpellLevel": 0 },
   { "levels": "9-12", "pools": {"Spell points": 7}, "maxSpellLevel": 4 },
   { "levels": "13-16", "pools": {"Spell points": 9}, "maxSpellLevel": 5 },
   { "levels": "17-20", "pools": {"Spell points": 12}, "maxSpellLevel": 6 },

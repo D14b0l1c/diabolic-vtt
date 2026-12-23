@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "sheets": [
+    {
+      "id": "alistair-drevan-butler",
+      "name": "Alistair Drevan",
+      "cls": "Warlock",
+      "race": "Dhampir",
+      "level": 20,
+      "ac": 16,
+      "hp": 145,
+      "hpMax": 145,
+      "speed": 35,
+      "abil": {
+        "str": 12,
+        "dex": 20,
+        "con": 19,
+        "int": 14,
+        "wis": 12,
+        "cha": 22
+      },
+      "saves": {
+        "wis": true,
+        "cha": true
+      },
+      "skills": {},
+      "spellAbil": "cha",
+      "attacks": [
+        {
+          "name": "Eldritch Blast (4 beams)",
+          "hit": 12,
+          "dmg": "1d10+6 force"
+        },
+        {
+          "name": "Chill Touch",
+          "hit": 12,
+          "dmg": "4d8 necrotic"
+        },
+        {
+          "name": "Poison Spray",
+          "hit": 0,
+          "dmg": "4d12 poison",
+          "save": {
+            "dc": 20,
+            "abil": "con"
+          }
+        },
+        {
+          "name": "Light Crossbow (80/320)",
+          "hit": 11,
+          "dmg": "1d8+5 piercing"
+        },
+        {
+          "name": "Dagger (thrown 20/60)",
+          "hit": 11,
+          "dmg": "1d4+5 piercing"
+        },
+        {
+          "name": "Quarterstaff",
+          "hit": 7,
+          "dmg": "1d6+1 bludgeoning"
+        }
+      ],
+      "features": "Proficiency +6. Saves: Wis +7, Cha +12. Passive Perception 11, Insight 11, Investigation 12.\nLanguages listed: Abyssal, Sylvan.\nForm of Dread, Grasp of Mortality, Aura of Fear, Spectral Escape, Mystic Arcanum, Eldritch Master.\nInvocations: Agonizing Blast, Eldritch Sight, Repelling Blast, Fiendish Vigor, Whispers of the Grave, Gift of the Ever-Living Ones.\nPact of the Chain. Companion: Shadeclaw.",
+      "spells": "Charisma; save DC 20, attack +12.\nCantrips: Eldritch Blast, Mage Hand, Minor Illusion, Chill Touch, Prestidigitation, Poison Spray, True Strike\n1st: Charm Person, Hellish Rebuke, Protection from Evil and Good, Unseen Servant, Expeditious Retreat, Find Familiar, Detect Magic, False Life\n2nd: Shatter, Darkness, Misty Step, Mirror Image, Invisibility\n3rd: Fly, Fear, Counterspell, Vampiric Touch, Dispel Magic, Speak with Dead\n4th: Dimension Door, Banishment, Blight\n5th: Dream, Hold Monster, Scrying\n6th: Circle of Death\n7th: Finger of Death\n8th: Demiplane\n9th: True Polymorph",
+      "inventory": "Arcane focus, quarterstaff, light crossbow, leather armor, two daggers, scholar's pack, book of lore, bag of sand, small knife, backpack, ink, ink pen, 10 sheets of parchment.",
+      "notes": "The mansion's cursed servant, run by the DM. Reference sheet: he is not an extra combatant; see NPC Assistance and Trust.",
+      "role": "npc",
+      "room": "/content/Lairs/images/00%20Start%20map.jpg",
+      "token": "/content/NPCs/images/Alistair%20Drevan%20token.png"
+    },
+    {
+      "id": "shadeclaw-familiar",
+      "name": "Shadeclaw",
+      "cls": "Familiar of Alistair Drevan",
+      "race": "Pseudodragon",
+      "level": 1,
+      "ac": 13,
+      "hp": 7,
+      "hpMax": 7,
+      "speed": 15,
+      "hitDice": "2d4",
+      "abil": {
+        "str": 6,
+        "dex": 15,
+        "con": 13,
+        "int": 10,
+        "wis": 12,
+        "cha": 10
+      },
+      "saves": {},
+      "skills": {
+        "Perception": 1,
+        "Stealth": 1
+      },
+      "attacks": [],
+      "features": "Companion of Alistair Drevan: a pseudodragon familiar (Pact of the Chain). Tiny dragon, neutral good.\nSpeed 15 ft., fly 60 ft. Blindsight 10 ft., darkvision 60 ft. Passive Perception 13. Perception +3, Stealth +4.\nUnderstands Common and Draconic; cannot speak. Limited Telepathy 100 ft.\nKeen Senses: advantage on Perception checks by sight, hearing or smell. Magic Resistance: advantage on saves against spells and magic.\nSolo hero aid, one use per expedition, one of: Winged Distraction, Dragon's Fortune, Protective Instinct.\nShadeclaw's Sacrifice: once in the final battle.\nNo turn, initiative or attacks of its own; collects no Essences or candy.",
+      "notes": "Alistair's tiny dragon, run by the DM. Its help follows NPC Assistance and Trust. A token on a map is narrative.",
+      "token": "/content/NPCs/images/Shadeclaw%20token.png",
+      "role": "npc",
+      "room": "/content/Lairs/images/00%20Start%20map.jpg"
+    }
+  ],
+  "tokens": []
+}

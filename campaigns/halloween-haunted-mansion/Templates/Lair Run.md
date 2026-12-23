@@ -17,7 +17,7 @@ audience: dm
 ---
 # Lair run - {{title}}
 
-**Lair:** [[ ]] · **Locked L (highest active hero level):** · **H:** · **Heroes present:**
+**Lair:** [[ ]] · **Locked L (average hero level):** · **H:** · **Heroes present:**
 **Clock before:** · **Unique bottled types before:** /5
 
 ## Plan told to Alistair

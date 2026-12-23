@@ -13,7 +13,7 @@ status: established (owner-approved 2026-12-10)
 
 ![[Head Elf portrait.png|320]]
 
-**Wizard 20 (School of Abjuration)**: Ancient Winter Elf, Lawful Good. Background: Sage (Researcher). DM-run ally; see [[Eldrivar]] for story and [[Eldrivar Assistance and Trust]] for what he can actually do in play.
+**Wizard 20 (School of Abjuration)**: Ancient Winter Elf, Lawful Good. Background: Sage (Researcher). DM-run ally; companion: [[Solstice - Character Sheet|Solstice]]; see [[Eldrivar]] for story and [[Eldrivar Assistance and Trust]] for what he can actually do in play.
 
 This sheet is his full, restored capability under 2014 rules. It is reference material, not an extra party member: at the start of the campaign almost all of it is suppressed by Keeper's Exhaustion (below), and his help is governed by the assistance rules.
 

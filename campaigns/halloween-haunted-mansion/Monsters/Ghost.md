@@ -47,7 +47,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 6. L = highest active hero level (1–20), locked for the expedition; H = ceil(L/2). One D4 Ghosts per committed group; sum matching destinations. Unique individual HP = 12 + 8L; AC = 13 + floor(L/3). Attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size discount. Shared Tricks apply after scaling. Special actions replace Attack action. One attack at L1–4, two L5–10, three L11–20. Skills and saves use ability modifier plus proficiency. See [[Dynamic Monster Profiles]].
+D20 destination 6. L = average hero level (1–20), locked for the expedition; H = ceil(L/2). One D4 Ghosts per committed group; sum matching destinations. Unique individual HP = 12 + 8L; AC = 13 + floor(L/3). Attack = 3 + H; save DC = 10 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. No group-size discount. Shared Tricks apply after scaling. Special actions replace Attack action. One attack at L1–4, two L5–10, three L11–20. Skills and saves use ability modifier plus proficiency. See [[Dynamic Monster Profiles]].
 
 | L | HP | AC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|

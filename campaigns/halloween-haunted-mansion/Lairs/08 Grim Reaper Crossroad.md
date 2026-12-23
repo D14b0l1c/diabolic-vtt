@@ -32,7 +32,7 @@ audience: dm
 
 ### 1. Before opening the door (in the entrance hall)
 
-- Lock L from the highest active hero level. H = ceil(L/2).
+- Lock L from the average hero level. H = ceil(L/2).
 - Roll one D4 of Reapers per committed group. Sum matching quantities. There is no group-size discount.
 - Each group rolls one twist on the table in Encounter setup. Identical effects apply once.
 - Work out the medium DC: 12 + floor(L/3).

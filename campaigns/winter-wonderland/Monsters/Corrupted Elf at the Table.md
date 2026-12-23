@@ -22,15 +22,15 @@ Roll once for each journey from a building to the next, on its first road not ye
 
 ## 2. How many elves: roll the d4
 
-Roll for each fresh patrol, ambush or enhanced encounter. Read the row for the **highest-level hero in the party**.
+Roll for each fresh patrol, ambush or enhanced encounter. Read the row for the **party's average hero level**.
 
-| Highest-level hero | d4 | Elves |
+| Average hero level | d4 | Elves |
 |---|---:|---:|
 | Level 1 or 2 | 1 or 2 | 1 |
 | Level 1 or 2 | 3 or 4 | 2 |
 | Level 3 through 20 | 1–4 | The number rolled, never more than one elf per hero |
 
-- **A d20 of 20 adds one elf**, up to the same cap: at most two elves while the highest-level hero is level 1 or 2, at most one per hero from level 3.
+- **A d20 of 20 adds one elf**, up to the same cap: at most two elves while the average hero level is 1 or 2, at most one per hero from level 3.
 - **Scripted story scenes keep their own count.** Never replace a stated number of elves with this roll.
 - Every elf starts with full HP and its own record.
 - Examples: four level 5 heroes roll 4, four elves; three level 5 heroes roll 4, three elves; three level 1 heroes roll 4, two elves.
@@ -96,16 +96,18 @@ Rulings of the design review (2026-12-16):
 
 ## 6. The six forms
 
-Numbers for every form (locked when initiative is rolled; L is the highest participating hero's level): HP 7 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), signature DC 10 + PB + floor(L/8), speed 30 ft., initiative +2. Basic damage 1d6 + 2 (L1–4), 1d8 + 2 with two attacks (L5–10), 2d6 + 3 (L11–16), 2d8 + 4 (L17–20). Signature damage 1d8, 2d8, 3d8, 4d8 in the same bands. Corruption charges per encounter: 1 at L1–4, 2 from L5. Full level table: [[Corrupted Elf Scaling]].
+Numbers for every form (locked when initiative is rolled; L is the participating heroes' average level): HP 7 + 4L, AC 12 + floor(L/5), attack PB + 2 + floor(L/8), signature DC 10 + PB + floor(L/8), speed 30 ft., initiative +2. Basic damage 1d6 + 2 (L1–4), 1d8 + 2 with two attacks (L5–10), 2d6 + 3 (L11–16), 2d8 + 4 (L17–20). Signature damage 1d8, 2d8, 3d8, 4d8 in the same bands. Corruption charges per encounter: 1 at L1–4, 2 from L5. Full level table: [[Corrupted Elf Scaling]].
 
 | Form | Card | Token | Basic attack | Level 1 power | Level 5 power and resistance | Countermeasure |
 |---|---|---|---|---|---|---|
 | Spirit — Despair | ![[Corrupted Elf - Spirit Form.png\|120]] | ![[Corrupted Elf - Spirit Form - Token.png\|60]] | Soul Claw, psychic | Whisper of Despair: 30 ft., Wisdom save or frightened until the end of its next turn | Shattered Hope; psychic | Restore Hope: an ally within 5 ft. of the frightened hero uses an action; no check |
-| Air — Sorrow | ![[Corrupted Elf - Air Form.png\|120]] | ![[Corrupted Elf - Air Form - Token.png\|60]] | Wailing Slash, thunder | Cry of Sorrow: 15-ft. cone, Constitution save, signature thunder damage, half on a success | Sorrowful Gust; thunder | Restore Joy: a creature within 5 ft. of the elf uses an action, DC 12 Charisma (Performance) |
+| Air — Sorrow | ![[Corrupted Elf - Air Form.png\|120]] | ![[Corrupted Elf - Air Form - Token.png\|60]] | Wailing Slash, thunder | Cry of Sorrow: one creature within 15 ft., Constitution save, signature thunder damage, half on a success | Sorrowful Gust; thunder | Restore Joy: a creature within 5 ft. of the elf uses an action, DC 12 Charisma (Performance) |
 | Fire — Wrath | ![[Corrupted Elf - Fire Form.png\|120]] | ![[Corrupted Elf - Fire Form - Token.png\|60]] | Ember Claw, fire | Wrathful Ember: 30 ft., Dexterity save, signature fire damage, half on a success | Burning Rage; fire | Extinguish Wrath: the burning creature or an adjacent ally uses an action; no check |
 | Earth — Greed | ![[Corrupted Elf - Earth Form.png\|120]] | ![[Corrupted Elf - Earth Form - Token.png\|60]] | Gilded Fist, bludgeoning | Grasp of Greed: 10 ft., Strength save or grappled until the end of the elf's next turn | Golden Shackles; force | Break the Chains: the held creature or an adjacent ally uses an action, DC 12 Strength (Athletics) |
 | Water — Hatred | ![[Corrupted Elf - Water Form.png\|120]] | ![[Corrupted Elf - Water Form - Token.png\|60]] | Frost Claw, cold | Frozen Hatred: 30 ft., Constitution save, signature cold damage and 10 ft. less speed, half damage only on a success | Icebound Heart; cold | Rekindle Compassion: an adjacent ally uses an action, DC 12 Strength (Athletics) or Wisdom (Medicine) |
 | Convergence | ![[Corrupted Elf - Convergence Form.png\|120]] | ![[Corrupted Elf - Convergence Form - Token.png\|60]] | Convergent Strike, the current influence's type | The current influence's powers, features and resistance for that turn | Elemental Convergence (once per encounter, choose the influence instead of rolling) | The current influence's countermeasure |
+
+At levels 5 to 8 use the row in [[Corrupted Elf Scaling]] instead of the formulas: one signature power per form (Shattered Hope (Spirit), Cry of Sorrow (Air), Wrathful Ember (Fire), Golden Shackles (Earth) and Frozen Hatred (Water)), once per elf, and cantrips only.
 
 Powers from level 9, 13 and 17, the spell lists and spell points: [[Corrupted Elf - Powers]] and [[Corrupted Elf - Corruption Rules]]. Say what a power does before it is used, and telegraph delayed hazards. Players learn the countermeasures from the signs, from observation, or from [[The Five Faces of Corruption]], Eldrivar's gift after the first actual elf encounter (reading it gives advantage on the DC 12 form recognition checks).
 
@@ -120,7 +122,7 @@ Powers from level 9, 13 and 17, the spell lists and spell points: [[Corrupted El
 
 - Defeated groups stay defeated: mark the segment cleared.
 - A group the party retreats from keeps its HP, spent charges and spell points, used powers and position; resume it on a later trip.
-- Design review (2026-12-16): a group never follows the party onto another map. On a later meeting keep its first locked L and all its numbers even if the heroes have gained levels, and restore nothing: no rest, day or absence gives an elf back HP, charges, spell points or powers. L is the highest-level hero on that map when initiative was first rolled; the d4 cap counts the heroes who entered the segment then.
+- Design review (2026-12-16): a group never follows the party onto another map. On a later meeting keep its first locked L and all its numbers even if the heroes have gained levels, and restore nothing: no rest, day or absence gives an elf back HP, charges, spell points or powers. L is the average level of the heroes on that map when initiative was first rolled; the d4 cap counts the heroes who entered the segment then.
 - No item drops and no experience per elf: the campaign advances by milestones.
 
 ## Elf record (copy one line per elf)

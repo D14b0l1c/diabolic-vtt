@@ -46,7 +46,7 @@ audience: dm
 
 ## Dynamic campaign profile
 
-D20 destination 7. L = highest active hero level (1–20), locked per expedition; H = ceil(L/2). One D4 Witches per committed group; sum matching destinations. HP = 10 + 8L; AC = 11 + floor(L/3); attack = 3 + H; spell save DC = 11 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. One attack or spell per action at every level; no automatic multiattack. No group-size discount. Shared Tricks apply after scaling. Skills and saves use modifier plus proficiency. See [[Dynamic Monster Profiles]].
+D20 destination 7. L = average hero level (1–20), locked per expedition; H = ceil(L/2). One D4 Witches per committed group; sum matching destinations. HP = 10 + 8L; AC = 11 + floor(L/3); attack = 3 + H; spell save DC = 11 + floor(L/2); normal damage = (1 + floor(L/4))d8 + H. One attack or spell per action at every level; no automatic multiattack. No group-size discount. Shared Tricks apply after scaling. Skills and saves use modifier plus proficiency. See [[Dynamic Monster Profiles]].
 
 | L | HP | AC | DC | STR | DEX | CON | INT | WIS | CHA | PB | Unlock |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

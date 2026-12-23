@@ -96,6 +96,8 @@
     if (p.kind !== undefined) { if (!KINDS.includes(p.kind)) return why(`the kind of ${name} is not one of ${KINDS.join(", ")}`); out.kind = p.kind; }
     if (p.uses !== undefined) { if (int(p.uses, 1, 20) === null) return why(`the uses of ${name} are not a small number`); out.uses = p.uses; out.per = PER.includes(p.per) ? p.per : "encounter"; }
     if (p.cost !== undefined) { const c = named(p.cost, 4, v => int(v, 1, 20)); if (!c || !Object.keys(c).length) return why(`the cost of ${name} is not { pool: number }`); out.cost = c; }
+    // a band of levels at which the power is held back ("5-8")
+    if (p.except !== undefined) { if (!levels(p.except)) return why(`the except of ${name} is not a level or a band of levels`); out.except = p.except; }
     if (p.attack === true) out.attack = true;
     if (p.save !== undefined) { if (!ABIL.includes(p.save)) return why(`the save of ${name} is not an ability`); out.save = p.save; }
     if (p.onSave !== undefined) { if (!["half", "none"].includes(p.onSave)) return why(`the onSave of ${name} is not half or none`); out.onSave = p.onSave; }
@@ -244,7 +246,8 @@
       return { ...a, ...(face || {}), bonus: (l.attack || 0) + (a.bonus || 0), damageText: main === undefined ? "" : extra === undefined ? main : main + " + " + extra, expr,
         ...(i === 0 && choosing ? { damageType: "the influence the DM chooses" } : {}) };
     });
-    const all = [...p.powers, ...(form ? form.powers : []), ...(shown && shown !== form ? shown.powers : [])];
+    const held = w => { const band = w.except !== undefined && levels(w.except); return !!band && L >= band[0] && L <= band[1]; };
+    const all = [...p.powers, ...(form ? form.powers : []), ...(shown && shown !== form ? shown.powers : [])].filter(w => !held(w));
     const resolve = w => ({ ...w, ...(w.save ? { dc: l.dc } : {}), ...(w.attack ? { bonus: l.attack } : {}),
       ...(dice(w) !== undefined ? { damageText: dice(w), expr: rollable(dice(w)) || rollable(String(dice(w)).replace(/[a-z]{2,}/gi, "")) } : {}) });
     const casting = shown && shown.casting ? shown.casting : null;

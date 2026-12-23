@@ -48,6 +48,7 @@ audience: dm
 
 ## Connections
 - Familiar of [[Alistair Drevan]] (Pact of the Chain).
+- Companion sheet: [[Shadeclaw - Character Sheet]].
 
 ## Campaign-specific assistance (DM only)
 

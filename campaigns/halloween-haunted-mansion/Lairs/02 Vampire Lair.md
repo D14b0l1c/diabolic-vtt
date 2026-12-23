@@ -36,7 +36,7 @@ audience: dm
 - Record clock, Essence count, trust, group plan and whether this is a repeat or simultaneous matching roll.
 - Polite/requesting advice: trust +1 and give an honest hint after the roll. Clever plan: advantage on initiative. Rude/threatening: trust −1 and roll the twist twice, choosing the worse. Attempt to change plan after rolling: trust −1 and no short rest after this lair. If undecided for one real-time minute, Alistair rolls for the whole party.
 - If the actual encounter begins solo after matching groups merge, send Shadeclaw; the hero may choose one of the three aids in [[Shadeclaw]]. Remind the party of the strongest-hero rule when they first suggest splitting.
-- Lock L from the highest-level active hero in the campaign, H = ceil(L/2). Roll one d4 Vampires per independently declared group, adding quantities for matching destinations. Each Vampire uses its full scaled profile, without a party-size HP adjustment. Calculate medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
+- Lock L from the average hero level in the campaign, H = ceil(L/2). Roll one d4 Vampires per independently declared group, adding quantities for matching destinations. Each Vampire uses its full scaled profile, without a party-size HP adjustment. Calculate medium trap DC. Roll the twist before revealing the room. Use the encounter setup below and log results.
 
 > *Read aloud:* The bone die stops on two. The carved vampire face opens its eyes, and a waltz drifts through the opening door. The stone beneath your feet seems to slide forward. The door draws you inside, and a cold seal settles over the doorway behind you.
 >
