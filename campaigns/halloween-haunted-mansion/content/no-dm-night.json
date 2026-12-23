@@ -1,0 +1,56 @@
+{
+ "version": 1,
+ "host": "Alistair Drevan",
+ "hall": "00 Start",
+ "die": {
+  "x": 0.482143,
+  "y": 0.446429,
+  "title": "The Devil's Die",
+  "note": "A bone die waits on the stone altar. When every hero stands around the altar, the die rolls and picks a door. Everyone goes through it together. With five different Essences bottled, gathering here wakes the master of the house instead."
+ },
+ "bottle": {
+  "ability": "wis",
+  "dc": 15
+ },
+ "opening": "The door closes behind you. Your costumes shimmer and become real: real armor, real holy symbols, real power. A tall butler bows in greeting.\n\n\"Welcome, honored guests. We have been expecting you for a very long time. The master of this house sleeps. Wake him, defeat him, and the doors open at dawn. To wake him you need five different Essences, safely bottled, and the creatures behind these twenty doors carry them.\"\n\n\"These vessels can hold the magic you find. Should you possess the strength of will, they will contain it. Should you fail, its power will become your own, and it cannot wake the master.\"\n\n\"A little Halloween magic for our guests: let the dice decide your gift. Trick... or Treat?\"\n\nThe clock shows 7:00 PM. There is time for ten doors before midnight. When you are ready, gather around the bone die on the altar.",
+ "clues": [
+  "Among the portraits you find one you had not noticed: a family, painted 250 years ago. Parents, a little girl, and a young man with platinum hair. A brass plate reads: The Drevans.",
+  "A diary page lies on the hall table, in a careful hand: \"Mara's fever won't break. The voice in the cellar says it can save her. It only wants the house.\"",
+  "Behind a loose stone by the altar you find a contract, signed long ago: \"...to serve until the master is destroyed by those who carry five evils.\"",
+  "As the last creature fell, it spoke in a child's voice: \"Trick or treat...\" It left behind a trick-or-treat bag with a name from 1952 sewn on it.",
+  "A note is tucked into the clock: \"If these ones fail, I'll be alone again. Please let it be them.\""
+ ],
+ "hours": {
+  "2": "8:00 PM. The portraits glance toward you as you pass; one painted guest seems to be calling out without a sound.",
+  "4": "9:00 PM. The rug feels cold and damp under your feet.",
+  "6": "10:00 PM. A quiet knock comes from a door nobody has opened.",
+  "8": "11:00 PM. Distant echoes in the walls repeat your own words."
+ },
+ "words": {
+  "now": {
+   "gather": "Gather every hero around the bone die on the altar to roll for your next door.",
+   "lair": "Defeat the creatures of this lair. Nobody can leave until they are beaten.",
+   "leave": "The lair is quiet and its Essence is yours. Leave by the way out to return to the hall.",
+   "summon": "You have five different Essences bottled. When you are ready, gather every hero around the altar to wake the master.",
+   "finale": "Defeat Umbraeth before dawn: you have twelve rounds.",
+   "over": "The night is over."
+  },
+  "welcome": "Welcome back, honored guests. Another half hour gone.",
+  "won": "The last creature falls and the lair grows quiet. Its Essence is yours. Leave by the way out to carry it to the hall.",
+  "lost": "The lair keeps its Essence this time. Another half hour is gone.",
+  "bottled": "{hero} holds firm and seals the {essence} in a vial. Different Essences bottled: {count} of 5.",
+  "absorbed": "The {essence} slips past the vial and sinks into {hero}. Its power is theirs now, but it cannot wake the master.",
+  "revived": "Alistair breaks a vial of {essence} over the altar, and {hero} returns to life.",
+  "unrevived": "Alistair bows his head. Without a bottled Essence to give up, he cannot bring {hero} back yet.",
+  "level": "Every hero gains a level.",
+  "rest": "Alistair offers each returning hero another piece of candy, and there is time to catch your breath: a short rest.",
+  "toll": "The candles flicker, the clock chimes once, and Alistair looks from the five vials to the faces of his guests. \"Five. After all these years... five.\"\n\nWhen you are ready, gather around the altar. At midnight the master of the house wakes, and you must defeat him before dawn.",
+  "midnight": "The clock strikes twelve. Five lights rise from the vials and gather above the altar, and the shadows of the hall draw together into a towering shape with a crown of horns and eyes like dying stars. Your vials remain with you.\n\nUmbraeth, Lord of Shadows, has awakened. Twelve rounds remain until dawn at 6:00 AM: defeat him before then."
+ },
+ "endings": {
+  "victory": "The shadow breaks apart. From every crack in the mansion, lights drift upward like lanterns released into the sky. The voices that once cried from the walls are laughing now. The marks on your hands fade. For the first time tonight, the house is silent.\n\nAlistair walks out through the front door into the sunrise.\n\nYou wake on the porch of a burnt-out ruin, in your costumes, with your candy bags full. In each bag is an empty glass vial.",
+  "midnight": "The twelfth chime falls silent. The altar remains empty of the power it needs. The doors disappear one by one, and the portraits turn toward you. When the clock begins ticking again, the hall looks as it did when you arrived. Only now, your faces are on the walls.",
+  "dawn": "Dawn breaks with the master of the house still standing. The last light in the hall fades. The mansion settles into silence, then the clock begins to tick again. It is seven o'clock. The front door opens to another group of Halloween guests. From the wall, a familiar portrait watches them enter.",
+  "defeat": "The last light in the hall fades. The mansion settles into silence, then the clock begins to tick again. It is seven o'clock. The front door opens to another group of Halloween guests. From the wall, a familiar portrait watches them enter."
+ }
+}

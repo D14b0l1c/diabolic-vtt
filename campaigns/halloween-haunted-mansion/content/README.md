@@ -13,6 +13,7 @@ These files give the tabletop its Halloween colors and help the DM run lairs. Us
 | [Counterplay](counterplay.json) | Gives the DM step-by-step checklists for eight lairs |
 | [Rules catalog](rules-catalog.json) | The campaign's own items for the character builder: the Treats and Tricks of the candy tables |
 | [Game start](game-start.json) | What a new game starts with: the DM's sheets for Alistair Drevan and Shadeclaw |
+| [The night with no DM](no-dm-night.json) | What the table says and does by itself when nobody is the DM: the welcome, the die, the Essences, the clues, the clock and the endings |
 | Map configurations (`map-configs/`) | One file for each of the 21 maps (walls, doors, lights, ambient light and terrain as fractions of the picture) |
 
 [Dungeon Master's Guide (spoilers)](../DM%20Secrets/Dungeon%20Master%27s%20Guide.md) · [Start screen and themes guide](https://github.com/D14b0l1c/diabolic-vtt/blob/main/docs/start-screen-and-themes.md)
@@ -43,6 +44,14 @@ Version 1. The Trick-or-Treat tables of [Trick-or-Treats handout](../Handouts/Tr
 ## counterplay.json
 
 Version 1, keyed by lair map name. The DM's counterplay checklist for the eight lairs whose counterplay is completed one step at a time: the Skeleton nameplates, the Demon's furnace seals, the Frankenstein circuit switches, the Headless Horseman's plaques and bridle, the Ghoul's pantry tins, the Troll's sour stew jars and pot, the Doll House threads (or the music box) and the Pumpkin roots. Each lair has a `title`, its `steps` (`id`, `label`, optional `after`: steps that must be done first, and `round`: a step that holds for one round of the fight only, as one Ghoul distracted per round), `complete` (each list is one way to complete it; none for the tins, which are only counted), optional `counted` (the steps counted in "n of m"), the `noun` for that count and `done`: what completing it does, as the lair note says. The tabletop shows the DM the box for the room on screen, keeps the ticks for the lair's current visit (a repeat visit starts fresh) and clears them with a campaign reset. It applies nothing: the DM applies the effect. Players never see it. The Scarecrow's Lantern Trail, traps, twists and every other situational rule stay with the DM and the lair notes.
+
+## no-dm-night.json
+
+Version 1. Used only while no DM is connected (a DM who joins takes the night back in hand). `host` is who speaks, `hall` the map the night starts and ends on, and `die` where the Devil's Die stands on it (`x` and `y` as fractions of the map, with a `title` and `note` for its pin). `bottle` is the saving throw that seals an Essence in a vial (`ability` and `dc`); leave it out and every Essence is bottled. `opening` is told to each hero who enters the hall, `clues` are the five clues in order, `hours` are lines for the clock by number of rounds played, `words` are the short lines of the table (`{hero}`, `{essence}` and `{count}` are filled in), and `endings` are the words of victory, midnight, dawn and defeat.
+
+How the night goes: each hero is welcomed and rolls a first candy. When every hero on their feet stands within two squares of the die, the table rolls it: the door is told to the players, the number of creatures and the twist number are rolled out of sight and are new in every game. The lair behind the door is filled with its own creature at the heroes' average level. When the creatures are beaten and the heroes have walked out, the hero in the hall with the best save tries to bottle the lair's Essence; on a failure that hero absorbs it. A hero who died is brought back for one bottle, a spare one first. Each new count of different bottled Essences gives the next clue and one level to every hero. Heroes who won roll a candy and take a short rest, and the clock strikes once. A lair that was lost costs its round and brings nothing. With five different Essences bottled, gathering at the die wakes the master of the house; with fewer after ten rounds the night ends at midnight.
+
+Not done by the table: the twists, the lairs' own traps and counterplay, split groups, trust, and the help of Alistair and Shadeclaw. A DM can join at any time to run those.
 
 </details>
 
