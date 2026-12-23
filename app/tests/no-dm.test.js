@@ -274,3 +274,49 @@ test("a level 11 wizard with cleric levels and a fighter monk can use everything
   await pressEverything(t, [["wizard", 9], ["cleric", 3]]);
   await pressEverything(t, [["fighter", 6], ["monk", 6]]);
 });
+
+// ----- leaving alone is asked first -----
+const north = { prepare: async f => {
+  const content = path.join(path.dirname(f.data), "content", "content");
+  fs.mkdirSync(content, { recursive: true });
+  fs.writeFileSync(path.join(content, "map-exits.json"), JSON.stringify({ version: 1, exits: [{ map: "00 Start", name: "North way", area: [0, 0, 1, 0.15], to: "01 Other" }] }));
+} };
+const stepNorth = async (f, x = 0.225) => f.send({ type: "move", id: f.tokenOf("hero-00a").id, x, y: 0.075 }, f.one);
+
+test("with the other hero down, walking out alone asks first: stay keeps the hero, go takes it", async t => {
+  const f = await table(t, { ...north, state: s => { const b = s.sheets.find(x => x.id === "hero-00b"); b.hp = 0; b.death = { s: 3, f: 0 }; }, env: { AUTO_ANSWER_MS: "60000" } });
+  assert.equal((await stepNorth(f)).message, "Go to 01 Other on your own?", f.output);
+  let ask = await until("the player is asked", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
+  assert.deepEqual(ask.options.map(o => o.key), ["go", "stay"]);
+  await f.send({ type: "exitAnswer", id: ask.id, key: "stay" }, f.one);
+  await until("the question goes", () => !f.one.state().fightAsk);
+  assert.equal(f.hero().room || HALL, HALL);
+  await f.send({ type: "move", id: f.tokenOf("hero-00a").id, x: 0.225, y: 0.525 }, f.one);
+  await stepNorth(f);
+  ask = await until("asked again", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
+  await f.send({ type: "exitAnswer", id: ask.id, key: "go" }, f.one);
+  await until("the hero arrives", () => f.hero().room === OTHER);
+});
+
+test("in a fight, walking onto a way out asks first, and going draws the swing of a monster in reach", async t => {
+  const f = await table(t, { ...north, env: { AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000", AUTO_TURN_MS: "600000" }, prepare: async f => {
+    await north.prepare(f);
+    await addMonster(f, 0.275, 0.075, 300);
+    await f.dm({ type: "initRoll", map: HALL });
+  }, state: s => {
+    const it = s.init[HALL], own = s.tokens.find(k => k.sheetId === "hero-00a");
+    delete it.waiting;
+    for (const o of it.order) { delete o.pending; delete o.surprised; }
+    it.turn = it.order.findIndex(o => o.tokenId === own.id);
+    Object.assign(own, { x: 0.225, y: 0.175 });
+  } });
+  const out = await stepNorth(f);
+  assert.equal(out.message, "Leave the fight and go to 01 Other?", f.output);
+  assert.equal(f.hero().room || HALL, HALL, "not moved on before the answer");
+  const ask = await until("the player is asked", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
+  const swings = () => f.chat().filter(x => /on the way out|as Hero A moves away/.test(x)).length;
+  assert.equal(swings(), 0, "still next to the monster");
+  await f.send({ type: "exitAnswer", id: ask.id, key: "go" }, f.one);
+  await until("the hero is gone", () => f.hero().room === OTHER);
+  assert.equal(swings(), 1);
+});

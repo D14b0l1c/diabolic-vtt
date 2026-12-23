@@ -39,6 +39,10 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A hero with a hand-filled sheet can heal itself and friends from its card (in and out of a fight), with spell slots counted until a long rest; its spells reach only as far as the spell does.
+- A knocked out hero can no longer move or cast; a paralyzed or stunned one is offered nothing to do.
+- A monster whose damage type waited for a choice takes one by itself.
+- A player whose hero walks through a way out during a fight, or leaves other heroes behind, is asked first (Go or Stay); leaving a fight draws opportunity attacks.
 - Where vision is applied, the painted walls of a room are drawn with what a player sees: a hero who sees the foot of a wall sees the art behind it, out to the picture's edge, and remembers it like floor. The thin black wedges beside the steps of an outer wall are filled. Another room, what lies behind a closed door, and every token are as before. It is worked out from the walls of the map's vision setup, so games already under way have it too.
 
 ## [1.1.0] - unreleased draft

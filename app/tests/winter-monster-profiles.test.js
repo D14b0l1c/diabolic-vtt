@@ -348,3 +348,13 @@ test("the Corrupted Elf's charges, spell points, used powers and temporary hit p
   for (const a2 of [{ type: "monsterLevel", map: map.url }, { type: "monsterPower", tokenId: id, power: first.name }, { type: "monsterTrack", tokenId: id, temp: 9 }])
     assert.equal((await g.act(a2, player))[0], 403, a2.type + " is the DM's");
 });
+
+test("an elf in Convergence form whose roll named no influence takes one by itself, so its damage has a type", { skip }, async t => {
+  const g = await game(t), map = g.quiet();
+  await g.hero("hero-test01", "Tester One", "Ann", map, 1);
+  const form = JSON.parse(fs.readFileSync(path.join(pack, "campaign.json"), "utf8")).creatureForms.find(c => c.creature === "Corrupted Elf").forms.find(f => f.name === "Convergence Form");
+  const id = await g.place(map, "Corrupted Elf - Convergence Form", urlOf(form.token));
+  await g.ok({ type: "initRoll", map }); await settle();
+  const rec = await g.attack(map, id, "hero-test01");
+  assert.ok(["psychic", "thunder", "fire", "bludgeoning", "cold"].includes(rec.damageType), String(rec.damageType));
+});
