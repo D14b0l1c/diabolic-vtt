@@ -112,6 +112,17 @@ test("a player reads and takes only what their hero stands next to; the DM keeps
   assert.deepEqual(f.markers(f.one), []);
 });
 
+test("a hero made with the builder can take a thing from the map", async t => {
+  const f = await game(t);
+  const built = sheet("hero-00a", "Hero A", { cls: "fighter", level: 1, build: { version: 1, ruleset: "5e-2014", race: { id: "human", choices: { language: ["Elvish"] } }, backgroundId: "acolyte",
+    background: { languages: ["Giant", "Dwarvish"] }, baseAbilities: { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 10 }, advancement: [{ classId: "fighter", level: 1 }], equipment: ["longsword"] } });
+  await f.dm({ type: "sheet", owner: "Player One", sheet: built });
+  await f.sync(f.one, f.watcher);
+  assert.ok(f.watcher.state().sheets.find(s => s.id === "hero-00a").build, "the sheet is a built one");
+  const near = f.markers(f.one)[0];
+  assert.match((await reply(f, { type: "thingTake", map: HALL, handle: near.handle, tokenId: near.tokenId })).message || "", /yours/);
+});
+
 test("an NPC card gives player-safe words and what this hero can try; the table is told", async t => {
   const f = await game(t), butler = f.token("Butler").id;
   const card = (await reply(f, { type: "npcCard", npcId: butler })).npc;
