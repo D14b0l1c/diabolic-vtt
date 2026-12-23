@@ -20,8 +20,8 @@ const A = "hero-00a", B = "hero-00b";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // The DM's screen never connects: a scene is set, the server restarted, and only the players come.
-async function table(t, { map = HALL, prepare, change, configuration = null } = {}) {
-  const f = await fixture(t, { configuration, env: FAST });
+async function table(t, { map = HALL, prepare, change, configuration = null, env } = {}) {
+  const f = await fixture(t, { configuration, env: { ...FAST, ...env } });
   await f.dm({ type: "grid", url: map, cols: 20 });
   if (prepare) await prepare(f);
   const saved = await f.saved();
@@ -184,9 +184,12 @@ test("a story card closes when another screen read it, and waits while something
   assert.equal(Given.cardNow([{ id: "c1", unread: false }], "c1", "c1", false), "read");
   assert.equal(Given.cardNow(cards, "c1", "c1", true), "wait");
   assert.equal(Given.cardNow(cards, "c1", "", true), "", "a card the player opened again stays");
-  assert.equal(Fight.busy({ init: {}, fightAsk: { rescue: { id: "r", text: "Everyone is down!" } } }, HALL), true);
-  assert.equal(Fight.busy({ init: { [HALL]: { order: [] } } }, HALL), true);
-  assert.equal(Fight.busy({ init: {} }, HALL), false);
+  const rescue = Fight.waitingOn({ init: {}, fightAsk: { rescue: { id: "r", text: "Everyone is down!" } } }, HALL);
+  assert.deepEqual(rescue, ["Everyone is down!"]);
+  assert.equal(Fight.waitingOn({ init: { [HALL]: { order: [] } } }, HALL).length, 1);
+  assert.deepEqual(Fight.waitingOn({ init: {} }, HALL), []);
+  assert.equal(Given.newAsk([], rescue), true, "a card up when a question arrives makes way");
+  assert.equal(Given.newAsk(rescue, rescue), false, "one the player opens afterwards stays");
 });
 
 test("each Open button is on its item's line and says which item", () => {
@@ -223,4 +226,82 @@ test("with no DM, a creature that strikes with its power uses one and then attac
   await f.send(f.two, { type: "initMine", sheetId: B });
   const at = (words, from = 0) => f.chat().findIndex((x, i) => i >= from && words.test(x));
   await until("the power, then the strike", () => at(/Roar/) >= 0 && at(/rolls to hit/, at(/Roar/)) >= 0, 30000).catch(e => { throw new Error(e.message + " " + JSON.stringify(f.chat().slice(-12))); });
+});
+
+test("a stable hero gets up soon after with no DM, and a fight does not wait for one who is down", async t => {
+  const f = await table(t, { env: { AUTO_ANSWER_MS: "600000" }, // the players' own time to answer has nothing to do with it
+    change: saved => { Object.assign(saved.sheets.find(s => s.id === B), { hp: 0, death: { s: 3, f: 1 } }); } });
+  await f.look();
+  const up = () => f.one.state().sheets.find(s => s.id === B).hp;
+  await until("back up", () => up() === 1, 5000);
+});
+
+test("a fight that starts while a hero is down rolls for them", async t => {
+  const f = await table(t, { prepare: f => monster(f, HALL, 0.275, 0.525), change: saved => { Object.assign(saved.sheets.find(s => s.id === B), { hp: 0, death: { s: 3, f: 0 } }); } });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  assert.ok(!f.one.state().init[HALL].order.find(o => o.name === "Hero B")?.pending);
+});
+
+test("only the placed guardian waits: one a table rolled under the same name acts", async t => {
+  const things = { version: 1, guardians: [{ map: "00 Start", names: ["Grumble"], until: ["ward"] }] };
+  const f = await table(t, { prepare: async f => {
+    const dir = path.join(path.dirname(f.data), "content", "content");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "map-things.json"), JSON.stringify(things));
+    await monster(f, HALL, 0.275, 0.525);
+    await monster(f, HALL, 0.275, 0.625);
+  }, change: saved => { saved.tokens.filter(k => k.name.startsWith("Grumble"))[1].encounter = "Road"; } });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  const [placed, rolled] = f.one.state().tokens.filter(k => k.name.startsWith("Grumble"));
+  const order = f.one.state().init[HALL].order.map(o => o.tokenId);
+  assert.ok(order.includes(rolled.id), "the rolled one fights");
+  assert.ok(!order.includes(placed.id), "the placed one waits");
+});
+
+// A player's screen with a stand-in reader dialog: like a browser's, its "close" event arrives after the code that closed it.
+function reader(state) {
+  const elements = new Map(), sent = [];
+  const element = () => ({ on: {}, dataset: {}, hidden: false, textContent: "", innerHTML: "", open: false, addEventListener(type, fn) { this.on[type] = fn; }, querySelector: () => ({}),
+    showModal() { this.open = true; }, close() { this.open = false; setImmediate(() => this.on.close && this.on.close()); } });
+  const $ = id => (["#reader", "#readerTitle", "#readerBody", "#readerClose", "#audienceClose", "#audienceShow"].includes(id) ? elements.get(id) || elements.set(id, element()).get(id) : null);
+  const context = { $, state, document: { addEventListener() {} }, MutationObserver: class { observe() {} }, isDM: () => false, mySheet: () => true, viewMap: () => HALL,
+    Fight, PartyLedger: { gear: sh => sh.gear || [] }, connection: "c", send: a => { sent.push(a); }, setImmediate };
+  const given = require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname, "..", "client", "given.js"), "utf8") + "\n;Given", context);
+  return { given, sent, dialog: () => $("#reader"), title: () => $("#readerTitle").textContent, after: () => new Promise(r => setImmediate(() => setImmediate(r))) };
+}
+const story = (id, unread = true) => ({ id, name: id, kind: "story", words: "Words.", at: 0, unread });
+
+test("the next card is not marked read by the one put away before it", async () => {
+  const state = { sheets: [], init: {}, granted: [story("one"), story("two")] };
+  const page = reader(state);
+  page.given.render();
+  assert.equal(page.title(), "one");
+  state.granted = [story("one", false), story("two")]; // read on another screen
+  page.given.render();
+  await page.after();
+  assert.equal(page.title(), "two");
+  assert.equal(page.dialog().open, true);
+  assert.deepEqual(page.sent, [], "nothing is marked read unseen");
+  page.given.render();
+  assert.equal(page.dialog().open, true);
+});
+
+test("an item's card makes way for a question and comes back after it", async () => {
+  const state = { sheets: [{ id: A, name: "Hero A", gear: [] }], init: {}, itemCards: { relic: { art: "/a.png" } } };
+  const page = reader(state);
+  page.given.render();
+  state.sheets = [{ id: A, name: "Hero A", gear: [{ name: "Relic", qty: 1, key: "r", index: 0 }] }];
+  page.given.render();
+  assert.equal(page.dialog().open, true, "the card opens by itself");
+  state.fightAsk = { farewell: { text: "Home, or stay?", options: [] } };
+  page.given.render();
+  await page.after();
+  assert.equal(page.dialog().open, false, "and makes way");
+  page.given.render();
+  assert.equal(page.dialog().open, false);
+  delete state.fightAsk;
+  page.given.render();
+  assert.equal(page.dialog().open, true);
 });
