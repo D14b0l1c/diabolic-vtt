@@ -95,7 +95,7 @@ test("outside a fight a hand-filled caster heals a friend and itself, spends slo
 test("in a fight a healing row is no swing, one quick spell a turn holds, and a cube of 15 feet stays short", async t => {
   const f = await table(t);
   await f.dm({ type: "autoFight", on: false });
-  const m = await f.monster(0.875, 0.875);
+  const m = await f.monster(0.125, 0.875);
   let card = await f.card(m.id);
   assert.ok(!labels(card).some(l => /Cure Wounds|Healing Word/.test(l)), labels(card).join(" | "));
   assert.match(find(card, "Cast Thunderwave").off, /Too far/);
