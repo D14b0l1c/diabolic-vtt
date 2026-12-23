@@ -42,7 +42,7 @@ function room(name) {
     }
     return [...seen].map(s => s.split(",").map(Number));
   };
-  return { vision, grid, middle, square, walked };
+  return { configuration: saved.configuration || saved, vision, grid, middle, square, walked };
 }
 
 test("every exit of a map can be walked into from wherever heroes arrive on that map", () => {
@@ -86,4 +86,35 @@ test("every map of the campaign can be reached from the Sanctum through exits, t
     assert.equal(exits.filter(e => e.map.startsWith("01 ") && e.to === road).length, 1, "the village leads to " + road);
     assert.equal(exits.filter(e => e.map === road).length, 2, road + " has two ends");
   }
+});
+
+test("a thing that lies on a map can be seen and reached from a clear square a hero can walk to", () => {
+  // as the tabletop decides it for a player: the room's own sight and light (engine/vision-runtime.js), for a hero with no darkvision
+  const VisionRuntime = require("../engine/vision-runtime.js");
+  const things = read("map-things.json").maps, wrong = [];
+  let checked = 0;
+  for (const [name, list] of Object.entries(things)) {
+    const here = room(name);
+    if (!here) continue;
+    const terrain = here.configuration.terrain || [], engine = VisionRuntime.prepare(here.vision, here.grid, terrain.filter(a => a.obscured), []);
+    const lands = exits.filter(e => e.to === name || (e.closed && e.closed.to === name)).map(e => (e.to === name ? e.arrive : e.closed.arrive) || (rooms[name] || {}).arrival).filter(Boolean);
+    if (!lands.length && (rooms[name] || {}).arrival) lands.push(rooms[name].arrival);
+    const open = here.walked(lands.flatMap(a => a.x.flatMap(x => a.y.map(y => here.square(x, y)))), true);
+    // a square to stand on: no wall runs through the middle of it (a hero is not asked to step into a display case)
+    const squares = here.grid.squaresAcross, tall = squares * here.grid.height / here.grid.width;
+    const clear = (c, r) => !here.vision.walls.some(w => {
+      const p = { x: c + 0.5, y: r + 0.5 }, a = { x: w.a.x * squares, y: w.a.y * tall }, b = { x: w.b.x * squares, y: w.b.y * tall };
+      const len = (b.x - a.x) ** 2 + (b.y - a.y) ** 2, k = len ? Math.max(0, Math.min(1, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / len)) : 0;
+      return Math.hypot(p.x - a.x - k * (b.x - a.x), p.y - a.y - k * (b.y - a.y)) < 0.25;
+    });
+    for (const t of list) {
+      if (!t.col || !t.row || t.at === "fallen") continue; // laid where its keeper fell
+      checked++;
+      const at = here.middle(t.col - 1, t.row - 1);
+      const seen = open.some(([c, r]) => clear(c, r) && Door.inReach({ a: at, b: at }, { ...here.middle(c, r), size: 1 }, here.grid) && ["bright", "dim"].includes(engine.classify({ position: here.middle(c, r), darkvisionFeet: 0 }, at)));
+      if (!seen) wrong.push(`${name}: ${t.item || t.book || t.handout || "a thing"} at column ${t.col}, row ${t.row}`);
+    }
+  }
+  assert.ok(checked >= 6, "the things were looked at: " + checked);
+  assert.deepEqual(wrong, []);
 });
