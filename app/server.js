@@ -6259,7 +6259,7 @@ function encounterAhead(map, heroes, at, walking) {
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !!walking && state.autoFight !== false && !state.roadMet;
   if (walking) state.roadMet = true;
-  return { table, map, level, rolled: Encounters.generate(table, map, { level, heroes: heroes.length, side: at && at.x[0] > 0.5 ? "right" : "left", sure }, n => crypto.randomInt(1, n + 1)) };
+  return { table, map, level, rolled: Encounters.generate(table, map, { level, heroes: heroes.length, from: at ? { x: at.x[0], y: at.y[0] } : null, sure }, n => crypto.randomInt(1, n + 1)) };
 }
 // heroes the DM sends to a map meet what is there, unless the DM switched off monsters and fights coming by themselves
 function encounterSent(map, moving) {
@@ -6272,9 +6272,7 @@ function encounterArrives(ahead) {
   if (!ahead) return;
   const { table, map, level, rolled } = ahead, label = publicRoomLabel(map, "this road");
   const say = text => chat({ sys: true, secret: true, text: "🔒 " + text });
-  if (rolled.kind === "none") return say(`${label}: no monsters here.`);
-  if (rolled.kind === "sign") return say(`${label}: no monsters, only a sign of corruption to read (the check is in Room-specific checks).`);
-  for (const spot of rolled.sure ? inSight(map, rolled.squares) : rolled.squares) {
+  for (const spot of rolled.squares) {
     roomFor("tokens", state.tokens.length);
     const t = { id: crypto.randomUUID(), url: require("./engine/picture-url.js").pictureUrl(table.token), name: table.creature, kind: "monster", owner: "", sheetId: "", map,
       ...freeSquare(map, spot.x, spot.y, state.tokens.filter(o => o.map === map)), size: 1, hidden: rolled.group === "ambush", conds: [], encounter: table.name };
@@ -6290,25 +6288,7 @@ function encounterArrives(ahead) {
     const p = packProfileFor(t);
     if (p) CreatureProfiles.lock(t, p, { L: level, heroes: Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length) });
   }
-  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRoll}, d${table.dice.behaviour} ${rolled.behaviourRoll}.`);
-}
-// A party's first fight must be seen: its creatures stand a few squares from an arriving hero, with no wall between, not on
-// the table's squares, which may be far off or in the dark. Without such a spot the table's square is used.
-function inSight(map, squares) {
-  const hero = state.tokens.find(t => t.map === map && t.kind === "player");
-  if (!hero || typeof fightGrid !== "function") return squares;
-  const g = fightGrid(map), dx = 1 / g.squaresAcross, dy = dx * g.width / g.height, taken = [];
-  const toCentre = [hero.x < 0.5 ? 1 : -1, hero.y < 0.5 ? 1 : -1];
-  return squares.map(spot => {
-    for (const [c, r] of [[4, 0], [3, 3], [0, 4], [4, 1], [1, 4], [3, 0], [0, 3], [5, 2], [2, 5], [2, 2]])
-      for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        const to = { x: hero.x + c * sx * toCentre[0] * dx, y: hero.y + r * sy * toCentre[1] * dy };
-        if (to.x < 0.03 || to.x > 0.97 || to.y < 0.03 || to.y > 0.97) continue;
-        if (taken.some(o => Math.abs(o.x - to.x) < dx && Math.abs(o.y - to.y) < dy) || (typeof playerMoveBlocked === "function" && playerMoveBlocked(hero, to))) continue;
-        taken.push(to); return to;
-      }
-    return spot;
-  });
+  say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved), d${table.dice.behaviour} ${rolled.behaviourRoll}.`);
 }
 // ----- walking to another map (engine/map-exits.js; content/map-exits.json) -----
 // Read again when the file or the maps change. state.autoTravel === false: the DM has switched it off.

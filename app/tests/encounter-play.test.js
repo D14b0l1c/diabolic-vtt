@@ -53,7 +53,7 @@ test("defenses, health words and the sneak dice", () => {
 test("a party's first road always has a patrol in plain sight", () => {
   const table = { dice: { encounter: 20, count: 4, behaviour: 6 }, outcomes: [{ from: 1, to: 20, kind: "none" }], counts: [{ from: 1, to: 20, by: [2], cap: 4 }],
     behaviours: [{ text: "Preparing an ambush", group: "ambush" }], maps: { road: { grid: [20, 20], guarding: [[5, 5]], moving: [[8, 8]], ambush: [[2, 2]] } } };
-  assert.equal(Encounters.generate(table, "road", { level: 1, heroes: 2 }, () => 1).count, 0);
+  assert.equal(Encounters.generate(table, "road", { level: 1, heroes: 2 }, () => 1).count, 2, "one each at the least");
   const sure = Encounters.generate(table, "road", { level: 1, heroes: 2, sure: true }, () => 1);
   assert.equal(sure.kind, "patrol");
   assert.equal(sure.group, "moving");
