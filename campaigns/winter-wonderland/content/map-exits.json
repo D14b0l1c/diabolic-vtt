@@ -28,6 +28,18 @@
    "stop": "south"
   },
   {
+   "map": "00 Sanctum of the First Star",
+   "name": "Hidden stair",
+   "area": [
+    0.071429,
+    0.428571,
+    0.142857,
+    0.571429
+   ],
+   "to": "15 Underground Passage",
+   "after": "passage"
+  },
+  {
    "map": "29 Central Convergence",
    "name": "Sanctum door",
    "area": [

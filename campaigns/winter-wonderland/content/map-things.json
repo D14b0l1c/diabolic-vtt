@@ -1077,5 +1077,166 @@
    ],
    "say": "The keeper stands motionless while the gate ward holds."
   }
- ]
+ ],
+ "ending": {
+  "map": "00 Sanctum of the First Star",
+  "npc": "Eldrivar",
+  "boss": "The Forsaken Claus",
+  "spot": [
+   0.5,
+   0.5
+  ],
+  "stand": [
+   [
+    0.446429,
+    0.625
+   ],
+   [
+    0.482143,
+    0.625
+   ],
+   [
+    0.517857,
+    0.625
+   ],
+   [
+    0.553571,
+    0.625
+   ],
+   [
+    0.446429,
+    0.660714
+   ],
+   [
+    0.482143,
+    0.660714
+   ],
+   [
+    0.517857,
+    0.660714
+   ],
+   [
+    0.553571,
+    0.660714
+   ]
+  ],
+  "steps": [
+   {
+    "id": "relics",
+    "items": [
+     "Star of Hope",
+     "Bell of Joy",
+     "Lantern of Warmth",
+     "Gift of Generosity",
+     "Heart of Love"
+    ],
+    "next": "You have all five relics! Now go back to Eldrivar, all together. He is in the Sanctum of the First Star, through the door in the middle of the Central Convergence."
+   },
+   {
+    "id": "passage",
+    "items": [
+     "Star of Hope",
+     "Bell of Joy",
+     "Lantern of Warmth",
+     "Gift of Generosity",
+     "Heart of Love"
+    ],
+    "here": true,
+    "events": [
+     "resonance-beneath-the-star"
+    ],
+    "tell": "The relics woke something very old. A hidden stair has opened in the west wall of this room. I believe it leads to Morvanna's palace. Go carefully.",
+    "pin": {
+     "x": 0.107143,
+     "y": 0.5,
+     "title": "The hidden stair",
+     "note": "Walk your hero onto this spot to go down the hidden stair."
+    },
+    "next": "A hidden stair opened on the left (west) side of the Sanctum. Walk onto it, follow the passage to Morvanna's palace, and face her."
+   },
+   {
+    "id": "morvanna",
+    "defeated": "The Mother of Winter",
+    "optional": true,
+    "next": "The Mother of Winter is beaten! Stand next to her ashes and click them to pick them up."
+   },
+   {
+    "id": "ashes",
+    "items": [
+     "Ashes of the First Winter"
+    ],
+    "next": "You have the ashes! Take them to Eldrivar. Go back through the palace and the underground passage, then up the west stair to the Sanctum."
+   },
+   {
+    "id": "reunion",
+    "items": [
+     "Star of Hope",
+     "Bell of Joy",
+     "Lantern of Warmth",
+     "Gift of Generosity",
+     "Heart of Love",
+     "Ashes of the First Winter"
+    ],
+    "here": true,
+    "events": [
+     "ashes-of-the-first-winter"
+    ],
+    "tell": "You did it. The five relics give the power, and the ashes show the way. Now we can bring Nicholas home. Rest first if you are hurt.",
+    "next": "Rest if you are hurt. When everyone is ready, stand next to Eldrivar, click him and choose: Begin the Rite."
+   },
+   {
+    "id": "rite",
+    "items": [
+     "Star of Hope",
+     "Bell of Joy",
+     "Lantern of Warmth",
+     "Gift of Generosity",
+     "Heart of Love",
+     "Ashes of the First Winter"
+    ],
+    "here": true,
+    "press": "Begin the Rite: bring Nicholas home",
+    "summon": true,
+    "events": [
+     "the-rite-of-five-realms",
+     "the-forsaken-claus"
+    ],
+    "tell": "The golden light turns red! The floor shakes and frost spreads. Nicholas steps out, wrapped in chains. The five relics fly to him and turn dark. A curse has hold of him. We have to stop him!",
+    "next": "Nicholas is under a curse! Roll initiative and fight until he stops.",
+    "again": "Nicholas is still under the curse, and he waits. Rest, then click Eldrivar and choose Begin the Rite to try again."
+   },
+   {
+    "id": "stopped",
+    "defeated": "The Forsaken Claus",
+    "events": [
+     "silence-after-the-storm"
+    ],
+    "tell": "You stopped him, and he is still alive. His chains are still. Now Hope, Joy, Warmth, Generosity and Love can set him free.",
+    "next": "Stand next to Eldrivar, click him and choose: Set Nicholas free."
+   },
+   {
+    "id": "free",
+    "press": "Set Nicholas free with the five relics",
+    "here": true,
+    "becomes": {
+     "name": "Nicholas",
+     "art": "Artwork/Tokens/Characters/Nicholas Restored - Token - 512.webp"
+    },
+    "tell": "The five relics shine again, and the dark leaves Nicholas. He looks up. \"Eldrivar?\" Welcome home, old friend.",
+    "next": "One thing is left: nobody can leave the village yet. Click Eldrivar and choose: Free the village."
+   },
+   {
+    "id": "village",
+    "press": "Free the village: mend the sacred star",
+    "here": true,
+    "events": [
+     "the-connections-beneath-the-star",
+     "the-circle-remembers",
+     "farewell-to-the-first-keeper"
+    ],
+    "tell": "Together you put your hands on the five points. The lines of the sacred star light up, and the spell that shut the village in breaks. You are free, and you may go home when you like.",
+    "next": "The End! You saved Christmas. Now each of you say: does your hero go home, or stay a while?"
+   }
+  ]
+ }
 }
