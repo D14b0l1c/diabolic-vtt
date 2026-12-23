@@ -121,7 +121,7 @@ function joinAs(name, role, guest) {
     if (me.role !== "dm") sideSheet();
   $("#me").textContent = `${me.name} (${me.role === "dm" ? "DM" : "Player"})`;
   showTab(localStorage.getItem("dvtt-tab") || (isDM() ? "map" : "party"));
-  if (isDM()) sceneOpen(!phone() && localStorage.getItem("dvtt-scene") !== "0");
+  if (isDM()) sceneOpen(!phone() && sceneWanted());
   menuOpen(phone() || localStorage.getItem("dvtt-menu") !== "0");
   connect();
 }
@@ -265,12 +265,24 @@ function showTab(name) {
   if (name === "chat") { for (const u of [$("#unread"), $("#unread2")]) { u.hidden = true; u.textContent = ""; } $("#log").scrollTop = 1e9; }
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-// DM scene panel on the left: can be tucked away to give the map more room
+// DM scene panel on the left: can be tucked away to give the map more room. It starts open on a wide screen and folded below
+// 1280 px (half a laptop screen), so the map has room. The DM's own press of ◀ or "Scene ▶" is remembered, for each of the two
+// widths by itself; a panel the app opens to show something is not a choice and is not stored.
 function sceneOpen(open) {
-  $("#scene").hidden = !open; $("#sceneShow").hidden = open; if (!phone()) localStorage.setItem("dvtt-scene", open ? "1" : "0"); // phones always start closed
+  $("#scene").hidden = !open; $("#sceneShow").hidden = open;
   document.body.classList.toggle("scene-open", open); if (open && phone()) drawer(false); else if ($("#map").naturalWidth && !phone()) fit();
 }
-const phone = () => matchMedia("(max-width: 900px)").matches;
+const phone = () => matchMedia("(max-width: 900px)").matches; // phones always start with the panel closed
+const sceneNarrow = () => matchMedia("(max-width: 1279px)").matches;
+const sceneKey = () => sceneNarrow() ? "dvtt-scene-narrow" : "dvtt-scene-wide";
+function sceneWanted() {
+  const v = localStorage.getItem(sceneKey());
+  if (v !== null) return v === "1";
+  return !sceneNarrow() && localStorage.getItem("dvtt-scene") !== "0"; // "dvtt-scene": the one choice kept before this
+}
+function sceneChoose(open) { sceneOpen(open); if (!phone()) localStorage.setItem(sceneKey(), open ? "1" : "0"); }
+// the window was made narrower or wider (split screen): the panel follows what is wanted at the new width
+for (const q of ["(max-width: 900px)", "(max-width: 1279px)"]) matchMedia(q).addEventListener?.("change", () => { if (isDM() && !$("#app").hidden) sceneOpen(!phone() && sceneWanted()); });
 function drawer(open) { document.body.classList.toggle("drawer-open", open); if (open && phone() && !$("#scene").hidden) sceneOpen(false); }
 $("#drawerBtn").onclick = () => drawer(!document.body.classList.contains("drawer-open"));
 function menuOpen(open) {
@@ -279,8 +291,8 @@ function menuOpen(open) {
 }
 $("#menuHide").onclick = () => phone() ? drawer(false) : menuOpen(false);
 $("#menuShow").onclick = () => menuOpen(true);
-$("#sceneHide").onclick = () => sceneOpen(false);
-$("#sceneShow").onclick = () => sceneOpen(true);
+$("#sceneHide").onclick = () => sceneChoose(false);
+$("#sceneShow").onclick = () => sceneChoose(true);
 const tabNow = () => (document.querySelector("#tabs button.on") || {}).dataset?.tab;
 
 // ---------- map, grid ----------

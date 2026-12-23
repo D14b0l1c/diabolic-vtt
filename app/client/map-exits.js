@@ -32,8 +32,9 @@ function renderExits() {
   // the words are read at the same size however far the map is zoomed
   box.style.setProperty("--exit-zoom", String(1 / (view.z || 1)));
 }
-// the story that plays by itself: its switch and its steps, to play one now or again
-let storySig = "";
+// the story that plays by itself: its switch and its steps, to play one now or again. The steps are a long list, so they are a
+// fold-out: open on a wide screen, folded on a narrow one, then as the DM left it.
+let storySig = "", storyOpen = null;
 function renderStorySteps() {
   const box = $("#storySteps"); if (!box) return;
   const s = isDM() && state.story, sig = JSON.stringify(s || null);
@@ -44,7 +45,11 @@ function renderStorySteps() {
   const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
   const head = el("label"), on = el("input"); on.type = "checkbox"; on.checked = s.on; on.onchange = () => send({ type: "autoStory", on: on.checked });
   head.append(on, document.createTextNode(" Story plays by itself"));
-  box.replaceChildren(head, ...s.steps.map(x => { const row = el("p"), b = el("button", x.done ? "Again" : "Play"); b.type = "button"; b.className = "mini"; b.onclick = () => send({ type: "storyPlay", id: x.id }); row.append(b, document.createTextNode(" " + (x.done ? "✓ " : "") + x.title)); return row; }));
+  const fold = el("details");
+  fold.open = storyOpen === null ? !(typeof sceneNarrow === "function" && sceneNarrow()) : storyOpen;
+  fold.addEventListener("toggle", () => { if (fold.isConnected) storyOpen = fold.open; });
+  fold.append(el("summary", `Story scenes (${s.steps.length})`), ...s.steps.map(x => { const row = el("p"), b = el("button", x.done ? "Again" : "Play"); b.type = "button"; b.className = "mini"; b.onclick = () => send({ type: "storyPlay", id: x.id }); row.append(b, document.createTextNode(" " + (x.done ? "✓ " : "") + x.title)); return row; }));
+  box.replaceChildren(head, fold);
 }
 $("#autoTravel").onchange = e => send({ type: "autoTravel", on: e.target.checked });
 $("#showExits").onchange = renderExits;

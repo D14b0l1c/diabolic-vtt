@@ -8,6 +8,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Changed
 
+- A less crowded DM screen, above all at half a laptop screen: the creature-form region outlines show only in Build; below 1280 px the Scene panel starts folded and the DM's choice is remembered; the Map tab's story scenes fold into one line, and its long lists no longer run over "Keys for these tabs".
 - The DM's screen shows the map building tools (Build: grid, walls and lights, room setups, uploads) only in a Create session. A game being played has none of them.
 - A player's character sheet and token card are in the side panel, not a window over the map.
 - Talking to an NPC follows the story: a campaign's own choices, whose read-aloud opens for everyone in the room, and questions the DM answers in one send. Everything a player is told or shown, and pinned notes they open (in a large window), is kept in the Journal.

@@ -2,7 +2,7 @@
 // Creatures with forms (campaign.json "creatureForms", engine/creature-forms.js) on the DM's screen. Two parts:
 //   FormRegionsUI           the arithmetic and words, free of the page so they run in tests as they do in the browser
 //   the block at the end    the page: "Regions" in the Map Builder (draw a rectangle of whole squares, name it, tag it,
-//                           delete it; outlines on the map for the DM), and on a token card of a creature with forms its form,
+//                           delete it; outlines on the map for the DM, in Build only), and on a token card of a creature with forms its form,
 //                           a choice of form, the automatic change switch and that form's powers.
 // The regions are part of the map's room setup (/api/map-configuration, type "regions"), which only the DM can read or save;
 // the server changes a creature's form when it ends a move in a region (server.js formMoved). Nothing here runs for a player.
@@ -75,6 +75,8 @@
     return RevealAreasUI.rectFor({width:W(),height:Hh(),squareSizePx:g.squareSizePx,offsetXPx:g.offsetXPx,offsetYPx:g.offsetYPx},drag.from,drag.to);
   };
   const say=t=>{status.textContent=t||"";};
+  // the outlines and their names belong to Build: in Play or Combat they would lie over the table's map
+  const building=()=>typeof MapTabMode==="object"&&!!MapTabMode&&MapTabMode.current()==="build";
   // the map's regions, read from its room setup when the DM looks at another map
   async function load(url,force){
     if(!dm()||!url)return;
@@ -101,6 +103,7 @@
   }
   function render(){
     const on=dm(),url=on?viewMap():null;
+    if(mode&&!building()){mode=false;drag=null;say("");} // the DM went back to Play in the middle of drawing
     box.hidden=!on;
     if(on&&url!==held.url)load(url);
     const forms=(typeof catalog==="object"&&catalog&&catalog.forms)||[],tags=FormRegionsUI.tags(forms);
@@ -115,7 +118,7 @@
       const clash=FormRegionsUI.overlaps(regions);
       list.innerHTML=regions.length?regions.map((r,i)=>`<li>${esc(FormRegionsUI.listText(r))}${clash.has(i)?' <b class="bad">overlaps a region with another tag: a creature there keeps its form</b>':""} <button class="mini" type="button" data-region-delete="${i}">Delete</button></li>`).join(""):"<li><small>No regions on this map.</small></li>";
     }
-    const rect=draft(),zoom=typeof view==="object"&&view.z>0?view.z:1,show=on&&shown.checked;
+    const rect=draft(),zoom=typeof view==="object"&&view.z>0?view.z:1,show=on&&shown.checked&&building();
     const mk=JSON.stringify([url,show?regions:[],rect,W(),Hh(),zoom]);
     if(mk===drawn)return;
     drawn=mk;
