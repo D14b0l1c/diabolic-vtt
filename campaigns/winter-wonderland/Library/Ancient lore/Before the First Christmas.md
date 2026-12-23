@@ -20,7 +20,7 @@ Before the First Christmas
 
 Archives of Eternal Winter — Ancient Manuscript 03
 
-Campaign: Winter Wonderland: A Not So Silent Night
+Campaign: Winter Wonderland
 Classification: Primordial History and Elemental Lore
 Location: Hall of Chronicles
 Author: Thalorien, the Last Winter Scribe

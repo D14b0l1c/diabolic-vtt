@@ -363,6 +363,11 @@
       <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
     </details>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span> <span id="sessionStatus"></span> <button id="thisRoomNotes" class="mini dm-only" title="Open the Scene panel at this room's notes" hidden>This room notes</button></div>
+    <!-- beside the map, never over it (given.js): what to do next, and what the player's hero was just told or given, one card at a time -->
+    <div id="tellBox" class="player-only">
+      <p id="storyNow" role="status" hidden></p>
+      <section id="tellCard" role="status" aria-live="polite" hidden></section>
+    </div>
     <!-- Find: one search for the whole screen, in every tab (lookup.js, lookup-index.js); the Find button above the map and the / key put the cursor here -->
     <section id="lookupBox" role="search" aria-label="Find">
       <label class="find-row"><span>Find</span> <input id="lookupQ" type="search" placeholder="Spell, item, condition..." autocomplete="off"></label>
@@ -831,7 +836,6 @@
 <div id="doorTries" hidden></div>
 <button id="guideBack" type="button" class="enc dm-only" hidden>Back to the guide</button>
 <dialog id="villageDialog" class="gv-dialog vt-dialog" aria-labelledby="villageTitle"><header><b id="villageTitle"></b> <button id="villageClose" type="button">Close</button></header><div id="villageBody" class="gv-body vt-body"></div></dialog>
-<p id="storyNow" class="player-only" role="status" hidden></p>
 <dialog id="reader" class="gv-dialog" aria-labelledby="readerTitle"><header><b id="readerTitle"></b> <button id="readerClose" type="button">Close</button></header><div id="readerBody" class="gv-body"></div></dialog>
 <dialog id="levelDialog" class="gv-dialog lv-dialog" aria-labelledby="levelTitle"><header><b id="levelTitle"></b> <button id="levelClose" type="button">Later</button></header><div id="levelBody" class="gv-body"></div><footer><button id="levelAuto" type="button">Choose for me</button><button id="levelGo" type="button" class="go">Level up!</button></footer></dialog>
 <dialog id="addDialog" class="gv-dialog lv-dialog" aria-labelledby="addTitle"><header><b id="addTitle">Add from the rulebooks</b> <button id="addClose" type="button">Done</button></header><div id="addBody" class="gv-body"></div></dialog>

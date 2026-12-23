@@ -81,3 +81,44 @@ A hero holding a filled vial of any selected summoning type may smash it as an a
 ## Combination review
 
 There are C(20,5) = 15,504 combinations. Shared limits apply to every combination; do not reroll the actual collected types. High-risk examples: Corruption/Decay/Annihilation/Malice/Torment share one empowered hit; Terror/Torment/Dread/Madness/Despair share control limits; Frenzy/Corruption/Suffering/Regeneration/Trickery share healing budget, bounded return attempts and copies. These are structural protections, not evidence of successful playtesting. Use [[Umbraeth Final Encounter]] for round order, clock and assistance.
+
+### Fights the table runs
+
+Ruling (owner approved design recommendation, 2026-12-23), for fights the table runs with no DM. L is the heroes' average level, P the heroes in the fight, H = ceil(L/2), K = ceil(L/6).
+
+**A lair's group.** The hidden d4 still says how many creatures wait (N). The group is one fair fight whatever N is:
+
+| | |
+|---|---|
+| Hit points of the whole group | P × (8 + 4L + min(8, L)), shared equally among the N |
+| Armor Class | 13 + floor(L/4) |
+| Attacks each round, whole group | P, shared among the creatures still standing; what is left over takes turns |
+| Attack bonus | 3 + floor(L/3) |
+| Damage of a strike | K d4 + H − 1 |
+| Save DC | 10 + floor(L/3) |
+| A power on one hero | the damage of a strike, none on a save |
+| A power on an area | K d4 + floor(H/2), half on a save, at most P heroes |
+
+**One attack on each hero in a round.** Whoever of the group makes it, a hero is attacked once in a round. Attacks left over when every hero in reach has had one are lost. The same holds for Umbraeth's claws.
+
+**A hero alone in a lair** (ruling of 2026-12-23): the group's hit points are multiplied by 1 − 0.1 × (N − 1) before they are shared (100, 90, 80 and 70 percent for one to four creatures), a strike does K d4 + max(0, H − 2), and Shadeclaw's Protective Instinct takes 1d6 + the hero's proficiency bonus off the first blow that would drop them, once in that lair. The hidden d4 is not changed.
+
+**Darkness.** A hero who cannot see in a pitch-dark lair lights a torch on the way in (it can be put out again, as for the doors only darkness shows). A creature within 5 feet with nothing between can always be attacked, with disadvantage when the hero cannot see it. Creatures are never set down behind a door the heroes have not opened.
+
+**The lair's twist and trap.** The twist is named when the fight starts. If the lair's checks give it a saving throw, every hero on their feet rolls it once when round 2 has begun, DC 10 + floor(L/3): on a failure the damage of a power on an area, or its condition for one round. That is the group's one area or condition power of the fight. The lair's hard trap springs once a visit when round 3 has begun, on one hero picked by the dice: its own save at DC 12 + floor(L/3), the damage of a strike on a failure, nothing on a success.
+
+**A group with nobody left standing.** The creatures attack no further. Each death save is rolled to its end, the lair is lost and costs its 30 minutes, the living wake in the hall with 1 hit point, and each of the dead needs a bottled Essence. Only when every hero of the whole party is dead does the mansion claim them (the defeat ending).
+
+**Split groups.** Each group the players make rolls its own door and meets a fight for its own number of heroes. The fights run at the same time, and the round closes when every group is back or has lost.
+
+**Rests.** One long rest before the first door of the night. One short rest for each living hero of a group that cleared its lair, at the reunion. No other rest: the rest buttons say why.
+
+**What a fair fight looks like** (the test every creature, count, level and party size is held to): 3 to 6 rounds on average, at most 5 percent of fights over 10 rounds, at most 0.25 heroes dropped to 0 in a fight, at most 5 percent of fights lost in any one case and 2 percent overall, and no fight that cannot end. A hero alone at level 3 or 4 against 3 or 4 creatures may take up to 8 rounds on average, with up to 15 percent over 10 rounds.
+
+The whole group has one use of an area or condition power in a fight (four Banshees share one Wail). A condition holds one hero and ends after one round. The creatures' resistances and immunities are not counted. Before this ruling every creature had 15 + 10L hit points, AC 12 + floor(L/3), one to three attacks by tier at 3 + H for (1 + floor(L/4)) d8 + H, DC 10 + floor(L/2) and powers of H d10 or 2H d10 each, whatever N and P were.
+
+**Umbraeth.** Hit points B = P × (12 + 2L); AC 13 + floor(L/4); P claws at 4 + floor(L/3) for K d4 + H − 2; DC 11 + floor(L/3). He uses one Essence power in a turn beside his claws. His Essences are held to these limits: one empowered hit a round adds ceil(H × min(P, 4) / 4) damage; a burst does K d6 to each hero caught, half on a save, once; a condition holds one hero for one round; regeneration gives ceil(L/2) a round; each time he will not fall he stands again with ceil(B/12); and all health he gets back in the fight comes from one budget of ceil(B/4). A burst and an empowered hit never come in the same turn. Before this ruling he had 20 + 15L hit points, AC 13 + floor(L/3), one to three claws by tier at 3 + H for (1 + floor(L/3)) d8 + 2 + floor(L/4), DC 11 + floor(L/2).
+
+**Umbraeth, the rest of his Essences** (ruling of 2026-12-23). With nobody beside him he uses a power he can throw (Arcane Bolt) instead of losing his turn. The empowered hit of Corrupting Bite also asks a Constitution save or the hero is poisoned for a round, that of Tormented Hunger a Constitution save or the hero is restrained (paralyzed from tier 2) for a round; a hero who fights him alone is never made to lose a turn. Charged Malice answers one close hit a round with K d4 lightning, half on a Constitution save, from tier 2. Undying Resilience halves plain weapon damage from tier 2. Fire or acid damage stops his regeneration on his next turn. A hero may use an action to smash a bottled vial of a kind that summoned him, their own or one nobody carries: that power is stopped until the end of his next turn and the vial is destroyed; the five kinds of the summoning are not changed.
+
+**Alistair and Shadeclaw in the final fight** (ruling of 2026-12-23). Trust starts at 0 and changes only by the choices on Alistair's cards; it is frozen when the toll rings. Once a round Alistair ends one condition on one hero, and once he lets in the light: radiant damage on Umbraeth is doubled for that round. Devoted or Trusted: from the start. Neutral: from the first time Umbraeth is under half his hit points. Distrustful: he is made to throw one blast at a hero in round 1 (round 1 and 2 when Hostile), at Umbraeth's claw numbers and in place of one of Umbraeth's own attacks, and then collapses. Shadeclaw, once: the first hero a blow would drop stays at 1 hit point.

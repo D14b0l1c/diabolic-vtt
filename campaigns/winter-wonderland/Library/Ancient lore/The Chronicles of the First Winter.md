@@ -20,7 +20,7 @@ The Chronicles of the First Winter
 
 Archives of Eternal Winter — Ancient Manuscript 02
 
-Campaign: Winter Wonderland: A Not So Silent Night
+Campaign: Winter Wonderland
 Classification: Ancient Historical Lore
 Location: Hall of Chronicles
 Author: Elarion, the Keeper of Ages

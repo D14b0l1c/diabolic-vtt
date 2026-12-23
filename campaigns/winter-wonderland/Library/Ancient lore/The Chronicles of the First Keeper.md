@@ -20,7 +20,7 @@ The Chronicles of the First Keeper
 
 Archives of Eternal Winter — Ancient Manuscript 05
 
-Campaign: Winter Wonderland: A Not So Silent Night
+Campaign: Winter Wonderland
 Classification: Historical Lore and Arcane Scholarship
 Location: Hall of Chronicles, shelf C
 Author: [[Eldrivar]], the First Keeper of Christmas

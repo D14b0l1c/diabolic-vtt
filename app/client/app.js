@@ -109,6 +109,12 @@ function deviceId() {
   if (!id) { id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); localStorage.setItem("dvtt-device", id); }
   return id;
 }
+// this tab, the same after a reload or a reconnect: the hero chosen in it stays its hero (the server's heroTabs)
+function tabId() {
+  let id = sessionStorage.getItem("dvtt-tab");
+  if (!id) { id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); sessionStorage.setItem("dvtt-tab", id); }
+  return id;
+}
 function setName(name, guest) {
   me.name = name; me.guest = !!guest;
   localStorage.setItem("dvtt-name", name);

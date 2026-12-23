@@ -224,6 +224,13 @@ function create(api) {
   function shortRest(sh) {
     const derived = api.derived(sh), token = api.sheetToken(sh), lines = [];
     api.restPlay(sh, "short");
+    if (!derived) { // a sheet typed in by hand: a d8 for each of its levels, spent while health is missing
+      const used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, total = Number(sh.level) || 1, con = score(sh, "con");
+      let spent = 0, got = 0;
+      while (sh.hp < sh.hpMax && used + spent < total) { got += api.heal(sh, Math.max(1, dice("1d8") + con)); spent++; }
+      S().hitDice[sh.id] = used + spent;
+      if (got) lines.push(`${got} health back`);
+    }
     if (derived) {
       // the hit die of each level, spent one at a time while health is missing
       const used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, total = Number(sh.level) || 1;
@@ -293,6 +300,7 @@ function create(api) {
       for (const w of pack.powers || []) { const m = Moves.fromPower(w); if (m) out.push({ ...m, power: w.name }); }
       if (pack.spells) for (const s of pack.spells.list || []) { const m = api.spellMove(s.name, pack.spells.dc); if (m) out.push({ ...m, cast: s.name, ...(pack.spells.cap !== undefined ? { cap: pack.spells.cap } : {}) }); }
     } else {
+      if (api.villainMoves) out.push(...api.villainMoves(t)); // a villain: what the Essences of his summoning give him
       const data = api.profile(t.name);
       if (data) {
         const dc = api.scalingDC(data);
@@ -300,7 +308,7 @@ function create(api) {
         for (const s of (data.spellcasting && data.spellcasting.spells) || []) if (!s.level || s.level <= L) { const m = api.spellMove(s.name, dc); if (m) out.push(m); }
       }
     }
-    return out;
+    return api.fitMoves ? api.fitMoves(t, out) : out;
   }
   // The move this monster makes now instead of attacking, with the heroes it catches, or null.
   function pickMove(t, it) {
@@ -324,7 +332,8 @@ function create(api) {
     if (move.once && !move.power) t.usedMoves = [...(t.usedMoves || []), move.name];
     if (move.power || move.cast) api.pay(t, move);
     S().moveRound[move.name] = it.round;
-    const then = !!(api.packStats(t) || {}).powersWithAttacks; // this creature still attacks after its power
+    if (api.moveUsed) api.moveUsed(t, move);
+    const then = !!(api.packStats(t) || {}).powersWithAttacks || !!(api.alsoAttacks && api.alsoAttacks(t)); // this creature still attacks after its power
     S().monsterMove = { map, tokenId: t.id, move, then, queue: targets.map(k => k.sheetId), amount: move.dice ? Math.min(dice(move.dice), move.cap ?? Infinity) : 0, lines: [], counter: !!move.spell };
     api.say(`${api.capital(api.spoken(t))} uses ${move.name}!`, map);
     return runMove();
@@ -390,8 +399,8 @@ function create(api) {
 
     // --- resting ---
     if (self && outOfFight && sh.hp > 0) {
-      add({ key: "rest:short", group: "extra", label: "Short rest", sub: "Catch your breath: get some health back", off: "", run: () => said(shortRest(sh)) });
-      add({ key: "rest:long", group: "extra", label: "Sleep (long rest)", sub: "A whole night: everything comes back", off: "", run: () => { api.longRest(sh); return said(`${sh.name} sleeps and wakes up fresh.`); } });
+      add({ key: "rest:short", group: "extra", label: "Short rest", sub: "Catch your breath: get some health back", off: api.restOff ? api.restOff(sh, "short") : "", run: () => said(shortRest(sh)) });
+      add({ key: "rest:long", group: "extra", label: "Sleep (long rest)", sub: "A whole night: everything comes back", off: api.restOff ? api.restOff(sh, "long") : "", run: () => { api.longRest(sh); if (api.rested) api.rested(sh, "long"); return said(`${sh.name} sleeps and wakes up fresh.`); } });
     }
     // --- getting free ---
     const held = self && (token.conds || []).find(x => x === "grappled" || x === "restrained");

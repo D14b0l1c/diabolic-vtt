@@ -178,18 +178,27 @@ test("with no DM a cleared map stays clear and the dead do not pile up", async t
 });
 
 // ----- cards and words -----
-test("a story card closes when another screen read it, and waits while something must be answered", () => {
-  const cards = [{ id: "c1", unread: true }];
-  assert.equal(Given.cardNow(cards, "c1", "c1", false), "");
-  assert.equal(Given.cardNow([{ id: "c1", unread: false }], "c1", "c1", false), "read");
-  assert.equal(Given.cardNow(cards, "c1", "c1", true), "wait");
-  assert.equal(Given.cardNow(cards, "c1", "", true), "", "a card the player opened again stays");
+test("cards wait their turn, oldest first, and step aside while something must be answered", () => {
+  const told = (id, unread = true, kind = "story") => ({ id, name: id, kind, words: "Words.", unread });
+  const granted = [told("c1"), told("c2", false), told("c3", true, "said"), { id: "b1", kind: "book", name: "A book" }];
+  assert.deepEqual(Given.cardQueue(granted, new Set(), [], "").map(c => c.id), ["c1", "c3"], "only words not read yet, and never a book by itself");
+  assert.deepEqual(Given.cardQueue(granted, new Set(["c1"]), [{ k: "x" }], "").map(c => c.id), ["c3", "thing:x"], "one closed here is gone at once; what arrived follows the words");
+  assert.deepEqual(Given.cardQueue(granted, new Set(), [], "c3").map(c => c.id), ["c3", "c1"], "one opened from the Journal goes first");
+  // a screen that joins is shown the newest words only; the older ones are in the Journal
+  assert.deepEqual(Given.onJoin(granted).show.map(g => g.id), ["c3"]);
+  assert.deepEqual(Given.onJoin(granted).skip.map(g => g.id), ["c1"]);
+  assert.deepEqual(Given.onJoin([told("c2", false)]), { show: [], skip: [] });
+  // one card: the whole text and one button
+  const html = Given.cardHtml({ id: "c1", grant: { id: "c1", name: "The host says", words: "One.\n\nTwo." } }, 2);
+  assert.match(html, /<h3>The host says<\/h3>/);
+  assert.match(html, /One\.[\s\S]*Two\./);
+  assert.equal(html.match(/<button/g).length, 1, "one press closes it");
+  assert.match(html, /data-gv="card-ok" data-id="c1">OK \(2 more\)</);
+  assert.doesNotMatch(Given.cardHtml({ id: "c1", grant: { id: "c1", name: "N", words: "W" } }, 0), /more/);
   const rescue = Fight.waitingOn({ init: {}, fightAsk: { rescue: { id: "r", text: "Everyone is down!" } } }, HALL);
   assert.deepEqual(rescue, ["Everyone is down!"]);
   assert.equal(Fight.waitingOn({ init: { [HALL]: { order: [] } } }, HALL).length, 1);
   assert.deepEqual(Fight.waitingOn({ init: {} }, HALL), []);
-  assert.equal(Given.newAsk([], rescue), true, "a card up when a question arrives makes way");
-  assert.equal(Given.newAsk(rescue, rescue), false, "one the player opens afterwards stays");
 });
 
 test("each Open button is on its item's line and says which item", () => {
@@ -260,48 +269,70 @@ test("only the placed guardian waits: one a table rolled under the same name act
   assert.ok(!order.includes(placed.id), "the placed one waits");
 });
 
-// A player's screen with a stand-in reader dialog: like a browser's, its "close" event arrives after the code that closed it.
-function reader(state) {
+// A player's screen with stand-ins for the card beside the map and the reader dialog.
+function reader(state, hero) {
   const elements = new Map(), sent = [];
-  const element = () => ({ on: {}, dataset: {}, hidden: false, textContent: "", innerHTML: "", open: false, addEventListener(type, fn) { this.on[type] = fn; }, querySelector: () => ({}),
+  const element = () => ({ on: {}, dataset: {}, hidden: false, textContent: "", innerHTML: "", open: false, scrollTop: 0, addEventListener(type, fn) { this.on[type] = fn; }, querySelector: () => ({}),
     showModal() { this.open = true; }, close() { this.open = false; setImmediate(() => this.on.close && this.on.close()); } });
-  const $ = id => (["#reader", "#readerTitle", "#readerBody", "#readerClose", "#audienceClose", "#audienceShow"].includes(id) ? elements.get(id) || elements.set(id, element()).get(id) : null);
-  const context = { $, state, document: { addEventListener() {} }, MutationObserver: class { observe() {} }, isDM: () => false, mySheet: () => true, viewMap: () => HALL,
+  const $ = id => (["#reader", "#readerTitle", "#readerBody", "#readerClose", "#audienceClose", "#audienceShow", "#tellCard"].includes(id) ? elements.get(id) || elements.set(id, element()).get(id) : null);
+  const context = { $, state, document: { addEventListener() {} }, MutationObserver: class { observe() {} }, isDM: () => false, mySheet: () => true, viewMap: () => HALL, playing: () => ({ id: hero.id }),
     Fight, PartyLedger: { gear: sh => sh.gear || [] }, connection: "c", send: a => { sent.push(a); }, setImmediate };
   const given = require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname, "..", "client", "given.js"), "utf8") + "\n;Given", context);
-  return { given, sent, dialog: () => $("#reader"), title: () => $("#readerTitle").textContent, after: () => new Promise(r => setImmediate(() => setImmediate(r))) };
+  return { given, sent, card: () => $("#tellCard"), dialog: () => $("#reader") };
 }
-const story = (id, unread = true) => ({ id, name: id, kind: "story", words: "Words.", at: 0, unread });
+const story = (id, unread = true) => ({ id, name: id, kind: "story", words: "Words of " + id + ".", at: 0, unread });
 
-test("the next card is not marked read by the one put away before it", async () => {
-  const state = { sheets: [], init: {}, granted: [story("one"), story("two")] };
-  const page = reader(state);
+test("story cards never pile up: one beside the map, the rest wait, and a screen that joins is not shown them all again", () => {
+  const hero = { id: A }, state = { sheets: [], init: {}, granted: [] };
+  const page = reader(state, hero);
   page.given.render();
-  assert.equal(page.title(), "one");
-  state.granted = [story("one", false), story("two")]; // read on another screen
+  assert.equal(page.card().hidden, true, "nothing to show");
+  state.granted = [story("one"), story("two"), story("three")]; // told while the screen is there
   page.given.render();
-  await page.after();
-  assert.equal(page.title(), "two");
-  assert.equal(page.dialog().open, true);
+  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*OK \(2 more\)/);
+  assert.equal(page.dialog().open, false, "no window opens over the map");
   assert.deepEqual(page.sent, [], "nothing is marked read unseen");
+  // read on another screen: the next one takes its place
+  state.granted = [story("one", false), story("two"), story("three")];
   page.given.render();
-  assert.equal(page.dialog().open, true);
+  assert.match(page.card().innerHTML, /Words of two\.[\s\S]*OK \(1 more\)/);
+  // a question steps in front and the card comes back after it
+  state.fightAsk = { farewell: { text: "Home, or stay?", options: [] } };
+  page.given.render();
+  assert.equal(page.card().hidden, true);
+  delete state.fightAsk;
+  page.given.render();
+  assert.equal(page.card().hidden, false);
+  // the same game on a screen that has just joined: the newest words only, the older ones marked read for the Journal
+  const again = reader({ sheets: [], init: {}, granted: [story("one"), story("two"), story("three")] }, hero);
+  again.given.render();
+  assert.match(again.card().innerHTML, /Words of three\./);
+  assert.doesNotMatch(again.card().innerHTML, /more/);
+  assert.deepEqual(again.sent.map(a => [a.type, a.id]), [["storyRead", "one"], ["storyRead", "two"]]);
+  // the screen takes another hero: that hero's newest words, once
+  hero.id = B; again.sent.length = 0;
+  again.given.render();
+  assert.deepEqual(again.sent, []);
 });
 
-test("an item's card makes way for a question and comes back after it", async () => {
+test("a candy or Essence card takes its turn beside the map, after the words", () => {
+  const state = { sheets: [], init: {}, granted: [] };
+  const page = reader(state, { id: A });
+  page.given.render();
+  page.given.reveal({ kind: "candy", ids: ["k1"], name: "Candy of Strength" });
+  assert.match(page.card().innerHTML, /data-gv="card-ok" data-id="thing:reveal:k1">OK</);
+  state.granted = [story("one")];
+  page.given.render();
+  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*OK \(1 more\)/, "the words first, the candy waits");
+  assert.equal(page.dialog().open, false);
+});
+
+test("an item with a picture is offered beside the map and opens when asked", async () => {
   const state = { sheets: [{ id: A, name: "Hero A", gear: [] }], init: {}, itemCards: { relic: { art: "/a.png" } } };
-  const page = reader(state);
+  const page = reader(state, { id: A });
   page.given.render();
   state.sheets = [{ id: A, name: "Hero A", gear: [{ name: "Relic", qty: 1, key: "r", index: 0 }] }];
   page.given.render();
-  assert.equal(page.dialog().open, true, "the card opens by itself");
-  state.fightAsk = { farewell: { text: "Home, or stay?", options: [] } };
-  page.given.render();
-  await page.after();
-  assert.equal(page.dialog().open, false, "and makes way");
-  page.given.render();
-  assert.equal(page.dialog().open, false);
-  delete state.fightAsk;
-  page.given.render();
-  assert.equal(page.dialog().open, true);
+  assert.match(page.card().innerHTML, /<h3>Relic<\/h3>[\s\S]*data-gv="open"[\s\S]*Close</);
+  assert.equal(page.dialog().open, false, "nothing opens over the map by itself");
 });

@@ -1,7 +1,7 @@
 // Diabolic VTT - what the DM gives or shows to players (the grant action, state.grants): a Library book, a handout, a picture,
 // or a thing for a hero's inventory (the party ledger). The DM chooses who: all players, a group, or chosen heroes; nothing
-// is sent until then. A player opens what is theirs in a reader over the screen (Close or Escape; the map stays where it was)
-// and can reopen it any time; a picture just shown opens by itself.
+// is sent until then. What arrives for a player shows as one card beside the map (one press closes it; the others wait their
+// turn); a player opens what is theirs again in a reader over the screen (Close or Escape; the map stays where it was).
 const Given = (() => {
   const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const page = typeof document === "object" && typeof $ === "function";
@@ -74,48 +74,80 @@ const Given = (() => {
   }
 
   // ---------- a player's ----------
-  let open = "", seen = null;
-  let unreadOpen = ""; // the story card that was not yet read when it opened here
-  const done = new Set(); // what this screen has closed
-  let autoKey = "", asked = []; // what opened the card by itself; the questions and fight there were at the last look
+  // What a player is told (a story, a spoken line, a pinned note) or given shows as one card beside the map: never over it,
+  // one at a time, closed with one press; the rest wait their turn. The card steps aside while something must be answered
+  // or a fight is on, and comes back after. Everything stays in the Journal or under Items, where it opens in the reader.
+  const TOLD = ["story", "pin", "said"];
+  let open = "";                 // what the reader shows (opened by hand)
+  const done = new Set();        // cards this screen has closed
+  let seen = null, forHero = ""; // what has been on this screen before, and the hero it was for
+  let things = [];               // what has just arrived that is not words: { k, key, title }
+  let first = "";                // the card a press asked for goes first
   function playerItems() {
     const granted = (state.granted || []).filter(g => !g.peek && g.kind === "book").map(g => ({ key: g.id, title: g.name, grant: g }));
     const carried = mine().flatMap(s => gearOf(s).map(g => ({ key: s.id + "/" + g.key + "/" + g.index, title: (g.qty > 1 ? g.qty + " x " : "") + g.name, hero: s.name, item: g })));
     return [...granted, ...carried];
   }
-  // a story or a pinned note that was closed has been read: the next step of the story may follow
-  const readDone = () => { const g = !isDM() && (state.granted || []).find(g => g.id === open && (g.kind === "story" || g.kind === "pin" || g.kind === "said")); if (g && !done.has(g.id)) { done.add(g.id); send({ type: "storyRead", connection, id: g.id }); } };
-  const close = () => { readDone(); open = autoKey = ""; const d = $("#reader"); if (d.open) d.close(); };
+  const words = text => String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => "<p>" + h(p).replace(/\n/g, "<br>") + "</p>").join("");
+  const unreadTold = granted => (granted || []).filter(g => TOLD.includes(g.kind) && g.unread).sort((a, b) => (a.at || 0) - (b.at || 0));
+  // A screen that joins (or takes another hero) with several cards unread is shown the newest only: the older ones are in
+  // the Journal already and are not opened one after another.
+  function onJoin(granted) { const unread = unreadTold(granted); return { show: unread.slice(-1), skip: unread.slice(0, -1) }; }
+  // the cards waiting, in the order they are shown: words not yet read, oldest first, then what has just arrived
+  function cardQueue(granted, closed, arrived, wanted) {
+    const told = unreadTold(granted).filter(g => !closed.has(g.id)).map(g => ({ id: g.id, grant: g }));
+    if (wanted) told.sort((a, b) => (b.id === wanted) - (a.id === wanted));
+    return [...told, ...(arrived || []).map(t => ({ id: "thing:" + t.k, thing: t }))];
+  }
+  // one card: its words whole (they scroll inside the card), and one button that closes it
+  function cardHtml(c, waiting) {
+    const more = waiting > 0 ? " (" + waiting + " more)" : "";
+    if (c.thing && c.thing.reveal) return (typeof CardReveal === "object" ? CardReveal.html(c.thing.reveal) : "") + "<button type=\"button\" class=\"tell-ok\" data-gv=\"card-ok\" data-id=\"" + h(c.id) + "\">OK" + more + "</button>";
+    if (c.thing) return "<h3>" + h(c.thing.title) + "</h3><p class=\"hint\">New for your hero. It stays under Items and in your Journal.</p>" +
+      "<div class=\"tell-row\"><button type=\"button\" class=\"mini\" data-gv=\"open\" data-key=\"" + h(c.thing.key) + "\">Open</button> <button type=\"button\" class=\"tell-ok\" data-gv=\"card-ok\" data-id=\"" + h(c.id) + "\">Close" + more + "</button></div>";
+    const g = c.grant, picture = ((g.files && g.files.pictures) || [])[0];
+    return "<h3>" + h(g.name) + "</h3>" + (picture ? "<img class=\"tell-img\" src=\"" + h(typeof ContentKey === "object" ? ContentKey.src(picture) : picture) + "\" alt=\"\">" : "") +
+      "<div class=\"tell-words\">" + words(g.words || "") + "</div><button type=\"button\" class=\"tell-ok\" data-gv=\"card-ok\" data-id=\"" + h(g.id) + "\">OK" + more + "</button>";
+  }
   // what this player has to answer now, and the fight on the map on screen
   const waitingOn = () => (typeof Fight === "object" && typeof viewMap === "function" ? Fight.waitingOn(state, viewMap()) : []);
-  // told in short pieces, a picture above each, and one big button: Next, then Done
-  function pages(g, body) {
-    const parts = String(g.words).match(/[^.!?\n]+(?:[.!?]+["”’)]*|\n|$)\s*/g) || [String(g.words)], pieces = [];
-    for (let i = 0; i < parts.length; i += 2) pieces.push(parts.slice(i, i + 2).join("").trim());
-    const pictures = (g.files && g.files.pictures) || [];
-    let n = 0;
-    const show = () => {
-      const u = pictures[Math.min(n, pictures.length - 1)], last = n >= pieces.length - 1;
-      body.innerHTML = (u ? `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(g.name)}">` : "") +
-        `<p class="story-words">${h(pieces[n])}</p><button type="button" class="story-next">${last ? "Done" : "Next"}</button>`;
-      body.querySelector(".story-next").onclick = () => { if (last) close(); else { n++; show(); } };
-    };
-    show();
+  const markRead = id => { if (done.has(id)) return; done.add(id); send({ type: "storyRead", connection, id }); };
+  function drawCard() {
+    const el = $("#tellCard"); if (!el) return;
+    const q = waitingOn().length ? [] : cardQueue(state.granted, done, things, first), c = q[0];
+    const sig = c ? c.id + "|" + q.length + "|" + (c.thing && c.thing.reveal && c.thing.reveal.items ? c.thing.reveal.items.length : 0) : "";
+    el.hidden = !c;
+    if (el.dataset.sig === sig) return;
+    el.dataset.sig = sig; el.innerHTML = c ? cardHtml(c, q.length - 1) : "";
+    if (c) el.scrollTop = 0;
   }
+  function closeCard(id) {
+    if (id.startsWith("thing:")) things = things.filter(t => "thing:" + t.k !== id); else markRead(id);
+    if (first === id) first = "";
+    drawCard();
+  }
+  // a candy or an Essence card (card-reveal.js) takes its turn with the others; hidden Treats of one hero grow one card
+  function reveal(card) {
+    const last = things[things.length - 1];
+    if (last && last.reveal && last.reveal.kind === "summary" && card.kind === "summary" && last.reveal.hero === card.hero) last.reveal.items.push(...card.items);
+    else things.push({ k: "reveal:" + card.ids[0], reveal: card, title: card.name || "Hidden Treats" });
+    drawCard();
+  }
+  const close = () => { open = ""; const d = $("#reader"); if (d.open) d.close(); };
+  // opened by hand (the Journal, Items, a press on the map). Words not read yet are the card's: it shows them first.
   async function read(key) {
+    const told = (state.granted || []).find(g => g.id === key && TOLD.includes(g.kind));
+    if (told && told.unread && !done.has(told.id) && $("#tellCard")) { first = told.id; return drawCard(); }
     const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
-    const unread = (state.granted || []).some(g => g.id === key && g.unread);
-    if (unread && !isDM() && waitingOn().length) return; // it opens by itself once that is answered
+    things = things.filter(t => t.key !== key); drawCard();
     open = key;
-    unreadOpen = unread ? key : "";
     const d = $("#reader"), body = $("#readerBody"), f = (x.grant && x.grant.files) || {};
     const card = (x.item && (state.itemCards || {})[String(x.item.name).toLowerCase()]) || {};
     $("#readerTitle").textContent = x.title;
     body.innerHTML = (f.cover ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(f.cover) : f.cover)}" alt="Cover of ${h(x.title)}">` : "") +
       (x.item ? (card.art ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(card.art) : card.art)}" alt="${h(x.item.name)}">` : "") + `<p>${h(card.text || x.item.note || (card.art ? "" : "Nothing is written about it."))}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
       (f.pictures || []).map(u => `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(x.title)}">`).join("") +
-      (x.grant && x.grant.words ? `<p>${h(x.grant.words)}</p>` : "");
-    if (x.grant && x.grant.words && ["story", "pin", "said"].includes(x.grant.kind)) pages(x.grant, body);
+      (x.grant && x.grant.words ? words(x.grant.words) : "");
     if (!d.open) d.showModal();
     body.scrollTop = 0;
     if (f.text) {
@@ -131,20 +163,6 @@ const Given = (() => {
     const list = playerItems().filter(x => !x.hero || x.key.startsWith(heroId + "/"));
     return `<h3>Items</h3>` + (list.map(row).join("") || `<p class="hint">Nothing yet.</p>`);
   }
-  // What is to be done with the card on this screen, and whether one may open: "read" when it was closed on another of this
-  // player's screens, "wait" when something must be answered first (the card stays unread and opens again after).
-  function cardNow(shown, openId, unreadId, busy) {
-    if (openId && openId === unreadId) {
-      const g = shown.find(x => x.id === openId);
-      if (g && !g.unread) return "read";
-      if (busy) return "wait";
-    }
-    return "";
-  }
-  // a question or a fight that was not there a moment ago: whatever card is up makes way for it
-  const newAsk = (before, now) => now.some(x => !before.includes(x));
-  // closes without telling the server that it was read
-  const putAway = () => { open = unreadOpen = autoKey = ""; const d = $("#reader"); if (d.open) d.close(); };
   function renderPlayer() {
     const list = playerItems(), shown = state.granted || [];
     const places = ["#heroItems", "#sheetItems"].map(id => $(id)).filter(Boolean);
@@ -152,27 +170,23 @@ const Given = (() => {
     if (line) { line.textContent = state.storyNow || ""; line.hidden = !state.storyNow; }
     for (const el of places) { const html = itemsHtml(el.dataset.hero); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } }
     if (open && ![...list.map(x => x.key), ...shown.map(g => g.id)].includes(open)) close(); // taken back while it was being read
-    const asks = waitingOn(), busy = asks.length > 0, arrived = newAsk(asked, asks);
-    asked = asks;
-    const what = cardNow(shown, open, unreadOpen, busy);
-    if (what === "read") { done.add(open); putAway(); }
-    else if (what === "wait" || (arrived && $("#reader").open)) {
-      if (autoKey && seen) seen.delete(autoKey); // a card that opened by itself comes back afterwards
-      putAway();
+    // what would show by itself -> how it opens and what it is called: everything given or shown, and a carried item
+    // whose card has a picture
+    const now = new Map();
+    for (const g of shown) now.set(g.id, { key: g.id, title: g.name, told: TOLD.includes(g.kind) });
+    for (const x of list) if (x.item && ((state.itemCards || {})[String(x.item.name).toLowerCase()] || {}).art) now.set(x.hero + "/" + x.item.name, { key: x.key, title: x.title });
+    const justShown = k => shown.some(g => g.id === k && (g.peek || g.kind === "picture") && Date.now() - g.at < 30000);
+    const hero = ((typeof playing === "function" && playing()) || {}).id || "";
+    if (!seen || hero !== forHero) {
+      // this screen has just joined, or plays another hero now: what was there already does not open again, apart from
+      // something shown a moment ago and the newest words not yet read
+      forHero = hero; things = things.filter(t => t.reveal);
+      for (const g of onJoin(shown.filter(g => !done.has(g.id))).skip) markRead(g.id);
+      seen = new Set([...now.keys()].filter(k => !justShown(k)));
     }
-    // What is given or shown opens by itself: a book, a map or a picture when it arrives (an item when it has a card with a
-    // picture). What was there when this screen joined does not, apart from something shown a moment ago.
-    const now = new Map(); // what would open -> the entry
-    for (const g of state.granted || []) now.set(g.id, g.id);
-    for (const x of list) if (x.item && ((state.itemCards || {})[String(x.item.name).toLowerCase()] || {}).art) now.set(x.hero + "/" + x.item.name, x.key);
-    // A story not yet read opens however late the screen joined; several are read one after another.
-    const unread = (state.granted || []).filter(g => g.unread && !done.has(g.id));
-    const justShown = k => (state.granted || []).some(g => g.id === k && (g.peek || g.kind === "picture") && Date.now() - g.at < 30000);
-    if (busy) { seen = seen || new Set([...now.keys()].filter(k => !justShown(k))); return; } // nothing opens over a question or a fight
-    let fresh = [...now].filter(([k]) => seen ? !seen.has(k) : justShown(k));
-    if (unread.length && !$("#reader").open) fresh = [[unread[0].id, unread[0].id]];
-    seen = new Set(now.keys());
-    if (fresh.length) { autoKey = fresh[fresh.length - 1][0]; read(fresh[fresh.length - 1][1]); }
+    for (const [k, x] of now) if (!seen.has(k)) { seen.add(k); if (!x.told) things.push({ k, key: x.key, title: x.title }); }
+    things = things.filter(t => t.reveal || now.has(t.k));
+    drawCard();
   }
   function render() { if (!page || !state.sheets) return; if (isDM()) renderDM(); else renderPlayer(); }
   if (page) {
@@ -180,8 +194,7 @@ const Given = (() => {
     const watch = new MutationObserver(() => { if (isDM() && state.sheets) renderDM(); });
     for (const id of ["#libraryBookHead", "#refNotes"]) if ($(id)) watch.observe($(id), { childList: true });
     $("#readerClose").addEventListener("click", close);
-    // closed by Escape. The event comes late: when the next card is already up, it is about the one before and says nothing.
-    $("#reader").addEventListener("close", () => { if ($("#reader").open) return; readDone(); open = unreadOpen = autoKey = ""; });
+    $("#reader").addEventListener("close", () => { if (!$("#reader").open) open = ""; }); // closed by Escape
     $("#audienceClose").addEventListener("click", () => $("#audience").close());
     $("#audienceShow").addEventListener("click", confirmAudience);
     document.addEventListener("click", ev => {
@@ -189,6 +202,7 @@ const Given = (() => {
       if (b) {
         const act = b.dataset.gv;
         if (act === "open") return read(b.dataset.key);
+        if (act === "card-ok") return closeCard(b.dataset.id);
         if (act === "choose") return choose(b.dataset.kind, b.dataset.ref, b.dataset.show ? "Show to" : b.dataset.kind === "item" ? "Give " + b.dataset.ref + " to" : "Give to", !!b.dataset.show);
         if (act === "take") return ask({ type: "grantTake", id: b.dataset.id });
         if (act === "back") return ask({ type: "partyPut", sheetId: b.dataset.hero, index: Number(b.dataset.index), key: b.dataset.key });
@@ -201,7 +215,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to", true);
     });
   }
-  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, cardNow, newAsk, row };
+  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, row, onJoin, cardQueue, cardHtml, reveal };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);

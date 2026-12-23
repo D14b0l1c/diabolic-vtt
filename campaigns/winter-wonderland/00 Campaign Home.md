@@ -1,10 +1,10 @@
 ---
-campaign: "Winter Wonderland: A Not So Silent Night"
+campaign: "Winter Wonderland"
 status: playable preview
 visibility: dm-only
 ---
 
-# Winter Wonderland: A Not So Silent Night
+# Winter Wonderland
 
 > Christmas-themed D&D campaign for Diabolic VTT, a playable preview.
 

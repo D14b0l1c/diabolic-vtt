@@ -1,7 +1,8 @@
 "use strict";
-// Diabolic VTT - candy and Essence cards. When a Trick-or-Treat is rolled or an Essence is awarded, its card shows on every
-// screen, DM and players alike: six seconds or until clicked, one at a time, never again after a reload (each is shown once
-// per screen, and only within a minute of the roll). The hidden opening reward (many Treats for one hero, one after the
+// Diabolic VTT - candy and Essence cards. When a Trick-or-Treat is rolled or an Essence is awarded, its card shows: on the
+// DM's screen over the page, six seconds or until clicked; on a player's as a card beside the map (given.js), an Essence for
+// everybody and a candy for the player whose hero rolled it (the others read it in the chat). One at a time, never again
+// after a reload (each is shown once per screen, and only within a minute of the roll). The hidden opening reward (many Treats for one hero, one after the
 // other) is one summary card that grows. The same cards open from the thumbnails in the player's Campaign box and the DM's
 // tracker.
 //   pictures  Handouts/images/Candy/<candy name>.webp and Handouts/images/Essences/<Essence type>.webp in the campaign; a
@@ -53,6 +54,8 @@
     }
     return cards;
   }
+  // the cards a screen playing that hero shows: every Essence, and the candy of its own hero (no hero: the table sees all)
+  const forHero = (list, heroId) => (heroId ? list.filter(ev => ev.kind !== "candy" || ev.hero === heroId) : list);
   // { name: how many }, in the order first met
   function counts(items) { const n = {}; for (const x of items) n[x] = (n[x] || 0) + 1; return n; }
 
@@ -99,15 +102,17 @@
   function check(doc, store, c, st, opts, now) {
     if (!doc || !doc.body || !c) return 0;
     const seen = id => { try { return !!(store && store.getItem("dvtt-card-" + id)); } catch { return false; } };
-    const cards = pending(events(c, st, opts), now, seen);
-    for (const card of cards) { for (const id of card.ids) try { store && store.setItem("dvtt-card-" + id, "1"); } catch {} show(doc, card); }
+    const cards = pending(forHero(events(c, st, opts), opts && opts.hero), now, seen);
+    for (const card of cards) { for (const id of card.ids) try { store && store.setItem("dvtt-card-" + id, "1"); } catch {} if (opts && opts.sink) opts.sink(card); else show(doc, card); }
     return cards.length;
   }
 
-  return Object.freeze({ events, pending, html, show, check, effect, candyPicture, essencePicture, STATUS });
+  return Object.freeze({ events, pending, forHero, html, show, check, effect, candyPicture, essencePicture, STATUS });
 });
 // In the page (after app.js): checked with every update on every screen. A card picture that is missing is dropped, so the
 // card or thumbnail shows its text.
 if (typeof document === "object") document.addEventListener("error", ev => { const t = ev.target; if (t && t.hasAttribute && t.hasAttribute("data-pic")) { const li = t.closest(".pc-thumb, .card-grid li, .led-card"); if (li) li.classList.add("no-pic"); t.remove(); } }, true);
 if (typeof window === "object" && typeof renderAll === "function")
-  renderAll = (base => function () { base(); CardReveal.check(document, localStorage, state.campaign, state, { dm: isDM() }, Date.now()); })(renderAll);
+  renderAll = (base => function () { base(); const player = !isDM() && typeof Given === "object" && Given.reveal;
+    if (player && !(playing() || {}).id) return; // a screen that has not picked its hero yet waits: the cards are its hero's
+    CardReveal.check(document, localStorage, state.campaign, state, { dm: isDM(), ...(player ? { hero: (playing() || {}).id, sink: Given.reveal } : {}) }, Date.now()); })(renderAll);

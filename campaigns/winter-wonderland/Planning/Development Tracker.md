@@ -3,7 +3,7 @@
 > State of the campaign as of the latest update.
 
 ## Established (approved direction)
-- Title: Winter Wonderland: A Not So Silent Night (from the Diabolic VTT README).
+- Title: Winter Wonderland (from the Diabolic VTT README).
 - Witch curses Santa and banishes him to an unknown realm; nobody knows he is cursed.
 - The witch looks like the final boss; Santa must be summoned back; Cursed Santa is the true final boss.
 - The oldest elf used his last magic to summon heroes from different realms; he knows the ritual from studying ancient texts.
@@ -338,7 +338,7 @@ Images and files generated for the campaign but not yet in the repository.
 | — | — | — |
 
 ## Open contradictions
-1. (Resolved. See [[Campaign Lore - Canon Reference#Campaign identity]].) Title: an early draft called it "A Not So Silent Christmas"; the repo title "Winter Wonderland: A Not So Silent Night" was later confirmed (used here).
+1. (Resolved. See [[Campaign Lore - Canon Reference#Campaign identity]].) Title: an early draft called it "A Not So Silent Christmas"; the repo title "Winter Wonderland" was later confirmed (used here).
 2. (Resolved: [[The Forsaken Claus - Stat Block]] is authoritative; the celestial draft is history only.) Santa stat block: the second-Santa draft (Large celestial, AC 13, STR 16, DEX 10, Chains of the Naughty, 1-20 scaling table) vs the first-Santa baseline (Large humanoid, AC 15, STR 18, DEX 12, Chain Strike). The first-Santa baseline is treated as current; the level 1-20 scaling table only exists for the second-Santa build. Lore makes Nicholas a "celestial traveler", which fits the second-Santa draft's creature type better.
 3. Santa's chain weapon has four names: Chains of the Naughty, Chains of the Forsaken and Chains of Avarice, Chains of Greed (corrupted Gift of Generosity).
 4. (Resolved. See [[Hidden Truths]] and [[Campaign Lore - Canon Reference#The Ashes of Morvanna]]: the curse reaches the relics when they are united with Nicholas's corrupted presence in the Rite, carried by the ashes' dormant enchantment and amplified by the village architecture.) How the relics get corrupted: exposure to Santa's cursed spirit, Morvanna's ashes infusing them, the curse inverting their emotional resonance, the village ley network letting the curse reach them. Not reconciled.

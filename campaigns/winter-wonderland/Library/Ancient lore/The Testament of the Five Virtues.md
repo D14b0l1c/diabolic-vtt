@@ -20,7 +20,7 @@ The Testament of the Five Virtues
 
 Archives of Eternal Winter — Ancient Manuscript 04
 
-Campaign: Winter Wonderland: A Not So Silent Night
+Campaign: Winter Wonderland
 Classification: Sacred Lore and Elemental Enchantment
 Location: Hall of Chronicles, shelf B
 Authors: Nicholas and [[Morvanna]]

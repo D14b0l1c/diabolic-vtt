@@ -5,7 +5,7 @@ visibility: dm-only
 status: draft
 ruleset: dnd-5e-2014
 ---
-# Winter Wonderland: A Not So Silent Night — Dungeon Master's Guide
+# Winter Wonderland — Dungeon Master's Guide
 
 **DM only. Contains the complete narrative premise and hidden encounters. Do not distribute to players.** This guide is a complete operational outline for the campaign in development, not a claim that its encounters are finished or balanced.
 

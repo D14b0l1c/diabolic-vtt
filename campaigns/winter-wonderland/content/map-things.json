@@ -236,7 +236,7 @@
    {
     "item": "Gift of Generosity",
     "col": 12,
-    "row": 1,
+    "row": 3,
     "hidden": true,
     "reveal": "victory",
     "party": true

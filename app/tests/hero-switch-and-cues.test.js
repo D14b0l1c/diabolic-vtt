@@ -436,7 +436,7 @@ test("Roll initiative feeds the tracker when the DM has one open, and the hero's
   const st = world({ init: order({ pending: true }) });
   const p = playerPage(st);
   p.run("renderMyHero()");
-  assert.match(p.box.innerHTML, /<button class="mh-big go" data-a="init">Roll initiative <small>\(the DM is waiting for your roll\)<\/small><\/button>/);
+  assert.match(p.box.innerHTML, /<button class="mh-big go" data-a="init">Roll initiative <small>\(the fight is waiting for your roll\)<\/small><\/button>/);
   assert.equal(p.box.innerHTML.includes("End my turn"), false);
   p.click({ a: "init" });
   assert.deepEqual(p.sent, [{ type: "initMine", sheetId: "hb", connection: "screen-1" }], "no chat-only roll: the value goes into the tracker");

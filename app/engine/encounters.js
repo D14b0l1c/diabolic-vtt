@@ -76,4 +76,4 @@ function squares([cols, rows], from, count, roll, open) {
   return out;
 }
 
-module.exports = { FILE, GROUPS, normalize, tableFor, generate };
+module.exports = { FILE, GROUPS, normalize, tableFor, generate, squares };

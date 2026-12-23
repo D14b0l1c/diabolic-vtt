@@ -151,7 +151,7 @@ The Head Elf is neither deceptive nor secretly working with Morvanna. His readin
 
 ## Appearance approved
 
-Established as the official appearance of the Head Elf for Winter Wonderland: A Not So Silent Night.
+Established as the official appearance of the Head Elf for Winter Wonderland.
 
 Unlike the witch and cursed Santa, he will serve as the campaign's primary friendly NPC and guide.
 

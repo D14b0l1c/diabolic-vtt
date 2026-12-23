@@ -102,7 +102,7 @@ True final boss: Santa wielding the five corrupted sacred relics that the heroes
 
 Earlier version (based on the 'second Santa' concept; superseded when the first Santa was chosen):
 
-Proposed design for Winter Wonderland: A Not So Silent Night: use the second Santa concept—the corrupted, frost-infused Santa with chains, dark armor, and supernatural Christmas magic—as the foundation for his true final boss form.
+Proposed design for Winter Wonderland: use the second Santa concept—the corrupted, frost-infused Santa with chains, dark armor, and supernatural Christmas magic—as the foundation for his true final boss form.
 
 Proposed build: an original, scalable D&D 5e monster, based on the Halloween campaign's encounter design approach, with a level 1 baseline and additional abilities that unlock through level 20.
 

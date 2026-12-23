@@ -20,7 +20,7 @@ The Codex of the Five Realms
 
 Archives of Eternal Winter — Ancient Manuscript 01
 
-Campaign: Winter Wonderland: A Not So Silent Night
+Campaign: Winter Wonderland
 Classification: Ancient Arcane Knowledge
 Location: Arcane Athenaeum
 Author: Aetherion, the First Realmwalker
