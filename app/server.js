@@ -2689,7 +2689,7 @@ function canSee(e, c) {
 const chatNamed = new WeakMap();
 // Lines from before the last start have no such record. Those of the kinds that name tokens are left out for players for as
 // long as vision is applied to any map.
-const OLD_NAMED = /( falls!$|^Initiative: |^Roll initiative! Waiting for: | was removed from the game\.$)/;
+const OLD_NAMED = /( falls!$|^Initiative: |^Monsters roll initiative: | rolls to hit .+ on the die, | save: \d+ on the die, (made|failed)\.$|^Roll initiative! Waiting for: | was removed from the game\.$)/;
 function chatFor(entry, c, sight, live) {
   if (c.dm) return entry;
   const n = chatNamed.get(entry);
