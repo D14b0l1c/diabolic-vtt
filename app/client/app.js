@@ -416,6 +416,7 @@ function renderTokens() {
     if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; const i = document.createElement("i"); i.style.width = Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) + "%"; b.appendChild(i); el.appendChild(b); }
     const badges = tokenBadges(t.conds, down);
     if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
+    if (typeof Sneak === "object") Sneak.badge(el, t); // a hero out of sight: faded with a badge for its own player and the DM; "someone is here" (sneak.js)
     if (typeof ActiveEffects === "object") ActiveEffects.badge(el, t); // the names of the active effects this screen may know of (active-effects.js)
     const height = typeof tokenHeight === "function" ? tokenHeight(t) : "";
     if (height) { const h = document.createElement("div"); h.className = "elev" + (Number.isInteger(t.fly) ? " fly" : ""); h.textContent = height; h.title = Number.isInteger(t.fly) ? "Flying at " + t.fly + " ft" : (typeof levelLine === "function" && levelLine(t)) || "Standing on ground " + t.ground + " ft high"; /* levelLine: Phase 16F */ el.appendChild(h); }

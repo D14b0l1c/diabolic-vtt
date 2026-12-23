@@ -1042,6 +1042,11 @@ body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #s
 #fightCard { position: fixed; right: 8px; bottom: 8px; z-index: 31; box-sizing: border-box; width: 340px; max-width: calc(100vw - 16px); max-height: 80vh; max-height: 80dvh; overflow-y: auto; background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 8px; }
 #fightCard header { display: flex; align-items: center; gap: 8px; } #fightCard header b { flex: 1; overflow-wrap: anywhere; font-size: var(--fs-large); } #fightCard header small { display: block; font-weight: normal; font-size: var(--fs-small); } #fightCard img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 .fc-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; } .fc-list button.fc-do { min-height: 56px; text-align: center; } .fc-do b { display: block; font-size: var(--fs-large); } .fc-do small { display: block; font-size: var(--fs-small); }
+/* heroes out of sight (sneak.js): the hider's own token is faded with a badge; "someone is here" is a faint ring; the choice marked at a way out */
+.token.cloaked img { opacity: .45; } .conds.cloak { top: auto; bottom: -9px; color: var(--ink); background: var(--scrim); border-color: var(--dim); }
+.token.sensed { border: 2px dashed var(--dim); border-radius: 50%; opacity: .7; box-sizing: border-box; } .token.sensed img { visibility: hidden; }
+.sneak-note { margin: 6px 0; padding: 6px 8px; border: 1px solid var(--dim); border-radius: 6px; background: var(--tint); font-weight: bold; }
+.fc-sneak h4 { margin: 8px 0 0; } .fc-sneak .fc-do { border: 1px dashed var(--dim); } .fc-do.fc-pick { outline: 3px solid var(--gold); }
 .fc-attack, .fc-magic, .fp-foe { border: 2px solid var(--gold); } .fc-said { font-size: var(--fs-large); font-weight: bold; margin: 8px 0; } .fc-note { margin: 4px 0; }
 #fightPick button { min-height: 52px; margin: 4px 0; font-size: var(--fs-large); }
 #fightBanner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 32; box-sizing: border-box; width: max-content; max-width: min(640px, calc(100vw - 16px)); background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 12px 18px; font-size: 1.3rem; font-weight: bold; text-align: center; pointer-events: none; }

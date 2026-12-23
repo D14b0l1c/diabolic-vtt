@@ -9,18 +9,21 @@ const Fight = (() => {
   const BIG = 4;
   // the few buttons shown large, and the rest behind "More": ready attacks, magic and powers first
   function split(choices) {
+    choices = choices.filter(c => c.group !== "sneak"); // hiding and vanishing have a block of their own (sneakHtml)
     const main = choices.filter(c => c.group !== "trick" && c.group !== "extra"), sorted = [...main].sort((a, b) => !!a.off - !!b.off);
     const big = sorted.slice(0, BIG), rest = choices.filter(c => !big.includes(c)).sort((a, b) => (a.group === "extra") - (b.group === "extra"));
     return big.length ? { big, rest } : { big: rest.slice(0, BIG), rest: rest.slice(BIG) };
   }
   const button = c => `<button type="button" class="fc-do fc-${h(c.group)}" data-fight="do" data-key="${h(c.key)}"${c.off ? " disabled" : ""}><b>${h(c.label)}</b><small>${h(c.off || c.sub || "")}</small></button>`;
+  // "Sneak": how this hero goes out of sight, always in view on the hero's own card, each with one plain line
+  const sneakHtml = choices => { const list = choices.filter(c => c.group === "sneak"); return list.length ? `<section class="fc-sneak"><h4>Sneak</h4><div class="fc-list">${list.map(button).join("")}</div></section>` : ""; };
   function cardHtml(card, said, more) {
     const { big, rest } = split(card.choices);
     return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
       (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") +
       `<div class="fc-list">${big.map(button).join("")}</div>` +
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
-      (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
+      sneakHtml(card.choices) + (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
   }
   // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up
   function monsterTurn(state, map) {
@@ -41,11 +44,12 @@ const Fight = (() => {
   // the pop-up a screen must answer: [heading, buttons as { does, id, key, label, sub }]. A player: a hit coming in first,
   // then initiative, then a creature walking away. The DM: who is still to roll, a hit being decided, and each ruling.
   const gotIt = new Set(); // notices this screen has said OK to
-  const askButton = b => `<button type="button" class="fc-do" data-ask="${h(b.does)}" data-id="${h(b.id)}" data-key="${h(b.key)}"><b>${h(b.label)}</b>${b.sub ? `<small>${h(b.sub)}</small>` : ""}</button>`;
+  const askButton = b => `<button type="button" class="fc-do${b.pick ? " fc-pick" : ""}" data-ask="${h(b.does)}" data-id="${h(b.id)}" data-key="${h(b.key)}"><b>${h(b.label)}</b>${b.sub ? `<small>${h(b.sub)}</small>` : ""}</button>`;
   function askParts(state, dm, map) {
     if (!dm) {
       const ask = state.fightAsk || {};
       if (ask.defend) return [{ text: ask.defend.text, buttons: ask.defend.options.map(o => ({ does: "defend", id: ask.defend.id, ...o })) }];
+      if (ask.notice) return [{ text: ask.notice.text, buttons: ask.notice.options.map(o => ({ does: "notice", id: ask.notice.id, ...o })) }];
       if (ask.exit) return [{ text: ask.exit.text, buttons: ask.exit.options.map(o => ({ does: "exit", id: ask.exit.id, ...o })) }];
       if (ask.join) return [{ text: ask.join.text, buttons: ask.join.options.map(o => ({ does: "join", id: ask.join.id, ...o })) }];
       if (ask.roll) return [{ text: "A fight! Roll to see who goes first.", buttons: [{ does: "roll", id: ask.roll.sheetId, key: "", label: "Roll Initiative" }] }];
@@ -167,7 +171,7 @@ const Fight = (() => {
     else {
       const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }
         : does === "level" ? { type: "levelMine", connection, sheetId: id }
-        : does === "exit" ? { type: "exitAnswer", connection, id, key } : does === "join" ? { type: "joinAnswer", connection, id, key }
+        : does === "exit" || does === "notice" ? { type: "exitAnswer", connection, id, key } : does === "join" ? { type: "joinAnswer", connection, id, key }
         : does === "farewell" ? { type: "farewell", connection, key }
         : does === "fill" ? { type: "initFill", map: id } : does === "door" ? { type: "doorTry", connection, handle: id, key } : { type: "fightSeen", id });
       if (reply.message) toast(reply.message);

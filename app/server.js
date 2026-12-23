@@ -1329,7 +1329,7 @@ function playerSheets(sight, c) {
   const shown = new Set(state.tokens.filter(t => !t.hidden && t.sheetId && !(sight && sight.unseen.has(t.id))).map(t => t.sheetId));
   const out = [];
   for (const sh of state.sheets) {
-    if (!sh.role) out.push(ownHero(c, sh) ? sh : withoutBelongings(sh));
+    if (!sh.role) out.push(ownHero(c, sh) ? sh : typeof sneakSheet === "function" ? sneakSheet(c, sh, withoutBelongings(sh)) : withoutBelongings(sh));
     else if (companionHero(sh)) out.push(sh);
     else if (shown.has(sh.id)) out.push({ id: sh.id, name: sh.name, role: sh.role, limited: true,
       ...(sh.role === "npc" ? { hp: sh.hp, hpMax: sh.hpMax } : Number.isFinite(sh.hp) && sh.hp <= 0 ? { down: true } : {}) });
@@ -1903,10 +1903,11 @@ function unnamed(text, map) {
 // on those maps that are not sent · sees(id): false also for a token that is no longer on any map · at: for the room this
 // screen is in (its hero's, or the party's), when vision is applied there: what sightShapeFor and exploredFor need.
 function sightFor(c, maps = visionMaps(), veiled = typeof veiledTokens === "function" && !c.dm ? veiledTokens(c) : new Set()) {
+  if (!c.dm && typeof sneakVeil === "function") veiled = sneakVeil(c, veiled); // heroes out of this player's sight (engine/sneak.js)
   if (c.dm || (!maps.size && !veiled.size)) return null;
   const describe = h => ({ heroId: h.id, darkvisionFeet: darkvisionFeet(h), companionIds: state.sheets.filter(s => companionHero(s) === h).map(s => s.id) });
   const hero = doorHero(c);
-  const viewer = hero ? describe(hero) : { heroId: null, darkvisionFeet: 0, companionIds: [] }, heroes = hero ? [] : state.sheets.filter(s => !s.role).map(describe);
+  const viewer = hero ? describe(hero) : { heroId: null, darkvisionFeet: 0, companionIds: [] }, heroes = hero ? [] : state.sheets.filter(s => !s.role && !(state.cloaks || {})[s.id]).map(describe); // the table view does not look through a hero out of sight
   const seen = new Map(), unseen = new Set(), room = (hero && hero.room) || state.map;
   let at = null;
   for (const [url, v] of maps) {
@@ -2819,6 +2820,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
+  if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = storyNow();
   if (!c.dm && typeof storyTarget === "function" && typeof CONTENT !== "undefined" && storyTarget()) base.storyTarget = storyTarget();
@@ -2840,6 +2842,7 @@ function viewFor(c, sight = sightFor(c)) {
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = playing ? new Set(state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
   const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
+  if (typeof sneakMarkers === "function") tokens.push(...sneakMarkers(c)); // "someone is here": an invisible hero this screen has only located
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
@@ -5247,20 +5250,23 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   if (self) {
     // nobody hides from a creature that can see them; before a fight a hero may creep along, and monsters may notice
     const hideOff = it && entry && entry.unseen ? "You are already hidden." : !it && quietOf(sh) !== null ? "You are already sneaking." : it && seenByFoe() ? "Move behind something first." : "";
-    trick("hide", it ? "Hide" : "Sneak", plus("Stealth", "dex"), it ? quick : "free", hideOff, () => {
-      const r = check("Stealth", "dex"); chat({ who, roll: r, label: `${sh.name}: Hide` });
-      if (!it) { (state.sneak = state.sneak || {})[sh.id] = r.total; return "You move quietly. Monsters may not notice you."; }
-      const ok = foesHere().every(o => r.total >= monsterNumbers(o).passive); if (ok && entry) entry.unseen = true;
+    trick("hide", it ? "Hide" : "Sneak", "Others must roll to notice you · " + plus("Stealth", "dex"), it ? quick : "free", hideOff, () => {
+      const r = check("Stealth", "dex"); chat({ who, roll: r, label: `${sh.name}: Hide`, to: [who] }); // the number is the hider's own: the others roll against it
+      if (!it) { (state.sneak = state.sneak || {})[sh.id] = r.total; return "You move quietly. Monsters may not notice you, and your friends must roll to keep sight of you."; }
+      const ok = foesHere().every(o => r.total >= monsterNumbers(o).passive); if (ok && entry) { entry.unseen = true; entry.stealth = r.total; }
       return said(ok ? `${sh.name} slips out of sight!` : `${sh.name} tries to hide, but is spotted.`);
     });
+    if ((it && entry && entry.unseen) || (!it && quietOf(sh) !== null)) trick("unhide", "Stop hiding", "Step back into view", "free", "", () => { sneakStop(sh); return "You step back into view."; });
     for (const [skill, ability] of [["Perception", "wis"], ["Investigation", "int"], ["Survival", "wis"]]) trick("search:" + skill, `Search (${skill})`, plus(skill, ability), it ? "action" : "free", "", () => {
       const r = check(skill, ability); chat({ who, roll: r, label: `${sh.name}: ${skill}` });
       const found = state.tokens.filter(m => m.map === map && isFoeToken(m) && ((m.hidden && m.ambush) || (!m.hidden && unfound(m))) && EncounterPlay.feet(token, m, grid) <= 60 && clearLine(token, m) && r.total >= lurkingRoll(m));
       for (const m of found) { if (unfound(m)) m.located = true; reveal(m); delete m.stealth; }
-      if (found.length) return said(`You spot something! ${sh.name} sees ${found.map(m => m.name).join(", ")}.`);
+      const friends = skill === "Perception" ? sneakSearch(sh, token, r.total) : ""; // heroes out of sight: told to this player alone
+      if (found.length) return [said(`You spot something! ${sh.name} sees ${found.map(m => m.name).join(", ")}.`), friends].filter(Boolean).join(" ");
       const loot = searchFinds(sh, token, skill, r.total);
-      if (loot) return loot;
-      askDM(`${sh.name} searches (${skill} ${r.total}). Say what they find.`, `${sh.name} finds nothing more.`); return "You look carefully.";
+      if (loot) return [loot, friends].filter(Boolean).join(" ");
+      if (friends) return friends;
+      askDM(`${sh.name} searches (${skill} ${r.total}). Say what they find.`, `${sh.name} finds nothing more.`); return "You don't notice anything.";
     }, skill === "Perception" ? "trick" : "extra");
   }
   if (self && it) {
@@ -5487,6 +5493,7 @@ function nightRest(sh) {
 function revealNear(token, feet, o = {}) {
   const grid = fightGrid(token.map), found = [];
   for (const m of state.tokens.filter(t => t.map === token.map && isFoeToken(t) && t.hidden && standing(t) && EncounterPlay.feet(token, t, grid) <= feet)) { reveal(m); delete m.stealth; found.push(m.name); }
+  if (typeof sneakReveal === "function") found.push(...sneakReveal(token, feet === true ? 120 : feet, !!o.invisible || !!o.truesight));
   return found.length ? `You spot something! ${found.join(", ")}.` : o.traps ? "No traps are waiting close by." : "Nothing is hiding close by.";
 }
 // the nearest closed door within reach of an opening spell; knock opens a locked one too
@@ -5599,7 +5606,7 @@ function setBand(leader, members) {
 // the other heroes with a screen who are in this hero's group and on its map
 function companionsAsked(sh) {
   const band = bandOf(sh.id), here = mapOfHero(sh);
-  return state.sheets.filter(o => !o.role && o.id !== sh.id && screenOf(o.id) && o.hp > 0 && !helpless(sheetToken(o) || {}) && mapOfHero(o) === here && (!band || band.members.includes(o.id)));
+  return state.sheets.filter(o => !o.role && o.id !== sh.id && screenOf(o.id) && o.hp > 0 && !helpless(sheetToken(o) || {}) && mapOfHero(o) === here && (!band || band.members.includes(o.id)) && !sneakUnseenBy(sh, o)); // nor a hero this one has lost sight of
 }
 // Leaving on your own is asked first: out of a fight, or away from heroes who stay behind (standing, down or unable to act).
 function askToLeave(sh, t, stop, map, at) {
@@ -5614,6 +5621,8 @@ function askToLeave(sh, t, stop, map, at) {
 function leaveAnswer(sh, ask, key) {
   const drop = () => { delete state.leaveAsks[sh.id]; };
   if (key === "stay") { drop(); return { message: "You stay." }; }
+  if (ask.choice && key !== "ask" && key !== "quiet") return { message: "Choose how to leave." };
+  if (ask.choice) (state.exitPick = state.exitPick || {})[sh.id] = key; // remembered: the next time it is the one marked
   const t = state.tokens.find(k => k.sheetId === sh.id && k.map === ask.from);
   if (!t || t.x !== ask.x || t.y !== ask.y) { drop(); return { message: "That moment has passed." }; }
   if (!(sh.hp > 0) || helpless(t)) { drop(); return { message: "You cannot leave now." }; }
@@ -5626,9 +5635,15 @@ function leaveAnswer(sh, ask, key) {
     t.x += 100; hit = provoke(t, here); Object.assign(t, here); // out through the way: beyond every reach
     if (!(sh.hp > 0)) return { message: hit };
   }
+  if (ask.choice && key === "ask") {
+    sneakStop(sh); // calling out to the others gives a hider away
+    if (askWhoComes(sh, ask.stop, ask.map, ask.at || undefined)) return { message: "Who's with you? Waiting for an answer." };
+    leaveFor(sh, ask.stop, ask.map, ask.at || undefined);
+    return { message: "Off you go." };
+  }
   setBand(sh.id, []);
-  leaveFor(sh, ask.stop, ask.map, ask.at || undefined);
-  return { message: hit || "Off you go." };
+  leaveFor(sh, ask.stop, ask.map, ask.at || undefined, [], ask.choice && key === "quiet");
+  return { message: hit || (ask.choice ? "You slip away quietly." : "Off you go.") };
 }
 function askWhoComes(sh, stop, map, at) {
   if (!noDM() || state.init[mapOfHero(sh)] || !screenOf(sh.id)) return false;
@@ -5654,6 +5669,8 @@ function exitAnswer(a, who) {
   const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), x = state.exitAsk;
   const own = sh && (state.leaveAsks || {})[sh.id];
   if (own && own.id === a.id) return leaveAnswer(sh, own, a.key);
+  const notice = sh && (state.noticeAsks || []).find(n => n.id === a.id && n.viewer === sh.id);
+  if (notice) return noticeAnswer(sh, notice);
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
   if (sh.id === x.leader) {
     if (a.key === "stay") { delete state.exitAsk; return { message: "You stay." }; }
@@ -5689,10 +5706,217 @@ function groupAsks(sh) {
   if (lead && x.leader === sh.id) out.exit = { id: x.id, text: `Who's with you? ${x.joins.length} of ${x.ask.length} said yes.`, options: [{ key: "go", label: "Go now", sub: "Without waiting" }, { key: "stay", label: "Stay here", sub: "" }] };
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is leaving. Go too?`, options: [{ key: "join", label: "Join", sub: "Go together" }, { key: "stay", label: "Stay", sub: "" }] };
   const own = (state.leaveAsks || {})[sh.id];
-  if (own) out.exit = { id: own.id, text: own.text, options: [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
+  if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
+  // a hero went out of sight: one button rolls this hero's Wisdom (Perception); the number to reach is never told
+  const notice = (state.noticeAsks || []).find(n => n.viewer === sh.id), hider = notice && heroById(notice.hider), cloak = hider && (state.cloaks || {})[hider.id];
+  if (cloak) out.notice = { id: notice.id, text: `${hider.name} ${cloak.hidden ? "slips out of sight" : "turns invisible"}! Roll to notice where they are.`, options: [{ key: "roll", label: "Roll to notice", sub: "Perception " + Scaling.sign(heroBonus(sh, "wis", "Perception")) }] };
   const j = (state.joinAsks || []).find(j => j.leader === sh.id), from = j && heroById(j.from);
   if (from) out.join = { id: j.id, text: `${from.name} asks to join your group.`, options: [{ key: "yes", label: "Yes, come along", sub: "" }, { key: "no", label: "Not now", sub: "" }] };
   return out;
+}
+
+// ----- sneaking between players (engine/sneak.js) -----
+// A hero who hides or turns invisible is kept from the other players' screens the way a monster out of sight is: each
+// other hero on the map rolls Wisdom (Perception) against the hider's Stealth, on their own screen, and each roll decides
+// for that player alone. state.cloaks { hero id: record }, state.noticeAsks [{ id, cloak, hider, viewer, since }], state.quiet
+// { hero id: true } for a hero who left alone without a word, state.exitPick { hero id: "ask" | "quiet" }. The DM sees everybody.
+const Sneak = require("./engine/sneak.js");
+const NOTICE_MS = Number(process.env.NOTICE_MS) || Sneak.NOTICE_MS;
+const heroTokenOn = sh => state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map)) || null;
+const stealthBonus = sh => heroBonus(sh, "dex", "Stealth") + (typeof Powers !== "undefined" ? Powers.sum(sh, "stealth") : 0);
+const privately = (sh, text) => { if (sh.owner) chat({ sys: true, to: [sh.owner], text }); };
+// how the hero stands now: hiding (sneaking before a fight, unseen in one) and the invisible condition, whatever put it there
+function cloakNow(sh, t) {
+  const it = state.init[t.map], o = it && it.order.find(x => x.tokenId === t.id), quiet = quietOf(sh);
+  return { hidden: quiet !== null || !!(o && o.unseen), invisible: (t.conds || []).includes("invisible"), total: quiet !== null ? quiet : o && o.unseen && Number.isFinite(o.stealth) ? o.stealth : null };
+}
+function sneakSenses(v, vt, ht) {
+  const derived = fightDerived(v), feet = vt && ht && vt.map === ht.map ? EncounterPlay.feet(vt, ht, fightGrid(ht.map)) : Infinity;
+  return { all: typeof Powers !== "undefined" && !!Powers.first(v, "truesight"), aware: (!!heroFeature(derived, "blindsense") && feet <= 10) || (!!heroFeature(derived, "feral-senses") && feet <= 30) };
+}
+// what this screen is sent of a cloaked hero: "clear", "marker" or "none"
+function sneakSight(c, sh, rec) {
+  if (c.dm || ownHero(c, sh)) return "clear";
+  const viewer = doorHero(c);
+  return viewer ? Sneak.status(rec, viewer.id, sneakSenses(viewer, heroTokenOn(viewer), heroTokenOn(sh))) : Sneak.table(rec);
+}
+// whether one hero has lost sight of another (who is asked to come along, whose card can be opened)
+function sneakUnseenBy(viewer, sh) {
+  const rec = (state.cloaks || {})[sh.id];
+  return !!rec && Sneak.status(rec, viewer.id, sneakSenses(viewer, heroTokenOn(viewer), heroTokenOn(sh))) !== "clear";
+}
+// The tokens a screen is not sent because of it, added to those out of view for everybody (sightFor). What only an unseen
+// hero can see on a map without fog of war is that hero's player's alone, so a monster does not give the hero away.
+function sneakVeil(c, veiled) {
+  const cloaks = Object.entries(state.cloaks || {});
+  if (!cloaks.length || typeof clients === "undefined") return veiled;
+  const out = new Set(veiled), unseen = [];
+  for (const [id, rec] of cloaks) {
+    const sh = heroById(id), t = sh && heroTokenOn(sh);
+    if (t && sneakSight(c, sh, rec) !== "clear") { out.add(t.id); unseen.push(t); }
+  }
+  for (const map of new Set(unseen.map(t => t.map))) {
+    if ((state.visionEnabled || {})[map] === true) continue;
+    const v = carriedVision(map, mapVision(map)), eyes = state.tokens.filter(k => k.map === map && !k.hidden && heroSheetOf(k) && !unseen.includes(k));
+    for (const m of state.tokens) if (m.map === map && !m.sheetId && (m.kind === "monster" || m.kind === "villain") && !m.hidden && !out.has(m.id) && !eyes.some(k => heroSees(k, m, false, v))) out.add(m.id);
+  }
+  return out.size === veiled.size ? veiled : out;
+}
+// "someone is here": all a screen is sent of an invisible hero it has only located
+function sneakMarkers(c) {
+  const out = [];
+  for (const [id, rec] of Object.entries(state.cloaks || {})) {
+    const sh = heroById(id), t = sh && heroTokenOn(sh), mine = doorHero(c);
+    if (!t || !mine || (mine.room || state.map) !== t.map || sneakSight(c, sh, rec) !== "marker") continue;
+    out.push({ id: "sensed-" + crypto.createHash("sha256").update(rec.id + "|" + mine.id).digest("hex").slice(0, 12), kind: "sensed", name: "Someone is here", url: "", owner: "", sheetId: "", map: t.map, x: t.x, y: t.y, size: t.size || 1, conds: [] });
+  }
+  return out;
+}
+// For the page: the badge on a cloaked hero's token (the DM: every one; a player: their own) and the hider's reminder.
+function sneakView(c) {
+  const tokens = {}; let note = "";
+  for (const [id, rec] of Object.entries(state.cloaks || {})) {
+    const sh = heroById(id), t = sh && heroTokenOn(sh);
+    if (!t || !(c.dm || ownHero(c, sh))) continue;
+    tokens[t.id] = Sneak.badge(rec);
+    if (!c.dm && doorHero(c) === sh) note = Sneak.reminder(rec);
+  }
+  return Object.keys(tokens).length ? { sneak: { tokens, ...(note ? { note } : {}) } } : {};
+}
+// another hero's sheet as a player is sent it: where a hero went who left without a word is not told
+function sneakSheet(c, sh, sent) {
+  if (!(state.quiet || {})[sh.id]) return sent;
+  const mine = doorHero(c);
+  if (mine && (mine.room || state.map) === (sh.room || state.map) && !sneakUnseenBy(mine, sh)) return sent;
+  const { room, ...rest } = sent;
+  return rest;
+}
+// a hero steps out of hiding of their own accord (the invisible condition is its spell's or power's to end)
+function sneakStop(sh) {
+  if (state.sneak) delete state.sneak[sh.id];
+  for (const it of Object.values(state.init || {})) for (const o of it.order) if (o.unseen && (state.tokens.find(t => t.id === o.tokenId) || {}).sheetId === sh.id) delete o.unseen;
+}
+// One viewer's roll to notice: everything the sheet gives a Wisdom (Perception) check, under the viewer's conditions and
+// effects. how.silent: a hero who came later and was never shown the hider; told only when the roll finds something.
+function noticeRoll(v, hider, rec, how = {}) {
+  const vt = heroTokenOn(v), derived = fightDerived(v);
+  let more = heroBonus(v, "wis", "Perception");
+  if (typeof Powers !== "undefined") for (const b of Powers.boons(v).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(v, b.name); }
+  const rules = conditionRoll("check", "wis", vt, null, typeof Powers !== "undefined" && Powers.first(v, "checkAdv") ? "adv" : null);
+  const r = luckyRoll(derived, d20Plus(more + rules.bonus), rules.mode);
+  if (heroFeature(derived, "reliable-talent") && r.nat < 10 && ((derived && derived.skills && derived.skills.Perception) || {}).proficient) r.total += 10 - r.nat;
+  const ok = Sneak.settle(rec, v.id, r.total);
+  const text = ok ? (rec.invisible && !(rec.clear || []).includes(v.id) ? "You can tell someone is there." : how.silent ? `You notice ${hider.name} hiding.` : `You still see ${hider.name}.`) : how.silent ? "" : "You lose sight of them.";
+  if (v.owner && (ok || !how.silent)) chat({ who: v.owner, roll: r, label: `${v.name}: Perception`, to: [v.owner] });
+  chat({ sys: true, secret: true, text: `🔒 ${v.name} rolls Perception ${r.total} against ${hider.name}'s ${rec.hidden ? "Stealth" : "passive Stealth"} ${rec.dc}: ${ok ? "notices" : "does not notice"}.` });
+  if (text && (how.auto || how.silent)) privately(v, text);
+  return text;
+}
+// After every action and on the clock: who has gone out of sight (the roll to notice is asked of each other hero on the
+// map), who has come back, who moved, and the rolls nobody pressed in time. Answers whether anything changed.
+function sneakWatch() {
+  if (typeof clients === "undefined") return false; // (tests run act on its own)
+  const cloaks = state.cloaks = state.cloaks || {};
+  let asks = state.noticeAsks || [], changed = false;
+  const heroes = state.sheets.filter(s => !s.role).map(sh => [sh, heroTokenOn(sh)]).filter(([, t]) => t && !t.hidden);
+  for (const id of Object.keys(cloaks)) if (!heroes.some(([sh]) => sh.id === id)) { delete cloaks[id]; changed = true; }
+  for (const [sh, t] of heroes) {
+    const now = cloakNow(sh, t), rec = cloaks[sh.id], others = heroes.filter(([v, vt]) => v !== sh && vt.map === t.map);
+    if (!now.hidden && !now.invisible) {
+      if (rec) { delete cloaks[sh.id]; changed = true; privately(sh, "You are in plain sight again."); }
+      continue;
+    }
+    if (rec && rec.map === t.map && (rec.hidden || !now.hidden) && (rec.invisible || !now.invisible)) {
+      if (rec.hidden !== now.hidden || rec.invisible !== now.invisible) { rec.hidden = now.hidden; rec.invisible = now.invisible; if (!now.hidden) rec.dc = 10 + stealthBonus(sh); changed = true; }
+      if (Sneak.moved(rec, t.x, t.y)) changed = true;
+    } else {
+      // gone out of sight just now (or onto another map): everybody here is asked to roll
+      const dc = now.hidden ? (now.total !== null ? now.total : rec && rec.hidden ? rec.dc : 10 + stealthBonus(sh)) : 10 + stealthBonus(sh);
+      const next = cloaks[sh.id] = Sneak.fresh(crypto.randomBytes(6).toString("hex"), { ...now, dc, map: t.map, x: t.x, y: t.y });
+      const came = !!rec && rec.map !== t.map; // walked in unseen: nobody here watched it happen
+      changed = true;
+      if (!came) for (const [v, vt] of others) {
+        const s = sneakSenses(v, vt, t);
+        if (s.all || s.aware) { Sneak.grant(next, v.id, s.all); privately(v, `You still see ${sh.name}.`); }
+        else if (!(v.hp > 0)) Sneak.settle(next, v.id, -Infinity);
+        else asks = [...asks, { id: crypto.randomUUID(), cloak: next.id, hider: sh.id, viewer: v.id, since: Date.now() }];
+      }
+      chat({ sys: true, secret: true, text: `🔒 ${sh.name} is ${Sneak.badge(next).toLowerCase().replace(" · ", " and ")}: the others roll Perception against ${next.dc}.` });
+    }
+    // a hero who came to the map later: one roll, made by the table, told only when it finds the hider
+    const cur = cloaks[sh.id];
+    for (const [v, vt] of others) {
+      if (Sneak.judged(cur, v.id) || asks.some(x => x.cloak === cur.id && x.viewer === v.id)) continue;
+      const s = sneakSenses(v, vt, t);
+      if (s.all || s.aware) Sneak.grant(cur, v.id, s.all); else if (v.hp > 0) noticeRoll(v, sh, cur, { silent: true }); else Sneak.settle(cur, v.id, -Infinity);
+      changed = true;
+    }
+  }
+  // the rolls asked for: gone with their cloak, rolled by the table for a screen that is away or too slow
+  for (const x of [...asks]) {
+    const rec = cloaks[x.hider], v = heroById(x.viewer), hider = heroById(x.hider);
+    const stale = !rec || rec.id !== x.cloak || !v || !hider || (v.room || state.map) !== rec.map;
+    if (!stale && screenOf(v.id) && Date.now() - x.since < NOTICE_MS) continue;
+    asks = asks.filter(y => y !== x); changed = true;
+    if (!stale && !Sneak.judged(rec, v.id)) noticeRoll(v, hider, rec, { auto: true });
+  }
+  if (asks.length) state.noticeAsks = asks.slice(-60); else delete state.noticeAsks;
+  // a hero who left without a word and is in company again is nobody's secret any more
+  for (const id of Object.keys(state.quiet || {})) {
+    const pair = heroes.find(([sh]) => sh.id === id);
+    if (!pair || heroes.some(([v, vt]) => v.id !== id && vt.map === pair[1].map && screenOf(v.id) && !sneakUnseenBy(v, pair[0]))) { delete state.quiet[id]; changed = true; }
+  }
+  return changed;
+}
+// the player pressed "Roll to notice"
+function noticeAnswer(sh, ask) {
+  state.noticeAsks = (state.noticeAsks || []).filter(x => x !== ask);
+  const rec = (state.cloaks || {})[ask.hider], hider = heroById(ask.hider);
+  if (!rec || rec.id !== ask.cloak || !hider) return { message: "That moment has passed." };
+  return { message: Sneak.judged(rec, sh.id) ? "That moment has passed." : noticeRoll(sh, hider, rec) };
+}
+// Look around: a Perception roll also looks for the heroes this one has lost sight of (and settles a roll still asked for).
+function sneakSearch(sh, token, total) {
+  const grid = fightGrid(token.map), found = [];
+  for (const [id, rec] of Object.entries(state.cloaks || {})) {
+    const hider = heroById(id), t = hider && heroTokenOn(hider);
+    if (!t || hider === sh || t.map !== token.map || EncounterPlay.feet(token, t, grid) > Sneak.SEARCH_FEET) continue;
+    const before = Sneak.status(rec, sh.id), asked = (state.noticeAsks || []).some(x => x.cloak === rec.id && x.viewer === sh.id);
+    if (!asked && before !== "none") continue;
+    state.noticeAsks = (state.noticeAsks || []).filter(x => !(x.cloak === rec.id && x.viewer === sh.id));
+    const ok = Sneak.settle(rec, sh.id, total);
+    if (ok && before === "none") found.push(`You spot ${rec.invisible && !(rec.clear || []).includes(sh.id) ? "someone you cannot see" : hider.name}!`);
+    else if (asked) found.push(ok ? `You still see ${hider.name}.` : "You lose sight of them.");
+  }
+  return found.join(" ");
+}
+// a spell that looks for what is near also finds the heroes out of sight in its reach (outright: one that shows the invisible)
+function sneakReveal(token, feet, outright) {
+  const viewer = heroSheetOf(token), grid = fightGrid(token.map), found = [];
+  if (!viewer) return found;
+  for (const [id, rec] of Object.entries(state.cloaks || {})) {
+    const hider = heroById(id), t = hider && heroTokenOn(hider);
+    if (!t || hider === viewer || t.map !== token.map || EncounterPlay.feet(token, t, grid) > feet) continue;
+    const before = Sneak.status(rec, viewer.id);
+    Sneak.grant(rec, viewer.id, outright);
+    state.noticeAsks = (state.noticeAsks || []).filter(x => !(x.cloak === rec.id && x.viewer === viewer.id));
+    if (before === "none") found.push(rec.invisible && !outright ? "someone you cannot see" : hider.name);
+  }
+  return found;
+}
+// At a way out with friends near, the one leaving chooses: ask them along, or go alone without a word.
+function exitChoice(sh, t, stop, map, at) {
+  if (!noDM() || state.init[t.map] || !screenOf(sh.id) || (state.exitAsk && state.exitAsk.leader === sh.id) || !companionsAsked(sh).length) return null;
+  const text = `Go to ${publicRoomLabel(map, "the next place")}: how do you want to leave?`;
+  (state.leaveAsks = state.leaveAsks || {})[sh.id] = { id: crypto.randomUUID(), stop, map, at: at || null, from: t.map, x: t.x, y: t.y, since: Date.now(), text, choice: true };
+  return { message: text };
+}
+const exitPreferred = sh => ((state.cloaks || {})[sh.id] ? "quiet" : (state.exitPick || {})[sh.id] || "ask");
+// Whether a hero's going is kept from the others: chosen at the way out, or the hero is out of sight or already off alone.
+function sneakLeaves(sh, quiet, came) {
+  const hush = !came.length && (quiet || !!(state.cloaks || {})[sh.id] || !!(state.quiet || {})[sh.id]);
+  if (hush) (state.quiet = state.quiet || {})[sh.id] = true; else if (state.quiet) delete state.quiet[sh.id];
+  return hush;
 }
 
 // ----- finding things by looking (no DM needed) -----
@@ -5803,7 +6027,7 @@ function fightView(found) {
   const hero = heroSheetOf(target), health = isFoeToken(target) ? (Number.isFinite(target.hp) && target.hpMax ? EncounterPlay.healthWord(target.hp, target.hpMax) : "not hurt") : EncounterPlay.healthWord(hero.hp, hero.hpMax);
   const rolling = !!it && (it.waiting || !it.order.some(x => x.tokenId === token.id));
   const stuck = helpless(token);
-  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group, label, sub, ...(off ? { off } : {}) }));
+  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
   const note = down ? "You are knocked out. You cannot do anything until you are healed." : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
     : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!";
   return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices };
@@ -7618,6 +7842,7 @@ function act(a) {
   if (typeof effectsTick === "function") effectsTick();
   if (typeof storyDoors === "function" && typeof CONTENT !== "undefined") storyDoors();
   if (typeof fightWatch === "function" && state.init) fightWatch();
+  if (typeof sneakWatch === "function" && state.init) sneakWatch(); // who went out of sight, and who is asked to roll
   if (typeof flyingFalls === "function") flyingFalls(); // Phase 16E: a flyer that lost its speed falls
   save(); broadcastState();
   return reply;
@@ -8137,20 +8362,24 @@ function walkThrough(t, was) {
   if (typeof sealedDepartures === "function" && sealedDepartures([sh], map)) { if (!exit.door) return null; Object.assign(t, was); return { message: LairExitSeal.MESSAGE }; }
   // with no DM, whoever leaves asks the others of the group first ("Who's with me?")
   if (state.leaveAsks) delete state.leaveAsks[sh.id];
+  // the one leaving chooses first: ask the others along, or go alone without a word
+  const pick = typeof exitChoice === "function" ? exitChoice(sh, t, exit.stop, map, at) : null;
+  if (pick) return pick;
   if (typeof askWhoComes === "function" && askWhoComes(sh, exit.stop, map, at)) return { message: "Who's with you? Waiting for an answer." };
   const asked = typeof askToLeave === "function" ? askToLeave(sh, t, exit.stop, map, at) : null;
   if (asked) { if (asked.back) Object.assign(t, was); return { message: asked.message }; }
   return leaveFor(sh, exit.stop, map, at);
 }
 // a hero walks on to another map: the road rolled or met on the way, the move itself and what is told
-function leaveFor(sh, stop, map, at, came = []) {
+function leaveFor(sh, stop, map, at, came = [], quiet = false) {
   // whoever is there already and whoever is going now: nobody else is counted
   const going = [sh, ...came, ...state.sheets.filter(s => !s.role && s !== sh && !came.includes(s) && s.room === map)];
   let ahead = walkTravel(sh, stop, map, at, going);
   // a first arrival always meets something, also on a road this journey takes no roll for
   if (!ahead && state.autoFight !== false && !(state.rolledRooms || []).includes(map) && encounterTable(map)) ahead = encounterAhead(map, going, at ? { x: [at.x?.[0] ?? at.x], y: [at.y?.[0] ?? at.y] } : null);
+  const hush = typeof sneakLeaves === "function" && sneakLeaves(sh, quiet, came); // gone alone without a word: the DM alone is told
   moveHero(sh, map, at || undefined);
-  chat({ sys: true, text: `${sh.name} goes to ${publicRoomLabel(map, "another room")}.` });
+  chat(hush ? { sys: true, secret: true, text: `🔒 ${sh.name} slips away to ${publicRoomLabel(map, "another room")} without a word.` } : { sys: true, text: `${sh.name} goes to ${publicRoomLabel(map, "another room")}.` });
   for (const o of came) { moveHero(o, map, at || undefined); chat({ sys: true, text: `${o.name} goes with ${sh.name}.` }); }
   encounterArrives(ahead);
   return { went: sh.id };
@@ -10259,6 +10488,7 @@ function autoTick() {
   for (const key of [...waits.keys()]) if (!seen.has(key)) waits.delete(key);
   if (changed) done();
 }
+setInterval(() => { try { if (((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }, 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
 setInterval(() => { try { autoTick(); } catch (e) { console.error("playing by itself: " + e.stack); } }, Math.max(50, Math.min(500, AUTO.step / 3))).unref();
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });
