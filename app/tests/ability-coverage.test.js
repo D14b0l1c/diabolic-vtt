@@ -1,6 +1,6 @@
 // Run from repository root: node --test app/tests/ability-coverage.test.js
 // Every ability the builder can give a hero is in one of three lists (engine/ability-coverage.js): worked out by itself,
-// offered as a button, or shown with "Ask the DM". One in none of them fails here; docs/ability-coverage.md says which is which.
+// offered as a button, or left to the table with its reason. One in none of them fails here; docs/ability-coverage.md says which.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -40,25 +40,28 @@ test("every feat in the rules catalog is listed, and one nobody listed is still 
   for (const f of catalogs.feats) assert.ok(Coverage.listed({ id: f.id, name: f.name, source: "feat" }), f.id);
   const own = { id: "star-step", name: "Star Step", source: "campaign" };
   assert.equal(Coverage.listed(own), null);
-  assert.equal(Coverage.statusOf(own), "ask");
+  assert.equal(Coverage.statusOf(own), "story");
   assert.equal(Coverage.spellStatus("shield", "reaction"), "button");
-  assert.equal(Coverage.spellStatus("counterspell", "reaction"), "ask");
+  assert.equal(Coverage.spellStatus("counterspell", "reaction"), "button");
 });
 
 test("docs/ability-coverage.md is the lists as they are", () => {
-  const words = { auto: "automatic", button: "button", ask: "ask the DM" };
-  const rows = everyFeature().map(f => `| ${f.source} | ${f.name} | ${words[Coverage.listed(f)]} |`);
-  for (const f of catalogs.feats) rows.push(`| feat | ${f.name} | ${words[Coverage.listed({ id: f.id, name: f.name, source: "feat" })]} |`);
-  const count = w => rows.filter(r => r.endsWith(`| ${w} |`)).length;
+  const words = { auto: "automatic", button: "button", story: "not worked" };
+  const all = [...everyFeature(), ...catalogs.feats.map(f => ({ id: f.id, name: f.name, source: "feat" }))];
+  const rows = all.map(f => `| ${f.source} | ${f.name} | ${words[Coverage.listed(f)]} | ${Coverage.reason(f)} |`);
+  const count = w => all.filter(f => words[Coverage.listed(f)] === w).length;
+  assert.deepEqual(all.filter(f => Coverage.listed(f) === "story" && !Coverage.reason(f) && !/fighting-style/.test(f.id)).map(f => f.id), [], "everything left out says why");
   const spells = catalogs.spells.map(s => [s, String(s.castingTime || "")]);
-  const reactions = spells.filter(([, t]) => /reaction/i.test(t)), asked = reactions.filter(([s]) => Coverage.spellStatus(s.id, "reaction") === "ask");
-  const text = ["# What the game understands of a hero's abilities", "",
+  const left = spells.filter(([s, t]) => /reaction/i.test(t) && Coverage.spellStatus(s.id, "reaction") === "story");
+  assert.deepEqual(left.map(([s]) => s.id), []);
+  const text = ["# What the game works of a hero's abilities with no DM", "",
     "Made by `app/tests/ability-coverage.test.js` from `app/engine/ability-coverage.js` (run it with `WRITE_COVERAGE=1` to write it again).", "",
-    "- automatic: the sheet or the rules code works it out without a press.", "- button: the hero's card offers it when it can be used.",
-    "- ask the DM: not yet understood. The card shows it by name and the DM says what happens.", "",
-    `Features: ${count("automatic")} automatic, ${count("button")} button, ${count("ask the DM")} ask the DM (${rows.length} in all).`, "",
-    `Spells: ${spells.length} in the catalog. ${spells.length - asked.length} are cast by a button (the hero's card or the Spells block), which spends the slot; for those without a damage or healing roll the DM says what they do. ${asked.length} reaction spells are asked of the DM: ${asked.map(([s]) => s.name).join(", ")}.`, "",
-    "| From | Ability | How |", "| --- | --- | --- |", ...rows, ""].join("\n");
+    "- automatic: the sheet or the rules code works it out without a press.", "- button: the hero's card, or a question that pops up, offers it when it can be used.",
+    "- not worked: left to the table, with the reason.", "",
+    `Features: ${count("automatic")} automatic, ${count("button")} button, ${count("not worked")} not worked (${rows.length} in all).`, "",
+    `Spells: all ${spells.length} in the catalog can be cast from the hero's card; the four reaction spells are offered when their moment comes. A spell without a damage or healing roll has a simple outcome of its own (\`app/engine/spell-outcomes.js\`): a condition, a helping bonus, a helper creature or a sentence of story. These are simplifications of the written spells.`, "",
+    "House rule: a falling hero may try to tumble (Acrobatics, 15 or more) to halve the damage.", "",
+    "| From | Ability | How | Why, or how it is simpler here |", "| --- | --- | --- | --- |", ...rows, ""].join("\n");
   const file = path.join(__dirname, "..", "..", "docs", "ability-coverage.md");
   if (process.env.WRITE_COVERAGE) fs.writeFileSync(file, text);
   assert.equal(fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n"), text);
