@@ -126,24 +126,24 @@ function renderMyHero() {
     <div class="mh-toggle"><button data-a="modeCheck" class="${mhSave ? "" : "on"}" aria-pressed="${!mhSave}">Check</button><button data-a="modeSave" class="${mhSave ? "on" : ""}" aria-pressed="${mhSave}">Saving throw</button></div>
     <div class="mh-toggle three"><button data-adv="" class="${mhAdv === "" ? "on" : ""}" aria-pressed="${mhAdv === ""}">Normal</button><button data-adv="adv" class="${mhAdv === "adv" ? "on" : ""}" aria-pressed="${mhAdv === "adv"}">Advantage</button><button data-adv="dis" class="${mhAdv === "dis" ? "on" : ""}" aria-pressed="${mhAdv === "dis"}">Disadvantage</button></div>
     <div class="mh-abils">${ABILS.map(([k, n]) => `<button data-abil="${k}">${n} <b>${sg(heroBonus(s, k, mhSave))}</b></button>`).join("")}</div>
-    <p class="hint">The DM says which one, like "roll a Dexterity ${mhSave ? "saving throw" : "check"}". Tap it. ${mhAdv ? `<b>${mhAdv === "adv" ? "Advantage" : "Disadvantage"} is on for your next roll</b>: two d20s, keep the ${mhAdv === "adv" ? "higher" : "lower"}.` : "Only pick Advantage or Disadvantage when the DM says so."}</p>
+    <p class="hint">Tap the one you are asked for, like "a Dexterity ${mhSave ? "saving throw" : "check"}". ${mhAdv ? `<b>${mhAdv === "adv" ? "Advantage" : "Disadvantage"} is on for your next roll</b>: two d20s, keep the ${mhAdv === "adv" ? "higher" : "lower"}.` : "Only pick Advantage or Disadvantage when you are told to."}</p>
     <h3>Fight</h3>
     ${myTurn ? `<button class="mh-big go" data-a="endTurn">End my turn</button>` : ""}
     ${need.need === "rolled" ? `<p class="mh-init">Initiative: <b>${need.value}</b> <small>(you are in the turn order)</small></p>`
-      : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the DM is waiting for your roll)</small></button>`
+      : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the fight is waiting for your roll)</small></button>`
       : need.need === "join" ? `<button class="mh-big" data-a="init">Roll initiative <small>(join the fight)</small></button>`
       : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
     ${(s.attacks || []).map((a, i) => ((a.name || a.dmg) && !(typeof SpellButtons === "object" && SpellButtons.covers(s, a)) ? heroAttack(a, i) : "")).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
     ${(s.attacks || []).some(a => a.name || a.dmg) ? `<div class="mh-toggle"><button data-a="crit" class="${mhCrit ? "on" : ""}" aria-pressed="${mhCrit}">Critical hit: the next Damage rolls its dice twice</button></div>
-    <p class="hint">Tap Attack first. If the DM says it hits, tap Damage. A natural 20 on Attack makes that attack's next Damage a critical hit by itself; tap Critical hit when the DM calls a critical some other way.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the DM rolls the save for the target and tells you whether to tap Damage." : ""}</p>` : ""}
+    <p class="hint">Tap Attack first. If it hits, tap Damage. A natural 20 on Attack makes that attack's next Damage a critical hit by itself; tap Critical hit when a critical comes some other way.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the target rolls the save, and you tap Damage if it fails." : ""}</p>` : ""}
     ${typeof SpellButtons === "object" ? SpellButtons.html(s) : ""}
     <h3>My hero</h3>
     <div class="mh-grid"><button data-a="find">Show me on the map</button><button data-a="sheet">My hero sheet</button>
       <label class="btn">Change my picture<input type="file" id="mhPic" accept="image/*" hidden></label><button data-a="rest" title="A full night's sleep: back to full health">Long rest</button></div>
     <p class="hint">To move: drag your hero on the map, or tap your hero and then tap where to go.</p>
     ${comps.length ? `<h3>${comps.length > 1 ? "My companions" : "My companion"}</h3><div class="mh-grid">${comps.map(c => `<button data-comp="${esc(c.id)}">${esc(c.name)}: open sheet</button>`).join("")}</div>
-    <p class="hint">A companion travels with your hero: once the DM has put its token on the map it follows your hero from room to room, and you can move it.</p>` : ""}
+    <p class="hint">A companion travels with your hero: once its token is on the map it follows your hero from room to room, and you can move it.</p>` : ""}
     <div class="mh-foot"><button class="mini" data-a="more">${mhMore ? "Hide extra options" : "More options"}</button><button class="mini" data-a="switch">Play a different hero</button></div>`;
   box.querySelector(".mh-hp .bar i").style.width = pct + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
 }
@@ -183,7 +183,7 @@ $("#myHero").addEventListener("click", e => {
     if (!HeroCues.canDeathSave(s)) { toast("Death saves are only rolled at 0 health.", "bad"); return renderMyHero(); }
     return rollDeathSave(s);
   }
-  if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the DM says you can.")) return;
+  if (a === "rest") { if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the story gives you a night's rest.")) return;
     SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });
   if (d.abil) { const n = ABILS.find(x => x[0] === d.abil)[1];
@@ -249,7 +249,7 @@ function tellPlaying() {
   if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", id);
   const screen=connection;
   delete state.playerDoors;delete state.playerLights;delete state.playerThings;
-  send({ type: "playing", id, connection, ...(tapped ? {} : { remembered: true }) }).then(async r=>{
+  send({ type: "playing", id, connection, ...(tapped ? {} : { remembered: true }), ...(typeof tabId === "function" ? { screen: tabId() } : {}) }).then(async r=>{
     if(!r.ok||connection!==screen||toldPlaying!==id)return;
     // the server may name another hero: the one this name owns, or none while somebody else plays the remembered one
     const said = r.status === 200 && r.json ? await r.json().catch(() => null) : null;

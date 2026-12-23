@@ -351,8 +351,9 @@ The game runs itself when no DM screen is open, or the open one has done nothing
 | `shelves`: `{ "maps": [name], "restricted": { "map": name, "until": event } }` | top level | a search in those rooms rolls a d20 and a d10 against the books' `discovery` numbers; books are the `book` things placed on maps; restricted ones are only located until the event |
 | `guardians`: `[{ "map": name, "names": [creature], "until": [event], "say": line }]` | top level | those creatures neither fight nor can be attacked until every event has happened |
 | `search`: `false` | a check in `content/room-checks.json` | a search does not roll it (use for checks that something else works, such as a ward on a door) |
+| `say`: `"<line>"` | a check in `content/room-checks.json` | what a success tells the players, in their words; without it the row's `success` text is told |
 
-Otherwise a search also rolls each of the room's `check` entries once for that hero, and a success is told to everybody.
+Otherwise a search also rolls each of the room's `check` entries once for that hero, and a success is told to everybody. A difficulty of `easy`, `medium` or `hard` is the number the DM's check list shows for the heroes' level; a row whose difficulty is `monster` is not rolled.
 
 House rules: a falling hero may try an Acrobatics check (15 or more) to halve the damage, and a plain locked door gives way to 15 or more when picked or forced.
 

@@ -1066,8 +1066,19 @@ function claimHero(c, choosing) {
 }
 // The hero a screen plays when nobody has tapped one on it (id: what its browser remembers, which every tab of that browser
 // shares): that hero, unless another connected screen is playing it. Names play no part: any player may play any hero.
+// A hero stays with the browser tab that chose it (heroTabs): when that tab connects again it plays its hero as before, whoever
+// else has joined in the meantime and under whatever name. Kept while the server runs, never saved.
+const heroTabs = new Map(); // hero id -> the tabs that chose it
+function holdHero(c, sh) {
+  if (!c.tab) return;
+  for (const tabs of heroTabs.values()) tabs.delete(c.tab);
+  if (!sh) return;
+  const tabs = heroTabs.get(sh.id) || new Set();
+  tabs.add(c.tab); heroTabs.set(sh.id, new Set([...tabs].slice(-20)));
+}
 function heroToPlay(c, id) {
   const sh = state.sheets.find(s => s.id === id && !s.role);
+  if (sh && c.tab && typeof heroTabs !== "undefined" && heroTabs.has(sh.id) && heroTabs.get(sh.id).has(c.tab)) return sh.id;
   return sh && ![...clients].some(o => o !== c && !o.dm && o.heroId === sh.id && o.played === sh.id) ? sh.id : "";
 }
 // The token picture of a hero as the saved heroes keep it: the sheet's own, else the one its token on the map shows.
@@ -1364,7 +1375,8 @@ function catalogFor(c) {
   // only this line, for the rooms it is shown
   const scenes = typeof roomScenes === "function" ? roomScenes() : {}, line = m => Object.hasOwn(scenes, m.name) && typeof scenes[m.name]?.player === "string" ? { scene: scenes[m.name].player.slice(0, 2000) } : {};
   const plain = m => (typeof MANIFEST !== "undefined" && MANIFEST?.hideMapNumbers && /^\d\d /.test(m.name) ? { ...m, title: m.name.slice(3) } : m); // "hideMapNumbers"
-  return { ...rest, maps: maps.map(m => ({ ...(isLair(m) ? titled[next++] : plain(m)), ...line(m) })), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
+  // each entry carries the line of the room it now names (the lairs are listed by name, not in door order)
+  return { ...rest, maps: maps.map(m => (isLair(m) ? titled[next++] : plain(m))).map(m => ({ ...m, ...line(m) })), monsters: [], tokens: (rest.tokens || []).filter(t => t.kind === "player"),
     notes: (rest.notes || []).filter(n => typeof n.url === "string" && (n.extra ? n.players === true || (n.showable === true && shown.has(Authorization.contentPath(n.url))) : n.url.startsWith(PLAYER_GUIDE_URL)))
       .map(n => n.showable ? { group: n.group, name: n.name, url: n.url, extra: true, players: true } : n) };
 }
@@ -2324,7 +2336,7 @@ function thingTake(a, who) {
   chat({ sys: true, text: `${ctx.hero.name} takes ${t.name}.` });
   save(); broadcastState();
   openFor(ctx.hero, t);
-  return { message: `${t.name} is yours. It is under "Shown and given to you".` };
+  return { message: `${t.name} is yours. It is in your Items.` };
 }
 // ----- NPCs -----
 function isNpcToken(t) {
@@ -5372,17 +5384,21 @@ function shelfSearch(sh, token) {
   return `${book.title} lies ${where}.`;
 }
 // The room's own checks (content/room-checks.json): a hero who searches also tries each one once; a success is recorded
-// and told to everybody. A check marked "search": false is left to whatever else works it.
+// and told to everybody. A check marked "search": false is left to whatever else works it. A difficulty written as a word
+// (easy, medium, hard) is the number the DM's room checks use for the heroes' level; "say" is what a success tells the
+// players, in their words, where "success" is a note for the DM.
 function roomLore(sh, token) {
   if (!noDM()) return "";
   let rooms = {}; try { rooms = JSON.parse(fs.readFileSync(path.join(CONTENT, "content", "room-checks.json"), "utf8")).rooms || {}; } catch { return ""; }
   const room = roomNameOf(token.map), done = { ...(state.loreDone || {}) }, out = [];
+  const L = Math.max(1, Number((state.campaign || {}).L) || Number(sh.level) || 1), words = { easy: 10 + Math.floor(L / 4), medium: 12 + Math.floor(L / 3), hard: 14 + Math.floor(L / 2) };
+  const dcOf = c => (Number.isInteger(c.dc) ? c.dc : Object.hasOwn(words, c.dc) ? words[c.dc] : null);
   for (const c of Array.isArray(rooms[room]) ? rooms[room] : []) {
     const key = room + "|" + c.label, was = done[key] || { tried: [] };
-    if (c.kind !== "check" || c.search === false || was.by || was.tried.includes(sh.id) || !Number.isInteger(c.dc)) continue;
-    const skill = (c.skills || [])[0], bonus = Math.max(...(c.skills && c.skills.length ? c.skills : [null]).map(s => heroBonus(sh, c.ability || "int", s))), n = 1 + crypto.randomInt(20), total = n + bonus, ok = total >= c.dc;
+    if (c.kind !== "check" || c.search === false || was.by || was.tried.includes(sh.id) || dcOf(c) === null) continue;
+    const skill = (c.skills || [])[0], bonus = Math.max(...(c.skills && c.skills.length ? c.skills : [null]).map(s => heroBonus(sh, c.ability || "int", s))), n = 1 + crypto.randomInt(20), total = n + bonus, ok = total >= dcOf(c), told = typeof c.say === "string" && c.say.trim() ? c.say.trim().slice(0, 400) : c.success;
     done[key] = { tried: [...was.tried, sh.id], ...(ok ? { by: sh.id } : {}) };
-    const found = /[.!?…]["'”’)]*\s*$/.test(c.success) ? c.success : c.success + "."; // several finds are read as one answer
+    const found = /[.!?…]["'”’)]*\s*$/.test(told) ? told : told + "."; // several finds are read as one answer
     chat({ sys: true, text: `${sh.name} rolls ${skill || String(c.ability || "int").toUpperCase()}: ${n} on the die, ${total} in all.${ok ? ` ${c.label}: ${found}` : ""}` });
     if (ok) out.push(found);
   }
@@ -5854,7 +5870,8 @@ function fightAskFor(c) {
   if (!sh) return {};
   const out = {}, p = state.pendingHit;
   if (typeof groupAsks === "function") Object.assign(out, groupAsks(sh));
-  if (state.rescue && Date.now() - state.rescue.at < 120000) out.rescue = { id: state.rescue.id, text: state.rescue.text };
+  // help that came is told to the screens that were there: one that joins afterwards is not shown old news
+  if (state.rescue && Date.now() - state.rescue.at < 120000 && !(state.rescue.stage === "safe" && c.since > state.rescue.at)) out.rescue = { id: state.rescue.id, text: state.rescue.text };
   // the story's last question, to each hero who has not answered
   const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && endingFarewell();
   if (bye) out.farewell = { text: bye.question, options: bye.choices.map(({ key, label }) => ({ key, label })) };
@@ -6361,19 +6378,24 @@ function act(a) {
       const c = typeof a.connection === "string" && a.connection ? [...clients].find(c => c.id === a.connection) : null;
       if (!c || c.dm || c.name !== who) throw Error("This screen is not connected under that name. Reload the page.");
       // remembered: the page says nobody tapped this hero, it is what the browser kept; heroToPlay settles which it is
+      if (typeof a.screen === "string" && /^[a-z0-9]{8,40}$/.test(a.screen)) c.tab = a.screen; // the browser tab, the same after a reconnect
       const id = a.remembered === true ? heroToPlay(c, a.id) : a.id;
       const sh = state.sheets.find(s => s.id === id && !s.role);
       c.remembered = a.remembered === true && sh ? sh.id : null;
       c.played = sh ? sh.id : null; // this screen is now playing it: another's memory does not take it
       c.heroId = sh ? sh.id : null; // viewFor(c) reads c.heroId for what this screen's hero can see
       c.heroPick = ++heroPicks;
+      if (typeof holdHero === "function" && (sh || a.remembered !== true)) holdHero(c, sh);
       if (a.remembered === true && (sh ? sh.id : "") !== (typeof a.id === "string" ? a.id : "")) reply = { play: sh ? sh.id : "" };
       const claimed = typeof claimHero === "function" && claimHero(c, true);
       presence();
       // whose eyes the group has changed with it: every screen is told when that shows or hides a creature
       if (claimed || (typeof veiledTokens === "function" && [...veiledTokens()].join() !== veilSent)) { if (claimed) save(); broadcastState(); return reply; }
+      // the screen's own view follows its hero: what that hero sees, carries, was told and is asked
       const maps = visionMaps();
       if (maps.size) { explore(maps); send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) }); }
+      // with vision off the game looks the same to every hero, but what this one was told is its own
+      else if (sh && typeof grantedFor === "function" && (grantedFor(c).granted || []).length) send(c, { type: "state", state: viewFor(c, sightFor(c, maps)) });
       return reply;
     }
     // ----- expedition groups: the DM gives each hero a group number (1-6); it is stored with the game -----
@@ -9288,7 +9310,7 @@ function route(req, res, url, p) {
   }
   if (p.startsWith("/api/auth/")) return authRoute(req, res, p);
   if (p === "/api/events") {
-    const c = { res, id: crypto.randomUUID(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
+    const c = { res, id: crypto.randomUUID(), since: Date.now(), heroId: null, dm: url.searchParams.get("role") === "dm" && dmKeyAccepted(req, url), name: clean(url.searchParams.get("name")), device: clean(url.searchParams.get("device"), 40) };
     // protected: the role and name are the session's, whatever the address asks for; no guest names
     const signedIn = principalOf(req);
     if (signedIn) Object.assign(c, { dm: signedIn.role === "dm", name: signedIn.name, sessionId: signedIn.sessionId, device: "" });

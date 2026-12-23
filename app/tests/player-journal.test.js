@@ -15,7 +15,7 @@ const read = name => fs.readFileSync(path.join(client, name), "utf8").replace(/\
 function node(tag) {
   const el = { tag, hidden: false, open: false, children: [], className: "", textContent: "", value: 0, listeners: {}, markup: [],
     set innerHTML(v) { el.markup.push(String(v)); el.children = []; },
-    appendChild(c) { el.children.push(c); return c; }, addEventListener(type, fn) { el.listeners[type] = fn; },
+    appendChild(c) { el.children.push(c); return c; }, setAttribute(k, v) { (el.attrs = el.attrs || {})[k] = v; }, addEventListener(type, fn) { el.listeners[type] = fn; },
     closest: q => (q === "section" ? el.section : null), scrollIntoView(o) { el.scrolled = o; } };
   return el;
 }
@@ -56,6 +56,17 @@ test("the player's Journal: the pins of this room and of the other rooms visited
   assert.equal(again.find(e => e.tag === "summary").textContent, "Journal (0)");
   assert.match(again.find(e => e.className === "hint").textContent, /^Nothing yet/);
   assert.equal(p.link.hidden, true, "players have no This room notes button");
+});
+
+test("what was said to the hero is listed with how it begins, so two lines of one speaker can be told apart", () => {
+  const p = page("player", { granted: [
+    { id: "g1", kind: "said", name: "The host says", at: 1, words: "Welcome, dear guests. Your costumes have become real for one night only." },
+    { id: "g2", kind: "said", name: "The host says", at: 2, words: "Among the portraits you find one you had not noticed before." },
+    { id: "g3", kind: "picture", name: "Old map", at: 3 }] });
+  p.draw();
+  const rows = flat(p.box).filter(e => e.className === "gv-mine").map(r => r.children.map(c => c.textContent).join(""));
+  assert.deepEqual(rows, ["Open Old map", "Open The host says: Among the portraits you find one you had not…", "Open The host says: Welcome, dear guests. Your costumes have become…"]);
+  assert.deepEqual(flat(p.box).filter(e => e.tag === "button").map(e => e.attrs["data-key"]), ["g3", "g2", "g1"], "each opens its own entry");
 });
 
 test("the DM has no Journal section, and This room notes opens the Scene panel at This room", () => {

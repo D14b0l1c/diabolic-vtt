@@ -23,11 +23,13 @@ const PlayerJournal = (() => {
     const fold = el("details", "pj"), head = el("summary", "", `Journal (${told.length + pins.length + clues.length})`);
     fold.open = open; fold.addEventListener("toggle", () => { open = fold.open; });
     fold.appendChild(head);
-    if (!told.length && !pins.length && !clues.length) fold.appendChild(el("p", "hint", "Nothing yet. Notes the DM shares on maps your hero visits, and the clues you find, appear here."));
+    if (!told.length && !pins.length && !clues.length) fold.appendChild(el("p", "hint", "Nothing yet. What your hero is told, the notes on the maps your hero visits and the clues you find appear here."));
     for (const g of told) {
       const line = el("p", "gv-mine"), b = el("button", "mini", "Open");
       b.type = "button"; b.setAttribute("data-gv", "open"); b.setAttribute("data-key", g.id);
-      line.appendChild(b); line.appendChild(el("span", "", " " + g.name)); fold.appendChild(line);
+      // words that were said: how they begin, so two lines of the same speaker can be told apart
+      const begins = typeof g.words === "string" && g.words.trim() ? ": " + g.words.trim().replace(/\s+/g, " ").slice(0, 48).replace(/\s\S*$/, "") + "…" : "";
+      line.appendChild(b); line.appendChild(el("span", "", " " + g.name + begins)); fold.appendChild(line);
     }
     const byMap = new Map();
     for (const p of pins) { if (!byMap.has(p.map)) byMap.set(p.map, []); byMap.get(p.map).push(p); }
