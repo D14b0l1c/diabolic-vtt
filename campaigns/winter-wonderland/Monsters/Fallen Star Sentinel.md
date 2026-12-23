@@ -19,6 +19,8 @@ Heavy celestial armor with fractured star emblems, violet radiance leaking throu
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, its saving-throw power does 1d6, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Fallen Star Sentinel.** Medium celestial, lawful evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -61,14 +63,14 @@ Encounter lock, PB, attack and DC as for the [[Hollow Spirit]].
 
 | L | PB | HP | AC | Attack | DC | Str/Con saves, Athletics | Perception | Religion | Blade | Attacks | Constellation |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | +2 | 17 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d8 |
-| 2 | +2 | 22 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d8 |
-| 3 | +2 | 27 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d8 |
-| 4 | +2 | 32 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d8 |
-| 5 | +3 | 37 | 14 | +5 | 13 | +5 | +4 | +3 | 1d8+2 | 2 | 2d8 |
-| 6 | +3 | 42 | 14 | +5 | 13 | +5 | +4 | +3 | 1d8+2 | 2 | 2d8 |
-| 7 | +3 | 47 | 14 | +5 | 13 | +5 | +4 | +3 | 1d8+2 | 2 | 2d8 |
-| 8 | +3 | 52 | 14 | +6 | 14 | +5 | +4 | +3 | 1d8+2 | 2 | 2d8 |
+| 1 | +2 | 17 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d6 |
+| 2 | +2 | 22 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d6 |
+| 3 | +2 | 24 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d6 |
+| 4 | +2 | 24 | 13 | +4 | 12 | +4 | +3 | +2 | 1d6+1 | 1 | 1d6 |
+| 5 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | +3 | 1d6+1 | 2 | 1d6 |
+| 6 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | +3 | 1d6+1 | 2 | 1d6 |
+| 7 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | +3 | 1d6+1 | 2 | 1d6 |
+| 8 | +3 | 24 | 13 | +5 | 12 | +5 | +4 | +3 | 1d6+1 | 2 | 1d6 |
 | 9 | +4 | 57 | 14 | +7 | 15 | +6 | +5 | +4 | 1d8+2 | 2 | 2d8 |
 | 10 | +4 | 62 | 15 | +7 | 15 | +6 | +5 | +4 | 1d8+2 | 2 | 2d8 |
 | 11 | +4 | 67 | 15 | +7 | 15 | +6 | +5 | +4 | 2d6+3 | 2 | 3d8 |

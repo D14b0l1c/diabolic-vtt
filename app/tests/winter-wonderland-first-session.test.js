@@ -222,7 +222,7 @@ async function openingPart(f) {
   // the village stair runs down from the doors (Phase 16G): a hero on it is told the ground under it, if the setup gives one
   const sanctumAreas = (JSON.parse(fs.readFileSync(path.join(pack, "content", "map-configs", "00-sanctum-of-the-first-star.json"), "utf8")).terrain || []).filter(Elevation.shaped);
   const stairFt = Math.round(Elevation.groundAt(sanctumAreas, { x: at(14, 28), y: at(27, 28) }));
-  assert.deepEqual(await move(one, A, 14, 27, 28), stairFt ? [200, { message: "You moved 10 feet; the ground here is " + stairFt + " ft." }] : [204, ""]);
+  assert.deepEqual(await move(one, A, 14, 27, 28), stairFt ? [200, { message: "You moved 10 feet; " + (stairFt < 0 ? "you are " + -stairFt + " ft below the main floor." : "the ground here is " + stairFt + " ft.") }] : [204, ""]);
 
   // ----- the village overview: no grid, destinations shown by the DM, the DM's road note never sent, dice in the open and in secret -----
   assert.deepEqual(await f.act(one, { type: "map", url: VILLAGE }), [403, DM_REQUIRED]);

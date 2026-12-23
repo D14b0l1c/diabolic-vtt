@@ -321,6 +321,7 @@ names) or `group` (a group's id); a private line whose people cannot be found go
 | `fightReact` | non-DM screen playing a hero | `connection`, `id`, `key` | A creature is leaving (or entering) the hero's reach: swing with a weapon, or `no` to let it go. Uses the reaction. | 200 `{message}`; DM silent 204 |
 | `fightDefend` | the hit hero's screen, or the DM | `connection`, `id`, `key` | A hit is waiting: a reaction or feature from the sheet, or `take`. The DM can only take it. | 200 `{message}` |
 | `exitAnswer` | non-DM screen playing a hero | `connection`, `id`, `key` | With no DM, a hero at an exit asks who comes: the leaver sends `go` or `stay`, the others `join` or `stay`. | 200 `{message}` |
+| `farewell` | non-DM screen playing a hero | `connection`, `key` | With no DM, after a campaign's ending: the hero's answer to its last question (`fightAsk.farewell.options`). | 200 `{message}` |
 | `joinAnswer` | the group leader's screen | `connection`, `id`, `key` | A hero asked to join the group: `yes` or `no`. | 200 `{message}` |
 | `fightSeen` | DM | `id` | Clears one prompt to the DM with its default: tells the table the default answer, or rolls a downed hero's death save. | 204; non-DM 403 `DM_REQUIRED` |
 | `doorTry` | non-DM screen playing a hero | `connection`, `handle`, `key` | At a locked door: pick it, force it or cast Knock. The roll goes to the DM, who opens the door or not. | 200 `{message}`; DM silent 204 |

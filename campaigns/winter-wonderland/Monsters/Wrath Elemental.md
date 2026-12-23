@@ -19,6 +19,8 @@ A large humanoid shape of swirling crimson and golden fire, laced with floating 
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, its saving-throw power does 1d6, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Wrath Elemental.** Medium elemental (5 × 5 ft.), chaotic evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -55,14 +57,14 @@ A large humanoid shape of swirling crimson and golden fire, laced with floating 
 
 | L | PB | HP | AC | Attack | DC | Molten Slam | Attacks | Hearthburst |
 |---|---|---|---|---|---|---|---|---|
-| 1 | +2 | 19 | 12 | +4 | 12 | 1d6+1 | 1 | 2d6 |
-| 2 | +2 | 24 | 12 | +4 | 12 | 1d6+1 | 1 | 2d6 |
-| 3 | +2 | 29 | 12 | +4 | 12 | 1d6+1 | 1 | 2d6 |
-| 4 | +2 | 34 | 12 | +4 | 12 | 1d6+1 | 1 | 2d6 |
-| 5 | +3 | 39 | 13 | +5 | 13 | 1d8+2 | 2 | 3d6 |
-| 6 | +3 | 44 | 13 | +5 | 13 | 1d8+2 | 2 | 3d6 |
-| 7 | +3 | 49 | 13 | +5 | 13 | 1d8+2 | 2 | 3d6 |
-| 8 | +3 | 54 | 13 | +6 | 14 | 1d8+2 | 2 | 3d6 |
+| 1 | +2 | 19 | 12 | +4 | 12 | 1d6+1 | 1 | 1d6 |
+| 2 | +2 | 24 | 12 | +4 | 12 | 1d6+1 | 1 | 1d6 |
+| 3 | +2 | 24 | 12 | +4 | 12 | 1d6+1 | 1 | 1d6 |
+| 4 | +2 | 24 | 12 | +4 | 12 | 1d6+1 | 1 | 1d6 |
+| 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
+| 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
+| 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
+| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 1d6 |
 | 9 | +4 | 59 | 13 | +7 | 15 | 1d8+2 | 2 | 3d6 |
 | 10 | +4 | 64 | 14 | +7 | 15 | 1d8+2 | 2 | 3d6 |
 | 11 | +4 | 69 | 14 | +7 | 15 | 2d6+3 | 2 | 4d6 |

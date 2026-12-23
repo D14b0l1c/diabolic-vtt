@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Ice Revenant",
  "note": "Monsters/Ice Revenant.md",
  "powersNote": "Monsters/Signature Powers/Ice Revenant - Powers.md",
@@ -109,6 +109,12 @@
   { "levels": "1-4", "damage": {"Winterbound Blade": "1d6+1", "Vow of Bitter Winter cold": "1d4"} },
   { "levels": "5-10", "damage": {"Winterbound Blade": "1d8+2", "Vow of Bitter Winter cold": "1d6"} },
   { "levels": "11-16", "damage": {"Winterbound Blade": "2d6+3", "Vow of Bitter Winter cold": "2d6"} },
-  { "levels": "17-20", "damage": {"Winterbound Blade": "2d8+4", "Vow of Bitter Winter cold": "2d8"} }
+  { "levels": "17-20", "damage": {"Winterbound Blade": "2d8+4", "Vow of Bitter Winter cold": "2d8"} },
+  {"levels": "3", "hp": 24},
+  {"levels": "4", "hp": 24},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Winterbound Blade": "1d6+1"}}
  ]
 }

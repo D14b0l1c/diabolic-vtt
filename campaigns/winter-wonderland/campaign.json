@@ -2,6 +2,7 @@
   "version": 1,
   "ruleset": "5e-2014",
   "visionAtStart": true,
+  "hideMapNumbers": true,
   "id": "winter-wonderland",
   "title": "Winter Wonderland: A Not So Silent Night",
   "features": {

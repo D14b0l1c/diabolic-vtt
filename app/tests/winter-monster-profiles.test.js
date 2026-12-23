@@ -22,6 +22,8 @@ const dir = path.join(pack, "content", "monster-profiles");
 const skip = !fs.existsSync(dir) && "the Winter Wonderland creature profiles are not in this checkout";
 const files = skip ? [] : fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort();
 const raws = files.map(f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+// the balance ruling of 2026-12-23 marks the profiles it changed with its date
+const RULED = raws.some(r => r.name === "Hollow Spirit" && r.statsFrozen === "2026-12-23");
 const profiles = raws.map(r => Profiles.check(r, m => { throw Error(m); }));
 const byName = name => profiles.find(p => p.name === name);
 const urlOf = rel => "/content/" + encodeURI(rel);
@@ -86,9 +88,9 @@ test("levels 1 to 20: hit points, armor class, attack, save DC, attacks and dama
   // spot values written out, for levels 1 and 5 (the notes' cards and tables)
   const at = (name, L, heroes) => Profiles.stats(byName(name), L, { heroes });
   assert.deepEqual([at("Hollow Spirit", 1).hp, at("Hollow Spirit", 1).ac, at("Hollow Spirit", 1).atk, at("Hollow Spirit", 1).attackList[0].expr], [12, 11, 4, "1d6+1"]);
-  assert.deepEqual([at("Hollow Spirit", 5).hp, at("Hollow Spirit", 5).ac, at("Hollow Spirit", 5).atk, at("Hollow Spirit", 5).attackList[0].expr, at("Hollow Spirit", 5).attacks], [28, 12, 5, "1d8+2", 2]);
+  assert.deepEqual([at("Hollow Spirit", 5).hp, at("Hollow Spirit", 5).ac, at("Hollow Spirit", 5).atk, at("Hollow Spirit", 5).attackList[0].expr, at("Hollow Spirit", 5).attacks], RULED ? [24, 13, 5, "1d6+1", 2] : [28, 12, 5, "1d8+2", 2]);
   assert.deepEqual([at("Astravex, the Hope Eater", 1, 4).hp, at("Astravex, the Hope Eater", 5, 3).hp, at("Astravex, the Hope Eater", 5, 5).hp, at("Astravex, the Hope Eater", 5, 4).ac], [62, 90, 130, 14]);
-  assert.deepEqual([at("The Forsaken Claus", 5, 3).hp, at("The Forsaken Claus", 5, 4).atk, at("The Forsaken Claus", 5, 4).dc, at("The Forsaken Claus", 5, 4).attackList[0].expr], [115, 7, 14, "1d8+5"]);
+  assert.deepEqual([at("The Forsaken Claus", 5, 3).hp, at("The Forsaken Claus", 5, 4).atk, at("The Forsaken Claus", 5, 4).dc, at("The Forsaken Claus", 5, 4).attackList[0].expr], [RULED ? 155 : 115, 7, 14, "1d8+5"]);
   // two heroes play the three-hero column (design decision of 2026-12-16)
   assert.equal(at("Gildrath, the Hoarder", 5, 2).hp, at("Gildrath, the Hoarder", 5, 3).hp);
   // the scepters: the table value in bludgeoning plus the same fixed number in force or cold
@@ -242,7 +244,7 @@ test("every creature of the DM's list has a profile; its attack rolls at the lev
   // a creature that joins the fight now takes the level the room has now
   const late = await g.place(map, "Hollow Spirit 2", listed.find(m => m.name === "Hollow Spirit").token);
   await g.ok({ type: "initAdd", map, tokenId: late }); await settle();
-  assert.deepEqual([g.token(late).stat.L, g.token(late).hpMax, g.token(late).ac], [5, 28, 12]);
+  assert.deepEqual([g.token(late).stat.L, g.token(late).hpMax, g.token(late).ac], [5, ...(RULED ? [24, 13] : [28, 12])]);
   assert.equal(g.token(ids["Hollow Spirit"]).stat.L, 1);
 
   // the DM chooses again for the room: level 5, as the notes give it

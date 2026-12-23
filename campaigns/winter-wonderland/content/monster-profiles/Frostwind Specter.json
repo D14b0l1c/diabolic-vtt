@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Frostwind Specter",
  "note": "Monsters/Frostwind Specter.md",
  "powersNote": "Monsters/Signature Powers/Frostwind Specter - Powers.md",
@@ -52,6 +52,7 @@
    "per": "encounter",
    "range": "20 ft. by 5 ft. line",
    "save": "str",
+   "targets": 2,
    "onSave": "half",
    "damage": "Procession of the Lost Wind",
    "damageType": "cold",
@@ -102,6 +103,12 @@
   { "levels": "1-4", "damage": {"Frostwind Touch": "1d6+1", "Procession of the Lost Wind": "1d6"} },
   { "levels": "5-10", "damage": {"Frostwind Touch": "1d8+2", "Procession of the Lost Wind": "2d6"} },
   { "levels": "11-16", "damage": {"Frostwind Touch": "2d6+3", "Procession of the Lost Wind": "3d6"} },
-  { "levels": "17-20", "damage": {"Frostwind Touch": "2d8+4", "Procession of the Lost Wind": "4d6"} }
+  { "levels": "17-20", "damage": {"Frostwind Touch": "2d8+4", "Procession of the Lost Wind": "4d6"} },
+  {"levels": "4", "hp": 24},
+  {"levels": "1-4", "damage": {"Procession of the Lost Wind": "1d6"}},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Frostwind Touch": "1d6+1", "Procession of the Lost Wind": "1d6"}}
  ]
 }

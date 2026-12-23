@@ -19,6 +19,8 @@ A translucent hooded figure in ragged ceremonial robes that float as if in a cur
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Hollow Spirit.** Medium undead, neutral evil (its current hostile manifestation; originally neutral good).
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -68,10 +70,10 @@ L = average participating hero level when initiative begins (encounter lock). PB
 | 2 | +2 | 16 | 11 | +4 | 12 | +3 | 13 | 1d6+1 | 1 |
 | 3 | +2 | 20 | 11 | +4 | 12 | +3 | 13 | 1d6+1 | 1 |
 | 4 | +2 | 24 | 11 | +4 | 12 | +3 | 13 | 1d6+1 | 1 |
-| 5 | +3 | 28 | 12 | +5 | 13 | +4 | 14 | 1d8+2 | 2 |
-| 6 | +3 | 32 | 12 | +5 | 13 | +4 | 14 | 1d8+2 | 2 |
-| 7 | +3 | 36 | 12 | +5 | 13 | +4 | 14 | 1d8+2 | 2 |
-| 8 | +3 | 40 | 12 | +6 | 14 | +4 | 14 | 1d8+2 | 2 |
+| 5 | +3 | 24 | 13 | +5 | 12 | +4 | 14 | 1d6+1 | 2 |
+| 6 | +3 | 24 | 13 | +5 | 12 | +4 | 14 | 1d6+1 | 2 |
+| 7 | +3 | 24 | 13 | +5 | 12 | +4 | 14 | 1d6+1 | 2 |
+| 8 | +3 | 24 | 13 | +5 | 12 | +4 | 14 | 1d6+1 | 2 |
 | 9 | +4 | 44 | 12 | +7 | 15 | +5 | 15 | 1d8+2 | 2 |
 | 10 | +4 | 48 | 13 | +7 | 15 | +5 | 15 | 1d8+2 | 2 |
 | 11 | +4 | 52 | 13 | +7 | 15 | +5 | 15 | 2d6+3 | 2 |

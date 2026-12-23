@@ -75,6 +75,7 @@ const Given = (() => {
 
   // ---------- a player's ----------
   let open = "", seen = null;
+  let unreadOpen = ""; // the story card that was not yet read when it opened here
   const done = new Set(); // what this screen has closed
   function playerItems() {
     const granted = (state.granted || []).filter(g => !g.peek && g.kind === "book").map(g => ({ key: g.id, title: g.name, grant: g }));
@@ -101,6 +102,7 @@ const Given = (() => {
   async function read(key) {
     const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
     open = key;
+    unreadOpen = (state.granted || []).some(g => g.id === key && g.unread) ? key : "";
     const d = $("#reader"), body = $("#readerBody"), f = (x.grant && x.grant.files) || {};
     const card = (x.item && (state.itemCards || {})[String(x.item.name).toLowerCase()]) || {};
     $("#readerTitle").textContent = x.title;
@@ -116,13 +118,26 @@ const Given = (() => {
       if (open === key && out) out.innerHTML = text ? md(text, { base: f.text }) : `<p class="hint">It could not be loaded.</p>`;
     }
   }
-  const row = x => `<p class="gv-mine"><button type="button" class="mini" data-gv="open" data-key="${h(x.key)}">Open</button> <span>${h(x.title)}</span></p>`;
+  // the name, then its own button on the same line
+  const row = x => `<p class="gv-mine"><span>${h(x.title)}</span> <button type="button" class="mini" data-gv="open" data-key="${h(x.key)}" aria-label="Open ${h(x.title)}">Open</button></p>`;
   // the Items part of a hero's panel and sheet: what the hero carries and what was given, each to open again
   function itemsHtml(heroId) {
     if (!heroes().some(s => s.id === heroId)) return "";
     const list = playerItems().filter(x => !x.hero || x.key.startsWith(heroId + "/"));
     return `<h3>Items</h3>` + (list.map(row).join("") || `<p class="hint">Nothing yet.</p>`);
   }
+  // What is to be done with the card on this screen, and whether one may open: "read" when it was closed on another of this
+  // player's screens, "wait" when something must be answered first (the card stays unread and opens again after).
+  function cardNow(shown, openId, unreadId, busy) {
+    if (openId && openId === unreadId) {
+      const g = shown.find(x => x.id === openId);
+      if (g && !g.unread) return "read";
+      if (busy) return "wait";
+    }
+    return "";
+  }
+  // closes without telling the server that it was read
+  const putAway = () => { open = unreadOpen = ""; const d = $("#reader"); if (d.open) d.close(); };
   function renderPlayer() {
     const list = playerItems(), shown = state.granted || [];
     const places = ["#heroItems", "#sheetItems"].map(id => $(id)).filter(Boolean);
@@ -130,6 +145,9 @@ const Given = (() => {
     if (line) { line.textContent = state.storyNow || ""; line.hidden = !state.storyNow; }
     for (const el of places) { const html = itemsHtml(el.dataset.hero); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } }
     if (open && ![...list.map(x => x.key), ...shown.map(g => g.id)].includes(open)) close(); // taken back while it was being read
+    const busy = typeof Fight === "object" && typeof viewMap === "function" && Fight.busy(state, viewMap());
+    const what = cardNow(shown, open, unreadOpen, busy);
+    if (what === "read") { done.add(open); putAway(); } else if (what === "wait") putAway();
     // What is given or shown opens by itself: a book, a map or a picture when it arrives (an item when it has a card with a
     // picture). What was there when this screen joined does not, apart from something shown a moment ago.
     const now = new Map(); // what would open -> the entry
@@ -137,6 +155,7 @@ const Given = (() => {
     for (const x of list) if (x.item && ((state.itemCards || {})[String(x.item.name).toLowerCase()] || {}).art) now.set(x.hero + "/" + x.item.name, x.key);
     // A story not yet read opens however late the screen joined; several are read one after another.
     const unread = (state.granted || []).filter(g => g.unread && !done.has(g.id));
+    if (busy) { seen = seen || new Set(); return; } // nothing opens over a question or a fight
     let fresh = [...now].filter(([k]) => seen ? !seen.has(k) : (state.granted || []).some(g => g.id === k && (g.peek || g.kind === "picture") && Date.now() - g.at < 30000));
     if (unread.length && !$("#reader").open) fresh = [[unread[0].id, unread[0].id]];
     seen = new Set(now.keys());
@@ -148,7 +167,8 @@ const Given = (() => {
     const watch = new MutationObserver(() => { if (isDM() && state.sheets) renderDM(); });
     for (const id of ["#libraryBookHead", "#refNotes"]) if ($(id)) watch.observe($(id), { childList: true });
     $("#readerClose").addEventListener("click", close);
-    $("#reader").addEventListener("close", () => { readDone(); open = ""; });
+    // closed by Escape or the button (the event of a card put away comes after "open" is already empty)
+    $("#reader").addEventListener("close", () => { readDone(); open = unreadOpen = ""; });
     $("#audienceClose").addEventListener("click", () => $("#audience").close());
     $("#audienceShow").addEventListener("click", confirmAudience);
     document.addEventListener("click", ev => {
@@ -168,7 +188,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to", true);
     });
   }
-  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read };
+  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, cardNow, row };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);

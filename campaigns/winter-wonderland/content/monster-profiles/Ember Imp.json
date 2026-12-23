@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Ember Imp",
  "note": "Monsters/Ember Imp.md",
  "powersNote": "Monsters/Signature Powers/Ember Imp - Powers.md",
@@ -124,6 +124,10 @@
   { "levels": "1-4", "damage": {"Ember Claw": "1d6+1", "Spiteful Spark": "1d6", "Ember mark": "1d4"} },
   { "levels": "5-10", "damage": {"Ember Claw": "1d8+2", "Spiteful Spark": "2d6", "Ember mark": "1d6"} },
   { "levels": "11-16", "damage": {"Ember Claw": "2d6+3", "Spiteful Spark": "3d6", "Ember mark": "2d6"} },
-  { "levels": "17-20", "damage": {"Ember Claw": "2d8+4", "Spiteful Spark": "4d6", "Ember mark": "2d8"} }
+  { "levels": "17-20", "damage": {"Ember Claw": "2d8+4", "Spiteful Spark": "4d6", "Ember mark": "2d8"} },
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Ember Claw": "1d6+1"}}
  ]
 }

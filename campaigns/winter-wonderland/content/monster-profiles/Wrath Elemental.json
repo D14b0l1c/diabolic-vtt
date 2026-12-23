@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Wrath Elemental",
  "note": "Monsters/Wrath Elemental.md",
  "powersNote": "Monsters/Signature Powers/Wrath Elemental - Powers.md",
@@ -61,6 +61,7 @@
    },
    "range": "10-ft. radius around itself",
    "save": "dex",
+   "targets": 2,
    "onSave": "half",
    "damage": "Hearthburst",
    "damageType": "fire",
@@ -118,6 +119,13 @@
   { "levels": "1-4", "damage": {"Molten Slam": "1d6+1", "Hearthburst": "2d6"} },
   { "levels": "5-10", "damage": {"Molten Slam": "1d8+2", "Hearthburst": "3d6"} },
   { "levels": "11-16", "damage": {"Molten Slam": "2d6+3", "Hearthburst": "4d6"} },
-  { "levels": "17-20", "damage": {"Molten Slam": "2d8+4", "Hearthburst": "5d6"} }
+  { "levels": "17-20", "damage": {"Molten Slam": "2d8+4", "Hearthburst": "5d6"} },
+  {"levels": "3", "hp": 24},
+  {"levels": "4", "hp": 24},
+  {"levels": "1-4", "damage": {"Hearthburst": "1d6"}},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Molten Slam": "1d6+1", "Hearthburst": "1d6"}}
  ]
 }
