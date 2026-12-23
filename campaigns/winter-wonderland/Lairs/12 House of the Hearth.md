@@ -86,6 +86,9 @@ The Lantern's pedestal and the dormant grates shed no light. A fireplace put out
 | Token | Columns, rows | Shown to players |
 |---|---|---|
 | [[Ignarok, the Black Hearth]] (Large) | 12–13, 9–10 | Yes, from the moment the heroes enter |
+| Flamekeeper Controls | 10, 23 | Yes, a puzzle object the heroes click (lettered marker) |
+
+**Without a DM.** A hero beside the Flamekeeper Controls clicks it and picks an answer. The right answer, or the slow guaranteed method where the notes give one, opens the door for good (design decision 2026-12-22). A wrong answer does nothing and can be tried again. A DM may still open the door by hand.
 
 Level 1 card: AC 14; HP 55 for two or three heroes, 67 for four, 79 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks his stat line from his level table at initiative.
 

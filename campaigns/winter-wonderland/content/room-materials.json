@@ -116,6 +116,7 @@
   "18 Throne of the First Winter": {
    "creatures": ["Morvanna"],
    "events": ["audience-with-the-mother-of-winter", "severance-of-the-primordial-ward-network", "the-ashes-of-the-first-winter"],
+   "items": ["Ashes of the First Winter"],
    "notes": ["Locations/Crown of Eternal Frost.md", "Locations/Crown of Eternal Frost/00 Main.md", "Locations/Crown of Eternal Frost/Crown of Eternal Frost - Area Events.md", "Locations/Crown of Eternal Frost/Morvanna - Creature.md", "Monsters/Bosses/Morvanna - Stat Block.md", "DM Secrets/Hidden Truths.md", "DM Secrets/The Hidden Truth.md", "Monsters/Signature Powers/Morvanna - Powers.md", "Characters/Morvanna.md"]
   },
   "19 Outer Route - Archives to Hall of Silent Bells": {
@@ -200,6 +201,7 @@
   "Heart of Love": {"text": "Formed from crystalline waters infused with restorative energy. It heals wounds, strengthens bonds, and protects those whose lives are threatened.", "art": "Artwork/Relics/Heart of Love.png"},
   "Lantern of Warmth": {"text": "Contains an eternal flame that requires no fuel. It shelters living beings against the cruelty of winter and provides warmth where ordinary fire cannot survive.", "art": "Artwork/Relics/Lantern of Warmth.png"},
   "Star of Hope": {"text": "Forged from a fragment of celestial light. Its purpose is to guide those who have lost their way and strengthen those facing overwhelming darkness.", "art": "Artwork/Relics/Star of Hope.png"},
+  "Ashes of the First Winter": {"text": "A small heap of enchanted black ashes, left in the throne chamber when the last violet light went out."},
   "Bell of Sorrow": {"art": "Artwork/Relics/Bell of Sorrow.png"},
   "Chains of Greed": {"art": "Artwork/Relics/Chains of Greed.png"},
   "Heart of Hatred": {"art": "Artwork/Relics/Heart of Hatred.png"},

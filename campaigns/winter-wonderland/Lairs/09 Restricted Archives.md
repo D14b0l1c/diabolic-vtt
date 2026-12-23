@@ -66,6 +66,9 @@ Made 2026-12-16 from the picture and [[Restricted Archives]]; where the notes we
 | [[Fallen Star Sentinel]] (four or five heroes) | 16, 8 | No: placed hidden; the DM removes it for two or three heroes |
 | [[Wraith of Despair]] | 7, 13 | No: placed hidden; the DM reveals it when the encounter starts |
 | [[Wraith of Despair]] (two, three or five heroes) | 18, 13 | No: placed hidden; the DM removes it for four heroes |
+| Entrance Ward | 11, 23 | Yes, a puzzle object the heroes click (lettered marker) |
+
+**Without a DM.** A hero beside the Entrance Ward clicks it and picks an answer. The right answer, or the slow guaranteed method where the notes give one, opens the door for good (design decision 2026-12-22). A wrong answer does nothing and can be tried again. A DM may still open the door by hand.
 
 Two or three heroes meet one Sentinel and both Wraiths; four heroes meet both Sentinels and one Wraith; five heroes meet all four (design review (2026-12-16)). They carry the level 1 cards (Sentinel AC 13, HP 17; Wraith AC 12, HP 14); for a higher-level party the DM locks each stat line from its level table at initiative. [[Hollow Spirit|Hollow Spirits]] appear only through the Library of Whispers and are placed by the DM when it happens.
 

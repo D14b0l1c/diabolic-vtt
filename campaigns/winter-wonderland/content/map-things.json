@@ -6,6 +6,250 @@
     "item": "Village Map",
     "col": 14,
     "row": 3
+   },
+   {
+    "book": "The Five Faces of Corruption",
+    "col": 15,
+    "row": 11,
+    "hidden": true
+   }
+  ],
+  "04 Hall of Chronicles": [
+   {
+    "book": "The Chronicles of the First Winter",
+    "col": 7,
+    "row": 6,
+    "hidden": true
+   },
+   {
+    "book": "Before the First Christmas",
+    "col": 7,
+    "row": 7,
+    "hidden": true
+   },
+   {
+    "book": "The Forgotten Kingdoms of Winter",
+    "col": 7,
+    "row": 8,
+    "hidden": true
+   },
+   {
+    "book": "The Testament of the Five Virtues",
+    "col": 14,
+    "row": 6,
+    "hidden": true
+   },
+   {
+    "book": "The Architects of the Sacred Star",
+    "col": 14,
+    "row": 8,
+    "hidden": true
+   },
+   {
+    "book": "The Chronicles of the First Keeper",
+    "col": 7,
+    "row": 14,
+    "hidden": true
+   },
+   {
+    "book": "The Legacy of Saint Nicholas",
+    "col": 14,
+    "row": 14,
+    "hidden": true
+   }
+  ],
+  "05 Arcane Athenaeum": [
+   {
+    "book": "The Codex of the Five Realms",
+    "col": 6,
+    "row": 7,
+    "hidden": true
+   },
+   {
+    "book": "The Celestial Atlas",
+    "col": 9,
+    "row": 7,
+    "hidden": true
+   },
+   {
+    "book": "The Grimoire of Eternal Frost",
+    "col": 20,
+    "row": 7,
+    "hidden": true
+   },
+   {
+    "book": "The Laws of Elemental Harmony",
+    "col": 23,
+    "row": 7,
+    "hidden": true
+   },
+   {
+    "book": "The Book of Shattered Bonds",
+    "col": 6,
+    "row": 12,
+    "hidden": true
+   },
+   {
+    "book": "The Ashen Covenant",
+    "col": 9,
+    "row": 12,
+    "hidden": true
+   },
+   {
+    "book": "The Alchemy of Enchantment",
+    "col": 20,
+    "row": 12,
+    "hidden": true
+   },
+   {
+    "book": "The Arcana of Emotion",
+    "col": 23,
+    "row": 12,
+    "hidden": true
+   }
+  ],
+  "06 Bestiary Chambers": [
+   {
+    "book": "Spirits Beyond the Veil",
+    "col": 7,
+    "row": 5,
+    "hidden": true
+   },
+   {
+    "book": "The Beasts of the Howling Winds",
+    "col": 16,
+    "row": 5,
+    "hidden": true
+   },
+   {
+    "book": "Children of the Eternal Flame",
+    "col": 7,
+    "row": 11,
+    "hidden": true
+   },
+   {
+    "book": "Constructs of the Golden Kingdom",
+    "col": 16,
+    "row": 11,
+    "hidden": true
+   },
+   {
+    "book": "Creatures of the Frozen Depths",
+    "col": 11,
+    "row": 16,
+    "hidden": true
+   }
+  ],
+  "07 Hall of Sacred Relics": [
+   {
+    "book": "The Testament of the First Star",
+    "col": 13,
+    "row": 6,
+    "hidden": true
+   },
+   {
+    "book": "The Hymns of Eternal Joy",
+    "col": 22,
+    "row": 9,
+    "hidden": true
+   },
+   {
+    "book": "The Scriptures of the Eternal Hearth",
+    "col": 22,
+    "row": 19,
+    "hidden": true
+   },
+   {
+    "book": "The Covenant of Giving",
+    "col": 5,
+    "row": 19,
+    "hidden": true
+   },
+   {
+    "book": "The Chronicles of the Sacred Heart",
+    "col": 5,
+    "row": 9,
+    "hidden": true
+   }
+  ],
+  "09 Restricted Archives": [
+   {
+    "book": "The Inversion of Virtue",
+    "col": 13,
+    "row": 6,
+    "hidden": true
+   },
+   {
+    "book": "The Grimoire of the Black Star",
+    "col": 20,
+    "row": 7,
+    "hidden": true
+   },
+   {
+    "book": "The Anatomy of a Curse",
+    "col": 20,
+    "row": 16,
+    "hidden": true
+   },
+   {
+    "book": "The Realm Beyond the Veil",
+    "col": 5,
+    "row": 16,
+    "hidden": true
+   },
+   {
+    "book": "The Severance of Sacred Power",
+    "col": 5,
+    "row": 7,
+    "hidden": true
+   }
+  ],
+  "10 Celestial Vault": [
+   {
+    "item": "Star of Hope",
+    "col": 12,
+    "row": 3,
+    "hidden": true
+   }
+  ],
+  "11 Hall of Silent Bells": [
+   {
+    "item": "Bell of Joy",
+    "col": 13,
+    "row": 3,
+    "hidden": true
+   }
+  ],
+  "12 House of the Hearth": [
+   {
+    "item": "Lantern of Warmth",
+    "col": 18,
+    "row": 2,
+    "hidden": true
+   }
+  ],
+  "13 Grand Workshop": [
+   {
+    "item": "Gift of Generosity",
+    "col": 12,
+    "row": 1,
+    "hidden": true
+   }
+  ],
+  "14 Starlit Reindeer Barn": [
+   {
+    "item": "Heart of Love",
+    "col": 23,
+    "row": 2,
+    "hidden": true
+   }
+  ],
+  "18 Throne of the First Winter": [
+   {
+    "item": "Ashes of the First Winter",
+    "col": 14,
+    "row": 4,
+    "hidden": true
    }
   ]
  },
@@ -158,6 +402,248 @@
     }
    ],
    "protected": true
+  },
+  "Entrance Ward": {
+   "about": "Two old panels beside the sealed doors. They explain how the ward is opened. Stand beside them and click to try.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Work through the ward, slow and careful (30 minutes)",
+     "tell": "You follow the lesson step by step. The inscriptions turn gold, one by one. The ward opens.",
+     "marks": "ward-archives",
+     "before": "ward-archives"
+    }
+   ]
+  },
+  "Seal of Elemental Harmony": {
+   "about": "Five turning symbols beside the Vault door. The writing says: The soul precedes the breath. The breath awakens the flame. The flame gives form to creation. The waters carry all things toward renewal.",
+   "choices": [
+    {
+     "key": "a0",
+     "label": "Fire, Water, Spirit, Air, Earth",
+     "tell": "Nothing happens. You can try again.",
+     "before": "seal-vault"
+    },
+    {
+     "key": "right",
+     "label": "Spirit, Air, Fire, Earth, Water",
+     "tell": "The five symbols shine together. The Seal opens.",
+     "marks": "seal-vault",
+     "before": "seal-vault"
+    },
+    {
+     "key": "a1",
+     "label": "Water, Earth, Fire, Air, Spirit",
+     "tell": "Nothing happens. You can try again.",
+     "before": "seal-vault"
+    },
+    {
+     "key": "a2",
+     "label": "Air, Spirit, Water, Fire, Earth",
+     "tell": "Nothing happens. You can try again.",
+     "before": "seal-vault"
+    }
+   ]
+  },
+  "Ceremonial Bells": {
+   "about": "Five old bell mechanisms. The writing says: Let the voice awaken. Let resonance give it clarity. Let rhythm carry it onward. Let Joy give it purpose. Let all voices become one.",
+   "choices": [
+    {
+     "key": "a0",
+     "label": "Joy, Voice, Unity, Procession, Resonance",
+     "tell": "Nothing happens. You can try again.",
+     "before": "seq-bells"
+    },
+    {
+     "key": "right",
+     "label": "Voice, Resonance, Procession, Joy, Unity",
+     "tell": "The notes join into one melody. The doors are free.",
+     "marks": "seq-bells",
+     "before": "seq-bells"
+    },
+    {
+     "key": "a1",
+     "label": "Unity, Joy, Procession, Resonance, Voice",
+     "tell": "Nothing happens. You can try again.",
+     "before": "seq-bells"
+    },
+    {
+     "key": "a2",
+     "label": "Resonance, Procession, Voice, Unity, Joy",
+     "tell": "Nothing happens. You can try again.",
+     "before": "seq-bells"
+    }
+   ]
+  },
+  "Flamekeeper Controls": {
+   "about": "Three mechanisms by the doors: a supply shutter, a relief valve and a distribution selector. Too much fire comes in, pressure builds, and the warmth goes the wrong way.",
+   "choices": [
+    {
+     "key": "a0",
+     "label": "Open the flame wide and shut the valve",
+     "tell": "Nothing happens. You can try again.",
+     "before": "set-hearth"
+    },
+    {
+     "key": "right",
+     "label": "Balance the flame, free the pressure, warm the shelters",
+     "tell": "The flame steadies and warm air flows to the shelters. The doors are free.",
+     "marks": "set-hearth",
+     "before": "set-hearth"
+    },
+    {
+     "key": "a1",
+     "label": "Shut the valve and warm only the furnace",
+     "tell": "Nothing happens. You can try again.",
+     "before": "set-hearth"
+    },
+    {
+     "key": "a2",
+     "label": "Close every channel tight",
+     "tell": "Nothing happens. You can try again.",
+     "before": "set-hearth"
+    }
+   ]
+  },
+  "Distribution Machine": {
+   "about": "Four marked containers all point to one locked storehouse. Their true places are still carved on the controls: homes and travelers, workshops and craftsmen, shelters and households, enchanted machines and shared protections.",
+   "choices": [
+    {
+     "key": "a0",
+     "label": "Everything into the locked storehouse",
+     "tell": "Nothing happens. You can try again.",
+     "before": "set-giving"
+    },
+    {
+     "key": "right",
+     "label": "Homes, workshops, shelters, machines: each its own",
+     "tell": "Each container turns to its true place. Gifts begin to flow. The doors are free.",
+     "marks": "set-giving",
+     "before": "set-giving"
+    },
+    {
+     "key": "a1",
+     "label": "Food to the machines, magic to the travelers",
+     "tell": "Nothing happens. You can try again.",
+     "before": "set-giving"
+    },
+    {
+     "key": "a2",
+     "label": "Keep it all here until it is safer",
+     "tell": "Nothing happens. You can try again.",
+     "before": "set-giving"
+    }
+   ]
+  },
+  "Caretaker Panel": {
+   "about": "Frightened reindeer huddle in a half-blocked shelter, their water basin frozen. The panel shows the careful, slow way to help. Do all three.",
+   "choices": [
+    {
+     "key": "shelter",
+     "label": "Clear the shelter, slow and careful (10 minutes)",
+     "tell": "You move the fallen wood and straw out of the way. The shelter is clear.",
+     "marks": "care-shelter",
+     "before": "care-shelter"
+    },
+    {
+     "key": "basin",
+     "label": "Thaw the water basin, slow and careful (10 minutes)",
+     "tell": "You follow the pictures on the panel. The water moves again.",
+     "marks": "care-basin",
+     "before": "care-basin"
+    },
+    {
+     "key": "calm",
+     "label": "Calm the reindeer, slow and careful (10 minutes)",
+     "tell": "You speak softly and wait. The reindeer settle down.",
+     "marks": "care-calm",
+     "before": "care-calm"
+    }
+   ]
+  },
+  "Ward Stone": {
+   "about": "One of two stones that hold the gate's ward. Its carving shows how to release it. No key or force will open the gates.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Follow the carved steps, slow and careful (10 minutes)",
+     "tell": "The silver lines under the ice light up. The entrance ward lets go.",
+     "marks": "ward-gates",
+     "before": "ward-gates"
+    }
+   ]
+  },
+  "Vault Ward": {
+   "about": "A heavy door of black ice and silver. Its ward is written on the frame. Nothing says you must open it.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Work the ward, slow and careful (20 minutes)",
+     "tell": "Line by line the writing goes dark. The vault door is free.",
+     "marks": "ward-vault",
+     "before": "ward-vault"
+    }
+   ]
+  },
+  "Star Compass Ring": {
+   "about": "A ring of stars is set in the floor, waiting to be turned. This is one of the five palace wards.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Set it right, slow and careful (10 minutes)",
+     "tell": "It moves into place. The Spirit ward is at peace.",
+     "marks": "ward-spirit",
+     "before": "ward-spirit"
+    }
+   ]
+  },
+  "Two-Wheel Console": {
+   "about": "Two silver wheels steer the wind that blows through the vents. This is one of the five palace wards.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Set it right, slow and careful (10 minutes)",
+     "tell": "It moves into place. The Air ward is at peace.",
+     "marks": "ward-air",
+     "before": "ward-air"
+    }
+   ]
+  },
+  "Valve Wheels": {
+   "about": "Three wheels hold back the old furnace flame. This is one of the five palace wards.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Set it right, slow and careful (10 minutes)",
+     "tell": "It moves into place. The Fire ward is at peace.",
+     "marks": "ward-fire",
+     "before": "ward-fire"
+    }
+   ]
+  },
+  "Storage Mechanism": {
+   "about": "A great store with stuck locks, held up by stone supports. This is one of the five palace wards.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Set it right, slow and careful (10 minutes)",
+     "tell": "It moves into place. The Earth ward is at peace.",
+     "marks": "ward-earth",
+     "before": "ward-earth"
+    }
+   ]
+  },
+  "Water Basins": {
+   "about": "Four basins of clear water lie under thin ice. This is one of the five palace wards.",
+   "choices": [
+    {
+     "key": "slow",
+     "label": "Set it right, slow and careful (10 minutes)",
+     "tell": "It moves into place. The Water ward is at peace.",
+     "marks": "ward-water",
+     "before": "ward-water"
+    }
+   ]
   }
  },
  "pins": {
@@ -282,6 +768,192 @@
    "pictures": [
     "Artwork/Scenes/First Sight of Winter Wonderland.png"
    ]
+  },
+  {
+   "id": "door-archives",
+   "event": "beyond-the-forbidden-seal",
+   "map": "09 Restricted Archives",
+   "lock": {
+    "map": "09 Restricted Archives",
+    "door": [
+     0.5,
+     0.90625
+    ],
+    "needs": [
+     {
+      "event": "ward-archives",
+      "say": "Use the Entrance Ward panels beside the doors."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-vault",
+   "event": "the-seal-of-elemental-harmony",
+   "map": "Archives of Eternal Winter",
+   "lock": {
+    "map": "10 Celestial Vault",
+    "door": [
+     0.5,
+     0.989583
+    ],
+    "needs": [
+     {
+      "event": "seal-vault",
+      "say": "Solve the Seal of Elemental Harmony at the Vault door."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-bells",
+   "event": "the-ceremonial-bell-sequence",
+   "map": "11 Hall of Silent Bells",
+   "lock": {
+    "map": "11 Hall of Silent Bells",
+    "door": [
+     0.5,
+     0.978846
+    ],
+    "needs": [
+     {
+      "event": "seq-bells",
+      "say": "Ring the Ceremonial Bells in the right order."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-hearth",
+   "event": "regulate-the-hearths",
+   "map": "12 House of the Hearth",
+   "lock": {
+    "map": "12 House of the Hearth",
+    "door": [
+     0.5,
+     0.985417
+    ],
+    "needs": [
+     {
+      "event": "set-hearth",
+      "say": "Set the Flamekeeper Controls by the doors."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-giving",
+   "event": "restore-the-flow-of-giving",
+   "map": "13 Grand Workshop",
+   "lock": {
+    "map": "13 Grand Workshop",
+    "door": [
+     0.5,
+     0.983333
+    ],
+    "needs": [
+     {
+      "event": "set-giving",
+      "say": "Set the Distribution Machine so the gifts flow again."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-barn",
+   "event": "rescue-the-starlit-reindeer",
+   "map": "14 Starlit Reindeer Barn",
+   "lock": {
+    "map": "14 Starlit Reindeer Barn",
+    "door": [
+     0.638889,
+     0.983333
+    ],
+    "needs": [
+     {
+      "event": "care-shelter",
+      "say": "Clear the shelter at the Caretaker Panel."
+     },
+     {
+      "event": "care-basin",
+      "say": "Thaw the basin at the Caretaker Panel."
+     },
+     {
+      "event": "care-calm",
+      "say": "Calm the reindeer at the Caretaker Panel."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-gates",
+   "event": "the-gates-of-the-first-winter",
+   "map": "16 Crown of Eternal Frost - Entrance",
+   "lock": {
+    "map": "16 Crown of Eternal Frost - Entrance",
+    "door": [
+     0.5,
+     0.1
+    ],
+    "needs": [
+     {
+      "event": "ward-gates",
+      "say": "Release the ward at the Ward Stone."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-vault-study",
+   "event": "the-gates-of-the-first-winter",
+   "map": "17 Crown of Eternal Frost - Interior",
+   "lock": {
+    "map": "17 Crown of Eternal Frost - Interior",
+    "door": [
+     0.22222,
+     0.5
+    ],
+    "needs": [
+     {
+      "event": "ward-vault",
+      "say": "Work the Vault Ward on the door."
+     }
+    ]
+   }
+  },
+  {
+   "id": "door-throne",
+   "event": "the-gates-of-the-first-winter",
+   "map": "17 Crown of Eternal Frost - Interior",
+   "lock": {
+    "map": "17 Crown of Eternal Frost - Interior",
+    "door": [
+     0.99306,
+     0.5
+    ],
+    "needs": [
+     {
+      "event": "ward-spirit",
+      "say": "Set the Spirit ward in its chamber."
+     },
+     {
+      "event": "ward-air",
+      "say": "Set the Air ward in its chamber."
+     },
+     {
+      "event": "ward-fire",
+      "say": "Set the Fire ward in its chamber."
+     },
+     {
+      "event": "ward-earth",
+      "say": "Set the Earth ward in its chamber."
+     },
+     {
+      "event": "ward-water",
+      "say": "Set the Water ward in its chamber."
+     }
+    ]
+   }
   }
  ],
  "quests": [

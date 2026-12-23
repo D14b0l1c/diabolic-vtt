@@ -518,6 +518,136 @@
       "hp": 73,
       "hpMax": 73,
       "ac": 14
+    },
+    {
+      "name": "Entrance Ward",
+      "kind": "npc",
+      "url": "/letter/W-45.svg",
+      "map": "/content/Lairs/images/09%20Restricted%20Archives%20map.webp",
+      "x": 0.4375,
+      "y": 0.9375,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Seal of Elemental Harmony",
+      "kind": "npc",
+      "url": "/letter/H-45.svg",
+      "map": "/content/Lairs/images/Archives%20of%20Eternal%20Winter%20map.webp",
+      "x": 0.892,
+      "y": 0.344,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Ceremonial Bells",
+      "kind": "npc",
+      "url": "/letter/B-45.svg",
+      "map": "/content/Lairs/images/11%20Hall%20of%20Silent%20Bells%20map.webp",
+      "x": 0.403846,
+      "y": 0.942308,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Flamekeeper Controls",
+      "kind": "npc",
+      "url": "/letter/F-45.svg",
+      "map": "/content/Lairs/images/12%20House%20of%20the%20Hearth%20map.webp",
+      "x": 0.395833,
+      "y": 0.9375,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Distribution Machine",
+      "kind": "npc",
+      "url": "/letter/D-45.svg",
+      "map": "/content/Lairs/images/13%20Grand%20Workshop%20map.webp",
+      "x": 0.395833,
+      "y": 0.9375,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Caretaker Panel",
+      "kind": "npc",
+      "url": "/letter/C-45.svg",
+      "map": "/content/Lairs/images/14%20Starlit%20Reindeer%20Barn%20map.webp",
+      "x": 0.569444,
+      "y": 0.9375,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Ward Stone",
+      "kind": "npc",
+      "url": "/letter/S-45.svg",
+      "map": "/content/Lairs/images/16%20Crown%20of%20Eternal%20Frost%20-%20Entrance%20map.webp",
+      "x": 0.383333,
+      "y": 0.216667,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Vault Ward",
+      "kind": "npc",
+      "url": "/letter/V-45.svg",
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.263889,
+      "y": 0.520833,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Star Compass Ring",
+      "kind": "npc",
+      "url": "/letter/R-45.svg",
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.486111,
+      "y": 0.104167,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Two-Wheel Console",
+      "kind": "npc",
+      "url": "/letter/A-45.svg",
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.847222,
+      "y": 0.229167,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Valve Wheels",
+      "kind": "npc",
+      "url": "/letter/V-45.svg",
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.847222,
+      "y": 0.895833,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Storage Mechanism",
+      "kind": "npc",
+      "url": "/letter/M-45.svg",
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.152778,
+      "y": 0.895833,
+      "size": 1,
+      "hidden": false
+    },
+    {
+      "name": "Water Basins",
+      "kind": "npc",
+      "url": "/letter/W-45.svg",
+      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
+      "x": 0.152778,
+      "y": 0.1875,
+      "size": 1,
+      "hidden": false
     }
   ],
   "pins": [

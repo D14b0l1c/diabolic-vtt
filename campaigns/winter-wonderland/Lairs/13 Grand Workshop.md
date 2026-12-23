@@ -82,6 +82,9 @@ No windows, secret doors or other exits. The room fills the picture, so there is
 | Token | Columns, rows | Shown to players |
 |---|---|---|
 | [[Gildrath, the Hoarder]] (Large) | 12–13, 12–13 | Yes, from the moment the heroes enter |
+| Distribution Machine | 10, 23 | Yes, a puzzle object the heroes click (lettered marker) |
+
+**Without a DM.** A hero beside the Distribution Machine clicks it and picks an answer. The right answer, or the slow guaranteed method where the notes give one, opens the door for good (design decision 2026-12-22). A wrong answer does nothing and can be tried again. A DM may still open the door by hand.
 
 Level 1 card: AC 15; HP 50 for two or three heroes, 62 for four, 74 for five (design review (2026-12-16) for two heroes). For a higher-level party the DM locks his stat line from his level table at initiative.
 
