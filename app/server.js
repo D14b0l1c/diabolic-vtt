@@ -8438,11 +8438,23 @@ function nightRun() {
   const before = new Set(state.tokens.map(t => t.id));
   press({ type: "encounter", monster: x.monster, map: x.map });
   // nothing is shown by hand: each is seen once a hero has it in view
-  for (const t of state.tokens) if (!before.has(t.id) && t.map === x.map && isFoeToken(t)) t.hidden = false;
+  const came = state.tokens.filter(t => !before.has(t.id) && t.map === x.map && isFoeToken(t));
+  for (const t of came) t.hidden = false;
+  nightScatter(x.map, came, state.tokens.filter(t => t.map === x.map && going.some(sh => sh.id === t.sheetId)));
   n.out = { map: x.map, lair: x.lair || "", monster: x.monster, heroes: going.map(sh => sh.id) };
   n.now = N.words.now.lair;
   fightWatch();
   return true;
+}
+// Where a lair's creatures stand is new in every game: open squares picked by the dice all over the map, as the table does it
+// for every map with creatures of its own (Encounters.squares) - not the outer ring, not close to where the heroes come in,
+// and not walled off from them.
+function nightScatter(map, foes, heroes) {
+  if (!foes.length || !heroes.length) return;
+  const from = { x: heroes.reduce((n, t) => n + t.x, 0) / heroes.length, y: heroes.reduce((n, t) => n + t.y, 0) / heroes.length };
+  const ground = openGround(map, { x: heroes.map(t => t.x), y: heroes.map(t => t.y) });
+  const spots = Encounters.squares(ground.grid, from, foes.length, n => crypto.randomInt(1, n + 1), ground.open);
+  foes.forEach((t, i) => { if (spots[i]) Object.assign(t, freeSquare(map, spots[i].x, spots[i].y, state.tokens.filter(o => o.map === map && o !== t))); });
 }
 // Nobody is there to drag a monster out of a wall. The lair's creatures are set down around the middle of its map, and on
 // some maps that is behind a wall, inside a piece of furniture or out in the rock. One that has no short walk to a hero who

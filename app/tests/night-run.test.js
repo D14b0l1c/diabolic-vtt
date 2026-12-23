@@ -190,3 +190,20 @@ test("a DM at the table keeps the night in hand: nothing is rolled or told by it
   assert.equal(f.one.state().storyNow, undefined);
   assert.ok(f.dmScreen);
 });
+
+test("where a lair's creatures stand: squares the dice pick, off the outer ring, away from the way in, on open ground only", () => {
+  const Encounters = require("../engine/encounters.js");
+  let n = 0; const roll = max => (n = (n * 7 + 3) % max) + 1; // any die will do
+  const from = { x: 0.5, y: 0.9 }, open = (c, r) => c !== 5;   // column 5 is walled off
+  const spots = Encounters.squares([10, 10], from, 4, roll, open);
+  assert.equal(spots.length, 4);
+  assert.equal(new Set(spots.map(p => p.x + "," + p.y)).size, 4, "no two on one square");
+  for (const p of spots) {
+    const c = Math.round(p.x * 10 + 0.5), r = Math.round(p.y * 10 + 0.5);
+    assert.ok(c >= 2 && c <= 9 && r >= 2 && r <= 9, "never the outermost ring");
+    assert.notEqual(c, 5, "never a square that is walled off");
+    assert.ok(Math.hypot(p.x * 10 - from.x * 10, p.y * 10 - from.y * 10) > 4, "not close to where the heroes come in");
+  }
+  const other = Encounters.squares([10, 10], from, 4, max => max, open);
+  assert.notDeepEqual(other, spots, "other dice, other squares");
+});
