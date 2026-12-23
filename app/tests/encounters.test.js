@@ -101,3 +101,20 @@ test("heroes the DM sends to a road meet what its table rolls", async t => {
   await f.dm({ type: "room", id: "hero-00a", url: ROAD });
   assert.ok((await f.imps()).length >= 1);
 });
+
+test("a room with a creature of its own has it the first time heroes come in, and only that once", async t => {
+  const table = TABLE(1, "patrol");
+  table.tables.push({ ...table.tables[0], name: "Imps in the hall", outcomes: [{ from: 1, to: 20, kind: "patrol" }], maps: { "00 Hall": { once: true, grid: [20, 20] } } });
+  const f = await game(t, table, true);
+  const inHall = async () => (await f.imps()).filter(k => k.map === HALL);
+  await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+  assert.deepEqual(await inHall(), [], "nobody has come into the hall yet");
+  await f.dm({ type: "room", id: "hero-00a", url: HALL });
+  const met = await inHall();
+  assert.ok(met.length >= 1 && met.length <= 2, "one hero going: one or two");
+  assert.ok(met.every(k => !k.hidden));
+  for (const imp of met) await f.dm({ type: "remove", id: imp.id });
+  await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+  await f.dm({ type: "room", id: "hero-00a", url: HALL });
+  assert.deepEqual(await inHall(), [], "a room is rolled once");
+});

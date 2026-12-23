@@ -7597,7 +7597,8 @@ function travel(a) {
   } else return "That is not a travel step.";
   if (typeof sealedDepartures === "function" && sealedDepartures(heroes, map)) return LairExitSeal.MESSAGE;
   const moving = heroes.filter(s => (s.room || state.map) !== map);
-  const ahead = due && moving.length ? encounterAhead(map, heroes, at, true) : null;
+  const first = state.autoFight !== false && !(state.rolledRooms || []).includes(map); // a first arrival always meets something
+  const ahead = (due || first) && moving.length ? encounterAhead(map, heroes, at, true) : null;
   for (const s of moving) moveHero(s, map, at);
   for (const s of heroes) kept[s.id] = next;
   if (moving.length) chat({ sys: true, text: `Group ${group} (${moving.map(s => s.name).join(", ")}) ${moving.length > 1 ? "go" : "goes"} to ${publicRoomLabel(map, "another room")}.` });
@@ -7629,9 +7630,10 @@ const roadRoll = (map, roll) => encounterTable(map) ? { due: false, words: "The 
 function encounterAhead(map, heroes, at, walking) {
   const table = encounterTable(map);
   if (!table || state.tokens.some(t => t.map === map && t.encounter === table.name && !(t.hp <= 0))) return null;
-  // a room of its own is rolled once, when the group first comes in
-  const room = table.maps[map];
-  if (room.once) { if ((state.rolledRooms || []).includes(map)) return null; state.rolledRooms = [...(state.rolledRooms || []), map]; }
+  // every map of a table has its creatures the first time a group comes in; a room of its own is rolled that once only
+  const room = table.maps[map], been = (state.rolledRooms || []).includes(map);
+  if (room.once && been) return null;
+  if (!been) state.rolledRooms = [...(state.rolledRooms || []), map];
   const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || averageLevel(all);
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
@@ -7648,15 +7650,25 @@ function openGround(map, at) {
     if (!walls.length) return { grid: [cols, rows] };
     const side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
     const crosses = (p, q) => walls.some(w => w.a && w.b && side(p, q, w.a) * side(p, q, w.b) < 0 && side(w.a, w.b, p) * side(w.a, w.b, q) < 0);
-    const mid = (c, r) => ({ x: (c + 0.5) / cols, y: (r + 0.5) / rows });
-    const start = at ? [Math.floor(at.x[0] * cols), Math.floor(at.y[0] * rows)] : [Math.floor(cols / 2), Math.floor(rows / 2)];
-    const seen = new Set([start[0] + "," + start[1]]), queue = [start];
-    for (let i = 0; i < queue.length && i < 20000; i++) {
-      const [c, r] = queue[i];
-      for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) {
-        if (x < 0 || y < 0 || x >= cols || y >= rows || seen.has(x + "," + y) || crosses(mid(c, r), mid(x, y))) continue;
-        seen.add(x + "," + y); queue.push([x, y]);
+    const mid = (c, r) => ({ x: (c + 0.5) / cols, y: (r + 0.5) / rows }), done = new Set();
+    const flood = from => {
+      const seen = new Set([from[0] + "," + from[1]]), queue = [from];
+      for (let i = 0; i < queue.length && i < 20000; i++) {
+        const [c, r] = queue[i];
+        for (const [x, y] of [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]]) {
+          if (x < 0 || y < 0 || x >= cols || y >= rows || seen.has(x + "," + y) || crosses(mid(c, r), mid(x, y))) continue;
+          seen.add(x + "," + y); queue.push([x, y]);
+        }
       }
+      return seen;
+    };
+    // where the heroes come in is not known: the largest piece of floor, never the inside of a piece of furniture
+    let seen = new Set();
+    if (at) seen = flood([Math.floor(at.x[0] * cols), Math.floor(at.y[0] * rows)]);
+    else for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (done.has(c + "," + r)) continue;
+      const piece = flood([c, r]); for (const k of piece) done.add(k);
+      if (piece.size > seen.size) seen = piece;
     }
     return { grid: [cols, rows], open: (col, row) => seen.has((col - 1) + "," + (row - 1)) };
   } catch { return {}; }
@@ -7758,7 +7770,8 @@ function leaveFor(sh, stop, map, at, came = []) {
   // whoever is there already and whoever is going now: nobody else is counted
   const going = [sh, ...came, ...state.sheets.filter(s => !s.role && s !== sh && !came.includes(s) && s.room === map)];
   let ahead = walkTravel(sh, stop, map, at, going);
-  if (!ahead && state.autoFight !== false && encounterTable(map)?.maps[map].once) ahead = encounterAhead(map, going, at ? { x: [at.x?.[0] ?? at.x], y: [at.y?.[0] ?? at.y] } : null);
+  // a first arrival always meets something, also on a road this journey takes no roll for
+  if (!ahead && state.autoFight !== false && !(state.rolledRooms || []).includes(map) && encounterTable(map)) ahead = encounterAhead(map, going, at ? { x: [at.x?.[0] ?? at.x], y: [at.y?.[0] ?? at.y] } : null);
   moveHero(sh, map, at || undefined);
   chat({ sys: true, text: `${sh.name} goes to ${publicRoomLabel(map, "another room")}.` });
   for (const o of came) { moveHero(o, map, at || undefined); chat({ sys: true, text: `${o.name} goes with ${sh.name}.` }); }
