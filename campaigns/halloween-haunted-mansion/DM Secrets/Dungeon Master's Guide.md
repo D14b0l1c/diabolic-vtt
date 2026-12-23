@@ -23,7 +23,7 @@ New to running D&D? Read [[First-Time Dungeon Master Guide]] before preparing th
 Use [[DM Dice and Checks]] for the dice reference from entrance through final combat.
 
 **Words this campaign uses**
-- **L**: the highest hero level, fixed when the Devil's Die is rolled. **H**: half of L, rounded up (L 4 means H 2, so "H d8" is 2d8).
+- **L**: the average hero level, fixed when the Devil's Die is rolled. **H**: half of L, rounded up (L 4 means H 2, so "H d8" is 2d8).
 - **Easy / medium / hard**: a DC that grows with L. The tabletop works out the number.
 - **Tier (T1, T2, T3)**: L 1–4, 5–10, 11–20. Only Umbraeth's Essence powers use it.
 - **Expedition round**: one trip through the doors by everyone. It costs 30 minutes; ten rounds reach midnight.
@@ -47,7 +47,7 @@ Read the entrance, relevant lairs, monster profiles and final encounter privatel
 
 Confirm starting levels 1–4, permitted 2014 race, class and background options, equipment, optional rules and costume concepts. Check character sheets, ability modifiers, proficiency, HP, AC, movement, attacks, spell slots and tokens. Agree on horror boundaries, a way to pause or adjust uncomfortable scenes, session duration and breaks. Explain that splitting changes exposure to danger but never reduces the individual monster statistics; it is a risk the heroes may choose, never something the story pushes, and two groups that arrive at the same door combine their encounters into one larger fight.
 
-**Starting levels.** Ask every player to start at the same level, or within one level of each other. The highest hero level sets the scaling of every monster and of Umbraeth, so a party with a wide spread (for example one hero at level 4 and the rest at level 1) faces monsters built for the strongest hero and often loses ordinary lairs. Tell the players this plainly at Session Zero.
+**Starting levels.** Ask every player to start at the same level, or within one level of each other. The average hero level sets the scaling of every monster and of Umbraeth, so a party with a wide spread (for example one hero at level 4 and the rest at level 1) faces monsters built above most of its heroes and can lose ordinary lairs. Tell the players this plainly at Session Zero.
 
 **Lone heroes.** A level 1 hero who goes alone can lose to three or four monsters by fighting. The roll stays as it is. Signal the danger early, and keep the lair's hint, its puzzle, the retreat and Shadeclaw's rescue clear to the player.
 
@@ -55,7 +55,7 @@ Confirm starting levels 1–4, permitted 2014 race, class and background options
 
 ## 04 — Campaign Structure and Progression
 
-1. Declare all groups and rollers before rolling; lock highest active hero level for this expedition. One d20 destination and one d4 monster quantity per group.
+1. Declare all groups and rollers before rolling; lock average hero level for this expedition. One d20 destination and one d4 monster quantity per group.
 2. Commit destinations; no voluntary rerolls or swaps. Matching destinations sum monster quantities; each group rolls its twist, matching effects apply once. Award one Essence per successful committed roll.
 3. Build each monster using its level-gated profile at locked L; no group-size HP adjustment; apply shared Trick modifiers after scaling. Repeat visits follow [[Story & Rules/Storyline|Storyline]] and [[Lair Scaling]].
 4. Resolve all groups, including failures; recover bodies and reunite.

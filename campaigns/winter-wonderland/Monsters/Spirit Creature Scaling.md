@@ -10,11 +10,11 @@ Baseline numbers for the three regular Spirit creatures of the [[Archives of Ete
 
 | Input | Meaning |
 |---|---|
-| L | Highest character level among the heroes in the encounter (a campaign tier, not Challenge Rating) |
+| L | Average character level of the heroes in the encounter (a campaign tier, not Challenge Rating) |
 | P | Number of heroes, 3 to 5 |
 | PB | Monster proficiency bonus by L: 1–4 +2, 5–8 +3, 9–12 +4, 13–16 +5, 17–20 +6 |
 
-**Encounter lock.** Set the scaling when initiative is rolled. Maximum HP, AC, attack modifier and save DC stay fixed until the encounter ends; a hero dropping or leaving does not weaken the creatures. Rescale for the next encounter. Review mixed-level parties by hand, since scaling to the highest level can be harsh on much lower-level companions.
+**Encounter lock.** Set the scaling when initiative is rolled. Maximum HP, AC, attack modifier and save DC stay fixed until the encounter ends; a hero dropping or leaving does not weaken the creatures. Rescale for the next encounter. Review mixed-level parties by hand, since scaling above a hero's level can be harsh on much lower-level companions.
 
 ## Shared statistics
 

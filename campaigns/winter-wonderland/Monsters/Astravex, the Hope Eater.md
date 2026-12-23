@@ -50,7 +50,7 @@ Five celestial braziers surround the vault. Astravex draws magical strength from
 
 ## Scaling
 
-**L** = highest level among participating heroes when initiative begins (encounter lock; nothing recalculates if a hero falls or leaves). Purification changes his capabilities through its stated effects, never by recalculating L. PB by L: 1–4 +2, 5–8 +3, 9–12 +4, 13–16 +5, 17–20 +6.
+**L** = average level of the participating heroes when initiative begins (encounter lock; nothing recalculates if a hero falls or leaves). Purification changes his capabilities through its stated effects, never by recalculating L. PB by L: 1–4 +2, 5–8 +3, 9–12 +4, 13–16 +5, 17–20 +6.
 
 | Statistic | Formula |
 |---|---|

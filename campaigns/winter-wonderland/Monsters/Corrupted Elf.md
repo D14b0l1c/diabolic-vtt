@@ -64,7 +64,7 @@ A change of form is visible: appearance and token change at once when the elf cr
 - **Languages** Common, Elvish.
 - **Challenge** by scaling level, planning estimates: 1/4 (levels 1-4), 1 (5-8), 2 (9-12), 3 (13-16), 5 (17-20); see Challenge Rating below.
 
-L = highest participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
+L = average participating hero level when initiative begins (encounter lock). PB: +2 (L1–4), +3 (5–8), +4 (9–12), +5 (13–16), +6 (17–20). Attack PB + 2 + floor(L/8). Signature DC 10 + PB + floor(L/8).
 
 ### Traits
 
@@ -160,7 +160,7 @@ Not tied to a room: it patrols the roads between the districts. Its form follows
 | Reindeer Barn approaches | Water | Movement restriction and terrain control |
 | Central convergence | Convergence | Unpredictable elemental adaptation |
 
-Circular and direct routes use the same regional influences. Where and how often it appears, and how many come: [[Corrupted Elf Encounters]], [[Elf Routes]]. The d4 gives one or two elves while the highest-level hero is level 1 or 2, then the number rolled from level 3 through 20, never more than one elf per hero. It stays away from any protected sanctuary.
+Circular and direct routes use the same regional influences. Where and how often it appears, and how many come: [[Corrupted Elf Encounters]], [[Elf Routes]]. The d4 gives one or two elves while the average hero level is 1 or 2, then the number rolled from level 3 through 20, never more than one elf per hero. It stays away from any protected sanctuary.
 
 ## Tactics
 
@@ -181,7 +181,7 @@ Every form has an answer that needs no manuscript, relic or spell, in the style 
 **Continuity rulings (design review 2026-12-16).** Each group of elves is one persistent encounter bound to its place, with a scaling lock that never changes and resources that never come back:
 
 - **No pursuit across maps.** A group stays on its own road segment or in the Central Convergence. It may chase heroes within that map and never follows them into a district, onto another road or onto another map.
-- **The lock is for good.** L is the highest level among the heroes present on that map when initiative is first rolled for the group. Heroes elsewhere never count, and heroes who arrive during the fight do not change it. Survivors keep that L, their maximum HP, AC, attack, DCs and level unlocks at every later meeting, even after the heroes gain levels. Rolling initiative again on a return is not a new encounter.
+- **The lock is for good.** L is the average level of the heroes present on that map when initiative is first rolled for the group. Heroes elsewhere never count, and heroes who arrive during the fight do not change it. Survivors keep that L, their maximum HP, AC, attack, DCs and level unlocks at every later meeting, even after the heroes gain levels. Rolling initiative again on a return is not a new encounter.
 - **Nothing comes back.** HP, corruption charges, spell points and limited-use powers spent stay spent at every later meeting. Hero rests, days passing and leaving the village roads restore nothing to a surviving elf. This persistence overrides the per-encounter wording of the pools. Timed effects still end as written.
 - **Group size is set once.** The d4 is capped by the number of heroes who enter the segment when the encounter is generated; later arrivals and departures do not change the group.
 - **Who is told of a change.** Every player whose hero can see the elf gets the same single notice for each change; players whose heroes cannot see it, or are on another map, get none. The DM is always told.

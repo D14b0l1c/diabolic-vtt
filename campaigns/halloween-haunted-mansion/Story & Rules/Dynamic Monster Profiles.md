@@ -4,7 +4,7 @@ audience: dm
 ---
 # Dynamic monster profiles (DM)
 
-Each monster has a level-1 base and level-gated progression through level 20. Highest active hero level is sampled before an expedition and frozen until resolution. Joining/leaving/leveling changes the next expedition. Quantity is independent: one D4 per declared group, summed for matching D20 destinations. No individual monster HP discount for group size. Keep the Essence associations.
+Each monster has a level-1 base and level-gated progression through level 20. Average hero level is sampled before an expedition and frozen until resolution. Joining/leaving/leveling changes the next expedition. Quantity is independent: one D4 per declared group, summed for matching D20 destinations. No individual monster HP discount for group size. Keep the Essence associations.
 
 Machine-readable profiles are stored in app/monster-profiles. Each defines baseAttributes (six scores), attributeIncreases (level-gated additive increments, cap 20), skills (ability keys), saves, abilities (minimum level, name, kind, description), and defenses. Only unlocked abilities apply. Proficiency = 2 + floor((L-1)/4). Profile-specific numeric overrides may be added after balancing. The shared baseline applies only where a profile supplies no numerical override. The VTT now loads these profiles through `app/client/scaling.js`, computes level-gated statistics, and uses the expedition builder to lock the level and sum committed D4 quantities. Ability descriptions remain DM-adjudicated unless an explicit runtime feature implements them.
 

@@ -112,7 +112,7 @@ Every creature of this index, the [[Corrupted Elf]] and both final bosses have a
 
 Design decisions 2026-12-16:
 
-- **Lock.** A creature takes the statistics of the highest hero level in its room when initiative is rolled and keeps them; the tabletop keeps the level on the creature's token until the DM chooses again.
+- **Lock.** A creature takes the statistics of the average hero level in its room when initiative is rolled and keeps them; the tabletop keeps the level on the creature's token until the DM chooses again.
 - **Party size.** A party of two uses the three-hero hit point column of a guardian or final boss. Six or more heroes are outside the approved party size of two to five and need their own balance review: the tabletop uses the five-hero column and tells the DM so, and the DM adjusts.
 - **Initiative.** Every creature rolls d20 plus its Dexterity modifier unless its profile says otherwise; the Corrupted Elf keeps its fixed +2.
 - **The Mother of Winter.** Morvanna's token and every log line carry her title only; her profile is found by that title.

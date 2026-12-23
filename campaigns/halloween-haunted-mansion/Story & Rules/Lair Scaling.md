@@ -12,7 +12,7 @@ audience: dm
 ---
 # Lair Scaling: dynamic monsters
 
-The approved D4 quantity system supersedes the old one-boss/minion setup. L is the highest active hero level (1–20), excluding NPCs, sampled at expedition start and frozen until reunion. H = ceil(L/2). Joining, leaving or leveling affects the next expedition. Every declared group rolls one D20 destination using [[Monster-List]], then one D4 quantity; sum quantities for matching destinations. Each monster uses full individual stats, regardless of group size. No automatic minions or extra attacks for repeats or merges.
+The approved D4 quantity system supersedes the old one-boss/minion setup. L is the average hero level (1–20, to the nearest whole with halves rounding up, never below 1), excluding NPCs, sampled at expedition start and frozen until reunion. H = ceil(L/2). Joining, leaving or leveling affects the next expedition. Every declared group rolls one D20 destination using [[Monster-List]], then one D4 quantity; sum quantities for matching destinations. Each monster uses full individual stats, regardless of group size. No automatic minions or extra attacks for repeats or merges.
 
 ## Individual monster baseline
 

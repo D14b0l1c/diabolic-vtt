@@ -5,7 +5,7 @@ audience: dm
 ---
 # Gameplay Balance Review
 
-Analytical review, not a completed playtest. Preserve full individual monster HP, D4 quantities, locked highest hero level, merged quantities and existing player rewards. Do not adjust locked statistics secretly. Sources: app/client/scaling.js, [[Lair Scaling]], [[Essence Collection and Corruption]], [[Candy Adjudication]], [[Umbraeth Scaling]], [[Umbraeth Essence Powers]] and [[Umbraeth Final Encounter]].
+Analytical review, not a completed playtest. Preserve full individual monster HP, D4 quantities, locked average hero level, merged quantities and existing player rewards. Do not adjust locked statistics secretly. Sources: app/client/scaling.js, [[Lair Scaling]], [[Essence Collection and Corruption]], [[Candy Adjudication]], [[Umbraeth Scaling]], [[Umbraeth Essence Powers]] and [[Umbraeth Final Encounter]].
 
 ## Baseline pressure
 
@@ -57,7 +57,7 @@ The 12-round countdown is approved. Base HP alone requires average net party dam
 | L1 solo, D4=4 | Survival, retreat within map, aid timing, action economy |
 | L1 group, D4=1 and 4 | Damage taken, resource expenditure, turns to clear |
 | L4 to L5 transition | Attack-count breakpoint and recovery |
-| Mixed hero levels | Lower-level hero exposure at locked highest level |
+| Mixed hero levels | Lower-level hero exposure at the locked average level |
 | Two groups merge, D4=4 each | Eight full-health monsters, distinct turns, correct rewards |
 | Witch and Ghost overrides | Spell budget, control, defenses and profile HP |
 | Repeat lair | Familiar trap advantage, hard trap, no extra attacks |

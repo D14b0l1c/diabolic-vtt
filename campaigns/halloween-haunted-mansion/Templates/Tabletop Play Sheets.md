@@ -156,7 +156,7 @@ Bodies/remaining resources: __________  Return to shared reunion sheet. Do not a
 
 Use [[Umbraeth Scaling]] (L1–20), [[Umbraeth Essence Powers]] (all twenty powers, T1–T3), and [[Umbraeth Final Encounter]] (round sequence, trust and deadlines). Copy actual stats and five selected full power entries before initiative.
 
-Locked highest active living hero L: ____ H: ____ Tier: ____ Trust: ____ 
+Locked average hero level L: ____ H: ____ Tier: ____ Trust: ____ 
 Base/current/max HP: ____ / ____ / ____ AC: ____ Attack: ____ Save DC: ____ His saves: ____
 Claw damage: ____  Claws per Attack action: ____  Night's Grasp dice/radius: ____  Speed/fly: ____ Initiative: ____
 Legendary action points max/current: ____ / ____  Legendary resistance remaining: ____

@@ -28,7 +28,7 @@ DM-only reference for the Dice & Checks panel. Read [[Dungeon Master's Guide]], 
 | Rude group | Two separate d6 twist rolls instead | Choose worse applicable effect under trust and repeat rules. |
 | Repeat visit | Fresh d4 quantity and d6 twist | If twist repeats, advance to next distinct effect. Familiar trap checks have advantage; add the specified telegraphed hard trap. |
 
-Use the existing expedition generator for ordinary group rolls; do not roll a second set using the generic roller. The current generator does not automatically enforce all trust/repeat procedures; adjudicate those manually. No modifiers, advantage, Inspiration or voluntary rerolls on Devil's Die results. Lock L at highest active hero level; H = ceil(L/2).
+Use the existing expedition generator for ordinary group rolls; do not roll a second set using the generic roller. The current generator does not automatically enforce all trust/repeat procedures; adjudicate those manually. No modifiers, advantage, Inspiration or voluntary rerolls on Devil's Die results. Lock L at average hero level; H = ceil(L/2).
 
 ## Entering a room — traps, exploration and puzzles
 

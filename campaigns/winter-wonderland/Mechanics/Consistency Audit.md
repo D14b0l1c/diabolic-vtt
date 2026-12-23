@@ -157,7 +157,7 @@ Santa's range assumes the revised Earth damage. Other party sizes need their own
 | Wraith of Despair | 1/4 | 1/2 | 1/2 | 1 | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 5 | 6 | 6 | 7 |
 | Ice Revenant | 1/2 | 1/2 | 1 | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 5 | 6 | 6 | 7 | 7 |
 
-Because scaling follows the highest hero level, these candidates usually sit above a same-level Cleric's threshold, which would make Destroy Undead useless against them. That isn't intended: keep normal Turn Undead and Destroy Undead, add no immunity aimed at Clerics, and in the formal CR review decide whether the weaker variants deserve lower CRs or whether optional fixed-level, lower-CR encounters should exist. Example at locked level 5 against an 11th-level Cleric (threshold CR 2): all three are destroyable on a failed save.
+Because scaling follows the average hero level, these candidates usually sit above a same-level Cleric's threshold, which would make Destroy Undead useless against them. That isn't intended: keep normal Turn Undead and Destroy Undead, add no immunity aimed at Clerics, and in the formal CR review decide whether the weaker variants deserve lower CRs or whether optional fixed-level, lower-CR encounters should exist. Example at locked level 5 against an 11th-level Cleric (threshold CR 2): all three are destroyable on a failed save.
 
 ## Advancement
 
@@ -238,7 +238,7 @@ Approved work plan (owner-approved planning recommendation 2026-12-12). These de
 
 Reference: the 2014 *Dungeon Master's Guide* monster-creation and encounter-difficulty procedures, applied as summarized here.
 
-- **Three separate values.** Scaling level (highest hero level when the encounter locks), Challenge Rating (of the actual variant) and encounter difficulty (total creature XP against the party's thresholds). A level 10 creature is not automatically CR 10; a boss's three-, four- and five-hero variants can differ; CR stays fixed during its encounter.
+- **Three separate values.** Scaling level (average hero level when the encounter locks), Challenge Rating (of the actual variant) and encounter difficulty (total creature XP against the party's thresholds). A level 10 creature is not automatically CR 10; a boss's three-, four- and five-hero variants can differ; CR stays fixed during its encounter.
 - **Procedure.** Defensive and offensive CR calculated separately, averaged and rounded to a listed CR, with one documented convention for fractional steps and ties; both component ratings recorded.
 - **Effective HP.** Resistance and immunity multipliers by expected CR (1–4: ×2 and ×2; 5–10: ×1.5 and ×2; 11–16: ×1.25 and ×1.5; 17+: ×1 and ×1.25), applied only when the defenses broadly cover ordinary adventurer damage (one elemental immunity such as the Ember Imp's does not qualify on its own, and Santa's five resistances never stack five multipliers). Record the band and reasoning; recheck if the result changes band. Effective HP never changes combat HP.
 - **Effective AC.** One CR step per full two points from the expected AC. Only features actually possessed count: Magic Resistance +2; flight with ranged damage +2 under the DMG conditions; three or four proficient saves +2, five or more +4; temporary bonuses by real availability; no blanket increase for condition immunities. A high save modifier is not automatically a proficient save.

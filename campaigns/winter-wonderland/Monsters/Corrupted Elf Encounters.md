@@ -10,7 +10,7 @@ This is the explicit local mechanic that allows random events on the roads (see 
 
 ## The table rolls
 
-In the tabletop every roll on this page is made by the app (ruled 2026-12-22, `content/encounters.json`): when a group sets out on a road that takes the journey's roll, and the elves are placed as it arrives, their numbers set by the highest-level hero in the campaign. Nobody, the DM included, reads the result before then. After the reveal the DM may remove an elf or change it. The tables below are what the app follows, and what to roll at a table without it.
+In the tabletop every roll on this page is made by the app (ruled 2026-12-22, `content/encounters.json`): when a group sets out on a road that takes the journey's roll, and the elves are placed as it arrives, their numbers set by the campaign's average hero level. Nobody, the DM included, reads the result before then. After the reveal the DM may remove an elf or change it. The tables below are what the app follows, and what to roll at a table without it.
 
 ## When to roll
 
@@ -49,15 +49,15 @@ For a fresh encounter, run it as a patrol or ambush, rolling the d4 and d6 below
 
 ## d4: how many elves?
 
-Roll the d4 for each fresh patrol, ambush or enhanced encounter. How the roll becomes a number of elves depends on the highest-level hero in the party.
+Roll the d4 for each fresh patrol, ambush or enhanced encounter. How the roll becomes a number of elves depends on the party's average hero level.
 
-| Highest-level hero | Roll | Elves |
+| Average hero level | Roll | Elves |
 |---|---:|---:|
 | Level 1 or 2 | 1 or 2 | 1 |
 | Level 1 or 2 | 3 or 4 | 2 |
 | Level 3 through 20 | 1, 2, 3 or 4 | the number rolled, capped at one elf per hero |
 
-The cap counts the heroes who enter that segment when the encounter is generated; heroes elsewhere do not count, and later arrivals or departures do not change the group (design review 2026-12-16). A fresh road roll of 20 (the enhanced encounter) adds one more elf, up to the same cap: two elves while the highest-level hero is level 1 or 2, one per hero from level 3. Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
+The cap counts the heroes who enter that segment when the encounter is generated; heroes elsewhere do not count, and later arrivals or departures do not change the group (design review 2026-12-16). A fresh road roll of 20 (the enhanced encounter) adds one more elf, up to the same cap: two elves while the average hero level is 1 or 2, one per hero from level 3. Every elf has full HP and its own state ([[Corrupted Elf Scaling]]).
 
 Worked examples. Four heroes at level 5 roll a 4: four elves (the cap of four heroes allows it). Three heroes at level 5 roll a 4: three elves, because the cap is one per hero. Three heroes at level 1 roll a 4: two elves.
 
@@ -122,13 +122,13 @@ The most magically advanced elves are around the Archives, where manuscripts and
 - Defeated patrols stay defeated. They do not respawn when the heroes return to the road, so clearing a route matters.
 - A group the heroes retreat from keeps its state (current HP, spent charges and spell points, used powers, position on the route) if they meet it again.
 - A form change never heals an elf or restores anything it has used.
-- Design review (2026-12-16): a group never leaves its own road segment or the Central Convergence to follow the heroes onto another map. Its scaling lock is the one set when initiative was first rolled for it (the highest-level hero present on that map then) and never changes, even if the heroes return at a higher level. Nothing restores a surviving elf's HP, charges, spell points or used powers: not a hero rest, not days passing, not leaving the roads. Details: [[Corrupted Elf#Defeat, rewards and persistence]].
+- Design review (2026-12-16): a group never leaves its own road segment or the Central Convergence to follow the heroes onto another map. Its scaling lock is the one set when initiative was first rolled for it (the average level of the heroes present on that map then) and never changes, even if the heroes return at a higher level. Nothing restores a surviving elf's HP, charges, spell points or used powers: not a hero rest, not days passing, not leaving the roads. Details: [[Corrupted Elf#Defeat, rewards and persistence]].
 - Record each group on the route sheet: segment, elves, their current HP and form, and status.
 
 ## Running it (first-time DM)
 
 1. Roll the d20 when the party enters a new segment. On 9–12 read the clue and call for the DC 12 check; on 20, for a fresh encounter, add one elf (up to the cap under the d4 table) and start the group at full spell points. On a later trip follow the rule under When to roll.
-2. On a patrol, ambush or enhanced encounter, roll the d4 for the number (one or two elves while the highest-level hero is level 1 or 2; the number rolled from level 3, capped at one per hero) and the d6 for behavior.
+2. On a patrol, ambush or enhanced encounter, roll the d4 for the number (one or two elves while the average hero level is 1 or 2; the number rolled from level 3, capped at one per hero) and the d6 for behavior.
 3. Lock the scaling when initiative is rolled ([[Corrupted Elf Scaling]]) and set each elf's form from where it stands.
 4. Describe the elf's look before the fight; say what the powers do before they are used. Telegraph delayed hazards.
 5. Keep the countermeasures in view ([[Corrupted Elf - Powers]]): none needs a check, relic or manuscript except as stated.

@@ -8,7 +8,7 @@ tags:
 # Banshee — printable stat blocks
 
 **DM only. Generated; do not edit.** Source: [[Banshee]]. Lair: [[01 Banshee Phantom Courtyard]].
-Choose the section for the locked highest active hero level (L). Keep a separate HP record per monster. Apply the shared crushed Trick ledger once after scaling under [[Candy Adjudication]]. Read the room note for terrain, twists, encounter-wide limits and tactics.
+Choose the section for the locked average hero level (L). Keep a separate HP record per monster. Apply the shared crushed Trick ledger once after scaling under [[Candy Adjudication]]. Read the room note for terrain, twists, encounter-wide limits and tactics.
 Movement and senses quote the canonical reference, including level qualifiers. Never grant a higher-level mode, sense or defense before its unlock. Level-gated defenses appear in unlocked traits. H = half L rounded up. H d6 means H six-sided dice; 2H d10 means twice H ten-sided dice. Special actions replace the Attack action unless specified otherwise.
 
 ## Banshee — Level 1
