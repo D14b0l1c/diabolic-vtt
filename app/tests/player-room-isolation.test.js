@@ -17,6 +17,8 @@ async function split(t) {
   await f.dm({ type: "room", id: "hero-00b", url: OTHER });
   await f.dm({ type: "initRoll", map: HALL });
   await f.dm({ type: "initRoll", map: OTHER });
+  await f.sync(f.watcher);
+  await f.move("Wight", f.token("Hero B").x + 0.05, f.token("Hero B").y); // beside its hero: in view
   const players = await f.players();
   const watcher = await f.screen("player", "Spectator"); // nobody's player: no hero at all
   await f.sync(f.watcher, players.one, players.two, players.table, watcher);

@@ -5,6 +5,7 @@ let catalog = { maps: [], tokens: [], monsters: [] }, state = { map: null, token
 let view = { x: 0, y: 0, z: 1 }, sel = null, dmView = null;
 let users = [];
 let toldPlaying = null; // the hero this screen last told the server it is playing
+let pickedHero = null; // a hero the player just tapped, told to the server as meant (player.js)
 let connection = ""; // this screen's connection id from the server's hello: a new one after every reconnect
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel

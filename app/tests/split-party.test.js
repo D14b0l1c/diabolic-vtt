@@ -22,6 +22,8 @@ async function split(t) {
   await f.dm({ type: "add", name: "Ghoul", kind: "monster", map: HALL, x: 0.3, y: 0.3, hpMax: 22, url: "" });
   await f.dm({ type: "add", name: "Wight", kind: "monster", map: OTHER, x: 0.5, y: 0.5, hpMax: 45, url: "" });
   await f.dm({ type: "room", id: "hero-00b", url: OTHER });
+  await f.sync(f.watcher);
+  await f.move("Wight", f.token("Hero B").x + 0.05, f.token("Hero B").y); // beside its hero: in view
   const players = await f.players();
   return { f, ...players };
 }

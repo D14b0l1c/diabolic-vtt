@@ -225,11 +225,13 @@ test("with vision off the hello is the same with and without a hero; only the On
   await f.shown({});
   const withHero = await f.screen("player", "Player One", "&hero=hero-00a");
   await f.shown({ "Player One": "hero-00a" });
-  assert.deepEqual(strip(withHero.hello), strip(without.hello));
-  assert.deepEqual(withHero.names(withHero.hello.state), TABLE, "every public token, as ever");
+  // only the creatures differ: with a screen playing a hero the group looks through that hero (monsters-in-view.test.js)
+  const rest = hello => { const c = structuredClone(strip(hello)); delete c.state.tokens; return c; };
+  assert.deepEqual(rest(withHero.hello), rest(without.hello));
+  assert.ok(withHero.names(withHero.hello.state).every(n => TABLE.includes(n)) && withHero.names(withHero.hello.state).includes("Hero A"), "nothing but public tokens");
   assert.equal(JSON.stringify(strip(withHero.hello)).includes("heroId"), false);
   const bad = await f.screen("player", "Player One", "&hero=beast-01");
-  assert.deepEqual(strip(bad.hello), strip(without.hello));
+  assert.deepEqual(rest(bad.hello), rest(without.hello));
 });
 
 test("the page puts the remembered hero in the address it connects to, a player's only", () => {

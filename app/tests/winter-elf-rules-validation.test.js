@@ -200,6 +200,7 @@ test("scenario 4: in the Central Convergence the elf takes the sixth form, with 
   await g.move(id, { x: 0.4, y: 0.3 }); await g.move(id, { x: 0.6, y: 0.75 });
   assert.equal(g.secret().length, said);
   // leaving the form and taking it again (here by the DM's hand: it stands in the crossroads) rolls a fresh first influence
+  await g.move(id, { x: 0.5, y: 0.5 }); // back inside the walls, where the hero sees it
   await g.ok({ type: "update", id, hidden: false });
   await g.ok({ type: "creatureForm", id, form: "fire" }); await settle();
   assert.equal(g.token(id).form.rolled, undefined, "another form holds no influence");
@@ -381,7 +382,7 @@ test("scenarios 7 and 9: observers on the road see the same elf and one notice e
   const sq = roadSq(road);
   const pat = await g.hero("hero-pat01", "Ash", "Pat", road.map, sq(18, 12), 2);
   const sam = await g.hero("hero-sam01", "Birch", "Sam", road.map, sq(17, 13), 5);
-  const far = await g.hero("hero-far01", "Cedar", "Robin", other.map, sq(5, 5), 9);
+  const far = await g.hero("hero-far01", "Cedar", "Robin", other.map, sq(17, 12), 9);
   const dm2 = await g.screen("dm", "Second DM");
   for (const p of [pat, sam, far]) assert.equal(p.sc.hello.catalog.forms, undefined, "no forms in a player's catalog");
   const id = await g.elf(road.map, sq(19, 12)), away = await g.elf(other.map, roadSq(other)(19, 12));

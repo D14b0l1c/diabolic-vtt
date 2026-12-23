@@ -180,10 +180,12 @@ async function playSteps(t, file, seed, run, step) {
   const unrevealed = foes().filter(k => k.hidden).map(k => k.id); // never shown to the players, so never sent to them
   assert.equal(unrevealed.length, isHall ? 0 : qty - 1);
   const sent = p => p.state().tokens.filter(k => k.map === url);
-  // off: every token that is not hidden, as ever
+  // off: every hero and companion, and no monster but one the group has in view (monsters-in-view.test.js); never a hidden one
   for (const p of [one, two]) {
     assert.equal("sight" in p.state(), false);
-    assert.deepEqual(ids(sent(p)), ids(mine().filter(k => !k.hidden)), p.name + " with vision off");
+    const shown = mine().filter(k => !k.hidden), got = ids(sent(p));
+    assert.ok(got.every(id => ids(shown).includes(id)), p.name + " with vision off: nothing hidden");
+    assert.ok(ids(shown.filter(k => !foes().some(m => m.id === k.id))).every(id => got.includes(id)), p.name + " with vision off: everyone else");
   }
   // on: only what the hero sees, its own and its companion; never the Lurker, never a hidden token
   await config(true);

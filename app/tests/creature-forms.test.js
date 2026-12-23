@@ -148,6 +148,12 @@ async function pack(t, { forms = true, neutral = false } = {}) {
   return f;
 }
 const settle = () => new Promise(r => setTimeout(r, 150));
+// players are sent a monster only while a hero can see it: one standing near
+async function scout(f) {
+  for (const a of [{ type: "sheet", owner: "Pat", sheet: { id: "hero-scout1", name: "Scout", cls: "Fighter", level: 1, hp: 10, hpMax: 10 } }, { type: "add", map: MAP, sheetId: "hero-scout1", name: "Scout", kind: "player", url: "", x: 0.5, y: 0.6 }])
+    assert.ok((await f.act(a))[0] < 300, a.type);
+  await settle();
+}
 const NEUTRAL = "Monsters/images/Frost Imp token.png", NEUTRAL_ART = "Artwork/Tokens/Neutral/Frost Imp - Token.png";
 
 test("identity: a token with the creature's name and its own picture is that creature, in no form yet", () => {
@@ -202,6 +208,7 @@ test("the creature's own picture from the monster list: placed in no form, the F
   const two = dm.state().tokens.find(x => x.name.startsWith("Frost Imp 2"));
   assert.deepEqual([two.url, two.name, two.form.tag], [urlOf(tokenPath("Water")), "Frost Imp 2 - Water Form", "water"]);
   // shown to the players: a form's picture, no form record; never a DM-only path, and the art itself stays the DM's
+  await scout(f);
   await f.act({ type: "update", id, hidden: false }); await settle();
   const seen = player.state().tokens.find(x => x.id === id);
   assert.deepEqual([seen.url, "form" in seen, "hp" in seen], [urlOf(tokenPath("Fire")), false, false]);
@@ -237,6 +244,7 @@ test("the whole trigger on a running server: regions are the DM's, a crossing ch
   const [fx, fxText] = await f.act({ type: "effectApply", tokenId: id, effect: { id: "bless", name: "Bless", duration: { kind: "rounds", rounds: 10 }, operations: [{ kind: "add", stat: "attack", value: 1 }] } });
   assert.equal(fx, 200, fxText);
   await settle();
+  await scout(f);
   const before = dm.state(), initBefore = before.init[MAP].order.map(o => [o.tokenId, o.value]), turn = before.init[MAP].turn;
   assert.deepEqual(before.tokens[0].form, undefined, "placed in the region of the form it already wears: nothing to change");
 
