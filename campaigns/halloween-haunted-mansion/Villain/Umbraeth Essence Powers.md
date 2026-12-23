@@ -81,3 +81,24 @@ A hero holding a filled vial of any selected summoning type may smash it as an a
 ## Combination review
 
 There are C(20,5) = 15,504 combinations. Shared limits apply to every combination; do not reroll the actual collected types. High-risk examples: Corruption/Decay/Annihilation/Malice/Torment share one empowered hit; Terror/Torment/Dread/Madness/Despair share control limits; Frenzy/Corruption/Suffering/Regeneration/Trickery share healing budget, bounded return attempts and copies. These are structural protections, not evidence of successful playtesting. Use [[Umbraeth Final Encounter]] for round order, clock and assistance.
+
+### Fights the table runs
+
+Ruling (owner approved design recommendation, 2026-12-23), for fights the table runs with no DM. L is the heroes' average level, P the heroes in the fight, H = ceil(L/2), K = ceil(L/6).
+
+**A lair's group.** The hidden d4 still says how many creatures wait (N). The group is one fair fight whatever N is:
+
+| | |
+|---|---|
+| Hit points of the whole group | P × (8 + 4L + min(8, L)), shared equally among the N |
+| Armor Class | 13 + floor(L/4) |
+| Attacks each round, whole group | P, shared among the creatures still standing; what is left over takes turns |
+| Attack bonus | 3 + floor(L/3) |
+| Damage of a strike | K d4 + H − 1 |
+| Save DC | 10 + floor(L/3) |
+| A power on one hero | the damage of a strike, none on a save |
+| A power on an area | K d4 + floor(H/2), half on a save, at most P heroes |
+
+The whole group has one use of an area or condition power in a fight (four Banshees share one Wail). A condition holds one hero and ends after one round. The creatures' resistances and immunities are not counted. Before this ruling every creature had 15 + 10L hit points, AC 12 + floor(L/3), one to three attacks by tier at 3 + H for (1 + floor(L/4)) d8 + H, DC 10 + floor(L/2) and powers of H d10 or 2H d10 each, whatever N and P were.
+
+**Umbraeth.** Hit points B = P × (12 + 2L); AC 13 + floor(L/4); P claws at 4 + floor(L/3) for K d4 + H − 2; DC 11 + floor(L/3). He uses one Essence power in a turn beside his claws. His Essences are held to these limits: one empowered hit a round adds ceil(H × min(P, 4) / 4) damage; a burst does K d6 to each hero caught, half on a save, once; a condition holds one hero for one round; regeneration gives ceil(L/2) a round; each time he will not fall he stands again with ceil(B/12); and all health he gets back in the fight comes from one budget of ceil(B/4). A burst and an empowered hit never come in the same turn. Before this ruling he had 20 + 15L hit points, AC 13 + floor(L/3), one to three claws by tier at 3 + H for (1 + floor(L/3)) d8 + 2 + floor(L/4), DC 11 + floor(L/2).
