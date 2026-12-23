@@ -78,7 +78,7 @@ test("a player reads and takes only what their hero stands next to; the DM keeps
   assert.equal(seen.text, "Roads of the village.");
   const picture = await fetch(f.base + seen.pictures[0]);
   assert.equal(picture.status, 200);
-  assert.match((await reply(f, { type: "thingTake", ...at })).message, /yours/);
+  assert.match((await reply(f, { type: "thingTake", ...at })).message, /yours\. It is in your Items\./); // named as the player's panel names it
   await f.sync(f.one, f.two, f.watcher);
   assert.deepEqual(f.markers(f.one), []);
   assert.deepEqual(f.markers(f.two), []);

@@ -51,7 +51,7 @@ const WALKS = [
   { file: "07-witch-ritual-chamber.json", what: "north steps", walk: [p(.49, .25), p(.49, .20), p(.49, .12)], top: 5 },
   { file: "07-witch-ritual-chamber.json", what: "altar dais", walk: [p(.49, .27), p(.49, .40)], top: 3, climb: true },
   { file: "09-haunted-doll-house.json", what: "staircase landing", walk: [p(.36, .32), p(.32, .31), p(.24, .27), p(.15, .25)], top: 10 },
-  { file: "12-skeleton-bone-crypt.json", what: "altar dais up its steps", walk: [p(.50, .45), p(.50, .395), p(.50, .345), p(.40, .30)], top: 5 },
+  { file: "12-skeleton-bone-crypt.json", what: "altar dais up its steps", walk: [p(.50, .45), p(.50, .395), p(.42, .36), p(.42, .30)], top: 5 },
   { file: "15-goblin-barracks.json", what: "loft stairs", walk: [p(.75, .52), p(.75, .47), p(.75, .32)], top: 9 },
   { file: "17-sinister-clown-tent.json", what: "stage up its stairs", walk: [p(.77, .42), p(.77, .375), p(.77, .28), p(.85, .22)], top: 5 },
   { file: "19-pumpkin-headed-monster-patch.json", what: "platform up its stair", walk: [p(.745, .40), p(.745, .355), p(.745, .275), p(.76, .20)], top: 5 },
