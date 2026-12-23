@@ -27,6 +27,7 @@ A game reads its own pinned copy of the campaign, so a game started before the c
 - `map`, `to`: the campaign's map names. An exit naming a map the campaign does not have is left out and said in the server's log.
 - `door`: the middle of a door of `map`'s setup that must be open.
 - `arrive`: preferred columns (`x`) and a first and last row (`y`) on `to`. Without it, the room's own arrival squares. Keep these off `to`'s exit areas.
+- `after`: the id of a step of the [ending](campaign-authoring.md#an-ending-that-plays-itself). There is no way here until that step has played: a hidden passage.
 - `stop`: the [village path](village-travel.md) stop the hero is then at.
 - `closed`: while the door of `to` at `closed.door` is shut, the hero goes to `closed.to` instead (outside a building, say).
 
