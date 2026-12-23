@@ -38,8 +38,8 @@ const TurnHelper = (root => {
     const d = hero.death || {}, down = !(hero.hp > 0), move = movement(row);
     const reaction = { part: "reaction", name: "Reaction", used: !!row.reaction, state: row.reaction ? usedText(row.reaction) : "ready",
       hint: row.reaction ? "You get it back when your next turn starts." : "Keep it for other turns. If an enemy next to you walks away, you may attack it once." };
-    if (down) return { title: row.up ? `${hero.name}'s turn` : `${hero.name} is down`, steps: [], note: d.f >= 3 ? "Your hero has died. Tell the DM." : d.s >= 3 ? "You are knocked out but safe. There is nothing to do this turn." : row.up ? "You are knocked out. Tap \"Roll a death save\" below, then end your turn." : "You are knocked out. You roll a death save when your turn comes.", next: "" };
-    if (row.stuck) return { title: row.up ? `Your turn, ${hero.name}` : `${hero.name} is waiting`, steps: [], note: `You are ${row.stuck}: no action, bonus action or reaction now.` + (row.up ? " Ask the DM if you roll to shake it off, then end your turn." : ""), next: "" };
+    if (down) return { title: row.up ? `${hero.name}'s turn` : `${hero.name} is down`, steps: [], note: d.f >= 3 ? "Your hero has died." : d.s >= 3 ? "You are knocked out but safe. There is nothing to do this turn." : row.up ? "You are knocked out. Tap \"Roll a death save\" below, then end your turn." : "You are knocked out. You roll a death save when your turn comes.", next: "" };
+    if (row.stuck) return { title: row.up ? `Your turn, ${hero.name}` : `${hero.name} is waiting`, steps: [], note: `You are ${row.stuck}: no action, bonus action or reaction now.` + (row.up ? " End your turn: the game rolls to shake it off when it can." : ""), next: "" };
     if (!row.up) return { title: "Not your turn yet", note: "Watch the fight and plan your next move.", steps: [reaction], next: "" };
     const attack = (hero.attacks || []).find(a => a && a.name), ideas = bonusIdeas(hero, spells);
     const steps = [];

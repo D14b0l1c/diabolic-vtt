@@ -258,6 +258,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 | `kicked` | the kicked player's screens | - | the DM's `kick` action; the stream ends (protected mode: their sessions end too) |
 | `signedOut` | the screens of a session that ended | - | protected mode: signed out, revoked by the DM, a join code reset or removed, or the session expired; the stream ends |
 | `ping` | every screen | - | every 25 s |
+| `openGiven` | one player's screen | `id` | a book, note or picture that hero has just found: the screen opens it |
 
 **What a player's view leaves out.** The DM's `state`/`hello` is the whole game. A player's screen gets `viewFor(c)`:
 
@@ -319,6 +320,8 @@ names) or `group` (a group's id); a private line whose people cannot be found go
 | `fightDo` | non-DM screen playing a hero | `connection`, `targetId?`, `key` | Does one choice of the card: the server walks up if needed, rolls, applies damage or healing, marks the turn and tells the room in one sentence. | 200 `{message, card?}`; DM silent 204 |
 | `fightReact` | non-DM screen playing a hero | `connection`, `id`, `key` | A creature is leaving (or entering) the hero's reach: swing with a weapon, or `no` to let it go. Uses the reaction. | 200 `{message}`; DM silent 204 |
 | `fightDefend` | the hit hero's screen, or the DM | `connection`, `id`, `key` | A hit is waiting: a reaction or feature from the sheet, or `take`. The DM can only take it. | 200 `{message}` |
+| `exitAnswer` | non-DM screen playing a hero | `connection`, `id`, `key` | With no DM, a hero at an exit asks who comes: the leaver sends `go` or `stay`, the others `join` or `stay`. | 200 `{message}` |
+| `joinAnswer` | the group leader's screen | `connection`, `id`, `key` | A hero asked to join the group: `yes` or `no`. | 200 `{message}` |
 | `fightSeen` | DM | `id` | Clears one prompt to the DM with its default: tells the table the default answer, or rolls a downed hero's death save. | 204; non-DM 403 `DM_REQUIRED` |
 | `doorTry` | non-DM screen playing a hero | `connection`, `handle`, `key` | At a locked door: pick it, force it or cast Knock. The roll goes to the DM, who opens the door or not. | 200 `{message}`; DM silent 204 |
 | `monsterGo` | DM | `map` | Plays the turn of the monster that is up: picks the nearest hero, moves, attacks, applies the damage and goes to the next turn. | 200 `{message}`; non-DM 403 `DM_REQUIRED` |
@@ -382,6 +385,7 @@ names) or `group` (a group's id); a private line whose people cannot be found go
 | `gridStyle` | DM | `url`, `style` | Sets the grid line colour and strength. | 204; non-DM 403 `DM_REQUIRED`; other refusals silent 204 |
 | `kick` | DM | `name` | Disconnects a player's screens (they are sent `kicked`). Protected mode: also ends that player's sessions, so they sign in again. | 204, no `state` |
 | `levelUp` | DM | - | Every hero gains a level. | 204; 400 if there are no heroes |
+| `levelMine` | non-DM screen playing that hero | `connection`, `sheetId` | With no DM at the table, a hero with enough experience takes the next level. | 204, or 200 `{message}` |
 | `expedition` | DM | `teams?`, `groups?` | Rolls the round's expedition dice per group and locks the monster level. | 204; 400 all rounds played or no heroes |
 | `embark` | DM | `n` | Sends a door's groups into its lair. | 204; 200 `{message}` if sealed |
 | `lairGroupOpen` | DM | `monster`, `map`, `members`, `manual?` | Opens a lair for a chosen group: hidden monsters placed, heroes moved in. | 204; 400; 200 `{message}` if sealed |

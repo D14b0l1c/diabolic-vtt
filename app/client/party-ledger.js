@@ -113,7 +113,8 @@ const PartyPanel = (() => {
         `<p>Party's coins: <b id="plPurse"></b></p><div id="plHero"><p><span id="plOwnName"></span> coins: <b id="plOwn"></b></p><div id="plCoins">${coinFields()}<div class="pl-do"><button type="button" class="mini" data-a="purse" data-op="take">Take coins</button> <button type="button" class="mini" data-a="purse" data-op="put">Give coins to the party</button> <button type="button" class="mini" data-a="purse" data-op="spend">Spend coins</button></div></div>` +
         `<h4 id="plGearName"></h4><div id="plGear"></div></div><p data-say="1" role="status" class="hint"></p></details>`;
     }
-    const xp = s ? xpLine(s) : ""; $("#plXp").hidden = !xp; $("#plXp").textContent = xp ? `${s.name}: ${xp}` : "";
+    const xp = s ? xpLine(s) : ""; $("#plXp").hidden = !xp; $("#plXp").textContent = xp ? `${s.name}: ${xp.replace(": ask your DM", "")}` : "";
+    if (s && (L.xpView(s) || {}).ready) $("#plXp").insertAdjacentHTML("beforeend", ` <button type="button" class="mh-big" data-ask="level" data-id="${h(s.id)}">Level up!</button>`);
     $("#plGoalsFold").hidden = !G.length; $("#plGoalsFold summary").textContent = `Quests (${G.filter(g => g.done).length} of ${G.length} done)`; if (G.length) put($("#plGoals"), playerGoalsHtml(G));
     $("#plThings summary").textContent = `Party things${items.length ? ` (${items.length})` : ""}`;
     put($("#plItems"), itemsHtml(items, { who: s && s.name })); $("#plPurse").textContent = L.coinsText(P.coins) || "none";
