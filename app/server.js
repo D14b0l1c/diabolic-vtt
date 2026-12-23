@@ -5195,6 +5195,16 @@ function spendSpell(sh, id) {
   if (way.left !== null && !done.error) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; }
   return !done.error;
 }
+// A profile's power or spell a monster uses on its own turn: paid from its pools and uses as when the DM presses it, and the
+// DM told. dry: only asked whether it can. null when it cannot.
+function payMove(t, move, dry) {
+  const p = packProfileFor(t); if (!p) return null;
+  const on = dry ? structuredClone(t) : t, form = packForm(t);
+  let done;
+  try { done = move.power ? CreatureProfiles.usePower(on, p, move.power, { form }) : CreatureProfiles.castSpell(on, p, move.cast, { form }); } catch { return null; }
+  if (!dry) chat({ sys: true, secret: true, text: "🔒 " + done.text });
+  return done;
+}
 // a monster's spell as a move: the ones a hero answers with a saving throw
 function spellMove(name, dc) {
   const def = (deriveCatalogs().spells || []).find(s => String(s.name).toLowerCase() === String(name).toLowerCase());
@@ -5290,7 +5300,7 @@ var Powers = require("./engine/play-powers.js").create({
   monsterDone: (...a) => monsterDone(...a), monsterL: () => monsterL(),
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? CreatureProfiles.tokenStats(t, p, undefined, packForm(t)) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc,
-  spellMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh),
+  spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh),
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled")
 });
