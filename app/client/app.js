@@ -436,7 +436,7 @@ function renderPlayerLights(box){
     marker.onclick=async e=>{
       e.stopPropagation();
       const r=await send({type:"playerLight",connection,map:data.map,handle:l.handle,tokenId:l.tokenId,lit:!l.lit});
-      if(r.ok&&r.status===200){const result=await r.json();if(result.message)refusedHere(result.message);}
+      if(r.ok&&r.status===200){const result=await r.json();if(result.tries&&typeof Fight==="object")Fight.door(d.handle,result.message,result.tries);else if(result.message)refusedHere(result.message);}
     };
     box.appendChild(marker);
   }
@@ -512,6 +512,7 @@ function tokenMenu(e, t) {
     item("Smaller", () => send({ type: "update", id: t.id, size: t.size - 1 }));
   }
   if (isDM()) item(t.hidden ? "Show to players" : "Hide from players", () => send({ type: "update", id: t.id, hidden: !t.hidden }));
+  if (isDM() && !t.sheetId && (t.kind === "monster" || t.kind === "villain") && !t.ambush) item("Lie in wait (ambush)", () => send({ type: "update", id: t.id, ambush: true }));
   if (ownToken(t)) item("Remove", () => { if (sel === t.id) sel = null; send({ type: "remove", id: t.id }); });
   const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId);
   if (sh && !sh.limited) item("Open character sheet", () => openSheet(sh.id));

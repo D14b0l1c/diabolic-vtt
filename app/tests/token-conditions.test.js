@@ -154,6 +154,7 @@ test("saving throws fail automatically, an incapacitated hero cannot attack, and
 test("speed 0: a player cannot move the token, the DM can, and taking the condition off lets it move again", async t => {
   const f = await table(t);
   const { one } = await f.players();
+  await f.dm({ type: "autoFight", on: false }); // speed alone, without a fight's turns
   const hero = () => f.token("Hero A");
   for (const list of [["grappled"], ["restrained", "prone"], ["unconscious"], ["exhaustion 5"]]) {
     await conds(f, "Hero A", list);

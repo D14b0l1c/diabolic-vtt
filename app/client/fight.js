@@ -9,8 +9,8 @@ const Fight = (() => {
   const BIG = 4;
   // the few buttons shown large, and the rest behind "More": ready attacks, magic and powers first
   function split(choices) {
-    const main = choices.filter(c => c.group !== "trick"), sorted = [...main].sort((a, b) => !!a.off - !!b.off);
-    const big = sorted.slice(0, BIG), rest = choices.filter(c => !big.includes(c));
+    const main = choices.filter(c => c.group !== "trick" && c.group !== "extra"), sorted = [...main].sort((a, b) => !!a.off - !!b.off);
+    const big = sorted.slice(0, BIG), rest = choices.filter(c => !big.includes(c)).sort((a, b) => (a.group === "extra") - (b.group === "extra"));
     return big.length ? { big, rest } : { big: rest.slice(0, BIG), rest: rest.slice(BIG) };
   }
   const button = c => `<button type="button" class="fc-do fc-${h(c.group)}" data-fight="do" data-key="${h(c.key)}"${c.off ? " disabled" : ""}><b>${h(c.label)}</b><small>${h(c.off || c.sub || "")}</small></button>`;
@@ -38,7 +38,26 @@ const Fight = (() => {
     const left = Object.keys(before).filter(id => before[id] === view && now[id] && now[id] !== view);
     return left.length && !Object.values(now).includes(view) ? now[left[0]] : "";
   }
-  const api = { isFoe, split, cardHtml, monsterTurn, heroRooms, whereTo };
+  // the pop-up a screen must answer: [heading, buttons as { does, id, key, label, sub }]. A player: a hit coming in first,
+  // then initiative, then a creature walking away. The DM: who is still to roll, a hit being decided, and each ruling.
+  const askButton = b => `<button type="button" class="fc-do" data-ask="${h(b.does)}" data-id="${h(b.id)}" data-key="${h(b.key)}"><b>${h(b.label)}</b>${b.sub ? `<small>${h(b.sub)}</small>` : ""}</button>`;
+  function askParts(state, dm, map) {
+    if (!dm) {
+      const ask = state.fightAsk || {};
+      if (ask.defend) return [{ text: ask.defend.text, buttons: ask.defend.options.map(o => ({ does: "defend", id: ask.defend.id, ...o })) }];
+      if (ask.roll) return [{ text: "A fight! Roll to see who goes first.", buttons: [{ does: "roll", id: ask.roll.sheetId, key: "", label: "Roll Initiative" }] }];
+      if (ask.react) return [{ text: ask.react.text, buttons: [...ask.react.options.map(o => ({ does: "react", id: ask.react.id, ...o })), { does: "react", id: ask.react.id, key: "no", label: "Let it go" }] }];
+      return [];
+    }
+    const out = [], it = (state.init || {})[map];
+    const waiting = it ? it.order.filter(o => o.pending).map(o => o.name) : [];
+    if (waiting.length) out.push({ text: "Waiting for initiative: " + waiting.join(", ") + ".", buttons: [{ does: "fill", id: map, key: "", label: "Roll for them" }] });
+    if (state.pendingHit) out.push({ text: "A hero is choosing what to do about a hit.", buttons: [{ does: "take", id: state.pendingHit.id, key: "take", label: "They take the hit" }] });
+    for (const a of state.dmAsks || []) out.push({ text: a.text, buttons: [{ does: "seen", id: a.id, key: "", label: a.death ? "Roll it for them" : a.answer ? a.answer : "OK" }] });
+    return out;
+  }
+  const askHtml = parts => parts.map(p => `<section><p>${h(p.text)}</p><div class="fc-list">${p.buttons.map(askButton).join("")}</div></section>`).join("");
+  const api = { isFoe, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml };
   if (node) { module.exports = api; return api; }
 
   // ---------- on the page ----------
@@ -124,11 +143,36 @@ const Fight = (() => {
     rooms = now; fights = live;
     if (to && to !== viewMap()) jumpTo(to);
   }
+  function prompts() {
+    const el = $("#fightAsk"); if (!el) return;
+    const html = askHtml(askParts(state, isDM(), viewMap()));
+    el.hidden = !html; el.className = isDM() ? "for-dm" : "for-player";
+    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+  }
+  async function answer(b) {
+    const { ask: does, id, key } = b.dataset;
+    b.disabled = true;
+    if (does === "roll") await rollMyInitiative(id);
+    else {
+      const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }
+        : does === "fill" ? { type: "initFill", map: id } : does === "door" ? { type: "doorTry", connection, handle: id, key } : { type: "fightSeen", id });
+      if (reply.message) toast(reply.message);
+    }
+    b.disabled = false;
+  }
+  // a locked door: what this hero could try on it
+  function door(handle, message, tries) {
+    const el = $("#doorTries"); if (!el) return;
+    el.innerHTML = askHtml([{ text: message, buttons: [...tries.map(t => ({ does: "door", id: handle, ...t })), { does: "shut", id: handle, key: "", label: "Leave it" }] }]);
+    el.hidden = false;
+  }
   function render() {
-    follow(); picker(); dmButton(); refresh();
+    follow(); picker(); dmButton(); refresh(); prompts();
     const auto = $("#autoFight"); if (auto && isDM()) auto.checked = state.autoFight !== false;
   }
   document.addEventListener("click", async e => {
+    const q = e.target.closest("button[data-ask]");
+    if (q) { const tries = $("#doorTries"); if (tries && tries.contains(q)) tries.hidden = true; return q.dataset.ask === "shut" ? undefined : answer(q); }
     const b = e.target.closest("button[data-fight]"); if (!b) return;
     const what = b.dataset.fight;
     if (what === "open") return show(b.dataset.id);
@@ -146,5 +190,5 @@ const Fight = (() => {
   addLog = function (m, old) { logBefore(m, old); if (!old && m.fight) banner(m.text); };
   const renderInitBefore = renderInit;
   renderInit = function () { renderInitBefore(); render(); };
-  return { ...api, open: show, close, render };
+  return { ...api, open: show, close, render, door };
 })();

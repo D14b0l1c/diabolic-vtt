@@ -73,6 +73,9 @@ test("a running server: a quick-made hero gets its spells, casts them in a fight
   const row = () => one.state().turnGuide.find(r => r.sheetId === "hero-00a");
   assert.equal((await act({ type: "castSpell", id: "hero-00a", spell: "healing-word", way: "slot:1" }))[0], 204);
   assert.deepEqual([sheet("hero-00a").play.used, row().bonus, row().action], [{ "slot:1": 1 }, "spell", ""]);
+  // after a quick spell only a cantrip that turn: the second slot waits for the hero's next turn
+  assert.match(JSON.parse((await act({ type: "castSpell", id: "hero-00a", spell: "cure-wounds", way: "slot:1" }))[1]).message, /only cast a cantrip/);
+  do { await f.dm({ type: "initNext", map: HALL }); await f.sync(f.watcher); } while (it().order[it().turn].tokenId !== id);
   assert.equal((await act({ type: "castSpell", id: "hero-00a", spell: "cure-wounds", way: "slot:1" }))[0], 204);
   assert.deepEqual([sheet("hero-00a").play.used, row().action], [{ "slot:1": 2 }, "spell"]);
   const [status, said] = await act({ type: "castSpell", id: "hero-00a", spell: "cure-wounds", way: "slot:1" });

@@ -1,0 +1,67 @@
+"use strict";
+// Diabolic VTT - what a hero and a monster can do in a fight, as plain rules (2014), for server.js "encounter play".
+// Who has which feat, what a weapon needs, when somebody leaves a reach, how sneaky or watchful a creature is, and who is
+// surprised. Pure: no I/O, no clock, no dice.
+const slug = s => String(s || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const EPS = 0.25;
+
+// The feats on a sheet, by name: from the builder's derived features and the build record.
+function feats(sheet, derived) {
+  const out = new Set();
+  for (const f of (derived && derived.features) || []) if (/feat/i.test(String(f.source || ""))) out.add(slug(f.name));
+  for (const f of (sheet && sheet.build && sheet.build.feats) || []) out.add(slug(typeof f === "string" ? f.split(":").pop() : f.name || f.id));
+  for (const a of (sheet && sheet.build && sheet.build.advancement) || []) if (a && a.feat) out.add(slug(typeof a.feat === "string" ? a.feat.split(":").pop() : a.feat.name || a.feat.id));
+  return out;
+}
+const AMMO = [[/crossbow/i, "bolt"], [/sling/i, "bullet"], [/blowgun/i, "needle"], [/bow/i, "arrow"]];
+// What a weapon shoots ("arrow", "bolt"...), or "" when it needs no ammunition.
+function ammoKind(name, line) {
+  if (line && line.properties && !line.properties.includes("ammunition")) return "";
+  const hit = AMMO.find(([re]) => re.test(String(name || "")));
+  return hit ? hit[1] : "";
+}
+// How many of them a builder's hero carries; null: the sheet does not list its things (a quick-made hero), so it is not counted.
+function ammoCarried(sheet, kind) {
+  const list = sheet && sheet.build && sheet.build.equipment;
+  if (!Array.isArray(list)) return null;
+  let n = 0;
+  for (const e of list) {
+    const text = typeof e === "string" ? e : [e.id, e.name, e.baseItemId].filter(Boolean).join(" ");
+    if (!new RegExp(kind, "i").test(text) || !/ammunition|arrows|bolts|bullets|needles/i.test(text)) continue;
+    const each = /(\d+)(?!.*\d)/.exec(typeof e === "string" ? e : e.id || e.name || "");
+    n += (each ? Number(each[1]) : 1) * ((typeof e === "object" && e.quantity) || 1);
+  }
+  return n;
+}
+// How far apart two tokens' centres are in squares, less their sizes (next to each other = 1).
+function squaresApart(a, b, grid) {
+  const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross;
+  return Math.max(Math.abs(a.x - b.x) * grid.width / sq, Math.abs(a.y - b.y) * grid.height / sq) - ((Number(a.size) || 1) - 1) / 2 - ((Number(b.size) || 1) - 1) / 2;
+}
+const within = (a, b, feet, grid) => squaresApart(a, b, grid) * 5 <= feet + EPS * 5;
+// A move leaves the watcher's reach: in it before, out of it after. enters: the other way round (a polearm's reach).
+const leaves = (from, to, watcher, reach, grid) => within(from, watcher, reach, grid) && !within(to, watcher, reach, grid);
+const enters = (from, to, watcher, reach, grid) => !within(from, watcher, reach, grid) && within(to, watcher, reach, grid);
+// The feet a straight move costs on a grid, diagonals counting as one square.
+function moveFeet(from, to, grid) {
+  const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross;
+  return Math.max(Math.abs(to.x - from.x) * grid.width / sq, Math.abs(to.y - from.y) * grid.height / sq) * 5;
+}
+// A monster's quiet feet and watchful eyes, from its abilities and skills when the profile has them.
+function senses(profile) {
+  const a = (profile && profile.abilities) || {}, skills = (profile && profile.skills) || {};
+  const mod = v => (Number.isFinite(v) ? Math.floor((v - 10) / 2) : 0);
+  const has = k => (Array.isArray(skills) ? skills.includes(k) : Object.hasOwn(skills, k));
+  return { stealth: mod(a.dex) + (has("stealth") ? 2 : 0), passive: 10 + mod(a.wis) + (has("perception") ? 2 : 0) };
+}
+// Surprise: a creature that noticed none of the other side is surprised. quiet: the Stealth totals of the other side; a
+// creature not sneaking is null and is always noticed.
+const surprised = (passive, quiet) => quiet.length > 0 && quiet.every(total => Number.isFinite(total) && total > passive);
+// The d8s of a paladin's smite from a slot of this level.
+const smiteDice = level => Math.min(5, level + 1);
+// Beams of a cantrip that fires more of them as the hero grows.
+const beams = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
+// A damage expression without its added modifier (an off-hand attack); a penalty stays.
+const noModifier = expr => String(expr).replace(/\+\d+$/, "");
+
+module.exports = Object.freeze({ slug, feats, ammoKind, ammoCarried, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });

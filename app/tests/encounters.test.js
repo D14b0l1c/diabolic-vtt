@@ -23,14 +23,16 @@ const EXITS = { version: 1, exits: [{ map: "00 Hall", name: "Out", area: [0.9, 0
 const PATHS = { version: 1, size: [100, 100], stops: [{ id: "hall", name: "the Hall", x: 50, y: 50, building: true, map: "00 Hall" }, { id: "fork", name: "the fork", x: 50, y: 80, map: "02 Road" }],
   paths: [{ ends: ["hall", "fork"], map: "02 Road", road: "the hall road" }] };
 
-test("the dice: the outcome, the number capped by level and heroes, the side a moving group stands", () => {
+test("the dice: each hero going adds half a die, something always comes, the side a moving group stands", () => {
   const data = Encounters.normalize(TABLE(13, "patrol"), name => url(name), () => {}), table = Encounters.tableFor(data, ROAD);
   const dice = (...list) => () => list.shift();
-  assert.equal(Encounters.generate(table, ROAD, { level: 5, heroes: 3 }, dice(12)).count, 0, "below the table's rows nothing comes");
-  assert.equal(Encounters.generate(table, ROAD, { level: 5, heroes: 3 }, dice(13, 1, 1)).count, 3);
-  assert.equal(Encounters.generate(table, ROAD, { level: 1, heroes: 3 }, dice(13, 1, 1)).count, 1);
-  const moving = { ...table, behaviours: [{ text: "Walking", group: "moving" }] };
-  assert.equal(Encounters.generate(moving, ROAD, { level: 1, heroes: 1, side: "right" }, dice(13, 1, 1)).squares[0].x, 15.5 / 20);
+  assert.equal(Encounters.generate(table, ROAD, { heroes: 1 }, dice(12, 1, 1)).count, 1, "below the table's rows a patrol still comes");
+  assert.deepEqual([1, 2, 3, 4].map(n => Encounters.generate(table, ROAD, { heroes: 1 }, dice(13, n, 1)).count), [1, 1, 2, 2]);
+  assert.equal(Encounters.generate(table, ROAD, { heroes: 3 }, dice(13, 4, 1, 3, 1)).count, 5);
+  assert.equal(Encounters.generate(table, ROAD, { heroes: 9 }, () => 4).count, 12, "never more than a table holds");
+  const spread = Encounters.generate(table, ROAD, { heroes: 9, from: { x: 0.5, y: 0.5 } }, n => 1 + Math.floor(Math.random() * n)).squares;
+  assert.equal(new Set(spread.map(p => p.x + "," + p.y)).size, spread.length, "no two on one square");
+  assert.ok(spread.every(p => p.x > 0.05 && p.x < 0.95 && p.y > 0.05 && p.y < 0.95 && Math.hypot(p.x - 0.5, p.y - 0.5) * 20 > 4), "off the ways out and away from where the heroes come in");
   assert.equal(Encounters.tableFor(data, HALL), null);
 });
 
@@ -63,38 +65,39 @@ test("nothing is said or placed before the heroes reach the road; on arrival the
   assert.ok(!f.watcher.messages.some(m => m.type === "chat" && /Road Imp/.test(m.entry.text)), "the DM is told nothing of it");
   await f.walk();
   const imps = await f.imps();
-  assert.equal(imps.length, 1, "one hero in the group, so the cap is one");
+  assert.ok(imps.length >= 1 && imps.length <= 2, "one hero in the group brings one or two");
   assert.deepEqual([imps[0].hpMax, imps[0].ac, imps[0].stat.L, imps[0].hidden, imps[0].map], [40, 15, 9, false, ROAD], "level 9 of the hero who stayed behind sets the numbers");
-  assert.deepEqual([imps[0].x, imps[0].y], [0.475, 0.475]);
-  assert.ok(f.watcher.messages.some(m => m.type === "chat" && m.entry.secret && /1 Road Imp, guarding the road, level 9\./.test(m.entry.text)));
+  assert.ok(imps[0].x > 0.05 && imps[0].x < 0.95 && imps[0].y > 0.05 && imps[0].y < 0.95);
+  for (const more of imps.slice(1)) await f.dm({ type: "remove", id: more.id });
+  assert.ok(f.watcher.messages.some(m => m.type === "chat" && m.entry.secret && /[12] Road Imp( tokens)?, guarding the road, level 9\./.test(m.entry.text)));
   await f.dm({ type: "remove", id: imps[0].id });
   assert.deepEqual(await f.imps(), [], "the DM may take it off again");
 });
 
-test("an ambush is put down hidden, and no roll means no token", async t => {
+test("an ambush is put down hidden, and a road the table calls quiet still has monsters", async t => {
   const hidden = await game(t, TABLE(1, "ambush"));
   await hidden.walk();
   assert.equal((await hidden.imps())[0].hidden, true);
-  const none = await game(t, TABLE(1, "none"));
-  await none.walk();
-  assert.deepEqual(await none.imps(), []);
+  const quiet = await game(t, TABLE(1, "none"));
+  await quiet.walk();
+  assert.ok((await quiet.imps()).length >= 1);
 });
 
-test("a party's first walked road always has monsters, a few squares from the hero; after that the dice decide", async t => {
+test("a party's first walked road has its monsters unhidden, and the next road has some too", async t => {
   const f = await game(t, TABLE(1, "none"), true);
   await f.walk();
-  const [imp, ...more] = await f.imps(), hero = f.watcher.state().tokens.find(k => k.sheetId === "hero-00a");
-  assert.equal(more.length, 0);
+  const [imp, ...more] = await f.imps();
+  assert.ok(more.length <= 1, "one hero brings one or two");
   assert.equal(imp.hidden, false);
-  assert.ok(Math.hypot(imp.x - hero.x, imp.y - hero.y) <= 0.31, "close enough to be seen: " + [imp.x, imp.y, hero.x, hero.y]);
+  for (const other of more) await f.dm({ type: "remove", id: other.id });
   await f.dm({ type: "remove", id: imp.id });
   await f.dm({ type: "room", id: "hero-00a", url: HALL });
   await f.walk();
-  assert.deepEqual(await f.imps(), [], "the second road rolls as the table says");
+  assert.ok((await f.imps()).length >= 1, "the second road has monsters too");
 });
 
 test("heroes the DM sends to a road meet what its table rolls", async t => {
   const f = await game(t, TABLE(1, "patrol"), true);
   await f.dm({ type: "room", id: "hero-00a", url: ROAD });
-  assert.equal((await f.imps()).length, 1);
+  assert.ok((await f.imps()).length >= 1);
 });
