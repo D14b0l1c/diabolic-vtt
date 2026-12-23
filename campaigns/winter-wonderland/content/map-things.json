@@ -6,12 +6,6 @@
     "item": "Village Map",
     "col": 14,
     "row": 3
-   },
-   {
-    "book": "The Five Faces of Corruption",
-    "col": 15,
-    "row": 11,
-    "hidden": true
    }
   ],
   "04 Hall of Chronicles": [
@@ -209,7 +203,9 @@
     "item": "Star of Hope",
     "col": 12,
     "row": 3,
-    "hidden": true
+    "hidden": true,
+    "reveal": "victory",
+    "party": true
    }
   ],
   "11 Hall of Silent Bells": [
@@ -217,7 +213,13 @@
     "item": "Bell of Joy",
     "col": 13,
     "row": 3,
-    "hidden": true
+    "hidden": true,
+    "reveal": "victory",
+    "party": true,
+    "opens": [
+     0.447115,
+     0.126923
+    ]
    }
   ],
   "12 House of the Hearth": [
@@ -225,7 +227,9 @@
     "item": "Lantern of Warmth",
     "col": 18,
     "row": 2,
-    "hidden": true
+    "hidden": true,
+    "reveal": "victory",
+    "party": true
    }
   ],
   "13 Grand Workshop": [
@@ -233,7 +237,9 @@
     "item": "Gift of Generosity",
     "col": 12,
     "row": 1,
-    "hidden": true
+    "hidden": true,
+    "reveal": "victory",
+    "party": true
    }
   ],
   "14 Starlit Reindeer Barn": [
@@ -241,7 +247,9 @@
     "item": "Heart of Love",
     "col": 23,
     "row": 2,
-    "hidden": true
+    "hidden": true,
+    "reveal": "victory",
+    "party": true
    }
   ],
   "18 Throne of the First Winter": [
@@ -249,7 +257,10 @@
     "item": "Ashes of the First Winter",
     "col": 14,
     "row": 4,
-    "hidden": true
+    "hidden": true,
+    "reveal": "victory",
+    "party": true,
+    "at": "fallen"
    }
   ]
  },
@@ -351,6 +362,62 @@
       "pass": "The spell that brought you here used up his own strongest magic.",
       "fail": "You do not notice anything new."
      }
+    },
+    {
+     "key": "faces",
+     "label": "Ask what the corrupted elves are",
+     "gives": "The Five Faces of Corruption",
+     "after": "met:Corrupted Elf",
+     "before": "given:the five faces of corruption",
+     "tell": "So you have met one. Take this book. It shows their five faces."
+    },
+    {
+     "key": "faces-spirit",
+     "label": "Ask about the Spirit Form elf we met",
+     "gives": "The Five Faces of Corruption",
+     "after": "met:Corrupted Elf - Spirit Form",
+     "before": "given:the five faces of corruption",
+     "tell": "So you have met one. Take this book. It shows their five faces."
+    },
+    {
+     "key": "faces-air",
+     "label": "Ask about the Air Form elf we met",
+     "gives": "The Five Faces of Corruption",
+     "after": "met:Corrupted Elf - Air Form",
+     "before": "given:the five faces of corruption",
+     "tell": "So you have met one. Take this book. It shows their five faces."
+    },
+    {
+     "key": "faces-fire",
+     "label": "Ask about the Fire Form elf we met",
+     "gives": "The Five Faces of Corruption",
+     "after": "met:Corrupted Elf - Fire Form",
+     "before": "given:the five faces of corruption",
+     "tell": "So you have met one. Take this book. It shows their five faces."
+    },
+    {
+     "key": "faces-earth",
+     "label": "Ask about the Earth Form elf we met",
+     "gives": "The Five Faces of Corruption",
+     "after": "met:Corrupted Elf - Earth Form",
+     "before": "given:the five faces of corruption",
+     "tell": "So you have met one. Take this book. It shows their five faces."
+    },
+    {
+     "key": "faces-water",
+     "label": "Ask about the Water Form elf we met",
+     "gives": "The Five Faces of Corruption",
+     "after": "met:Corrupted Elf - Water Form",
+     "before": "given:the five faces of corruption",
+     "tell": "So you have met one. Take this book. It shows their five faces."
+    },
+    {
+     "key": "faces-convergence",
+     "label": "Ask about the Convergence Form elf we met",
+     "gives": "The Five Faces of Corruption",
+     "after": "met:Corrupted Elf - Convergence Form",
+     "before": "given:the five faces of corruption",
+     "tell": "So you have met one. Take this book. It shows their five faces."
     }
    ],
    "protected": true
@@ -968,6 +1035,95 @@
     "Lantern of Warmth",
     "Star of Hope"
    ]
+  }
+ ],
+ "shelves": {
+  "maps": [
+   "03 Grand Reception",
+   "04 Hall of Chronicles",
+   "05 Arcane Athenaeum",
+   "06 Bestiary Chambers",
+   "07 Hall of Sacred Relics",
+   "09 Restricted Archives"
+  ],
+  "restricted": {
+   "map": "09 Restricted Archives",
+   "until": "ward-archives"
+  }
+ },
+ "guardians": [
+  {
+   "map": "09 Restricted Archives",
+   "names": [
+    "Fallen Star Sentinel",
+    "Wraith of Despair"
+   ],
+   "until": [
+    "ward-archives"
+   ],
+   "say": "It waits, unmoving, while the ward holds."
+  },
+  {
+   "map": "10 Celestial Vault",
+   "names": [
+    "Astravex, the Hope Eater"
+   ],
+   "until": [
+    "seal-vault"
+   ],
+   "say": "He does not stir while the Seal is closed."
+  },
+  {
+   "map": "11 Hall of Silent Bells",
+   "names": [
+    "Vaeloria, the Silent Song"
+   ],
+   "until": [
+    "seq-bells"
+   ],
+   "say": "She stands silent. Ring the Ceremonial Bells first."
+  },
+  {
+   "map": "12 House of the Hearth",
+   "names": [
+    "Ignarok, the Black Hearth"
+   ],
+   "until": [
+    "set-hearth"
+   ],
+   "say": "He does not move yet. Set the Flamekeeper Controls first."
+  },
+  {
+   "map": "13 Grand Workshop",
+   "names": [
+    "Gildrath, the Hoarder"
+   ],
+   "until": [
+    "set-giving"
+   ],
+   "say": "He does not move yet. Set the Distribution Machine first."
+  },
+  {
+   "map": "14 Starlit Reindeer Barn",
+   "names": [
+    "Crysalith, the Heartless"
+   ],
+   "until": [
+    "care-shelter",
+    "care-basin",
+    "care-calm"
+   ],
+   "say": "She does not move yet. Care for the reindeer first."
+  },
+  {
+   "map": "16 Crown of Eternal Frost - Entrance",
+   "names": [
+    "Fallen Star Sentinel"
+   ],
+   "until": [
+    "ward-gates"
+   ],
+   "say": "The keeper stands motionless while the gate ward holds."
   }
  ]
 }
