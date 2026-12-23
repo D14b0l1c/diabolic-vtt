@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Screaming Caroller",
  "note": "Monsters/Screaming Caroller.md",
  "powersNote": "Monsters/Signature Powers/Screaming Caroller - Powers.md",
@@ -48,6 +48,7 @@
    "per": "encounter",
    "range": "15-ft. cone",
    "save": "con",
+   "targets": 2,
    "onSave": "half",
    "damage": "Discordant Noel",
    "damageType": "thunder",
@@ -98,6 +99,11 @@
   { "levels": "1-4", "damage": {"Discordant Note": "1d6+1", "Discordant Noel": "1d6"} },
   { "levels": "5-10", "damage": {"Discordant Note": "1d8+2", "Discordant Noel": "2d6"} },
   { "levels": "11-16", "damage": {"Discordant Note": "2d6+3", "Discordant Noel": "3d6"} },
-  { "levels": "17-20", "damage": {"Discordant Note": "2d8+4", "Discordant Noel": "4d6"} }
+  { "levels": "17-20", "damage": {"Discordant Note": "2d8+4", "Discordant Noel": "4d6"} },
+  {"levels": "1-4", "damage": {"Discordant Noel": "1d6"}},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Discordant Note": "1d6+1", "Discordant Noel": "1d6"}}
  ]
 }

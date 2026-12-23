@@ -12,6 +12,8 @@ He is the culmination of the five corrupted virtues, not a sixth guardian with m
 
 ## Roster and sources
 
+> **Balance ruling (2026-12-23, owner approved).** Hit Points and the loss per point are raised by about a third at every level; levels 5–16 make three Chain Strikes; Aura of Lost Hope does 2d6 at levels 5–10. One signature power a turn comes **with** his strikes, not in their place, and Aura of Lost Hope, Howling Blizzard, Flames of the Black Hearth and Chains of Avarice each catch two heroes at the most. The level tables below show this; where the text, cards or CR rows elsewhere differ, this ruling is the one in play.
+
 The campaign needs **22 hostile profiles**: the fifteen elemental regulars, five guardians, the Forsaken Claus and [[Morvanna - Stat Block|Morvanna]] (perceived final boss). The five corrupted weapons are his power sources and the pentacle's objectives, not monsters; the pentacle is a ritual system, not a creature. The earlier draft's Summon Corrupted Elves and Reindeer of the Damned are **archived**: no extra creatures, no extra tokens (the 24 tokens are the 22 profiles plus [[Eldrivar]] and Solstice). Morvanna's palace may reuse existing elemental creatures; her wards are environmental mechanics. Morvanna doesn't return as a second boss here; her part survives in the curse carried by her ashes.
 
 **Two earlier drafts.** The chosen design (Large humanoid, the ability scores, Str/Wis/Cha saves, AC 15 at level 1, Chain Strike at 10 ft.) is kept. The superseded celestial draft is design history only: its 500 HP / AC 22 / DC 24 ceiling and rising ability scores are replaced by the shared formulas; Chimney Walker becomes bounded legendary movement; The Fivefold Curse becomes the final signature; The Death of Christmas survives only as a line of dialogue. Frost Grasp splits into a plain ranged attack and the Frozen Heart signature; Black Hearth loses its recharge and becomes a once-per-encounter delayed eruption; Chains of Avarice is normalized to the shared DC. **Chain names:** Chains of the Forsaken are the whole cursed manifestation binding him; the Chains of Greed are the transformed Gift of Generosity that reinforces them; Chains of Avarice is the Earth signature. One item, three names for its parts.
@@ -131,26 +133,26 @@ Thresholds use starting maximum HP, rounded down; purification loss can trigger 
 
 | L | PB | HP 3 / 4 / 5 | AC | Attack | DC | Chain Strike | Attacks | Legendary actions 3/4/5 | Leg. Res. | Loss per point 3 / 4 / 5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | +2 | 67 / 79 / 91 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 7 / 8 / 10 |
-| 2 | +2 | 79 / 93 / 107 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 8 / 10 / 11 |
-| 3 | +2 | 91 / 107 / 123 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 10 / 11 / 13 |
-| 4 | +2 | 103 / 121 / 139 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 11 / 13 / 14 |
-| 5 | +3 | 115 / 135 / 155 | 16 | +7 | 14 | 1d8+5 | 2 | 0/1/1 | 0 | 12 / 14 / 16 |
-| 6 | +3 | 127 / 149 / 171 | 16 | +7 | 14 | 1d8+5 | 2 | 0/1/1 | 0 | 13 / 15 / 18 |
-| 7 | +3 | 139 / 163 / 187 | 16 | +7 | 14 | 1d8+5 | 2 | 0/1/1 | 0 | 14 / 17 / 19 |
-| 8 | +3 | 151 / 177 / 203 | 16 | +8 | 15 | 1d8+5 | 2 | 0/1/1 | 0 | 16 / 18 / 21 |
-| 9 | +4 | 163 / 191 / 219 | 16 | +9 | 16 | 1d8+5 | 2 | 0/1/1 | 0 | 17 / 20 / 22 |
-| 10 | +4 | 175 / 205 / 235 | 17 | +9 | 16 | 1d8+5 | 2 | 0/1/1 | 0 | 18 / 21 / 24 |
-| 11 | +4 | 187 / 219 / 251 | 17 | +9 | 16 | 2d6+7 | 2 | 1/1/2 | 1 | 19 / 22 / 26 |
-| 12 | +4 | 199 / 233 / 267 | 17 | +9 | 16 | 2d6+7 | 2 | 1/1/2 | 1 | 20 / 24 / 27 |
-| 13 | +5 | 211 / 247 / 283 | 17 | +10 | 17 | 2d6+7 | 2 | 1/1/2 | 1 | 22 / 25 / 29 |
-| 14 | +5 | 223 / 261 / 299 | 17 | +10 | 17 | 2d6+7 | 2 | 1/1/2 | 1 | 23 / 27 / 30 |
-| 15 | +5 | 235 / 275 / 315 | 18 | +10 | 17 | 2d6+7 | 2 | 1/1/2 | 1 | 24 / 28 / 32 |
-| 16 | +5 | 247 / 289 / 331 | 18 | +11 | 18 | 2d6+7 | 2 | 1/1/2 | 1 | 25 / 29 / 34 |
-| 17 | +6 | 259 / 303 / 347 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 26 / 31 / 35 |
-| 18 | +6 | 271 / 317 / 363 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 28 / 32 / 37 |
-| 19 | +6 | 283 / 331 / 379 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 29 / 34 / 38 |
-| 20 | +6 | 295 / 345 / 395 | 19 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 30 / 35 / 40 |
+| 1 | +2 | 90 / 107 / 123 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 9 / 11 / 13 |
+| 2 | +2 | 107 / 126 / 144 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 11 / 13 / 15 |
+| 3 | +2 | 123 / 144 / 166 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 13 / 15 / 18 |
+| 4 | +2 | 139 / 163 / 188 | 15 | +6 | 13 | 1d8+4 | 1 | 0/0/0 | 0 | 15 / 18 / 19 |
+| 5 | +3 | 155 / 182 / 209 | 16 | +7 | 14 | 1d8+5 | 3 | 0/1/1 | 0 | 16 / 19 / 22 |
+| 6 | +3 | 171 / 201 / 231 | 16 | +7 | 14 | 1d8+5 | 3 | 0/1/1 | 0 | 18 / 20 / 24 |
+| 7 | +3 | 188 / 220 / 252 | 16 | +7 | 14 | 1d8+5 | 3 | 0/1/1 | 0 | 19 / 23 / 26 |
+| 8 | +3 | 204 / 239 / 274 | 16 | +8 | 15 | 1d8+5 | 3 | 0/1/1 | 0 | 22 / 24 / 28 |
+| 9 | +4 | 220 / 258 / 296 | 16 | +9 | 16 | 1d8+5 | 3 | 0/1/1 | 0 | 23 / 27 / 30 |
+| 10 | +4 | 236 / 277 / 317 | 17 | +9 | 16 | 1d8+5 | 3 | 0/1/1 | 0 | 24 / 28 / 32 |
+| 11 | +4 | 252 / 296 / 339 | 17 | +9 | 16 | 2d6+7 | 3 | 1/1/2 | 1 | 26 / 30 / 35 |
+| 12 | +4 | 269 / 314 / 360 | 17 | +9 | 16 | 2d6+7 | 3 | 1/1/2 | 1 | 27 / 32 / 36 |
+| 13 | +5 | 285 / 333 / 382 | 17 | +10 | 17 | 2d6+7 | 3 | 1/1/2 | 1 | 30 / 34 / 39 |
+| 14 | +5 | 301 / 352 / 404 | 17 | +10 | 17 | 2d6+7 | 3 | 1/1/2 | 1 | 31 / 36 / 40 |
+| 15 | +5 | 317 / 371 / 425 | 18 | +10 | 17 | 2d6+7 | 3 | 1/1/2 | 1 | 32 / 38 / 43 |
+| 16 | +5 | 333 / 390 / 447 | 18 | +11 | 18 | 2d6+7 | 3 | 1/1/2 | 1 | 34 / 39 / 46 |
+| 17 | +6 | 350 / 409 / 468 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 35 / 42 / 47 |
+| 18 | +6 | 366 / 428 / 490 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 38 / 43 / 50 |
+| 19 | +6 | 382 / 447 / 512 | 18 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 39 / 46 / 51 |
+| 20 | +6 | 398 / 466 / 533 | 19 | +12 | 19 | 2d8+10 | 3 | 1/2/2 | 2 | 40 / 47 / 54 |
 
 AC and Chain Strike with the Chains empowered (−1 AC, and Chain Strike's bonus drops to +2, when Earth is neutralized). Str and Cha saves PB+4, Wis save PB+3; Athletics and Intimidation PB+4, Insight and Perception PB+3, Arcana PB+2; Con +2; passive Perception 13 + PB.
 

@@ -157,3 +157,20 @@ Legendary resources by party size are consistent across the five guardians, Morv
 ## Freeze
 
 The 22 profiles carry `"statsFrozen": "2026-12-18"`, and the tabletop's tests pin every statistic the profile engine computes from them, levels 1–20 for three, four and five heroes. A later change to a statistic needs a documented balance issue and a new approval; wording and tactics may still be clarified.
+
+## Balance issue and ruling, 2026-12-23 (owner approved)
+
+**Issue.** In a full playthrough with no DM, four heroes of levels 10, 6, 6 and 6 at full health were all knocked out by the regular creatures at a map entrance, while the Forsaken Claus did about 30 damage to the whole party in his fight: his once-per-fight powers took the place of his strikes.
+
+**Ruling.** The number of creatures is unchanged (each hero's d4, halved, plus the placed guardians).
+
+| | Before (level 7) | After (level 7) |
+|---|---|---|
+| Regular creatures: HP / AC / attack | 36–51 / 12–15 / +5 | 24 / 13 / +5 |
+| Regular creatures: two strikes each | 1d8 + 2 | 1d6 + 1 |
+| Regular creatures: saving-throw power | 2d6–3d6, DC 13, everyone in range | 1d6, DC 12, two heroes at the most |
+| Forsaken Claus: HP for four heroes | 163 | 220 |
+| Forsaken Claus: strikes a turn | 2, or a power instead | 3, and a power with them |
+| Forsaken Claus: Aura of Lost Hope | 1d6 | 2d6 |
+
+Levels 9–20 of the regular creatures are unchanged; at levels 1–4 no creature has more than 24 HP. The five guardians and Morvanna are unchanged. The 22 profiles are now marked `"statsFrozen": "2026-12-23"`. The figures are estimates from average damage, not yet proven by another playthrough.

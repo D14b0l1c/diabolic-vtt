@@ -21,6 +21,8 @@ A small humanoid elemental with curved charcoal-black horns, short wings like bu
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Ember Imp.** Small elemental (5 × 5 ft.), chaotic evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -64,10 +66,10 @@ A small humanoid elemental with curved charcoal-black horns, short wings like bu
 | 2 | +2 | 16 | 11 | +4 | 12 | 1d6+1 | 1 | 1d6 | 1d4 | No |
 | 3 | +2 | 20 | 11 | +4 | 12 | 1d6+1 | 1 | 1d6 | 1d4 | Yes |
 | 4 | +2 | 24 | 11 | +4 | 12 | 1d6+1 | 1 | 1d6 | 1d4 | Yes |
-| 5 | +3 | 28 | 12 | +5 | 13 | 1d8+2 | 2 | 2d6 | 1d6 | Yes |
-| 6 | +3 | 32 | 12 | +5 | 13 | 1d8+2 | 2 | 2d6 | 1d6 | Yes |
-| 7 | +3 | 36 | 12 | +5 | 13 | 1d8+2 | 2 | 2d6 | 1d6 | Yes |
-| 8 | +3 | 40 | 12 | +6 | 14 | 1d8+2 | 2 | 2d6 | 1d6 | Yes |
+| 5 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 2d6 | 1d6 | Yes |
+| 6 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 2d6 | 1d6 | Yes |
+| 7 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 2d6 | 1d6 | Yes |
+| 8 | +3 | 24 | 13 | +5 | 12 | 1d6+1 | 2 | 2d6 | 1d6 | Yes |
 | 9 | +4 | 44 | 12 | +7 | 15 | 1d8+2 | 2 | 2d6 | 1d6 | Yes |
 | 10 | +4 | 48 | 13 | +7 | 15 | 1d8+2 | 2 | 2d6 | 1d6 | Yes |
 | 11 | +4 | 52 | 13 | +7 | 15 | 2d6+3 | 2 | 3d6 | 2d6 | Yes |

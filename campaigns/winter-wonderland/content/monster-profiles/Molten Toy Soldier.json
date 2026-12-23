@@ -1,6 +1,6 @@
 {
  "version": 1,
- "statsFrozen": "2026-12-18",
+ "statsFrozen": "2026-12-23",
  "name": "Molten Toy Soldier",
  "note": "Monsters/Molten Toy Soldier.md",
  "powersNote": "Monsters/Signature Powers/Molten Toy Soldier - Powers.md",
@@ -112,6 +112,12 @@
   { "levels": "1-4", "damage": {"Burning Saber": "1d6+1", "March extra fire": "1d4", "Heated square": "1d4"} },
   { "levels": "5-10", "damage": {"Burning Saber": "1d8+2", "March extra fire": "1d6", "Heated square": "1d6"} },
   { "levels": "11-16", "damage": {"Burning Saber": "2d6+3", "March extra fire": "1d8", "Heated square": "1d8"} },
-  { "levels": "17-20", "damage": {"Burning Saber": "2d8+4", "March extra fire": "2d6", "Heated square": "2d6"} }
+  { "levels": "17-20", "damage": {"Burning Saber": "2d8+4", "March extra fire": "2d6", "Heated square": "2d6"} },
+  {"levels": "3", "hp": 24},
+  {"levels": "4", "hp": 24},
+  {"levels": "5-8", "hp": 24},
+  {"levels": "5-8", "ac": 13},
+  {"levels": "5-8", "attack": 5, "dc": 12},
+  {"levels": "5-8", "damage": {"Burning Saber": "1d6+1"}}
  ]
 }

@@ -21,6 +21,8 @@ A translucent humanoid shape of swirling winter currents, robes of frost and flo
 
 ## Stat block
 
+> **Balance ruling (2026-12-23, owner approved).** At levels 1–8 this creature has at most 24 Hit Points, its saving-throw power does 1d6, and at levels 5–8 AC 13, +5 to hit, DC 12 and two strikes of 1d6 + 1. Its saving-throw power catches two heroes at the most. The level table below shows this; where the formulas, level bands, cards or CR rows elsewhere in the notes differ at levels 1–8, this ruling is the one in play.
+
 **Frostwind Specter.** Medium elemental, neutral evil.
 
 | STR | DEX | CON | INT | WIS | CHA |
@@ -67,11 +69,11 @@ Lock and PB as for the [[Hollow Spirit]].
 | 1 | +2 | 14 | 12 | +4 | 12 | +3 | +5 | +4 | 1d6+1 | 1 | 1d6 |
 | 2 | +2 | 18 | 12 | +4 | 12 | +3 | +5 | +4 | 1d6+1 | 1 | 1d6 |
 | 3 | +2 | 22 | 12 | +4 | 12 | +3 | +5 | +4 | 1d6+1 | 1 | 1d6 |
-| 4 | +2 | 26 | 12 | +4 | 12 | +3 | +5 | +4 | 1d6+1 | 1 | 1d6 |
-| 5 | +3 | 30 | 13 | +5 | 13 | +4 | +6 | +5 | 1d8+2 | 2 | 2d6 |
-| 6 | +3 | 34 | 13 | +5 | 13 | +4 | +6 | +5 | 1d8+2 | 2 | 2d6 |
-| 7 | +3 | 38 | 13 | +5 | 13 | +4 | +6 | +5 | 1d8+2 | 2 | 2d6 |
-| 8 | +3 | 42 | 13 | +6 | 14 | +4 | +6 | +5 | 1d8+2 | 2 | 2d6 |
+| 4 | +2 | 24 | 12 | +4 | 12 | +3 | +5 | +4 | 1d6+1 | 1 | 1d6 |
+| 5 | +3 | 24 | 13 | +5 | 12 | +4 | +6 | +5 | 1d6+1 | 2 | 1d6 |
+| 6 | +3 | 24 | 13 | +5 | 12 | +4 | +6 | +5 | 1d6+1 | 2 | 1d6 |
+| 7 | +3 | 24 | 13 | +5 | 12 | +4 | +6 | +5 | 1d6+1 | 2 | 1d6 |
+| 8 | +3 | 24 | 13 | +5 | 12 | +4 | +6 | +5 | 1d6+1 | 2 | 1d6 |
 | 9 | +4 | 46 | 13 | +7 | 15 | +5 | +7 | +6 | 1d8+2 | 2 | 2d6 |
 | 10 | +4 | 50 | 14 | +7 | 15 | +5 | +7 | +6 | 1d8+2 | 2 | 2d6 |
 | 11 | +4 | 54 | 14 | +7 | 15 | +5 | +7 | +6 | 2d6+3 | 2 | 3d6 |
