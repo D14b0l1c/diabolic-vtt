@@ -14,6 +14,7 @@ These files give the tabletop its Halloween colors and help the DM run lairs. Us
 | [Rules catalog](rules-catalog.json) | The campaign's own items for the character builder: the Treats and Tricks of the candy tables |
 | [Game start](game-start.json) | What a new game starts with: the DM's sheets for Alistair Drevan and Shadeclaw |
 | [The night with no DM](no-dm-night.json) | What the table says and does by itself when nobody is the DM: the welcome, the die, the Essences, the clues, the clock and the endings |
+| [Villain powers](villain-powers.json) | What each Essence used for the summoning gives Umbraeth in a final fight the table runs by itself |
 | Map configurations (`map-configs/`) | One file for each of the 21 maps (walls, doors, lights, ambient light and terrain as fractions of the picture) |
 
 [Dungeon Master's Guide (spoilers)](../DM%20Secrets/Dungeon%20Master%27s%20Guide.md) · [Start screen and themes guide](https://github.com/D14b0l1c/diabolic-vtt/blob/main/docs/start-screen-and-themes.md)
@@ -52,6 +53,12 @@ Version 1. Used only while no DM is connected (a DM who joins takes the night ba
 How the night goes: each hero is welcomed and rolls a first candy. When every hero on their feet stands within two squares of the die, the table rolls it: the door is told to the players, the number of creatures and the twist number are rolled out of sight and are new in every game. The lair behind the door is filled with its own creature at the heroes' average level. When the creatures are beaten and the heroes have walked out, the hero in the hall with the best save tries to bottle the lair's Essence; on a failure that hero absorbs it. A hero who died is brought back for one bottle, a spare one first. Each new count of different bottled Essences gives the next clue and one level to every hero. Heroes who won roll a candy and take a short rest, and the clock strikes once. A lair that was lost costs its round and brings nothing. With five different Essences bottled, gathering at the die wakes the master of the house; with fewer after ten rounds the night ends at midnight.
 
 Not done by the table: the twists, the lairs' own traps and counterplay, split groups, trust, and the help of Alistair and Shadeclaw. A DM can join at any time to run those.
+
+## villain-powers.json
+
+Version 1, keyed by Essence. Used once the toll has rung, for the five Essences the villain was summoned with, when the table runs his fight (no DM). `shape` is the public line of his taking shape (`{name}` is filled in) and each Essence's `form` is what the heroes see of it; no number is told. Each Essence has the name of its `power` and what the table plays of it: `move` (the heroes' saving throw `save`, `feet`, and `dice` with a damage `type`, a condition `cond`, or both; `half` on a success, `area` for everyone in reach, `targets` for a number of heroes, `once` for one use), `rider` (more damage on one hit each round; with several, they take turns), `heal` (health back when the rider lands), `ranged` (an attack from afar), `reach` (feet added to his claws), `regen` (health back at the start of his turn) and `returns` (how often a Constitution save of 5 + the damage keeps him at 1 hit point). A value may be one number or three for his tier (levels 1–4, 5–10, 11–20); in dice and amounts H is half his level rounded up and L his level. Health given back in one round never passes L, 2L or 3L by tier.
+
+The numbers follow [Umbraeth Essence Powers](../Villain/Umbraeth%20Essence%20Powers.md). Not played by the table, so a DM adds them by hand: Blood Frenzy, Spectral Terror, Despairing Strike, Raise Undead, Master of Deception and Bad Luck Aura; the conditions that ride on his hits; the weapon resistance of Undying Resilience; fire or acid stopping his regeneration; and smashing a vial to suppress a power.
 
 </details>
 
