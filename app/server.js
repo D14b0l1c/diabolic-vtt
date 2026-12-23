@@ -2443,6 +2443,7 @@ function npcAsked(a, who) {
   const needed = storySteps().flatMap(s => [s.talk ? s.event : "", ...((s.lock || {}).needs || []).map(n => n.event)]).find(id => id && !happened(id) && told.some(c => c.event === id));
   const stories = told.map(c => ({ key: "story:" + c.key, label: c.label, story: c, ...(needed && c.event === needed ? { next: true } : {}) })).sort((a, b) => !!b.next - !!a.next);
   const asking = token && storySteps().find(s => s.id === state.storyAsked && s.npc === npc.name);
+  if (asking && typeof waits !== "undefined") waits.delete("asked:" + asking.id);
   if (asking) asking.answers.filter(x => x.say).forEach((x, i) => stories.unshift({ key: "story:ask-" + i, label: x.q, story: { key: "ask-" + i, label: x.q, tell: x.say, public: true } }));
   if (asking) stories.push({ key: "story:no-more", label: "We have no more questions", story: { key: "no-more", label: "No more questions", tell: asking.doneNow || "Then let us go on.", marks: asking.event } });
   return { ctx, npc, token, known, options: [...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
@@ -9636,7 +9637,8 @@ setInterval(() => broadcast({ type: "ping" }), 25000);
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
-  answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000 };
+  answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
+  questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000 };
 const TABLE = Object.freeze({ dm: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 function autoTick() {
@@ -9659,8 +9661,9 @@ function autoTick() {
     after("exit:" + x.id, slow ? AUTO.answer : AUTO.step, () => { leaveNow(); changed = true; });
   }
   for (const j of [...(state.joinAsks || [])]) after("join:" + j.id, live(j.leader) ? AUTO.answer : AUTO.gone, () => { state.joinAsks = state.joinAsks.filter(x => x.id !== j.id); changed = true; });
-  // the questions an NPC invited: when nobody asks more for a while, the story goes on
-  if (state.storyAsked) { const step = storySteps().find(s => s.id === state.storyAsked); if (step) after("asked:" + step.id, AUTO.answer, () => { markHappened(step.event); delete state.storyAsked; state.storyAt = step.id; changed = true; }); }
+  // the questions an NPC invited: the players say when they are done; only a table long gone quiet is moved on (opening the
+  // NPC's card or asking starts the wait again)
+  if (state.storyAsked) { const step = storySteps().find(s => s.id === state.storyAsked); if (step) after("asked:" + step.id, AUTO.questions, () => { markHappened(step.event); delete state.storyAsked; state.storyAt = step.id; changed = true; }); }
   const p = state.pendingHit;
   if (p) after("hit:" + p.id, live(p.sheetId) ? AUTO.answer : AUTO.gone, () => press({ type: "fightDefend", id: p.id, key: "take" }));
   for (const [map, it] of Object.entries(state.init || {})) {
