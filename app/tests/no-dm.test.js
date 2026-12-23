@@ -10,7 +10,7 @@ const Options = require("../engine/class-options-2014.js");
 const Classes = require("../engine/classes-2014.js");
 const Outcomes = require("../engine/spell-outcomes.js");
 const Save = require("../engine/save-rules.js");
-const { HALL, OTHER, fixture, sheet, until } = require("./darkness-kit");
+const { HALL, OTHER, envelope, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500" };
@@ -194,6 +194,16 @@ test("an NPC's gift of a book is every hero's", async t => {
   const out = await f.send({ type: "npcDo", npcId: elder.id, key: "story:gift" }, f.one);
   assert.ok(out.open, JSON.stringify(out) + f.output);
   await until("both heroes hold it", () => f.two.messages.some(m => m.type === "chat" && /gives the heroes a book: Book 31/.test(m.entry.text)));
+});
+
+test("a hazard is a save rolled before any damage, told to everybody", async t => {
+  const hazard = { points: [{ x: 0.4, y: 0.3 }, { x: 0.6, y: 0.3 }, { x: 0.6, y: 0.7 }, { x: 0.4, y: 0.7 }], hazard: true, obscured: false, difficultTerrain: false, label: "Loose ice" };
+  const g = await fixture(t, { configuration: envelope(HALL, {}, { terrain: [hazard] }), enabled: false, env: { AUTO_DM_IDLE_MS: "1" } });
+  const { one, two } = await g.players(), id = g.token("Hero A").id;
+  await new Promise(r => setTimeout(r, 20));
+  await g.action({ type: "move", id, x: 0.475, y: 0.525 }, "Player One", "player");
+  await until("told", () => two.messages.some(m => m.type === "chat" && /steps into a hazard: Loose ice/.test(m.entry.text)) && two.messages.some(m => m.type === "chat" && /DEX save/.test(m.entry.text)));
+  assert.ok(one);
 });
 
 test("the story's questions are the players' buttons, with a DM screen open", async t => {

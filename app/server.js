@@ -2471,8 +2471,9 @@ function npcDo(a, who) {
     const near = npcAsked(a, who);
     if (!near || !near.token || a.confirm !== true) return { message: "You cannot do that from here." };
     if (protectedNpc(near.npc)) return attackPenalty(near.ctx.hero, near.npc.name);
-    // the campaign says nothing about this one: the DM is told and decides; nothing happens by itself
+    // the campaign says nothing about this one: the DM is told and decides; with no DM nothing comes of it
     const hero = near.ctx.hero;
+    if (noDM()) { chat({ sys: true, text: `${hero.name} moves against ${near.npc.name}, who steps out of reach. No harm is done.` }); return { message: `${near.npc.name} steps out of reach. No harm is done.` }; }
     state.penalties = [...(state.penalties || []), { id: crypto.randomUUID(), sheetId: hero.id, hero: hero.name, npc: near.npc.name, tokenId: near.npc.id, pending: true }].slice(-10);
     chat({ sys: true, secret: true, text: `🔒 ${hero.name} attacks ${near.npc.name}. Choose what happens on your screen.` });
     save(); broadcastState();
@@ -3188,7 +3189,17 @@ function promptHazards(t,args) {
   if(!hazards.length)return;
   const labels=[...new Set(hazards.map(h=>args.areas[h.index].label||"Unnamed hazard"))];
   const hero=state.sheets.find(sh=>sh.id===t.sheetId&&!sh.role&&sh.owner&&sh.room===t.map);
+  if(hero&&typeof noDM==="function"&&noDM())return springHazard(t,hero,labels.join(", "));
   chat({sys:true,secret:true,text:(t.name||"A hero")+" entered a hazard: "+labels.join(", ")+". Call for a save if you wish.",...(hero?{hazardSave:{id:crypto.randomUUID(),tokenId:t.id,sheetId:hero.id,map:t.map}}:{})});
+}
+// With no DM a hazard is a Dexterity save, rolled before any damage. A house rule, as the map only says where it is:
+// DC 12 and one more for every four levels, and a d6 and one more for every four levels, half on a made save.
+function springHazard(t,sh,label){
+  const level=Math.max(1,Number(sh.level)||1),move={abil:"dex",dc:12+Math.floor(level/4),half:true,type:"bludgeoning"};
+  const dice=Array.from({length:1+Math.floor((level-1)/4)},()=>1+crypto.randomInt(6)),amount=dice.reduce((a,b)=>a+b,0);
+  chat({sys:true,text:sh.name+" steps into a hazard: "+label+". "+dice.length+"d6 is at stake: "+dice.join(" + ")+"."});
+  const result=Powers.save(sh,t,move);
+  chat({sys:true,text:Powers.suffer(sh,t,move,result,amount)});
 }
 // elev: what the move does in height (elevationMove), its climbing cost added to the movement and its words to the message.
 function playerTerrainMessage(t,to,who,elev) {
@@ -4297,8 +4308,9 @@ const clearLine = (a, b) => !playerMoveBlocked(a, { x: b.x, y: b.y });
 const heroBonus = (sh, ability, skill) => require("./client/hero-cues.js").checkBonus(sh, "check", ability, skill);
 function passiveSight(sh) {
   // disadvantage on looking (poisoned) takes 5 off, as advantage adds it
-  const token = sheetToken(sh), poor = token && (token.conds || []).includes("poisoned") ? 5 : 0;
-  return 10 + heroBonus(sh, "wis", "Perception") + (HeroOptions.feats(sh, fightDerived(sh)).has("observant") ? 5 : 0) - poor;
+  const token = sheetToken(sh), poor = token && (token.conds || []).some(c => c === "poisoned" || c === "frightened") ? 5 : 0;
+  const helped = typeof Powers !== "undefined" && Powers.first(sh, "checkAdv") ? 5 : 0;
+  return 10 + heroBonus(sh, "wis", "Perception") + (HeroOptions.feats(sh, fightDerived(sh)).has("observant") ? 5 : 0) + helped - poor;
 }
 const quietOf = sh => { const n = (state.sneak || {})[sh.id]; return Number.isFinite(n) ? n : null; };
 function lurkingRoll(m) {
