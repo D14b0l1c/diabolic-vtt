@@ -1,7 +1,8 @@
 // Run from repository root: node --test app/tests/winter-monster-freeze.test.js
 // Winter Wonderland's creature statistics are frozen (design review, 2026-12-18; evidence in
 // docs/winter-monster-validation-2026-12-18.md and the campaign's Planning note Monster Validation):
-//   1 the 22 validated profiles carry statsFrozen "2026-12-18"; the Corrupted Elf (road encounters, not validated) does not
+//   1 the 22 validated profiles carry statsFrozen "2026-12-18", or "2026-12-23" where
+//     the balance ruling of that day changed them; the Corrupted Elf (road encounters, not validated) does not
 //   2 every number the tabletop computes from them, levels 1-20 for three, four and five heroes, matches the pinned digest:
 //     a change to any statistic fails here and needs a documented balance issue and a new approval
 //   3 Astravex counts his legendary actions and Legendary Resistance like the other guardians
@@ -58,17 +59,37 @@ const PINNED = {
   "Wraith of Despair": "54a2b3ae5a54f465",
   "Wrath Elemental": "5972d764ea0ead53"
 };
+// what the balance ruling of 2026-12-23 changed (Planning note Monster Validation); a profile says which it is by its date
+const RULED = {
+  "Avarice Golem": "d194d0e6c017a5a3",
+  "Corrupted Nutcracker": "52861264b4064db5",
+  "Ember Imp": "661fc2758cc72002",
+  "Fallen Star Sentinel": "1e39561e978aaf4a",
+  "Frostbound Nymph": "d7590252b49d6a7e",
+  "Frostwind Specter": "e71ad4fcf6575fb0",
+  "Frozen Heart Elemental": "c28465070cc81a99",
+  "Gift Mimic": "b8ecaa8a65e983ef",
+  "Hollow Spirit": "c0571525a769d7e2",
+  "Ice Revenant": "451ff698db087720",
+  "Molten Toy Soldier": "7cef67d2987635cd",
+  "Screaming Caroller": "544ddfae6517922e",
+  "The Forsaken Claus": "ad9f50e4792209f2",
+  "Weeping Harpy": "89c837e70a635918",
+  "Wraith of Despair": "fc4311bf67769356",
+  "Wrath Elemental": "db88d611847a4d49"
+};
+const pinned = name => (raw[name].statsFrozen === "2026-12-23" && RULED[name]) || PINNED[name];
 
 test("the 22 validated Winter profiles are marked statistics-frozen; the Corrupted Elf is not", { skip }, () => {
   const frozen = Object.keys(raw).filter(n => raw[n].statsFrozen !== undefined).sort();
   assert.deepEqual(frozen, Object.keys(PINNED).sort());
   assert.equal(frozen.length, 22);
-  for (const n of frozen) assert.equal(raw[n].statsFrozen, FROZEN, n);
+  for (const n of frozen) assert.ok(raw[n].statsFrozen === FROZEN || (raw[n].statsFrozen === "2026-12-23" && RULED[n]), n);
   assert.equal(raw["Corrupted Elf"].statsFrozen, undefined);
 });
 
 test("every frozen statistic, levels 1 to 20 for three, four and five heroes, is the pinned one", { skip }, () => {
-  for (const [name, digest] of Object.entries(PINNED)) assert.equal(statDigest(raw[name]), digest, name + ": its statistics changed after the freeze");
+  for (const name of Object.keys(PINNED)) assert.equal(statDigest(raw[name]), pinned(name), name + ": its statistics changed after the freeze");
 });
 
 test("Astravex counts legendary actions and Legendary Resistance as the other guardians do", { skip }, () => {

@@ -23,6 +23,6 @@ function fromPower(w) {
   if (!w.save || (w.kind && w.kind !== "action" && w.kind !== "bonus action")) return null;
   const words = [w.text, w.counter].filter(Boolean).join(" ");
   return { name: w.name, abil: w.save, dc: w.dc || 12, dice: w.expr || "", type: TYPES.find(t => new RegExp("\\b" + t + "\\b", "i").test(w.damageType || "")) || "", half: w.onSave === "half",
-    cond: condOf(words), area: /radius|line|cone|area|each/i.test(String(w.range || "") + " " + words), range: feet(w.range, 30), once: !!w.uses, magic: true };
+    cond: condOf(words), area: /radius|line|cone|area|each/i.test(String(w.range || "") + " " + words), range: feet(w.range, 30), once: !!w.uses, magic: true, ...(w.targets ? { targets: w.targets } : {}) };
 }
 module.exports = Object.freeze({ fromDescription, fromPower, condOf });

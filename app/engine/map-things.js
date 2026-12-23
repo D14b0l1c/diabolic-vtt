@@ -24,7 +24,10 @@
 // "ending": what the story does by itself with no DM once the party holds what it came for (docs/campaign-authoring.md):
 //   { "map", "npc", "boss", "spot": [x, y], "stand": [[x, y]], "steps": [ { "id", "items"?: [name], "defeated"?: creature,
 //     "here"?: true, "press"?: label, "summon"?: true, "becomes"?: { "name", "art" }, "events"?: [id], "tell"?: words,
-//     "pin"?: { "x", "y", "title", "note" }, "next": words, "again"?: words, "optional"?: true } ] }
+//     "pin"?: { "x", "y", "title", "note" }, "next": words, "again"?: words, "optional"?: true,
+//     "farewell"?: { "question": words, "choices": [{ "key", "label", "line" }], "closing"?: words } } ] }
+// "farewell": once that step is done each player picks one of the choices ({name} in its line: the hero); "closing" is said
+// when everybody at a screen has picked.
 // col and row count the map's squares from 1. "hidden": the DM shows it first (a search, a roll, a trap).
 // With no DM at work (docs/campaign-authoring.md, "With no DM"): "find" on a hidden thing, "reveal": "victory" (with "at":
 // "fallen" and "opens": [x, y]), "gives": book on a choice, and at the top "shelves" and "guardians".
@@ -55,6 +58,12 @@ function choice(c) {
 }
 const spot = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && v >= 0 && v <= 1) ? [p[0], p[1]] : null;
 const names = list => (Array.isArray(list) ? list : []).filter(n => word(n, 120)).slice(0, 20);
+// what each player is asked at the very end, and what is told
+function farewell(f) {
+  if (!record(f) || !word(f.question, 200) || !Array.isArray(f.choices)) return null;
+  const choices = f.choices.slice(0, 4).filter(c => record(c) && /^[a-z0-9-]{1,20}$/.test(c.key || "") && word(c.label, 40) && word(c.line, 300)).map(c => ({ key: c.key, label: c.label, line: c.line }));
+  return choices.length ? { question: f.question, choices, ...(word(f.closing, 600) ? { closing: f.closing } : {}) } : null;
+}
 function ending(raw, warn) {
   if (!record(raw) || !word(raw.map, 120) || !word(raw.npc, 120) || !Array.isArray(raw.steps)) return null;
   const steps = [];
@@ -64,7 +73,7 @@ function ending(raw, warn) {
     const becomes = record(s.becomes) && word(s.becomes.name, 80) && pictures([s.becomes.art]).length ? { name: s.becomes.name, art: s.becomes.art } : null;
     steps.push({ id: s.id, next: s.next, items: names(s.items), events: names(s.events), ...(word(s.defeated, 120) ? { defeated: s.defeated } : {}),
       ...Object.fromEntries(["here", "summon", "optional"].filter(k => s[k] === true).map(k => [k, true])), ...(word(s.press, 60) ? { press: s.press } : {}),
-      ...(word(s.tell, 900) ? { tell: s.tell } : {}), ...(word(s.again, 300) ? { again: s.again } : {}), ...(pin ? { pin } : {}), ...(becomes ? { becomes } : {}) });
+      ...(word(s.tell, 900) ? { tell: s.tell } : {}), ...(word(s.again, 300) ? { again: s.again } : {}), ...(pin ? { pin } : {}), ...(becomes ? { becomes } : {}), ...(farewell(s.farewell) ? { farewell: farewell(s.farewell) } : {}) });
   }
   return steps.length ? { map: raw.map, npc: raw.npc, boss: word(raw.boss, 120) ? raw.boss : "", spot: spot(raw.spot) || [0.5, 0.5],
     stand: (Array.isArray(raw.stand) ? raw.stand : []).map(spot).filter(Boolean).slice(0, 12), steps } : null;

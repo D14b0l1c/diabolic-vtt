@@ -1,0 +1,226 @@
+// Run from repository root: node --test app/tests/playthrough-fixes.test.js
+// What hurt players in a full game with no DM: the party carried home twice, late heroes not counted, a cleared map filling
+// again, a fight that could not end, heroes on one square, an ending with no buttons, and cards piling up.
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const Fight = require("../client/fight.js");
+const Given = require("../client/given.js");
+const MapThings = require("../engine/map-things.js");
+const CreatureProfiles = require("../engine/creature-profiles.js");
+const CampaignManifest = require("../engine/campaign-manifest.js");
+const { HALL, OTHER, seg, envelope, serve, fixture, sheet, until } = require("./darkness-kit");
+const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+
+const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500", AUTO_WIPE_MS: "800" };
+const A = "hero-00a", B = "hero-00b";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// The DM's screen never connects: a scene is set, the server restarted, and only the players come.
+async function table(t, { map = HALL, prepare, change, configuration = null } = {}) {
+  const f = await fixture(t, { configuration, env: FAST });
+  await f.dm({ type: "grid", url: map, cols: 20 });
+  if (prepare) await prepare(f);
+  const saved = await f.saved();
+  await f.stop();
+  if (change) change(saved);
+  fs.writeFileSync(f.file, JSON.stringify(saved));
+  forgetDM(f.base);
+  await f.start();
+  f.one = await f.screen("player", "Player One", A);
+  f.two = await f.screen("player", "Player Two", B);
+  f.send = async (screen, a) => {
+    const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", screen.name), body: JSON.stringify({ who: screen.name, role: "player", connection: screen.id, ...a }) });
+    return r.status === 200 ? r.json() : { status: r.status };
+  };
+  f.own = (screen, id) => screen.state().tokens.find(k => k.sheetId === id);
+  f.look = () => { const own = f.own(f.one, A); return f.send(f.one, { type: "move", id: own.id, x: own.x, y: own.y }); };
+  f.chat = () => [...f.one.hello.state.chat, ...f.one.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || e.label || "");
+  return f;
+}
+const monster = (f, map, x, y, extra = {}) => f.dm({ type: "add", map, url: "", name: "Grumble", kind: "monster", x, y, hpMax: 40, ...extra });
+
+test("the party is carried home once, rested, also when the fight gives experience first", async t => {
+  const f = await table(t, { map: OTHER, prepare: async f => {
+    for (const id of [A, B]) await f.dm({ type: "room", id, url: OTHER });
+    await monster(f, OTHER, 0.525, 0.525);
+    await monster(f, OTHER, 0.625, 0.525);
+  }, change: saved => {
+    for (const s of saved.sheets) Object.assign(s, { hp: 1, ac: 1 }); // the monster's first blows end it
+    Object.assign(saved.tokens.filter(k => k.name.startsWith("Grumble"))[1], { hp: 0 });
+  } });
+  await f.look();
+  await until("help came", () => f.chat().some(x => /Help came!/.test(x)), 60000);
+  await sleep(3000);
+  assert.ok(f.chat().some(x => /experience points/.test(x)), "the fight gave experience");
+  // (a death save may get one up and down again before help comes; after it has come there is no second time)
+  const came = f.chat().findIndex(x => /Help came!/.test(x));
+  assert.deepEqual(f.chat().slice(came + 1).filter(x => /Everyone is down|Help came/.test(x)), []);
+  for (const id of [A, B]) {
+    const h = f.one.state().sheets.find(s => s.id === id);
+    assert.equal(h.hp, h.hpMax);
+    assert.deepEqual(h.death, { s: 0, f: 0 });
+  }
+});
+
+test("a monster that can get to nobody does not keep the fight going for ever", async t => {
+  // windows all round it: seen, and never walked to
+  const box = [[0.7, 0.45, 0.85, 0.45], [0.85, 0.45, 0.85, 0.6], [0.85, 0.6, 0.7, 0.6], [0.7, 0.6, 0.7, 0.45]].map(s => seg(...s));
+  const f = await table(t, { configuration: envelope(HALL, { windows: box }), prepare: f => monster(f, HALL, 0.775, 0.525) });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\./.test(x)), 150000);
+  await sleep(1500);
+  assert.ok(!(f.one.state().init || {})[HALL], "and does not start again");
+});
+
+test("a hero who ends on another's square stands beside them", async t => {
+  const f = await table(t, {});
+  const a = f.own(f.one, A), b = f.own(f.two, B);
+  await f.send(f.two, { type: "move", id: b.id, x: a.x, y: a.y });
+  await until("B has moved", () => f.own(f.one, B).x !== b.x || f.own(f.one, B).y !== b.y);
+  const now = f.own(f.one, B);
+  assert.ok(Math.abs(now.x - a.x) >= 0.025 || Math.abs(now.y - a.y) >= 0.025, "not on the same square");
+  assert.ok(Math.abs(now.x - a.x) <= 0.06 && Math.abs(now.y - a.y) <= 0.06, "and next to it");
+});
+
+const ENDING = { map: "00 Start", npc: "Keeper", steps: [{ id: "village", next: "The End. Now choose.", farewell: {
+  question: "Home, or stay?", closing: "Good night.", choices: [{ key: "home", label: "Go home", line: "{name} goes home." }, { key: "stay", label: "Stay", line: "{name} stays." }] } }] };
+
+test("the ending asks each player with buttons, and closes when everyone has answered", async t => {
+  assert.equal(MapThings.normalize({ version: 1, ending: ENDING }).ending.steps[0].farewell.choices.length, 2);
+  assert.equal(MapThings.normalize({ version: 1, ending: { ...ENDING, steps: [{ id: "village", next: "x", farewell: { question: "?", choices: [{}] } }] } }).ending.steps[0].farewell, undefined);
+  const f = await table(t, { prepare: async f => {
+    const content = path.join(path.dirname(f.data), "content", "content");
+    fs.mkdirSync(content, { recursive: true });
+    fs.writeFileSync(path.join(content, "map-things.json"), JSON.stringify({ version: 1, ending: ENDING }));
+  }, change: saved => { saved.ending = { done: ["village"], next: "The End. Now choose." }; } });
+  await f.look();
+  for (const screen of [f.one, f.two]) await until("asked", () => screen.state().fightAsk?.farewell);
+  const prompt = Fight.askParts(f.one.state(), false, HALL).find(p => p.buttons.some(b => b.does === "farewell"));
+  assert.deepEqual(prompt.buttons.map(b => b.label), ["Go home", "Stay"]);
+  assert.equal((await f.send(f.one, { type: "farewell", key: "home" })).message, "Hero A goes home.");
+  await until("no longer asked", () => !f.one.state().fightAsk?.farewell);
+  assert.ok(!f.chat().includes("Good night."));
+  await f.send(f.two, { type: "farewell", key: "stay" });
+  await until("the closing line", () => f.chat().includes("Good night."));
+});
+
+// ----- monsters from a campaign's table -----
+const names = ["00 Hall", "02 Road"];
+const url = name => "/content/Lairs/images/" + encodeURIComponent(name + " map.png");
+const [HALL2, ROAD] = names.map(url);
+const png = () => { const b = Buffer.alloc(33); Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(b); b.writeUInt32BE(13, 8); b.write("IHDR", 12, "ascii"); b.writeUInt32BE(1000, 16); b.writeUInt32BE(1000, 20); return b; };
+const TABLE = { version: 1, level: "campaign", tables: [{ name: "Road imps", creature: "Road Imp", token: "/content/Lairs/images/00%20Hall%20map.png",
+  dice: { encounter: 20, count: 4, behaviour: 6 }, outcomes: [{ from: 1, to: 20, kind: "none" }],
+  counts: [{ from: 1, to: 20, by: [4], cap: "heroes" }], behaviours: [{ text: "Guarding the road", group: "guarding" }],
+  maps: { "02 Road": { grid: [20, 20], guarding: [[10, 10]], moving: [[4, 4], [16, 16]], ambush: [[2, 2]] } } }] };
+
+const EXITS = { version: 1, exits: [{ map: "00 Hall", name: "Out", area: [0.9, 0, 1, 1], to: "02 Road", stop: "fork", arrive: { x: [0.2], y: [0.5, 0.5] } }] };
+const PATHS = { version: 1, size: [100, 100], stops: [{ id: "hall", name: "the Hall", x: 50, y: 50, building: true, map: "00 Hall" }, { id: "fork", name: "the fork", x: 50, y: 80, map: "02 Road" }],
+  paths: [{ ends: ["hall", "fork"], map: "02 Road", road: "the hall road" }] };
+async function road(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-play-")), data = path.join(root, "data"), content = path.join(root, "content");
+  fs.mkdirSync(data); fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true }); fs.mkdirSync(path.join(content, "content"), { recursive: true });
+  for (const name of names) fs.writeFileSync(path.join(content, "Lairs", "images", name + " map.png"), png());
+  for (const [name, v] of [["encounters", TABLE], ["map-exits", EXITS], ["village-paths", PATHS]]) fs.writeFileSync(path.join(content, "content", name + ".json"), JSON.stringify(v));
+  const f = await serve(t, { root, data, content });
+  for (const map of [HALL2, ROAD]) await f.dm({ type: "grid", url: map, cols: 20 });
+  await f.dm({ type: "map", url: HALL2 });
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet(A, "Hero A", { room: HALL2, hp: 200, hpMax: 200 }) });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet(B, "Hero B", { room: HALL2, hp: 200, hpMax: 200 }) });
+  await f.dm({ type: "team", id: B, group: 2 });
+  f.saved = async () => { await sleep(600); return JSON.parse(fs.readFileSync(file, "utf8")); };
+  f.go = (id, to) => f.dm({ type: "room", id, url: to });
+  const file = path.join(data, "state.json");
+  f.file = file;
+  f.imps = async () => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).tokens : []).filter(k => k.name.startsWith("Road Imp"));
+  return f;
+}
+const settled = async (f, what, check) => { for (let i = 0; i < 200; i++) { const v = await f.imps(); if (check(v)) return v; await sleep(50); } assert.fail(what); };
+
+test("a hero who arrives after the monsters were put down brings their own", async t => {
+  const f = await road(t);
+  await f.go(A, ROAD);
+  const first = (await settled(f, "imps for the first hero", v => v.length)).length;
+  assert.ok(first === 1 || first === 2);
+  await f.go(B, ROAD);
+  const both = (await settled(f, "imps for the second hero", v => v.length > first)).length;
+  assert.ok(both - first === 1 || both - first === 2);
+  await f.go(B, HALL2); await f.go(B, ROAD);
+  await sleep(500);
+  assert.equal((await f.imps()).length, both, "counted once");
+});
+
+test("with no DM a cleared map stays clear and the dead do not pile up", async t => {
+  const f = await road(t);
+  await f.go(A, ROAD);
+  for (const imp of await settled(f, "imps", v => v.length)) await f.dm({ type: "update", id: imp.id, hp: 0 });
+  await f.go(A, HALL2);
+  const token = (await f.saved()).tokens.find(k => k.sheetId === A);
+  await f.dm({ type: "move", id: token.id, x: 0.85, y: 0.5 });
+  await settled(f, "saved", () => JSON.parse(fs.readFileSync(f.file, "utf8")).tokens.find(k => k.sheetId === A && k.x === 0.85));
+  // the DM goes home: the hero's own player walks back onto the road
+  await f.stop();
+  forgetDM(f.base);
+  await f.start();
+  const one = await f.screen("player", "Player One", A);
+  const send = async a => (await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) })).status;
+  assert.ok(await send({ type: "move", id: token.id, x: 0.95, y: 0.5 }) < 300);
+  const ask = await until("asked whether to go alone", () => one.state().fightAsk?.exit);
+  assert.ok(await send({ type: "exitAnswer", id: ask.id, key: "go" }) < 300);
+  await settled(f, "gone to the road, with nothing on it", v => !v.length && JSON.parse(fs.readFileSync(f.file, "utf8")).sheets.find(x => x.id === A).room === ROAD);
+});
+
+// ----- cards and words -----
+test("a story card closes when another screen read it, and waits while something must be answered", () => {
+  const cards = [{ id: "c1", unread: true }];
+  assert.equal(Given.cardNow(cards, "c1", "c1", false), "");
+  assert.equal(Given.cardNow([{ id: "c1", unread: false }], "c1", "c1", false), "read");
+  assert.equal(Given.cardNow(cards, "c1", "c1", true), "wait");
+  assert.equal(Given.cardNow(cards, "c1", "", true), "", "a card the player opened again stays");
+  assert.equal(Fight.busy({ init: {}, fightAsk: { rescue: { id: "r", text: "Everyone is down!" } } }, HALL), true);
+  assert.equal(Fight.busy({ init: { [HALL]: { order: [] } } }, HALL), true);
+  assert.equal(Fight.busy({ init: {} }, HALL), false);
+});
+
+test("each Open button is on its item's line and says which item", () => {
+  const html = Given.row({ key: "k1", title: "Silver Bell" });
+  assert.match(html, /<span>Silver Bell<\/span> <button[^>]*aria-label="Open Silver Bell">Open<\/button><\/p>$/);
+});
+
+test("a campaign may hide its maps' file numbers from players", () => {
+  const manifest = { version: 1, ruleset: "5e-2014", id: "x", title: "X", features: {} };
+  assert.equal(CampaignManifest.normalizeManifest({ ...manifest, hideMapNumbers: true }).hideMapNumbers, true);
+  assert.equal("hideMapNumbers" in CampaignManifest.normalizeManifest(manifest), false);
+});
+
+test("a power may catch a set number, and a creature may strike in the same turn", () => {
+  const p = CreatureProfiles.check({ version: 1, name: "Big Grumble", powersWithAttacks: true, attacks: [{ name: "Chain", kind: "melee", fixedDamage: "1d8" }],
+    powers: [{ name: "Roar", save: "wis", targets: 2, fixedDamage: "2d6" }], statLines: [{ levels: "1-20", hp: 20, ac: 12, attack: 5, dc: 12 }] });
+  assert.equal(p.powersWithAttacks, true);
+  assert.equal(p.powers[0].targets, 2);
+  assert.equal(CreatureProfiles.stats(p, 7).powersWithAttacks, true);
+});
+
+test("with no DM, a creature that strikes with its power uses one and then attacks in the same turn", async t => {
+  const f = await table(t, { prepare: async f => {
+    const dir = path.join(path.dirname(f.data), "content", "content", "monster-profiles");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "Big Grumble.json"), JSON.stringify({ version: 1, name: "Big Grumble", powersWithAttacks: true,
+      attacks: [{ name: "Chain", kind: "melee", reach: 60, fixedDamage: "1d4" }], powers: [{ name: "Roar", uses: 1, save: "wis", onSave: "half", targets: 1, range: "within 60 ft.", fixedDamage: "1d4" }],
+      statLines: [{ levels: "1-20", hp: 200, ac: 12, attack: 5, dc: 12 }] }));
+    await monster(f, HALL, 0.275, 0.525, { name: "Big Grumble", hpMax: 200 });
+  } });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  const at = (words, from = 0) => f.chat().findIndex((x, i) => i >= from && words.test(x));
+  await until("the power, then the strike", () => at(/Roar/) >= 0 && at(/rolls to hit/, at(/Roar/)) >= 0, 30000).catch(e => { throw new Error(e.message + " " + JSON.stringify(f.chat().slice(-12))); });
+});

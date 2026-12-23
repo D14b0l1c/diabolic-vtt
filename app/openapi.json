@@ -9548,6 +9548,9 @@
             "$ref": "#/components/schemas/Action_heroRemove"
           },
           {
+            "$ref": "#/components/schemas/Action_farewell"
+          },
+          {
             "$ref": "#/components/schemas/Action_exitAnswer"
           },
           {
@@ -9706,6 +9709,7 @@
             "grantTake": "#/components/schemas/Action_grantTake",
             "heroLoad": "#/components/schemas/Action_heroLoad",
             "heroRemove": "#/components/schemas/Action_heroRemove",
+            "farewell": "#/components/schemas/Action_farewell",
             "exitAnswer": "#/components/schemas/Action_exitAnswer",
             "joinAnswer": "#/components/schemas/Action_joinAnswer",
             "levelMine": "#/components/schemas/Action_levelMine"
@@ -14516,6 +14520,29 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_farewell": {
+        "title": "farewell",
+        "description": "A player's answer to the last question of a campaign's ending.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "farewell"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "key"
+        ],
+        "x-who": "player"
       },
       "Action_exitAnswer": {
         "title": "exitAnswer",

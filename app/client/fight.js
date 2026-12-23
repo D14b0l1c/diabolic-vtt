@@ -51,6 +51,7 @@ const Fight = (() => {
       if (ask.roll) return [{ text: "A fight! Roll to see who goes first.", buttons: [{ does: "roll", id: ask.roll.sheetId, key: "", label: "Roll Initiative" }] }];
       if (ask.react) return [{ text: ask.react.text, buttons: [...ask.react.options.map(o => ({ does: "react", id: ask.react.id, ...o })), { does: "react", id: ask.react.id, key: "no", label: "Let it go" }] }];
       if (ask.rescue && !gotIt.has(ask.rescue.id)) return [{ text: ask.rescue.text, buttons: [{ does: "ok", id: ask.rescue.id, key: "", label: "OK" }] }];
+      if (ask.farewell) return [{ text: ask.farewell.text, buttons: ask.farewell.options.map(o => ({ does: "farewell", id: "", ...o })) }];
       return [];
     }
     const out = [], it = (state.init || {})[map];
@@ -63,7 +64,9 @@ const Fight = (() => {
   const askHtml = parts => parts.map(p => `<section><p>${h(p.text)}</p><div class="fc-list">${p.buttons.map(askButton).join("")}</div></section>`).join("");
   // another hero's token: its card offers help, things to give and asking to join
   const isFriend = t => { if (node) return false; const mine = playing(); return !!mine && !!t.sheetId && t.sheetId !== mine.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role) && (state.tokens || []).some(x => x.sheetId === mine.id && x.map === t.map); };
-  const api = { isFoe, isFriend, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml };
+  // whether this player has something to answer now, or is in a fight: a story card waits until then
+  const busy = (state, map) => askParts(state, false, map).length > 0 || !!(state.init || {})[map];
+  const api = { isFoe, isFriend, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, busy };
   if (node) { module.exports = api; return api; }
 
   // ---------- on the page ----------
@@ -157,13 +160,14 @@ const Fight = (() => {
   }
   async function answer(b) {
     const { ask: does, id, key } = b.dataset;
-    if (does === "ok") { gotIt.add(id); return prompts(); }
+    if (does === "ok") { gotIt.add(id); prompts(); if (typeof Given === "object") Given.render(); return; } // a card that waited may open now
     b.disabled = true;
     if (does === "roll") await rollMyInitiative(id);
     else {
       const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }
         : does === "level" ? { type: "levelMine", connection, sheetId: id }
         : does === "exit" ? { type: "exitAnswer", connection, id, key } : does === "join" ? { type: "joinAnswer", connection, id, key }
+        : does === "farewell" ? { type: "farewell", connection, key }
         : does === "fill" ? { type: "initFill", map: id } : does === "door" ? { type: "doorTry", connection, handle: id, key } : { type: "fightSeen", id });
       if (reply.message) toast(reply.message);
     }

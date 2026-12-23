@@ -313,16 +313,19 @@ function create(api) {
     // a limited move is used when it can be; the others every other round, so ordinary attacks still happen
     const pick = usable.find(x => x.move.once) || (it.round % 2 === 0 ? usable[0] : null);
     if (!pick) return null;
-    return { move: pick.move, targets: pick.move.area ? pick.targets : pick.targets.slice(0, 1) };
+    return { move: pick.move, targets: pick.targets.slice(0, pick.move.area ? pick.move.targets || pick.targets.length : 1) };
   }
   function monsterSpecial(map, it, t) {
+    const entry = it.order[it.turn];
+    if (entry && entry.powered) return null; // its power of this turn is used: now its attacks
     const found = pickMove(t, it);
     if (!found) return null;
     const { move, targets } = found;
     if (move.once && !move.power) t.usedMoves = [...(t.usedMoves || []), move.name];
     if (move.power || move.cast) api.pay(t, move);
     S().moveRound[move.name] = it.round;
-    S().monsterMove = { map, tokenId: t.id, move, queue: targets.map(k => k.sheetId), amount: move.dice ? Math.min(dice(move.dice), move.cap ?? Infinity) : 0, lines: [], counter: !!move.spell };
+    const then = !!(api.packStats(t) || {}).powersWithAttacks; // this creature still attacks after its power
+    S().monsterMove = { map, tokenId: t.id, move, then, queue: targets.map(k => k.sheetId), amount: move.dice ? Math.min(dice(move.dice), move.cap ?? Infinity) : 0, lines: [], counter: !!move.spell };
     api.say(`${api.capital(api.spoken(t))} uses ${move.name}!`, map);
     return runMove();
   }
@@ -346,7 +349,10 @@ function create(api) {
       turn.lines.push(suffer(sh, token, turn.move, result, turn.amount));
     }
     delete S().monsterMove;
-    return api.monsterDone(turn.map, it, o, turn.lines.join(" "));
+    if (!turn.then) return api.monsterDone(turn.map, it, o, turn.lines.join(" "));
+    if (turn.lines.length) api.say(turn.lines.join(" "), turn.map);
+    o.powered = true;
+    return api.monsterGo({ map: turn.map });
   }
   // a hero's answer to a question a monster's move asked
   function answer(p, key) {
