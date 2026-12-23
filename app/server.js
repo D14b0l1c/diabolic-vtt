@@ -2630,7 +2630,8 @@ function partyView(c) {
 }
 // The rules entry of exactly this name that players may see, as an equipment row of the builder names it, or null; and whether
 // an entry is ordinary gear, which is counted in one row.
-const PARTY_TOOLS = { match: name => partyEntry(o => o.name.toLowerCase() === name.toLowerCase(), ["weapon", "armor", "item", "magic-item"]), plain: id => !!partyEntry(o => partyRef(o) === id, ["item"]) };
+const PARTY_TOOLS = { match: name => partyEntry(o => o.name.toLowerCase() === name.toLowerCase(), ["weapon", "armor", "item", "magic-item"]), plain: id => !!partyEntry(o => partyRef(o) === id, ["item"]),
+  derive: sh => { sh.build = BuildSheet.cleanBuild(sh.build); BuildSheet.applyBuild(sh, deriveCatalogs()); } }; // a built hero is worked out again after its things change
 const partyRef = o => o.source === "srd" ? String(o.id).split(":").pop() : o.id;
 function partyEntry(test, kinds) { for (const kind of kinds) { const o = rulesCatalog().list(kind, { role: "player" }).find(test); if (o) return partyRef(o); } return null; }
 function viewFor(c, sight = sightFor(c)) {
@@ -4342,7 +4343,7 @@ const screenOf = sheetId => [...clients].find(c => !c.dm && doorHero(c) && doorH
 function startFight(map, foes, why) {
   foes = foes.filter(m => !asleep(m));
   if (!foes.length) return;
-  if (typeof markHappened === "function") for (const m of foes) markHappened("met:" + String(m.name).replace(/ \d+$/, ""));
+  if (typeof markHappened === "function") for (const m of foes) markHappened("met:" + String(m.name).replace(/ \d+$/, "").replace(/(?: \d+)? - .+ Form$/, "")); // one creature, whatever form it wears
   const here = state.tokens.filter(t => t.map === map && !t.hidden && (foes.includes(t) || (t.sheetId && state.sheets.some(s => s.id === t.sheetId && (!s.role || companionHero(s))))));
   for (const m of foes) if (!here.includes(m)) here.push(m);
   if (typeof packFightStarts === "function") packFightStarts(map);
@@ -6794,8 +6795,7 @@ function act(a) {
     // { sheetId, op: "take" | "put" | "spend", coins }. A player's own hero is one it owns or plays on this screen, as for candy.
     case "partyLoot": case "partyCoins": case "partySplit": case "partyXp": case "sessionNote": case "goalShow": case "partyTake": case "partyPut": case "partyPurse": {
       const r = PartyLedger.act(a, { dm, party: state.party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS,
-        mine: sh => sh.owner === who || doorHero(clientsForDoor(a.connection, who) || {}) === sh,
-        derive: sh => { sh.build = BuildSheet.cleanBuild(sh.build); BuildSheet.applyBuild(sh, deriveCatalogs()); } });
+        mine: sh => sh.owner === who || doorHero(clientsForDoor(a.connection, who) || {}) === sh });
       // nothing was refused: the list and every changed sheet are stored together
       if (r.party) state.party = r.party; else delete state.party;
       for (const sh of r.sheets) state.sheets[state.sheets.findIndex(x => x.id === sh.id)] = sh;
