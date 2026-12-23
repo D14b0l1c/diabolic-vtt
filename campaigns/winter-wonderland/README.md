@@ -1,4 +1,4 @@
-# Winter Wonderland: A Not So Silent Night
+# Winter Wonderland
 
 ![Winter Wonderland village](Artwork/Village%20overview%20alternate.png)
 

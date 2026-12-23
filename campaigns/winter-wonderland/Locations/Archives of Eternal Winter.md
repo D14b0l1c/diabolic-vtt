@@ -7,7 +7,7 @@
 The Archives of Eternal Winter
 Spirit · Hope · Despair
 
-Location 01 — Winter Wonderland: A Not So Silent Night
+Location 01 — Winter Wonderland
 
 The library is one of the oldest institutions in Winter Wonderland: Eldrivar's first manuscript repository predates Santa's workshop and most of the surrounding village, though not all primordial civilization. Its archives contain thousands of years of magical knowledge collected from different realms.
 
@@ -216,7 +216,7 @@ Recommended next step: writing the thirty ancient books, beginning with [[The Co
 
 The Archives of Eternal Winter
 
-The library should be one of the most important locations in Winter Wonderland: A Not So Silent Night. It contains centuries of knowledge accumulated by Santa, Morvanna, the Head Elf, and generations of ancient scholars.
+The library should be one of the most important locations in Winter Wonderland. It contains centuries of knowledge accumulated by Santa, Morvanna, the Head Elf, and generations of ancient scholars.
 
 Rather than making it simply another combat location, the library should serve as the campaign's primary repository of magical knowledge, history, creature weaknesses, relic abilities, and ancient rituals.
 

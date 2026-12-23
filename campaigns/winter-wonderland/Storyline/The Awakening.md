@@ -59,7 +59,7 @@ An increasingly powerful ability as his level scales.
 
 This means the heroes have unknowingly spent the entire campaign assembling the arsenal of their greatest enemy.
 
-Unlike the Halloween campaign, where the collected Essences help summon Umbraeth, the collected relics in Winter Wonderland: A Not So Silent Night both summon and arm the true final boss.
+Unlike the Halloween campaign, where the collected Essences help summon Umbraeth, the collected relics in Winter Wonderland both summon and arm the true final boss.
 
 Established: all five relics become Santa's weapons on summoning. Their corrupted names and transformation sequence are established; their combat effects are in [[The Forsaken Claus - Stat Block]].
 
