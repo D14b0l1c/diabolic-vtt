@@ -245,6 +245,7 @@ function drawSheet() {
   $("#adv").value = adv;
   if (!edit) $("#sheetBody").querySelectorAll("input, select:not(#adv), textarea, .edit, .edit-row button").forEach(e => { e.disabled = true; e.classList.add("ro"); });
   if (edit && typeof Builder !== "undefined") Builder.decorateSheet(s); // the guided builder's button; on a built sheet also its counters
+  if (edit && typeof LevelUpView === "object") LevelUpView.decorateSheet(s); // a hero's "Add from the rulebooks", and "Level up!" when it is due
   computed();
 }
 

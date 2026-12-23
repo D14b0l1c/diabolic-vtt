@@ -6,8 +6,17 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ## [Unreleased]
 
+### Added
+
+- A hero's own level-up screen: when the experience is there the player is asked on their own screen, sees what the level gives (hit points, features with a line each, the numbers that grow, spell slots) and makes the choices the rules leave open (path, ability scores or a feat, fighting style, expertise, new spells and so on) from lists with a default already chosen. "Choose for me" takes the defaults. No DM is asked, connected or not. A hero of several classes picks the class that grows; experience for two levels gives them one after the other.
+- Hand-filled heroes level like built ones: the new features, choices and slots are written under the player's own text, the hero's path is read from the sheet's words or asked once, and its powers and counters work in play.
+- Add from the rulebooks, on every hero's sheet: a searchable list (features of the hero's classes, feats, spells, skills, languages) and a small form to write in something from a rulebook the table owns, with links to the Library's books. What is added lands in its box on the sheet, has a Use/Undo counter when it has uses, can be cast from the spell buttons when it is a spell, and can be removed.
+- The Assassin and the Circle of the Moon can be chosen as paths, with their features by level in short summaries.
+
 ### Fixed
 
+- A fight worth more than 7,200 experience gives its full amount.
+- Constitution raised at a level-up counts for the levels already gained on a hand-filled sheet.
 - With no DM, the experience for a fight is the announced share for each hero, not the whole amount for each.
 - A quest counts the things the heroes carry as well as the party's list.
 - A spell that always hits has no attack roll on the sheet, the hero panel or the token card.

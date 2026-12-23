@@ -1049,6 +1049,21 @@ body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #s
 #npcCard .npc-do:not([hidden]) button, #npcCard .npc-attack { min-height: 52px; font-size: var(--fs-large); } #npcCard .npc-attack { width: 100%; margin: 4px 0; } .npc-do[hidden] { display: none; }
 #fightAsk, #doorTries { position: fixed; left: 50%; transform: translateX(-50%); z-index: 33; box-sizing: border-box; width: 360px; max-width: calc(100vw - 16px); max-height: 70vh; overflow-y: auto; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; padding: 8px 12px; text-align: center; }
 #fightAsk.for-player, #doorTries { top: 20%; font-size: var(--fs-large); } #fightAsk.for-dm { top: 8px; }
+/* ----- a hero's level-up and "Add from the rulebooks" (client/level-up.js) ----- */
+.lv-dialog { width: min(640px, 96vw); } .lv-dialog h4 { margin: 14px 0 4px; }
+.lv-lead { font-size: var(--fs-large, 1.2rem); margin: 6px 0; }
+.lv-gains, .lv-remind { margin: 4px 0; padding-left: 22px; } .lv-gains li { margin: 4px 0; } .lv-note, .lv-remind li { color: var(--dim); font-size: .95em; }
+.lv-choice { border: 1px solid var(--dim); border-radius: 8px; margin: 10px 0; padding: 6px 10px 10px; } .lv-choice legend { font-weight: bold; padding: 0 6px; }
+.lv-opts { display: grid; gap: 4px; max-height: 40vh; overflow: auto; padding: 3px; }
+.gv-body label.lv-opt { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 8px; border-radius: 6px; min-height: 44px; box-sizing: border-box; cursor: pointer; }
+.lv-opt:has(input:checked) { outline: 2px solid var(--accent); outline-offset: -2px; } .lv-opt input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.lv-opt small { display: block; color: var(--dim); font-weight: normal; } .lv-opt select, .lv-opt input[maxlength] { min-height: 36px; max-width: 100%; margin: 2px 0; }
+.lv-choice input[type="search"], #addSearch { width: 100%; min-height: 44px; box-sizing: border-box; margin: 4px 0 8px; }
+.lv-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .lv-dialog .lv-kinds button { min-width: 0; } .lv-kinds button.on { background: var(--accent); color: var(--accent-ink); }
+.lv-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--dim) 40%, transparent); } .lv-row small { color: var(--dim); }
+#addList { max-height: 38vh; overflow: auto; } #addHand { margin: 12px 0; } #addHand input:not([type="checkbox"]), #addHand select { min-height: 40px; max-width: 100%; } #addHand #addName, #addHand #addNote { width: 100%; box-sizing: border-box; }
+.lv-books a { color: var(--accent); text-decoration: underline; }
+
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }

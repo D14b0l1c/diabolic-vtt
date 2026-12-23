@@ -9558,6 +9558,9 @@
           },
           {
             "$ref": "#/components/schemas/Action_levelMine"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheetAdd"
           }
         ],
         "discriminator": {
@@ -9712,7 +9715,8 @@
             "farewell": "#/components/schemas/Action_farewell",
             "exitAnswer": "#/components/schemas/Action_exitAnswer",
             "joinAnswer": "#/components/schemas/Action_joinAnswer",
-            "levelMine": "#/components/schemas/Action_levelMine"
+            "levelMine": "#/components/schemas/Action_levelMine",
+            "sheetAdd": "#/components/schemas/Action_sheetAdd"
           }
         }
       },
@@ -14609,7 +14613,7 @@
       },
       "Action_levelMine": {
         "title": "levelMine",
-        "description": "A player gains a level with their own hero, when no DM is at work and the experience is there.",
+        "description": "A player gains a level with their own hero when the experience is there; no DM is asked. With preview the answer is the plan of the level (what it gives and the choices, each with a default) and nothing changes.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -14622,11 +14626,59 @@
           },
           "sheetId": {
             "type": "string"
+          },
+          "classId": {
+            "type": "string",
+            "description": "The class that grows, for a hero of several classes. Default: the first."
+          },
+          "picks": {
+            "type": "object",
+            "description": "The choices made, by the keys of the plan's choices. A choice left out, or one the rules do not allow, takes its default."
+          },
+          "preview": {
+            "type": "boolean"
           }
         },
         "required": [
           "type",
           "sheetId"
+        ],
+        "x-who": "player"
+      },
+      "Action_sheetAdd": {
+        "title": "sheetAdd",
+        "description": "Add from the rulebooks: a player adds a feature, feat, spell, skill, language or proficiency to their own hero, from the game's lists (entry.ref) or written by hand (entry.kind, name, note, uses, level), or removes one added this way. op options answers the lists. The DM may do it for any hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetAdd"
+          },
+          "id": {
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "options",
+              "add",
+              "remove"
+            ]
+          },
+          "entry": {
+            "type": "object"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "op"
         ],
         "x-who": "player"
       }

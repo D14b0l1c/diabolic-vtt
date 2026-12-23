@@ -448,7 +448,10 @@ function create(api) {
     if (self && lv("druid") >= 2) {
       const shape = shapeOf(sh);
       if (shape) power("unshape", "Turn back", `Stop being the ${shape.name}`, "bonus", null, "", () => { delete S().shapes[sh.id]; return said(`${sh.name} turns back.`); }, "power");
-      else for (const b of Beasts.forLevel(lv("druid"))) power("shape:" + b.id, "Turn into a " + b.name, `${b.hp} beast health, ${b.speed} feet${b.flies ? ", flies" : ""}`, "action", lv("druid") >= 20 ? null : uses("wild-shape", 2), "", () => {
+      // a druid whose circle gives stronger forms (Circle Forms) takes beasts up to challenge 1, from level 6 a third of the
+      // level, and changes as a bonus action (Combat Wild Shape); flying forms wait for level 8 like any druid's
+      else for (const b of feature("circle-forms") ? Beasts.BEASTS.filter(b => b.cr <= Math.max(1, Math.floor(lv("druid") / 3)) && (!b.flies || lv("druid") >= 8)) : Beasts.forLevel(lv("druid")))
+        power("shape:" + b.id, "Turn into a " + b.name, `${b.hp} beast health, ${b.speed} feet${b.flies ? ", flies" : ""}`, feature("combat-wild-shape") ? "bonus" : "action", lv("druid") >= 20 ? null : uses("wild-shape", 2), "", () => {
         (S().shapes = S().shapes || {})[sh.id] = { beast: b.id, name: b.name, hp: b.hp };
         return said(`${sh.name} turns into a ${b.name}!`);
       }, b.id === "wolf" ? "power" : "extra");

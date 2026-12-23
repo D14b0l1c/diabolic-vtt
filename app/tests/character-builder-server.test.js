@@ -70,7 +70,7 @@ test("GET /engine/bundle.js: the engine for the browser, revalidated with an ETa
   const page = vm.createContext({ structuredClone }); // what a browser page has; no require, module or process
   vm.runInContext(text, page);
   const E = vm.runInContext("DiabolicEngine", page);
-  assert.deepEqual(Object.keys(E).sort(), ["abilities", "build", "buildSheet", "backgrounds", "classes", "derive", "effects", "heroSpells", "multiclass", "options", "races", "spellcasting", "subclasses"].sort());
+  assert.deepEqual(Object.keys(E).sort(), ["abilities", "build", "buildSheet", "backgrounds", "classes", "derive", "effects", "featureNotes", "heroGrowth", "heroSpells", "multiclass", "options", "races", "spellcasting", "subclasses"].sort());
   assert.equal(vm.runInContext("DeriveSheet === DiabolicEngine.derive", page), true);
   page.build = fighter(); page.catalogs = BuildSheet.catalogsFor(srd, []);
   const inPage = plain(vm.runInContext("DeriveSheet.deriveSheet(build, catalogs)", page));

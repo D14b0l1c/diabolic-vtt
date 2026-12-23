@@ -47,7 +47,7 @@ const Builder = (() => {
   // Only its magic is there; everything else on such a sheet stays hand-filled. null: a sheet without it.
   let lastQuick = { key: "", ctx: null, derived: null };
   function quickDerived(sheet) {
-    if (!sheet.casting) return null;
+    if (!sheet.casting && !sheet.growth) return null;
     const build = engine().heroSpells.buildOf(sheet), key = JSON.stringify(build);
     if (lastQuick.key !== key || lastQuick.ctx !== data.ctx) { let derived = null; try { derived = engine().heroSpells.derivedOf(sheet, data.ctx.catalogs); } catch {} lastQuick = { key, ctx: data.ctx, derived }; }
     return lastQuick.derived;
@@ -391,6 +391,11 @@ const Builder = (() => {
   // ----- the Spells section of a quick-made hero: slots with Use and Undo, and the spells, chosen with the builder's own picker -----
   let quickPick = "", quickUi = {}, quickSaid = ""; // the sheet whose picker is open, its filters, and the last answer
   function drawQuick(s) {
+    // a hand-filled hero that has grown or added from the rulebooks: its features that run out are counted like a built one's
+    if (s.growth) {
+      const d = derivedOf(s), box = document.querySelector("#sheetBody #shTrack"); if (box) box.innerHTML = d ? S.countersHtml(d, s.play, "features") : "";
+      if (!data) load().then(() => { if (typeof cur !== "undefined" && cur && cur.id === s.id) drawQuick(cur); }).catch(() => {}); // the lists arrive: drawn then
+    }
     const sec = document.querySelector('#sheetBody [data-sec="spells"]'); if (!sec || !engine().heroSpells.canCast(s)) return;
     let box = sec.querySelector("#quickSpells");
     if (!box) { sec.querySelector("#shSpellBook").insertAdjacentHTML("afterend", `<div id="quickSpells"></div>`); box = sec.querySelector("#quickSpells");
@@ -455,7 +460,7 @@ const Builder = (() => {
     if (t.id === "editClasses" && s.build) { if (typeof flush === "function") flush(); open(s, { step: "class" }); return true; }
     if (d.lookup && s.build) { lookup(d.lookup); return true; } // "What does it do?" next to a spell on the Spells page
     if (!s.build && quickClick(t, s)) return true;
-    if (!(s.build || s.casting) || !(d.trkUse || d.trkBack || d.trkRest)) return false;
+    if (!(s.build || s.casting || s.growth) || !(d.trkUse || d.trkBack || d.trkRest)) return false;
     // A long rest is the hero panel's long rest: full hit points, no temporary ones, death saves cleared and every counter
     // back. Sent as the rest itself, and worked out by the server on the sheet as it is at that moment.
     if (d.trkRest === "long") {
