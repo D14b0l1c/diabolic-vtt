@@ -10,11 +10,11 @@
 
 Play Dungeons & Dragons with your friends on a computer, tablet or phone. Explore magical worlds, roll dice, fight monsters and create your own adventures.
 
-Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon Master (DM) tells the story and runs the game. No subscription is required, and players don't need to install anything.
+Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon Master (DM) tells the story and runs the game. With no DM, a player can start a ready-made campaign and the game runs it. No subscription is required, and players don't need to install anything.
 
 | 🎲 I'm a player | 📖 I'm a Dungeon Master |
 | :--- | :--- |
-| Create a hero and join your friends. | Start a game and lead an adventure. |
+| Create a hero and join your friends, or start a campaign yourself. | Start a game and lead an adventure. |
 | [Join a game](#join-as-a-player) | [Start a game](#start-a-game) |
 
 ## What can I do?
@@ -35,7 +35,10 @@ Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon 
 1. Ask your DM for the game link and join code (if needed).
 2. Open the link in your browser.
 3. Enter your name and select **Join as Player**.
-4. Pick or create your hero and start playing!
+4. Choose **Join a game**, type the join code and press **Join**.
+5. Pick or create your hero and start playing!
+
+No DM tonight? After **Join as Player**, choose **Start a campaign** and pick one. It plays without a DM. The screen shows the game code for your friends, who use **Join a game**. This works when nobody else is playing a game on the server and it asks for no DM passphrase.
 
 The built-in sheet follows the standard fifth-edition sheet layout. A printable, fillable copy of the standard sheet is available from its publisher: [printable character sheet](https://media.wizards.com/2016/dnd/downloads/5E_CharacterSheet_Fillable.pdf).
 
@@ -61,7 +64,7 @@ docker compose up -d --build
 
 **Step 4 — Open Diabolic VTT**
 
-Open [http://localhost:30000](http://localhost:30000) on the host computer. Choose **Join as DM**, then **Start** and pick a campaign: Halloween Haunted Mansion, Winter Wonderland, the small Starter Campaign, or one you made yourself under **Create**. Everything runs from this one address, and every game you start is saved in the one place Docker keeps for it.
+Open [http://localhost:30000](http://localhost:30000) on the host computer. Choose **Join as DM**, then **Start** and pick a campaign: Halloween Haunted Mansion, Winter Wonderland, the small Starter Campaign, or one you made yourself under **Create**. Players can also [start a campaign with no DM](#join-as-a-player). Everything runs from this one address, and every game you start is saved in the one place Docker keeps for it.
 
 To stop it, run `docker compose down`. Your games stay saved.
 

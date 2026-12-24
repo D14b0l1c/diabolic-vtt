@@ -61,7 +61,7 @@ The project lives at [github.com/D14b0l1c/diabolic-vtt](https://github.com/D14b0
 
 1. Open [github.com/D14b0l1c/diabolic-vtt](https://github.com/D14b0l1c/diabolic-vtt).
 2. Click the green **Code** button, then **Download ZIP**.
-   - For a fixed release instead of the latest work, open the **Tags** list (or go to [github.com/D14b0l1c/diabolic-vtt/tags](https://github.com/D14b0l1c/diabolic-vtt/tags)), pick a version such as `v0.5.0` and download its ZIP.
+   - For a fixed release instead of the latest work, open the **Tags** list (or go to [github.com/D14b0l1c/diabolic-vtt/tags](https://github.com/D14b0l1c/diabolic-vtt/tags)), pick a version such as `v1.0.0` and download its ZIP.
 3. Unzip it somewhere easy to find, for example your Documents folder:
    - **Windows:** right-click the ZIP > **Extract All**.
    - **macOS:** double-click the ZIP.
@@ -137,7 +137,7 @@ docker compose up -d --build
 The first start downloads the base image and builds the tabletop; it takes a few minutes. Later starts take seconds.
 
 - **You (the DM):** open [http://localhost:30000](http://localhost:30000) on the same computer, choose **Join as DM**, then **Start**, and pick a campaign from the list: Halloween Haunted Mansion, Winter Wonderland, the small Starter Campaign, or any campaign you made under **Create** and saved. Give the game a name, press **Start new game**, and press **Start new game** again in the box that asks you to confirm. Write down the players' join code and your DM key it shows (the key is shown only then; this browser keeps it, and you need it to be the DM from another device or browser), then press **Open the game**.
-- **Players:** open `http://<your computer's IP address>:30000` on their own device, on the same network, choose **Join as Player**, type their name and the join code. Find your IP address:
+- **Players:** open `http://<your computer's IP address>:30000` on their own device, on the same network, type their name, choose **Join as Player**, then **Join a game**, type the join code and press **Join**. Find your IP address:
   - **Windows:** `ipconfig` (the IPv4 Address of your Wi-Fi or Ethernet adapter, for example `192.168.1.20`).
   - **macOS:** System Settings > Wi-Fi > Details, or `ipconfig getifaddr en0` in Terminal.
   - **Linux:** `hostname -I` (the first address).
@@ -154,6 +154,12 @@ Above the map the DM switches between **Play**, **Build** and **Combat**; clicki
 
 One Diabolic VTT plays **one game at a time**. You can keep as many saved games as you like (different campaigns or different groups): they are all listed under **Join**, and each keeps its own saves. When you start or resume another game while one is being played, the current game is **saved first**, every screen of it is told the game changed and goes back to the join screen, and the other game opens. Nothing of the first game is lost; resume it from **Join** whenever you want it back. To play two tables at the same hour you need two separate installations.
 
+### Playing with no DM
+
+A player can start a game too. On the join screen choose **Join as Player**, then **Start a campaign**, and pick one from the list. The game runs it, so nobody has to be the DM. The screen then shows the game's code: the other players choose **Join as Player**, then **Join a game**, and type it. Under **Join a game** a player can also type the code of a saved game to open it again.
+
+Both work only while nobody else is connected to the game being played; otherwise the player is told to join that game with its code, or to wait. When the server asks for a DM passphrase, or runs in protected mode, only the DM starts games.
+
 ### Making your own campaign
 
 Under **Create**, the wizard asks for a title, the look and the features, then opens the Campaign Creator. See [the Campaign Creator guide](campaign-creator.md).
@@ -161,6 +167,10 @@ Under **Create**, the wizard asks for a title, the look and the features, then o
 ### Protecting the DM dashboard
 
 Anyone on your network who opens the address can choose **Join as DM**. To ask for a passphrase first, create a file named `.env` next to `docker-compose.yml` containing `DVTT_PASSPHRASE=` followed by a passphrase of 8 or more characters, then run `docker compose up -d` again. See the [security model](security-model.md).
+
+### One code for everybody
+
+For a home table where everybody trusts each other, add `DVTT_ONE_CODE=1` to `.env` and run `docker compose up -d` again. Each game then has one code for its players and its DM, there is no DM key to keep, and one person is the DM at a time. It is off unless you set it, and it does nothing in protected mode. Every player who has the code can become the DM when nobody is. See [One code for everybody](dm-dashboard.md#one-code-for-everybody).
 
 ### Protected mode: sign-in for everybody
 
