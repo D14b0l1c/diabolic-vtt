@@ -138,3 +138,30 @@ test("midnight with too few types: the DM confirms the failure", async t => {
   await until("the night failed", () => dm.state().campaign.finale && dm.state().campaign.finale.stage === "midnight");
   assert.ok(dm.said("🕛 The twelfth chime falls silent. The altar stays empty."));
 });
+
+test("a player uses a bottled Essence of its own hero: told what it gives beforehand, absorbed after, the bottle no longer counted", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-essence-use-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const s = await serve(t, { root, data, content });
+  const dm = await s.screen("dm", "Test DM");
+  const types = [...new Set(dm.hello.catalog.monsters.map(m => m.essence).filter(Boolean))].sort();
+  await s.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-a", "Test Hero A", { hpMax: 20 }) });
+  await s.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-b", "Test Hero B", { hpMax: 21 }) });
+  const one = await s.screen("player", "Player One", "hero-a"), two = await s.screen("player", "Player Two", "hero-b");
+  await s.dm({ type: "essenceAdd", essence: types[0], status: "bottled", holder: "hero-a" });
+  await until("the bottle is told", () => (one.state().campaign.found || []).length === 1 && (two.state().campaign.found || []).length === 1);
+  const mine = one.state().campaign.found[0];
+  assert.equal(mine.use.hero, "hero-a"); assert.ok(mine.use.gives.length > 5, "what using it gives: " + JSON.stringify(mine.use));
+  assert.equal(two.state().campaign.found[0].use, undefined, "another hero's bottle is not offered");
+  const [no] = await s.action({ type: "essenceUse", heroId: "hero-b", id: mine.id, connection: two.id }, "Player Two", "player");
+  assert.ok(no >= 400, "not another hero's bottle");
+  const [bad] = await s.action({ type: "essenceUse", heroId: "hero-a", id: mine.id, connection: two.id }, "Player Two", "player");
+  assert.ok(bad >= 400, "not another player's hero");
+  const [ok, text] = await s.action({ type: "essenceUse", heroId: "hero-a", id: mine.id, connection: one.id }, "Player One", "player");
+  assert.ok(ok === 200 || ok === 204, ok + " " + text);
+  await until("absorbed", () => one.state().campaign.found[0].status === "absorbed");
+  const after = one.state().campaign.found[0];
+  assert.equal(after.use, undefined); assert.equal(after.buff, mine.use.gives, "the power is the hero's now");
+  assert.deepEqual(dm.state().campaign.essences, [], "the bottle is no longer counted");
+  assert.ok(one.said(`🌫 Test Hero A uses the bottled ${types[0]}: it sinks into Test Hero A, and the bottle is gone.`));
+});

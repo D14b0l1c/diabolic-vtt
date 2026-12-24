@@ -9503,6 +9503,9 @@
             "$ref": "#/components/schemas/Action_essenceChange"
           },
           {
+            "$ref": "#/components/schemas/Action_essenceUse"
+          },
+          {
             "$ref": "#/components/schemas/Action_candy"
           },
           {
@@ -9697,6 +9700,7 @@
             "partyPurse": "#/components/schemas/Action_partyPurse",
             "essenceAdd": "#/components/schemas/Action_essenceAdd",
             "essenceChange": "#/components/schemas/Action_essenceChange",
+            "essenceUse": "#/components/schemas/Action_essenceUse",
             "candy": "#/components/schemas/Action_candy",
             "candyUse": "#/components/schemas/Action_candyUse",
             "candyGive": "#/components/schemas/Action_candyGive",
@@ -13946,6 +13950,33 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_essenceUse": {
+        "title": "essenceUse",
+        "description": "A hero uses a bottled Essence it carries, or one nobody carries: the Essence becomes absorbed by that hero, and the bottle no longer counts as bottled. Refused for another hero's bottle, a type the hero has already absorbed, a dead hero, or a hero at 0 hit points. Told to everyone.\n\nWho: player (own hero), DM.\n\nReply: 204; 400 with the reason (not held by that hero, already used, dead hero, Restoration); 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "essenceUse"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "id"
+        ],
+        "x-who": "player (own hero), DM"
       },
       "Action_candy": {
         "title": "candy",

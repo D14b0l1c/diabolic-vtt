@@ -154,7 +154,7 @@ function loadManifest(root, warn) {
 // server, whatever a screen sends: the screens hide the controls (client/campaign-features.js) but are not what keeps them closed.
 // A campaign without campaign.json has no switches and nothing is closed (the Halloween pack).
 const FEATURE_LABELS = Object.freeze({ campaignClock: "the campaign clock", tricksOrTreats: "tricks and treats", essence: "Essences and clues", finalProgression: "the final progression", devilsDie: "the Devil's Die", splitParty: "groups in different rooms", interactiveDoors: "doors players open" });
-const FEATURE_ACTIONS = Object.freeze({ essenceAdd: "essence", essenceChange: "essence", candy: "tricksOrTreats", candyUse: "tricksOrTreats", candyGive: "tricksOrTreats",
+const FEATURE_ACTIONS = Object.freeze({ essenceAdd: "essence", essenceChange: "essence", essenceUse: "essence", candy: "tricksOrTreats", candyUse: "tricksOrTreats", candyGive: "tricksOrTreats",
   candyFeed: "tricksOrTreats", fifthToll: "finalProgression", dawnStep: "finalProgression", campaignEnd: "finalProgression",
   expedition: "devilsDie", embark: "devilsDie",                                  // the roll for each group's door, and sending a group through it
   playerDoor: "interactiveDoors",                                                // a player opens or closes a door; the DM always can

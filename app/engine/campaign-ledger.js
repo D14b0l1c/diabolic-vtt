@@ -301,6 +301,19 @@
   }
 
   // { name: how many } of a list of candy rolls
+  // A hero uses a bottle: the Essence goes into the hero, who has its power from then on, and the bottle is gone (it no
+  // longer counts as bottled). The bottle is the hero's own or carried by nobody; a hero has each type once.
+  function absorbBottle(c, id, { heroId }, { heroes }) {
+    open(c);
+    const e = essences(c).find(x => x.id === id);
+    if (!e || e.status !== "bottled") fail("That bottle is gone.");
+    if (!(heroes || []).includes(heroId)) fail("Pick one of the heroes.");
+    if (e.holder && e.holder !== heroId) fail("Another hero carries that bottle.");
+    if (c.fallen && c.fallen[heroId]) fail("That hero is dead.");
+    if (absorbedTypes(c, heroId).includes(e.type)) fail("Your hero already has this power. Store it instead.");
+    e.status = "absorbed"; e.holder = heroId; sync(c);
+    return e;
+  }
   function names(list) { const n = {}; for (const r of list) n[r.name] = (n[r.name] || 0) + 1; return n; }
   // Every Essence the party was awarded, in the order earned: what every player may know of it (its type, what became of
   // it, who carries or absorbed it). Never its powers: the server adds a hero's own buff for the player of that hero.
@@ -329,5 +342,5 @@
       heroes: mine, found: found(c), recentCandy: recentCandy(c) };
   }
 
-  return Object.freeze({ SUMMON, ROUNDS, DAWN, SIGNALS, STATUSES, OUTCOMES, dawnTime, dawnAdvance, dawnView, found, recentCandy, bottledTypes, absorbedTypes, candy, treats, inventory, treatTotals, trickTotals, tricksWaiting, encounterBegins, summoned, over, sync, addEssence, changeEssence, candyRoll, useCandy, migrate, giveCandy, feedRestoration, fall, revive, toll, finish, playerView });
+  return Object.freeze({ SUMMON, ROUNDS, DAWN, SIGNALS, STATUSES, OUTCOMES, dawnTime, dawnAdvance, dawnView, found, recentCandy, bottledTypes, absorbedTypes, candy, treats, inventory, treatTotals, trickTotals, tricksWaiting, encounterBegins, summoned, over, sync, addEssence, changeEssence, absorbBottle, candyRoll, useCandy, migrate, giveCandy, feedRestoration, fall, revive, toll, finish, playerView });
 });

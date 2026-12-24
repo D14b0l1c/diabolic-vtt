@@ -36,7 +36,7 @@
     const out = candy.map(r => ({ kind: "candy", id: r.id, at: Number(r.at) || 0, hero: r.heroId, heroName: name(r.heroId), name: r.name, trick: r.kind === "trick",
       discovery: r.source === "discovery", held: true, restore: !!r.restore, dice: [r.d4 ? "d4 " + r.d4 : "", "d20 " + r.d20, r.d6 ? "d6 " + r.d6 : ""].filter(Boolean).join(" · "), effect: effect(r) }));
     ess.forEach((x, i) => out.push({ kind: "essence", id: x.id, at: Number(x.at) || 0, name: x.type, status: x.status, holderName: x.holder ? name(x.holder) : "",
-      first: !ess.slice(0, i).some(y => y.type === x.type), count, dm: !!dm }));
+      first: !ess.slice(0, i).some(y => y.type === x.type), count, dm: !!dm, ...(x.use ? { use: x.use } : {}) }));
     return out.sort((a, b) => a.at - b.at);
   }
 

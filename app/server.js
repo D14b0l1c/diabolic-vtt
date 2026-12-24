@@ -588,7 +588,10 @@ function playerCampaign(c) {
   if (ledger.found && typeof essenceText === "function") {
     const text = essenceText(), named = new Set();
     ledger.found = ledger.found.map(e => { if (e.holder) named.add(e.holder); const t = text[e.type] || {}, took = e.status === "absorbed" || e.status === "faded";
-      return { ...e, ...(took && t.visual ? { visual: t.visual } : {}), ...(e.status === "absorbed" && mine.includes(e.holder) && t.buff ? { buff: t.buff } : {}) }; });
+      // a bottle its own hero carries (or nobody does): that hero's player may use it, and is told what it would give
+      const user = e.status === "bottled" ? (e.holder ? (mine.includes(e.holder) ? e.holder : "") : mine.find(id => !(camp.fallen || {})[id]) || "") : "";
+      const use = user && !(camp.fallen || {})[user] && !CampaignLedger.absorbedTypes(camp, user).includes(e.type) ? { use: { hero: user, gives: t.buff || "" } } : {};
+      return { ...e, ...use, ...(took && t.visual ? { visual: t.visual } : {}), ...(e.status === "absorbed" && mine.includes(e.holder) && t.buff ? { buff: t.buff } : {}) }; });
     for (const r of ledger.recentCandy || []) named.add(r.heroId);
     ledger.names = Object.fromEntries([...named].map(id => [id, (state.sheets.find(sh => sh.id === id) || {}).name || "a hero"]));
   }
@@ -7752,6 +7755,17 @@ function act(a) {
     // candyUse { heroId, id }: crush a Trick (bonus action in combat, free outside it) or eat a Treat (the same)
     // candyGive { heroId, id, to }: hand a held candy to a hero within 5 ft (free object interaction)
     // candyFeed { heroId, id, to }: Candy of Restoration fed to a hero at 0 hit points within 5 ft (an action in combat)
+    // essenceUse { heroId, id }: a hero uses a bottled Essence it carries (or one nobody carries). The Essence goes into the
+    // hero, who has its power from then on; the bottle is consumed and no longer counts as bottled.
+    case "essenceUse": {
+      const sh = state.sheets.find(x => x.id === a.heroId && !x.role);
+      if (!sh) throw Error("Pick one of the heroes.");
+      if (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection, who) || {}) !== sh) throw refusal(403, "NOT_YOUR_CHARACTER", "You can only use your own hero's Essence.");
+      if (!dm && Number.isFinite(sh.hpMax) && Number(sh.hp) <= 0) throw Error(`${sh.name} is at 0 hit points and cannot act.`);
+      const e = CampaignLedger.absorbBottle(state.campaign, a.id, { heroId: sh.id }, { heroes: ledgerHeroes() });
+      chat({ sys: true, text: `🌫 ${sh.name} uses the bottled ${e.type}: it sinks into ${sh.name}, and the bottle is gone.` });
+      break;
+    }
     case "candyUse": case "candyGive": case "candyFeed": {
       const sh = state.sheets.find(x => x.id === a.heroId && !x.role);
       if (!sh) throw Error("Pick one of the heroes.");
@@ -9574,7 +9588,7 @@ function heroOwnership(a, who) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
-    case "candyUse": case "candyGive": case "candyFeed": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
+    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
       if (!t) return;

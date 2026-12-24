@@ -90,7 +90,8 @@ const PlayerCampaign = (() => {
         const img = document.createElement("img"); img.src = (typeof ContentKey === "object" ? ContentKey.src(it.src) : it.src); img.alt = it.label; img.setAttribute("data-pic", ""); li.appendChild(img);
         const s = document.createElement("span"); s.textContent = it.label; li.appendChild(s);
         if (it.n > 1) { const b = document.createElement("b"); b.textContent = "×" + it.n; li.appendChild(b); }
-        const open = () => CardReveal.show(document, it.card);
+        // a bottle this player's hero may use opens in the reader window, with Use and Store under it (given.js)
+        const open = () => (it.card.use && typeof Given === "object" && Given.reveal ? Given.reveal({ ...it.card, ids: [it.card.id] }) : CardReveal.show(document, it.card));
         li.addEventListener("click", open); li.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
         ul.appendChild(li);
       }
@@ -106,9 +107,9 @@ const PlayerCampaign = (() => {
     for (const x of c.found || []) (byType.get(x.type) || byType.set(x.type, []).get(x.type)).push(x);
     strip(`🧪 Essences discovered (${Number(c.essenceCount) || 0}/5 bottled)`, [...byType].map(([type, list]) => {
       const last = list[list.length - 1], states = list.map(x => (CardReveal.STATUS[x.status] || x.status) + (x.holder && (x.status === "bottled" || x.status === "absorbed") ? " (" + (names[x.holder] || "a hero") + ")" : ""));
-      const mine = list.find(x => x.buff);
+      const mine = list.find(x => x.buff), mayUse = list.find(x => x.use);
       return { label: type.replace(/^Essence of /, ""), title: type + ": " + states.join(", "), n: list.length, cls: "pc-ess " + (list.some(x => x.status === "bottled" || x.status === "absorbed") ? last.status : "gone " + last.status),
-        src: CardReveal.essencePicture(type), card: { kind: "essence", reveal: false, name: type, status: (mine || last).status, holderName: (mine || last).holder ? names[(mine || last).holder] || "" : "", visual: (list.find(x => x.visual) || {}).visual || "", buff: mine ? mine.buff : "" } };
+        src: CardReveal.essencePicture(type), card: { kind: "essence", reveal: false, name: type, status: (mine || last).status, holderName: (mine || last).holder ? names[(mine || last).holder] || "" : "", visual: (list.find(x => x.visual) || {}).visual || "", buff: mine ? mine.buff : "", ...(mayUse ? { id: mayUse.id, status: "bottled", holderName: mayUse.holder ? names[mayUse.holder] || "" : "", buff: "", use: mayUse.use } : {}) } };
     }));
   }
   return { render, dawnLine, inventory };

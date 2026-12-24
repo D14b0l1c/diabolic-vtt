@@ -261,3 +261,19 @@ test("a game saved with candy applied at once (no inventory) is migrated: Treats
   assert.deepEqual(L.inventory(c, "a"), [], "nothing held");
   assert.equal(JSON.stringify(L.migrate(c)), JSON.stringify(c), "migrating twice changes nothing");
 });
+
+test("a hero uses a bottle: the Essence is absorbed and the bottle no longer counts; not another hero's, not a type it has, not twice", () => {
+  const c = camp(), mine = add(c, TYPES[0], "bottled", "a"), theirs = add(c, TYPES[1], "bottled", "b"), loose = add(c, TYPES[2]);
+  assert.deepEqual(L.bottledTypes(c).length, 3);
+  assert.throws(() => L.absorbBottle(c, theirs.id, { heroId: "a" }, { heroes: HEROES }), /Another hero/);
+  const e = L.absorbBottle(c, mine.id, { heroId: "a" }, { heroes: HEROES });
+  assert.deepEqual([e.status, e.holder], ["absorbed", "a"]);
+  assert.deepEqual(L.absorbedTypes(c, "a"), [TYPES[0]]);
+  assert.equal(L.bottledTypes(c).length, 2, "the used bottle is not counted");
+  assert.equal(c.essenceHigh, 3, "a count once reached is kept");
+  assert.throws(() => L.absorbBottle(c, mine.id, { heroId: "a" }, { heroes: HEROES }), /gone/);
+  const same = add(c, TYPES[0], "bottled", "a");
+  assert.throws(() => L.absorbBottle(c, same.id, { heroId: "a" }, { heroes: HEROES }), /already has this power/);
+  assert.equal(L.absorbBottle(c, loose.id, { heroId: "c" }, { heroes: HEROES }).holder, "c", "a bottle nobody carries may be used by any hero");
+  assert.throws(() => L.absorbBottle(c, theirs.id, { heroId: "x" }, { heroes: HEROES }), /Pick one of the heroes/);
+});

@@ -343,6 +343,11 @@ test("a candy or Essence card opens in a window over the screen, one after the o
   page.given.render();
   assert.equal(page.dialog().open, true);
   assert.equal(title(), "Vampire");
+  assert.doesNotMatch(page.body().innerHTML, /essence-use/, "an Essence that is not this hero's bottle has no buttons");
+  // a bottle the hero carries: what using it gives, that it is consumed, then Use or Store
+  page.dialog().close(); await tick();
+  page.given.reveal({ kind: "essence", id: "e2", ids: ["e2"], name: "Essence of Dread", status: "bottled", use: { hero: A, gives: "Advantage on saves against fear <b>" } });
+  assert.match(page.body().innerHTML, /If you use it:<\/b> Advantage on saves against fear &lt;b&gt;[\s\S]*It is consumed:<\/b> the bottle is gone for good[\s\S]*data-gv="essence-use" data-id="e2" data-hero="[^"]+">Use<\/button> <button type="button" data-gv="candy-keep">Store</);
   // hidden Treats of one hero grow the card that is open
   page.dialog().close(); await tick();
   page.given.reveal({ kind: "summary", hero: A, heroName: "Hero", ids: ["s1"], items: ["Candy of Strength"] });
