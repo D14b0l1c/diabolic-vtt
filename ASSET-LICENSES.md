@@ -43,7 +43,7 @@ This register lists every image and document asset tracked under `app/`, `assets
 
 | Folder | Files | Pattern | Subject | How it was made | License | First added |
 |---|---|---|---|---|---|---|
-| `campaigns/winter-wonderland/Artwork/` | 21 | `<subject>.png` (15), `<subject> - runtime.webp` (6) | Location concepts, village overviews, character art and comparison sheets | Original artwork created for this project; each `- runtime.webp` file is a copy of the `.png` of the same name, prepared for use in play | CC BY-NC 4.0 | 2026-12-09 to 2026-12-12 |
+| `campaigns/winter-wonderland/Artwork/` | 22 | `<subject>.png` (16), `<subject> - runtime.webp` (6) | Location concepts, village overviews, character art and comparison sheets | Original artwork created for this project; each `- runtime.webp` file is a copy of the `.png` of the same name, prepared for use in play | CC BY-NC 4.0 | 2026-12-09 to 2026-12-12 |
 | `campaigns/winter-wonderland/Artwork/Manuscript covers/` | 31 | `<title>.png` | Covers of the in-world manuscripts | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 to 2026-12-15 |
 | `campaigns/winter-wonderland/Artwork/Monster concepts/` | 5 | `<element>.png` | One concept sheet per element | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 |
 | `campaigns/winter-wonderland/Artwork/Monsters/` | 26 | `<monster>.png` | The twenty campaign monsters and the six Corrupted Elf form cards | Original artwork created for this project | CC BY-NC 4.0 | 2026-12-09 to 2026-12-15 |
@@ -61,7 +61,7 @@ This register lists every image and document asset tracked under `app/`, `assets
 | `campaigns/winter-wonderland/Monsters/images/` | 53 | `<monster> token.webp` (27), `<monster>.webp` (26) | The neutral Corrupted Elf token, the six Corrupted Elf form tokens and the 20 district creature and guardian tokens, and their cards, prepared for use in play | Original artwork created for this project; each token is a copy of the `- Token - 512.webp` token of the same name in `Artwork/Tokens/` (the neutral one of `Artwork/Tokens/Neutral/Corrupted Elf - Token - 512.webp`), and each card a 1024-pixel WebP copy of the card of the same name in `Artwork/Monsters/` | CC BY-NC 4.0 | 2026-12-15 to 2026-12-18 |
 | `campaigns/winter-wonderland/NPCs/images/` | 8 | `<character> token.webp` (6), `<character>.webp` (2) | The five key character tokens and the Stranded Courier, and the Morvanna and Cursed Santa cards, prepared for use in play | Original artwork created for this project; each token is a copy of the `- Token - 512.webp` token of the same name in `Artwork/Tokens/Characters/`, and each card a 1024-pixel WebP copy of the card of the same name in `Artwork/` | CC BY-NC 4.0 | 2026-12-16 to 2026-12-18 |
 
-Total: 408 files.
+Total: 409 files.
 
 ## Notes
 
