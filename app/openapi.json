@@ -9506,6 +9506,9 @@
             "$ref": "#/components/schemas/Action_essenceUse"
           },
           {
+            "$ref": "#/components/schemas/Action_essenceLearn"
+          },
+          {
             "$ref": "#/components/schemas/Action_candy"
           },
           {
@@ -9704,6 +9707,7 @@
             "essenceAdd": "#/components/schemas/Action_essenceAdd",
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "essenceUse": "#/components/schemas/Action_essenceUse",
+            "essenceLearn": "#/components/schemas/Action_essenceLearn",
             "candy": "#/components/schemas/Action_candy",
             "candyUse": "#/components/schemas/Action_candyUse",
             "candyGive": "#/components/schemas/Action_candyGive",
@@ -13979,6 +13983,32 @@
           "type",
           "heroId",
           "id"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_essenceLearn": {
+        "title": "essenceLearn",
+        "description": "The spell an absorbed Essence lets its hero learn, when the Essence's power has a `learn` button (`Power:` line of the campaign's Essence note). Without `spell`: answers the spells to choose from and changes nothing. With `spell` (a spell's id from that list): the spell is added to the hero as `sheetAdd` adds one, once for that Essence, and is taken off again when the power fades. Told to everyone.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ options: [{ id, name, level }] }` without `spell`; 200 `{ message, done }` with one; 400 with the reason (no spell to learn, a spell not in the list); 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "essenceLearn"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "spell": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId"
         ],
         "x-who": "player (own hero), DM"
       },

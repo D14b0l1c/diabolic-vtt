@@ -215,6 +215,7 @@ Some folder names are read by the tabletop and are fixed; everything else is up 
 | `statsFrozen` | a creature profile (`content/monster-profiles/*.json`) | A date (`"2026-12-18"`) that marks the profile's statistics as validated and frozen. The engine reads past it; a campaign's own test can pin the numbers of every frozen profile, so a later change is a deliberate one. | [Creature profiles](#creature-profiles) |
 | `theme` | `campaign.json`, or `content/theme.json` (the same shape, used first) | The campaign's colours, `{ "version": 1, "name"?, "colors": { "accent": "#rrggbb", "bg": "#rrggbb", ... } }`, named after the page's colour variables. An unknown name or a value that is not a hex colour makes the server ignore the whole theme (and say why in its log). | [Start screen and colour themes](start-screen-and-themes.md) |
 | `schemaVersion`, `templateVersion` | `campaign.json` | `schemaVersion`: the version of the pack layout (none means 1); a pack newer than the server reads is not listed. `templateVersion`: the revision of the campaign's content, a whole number that Create starts at 0 and every Save to library raises by 1. A game keeps the version it was started from. | [DM dashboard: campaign.json](dm-dashboard.md#campaignjson) |
+| `Power:` | an Essence of the Essence note (`Handouts/Essence.md`), on its own line beside `Buff:` | One JSON object: what the Essence does in play for the hero who absorbed it. The table applies it by itself: advantage, resistance, immunity, more damage, and one button on the hero's own moves. `Buff:` stays the words on the card. A line that cannot be read is left out with one line in the server log. | [Essence powers](#essence-powers) |
 
 A lair note's front matter with its victory line:
 
@@ -288,6 +289,34 @@ A room setup with heights: a stair up to a balcony at 10 ft with open space unde
 ```
 
 A creature profile marked as frozen begins `{ "version": 1, "name": "Snow Beast", "statsFrozen": "2026-12-18", ... }`, followed by the fields of [Creature profiles](#creature-profiles).
+
+### Essence powers
+
+<a id="essence-powers"></a>A campaign with Essences describes each one in its Essence note (`Handouts/Essence.md`): a heading `### 1. Essence of ...`, a `Buff:` line (the words the hero's player reads) and a `Visual Effect:` line. Add a `Power:` line beside the `Buff:` and the table plays the power by itself for the hero who absorbed that Essence, for as long as the hero has it:
+
+```markdown
+### 3. Essence of Embers
+
+Buff: Fire hurts you less, and once per day one of your hits burns.
+
+Power: `{"resist":["fire"],"button":{"kind":"damage","dice":"2d6","type":"fire","per":"day"}}`
+
+Visual Effect: Your breath smokes.
+```
+
+The line holds one JSON object (in a code span or not). Every part is optional:
+
+| Part | What the table does |
+|---|---|
+| `advantage` | `{ "checks": [...], "saves": [...], "deathSaves": true }`. `checks`: skills by name (`"Sleight of Hand"`) or abilities (`"str"`: every check of that ability). `saves`: conditions (`"frightened"`): saving throws against getting that condition. Applied wherever the server rolls for the hero, and to a roll sent from the sheet whose label names the skill. |
+| `resist` | Damage types the hero takes half of. |
+| `immune` | Conditions the hero cannot get. |
+| `proficient` | Skills written on the hero's sheet as proficient while it has the power (left alone when the hero already was). |
+| `damage` | `{ "dice": "1d4", "type": "necrotic" }`: added to every attack roll of the hero that hits. |
+| `critDice` | How many more of the attack's own damage die a critical hit rolls (1 to 4). |
+| `button` | One thing the hero's player chooses to do, offered on the hero's own moves and counted until a long rest (`"per": "day"`). `kind` is one of: `reroll` (the next attack roll that misses is rolled once more), `spell` with `spell` (the id of a spell the table has an outcome for, such as `"fear"` or `"invisibility"`), `stabilize` with `feet` (a dying hero within reach is safe, as a reaction), `condition` with `cond`, `rounds` and `feet` (an enemy within reach has the condition), `damage` with `dice` and `type` (added to the next attack that hits), `regen` with `dice` and `rounds` (health back at the start of each turn, a bonus action), `learn` with `maxLevel` (the player picks one spell of that level or lower in the Campaign box, once). `label` and `hint` replace the button's own words. |
+
+The hero's player reads on the Essence's card and in the Campaign box what is applied by itself and what the button does, with whether it is ready or used. An Essence without a `Power:` line keeps its words and the table applies nothing for it. Describe a power in your own words; do not copy rulebook text into the note.
 
 To publish a campaign from a private vault without its private parts, see [Publishing a campaign from a private vault](campaign-publication.md).
 

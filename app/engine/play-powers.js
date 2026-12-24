@@ -7,6 +7,7 @@ const Save = require("./save-rules.js");
 const Beasts = require("./beast-forms.js");
 const Spells = require("./spell-outcomes.js");
 const Moves = require("./monster-moves.js");
+const Granted = require("./essence-powers.js");
 
 const UNDEAD = /zombie|skeleton|ghost|ghoul|wraith|wight|vampire|spirit|specter|banshee|reaper|undead|mummy|horseman/i;
 const UNHOLY = /zombie|skeleton|ghost|ghoul|wraith|wight|vampire|spirit|specter|banshee|reaper|undead|mummy|demon|devil|fiend/i;
@@ -20,7 +21,9 @@ function create(api) {
   const S = () => api.state();
   const roll = (expr, mode) => api.roll(expr, mode);
   const dice = expr => roll(expr).total;
-  const list = sheetId => ((S().boons || {})[sheetId] || []).filter(b => !b.conc || api.holds(b.conc.by, b.conc.name));
+  // the helps given in play, and after them the lasting ones a campaign's own powers give this hero (api.lasting: an absorbed
+  // Essence's advantage, resistance and the like; never stored, so nothing here ends them)
+  const list = sheetId => [...((S().boons || {})[sheetId] || []).filter(b => !b.conc || api.holds(b.conc.by, b.conc.name)), ...(api.lasting ? api.lasting(sheetId) : [])];
   const boons = sh => (sh ? list(sh.id) : []);
   const sum = (sh, key) => boons(sh).reduce((n, b) => n + (Number(b[key]) || 0), 0);
   const first = (sh, key) => boons(sh).find(b => b[key] !== undefined && b[key] !== false);
@@ -69,6 +72,8 @@ function create(api) {
     }
     return value;
   }
+  // "adv" when a lasting help gives advantage on this check (any check, or the ones it names), else null
+  const checkMode = (sh, ability, skill) => (first(sh, "checkAdv") || Granted.checkAdv(boons(sh), ability, skill) ? "adv" : null);
   // advantage on the roll for who goes first
   const initAdv = token => { const sh = token && api.heroSheetOf(token); return !!sh && !!Save.has(api.derived(sh), "feral-instinct"); };
 
@@ -87,7 +92,7 @@ function create(api) {
   }
   function contextOf(sh, token) {
     const it = token && S().init[token.map], o = it && it.order.find(x => x.tokenId === token.id);
-    return { raging: !!(o && o.raging), conds: (token && token.conds) || [], boons: all(sh, "immune"), saveAdv: all(sh, "saveAdv"), resist: all(sh, "resist"), ...auraFor(sh, token) };
+    return { raging: !!(o && o.raging), conds: (token && token.conds) || [], boons: all(sh, "immune"), saveAdv: all(sh, "saveAdv"), saveAdvCond: all(sh, "saveAdvCond"), resist: all(sh, "resist"), ...auraFor(sh, token) };
   }
   // one saving throw of a hero. move: { abil, dc, cond, magic, type, source }. Uses up "help on the next one" boons.
   function save(sh, token, move) {
@@ -171,7 +176,8 @@ function create(api) {
     // a champion's second breath, and healing that goes on by itself
     let heal = 0;
     if (Save.has(derived, "survivor") && sh.hp > 0 && sh.hp <= sh.hpMax / 2) heal += 5 + Math.max(0, score(sh, "con"));
-    if (sh.hp > 0) heal += sum(sh, "regen");
+    // a number each turn, or dice ("1d4"); one with turns ends after that many
+    if (sh.hp > 0) for (const b of boons(sh).filter(b => b.regen)) { heal += die(b.regen); if (b.turns && --b.turns <= 0) drop(sh, b.name); }
     if (heal) { const got = api.heal(sh, heal); if (got) api.say(`${sh.name} gets ${got} health back.`, map); }
     // the blazing light round a paladin
     const light = sh.hp > 0 && first(sh, "nimbus");
@@ -408,7 +414,7 @@ function create(api) {
       const best = [["Athletics", "str"], ["Acrobatics", "dex"]].map(([s, a]) => [s, api.checkBonus(sh, a, s)]).sort((a, b) => b[1] - a[1])[0];
       const dc = ((S().timed || []).find(x => x.tokenId === token.id && x.cond === held) || {}).dc || 12;
       power("break-free", "Break free", `${best[0]} to get loose`, "action", null, "", () => {
-        const r = roll(api.d20Plus(best[1]));
+        const r = roll(api.d20Plus(best[1]), checkMode(sh, best[0] === "Athletics" ? "str" : "dex", best[0]));
         if (r.total < dc) return said(`${sh.name} struggles but is still ${held}.`);
         lift(token, held); return said(`${sh.name} wriggles free!`);
       }, "power");
@@ -553,13 +559,44 @@ function create(api) {
     if (self && feature("dark-ones-own-luck")) boost("ownluck", "Dark One's luck", "Add a d10 to your next check", "free", uses("dark-ones-own-luck", 1), { check: "d10", once: true }, `${sh.name} feels a strange luck.`);
     if (self && outOfFight && feature("fiendish-resilience")) for (const t of ["fire", "cold", "poison", "necrotic", "lightning"]) add({ key: "resil:" + t, group: "extra", label: `Toughen against ${t}`, sub: "Until you sleep or choose again", off: "", run: () => { (S().picked = S().picked || {})[sh.id] = { resilience: t }; give(sh, { name: "Fiendish Resilience", resist: [t], until: "rest" }); return said(`${sh.name} toughens against ${t}.`); } });
     if (standing && it && feature("hurl-through-hell")) boost("hurl", "Hurl Through Hell", "Your next hit sends it on a horrible trip", "free", uses("hurl-through-hell", 1), { hurl: true, once: true }, `${sh.name}'s eyes glow red.`, "power");
+    // --- what a campaign's own powers let the hero choose (api.granted: the button of an absorbed Essence) ---
+    for (const b of api.granted ? api.granted(sh) : []) {
+      const u = uses(b.key, 1), armed = boons(sh).some(x => x.from === b.key);
+      // hostile: outside a fight it starts one first, and nothing is used up
+      const offer = (off, run, group = "power", hostile = false) => add({ key: "power:" + b.key, group, label: b.label, sub: b.hint + " (once a day)", off: c.blockedBy(b.cost) || (u.left <= 0 ? "Used today. Sleep to get it back." : off || ""),
+        run() { if (hostile && c.starts()) return c.declare(); u.spend(); c.spend(b.cost, "hand"); return run(); } });
+      const ready = boon => () => { give(sh, { name: b.label, from: b.key, once: true, until: "rest", ...boon }); return said(`${sh.name} draws on the ${b.source}.`); };
+      // made ready and not used yet: the same button puts it away again, and the day's use comes back
+      const away = () => add({ key: "power:" + b.key, group: "extra", label: b.label + " (ready: put it away)", sub: "Not used yet: press to keep it for later", off: c.blockedBy("free"),
+        run() { for (const x of boons(sh).filter(x => x.from === b.key)) drop(sh, x.name); u.spend(-1); return said(`${sh.name} lets the ${b.source} rest.`); } });
+      if (b.kind === "reroll" && (self || standing)) { if (armed) away(); else offer("", ready({ rerollMiss: true }), "extra"); }
+      if (b.kind === "damage" && (self || standing)) { if (armed) away(); else offer("", ready({ strikeOnce: { dice: b.dice, type: b.type } }), "extra"); }
+      if (b.kind === "regen" && self && it) offer(armed ? "It is already working." : "", () => { give(sh, { name: b.label, from: b.key, regen: b.dice, turns: b.rounds }); return said(`${sh.name}'s wounds begin to close.`); });
+      if (b.kind === "stabilize" && friend && !self) {
+        const p = api.heroSheetOf(target), dyingNow = p && !(p.hp > 0) && !((p.death || {}).s >= 3) && !((p.death || {}).f >= 3);
+        if (dyingNow) offer(dist > b.feet ? "Too far away. Move closer first." : "", () => { p.death = { s: 3, f: 0 }; p.rev = (p.rev || 0) + 1; return said(`${sh.name} reaches out: ${p.name} is safe for now.`); });
+      }
+      if (b.kind === "condition" && standing) {
+        const never = (((api.numbers(target) || {}).defenses || {}).conditionImmunities || []).some(x => String(x).toLowerCase().includes(b.cond));
+        offer(never ? `It cannot be ${b.cond}.` : (target.conds || []).includes(b.cond) ? `It is already ${b.cond}.` : enemyAt(b.feet), () => { api.ready(target); condition(target, b.cond, { rounds: b.rounds, keep: true }); return said(`${api.capital(api.spoken(target))} is ${b.cond} of ${sh.name}!`); }, "power", true);
+      }
+      if (b.kind === "spell") {
+        const o = Spells.outcome(b.spell), hostile = !!o && (o.on === "foe" || o.on === "area");
+        const fits = !o ? false : o.on === "foe" ? standing : o.on === "area" ? self || standing : o.on === "self" ? self : o.on === "fallen" ? !!friend && !self && !(api.heroSheetOf(target).hp > 0) : self || !!friend;
+        if (fits) offer(!self && !hostile && dist > 5 ? "Move next to them first." : hostile && foe ? enemyAt(60) : "", () => {
+          // a spell that needs concentration is held like any other casting: it ends when the concentration does
+          if (b.concentration && api.concentrate) api.concentrate(sh, token, b.name);
+          return outcome(c, { id: b.spell, name: b.name, range: "Self", concentration: !!b.concentration }, o);
+        }, "power", hostile);
+      }
+    }
     // --- helpers called by spells ---
     const helper = first(sh, "helper");
     if (standing && helper && helper.helper.dice) power("helper", `Your ${helper.helper.name} attacks`, "A quick extra", "bonus", null, enemyAt(60), () => (c.starts() ? c.declare() : said(`The ${helper.helper.name} attacks ${api.spoken(target)}!` + hurtOne(target, helper.helper.dice, helper.helper.type))), "attack");
     const berries = first(sh, "berries");
     if (berries && (self || friend)) power("berry", self ? "Eat a magic berry" : "Give them a magic berry", `${berries.berries} left`, "action", null, !self && dist > 5 ? "Move next to them first." : "", () => { berries.berries--; if (berries.berries <= 0) drop(sh, berries.name); api.heal(api.heroSheetOf(target), 1); return said(`${target.name} eats a berry: 1 health back.`); }, "extra");
     // --- feats ---
-    if (standing && it && c.has.has("shield-master")) power("shield-bash", "Shield bash", "A quick shove that knocks it down", "bonus", null, !c.did.action ? "Attack first." : enemyAt(5), () => { api.ready(target); const n = api.numbers(target); if (roll(api.d20Plus(api.checkBonus(sh, "str", "Athletics"))).total <= dice(api.d20Plus(Number(n.saves.str) || 0))) return said(`${api.spoken(target)} stays up.`); condition(target, "prone", { rounds: 1 }); return said(`${sh.name} knocks ${api.spoken(target)} down!`); }, "extra");
+    if (standing && it && c.has.has("shield-master")) power("shield-bash", "Shield bash", "A quick shove that knocks it down", "bonus", null, !c.did.action ? "Attack first." : enemyAt(5), () => { api.ready(target); const n = api.numbers(target); if (roll(api.d20Plus(api.checkBonus(sh, "str", "Athletics")), checkMode(sh, "str", "Athletics")).total <= dice(api.d20Plus(Number(n.saves.str) || 0))) return said(`${api.spoken(target)} stays up.`); condition(target, "prone", { rounds: 1 }); return said(`${sh.name} knocks ${api.spoken(target)} down!`); }, "extra");
     // --- people ---
     if (self && outOfFight && feature("stonecunning")) add({ key: "people:stone", group: "extra", label: "Study the stonework", sub: "Dwarves know stone", off: "", run: () => { const r = roll(api.d20Plus(mod("int") + prof * 2)); return said(r.total >= 12 ? `${sh.name} spots a hidden crack in the stone and knows who built it.` : `${sh.name} sees only plain old stone.`); } });
     if (self && outOfFight && feature("tinker")) add({ key: "people:tinker", group: "extra", label: "Tinker a little toy", sub: "A clockwork trinket", off: "", run: () => said(`${sh.name} builds a tiny clockwork mouse that squeaks and runs about.`) });
@@ -638,6 +675,6 @@ function create(api) {
   }
 
   return { die, boons, sum, first, all, give, drop, shapeOf, beastOf, stat, initAdv, save, rerolls, suffer, condition, lift, turnEnd, turnStart, fightStart, fightEnd, soak, dropped,
-    shortRest, longRest, quiet, warded, hardToHit, elusive, lessen, thorns, monsterSpecial, movesOf, answer, choices, outcome };
+    shortRest, longRest, quiet, warded, hardToHit, elusive, lessen, thorns, monsterSpecial, movesOf, answer, choices, outcome, checkMode };
 }
 module.exports = Object.freeze({ create, UNDEAD, UNHOLY, SLOT_COST, DRAGON });

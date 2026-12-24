@@ -15,7 +15,8 @@ function immune(derived, cond, ctx = {}) {
   if ((cond === "charmed" || cond === "frightened") && has(derived, "natures-ward") && /fairy|fey|sprite|nymph|elemental/i.test(String(ctx.source || ""))) return true;
   return false;
 }
-// Why the save is rolled with advantage ([] when it is not). move: { abil, cond, magic, type }.
+// Why the save is rolled with advantage ([] when it is not). move: { abil, cond, magic, type }. ctx.saveAdvCond: the
+// conditions a lasting help gives advantage against.
 function advantages(derived, move, ctx = {}) {
   const why = [], cond = move.cond, mind = ["int", "wis", "cha"].includes(move.abil);
   if (move.abil === "dex" && has(derived, "danger-sense") && !(ctx.conds || []).some(c => c === "blinded" || c === "deafened" || c === "incapacitated")) why.push("Danger Sense");
@@ -26,6 +27,7 @@ function advantages(derived, move, ctx = {}) {
   if (cond === "frightened" && chosen(derived, "defensive-tactics", "steel-will")) why.push("Steel Will");
   if (move.abil === "str" && ctx.raging) why.push("rage");
   if ((ctx.saveAdv || []).includes("all") || (ctx.saveAdv || []).includes(move.abil)) why.push("magic help");
+  if (cond && (ctx.saveAdvCond || []).includes(cond)) why.push("a lasting power");
   return why;
 }
 // What is added to the sheet's own save bonus by a feature the sheet's number does not hold.

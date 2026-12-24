@@ -30,6 +30,7 @@ const PlayerCampaign = (() => {
       line(`${sh.name}${h.fallen ? " (dead)" : ""}: ${Number(h.candy) || 0} ${Number(h.candy) === 1 ? "Treat" : "Treats"} eaten${t ? " (" + t + ")" : ""}` + ((h.bottles || []).length ? ` · carries ${h.bottles.map(short).join(", ")}` : "") + ((h.absorbed || []).length ? ` · absorbed ${h.absorbed.map(short).join(", ")}` : ""));
     }
     for (const [id, h] of Object.entries(c.heroes || {})) { const sh = (state.sheets || []).find(s => s.id === id); if (sh && h && (h.held || []).length) inventory(box, sh, h); }
+    for (const x of c.found || []) { const sh = x.power && (c.heroes || {})[x.holder] ? (state.sheets || []).find(s => s.id === x.holder) : null; if (sh) power(box, sh, x); }
     const tricks = Object.entries(c.tricks || {}).filter(([, v]) => v).map(([k, v]) => `${v} ${k === "speed" ? "ft speed" : k === "attack" ? "to attack" : k === "crit" ? "crit range" : k.toUpperCase()}`).join(", ");
     if (tricks) line("Crushed Tricks on every monster of later encounters: " + tricks);
     const waiting = Object.entries(c.tricksWaiting || {}).map(([n, k]) => k > 1 ? `${n} ×${k}` : n).join(", ");
@@ -70,6 +71,38 @@ const PlayerCampaign = (() => {
     }
     d.appendChild(ul); box.appendChild(d);
   }
+  // An absorbed Essence's power as the table plays it for this player's hero: what is applied by itself, the button and how
+  // it stands (CardReveal.powerWords), and, for a power that teaches a spell, the list to choose it from (asked once).
+  const learnable = {}, learnPick = {};
+  function power(box, sh, x) {
+    const w = typeof CardReveal === "object" && CardReveal.powerWords ? CardReveal.powerWords(x.power) : { auto: (x.power.auto || []).join(" "), button: x.power.button ? x.power.button.label : "" };
+    const d = document.createElement("div"); d.className = "pc-power"; d.dataset.feature = "essence";
+    const row = text => { const p = document.createElement("div"); p.className = "pc-line"; p.textContent = text; d.appendChild(p); return p; };
+    row(`✨ ${sh.name}: the power of the ${x.type} is yours.`);
+    if (w.auto) row("Applied by itself: " + w.auto);
+    if (w.button) row("Your button: " + w.button);
+    const b = x.power.button;
+    if (b && b.state === "choose") {
+      const told = a => (typeof sendTold === "function" ? sendTold : send)(a), line = document.createElement("div"); line.className = "pc-line";
+      const list = learnable[sh.id];
+      if (!list) {
+        const open = document.createElement("button"); open.className = "mini"; open.textContent = "Choose a spell"; open.title = "See the spells this Essence can teach";
+        open.addEventListener("click", async () => { try { const r = await send({ type: "essenceLearn", heroId: sh.id }); learnable[sh.id] = ((await r.json()) || {}).options || []; } catch { learnable[sh.id] = []; } render(); });
+        line.appendChild(open);
+      } else if (!list.length) line.textContent = "There is no spell to choose right now.";
+      else {
+        const s = document.createElement("select");
+        for (const o of list) { const op = document.createElement("option"); op.value = o.id; op.textContent = (o.level ? "Level " + o.level : "Cantrip") + ": " + o.name; s.appendChild(op); }
+        if (learnPick[sh.id]) s.value = learnPick[sh.id];
+        s.addEventListener("change", () => { learnPick[sh.id] = s.value; });
+        const go = document.createElement("button"); go.className = "mini"; go.textContent = "Learn it"; go.title = "This choice is made once";
+        go.addEventListener("click", () => { told({ type: "essenceLearn", heroId: sh.id, spell: s.value }); delete learnable[sh.id]; delete learnPick[sh.id]; });
+        line.appendChild(s); line.appendChild(go);
+      }
+      d.appendChild(line);
+    }
+    box.appendChild(d);
+  }
   // the dawn countdown after the toll: "Until dawn: 3:30 AM · final round 8 of 12 · 5 rounds left"
   function dawnLine(d) {
     const left = Number(d.left) || 0;
@@ -109,7 +142,7 @@ const PlayerCampaign = (() => {
       const last = list[list.length - 1], states = list.map(x => (CardReveal.STATUS[x.status] || x.status) + (x.holder && (x.status === "bottled" || x.status === "absorbed") ? " (" + (names[x.holder] || "a hero") + ")" : ""));
       const mine = list.find(x => x.buff), mayUse = list.find(x => x.use);
       return { label: type.replace(/^Essence of /, ""), title: type + ": " + states.join(", "), n: list.length, cls: "pc-ess " + (list.some(x => x.status === "bottled" || x.status === "absorbed") ? last.status : "gone " + last.status),
-        src: CardReveal.essencePicture(type), card: { kind: "essence", reveal: false, name: type, status: (mine || last).status, holderName: (mine || last).holder ? names[(mine || last).holder] || "" : "", visual: (list.find(x => x.visual) || {}).visual || "", buff: mine ? mine.buff : "", ...(mayUse ? { id: mayUse.id, status: "bottled", holderName: mayUse.holder ? names[mayUse.holder] || "" : "", buff: "", use: mayUse.use } : {}) } };
+        src: CardReveal.essencePicture(type), card: { kind: "essence", reveal: false, name: type, status: (mine || last).status, holderName: (mine || last).holder ? names[(mine || last).holder] || "" : "", visual: (list.find(x => x.visual) || {}).visual || "", buff: mine ? mine.buff : "", ...(mine && mine.power && !mayUse ? { power: mine.power } : {}), ...(mayUse ? { id: mayUse.id, status: "bottled", holderName: mayUse.holder ? names[mayUse.holder] || "" : "", buff: "", use: mayUse.use } : {}) } };
     }));
   }
   return { render, dawnLine, inventory };

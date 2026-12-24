@@ -61,6 +61,14 @@
 
   // A picture that may be missing: the card keeps its text when it is (data-pic is dropped by the page on error).
   const picture = (src, alt, cls) => `<img class="${cls}" src="${e((typeof ContentKey === "object" ? ContentKey.src(src) : src))}" alt="${e(alt)}" data-pic>`;
+  // An absorbed Essence's power as the table plays it (the server's essencePowerView), in two plain lines: what is applied by
+  // itself, and the button with where it is found and how it stands now.
+  const WHERE = { self: "on My moves", moves: "on My moves or on a monster's or friend's card", friend: "on a dying friend's card", foe: "on a monster's card", card: "in your Campaign box" };
+  const STATE = { ready: "Ready.", armed: "Ready: it waits for its moment.", used: "Used: it comes back after a long rest.", choose: "Not chosen yet.", chosen: "Chosen." };
+  function powerWords(p) {
+    const b = p && p.button, auto = p && Array.isArray(p.auto) ? p.auto.join(" ") : "";
+    return { auto, button: b ? `${b.label} (${WHERE[b.where] || "on My moves"}): ${b.hint}. ${b.state === "chosen" && b.spell ? "Chosen: " + b.spell + "." : STATE[b.state] || ""}`.trim() : "" };
+  }
   function html(card) {
     if (card.kind === "summary") {
       const n = counts(card.items), total = card.items.length;
@@ -78,7 +86,12 @@
       ${picture(essencePicture(card.name), card.name, "card-pic")}<p class="card-title">${e(card.name)}</p>
       <p class="card-line">${e(status)}${who && card.status !== "destroyed" && card.status !== "faded" ? " · " + e(who) : ""}</p>
       ${Number.isFinite(card.count) && card.reveal !== false ? `<p class="card-line">${e(card.count)} / 5 distinct bottled Essences</p>` : ""}
-      ${card.visual ? `<p class="card-line">${e(card.visual)}</p>` : ""}${card.buff ? `<p class="card-line"><b>${card.dm ? "Buff" : "Your power"}:</b> ${e(card.buff)}</p>` : ""}</div>`;
+      ${card.visual ? `<p class="card-line">${e(card.visual)}</p>` : ""}${card.buff ? `<p class="card-line"><b>${card.dm ? "Buff" : "Your power"}:</b> ${e(card.buff)}</p>` : ""}${power(card.power)}</div>`;
+  }
+
+  function power(p) {
+    const w = powerWords(p);
+    return (w.auto ? `<p class="card-line"><b>Applied by itself:</b> ${e(w.auto)}</p>` : "") + (w.button ? `<p class="card-line"><b>Your button:</b> ${e(w.button)}</p>` : "");
   }
 
   // ----- the page: one overlay at a time -----
@@ -107,7 +120,7 @@
     return cards.length;
   }
 
-  return Object.freeze({ events, pending, forHero, html, show, check, effect, candyPicture, essencePicture, STATUS });
+  return Object.freeze({ events, pending, forHero, html, show, check, effect, candyPicture, essencePicture, STATUS, powerWords });
 });
 // In the page (after app.js): checked with every update on every screen. A card picture that is missing is dropped, so the
 // card or thumbnail shows its text.

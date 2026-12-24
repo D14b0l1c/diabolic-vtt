@@ -50,6 +50,7 @@ const DmGuide = require("./engine/dm-guide.js"); // the DM's step-by-step guide 
 const VillageTravel = require("./engine/village-travel.js"); // travel between places (content/village-paths.json)
 const MapExits = require("./engine/map-exits.js"); // walking to another map (content/map-exits.json)
 const VillainPowers = require("./engine/villain-powers.js"); // what the summoning Essences give the villain (content/villain-powers.json)
+const EssencePowers = require("./engine/essence-powers.js"); // what an absorbed Essence does for its hero (the Essence note's Power lines)
 const NightRun = require("./engine/night-run.js"); // a night that plays by itself (content/no-dm-night.json)
 const Encounters = require("./engine/encounters.js"); // monsters the table rolls and places (content/encounters.json)
 const RoomMaterials = require("./engine/room-materials.js"); // what belongs to each map (content/room-materials.json)
@@ -591,7 +592,9 @@ function playerCampaign(c) {
       // a bottle its own hero carries (or nobody does): that hero's player may use it, and is told what it would give
       const user = e.status === "bottled" ? (e.holder ? (mine.includes(e.holder) ? e.holder : "") : mine.find(id => !(camp.fallen || {})[id]) || "") : "";
       const use = user && !(camp.fallen || {})[user] ? { use: { hero: user, gives: t.buff || "", ...CampaignLedger.useLimits(camp, e, user) } } : {};
-      return { ...e, ...use, ...(took && t.visual ? { visual: t.visual } : {}), ...(e.status === "absorbed" && mine.includes(e.holder) && t.buff ? { buff: t.buff } : {}) }; });
+      return { ...e, ...use, ...(took && t.visual ? { visual: t.visual } : {}), ...(e.status === "absorbed" && mine.includes(e.holder) && t.buff ? { buff: t.buff } : {}),
+        // what the table applies of that power, and its button (essencePowerView), for the hero's own player
+        ...(e.status === "absorbed" && mine.includes(e.holder) && t.power && state.sheets.some(sh => sh.id === e.holder) ? { power: essencePowerView(state.sheets.find(sh => sh.id === e.holder), e.type, t.power) } : {}) }; });
     for (const r of ledger.recentCandy || []) named.add(r.heroId);
     ledger.names = Object.fromEntries([...named].map(id => [id, (state.sheets.find(sh => sh.id === id) || {}).name || "a hero"]));
   }
@@ -960,10 +963,99 @@ function essenceText() {
   const by = {};
   for (const part of (rel ? read(rel) : "").split(/^###\s+\d+\.\s+/m).slice(1)) {
     const type = part.split(/\r?\n/)[0].trim(), line = k => ((part.match(new RegExp("^" + k + ":[ \\t]*(.+)$", "m")) || [])[1] || "").trim().slice(0, 400);
-    if (type) by[type] = { buff: line("Buff"), visual: line("Visual Effect") };
+    if (!type) continue;
+    // the Power line beside the Buff: what the table applies by itself (engine/essence-powers.js); a line that cannot be read is said once and left out
+    const given = EssencePowers.read(((part.match(new RegExp("^" + EssencePowers.FIELD + ":[ \\t]*(.+)$", "m")) || [])[1] || "").trim().slice(0, 1200));
+    if (given.error) console.error(`The Essence note's ${EssencePowers.FIELD} line of ${type} was not used: ${given.error}.`);
+    by[type] = { buff: line("Buff"), visual: line("Visual Effect"), ...(given.power ? { power: given.power } : {}) };
   }
   essenceNotes = { at, rel, by };
   return by;
+}
+// ----- what an absorbed Essence does for its hero (engine/essence-powers.js) -----
+// The powers come from the campaign's Essence note; which hero has which comes from the campaign ledger (status "absorbed").
+// What a power gives all the time is one of the table's lasting helps (Powers.boons), worked out when asked and never stored:
+// it ends by itself when the power fades. Its button is offered on the hero's own moves (engine/play-powers.js choices) and
+// counted like a class power, until a long rest. What a power writes on the sheet (a skill, a learned spell) is kept in
+// state.essenceGrants, so that exactly that is taken off again when the power fades.
+let essenceSoon = { at: 0, root: null, by: {} };
+function essenceTextSoon() {
+  const now = Date.now();
+  if (essenceSoon.root !== CONTENT || now - essenceSoon.at > 2000) essenceSoon = { at: now, root: CONTENT, by: essenceText() };
+  return essenceSoon.by;
+}
+// the Essences a hero has absorbed and still has, each with its power: [{ type, power }] (a type without a power is left out)
+function essencePowersOf(sheetId) {
+  const led = (state.campaign || {}).essenceLedger;
+  if (!Array.isArray(led) || !led.length || typeof CONTENT === "undefined") return [];
+  const mine = led.filter(e => e && e.status === "absorbed" && e.holder === sheetId);
+  if (!mine.length) return [];
+  const text = essenceTextSoon();
+  return [...new Set(mine.map(e => e.type))].map(type => ({ type, power: (text[type] || {}).power })).filter(x => x.power);
+}
+const essenceBoons = sheetId => essencePowersOf(sheetId).map(x => EssencePowers.boon(x.type, x.power)).filter(Boolean);
+// (a spell's button takes the spell's own name and whether it needs concentration from the rules catalog)
+const essenceButtons = sh => essencePowersOf(sh.id).map(x => EssencePowers.buttonOf(x.type, x.power)).filter(b => b && b.kind !== "learn").map(b => {
+  const def = b.kind === "spell" ? (deriveCatalogs().spells || []).find(s => s.id === b.spell) : null;
+  return def ? { ...b, name: def.name, concentration: def.concentration === true || /concentration/i.test(String(def.duration || "")) } : b;
+});
+// Advantage a hero's lasting powers give on a d20 roll, joined with what was asked for ("adv", "dis" or null): a check of a
+// named skill or ability, or a death save. o: { kind, ability, skill, label }; the label is read for a skill's name.
+function powerEdge(sh, o, asked = null) {
+  if (!sh || sh.role || typeof Powers === "undefined") return asked;
+  const boons = Powers.boons(sh);
+  if (!boons.length) return asked;
+  const adv = o.kind === "death-save" ? boons.some(b => b.deathAdv) : o.kind === "check" && (!!Powers.first(sh, "checkAdv") || EssencePowers.checkAdv(boons, o.ability || null, o.skill || (o.label ? EssencePowers.skillIn(o.label) : null)));
+  return !adv ? asked : asked === "dis" ? null : "adv";
+}
+const skilled = (sh, skill) => (sh.build ? !!((((fightDerived(sh) || {}).skills || {})[skill]) || {}).proficient : Number((sh.skills || {})[skill]) >= 1);
+// The sheets follow the ledger: a skill a held power gives is written on the hero (as "Add from the rulebooks" would), and
+// what a power wrote is taken off when the hero no longer has it. Run after every action; nothing changes when all is in step.
+function essenceSheetSync() {
+  const grants = state.essenceGrants || {}, HeroAdd = require("./engine/hero-add.js");
+  if (!Object.keys(grants).length && !((state.campaign || {}).essenceLedger || []).some(e => e && e.status === "absorbed")) return;
+  for (const sh of state.sheets) {
+    if (sh.role || typeof sh.id !== "string") continue;
+    const powers = essencePowersOf(sh.id), held = new Set(powers.map(p => p.type));
+    let have = grants[sh.id] || [];
+    for (const g of have.filter(g => !held.has(g.type))) {
+      if (g.key) try { growSheet(sh, HeroAdd.remove(sh, deriveCatalogs(), g.key).sheet); chat({ sys: true, hero: sh.id, text: `${sh.name} no longer has ${g.name}: the ${g.type} has faded.` }); } catch { /* the player took it off already */ }
+      have = have.filter(x => x !== g);
+    }
+    for (const p of powers) for (const skill of p.power.proficient || []) {
+      if (have.some(g => g.type === p.type && g.kind === "skill" && g.name === skill)) continue;
+      let key = null;
+      if (!skilled(sh, skill)) try {
+        const before = new Set(HeroAdd.added(sh, deriveCatalogs()).map(x => x.key));
+        growSheet(sh, HeroAdd.add(sh, deriveCatalogs(), { ref: "skill:" + skill }).sheet);
+        key = (HeroAdd.added(sh, deriveCatalogs()).find(x => !before.has(x.key)) || {}).key || null;
+        chat({ sys: true, hero: sh.id, text: `${sh.name} is now proficient in ${skill}: the ${p.type} gives it.` });
+      } catch (e) { console.error("essence power: " + skill + " was not written on " + sh.name + ": " + e.message); }
+      have = [...have, { type: p.type, kind: "skill", name: skill, key }];
+    }
+    if (have.length) grants[sh.id] = have; else delete grants[sh.id];
+  }
+  for (const id of Object.keys(grants)) if (!state.sheets.some(sh => sh.id === id)) delete grants[id];
+  if (Object.keys(grants).length) state.essenceGrants = grants; else delete state.essenceGrants;
+}
+// The spells a hero may learn from a power's "learn" button: [{ id, name, level }], and the power it is for (or null).
+function essenceLearnable(sh) {
+  const p = essencePowersOf(sh.id).find(x => x.power.button && x.power.button.kind === "learn" && !((state.essenceGrants || {})[sh.id] || []).some(g => g.type === x.type && g.kind === "spell"));
+  if (!p) return { of: null, list: [] };
+  const HeroAdd = require("./engine/hero-add.js"), has = new Set(HeroAdd.options(sh, deriveCatalogs()).added.filter(x => x.kind === "spell").map(x => x.key));
+  return { of: p, list: (deriveCatalogs().spells || []).filter(s => Number.isInteger(s.level) && s.level <= p.power.button.maxLevel && !has.has("spell:" + s.id)).map(s => ({ id: s.id, name: s.name, level: s.level })).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)) };
+}
+// One absorbed power as its hero's player reads it: what is applied by itself, and its button with how it stands now
+// ("ready", "armed": waiting for its moment, "used": back after a long rest; a spell to learn: "choose" or "chosen").
+function essencePowerView(sh, type, power) {
+  const d = EssencePowers.describe(type, power), b = EssencePowers.buttonOf(type, power);
+  if (!b) return d;
+  if (b.kind === "learn") {
+    const got = ((state.essenceGrants || {})[sh.id] || []).find(g => g.type === type && g.kind === "spell");
+    return { ...d, button: { ...d.button, state: got ? "chosen" : "choose", ...(got ? { spell: got.name } : { maxLevel: b.maxLevel }) } };
+  }
+  const used = (((state.fightUses || {})[sh.id]) || {})[b.key] || 0, armed = typeof Powers !== "undefined" && Powers.boons(sh).some(x => x.from === b.key);
+  return { ...d, button: { ...d.button, state: armed ? "armed" : used > 0 ? "used" : "ready" } };
 }
 // ----- lair counterplay (engine/lair-counterplay.js): the campaign's content/counterplay.json, read again when it changes;
 // state.counterplay[room name] keeps the current visit's ticks. DM only.
@@ -2739,7 +2831,7 @@ function npcDo(a, who) {
     if (fight && (fight.waiting || !line || fight.order[fight.turn] !== line)) return { message: fight.waiting || !line ? "Roll initiative first!" : "Wait for your turn." };
     const bonus = require("./client/hero-cues.js").checkBonus(hero, "check", skill.ability, skill.skill);
     const request = { type: "roll", expr: "1d20" + Scaling.sign(bonus), label: `${hero.name}: ${skill.skill} check` };
-    const adv = ["adv", "dis"].includes(a.adv) ? a.adv : null;
+    const adv = powerEdge(hero, { kind: "check", ability: skill.ability, skill: skill.skill }, ["adv", "dis"].includes(a.adv) ? a.adv : null);
     const context = typeof rollContext === "function" ? rollContext(request, request.label, false, who) : null;
     const rules = context ? conditionRoll(context.kind, context.ability, context.token, context.target, adv) : null;
     const r = roll(request.expr, rules ? rules.mode : adv);
@@ -4874,10 +4966,14 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const inspire = o.inspire ? roll("1" + o.inspire).total : 0;
     const helped = Powers.boons(sh).reduce((t, b) => t + (b.hit ? Powers.die(b.hit) : 0) + (Number(b.hitPlus) || 0), 0) - (token.shaky ? 2 : 0);
     const sure = Powers.first(sh, "sureHit");
-    const r = luckyRoll(derived, d20Plus(o.bonus + rules.bonus + inspire + helped), rules.mode);
+    let r = luckyRoll(derived, d20Plus(o.bonus + rules.bonus + inspire + helped), rules.mode);
     const te = targetEntry(), threshold = (derived && sh.build && derived.criticalRange) || 20;
     const jinx = typeof villainJinx === "function" ? villainJinx(target, token) : 0;
-    let hit = r.nat !== 1 && (r.nat >= threshold || r.total - jinx >= n.ac);
+    const lands = x => x.nat !== 1 && (x.nat >= threshold || x.total - jinx >= n.ac);
+    let hit = lands(r);
+    // a miss the hero made ready to roll again (a lasting power's button): the roll is made once more, and that one counts
+    const again = !hit && Powers.first(sh, "rerollMiss");
+    if (again) { Powers.drop(sh, again.name); chat({ who, roll: r, label: `${sh.name}: ${name} to hit (a miss, rolled again)` }); r = luckyRoll(derived, d20Plus(o.bonus + rules.bonus + inspire + helped), rules.mode); hit = lands(r); }
     if (hit && typeof villainCopy === "function" && villainCopy(target)) hit = false;
     if (!hit && sure) { hit = true; Powers.drop(sh, sure.name); }
     for (const b of Powers.boons(sh).filter(b => b.once && (b.adv || b.hit || b.hitPlus))) Powers.drop(sh, b.name);
@@ -4914,7 +5010,15 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (o.pact && JSON.stringify((feature("eldritch-invocations") || {}).choices || []).includes("lifedrinker")) total += Math.max(1, mod("cha"));
       const hurl = Powers.first(sh, "hurl");
       if (hurl) { Powers.drop(sh, hurl.name); total += dice("10d10"); extra += " It tumbles through a nightmare!"; }
+      // lasting powers: more of the attack's own die on a critical hit, and damage of another type on every hit (strike) or
+      // on the one hit it was made ready for (strikeOnce); that damage meets the monster's defenses as its own type
+      if (critical && weaponDie) for (const b of Powers.boons(sh).filter(b => b.critDice)) total += roll(b.critDice + "d" + weaponDie[1]).total;
       const got = EncounterPlay.harm(typeof villainTaken === "function" ? villainTaken(target, total, type, { weapon: !o.spell && !o.pact, name }) : total, type, n.defenses);
+      for (const b of Powers.boons(sh).filter(b => b.strike || b.strikeOnce)) {
+        const x = b.strike || b.strikeOnce, rolled = dice(x.dice), more = EncounterPlay.harm(typeof villainTaken === "function" ? villainTaken(target, rolled, x.type, {}) : rolled, x.type, n.defenses).amount;
+        if (b.strikeOnce) Powers.drop(sh, b.name);
+        got.amount += more; if (more) extra += ` (${more} of it ${x.type})`;
+      }
       let down = hurtMonster(target, got.amount);
       if (melee && typeof villainBack === "function") down += villainBack(target, token, sh);
       if (down && !standing(target) && feature("dark-ones-blessing")) { sh.temp = Math.max(sh.temp || 0, Math.max(1, mod("cha") + lv("warlock"))); sh.rev = (sh.rev || 0) + 1; down += ` ${sh.name} feels a rush of dark strength.`; }
@@ -5082,6 +5186,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const done = HeroSpells.cast(spellDerived, sh.play, deriveCatalogs(), { spell: s.id, way: way.way, classId: s.classId || undefined });
       if (done.error) return done.error;
       if (way.left !== null) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; }
+      for (const b of Powers.boons(sh).filter(b => b.invisible && !b.stays && b.name !== s.name)) { Powers.drop(sh, b.name); Powers.lift(token, "invisible"); } // casting ends being unseen, as attacking does
       if (meta.cost) points().spend(meta.cost);
       spend(meta.quickened ? "bonus" : slow ? "free" : s.time, "spell");
       if (s.concentration) concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name: s.name, source: sh.name, visibility: "named" });
@@ -5247,7 +5352,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const check = (skill, ability) => {
     let more = heroBonus(sh, ability, skill) + (skill === "Stealth" ? Powers.sum(sh, "stealth") : 0);
     for (const b of Powers.boons(sh).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(sh, b.name); }
-    const r = luckyRoll(derived, d20Plus(more), Powers.first(sh, "checkAdv") || (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : null);
+    const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : Powers.checkMode(sh, ability, skill));
     if (skill === "Athletics" && feature("indomitable-might")) r.total = Math.max(r.total, Number((sh.abil || {}).str) || 0);
     // a rogue's reliable talent: the die never counts as less than 10 on a trained skill
     if (feature("reliable-talent") && r.nat < 10 && ((derived && derived.skills && derived.skills[skill]) || {}).proficient) r.total += 10 - r.nat;
@@ -5566,7 +5671,9 @@ var Powers = require("./engine/play-powers.js").create({
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
   spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
-  endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled")
+  endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
+  lasting: sheetId => essenceBoons(sheetId), granted: sh => essenceButtons(sh), // an absorbed Essence's power (engine/essence-powers.js)
+  concentrate: (sh, token, name) => concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name, source: sh.name, visibility: "named" })
 });
 
 // ----- falling with no DM (2014: 1d6 bludgeoning for each full 10 feet, 20d6 at most; prone after taking damage) -----
@@ -6228,7 +6335,7 @@ function deathTurn(map) {
 // 10 or more is a success; a 1 is two failures and a 20 gets the hero up with 1 health
 function deathSave(sh) {
   if (!dying(sh)) return "";
-  const r = roll("1d20"), d = sh.death || { s: 0, f: 0 };
+  const r = roll("1d20", typeof powerEdge === "function" ? powerEdge(sh, { kind: "death-save" }) : null), d = sh.death || { s: 0, f: 0 };
   let text;
   if (r.nat === 20) { healHero(sh, 1); text = `${sh.name} wakes up!`; }
   else if (r.total >= 10) { sh.death = { s: d.s + 1, f: d.f }; text = sh.death.s >= 3 ? `${sh.name} is safe for now.` : `${sh.name} hangs on (${sh.death.s} of 3).`; }
@@ -6400,7 +6507,8 @@ function monsterSwings() {
     if (!(attack.nat === 20 || (attack.nat !== 1 && attack.total >= ac))) { record(turn, sh, t, hit, "miss"); tableRoll(t, `${spoken(t)} rolls to hit ${sh.name}: ${attack.nat} on the die, a miss.`); continue; }
     hit.damage = roll(attack.nat === 20 || rules.critical ? critDice(turn.use.expr) : turn.use.expr); hit.amount = hit.damage.total;
     const rider = turn.use.kind !== "ranged" && typeof villainRider === "function" ? villainRider(t, it) : null; // one empowered hit each round
-    if (rider) { const more = rider.flat || roll(rider.dice).total; hit.amount += more; turn.note = (turn.note || "") + ` ${rider.name}: ${more} more ${rider.type ? rider.type + " " : ""}damage.` + villainHeal(t, it, rider.heal); }
+    // the rider's damage has a type of its own: a hero who takes half of that type (and not already of the blow itself) takes half of it
+    if (rider) { const rolled = rider.flat || roll(rider.dice).total, more = rider.type && Powers.lessen(sh, 2, turn.use.type) === 2 ? Powers.lessen(sh, rolled, rider.type) : rolled; hit.amount += more; turn.note = (turn.note || "") + ` ${rider.name}: ${more} more ${rider.type ? rider.type + " " : ""}damage.` + villainHeal(t, it, rider.heal); }
     // what the empowered hit also does to the hero: a save, or a condition for a round (never one that takes a lone hero's turn)
     if (rider && rider.cond && t.strikeRound !== it.round && !(["paralyzed", "stunned", "incapacitated"].includes(rider.cond) && state.tokens.filter(k => k.map === t.map && (heroSheetOf(k) || {}).hp > 0).length < 2)) {
       t.strikeRound = it.round;
@@ -6643,7 +6751,7 @@ function doorTry(a, who) {
     if (a.key === "knock") { if (!spendSpell(sh, "knock")) return { message: "You have no spell slot left for that." }; }
     else {
       // a plain lock: 15 to pick it or to force it
-      const skill = a.key === "pick" ? "Sleight of Hand" : "Athletics", r = roll(d20Plus(heroBonus(sh, a.key === "pick" ? "dex" : "str", skill)));
+      const skill = a.key === "pick" ? "Sleight of Hand" : "Athletics", r = roll(d20Plus(heroBonus(sh, a.key === "pick" ? "dex" : "str", skill)), powerEdge(sh, { kind: "check", ability: a.key === "pick" ? "dex" : "str", skill }));
       ok = r.total >= 15; line = `${sh.name} tries to ${tried.label.toLowerCase()}: ${r.dice[0]} on the die, ${r.total} in all.`;
     }
     const said = ok ? "The door opens." : "The lock holds. Try again.";
@@ -6653,7 +6761,7 @@ function doorTry(a, who) {
     return { message: said };
   }
   if (a.key === "knock") { dmPrompt(token.map, `${sh.name} casts Knock at a locked door. Open it if it works.`, ""); return { message: "The DM has been told." }; }
-  const skill = a.key === "pick" ? "Sleight of Hand" : "Athletics", r = roll(d20Plus(heroBonus(sh, a.key === "pick" ? "dex" : "str", skill)));
+  const skill = a.key === "pick" ? "Sleight of Hand" : "Athletics", r = roll(d20Plus(heroBonus(sh, a.key === "pick" ? "dex" : "str", skill)), powerEdge(sh, { kind: "check", ability: a.key === "pick" ? "dex" : "str", skill }));
   chat({ who, roll: r, label: `${sh.name}: ${tried.label}`, toDM: true });
   dmPrompt(token.map, `${sh.name} tries to ${tried.label.toLowerCase()} (${r.total}). Open the door if that is enough.`, "");
   return { message: "The DM has your roll." };
@@ -7013,7 +7121,9 @@ function act(a) {
         const hero = state.sheets.find(s => !s.role && s.id === ctx.token.sheetId && s.owner === who);
         if (hero) { reply = attackPenalty(hero, ctx.target.name); break; }
       }
-      const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, requested) : null;
+      // a hero's lasting powers (an absorbed Essence): advantage on the check its label names, or on a death save
+      const edged = ctx && typeof powerEdge === "function" ? powerEdge(heroSheetOf(ctx.token), { kind: ctx.kind, ability: ctx.ability, label }, requested) : requested;
+      const rules = ctx ? conditionRoll(ctx.kind, ctx.ability, ctx.token, ctx.target, edged) : null;
       if (rules && rules.cannotAct && !dm) return { message: ctx.name + " cannot attack: " + rules.cannotAct + " (no actions)." };
       const hush = dm && !!a.secret;
       // useEffect + useId: one use of a limited-use effect on the rolling token adds its bonus die to this d20 roll (effectSpend)
@@ -7131,7 +7241,7 @@ function act(a) {
       if(!sh||sh.room!==r.map||sh.owner!==r.owner)throw Error("Hero moved or changed");
       // the hero's conditions as they are now (a request made before them still gets them): kind and ability as asked
       const said=r.kind?{kind:r.kind,ability:r.ability||null}:conditionsEngine().kindOf(r.label);
-      const rules=said&&["check","save"].includes(said.kind)&&(said.kind==="check"||said.ability)?conditionRoll(said.kind,said.ability,sheetToken(sh),null,r.adv):null;
+      const rules=said&&["check","save"].includes(said.kind)&&(said.kind==="check"||said.ability)?conditionRoll(said.kind,said.ability,sheetToken(sh),null,typeof powerEdge==="function"?powerEdge(sh,{kind:said.kind,ability:said.ability,label:r.label},r.adv):r.adv):null;
       r.result=roll(rules?publicExpr(r.expr,rules,false):r.expr,rules?rules.mode:r.adv);r.status="rolled";
       r.success=rules&&rules.autoFail?false:r.dc===null?null:r.result.total>=r.dc;
       if(rules&&rules.autoFail)r.result.autoFail=rules.autoFail;
@@ -7948,6 +8058,29 @@ function act(a) {
       chat({ sys: true, text: `🌫 ${sh.name} uses the bottled ${e.type}: it sinks into ${sh.name}, and the bottle is gone.` });
       break;
     }
+    // essenceLearn { heroId, spell? }: the spell an absorbed Essence lets its hero learn (a power with a "learn" button,
+    // engine/essence-powers.js). Without spell: answers the spells to choose from and changes nothing. With one: it is added to
+    // the hero as "Add from the rulebooks" adds a spell, once; it leaves the hero again when the power fades.
+    case "essenceLearn": {
+      const sh = state.sheets.find(x => x.id === a.heroId && !x.role);
+      if (!sh) throw Error("Pick one of the heroes.");
+      if (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection, who) || {}) !== sh) throw refusal(403, "NOT_YOUR_CHARACTER", "You can only choose for your own hero.");
+      const can = essenceLearnable(sh);
+      if (a.spell === undefined || a.spell === null || a.spell === "") return { options: can.list };
+      if (!can.of) throw Error(`${sh.name} has no spell to learn from an Essence.`);
+      const pick = can.list.find(s => s.id === a.spell);
+      if (!pick) throw Error("That spell cannot be learned this way. Choose one from the list.");
+      const HeroAdd = require("./engine/hero-add.js");
+      // a hero with no casting class casts it with the best of its Intelligence, Wisdom and Charisma
+      const best = ["int", "wis", "cha"].reduce((a, k) => (Number((sh.abil || {})[k] ?? 10) > Number((sh.abil || {})[a] ?? 10) ? k : a), "int");
+      const learned = HeroAdd.add({ ...sh, spellAbil: best }, deriveCatalogs(), { ref: "spell:" + pick.id }).sheet;
+      if (sh.spellAbil === undefined) delete learned.spellAbil; else learned.spellAbil = sh.spellAbil;
+      growSheet(sh, learned);
+      (state.essenceGrants = state.essenceGrants || {})[sh.id] = [...(state.essenceGrants[sh.id] || []), { type: can.of.type, kind: "spell", name: pick.name, key: "spell:" + pick.id }];
+      chat({ sys: true, text: `✨ ${sh.name} learns ${pick.name} from the ${can.of.type}.` });
+      reply = { message: `${pick.name} was added: see Spells on the sheet.`, done: true };
+      break;
+    }
     case "candyUse": case "candyGive": case "candyFeed": {
       const sh = state.sheets.find(x => x.id === a.heroId && !x.role);
       if (!sh) throw Error("Pick one of the heroes.");
@@ -8184,6 +8317,7 @@ function act(a) {
   if (typeof fightWatch === "function" && state.init) fightWatch();
   if (typeof sneakWatch === "function" && state.init) sneakWatch(); // who went out of sight, and who is asked to roll
   if (typeof flyingFalls === "function") flyingFalls(); // Phase 16E: a flyer that lost its speed falls
+  if (typeof essenceSheetSync === "function") essenceSheetSync(); // what an absorbed Essence writes on its hero's sheet follows the ledger
   save(); broadcastState();
   return reply;
 }
@@ -9766,7 +9900,7 @@ function heroOwnership(a, who) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
-    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
+    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
       if (!t) return;

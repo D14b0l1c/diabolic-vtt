@@ -684,7 +684,7 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 #myHero .btn:hover { border-color: var(--accent); }
 #myHero button.mini { min-height: 44px; font-size: var(--fs-body); align-self: flex-start; } /* the player's hero panel: 44px for every button */
 .mh-title { margin: 0; color: var(--accent); }
-#playerCampaign h3 { margin: 4px 0; } .pc-line { font-size: var(--fs-compact); } .pc-clues { margin: 2px 0 0; padding-left: 22px; font-size: var(--fs-compact); }
+#playerCampaign h3 { margin: 4px 0; } .pc-line { font-size: var(--fs-compact); } .pc-clues { margin: 2px 0 0; padding-left: 22px; font-size: var(--fs-compact); } .pc-power { margin: 6px 0; padding-left: 6px; border-left: 2px solid var(--accent); } .pc-power select { max-width: 100%; margin-right: 6px; }
 .pj h4 { margin: 6px 0 2px; } .pj-pin { margin: 2px 0 6px; font-size: var(--fs-compact); } .pj-note { white-space: pre-wrap; color: var(--dim); } .pj-clues { margin: 2px 0 0; padding-left: 22px; font-size: var(--fs-compact); }
 .pg-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .pg-list button { min-height: 44px; font-size: var(--fs-body); } .pg-list button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 aside .tab[data-tab="party"] { flex-shrink: 0; } /* a long fold (the Guide, Start here) pushes what is under the tab down instead of running over it */
