@@ -22,7 +22,7 @@ Explore a haunted mansion with 20 monster lairs, magical candy and secrets to un
 
 ## Play it in Diabolic VTT
 
-Start the tabletop with `docker compose up -d --build` and open `http://<host>:30000`. One container holds every campaign. Choose **Join as DM**, then **Start**, and pick Halloween Haunted Mansion. The [repository README](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md) has the full steps.
+Start the tabletop with `docker compose up -d --build` and open `http://<host>:30000`. One container holds every campaign. Choose **Join as DM**, then **Start**, and pick Halloween Haunted Mansion. With no DM, a player chooses **Join as Player**, then **Start a campaign**, and picks it: the tabletop runs the night. The [repository README](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md) has the full steps.
 
 ## Prepare the adventure
 

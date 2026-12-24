@@ -171,7 +171,9 @@ Tricks (Roll d20 for -1 Penalty to Monsters):
 
 Alistair, the mansion's butler, gives the party empty vials. Choose a collector: any living hero in the hall who has not absorbed that type, not only one from the group that earned it, so the party can send its best Wisdom saver. About half of parties do not bottle five types before midnight; that is a normal ending of the night. A high Wisdom saving throw bonus and help such as *bless*, inspiration or another permitted bonus die improve the save. The collector may voluntarily consume the Essence or attempt a DC 15 Wisdom saving throw. Success bottles it; failure consumes it. Consumption grants a power and mark but removes the Essence from the summoning inventory. Only distinct bottled types count; duplicate bottles are spares. A hero cannot absorb a type they already possess. Different absorbed powers accumulate with their original usage limits. The DM reveals powers as acquired.
 
-Keep a record of filled vials, holders, acquired powers and remaining uses. An absorbed reward is not a physical bottle. Share discovered clues and ask the DM what your character knows. Specific powers are explained when acquired; do not assume that an undiscovered item grants a benefit.
+**With no DM** nothing is rolled for the vial. The Essence of a beaten lair is always bottled, and the hero in the hall with the best Wisdom saving throw bonus carries it. That hero's player then chooses **Use** or **Store**. Use puts the power into the hero: the bottle is consumed and no longer counts toward the five. Store keeps it bottled. A hero holds the power of one Essence only, so a second bottle can only be stored. The party's only bottle of its kind asks once more before it is used, and near midnight it is kept for the summoning.
+
+Keep a record of filled vials, holders, acquired powers and remaining uses. In Diabolic VTT the Campaign box under My hero lists them, and the tabletop applies an absorbed power for you: its bonuses go on your rolls by themselves, and a once-a-day power is a button that the tabletop counts until a long rest. An absorbed reward is not a physical bottle. Share discovered clues and ask the DM what your character knows. Specific powers are explained when acquired; do not assume that an undiscovered item grants a benefit.
 
 ### Character advancement and recovery
 
@@ -190,7 +192,12 @@ Use only the campaign rest schedule in section 09; ordinary discretionary restin
 
 ## 11 — Using Diabolic VTT
 
-Join as directed by your DM, select your character and verify the sheet and token. Use the map to view your current surroundings and move when permitted. Roll when prompted; do not use an ordinary roll to replace a committed campaign die. Follow initiative, track HP, conditions, inventory and resources, and record acquired effects. Some campaign procedures are tracked manually. Report duplicate rolls, incorrect statistics or unexpected movement to the DM rather than changing shared state yourself.
+Join as directed by your DM: type your name, choose **Join as Player**, then **Join a game**, and type the game's code. With no DM, one player chooses **Start a campaign** and picks Halloween Haunted Mansion; the screen shows the code for the others. Select your character and verify the sheet and token. Use the map to view your current surroundings and move when permitted. Roll when prompted; do not use an ordinary roll to replace a committed campaign die. Follow initiative, track HP, conditions, inventory and resources, and record acquired effects. Some campaign procedures are tracked manually. Report duplicate rolls, incorrect statistics or unexpected movement to the DM rather than changing shared state yourself.
+
+- **Candy and Essence windows.** A candy your hero rolls opens in a window that says what it does. Choose **Eat** (**Use** for a Trick) or **Store**. A bottled Essence your hero carries opens the same way: it says what using it gives and that the bottle is consumed, with **Use** or **Store**.
+- **Campaign box (under My hero).** It shows the clock, the Essences bottled, the clues, and your hero's candy, bottles and powers. Stored candy has its buttons here: **Eat** a Treat, **Crush** a Trick, **Give** either to another hero, and **Feed** Candy of Restoration to a hero at 0 hit points. Click a bottle's picture to open it with **Use** and **Store**. An absorbed power shows what is applied by itself and whether its button is ready.
+- **Character button.** Above the map. It opens your hero's sheet as a full page.
+- **Level up!** When a milestone level is given, the tabletop works it out for your hero. A hero with more than one class is asked first: press **Level up!** and choose which class grows.
 
 ## 12 — Teamwork and Table Expectations
 
