@@ -36,7 +36,7 @@ With no DM a hero's search rolls a room's checks by itself (design review 2026-1
 
 ## room-scenes.json
 
-Version 1, keyed by lair map name. Each room may have `player` (one line shown to players in that room, with no numbers or secrets), `dm` (a short summary for the DM), `rolls` (damage dice the room's own traps and twists use, written with H), and `arrival` (where arriving heroes stand, as fractions of the map image from 0 to 1: `x` preferred columns measured across the width, `y` first and last row measured down the height; never above 1). Rooms without an entry behave as before.
+Version 1, keyed by lair map name. Each room may have `player` (one line shown to players in that room, with no numbers or secrets), `dm` (a short summary for the DM), `rolls` (damage dice the room's own traps and twists use, written with H), and `arrival` (where arriving heroes stand, as fractions of the map image from 0 to 1: `x` preferred columns measured across the width, `y` first and last row measured down the height; never above 1). A room under the open sky has `ground`: `outdoors`, and the Troll Cave has `ground`: `cave`: with no DM a hero may look for tracks there (the courtyard, the hunting grounds, the graveyard, the crossroad, the field, the pumpkin patch and the cave; the hall and the stable are indoors). Rooms without an entry behave as before.
 
 The hall (00 Start) also has `villain`: the middle of the villain's 2 by 2 token as fractions of the map, at the altar on the central rug (columns 14–15, rows 11–12, just north of the altar token at column 14, row 13). The villain's encounter and the Fifth Toll place him there, hidden.
 
