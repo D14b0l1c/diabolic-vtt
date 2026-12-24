@@ -94,3 +94,32 @@ test("the villain of the fair fight, and his Essences held to its limits", () =>
   assert.deepEqual(kit.moves.map(m => [m.name, m.dice, m.dc, m.once, m.area, m.rounds]), [["Burning", "2d6", 15, true, true, 1], ["Gaze", "", 15, false, false, 1], ["Cloak of Mist", "", 15, false, false, 1]]);
   assert.deepEqual([kit.total, kit.healCap, kit.regen, kit.stand, kit.ranged.expr, kit.ranged.bonus], [true, 36, 6, 12, "2d4+4", 8]);
 });
+
+test("a hero alone: the villain still has every power his Essences give, at every level, and none of them is worth nothing", () => {
+  const fs = require("fs"), path = require("path"), packs = path.join(__dirname, "..", "..", "campaigns");
+  const files = fs.readdirSync(packs).map(p => path.join(packs, p, VillainPowers.FILE)).filter(f => fs.existsSync(f));
+  assert.ok(files.length, "a campaign has villain powers");
+  const dice = expr => /^[1-9]\d*d\d+/.test(expr || "");
+  for (const file of files) {
+    const d = VillainPowers.normalize(JSON.parse(fs.readFileSync(file, "utf8"))), all = Object.keys(d.powers);
+    for (let L = 1; L <= 20; L++) {
+      const one = Scaling.villain(L, 1), four = Scaling.villain(L, 4);
+      for (const types of [...all.map(t => [t]), all]) {
+        const at = `${types.join("+")} at level ${L}`;
+        const alone = VillainPowers.limit(VillainPowers.build(d, types, one), one), party = VillainPowers.limit(VillainPowers.build(d, types, four), four);
+        assert.deepEqual(alone.powers, party.powers, at + ": the same powers as against a party");
+        assert.deepEqual(alone.unplayed, party.unplayed, at + ": nothing more is left unplayed");
+        for (const k of ["moves", "riders", "strikes"]) assert.deepEqual(alone[k].map(x => x.name), party[k].map(x => x.name), at + ": the same " + k);
+        for (const k of ["ranged", "back", "frenzy", "summon", "luck"]) assert.equal(!!alone[k], !!party[k], at + ": " + k);
+        assert.equal(alone.copies, party.copies, at); assert.equal(alone.reach, party.reach, at); assert.equal(alone.weapons, party.weapons, at);
+        for (const r of alone.riders) assert.ok(r.flat >= 1, at + ": an empowered hit adds damage");
+        for (const m of alone.moves) assert.ok(m.cond || dice(m.dice), at + ": " + m.name + " does something");
+        for (const m of [...alone.moves, ...alone.strikes]) assert.ok(m.dc >= 11, at + ": a save can be failed");
+        if (alone.ranged) assert.ok(dice(alone.ranged.expr), at + ": the blow from afar does damage");
+        if (alone.back) assert.ok(dice(alone.back.dice), at + ": the answering blow does damage");
+        if (party.regen) assert.ok(alone.regen >= 1 && alone.healCap >= 1, at + ": his wounds still close");
+        if (party.stand) assert.ok(alone.stand >= 1, at + ": he still refuses to fall");
+      }
+    }
+  }
+});
