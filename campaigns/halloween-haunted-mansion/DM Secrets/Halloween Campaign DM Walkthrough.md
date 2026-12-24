@@ -129,7 +129,7 @@ The floor the heroes can walk on is columns 4–25, rows 5–22, with the entry 
 
 Picture check: the read-aloud speaks of dark stone tiles and an iron chandelier, as drawn. The read-aloud puts the butler "on the staircase"; that is the west staircase above. The chandelier lights the floor brightly to 30 feet and dimly beyond; the four candelabra light 5 feet brightly and 10 feet dimly.
 
-Heights: the west staircase (columns 4–6, rows 8–13) rises from the hall floor at its foot to 10 ft at its top; Alistair starts at its foot. Its raised side may block sight from the floor.
+Heights: the west staircase (columns 4–6, rows 8–13) rises from the hall floor at its foot to 10 ft at its top; Alistair starts at its foot. Its raised side may block sight from the floor. The stair outside the front door (columns 11–18, rows 25–28) climbs 5 ft to the door.
 
 These are suggested placements. Do not require players to navigate an invented corridor to reach the doors.
 
@@ -382,8 +382,8 @@ Size: 28 x 28 squares
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| Alistair Drevan | The host | objects | Column 5, row 14, at the foot of the west stair. Drag his token from the NPC tokens by hand; the game does not place him. |
-| Shadeclaw | The pseudodragon guide | objects | Column 7, row 13, beside the banister. Drag his token from the NPC tokens by hand. A narrative helper: no attacks and no stats in play. |
+| Alistair Drevan | The host | objects | A new game places his token at column 20, row 18, beside the grandfather clock. To stage his entrance, drag him to column 5, row 14, at the foot of the west stair. |
+| Shadeclaw | The pseudodragon guide | objects | A new game places his token at column 21, row 18, beside Alistair. To stage the entrance, drag him to column 7, row 13, beside the banister. A narrative helper: no attacks and no stats in play. |
 | Altar | Five-hollow altar | objects | Column 14, row 13. No picture: use any marker. |
 | Devil's Die | The bone die | objects | On the altar, column 14, row 13. No picture: use any marker. |
 | Umbraeth | The villain | objects | Do not place him yourself. At the midnight summoning the game places his token hidden on the central rug; right-click it to reveal him. |
@@ -630,7 +630,7 @@ North is the top of the map. Place props and monsters on reachable grid squares;
 
 **Run at the table:** Distribute rolled Banshees near accessible statue squares. Quiet the lantern, find the locket when applicable, or fight directly. Apply the shared Wail cap and the selected twist. Silver tear in the funeral urn (columns 6–7, rows 9–10), released at any time; return through the north arch.
 
-Heights: the north stepped pedestal (columns 9–13, rows 5–7) is a 5 ft dais, reached by a short climb. Its raised edge may obstruct ground-level sight and provide directional cover.
+Heights: the north stepped pedestal (columns 9–13, rows 5–7) is a 5 ft dais, reached by a short climb. Its raised edge may obstruct ground-level sight and provide directional cover. The steps under the north arch (columns 10–13, rows 3–4) rise 5 ft to the sealed arch.
 
 ### Encounter setup
 
@@ -1782,6 +1782,8 @@ Picture check: the toys, the frost letters and the peeling wallpaper are only pa
 | Frosted east window | column 15, rows 10–11 | Beside the south-east alcove, below the stairs. |
 | South-east alcove | columns 10–15, rows 12–15 | A walled room with no visible way in: a toy crate (columns 10–11, rows 13–14; DM: it matters, step 6; do not single it out), a big round stone and a barrel. See the hidden alcove in step 3. |
 
+Heights: the east stairs (columns 13–15, rows 8–10) rise 5 ft toward the east wall.
+
 - The map shows two windows, both in the east wall (column 15, rows 6–8 and rows 10–11). Heroes see through them and cannot climb through them.
 - The two painted spirits are scenery, not extra Ghosts.
 - Do: place the rolled Ghosts near the painted spirits on open squares. Good squares: column 4, row 10 (south-west); column 11, row 7 (east); column 7, row 6 (by the piano); column 8, row 8 (the circular mark).
@@ -2362,6 +2364,8 @@ Then tell the players what their heroes see, and name the roads:
 | Hourglass | columns 13–14, rows 11–14 | Towers over the crossing. It is visible, but its sand only counts down with the Hourglass twist. |
 | Four stairs | columns 9–10 or 16–18, rows 9–10 or 16–18 | One beside each corner of the dial. Each is the way into a walled graveyard court. |
 | Four courts | north-west (columns 3–10, rows 4–10), north-east (columns 17–24, rows 4–10), south-west (columns 3–10, rows 17–23), south-east (columns 17–24, rows 17–23) | Dead trees, headstones and urns behind low stone walls. In the north-west court a lone urn stands at column 4, rows 7–8 (DM: it matters, step 6; do not single it out). Two urns stand in the south-west court at column 9, row 20 and column 9, row 22. A tipped-over headstone lies in the south-east court at columns 18–19, rows 21–22, and a slab with a glowing circle at columns 19–21, rows 19–20. |
+
+Heights: the four graveyard courts stand 3 ft above the roads, each reached by its own stair.
 
 The north, east and west roads are closed at the map edge: nobody leaves that way. The low court walls block movement but not sight, so heroes on a road can see into the courts. To enter a court a creature must use its stair.
 
@@ -5076,6 +5080,8 @@ D20 result 18. The map is 26 squares across and 26 rows down. Follow the numbere
 - **8. Repeat and simultaneous rolls:** Use the Repeat visits section at the end of this note for a second visit.
   - Repeat visit: mark the Cursed Ladder at column 22, row 7, at the foot of the ladders painted on the north-east bookcase.
   - Matching rolls: sum the D4 quantities; each group rolls its own twist and identical effects apply once. The south stairs are the only entry, so the groups arrive together.
+
+Heights: the south stairs (columns 13–14, rows 25–26) climb 5 ft to the doorway.
 
 ### Expanded gameplay guidance
 

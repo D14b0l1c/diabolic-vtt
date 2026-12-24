@@ -304,8 +304,8 @@ Size: 28 x 28 squares
 
 | Token | Represents | Layer | GM notes |
 |---|---|---|---|
-| Alistair Drevan | The host | objects | Column 5, row 14, at the foot of the west stair. Drag his token from the NPC tokens by hand; the game does not place him. |
-| Shadeclaw | The pseudodragon guide | objects | Column 7, row 13, beside the banister. Drag his token from the NPC tokens by hand. A narrative helper: no attacks and no stats in play. |
+| Alistair Drevan | The host | objects | A new game places his token at column 20, row 18, beside the grandfather clock. To stage his entrance, drag him to column 5, row 14, at the foot of the west stair. |
+| Shadeclaw | The pseudodragon guide | objects | A new game places his token at column 21, row 18, beside Alistair. To stage the entrance, drag him to column 7, row 13, beside the banister. A narrative helper: no attacks and no stats in play. |
 | Altar | Five-hollow altar | objects | Column 14, row 13. No picture: use any marker. |
 | Devil's Die | The bone die | objects | On the altar, column 14, row 13. No picture: use any marker. |
 | Umbraeth | The villain | objects | Do not place him yourself. At the midnight summoning the game places his token hidden on the central rug; right-click it to reveal him. |
