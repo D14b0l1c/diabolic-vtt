@@ -1,6 +1,6 @@
 # Node 26 LTS on Alpine 3.25, pinned to the multi-platform index digest so every build gets the same base.
 # Dependabot proposes patch, minor and digest updates within Node 26; a new Node major is a reviewed upgrade (docs/upgrade-guide.md).
-FROM node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 WORKDIR /app
 # package.json is the app's only version source (docs/versioning.md); the image has no npm dependencies to install
 COPY package.json version.js server.js openapi.json ./
