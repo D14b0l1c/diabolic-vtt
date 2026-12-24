@@ -2,6 +2,7 @@
 // or a thing for a hero's inventory (the party ledger). The DM chooses who: all players, a group, or chosen heroes; nothing
 // is sent until then. What arrives for a player shows as one card beside the map (one press closes it; the others wait their
 // turn); a player opens what is theirs again in a reader over the screen (Close or Escape; the map stays where it was).
+// A candy or an Essence card opens by itself in that reader, the way a book does, one after the other.
 const Given = (() => {
   const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const page = typeof document === "object" && typeof $ === "function";
@@ -114,7 +115,8 @@ const Given = (() => {
   const markRead = id => { if (done.has(id)) return; done.add(id); send({ type: "storyRead", connection, id }); };
   function drawCard() {
     const el = $("#tellCard"); if (!el) return;
-    const q = waitingOn().length ? [] : cardQueue(state.granted, done, things, first), c = q[0];
+    const q = waitingOn().length ? [] : cardQueue(state.granted, done, things.filter(t => !t.reveal), first), c = q[0];
+    popReveal();
     const sig = c ? c.id + "|" + q.length + "|" + (c.thing && c.thing.reveal && c.thing.reveal.items ? c.thing.reveal.items.length : 0) : "";
     el.hidden = !c;
     if (el.dataset.sig === sig) return;
@@ -126,11 +128,27 @@ const Given = (() => {
     if (first === id) first = "";
     drawCard();
   }
-  // a candy or an Essence card (card-reveal.js) takes its turn with the others; hidden Treats of one hero grow one card
+  // A candy or an Essence card (card-reveal.js) opens in the reader over the screen, like a book: it stays until it is
+  // closed, and the next one opens after it. It waits while something must be answered or another window is open. Hidden
+  // Treats of one hero grow one card.
+  let showing = null; // the card the reader shows by itself
+  const face = card => (typeof CardReveal === "object" ? CardReveal.html(card) : "<p>" + h(card.name || "Hidden Treats") + "</p>");
+  function popReveal() {
+    const d = $("#reader"); if (!d || showing || d.open || waitingOn().length) return;
+    if (typeof document.querySelector === "function" && document.querySelector("dialog[open]")) return;
+    const i = things.findIndex(t => t.reveal); if (i < 0) return;
+    showing = things.splice(i, 1)[0]; open = "";
+    $("#readerTitle").textContent = showing.title;
+    $("#readerBody").innerHTML = face(showing.reveal);
+    d.showModal();
+    $("#readerBody").scrollTop = 0;
+  }
   function reveal(card) {
+    const same = t => t && t.reveal && t.reveal.kind === "summary" && card.kind === "summary" && t.reveal.hero === card.hero;
     const last = things[things.length - 1];
-    if (last && last.reveal && last.reveal.kind === "summary" && card.kind === "summary" && last.reveal.hero === card.hero) last.reveal.items.push(...card.items);
-    else things.push({ k: "reveal:" + card.ids[0], reveal: card, title: card.name || "Hidden Treats" });
+    if (same(showing)) { showing.reveal.items.push(...card.items); $("#readerBody").innerHTML = face(showing.reveal); }
+    else if (same(last)) last.reveal.items.push(...card.items);
+    else things.push({ k: "reveal:" + card.ids[0], reveal: card, title: card.kind === "candy" ? (card.trick ? "Trick: " : "Treat: ") + card.name : card.name || "Hidden Treats" });
     drawCard();
   }
   const close = () => { open = ""; const d = $("#reader"); if (d.open) d.close(); };
@@ -194,7 +212,7 @@ const Given = (() => {
     const watch = new MutationObserver(() => { if (isDM() && state.sheets) renderDM(); });
     for (const id of ["#libraryBookHead", "#refNotes"]) if ($(id)) watch.observe($(id), { childList: true });
     $("#readerClose").addEventListener("click", close);
-    $("#reader").addEventListener("close", () => { if (!$("#reader").open) open = ""; }); // closed by Escape
+    $("#reader").addEventListener("close", () => { if ($("#reader").open) return; open = ""; showing = null; drawCard(); }); // closed by Escape too; the next card opens
     $("#audienceClose").addEventListener("click", () => $("#audience").close());
     $("#audienceShow").addEventListener("click", confirmAudience);
     document.addEventListener("click", ev => {

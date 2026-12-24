@@ -1,6 +1,6 @@
 "use strict";
 // Diabolic VTT - candy and Essence cards. When a Trick-or-Treat is rolled or an Essence is awarded, its card shows: on the
-// DM's screen over the page, six seconds or until clicked; on a player's as a card beside the map (given.js), an Essence for
+// DM's screen over the page, six seconds or until clicked; on a player's in the reader window over the screen until closed (given.js), an Essence for
 // everybody and a candy for the player whose hero rolled it (the others read it in the chat). One at a time, never again
 // after a reload (each is shown once per screen, and only within a minute of the roll). The hidden opening reward (many Treats for one hero, one after the
 // other) is one summary card that grows. The same cards open from the thumbnails in the player's Campaign box and the DM's

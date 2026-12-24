@@ -278,7 +278,7 @@ function reader(state, hero) {
   const context = { $, state, document: { addEventListener() {} }, MutationObserver: class { observe() {} }, isDM: () => false, mySheet: () => true, viewMap: () => HALL, playing: () => ({ id: hero.id }),
     Fight, PartyLedger: { gear: sh => sh.gear || [] }, connection: "c", send: a => { sent.push(a); }, setImmediate };
   const given = require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname, "..", "client", "given.js"), "utf8") + "\n;Given", context);
-  return { given, sent, card: () => $("#tellCard"), dialog: () => $("#reader") };
+  return { given, sent, card: () => $("#tellCard"), dialog: () => $("#reader"), title: () => $("#readerTitle") };
 }
 const story = (id, unread = true) => ({ id, name: id, kind: "story", words: "Words of " + id + ".", at: 0, unread });
 
@@ -315,16 +315,39 @@ test("story cards never pile up: one beside the map, the rest wait, and a screen
   assert.deepEqual(again.sent, []);
 });
 
-test("a candy or Essence card takes its turn beside the map, after the words", () => {
+test("a candy or Essence card opens in a window over the screen, one after the other, and waits for a question", async () => {
   const state = { sheets: [], init: {}, granted: [] };
   const page = reader(state, { id: A });
+  const title = () => page.title().textContent, tick = () => new Promise(r => setImmediate(() => setImmediate(r)));
   page.given.render();
   page.given.reveal({ kind: "candy", ids: ["k1"], name: "Candy of Strength" });
-  assert.match(page.card().innerHTML, /data-gv="card-ok" data-id="thing:reveal:k1">OK</);
+  page.given.reveal({ kind: "candy", trick: true, ids: ["k2"], name: "Trick of the Wrapper" });
+  assert.equal(page.dialog().open, true, "it opens by itself");
+  assert.equal(title(), "Treat: Candy of Strength");
+  assert.equal(page.card().hidden, true, "not beside the map");
   state.granted = [story("one")];
   page.given.render();
-  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*OK \(1 more\)/, "the words first, the candy waits");
+  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*>OK</, "words keep their card beside the map");
+  page.dialog().close(); await tick();
+  assert.equal(page.dialog().open, true, "the next card opens when the first is closed");
+  assert.equal(title(), "Trick: Trick of the Wrapper");
+  page.dialog().close(); await tick();
   assert.equal(page.dialog().open, false);
+  // while something must be answered the card waits, and opens after
+  state.fightAsk = { farewell: { text: "Home, or stay?", options: [] } };
+  page.given.reveal({ kind: "essence", ids: ["e1"], name: "Vampire" });
+  assert.equal(page.dialog().open, false);
+  delete state.fightAsk;
+  page.given.render();
+  assert.equal(page.dialog().open, true);
+  assert.equal(title(), "Vampire");
+  // hidden Treats of one hero grow the card that is open
+  page.dialog().close(); await tick();
+  page.given.reveal({ kind: "summary", hero: A, heroName: "Hero", ids: ["s1"], items: ["Candy of Strength"] });
+  page.given.reveal({ kind: "summary", hero: A, heroName: "Hero", ids: ["s2"], items: ["Candy of Speed"] });
+  assert.equal(title(), "Hidden Treats");
+  page.dialog().close(); await tick();
+  assert.equal(page.dialog().open, false, "one card for both");
 });
 
 test("an item with a picture is offered beside the map and opens when asked", async () => {
