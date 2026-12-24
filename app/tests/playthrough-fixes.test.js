@@ -278,7 +278,7 @@ function reader(state, hero) {
   const context = { $, state, document: { addEventListener() {} }, MutationObserver: class { observe() {} }, isDM: () => false, mySheet: () => true, viewMap: () => HALL, playing: () => ({ id: hero.id }),
     Fight, PartyLedger: { gear: sh => sh.gear || [] }, connection: "c", send: a => { sent.push(a); }, setImmediate };
   const given = require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname, "..", "client", "given.js"), "utf8") + "\n;Given", context);
-  return { given, sent, card: () => $("#tellCard"), dialog: () => $("#reader"), title: () => $("#readerTitle") };
+  return { given, sent, card: () => $("#tellCard"), dialog: () => $("#reader"), title: () => $("#readerTitle"), body: () => $("#readerBody") };
 }
 const story = (id, unread = true) => ({ id, name: id, kind: "story", words: "Words of " + id + ".", at: 0, unread });
 
@@ -324,6 +324,7 @@ test("a candy or Essence card opens in a window over the screen, one after the o
   page.given.reveal({ kind: "candy", trick: true, ids: ["k2"], name: "Trick of the Wrapper" });
   assert.equal(page.dialog().open, true, "it opens by itself");
   assert.equal(title(), "Treat: Candy of Strength");
+  assert.match(page.dialog && page.body().innerHTML, /What it does:<\/b> A boost for your hero[\s\S]*data-gv="candy-use" data-id="k1"[^>]*>Eat<\/button> <button type="button" data-gv="candy-keep">Store</, "what it does, then Eat or Store");
   assert.equal(page.card().hidden, true, "not beside the map");
   state.granted = [story("one")];
   page.given.render();
@@ -331,6 +332,7 @@ test("a candy or Essence card opens in a window over the screen, one after the o
   page.dialog().close(); await tick();
   assert.equal(page.dialog().open, true, "the next card opens when the first is closed");
   assert.equal(title(), "Trick: Trick of the Wrapper");
+  assert.match(page.body().innerHTML, />Use<\/button> <button type="button" data-gv="candy-keep">Store</, "a Trick: Use or Store");
   page.dialog().close(); await tick();
   assert.equal(page.dialog().open, false);
   // while something must be answered the card waits, and opens after

@@ -23,6 +23,13 @@
       </div>
       <p class="hint" id="joinHint" role="status" hidden></p>
     </div>
+    <div id="playChoice" hidden>
+      <section data-play="pick"><p class="hint">What would you like to do?</p>
+        <p class="play-row"><button type="button" id="playStart">Start a campaign</button><button type="button" id="playJoin" class="ghost">Join a game</button></p></section>
+      <section data-play="start" hidden><p class="hint">Pick a campaign. It plays without a DM.</p><p id="playCampaigns" class="play-row"></p><button type="button" class="ghost mini" data-play-back>Back</button></section>
+      <section data-play="join" hidden><p class="hint">Type the game's code, then press Join.</p><p class="play-row"><button type="button" id="playJoinGo">Join</button><button type="button" class="ghost" data-play-back>Back</button></p></section>
+      <section data-play="ready" hidden><p id="playReady"></p><p class="play-row"><button type="button" id="playEnter">Play</button></p></section>
+    </div>
     <p id="joinMsg" class="hint" role="status"></p>
     <div id="dashboard" hidden>
       <h2>DM dashboard</h2>

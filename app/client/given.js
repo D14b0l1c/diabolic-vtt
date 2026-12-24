@@ -132,7 +132,12 @@ const Given = (() => {
   // closed, and the next one opens after it. It waits while something must be answered or another window is open. Hidden
   // Treats of one hero grow one card.
   let showing = null; // the card the reader shows by itself
-  const face = card => (typeof CardReveal === "object" ? CardReveal.html(card) : "<p>" + h(card.name || "Hidden Treats") + "</p>");
+  // under a candy: what it does in plain words, then Eat (a Trick: Use) or Store (it stays with the hero, in the Campaign box)
+  const candyDoes = card => (card.restore ? "Feed it to a hero at 0 hit points to bring them back to full hit points." : card.trick ? (card.effect || "A curse") + " on every monster of later fights, once you use it." : (card.effect || "A boost") + " for your hero, once you eat it.");
+  const candyRow = card => (card.kind === "summary" ? "<p class=\"hint\">They are stored in your Campaign box. Eat one there when you want its power.</p>" : card.kind !== "candy" ? "" :
+    "<p class=\"gv-does\"><b>What it does:</b> " + h(candyDoes(card)) + "</p><p class=\"gv-give\">" + (card.restore ? "" : "<button type=\"button\" class=\"go\" data-gv=\"candy-use\" data-id=\"" + h(card.ids[0]) + "\" data-hero=\"" + h(card.hero || "") + "\">" + (card.trick ? "Use" : "Eat") + "</button> ") +
+    "<button type=\"button\" data-gv=\"candy-keep\">Store</button></p><p class=\"hint\">Stored candy is in your Campaign box.</p>");
+  const face = card => (typeof CardReveal === "object" ? CardReveal.html(card) : "<p>" + h(card.name || "Hidden Treats") + "</p>") + candyRow(card);
   function popReveal() {
     const d = $("#reader"); if (!d || showing || d.open || waitingOn().length) return;
     if (typeof document.querySelector === "function" && document.querySelector("dialog[open]")) return;
@@ -221,6 +226,8 @@ const Given = (() => {
         const act = b.dataset.gv;
         if (act === "open") return read(b.dataset.key);
         if (act === "card-ok") return closeCard(b.dataset.id);
+        if (act === "candy-keep") return close();
+        if (act === "candy-use") { (typeof sendTold === "function" ? sendTold : send)({ type: "candyUse", heroId: b.dataset.hero, id: b.dataset.id }); return close(); }
         if (act === "choose") return choose(b.dataset.kind, b.dataset.ref, b.dataset.show ? "Show to" : b.dataset.kind === "item" ? "Give " + b.dataset.ref + " to" : "Give to", !!b.dataset.show);
         if (act === "take") return ask({ type: "grantTake", id: b.dataset.id });
         if (act === "back") return ask({ type: "partyPut", sheetId: b.dataset.hero, index: Number(b.dataset.index), key: b.dataset.key });

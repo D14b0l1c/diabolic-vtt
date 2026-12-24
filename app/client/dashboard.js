@@ -133,7 +133,8 @@
   // The running game, for the join screen: whether a player needs a code. Asked once when the page loads.
   async function loadRunning() {
     try { running = await (await fetch("/api/games/running")).json(); } catch { running = null; }
-    $("#joinCode").hidden = !(running && running.needsCode);
+    // one code for everybody, or a code that came with the link: the box is there. Else it shows under Join a game.
+    $("#joinCode").hidden = !(running && running.needsCode && (running.oneCode || $("#joinCode").value));
     if (oneCode()) {
       $("#joinCode").placeholder = "Game code"; $("#joinCode").setAttribute("aria-label", "Game code");
       $("#dashOneGame").textContent = "One game is played at a time, with one DM. Starting or resuming another saves the game that is running and sends its players back to the join screen. You can resume it from Join whenever you like.";
@@ -394,10 +395,32 @@
     };
     $("#joinCode").addEventListener("input", e => { e.target.value = normalCode(e.target.value); });
   }
+  // ----- Join as Player (app.js): start a campaign with no DM, or open a game by its code -----
+  // The campaigns a player can start: { groups } or { message }.
+  async function playCampaigns() {
+    const r = await call("GET", "/api/library/campaigns");
+    if (r.code === "DM_REQUIRED") return { message: "At this table the DM starts the games. Ask for the game code and use Join a game." };
+    return r.ok ? { groups: startGroups(r.out) } : { message: r.message };
+  }
+  // Start one and keep its key in this browser: { game } or { message }.
+  async function playStart(ref) {
+    const r = await call("POST", "/api/games", { campaign: ref }, [running && running.id]);
+    if (r.code === "GAME_IN_PROGRESS" || r.code === "DM_SEATED") return { message: "Another game is being played now. Join it with its code, or wait until it is over." };
+    if (!r.ok) return { message: r.message };
+    if (r.out.dmKey) remember(r.out.game.id, r.out.dmKey);
+    running = { ...(running || {}), ...r.out.game, needsCode: true };
+    return { game: r.out.game };
+  }
+  // A player's code: the game is opened if it is not the one running. Answers what went wrong, or "".
+  async function playOpen(typed) {
+    const r = await call("POST", "/api/join", { code: normalCode(typed) }, [running && running.id]);
+    if (r.ok) running = { ...(running || {}), id: r.out.id, name: r.out.name, needsCode: true };
+    return r.ok ? "" : r.message;
+  }
   // In the tabletop: Save to library, for the DM of a Create session
   async function saveToLibrary(game) {
     const r = await call("POST", "/api/games/" + encodeURIComponent(game.id) + "/save-to-library", undefined, [game.id]);
     return r.ok ? { ok: true, text: "Saved to the library as version " + r.out.templateVersion + ": " + r.out.maps + " uploaded map(s), " + r.out.sheets + " monster and NPC sheet(s), " + r.out.tokens + " placed token(s). It is now under Start." } : { ok: false, text: r.message };
   }
-  return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, running: () => running, saveToLibrary };
+  return { ...pure, open, close, wire, loadRunning, keyOf, remember, forget, enterByCode, playCampaigns, playStart, playOpen, running: () => running, saveToLibrary };
 });

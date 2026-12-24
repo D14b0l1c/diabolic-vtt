@@ -90,12 +90,12 @@ function joinButton(role, direct) {
   if (typed) return go(typed, typed === localStorage.getItem("dvtt-guest"));
   fetch("/api/guest-name").then(r => (r.ok ? r.text() : "")).catch(() => "").then(n => go(n.trim() || "Adventurer", true));
 }
-document.querySelectorAll("#join .row button[data-role]").forEach(b => b.onclick = () => joinButton(b.dataset.role, false));
+document.querySelectorAll("#join .row button[data-role]").forEach(b => b.onclick = () => (b.dataset.role === "player" && typeof Play === "object" ? Play.open() : joinButton(b.dataset.role, false)));
 // Enter in the name or join code field joins as a player, as Join as Player does (not in the protected game's code or
 // passphrase field, which is the DM's too)
 for (const f of ["#name", "#joinCode"]) $(f).addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.isComposing || !$("#secret").hidden) return;
-  e.preventDefault(); joinButton("player", false);
+  e.preventDefault(); if (typeof Play !== "object") joinButton("player", false); else if (Play.joining()) Play.join(); else Play.open();
 });
 let runningKnown = null; // settled when the page knows which game is running: whether it needs a join code, and which DM key of this browser is its key
 if (typeof Dashboard !== "undefined") { Dashboard.wire(); runningKnown = Dashboard.loadRunning(); }
@@ -103,6 +103,54 @@ if (typeof Dashboard !== "undefined") { Dashboard.wire(); runningKnown = Dashboa
 // and a page reloaded in the same tab keeps the code typed before, so a player only presses Join again
 { const q = new URLSearchParams(location.search), code = q.get("code") || sessionStorage.getItem("dvtt-join-code"); if (code) $("#joinCode").value = code.toUpperCase().slice(0, 8);
   const told = sessionStorage.getItem("dvtt-join-msg"); if (told) { $("#joinMsg").textContent = told; $("#joinMsg").classList.add("bad"); sessionStorage.removeItem("dvtt-join-msg"); } }
+// Join as Player asks first: start a campaign (it plays with no DM, and the others join with its code) or join a game with
+// a code. A code already in the box (a link, or typed) joins straight away, and so does a sign-in table.
+const Play = (() => {
+  const box = $("#playChoice"), h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const say = (text, bad) => { $("#joinMsg").textContent = text || ""; $("#joinMsg").classList.toggle("bad", !!bad); };
+  let busy = false;
+  function show(part) {
+    box.hidden = !part;
+    box.querySelectorAll("[data-play]").forEach(p => { p.hidden = p.dataset.play !== part; });
+    const code = $("#joinCode"), fixed = typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode;
+    if (part === "join") { code.hidden = false; code.focus(); } else if (!fixed && !code.value) code.hidden = true;
+  }
+  function open() {
+    if (authMode === "protected" || typeof Dashboard === "undefined") return joinButton("player", false);
+    if (!$("#joinCode").hidden && $("#joinCode").value.trim()) return join();
+    say(""); show("pick");
+  }
+  async function campaigns() {
+    say(""); show("start");
+    $("#playCampaigns").textContent = "Loading...";
+    const r = await Dashboard.playCampaigns(), list = (r.groups || []).flatMap(g => g.campaigns);
+    $("#playCampaigns").innerHTML = list.map(c => "<button type=\"button\" data-ref=\"" + h(c.ref) + "\">" + h(c.title) + "</button>").join("");
+    if (r.message || !list.length) say(r.message || "There is no campaign to start yet.", true);
+  }
+  async function start(ref) {
+    if (busy) return; busy = true; say("Starting...");
+    const r = await Dashboard.playStart(ref); busy = false;
+    if (!r.game) return say(r.message, true);
+    say("");
+    $("#joinCode").value = r.game.joinCode || "";
+    $("#playReady").innerHTML = "<b>" + h(r.game.name) + "</b> is ready. Game code: <b class=\"code\">" + h(r.game.joinCode || "") + "</b><br><span class=\"hint\">Anyone playing with you presses Join as Player, then Join a game, and types this code.</span>";
+    show("ready");
+  }
+  async function join() {
+    const code = $("#joinCode").value.trim(), needs = (Dashboard.running() || {}).needsCode;
+    if (!code && needs) { say("Type the game's code.", true); return $("#joinCode").focus(); }
+    if (code) { if (busy) return; busy = true; const message = await Dashboard.playOpen(code); busy = false; if (message) return say(message, true); }
+    say(""); enter();
+  }
+  const enter = () => { $("#joinCode").hidden = !$("#joinCode").value; show(""); joinButton("player", false); };
+  $("#playStart").onclick = campaigns;
+  $("#playJoin").onclick = () => { say(""); show("join"); };
+  $("#playJoinGo").onclick = join;
+  $("#playEnter").onclick = enter;
+  $("#playCampaigns").onclick = e => { const b = e.target.closest("button[data-ref]"); if (b) start(b.dataset.ref); };
+  box.querySelectorAll("[data-play-back]").forEach(b => { b.onclick = () => { say(""); show("pick"); }; });
+  return { open, join, joining: () => !box.hidden && !box.querySelector('[data-play="join"]').hidden };
+})();
 // this browser, so the server can tell a guest's own screens (a reconnect, a second tab) from somebody else's
 function deviceId() {
   let id = localStorage.getItem("dvtt-device");

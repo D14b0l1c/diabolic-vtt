@@ -10636,6 +10636,13 @@ function helloGame(c) {
 // Leaving the running game for another needs DM authority over it, whether or not anybody is connected: a table that has
 // stepped away does not lose its game. (The root game is on the deployment's rule: the passphrase, or the honor system.)
 const mayLeaveRunningGame = (req, url) => dmOfGame(req, url, runningGame());
+// A table with no DM: a player may start a campaign, or open a saved game with its code, when nobody else is at the game
+// running now (it is saved first, as always). Screens of the asking browser do not count.
+function tableIdle(req, url) {
+  if (PROTECTED) return false;
+  const device = clean(req.headers["x-device"] || (url && url.searchParams.get("device")) || "", 40);
+  return ![...clients].some(c => !device || c.device !== device);
+}
 // The connection ids of the screens of games the server has left (useGame): an action from one of them is refused in every
 // game, so a screen left behind can never act in the game running now. Any other unknown id is as before: nobody, a player.
 const retiredConnections = new Set();
@@ -10674,11 +10681,21 @@ function dashboardRoute(req, res, url, p) {
   }
   // A player's code: which game it is and whether that game is the one running now.
   if (p === "/api/join") {
-    if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
+    if (req.method !== "GET" && req.method !== "POST") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
     if (codeLimited(req)) return refuse(429, "TOO_MANY", "Too many wrong join codes from this device. Wait a few minutes.");
-    const g = library.byCode(url.searchParams.get("code"));
-    if (!g) { codeMissed(req); return refuse(404, "NO_GAME", "No game has that code. Check it with your DM."); }
-    return json(200, { id: g.id, name: g.name, title: g.campaign.title, running: g.id === GAME_ID });
+    const found = code => { const g = library.byCode(code); if (!g) { codeMissed(req); refuse(404, "NO_GAME", "No game has that code. Check it and try again."); } return g; };
+    if (req.method === "GET") { const g = found(url.searchParams.get("code")); return g && json(200, { id: g.id, name: g.name, title: g.campaign.title, running: g.id === GAME_ID }); }
+    // POST: a player's code of a saved game that is not the one running. It is opened when nobody else is playing.
+    return post(input => {
+      const g = found(input.code); if (!g) return;
+      if (g.id !== GAME_ID) {
+        if (g.mode === "authoring" || !dashboardAllowed(req)) return refuse(409, "NOT_RUNNING", "That game is not open now. Ask its DM to open it.");
+        if (!mayLeaveRunningGame(req, url) && !tableIdle(req, url)) return refuse(409, "GAME_IN_PROGRESS", "Another game is being played now. Wait until it is over, or join it with its own code.");
+        try { useGame(g); }
+        catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message); throw e; }
+      }
+      return json(200, { id: g.id, name: g.name, title: g.campaign.title, running: true });
+    });
   }
   if (!dashboardAllowed(req)) return refuse(...dashboardRefusal(req));
   if (LIBRARY_CHANGES.has(p) || /^\/api\/games\/[^/]+(\/(rename|duplicate|delete))?$/.test(p)) return manageRoute(req, res, url, p, post);
@@ -10707,7 +10724,7 @@ function dashboardRoute(req, res, url, p) {
       const mode = input.mode === "authoring" ? "authoring" : "play";
       if (mode === "authoring" && c.kind !== "custom") return refuse(409, "READ_ONLY_CAMPAIGN", "Only a custom campaign can be edited. A prebuilt or mounted campaign is read-only.");
       if (mode === "play" && c.status === "draft") return refuse(409, "DRAFT_CAMPAIGN", "This campaign has not been saved to the library yet. Open it in Create and use Save to library first.");
-      if (!mayLeaveRunningGame(req, url)) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
+      if (!mayLeaveRunningGame(req, url) && !(mode === "play" && tableIdle(req, url))) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
       const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
       const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode });
       try { useGame(game); }

@@ -24,7 +24,9 @@ test("the join screen is a framed panel: the whole banner, never enlarged, with 
   // and the game's join code box (docs/dm-dashboard.md), hidden until the running game needs one. Under the strip: the
   // line that says why a join was refused, and the DM dashboard, hidden until Join as DM opens it.
   const tags = [...card[1].matchAll(/<(\w+)[ >]/g)].map(m => m[1]);
-  assert.deepEqual(tags.slice(0, 12), ["h1", "img", "div", "input", "input", "input", "div", "button", "button", "p", "p", "div"]);
+  assert.deepEqual(tags.slice(0, 11), ["h1", "img", "div", "input", "input", "input", "div", "button", "button", "p", "div"]);
+  // under the strip: what Join as Player asks (start a campaign, or join a game with its code), hidden until it is pressed
+  assert.match(card[1], /<div id="playChoice" hidden>[\s\S]*<button type="button" id="playStart">Start a campaign<\/button><button type="button" id="playJoin" class="ghost">Join a game<\/button>/);
   assert.match(card[1], /<p id="joinMsg"[^>]*>\s*<\/p>\s*<div id="dashboard" hidden>/);
   assert.match(card[1], /<input id="secret" type="password"[^>]* hidden>/);
   assert.match(card[1], /<p class="hint" id="joinHint" role="status" hidden><\/p>/);
