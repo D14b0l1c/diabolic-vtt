@@ -150,9 +150,11 @@ A short rest takes 1 hour; a long rest takes 8 hours, at most one per 24 hours, 
 
 Read this section only if your DM runs the session in Diabolic VTT. It follows the order of a session. You see and control only what belongs to your own hero; the DM decides what is revealed.
 
-1. **Join the game.** Open the address your DM gives you in a web browser. Type your name and, if the screen asks for one, the join code from your DM, then choose **Join as Player**.
+Winter Wonderland also plays with no DM, through to one of its endings. One player starts it (step 1), and the tabletop tells the story, asks for the rolls and runs the fights. Where this guide says "the DM", the tabletop does it for you.
+
+1. **Join the game.** Open the address your DM gives you in a web browser. Type your name and choose **Join as Player**, then **Join a game**. Type the join code from your DM and press **Join**. With no DM, one player chooses **Start a campaign** instead and picks Winter Wonderland; the screen shows the code for the others.
 2. **Pick your hero.** Under **My hero**, choose the hero your DM assigned to you, or tap **Make a new hero**: give a name, pick a kind of hero, pick a picture or a letter for your token, and tap **Start playing**. Check the sheet against your paper sheet before the first scene.
-3. **My hero.** One panel holds what you use most: health with **I got hurt** and **I got healed**, the dice, ability checks and saving throws, initiative, attacks, **Show me on the map** and **Change my picture**. Everything else is behind **More options**. **My hero sheet** opens the full sheet, split into **Overview**, **Abilities & Skills**, **Actions**, **Spells**, **Equipment** and **Notes**; click an ability, save, skill, attack or damage on it to roll it. Ask the DM before changing numbers on the sheet.
+3. **My hero.** One panel holds what you use most: health with **I got hurt** and **I got healed**, the dice, ability checks and saving throws, initiative, attacks, **Show me on the map** and **Change my picture**. Everything else is behind **More options**. **My hero sheet** opens the full sheet, in pages with a button each: **Sheet**, **Story** and, for a hero that casts spells, **Spells**; click an ability, save, skill, attack or damage on it to roll it. Ask the DM before changing numbers on the sheet.
 4. **Your token.** Drag your token to move it, or select it and use the arrow keys to move one square at a time. Tap your own token for its quick actions: your hero's ready attacks and a **Roll a check** list of ability checks, saving throws and skills. You see the room your hero is in, and only as much of it as your hero can see.
 5. **When the DM asks you to roll.** A box titled **The DM asks you to roll** appears under My hero, naming the check and the dice. Tap its **Roll** button once; the DM tells you what happens.
 6. **Dice and chat.** The **Dice** button above the map opens the dice row: pick how many, a modifier and a die, or type a roll such as `/r 2d6+3` in the chat. Send a message to everyone, to the DM, or privately to one person; a roll goes to the same people as your message.
@@ -163,7 +165,7 @@ Read this section only if your DM runs the session in Diabolic VTT. It follows t
 11. **Find.** The **Find** box at the top of the menu (or the `/` key) looks up a spell, condition, piece of equipment or magic item from the free rules by name, and finds your own hero, token and journal.
 12. **Rulebooks.** The free rules are listed under **Rulebooks** in the menu.
 
-The tabletop does not keep your manuscript stages or relic stages for you, and this guide and the two record sheets are not in the player's menu: ask your DM for a printed copy or a link, and keep the record sheets on paper or in your own notes. Report a duplicate roll, incorrect statistic or unexpected movement rather than attempting to correct shared state yourself.
+The tabletop does not keep your manuscript stages or relic stages for you. This guide and the two record sheets are in your menu to read, under **My hero**, **Guide**; keep the record sheets filled in on paper or in your own notes. Report a duplicate roll, incorrect statistic or unexpected movement rather than attempting to correct shared state yourself.
 
 ## 12 — Teamwork and Quick Reference
 
