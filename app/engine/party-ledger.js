@@ -160,9 +160,11 @@
     const loot = lootRows(v && v.loot);
     if (loot.length && v.build) out.loot = loot;
     if (v && whole(v.gearRev, 1, Number.MAX_SAFE_INTEGER)) out.gearRev = v.gearRev;
+    if (v && whole(v.levelsOwed, 1, 19)) out.levelsOwed = v.levelsOwed;
     return out;
   }
-  const FIELDS = ["coins", "xp", "carried", "gearRev", "loot"];
+  // levelsOwed: levels the party was given (a milestone) that this hero's player has still to take on the level-up screen
+  const FIELDS = ["coins", "xp", "carried", "gearRev", "loot", "levelsOwed"];
   // a saved sheet's fields checked when a game is loaded; a sheet without them is untouched
   function healSheet(sheet) { const ok = sheetFields(sheet); for (const k of FIELDS) if (k in sheet) { if (k in ok) sheet[k] = ok[k]; else delete sheet[k]; } return sheet; }
   // A sheet about to be stored by any other action: it has the fields the stored sheet has, whatever the sender wrote in them.
@@ -186,9 +188,10 @@
   // { xp, level, next, need, ready }: next is the total the next level starts at (null at level 20), need what is missing,
   // ready that the total is enough for a level the hero has not taken. null for a hero without experience points.
   function xpView(sheet) {
-    if (!sheet || !whole(sheet.xp, 0, LIMITS.xp)) return null;
-    const level = levelOf(sheet), next = level < 20 ? XP_LEVELS[level] : null;
-    return { xp: sheet.xp, level, next, need: next === null ? 0 : Math.max(0, next - sheet.xp), ready: next !== null && sheet.xp >= next };
+    const owed = sheet && whole(sheet.levelsOwed, 1, 19) && levelOf(sheet) < 20 ? sheet.levelsOwed : 0;
+    if (!sheet || (!whole(sheet.xp, 0, LIMITS.xp) && !owed)) return null;
+    const level = levelOf(sheet), next = level < 20 ? XP_LEVELS[level] : null, xp = whole(sheet.xp, 0, LIMITS.xp) ? sheet.xp : XP_LEVELS[level - 1];
+    return { xp, level, next, need: next === null || owed ? 0 : Math.max(0, next - xp), ready: next !== null && (owed > 0 || xp >= next), ...(owed ? { owed } : {}) };
   }
   // A hero without points yet, or one that gained levels without them, counts from what its level starts at.
   const xpAfter = (sheet, n) => Math.max(0, Math.min(LIMITS.xp, Math.max(whole(sheet.xp, 0, LIMITS.xp) ? sheet.xp : 0, XP_LEVELS[levelOf(sheet) - 1]) + n));

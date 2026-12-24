@@ -112,8 +112,8 @@ const Play = (() => {
   function show(part) {
     box.hidden = !part;
     box.querySelectorAll("[data-play]").forEach(p => { p.hidden = p.dataset.play !== part; });
-    const code = $("#joinCode"), fixed = typeof Dashboard !== "undefined" && (Dashboard.running() || {}).oneCode;
-    if (part === "join") { code.hidden = false; code.focus(); } else if (!fixed && !code.value) code.hidden = true;
+    const code = $("#joinCode");
+    if (part === "join") { code.hidden = false; code.focus(); } else code.hidden = true;
   }
   function open() {
     if (authMode === "protected" || typeof Dashboard === "undefined") return joinButton("player", false);
@@ -142,7 +142,7 @@ const Play = (() => {
     if (code) { if (busy) return; busy = true; const message = await Dashboard.playOpen(code); busy = false; if (message) return say(message, true); }
     say(""); enter();
   }
-  const enter = () => { $("#joinCode").hidden = !$("#joinCode").value; show(""); joinButton("player", false); };
+  const enter = () => { show(""); joinButton("player", false); };
   $("#playStart").onclick = campaigns;
   $("#playJoin").onclick = () => { say(""); show("join"); };
   $("#playJoinGo").onclick = join;

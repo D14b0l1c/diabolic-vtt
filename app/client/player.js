@@ -146,6 +146,22 @@ function renderMyHero() {
     <p class="hint">A companion travels with your hero: once its token is on the map it follows your hero from room to room, and you can move it.</p>` : ""}
     <div class="mh-foot"><button class="mini" data-a="more">${mhMore ? "Hide extra options" : "More options"}</button><button class="mini" data-a="switch">Play a different hero</button></div>`;
   box.querySelector(".mh-hp .bar i").style.width = pct + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
+  foldMyHero(box, !!it || myTurn);
+}
+// The panel is short: each part under a heading (Roll a die, Try something, Fight, Spells, My hero...) folds under its title,
+// and a tap opens it. What the player opened stays open; Fight opens by itself while a fight is on.
+const mhOpen = new Set(), mhShut = new Set();
+function foldMyHero(box, fighting) {
+  if (!box.querySelectorAll || !document.createElement) return;
+  for (const h of [...box.querySelectorAll(":scope > h3")]) {
+    const name = h.textContent.trim(), d = document.createElement("details"), sum = document.createElement("summary");
+    d.className = "mh-sec"; d.dataset.sec = name; sum.textContent = name;
+    d.open = mhOpen.has(name) || (fighting && /^(Fight|Spells)/.test(name) && !mhShut.has(name));
+    let n = h.nextSibling; const rest = [];
+    while (n && !(n.nodeType === 1 && (n.tagName === "H3" || n.classList.contains("mh-foot")))) { rest.push(n); n = n.nextSibling; }
+    h.replaceWith(d); d.append(sum, ...rest);
+    d.addEventListener("toggle", () => { (d.open ? mhOpen : mhShut).add(name); (d.open ? mhShut : mhOpen).delete(name); });
+  }
 }
 
 const rollDeathSave = s => send({ type: "roll", expr: "1d20", label: `${s.name}: Death save` });

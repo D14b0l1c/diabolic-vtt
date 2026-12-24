@@ -267,3 +267,12 @@ test("a subclass the sheet names in its own words is in force in a fight: a Moon
   const plain = (await f.send({ type: "fightCard", targetId: f.two.state().tokens.find(k => k.sheetId === "hero-00b").id }, f.two)).card.choices.filter(c => /^Turn into/.test(c.label)).map(c => c.label);
   assert.deepEqual(plain, ["Turn into a Cat", "Turn into a Wolf", "Turn into a Boar"]);
 });
+
+test("a level the party was given waits for the player: the hero can level up without the points, once for each level owed", () => {
+  const L = require("../engine/party-ledger.js");
+  assert.equal(L.xpView({ level: 4 }), null);
+  assert.deepEqual(L.xpView({ level: 4, levelsOwed: 2 }), { xp: 2700, level: 4, next: 6500, need: 0, ready: true, owed: 2 });
+  assert.equal(L.xpView({ level: 20, levelsOwed: 1 }), null);
+  assert.deepEqual(L.sheetFields({ levelsOwed: 2 }), { levelsOwed: 2 });
+  assert.deepEqual(L.sheetFields({ levelsOwed: 0 }), {});
+});

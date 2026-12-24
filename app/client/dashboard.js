@@ -133,8 +133,7 @@
   // The running game, for the join screen: whether a player needs a code. Asked once when the page loads.
   async function loadRunning() {
     try { running = await (await fetch("/api/games/running")).json(); } catch { running = null; }
-    // one code for everybody, or a code that came with the link: the box is there. Else it shows under Join a game.
-    $("#joinCode").hidden = !(running && running.needsCode && (running.oneCode || $("#joinCode").value));
+    // the code box is never on the first screen: it shows under Join as Player, Join a game. The DM's button opens the DM's games.
     if (oneCode()) {
       $("#joinCode").placeholder = "Game code"; $("#joinCode").setAttribute("aria-label", "Game code");
       $("#dashOneGame").textContent = "One game is played at a time, with one DM. Starting or resuming another saves the game that is running and sends its players back to the join screen. You can resume it from Join whenever you like.";

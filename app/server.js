@@ -7155,9 +7155,10 @@ function act(a) {
       if (dm || !c || doorHero(c) !== own || !x || !x.ready) return { message: "You cannot level up yet." };
       const LevelUp = require("./engine/level-up.js"), was = { hp: own.hp, hpMax: own.hpMax };
       if (a.preview) return { plan: LevelUp.plan(own, deriveCatalogs(), { classId: a.classId }) };
-      let done;
+      let done; const owed = x.owed || 0;
       try { done = LevelUp.apply(own, deriveCatalogs(), { classId: a.classId, picks: a.picks }); growSheet(own, done.sheet); }
       catch (e) { if (typeof console === "object") console.error("level up", own.name, e.message); return { message: `${own.name} could not gain the level (${e.message}). Nothing was changed.` }; }
+      if (owed > 1) own.levelsOwed = owed - 1; else delete own.levelsOwed; // a level the party was given is taken now
       // the hit points gained are there at once (a hero at 0 stays down)
       if (was.hp > 0 && own.hpMax > was.hpMax && own.hp <= was.hp) own.hp = Math.min(own.hpMax, was.hp + own.hpMax - was.hpMax);
       const told = LevelUp.note(own.name, { ...done.plan, hp: { ...done.plan.hp, from: was.hpMax, to: own.hpMax } }, done.lines);
@@ -7192,6 +7193,15 @@ function act(a) {
         if (x.level >= 20) { skipped.push(`${x.name} (already level 20)`); return; }
         const before = JSON.parse(JSON.stringify(x));
         try {
+          // A hero of several classes: which class grows is the player's to say, on the level-up screen of the screen that
+          // plays the hero. With nobody at that screen the starting class grows, so the game never waits.
+          let asks = false; // any doubt, and the level is given as before
+          try { asks = Array.isArray(x.classes) && x.classes.length > 1 && [...clients].some(c => !c.dm && doorHero(c) === x) && require("./engine/level-up.js").plan(x, deriveCatalogs(), {}).classes.length > 1; } catch { asks = false; }
+          if (asks) {
+            x.levelsOwed = Math.min(19, (Number.isInteger(x.levelsOwed) ? x.levelsOwed : 0) + 1);
+            notes.push({ sheet: x, text: `${x.name} can gain a level! Press Level up! and choose what your hero gets.` });
+            x.rev = (x.rev || 0) + 1; gained.push(x.name); return;
+          }
           if (x.build) { // a built hero gains the level in its build; hit points are not refilled
             const build = BuildSheet.cleanBuild(BuildSheet.levelUp(x.build)), next = { ...x, build }, hpMaxFrom = x.hpMax;
             const derived = BuildSheet.applyBuild(next, deriveCatalogs()); Object.assign(x, next);

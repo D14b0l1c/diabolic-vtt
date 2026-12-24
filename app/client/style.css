@@ -673,7 +673,11 @@ body.menu-closed aside:not(#scene) { display: none; }
 /* player "My hero" panel: big targets, plain words */
 body:not(.dm):not(.more-open) .player-more { display: none; }
 #myHero { font-size: var(--fs-player); display: flex; flex-direction: column; gap: 8px; }
-#myHero h3 { margin: 8px 0 0; } #myHero .hint { margin: 0; font-size: var(--fs-compact); }
+#myHero h3 { margin: 8px 0 0; }
+.mh-sec { border: 1px solid var(--line); border-radius: 8px; background: var(--shade); }
+.mh-sec > summary { cursor: pointer; padding: 10px 12px; min-height: 44px; box-sizing: border-box; font-weight: bold; color: var(--accent); font-size: var(--fs-player); }
+.mh-sec[open] { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 8px; } .mh-sec[open] > summary { margin: 0 -8px; }
+ #myHero .hint { margin: 0; font-size: var(--fs-compact); }
 #myHero button, #myHero .btn { min-height: 44px; font-size: var(--fs-player); }
 #myHero .btn { display: grid; place-items: center; text-align: center; background: var(--control); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; color: var(--ink); }
 #myHero .btn:hover { border-color: var(--accent); }
