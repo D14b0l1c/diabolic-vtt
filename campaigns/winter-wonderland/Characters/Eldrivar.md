@@ -8,7 +8,7 @@ artwork: approved (full body, close-up portrait, summoning the heroes)
 
 ![[Head Elf portrait.png|400]] ![[Eldrivar - Token.png|160]]
 
-More art: ![[Head Elf full body.png|200]] ![[Head Elf summoning.png|200]]
+More art: ![[Eldrivar - Card.png|200]] ![[Head Elf full body.png|200]] ![[Head Elf summoning.png|200]]
 
 > Named Eldrivar in [[The Chronicles of the First Keeper]]; name established, owner-approved 2026-12-10. Role as the oldest elf who used his last magic to summon the heroes is established. Appearance: artwork approved (see [[Gallery]]).
 
