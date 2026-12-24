@@ -133,7 +133,7 @@ const Given = (() => {
   // Treats of one hero grow one card.
   let showing = null; // the card the reader shows by itself
   // under a candy: what it does in plain words, then Eat (a Trick: Use) or Store (it stays with the hero, in the Campaign box)
-  const candyDoes = card => (card.restore ? "Feed it to a hero at 0 hit points to bring them back to full hit points." : card.trick ? (card.effect || "A curse") + " on every monster of later fights, once you use it." : (card.effect || "A boost") + " for your hero, once you eat it.");
+  const candyDoes = card => (card.restore ? "Feed it to a hero at 0 hit points to bring them back to full hit points." : card.trick ? (card.effect || "A curse") + " on every monster in every lair after you use it." : (card.effect || "A boost") + " for your hero, once you eat it.");
   const candyRow = card => (card.kind === "summary" ? "<p class=\"hint\">They are stored in your Campaign box. Eat one there when you want its power.</p>" : card.kind !== "candy" ? "" :
     "<p class=\"gv-does\"><b>What it does:</b> " + h(candyDoes(card)) + "</p><p class=\"gv-give\">" + (card.restore ? "" : "<button type=\"button\" class=\"go\" data-gv=\"candy-use\" data-id=\"" + h(card.ids[0]) + "\" data-hero=\"" + h(card.hero || "") + "\">" + (card.trick ? "Use" : "Eat") + "</button> ") +
     "<button type=\"button\" data-gv=\"candy-keep\">Store</button></p><p class=\"hint\">Stored candy is in your Campaign box.</p>");

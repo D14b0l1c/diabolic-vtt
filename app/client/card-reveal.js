@@ -71,7 +71,7 @@
       ${picture(candyPicture(card.name), card.name, "card-pic")}<p class="card-title">${e(card.name)}</p>
       <p class="card-line">Rolled by ${e(card.heroName)}${card.dice ? " · " + e(card.dice) : ""}</p>
       <p class="card-line">${card.trick ? (card.effect ? e(card.effect) + " on every monster of later encounters" : "On every monster of later encounters") : e(card.effect || "")}</p>
-      ${card.held ? `<p class="card-line">${card.trick ? "Held: crush it to curse the monsters of later encounters." : card.restore ? "Held: feed it to a hero at 0 hit points." : "Held: eat it, or give it to a hero within 5 ft."}</p>` : ""}</div>`;
+      ${card.held ? `<p class="card-line">${card.trick ? "Held: use it to curse the monsters of every later lair." : card.restore ? "Held: feed it to a hero at 0 hit points." : "Held: eat it, or give it to a hero within 5 ft."}</p>` : ""}</div>`;
     const status = STATUS[card.status] || card.status;
     const who = card.holderName ? (card.status === "bottled" ? "Carried by " : card.status === "absorbed" ? "Absorbed by " : "") + card.holderName : "";
     return `<div class="card-face essence ${e(card.status)}"><p class="card-head">${card.reveal === false ? "Essence" : card.first ? "Essence Discovered" : "Additional Essence Acquired"}</p>

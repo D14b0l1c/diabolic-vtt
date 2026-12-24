@@ -468,3 +468,14 @@ $("#sheetBody").addEventListener("change", async e => {
   alertLog("Token made and saved to this sheet. Click Place token to put it on the map.");
 });
 $("#sheet").addEventListener("pointerdown", e => { if (e.target.id === "sheet") closeSheet(); });
+
+// "Character" at the top of a player's screen: the sheet of the hero this screen plays, full page, in one press. Pressed again
+// it closes. It is there as soon as the screen has a hero.
+if ($("#sheetBtn")) {
+  $("#sheetBtn").onclick = () => {
+    const hero = typeof playing === "function" ? playing() : null; if (!hero) return;
+    if (cur && cur.id === hero.id && document.body.classList.contains("sheet-wide")) return closeSheet();
+    sheetWide(true); openSheet(hero.id);
+  };
+  if (typeof renderAll === "function") renderAll = (base => function () { base(); $("#sheetBtn").hidden = isDM() || !(typeof playing === "function" && playing()); })(renderAll);
+}
