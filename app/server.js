@@ -998,7 +998,7 @@ function dawnTick(map) {
 }
 function putSheetToken(sh, map, at) { // move (or create) a hero's token into a room; at: where on it, for a party coming by road
   let t = state.tokens.find(t => t.sheetId === sh.id);
-  if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); }
+  if (!t) { t = { id: crypto.randomUUID(), url: heroUrl(sh), name: sh.name, kind: "player", owner: sh.owner, sheetId: sh.id, size: 1, hidden: false }; state.tokens.push(t); if (typeof guidedArrive === "function") guidedArrive(sh, map); } // (a new hero has arrived in its first room)
   // heroes arrive side by side, not stacked: the squares the other characters with a sheet stand on are taken
   const occupied = state.tokens.filter(o => o !== t && o.map === map && o.sheetId), n = occupied.length;
   // A campaign can say where heroes arrive in a room (content/room-scenes.json: arrival.x / arrival.y as fractions of the map,
