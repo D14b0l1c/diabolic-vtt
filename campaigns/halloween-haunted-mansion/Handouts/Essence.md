@@ -16,6 +16,8 @@ audience: dm
 
 > **Scaled version:** the Umbraeth Buffs below are the original high-level numbers. At the table, use [[Umbraeth Essence Powers]] (DM reference; never share the complete boss-power table).
 
+> **Power lines:** under each Buff, the `Power:` line is the same power written for the tabletop, which applies it by itself to the hero who absorbed that Essence: what is always on is added to the hero's rolls and damage, and a once-per-day power is a button on that hero's own moves. Change a Buff and its Power line together.
+
 To summon [[Umbraeth, Lord of Shadows|Umbraeth]], you must gather 5 unique, bottled Evil Essences. Each combination of essences dramatically changes Umbraeth, transforming him into a terrifying demon that embodies the specific evils the players have collected. This creates a highly dynamic and replayable encounter, as Umbraeth evolves based on the lairs the Devil's Die sends the players into, morphing to reflect the dark powers they’ve gathered throughout the campaign.
 
 ## Collection and corruption
@@ -34,6 +36,8 @@ Extracted from the haunting wail that embodies fear.
 
 Buff: Permanent advantage on Intimidation checks.
 
+Power: `{"advantage":{"checks":["Intimidation"]}}`
+
 Visual Effect: Eyes become slightly haunted or hollow.
 
 Umbraeth Buff:  Aura of Dread  – A 40 foot radius around Umbraeth causes creatures to be Paralyzed with fear if they fail a DC 23 Wisdom saving throw. Creatures within this aura are Frightened, and if they fail 3 saves in a row, they suffer 4d10 psychic damage and become incapacitated for 1 minute.
@@ -45,6 +49,8 @@ Monster: [[Vampire]]
 Drawn from the seductive and dark power of the undead.
 
 Buff: Resistance to necrotic damage.
+
+Power: `{"resist":["necrotic"]}`
 
 Visual Effect: Skin becomes unnaturally pale, with dark veins visible.
 
@@ -58,6 +64,8 @@ Reflects the primal, uncontrollable rage within the beast.
 
 Buff: Once per day, you can reroll a failed attack roll.
 
+Power: `{"button":{"kind":"reroll","per":"day"}}`
+
 Visual Effect: Slightly sharper teeth and nails.
 
 Umbraeth Buff:  Blood Frenzy  – Umbraeth gains advantage on melee attack rolls against creatures that aren’t at full health. Critical hits allow him to regain hit points equal to half the damage dealt.
@@ -69,6 +77,8 @@ Monster: [[Mummy]]
 Symbolizes the rot and decay of those who refuse to rest in death.
 
 Buff: Your attacks deal an additional 1d4 necrotic damage.
+
+Power: `{"damage":{"dice":"1d4","type":"necrotic"}}`
 
 Visual Effect: Fingers appear slightly withered or cracked.
 
@@ -82,6 +92,8 @@ Reflects the pain and torment of a life prolonged unnaturally.
 
 Buff: Advantage on death saving throws.
 
+Power: `{"advantage":{"deathSaves":true}}`
+
 Visual Effect: A faint, sickly aura surrounds you.
 
 Umbraeth Buff:  Undying Resilience  – Umbraeth gains resistance to all non magical damage and can make a Constitution saving throw (DC 15) when reduced to 0 hit points to drop to 1 hit point instead, up to 3 times per encounter.
@@ -93,6 +105,8 @@ Monster: [[Ghost]]
 Captured from the unrelenting fear that the spirit brings.
 
 Buff: Gain the ability to cast *Fear* once per day.
+
+Power: `{"button":{"kind":"spell","spell":"fear","per":"day"}}`
 
 Visual Effect: A ghostly shimmer clings to your shadow.
 
@@ -106,6 +120,8 @@ Drawn from the arcane and sinister magic that fuels dark sorcery.
 
 Buff: Learn one additional spell from any school of magic (1st level or lower).
 
+Power: `{"button":{"kind":"learn","maxLevel":1}}`
+
 Visual Effect: Eyes sparkle with arcane energy.
 
 Umbraeth Buff:  Dark Arcana  – Umbraeth can cast spells like *Finger of Death*, *Chain Lightning*, *True Seeing*, and *Disintegrate*. Additionally, he has advantage on all saving throws against magic.
@@ -117,6 +133,8 @@ Monster: [[Grim Reaper]]
 Represents the inevitable power of death and the soul's passage.
 
 Buff: Once per day, you can stabilize a dying creature within 30 feet as a reaction.
+
+Power: `{"button":{"kind":"stabilize","feet":30,"per":"day"}}`
 
 Visual Effect: A subtle black mist surrounds you.
 
@@ -130,6 +148,8 @@ Reflects the twisted, fractured mind, instilling terror through innocence warped
 
 Buff: Gain resistance to psychic damage.
 
+Power: `{"resist":["psychic"]}`
+
 Visual Effect: Eyes occasionally shift unnaturally.
 
 Umbraeth Buff:  Mind Shatter  – Umbraeth’s presence warps reality. Any creature within 20 feet of him must succeed on a DC 22 Intelligence saving throw or suffer 3d10 psychic damage and become Confused as if affected by the *Confusion* spell.
@@ -141,6 +161,8 @@ Monster: [[Headless Horseman]]
 Symbolizes the endless search for what is lost and the despair it breeds.
 
 Buff: Once per day, cause an enemy to be frightened of you for 1 minute.
+
+Power: `{"button":{"kind":"condition","cond":"frightened","rounds":10,"feet":30,"per":"day"}}`
 
 Visual Effect: Your voice takes on a faint echo of sorrow.
 
@@ -154,6 +176,8 @@ Represents pure destruction and chaos, born from infernal realms.
 
 Buff: Once per day, deal an extra 2d6 fire damage on an attack.
 
+Power: `{"button":{"kind":"damage","dice":"2d6","type":"fire","per":"day"}}`
+
 Visual Effect: Faint embers flicker around your hands.
 
 Umbraeth Buff:  Infernal Annihilation  – Umbraeth’s attacks deal an extra 4d10 fire or necrotic damage. Once per round, he can release a burst of chaotic energy dealing 10d8 fire and necrotic damage in a 30 foot radius.
@@ -165,6 +189,8 @@ Monster: [[Skeleton]]
 Embodies the eternal, unnatural existence of animated remains.
 
 Buff: Resistance to poison damage.
+
+Power: `{"resist":["poison"]}`
 
 Visual Effect: Your bones occasionally crackle with energy.
 
@@ -178,6 +204,8 @@ Represents the anger and hatred born from rejection and isolation.
 
 Buff: Advantage on all Strength checks.
 
+Power: `{"advantage":{"checks":["str"]}}`
+
 Visual Effect: Muscles seem slightly overgrown or strained.
 
 Umbraeth Buff:  Charged Malice  – Umbraeth’s attacks deal an additional 3d10 lightning or necrotic damage. If struck with a melee attack, the attacker takes 2d10 lightning damage in retaliation.
@@ -189,6 +217,8 @@ Monster: [[Ghoul]]
 Drawn from the never ending hunger and torment of the ghoul’s existence.
 
 Buff: Advantage on saving throws against becoming frightened and resistance to necrotic damage.
+
+Power: `{"advantage":{"saves":["frightened"]},"resist":["necrotic"]}`
 
 Visual Effect: Dark circles under eyes, as if haunted by hunger.
 
@@ -202,6 +232,8 @@ Drawn from their mischievous and deceptive nature.
 
 Buff: Gain the ability to cast *Invisibility* once per day.
 
+Power: `{"button":{"kind":"spell","spell":"invisibility","per":"day"}}`
+
 Visual Effect: A mischievous grin is often present.
 
 Umbraeth Buff:  Master of Deception  – Umbraeth can create up to 3 illusory duplicates of himself as per the *Mirror Image* spell. These duplicates last for 1 minute and can be re cast as a bonus action.
@@ -213,6 +245,8 @@ Monster: [[Scarecrow]]
 Represents fear manifesting in the heart of those who witness its eerie presence.
 
 Buff: Immunity to the frightened condition and supernatural fear effects.
+
+Power: `{"immune":["frightened"]}`
 
 Visual Effect: Your features become slightly more rigid and lifeless.
 
@@ -226,6 +260,8 @@ Drawn from the twisted, misleading facade that clowns present.
 
 Buff: Gain proficiency in Deception if not already proficient.
 
+Power: `{"proficient":["Deception"]}`
+
 Visual Effect: Your smile becomes unnervingly wide.
 
 Umbraeth Buff:  Illusions of Madness  – Umbraeth can cast *Phantasmal Killer* at will. Creatures affected must make a DC 23 Intelligence saving throw or be Confused and frightened for 1 minute, taking psychic damage each turn.
@@ -237,6 +273,8 @@ Monster: [[Black Cat]]
 Symbolizes bad luck, superstition, and the subtle workings of chaos.
 
 Buff: Advantage on Sleight of Hand checks.
+
+Power: `{"advantage":{"checks":["Sleight of Hand"]}}`
 
 Visual Effect: Subtle cat like pupils in your eyes.
 
@@ -250,6 +288,8 @@ Embodies the dark, sinister power of a cursed harvest.
 
 Buff: Your critical hits deal an additional die of damage.
 
+Power: `{"critDice":1}`
+
 Visual Effect: Your skin has an orange tint, and your scent has a faint pumpkin spice.
 
 Umbraeth Buff:  Harvest Reaper  – Umbraeth can summon a swarm of cursed pumpkin creatures once per round as a lair action. These creatures attack targets in the area, dealing 2d10 slashing damage each.
@@ -261,6 +301,8 @@ Monster: [[Troll]]
 Torn from the troll's endless hunger to heal and keep fighting.
 
 Buff: Once per day, as a bonus action, you regenerate 1d4 hit points at the start of each of your turns for 1 minute (only while you have at least 1 hit point).
+
+Power: `{"button":{"kind":"regen","dice":"1d4","rounds":10,"per":"day"}}`
 
 Visual Effect: A faint greenish tint creeps into your skin, and small cuts close on their own.
 
