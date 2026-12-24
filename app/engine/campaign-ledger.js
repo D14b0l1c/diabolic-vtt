@@ -303,6 +303,16 @@
   // { name: how many } of a list of candy rolls
   // A hero uses a bottle: the Essence goes into the hero, who has its power from then on, and the bottle is gone (it no
   // longer counts as bottled). The bottle is the hero's own or carried by nobody; a hero has each type once.
+  // What stands in the way of that use, for the bottle e and the hero: { no: why it is refused } or { last: true } (the
+  // party's only bottle of its kind: the player is warned first) or {}. A hero takes one Essence into itself, no more; in the
+  // night's last two rounds the only bottle of a kind is kept for the summoning.
+  function useLimits(c, e, heroId) {
+    if (absorbedTypes(c, heroId).includes(e.type)) return { no: "Your hero already has this power. Store it instead." };
+    if (absorbedTypes(c, heroId).length) return { no: "Your hero already holds the power of one Essence, and a hero can hold only one. Store this bottle for the party." };
+    const last = essences(c).filter(x => x.status === "bottled" && x.type === e.type).length === 1;
+    if (last && (Number(c.round) || 0) >= ROUNDS - 1 && !summoned(c)) return { no: "Midnight is near, and this is the party's only bottle of its kind. It is kept for the summoning." };
+    return last ? { last: true } : {};
+  }
   function absorbBottle(c, id, { heroId }, { heroes }) {
     open(c);
     const e = essences(c).find(x => x.id === id);
@@ -310,7 +320,7 @@
     if (!(heroes || []).includes(heroId)) fail("Pick one of the heroes.");
     if (e.holder && e.holder !== heroId) fail("Another hero carries that bottle.");
     if (c.fallen && c.fallen[heroId]) fail("That hero is dead.");
-    if (absorbedTypes(c, heroId).includes(e.type)) fail("Your hero already has this power. Store it instead.");
+    const limit = useLimits(c, e, heroId); if (limit.no) fail(limit.no);
     e.status = "absorbed"; e.holder = heroId; sync(c);
     return e;
   }
@@ -342,5 +352,5 @@
       heroes: mine, found: found(c), recentCandy: recentCandy(c) };
   }
 
-  return Object.freeze({ SUMMON, ROUNDS, DAWN, SIGNALS, STATUSES, OUTCOMES, dawnTime, dawnAdvance, dawnView, found, recentCandy, bottledTypes, absorbedTypes, candy, treats, inventory, treatTotals, trickTotals, tricksWaiting, encounterBegins, summoned, over, sync, addEssence, changeEssence, absorbBottle, candyRoll, useCandy, migrate, giveCandy, feedRestoration, fall, revive, toll, finish, playerView });
+  return Object.freeze({ SUMMON, ROUNDS, DAWN, SIGNALS, STATUSES, OUTCOMES, dawnTime, dawnAdvance, dawnView, found, recentCandy, bottledTypes, absorbedTypes, candy, treats, inventory, treatTotals, trickTotals, tricksWaiting, encounterBegins, summoned, over, sync, addEssence, changeEssence, absorbBottle, useLimits, candyRoll, useCandy, migrate, giveCandy, feedRestoration, fall, revive, toll, finish, playerView });
 });

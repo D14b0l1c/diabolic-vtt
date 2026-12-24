@@ -590,7 +590,7 @@ function playerCampaign(c) {
     ledger.found = ledger.found.map(e => { if (e.holder) named.add(e.holder); const t = text[e.type] || {}, took = e.status === "absorbed" || e.status === "faded";
       // a bottle its own hero carries (or nobody does): that hero's player may use it, and is told what it would give
       const user = e.status === "bottled" ? (e.holder ? (mine.includes(e.holder) ? e.holder : "") : mine.find(id => !(camp.fallen || {})[id]) || "") : "";
-      const use = user && !(camp.fallen || {})[user] && !CampaignLedger.absorbedTypes(camp, user).includes(e.type) ? { use: { hero: user, gives: t.buff || "" } } : {};
+      const use = user && !(camp.fallen || {})[user] ? { use: { hero: user, gives: t.buff || "", ...CampaignLedger.useLimits(camp, e, user) } } : {};
       return { ...e, ...use, ...(took && t.visual ? { visual: t.visual } : {}), ...(e.status === "absorbed" && mine.includes(e.holder) && t.buff ? { buff: t.buff } : {}) }; });
     for (const r of ledger.recentCandy || []) named.add(r.heroId);
     ledger.names = Object.fromEntries([...named].map(id => [id, (state.sheets.find(sh => sh.id === id) || {}).name || "a hero"]));
@@ -9188,16 +9188,11 @@ function nightLairs(N, n, hall, heroes, { press, say, tell, types, up }) {
   for (const o of outs) {
     const type = (catalog().monsters.find(m => m.name === o.monster) || {}).essence;
     if (!(o.won && type)) { say(N.words.lost); continue; }
-    // the Essence of the cleared lair: the hero with the best save tries to bottle it; one who fails absorbs it
-    const may = heroes.filter(sh => mapOfHero(sh) === hall && up(sh) && !(c.fallen || {})[sh.id] && !CampaignLedger.absorbedTypes(c, sh.id).includes(type));
+    // the Essence of the cleared lair is always bottled, and carried by the hero with the steadiest hand (the best of the
+    // campaign's bottling save); nothing is rolled. To take it in is that hero's player's own choice (essenceUse).
+    const may = heroes.filter(sh => mapOfHero(sh) === hall && up(sh) && !(c.fallen || {})[sh.id]);
     const who = N.bottle && NightRun.collector(may.map(sh => ({ sh, bonus: HeroCues.checkBonus(sh, "save", N.bottle.ability) })));
-    let kept = true;
-    if (who) {
-      const r = roll("1d20" + Scaling.sign(who.bonus));
-      chat({ who: who.sh.owner, roll: r, label: `${who.sh.name}: ${N.bottle.ability.toUpperCase()} save to bottle the ${type}` });
-      kept = r.total >= N.bottle.dc;
-    }
-    const holder = who ? who.sh : may[0] || null;
+    const kept = true, holder = who ? who.sh : may[0] || null;
     press({ type: "essenceAdd", essence: type, status: kept || !holder ? "bottled" : "absorbed", holder: holder ? holder.id : null });
     say((kept ? "🧪 " : "🌫 ") + NightRun.fill(kept ? N.words.bottled : N.words.absorbed, { hero: holder ? holder.name : "The party", essence: type, count: types().length }));
   }

@@ -277,3 +277,19 @@ test("a hero uses a bottle: the Essence is absorbed and the bottle no longer cou
   assert.equal(L.absorbBottle(c, loose.id, { heroId: "c" }, { heroes: HEROES }).holder, "c", "a bottle nobody carries may be used by any hero");
   assert.throws(() => L.absorbBottle(c, theirs.id, { heroId: "x" }, { heroes: HEROES }), /Pick one of the heroes/);
 });
+
+test("using a bottle has limits: one Essence's power for a hero, a warning for the party's only bottle of a kind, and none of those in the last two rounds", () => {
+  const c = camp(), one = add(c, TYPES[0], "bottled", "a"), two = add(c, TYPES[0], "bottled", "a"), other = add(c, TYPES[1], "bottled", "a");
+  assert.deepEqual(L.useLimits(c, one, "a"), {}, "a spare of its kind is free to use");
+  assert.deepEqual(L.useLimits(c, other, "a"), { last: true }, "the only bottle of its kind is warned about");
+  c.round = L.ROUNDS - 1;
+  assert.match(L.useLimits(c, other, "a").no, /kept for the summoning/);
+  assert.throws(() => L.absorbBottle(c, other.id, { heroId: "a" }, { heroes: HEROES }), /kept for the summoning/);
+  assert.deepEqual(L.useLimits(c, one, "a"), {}, "a spare is still free near midnight");
+  L.absorbBottle(c, one.id, { heroId: "a" }, { heroes: HEROES });
+  c.round = 2;
+  assert.match(L.useLimits(c, other, "a").no, /can hold only one/);
+  assert.throws(() => L.absorbBottle(c, other.id, { heroId: "a" }, { heroes: HEROES }), /can hold only one/);
+  assert.match(L.useLimits(c, two, "a").no, /already has this power/);
+  assert.deepEqual(L.useLimits(c, other, "b"), { last: true }, "another hero may still use one");
+});

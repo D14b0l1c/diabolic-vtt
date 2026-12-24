@@ -348,6 +348,13 @@ test("a candy or Essence card opens in a window over the screen, one after the o
   page.dialog().close(); await tick();
   page.given.reveal({ kind: "essence", id: "e2", ids: ["e2"], name: "Essence of Dread", status: "bottled", use: { hero: A, gives: "Advantage on saves against fear <b>" } });
   assert.match(page.body().innerHTML, /If you use it:<\/b> Advantage on saves against fear &lt;b&gt;[\s\S]*It is consumed:<\/b> the bottle is gone for good[\s\S]*data-gv="essence-use" data-id="e2" data-hero="[^"]+">Use<\/button> <button type="button" data-gv="candy-keep">Store</);
+  // a hero that already holds a power is told why and has only Store; the party's only bottle of a kind is marked to ask again
+  page.dialog().close(); await tick();
+  page.given.reveal({ kind: "essence", id: "e3", ids: ["e3"], name: "Essence of Decay", status: "bottled", use: { hero: A, gives: "More damage", no: "A hero can hold only one." } });
+  assert.match(page.body().innerHTML, /gv-no">A hero can hold only one\.</); assert.doesNotMatch(page.body().innerHTML, /essence-use/);
+  page.dialog().close(); await tick();
+  page.given.reveal({ kind: "essence", id: "e4", ids: ["e4"], name: "Essence of Fear", status: "bottled", use: { hero: A, gives: "No fear", last: true } });
+  assert.match(page.body().innerHTML, /data-gv="essence-use" data-id="e4" data-hero="[^"]+" data-last="1">Use</);
   // hidden Treats of one hero grow the card that is open
   page.dialog().close(); await tick();
   page.given.reveal({ kind: "summary", hero: A, heroName: "Hero", ids: ["s1"], items: ["Candy of Strength"] });

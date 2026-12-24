@@ -138,10 +138,13 @@ const Given = (() => {
     "<p class=\"gv-does\"><b>What it does:</b> " + h(candyDoes(card)) + "</p><p class=\"gv-give\">" + (card.restore ? "" : "<button type=\"button\" class=\"go\" data-gv=\"candy-use\" data-id=\"" + h(card.ids[0]) + "\" data-hero=\"" + h(card.hero || "") + "\">" + (card.trick ? "Use" : "Eat") + "</button> ") +
     "<button type=\"button\" data-gv=\"candy-keep\">Store</button></p><p class=\"hint\">Stored candy is in your Campaign box.</p>");
   // under a bottled Essence its hero may use: what using it gives, that the bottle is consumed, then Use or Store
+  // (a hero holds one Essence's power, no more: then Use is not offered and the reason is said; the party's only bottle of
+  // its kind asks once more before it is used)
   const essenceRow = card => (card.kind !== "essence" || !card.use ? "" :
     "<p class=\"gv-does\"><b>If you use it:</b> " + h(card.use.gives || "Your hero takes the power of the " + card.name + ".") + "</p>" +
     "<p class=\"gv-does\"><b>It is consumed:</b> the bottle is gone for good, and it no longer counts toward the 5 different bottled Essences.</p>" +
-    "<p class=\"gv-give\"><button type=\"button\" class=\"go\" data-gv=\"essence-use\" data-id=\"" + h(card.id) + "\" data-hero=\"" + h(card.use.hero) + "\">Use</button> " +
+    (card.use.no ? "<p class=\"gv-does gv-no\">" + h(card.use.no) + "</p>" : "") +
+    "<p class=\"gv-give\">" + (card.use.no ? "" : "<button type=\"button\" class=\"go\" data-gv=\"essence-use\" data-id=\"" + h(card.id) + "\" data-hero=\"" + h(card.use.hero) + "\"" + (card.use.last ? " data-last=\"1\"" : "") + ">Use</button> ") +
     "<button type=\"button\" data-gv=\"candy-keep\">Store</button></p><p class=\"hint\">A stored Essence stays bottled. It is listed in your Campaign box.</p>");
   const face = card => (typeof CardReveal === "object" ? CardReveal.html(card) : "<p>" + h(card.name || "Hidden Treats") + "</p>") + candyRow(card) + essenceRow(card);
   function popReveal() {
@@ -233,6 +236,11 @@ const Given = (() => {
         if (act === "open") return read(b.dataset.key);
         if (act === "card-ok") return closeCard(b.dataset.id);
         if (act === "candy-keep") return close();
+        if (act === "essence-use" && b.dataset.last) { // the party's only bottle of its kind: asked once more
+          delete b.dataset.last; b.textContent = "Yes, use it";
+          const p = document.createElement("p"); p.className = "gv-does gv-no"; p.textContent = "Your party needs this Essence to summon the master. Are you sure?";
+          return b.parentNode.before(p);
+        }
         if (act === "essence-use") { (typeof sendTold === "function" ? sendTold : send)({ type: "essenceUse", heroId: b.dataset.hero, id: b.dataset.id }); return close(); }
         if (act === "candy-use") { (typeof sendTold === "function" ? sendTold : send)({ type: "candyUse", heroId: b.dataset.hero, id: b.dataset.id }); return close(); }
         if (act === "choose") return choose(b.dataset.kind, b.dataset.ref, b.dataset.show ? "Show to" : b.dataset.kind === "item" ? "Give " + b.dataset.ref + " to" : "Give to", !!b.dataset.show);
