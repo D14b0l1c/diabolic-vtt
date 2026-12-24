@@ -12,7 +12,7 @@ Santa is missing, and the village is losing its magic. Investigate what happened
 
 ## Play it in Diabolic VTT
 
-Start the tabletop with `docker compose up -d --build` and open `http://<host>:30000`. One container holds every campaign. Choose **Join as DM**, then **Start**, and pick Winter Wonderland. The [repository README](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md) has the full steps.
+Start the tabletop with `docker compose up -d --build` and open `http://<host>:30000`. One container holds every campaign. Choose **Join as DM**, then **Start**, and pick Winter Wonderland. With no DM, a player chooses **Join as Player**, then **Start a campaign**, and picks it: the tabletop runs the story and the fights. The [repository README](https://github.com/D14b0l1c/diabolic-vtt/blob/main/README.md) has the full steps.
 
 ## Prepare the adventure
 
