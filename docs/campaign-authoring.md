@@ -350,8 +350,9 @@ The game runs itself when no DM screen is open, or the open one has done nothing
 | `after`: `"met:<creature>"` | an NPC choice | offered once a fight with that creature has started |
 | `shelves`: `{ "maps": [name], "restricted": { "map": name, "until": event } }` | top level | a search in those rooms rolls a d20 and a d10 against the books' `discovery` numbers; books are the `book` things placed on maps; restricted ones are only located until the event |
 | `guardians`: `[{ "map": name, "names": [creature], "until": [event], "say": line }]` | top level | those creatures neither fight nor can be attacked until every event has happened |
-| `search`: `false` | a check in `content/room-checks.json` | a search does not roll it (use for checks that something else works, such as a ward on a door) |
+| `search`: `false` | a check in `content/room-checks.json` | no action of a hero rolls it with no DM (use for checks that something else works, such as a ward on a door). Every other check is rolled by the action of its skill: one roll settles all the room's checks of that skill, once for each hero |
 | `say`: `"<line>"` | a check in `content/room-checks.json` | what a success tells the players, in their words; without it the row's `success` text is told |
+| `ground`: `"outdoors"` or `"cave"` | a room in `content/room-scenes.json` | with no DM, heroes there are offered Look for tracks (a room with a Survival check offers it whatever its ground) |
 
 Otherwise a search also rolls each of the room's `check` entries once for that hero, and a success is told to everybody. A difficulty of `easy`, `medium` or `hard` is the number the DM's check list shows for the heroes' level; a row whose difficulty is `monster` is not rolled.
 

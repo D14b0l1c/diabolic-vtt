@@ -2881,7 +2881,7 @@ function viewFor(c, sight = sightFor(c)) {
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
 function broadcast(msg, dmOnly) { for (const c of clients) if (!dmOnly || c.dm) send(c, msg); }
 // each screen gets its own view; the maps with vision are looked up once for all of them
-function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
+function broadcastState() { if(typeof combatMovement!=="undefined")combatMovement.reconcile(state); if (typeof recordVisits === "function") recordVisits(); if (typeof recordDiscoveries === "function" && recordDiscoveries()) broadcastCatalog(); if (typeof runGoalRules === "function") runGoalRules(); if (typeof storyRun === "function") storyRun(); if (typeof guidedRun === "function") guidedRun(); const maps = visionMaps(); explore(maps); const veiled = typeof veiledTokens === "function" ? veiledTokens() : new Set(); veilSent = [...veiled].join(); for (const c of clients) send(c, { type: "state", state: viewFor(c, sightFor(c, maps, veiled)) }); }
 
 // who may see a chat entry: public, DM-only (secret rolls), to the DM, private to people, or a group
 function canSee(e, c) {
@@ -5308,7 +5308,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       return said(ok ? `${sh.name} slips out of sight!` : `${sh.name} tries to hide, but is spotted.`);
     });
     if ((it && entry && entry.unseen) || (!it && quietOf(sh) !== null)) trick("unhide", "Stop hiding", "Step back into view", "free", "", () => { sneakStop(sh); return "You step back into view."; });
-    for (const [skill, ability] of [["Perception", "wis"], ["Investigation", "int"], ["Survival", "wis"]]) trick("search:" + skill, `Search (${skill})`, plus(skill, ability), it ? "action" : "free", "", () => {
+    // with no DM the table answers a search itself, one action and one roll at a time (guided exploration)
+    if (noDM()) guidedTricks({ sh, token, map, it, who, trick, check, plus, said });
+    else for (const [skill, ability] of [["Perception", "wis"], ["Investigation", "int"], ["Survival", "wis"]]) trick("search:" + skill, `Search (${skill})`, plus(skill, ability), it ? "action" : "free", "", () => {
       const r = check(skill, ability); chat({ who, roll: r, label: `${sh.name}: ${skill}` });
       const found = state.tokens.filter(m => m.map === map && isFoeToken(m) && ((m.hidden && m.ambush) || (!m.hidden && unfound(m))) && EncounterPlay.feet(token, m, grid) <= 60 && clearLine(token, m) && r.total >= lurkingRoll(m));
       for (const m of found) { if (unfound(m)) m.located = true; reveal(m); delete m.stealth; }
@@ -5373,7 +5375,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
 // what a search turns up that the map was given to hide (the discovery section); "" when nothing
 function searchFinds(sh, token, skill, total) {
   if (typeof discover !== "function") return "";
-  return discover(sh, token, skill, total) || [roomLore(sh, token), shelfSearch(sh, token)].filter(Boolean).join(" ");
+  return discover(sh, token, skill, total) || shelfSearch(sh, token);
 }
 // ----- a library's shelves, a room's own checks, guardians and what a victory leaves (content/map-things.json) -----
 const campaignThings = () => (typeof CONTENT === "undefined" || typeof MapThings !== "object" ? { shelves: null, guardians: [] } : MapThings.load(CONTENT));
@@ -5416,28 +5418,6 @@ function shelfSearch(sh, token) {
   const where = shut(thing) ? "behind a ward" : "in " + roomNameOf(thing.map).replace(/^\d+ /, "");
   chat({ sys: true, text: `📖 ${sh.name} finds where a book lies: ${book.title}, ${where}.` });
   return `${book.title} lies ${where}.`;
-}
-// The room's own checks (content/room-checks.json): a hero who searches also tries each one once; a success is recorded
-// and told to everybody. A check marked "search": false is left to whatever else works it. A difficulty written as a word
-// (easy, medium, hard) is the number the DM's room checks use for the heroes' level; "say" is what a success tells the
-// players, in their words, where "success" is a note for the DM.
-function roomLore(sh, token) {
-  if (!noDM()) return "";
-  let rooms = {}; try { rooms = JSON.parse(fs.readFileSync(path.join(CONTENT, "content", "room-checks.json"), "utf8")).rooms || {}; } catch { return ""; }
-  const room = roomNameOf(token.map), done = { ...(state.loreDone || {}) }, out = [];
-  const L = Math.max(1, Number((state.campaign || {}).L) || Number(sh.level) || 1), words = { easy: 10 + Math.floor(L / 4), medium: 12 + Math.floor(L / 3), hard: 14 + Math.floor(L / 2) };
-  const dcOf = c => (Number.isInteger(c.dc) ? c.dc : Object.hasOwn(words, c.dc) ? words[c.dc] : null);
-  for (const c of Array.isArray(rooms[room]) ? rooms[room] : []) {
-    const key = room + "|" + c.label, was = done[key] || { tried: [] };
-    if (c.kind !== "check" || c.search === false || was.by || was.tried.includes(sh.id) || dcOf(c) === null) continue;
-    const skill = (c.skills || [])[0], bonus = Math.max(...(c.skills && c.skills.length ? c.skills : [null]).map(s => heroBonus(sh, c.ability || "int", s))), n = 1 + crypto.randomInt(20), total = n + bonus, ok = total >= dcOf(c), told = typeof c.say === "string" && c.say.trim() ? c.say.trim().slice(0, 400) : c.success;
-    done[key] = { tried: [...was.tried, sh.id], ...(ok ? { by: sh.id } : {}) };
-    const found = /[.!?…]["'”’)]*\s*$/.test(told) ? told : told + "."; // several finds are read as one answer
-    chat({ sys: true, text: `${sh.name} rolls ${skill || String(c.ability || "int").toUpperCase()}: ${n} on the die, ${total} in all.${ok ? ` ${c.label}: ${found}` : ""}` });
-    if (ok) out.push(found);
-  }
-  state.loreDone = done;
-  return out.join(" ");
 }
 // a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it
 function asleep(t) {
@@ -5977,6 +5957,204 @@ function sneakLeaves(sh, quiet, came) {
   return hush;
 }
 
+// ----- guided exploration (engine/guided-exploration.js) -----
+// With no DM the table is the DM of an area. A hero who arrives is told the room's line and what a watchful eye picks up at
+// once (passive Perception: 10 and the hero's Perception bonus, against creatures lying in wait, hidden things, traps and
+// the room's Perception clues, within 60 feet and in view), and is asked "What would you like to do?" with a few plain
+// actions (fightAsk.explore, drawn where every question to a player is). An action is one roll of its skill, which settles
+// every clue of the room written for that skill (content/room-checks.json); a clue is tried once by each hero, a success is
+// everybody's, and leaving and coming back changes nothing. With nothing written, a roll that reaches the area's number is
+// told what the game itself knows, and never anything made up. With a DM at the table none of this runs.
+//   state.guided { map: { id, level, heroes: { hero id: { ask, open, more, intro, back, said, noticed, used: [skills], seen: [ids], sig } } } }
+//   state.guidedDue [hero ids that have just arrived] · state.loreDone { "room|label": { tried: [hero ids], by? } }
+const Guided = require("./engine/guided-exploration.js");
+let guidedCache = { at: 0, dir: "", rooms: {} }, guidedLast = null; // guidedLast: the roll an action has just made
+function guidedRows(map) {
+  if (typeof CONTENT === "undefined") return [];
+  if (Date.now() - guidedCache.at > 5000 || guidedCache.dir !== CONTENT) {
+    let rooms = {};
+    try { rooms = JSON.parse(fs.readFileSync(path.join(CONTENT, "content", "room-checks.json"), "utf8")).rooms || {}; } catch { /* a campaign without room checks */ }
+    guidedCache = { at: Date.now(), dir: CONTENT, rooms };
+  }
+  const rows = guidedCache.rooms[roomNameOf(map)];
+  return Array.isArray(rows) ? rows : [];
+}
+// the area's record: its numbers are those of the group's average level when the area is first entered
+function guidedRoom(map) {
+  const all = state.guided = state.guided || {};
+  if (!all[map]) all[map] = { id: crypto.randomUUID(), level: state.campaign.lockL || partyL(), heroes: {} };
+  return all[map];
+}
+const guidedHero = (rec, id) => (rec.heroes[id] = rec.heroes[id] || { used: [], seen: [] });
+const guidedNums = rec => Guided.numbers(rec.level);
+// a room the campaign marks as open ground or a cave (content/room-scenes.json "ground"): tracks can be looked for there
+const guidedGround = map => { const g = (roomScenes()[roomNameOf(map)] || {}).ground; return g === "outdoors" || g === "cave"; };
+function guidedCtx(sh, token, rec) {
+  const map = token.map, h = guidedHero(rec, sh.id);
+  const watched = state.tokens.some(o => o.map === map && isFoeToken(o) && !o.hidden && standing(o) && clearLine(o, token));
+  return { room: roomNameOf(map), done: state.loreDone || {}, heroId: sh.id, nums: guidedNums(rec), used: h.used, tracks: guidedGround(map),
+    social: state.tokens.some(t => t.map === map && !t.hidden && isNpcToken(t)), unseen: !state.init[map] && quietOf(sh) === null && !watched };
+}
+const guidedShape = map => { const room = catalog().maps.find(m => m.url === map), cols = state.grid[map] || (room && room.cols) || 30; return { cols, rows: room && room.width ? cols * (room.height || 1) / room.width : cols }; };
+const guidedWay = (token, p) => { const g = guidedShape(token.map); return Guided.direction(token, p, g.cols, g.rows); };
+const guidedSpot = (map, p, id) => ({ id: "guided:" + id, map, x: p.x, y: p.y, size: 1, kind: "monster" });
+// within a look's reach and in this hero's view: walls, the room's light and what the hero carries all count
+const guidedSees = (token, t) => EncounterPlay.feet(token, t, fightGrid(token.map)) <= Sneak.SEARCH_FEET && heroSees(token, t, true);
+// the traps a map's setup marks (its hazard areas), each where its middle is
+function guidedTraps(map) {
+  try {
+    return (resolvedMapConfig(map).configuration?.terrain || []).map((a, i) => ({ a, i })).filter(x => x.a && x.a.hazard && Array.isArray(x.a.points) && x.a.points.length)
+      .map(({ a, i }) => ({ id: "trap:" + i, name: a.label || "A hazard", x: a.points.reduce((n, p) => n + p.x, 0) / a.points.length, y: a.points.reduce((n, p) => n + p.y, 0) / a.points.length }));
+  } catch { return []; }
+}
+const guidedHidden = map => (typeof thingList !== "function" || typeof CONTENT === "undefined" ? [] : thingList().filter(t => t.map === map && t.hidden && !t.holder && t.find && t.reveal !== "victory"));
+const guidedLurkers = map => state.tokens.filter(m => m.map === map && isFoeToken(m) && standing(m) && ((m.hidden && m.ambush) || (!m.hidden && unfound(m))));
+// What this hero's eye picks up without trying: each thing is judged once, when it is first in reach and in view. A creature
+// lying in wait is shown to everybody and keeps its Stealth roll: who is surprised is still decided hero by hero.
+function guidedPassive(sh, token, rec) {
+  const map = token.map, h = guidedHero(rec, sh.id), nums = guidedNums(rec), lurkers = guidedLurkers(map), things = guidedHidden(map).filter(t => !t.find.skill || t.find.skill === "Perception"), traps = guidedTraps(map);
+  const rows = guidedRows(map), ctx = guidedCtx(sh, token, rec), clues = Guided.open(rows, "Perception", ctx).filter(c => (c.skills || []).includes("Perception"));
+  const sig = JSON.stringify([token.x, token.y, lurkers.map(m => m.id), things.map(t => t.id), traps.length, clues.map(c => c.label)]);
+  if (h.sig === sig) return false;
+  h.sig = sig;
+  const score = passiveSight(sh), fresh = id => !h.seen.includes(id), told = [];
+  const judge = (id, spot, dc) => { if (!fresh(id) || (spot && !guidedSees(token, spot))) return false; h.seen.push(id); return score >= dc; };
+  for (const m of lurkers) {
+    if (!fresh(m.id) || !(m.hidden ? guidedSees(token, m) : EncounterPlay.feet(token, m, fightGrid(map)) <= Sneak.SEARCH_FEET && clearLine(token, m))) continue;
+    h.seen.push(m.id);
+    if (score < lurkingRoll(m)) continue;
+    if (m.hidden) { m.hidden = false; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === m.id) o.hidden = false; }); } else m.located = true;
+    told.push(`${spoken(m)} ${guidedWay(token, m)}`);
+  }
+  for (const t of things) if (judge("thing:" + t.id, guidedSpot(map, t, t.id), (t.find && t.find.dc) || 10)) { thingSet(t.id, { hidden: false }); told.push(`something ${guidedWay(token, t)}: ${t.name}`); }
+  const seenTraps = new Set();
+  for (const t of traps) if (judge(t.id, guidedSpot(map, t, t.id), nums.table.normal) && !seenTraps.has(t.name)) { seenTraps.add(t.name); told.push(`a trap ${guidedWay(token, t)}: ${t.name}`); }
+  const found = [];
+  if (clues.length) {
+    const done = { ...(state.loreDone || {}) };
+    for (const c of clues) if (judge("clue:" + c.label, null, Guided.dcOf(c, nums))) { const key = Guided.keyOf(ctx.room, c); done[key] = { tried: (done[key] || {}).tried || [], by: sh.id }; found.push(Guided.told(c)); }
+    state.loreDone = done;
+  }
+  if (!told.length && !found.length) return false;
+  const line = [told.length ? `${sh.name} notices ${told.join("; ")}.` : "", ...found.map(x => `${sh.name} notices: ${x}`)].filter(Boolean).join(" ");
+  chat({ sys: true, text: "👀 " + line, at: map });
+  h.noticed = [h.noticed, [told.length ? `You notice ${told.join("; ")}.` : "", ...found].filter(Boolean).join(" ")].filter(Boolean).join(" ").slice(-600);
+  return true;
+}
+// a hero has just changed room (moveHero): settled before the next state is sent, when whatever met them there is in place
+function guidedArrive(sh, map) {
+  if (sh.role || !noDM() || typeof CONTENT === "undefined") return;
+  state.guidedDue = [...new Set([...(state.guidedDue || []), sh.id])].slice(-40);
+}
+function guidedRun() {
+  if (typeof CONTENT === "undefined" || !noDM()) { if (state.guidedDue) delete state.guidedDue; return; }
+  for (const id of state.guidedDue || []) {
+    const sh = heroById(id), token = sh && heroTokenOn(sh); if (!token) continue;
+    const rec = guidedRoom(token.map), h = guidedHero(rec, id);
+    Object.assign(h, { ask: crypto.randomUUID(), open: true, more: false, back: !!h.ask, intro: true, said: "", noticed: "", sig: "" });
+  }
+  delete state.guidedDue;
+  // the eye keeps working as a hero walks on: only heroes the table has welcomed to their room
+  for (const [map, rec] of Object.entries(state.guided || {})) for (const id of Object.keys(rec.heroes)) {
+    const sh = rec.heroes[id].ask ? heroById(id) : null, token = sh && sh.hp > 0 ? heroTokenOn(sh) : null;
+    if (token && token.map === map) guidedPassive(sh, token, rec);
+  }
+}
+// the question on this hero's screen, when there is one: never in a fight, and not once the player has put it away
+function guidedOffer(sh) {
+  if (typeof CONTENT === "undefined" || !noDM() || !(sh.hp > 0)) return null;
+  const token = heroTokenOn(sh), rec = token && (state.guided || {})[token.map], h = rec && rec.heroes[sh.id];
+  if (!h || !h.ask || !h.open || state.init[token.map]) return null;
+  return { token, rec, h, offer: Guided.offer(guidedRows(token.map), guidedCtx(sh, token, rec)) };
+}
+function guidedAsk(sh) {
+  const v = guidedOffer(sh); if (!v) return null;
+  const { token, h, offer } = v, label = publicRoomLabel(token.map, "this place"), scene = (roomScenes()[roomNameOf(token.map)] || {}).player;
+  const intro = h.back ? `You are back in ${label}.` : (typeof scene === "string" && Guided.describe(scene)) || `You are in ${label}.`;
+  const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, "What would you like to do?"].filter(Boolean).join(" ");
+  return { id: h.ask, text: text.slice(0, 1400), options: [...Guided.buttons(offer, h.more), { key: "close", label: "Keep exploring", sub: "Close this" }] };
+}
+// a friend in the room who could still try what this hero has tried
+function guidedFriend(sh, map, skill, rec) {
+  const rows = guidedRows(map);
+  return state.sheets.some(o => !o.role && o !== sh && o.hp > 0 && mapOfHero(o) === map && (Guided.open(rows, skill, { room: roomNameOf(map), done: state.loreDone || {}, heroId: o.id, nums: guidedNums(rec) }).length > 0 || !guidedHero(rec, o.id).used.includes(skill)));
+}
+// What the game itself knows, for a roll with no clue behind it that reaches the area's number. Never anything made up.
+function guidedKnown(skill, sh, token) {
+  const map = token.map, foes = state.tokens.filter(m => m.map === map && isFoeToken(m) && standing(m));
+  if (skill === "Perception") {
+    const seen = foes.filter(m => !m.hidden && !unfound(m) && heroSees(token, m, true)), traps = guidedTraps(map).filter(t => guidedSees(token, guidedSpot(map, t, t.id)));
+    const names = [...new Map(traps.map(t => [t.name, t])).values()];
+    if (!seen.length && !names.length) return "You look and listen carefully. You see no creatures and no traps.";
+    return [seen.length ? `You see ${Guided.count(seen.map(m => guidedWay(token, m)))}.` : "You see no creatures.", ...names.map(t => `There is a trap ${guidedWay(token, t)}: ${t.name}.`)].join(" ");
+  }
+  if (skill === "Investigation") return guidedHidden(map).length ? "Something is hidden in this place, but not right here. Try searching in another spot." : "You search carefully but find nothing hidden.";
+  if (skill === "Insight") {
+    const near = state.tokens.filter(t => t.map === map && !t.hidden && t.id !== token.id && (isNpcToken(t) || (isFoeToken(t) && standing(t) && !unfound(t))) && heroSees(token, t, true)).slice(0, 3);
+    if (!near.length) return "There is nobody here to read.";
+    return near.map(t => (isFoeToken(t) ? (asleep(t) ? `${EncounterPlay.capital(spoken(t))} does not stir.` : `${EncounterPlay.capital(spoken(t))} is hostile.`) : t.hostile ? `${t.name} is hostile.` : `${t.name} is not hostile to you right now.`)).join(" ");
+  }
+  if (skill === "Arcana") return guidedRows(map).some(c => c && (c.skills || []).includes("Arcana")) ? "You sense magic at work in this place." : "You find no sign of magic here.";
+  if (skill === "Survival") {
+    const grid = fightGrid(map), near = foes.slice().sort((a, b) => EncounterPlay.feet(token, a, grid) - EncounterPlay.feet(token, b, grid))[0];
+    return near ? `You find fresh tracks leading ${guidedWay(token, near).replace(/^to the /, "")}.`.replace("leading right beside you", "all around you") : "You find no fresh tracks here.";
+  }
+  return ["Nature", "History", "Religion"].includes(skill) ? "There is nothing more to learn here." : "Nothing more comes of it.";
+}
+// One action: one roll of its skill. x: what a hero's card gives its buttons (fightChoices).
+function guidedAct(x, b) {
+  const { sh, token, map, who, check, said } = x, skill = b.skill, rec = guidedRoom(map), h = guidedHero(rec, sh.id), rows = guidedRows(map), ctx = guidedCtx(sh, token, rec);
+  const first = !h.used.includes(skill), grid = fightGrid(map);
+  // what is told to this player alone is in their log too, as every result is
+  const own = text => { privately(sh, text); return text; };
+  if (skill !== "Perception" && !first && !Guided.open(rows, skill, ctx).length) return own(Guided.again(skill, guidedFriend(sh, map, skill, rec)));
+  const r = check(skill, b.ability); chat({ who, roll: r, label: `${sh.name}: ${skill}` });
+  guidedLast = { skill, total: r.total };
+  if (first) h.used.push(skill);
+  const parts = [];
+  if (skill === "Perception") {
+    const found = guidedLurkers(map).filter(m => EncounterPlay.feet(token, m, grid) <= Sneak.SEARCH_FEET && clearLine(token, m) && r.total >= lurkingRoll(m));
+    for (const m of found) { if (unfound(m)) m.located = true; reveal(m); delete m.stealth; }
+    if (found.length) parts.push(said(`You spot something! ${sh.name} sees ${found.map(m => m.name).join(", ")}.`));
+    const friends = sneakSearch(sh, token, r.total); if (friends) parts.push(friends);
+  }
+  if (["Perception", "Investigation", "Survival"].includes(skill) && typeof discover === "function") { const thing = discover(sh, token, skill, r.total); if (thing) parts.push(thing); }
+  // a clue with no skill of its own is a plain ability check: the same die, the ability alone added
+  const totalFor = c => (Array.isArray(c.skills) && c.skills.length ? r.total : r.total - heroBonus(sh, b.ability, skill) + heroBonus(sh, c.ability || b.ability, null));
+  const s = Guided.settle(rows, skill, r.total, { ...ctx, totalFor });
+  state.loreDone = s.done;
+  for (const c of s.found) { const text = Guided.told(c); chat({ sys: true, text: `🔎 ${sh.name} finds out: ${c.label}. ${text}` }); parts.push(text); }
+  if (skill === "Investigation" && !parts.length) { const book = shelfSearch(sh, token); if (book) parts.push(book); }
+  if (parts.length) return parts.join(" ");
+  // a clue was there and the roll did not reach it: a plain line that gives nothing away
+  const miss = () => Guided.miss(skill) + (guidedFriend(sh, map, skill, rec) ? " A friend can still try." : "");
+  if (s.missed.length) return own(miss());
+  if (!first) return own(Guided.again(skill, false));
+  return own(r.total >= guidedNums(rec).table.normal ? guidedKnown(skill, sh, token) : miss());
+}
+// the buttons of a hero's own card: every action this room offers, and one that brings the question back
+function guidedTricks(x) {
+  const { sh, token, map, it, trick, plus } = x, rec = guidedRoom(map), h = guidedHero(rec, sh.id), o = Guided.offer(guidedRows(map), guidedCtx(sh, token, rec));
+  for (const b of [...o.main, ...o.more]) if (b.key !== "sneak") trick("search:" + b.skill, b.label, plus(b.skill, b.ability), it ? "action" : "free", "", () => guidedAct(x, b), b.skill === "Perception" ? "trick" : "extra");
+  if (!it && !(h.ask && h.open)) trick("explore", "What can I do here?", "See what this place offers", "free", "", () => { Object.assign(h, { ask: h.ask || crypto.randomUUID(), open: true, more: false, intro: !h.ask, said: "" }); return "Choose what your hero does."; });
+}
+function exploreDo(a, who) {
+  const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), v = sh && guidedOffer(sh);
+  if (!v || v.h.ask !== a.id) return { message: "That moment has passed." };
+  const { token, h, offer } = v;
+  if (a.key === "close") { h.open = false; return { message: "Tap My moves when you want to try something here." }; }
+  if (a.key === "more" || a.key === "back") { h.more = a.key === "more" && offer.more.length > 0; return {}; }
+  const b = [...offer.main, ...offer.more].find(b => b.key === a.key);
+  if (!b || helpless(token)) return { message: "You cannot do that now." };
+  const choice = fightChoices(sh, token, token, { who, dm: false, connection: c }).find(x => x.key === (b.key === "sneak" ? "trick:hide" : "trick:search:" + b.skill));
+  if (!choice) return { message: "You cannot do that now." };
+  if (choice.off) return { message: choice.off };
+  guidedLast = null;
+  const message = choice.run(), rolled = guidedLast; guidedLast = null;
+  Object.assign(h, { said: (rolled ? `You rolled ${rolled.total} for ${rolled.skill}. ` : "") + message, more: false, intro: false, noticed: "" });
+  return { message: h.said };
+}
+
 // ----- finding things by looking (no DM needed) -----
 // A search turns up what lies within 10 feet: a thing the map shows, or a hidden one whose "find" number the roll reaches.
 // A book, a note or a picture opens at once on the finder's own screen and stays in that hero's Journal.
@@ -6131,6 +6309,8 @@ function fightAskFor(c) {
   const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && endingFarewell();
   if (bye) out.farewell = { text: bye.question, options: bye.choices.map(({ key, label }) => ({ key, label })) };
   // a question of its own (a hit, a fall, a save) is shown with or without a fight
+  const exploring = typeof guidedAsk === "function" ? guidedAsk(sh) : null;
+  if (exploring) out.explore = exploring;
   if (p && p.sheetId === sh.id) out.defend = { id: p.id, text: p.text || `${p.from} is about to hit you!`, options: p.options.map(({ key, label, sub }) => ({ key, label, sub })) };
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
   const it = token && state.init[token.map];
@@ -6572,6 +6752,8 @@ function act(a) {
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
     case "joinAnswer": { if (dm) return; reply = joinAnswer(a, who); break; }
+    // exploreDo { connection, id, key }: a player's answer to "What would you like to do?" in an area with no DM
+    case "exploreDo": { if (dm) return; reply = exploreDo(a, who); break; }
     case "farewell": { if (dm) return; reply = farewellAnswer(a, who); break; }
     case "fightSeen": { if (!dm) return; dmAnswer(a); break; }
     case "doorTry": { if (dm) return; reply = doorTry(a, who); break; }
@@ -7504,7 +7686,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -8206,6 +8388,7 @@ function moveHero(sh, map, at) {
     Object.assign(t, { map }, freeSquare(map, Number.isFinite(ht.x) ? ht.x : 0.5, Number.isFinite(ht.y) ? ht.y : 0.5, state.tokens.filter(o => o !== t && o.map === map)));
   }
   if (typeof encounterJoin === "function") encounterJoin(sh, map); // (tests run this function on its own)
+  if (typeof guidedArrive === "function") guidedArrive(sh, map);
 }
 // ----- the DM's guide (engine/dm-guide.js; content/dm-guide.json), part of the DM's catalog -----
 function guideData(cat) {

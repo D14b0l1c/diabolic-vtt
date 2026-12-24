@@ -189,7 +189,8 @@ for (const [where, expected] of [["00 Start", /^You find Book \d+!$/], ["01 Othe
   test(`searching the shelves with the books shelved on ${where}`, async t => {
     const f = await table(t, { prepare: async f => pack(f, { shelves: { maps: ["00 Start"], restricted: { map: "01 Other", until: "ward-open" } },
       maps: { [where]: numbers.map(n => ({ book: "Book " + n, col: 1 + (n % 10), row: 1 + Math.floor(n / 10), hidden: true })) } }, numbers) });
-    const out = await f.send({ type: "fightDo", targetId: f.tokenOf("hero-00a").id, key: "trick:search:Perception" }, f.one);
+    // the shelves are searched with Search something, and with no other action (guided exploration)
+    const out = await f.send({ type: "fightDo", targetId: f.tokenOf("hero-00a").id, key: "trick:search:Investigation" }, f.one);
     assert.match(out.message, expected, f.output);
     await until("the roll is in the chat", () => f.chat().some(x => /searches the shelves: \d+ on the d20 and \d on the d10/.test(x)));
     assert.ok(!f.two.messages.some(m => m.type === "openGiven"));

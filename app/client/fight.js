@@ -56,6 +56,8 @@ const Fight = (() => {
       if (ask.react) return [{ text: ask.react.text, buttons: [...ask.react.options.map(o => ({ does: "react", id: ask.react.id, ...o })), { does: "react", id: ask.react.id, key: "no", label: "Let it go" }] }];
       if (ask.rescue && !gotIt.has(ask.rescue.id)) return [{ text: ask.rescue.text, buttons: [{ does: "ok", id: ask.rescue.id, key: "", label: "OK" }] }];
       if (ask.farewell) return [{ text: ask.farewell.text, buttons: ask.farewell.options.map(o => ({ does: "farewell", id: "", ...o })) }];
+      // an area with no DM: what the table noticed for this hero and what the hero may do there. soft: nothing waits for it
+      if (ask.explore) return [{ text: ask.explore.text, soft: true, buttons: ask.explore.options.map(o => ({ does: "explore", id: ask.explore.id, ...o })) }];
       return [];
     }
     const out = [], it = (state.init || {})[map];
@@ -69,7 +71,7 @@ const Fight = (() => {
   // another hero's token: its card offers help, things to give and asking to join
   const isFriend = t => { if (node) return false; const mine = playing(); return !!mine && !!t.sheetId && t.sheetId !== mine.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role) && (state.tokens || []).some(x => x.sheetId === mine.id && x.map === t.map); };
   // whether this player has something to answer now, or is in a fight: a story card waits until then
-  const waitingOn = (state, map) => [...askParts(state, false, map).map(p => p.text), ...((state.init || {})[map] ? ["fight " + map] : [])];
+  const waitingOn = (state, map) => [...askParts(state, false, map).filter(p => !p.soft).map(p => p.text), ...((state.init || {})[map] ? ["fight " + map] : [])];
   const api = { isFoe, isFriend, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn };
   if (node) { module.exports = api; return api; }
 
@@ -172,7 +174,7 @@ const Fight = (() => {
       const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }
         : does === "level" ? { type: "levelMine", connection, sheetId: id }
         : does === "exit" || does === "notice" ? { type: "exitAnswer", connection, id, key } : does === "join" ? { type: "joinAnswer", connection, id, key }
-        : does === "farewell" ? { type: "farewell", connection, key }
+        : does === "farewell" ? { type: "farewell", connection, key } : does === "explore" ? { type: "exploreDo", connection, id, key }
         : does === "fill" ? { type: "initFill", map: id } : does === "door" ? { type: "doorTry", connection, handle: id, key } : { type: "fightSeen", id });
       if (reply.message) toast(reply.message);
     }

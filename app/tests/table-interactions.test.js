@@ -98,7 +98,7 @@ test("a screen that joins is not shown the news of a rescue that is over", async
   assert.equal(one.state().fightAsk?.rescue, undefined);
 });
 
-test("a search tries the room's own checks: a word for the difficulty, the players' words for what is found", async t => {
+test("a search tries the room's own checks with one roll: a word for the difficulty, the players' words for what is found", async t => {
   const f = await table(t, { prepare: async f => {
     const dir = path.join(path.dirname(f.data), "content", "content");
     fs.mkdirSync(dir, { recursive: true });
@@ -109,20 +109,20 @@ test("a search tries the room's own checks: a word for the difficulty, the playe
   const one = await f.screen("player", "Player One", A);
   await one.play(A);
   const token = one.state().tokens.find(k => k.sheetId === A), level = one.state().sheets.find(s => s.id === A).level || 1;
+  const chat = () => [...one.hello.state.chat, ...one.messages.filter(m => m.type === "chat").map(m => m.entry)];
+  const rolls = () => chat().filter(e => e.roll && e.label === "Hero A: Perception"), found = () => chat().map(e => e.text || "").filter(x => /finds out: /.test(x));
   const out = await f.send(one, { type: "fightDo", targetId: token.id, key: "trick:search:Perception" });
-  const chat = () => [...one.hello.state.chat, ...one.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
-  await until("the checks are rolled", () => chat().filter(x => /rolls Perception: \d+ on the die/.test(x)).length >= 2);
-  const lines = chat().filter(x => /rolls Perception: \d+ on the die/.test(x));
-  assert.equal(lines.length, 2, "the one left to its own moment and the one with no number are not rolled: " + lines.join(" | "));
-  const carving = lines.find(x => /(\d+) in all\./.test(x) && !/Loose stone/.test(x)), total = Number(carving.match(/(\d+) in all\./)[1]);
-  assert.equal(/Old carving: You spot an old carving\./.test(carving), total >= 10 + Math.floor(level / 4), "easy is 10 and one more for every four levels: " + carving);
-  assert.ok(lines.some(x => /Loose stone: Note for the DM\./.test(x)), "with no words of its own the success line is told");
-  assert.ok(!chat().some(x => /Falling shelf|Riddle/.test(x)));
+  await until("the roll and what it found are in the log", () => rolls().length === 1 && found().some(x => /Loose stone/.test(x)));
+  // one roll for every clue of the skill: the one left to its own moment and the one with no number are not tried
+  const total = rolls()[0].roll.total;
+  assert.equal(found().some(x => /Old carving\. You spot an old carving\./.test(x)), total >= 10 + Math.floor(level / 4), "easy is 10 and one more for every four levels: " + total);
+  assert.ok(found().some(x => /Loose stone\. Note for the DM\./.test(x)), "with no words of its own the success line is told");
+  assert.ok(!chat().some(e => /Falling shelf|Riddle/.test(e.text || "")));
   assert.match(out.message, /Note for the DM\./);
-  // each hero tries once
+  // each hero tries a clue once: a second look rolls for what may hide, and for no clue again
   await f.send(one, { type: "fightDo", targetId: token.id, key: "trick:search:Perception" });
-  await new Promise(r => setTimeout(r, 300));
-  assert.equal(chat().filter(x => /rolls Perception: \d+ on the die/.test(x)).length, 2);
+  await until("the second look is in the log", () => rolls().length === 2);
+  assert.equal(found().length, total >= 10 + Math.floor(level / 4) ? 2 : 1);
 });
 
 test("each lair in a player's list carries its own room's line", async t => {

@@ -9557,6 +9557,9 @@
             "$ref": "#/components/schemas/Action_exitAnswer"
           },
           {
+            "$ref": "#/components/schemas/Action_exploreDo"
+          },
+          {
             "$ref": "#/components/schemas/Action_joinAnswer"
           },
           {
@@ -9718,6 +9721,7 @@
             "heroRemove": "#/components/schemas/Action_heroRemove",
             "farewell": "#/components/schemas/Action_farewell",
             "exitAnswer": "#/components/schemas/Action_exitAnswer",
+            "exploreDo": "#/components/schemas/Action_exploreDo",
             "joinAnswer": "#/components/schemas/Action_joinAnswer",
             "levelMine": "#/components/schemas/Action_levelMine",
             "sheetAdd": "#/components/schemas/Action_sheetAdd"
@@ -14605,6 +14609,33 @@
               "quiet",
               "roll"
             ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "key"
+        ],
+        "x-who": "player"
+      },
+      "Action_exploreDo": {
+        "title": "exploreDo",
+        "description": "Answers \"What would you like to do?\" in an area with no DM (fightAsk.explore): the key of one of its options. An action makes one roll of its skill and settles the clues of the room written for that skill; more and back turn the list; close puts the question away.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "exploreDo"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
           }
         },
         "required": [

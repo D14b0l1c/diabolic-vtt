@@ -13,6 +13,8 @@ const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "60000", AUTO_TURN_MS: "60000" };
 const A = "hero-00a", B = "hero-00b", C = "hero-00c";
+// a look that finds nobody hiding: the table's plain answer, whatever the die showed (tests/guided-exploration.test.js)
+const NOTHING = /^(You don't notice anything\.( A friend can still try\.)?|You look and listen carefully\. You see no creatures and no traps\.|You look around again but notice nothing new\.)$/;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // numbers no die can get round: a keen eye rolls 23 or more, a dull one 15 or less; a master sneak rolls 23 or more, a clumsy one 15 or less
 const KEEN = { level: 20, abil: { wis: 30 }, skills: { Perception: 2 } }, DULL = { abil: { wis: 1 } };
@@ -143,7 +145,7 @@ test("a master sneak is lost to a dull eye: no token, no sheet's token, no name 
   assert.ok(!JSON.stringify(f.state(B).tokens).includes("Hero A"));
   // Look around: a dull eye cannot reach a master's roll, and is told no number
   const look = await f.mine(B, "trick:search:Perception");
-  assert.equal(look.message, "You don't notice anything.");
+  assert.match(look.message, NOTHING);
   assert.ok(!f.tokenOf(B, A));
   assert.ok(!/Stealth|\b2[3-9]\b|\b3\d\b|\b4[0-2]\b/.test(f.words(B).filter(x => /Hero A/.test(x)).join(" ")), "the Stealth number is never told");
   // the DM's screen sees everybody, with a badge
@@ -175,7 +177,7 @@ test("invisible: two viewers get different results, a located hero is only a mar
   // it moves: the marker is gone
   await f.send(A, { type: "move", id: own.id, x: 0.325, y: 0.525 });
   await until("the marker goes", () => !f.state(B).tokens.some(k => k.kind === "sensed"));
-  assert.equal((await f.mine(C, "trick:search:Perception")).message, "You don't notice anything.");
+  assert.match((await f.mine(C, "trick:search:Perception")).message, NOTHING);
   assert.equal((await f.mine(B, "trick:search:Perception")).message, "You spot someone you cannot see!");
   const found = await until("the marker is back", () => f.state(B).tokens.find(k => k.kind === "sensed"));
   assert.equal(found.x, 0.325);
