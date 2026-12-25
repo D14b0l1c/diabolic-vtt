@@ -167,7 +167,8 @@ function plan(sheet, catalogs, ask = {}) {
     const learn = found && found.count - secrets > 0 ? { ...found, count: found.count - secrets } : null, prep = up.choices.find(o => o.kind === "prepared-spells");
     if (cantrip && pool(0).length) choices.push({ key: "cantrips", kind: "cantrip", title: "New cantrip" + (cantrip.count > 1 ? "s" : ""), hint: "Small spells you can cast as often as you like.", count: Math.min(cantrip.count, pool(0).length),
       options: pool(0).map(spellOption), picked: spellDefaults(classId, pool(0), cantrip.count) });
-    if (learn && pool(1).length) choices.push({ key: "spells", kind: "spell", title: learn.into === "spellbook" ? "New spells for your spellbook" : "New spell" + (learn.count > 1 ? "s" : ""), hint: "Up to spell level " + max + ".",
+    if (learn && pool(1).length) choices.push({ key: "spells", kind: "spell", title: learn.into === "spellbook" ? "New spells for your spellbook" : "New spell" + (learn.count > 1 ? "s" : ""),
+      hint: "Up to spell level " + max + "." + (learn.into === "spellbook" && prep ? " You can have " + prep.limit + " spells ready to cast at once: the new ones that fit are made ready for you, the others wait in your spellbook." : ""),
       count: Math.min(learn.count, pool(1).length), options: pool(1).map(spellOption), picked: spellDefaults(classId, pool(1), learn.count),
       ...(learn.into === "spellbook" && prep ? { ready: Math.max(0, prep.limit - (build.spells || []).filter(x => isObj(x) && x.classId === classId && x.prepared === true && !always.has(x.id) && (catalogSpells.find(y => y.id === x.id) || {}).level > 0).length) } : {}) });
     if (prep && !(learn && learn.into === "spellbook")) {
@@ -293,6 +294,30 @@ function grow(build, classId, choices, picks, catalogs) {
   return { build: b, chosen };
 }
 
+// The spells a class that prepares has ready after the level, in the build given (it is changed): every place the new limit
+// leaves open is filled, a wizard's from the spellbook (the highest level first), the others' from the class's list.
+// Answers { limit, names, waiting } (waiting: spells in the spellbook that are not ready), or null for a class that prepares none.
+function readySpells(build, classId, catalogs) {
+  if (KNOWN_CASTERS.includes(classId) || !Classes.getClass(classId).spellAbility) return null;
+  const derived = deriveSheet(build, catalogs), c = derived.spellcasting.classes[classId];
+  if (!c || !(c.prepared > 0)) return null;
+  const defs = new Map((Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : []).map(x => [x.id, x])), always = new Set(derived.spells.filter(x => x.alwaysPrepared).map(x => x.id));
+  const mine = () => (build.spells || []).filter(x => isObj(x) && x.classId === classId && !always.has(x.id) && (defs.get(x.id) || {}).level > 0), room = () => c.prepared - mine().filter(x => x.prepared === true).length;
+  if (room() > 0 && c.mode === "spellbook") for (const x of mine().filter(x => !x.prepared).sort((a, b) => defs.get(b.id).level - defs.get(a.id).level).slice(0, room())) x.prepared = true;
+  else if (room() > 0) {
+    const have = new Set(mine().map(x => x.id)), pool = [...defs.values()].filter(x => (x.classes || []).includes(classId) && x.level >= 1 && x.level <= c.maxSpellLevel && !have.has(x.id) && !always.has(x.id));
+    build.spells = [...(build.spells || []), ...spellDefaults(classId, pool, room()).map(id => ({ id, classId, prepared: true }))];
+  }
+  const name = x => (defs.get(x.id) || { name: x.id }).name;
+  return { limit: c.prepared, names: mine().filter(x => x.prepared === true).map(name), waiting: c.mode === "spellbook" ? mine().filter(x => !x.prepared).map(name) : [] };
+}
+// what the player is told about them, in plain words
+function readyLines(r) {
+  if (!r || !r.names.length) return [];
+  return ["Ready to cast (" + r.names.length + " of " + r.limit + "): " + r.names.join(", "),
+    ...(r.waiting.length ? ["Your spellbook also holds " + r.waiting.join(", ") + ": more than you can have ready at once. To swap one in, open your hero sheet, go to Spells and tap Choose spells"] : [])];
+}
+
 // ---- gaining the level
 // Answers { sheet, plan, chosen, lines }: the sheet one level higher (a builder's hero still to be derived by the caller's
 // cleanSheet; a hand-filled one complete), and lines, what the player is told.
@@ -309,7 +334,7 @@ function apply(sheet, catalogs, ask = {}) {
   }
   const view = buildView(sheet, catalogs), { build, chosen } = grow(view, p.classId, p.choices, picks, catalogs);
   const names = (c, ids) => ids.map(id => (c.options.find(o => o.id === id) || { name: id }).name).join(", ");
-  const lines = [];
+  const lines = [], ready = readyLines(readySpells(build, p.classId, catalogs));
   if (chosen.subclass) lines.push("Path: " + chosen.subclass.name);
   for (const c of p.choices) {
     const got = chosen[c.key];
@@ -320,7 +345,7 @@ function apply(sheet, catalogs, ask = {}) {
   const picked = chosen.subclass ? p.choices.find(c => c.kind === "subclass").options.find(o => o.id === chosen.subclass.id) : null;
   const gained = [...p.features, ...(picked ? picked.features : chosen.subclass ? [{ id: chosen.subclass.id, name: chosen.subclass.name, note: "Add its features from your rulebook." }] : [])];
   const told = { ...p, features: gained };
-  if (p.kind === "build") { next.build = BuildSheet.cleanBuild(build); return { sheet: next, plan: told, chosen, lines }; }
+  if (p.kind === "build") { next.build = BuildSheet.cleanBuild(build); return { sheet: next, plan: told, chosen, lines: [...lines, ...ready] }; }
 
   // --- a hand-filled hero: the sheet's own numbers and words follow
   const base = withClasses(sheet), rows = classRows(build), growth = clone(isObj(sheet.growth) ? sheet.growth : {});
@@ -401,7 +426,7 @@ function apply(sheet, catalogs, ask = {}) {
   // the spells box: slots as they are now, and what was learned
   const learned = p.choices.filter(c => SPELL_KINDS.includes(c.kind) && (chosen[c.key] || []).length).map(c => c.title + ": " + names(c, chosen[c.key]));
   if (p.slots || learned.length) next.spells = (String(sheet.spells || "").trimEnd() + "\n" + ["Level " + p.to + ":", ...(p.slots ? ["Spell slots now: " + p.slots.to.join(", ")] : []), ...learned].join("\n")).trim().slice(0, 6000);
-  return { sheet: next, plan: { ...told, hp: { ...p.hp, to: next.hpMax } }, chosen, lines: [...lines, ...moved, ...mendedLines] };
+  return { sheet: next, plan: { ...told, hp: { ...p.hp, to: next.hpMax } }, chosen, lines: [...lines, ...moved, ...mendedLines, ...ready] };
 }
 function addLine(text, label, values, max) {
   const lines = String(text || "").split("\n").filter(l => l.trim()), i = lines.findIndex(l => lower(l).startsWith(lower(label) + ":"));

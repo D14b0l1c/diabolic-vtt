@@ -387,3 +387,42 @@ test("a hero saved with a stale damage modifier or without skills is put right a
     const before = JSON.stringify(other); assert.deepEqual(Legacy.repair(other), []); assert.equal(JSON.stringify(other), before);
   }
 });
+
+test("a wizard's new spells: what fits is made ready, the rest waits in the spellbook, and the player is told where to swap", () => {
+  let s = quickHero("Wizard");
+  const ready = x => x.casting.spells.filter(v => v.prepared).length, leveled = x => x.casting.spells.filter(v => catalogs.spells.find(d => d.id === v.id).level > 0).length;
+  assert.deepEqual([leveled(s), ready(s)], [6, 4], "level 1: six spells in the book, Intelligence 16 and level 1 make four ready");
+  const plan = LevelUp.plan(s, catalogs), choice = plan.choices.find(c => c.kind === "spell");
+  assert.match(choice.hint, /You can have 5 spells ready to cast at once: the new ones that fit are made ready for you, the others wait in your spellbook\./);
+  const two = LevelUp.apply(s, catalogs, {});
+  assert.deepEqual([leveled(two.sheet), ready(two.sheet)], [8, 5]);
+  const told = LevelUp.note("Test Hero", two.plan, two.lines);
+  assert.match(told, /Ready to cast \(5 of 5\): [^.]+\./);
+  assert.match(told, /Your spellbook also holds [^.]+: more than you can have ready at once\. To swap one in, open your hero sheet, go to Spells and tap Choose spells\./);
+  // every ready spell is a button to cast, and none of the waiting ones is
+  const cast = HeroSpells.list(HeroSpells.derivedOf(two.sheet, catalogs), two.sheet.play, catalogs).filter(x => x.level > 0 && x.ways.some(w => /^slot/.test(w.way))).map(x => x.id).sort();
+  assert.deepEqual(cast, two.sheet.casting.spells.filter(v => v.prepared).map(v => v.id).sort());
+  // Intelligence raised at 4: the limit grows by two, and both places are filled from the book
+  s = LevelUp.apply(two.sheet, catalogs, {}).sheet;
+  const four = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { int: 2 } } } });
+  assert.deepEqual([four.sheet.abil.int, ready(four.sheet)], [18, 4 + 4], "level 4 and Intelligence 18: eight ready");
+  assert.match(four.lines.join(" · "), /Ready to cast \(8 of 8\)/);
+  // a builder's wizard is held to the same check
+  const b = built("wizard", { spells: ["fire-bolt", "light", "mage-hand", "magic-missile", "shield", "sleep", "mage-armor", "burning-hands", "detect-magic"].map((id, i) => ({ id, classId: "wizard", ...(i >= 3 && i < 5 ? { prepared: true } : {}) })) });
+  const grown = LevelUp.apply(b, catalogs, {}), after = finish(grown.sheet);
+  const limit = deriveSheet(after.build, catalogs).spellcasting.classes.wizard.prepared;
+  assert.equal(after.build.spells.filter(v => v.prepared).length, limit, "a builder's wizard with places open has them filled");
+  assert.match(grown.lines.join(" · "), new RegExp("Ready to cast \\(" + limit + " of " + limit + "\\)"));
+});
+
+for (const cls of ["Cleric", "Druid", "Paladin"]) test(`${cls}: every place the prepared limit gives is filled at each level, also when the casting score rises`, () => {
+  let s = quickHero(cls); const id = cls.toLowerCase();
+  for (const step of LevelUp.walk(s, catalogs, 9)) {
+    s = step.sheet;
+    const c = HeroSpells.derivedOf(s, catalogs).spellcasting.classes[id];
+    if (!c || !c.prepared) continue;
+    const always = new Set(HeroSpells.derivedOf(s, catalogs).spells.filter(x => x.alwaysPrepared).map(x => x.id));
+    assert.equal(s.casting.spells.filter(v => v.prepared && !always.has(v.id)).length, c.prepared, `${cls} ${s.level}: ${c.prepared} ready`);
+    assert.doesNotMatch(LevelUp.note("Test Hero", step.plan, []), /spellbook also holds/);
+  }
+});
