@@ -11,7 +11,7 @@ const { HALL, serve, sheet } = require("./darkness-kit");
 const { actionHeaders, fetchTimed } = require("./server-test-kit");
 const client = name => fs.readFileSync(path.join(__dirname, "..", "client", name), "utf8");
 
-async function game(t) {
+async function game(t, env) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-solo-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data);
   fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
@@ -28,7 +28,7 @@ async function game(t) {
       { key: "thaw", label: "Thaw the basin", tell: "The water moves again.", marks: "job-thaw", before: "job-thaw" }] } } }));
   fs.writeFileSync(path.join(content, "content", "map-exits.json"), JSON.stringify({ version: 1, exits: [
     { map: "00 Start", name: "East gate", area: [0.95, 0.4, 1, 0.6], to: "01 Other" }] }));
-  const f = await serve(t, { root, data, content });
+  const f = await serve(t, { root, data, content, env });
   f.watcher = await f.screen("dm", "Test DM");
   f.token = name => f.watcher.state().tokens.find(k => k.name === name);
   await f.dm({ type: "grid", url: HALL, cols: 20 });
@@ -151,4 +151,36 @@ test("a player with no hero is shown the hero chooser; pop-ups come one at a tim
   // where the hero is and the next step, above the map
   assert.match(html, /<div id="whereNow" class="player-only" hidden><span id="whereName"><\/span><button id="nextStep" type="button" aria-label="What to do next" hidden><\/button><\/div>/);
   assert.match(given, /"You are in: " \+ name/);
+});
+
+test("travelling with no DM: a hero who says nothing comes along, one who stays is offered Join your party", async t => {
+  const f = await game(t, { AUTO_STEP_MS: "100", AUTO_ANSWER_MS: "1500", AUTO_DM_IDLE_MS: "500" });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B") });
+  await f.dm({ type: "sheet", owner: "Player Three", sheet: sheet("hero-00c", "Hero C") });
+  await f.sync(f.watcher);
+  for (const [name, y] of [["Hero B", 0.575], ["Hero C", 0.625]]) await f.dm({ type: "move", id: f.token(name).id, x: 0.225, y });
+  const two = await f.screen("player", "Player Two", "hero-00b"), three = await f.screen("player", "Player Three", "hero-00c");
+  const as = async (c, name, a) => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", name), body: JSON.stringify({ who: name, role: "player", connection: c.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
+  f.watcher.res.destroy(); // the DM's screen goes: the table runs itself
+  await new Promise(r => setTimeout(r, 1500));
+  const gate = f.one.state().playerExits.exits[0];
+  let out = await f.ask({ type: "move", id: f.hero().id, x: gate.x, y: gate.y, walk: true });
+  if (out.left) out = await f.ask({ type: "move", id: f.hero().id, x: gate.x, y: gate.y, walk: true });
+  for (let i = 0; i < 40 && !(f.one.state().fightAsk || {}).exit; i++) await new Promise(r => setTimeout(r, 100));
+  const how = f.one.state().fightAsk.exit;
+  if (how.options.some(o => o.key === "ask")) await f.ask({ type: "exitAnswer", id: how.id, key: "ask" });
+  for (let i = 0; i < 40 && !(three.state().fightAsk || {}).exit; i++) await new Promise(r => setTimeout(r, 100));
+  const where = name => (three.state().sheets.find(k => k.name === name).room || HALL);
+  // Hero C stays; Hero B says nothing at all; the leader goes
+  assert.equal((await as(three, "Player Three", { type: "exitAnswer", id: three.state().fightAsk.exit.id, key: "stay" })).message, "You stay here.");
+  for (let i = 0; i < 80 && where("Hero A") === HALL; i++) await new Promise(r => setTimeout(r, 100));
+  assert.notEqual(where("Hero A"), HALL);
+  assert.equal(where("Hero B"), where("Hero A"), "the one who said nothing came along");
+  assert.equal(where("Hero C"), HALL, "the one who chose to stay stayed");
+  for (let i = 0; i < 40 && !/^rejoin:/.test(((three.state().fightAsk || {}).exit || {}).id || ""); i++) await new Promise(r => setTimeout(r, 100));
+  const again = three.state().fightAsk.exit;
+  assert.deepEqual([again.text, again.options.map(o => o.label)], ["Your party is in 01 Other.", ["Join your party", "Stay here"]]);
+  assert.equal((await as(three, "Player Three", { type: "exitAnswer", id: again.id, key: "rejoin" })).message, "You are with your party again.");
+  await new Promise(r => setTimeout(r, 500));
+  assert.equal(where("Hero C"), where("Hero A"));
 });

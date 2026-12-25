@@ -651,6 +651,21 @@ function stageUp(e) {
   if (pts.size) { gest.pinch = false; return gestStart(); } // lifted one finger of a pinch: keep panning with the other
   $("#stage").style.cursor = "";
   const t = state.tokens.find(t => t.id === sel);
+  // a player's tap on the map walks their hero there by a real way (round walls, up stairs): no need to choose the token first
+  const mine = !isDM() && typeof playing === "function" && playing() ? state.tokens.find(k => k.sheetId === playing().id && k.map === viewMap()) : null;
+  if (e.type === "pointerup" && gest && !gest.moved && mine && (!t || t === mine) && !(e.target.closest && e.target.closest("button, .token, a, input, select"))) {
+    const r = $("#map").getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      const at = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+      if (typeof currentMapGrid === "function") Object.assign(at, currentMapGrid().snapNormalized({ x: at.x * W(), y: at.y * Hh() }, mine.size));
+      send({ type: "move", id: mine.id, x: at.x, y: at.y, walk: true }).then(async r => {
+        if (!r.ok || r.status !== 200) return;
+        const result = await r.json();
+        if (result.message) refusedHere(result.message);
+        if (result.left && typeof Interact === "object" && Interact.leftCard) Interact.leftCard(result);
+      });
+    }
+  } else
   if (e.type === "pointerup" && gest && !gest.moved && t && canMove(t)) { // tap/click on the map teleports the selected token
     const r = $("#map").getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)

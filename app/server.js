@@ -5885,10 +5885,12 @@ function askWhoComes(sh, stop, map, at) {
 function leaveNow() {
   const x = state.exitAsk; delete state.exitAsk;
   const lead = x && heroById(x.leader); if (!lead) return;
-  const from = mapOfHero(lead), came = x.joins.map(heroById).filter(o => o && mapOfHero(o) === from && o.hp > 0);
+  // whoever said yes, and whoever said nothing: only a hero who chose to stay is left behind
+  const from = mapOfHero(lead), came = x.ask.filter(id => !x.stays.includes(id)).map(heroById).filter(o => o && mapOfHero(o) === from && o.hp > 0);
   const stayed = x.ask.filter(id => !came.some(o => o.id === id));
   setBand(lead.id, came.map(o => o.id));
   if (stayed.length) setBand(stayed[0], stayed);
+  for (const id of stayed) (state.behind = state.behind || {})[id] = { from, to: x.map }; // each is offered "Join your party"
   leaveFor(lead, x.stop, x.map, x.at || undefined, came);
 }
 function exitAnswer(a, who) {
@@ -5897,6 +5899,7 @@ function exitAnswer(a, who) {
   if (own && own.id === a.id) return leaveAnswer(sh, own, a.key);
   const notice = sh && (state.noticeAsks || []).find(n => n.id === a.id && n.viewer === sh.id);
   if (notice) return noticeAnswer(sh, notice);
+  if (sh && String(a.id).startsWith("rejoin:")) return rejoinAnswer(sh, a.key);
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
   if (sh.id === x.leader) {
     if (a.key === "stay") { delete state.exitAsk; return { message: "You stay." }; }
@@ -5907,6 +5910,28 @@ function exitAnswer(a, who) {
   (a.key === "join" ? x.joins : x.stays).push(sh.id);
   if (x.ask.every(id => x.joins.includes(id) || x.stays.includes(id))) leaveNow();
   return { message: a.key === "join" ? "You go along." : "You stay here." };
+}
+// A hero the travelling group left behind (it chose to stay, or could not come), with no DM to bring it along: where the
+// group went, or null. state.behind { hero id: { from, to } } is written when the group leaves and dropped when the hero
+// moves on, joins, or says it stays.
+function partyElsewhere(sh) {
+  const rec = (state.behind || {})[sh.id];
+  if (!rec || !noDM() || !(sh.hp > 0) || !sheetToken(sh)) return null;
+  const here = mapOfHero(sh);
+  if (here !== rec.from || !state.sheets.some(o => !o.role && o.id !== sh.id && mapOfHero(o) === rec.to)) { delete state.behind[sh.id]; return null; }
+  return state.init[here] || state.exitAsk ? null : rec.to;
+}
+function rejoinAnswer(sh, key) {
+  const map = partyElsewhere(sh);
+  if (!map) return { message: "That moment has passed." };
+  delete state.behind[sh.id];
+  if (key !== "rejoin") return { message: "You stay here." };
+  const friend = state.sheets.find(o => !o.role && o.id !== sh.id && mapOfHero(o) === map), ft = friend && sheetToken(friend);
+  moveHero(sh, map, ft ? { x: [ft.x], y: [Math.max(0, ft.y - 0.08), Math.min(1, ft.y + 0.08)] } : undefined); // beside a friend
+  const band = friend && bandOf(friend.id);
+  if (friend) setBand(friend.id, [...(band ? band.members : []), sh.id]);
+  chat({ sys: true, text: `${sh.name} joins the party in ${publicRoomLabel(map, "another room")}.` });
+  return { message: "You are with your party again." };
 }
 // ask to join another hero's group (from that hero's card); its leader says yes or no
 function askToJoin(sh, other) {
@@ -5933,6 +5958,8 @@ function groupAsks(sh) {
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is leaving. Go too?`, options: [{ key: "join", label: "Join", sub: "Go together" }, { key: "stay", label: "Stay", sub: "" }] };
   const own = (state.leaveAsks || {})[sh.id];
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
+  const away = !out.exit && partyElsewhere(sh);
+  if (away) out.exit = { id: "rejoin:" + away, text: `Your party is in ${publicRoomLabel(away, "another room")}.`, options: [{ key: "rejoin", label: "Join your party", sub: "Go to them" }, { key: "apart", label: "Stay here", sub: "" }] };
   // a hero went out of sight: one button rolls this hero's Wisdom (Perception); the number to reach is never told
   const notice = (state.noticeAsks || []).find(n => n.viewer === sh.id), hider = notice && heroById(notice.hider), cloak = hider && (state.cloaks || {})[hider.id];
   if (cloak) out.notice = { id: notice.id, text: `${hider.name} ${cloak.hidden ? "slips out of sight" : "turns invisible"}! Roll to notice where they are.`, options: [{ key: "roll", label: "Roll to notice", sub: "Perception " + Scaling.sign(heroBonus(sh, "wis", "Perception")) }] };
@@ -7899,7 +7926,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
