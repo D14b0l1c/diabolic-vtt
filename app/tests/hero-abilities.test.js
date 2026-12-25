@@ -288,3 +288,21 @@ test("a rage gives two dice on the shove, the swing after a wild one keeps its a
   await f.dm({ type: "initEnd", map: HALL }); await f.sync2();
   assert.ok(f.said().includes("Hero A's rage ends with the fight."), f.said().slice(-4).join(" / "));
 });
+
+// ----- health typed below 0 -----
+test("health typed below 0 is 0, and a heal reports what it really gave back", async t => {
+  const f = await table(t, { ...BASE, hp: -12, hpMax: 40, cls: "Fighter", attacks: [] });
+  assert.equal(f.hero().hp, 0, "clamped when the sheet is taken in");
+  await f.patch("hero-00a", { hp: -12 });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00c", "Hero C", { ...BASE, cls: "Paladin", abil: { cha: 14 }, attacks: [] }) });
+  await f.sync2();
+  const before = Math.max(0, f.hero().hp);
+  const two = await f.screen("player", "Player Two", "hero-00c");
+  await f.move("Hero C", 0.275, 0.525); await f.sync(f.watcher, f.one, two);
+  const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player Two"), body: JSON.stringify({ who: "Player Two", role: "player", connection: two.id, type: "fightDo", key: "power:lay-on-hands", targetId: f.token("Hero A").id }) });
+  const out = r.status === 200 ? await r.json() : {};
+  await f.sync(f.watcher, f.one, two);
+  const said = /(\d+) health back/.exec(out.message || "");
+  assert.ok(said, JSON.stringify(out));
+  assert.equal(f.hero().hp - before, Number(said[1]), "the amount said is the amount given: " + out.message);
+});
