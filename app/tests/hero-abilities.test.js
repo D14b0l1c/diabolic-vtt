@@ -451,7 +451,18 @@ test("an item that gives advantage on a named skill is a switch beside that skil
   assert.match(html, /<button type="button" class="mini ss-edge" data-roll="skill:Stealth" data-edge="adv"[^>]*>Two dice: Cloak of the Quiet Wood<\/button>/);
   assert.equal((html.match(/data-edge="adv"/g) || []).length, 3, "only the skills the sheet's words name");
   assert.ok(!/data-roll="skill:Acrobatics" data-edge/.test(html), "a disadvantage is not a switch");
+  // the sheet works its numbers out again after every change (computed in client/sheet.js): run on the drawn buttons, the
+  // switch keeps its words and the button that cannot be pressed keeps its dash; a skill's own button gets its bonus
   const sheetJs = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "client", "sheet.js"), "utf8");
+  const body = /function computed\(\) \{[\s\S]*?\n\}/.exec(sheetJs)[0];
+  const buttons = [...draw({ ...hero, spells: "a scroll" }).matchAll(/<button type="button" class="[^"]*" data-roll="([^"]+)"( data-edge="adv")?( disabled)?[^>]*>([^<]*)<\/button>/g)]
+    .map(m => ({ dataset: { roll: m[1], ...(m[2] ? { edge: "adv" } : {}) }, disabled: !!m[3], textContent: m[4] }));
+  const run = new Function("cur", "document", "StandardSheet", "sg", "bonus", "prof", body + "; computed();");
+  run(hero, { querySelectorAll: q => (/\[data-roll\]$/.test(q) ? buttons : []), querySelector: () => null }, Sheet, n => (n >= 0 ? "+" : "") + n, () => 7, () => 2);
+  const shown = roll => buttons.filter(b => b.dataset.roll === roll).map(b => b.textContent);
+  assert.deepEqual(shown("skill:Stealth"), ["+7", "Two dice: Cloak of the Quiet Wood"]);
+  assert.deepEqual(shown("spell"), ["—"]);
+  assert.deepEqual(shown("skill:Arcana"), ["+7"]);
   assert.match(sheetJs, /t\.dataset\.edge === "adv"\) \{ const r = sheetRoll\(s, t\.dataset\.roll, "adv"\)/, "the switch rolls that skill with two dice");
   // the Spells page of a hero with no spellcasting ability: nothing to roll
   const plain = draw({ ...hero, spells: "a scroll she cannot read yet" }), caster = draw({ ...hero, spellAbil: "int", spells: "Fire Bolt" });

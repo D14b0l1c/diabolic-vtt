@@ -162,5 +162,8 @@
         live && x.id ? `<button type="button" class="mini" data-lookup="${esc(x.id)}">What does it do?</button>` : ""}</li>`).join("")}</ul>` : `<p class="hint">No spells of this level yet.</p>`}</section>`).join("");
   }
 
-  return Object.freeze({ ABILS, SKILLS, COINS, PAGES, DOTS, casts, pages, html, spellBook, rowKind });
+  // A roll button whose words are its own and are never replaced by a bonus when the sheet's numbers are worked out again:
+  // an attack's Hit and Dmg, the death save, the "Two dice" switch beside a skill, and a button that cannot be pressed.
+  const ownLabel = b => /^(dmg|death|atk)/.test(String((b.dataset || {}).roll || "")) || !!(b.dataset || {}).edge || !!b.disabled;
+  return Object.freeze({ ABILS, SKILLS, COINS, PAGES, DOTS, casts, pages, html, spellBook, rowKind, ownLabel });
 });

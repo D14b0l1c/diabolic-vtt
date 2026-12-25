@@ -321,7 +321,7 @@ function sheetRoll(s, key, advantage = "") {
 function computed() {
   const s = cur; if (!s) return;
   document.querySelectorAll("#sheetBody [data-roll]").forEach(b => {
-    const k = b.dataset.roll; if (/^(dmg|death|atk)/.test(k)) return;
+    const k = b.dataset.roll; if (StandardSheet.ownLabel(b)) return;
     b.textContent = sg(bonus(k));
   });
   const set = (k, v) => { const e = document.querySelector(`#sheetBody [data-c="${k}"]`); if (e) e.textContent = v; };
