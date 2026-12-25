@@ -12,7 +12,9 @@
         "dc": 10,
         "trigger": "Optional: a hero examines Eldrivar after the summoning",
         "success": "Confirms his severe magical exhaustion",
-        "failure": "His exhaustion is plain to see anyway; no essential information is withheld"
+        "failure": "His exhaustion is plain to see anyway; no essential information is withheld",
+        "ask": "Check how Eldrivar is feeling",
+        "say": "Eldrivar is very, very tired. The summoning took almost all his strength."
       },
       {
         "label": "Purify the Spirit point: Rekindle the First Light",
@@ -210,7 +212,9 @@
         "trigger": "Optional, once: the party spends 5 minutes examining abandoned decorations, work areas or gathering places",
         "success": "The village's ordinary enchantments are losing stability, not simply running down",
         "failure": "The interrupted work and obvious disturbances are still seen",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Look closely at the still decorations",
+        "say": "The magic in the village decorations is coming loose. They are not just worn out."
       },
       {
         "label": "The Flickering Road Runes",
@@ -224,7 +228,9 @@
         "trigger": "A hero spends 1 minute examining a runic road marker (its stability is free to see)",
         "success": "Gives the marker's element and direction",
         "failure": "One more minute gives them anyway",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Read the flickering road runes",
+        "say": "The runes show which element this marker belongs to, and which way it points."
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -238,7 +244,9 @@
         "trigger": "Optional, once: a 5-minute examination after the pulse on an early trip along an Inner Star road",
         "success": "The landmarks share one magical distribution network",
         "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Follow the glow along the roads",
+        "say": "The five great buildings are joined together by one web of magic."
       },
       {
         "label": "A Light in the Snow",
@@ -251,7 +259,9 @@
         "dc": 10,
         "trigger": "Optional, once: 5 minutes repairing the damaged communal lantern (a fitting tool check also works)",
         "success": "The lantern gives ordinary light again and stays in place",
-        "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair"
+        "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair",
+        "ask": "Fix the lantern in the snow",
+        "say": "The lantern shines with a warm, ordinary light again."
       },
       {
         "label": "The Stranded Courier",
@@ -264,7 +274,9 @@
         "dc": 10,
         "trigger": "Optional, once: 5 minutes freeing the courier's supplies from the overturned handcart",
         "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
-        "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success"
+        "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success",
+        "ask": "Help the stranded courier",
+        "say": "You free the supplies. The courier thanks you and tells you truthfully what one district is like."
       },
       {
         "label": "Corrupted Elf road sign",
@@ -277,7 +289,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       }
     ],
     "02 Entrance Courtyard": [
@@ -1967,7 +1981,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -1995,7 +2011,9 @@
         "trigger": "A hero spends 1 minute examining the runic road marker under the snow at the road's edge (its stability is free to see)",
         "success": "Gives the marker's element and direction",
         "failure": "One more minute gives them anyway",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Read the flickering road runes",
+        "say": "The runes show which element this marker belongs to, and which way it points."
       }
     ],
     "20 Outer Route - Hall of Silent Bells to House of the Hearth": [
@@ -2010,7 +2028,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -2038,7 +2058,9 @@
         "trigger": "Optional, once in the campaign: the party spends 5 minutes examining the abandoned decorations beside the road",
         "success": "The village's ordinary enchantments are losing stability, not simply running down",
         "failure": "The interrupted work and obvious disturbances are still seen",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Look closely at the still decorations",
+        "say": "The magic in the village decorations is coming loose. They are not just worn out."
       }
     ],
     "21 Outer Route - House of the Hearth to Grand Workshop": [
@@ -2053,7 +2075,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
@@ -2080,7 +2104,9 @@
         "dc": 10,
         "trigger": "Optional, once in the campaign: 5 minutes freeing the courier's supplies from the overturned handcart beside the road",
         "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
-        "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success"
+        "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success",
+        "ask": "Help the stranded courier",
+        "say": "You free the supplies. The courier thanks you and tells you truthfully what one district is like."
       }
     ],
     "22 Outer Route - Grand Workshop to Starlit Reindeer Barn": [
@@ -2095,7 +2121,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
@@ -2138,7 +2166,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
@@ -2165,7 +2195,9 @@
         "dc": 10,
         "trigger": "Optional, once in the campaign: 5 minutes repairing the damaged communal lantern by the barn-side lamps (a fitting tool check also works)",
         "success": "The lantern gives ordinary light again and stays in place",
-        "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair"
+        "failure": "Failure costs nothing; another 5 minutes following the visible construction guarantees the repair",
+        "ask": "Fix the lantern in the snow",
+        "say": "The lantern shines with a warm, ordinary light again."
       }
     ],
     "24 Inner Star Route - Archives to House of the Hearth": [
@@ -2180,7 +2212,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -2194,7 +2228,9 @@
         "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
         "success": "The landmarks share one magical distribution network",
         "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Follow the glow along the roads",
+        "say": "The five great buildings are joined together by one web of magic."
       }
     ],
     "25 Inner Star Route - Archives to Grand Workshop": [
@@ -2209,7 +2245,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
@@ -2237,7 +2275,9 @@
         "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
         "success": "The landmarks share one magical distribution network",
         "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Follow the glow along the roads",
+        "say": "The five great buildings are joined together by one web of magic."
       }
     ],
     "26 Inner Star Route - Hall of Silent Bells to Grand Workshop": [
@@ -2252,7 +2292,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -2294,7 +2336,9 @@
         "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
         "success": "The landmarks share one magical distribution network",
         "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Follow the glow along the roads",
+        "say": "The five great buildings are joined together by one web of magic."
       }
     ],
     "27 Inner Star Route - Hall of Silent Bells to Starlit Reindeer Barn": [
@@ -2309,7 +2353,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -2351,7 +2397,9 @@
         "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
         "success": "The landmarks share one magical distribution network",
         "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Follow the glow along the roads",
+        "say": "The five great buildings are joined together by one web of magic."
       }
     ],
     "28 Inner Star Route - House of the Hearth to Starlit Reindeer Barn": [
@@ -2366,7 +2414,9 @@
         "dc": 12,
         "trigger": "Road d20 of 9-12: any hero studies the environmental sign",
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks on the road",
+        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
@@ -2394,7 +2444,9 @@
         "trigger": "Optional, once in the campaign whatever the result: a 5-minute examination after the pulse on an early trip along an Inner Star road",
         "success": "The landmarks share one magical distribution network",
         "failure": "The flashes are still seen, and Eldrivar can explain them in general terms without a check",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Follow the glow along the roads",
+        "say": "The five great buildings are joined together by one web of magic."
       }
     ],
     "29 Central Convergence": [
@@ -2409,7 +2461,9 @@
         "dc": 12,
         "trigger": "Center d20 of 9-12: any hero studies the environmental sign; the DM picks one influence the sign shows",
         "success": "Links the sign to that influence and reveals its countermeasure",
-        "failure": "Nothing more is revealed; the sign is harmless"
+        "failure": "Nothing more is revealed; the sign is harmless",
+        "ask": "Look at the strange marks in the snow",
+        "say": "The marks were left by a Corrupted Elf. You can tell which kind is near, and what will work against it."
       },
       {
         "label": "Restore Joy: Air countermeasure",
@@ -2466,7 +2520,9 @@
         "trigger": "Optional hint, before the doors: a hero studies the five symbols",
         "success": "Voice comes first",
         "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Study the five bell symbols",
+        "say": "Here is a hint: Voice comes first."
       },
       {
         "label": "Ceremonial Bell Sequence: Resonance follows Voice",
@@ -2479,7 +2535,9 @@
         "trigger": "Optional hint, before the doors: a hero studies the mechanisms",
         "success": "Resonance follows Voice",
         "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Study how the bells work",
+        "say": "Here is a hint: Resonance comes right after Voice."
       },
       {
         "label": "Ceremonial Bell Sequence: Procession is rhythm",
@@ -2492,7 +2550,9 @@
         "trigger": "Optional hint, before the doors: a hero works through the inscription's rhythm",
         "success": "Procession is the rhythm that carries the melody onward",
         "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Tap out the rhythm of the writing",
+        "say": "Here is a hint: Procession is the rhythm that carries the melody onward."
       },
       {
         "label": "Ceremonial Bell Sequence: the whole relationship",
@@ -2505,7 +2565,9 @@
         "trigger": "Optional hint, before the doors: a hero studies the whole entrance",
         "success": "The whole order: Voice, Resonance, Procession, Joy, Unity. A hint, not an opening: the symbols must still be set",
         "failure": "No hint; wrong orders cost nothing, and Eldrivar or the inscriptions give the full answer",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "ask": "Study the whole doorway",
+        "say": "You work out the whole order: Voice, Resonance, Procession, Joy, Unity. Now set the bells in that order."
       },
       {
         "label": "Restore Voice: Silver Echo Chimes (Performance)",
