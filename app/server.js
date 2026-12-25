@@ -5104,9 +5104,18 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       .map(t => ({ level: t.level, spend() { const now = Build.cleanPlay(sh.play, spellDerived).used; sh.play = { used: { ...now, [t.key]: (now[t.key] || 0) + 1 } }; sh.rev = (sh.rev || 0) + 1; } }));
   };
   const ki = () => (lv("monk") >= 2 ? powerUses(sh, derived, "ki", lv("monk")) : null);
+  // the slots of this level or more that are left, the lowest first: the sheet's own counters when its spells were chosen in
+  // the app, else (a sheet filled in by hand) read from its text or class and counted here until a long rest
+  const slotsFrom = min => {
+    if (spellDerived) return slotCounters().filter(x => x.level >= min).map(x => ({ level: x.level, spend: () => x.spend() }));
+    return Object.entries(HandSpells.slotsOf(sh, deriveCatalogs())).map(([n, max]) => ({ level: Number(n), uses: powerUses(sh, null, "slot:" + n, max) })).filter(x => x.level >= min)
+      .map(x => ({ level: x.level, left: x.uses.left, spend: () => x.uses.spend() })).filter(x => x.left > 0);
+  };
 
   // ----- weapons -----
-  const rows = (sh.attacks || []).map((row, i) => {
+  // in a beast's shape the hero swings with the beast's own attacks and numbers (engine/beast-forms.js), not its weapons
+  const beast = Powers.beastOf(sh);
+  const rows = (beast ? beast.attacks.map(a => ({ name: a.name, hit: a.hit, dmg: a.dmg + " " + a.type })) : sh.attacks || []).map((row, i) => {
     const info = require("./client/hero-cues.js").attackInfo(row || {});
     if (!row || !row.name || !info.expr || spellNamed(row.name) || (!sh.build && (EncounterPlay.featureRow(row) || HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs())))) return null;
     const line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
@@ -5177,7 +5186,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const took = did.action === "attack";
     // two-weapon fighting: the other hand's weapon after a one-handed swing (engine/hero-options.js offHand)
     const twoStyle = JSON.stringify((sh.build && sh.build.choices) || {}).includes("two-weapon-fighting") || HeroOptions.named(sh, "Two-Weapon Fighting");
-    const pick = took ? HeroOptions.offHand(rows.map(x => ({ i: x.i, name: x.name, melee: !!x.w.melee, light: light(x), oneHanded: oneHanded(x) })), entry.lightUsed, { dualWielder: has.has("dual-wielder"), style: twoStyle }) : null;
+    const pick = took && !beast ? HeroOptions.offHand(rows.map(x => ({ i: x.i, name: x.name, melee: !!x.w.melee, light: light(x), oneHanded: oneHanded(x) })), entry.lightUsed, { dualWielder: has.has("dual-wielder"), style: twoStyle }) : null;
     const other = pick && rows.find(x => x.i === pick.i);
     if (other) bonusAttack("bonus:offhand", `Other hand: ${other.name.replace(/\s*\(\s*off[- ]?hand\s*\)/i, "")}`, "A quick second hit", { name: other.name, bonus: Number(other.row.hit) || 0, expr: pick.keep ? other.info.expr : HeroOptions.noModifier(other.info.expr), type: other.info.type, finesse: other.w.finesse });
     const fist = rows.find(unarmed) || { row: { hit: mod("dex") + prof }, info: { expr: "1d4" + Scaling.sign(Math.max(mod("dex"), mod("str"))) } };
@@ -5288,11 +5297,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   function handMagic() {
     if (noCast) return;
     const catalogs = deriveCatalogs(), known = new Set(spellList.map(s => s.id));
-    // the slots: the sheet's own counters when its spells were chosen in the app, else counted here until a long rest
-    const counted = slotCounters(), own = spellDerived ? null : HandSpells.slotsOf(sh, catalogs);
-    const slots = def => (def.level === 0 ? [{ level: 0 }]
-      : own ? Object.entries(own).map(([level, max]) => ({ level: Number(level), uses: powerUses(sh, null, "slot:" + level, max) })).filter(x => x.level >= def.level).map(x => ({ level: x.level, left: x.uses.left, spend: () => x.uses.spend() })).filter(x => x.left > 0)
-        : counted.filter(x => x.level >= def.level).map(x => ({ level: x.level, spend: () => x.spend() })));
+    const slots = def => (def.level === 0 ? [{ level: 0 }] : slotsFrom(def.level));
     const timeOf = def => (HeroSpells.timeOf(def.castingTime) === "long" ? "free" : HeroSpells.timeOf(def.castingTime));
     // what stops this casting: the turn, the rule of one quick spell a turn, the slots, the distance
     const offFor = (def, way, range) => {
@@ -5551,7 +5556,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   if (foe && typeof villainVials === "function") for (const v of villainVials(target, sh)) add({ key: "vial:" + v.id, group: "extra", label: `Smash the vial of ${v.type.replace(/^Essence of /, "")}`, sub: `Stops ${v.power} until the end of his next turn. The vial is gone.`,
     off: blockedBy("action") || (dist > 60 ? "Too far away." : ""), run() { spend("action", "hand"); return said(villainSmash(target, sh, v)); } });
   Powers.choices({ sh, token, target, sender, map, it, entry, up, did, derived, add, power, said, spend, blockedBy, lv, feature, mod, prof, dist, walled, foe, friend, self, has, grid,
-    starts, declare, strike, strikeAt, bestMelee, bestShot, fistExpr: fistRow ? fistRow.info.expr : "1d4" + Scaling.sign(Math.max(mod("dex"), mod("str"))), targetEntry, slotCounters,
+    starts, declare, strike, strikeAt, bestMelee, bestShot, slotsFrom, fistExpr: fistRow ? fistRow.info.expr : "1d4" + Scaling.sign(Math.max(mod("dex"), mod("str"))), targetEntry, slotCounters,
     saveDc: 8 + prof + Math.max(mod("int"), mod("wis"), mod("cha")) });
   return out;
 }
@@ -6450,9 +6455,11 @@ function fightView(found) {
   const hero = heroSheetOf(target), health = isFoeToken(target) ? (Number.isFinite(target.hp) && target.hpMax ? EncounterPlay.healthWord(target.hp, target.hpMax) : "not hurt") : EncounterPlay.healthWord(hero.hp, hero.hpMax);
   const rolling = !!it && (it.waiting || !it.order.some(x => x.tokenId === token.id));
   const stuck = helpless(token);
-  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
-  const note = down ? "You are knocked out. You cannot do anything until you are healed." : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
-    : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!";
+  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || c.keep || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
+  // in a beast's shape: the shape's name and the health it has left come first
+  const shape = Powers.shapeOf(sh), form = shape && !down ? `You are a ${shape.name}: ${shape.hp} of ${(Powers.beastOf(sh) || {}).hp || shape.hp} beast health. ` : "";
+  const note = form + (down ? "You are knocked out. You cannot do anything until you are healed." : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
+    : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!");
   return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices };
 }
 // paralyzed, stunned, unconscious and the like: nothing to choose

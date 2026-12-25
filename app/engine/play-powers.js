@@ -461,13 +461,23 @@ function create(api) {
     if (self && feature("cleansing-touch")) power("cleanse", "Cleansing Touch", "Wipe a spell off yourself", "action", uses("cleansing-touch", Math.max(1, mod("cha"))), (token.conds || []).length ? "" : "Nothing is wrong.", () => { for (const k of [...token.conds]) lift(token, k); return said(`${sh.name} brushes the magic away.`); }, "extra");
     if (self && feature("holy-nimbus")) boost("nimbus", "Holy Nimbus", "Blazing light: monsters near you burn", "action", uses("holy-nimbus", 1), { nimbus: 10 }, `${sh.name} blazes with holy light!`, "power");
     // --- druid ---
-    if (self && lv("druid") >= 2) {
-      const shape = shapeOf(sh);
-      if (shape) power("unshape", "Turn back", `Stop being the ${shape.name}`, "bonus", null, "", () => { delete S().shapes[sh.id]; return said(`${sh.name} turns back.`); }, "power");
-      // a druid whose circle gives stronger forms (Circle Forms) takes beasts up to challenge 1, from level 6 a third of the
-      // level, and changes as a bonus action (Combat Wild Shape); flying forms wait for level 8 like any druid's
-      else for (const b of feature("circle-forms") ? Beasts.BEASTS.filter(b => b.cr <= Math.max(1, Math.floor(lv("druid") / 3)) && (!b.flies || lv("druid") >= 8)) : Beasts.forLevel(lv("druid")))
-        power("shape:" + b.id, "Turn into a " + b.name, `${b.hp} beast health, ${b.speed} feet${b.flies ? ", flies" : ""}`, feature("combat-wild-shape") ? "bonus" : "action", lv("druid") >= 20 ? null : uses("wild-shape", 2), "", () => {
+    // a druid whose circle gives stronger forms (Circle Forms) takes beasts up to challenge 1, from level 6 a third of the
+    // level, and changes as a bonus action (Combat Wild Shape); flying forms wait for level 8 like any druid's. A sheet
+    // filled in by hand tells its circle in its class line or its features text.
+    const shape = shapeOf(sh), druid = lv("druid");
+    const moon = !!feature("circle-forms") || (!sh.build && (/\bmoon\b/i.test(String(sh.cls ?? "")) || /\b(circle of the moon|combat wild shape|circle forms)\b/i.test(String(sh.features ?? ""))));
+    // in a beast's shape: the way back is on every card, and a Moon druid may mend the shape with a spell slot
+    if (shape && (self || standing)) add({ key: "power:unshape", group: "power", keep: true, label: "Change back", sub: `Stop being the ${shape.name}`, off: c.blockedBy("bonus"),
+      run() { c.spend("bonus", "hand"); delete S().shapes[sh.id]; return said(`${sh.name} changes back from the ${shape.name}.`); } });
+    if (shape && self && moon && c.slotsFrom) {
+      const most = (beastOf(sh) || {}).hp || shape.hp, slot = c.slotsFrom(1)[0];
+      add({ key: "power:beast-heal", group: "power", keep: true, label: "Mend your beast shape", sub: slot ? `A level ${slot.level} slot: ${slot.level}d8 beast health back` : "Costs a spell slot",
+        off: c.blockedBy("bonus") || (!slot ? "None left until you rest." : shape.hp >= most ? "The beast is not hurt." : ""),
+        run() { slot.spend(); c.spend("bonus", "hand"); const got = Math.min(most - shape.hp, dice(slot.level + "d8")); shape.hp += got; sh.rev = (sh.rev || 0) + 1; return said(`${sh.name} mends the ${shape.name}: ${got} beast health back (${shape.hp} of ${most}).`); } });
+    }
+    if (self && druid >= 2 && !shape) {
+      for (const b of moon ? Beasts.BEASTS.filter(b => b.cr <= Math.max(1, Math.floor(druid / 3)) && (!b.flies || druid >= 8)) : Beasts.forLevel(druid))
+        power("shape:" + b.id, "Turn into a " + b.name, `${b.hp} beast health, ${b.speed} feet${b.flies ? ", flies" : ""}`, moon || feature("combat-wild-shape") ? "bonus" : "action", druid >= 20 ? null : uses("wild-shape", 2), "", () => {
         (S().shapes = S().shapes || {})[sh.id] = { beast: b.id, name: b.name, hp: b.hp };
         return said(`${sh.name} turns into a ${b.name}!`);
       }, b.id === "wolf" ? "power" : "extra");

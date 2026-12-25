@@ -134,3 +134,28 @@ test("every spell a hand-filled sheet names has a button: it spends its slot, do
   assert.match((await f.do("hand:command", m.id)).message, /Down!|resists/);
   assert.equal(find(await f.card(m.id), "Cast Hold Person").sub, "3 left", "level 1 slots: Bless, Shield of Faith and Command took three, so the level 2 slot is next for a level 2 spell");
 });
+
+// ----- a beast's shape -----
+test("in a beast's shape the card offers the beast's own attacks, shows its health, and always the way back", async t => {
+  const f = await table(t, { ...BASE, level: 4, cls: "Druid 4 (Circle of the Moon)", abil: { wis: 16 }, spells: "Spell slots: four level 1, three level 2. Cantrips: Produce Flame. Entangle, Faerie Fire.",
+    attacks: [{ name: "Scimitar", hit: 4, dmg: "1d6+2 slashing" }] });
+  await f.dm({ type: "autoFight", on: false });
+  const m = await f.monster();
+  let card = await f.card();
+  assert.ok(find(card, "Turn into a Brown Bear"), "a Moon druid's stronger forms: " + labels(card).join(" | "));
+  assert.ok(!find(card, "Change back"));
+  assert.match((await f.do("power:shape:brown-bear")).message, /turns into a Brown Bear/);
+  card = await f.card();
+  assert.match(card.note, /^You are a Brown Bear: 34 of 34 beast health\./);
+  assert.ok(find(card, "Change back") && !find(card, /^Turn into/), labels(card).join(" | "));
+  assert.equal(find(card, "Mend your beast shape").off, "The beast is not hurt.");
+  card = await f.card(m.id);
+  assert.deepEqual(labels(card).filter(l => /^Attack with/.test(l)), ["Attack with Bite", "Attack with Claws"]);
+  assert.ok(!labels(card).some(l => /^Cast /.test(l)), "a beast casts nothing: " + labels(card).join(" | "));
+  assert.ok(find(card, "Change back"), "the way back is on the monster's card too");
+  assert.match((await f.do(find(card, "Attack with Claws").key, m.id)).message, /with Claws/);
+  assert.match((await f.do("power:unshape", m.id)).message, /changes back from the Brown Bear/);
+  card = await f.card(m.id);
+  assert.ok(find(card, "Attack with Scimitar") && !find(card, "Attack with Bite") && find(card, "Cast Entangle"), labels(card).join(" | "));
+  assert.doesNotMatch(card.note || "", /beast health/);
+});
