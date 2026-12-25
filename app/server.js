@@ -9237,8 +9237,9 @@ function walkRoute(t, goal, near, every) {
   const friend = o => !!t.sheetId && !!o.sheetId && !isFoeToken(o), pals = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && friend(o)).map(o => key(cellOf(o))));
   const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && !friend(o)).map(o => key(cellOf(o))));
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
-  const data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.inside(e, goal));
-  const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.inside(e, p)); };
+  // (a square is in a way out exactly as a move into it is judged: MapExits.over with half a square)
+  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.over(e, goal, half));
+  const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.over(e, p, half)); };
   // beside it: first a free square next to it with nothing between (a wall, a rail); where what is asked for stands walled
   // in (a relic on its pedestal), any free square next to it; and where none can be walked to, the nearest within two squares
   const beside = (cell, loose) => Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= (loose > 1 ? 2 : 1) && !taken.has(key(cell)) && !pals.has(key(cell)) && (loose > 0 || !blocked(mid(cell), { x: goal.x, y: goal.y }));
@@ -9277,7 +9278,7 @@ function walkRoute(t, goal, near, every) {
 function walkThere(t, a, sender) {
   const goal = { x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5) }, map = t.map, fighting = !!state.init[map];
   // a walk ordered to a way out always ends at it: where its own square cannot be stood on, the nearest that can be
-  const data = a.near === true ? null : exitData(), out = (data && data.exits.find(e => e.map === map && MapExits.inside(e, goal))) || null, began = { x: t.x, y: t.y };
+  const data = a.near === true ? null : exitData(), out = (data && (data.exits.find(e => e.map === map && MapExits.inside(e, goal)) || data.exits.find(e => e.map === map && MapExits.over(e, goal, halfSquare(map))))) || null, began = { x: t.x, y: t.y };
   const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true) : null);
   if (!way) {
     // a friend stands on the very square: say who, instead of "no way"

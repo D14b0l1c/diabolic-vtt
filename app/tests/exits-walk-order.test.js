@@ -14,11 +14,71 @@ test("an exit's area drawn off the grid is entered by the square that overlaps i
   assert.equal(MapExits.entered(data, "m", { x: 0.35, y: 0.575 }, { x: 0.3167, y: 0.575 }), null, "by the middle alone it is never entered");
   assert.ok(MapExits.entered(data, "m", { x: 0.35, y: 0.575 }, { x: 0.3167, y: 0.575 }, half));
   assert.equal(MapExits.entered(data, "m", { x: 0.45, y: 0.575 }, { x: 0.35, y: 0.575 }, half), null, "the square beside it is not in it");
-  assert.equal(MapExits.entered(data, "m", { x: 0.3167, y: 0.525 }, { x: 0.3167, y: 0.575 }, half), null, "moving about inside it is not entering it");
+  assert.ok(MapExits.entered(data, "m", { x: 0.3167, y: 0.525 }, { x: 0.3167, y: 0.575 }, half), "the square above holds only a sliver of it: a step down from there enters it");
+  const two = { exits: [{ map: "m", area: [0.301, 0.525, 0.323, 0.575] }] }; // half on one row, half on the next
+  assert.equal(MapExits.entered(two, "m", { x: 0.3167, y: 0.525 }, { x: 0.3167, y: 0.575 }, half), null, "moving about inside it is not entering it");
   // an area that is whole squares is entered exactly as before: the square that only touches its edge is outside
   const whole = { exits: [{ map: "m", area: [0.9, 0.4, 1, 0.6] }] }, h = { x: 0.025, y: 0.025 };
   assert.equal(MapExits.entered(whole, "m", { x: 0.775, y: 0.525 }, { x: 0.875, y: 0.525 }, h), null);
   assert.ok(MapExits.entered(whole, "m", { x: 0.875, y: 0.525 }, { x: 0.925, y: 0.525 }, h));
+  // an area whose rounded numbers reach a hair into the next square does not take that square in
+  const hair = { exits: [{ map: "m", area: [0.899999, 0.399999, 1, 0.600001] }] };
+  for (const beside of [{ x: 0.875, y: 0.525 }, { x: 0.925, y: 0.375 }, { x: 0.925, y: 0.625 }]) assert.equal(MapExits.over(hair.exits[0], beside, h), false, JSON.stringify(beside));
+  assert.equal(MapExits.over(hair.exits[0], { x: 0.925, y: 0.425 }, h), true);
+  // an area that lies half on one row and half on the next is both rows; one narrower than a square is the square that holds most of it
+  assert.deepEqual([0.425, 0.475, 0.525, 0.375].map(y => MapExits.over({ area: [0.9, 0.425, 1, 0.475] }, { x: 0.925, y }, h)), [true, true, false, false]);
+  assert.deepEqual([0.925, 0.975, 0.875].map(x => MapExits.over({ area: [0.94, 0.4, 0.96, 0.6] }, { x, y: 0.525 }, h)), [true, true, false]);
+  assert.deepEqual([0.925, 0.975].map(x => MapExits.over({ area: [0.945, 0.4, 0.975, 0.6] }, { x, y: 0.525 }, h)), [false, true]);
+});
+
+test("Winter Wonderland: the square beside a way out is not the way out, and a way out narrower than a square is still walked into", async t => {
+  const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"), exits = JSON.parse(fs.readFileSync(path.join(pack, "content", "map-exits.json"), "utf8")).exits;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-exits-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack });
+  const dm = await f.screen("dm", "Test DM"), maps = dm.hello.catalog.maps;
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.dm({ type: "autoFight", on: false });
+  await f.sync(dm);
+  const one = await f.screen("player", "Player One", "hero-00a");
+  const as = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) }); return r.status === 200 ? r.json() : { refused: r.status }; };
+  const hero = () => dm.state().tokens.find(k => k.sheetId === "hero-00a");
+  // the squares of a map, from what a player's screen is told of it: its columns and the picture's shape
+  const put = async (name) => {
+    const map = maps.find(m => m.name === name);
+    await f.dm({ type: "room", id: "hero-00a", url: map.url });
+    await f.sync(dm);
+    return map;
+  };
+  const stepInto = async (map, from, to) => {
+    await f.dm({ type: "room", id: "hero-00a", url: map.url });
+    await f.dm({ type: "move", id: hero().id, x: from.x, y: from.y });
+    await f.sync(dm);
+    const reply = await as({ type: "move", id: hero().id, x: to.x, y: to.y });
+    await f.sync(dm);
+    return { reply, here: !!hero() && hero().map === map.url, at: hero() && [hero().x, hero().y] };
+  };
+  // the Sanctum's south doors are the last row, columns 12 to 15 of 28: the squares of that row beside them are floor
+  const sanctum = await put("00 Sanctum of the First Star"), south = exits.find(e => e.map === sanctum.name && e.name === "South doors");
+  const sq = 1 / 28, mid = (c, r) => ({ x: (c + 0.5) * sq, y: (r + 0.5) * sq });
+  assert.deepEqual(south.area.map(v => Math.round(v * 28)), [12, 27, 16, 28], "the doors' squares");
+  for (const col of [11, 16]) {
+    const beside = await stepInto(sanctum, mid(col, 26), mid(col, 27));
+    assert.equal(beside.reply.went, undefined, "column " + col + ": nobody leaves from beside the doors");
+    assert.ok(beside.here, "column " + col + ": still in the Sanctum");
+    assert.ok(!/door|closed|locked/i.test(beside.reply.message || ""), "column " + col + ": and nothing is said of the doors: " + JSON.stringify(beside.reply));
+  }
+  const through = await stepInto(sanctum, mid(13, 26), mid(13, 27));
+  assert.ok(through.reply.went || !through.here || through.reply.left || /door|closed|locked/i.test(through.reply.message || ""), "the doors' own square is the way out: " + JSON.stringify(through));
+  // the Grand Reception: every way out is walked into by a step onto the square that holds its middle
+  const hall = await put("03 Grand Reception"), g = dm.state().grid[hall.url] || hall.cols;
+  t.diagnostic("Grand Reception: " + JSON.stringify([g, hall.cols, hall.width, hall.height]));
+  for (const e of exits.filter(e => e.map === hall.name && !e.after)) {
+    const goal = { x: (e.area[0] + e.area[2]) / 2, y: (e.area[1] + e.area[3]) / 2 };
+    const reply = await (async () => { await f.dm({ type: "room", id: "hero-00a", url: hall.url }); await f.dm({ type: "move", id: hero().id, x: Math.min(0.9, Math.max(0.1, goal.x)), y: Math.min(0.85, Math.max(0.15, goal.y)) }); await f.sync(dm); return as({ type: "move", id: hero().id, x: goal.x, y: goal.y, walk: true }); })();
+    await f.sync(dm);
+    assert.ok(reply.went || !hero() || hero().map !== hall.url || reply.left || /door|closed|locked/i.test(reply.message || ""), e.name + ": " + JSON.stringify(reply));
+  }
 });
 
 for (const campaign of ["winter-wonderland", "halloween-haunted-mansion"]) test(campaign + ": a walk ordered to any way out of any map ends with the leave step", async t => {

@@ -678,8 +678,9 @@ $("#stage").onpointermove = e => {
 // Does a plain tap on the map walk this player's hero there? what: { selfRun, mine (the hero is on this map), chosen: "" |
 // "mine" | "other" (the token selected), fight }.
 const walkByTap = what => !!what.selfRun && !!what.mine && (what.fight ? what.chosen === "mine" : what.chosen !== "other");
-// the way out a tap landed on (its squares), or null
-const tappedExit = (exits, map, at) => (!exits || exits.map !== map ? null : (exits.exits || []).find(x => Array.isArray(x.area) && at.x >= x.area[0] && at.x <= x.area[2] && at.y >= x.area[1] && at.y <= x.area[3]) || null);
+// the way out a tap landed on (its squares), or null. sq, half: the middle of the square tapped and half a square, as
+// fractions of the map; a square is in a way out as the server judges a move into it (engine/map-exits.js over)
+const tappedExit = (exits, map, at, sq, half) => (!exits || exits.map !== map ? null : (exits.exits || []).find(x => Array.isArray(x.area) && ((at.x >= x.area[0] && at.x <= x.area[2] && at.y >= x.area[1] && at.y <= x.area[3]) || (!!sq && !!half && [["x", 0, 2], ["y", 1, 3]].every(([k, a, b]) => Math.min(sq[k] + half[k], x.area[b]) - Math.max(sq[k] - half[k], x.area[a]) >= Math.min(half[k], (x.area[b] - x.area[a]) / 2) - 1e-9)))) || null);
 function stageUp(e) {
   if (!pts.has(e.pointerId)) return;
   pts.delete(e.pointerId);
@@ -696,9 +697,10 @@ function stageUp(e) {
     const r = $("#map").getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
       const at = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-      const way = tappedExit(state.playerExits, viewMap(), at);
+      const sq = typeof currentMapGrid === "function" ? currentMapGrid().snapNormalized({ x: at.x * W(), y: at.y * Hh() }, mine.size) : null, side = sq ? cell() : 0;
+      const way = tappedExit(state.playerExits, viewMap(), at, sq, side > 0 ? { x: side / W() / 2, y: side / Hh() / 2 } : null);
       if (way && typeof Interact === "object" && Interact.exitCard) { gest = null; return Interact.exitCard(way); }
-      if (typeof currentMapGrid === "function") Object.assign(at, currentMapGrid().snapNormalized({ x: at.x * W(), y: at.y * Hh() }, mine.size));
+      if (sq) Object.assign(at, sq);
       send({ type: "move", id: mine.id, x: at.x, y: at.y, walk: true }).then(async r => {
         if (!r.ok || r.status !== 200) return;
         const result = await r.json();

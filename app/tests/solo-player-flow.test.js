@@ -392,7 +392,7 @@ test("a place button works with one road roll or several, and a refused press is
   assert.equal(words(new Error("That hero is not yours.")), "That hero is not yours.");
   // a tap on the map walks the hero only where the table runs itself; in a fight only once the hero is chosen; never through a way out
   const app = client("app.js");
-  const walkByTap = new Function("return " + /const walkByTap = (what => .*);\n/.exec(app)[1])(), tappedExit = new Function("return " + /const tappedExit = (\(exits, map, at\) => .*);\n/.exec(app)[1])();
+  const walkByTap = new Function("return " + /const walkByTap = (what => .*);\n/.exec(app)[1])(), tappedExit = new Function("return " + /const tappedExit = (\(exits, map, at, sq, half\) => .*);\n/.exec(app)[1])();
   assert.equal(walkByTap({ selfRun: false, mine: true, chosen: "", fight: false }), false, "not at a DM's table");
   assert.equal(walkByTap({ selfRun: true, mine: true, chosen: "", fight: false }), true);
   assert.equal(walkByTap({ selfRun: true, mine: true, chosen: "other", fight: false }), false);
@@ -403,6 +403,15 @@ test("a place button works with one road roll or several, and a refused press is
   assert.equal(tappedExit(exits, "m", { x: 0.97, y: 0.5 }).name, "East gate");
   assert.equal(tappedExit(exits, "m", { x: 0.5, y: 0.5 }), null);
   assert.equal(tappedExit(exits, "other", { x: 0.97, y: 0.5 }), null);
+  // the square tapped is judged as the server judges a move into it: the square beside a way out is not the way out, and a
+  // way out narrower than a square is its square
+  const h = { x: 0.025, y: 0.025 }, MapExits = require("../engine/map-exits.js");
+  for (const [area, sq] of [[[0.950001, 0.4, 1, 0.6], { x: 0.925, y: 0.5 }], [[0.95, 0.4, 1, 0.6], { x: 0.975, y: 0.625 }], [[0.96, 0.41, 0.97, 0.42], { x: 0.975, y: 0.425 }], [[0.96, 0.41, 0.97, 0.42], { x: 0.925, y: 0.425 }], [[0.9, 0.44, 1, 0.46], { x: 0.925, y: 0.475 }]]) {
+    const one = { map: "m", exits: [{ name: "Way", area }] }, tap = { x: sq.x + 0.001, y: sq.y + 0.001 }, inside = MapExits.inside({ area }, tap);
+    assert.equal(!!tappedExit(one, "m", tap, sq, h), inside || MapExits.over({ area }, sq, h), JSON.stringify([area, sq]));
+  }
+  assert.equal(tappedExit({ map: "m", exits: [{ name: "Way", area: [0.950001, 0.4, 1, 0.6] }] }, "m", { x: 0.94, y: 0.5 }, { x: 0.925, y: 0.5 }, h), null, "the square beside it");
+  assert.equal(tappedExit({ map: "m", exits: [{ name: "Way", area: [0.96, 0.41, 0.97, 0.42] }] }, "m", { x: 0.99, y: 0.44 }, { x: 0.975, y: 0.425 }, h).name, "Way", "anywhere on the square of a small way out");
   assert.match(app, /if \(way && typeof Interact === "object" && Interact\.exitCard\) \{ gest = null; return Interact\.exitCard\(way\); \}/);
   assert.match(app, /\(toast\.at \|\| 0\) < asked\) toast\("That did not work\. Try again\.", "bad"\)/, "the plain line only when nothing more exact was said");
   assert.match(client("interact.js"), /\^The road is clear\/\.test\(text\) && on && String\(on\.id\)\.startsWith\("onward:"\)/);
