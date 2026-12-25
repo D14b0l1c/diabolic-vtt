@@ -176,6 +176,12 @@ function create(api) {
     const token = o && S().tokens.find(t => t.id === o.tokenId && t.map === map), sh = token && api.heroSheetOf(token);
     if (!sh) return;
     const derived = api.derived(sh);
+    // a rage lasts a minute: ten rounds after it began it is over
+    if (o.raging) {
+      const round = (S().init[map] || {}).round || 0;
+      if (o.rageFrom === undefined) o.rageFrom = round;
+      else if (round - o.rageFrom >= 10) { delete o.raging; delete o.frenzy; delete o.rageFrom; api.say(`${sh.name}'s rage ends: it lasts ten rounds.`, map); }
+    }
     // a champion's second breath, and healing that goes on by itself
     let heal = 0;
     if (Save.has(derived, "survivor") && sh.hp > 0 && sh.hp <= sh.hpMax / 2) heal += 5 + Math.max(0, score(sh, "con"));
@@ -198,8 +204,10 @@ function create(api) {
     delete S().moveRound;
   }
   function fightEnd(map) {
+    const order = (S().init[map] || {}).order || [];
     for (const t of tokensOn(map)) {
-      const sh = api.heroSheetOf(t);
+      const sh = api.heroSheetOf(t), o = order.find(x => x.tokenId === t.id);
+      if (sh && o && o.raging) { delete o.raging; delete o.frenzy; api.say(`${sh.name}'s rage ends with the fight.`, map); }
       if (sh) for (const b of boons(sh)) if (!b.until || b.until === "fight") drop(sh, b.name);
       // the weapons a hero threw: half of them are found again
       const found = sh && sh.hp > 0 && api.pickUp ? api.pickUp(sh) : "";

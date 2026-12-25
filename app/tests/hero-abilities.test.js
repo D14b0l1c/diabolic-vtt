@@ -263,3 +263,28 @@ test("a power that is used up stays on the card, greyed, and a short rest says w
   assert.equal((await f.do("rest:short")).message, "Hero A takes a short rest: ready again: Second wind.");
   assert.equal((await f.do("rest:short")).message, "Hero A takes a short rest. Nothing to get back.");
 });
+
+// ----- rage -----
+test("a rage gives two dice on the shove, the swing after a wild one keeps its advantage, and the rage ends after ten rounds or with the fight", async t => {
+  const f = await table(t, { ...BASE, hp: 400, hpMax: 400, cls: "Barbarian", abil: { str: 18, dex: 12 }, attacks: [{ name: "Greataxe", hit: 7, dmg: "1d12+4 slashing" }] });
+  const m = await f.monster();
+  await f.fight();
+  const rolls = label => f.watcher.messages.filter(x => x.type === "chat" && x.entry.roll && label.test(x.entry.label || "")).map(x => x.entry.roll);
+  assert.equal(find(await f.card(m.id), "Grab it").sub, "Athletics +4");
+  assert.match((await f.do("power:rage")).message, /flies into a rage/);
+  assert.equal(find(await f.card(m.id), "Grab it").sub, "Athletics +4 · two dice while raging");
+  await f.do("trick:shove", m.id);
+  assert.ok(Number.isFinite(rolls(/Push it over/).at(-1).dropped), "the shove rolled two dice: " + JSON.stringify(rolls(/Push it over/).at(-1)));
+  await f.nextTurn();
+  await f.do("atk:0:reckless", m.id);
+  await f.do("atk:0", m.id);
+  const swings = rolls(/Greataxe to hit/).slice(-2);
+  assert.ok(swings.length === 2 && swings.every(r => Number.isFinite(r.dropped)), "both swings of the turn roll two dice: " + JSON.stringify(swings));
+  for (let i = 0; i < 12 && !f.said().some(x => /rage ends/.test(x)); i++) await f.nextTurn();
+  assert.ok(f.said().includes("Hero A's rage ends: it lasts ten rounds."), f.said().slice(-4).join(" / "));
+  assert.equal(f.it().round - 1, 10, "ten rounds after it began in round 1");
+  assert.equal(find(await f.card(m.id), "Grab it").sub, "Athletics +4");
+  assert.match((await f.do("power:rage")).message, /flies into a rage/);
+  await f.dm({ type: "initEnd", map: HALL }); await f.sync2();
+  assert.ok(f.said().includes("Hero A's rage ends with the fight."), f.said().slice(-4).join(" / "));
+});

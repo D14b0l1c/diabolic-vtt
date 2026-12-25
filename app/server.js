@@ -4988,7 +4988,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const { name, expr, type, melee, finesse, shot } = o;
     monsterReady(target);
     if (!standing(target)) return "";
-    const n = monsterNumbers(target), side = edge(shot, o.reckless);
+    // a reckless swing gives advantage to every melee attack with Strength of that turn: the second swing and the quick one too
+    const wild = o.reckless || (!!mine().reckless && !!melee && !o.spell && !(finesse && mod("dex") > mod("str")));
+    const n = monsterNumbers(target), side = edge(shot, wild);
     if (Powers.first(sh, "adv")) { side.why.push("magic help"); side.mode = side.mode === "dis" ? null : "adv"; }
     const rules = conditionRoll("attack", null, token, target, side.mode);
     const inspire = o.inspire ? roll("1" + o.inspire).total : 0;
@@ -5407,8 +5409,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   if (self && barbarian && it) {
     const uses = powerUses(sh, derived, "rage", barbarian >= 6 ? 4 : barbarian >= 3 ? 3 : 2), heavyArmor = sh.build && derived && /chain|splint|plate|ring mail/i.test((derived.ac || {}).formula || "");
     const off = raging() ? "You are already raging." : heavyArmor ? "You cannot rage in heavy armor." : "";
-    power("rage", "Rage", "Hit harder, get hurt less", "bonus", uses, off, () => { if (entry) entry.raging = true; return said(`${sh.name} flies into a rage!`); });
-    if (subclass("barbarian", "berserker")) power("frenzy", "Frenzied rage", "Rage, with an extra swing each turn", "bonus", uses, off, () => { if (entry) { entry.raging = true; entry.frenzy = true; } return said(`${sh.name} flies into a frenzy!`); }, "extra");
+    power("rage", "Rage", "Hit harder, get hurt less", "bonus", uses, off, () => { if (entry) { entry.raging = true; entry.rageFrom = it.round; } return said(`${sh.name} flies into a rage!`); });
+    if (subclass("barbarian", "berserker")) power("frenzy", "Frenzied rage", "Rage, with an extra swing each turn", "bonus", uses, off, () => { if (entry) { entry.raging = true; entry.frenzy = true; entry.rageFrom = it.round; } return said(`${sh.name} flies into a frenzy!`); }, "extra");
   }
   if (!foe && (self || friend) && paladin) {
     const u = powerUses(sh, derived, "lay-on-hands", paladin * 5), hero = heroSheetOf(target), amount = Math.min(u.left, hero.hpMax - Math.max(0, hero.hp));
@@ -5442,7 +5444,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const check = (skill, ability) => {
     let more = heroBonus(sh, ability, skill) + (skill === "Stealth" ? Powers.sum(sh, "stealth") : 0);
     for (const b of Powers.boons(sh).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(sh, b.name); }
-    const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : Powers.checkMode(sh, ability, skill));
+    // a raging hero has advantage on Strength checks: the shove and the grab
+    const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) || (ability === "str" && raging()) ? "adv" : Powers.checkMode(sh, ability, skill));
     if (skill === "Athletics" && feature("indomitable-might")) r.total = Math.max(r.total, Number((sh.abil || {}).str) || 0);
     // a rogue's reliable talent: the die never counts as less than 10 on a trained skill
     if (feature("reliable-talent") && r.nat < 10 && ((derived && derived.skills && derived.skills[skill]) || {}).proficient) r.total += 10 - r.nat;
@@ -5460,7 +5463,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     });
     if (it) trick("help", "Help a friend hit it", "Your friend rolls two dice", "action", dist > 5 ? "Move next to it first." : "", () => { if (te) te.helped = sh.id; return said(`${sh.name} distracts ${spoken(target)}: the next friend to attack it has advantage!`); });
     // a grab or a shove takes the place of one attack
-    const contest = (key, label, cond, done) => { if (it) add({ key: "trick:" + key, group: "trick", label, sub: plus("Athletics", "str"), off: blockedBy("action", true) || (dist > 5 ? "Move next to it first." : (target.conds || []).includes(cond) ? "Already done." : ""),
+    const contest = (key, label, cond, done) => { if (it) add({ key: "trick:" + key, group: "trick", label, sub: plus("Athletics", "str") + (raging() ? " · two dice while raging" : ""), off: blockedBy("action", true) || (dist > 5 ? "Move next to it first." : (target.conds || []).includes(cond) ? "Already done." : ""),
       run() {
         if (entry) entry.swings = swings + 1; spend("action", "attack"); monsterReady(target);
         const r = check("Athletics", "str"), n = monsterNumbers(target), theirs = roll(d20Plus(Math.max(Number(n.saves.str) || 0, Number(n.saves.dex) || 0)));
