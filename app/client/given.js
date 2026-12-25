@@ -212,7 +212,9 @@ const Given = (() => {
     if (!text) { nextSaid = text; el.hidden = true; return; }
     if (text === nextSaid) return;
     nextSaid = text;
-    if (/^Pick a place/.test(text)) { el.hidden = true; return; }
+    // said already by a pop-up of its own: the places to pick, or the room's first words on arriving
+    const said = ((state.fightAsk || {}).explore || {}).text || "";
+    if (/^Pick a place/.test(text) || said.includes(text)) { el.hidden = true; return; }
     el.innerHTML = "<h3>What to do next</h3><p>" + h(text) + "</p><button type=\"button\" class=\"go next-ok\">OK</button>";
     el.querySelector("button").onclick = () => { el.hidden = true; };
     el.hidden = false;

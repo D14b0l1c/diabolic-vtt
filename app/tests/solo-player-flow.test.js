@@ -248,3 +248,54 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   await until("the places are offered in the village", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || ""));
   assert.ok(one.state().fightAsk.exit.options.some(o => o.label === "Hall of Silent Bells"));
 });
+
+test("Winter Wonderland with no DM: every relic room and the Crown say what to do; in the Barn the three jobs lead on to the guardian", async t => {
+  const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
+  const story = JSON.parse(fs.readFileSync(path.join(pack, "content", "map-things.json"), "utf8")).story;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-solo-rooms-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: { AUTO_STEP_MS: "100", AUTO_DM_IDLE_MS: "300", AUTO_TURN_MS: "600000" } });
+  let dm = await f.screen("dm", "Test DM"); const url = name => dm.hello.catalog.maps.find(m => m.name === name).url;
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.dm({ type: "autoFight", on: false }); // (what to do is asked here, not who wins)
+  await f.sync(dm);
+  const one = await f.screen("player", "Player One", "hero-00a");
+  const as = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
+  const until = async (what, test) => { for (let i = 0; i < 80; i++) { if (test()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail("did not happen: " + what + " | " + JSON.stringify([one.state().storyNow, (one.state().fightAsk || {}).explore?.text])); };
+  const me = () => one.state().tokens.find(k => k.sheetId === "hero-00a");
+  const nudge = () => as({ type: "move", id: me().id, x: me().x, y: me().y });
+  const rooms = ["11 Hall of Silent Bells", "12 House of the Hearth", "13 Grand Workshop", "14 Starlit Reindeer Barn", "16 Crown of Eternal Frost - Entrance", "17 Crown of Eternal Frost - Interior"];
+  for (const name of rooms) {
+    await f.dm({ type: "room", id: "hero-00a", url: url(name) });
+    await f.sync(dm);
+    if (name === "14 Starlit Reindeer Barn") { // (what a game started from the library has there: the panel and the guardian)
+      const at = dm.state().tokens.find(k => k.sheetId === "hero-00a");
+      await f.dm({ type: "add", map: url(name), url: "", name: "Caretaker Panel", kind: "npc", x: at.x, y: Math.max(0.05, at.y - 0.12) });
+      await f.dm({ type: "add", map: url(name), url: "", name: "Crysalith, the Heartless", kind: "villain", x: Math.min(0.95, at.x + 0.2), y: at.y, hpMax: 140 });
+    }
+    await f.sync(dm); dm.res.destroy(); await new Promise(r => setTimeout(r, 900));
+    const say = story.find(st => st.lock && st.lock.map === name).lock.needs[0].say;
+    await nudge();
+    await until(name + ": " + say, () => one.state().storyNow === say);
+    const first = (one.state().fightAsk || {}).explore;
+    if (first) assert.ok(first.text.includes("What to do here: " + say), name + ": the arrival pop-up says it too");
+    if (name !== "14 Starlit Reindeer Barn") { dm = await f.screen("dm", "Test DM"); continue; }
+    // the Barn: three jobs at the Caretaker Panel on one card, then the guardian is the next step
+    const panel = one.state().tokens.find(k => k.name === "Caretaker Panel");
+    assert.ok(panel, "the panel is on the map");
+    assert.equal((await as({ type: "move", id: me().id, x: panel.x, y: panel.y, walk: true, near: true })).arrived, true, "the hero walks to the panel");
+    await nudge();
+    let card = (await as({ type: "npcCard", npcId: panel.id })).npc;
+    assert.deepEqual([card.near, card.object, card.progress], [true, true, { done: 0, of: 3 }]);
+    for (const [i, key] of ["shelter", "basin", "calm"].entries()) {
+      const did = await as({ type: "npcDo", npcId: panel.id, key: "story:" + key });
+      assert.equal(did.stay, true, key + ": the card stays");
+      card = (await as({ type: "npcCard", npcId: panel.id })).npc;
+      assert.deepEqual(card.progress, { done: i + 1, of: 3 });
+    }
+    assert.deepEqual((one.state().granted || []).filter(g => g.kind === "said"), [], "no message is queued over the map");
+    await nudge();
+    await until("the guardian is next", () => /^Now face Crysalith, the Heartless\. Tap it to fight!$/.test(one.state().storyNow || ""));
+    dm = await f.screen("dm", "Test DM");
+  }
+});

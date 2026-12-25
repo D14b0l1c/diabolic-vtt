@@ -6000,9 +6000,10 @@ function onwardAnswer(sh, key) {
 }
 // What the hero's own place asks for, when no story step says what is next: the puzzle that keeps a door shut, the guardian,
 // what lies there to take, the places to visit. For a player's screen with no DM.
-function nextStepFor(c) {
+const nextStepFor = c => nextStepOf(doorHero(c));
+function nextStepOf(sh) {
   if (!noDM() || state.autoStory === false) return "";
-  const sh = doorHero(c); if (!sh || !sheetToken(sh)) return "";
+  if (!sh || !sheetToken(sh)) return "";
   const map = mapOfHero(sh), name = roomNameOf(map);
   if (state.init[map]) return "";
   for (const st of storySteps()) {
@@ -6379,7 +6380,9 @@ function guidedAsk(sh) {
   const v = guidedOffer(sh); if (!v) return null;
   const { token, h, offer } = v, label = publicRoomLabel(token.map, "this place"), scene = (roomScenes()[roomNameOf(token.map)] || {}).player;
   const intro = h.back ? `You are back in ${label}.` : (typeof scene === "string" && Guided.describe(scene)) || `You are in ${label}.`;
-  const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, "What would you like to do?"].filter(Boolean).join(" ");
+  // on arriving, the room's line is followed by what there is to do here (the next step, where the story has no line of its own)
+  const step = h.intro && !h.said && typeof storyNow === "function" && !storyNow() && typeof nextStepOf === "function" ? nextStepOf(sh) : "";
+  const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, step && !/^Pick a place/.test(step) ? "What to do here: " + step : "", "What would you like to do?"].filter(Boolean).join(" ");
   return { id: h.ask, text: text.slice(0, 1400), options: [...Guided.buttons(offer, h.more), { key: "close", label: "Keep exploring", sub: "Close this" }] };
 }
 // a friend in the room who could still try what this hero has tried
