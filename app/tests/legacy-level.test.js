@@ -343,3 +343,14 @@ test("a saved game's quick heroes are put right when it is loaded: the stale dam
   for (const typed of [{ ...plain(old), features: "Typed.", skills: { Stealth: 1 }, attacks: [{ name: "Rapier", hit: 7, dmg: "1d8+6 piercing" }, { name: "Rapier", hit: 7, dmg: "2d8+2 piercing" }, { name: "Vorpal Rapier", hit: 7, dmg: "1d8+2 piercing" }] },
     { ...plain(old), role: "monster" }]) { const before = JSON.stringify(typed); assert.deepEqual(Legacy.repair(typed), []); assert.equal(JSON.stringify(typed), before); }
 });
+
+test("a saved hero's damage cantrips are put at the dice of its whole level when the game loads; other rows are left", () => {
+  const sheet = { name: "Hero", cls: "Cleric 2 / Druid 2", classes: [{ classId: "cleric", level: 2 }, { classId: "druid", level: 2 }], level: 4, abil: { wis: 19 }, spellAbil: "wis",
+    attacks: [{ name: "Sacred Flame", hit: 0, dmg: "2d8 radiant", save: { dc: 14, abil: "dex" } }, { name: "Produce Flame", hit: 6, dmg: "2d8 fire" }, { name: "Guiding Bolt", hit: 6, dmg: "4d6 radiant" }, { name: "Mace", hit: 2, dmg: "1d6 bludgeoning" }, { name: "Fire Bolt (spell)", hit: 6, dmg: "7d10 fire" }] };
+  const done = Legacy.repair(sheet);
+  assert.deepEqual(sheet.attacks.map(a => a.dmg), ["1d8 radiant", "1d8 fire", "4d6 radiant", "1d6 bludgeoning", "7d10 fire"]);
+  assert.deepEqual(done, ["Sacred Flame: 1d8 at level 4", "Produce Flame: 1d8 at level 4"]);
+  assert.deepEqual(Legacy.repair(sheet), [], "once");
+  for (const [level, dice] of [[1, "1d10"], [5, "2d10"], [10, "2d10"], [11, "3d10"], [17, "4d10"]]) { const s = { level, attacks: [{ name: "Fire Bolt", hit: 5, dmg: "1d10 fire" }] }; Legacy.repair(s); assert.equal(s.attacks[0].dmg, dice + " fire", "level " + level); }
+  const built = { level: 4, build: {}, attacks: [{ name: "Fire Bolt", hit: 5, dmg: "2d10 fire" }] }; Legacy.repair(built); assert.equal(built.attacks[0].dmg, "2d10 fire", "a builder's hero is derived, not repaired");
+});

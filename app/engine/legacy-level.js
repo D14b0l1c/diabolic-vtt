@@ -75,6 +75,14 @@ function repair(sheet) {
     a.dmg = m[1] + (want ? signed(want) : "") + (m[3] || "");
     done.push(a.name + ": damage " + a.dmg);
   }
+  // a damage cantrip rolls the dice of the hero's whole level: a row left with another level's dice is put right
+  const dice = cantripDice(Number(sheet.level) || 1);
+  for (const a of Array.isArray(sheet.attacks) ? sheet.attacks : []) {
+    const die = a && CANTRIP_DIE[squash(String(a.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""))], m = die && typeof a.dmg === "string" ? new RegExp("^\\s*([1-4])d" + die + "\\b").exec(a.dmg) : null;
+    if (!m || Number(m[1]) === dice) continue;
+    a.dmg = a.dmg.replace(m[0], dice + "d" + die);
+    done.push(a.name + ": " + dice + "d" + die + " at level " + (Number(sheet.level) || 1));
+  }
   if (typeof sheet.features === "string" && SKILLS_TODO.test(sheet.features)) {
     const chosen = Object.values(sheet.skills && typeof sheet.skills === "object" ? sheet.skills : {}).some(v => Number(v) > 0);
     const kit = rows && rows[0] && Object.hasOwn(KIT_SKILLS, rows[0].classId) ? [...KIT_SKILLS[rows[0].classId], ...KIT_BACKGROUND.skills] : null;

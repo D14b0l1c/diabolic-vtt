@@ -90,8 +90,8 @@ function healDice(sheet, def, level) {
 // { times, expr, each }. times: how many separate hits (rays, beams) each with its own attack roll; each: the dice of one;
 // expr: the dice of all of them together (the darts of Magic Missile, which never miss, are rolled so).
 // The row's own dice are kept; they grow only where the rules say so and the row has not grown them already: a dart or a ray
-// more for each slot level above the spell's own, the beams of Eldritch Blast and the dice of a cantrip at hero levels 5, 11
-// and 17, the dice a higher slot adds. A row that already holds all the darts or rays ("3d4+3") is read as that many.
+// more for each slot level above the spell's own, the beams of Eldritch Blast, the dice a higher slot adds. The dice of a
+// cantrip are worked out from the hero's whole level (5, 11 and 17 add one), also when the row holds another level's. A row that already holds all the darts or rays ("3d4+3") is read as that many.
 function castRoll(expr, def, slot, heroLevel) {
   const text = String(expr || "").replace(/\s/g, ""), m = /^(\d+)d(\d+)(?:([+-])(\d+))?$/.exec(text), plain = { times: 1, expr: text, each: text };
   const d = def && HeroSpells.diceOf(def, 0), cat = d && /^(\d+)d(\d+)$/.exec(d.dice);
@@ -110,7 +110,8 @@ function castRoll(expr, def, slot, heroLevel) {
   if (same) {
     const up = d.upcast && /^(\d+)d(\d+)$/.exec(d.upcast), grows = def.level === 0 && /5th level/i.test([].concat(def.description || [], def.higherLevels || []).join(" "));
     const want = def.level === 0 ? (grows ? base * tier : base) : up && up[2] === m[2] ? base + steps * Number(up[1]) : base;
-    if (n < want) n = want;
+    // a cantrip's dice are the hero's whole level's, whatever level the row was written at; a slot only ever adds
+    if (def.level === 0 && grows ? [1, 2, 3, 4].some(t => n === base * t) : n < want) n = want;
   }
   return { times: 1, expr: write(n, plus), each: write(n, plus) };
 }

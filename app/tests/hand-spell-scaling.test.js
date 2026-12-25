@@ -32,7 +32,9 @@ test("Scorching Ray and Eldritch Blast: every ray and beam is its own hit", () =
 test("a cantrip's dice follow the hero's level, and a higher slot adds its dice; a row that has them already is left", () => {
   assert.deepEqual([1, 4, 5, 11, 17].map(level => cast("fire-bolt", "1d10", 0, level).expr), ["1d10", "1d10", "2d10", "3d10", "4d10"]);
   assert.deepEqual(cast("fire-bolt", "2d10", 0, 5), { times: 1, expr: "2d10", each: "2d10" });
-  assert.equal(cast("fire-bolt", "3d10", 0, 5).expr, "3d10", "more than the rule: the row is the player's own");
+  assert.equal(cast("fire-bolt", "3d10", 0, 5).expr, "2d10", "a row with another level's dice: the hero's level decides");
+  assert.equal(cast("sacred-flame", "2d8", 0, 4).expr, "1d8", "one die until level 5"); assert.equal(cast("produce-flame", "2d8", 0, 4).expr, "1d8");
+  assert.equal(cast("fire-bolt", "2d10+3", 0, 4).expr, "1d10+3"); assert.equal(cast("fire-bolt", "5d10", 0, 4).expr, "5d10", "dice no level gives are the player's own");
   assert.equal(cast("sacred-flame", "1d8", 0, 11).expr, "3d8");
   for (const [id, die] of [["acid-splash", "1d6"], ["chill-touch", "1d8"], ["poison-spray", "1d12"], ["produce-flame", "1d8"], ["ray-of-frost", "1d8"], ["shocking-grasp", "1d8"], ["vicious-mockery", "1d4"]]) assert.equal(cast(id, die, 0, 5).expr, "2" + die.slice(1), id);
   assert.equal(cast("burning-hands", "3d6", 1, 1).expr, "3d6");
@@ -80,11 +82,11 @@ test("on the card: a level 1 Magic Missile is three darts, a level 2 slot gives 
   got = await castIt("Cast Scorching Ray");
   assert.equal((got.text.match(/with Scorching Ray/g) || []).length, 3, "three rays: " + got.text);
   assert.equal(got.rolls.filter(r => /Scorching Ray to hit/.test(r.label)).length, 3, "each ray has its own roll to hit");
-  for (const hit of got.text.matchAll(/for (\d+) damage/g)) assert.ok(Number(hit[1]) >= 2 && Number(hit[1]) <= 12, "a ray is 2d6: " + got.text);
+  for (const hit of got.text.matchAll(/for (\d+) damage/g)) assert.ok(Number(hit[1]) >= 2 && Number(hit[1]) <= 24, "a ray is 2d6 (twice the dice on a critical hit): " + got.text);
   got = await castIt("Cast Fire Bolt");
   amount = Number(/for (\d+) damage/.exec(got.text)[1]);
   assert.equal((got.text.match(/with Fire Bolt/g) || []).length, 1);
-  assert.ok(amount >= 2 && amount <= 20, "two dice at level 5 (their count is checked above): " + got.text);
+  assert.ok(amount >= 2 && amount <= 40, "two dice at level 5 (their count is checked above; twice on a critical hit): " + got.text);
 });
 
 test("a builder's hero casts every ray of Scorching Ray too: the count the spell list gives is the number of hits", () => {
