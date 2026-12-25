@@ -257,6 +257,14 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   await as(one, { type: "move", id: me2.id, x: me2.x, y: me2.y });
   await until("the places are offered in the village", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || ""));
   assert.ok(one.state().fightAsk.exit.options.some(o => o.label === "Hall of Silent Bells"));
+  // a second journey to the same place: a road into it was walked before this game, so no road is rolled again and the
+  // hero is in the Hall at once (one road fight for a place, not one for every visit)
+  const roadsSeen = new Set();
+  const watch = setInterval(() => { const r = decodeURI(room(one, "hero-00a") || ""); if (/Route/.test(r)) roadsSeen.add(r); }, 20);
+  assert.equal((await as(one, { type: "exitAnswer", id: one.state().fightAsk.exit.id, key: "bells" })).went, "hero-00a");
+  await until("the hero is in the Hall again", () => room(one, "hero-00a") === hall);
+  clearInterval(watch);
+  assert.deepEqual([...roadsSeen], [], "by no road");
 });
 
 test("Winter Wonderland with no DM: every relic room and the Crown say what to do; in the Barn the three jobs lead on to the guardian", async t => {

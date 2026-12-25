@@ -5974,10 +5974,15 @@ function placeAnswer(sh, key) {
   // the journey's road roll, as for a group that walks: on a road into the place that is not the map they stand on. When the
   // roll puts something on that road the group lands there with it, and goes on to the place once the road is clear.
   const data = travelData(), going = [sh, ...came];
-  for (const road of data.paths.filter(r => r.ends.includes(place.id) && r.map !== map)) {
+  // One road for a journey, the same each time from the same place: the road that joins where the group stands to the place,
+  // else the first road into it. A road into the place that was walked before this game is not rolled again, so a place
+  // reached once is reached without a second road fight; and no journey has more than one.
+  const roads = data.paths.filter(r => r.ends.includes(place.id) && r.map !== map), here = data.stops.find(p => p.map === map || (p.maps || []).includes(map));
+  const walked = roads.some(r => (state.rolledRooms || []).includes(r.map));
+  for (const road of walked ? [] : [roads.find(r => here && r.ends.includes(here.id)) || roads[0]].filter(Boolean)) {
     const from = road.ends.find(id => id !== place.id), at = road.enter[from] || undefined;
     const ahead = at ? encounterAhead(road.map, going, at, true) : null;
-    if (!ahead || !(ahead.parts || [{ rolled: ahead.rolled }]).some(p => p.rolled && p.rolled.squares.length)) continue; // (one roll, or one per table of the map)
+    if (!ahead || !(ahead.parts || [{ rolled: ahead.rolled }]).some(p => p.rolled && p.rolled.squares.length)) break; // (one roll, or one per table of the map)
     for (const o of going) { moveHero(o, road.map, at); (state.onward = state.onward || {})[o.id] = place.id; }
     chat({ sys: true, text: `On the way to ${place.name}, something is on the road!` });
     encounterArrives(ahead);
