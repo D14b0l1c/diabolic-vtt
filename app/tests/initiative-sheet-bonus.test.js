@@ -58,3 +58,25 @@ test("in the tracker: a hand-filled hero with Alert rolls d20+9, one without rol
   assert.deepEqual([of("Hero A").mod, of("Hero B").mod], [9, 4], JSON.stringify(order));
   assert.equal(of("Hero A").value - of("Hero A").mod >= 1 && of("Hero A").value - of("Hero A").mod <= 20, true);
 });
+
+test("a hand-filled hero of two classes: the level beside the class word counts, and the word Alert in a sentence is not the feat", () => {
+  const Cues = require("../client/hero-cues.js"), hero = more => ({ abil: { dex: 14 }, level: 4, ...more }), total = s => Cues.initMod(s);
+  // Jack of All Trades needs bard level 2: read beside the class word, not from the hero's whole level
+  assert.equal(total(hero({ cls: "Fighter 3 / Bard 1" })), 2, "a bard of level 1 has no Jack of All Trades");
+  assert.equal(total(hero({ cls: "Fighter 2 / Bard 2" })), 3);
+  assert.equal(total(hero({ cls: "Bard 2 / Fighter 2" })), 3);
+  assert.equal(total(hero({ cls: "Fighter 3, Bard" })), 2, "no number beside it in a line of several classes: not counted");
+  assert.equal(total(hero({ cls: "Bard" })), 3, "one class and no number: the hero's whole level");
+  assert.equal(total(hero({ cls: "Bard 1", level: 1 })), 2);
+  assert.equal(total(hero({ cls: "Level 3 Bard", level: 3 })), 3);
+  assert.equal(total(hero({ cls: "Fighter 3 / Bard 1", classes: [{ classId: "fighter", level: 3 }, { classId: "bard", level: 1 }] })), 2, "the class list decides when there is one");
+  assert.equal(total(hero({ cls: "Fighter 8", level: 8, features: "Champion" })), 2 + 2, "Remarkable Athlete from fighter level 7");
+  assert.equal(total(hero({ cls: "Bard 1 / Fighter 7", level: 8, features: "Champion" })), 2 + 2);
+  assert.equal(total(hero({ cls: "Fighter 6 / Bard 2", level: 8, features: "Champion" })), 2 + 1, "fighter 6 is no Remarkable Athlete; bard 2 is Jack of All Trades");
+  // Alert: an entry of the sheet, not a word in a sentence
+  for (const notes of ["Stay Alert. Watch the door.", "Always Alert in the dark", "The guards are Alert tonight.", "Be Alert", "Sir Alert Brightblade is my rival"])
+    assert.equal(total(hero({ cls: "Fighter 4", notes })), 2, notes);
+  for (const features of ["Alert", "Second Wind\nAlert\nAction Surge", "- Alert", "* Alert: +5 to initiative", "Alert (feat)", "Alert. Cannot be surprised.", "Feats: Lucky, Alert", "Feat: Alert", "Feats - Tough and Alert", "feats: Alert, Mobile"])
+    assert.equal(total(hero({ cls: "Fighter 4", features })), 7, JSON.stringify(features));
+  assert.equal(total(hero({ cls: "Fighter 4", growth: { feats: ["alert"] } })), 7);
+});

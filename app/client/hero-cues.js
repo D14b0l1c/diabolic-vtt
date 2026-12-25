@@ -121,9 +121,20 @@
     const text = [s.features, s.notes].map(x => String(x ?? "")).join("\n"), written = /^[ \t*•-]*initiative\b[ \t]*(?:bonus|modifier)?[ \t]*[:=]?[ \t]*([+-][ \t]*\d{1,2})\b(?![ \t]*(?:from|with|for|to)\b)/im.exec(text);
     if (written) return [["Written on the sheet", Number(written[1].replace(/\s/g, ""))]];
     const growth = s.growth && typeof s.growth === "object" ? s.growth : {}, level = Math.min(20, Math.max(1, Number(s.level) || 1)), prof = 2 + Math.floor((level - 1) / 4);
-    const classLevel = id => { const c = (Array.isArray(s.classes) ? s.classes : []).find(c => c && c.classId === id); return c ? Number(c.level) || 0 : !Array.isArray(s.classes) && new RegExp("\\b" + id + "\\b", "i").test(String(s.cls ?? "")) ? level : 0; };
+    // the level in a class: from the class list, or read beside the class word in the class line ("Fighter 3 / Bard 1" is a
+    // bard of level 1; a line that names one class and no number is that class at the hero's whole level)
+    const classLevel = id => {
+      const c = (Array.isArray(s.classes) ? s.classes : []).find(c => c && c.classId === id); if (c) return Number(c.level) || 0;
+      if (Array.isArray(s.classes) && s.classes.length) return 0;
+      const line = String(s.cls ?? ""), beside = new RegExp("\\b" + id + "\\b[^/,;&+\\d]*(\\d{1,2})|(\\d{1,2})(?:st|nd|rd|th)?[- ]*(?:level)?[ ]*\\b" + id + "\\b", "i").exec(line);
+      if (beside) return Number(beside[1] || beside[2]) || 0;
+      return new RegExp("\\b" + id + "\\b", "i").test(line) && !/[\/,;&+]/.test(line) ? level : 0;
+    };
     const feat = (Array.isArray(growth.feats) ? growth.feats : []).some(f => /^(?:.*:)?alert$/i.test(String(typeof f === "string" ? f : (f && (f.id || f.name)) ?? "").trim()));
-    if (feat || /\bAlert\b(?! (?:to|for|and|the|of|when|if)\b)/.test(text)) parts.push(["Alert", 5]);
+    // the Alert feat as an entry of the sheet: a line or list item of its own ("Alert", "- Alert: +5 initiative"), or in a
+    // list that begins with "Feat" ("Feats: Lucky, Alert"). The word inside a sentence ("Stay Alert. Watch the door.") is not it.
+    const entry = /^[ \t]*(?:[-*•][ \t]*)?Alert[ \t]*(?:\(feat\))?[ \t]*(?:[:.(,;-].*)?$/m.test(text) || /^[ \t]*(?:[-*•][ \t]*)?Feats?\b[^\n]*?(?:[:,;][ \t]*|[ \t]and[ \t]+)Alert\b/im.test(text) || /\+[ \t]*5\b[^\n.]*\bAlert\b|\bAlert feat\b/.test(text); // or its +5 named with it
+    if (feat || entry) parts.push(["Alert", 5]);
     if (classLevel("bard") >= 2) parts.push(["Jack of All Trades", Math.floor(prof / 2)]);
     else if (classLevel("fighter") >= 7 && (/champion/i.test(String((growth.subclasses || {}).fighter ?? "")) || /\b(?:Champion|Remarkable Athlete)\b/i.test(text))) parts.push(["Remarkable Athlete", Math.ceil(prof / 2)]);
     return parts;
