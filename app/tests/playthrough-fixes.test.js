@@ -394,10 +394,11 @@ test("in a fight a walk toward something farther than the turn's movement goes a
   assert.ok(Math.hypot(foe.x - now.x, foe.y - now.y) < Math.hypot(foe.x - was.x, foe.y - was.y), "closer to it");
 });
 
-test("with no DM a hero who can see no monster on its turn is offered Move toward the fight and Skip my turn, and the turn passes by itself", async t => {
+test("with no DM a hero who can see no monster on its turn is offered Move toward the fight and Skip my turn; only a turn with nothing at all to do, that its player has not touched, passes by itself", async t => {
   // walls all round the monster and the friend beside it: Hero A sees neither (the friend, who does, has an ordinary turn)
   const box = [[0.7, 0.45, 0.85, 0.45], [0.85, 0.45, 0.85, 0.6], [0.85, 0.6, 0.7, 0.6], [0.7, 0.6, 0.7, 0.45]].map(s => seg(...s));
-  const f = await table(t, { configuration: envelope(HALL, { walls: box }), env: { AUTO_LOST_MS: "3000", AUTO_TURN_MS: "1500" }, prepare: async f => { await monster(f, HALL, 0.775, 0.525); await f.dm({ type: "initAsk", map: HALL }); } });
+  const f = await table(t, { configuration: envelope(HALL, { walls: box }), env: { AUTO_ANSWER_MS: "2000", AUTO_TURN_MS: "4000", AUTO_DM_IDLE_MS: "300" }, prepare: async f => { await monster(f, HALL, 0.775, 0.525); await f.dm({ type: "initAsk", map: HALL }); },
+    change: saved => Object.assign(saved.sheets.find(s => s.id === B), { hp: 500, hpMax: 500 }) }); // (the friend outlasts the test's rounds)
   await f.look();
   await until("the fight is on", () => f.one.state().init[HALL], 20000);
   await f.send(f.one, { type: "initMine", sheetId: A });
@@ -413,8 +414,28 @@ test("with no DM a hero who can see no monster on its turn is offered Move towar
   // Skip my turn: said, and the turn moves on
   assert.equal((await f.send(f.one, { type: "fightLost", key: "skip" })).message, "You skip this turn.");
   await until("the skip is said", () => f.chat().some(x => x === "Hero A skips this turn."));
-  // the next such turn nobody touches: it passes by itself, and says so
-  await until("a turn nobody uses passes by itself", () => f.chat().some(x => x === "Hero A cannot see a monster and waits this turn out."), 40000);
+  // the next such turn nobody touches: it passes by itself, and says so (after the wait any unanswered question gets)
+  const idle = () => f.chat().filter(x => x === "Hero A cannot see a monster and waits this turn out.").length, long = () => f.chat().filter(x => x === "Hero A waits this turn out.").length;
+  let last = ask.id;
+  const asked = () => { const x = (f.one.state().fightAsk || {}).lost; return x && x.id !== last ? x : null; }; // (a turn after the one before)
+  const turn = async () => { last = (await until("Hero A's turn again", asked, 40000)).id; };
+  await turn();
+  const began = Date.now();
+  await until("a turn nobody uses passes by itself", () => idle() === 1, 40000);
+  assert.ok(Date.now() - began >= 1500, "not at once: " + (Date.now() - began));
+  // a player who does anything on the turn keeps it: the hero moves, and the turn is theirs for the long wait of any turn
+  await turn();
+  const own = f.own(f.one, A);
+  await f.send(f.one, { type: "move", id: own.id, x: own.x, y: own.y + 0.05 });
+  await until("the long wait ends that turn", () => long() === 1, 40000);
+  assert.equal(idle(), 1, "it was not passed for having nothing to do");
+  // a friend is down on the map: there is something to do (help them up), so the turn is not passed early either
+  await turn();
+  await f.dm({ type: "sheetHp", id: B, mode: "damage", amount: f.one.state().sheets.find(s => s.id === B).hp }); // (a DM looks in for this, and is quiet again at once)
+  await until("the friend is down", () => !(f.one.state().sheets.find(s => s.id === B).hp > 0));
+  // (Hero A's player does nothing this turn, and Hero A stands where no monster was in sight a turn ago)
+  await until("the long wait ends that turn too", () => long() === 2, 40000);
+  assert.equal(idle(), 1, "it was not passed early: a friend needed help");
 });
 
 test("a hero walks through a friend's square in a narrow corridor, never stops on it, and is told who is in the way", async t => {

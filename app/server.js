@@ -6744,6 +6744,22 @@ function turnLost(c, sh, token) {
   const friends = state.tokens.filter(t => t.map === token.map && t !== token && heroSheetOf(t) && heroSheetOf(t).hp > 0);
   return foes.length ? foes : friends;
 }
+// A player who has done anything on the hero's own turn (a move, a press, a card opened) is at work on it: that turn is not
+// passed for "nothing to do". busyTurns: hero id -> the turn it was seen at work on (not saved: a restart forgets it).
+const busyTurns = new Map();
+const turnKey = (map, it) => `${map}:${it.round}:${it.turn}`;
+function turnTouched(c) {
+  const sh = c && typeof doorHero === "function" ? doorHero(c) : null, token = sh && state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
+  const it = token && state.init[token.map], o = it && !it.waiting && it.order[it.turn];
+  if (o && o.tokenId === token.id) busyTurns.set(sh.id, turnKey(token.map, it));
+}
+// Nothing at all for this hero to do on its turn: no monster in sight, no friend down on the map to help, and its player
+// has not moved or done anything this turn. Only such a turn passes by itself.
+function turnIdle(c, sh, token) {
+  if (!turnLost(c, sh, token)) return false;
+  if (state.tokens.some(t => t.map === token.map && t !== token && heroSheetOf(t) && !heroSheetOf(t).role && !(heroSheetOf(t).hp > 0))) return false;
+  return busyTurns.get(sh.id) !== turnKey(token.map, state.init[token.map]);
+}
 function fightLost(a, who) {
   const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), token = sh && state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
   const toward = token && turnLost(c, sh, token);
@@ -7105,6 +7121,7 @@ function act(a) {
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
+  if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof turnTouched === "function") turnTouched(sender.connection || clientsForDoor(a.connection, who)); // the player is at work on this turn
   // the screen's chosen hero is its own for whatever it does, even if another screen chose it since
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
@@ -11894,7 +11911,7 @@ function rescueParty() {
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
-  lost: Number(process.env.AUTO_LOST_MS) || 20000, questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
+questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 // A monster the table never moves or sends away by itself: a villain, a room's guardian (asleep or awake), the boss of the
@@ -11998,9 +12015,11 @@ function autoTick() {
     }
     if (typeof Conditions !== "undefined" && Conditions.incapacitated(token.conds)) { after(key, AUTO.step * 2, () => { fightSay(`${sh.name} cannot act this turn.`, map); next(); }); continue; }
     const owner = sh.role ? companionHero(sh) : sh;
-    // a hero who can see no monster has nothing to do: after a short wait the turn passes by itself, and says so
+    // a hero with nothing at all to do (no monster in sight, no friend down, and its player has not touched the turn): after
+    // the wait every unanswered question gets, the turn passes by itself, and says so. A player who is reading, moving or
+    // choosing keeps the turn: the long wait of any turn below is theirs.
     const screen = owner && screenOf(owner.id);
-    if (!sh.role && screen && typeof turnLost === "function" && turnLost(screen, sh, token)) { after("lost:" + key, AUTO.lost, () => { fightSay(`${sh.name} cannot see a monster and waits this turn out.`, map); next(); }); continue; }
+    if (!sh.role && screen && typeof turnIdle === "function" && turnIdle(screen, sh, token)) { after("lost:" + key, AUTO.answer, () => { fightSay(`${sh.name} cannot see a monster and waits this turn out.`, map); next(); }); continue; }
     after(key, owner && live(owner.id) ? AUTO.turn : AUTO.gone, () => { fightSay(`${sh.name} waits this turn out.`, map); next(); });
   }
   // outside a fight: the fallen still fight for their lives, and the steady ones come round
