@@ -143,6 +143,22 @@ test("a DM screen that is open but quiet: the level is given by itself, once, an
   assert.deepEqual(f.saved().milestones.done.length, 1);
 });
 
+test("reached a moment after a DM's press: the DM is told it will come, and it is given by itself once the DM sits quiet, once", async t => {
+  const f = await table(t, { AUTO_DM_IDLE_MS: "2500" });
+  const dm = await f.screen("dm", "Test DM"), seats = await f.players();
+  const owed = () => dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0);
+  await f.give("Bright Lamp", 0); // (the DM's own press hands it over: the DM is at work at that moment)
+  await until("the DM is told that it waits", () => lines(dm).some(x => /^🔒 Milestone reached: The party has the Bright Lamp\. It is given by itself once you sit quiet/.test(x)));
+  assert.deepEqual(owed(), [0, 0, 0, 0], "not while the DM is at work");
+  await until("the level comes by itself when the DM has sat quiet", () => owed().every(n => n === 1), 15000);
+  await wait(1500); await f.sync(dm);
+  assert.deepEqual(owed(), [1, 1, 1, 1]);
+  assert.equal(lines(dm).filter(x => /Milestone level given by itself/.test(x)).length, 1);
+  assert.equal(lines(dm).filter(x => /Milestone reached/.test(x)).length, 1);
+  assert.equal(f.saved().milestones.done.length, 1);
+  void seats;
+});
+
 test("a DM at work is told and gives the level by hand, and it is never paid again; the switch gives it by itself", async t => {
   const f = await table(t); // (the DM counts as at work for the usual time after each press)
   const dm = await f.screen("dm", "Test DM"), seats = await f.players();

@@ -10,7 +10,7 @@ const Play = require("../engine/encounter-play");
 const Encounters = require("../engine/encounters");
 const Fight = require("../client/fight");
 const Interact = require("../client/interact");
-const { HALL, fixture, sheet } = require("./darkness-kit");
+const { HALL, fixture, sheet, seg, envelope } = require("./darkness-kit");
 const { actionHeaders, fetchTimed } = require("./server-test-kit");
 
 const GRID = { width: 1000, height: 1000, squaresAcross: 20 };
@@ -201,4 +201,33 @@ test("a door the story kept shut opens by itself once nothing is left to do", as
   await f.sync(f.watcher);
   assert.equal((await config()).vision.doors[0].state, "open");
   assert.ok(f.watcher.messages.some(m => m.type === "chat" && m.entry.text === "The doors swing open."));
+});
+
+test("Walk up and hit is offered only for a walk the press can make, past a friend in a passage and round a corner", async t => {
+  const f = await game(t);
+  const m = await f.monster(0.525, 0.575);
+  // a passage one square wide between low rails leads from the hero into a railed yard; the monster stands in the yard, round
+  // the corner of the passage's end. There is no other way in.
+  const rails = [[0.25, 0.5, 0.45, 0.5], [0.25, 0.55, 0.45, 0.55], [0.45, 0.4, 0.45, 0.5], [0.45, 0.55, 0.45, 0.7], [0.45, 0.4, 0.6, 0.4], [0.6, 0.4, 0.6, 0.7], [0.6, 0.7, 0.45, 0.7]];
+  await f.config({ type: "save", url: HALL, configuration: envelope(HALL, { walls: rails.map(r => ({ ...seg(...r), blocksSight: false })) }) });
+  await f.config({ type: "toggle", url: HALL, enabled: true });
+  // two stand in the passage one behind the other, the second no hero: a step onto the first one's square is pushed back, and
+  // the hero's own walk does not pass the second. The button does not promise that walk.
+  await f.move("Hero B", 0.325, 0.525);
+  await f.dm({ type: "add", kind: "npc", name: "Old Friend", map: HALL, url: "", x: 0.375, y: 0.525 });
+  await f.sync(f.watcher, f.one, f.two);
+  await f.turnTo(f.token("Hero A").id);
+  const sword = async () => (await reply(f, { type: "fightCard", targetId: m.id }, "Player One", f.one)).card.choices.find(c => c.key === "atk:0");
+  assert.deepEqual([(await sword()).sub, (await sword()).off], ["", "Too far away. Move closer first."]);
+  assert.deepEqual([f.token("Hero A").x, f.token("Hero A").y], [0.225, 0.525], "and nothing was walked");
+  // only the friend hero in the passage: the hero walks past, round the corner, and swings, in one press
+  await f.dm({ type: "remove", id: f.token("Old Friend").id });
+  await f.sync(f.watcher, f.one, f.two);
+  assert.equal(f.token("Old Friend"), undefined);
+  assert.equal((await sword()).sub, "Walk up and hit");
+  const done = await reply(f, { type: "fightDo", targetId: m.id, key: "atk:0" }, "Player One", f.one);
+  await f.sync(f.watcher);
+  assert.match(done.message, /^Hero A (hits|lands a huge hit on|misses) the Grumble with Longsword/, "the walk was made and the swing followed: " + done.message);
+  assert.equal(Play.feet(f.token("Hero A"), f.token("Grumble"), GRID), 5);
+  assert.deepEqual([f.token("Hero B").x, f.token("Hero B").y], [0.325, 0.525], "the friend was not pushed about");
 });

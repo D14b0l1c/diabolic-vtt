@@ -247,11 +247,14 @@ const Interact = (() => {
   let leaving = null;
   const exitText = x => `${x.name}. This is the way to ${x.to}.` + (x.shut ? " " + x.shut : "");
   function closeExit() { leaving = null; const el = $("#exitCard"); if (el) { el.hidden = true; el.innerHTML = ""; } }
+  // one card at a time: a way out's card takes the place of "What to do next"
+  const onlyCard = () => { if (typeof Given === "object" && Given.closeNext) Given.closeNext(); };
   function exitCard(x) {
     const el = $("#exitCard"); if (!el) return;
     leaving = x;
     el.innerHTML = `<p>${h(exitText(x))}</p><div class="fc-list">` + (x.shut ? (x.door && state.selfRun ? `<button type="button" class="fc-do go" data-exit="door"><b>Open the door</b></button>` : "") : `<button type="button" class="fc-do go" data-exit="go"><b>Go here</b><small>Walk to ${h(x.to)}</small></button>`) +
       `<button type="button" class="fc-do" data-exit="stay"><b>${x.shut ? "OK" : "Stay here"}</b></button></div>`;
+    onlyCard();
     el.hidden = false;
   }
   async function exitGo() {
@@ -271,6 +274,7 @@ const Interact = (() => {
     leaving = x;
     el.innerHTML = `<p>${h(message)}</p><div class="fc-list"><button type="button" class="fc-do go" data-exit="take"><b>Take the ${h(left.name)}</b></button><button type="button" class="fc-do" data-exit="go"><b>Leave without it</b></button></div>`;
     el.querySelector('[data-exit="take"]').onclick = e => { e.stopPropagation(); closeExit(); goLook(left, map); };
+    onlyCard();
     el.hidden = false;
   }
 

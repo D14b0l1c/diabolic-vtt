@@ -334,9 +334,11 @@ test("Winter Wonderland with no DM: every relic room and the Crown say what to d
       await f.dm({ type: "add", map: url(name), url: "", name: "Crysalith, the Heartless", kind: "villain", x: Math.min(0.95, at.x + 0.2), y: at.y, hpMax: 140 });
     }
     await f.sync(dm); dm.res.destroy(); await new Promise(r => setTimeout(r, 900));
-    const say = story.find(st => st.lock && st.lock.map === name).lock.needs[0].say;
+    // (where several doors wait on one map, the door that is the way out speaks first)
+    const says = story.filter(st => st.lock && st.lock.map === name).map(st => st.lock.needs[0].say);
     await nudge();
-    await until(name + ": " + say, () => one.state().storyNow === say);
+    await until(name + ": " + says.join(" / "), () => says.includes(one.state().storyNow));
+    const say = one.state().storyNow;
     const first = (one.state().fightAsk || {}).explore;
     if (first) assert.ok(first.text.includes("What to do here: " + say), name + ": the arrival pop-up says it too");
     if (name !== "14 Starlit Reindeer Barn") { dm = await f.screen("dm", "Test DM"); continue; }
@@ -396,8 +398,10 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.match(f.one.state().fightAsk.explore.text, /^You rolled \d+ for Medicine\. Success! What would you like to do next\?$/);
   assert.ok(!JSON.stringify(f.one.state().granted).includes("Links the sign"), "the DM's note is not the players' text");
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
-  for (let i = 0; i < 30 && (f.one.state().fightAsk.explore.options[0] || {}).key === "named:0"; i++) await new Promise(r => setTimeout(r, 100));
-  assert.ok(!f.one.state().fightAsk.explore.options.some(o => o.key.startsWith("named:")), "not offered a second time");
+  // (the card is taken down and put up again by the move: wait for the new one before reading it)
+  const cardNow = () => ((f.one.state().fightAsk || {}).explore || null);
+  for (let i = 0; i < 100 && (!cardNow() || (cardNow().options[0] || {}).key === "named:0"); i++) await new Promise(r => setTimeout(r, 100));
+  assert.ok(cardNow() && !cardNow().options.some(o => o.key.startsWith("named:")), "not offered a second time");
   assert.ok(f.one.messages.some(m => m.type === "chat" && /Medicine/.test(m.entry.label || m.entry.text || "")), "the roll is in the log for everybody");
 });
 

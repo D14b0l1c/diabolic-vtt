@@ -124,7 +124,14 @@ const Play = (() => {
   function open() {
     if (authMode === "protected" || typeof Dashboard === "undefined") return joinButton("player", false);
     if (!$("#joinCode").hidden && $("#joinCode").value.trim()) return join();
-    say(""); show("pick");
+    say(""); show("pick"); order();
+  }
+  // a game with a code is being played: "Join a game" comes first and is the marked one, so a first tap does not start another
+  function order() {
+    const start = $("#playStart"), join = $("#playJoin"), row = start.parentNode, on = !!(Dashboard.running() || {}).needsCode;
+    if (!row || !row.insertBefore || !start.classList) return;
+    row.insertBefore(on ? join : start, on ? start : join);
+    start.classList.toggle("ghost", on); join.classList.toggle("ghost", !on);
   }
   async function campaigns() {
     say(""); show("start");
@@ -166,7 +173,7 @@ const Play = (() => {
   $("#playEnter").onclick = enter;
   $("#playCampaigns").onclick = e => { const b = e.target.closest("button[data-ref]"); if (b && !b.disabled) start(b.dataset.ref, b.textContent); };
   box.querySelectorAll("[data-play-back]").forEach(b => { b.onclick = () => { say(""); show("pick"); }; });
-  return { open, join, joining: () => !box.hidden && !box.querySelector('[data-play="join"]').hidden };
+  return { open, join, order, joining: () => !box.hidden && !box.querySelector('[data-play="join"]').hidden };
 })();
 // this browser, so the server can tell a guest's own screens (a reconnect, a second tab) from somebody else's
 function deviceId() {
@@ -202,6 +209,20 @@ function joinAs(name, role, guest) {
 addEventListener("load", async () => { const q = new URLSearchParams(location.search), j = q.get("join");
   if (j === "dm" || j === "player") { await runningKnown; if (j === "dm") dmFollow = new URLSearchParams(location.hash.slice(1)).get("watch") || ""; if (q.get("name")) $("#name").value = q.get("name").slice(0, 30); joinButton(j, true); } });
 
+// A player's page loaded again in the middle of a game (a slip of the finger, a phone that woke up) goes straight back in as
+// the same hero: this tab still holds the game, its code and the hero chosen. Only into the game that is still the one
+// running. Leave (in the menu) forgets the game, so the join screen stays; a refused code is forgotten as well.
+const rejoinNow = (kept, running, protectedMode) => !protectedMode && !!kept.game && !!kept.code && !!kept.hero && !!running && running.id === kept.game;
+addEventListener("load", async () => {
+  if (new URLSearchParams(location.search).get("join") || typeof Play !== "object" || typeof Dashboard === "undefined") return;
+  const kept = { game: sessionStorage.getItem("dvtt-in-game"), code: sessionStorage.getItem("dvtt-join-code"), hero: sessionStorage.getItem("dvtt-play") };
+  if (!kept.game || !kept.code || !kept.hero) return;
+  await runningKnown; await authKnown;
+  if ($("#join").hidden || !rejoinNow(kept, Dashboard.running(), authMode === "protected")) return;
+  $("#joinCode").value = kept.code.toUpperCase().slice(0, 8);
+  Play.join();
+});
+
 // ---------- live connection ----------
 let menuOffered = false; // the menu opens by itself once, for a player on a phone who has no hero yet
 function connect() {
@@ -231,6 +252,7 @@ function connect() {
       location.href = location.pathname; return;
     }
     if (m.type === "hello") showGame(m.game);
+    if (m.type === "hello" && me.role !== "dm" && m.game && m.game.id) sessionStorage.setItem("dvtt-in-game", m.game.id); // for a page loaded again (rejoinNow)
     if (m.type === "hello" && me.role === "dm" && m.you && m.you.dm === false) {
       es.close();
       // too many wrong passphrases from this device: the server is not checking for a while, so asking again would not help
@@ -400,12 +422,16 @@ function mapSize() {
   const m = catalog.maps.find(m => m.url === viewMap());
   return m && m.width > 1 && m.height > 1 ? { w: m.width, h: m.height } : { w: 1500, h: 1500 };
 }
+const leastSquare = (onPhone, dm) => (onPhone ? 36 : dm ? 0 : 32); // screen pixels; 0: the whole map is shown
 function fit() {
   const s = $("#stage"), img = $("#map"), d = mapSize();
   view.z = Math.min(s.clientWidth / d.w, s.clientHeight / d.h);
   view.x = (s.clientWidth - d.w * view.z) / 2; view.y = (s.clientHeight - d.h * view.z) / 2;
-  if (phone() && img.naturalWidth) { // a square should be about a fingertip (36 px); centre on my hero, or the middle of the map
-    const z = Math.min(Math.max(view.z, 36 / cell()), 2);
+  // a square should be about a fingertip (36 px) on a phone, and no smaller than 32 px on a player's laptop (the DM's wide
+  // screen keeps the whole map); centre on my hero, or the middle of the map. The map is dragged to see the rest.
+  const least = leastSquare(phone(), isDM());
+  if (least && img.naturalWidth) {
+    const z = Math.min(Math.max(view.z, least / cell()), 2);
     if (z > view.z) {
       const p = playing(), t = p && state.tokens.find(t => t.sheetId === p.id && t.map === viewMap());
       const fx = (t ? t.x : 0.5) * img.naturalWidth, fy = (t ? t.y : 0.5) * img.naturalHeight;
@@ -414,7 +440,10 @@ function fit() {
   }
   apply();
 }
-function apply() { $("#board").style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`; }
+function apply() {
+  const b = $("#board").style; b.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
+  if (b.setProperty) b.setProperty("--unzoom", String(1 / (view.z || 1))); // a player's map pin keeps a size to tap at any zoom (style.css)
+}
 function cols() {
   const vm = viewMap(), m = catalog.maps.find(m => m.url === vm);
   return (state.grid || {})[vm] || (m && m.cols) || 30;
@@ -875,7 +904,7 @@ addEventListener("pagehide", () => { if (window.es) window.es.close(); });
 addEventListener("pageshow", e => { if (e.persisted && window.es) location.reload(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) dmHere(); });
 // back to the join screen; drop a ?join=... link from the address so the page does not walk straight back in
-function goHome() { if (window.es) window.es.close(); location.href = location.pathname; }
+function goHome() { if (window.es) window.es.close(); sessionStorage.removeItem("dvtt-in-game"); location.href = location.pathname; }
 // protected mode: leaving signs this browser out, or the sign-in screen would walk straight back in
 $("#leave").onclick = () => (authMode === "protected" ? fetch("/api/auth/logout", { method: "POST" }).catch(() => {}).then(goHome) : goHome());
 // chat channels: public, to the DM, private to one person, groups (+ new group)

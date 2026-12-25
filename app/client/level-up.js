@@ -107,7 +107,9 @@ const LevelUpView = (() => {
     }
     return out;
   }
-  const api = { gainsHtml, choiceHtml, planHtml, addHtml, found, readPicks, KIND_NAMES };
+  // is this hero on a map where a fight is going on?
+  const inFight = (state, sheetId) => (state.tokens || []).some(t => t.sheetId === sheetId && !!(state.init || {})[t.map]);
+  const api = { gainsHtml, choiceHtml, planHtml, addHtml, found, readPicks, inFight, KIND_NAMES };
   if (node) { module.exports = api; return api; }
 
   // ---------- the page ----------
@@ -169,6 +171,8 @@ const LevelUpView = (() => {
     if (!sheet || !player) return;
     const x = PartyLedger.xpView(sheet), key = sheet.id + ":" + sheet.level;
     if (!x || !x.ready || told.has(key) || (q("#levelDialog") || {}).open) return;
+    // not in the middle of a fight: the screen opens by itself once the hero's map has no fight (the button is there all the while)
+    if (typeof state === "object" && state && inFight(state, sheet.id)) return;
     told.add(key); open(sheet.id);
   }
 
