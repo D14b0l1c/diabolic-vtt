@@ -2996,7 +2996,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
   // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
-  if (!c.dm && base.storyNow && state.ending && state.ending.next && typeof nextStepOf === "function" && typeof CONTENT !== "undefined") { const own = nextStepOf(doorHero(c), true); if (own) base.storyNow = own; }
+  if (!c.dm && base.storyNow && state.ending && state.ending.next && typeof nextStepOf === "function" && typeof CONTENT !== "undefined") { const hero = doorHero(c), end = MapThings.load(CONTENT).ending, home = end && mapUrlOf(end.map), own = hero && sheetToken(hero) && mapOfHero(hero) !== home ? nextStepOf(hero, true) : ""; if (own) base.storyNow = own; } // (not on the ending's own map: there its words lead)
   if (!c.dm && base.storyNow && typeof storyGoFor === "function" && typeof CONTENT !== "undefined") { const go = storyGoFor(doorHero(c)); if (go) base.storyGo = go.label; }
   if (!c.dm && !base.storyNow && typeof nextStepFor === "function" && typeof CONTENT !== "undefined") { const next = nextStepFor(c); if (next) base.storyNow = next; }
   if (!c.dm && typeof noDM === "function" && noDM()) base.selfRun = true; // the table runs itself: the next step pops up on the player's screen
@@ -6048,7 +6048,7 @@ function onwardAnswer(sh, key) {
 // what lies there to take, the places to visit. For a player's screen with no DM.
 const nextStepFor = c => nextStepOf(doorHero(c));
 // only: just what this very map asks for (its locked door, its guardian, the thing to take), or nothing
-function nextStepOf(sh, only) {
+function nextStepOf(sh, only, bare) {
   if (!noDM() || state.autoStory === false) return "";
   if (!sh || !sheetToken(sh)) return "";
   const map = mapOfHero(sh), name = roomNameOf(map);
@@ -6075,7 +6075,9 @@ function nextStepOf(sh, only) {
   if (guards.length) return "All done here! Go out through the door and pick the next place.";
   // at the place of the ending without everything: say so, instead of nothing
   if (count && end && mapUrlOf(end.map) === map && !(state.ending && state.ending.next)) return `You need all ${need.length} first: ${need.join(", ")}.${count} Go out through the door and pick a place.`;
-  // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them)
+  // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them);
+  // bare: not for the room's first words, which then say nothing of it
+  if (bare) return "";
   let ways = [];
   try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
   if (ways.length === 1) return `Look around, then go on through the ${ways[0]}.`;
@@ -6453,7 +6455,7 @@ function guidedAsk(sh) {
   const { token, h, offer } = v, label = publicRoomLabel(token.map, "this place"), scene = (roomScenes()[roomNameOf(token.map)] || {}).player;
   const intro = h.back ? `You are back in ${label}.` : (typeof scene === "string" && Guided.describe(scene)) || `You are in ${label}.`;
   // on arriving, the room's line is followed by what there is to do here (the next step, where the story has no line of its own)
-  const step = h.intro && !h.said && typeof storyNow === "function" && !storyNow() && typeof nextStepOf === "function" ? nextStepOf(sh) : "";
+  const step = h.intro && !h.said && typeof storyNow === "function" && !storyNow() && typeof nextStepOf === "function" ? nextStepOf(sh, false, true) : "";
   const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, step && !/^Pick a place/.test(step) ? "What to do here: " + step : "", "What would you like to do?"].filter(Boolean).join(" ");
   // the rolls this room recommends, by name, first: one press rolls the hero's best skill for it
   const own = h.more ? [] : Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).map(c => { const k = guidedBest(sh, c); return { key: "named:" + guidedRows(token.map).indexOf(c), label: c.ask.trim().slice(0, 60), sub: `Roll ${k.skill} ${Scaling.sign(k.bonus)}`, pick: true }; });

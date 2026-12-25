@@ -41,5 +41,5 @@ test("the player's page shows the line from its catalog and does not ask for the
   const load = src.slice(src.indexOf("function loadRoomScenes"), src.indexOf("function roomScene()"));
   assert.match(load, /if\(roomSceneLoad!=="idle"\|\|!isDM\(\)\)return;/, "a player's screen never fetches room-scenes.json");
   const scene = src.slice(src.indexOf("function roomScene()"), src.indexOf("function renderRoomScene"));
-  assert.match(scene, /if\(!isDM\(\)\)return m&&typeof m\.scene==="string"\?\{player:m\.scene/, "a player's scene is the catalog's line");
+  assert.match(scene, /if\(!isDM\(\)\)return m&&typeof m\.scene==="string"\?\{player:(?:forTable\()?m\.scene/, "a player's scene is the catalog's line");
 });

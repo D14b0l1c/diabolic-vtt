@@ -175,7 +175,7 @@ test("with no DM the hidden stair opens, the walk back works, and the Rite, the 
   });
   await f.walk(0, 12.5 / cols, 4.5 / cols); // the game looks round at the first thing a player does
   await until("the Mother of Winter attacks", () => f.state().init[throne]);
-  await fight(f, "18 Throne of the First Winter", WITCH, () => String(f.state().storyNow).includes("pick them up"));
+  await fight(f, "18 Throne of the First Winter", WITCH, () => /pick them up|^Take the Ashes of the First Winter\./.test(String(f.state().storyNow))); // (in the Throne room the line is the room's own step)
   // her ashes lie where she fell: a player picks them up
   const where = await until("the ashes are there", () => ((f.state(1).playerThings || {}).markers || [])[0]);
   await f.path(1, where.x, where.y);

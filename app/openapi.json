@@ -9155,6 +9155,12 @@
             "$ref": "#/components/schemas/Action_fightReact"
           },
           {
+            "$ref": "#/components/schemas/Action_fightLost"
+          },
+          {
+            "$ref": "#/components/schemas/Action_storyGo"
+          },
+          {
             "$ref": "#/components/schemas/Action_fightDefend"
           },
           {
@@ -9602,6 +9608,8 @@
             "monsterGo": "#/components/schemas/Action_monsterGo",
             "autoFight": "#/components/schemas/Action_autoFight",
             "fightReact": "#/components/schemas/Action_fightReact",
+            "fightLost": "#/components/schemas/Action_fightLost",
+            "storyGo": "#/components/schemas/Action_storyGo",
             "fightDefend": "#/components/schemas/Action_fightDefend",
             "fightSeen": "#/components/schemas/Action_fightSeen",
             "doorTry": "#/components/schemas/Action_doorTry",
@@ -10184,6 +10192,54 @@
           "type",
           "id",
           "key"
+        ],
+        "x-who": "DM"
+      },
+      "Action_fightLost": {
+        "title": "fightLost",
+        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightLost"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "key"
+        ],
+        "x-who": "DM"
+      },
+      "Action_storyGo": {
+        "title": "storyGo",
+        "description": "With no DM, when the ending's words name a far place: the hero and everyone with it on the same map go there. No road is rolled.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyGo"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
         ],
         "x-who": "DM"
       },
