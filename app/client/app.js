@@ -451,12 +451,14 @@ function renderTokens() {
   // the first tap takes it and not somebody else's hero standing on the same spot
   const mine = !isDM() && typeof playing === "function" ? (playing() || {}).id : null;
   if (typeof DarknessOverlay === "object") DarknessOverlay.render(box); // a player's darkness and explored squares: under every token (darkness-overlay.js)
-  for (const t of state.tokens) {
+  // a defeated monster is drawn first, so whoever stands on its square is on top of it
+  const foeDown = t => !t.sheetId && (t.kind === "monster" || t.kind === "villain") && Number.isFinite(t.hp) && t.hp <= 0;
+  for (const t of [...state.tokens.filter(foeDown), ...state.tokens.filter(t => !foeDown(t))]) {
     if (t.map !== viewMap() || (t.hidden && !isDM())) continue;
     const el = document.createElement("div");
     const it = (state.init || {})[viewMap()], act = it && !it.waiting && it.order[it.turn];
     const sh = t.sheetId && (state.sheets || []).find(s => s.id === t.sheetId), down = HeroCues.isDown(t, sh); // at 0 health: greyed out, badge "Down"
-    el.className = "token" + (t.name && t.name === state.storyTarget ? " story-target" : "") + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "") + (mine && t.sheetId === mine ? " mine" : "") +
+    el.className = "token" + (t.name && t.name === state.storyTarget ? " story-target" : "") + (t.hidden ? " hidden" : "") + (t.id === sel ? " sel" : "") + (act && act.tokenId === t.id ? " turn" : "") + (down ? " down" : "") + (foeDown(t) ? " foe-down" : "") + (mine && t.sheetId === mine ? " mine" : "") +
       (typeof HeroPreviewPanel === "object" && HeroPreviewPanel.unseen(t.id) ? " unseen" : ""); // the DM's preview of a hero: what that hero cannot see is dimmed (hero-preview-panel.js)
     const px = typeof currentMapGrid === "function" ? currentMapGrid().tokenSize(t.size) : cell() * t.size;
     Object.assign(el.style, { left: t.x * W() + "px", top: t.y * Hh() + "px", width: px + "px", height: px + "px" });
