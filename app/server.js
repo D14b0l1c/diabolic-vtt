@@ -4858,7 +4858,7 @@ function meleeRows(sh, derived) {
   const HandSpells = require("./engine/hand-spells.js");
   return (sh.attacks || []).map((row, i) => {
     const info = require("./client/hero-cues.js").attackInfo(row || {}), line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
-    if (!row || !row.name || !info.expr || info.save || /\(spell\)/i.test(row.name) || (line && line.kind === "spell")) return null;
+    if (!row || !row.name || !info.expr || info.save || /\(spell\)/i.test(row.name) || (line && line.kind === "spell") || (!sh.build && EncounterPlay.featureRow(row))) return null;
     if (!sh.build && (HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs()))) return null;
     const w = EncounterPlay.reachOf(row.name, line);
     return w.melee ? { row, i, info, line, reach: w.melee } : null;
@@ -4950,6 +4950,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // a thing only the DM can judge: told to the DM with a default answer, so one press settles it
   const askDM = (text, answer) => dmPrompt(map, text, answer);
   const rogue = lv("rogue"), mine = () => entry || {};
+  const sneakDice = EncounterPlay.sneakDice(rogue) || (sh.build ? "" : EncounterPlay.sneakRow(sh.attacks)); // a sheet whose class text does not read as rogue: its own Sneak Attack row
   const targetEntry = () => (it && !it.waiting && it.order.find(o => o.tokenId === target.id)) || null;
   const foesHere = () => state.tokens.filter(o => o.map === map && isFoeToken(o) && !o.hidden && standing(o));
   const nearFoe = () => foesHere().some(o => EncounterPlay.feet(token, o, grid) <= 5);
@@ -5010,8 +5011,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const heavyHands = !o.spell && melee && JSON.stringify((feature("fighting-style") || {}).choices || []).includes('"great-weapon-fighting"') && /great|maul|glaive|halberd|pike|two-handed/i.test(name);
       let total = Math.max(0, dice(expr) + (heavyHands ? rerollLow(expr) : 0)), extra = "";
       const ally = state.tokens.some(x => x.map === map && x !== token && heroSheetOf(x) && heroSheetOf(x).hp > 0 && EncounterPlay.feet(x, target, grid) <= 5);
-      if (rogue && finesse && (opt.reaction || !mine().sneaked) && (rules.mode === "adv" || (ally && rules.mode !== "dis"))) {
-        total += dice(EncounterPlay.sneakDice(rogue)); extra += " Sneak Attack!"; if (entry) entry.sneaked = true;
+      if (sneakDice && finesse && (opt.reaction || !mine().sneaked) && (rules.mode === "adv" || (ally && rules.mode !== "dis"))) {
+        total += dice(sneakDice); extra += " Sneak Attack!"; if (entry) entry.sneaked = true;
       }
       const weaponDie = /d(\d+)/.exec(expr);
       if (melee && !o.spell) {
@@ -5099,9 +5100,11 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // ----- weapons -----
   const rows = (sh.attacks || []).map((row, i) => {
     const info = require("./client/hero-cues.js").attackInfo(row || {});
-    if (!row || !row.name || !info.expr || spellNamed(row.name) || (!sh.build && (HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs())))) return null;
+    if (!row || !row.name || !info.expr || spellNamed(row.name) || (!sh.build && (EncounterPlay.featureRow(row) || HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs())))) return null;
     const line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
-    return { row, i, info, line, name: row.name.replace(/ \(spell\)$/i, ""), w: EncounterPlay.reachOf(row.name, line), props: (line && line.properties) || [] };
+    // a hand-filled row tells by its own attack bonus that it is used with Dexterity (a finesse weapon of any name)
+    const uses = sh.build ? null : { hit: Number(row.hit), prof: 2 + Math.floor((Math.min(20, Math.max(1, Number(sh.level) || 1)) - 1) / 4), str: mod("str"), dex: mod("dex") };
+    return { row, i, info, line, name: row.name.replace(/ \(spell\)$/i, ""), w: EncounterPlay.reachOf(row.name, line, uses), props: (line && line.properties) || [] };
   }).filter(Boolean);
   const unarmed = x => /unarmed|punch|fist/i.test(x.name);
   const ammoLeft = x => {

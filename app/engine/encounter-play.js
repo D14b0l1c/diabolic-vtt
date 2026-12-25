@@ -8,9 +8,28 @@ const RANGED_NAME = /\b(long|short)?bow\b|crossbow|sling|dart|blowgun|bolt|blast
 const THROWN_NAME = /dagger|handaxe|javelin|spear|trident|light hammer/i;
 const FINESSE_NAME = /rapier|dagger|shortsword|scimitar|whip|bow|sling|dart|crossbow/i;
 
+// weapons that are swung with Strength whatever the hero's scores are
+const STRENGTH_NAME = /longsword|greatsword|battleaxe|greataxe|handaxe|mace|maul|hammer|club|quarterstaff|flail|glaive|halberd|pike|lance|morningstar|spear|trident|javelin|sickle/i;
+// A row of a hand-filled sheet that is a feature's extra damage and not a weapon ("Sneak Attack (once a turn)"): it is never
+// offered as an attack; its dice are what the feature adds when the hero's classes do not tell.
+const FEATURE_ROW = /^\s*(sneak attack|divine smite|improved divine smite|rage damage|colossus slayer)\b/i;
+const featureRow = row => FEATURE_ROW.test(String((row && row.name) ?? ""));
+function sneakRow(rows) {
+  const row = (Array.isArray(rows) ? rows : []).find(r => r && /^\s*sneak attack\b/i.test(String(r.name ?? ""))), m = row && /(\d{1,2}d6)/i.exec(String(row.dmg ?? "") + " " + String(row.name ?? ""));
+  return m ? m[1].toLowerCase() : "";
+}
+// A row whose own attack bonus is the proficiency bonus and the Dexterity modifier (with up to +3 of magic on top), on a hero
+// whose Dexterity is the higher score: the weapon is used with Dexterity, as only a finesse weapon can be, whatever its name.
+function usesDexterity(name, uses) {
+  if (!uses || STRENGTH_NAME.test(String(name || "")) || ![uses.hit, uses.prof, uses.str, uses.dex].every(Number.isFinite) || !(uses.dex > uses.str)) return false;
+  const over = uses.hit - uses.prof - uses.dex;
+  return over >= 0 && over <= 3;
+}
+
 // What one weapon row of a sheet reaches: { melee: feet (0 none), range: [normal, long] | null, finesse }.
 // derived: the builder's own line for the same weapon, when the hero was made with the builder.
-function reachOf(name, derived) {
+// uses: { hit, prof, str, dex } of a hand-filled row: its attack bonus, the proficiency bonus and the two modifiers.
+function reachOf(name, derived, uses) {
   const n = String(name || "");
   if (derived && derived.kind === "weapon") {
     const props = derived.properties || [], nums = [...String(derived.range || "").matchAll(/(\d+)(?:\s*\/\s*(\d+))?/g)];
@@ -18,7 +37,7 @@ function reachOf(name, derived) {
     return { melee: shot ? 0 : props.includes("reach") ? 10 : 5, range: (shot || thrown) && far ? [Number(far[1]), Number(far[2])] : null,
       finesse: props.includes("finesse") || shot };
   }
-  const finesse = FINESSE_NAME.test(n);
+  const finesse = FINESSE_NAME.test(n) || usesDexterity(n, uses);
   if (/\(spell\)/i.test(n) || /\bbolt\b|blast|flame|\bray\b/i.test(n)) return { melee: 0, range: [120, 120], finesse: false };
   if (RANGED_NAME.test(n)) return { melee: 0, range: /long/i.test(n) ? [150, 600] : [80, 320], finesse: true };
   if (THROWN_NAME.test(n)) return { melee: 5, range: [20, 60], finesse };
@@ -88,4 +107,4 @@ function classLevel(sheet, id) {
 const theName = (name, creature) => (creature && !/^(the) /i.test(name) && !/,/.test(name) ? "the " + name : name);
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-module.exports = Object.freeze({ reachOf, spellReach, feet, walk, harm, healthWord, sneakDice, classLevel, theName, capital });
+module.exports = Object.freeze({ featureRow, sneakRow, usesDexterity, reachOf, spellReach, feet, walk, harm, healthWord, sneakDice, classLevel, theName, capital });
