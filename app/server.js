@@ -5447,6 +5447,12 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (r.total < 10) return said(`${sh.name} tries to help ${friend.name}, but it does not work yet.`);
     friend.death = { s: 3, f: 0 }; friend.rev = (friend.rev || 0) + 1; return said(`${sh.name} steadies ${friend.name}: safe for now.`);
   });
+  // with no DM nobody is out for good: a friend beside a hero who has fallen (or lies steadied) helps them up
+  if (friend && !self && friend.hp <= 0 && friend.death && (friend.death.s >= 3 || friend.death.f >= 3) && typeof neverOut === "function" && neverOut()) trick("helpup", "Help them up", plus("Medicine", "wis"), "action", dist > 5 ? "Move next to them first." : "", () => {
+    const r = check("Medicine", "wis"); chat({ who, roll: r, label: `${sh.name}: Medicine` });
+    if (r.total < 10) return said(`${sh.name} tries to help ${friend.name} up, but it does not work yet.`);
+    wakeHero(friend, false); return said(`${sh.name} helps ${friend.name} up! ${friend.name} has 1 HP.`);
+  });
   const potions = ((sh.build && sh.build.equipment) || []).reduce((n, e) => n + (/potion[- ]of[- ]healing$/i.test(typeof e === "string" ? e : e.id || e.name || "") ? (e.quantity || 1) : 0), 0) - (((state.potionsUsed || {})[sh.id]) || 0);
   if (potions > 0 && (self || friend)) trick("potion", self ? "Drink a healing potion" : "Give them a healing potion", `${potions} left`, "action", !self && dist > 5 ? "Move next to them first." : "", () => {
     (state.potionsUsed = state.potionsUsed || {})[sh.id] = ((state.potionsUsed || {})[sh.id] || 0) + 1;
@@ -5879,6 +5885,8 @@ function exitAnswer(a, who) {
   const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), x = state.exitAsk;
   const own = sh && (state.leaveAsks || {})[sh.id];
   if (own && own.id === a.id) return leaveAnswer(sh, own, a.key);
+  const woke = sh && (state.wakeAsks || {})[sh.id];
+  if (woke && woke.id === a.id) return wakeAnswer(sh, a.key);
   const notice = sh && (state.noticeAsks || []).find(n => n.id === a.id && n.viewer === sh.id);
   if (notice) return noticeAnswer(sh, notice);
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
@@ -5915,6 +5923,8 @@ function groupAsks(sh) {
   const out = {}, x = state.exitAsk, lead = x && heroById(x.leader);
   if (lead && x.leader === sh.id) out.exit = { id: x.id, text: `Who's with you? ${x.joins.length} of ${x.ask.length} said yes.`, options: [{ key: "go", label: "Go now", sub: "Without waiting" }, { key: "stay", label: "Stay here", sub: "" }] };
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is leaving. Go too?`, options: [{ key: "join", label: "Join", sub: "Go together" }, { key: "stay", label: "Stay", sub: "" }] };
+  const woke = (state.wakeAsks || {})[sh.id];
+  if (woke && !out.exit && Date.now() - woke.at < 600000) out.exit = { id: woke.id, text: WOKE, options: [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }] };
   const own = (state.leaveAsks || {})[sh.id];
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
   // a hero went out of sight: one button rolls this hero's Wisdom (Perception); the number to reach is never told
@@ -6437,7 +6447,7 @@ function fightView(found) {
   const rolling = !!it && (it.waiting || !it.order.some(x => x.tokenId === token.id));
   const stuck = helpless(token);
   const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
-  const note = down ? "You are knocked out. You cannot do anything until you are healed." : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
+  const note = down ? (typeof neverOut === "function" && neverOut() ? "You are knocked out. A friend next to you can help you up, and you wake up when the fight is over." : "You are knocked out. You cannot do anything until you are healed.") : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
     : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!";
   return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices };
 }
@@ -11500,8 +11510,9 @@ function safeRoom() {
 function tellRescue(stage, text) { state.rescue = { id: crypto.randomUUID(), stage, text, at: Date.now() }; fightSay(text); }
 // The fight ends, every fallen hero wakes at the start as after a long rest, and whoever beat them waits where it was, as
 // strong as before. What the party has (things, experience, story, goals) is not touched.
-function rescueParty() {
-  const down = () => state.sheets.filter(s => !s.role && !(s.hp > 0) && sheetToken(s));
+// only: the maps whose fallen are carried home (a group beaten while other heroes are elsewhere); without it, everybody down.
+function rescueParty(only) {
+  const down = () => state.sheets.filter(s => !s.role && !(s.hp > 0) && sheetToken(s) && (!only || only.has(mapOfHero(s))));
   const rooms = new Set(down().map(mapOfHero)), home = safeRoom();
   for (const map of rooms) endFight(map); // experience for what they did beat is still theirs
   // read again: giving that experience puts new sheets in the old ones' place, and a change to an old one is lost
@@ -11523,6 +11534,7 @@ function rescueParty() {
     for (const k of ["leaveAsks", "sneak"]) if (state[k]) delete state[k][sh.id];
     if (state.travel && state.travel.heroes) delete state.travel.heroes[sh.id];
     nightRest(sh);
+    if (state.wakeAsks) delete state.wakeAsks[sh.id];
     moveHero(sh, home); // not a walk: no road is rolled and no sealed door holds them
     for (const c of state.sheets) if (companionHero(c) === sh && !(c.hp > 0)) nightRest(c);
   }
@@ -11533,6 +11545,21 @@ function rescueParty() {
     (foes.length ? " The monsters that beat you are still out there." : ""));
 }
 
+// With no DM a hero is never out for good (a night that plays by itself keeps its own rule for the dead). A hero at 0 hit
+// points, fallen or not, wakes with 1 when the fight where they lie is over, and their player is asked to rest.
+const WOKE = "You wake up! You have 1 HP. Rest to feel better.";
+const neverOut = () => noDM() && state.autoFight !== false && !(typeof nightOn === "function" && nightOn());
+function wakeHero(sh, ask = true) {
+  sh.hp = 0; sh.death = { s: 0, f: 0 }; healHero(sh, 1);
+  if (ask) (state.wakeAsks = state.wakeAsks || {})[sh.id] = { id: crypto.randomUUID(), at: Date.now() };
+}
+function wakeAnswer(sh, key) {
+  delete state.wakeAsks[sh.id];
+  if (key !== "rest") return { message: "You can rest later, under My hero." };
+  if (state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. Rest when it is over." };
+  nightRest(sh);
+  return { message: "Fully rested!" };
+}
 // ----- playing without a DM: nothing waits for a press that nobody is there to make -----
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
@@ -11610,6 +11637,14 @@ function autoTick() {
   for (const sh of state.sheets.filter(s => !s.role && !(s.hp > 0))) {
     const token = sheetToken(sh);
     if (!token || (state.init || {})[token.map]) continue;
+    if (neverOut() && !partyDown()) {
+      // no fight where they lie: with nothing hostile left there they wake; left alone among what beat them, help carries them home
+      const hostile = state.tokens.some(t => t.map === token.map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !(t.conds || []).includes("charmed") && !t.turned);
+      const friendUp = state.sheets.some(o => !o.role && o.hp > 0 && mapOfHero(o) === token.map && sheetToken(o));
+      // (with something hostile still about and a friend on their feet a fight is about to start, or the friend helps: only a long quiet wakes them)
+      if (!hostile || (friendUp && !dying(sh))) { after("wake:" + sh.id, hostile ? AUTO.answer : AUTO.step * 2, () => { wakeHero(sh); fightSay(`${sh.name} wakes up!`, token.map); changed = true; }); continue; }
+      if (!friendUp) { after("carry:" + token.map, AUTO.wipe, () => { rescueParty(new Set([token.map])); changed = true; }); continue; }
+    }
     if (dying(sh)) after("death:" + sh.id + ":" + ((sh.death || {}).s || 0) + ":" + ((sh.death || {}).f || 0), AUTO.step * 4, () => { deathSave(sh); changed = true; });
     else if ((sh.death || {}).s >= 3 && !partyDown()) after("wake:" + sh.id, AUTO.step * 4, // soon: the others walk on (a whole party down is help's to carry home)
       () => { healHero(sh, 1); fightSay(`${sh.name} wakes up, weak but alive.`, token.map); changed = true; });
