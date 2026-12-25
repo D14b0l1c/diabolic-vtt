@@ -80,3 +80,15 @@ test("a hand-filled hero of two classes: the level beside the class word counts,
     assert.equal(total(hero({ cls: "Fighter 4", features })), 7, JSON.stringify(features));
   assert.equal(total(hero({ cls: "Fighter 4", growth: { feats: ["alert"] } })), 7);
 });
+
+test("a feat named as its own sentence or list item in the features text is read; the word in prose is not", () => {
+  const dex18 = { abil: { dex: 18 } };
+  for (const features of ["Dual Wielder. Alert (+5 initiative, cannot be surprised).", "Lucky, Alert, Tough", "Tough; Alert", "Second Wind. Alert.", "Alert feat"])
+    assert.deepEqual(Cues.initParts({ ...dex18, features }), [["Dexterity", 4], ["Alert", 5]], features);
+  for (const features of ["He was calm. Alert the guards at once.", "Stay Alert. Watch the door.", "Keep watch, Alert to every sound"])
+    assert.equal(Cues.initMod({ ...dex18, features }), 4, features);
+  assert.equal(Cues.featEntry("dual wielder (+1 AC with two weapons)", "Dual Wielder"), true);
+  assert.equal(Cues.featEntry("I am no Dual Wielder of note", "Dual Wielder"), false);
+  assert.equal(Cues.featEntry("Lucky. Brave. Nimble.", "Lucky", true), false, "a trait other sheets have under the same name");
+  assert.equal(Cues.featEntry("Feats: Lucky", "Lucky", true), true);
+});

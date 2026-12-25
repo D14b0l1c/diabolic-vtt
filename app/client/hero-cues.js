@@ -109,6 +109,19 @@
   // "Dex save, DC 15"
   const saveText = save => `${ABIL_SHORT[save.abil]} save, DC ${save.dc}`;
 
+  // ----- feats written on a sheet filled in by hand -----
+  // Whether a text names this feat as an entry of its own: a line, list item or sentence that begins with the name and
+  // goes no further than a bracket, a colon or the end ("Alert", "- Alert: +5 initiative", "Dual Wielder. Alert (+5
+  // initiative)."), an item of a comma list, an item of a list that begins with "Feat" ("Feats: Lucky, Alert"), or the name
+  // with the word feat ("Alert feat"). The word inside a sentence ("Stay Alert. Watch the door.") is not it. A name of one
+  // word is matched with its capital letter; strict: only the forms that say "feat" (a name another trait shares).
+  function featEntry(text, name, strict) {
+    const t = String(text ?? ""), words = String(name).trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), n = words.join("[ \\t-]+"), flags = words.length > 1 ? "im" : "m";
+    if (new RegExp("^[ \\t]*(?:[-*•][ \\t]*)?Feats?\\b[^\\n]*?(?:[:,;][ \\t]*|[ \\t]and[ \\t]+)" + n + "\\b", "im").test(t)) return true;
+    if (new RegExp("\\b" + n + "[ \\t]*(?:feat\\b|\\(feat\\))", flags).test(t)) return true;
+    return !strict && new RegExp("(?:^|[.;,][ \\t]+)[ \\t]*(?:[-*•][ \\t]*)?" + n + "[ \\t]*(?:[:.(,;-]|$)", flags).test(t);
+  }
+
   // ----- initiative -----
   // A sheet's initiative modifier: the derived one on a sheet made with the guided builder (half proficiency, feats and items
   // included), otherwise the Dexterity modifier. The one place it is worked out, for the server's tracker and the player's own roll.
@@ -131,9 +144,9 @@
       return new RegExp("\\b" + id + "\\b", "i").test(line) && !/[\/,;&+]/.test(line) ? level : 0;
     };
     const feat = (Array.isArray(growth.feats) ? growth.feats : []).some(f => /^(?:.*:)?alert$/i.test(String(typeof f === "string" ? f : (f && (f.id || f.name)) ?? "").trim()));
-    // the Alert feat as an entry of the sheet: a line or list item of its own ("Alert", "- Alert: +5 initiative"), or in a
-    // list that begins with "Feat" ("Feats: Lucky, Alert"). The word inside a sentence ("Stay Alert. Watch the door.") is not it.
-    const entry = /^[ \t]*(?:[-*•][ \t]*)?Alert[ \t]*(?:\(feat\))?[ \t]*(?:[:.(,;-].*)?$/m.test(text) || /^[ \t]*(?:[-*•][ \t]*)?Feats?\b[^\n]*?(?:[:,;][ \t]*|[ \t]and[ \t]+)Alert\b/im.test(text) || /\+[ \t]*5\b[^\n.]*\bAlert\b|\bAlert feat\b/.test(text); // or its +5 named with it
+    // the Alert feat as an entry of the sheet (featEntry below), or its +5 named with it. The word inside a sentence
+    // ("Stay Alert. Watch the door.") is not it.
+    const entry = featEntry(text, "Alert") || /\+[ \t]*5\b[^\n.]*\bAlert\b/.test(text);
     if (feat || entry) parts.push(["Alert", 5]);
     if (classLevel("bard") >= 2) parts.push(["Jack of All Trades", Math.floor(prof / 2)]);
     else if (classLevel("fighter") >= 7 && (/champion/i.test(String((growth.subclasses || {}).fighter ?? "")) || /\b(?:Champion|Remarkable Athlete)\b/i.test(text))) parts.push(["Remarkable Athlete", Math.ceil(prof / 2)]);
@@ -182,6 +195,6 @@
   }
 
   const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
-    derivedBonus, checkBonus, attackInfo, saveText, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
+    derivedBonus, checkBonus, attackInfo, saveText, featEntry, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);
