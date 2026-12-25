@@ -252,7 +252,9 @@ test("in play: a hero climbs the stairs of every room with heights, the player a
   assert.equal(dm.messages.filter(m => m.type === "chat" && m.entry.fall).length, 0, "no fall request for the DM");
   for (const screen of screens) {
     assert.doesNotMatch(screen.raw, /"elevation"|"slope"|"fromFt"|"toFt"|"fall":/, screen.name + " is sent no area height");
-    for (const label of labels) assert.ok(!screen.raw.includes(label), screen.name + " is not sent the area name " + label);
+    // (a way out of the room is a named travel point on the player's map: a stair that is also a way out keeps that name there)
+    const told = screen.messages.map(m => JSON.stringify(m, (k, v) => k === "playerExits" ? undefined : v)).join("\n");
+    for (const label of labels) assert.ok(!told.includes(label), screen.name + " is not sent the area name " + label);
   }
 });
 

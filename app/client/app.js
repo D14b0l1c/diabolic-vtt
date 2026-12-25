@@ -10,8 +10,14 @@ let connection = ""; // this screen's connection id from the server's hello: a n
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   // x-connection: the server takes who is sending (and whether it is the DM) from this screen's connection, not from the body
-  return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+  const sent = fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+  // a player never presses something and sees nothing: any refusal pops up in plain words (what asked may say more after it)
+  // (one message: whoever asked usually says why in its own words a moment later, and then this plain line is not shown)
+  const asked = Date.now(), plain = () => setTimeout(() => { if (typeof toast === "function" && (toast.at || 0) < asked) toast("That did not work. Try again.", "bad"); }, 300);
+  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok) plain(); }, plain);
+  return sent;
 };
+const QUIET_SENDS = ["typing", "storyRead", "playing", "fightSeen"]; // sent by the screen itself, not by a press
 // An action the server may refuse in words (a limit was reached, there is nothing to do it with): the refusal is shown to
 // the person who asked, as a pop-up and in their own log.
 const sendTold = a => send(a).then(async r => {
@@ -127,9 +133,20 @@ const Play = (() => {
     $("#playCampaigns").innerHTML = list.map(c => "<button type=\"button\" data-ref=\"" + h(c.ref) + "\">" + h(c.title) + "</button>").join("");
     if (r.message || !list.length) say(r.message || "There is no campaign to start yet.", true);
   }
-  async function start(ref) {
-    if (busy) return; busy = true; say("Starting...");
-    const r = await Dashboard.playStart(ref); busy = false;
+  // One press is enough: the campaign buttons are switched off while the game is made (its maps and pictures are copied,
+  // which can take a while), and a line that keeps moving says so until it is ready.
+  const startWords = (title, seconds) => "Getting " + (title || "your game") + " ready" + ".".repeat(1 + seconds % 3) + " One click is enough. " + (seconds < 8 ? "This can take a little while." : "Still working: the maps are big. Please wait.");
+  async function start(ref, title) {
+    if (busy) return; busy = true;
+    const buttons = [...$("#playCampaigns").querySelectorAll("button"), ...box.querySelectorAll("[data-play-back]")], began = Date.now();
+    for (const b of buttons) { b.disabled = true; if (b.dataset.ref === ref) b.classList.add("starting"); }
+    $("#playCampaigns").setAttribute("aria-busy", "true");
+    const tell = () => say(startWords(title, Math.floor((Date.now() - began) / 1000)));
+    tell(); const timer = setInterval(tell, 1000);
+    let r; try { r = await Dashboard.playStart(ref); } catch { r = { message: "The game could not be started. Try again." }; }
+    clearInterval(timer); busy = false;
+    for (const b of buttons) { b.disabled = false; b.classList.remove("starting"); }
+    $("#playCampaigns").removeAttribute("aria-busy");
     if (!r.game) return say(r.message, true);
     say("");
     $("#joinCode").value = r.game.joinCode || "";
@@ -147,7 +164,7 @@ const Play = (() => {
   $("#playJoin").onclick = () => { say(""); show("join"); };
   $("#playJoinGo").onclick = join;
   $("#playEnter").onclick = enter;
-  $("#playCampaigns").onclick = e => { const b = e.target.closest("button[data-ref]"); if (b) start(b.dataset.ref); };
+  $("#playCampaigns").onclick = e => { const b = e.target.closest("button[data-ref]"); if (b && !b.disabled) start(b.dataset.ref, b.textContent); };
   box.querySelectorAll("[data-play-back]").forEach(b => { b.onclick = () => { say(""); show("pick"); }; });
   return { open, join, joining: () => !box.hidden && !box.querySelector('[data-play="join"]').hidden };
 })();
@@ -231,6 +248,8 @@ function connect() {
       if(m.playerLights)state.playerLights=m.playerLights;
       delete state.playerThings;
       if(m.playerThings)state.playerThings=m.playerThings;
+      delete state.playerExits;
+      if(m.playerExits)state.playerExits=m.playerExits;
       renderTokens();
     }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
@@ -247,7 +266,8 @@ function connect() {
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
     if (m.type === "state" || m.type === "hello") renderChannels();
     // a player's first time here, on a phone: the menu is what they need ("Make a new hero" is in it), not a dark map
-    if (m.type === "hello" && !menuOffered) { menuOffered = true; if (!isDM() && phone() && !playing()) { showTab("party"); drawer(true); } }
+    // on any screen a player with no hero is shown My hero, whatever tab was open last: the hero chooser is there
+    if (m.type === "hello" && !menuOffered) { menuOffered = true; if (!isDM() && !playing()) { showTab("party"); if (phone()) drawer(true); else menuOpen(true); } }
   };
   // protected mode: a stream the server refused (the session has ended) goes back to the sign-in screen
   es.onerror = () => { if (authMode === "protected") fetch("/api/auth/session").then(r => r.json()).then(s => { if (!s.signedIn) goHome(); }).catch(() => {}); };
@@ -510,6 +530,24 @@ function renderPlayerLights(box){
     box.appendChild(marker);
   }
 }
+// With no DM one tap on a shut door walks the hero next to it and opens it. Answers whether it is open now.
+async function openDoorAt(at) {
+  const map = viewMap(), find = () => { const d = state.playerDoors; return d && d.map === map ? (d.markers || []).filter(m => m.state !== "open").sort((p, q) => Math.hypot(p.x - at.x, p.y - at.y) - Math.hypot(q.x - at.x, q.y - at.y))[0] : null; };
+  let d = find();
+  if (!d || Math.hypot(d.x - at.x, d.y - at.y) > 0.08) return false;
+  const handle = d.handle, same = () => ((state.playerDoors || {}).markers || []).find(m => m.handle === handle);
+  if (!d.tokenId) {
+    const hero = typeof Interact === "object" && Interact.ownHero ? Interact.ownHero(map) : null;
+    if (!hero) { toast("Put your hero on the map first."); return false; }
+    await send({ type: "move", id: hero.id, x: d.x, y: d.y, walk: true, near: true });
+    for (let i = 0; i < 15 && !((d = same()) && d.tokenId); i++) await new Promise(r => setTimeout(r, 100));
+    if (!d || !d.tokenId) { toast("Your hero cannot get to that door yet. Walk closer first."); return false; }
+  }
+  const r = await send({ type: "playerDoor", connection, map, handle, tokenId: d.tokenId, state: "open" });
+  if (r.ok && r.status === 200) { const result = await r.json(); if (result.message) { refusedHere(result.message); return false; } }
+  for (let i = 0; i < 15 && (same() || {}).state !== "open"; i++) await new Promise(r => setTimeout(r, 100));
+  return (same() || {}).state === "open" || !same();
+}
 // Player markers contain only the server's current visible door midpoints.
 function renderPlayerDoors(box) {
   const preview=isDM()&&typeof HeroPreviewPanel==="object"&&HeroPreviewPanel.heroId;
@@ -525,10 +563,16 @@ function renderPlayerDoors(box) {
     marker.type="button"; marker.className="player-door-marker"; marker.disabled=!d.tokenId; if(preview)marker.disabled=true;
     marker.title=marker.ariaLabel=d.state==="open"?"Close door":"Open door";
     Object.assign(marker.style,{position:"absolute",left:d.x*W()+"px",top:d.y*Hh()+"px",transform:"translate(-50%,-50%)",width:"14px",height:"14px",minWidth:"0",minHeight:"0",padding:"0",borderRadius:"50%",border:"2px solid #ffb020",background:d.state==="open"?"#000":"#ffb020",zIndex:"10",pointerEvents:d.tokenId?"auto":"none",cursor:d.tokenId?"pointer":"default",opacity:"1"});
+    // no DM: a shut door is a finger-sized button with a door on it, pressed from anywhere in sight; an open door has none
+    // (nobody is offered "Close door")
+    const easy=!preview&&!isDM()&&!!state.selfRun;
+    if(easy&&d.state==="open")continue;
+    if(easy){marker.disabled=false;marker.textContent="\u{1F6AA}";marker.classList.add("door-big");Object.assign(marker.style,{width:"44px",height:"44px",fontSize:"24px",lineHeight:"1",borderRadius:"10px",background:"#fff4d6",pointerEvents:"auto",cursor:"pointer"});}
     marker.onpointerdown=e=>e.stopPropagation();
     marker.onclick=async e=>{
       e.stopPropagation();
       if(preview)return;
+      if(easy)return void openDoorAt({x:d.x,y:d.y});
       const r=await send({type:"playerDoor",connection,map:data.map,handle:d.handle,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
       if(r.ok&&r.status===200){const result=await r.json();if(result.message)refusedHere(result.message);}
     };
@@ -631,12 +675,40 @@ $("#stage").onpointermove = e => {
   }
   apply();
 };
+// Does a plain tap on the map walk this player's hero there? what: { selfRun, mine (the hero is on this map), chosen: "" |
+// "mine" | "other" (the token selected), fight }.
+const walkByTap = what => !!what.selfRun && !!what.mine && (what.fight ? what.chosen === "mine" : what.chosen !== "other");
+// the way out a tap landed on (its squares), or null. sq, half: the middle of the square tapped and half a square, as
+// fractions of the map; a square is in a way out as the server judges a move into it (engine/map-exits.js over)
+const tappedExit = (exits, map, at, sq, half) => (!exits || exits.map !== map ? null : (exits.exits || []).find(x => Array.isArray(x.area) && ((at.x >= x.area[0] && at.x <= x.area[2] && at.y >= x.area[1] && at.y <= x.area[3]) || (!!sq && !!half && [["x", 0, 2], ["y", 1, 3]].every(([k, a, b]) => Math.min(sq[k] + half[k], x.area[b]) - Math.max(sq[k] - half[k], x.area[a]) >= Math.min(half[k], (x.area[b] - x.area[a]) / 2) - 1e-9)))) || null);
 function stageUp(e) {
   if (!pts.has(e.pointerId)) return;
   pts.delete(e.pointerId);
   if (pts.size) { gest.pinch = false; return gestStart(); } // lifted one finger of a pinch: keep panning with the other
   $("#stage").style.cursor = "";
   const t = state.tokens.find(t => t.id === sel);
+  // a player's tap on the map walks their hero there by a real way (round walls, up stairs): no need to choose the token first
+  const mine = !isDM() && typeof playing === "function" && playing() ? state.tokens.find(k => k.sheetId === playing().id && k.map === viewMap()) : null;
+  // Only where the table runs itself (no DM). In a fight a tap on the floor moves the hero only once the hero is chosen
+  // (tap your hero, then where to go), so a stray tap never spends a turn's movement. A tap on a way out never leaves by
+  // itself: it opens that way's own card, which says where it leads and asks.
+  const tapWalks = walkByTap({ selfRun: !!state.selfRun, mine: !!mine, chosen: !t ? "" : t === mine ? "mine" : "other", fight: !!(state.init || {})[viewMap()] });
+  if (e.type === "pointerup" && gest && !gest.moved && tapWalks && !(e.target.closest && e.target.closest("button, .token, a, input, select"))) {
+    const r = $("#map").getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      const at = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+      const sq = typeof currentMapGrid === "function" ? currentMapGrid().snapNormalized({ x: at.x * W(), y: at.y * Hh() }, mine.size) : null, side = sq ? cell() : 0;
+      const way = tappedExit(state.playerExits, viewMap(), at, sq, side > 0 ? { x: side / W() / 2, y: side / Hh() / 2 } : null);
+      if (way && typeof Interact === "object" && Interact.exitCard) { gest = null; return Interact.exitCard(way); }
+      if (sq) Object.assign(at, sq);
+      send({ type: "move", id: mine.id, x: at.x, y: at.y, walk: true }).then(async r => {
+        if (!r.ok || r.status !== 200) return;
+        const result = await r.json();
+        if (result.message) refusedHere(result.message);
+        if (result.left && typeof Interact === "object" && Interact.leftCard) Interact.leftCard(at, result);
+      });
+    }
+  } else
   if (e.type === "pointerup" && gest && !gest.moved && t && canMove(t)) { // tap/click on the map teleports the selected token
     const r = $("#map").getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)

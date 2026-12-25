@@ -1089,6 +1089,48 @@ body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #s
 #addList { max-height: 38vh; overflow: auto; } #addHand { margin: 12px 0; } #addHand input:not([type="checkbox"]), #addHand select { min-height: 40px; max-width: 100%; } #addHand #addName, #addHand #addNote { width: 100%; box-sizing: border-box; }
 .lv-books a { color: var(--accent); text-decoration: underline; }
 
+/* ----- playing with no DM, made plain for a young player ----- */
+/* starting a campaign: the pressed button shows it is working, the others are switched off */
+#playCampaigns button.starting { border: 4px solid var(--gold); opacity: 1; font-weight: 700; } #playCampaigns button:disabled:not(.starting) { opacity: .45; }
+/* what the hero was told or given, and the hero chooser: a pop-up in the middle of the screen, over the map, until its button is pressed */
+#tellCard, #heroAsk, #exitCard { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 34; width: min(560px, calc(100vw - 16px)); max-height: 86vh; max-height: 86dvh; overflow-y: auto; margin: 0; outline: 4px solid rgba(0, 0, 0, .6); }
+#heroAsk, #exitCard { box-sizing: border-box; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; padding: 10px 14px 14px; text-align: center; font-size: var(--fs-large); }
+#heroAsk[hidden], #exitCard[hidden] { display: none; }
+#nextCard { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 32; box-sizing: border-box; width: min(520px, calc(100vw - 16px)); background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; padding: 10px 14px 14px; text-align: center; font-size: 1.3rem; outline: 4px solid rgba(0, 0, 0, .6); }
+#nextCard[hidden], body.telling #nextCard, body.choosing-hero #nextCard { display: none; } #nextCard h3 { margin: 4px 0; font-size: 1.1rem; color: var(--accent); text-transform: none; letter-spacing: 0; }
+#nextCard .next-ok { display: block; width: 100%; min-height: 52px; margin-top: 8px; font-size: 1.25rem; font-weight: 700; }
+#tellCard h3 { font-size: 1.35rem; text-align: center; } #tellCard .tell-words { font-size: 1.3rem; line-height: 1.5; max-height: 44vh; } #tellCard .tell-img { max-height: 30vh; } #tellCard .tell-ok { min-height: 56px; font-size: 1.3rem; }
+#heroAsk h2 { margin: 4px 0 8px; } #heroAsk .mh-pick { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; } #heroAsk button { min-height: 56px; font-size: 1.2rem; width: 100%; margin: 3px 0; }
+#exitCard { width: min(400px, calc(100vw - 16px)); top: 30%; } #exitCard p { margin: 6px 0 10px; font-weight: 700; }
+/* while a card is up, "What would you like to do?" waits its turn: one pop-up at a time */
+body.telling #fightAsk.soft, body.choosing-hero #fightAsk.soft, body.choosing-hero #tellCard { display: none; }
+/* where the hero is, and the one next step, above the map */
+#whereNow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; font-size: 1.1rem; } #whereNow[hidden] { display: none; }
+#whereName { font-weight: 700; } #nextStep { min-height: 44px; font-size: 1.1rem; font-weight: 700; border: 3px solid var(--gold); border-radius: 12px; } #nextStep[hidden] { display: none; }
+/* things and ways out on the map carry their names; a way out is a round gold arrow */
+.thing-marker .thing-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; padding: 1px 6px; white-space: nowrap; font-size: var(--fs-small); font-weight: 700; line-height: 1.3; color: var(--ink); background: var(--overlay); border: 1px solid var(--gold); border-radius: 8px; pointer-events: none; }
+.thing-marker.named.far { opacity: 1; } .thing-marker.exit { width: 32px; height: 32px; border-radius: 50%; border-width: 3px; font-weight: 700; z-index: 9; } .thing-marker.exit.shut { border-style: dashed; opacity: .8; }
+/* the card of something to work: what just happened and how far the work is */
+#npcCard .npc-said { font-size: var(--fs-large); font-weight: 700; } #npcCard .npc-progress { font-size: var(--fs-large); font-weight: 700; color: var(--ok); text-align: center; margin: 4px 0; }
+.npc-do button.npc-ready { border: 3px solid var(--gold); font-weight: 700; }
+#reader .gv-take { min-width: 200px; min-height: 56px; font-size: 1.25rem; font-weight: 700; border: 3px solid var(--gold); }
+/* One pop-up at a time on a player's screen. The list of things to try ("What would you like to do?") never sits on a pop-up:
+   it steps aside for what to do next, for a character's or a monster's card and for any open window, and it docks at the side of a
+   wide screen so that it does not cover what stands in the middle of the map. Its last button (the one that closes it) and a card's
+   OK stay in view however long the words are. Roll results show above everything. */
+body:has(#nextCard:not([hidden])) #fightAsk.soft, body:has(#npcCard:not([hidden])) #fightAsk.soft, body:has(#fightCard:not([hidden])) #fightAsk.soft, body:has(dialog[open]) #fightAsk.soft, body:has(#exitCard:not([hidden])) #fightAsk.soft { display: none; }
+body.telling #npcCard, body.telling #fightCard, body.choosing-hero #npcCard { display: none; }
+#fightAsk.for-player.soft { max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); }
+#fightAsk.soft .fc-list > button:last-child { position: sticky; bottom: -8px; z-index: 1; }
+@media (min-width: 1000px) { #fightAsk.for-player.soft { left: 8px; top: 96px; transform: none; width: 300px; font-size: var(--fs-body); } }
+#tellCard .tell-ok, #tellCard .tell-row { position: sticky; bottom: -12px; z-index: 1; background: var(--panel); }
+#toast { z-index: 60; }
+/* With no DM, talking to somebody (or working a panel) is a pop-up in the middle of the screen, with big buttons. */
+body.self-run #npcCard { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 33; width: min(520px, calc(100vw - 16px)); max-height: 90vh; max-height: 90dvh; border: 3px solid var(--gold); border-radius: 12px; padding: 10px 14px 14px; outline: 4px solid rgba(0, 0, 0, .6); font-size: var(--fs-large); }
+body.self-run #npcCard header b { font-size: 1.35rem; } body.self-run #npcCard header img { width: 64px; height: 64px; }
+body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } #npcCard .npc-page, #npcCard .npc-done { display: block; width: 100%; min-height: 48px; margin-top: 6px; font-size: 1.1rem; }
+#npcCard .npc-done { position: sticky; bottom: -14px; font-weight: 700; }
+#fightAsk.soft section > p { max-height: 28vh; overflow-y: auto; }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
