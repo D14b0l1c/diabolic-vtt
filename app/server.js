@@ -5986,9 +5986,17 @@ function storyGoFor(sh) {
   const who = /go back to ([A-Z][A-Za-z'-]+)/.exec(state.ending.next);
   return { place, label: who ? "Go back to " + who[1] : "Go to " + placeLabel(place) };
 }
+// A friend of the hero's group who lies at 0 hit points on the same map and can still be helped up (not one who has died):
+// a button that takes the whole group somewhere does not leave that friend behind without a word.
+function friendDown(sh, map) {
+  const band = bandOf(sh.id);
+  return state.sheets.find(o => !o.role && o.id !== sh.id && !(o.hp > 0) && !dead(o) && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id))) || null;
+}
+const downWords = o => ({ message: `${o.name} is down. Help them up first.` });
 function storyGo(sh) {
   const go = storyGoFor(sh), map = sh && mapOfHero(sh);
   if (!go) return { message: "That moment has passed." };
+  const down = friendDown(sh, map); if (down) return downWords(down);
   const band = bandOf(sh.id);
   const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
   if (state.exitAsk) delete state.exitAsk;
@@ -6004,6 +6012,7 @@ function placeAnswer(sh, key) {
   if (key === "open") { if (state.placeShut) delete state.placeShut[sh.id]; return { message: "" }; }
   const place = list.find(p => p.id === key);
   if (!place) { (state.placeShut = state.placeShut || {})[sh.id] = map; return { message: "You stay here. Tap the yellow line above the map to pick a place later." }; }
+  const down = friendDown(sh, map); if (down) return downWords(down);
   const band = bandOf(sh.id);
   const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
   if (state.exitAsk) delete state.exitAsk;
@@ -6045,6 +6054,7 @@ function onwardFor(sh) {
 function onwardAnswer(sh, key) {
   const on = onwardFor(sh), map = mapOfHero(sh);
   if (!on || !on.clear) return { message: "That moment has passed." };
+  if (key === "go") { const down = friendDown(sh, map); if (down) return downWords(down); }
   const mates = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (state.onward || {})[o.id] === on.place.id);
   for (const o of [sh, ...mates]) delete state.onward[o.id];
   if (key !== "go") return { message: "You stay here." };

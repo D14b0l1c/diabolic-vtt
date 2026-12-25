@@ -221,6 +221,17 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   await until("the offer is put away", () => !((one.state().fightAsk || {}).exit));
   await as(one, { type: "exitAnswer", id: offer.id, key: "open" });
   await until("the offer is back", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || ""));
+  // a friend is down on this map: the place button does not leave them behind without a word (a DM puts the friend down
+  // and heals them again; in between the table runs itself)
+  await f.dm({ type: "sheetHp", id: "hero-00b", mode: "damage", amount: 20 });
+  let told = {};
+  for (let i = 0; i < 60 && !/is down/.test(told.message || "") && !told.went; i++) { await new Promise(r => setTimeout(r, 50)); told = await as(one, { type: "exitAnswer", id: offer.id, key: "bells" }); }
+  assert.deepEqual(told, { message: "Hero B is down. Help them up first." });
+  assert.equal(one.state().sheets.find(s => s.id === "hero-00a").room, url("29 Central Convergence"), "nobody has gone");
+  await f.dm({ type: "sheetHp", id: "hero-00b", mode: "heal", amount: 20 });
+  await new Promise(r => setTimeout(r, 1200));
+  await as(one, { type: "exitAnswer", id: offer.id, key: "open" });
+  await until("the offer is there again", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || ""));
   // one press: the journey's road roll is made as for a group that walks. The first road always has something on it, so
   // both heroes land on a road into the Hall with it; when the road is clear, one button takes them on.
   assert.equal((await as(one, { type: "exitAnswer", id: offer.id, key: "bells" })).went, "hero-00a");
