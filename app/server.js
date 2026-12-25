@@ -4584,7 +4584,9 @@ function hurtMonster(t, amount) {
     if (r && r.total >= 5 + left) { t.hp = 1; return ` ${EncounterPlay.capital(spoken(t))} will not fall: the shadow knits itself together again!`; }
   }
   t.hp = Math.max(0, t.hp - left);
-  if (t.hp > 0) return "";
+  // a monster that was talked into peace and is hurt is angry again
+  const angry = left > 0 && t.hp > 0 && t.calmed ? (delete t.calmed, Powers.lift(t, "charmed"), ` ${EncounterPlay.capital(spoken(t))} is angry again!`) : "";
+  if (t.hp > 0) return angry;
   if (t.kind === "villain") { const raised = state.tokens.filter(k => k.raisedBy === t.id); for (const k of raised) initDrop(state.init[t.map], o => o.tokenId === k.id); if (raised.length) dropTokens(raised); } // what he raised falls with him
   initDrop(state.init[t.map], o => o.tokenId === t.id);
   return ` ${EncounterPlay.capital(spoken(t))} is down!`;
@@ -5483,8 +5485,26 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       return `${n.ac >= 16 ? "It is hard to hit." : n.ac <= 12 ? "It is easy to hit." : "It is not too hard to hit."}${weak ? " It is weak against " + weak + "." : ""}${tough ? " Do not count on " + tough + "." : ""}`;
     } });
     add({ key: "trick:talk", group: "trick", label: "Talk to it", sub: "See if it answers", off: "", run() { said(`${sh.name} calls out to ${spoken(target)}.`); askDM(`${sh.name} wants to talk to ${target.name}.`, `${EncounterPlay.capital(spoken(target))} does not answer.`); return `You call out to ${spoken(target)}.`; } });
-    for (const [skill, ability, label, what] of [["Persuasion", "cha", "Try to calm it", "tries to calm"], ["Deception", "cha", "Try to trick it", "tries to trick"], ["Animal Handling", "wis", "Soothe it like an animal", "tries to soothe"]])
-      add({ key: "trick:talk:" + skill, group: "extra", label, sub: plus(skill, ability), off: blockedBy("action"), run() { spend("action", "hand"); return judged(skill, ability, `${what} ${target.name}`); } });
+    // talking it down: one try at each monster for each way, a check of 12 or more, and the game says what changed
+    // (engine/hero-options.js talkBlock: who it cannot work on)
+    const data = (profileOf(target.name) || {}).data || null, pack = packProfileFor(target);
+    const about = { name: target.name, boss: target.kind === "villain", type: (data && data.type) || (pack && pack.type) || "", int: Number(((pack && pack.abilities) || (data && data.abilities) || {}).int), immune: (monsterNumbers(target).defenses || {}).conditionImmunities || [] };
+    for (const [skill, ability, label, what] of [["Persuasion", "cha", "Try to calm it", "tries to calm"], ["Deception", "cha", "Try to trick it", "tries to trick"], ["Animal Handling", "wis", "Soothe it like an animal", "tries to soothe"]]) {
+      const rule = HeroOptions.TALK[skill], tried = (target.talked || []).includes(rule.key);
+      const off = blockedBy("action") || HeroOptions.talkBlock(skill, about) || (tried ? "Already tried on this one." : (target.conds || []).includes("charmed") ? "Already done." : dist > HeroOptions.TALK_FEET || walled ? "Too far away. Move closer first." : "");
+      add({ key: "trick:talk:" + skill, group: "extra", label, sub: `${plus(skill, ability)} · needs ${HeroOptions.TALK_DC}`, off, run() {
+        spend("action", "hand");
+        target.talked = [...(target.talked || []), rule.key];
+        const r = check(skill, ability), who2 = EncounterPlay.capital(spoken(target));
+        chat({ who, roll: r, label: `${sh.name}: ${skill}` });
+        if (r.total < HeroOptions.TALK_DC) return said(`${sh.name} ${what} ${spoken(target)}, but it does not work. Nothing changes.`);
+        if (!rule.charm) { if (te) te.shaken = true; return said(`${sh.name} tricks ${spoken(target)}: its next attack is clumsy.`); }
+        monsterReady(target);
+        Powers.condition(target, "charmed", { rounds: 100, keep: true }); target.calmed = true;
+        if (!it) (state.calm = state.calm || {})[map] = [...new Set([...((state.calm || {})[map] || []), target.id])];
+        return said(`${who2} calms down: it is friendly now and does not attack, unless somebody hurts it.`);
+      } });
+    }
   }
   if (friend && !self && friend.hp <= 0 && !(friend.death && (friend.death.s >= 3 || friend.death.f >= 3))) trick("stabilize", "Stop the bleeding", plus("Medicine", "wis"), "action", dist > 5 ? "Move next to them first." : "", () => {
     const r = check("Medicine", "wis"); chat({ who, roll: r, label: `${sh.name}: Medicine` });
@@ -6497,7 +6517,7 @@ function dmAnswer(a) {
 // Only what can be done: a choice that is off is left out, unless it teaches what to do about it.
 // What ran out stays on the card too, greyed, with "None left until you rest.": a button that vanished told nobody why.
 // So does a way out that must never be hidden ("Change back" from a beast's shape): its reason begins with "Not yet".
-const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|None left until you rest|Not yet\. |It needs loading)/;
+const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|None left until you rest|Not yet\. |It cannot be |Only animals |Already tried|It needs loading)/;
 // the hero a player's screen plays, its token, and the token asked about, when the player may act on it
 function fightAsked(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);

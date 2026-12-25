@@ -306,3 +306,48 @@ test("health typed below 0 is 0, and a heal reports what it really gave back", a
   assert.ok(said, JSON.stringify(out));
   assert.equal(f.hero().hp - before, Number(said[1]), "the amount said is the amount given: " + out.message);
 });
+
+// ----- talking a monster down -----
+test("who can be talked to: no boss, no undead and nothing mindless is calmed, a trick needs a mind, and only animals are soothed", () => {
+  const why = (skill, m) => HeroOptions.talkBlock(skill, { immune: [], ...m });
+  assert.equal(why("Persuasion", { name: "Goblin 2" }), "");
+  assert.match(why("Persuasion", { name: "Frost King", boss: true }), /too set on the fight/);
+  assert.equal(why("Deception", { name: "Frost King", boss: true }), "", "a boss can be tricked");
+  assert.match(why("Persuasion", { name: "Ghost" }), /the dead do not listen/);
+  assert.equal(why("Deception", { name: "Ghost" }), "", "the undead with a mind can be tricked");
+  for (const skill of Object.keys(HeroOptions.TALK)) assert.match(why(skill, { name: "Zombie 1" }), /no mind of its own/);
+  assert.match(why("Animal Handling", { name: "Goblin" }), /Only animals/);
+  assert.equal(why("Animal Handling", { name: "Dire Wolf" }), "");
+  assert.equal(why("Animal Handling", { name: "Snowfang", type: "beast", int: 2 }), "");
+  assert.match(why("Persuasion", { name: "Ice Sprite", immune: ["charmed"] }), /cannot be calmed/);
+  assert.deepEqual([HeroOptions.TALK_DC, HeroOptions.TALK_FEET], [12, 30]);
+});
+
+test("calming a monster makes it friendly until it is hurt, each way is tried once on a monster, and a calmed one leaves when the fight ends", async t => {
+  const f = await table(t, { ...BASE, cls: "Bard", abil: { cha: 30, wis: 30 }, skills: { Persuasion: 1, Deception: 1, "Animal Handling": 1 }, attacks: [{ name: "Rapier", hit: 30, dmg: "1d8+3 piercing" }] });
+  const m = await f.monster();
+  await f.fight();
+  let card = await f.card(m.id);
+  assert.equal(find(card, "Soothe it like an animal").off, "Only animals can be soothed.");
+  assert.equal(find(card, "Try to calm it").sub, "Persuasion +13 · needs 12");
+  assert.equal((await f.do("trick:talk:Persuasion", m.id)).message, "The Grumble calms down: it is friendly now and does not attack, unless somebody hurts it.");
+  assert.ok(f.token("Grumble").conds.includes("charmed"));
+  await f.nextTurn();
+  assert.equal(find(await f.card(m.id), "Try to calm it").off, "Already tried on this one.");
+  let hit = "";
+  for (let i = 0; i < 6 && !/is angry again!/.test(hit); i++) { hit = (await f.do("atk:0", m.id)).message; await f.nextTurn(); }
+  assert.match(hit, /hits? .*the Grumble.* The Grumble is angry again!|huge hit.*angry again!/i);
+  assert.ok(!f.token("Grumble").conds.includes("charmed"), "hurt: no longer friendly");
+  assert.equal((await f.do("trick:talk:Persuasion", m.id)).message, "Already tried on this one.");
+  assert.equal((await f.do("trick:talk:Deception", m.id)).message, "Hero A tricks the Grumble: its next attack is clumsy.");
+  assert.equal(f.it().order.find(o => o.tokenId === m.id).shaken, true);
+  // an animal is soothed, and leaves in peace when the fight is over
+  await f.dm({ type: "initEnd", map: HALL });
+  await f.dm({ type: "add", map: HALL, url: "", name: "Wolf", kind: "monster", x: 0.275, y: 0.425, hpMax: 50 }); await f.sync2();
+  const wolf = f.token("Wolf");
+  await f.fight();
+  assert.match((await f.do("trick:talk:Animal Handling", wolf.id)).message, /The Wolf calms down/);
+  await f.dm({ type: "initEnd", map: HALL }); await f.sync2();
+  assert.ok(f.said().includes("The Wolf wanders off in peace."), f.said().slice(-5).join(" / "));
+  assert.equal(f.token("Wolf").hp, 0, "it counts as beaten");
+});

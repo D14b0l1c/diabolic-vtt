@@ -196,7 +196,7 @@ function create(api) {
   }
   function fightStart(map) {
     for (const t of tokensOn(map)) {
-      delete t.usedMoves; delete t.turned;
+      delete t.usedMoves; delete t.turned; delete t.talked;
       const sh = api.heroSheetOf(t); if (!sh) continue;
       const derived = api.derived(sh);
       // a bard's and a monk's last reserves
@@ -208,6 +208,8 @@ function create(api) {
   function fightEnd(map) {
     const order = (S().init[map] || {}).order || [];
     for (const t of tokensOn(map)) {
+      // a monster that was talked into peace leaves the fight for good: it counts as beaten
+      if (t.calmed && api.isFoe(t) && api.standing(t)) { delete t.calmed; t.hp = 0; lift(t, "charmed"); api.say(`${api.capital(api.spoken(t))} wanders off in peace.`, map); }
       const sh = api.heroSheetOf(t), o = order.find(x => x.tokenId === t.id);
       if (sh && o && o.raging) { delete o.raging; delete o.frenzy; api.say(`${sh.name}'s rage ends with the fight.`, map); }
       if (sh) for (const b of boons(sh)) if (!b.until || b.until === "fight") drop(sh, b.name);

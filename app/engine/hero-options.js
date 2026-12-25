@@ -39,6 +39,30 @@ function offHand(rows, used, o = {}) {
   const other = rest.find(x => base(x) !== base(first) && (o.dualWielder || (first.light && x.light)));
   return other ? { i: other.i, keep: !!o.style } : null;
 }
+// ----- talking a monster down -----
+// Three ways to talk in a fight, each one action against one monster within 30 feet, a check of 12 or more, once for each
+// monster in a fight whoever tries: calming (Persuasion) and soothing (Animal Handling) make it friendly until it is hurt or
+// the fight ends; a trick (Deception) spoils its next attack. Who it cannot work on: a boss (calm, soothe), the undead
+// (calm, soothe; a trick only on one with a mind), the mindless (all three), anything but an animal (soothe), and a
+// creature that cannot be charmed.
+const TALK = Object.freeze({ Persuasion: { key: "calm", charm: true }, Deception: { key: "trick", charm: false }, "Animal Handling": { key: "soothe", charm: true } });
+const TALK_DC = 12, TALK_FEET = 30;
+const NO_MIND = /zombie|skeleton|ooze|slime|jelly|pudding|golem|construct|animated|swarm|mold|fungus|scarecrow|snowman/i;
+const UNDEAD_KIND = /zombie|skeleton|ghost|ghoul|wraith|wight|vampire|spirit|specter|banshee|reaper|undead|mummy|lich|horseman/i;
+const ANIMAL = /\b(cat|wolf|wolves|bear|dog|hound|bat|rat|boar|horse|pony|eagle|hawk|owl|raven|crow|snake|serpent|lion|tiger|panther|ape|deer|stag|elk|reindeer|fox|goat|ram|spider|lizard|toad|frog|weasel|badger|beast|yeti|worg|warg|mastiff|mammoth|walrus|seal|penguin|hare|rabbit|squirrel|moose)s?\b/i;
+// Why this way of talking cannot work on a creature ("" when it can). m: { name, boss, type, int, immune: [conditions] }.
+function talkBlock(skill, m) {
+  const rule = TALK[skill], name = String((m && m.name) || ""), type = String((m && m.type) || "").toLowerCase();
+  if (!rule) return "It cannot be talked to that way.";
+  const mindless = NO_MIND.test(name) || /ooze|construct|plant/.test(type) || (Number.isFinite(m.int) && m.int <= 2 && !/beast/.test(type) && !ANIMAL.test(name));
+  const undead = /undead/.test(type) || UNDEAD_KIND.test(name), animal = /beast/.test(type) || ANIMAL.test(name);
+  if (mindless) return "It cannot be talked to: it has no mind of its own.";
+  if (rule.key === "soothe" && !animal) return "Only animals can be soothed.";
+  if (rule.charm && m.boss) return "It cannot be calmed: it is too set on the fight.";
+  if (rule.charm && undead) return "It cannot be calmed: the dead do not listen.";
+  if (rule.charm && (m.immune || []).some(x => /charm/i.test(String(x)))) return "It cannot be calmed.";
+  return "";
+}
 const AMMO = [[/crossbow/i, "bolt"], [/sling/i, "bullet"], [/blowgun/i, "needle"], [/bow/i, "arrow"]];
 // What a weapon shoots ("arrow", "bolt"...), or "" when it needs no ammunition.
 function ammoKind(name, line) {
@@ -102,4 +126,4 @@ const beams = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
 // A damage expression without its added modifier (an off-hand attack); a penalty stays.
 const noModifier = expr => String(expr).replace(/\+\d+$/, "");
 
-module.exports = Object.freeze({ slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });
+module.exports = Object.freeze({ TALK, TALK_DC, TALK_FEET, talkBlock, slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });
