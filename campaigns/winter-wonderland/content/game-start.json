@@ -440,7 +440,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "fades": "Astravex, the Hope Eater"
     },
     {
       "name": "Fallen Star Sentinel",
