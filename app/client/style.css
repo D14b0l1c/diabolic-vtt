@@ -344,6 +344,7 @@ body.dm .tab[data-filter="monster"] [data-kind]:not([data-kind="monster"]), body
 .map-pin.unshown { background: var(--panel); border: 2px dashed var(--accent); } /* the DM's own: not shown to players */
 .map-pin.open, .map-pin:focus-visible { outline: 2px solid var(--ink); }
 #board.map-editing .map-pin { opacity: .45; pointer-events: none; }
+body:not(.dm) .map-pin { min-width: calc(28px * var(--unzoom, 1)); min-height: calc(28px * var(--unzoom, 1)); } /* a player's pin is 28 px on the screen or more, however far out the map is */
 #stage.pinning, #stage.pinning .token { cursor: crosshair; }
 #mapPinTools { margin-top: 6px; } #mapPinAdd.on { background: var(--accent); color: var(--accent-ink); }
 /* sketches on the map (map-drawings-view.js): one flat SVG layer on the picture, under the grid lines, the darkness and the tokens; it never takes a press */
@@ -1112,6 +1113,9 @@ body.telling #fightAsk.soft, body.choosing-hero #fightAsk.soft, body.choosing-he
 #whereName { font-weight: 700; } #nextStep { min-height: 44px; font-size: 1.1rem; font-weight: 700; border: 3px solid var(--gold); border-radius: 12px; } #nextStep[hidden] { display: none; }
 /* things and ways out on the map carry their names; a way out is a round gold arrow */
 .thing-marker .thing-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; padding: 1px 6px; white-space: nowrap; font-size: var(--fs-small); font-weight: 700; line-height: 1.3; color: var(--ink); background: var(--overlay); border: 1px solid var(--gold); border-radius: 8px; pointer-events: none; }
+/* on a player's screen a thing to tap is 28 px or more however far out the map is, and its name stays a size to read (--unzoom: app.js apply) */
+body:not(.dm) .thing-marker { min-width: calc(28px * var(--unzoom, 1)); min-height: calc(28px * var(--unzoom, 1)); font-size: max(13px, calc(13px * var(--unzoom, 1))); }
+body:not(.dm) .thing-marker .thing-name { font-size: max(var(--fs-small), calc(12px * var(--unzoom, 1))); }
 .thing-marker.named.far { opacity: 1; } .thing-marker.exit { width: 32px; height: 32px; border-radius: 50%; border-width: 3px; font-weight: 700; z-index: 9; } .thing-marker.exit.shut { border-style: dashed; opacity: .8; }
 /* the card of something to work: what just happened and how far the work is */
 #npcCard .npc-said { font-size: var(--fs-large); font-weight: 700; } #npcCard .npc-progress { font-size: var(--fs-large); font-weight: 700; color: var(--ok); text-align: center; margin: 4px 0; }
@@ -1128,12 +1132,31 @@ body.telling #npcCard, body.telling #fightCard, body.choosing-hero #npcCard { di
 @media (min-width: 1000px) { #fightAsk.for-player.soft { left: 8px; top: 96px; transform: none; width: 300px; font-size: var(--fs-body); } }
 #tellCard .tell-ok, #tellCard .tell-row { position: sticky; bottom: -12px; z-index: 1; background: var(--panel); }
 #toast { z-index: 60; }
+/* With no DM a player reads cards in the middle of the screen: the pop-up of a roll or a short word sits low, above the bottom banner, off the card. */
+body.self-run:not(.dm) #toast { position: fixed; top: auto; bottom: 96px; transform: translateX(-50%); max-width: calc(100vw - 16px); box-sizing: border-box; padding: 8px 18px; }
+body.self-run:not(.dm) #toast.rollpop b { font-size: 44px; }
+/* A player's screen in a fight keeps the top short: no room-name line, and never the "Selected:" line (the token itself shows it). */
+body:not(.dm) #selInfo { display: none; }
+html[data-init-visible] body:not(.dm) #whereNow { display: none; }
+/* The card in the middle asks for initiative: the turn bar and the bottom banner do not ask as well. */
+body.asking-roll #turn .cue.ask:not(.other):has(button[data-roll]), body.asking-roll #fightBanner { display: none; }
+body.asking-roll #turn { padding-block: 0; } body.asking-roll #turn .cue { margin-block: 3px; }
 /* With no DM, talking to somebody (or working a panel) is a pop-up in the middle of the screen, with big buttons. */
 body.self-run #npcCard { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 33; width: min(520px, calc(100vw - 16px)); max-height: 90vh; max-height: 90dvh; border: 3px solid var(--gold); border-radius: 12px; padding: 10px 14px 14px; outline: 4px solid rgba(0, 0, 0, .6); font-size: var(--fs-large); }
 body.self-run #npcCard header b { font-size: 1.35rem; } body.self-run #npcCard header img { width: 64px; height: 64px; }
 body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } #npcCard .npc-page, #npcCard .npc-done { display: block; width: 100%; min-height: 48px; margin-top: 6px; font-size: 1.1rem; }
-#npcCard .npc-done { position: sticky; bottom: -14px; font-weight: 700; }
-#fightAsk.soft section > p { max-height: 28vh; overflow-y: auto; }
+#npcCard .npc-done { position: sticky; bottom: -14px; z-index: 1; font-weight: 700; }
+/* "More choices" stays in view too, just above "Done talking" (48 px high, 6 px apart), never under it */
+#npcCard .npc-page { position: sticky; bottom: 40px; z-index: 1; }
+/* The room's card: its words show whole (the card scrolls as one), and the first roll the room names is the marked button. */
+#fightAsk.soft .fc-list > .fc-do.fc-pick:first-child { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* A question with many answers (the places to visit) on a short screen: it starts at the top, leaves the bottom banner its
+   room, and its last answer ("Stay here") stays in view while the others scroll. */
+@media (max-height: 800px) {
+  #fightAsk.for-player:not(.soft) { top: 8px; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); }
+  #fightAsk.for-player:not(.soft) .fc-list { gap: 4px; margin: 4px 0; } #fightAsk.for-player:not(.soft) .fc-list button.fc-do { min-height: 44px; }
+  #fightAsk.for-player:not(.soft) .fc-list > button:last-child:not(:first-child) { position: sticky; bottom: -8px; z-index: 1; }
+}
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
