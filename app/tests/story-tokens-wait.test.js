@@ -20,12 +20,12 @@ const token = (name, x, more = {}) => ({ id: "tok-" + name.toLowerCase().replace
 const ENDING = { map: "00 Start", npc: "Elder", boss: "Old King", spot: [0.5, 0.5], stand: [[0.3, 0.3]], steps: [{ id: "call", items: ["Crown of Nowhere"], next: "He comes.", summon: true }] };
 
 // the game a DM set up and left: a wizard, and what the test puts on the map
-async function table(t, tokens) {
+async function table(t, tokens, things = {}) {
   const f = await fixture(t, { configuration: null, env: FAST });
   await f.dm({ type: "sheet", owner: "Player One", sheet: wizard });
   const content = path.join(path.dirname(f.data), "content");
   fs.mkdirSync(path.join(content, "content"), { recursive: true });
-  fs.writeFileSync(path.join(content, "content", "map-things.json"), JSON.stringify({ version: 1, ending: ENDING }));
+  fs.writeFileSync(path.join(content, "content", "map-things.json"), JSON.stringify({ version: 1, ending: ENDING, ...things }));
   const saved = await f.saved();
   await f.stop();
   const hero = saved.tokens.find(k => k.sheetId === "hero-00a");
@@ -72,4 +72,31 @@ test("the boss of the ending, shown before its step, is in no fight and goes out
   assert.equal(saved.tokens.find(k => k.name === "Old King").hidden, true, "out of sight again");
   assert.ok(!it.order.some(o => o.name === "Old King") && !(it.foes || []).includes("tok-old-king"), "and not in the turn order: " + JSON.stringify(it.order.map(o => o.name)));
   assert.ok(it.order.some(o => o.tokenId === "tok-grumble"));
+});
+
+test("a hidden hostile token comes out by itself with no DM; one kept for the story, a villain and a guardian that sleeps do not", async t => {
+  const f = await table(t, [token("Plain Wolf", 0.3), token("Story Wolf", 0.32, { story: true }), token("Other King", 0.34, { kind: "villain" }), token("Sleeper", 0.36)],
+    { guardians: [{ map: "00 Start", names: ["Sleeper"], until: ["never-done"] }] });
+  await f.kick();
+  await until("the plain one comes out", async () => (await f.saved()).tokens.find(k => k.name === "Plain Wolf").hidden === false ? true : (await new Promise(r => setTimeout(r, 100)), await f.kick(), false));
+  for (let i = 0; i < 4; i++) { await new Promise(r => setTimeout(r, 300)); await f.kick(); }
+  const saved = await f.saved(), it = (saved.init || {})[HALL];
+  for (const name of ["Story Wolf", "Other King", "Sleeper"]) {
+    const k = saved.tokens.find(x => x.name === name);
+    assert.equal(k.hidden, true, name + " stays out of sight");
+    assert.ok(!k.ambush, name + " is not laid in ambush");
+    assert.ok(!it || (!(it.foes || []).includes(k.id) && !it.order.some(o => o.tokenId === k.id)), name + " is in no fight");
+  }
+});
+
+test("a game saved before start tokens said when they are in the game plays on: nothing throws, the hidden ones come out", async t => {
+  // as an old save has them: no party sizes, nothing they fade with, a creature waiting in its chamber, one already eased
+  const f = await table(t, [token("Old One", 0.3), token("Old Two", 0.32), token("Old Chamber", 0.34, { hidden: false, waits: [0.6, 0.4, 0.9, 0.7], encounter: "Old table" }),
+    token("Old Weak", 0.36, { hidden: false, hp: 1, hpMax: 1, stat: { L: 3, heroes: 1, pools: {}, max: {}, used: {} } })]);
+  await f.kick();
+  await until("both come out", async () => (await f.saved()).tokens.filter(k => /^Old (One|Two)$/.test(k.name)).every(k => k.hidden === false) ? true : (await new Promise(r => setTimeout(r, 100)), await f.kick(), false));
+  for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 300)); assert.notEqual((await f.kick()).status, 500); }
+  assert.ok(!/TypeError|ReferenceError|Unhandled/.test(f.output), f.output.slice(-800));
+  const saved = await f.saved();
+  assert.ok(saved.tokens.every(k => !(k.hpMax < 1)), "no creature is left with no hit points to have");
 });
