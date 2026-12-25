@@ -5605,9 +5605,12 @@ function shelfSearch(sh, token) {
   chat({ sys: true, text: `📖 ${sh.name} finds where a book lies: ${book.title}, ${where}.` });
   return `${book.title} lies ${where}.`;
 }
-// a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it
+// a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it. It waits whoever is at the
+// table, a DM who looks in during a fight too: only the room's own events wake it, or a DM who does so on purpose (shows
+// that token, starts a fight on its map, adds it to one, or sends update { woken: true }; t.woken). Where the DM has taken
+// the story or the fights into their own hands (autoStory or autoFight off) nothing sleeps.
 function asleep(t) {
-  if (!t || t.encounter || !noDM()) return null; // only the placed guardians wait: what a table rolled acts, whatever its name
+  if (!t || t.encounter || t.woken || state.autoStory === false || state.autoFight === false) return null; // only the placed guardians wait: what a table rolled acts, whatever its name
   const list = campaignThings().guardians || [];
   if (!list.length) return null;
   const room = roomNameOf(t.map), name = String(t.name).replace(/ \d+$/, "");
@@ -7304,6 +7307,7 @@ function act(a) {
       if ((dm || t.kind === "player") && "size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
       // lying in wait: hidden, and it springs (or is spotted) by itself as heroes come near
       if (dm && "ambush" in a) { if (a.ambush) { t.ambush = true; a = { ...a, hidden: true }; } else delete t.ambush; }
+      if (dm && !sender.auto && (a.hidden === false || a.woken === true)) t.woken = true; else if (dm && !sender.auto && a.woken === false) delete t.woken;
       if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
       if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
       if (dm && "hp" in a) {
@@ -8035,6 +8039,7 @@ function act(a) {
     // (initMine). The DM can roll for whoever is missing (initFill), type a value (initSet) or roll for everyone (initRoll).
     case "initAsk": {
       if (!dm || !validMap(a.map)) return;
+      if (!sender.auto) for (const t of state.tokens) if (t.map === a.map && isFoeToken(t)) t.woken = true; // a DM's own fight: everything on the map is in it
       const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
       if (!entries.length) return;
       if (typeof packFightStarts === "function") packFightStarts(a.map); // creatures with a pack profile take the fight's level
@@ -8072,6 +8077,7 @@ function act(a) {
     case "initAdd": {
       const it = state.init[a.map], t = state.tokens.find(t => t.id === a.tokenId);
       if (!dm || !it || !t || it.order.some(o => o.tokenId === t.id)) return;
+      if (!sender.auto && isFoeToken(t)) t.woken = true;
       if (typeof packFightStarts === "function") packFightStarts(a.map, t);
       const cur = it.order[it.turn], e = initEntry(t); it.order.push(e); sortInit(it.order);
       it.turn = Math.max(0, it.order.indexOf(cur)); initAnnounce([e]); break;

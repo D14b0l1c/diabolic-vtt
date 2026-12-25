@@ -611,6 +611,13 @@ test("with no DM a fight that drags on never moves or removes a sleeping guardia
     return k && [k.x, k.y, k.hp === undefined ? undefined : k.hp]; };
   assert.deepEqual((at("Stone Keeper") || []).slice(0, 2), [0.725, 0.125], "the guardian is on the map where it was put");
   assert.deepEqual((at("Bound Wolf") || []).slice(0, 2), [0.625, 0.825], "the monster that is held is on the map, and has not been moved");
+  // a DM looks in and does something in the middle of the fight: the guardian sleeps on, in no fight, where it was
+  await f.dm({ type: "update", id: f.token("Bound Wolf").id, conds: ["restrained", "poisoned"] });
+  await f.sync(f.watcher);
+  const then = round();
+  await f.until("more rounds after the DM's visit", () => round() >= then + 3 || !f.one.state().init[HALL]);
+  assert.ok(!f.watcher.state().init[HALL].foes.includes(f.token("Stone Keeper").id), "a DM at work does not wake the guardian");
+  assert.deepEqual(at("Stone Keeper"), [0.725, 0.125, 30]);
   // the room's job is done: the guardian wakes and joins the fight; it falls, and what it kept is there to take
   assert.ok(!f.said().some(x => /Keeper Gem is here/.test(x)), "not before the guardian is beaten");
   const did = await f.ask({ type: "npcDo", npcId: f.token("Old Panel").id, key: "story:clear" });
@@ -618,4 +625,14 @@ test("with no DM a fight that drags on never moves or removes a sleeping guardia
   await f.until("the guardian fights now", () => { const it = f.one.state().init[HALL]; return it && it.order.some(o => o.name === "Stone Keeper"); });
   for (const name of ["Stone Keeper", "Bound Wolf"]) await f.dm({ type: "update", id: f.token(name).id, hp: 0 });
   await f.until("its relic is there to take", () => f.said().some(x => /Keeper Gem is here to be taken\.$/.test(x)));
+  // and a DM may wake a guardian on purpose, with the room's job not done: showing that token is enough
+  const g = await fightKit(t, { AUTO_ANSWER_MS: "600000" }, { guardians: [{ map: "00 Start", names: ["Stone Keeper"], until: ["job-clear"], say: "It does not stir." }] });
+  await g.dm({ type: "add", kind: "monster", name: "Stone Keeper", map: HALL, x: 0.325, y: 0.525, hpMax: 30 });
+  await g.sync(g.watcher);
+  await new Promise(r => setTimeout(r, 800));
+  await g.ask({ type: "move", id: g.hero().id, x: 0.225, y: 0.575 });
+  await new Promise(r => setTimeout(r, 500));
+  assert.equal(g.watcher.state().init[HALL], undefined, "beside the hero, asleep: no fight, with a DM connected or not");
+  await g.dm({ type: "update", id: g.token("Stone Keeper").id, hidden: false });
+  await g.until("the guardian the DM woke fights", () => { const it = g.watcher.state().init[HALL]; return it && it.foes && it.foes.includes(g.token("Stone Keeper").id); });
 });
