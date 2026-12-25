@@ -5939,11 +5939,11 @@ function askWhoComes(sh, stop, map, at) {
   return true;
 }
 // the travelling group leaves: the leader and whoever said yes; the rest keep together
-function leaveNow(together) {
+function leaveNow() {
   const x = state.exitAsk; delete state.exitAsk;
   const lead = x && heroById(x.leader); if (!lead) return;
-  if (together) for (const id of x.ask) if (!x.joins.includes(id) && !x.stays.includes(id)) x.joins.push(id); // nobody said Stay: they come
-  const from = mapOfHero(lead), came = x.joins.map(heroById).filter(o => o && mapOfHero(o) === from && o.hp > 0);
+  // whoever said yes, and whoever said nothing: only a hero who chose to stay is left behind
+  const from = mapOfHero(lead), came = x.ask.filter(id => !x.stays.includes(id)).map(heroById).filter(o => o && mapOfHero(o) === from && o.hp > 0);
   const stayed = x.ask.filter(id => !came.some(o => o.id === id));
   setBand(lead.id, came.map(o => o.id));
   if (stayed.length) setBand(stayed[0], stayed);
@@ -5960,7 +5960,7 @@ function exitAnswer(a, who) {
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
   if (sh.id === x.leader) {
     if (a.key === "stay") { delete state.exitAsk; return { message: "You stay." }; }
-    leaveNow(true); return { message: "Off you go." };
+    leaveNow(); return { message: "Off you go." };
   }
   if (!x.ask.includes(sh.id)) return { message: "That moment has passed." };
   x.joins = x.joins.filter(id => id !== sh.id); x.stays = x.stays.filter(id => id !== sh.id);
@@ -11747,7 +11747,7 @@ function autoTick() {
   for (const r of [...(state.reactions || [])]) after("react:" + r.id, live(r.sheetId) ? AUTO.answer : AUTO.gone, () => { state.reactions = state.reactions.filter(x => x.id !== r.id); changed = true; });
   if (state.exitAsk) {
     const x = state.exitAsk, slow = x.ask.some(id => !x.joins.includes(id) && !x.stays.includes(id) && live(id));
-    after("exit:" + x.id, slow ? Math.min(AUTO.answer, 20000) : AUTO.step, () => { leaveNow(true); changed = true; }); // no answer in a short time: the group goes together
+    after("exit:" + x.id, slow ? Math.min(AUTO.answer, 20000) : AUTO.step, () => { leaveNow(); changed = true; }); // no answer in a short time: the group goes together
   }
   for (const [id, x] of Object.entries(state.leaveAsks || {})) after("leave:" + x.id, live(id) ? AUTO.answer : AUTO.gone, () => { delete state.leaveAsks[id]; changed = true; });
   for (const j of [...(state.joinAsks || [])]) after("join:" + j.id, live(j.leader) ? AUTO.answer : AUTO.gone, () => { state.joinAsks = state.joinAsks.filter(x => x.id !== j.id); changed = true; });
