@@ -4852,6 +4852,7 @@ function fightWatch() {
   const screens = [...clients].filter(c => !c.dm && doorHero(c) && doorHero(c).hp > 0);
   const heroesOn = map => state.tokens.filter(t => t.map === map && !t.hidden && screens.some(c => c.heroId === t.sheetId));
   if (typeof chamberWake === "function") chamberWake(); // a creature that keeps to its chamber waits there until provoked
+  easeWatch();
   placedWatch(heroesOn);
   bossHelp();
   // attacked: it is out in the open
@@ -9237,6 +9238,20 @@ function bossHelp() {
     fightSay(`${EncounterPlay.capital(spoken(boss))} calls for help!`, map);
     const level = (boss.stat || {}).L || fightLevel(map).L, from = { x: here[0].x, y: here[0].y };
     for (let i = 0; i < Math.floor(need / 2); i++) encounterArrives({ table: tables[0], map, level, parts: Encounters.generateAll(tables, map, { level, heroes: 1, from, sure: true, ...openGround(map, { x: [from.x], y: [from.y] }) }, k => crypto.randomInt(1, k + 1), "roaming") });
+  }
+}
+// More heroes have come to where an eased creature stands (one went ahead, the others followed): it is the fight for that
+// many now, with the damage it took. Three or more: as written.
+function easeWatch() {
+  for (const t of state.tokens) {
+    if (!t.stat || !(t.stat.ease > 0) || !isFoeToken(t) || !standing(t)) continue;
+    const n = fightLevel(t.map).heroes, p = n > t.stat.heroes ? packProfileFor(t) : null; if (!p) continue;
+    const lost = Number.isFinite(t.hp) ? Math.max(0, t.hpMax - t.hp) : 0, { L, floor } = t.stat;
+    delete t.stat; t.hp = t.hpMax; // (its numbers are taken anew: what it lost is taken off again below)
+    CreatureProfiles.lock(t, p, { L, heroes: n });
+    if (n < 3) packEase(t, n / 3, floor); else if (floor) t.stat.floor = floor;
+    t.hp = Math.max(1, t.hpMax - lost);
+    chat({ sys: true, secret: true, text: `🔒 ${t.name}: ${n} heroes are here now: HP ${t.hp}/${t.hpMax}${n < 3 ? "" : ", as written"}.` });
   }
 }
 const eased = (t, n) => (t && t.stat && t.stat.ease > 0 && t.stat.ease < 1 ? Math.max(1, Math.round(n * t.stat.ease)) : n);

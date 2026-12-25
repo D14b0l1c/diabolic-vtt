@@ -154,3 +154,22 @@ test("with a DM at the table the same guardian facing four heroes uses its power
   assert.ok(i >= 0, "the guardian used its power: " + c.slice(-6).join(" | "));
   assert.equal(strikes(c.slice(i + 1)).length, 0, "and did not attack as well: " + c.slice(i + 1).join(" | "));
 });
+
+test("heroes who come later: one went ahead and met a third of the fight, with four there it is the fight as written, less the damage done", async t => {
+  const f = await table(t, (s, a) => { away(s, ["hero-00b", "hero-00c", "hero-00d"]); s.tokens.push(grumble(a)); },
+    { extra: [sheet("hero-00c", "Hero C"), sheet("hero-00d", "Hero D")] });
+  await f.kick();
+  const first = await f.when("the creature takes its numbers for one", s => beast(s).stat && beast(s));
+  assert.equal(first.hpMax, 30);
+  await f.dm({ type: "update", id: "tok-grumble", hp: 21 }); // nine points of damage done
+  await f.dm({ type: "room", id: "hero-00b", url: HALL });
+  await f.kick();
+  const two = await f.when("it is the fight for two", s => beast(s).hpMax === 60 && beast(s));
+  assert.equal(two.hp, 51); assert.ok(Math.abs(two.stat.ease - 2 / 3) < 1e-9);
+  for (const id of ["hero-00c", "hero-00d"]) await f.dm({ type: "room", id, url: HALL });
+  await f.kick();
+  // (as written from the third hero on: the column of the moment the third came, as a fight's numbers always were)
+  const four = await f.when("it is the fight as written", s => beast(s).hpMax >= 90 && beast(s));
+  assert.equal(four.hpMax - four.hp, 9, "the damage it took stays");
+  assert.equal(four.stat.ease, undefined);
+});
