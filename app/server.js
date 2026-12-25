@@ -3205,6 +3205,7 @@ function healSheet(sh) {
   if (!Array.isArray(sh.attacks)) sh.attacks = [];
   sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
   if (typeof PartyLedger !== "undefined") PartyLedger.healSheet(sh);
+  require("./engine/legacy-level.js").repair(sh); // a quick-made hero saved with a stale damage modifier or without its skills
   if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
 }
@@ -7311,7 +7312,8 @@ function act(a) {
         else if (!stored && raw.build != null) raw = { ...raw, hp: 9999 };
       }
       // what a hero chose as it grew changes only by gaining a level or adding from the rulebooks: a saved sheet keeps the stored one
-      raw = { ...raw, growth: stored ? stored.growth : undefined };
+      // (a new quick-made hero brings what its kit chose at level 1; a sheet with a build keeps such things in the build)
+      raw = { ...raw, growth: stored ? stored.growth : raw.build == null && !raw.role ? raw.growth : undefined };
       const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);

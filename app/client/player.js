@@ -2,30 +2,33 @@
 // Class facts (hit die, saving throws, starting gear) are from the System Reference Document 5.1, CC BY 4.0: see LICENSE-SRD.md.
 // Starting kit per class (2014 rules): the standard scores 15 14 13 12 10 8 placed for that class, its saving throws,
 // armour, one or two ready attacks and a plain line on how it plays. A player can change any of it on the hero sheet.
+// Everything a level 1 hero chooses is chosen too, so the hero is whole at once: a human (+1 to every score), the Acolyte
+// background's two skills, the class's own skills (skills), and what the class asks at level 1 (growth, said in chose).
+// ac: [base, the most Dexterity adds, shield, a second ability that counts]. engine/legacy-level.js keeps the same tables.
 const KITS = {
-  Barbarian: { die: 12, order: ["str", "con", "dex", "wis", "cha", "int"], saves: ["str", "con"], ac: 13, skills: 2, easy: true, about: "Tough and simple. Get angry (Rage) to hit harder and take less damage.",
+  Barbarian: { die: 12, order: ["str", "con", "dex", "wis", "cha", "int"], saves: ["str", "con"], ac: [10, 9, 0, "con"], skills: ["Athletics", "Perception"], easy: true, about: "Tough and simple. Get angry (Rage) to hit harder and take less damage.",
     attacks: [["Greataxe", "str", "1d12", "slashing"]], gear: "Greataxe, two handaxes, explorer's pack. No armor: your toughness protects you." },
-  Bard: { die: 8, order: ["cha", "dex", "con", "wis", "int", "str"], saves: ["dex", "cha"], ac: 13, skills: 3, cast: "cha", about: "A performer with magic. Helps friends, talks out of trouble, has a trick for everything.",
+  Bard: { die: 8, order: ["cha", "dex", "con", "wis", "int", "str"], saves: ["dex", "cha"], ac: [11, 9, 0], skills: ["Perception", "Performance", "Persuasion"], cast: "cha", about: "A performer with magic. Helps friends, talks out of trouble, has a trick for everything.",
     attacks: [["Rapier", "dex", "1d8", "piercing"]], gear: "Rapier, leather armor, a musical instrument." },
-  Cleric: { die: 8, order: ["wis", "con", "str", "cha", "dex", "int"], saves: ["wis", "cha"], ac: 16, skills: 2, cast: "wis", about: "An armored healer. Keeps everyone alive and smites with holy magic.",
+  Cleric: { die: 8, order: ["wis", "con", "str", "cha", "dex", "int"], saves: ["wis", "cha"], ac: [14, 2, 2], skills: ["Medicine", "Persuasion"], growth: { subclasses: { cleric: "life" } }, chose: "Domain: Life Domain.", cast: "wis", about: "An armored healer. Keeps everyone alive and smites with holy magic.",
     attacks: [["Mace", "str", "1d6", "bludgeoning"]], gear: "Mace, scale mail, shield, holy symbol." },
-  Druid: { die: 8, order: ["wis", "con", "dex", "int", "cha", "str"], saves: ["int", "wis"], ac: 14, skills: 2, cast: "wis", about: "Nature magic, and later the power to turn into animals. More to keep track of.",
+  Druid: { die: 8, order: ["wis", "con", "dex", "int", "cha", "str"], saves: ["int", "wis"], ac: [11, 9, 2], skills: ["Nature", "Perception"], cast: "wis", about: "Nature magic, and later the power to turn into animals. More to keep track of.",
     attacks: [["Scimitar", "dex", "1d6", "slashing"]], gear: "Scimitar, leather armor, wooden shield, druidic focus." },
-  Fighter: { die: 10, order: ["str", "con", "dex", "wis", "cha", "int"], saves: ["str", "con"], ac: 18, skills: 2, easy: true, about: "The easiest hero to start with. Strong armor, a good weapon, and you just keep swinging.",
+  Fighter: { die: 10, order: ["str", "con", "dex", "wis", "cha", "int"], saves: ["str", "con"], ac: [16, 0, 2], skills: ["Athletics", "Perception"], defense: 1, growth: { options: { fighter: { "fighting-style": ["defense"] } } }, chose: "Fighting style: Defense (+1 Armor Class, already counted).", easy: true, about: "The easiest hero to start with. Strong armor, a good weapon, and you just keep swinging.",
     attacks: [["Longsword", "str", "1d8", "slashing"]], gear: "Longsword, shield, chain mail. Second Wind: once per rest, heal 1d10 + your level." },
-  Monk: { die: 8, order: ["dex", "wis", "con", "str", "cha", "int"], saves: ["str", "dex"], ac: 14, skills: 2, about: "A fast martial artist with no armor who makes lots of quick hits.",
+  Monk: { die: 8, order: ["dex", "wis", "con", "str", "cha", "int"], saves: ["str", "dex"], ac: [10, 9, 0, "wis"], skills: ["Acrobatics", "Stealth"], about: "A fast martial artist with no armor who makes lots of quick hits.",
     attacks: [["Unarmed strike", "dex", "1d4", "bludgeoning"], ["Shortsword", "dex", "1d6", "piercing"]], gear: "Shortsword. No armor: your speed protects you." },
-  Paladin: { die: 10, order: ["str", "cha", "con", "wis", "dex", "int"], saves: ["wis", "cha"], ac: 18, skills: 2, cast: "cha", about: "A holy knight. Heavy armor, heals by touch, big hits against evil.",
+  Paladin: { die: 10, order: ["str", "cha", "con", "wis", "dex", "int"], saves: ["wis", "cha"], ac: [16, 0, 2], skills: ["Athletics", "Persuasion"], cast: "cha", about: "A holy knight. Heavy armor, heals by touch, big hits against evil.",
     attacks: [["Longsword", "str", "1d8", "slashing"]], gear: "Longsword, shield, chain mail, holy symbol. Lay on Hands: heal 5 points per level each day." },
-  Ranger: { die: 10, order: ["dex", "wis", "con", "str", "int", "cha"], saves: ["str", "dex"], ac: 16, skills: 3, cast: "wis", about: "A wilderness scout who is deadly with a bow and tracks anything.",
+  Ranger: { die: 10, order: ["dex", "wis", "con", "str", "int", "cha"], saves: ["str", "dex"], ac: [14, 2, 0], skills: ["Perception", "Stealth", "Survival"], growth: { options: { ranger: { "favored-enemy": ["beasts"], "favored-terrain": ["forest"] } } }, chose: "Favored enemy: Beasts. Favored terrain: Forest.", cast: "wis", about: "A wilderness scout who is deadly with a bow and tracks anything.",
     attacks: [["Longbow", "dex", "1d8", "piercing"], ["Shortsword", "dex", "1d6", "piercing"]], gear: "Longbow and 20 arrows, two shortswords, scale mail." },
-  Rogue: { die: 8, order: ["dex", "cha", "con", "int", "wis", "str"], saves: ["dex", "int"], ac: 13, skills: 4, easy: true, about: "Sneaky and clever. One big precise hit each turn, and great at skills.",
+  Rogue: { die: 8, order: ["dex", "cha", "con", "int", "wis", "str"], saves: ["dex", "int"], ac: [11, 9, 0], skills: ["Stealth", "Perception", "Acrobatics", "Sleight of Hand"], expert: ["Stealth", "Perception"], growth: { options: { rogue: { expertise: ["Stealth", "Perception"] } } }, chose: "Expertise: Stealth and Perception (double proficiency, already counted).", easy: true, about: "Sneaky and clever. One big precise hit each turn, and great at skills.",
     attacks: [["Rapier", "dex", "1d8", "piercing"], ["Shortbow", "dex", "1d6", "piercing"]], gear: "Rapier, shortbow, leather armor, thieves' tools. Sneak Attack: +1d6 damage once a turn when a friend is next to your target." },
-  Sorcerer: { die: 6, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["con", "cha"], ac: 11, skills: 2, cast: "cha", about: "Born with magic. A few powerful spells, but easy to hurt.",
+  Sorcerer: { die: 6, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["con", "cha"], ac: [10, 9, 0], skills: ["Arcana", "Persuasion"], growth: { subclasses: { sorcerer: "draconic-bloodline" }, options: { sorcerer: { "dragon-ancestor": ["red"] } } }, chose: "Origin: Draconic Bloodline, with a red dragon ancestor.", cast: "cha", about: "Born with magic. A few powerful spells, but easy to hurt.",
     attacks: [["Fire Bolt (spell)", "cast", "1d10", "fire"], ["Dagger", "dex", "1d4", "piercing"]], gear: "Two daggers, arcane focus." },
-  Warlock: { die: 8, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["wis", "cha"], ac: 12, skills: 2, cast: "cha", about: "Magic from a mysterious patron. A strong blast you can use every turn.",
+  Warlock: { die: 8, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["wis", "cha"], ac: [11, 9, 0], skills: ["Arcana", "Deception"], growth: { subclasses: { warlock: "fiend" } }, chose: "Patron: The Fiend.", cast: "cha", about: "Magic from a mysterious patron. A strong blast you can use every turn.",
     attacks: [["Eldritch Blast (spell)", "cast", "1d10", "force"], ["Dagger", "dex", "1d4", "piercing"]], gear: "Leather armor, two daggers, arcane focus." },
-  Wizard: { die: 6, order: ["int", "con", "dex", "wis", "cha", "str"], saves: ["int", "wis"], ac: 11, skills: 2, cast: "int", about: "A scholar of magic with the most spells to choose from, but very fragile.",
+  Wizard: { die: 6, order: ["int", "con", "dex", "wis", "cha", "str"], saves: ["int", "wis"], ac: [10, 9, 0], skills: ["Arcana", "Investigation"], cast: "int", about: "A scholar of magic with the most spells to choose from, but very fragile.",
     attacks: [["Fire Bolt (spell)", "cast", "1d10", "fire"], ["Quarterstaff", "str", "1d6", "bludgeoning"]], gear: "Quarterstaff, spellbook, arcane focus." },
 };
 const HIT_DIE = Object.fromEntries(Object.entries(KITS).map(([k, v]) => [k, v.die]));
@@ -33,11 +36,13 @@ const HIT_DIE = Object.fromEntries(Object.entries(KITS).map(([k, v]) => [k, v.di
 function kitSheet(name, cls) {
   const k = KITS[cls], abil = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   if (!k) return { name, cls, level: 1, hp: 8, hpMax: 8, ac: 10, speed: 30, hitDice: "1d8", abil, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
-  [15, 14, 13, 12, 10, 8].forEach((v, i) => { abil[k.order[i]] = v; });
+  [15, 14, 13, 12, 10, 8].forEach((v, i) => { abil[k.order[i]] = v + 1; });
   const hp = k.die + mod(abil.con), saves = Object.fromEntries(k.saves.map(a => [a, true]));
   const attacks = k.attacks.map(([n, a, die, type]) => { const m = mod(abil[a === "cast" ? k.cast : a]); return { name: n, hit: 2 + m, dmg: a === "cast" ? `${die} ${type}` : `${die}${m ? sg(m) : ""} ${type}` }; });
-  return { name, cls, level: 1, hp, hpMax: hp, ac: k.ac, speed: 30, hitDice: "1d" + k.die, abil, saves, skills: {}, attacks, death: { s: 0, f: 0 }, spellAbil: k.cast || "",
-    features: `${cls}: ${k.about}\nTo finish your hero: pick ${k.skills} skills you are good at (tap the dot next to a skill).`, inventory: k.gear };
+  const ac = k.ac[0] + Math.min(k.ac[1], mod(abil.dex)) + k.ac[2] + (k.ac[3] ? mod(abil[k.ac[3]]) : 0) + (k.defense || 0);
+  const skills = Object.fromEntries([...k.skills, "Insight", "Religion"].map(n => [n, (k.expert || []).includes(n) ? 2 : 1]));
+  return { name, cls, race: "Human", level: 1, hp, hpMax: hp, ac, speed: 30, hitDice: "1d" + k.die, abil, saves, skills, attacks, death: { s: 0, f: 0 }, spellAbil: k.cast || "", growth: JSON.parse(JSON.stringify(k.growth || {})),
+    features: `${cls}: ${k.about}\nHuman: +1 to every ability score (already counted).\nBackground: Acolyte.\n${k.chose ? k.chose + "\n" : ""}Skills: the filled dots on your sheet are picked for you. Tap a dot to change one.`, inventory: k.gear };
 }
 // A hero with more than one class starts with the first class's kit only. A later class adds no scores, saving throws,
 // armour, hit points, weapons or gear. Its one contribution: when the first class's kit set no spellcasting ability, the

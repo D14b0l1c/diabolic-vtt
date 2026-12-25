@@ -19,6 +19,70 @@ const NAMES = CLASSES.map(c => c[0].toUpperCase() + c.slice(1));
 // sheet's spellcasting ability. A test keeps this in step with the kits.
 const KIT_ATTACKS = Object.freeze({ "Greataxe": "str", "Rapier": "dex", "Mace": "str", "Scimitar": "dex", "Longsword": "str", "Unarmed strike": "dex",
   "Shortsword": "dex", "Longbow": "dex", "Shortbow": "dex", "Fire Bolt (spell)": "cast", "Dagger": "dex", "Eldritch Blast (spell)": "cast", "Quarterstaff": "str" });
+// The armour of each starting kit: [base, the most Dexterity adds, shield and the like, a second ability that counts].
+const KIT_AC = Object.freeze({ barbarian: [10, 9, 0, "con"], bard: [11, 9, 0], cleric: [14, 2, 2], druid: [11, 9, 2], fighter: [16, 0, 2], monk: [10, 9, 0, "wis"],
+  paladin: [16, 0, 2], ranger: [14, 2, 0], rogue: [11, 9, 0], sorcerer: [10, 9, 0], warlock: [11, 9, 0], wizard: [10, 9, 0] });
+// The skills each starting kit is proficient in: the class's own count from its own list, and the two of the kit's background.
+const KIT_SKILLS = Object.freeze({ barbarian: ["Athletics", "Perception"], bard: ["Perception", "Performance", "Persuasion"], cleric: ["Medicine", "Persuasion"], druid: ["Nature", "Perception"],
+  fighter: ["Athletics", "Perception"], monk: ["Acrobatics", "Stealth"], paladin: ["Athletics", "Persuasion"], ranger: ["Perception", "Stealth", "Survival"],
+  rogue: ["Stealth", "Perception", "Acrobatics", "Sleight of Hand"], sorcerer: ["Arcana", "Persuasion"], warlock: ["Arcana", "Deception"], wizard: ["Arcana", "Investigation"] });
+const KIT_BACKGROUND = Object.freeze({ name: "Acolyte", skills: Object.freeze(["Insight", "Religion"]) });
+// the line the quick builder used to write when it left the skills to the player
+const SKILLS_TODO = /^To finish your hero: pick \d+ skills you are good at \(tap the dot next to a skill\)\.[ \t]*\n?/m;
+const SKILLS_DONE = "Skills: the filled dots on your sheet are picked for you. Tap a dot to change one.";
+// The Armor Class a kit's armour gives at these ability scores; null for a class without a kit.
+function kitAc(classId, abil) {
+  const k = Object.hasOwn(KIT_AC, classId) ? KIT_AC[classId] : null;
+  return k ? k[0] + Math.min(k[1], mod((abil || {}).dex)) + k[2] + (k[3] ? mod((abil || {})[k[3]]) : 0) : null;
+}
+// The ability an attack line uses, told from its name: a kit's line, a damage cantrip, a bow, a light blade, any other weapon.
+// "cast": the sheet's spellcasting ability. null: the name tells nothing.
+function attackAbility(row, sheet) {
+  const name = String((row && row.name) ?? ""), plain = squash(name.replace(/\s*\([^)]*\)\s*$/, "")), abil = (sheet && sheet.abil) || {};
+  if (Object.hasOwn(KIT_ATTACKS, name)) return KIT_ATTACKS[name];
+  if (Object.hasOwn(CANTRIP_DIE, plain) || plain === "eldritch blast") return "cast";
+  if (/bow|sling|dart|blowgun/.test(plain)) return "dex";
+  if (/rapier|dagger|shortsword|scimitar|whip/.test(plain)) return mod(abil.dex) > mod(abil.str) ? "dex" : "str";
+  return /sword|axe|mace|hammer|club|staff|spear|maul|flail|glaive|halberd|pike|lance|morningstar|trident|sickle|javelin|unarmed/.test(plain) ? "str" : null;
+}
+const isRanged = row => /bow|sling|dart|blowgun/.test(squash(row && row.name));
+// the kits' weapons that are held in one hand
+const oneHanded = row => ["Longsword", "Mace", "Scimitar", "Rapier", "Shortsword", "Dagger"].includes(row && row.name);
+// A damage text whose modifier is what the old ability gave ("1d8+2 slashing"), with what the new one gives. extra: bonuses
+// that may stand on top of it (a fighting style). Anything else was typed by hand and comes back as it is.
+function moveDamage(dmg, from, to, extra = [0], bare = true) {
+  const m = /^(\s*\d*d\d+)\s*([+-]\s*\d+)?(?![\dd])(.*)$/i.exec(String(dmg ?? ""));
+  if (!m || /^\s*[+-]/.test(m[3]) || (!m[2] && !bare)) return dmg;
+  const had = m[2] ? Number(m[2].replace(/\s/g, "")) : 0, off = extra.find(o => had === from + o);
+  if (off === undefined) return dmg;
+  return m[1] + (to + off ? signed(to + off) : "") + m[3];
+}
+// A quick-made hero saved before its numbers were kept whole, put right in place. Answers what was done, in words.
+//   damage   a kit's weapon line whose attack bonus is exactly what the sheet gives now (so the game keeps it) and whose
+//            damage is still the kit's own die with a smaller modifier: the modifier of the ability as it is now
+//   skills   no skill chosen and the builder's "To finish your hero" line still there: the kit's skills, and the line goes;
+//            skills chosen: only the line goes
+// A line somebody typed (another name, another bonus, other dice) is never touched.
+function repair(sheet) {
+  const done = [];
+  if (!sheet || typeof sheet !== "object" || sheet.build || sheet.role) return done;
+  const rows = rowsOf(sheet), abil = sheet.abil || {}, prof = proficiency(sheet.level);
+  for (const a of Array.isArray(sheet.attacks) ? sheet.attacks : []) {
+    const key = a && Object.hasOwn(KIT_ATTACKS, a.name) ? KIT_ATTACKS[a.name] : null;
+    if (!key || key === "cast" || Number(a.hit) !== prof + mod(abil[key]) || typeof a.dmg !== "string") continue;
+    const m = /^(1d\d+)([+-]\d+)?( [a-z]+)?$/.exec(a.dmg), had = m ? Number(m[2] || 0) : 0, want = mod(abil[key]);
+    if (!m || had >= want) continue;
+    a.dmg = m[1] + (want ? signed(want) : "") + (m[3] || "");
+    done.push(a.name + ": damage " + a.dmg);
+  }
+  if (typeof sheet.features === "string" && SKILLS_TODO.test(sheet.features)) {
+    const chosen = Object.values(sheet.skills && typeof sheet.skills === "object" ? sheet.skills : {}).some(v => Number(v) > 0);
+    const kit = rows && rows[0] && Object.hasOwn(KIT_SKILLS, rows[0].classId) ? [...KIT_SKILLS[rows[0].classId], ...KIT_BACKGROUND.skills] : null;
+    if (!chosen && kit) { sheet.skills = Object.fromEntries(kit.map(n => [n, 1])); done.push("Skills: " + kit.join(", ")); }
+    if (chosen || kit) sheet.features = sheet.features.replace(SKILLS_TODO, chosen ? "" : SKILLS_DONE + "\n").trimEnd();
+  }
+  return done;
+}
 // The die of each SRD damage cantrip. A character's level gives the number of dice (Eldritch Blast gains beams instead).
 const CANTRIP_DIE = Object.freeze({ "acid splash": 6, "chill touch": 8, "fire bolt": 10, "poison spray": 12, "produce flame": 8,
   "ray of frost": 8, "sacred flame": 8, "shocking grasp": 8, "vicious mockery": 4 });
@@ -101,4 +165,4 @@ function note(name, r) {
   return `${name} is now level ${r.to}: ${hp}, proficiency ${signed(r.proficiency)}`;
 }
 
-module.exports = { KIT_ATTACKS, NAMES, proficiency, rowsOf, hpFor, relevel, note };
+module.exports = { KIT_ATTACKS, KIT_AC, KIT_SKILLS, KIT_BACKGROUND, SKILLS_DONE, NAMES, proficiency, rowsOf, hpFor, relevel, note, kitAc, attackAbility, isRanged, oneHanded, moveDamage, repair };

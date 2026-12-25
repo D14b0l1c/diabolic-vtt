@@ -48,7 +48,7 @@ test("+1 level to all twice, then Edit classes: hit points and attack bonuses fo
   const g = game();
   g.dm({ type: "sheet", sheet: quick("hero-00a", "Test Hero A", "Fighter"), owner: "Player one" });
   g.dm({ type: "sheet", sheet: quick("hero-00b", "Test Hero B", "Wizard"), owner: "Player two" });
-  assert.deepEqual([g.sheet("hero-00a").hp, g.sheet("hero-00a").hpMax, g.sheet("hero-00b").hpMax, g.sheet("hero-00b").attacks[0].hit], [12, 12, 8, 4]);
+  assert.deepEqual([g.sheet("hero-00a").hp, g.sheet("hero-00a").hpMax, g.sheet("hero-00b").hpMax, g.sheet("hero-00b").attacks[0].hit], [12, 12, 8, 5]);
   g.dm({ type: "levelUp" }); g.dm({ type: "levelUp" });
   const a = g.sheet("hero-00a"), b = g.sheet("hero-00b");
   assert.deepEqual([a.level, a.cls, a.hitDice, a.hp, a.hpMax], [3, "Fighter 3", "3d10", 28, 28], "Fighter 3: 12, then 6 + 2 twice");
@@ -62,7 +62,7 @@ test("+1 level to all twice, then Edit classes: hit points and attack bonuses fo
   g.player("Player two", { type: "sheetClasses", id: "hero-00b", classes: rows(["wizard", 3], ["cleric", 2]) });
   const c = g.sheet("hero-00b");
   assert.deepEqual([c.level, c.cls, c.hitDice, c.hp, c.hpMax], [5, "Wizard 3 / Cleric 2", "2d8 + 3d6", 34, 34], "two cleric levels: 5 + 2 each");
-  assert.deepEqual(c.attacks.map(x => [x.name, x.hit]), [["Fire Bolt (spell)", 5], ["Quarterstaff", 2]], "proficiency +3 at level 5: +4 becomes +5, +1 becomes +2");
+  assert.deepEqual(c.attacks.map(x => [x.name, x.hit]), [["Fire Bolt (spell)", 6], ["Quarterstaff", 2]], "proficiency +3 at level 5: +5 becomes +6, +1 becomes +2");
   assert.deepEqual(g.notes().at(-1), { sys: true, to: ["Player two"], levelNote: true, text: "Test Hero B is now level 5: HP 20 → 34, proficiency +3" });
   assert.equal(g.secret().at(-1), "🔒 Test Hero B is now level 5: HP 20 → 34, proficiency +3");
   assert.equal(c.owner, "Player two"); assert.equal(c.room, "/hall");
@@ -101,17 +101,17 @@ test("the table of quick-builder attack lines matches the kits", () => {
 test("a number somebody typed is left alone: only an untouched quick-builder bonus moves with the proficiency bonus", () => {
   const g = game();
   const s = quick("hero-001", "Hero", "Fighter", { level: 4, cls: "Fighter 4", classes: rows(["fighter", 4]), hp: 30, hpMax: 41, attacks: [
-    { name: "Longsword", hit: 4, dmg: "1d8+2 slashing" },         // as generated: +2 proficiency, Strength 15
-    { name: "Longsword", hit: 6, dmg: "1d8+3 slashing" },         // typed: a +2 magic sword on top
-    { name: "Dagger", hit: 3, dmg: "1d4+1 piercing" },            // as generated for Dexterity 13
-    { name: "Dagger", hit: 4, dmg: "1d4+2 piercing" },            // typed: thrown with Strength
-    { name: "Moon Blade", hit: 4, dmg: "2d6+2 slashing" },        // not a kit line at all
-    { name: "longsword", hit: 4, dmg: "" },                       // renamed by hand
-    { name: "Fire Bolt (spell)", hit: 4, dmg: "1d10 fire" }] });  // a spell line, but this hero has no spellcasting ability
+    { name: "Longsword", hit: 5, dmg: "1d8+3 slashing" },         // as generated: +2 proficiency, Strength 16
+    { name: "Longsword", hit: 7, dmg: "1d8+4 slashing" },         // typed: a +2 magic sword on top
+    { name: "Dagger", hit: 4, dmg: "1d4+2 piercing" },            // as generated for Dexterity 14
+    { name: "Dagger", hit: 5, dmg: "1d4+3 piercing" },            // typed: thrown with Strength
+    { name: "Moon Blade", hit: 5, dmg: "2d6+3 slashing" },        // not a kit line at all
+    { name: "longsword", hit: 5, dmg: "" },                       // renamed by hand
+    { name: "Fire Bolt (spell)", hit: 5, dmg: "1d10 fire" }] });  // a spell line, but this hero has no spellcasting ability
   g.dm({ type: "sheet", sheet: s, owner: "Player one" });
   g.dm({ type: "levelUp" }); // level 5: proficiency +2 -> +3
   const up = g.sheet("hero-001");
-  assert.deepEqual(up.attacks.map(x => x.hit), [5, 6, 4, 4, 4, 4, 4]);
+  assert.deepEqual(up.attacks.map(x => x.hit), [6, 7, 5, 5, 5, 5, 5]);
   assert.deepEqual(up.attacks.map(x => x.dmg), s.attacks.map(x => x.dmg === "1d10 fire" ? "2d10 fire" : x.dmg), "only the cantrip gains its level 5 die");
   // the hit point maximum was typed higher than the rule gives (41, not 36): the gain is added to it, the extra stays
   assert.deepEqual([up.hpMax, up.hp], [49, 38]);
@@ -119,20 +119,20 @@ test("a number somebody typed is left alone: only an untouched quick-builder bon
   for (const k of ["abil", "ac", "speed", "saves", "skills", "features", "inventory", "spellAbil", "name", "race"]) assert.deepEqual(up[k], cleanOf(s)[k], k);
   // a level with the same proficiency bonus touches no attack line
   g.dm({ type: "levelUp" });
-  assert.deepEqual(g.sheet("hero-001").attacks.map(x => x.hit), [5, 6, 4, 4, 4, 4, 4]);
+  assert.deepEqual(g.sheet("hero-001").attacks.map(x => x.hit), [6, 7, 5, 5, 5, 5, 5]);
 });
 // the sheet as the server first stored it (cleaned), for comparing untouched fields
 function cleanOf(sheet) { const h = game(); h.dm({ type: "sheet", sheet, owner: "Player one" }); return h.sheet(sheet.id); }
 
 test("a spell attack line follows the sheet's spellcasting ability, and a changed score means the line was not as generated", () => {
   const cleric = quick("hero-001", "Hero", "Cleric", { level: 4, cls: "Cleric 4", classes: rows(["cleric", 4]),
-    attacks: [{ name: "Mace", hit: 3, dmg: "1d6+1 bludgeoning" }, { name: "Fire Bolt (spell)", hit: 4, dmg: "1d10 fire" }] });
+    attacks: [{ name: "Mace", hit: 4, dmg: "1d6+2 bludgeoning" }, { name: "Fire Bolt (spell)", hit: 5, dmg: "1d10 fire" }] });
   const before = plain(cleric), after = { ...plain(cleric), level: 5, classes: rows(["cleric", 5]) };
   const r = Legacy.relevel(before, after);
-  assert.deepEqual([after.attacks.map(x => x.hit), r.attacks, r.proficiencyFrom, r.proficiency], [[4, 5], 2, 2, 3]);
-  // Wisdom raised to 16 by hand, the lines not updated: they no longer equal proficiency + modifier and are left alone
-  const raised = { ...plain(cleric), abil: { ...cleric.abil, wis: 17, str: 16 } }, next = { ...plain(raised), level: 5, classes: rows(["cleric", 5]) };
-  assert.deepEqual([Legacy.relevel(raised, next).attacks, next.attacks.map(x => x.hit)], [0, [3, 4]]);
+  assert.deepEqual([after.attacks.map(x => x.hit), r.attacks, r.proficiencyFrom, r.proficiency], [[5, 6], 2, 2, 3]);
+  // Wisdom raised to 18 by hand, the lines not updated: they no longer equal proficiency + modifier and are left alone
+  const raised = { ...plain(cleric), abil: { ...cleric.abil, wis: 18, str: 16 } }, next = { ...plain(raised), level: 5, classes: rows(["cleric", 5]) };
+  assert.deepEqual([Legacy.relevel(raised, next).attacks, next.attacks.map(x => x.hit)], [0, [4, 5]]);
 });
 
 // ---------- single class and multiclass maths ----------
@@ -163,10 +163,10 @@ test("lowering levels takes the same hit points away again and only brings curre
   const g = game();
   g.dm({ type: "sheet", sheet: quick("hero-001", "Hero", "Fighter"), owner: "Player one" });
   for (let i = 0; i < 4; i++) g.dm({ type: "levelUp" });
-  assert.deepEqual([g.sheet("hero-001").level, g.sheet("hero-001").hpMax, g.sheet("hero-001").attacks[0].hit], [5, 44, 5]);
+  assert.deepEqual([g.sheet("hero-001").level, g.sheet("hero-001").hpMax, g.sheet("hero-001").attacks[0].hit], [5, 44, 6]);
   g.player("Player one", { type: "sheetClasses", id: "hero-001", classes: rows(["fighter", 2]) });
   const s = g.sheet("hero-001");
-  assert.deepEqual([s.level, s.cls, s.hitDice, s.hpMax, s.hp, s.attacks[0].hit], [2, "Fighter 2", "2d10", 20, 20, 4]);
+  assert.deepEqual([s.level, s.cls, s.hitDice, s.hpMax, s.hp, s.attacks[0].hit], [2, "Fighter 2", "2d10", 20, 20, 5]);
   assert.equal(g.notes().at(-1).text, "Hero is now level 2: HP 44 → 20, proficiency +2");
   // hurt first: current hit points below the new maximum are not reduced further
   g.dm({ type: "sheetClasses", id: "hero-001", classes: rows(["fighter", 5]) });
@@ -304,4 +304,41 @@ test("on a built sheet Edit classes opens the builder at its class step, and the
   assert.equal([...sheetJs.matchAll(/type: "sheet", sheet\b/g)].length, 1, "the sheet screen sends a whole sheet only for New (quick)");
   // the player's screen shows the note as a pop-up
   assert.match(read("client/player.js"), /m\.levelNote && m\.sys\) toast\(m\.text, "good"\)/);
+});
+
+// ---------- a quick-made hero is whole from the start, and an older one is put right ----------
+test("the server keeps what a new quick hero's kit chose at level 1, and a sheet saved again keeps the stored choices", () => {
+  const g = game();
+  g.dm({ type: "sheet", sheet: quick("hero-00a", "Test Hero A", "Fighter"), owner: "Player one" });
+  g.dm({ type: "sheet", sheet: quick("hero-00b", "Test Hero B", "Sorcerer", { casting: { auto: true } }), owner: "Player two" });
+  const a = g.sheet("hero-00a"), b = g.sheet("hero-00b");
+  assert.deepEqual(a.growth, { options: { fighter: { "fighting-style": ["defense"] } } });
+  assert.deepEqual([a.race, a.ac, a.skills], ["Human", 19, { Athletics: 1, Perception: 1, Insight: 1, Religion: 1 }]);
+  assert.deepEqual(b.growth, { subclasses: { sorcerer: "draconic-bloodline" }, options: { sorcerer: { "dragon-ancestor": ["red"] } } });
+  // the page sends the whole sheet again when a box is typed in: the choices are the stored ones, whatever it sends
+  g.player("Player one", { type: "sheet", sheet: { ...a, notes: "typed", growth: { options: { fighter: { "fighting-style": ["archery", "dueling"] } } } } });
+  assert.deepEqual(g.sheet("hero-00a").growth, a.growth);
+  // an NPC and a sheet with a build take none
+  g.dm({ type: "sheet", sheet: { ...quick("npc-0001", "Guard", "Fighter"), role: "npc" } });
+  assert.equal(g.sheet("npc-0001").growth, undefined);
+  // the DM's "+1 level to all" keeps every row in step with the new kit numbers
+  for (let i = 0; i < 4; i++) g.dm({ type: "levelUp" });
+  assert.deepEqual(g.sheet("hero-00a").attacks, [{ name: "Longsword", hit: 6, dmg: "1d8+3 slashing" }]);
+});
+
+test("a saved game's quick heroes are put right when it is loaded: the stale damage modifier and the skills never picked", () => {
+  assert.match(server, /function healSheet\(sh\) \{[\s\S]{0,900}require\("\.\/engine\/legacy-level\.js"\)\.repair\(sh\);/, "healSheet (every stored sheet, at start and when a game is loaded) runs the repair");
+  const old = { id: "hero-old1", name: "Test Hero", cls: "Rogue 8", classes: rows(["rogue", 8]), level: 8, hp: 51, hpMax: 51, ac: 15, abil: { str: 8, dex: 19, con: 13, int: 12, wis: 10, cha: 14 }, skills: {},
+    features: "Rogue: Sneaky and clever.\nTo finish your hero: pick 4 skills you are good at (tap the dot next to a skill).\nRogue 2:\nCunning Action",
+    attacks: [{ name: "Rapier", hit: 7, dmg: "1d8+2 piercing" }, { name: "Shortbow", hit: 7, dmg: "1d6+2 piercing" }, { name: "Sneak Attack", hit: 0, dmg: "4d6" }, { name: "Rapier", hit: 9, dmg: "1d8+2 piercing" }] };
+  const sheet = plain(old), said = Legacy.repair(sheet);
+  assert.deepEqual(sheet.attacks, [{ name: "Rapier", hit: 7, dmg: "1d8+4 piercing" }, { name: "Shortbow", hit: 7, dmg: "1d6+4 piercing" }, { name: "Sneak Attack", hit: 0, dmg: "4d6" }, { name: "Rapier", hit: 9, dmg: "1d8+2 piercing" }],
+    "the two kit lines the game keeps get Dexterity 19's +4; the sneak attack and the rapier with a typed bonus are as they were");
+  assert.deepEqual(sheet.skills, { Stealth: 1, Perception: 1, Acrobatics: 1, "Sleight of Hand": 1, Insight: 1, Religion: 1 });
+  assert.equal(sheet.features, "Rogue: Sneaky and clever.\n" + Legacy.SKILLS_DONE + "\nRogue 2:\nCunning Action");
+  assert.equal(said.length, 3);
+  for (const k of ["id", "name", "cls", "classes", "level", "hp", "hpMax", "ac", "abil"]) assert.deepEqual(sheet[k], old[k], k);
+  // a damage modifier above the ability's (typed on purpose) and a hero whose player filled the sheet by hand are not touched
+  for (const typed of [{ ...plain(old), features: "Typed.", skills: { Stealth: 1 }, attacks: [{ name: "Rapier", hit: 7, dmg: "1d8+6 piercing" }, { name: "Rapier", hit: 7, dmg: "2d8+2 piercing" }, { name: "Vorpal Rapier", hit: 7, dmg: "1d8+2 piercing" }] },
+    { ...plain(old), role: "monster" }]) { const before = JSON.stringify(typed); assert.deepEqual(Legacy.repair(typed), []); assert.equal(JSON.stringify(typed), before); }
 });
