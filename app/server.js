@@ -5851,6 +5851,7 @@ function askToLeave(sh, t, stop, map, at) {
 function leaveAnswer(sh, ask, key) {
   const drop = () => { delete state.leaveAsks[sh.id]; };
   if (key === "stay") { drop(); return { message: "You stay." }; }
+  if (noDM() && state.init[ask.from]) { drop(); return { message: "Finish the fight first." }; } // (asked before the fight began)
   if (ask.choice && key !== "ask" && key !== "quiet") return { message: "Choose how to leave." };
   if (ask.choice) (state.exitPick = state.exitPick || {})[sh.id] = key; // remembered: the next time it is the one marked
   const t = state.tokens.find(k => k.sheetId === sh.id && k.map === ask.from);
@@ -5907,6 +5908,7 @@ function exitAnswer(a, who) {
   if (sh && String(a.id).startsWith("places:")) return placeAnswer(sh, a.key);
   if (sh && String(a.id).startsWith("onward:")) return onwardAnswer(sh, a.key);
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
+  if (noDM() && state.init[mapOfHero(sh)]) { delete state.exitAsk; return { message: "Finish the fight first." }; }
   if (sh.id === x.leader) {
     if (a.key === "stay") { delete state.exitAsk; return { message: "You stay." }; }
     leaveNow(); return { message: "Off you go." };
@@ -6053,6 +6055,11 @@ function joinAnswer(a, who) {
 }
 // what a player's screen is asked about going and joining
 function groupAsks(sh) {
+  // a fight has begun where this hero stands, with no DM: a question about leaving that was still up is closed
+  if (noDM() && state.init[mapOfHero(sh)]) {
+    if ((state.leaveAsks || {})[sh.id]) delete state.leaveAsks[sh.id];
+    if (state.exitAsk && [state.exitAsk.leader, ...state.exitAsk.ask].includes(sh.id)) delete state.exitAsk;
+  }
   const out = {}, x = state.exitAsk, lead = x && heroById(x.leader);
   if (lead && x.leader === sh.id) out.exit = { id: x.id, text: `Who's with you? ${x.joins.length} of ${x.ask.length} said yes.`, options: [{ key: "go", label: "Go now", sub: "Without waiting" }, { key: "stay", label: "Stay here", sub: "" }] };
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is leaving. Go too?`, options: [{ key: "join", label: "Join", sub: "Go together" }, { key: "stay", label: "Stay", sub: "" }] };
@@ -9183,6 +9190,8 @@ function walkThrough(t, was) {
   const data = exitData(), exit = data && MapExits.entered(data, t.map, was, t);
   if (!exit) return null;
   if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) return null; // a passage not yet opened
+  // with no DM nobody walks out of a fight that is starting or running: the group stays together until it is over
+  if (noDM() && state.init[t.map]) { Object.assign(t, was); return { message: "Finish the fight first." }; }
   const waits = typeof storyLocked === "function" ? storyLocked(exit.map, exit.door) : "";
   if (waits) { Object.assign(t, was); return { message: waits }; }
   const door = exit.door && exitDoor(exit.map, exit.door);

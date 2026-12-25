@@ -392,3 +392,28 @@ test("Winter Wonderland: one press on each relic, and on the Village Map, walks 
     assert.equal((await as({ type: "thingTake", map: url(name), handle: near.handle, tokenId: near.tokenId })).message, thing + " is yours. It is in your Items.");
   }
 });
+
+test("with no DM nobody walks out of a fight: the way out says Finish the fight first, and a question about leaving closes", async t => {
+  const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_TURN_MS: "600000" });
+  await f.ask({ type: "thingTake", map: HALL, handle: "x", tokenId: "x" }); // (nothing: only so the DM's last act is long ago)
+  const gate = f.one.state().playerExits.exits[0];
+  await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.5, y: 0.5, hpMax: 20 });
+  await f.dm({ type: "initAsk", map: HALL });
+  await f.sync(f.watcher);
+  assert.ok(f.watcher.state().init[HALL], "a fight is starting");
+  await new Promise(r => setTimeout(r, 600)); // the DM has gone quiet: the table runs itself
+  for (let i = 0; i < 2; i++) { // the first walk passes what lies on the map; the second would leave
+    const out = await f.ask({ type: "move", id: f.hero().id, x: gate.x, y: gate.y, walk: true });
+    if (/^Wait!/.test(out.message || "")) continue;
+    // (while initiative is still being rolled, and out of turn, the move itself is refused; on the hero's turn the way out is)
+    assert.match(out.message, /^(Finish the fight first\.|Roll initiative first!|Wait for your turn\.?.*)$/);
+    assert.equal(out.went, undefined);
+    await f.ask({ type: "initMine", sheetId: "hero-00a" });
+  }
+  const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
+  assert.match(server, /if \(noDM\(\) && state\.init\[t\.map\]\) \{ Object\.assign\(t, was\); return \{ message: "Finish the fight first\." \}; \}/);
+  assert.match(server, /if \(noDM\(\) && state\.init\[ask\.from\]\) \{ drop\(\); return \{ message: "Finish the fight first\." \}; \}/);
+  await f.sync(f.one);
+  assert.equal(f.hero().map, HALL, "still in the room of the fight");
+  assert.equal((f.one.state().fightAsk || {}).exit, undefined, "no question about leaving is up");
+});
