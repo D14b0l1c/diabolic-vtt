@@ -440,7 +440,16 @@ $("#buildChar").onclick = () => { if (isDM()) heroWizard({ dm: true }); };
 
 // a big pop-up on the map for my own rolls, and a banner when it is my turn
 function toast(text, cls) {
-  const t = $("#toast"); t.textContent = text; t.className = cls || ""; t.hidden = false; toast.turn = false;
+  const t = $("#toast");
+  // what a roll led to, said a moment after its dice popped up, joins that pop-up: the dice, the total and the outcome together
+  if (text && !t.hidden && t.classList.contains("rollpop") && Date.now() - (toast.rolled || 0) < 2500) {
+    let p = t.querySelector("p.roll-said"); if (!p) { p = document.createElement("p"); p.className = "roll-said"; t.appendChild(p); }
+    p.textContent = text; if (cls) t.classList.add(cls);
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 5200);
+    return;
+  }
+  toast.said = { text, at: Date.now() };
+  t.textContent = text; t.className = cls || ""; t.hidden = false; toast.turn = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
 }
 // "It is your turn!" is taken down at once when that turn is no more (the fight ended, help carried the hero home)
@@ -448,6 +457,7 @@ const addLogBase = addLog;
 addLog = function (m, old) {
   addLogBase(m, old);
   if (!old && !isDM() && m.hpNote && m.sys) toast(m.text, m.hpNote === "heal" ? "good" : "bad"); // the DM hurt or healed my hero
+  if (!old && !isDM() && m.xpNote && m.sys) toast("+" + m.xpNote + " XP for every hero!", "good"); // experience gained pops up, too
   if (!old && !isDM() && m.levelNote && m.sys) toast(m.text, "good"); // my hero's level or classes changed: the new level, hit points and proficiency
   if (old || isDM() || !m.roll || m.who !== me.name) return;
   const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
@@ -459,8 +469,11 @@ addLog = function (m, old) {
   }
   const t = $("#toast"); t.innerHTML = `<small></small><b>${Number.isFinite(m.shown) ? m.shown : r.total}</b><i>${nat === 20 ? "Natural 20!" : nat === 1 ? "Natural 1…" : esc(r.expr)}</i>`;
   t.querySelector("small").textContent = (m.label ? m.label.replace(/^[^:]+: /, "") : "You rolled") + (m.why ? " (" + m.why + ")" : "");
-  t.className = "rollpop" + (nat === 20 ? " good" : nat === 1 ? " bad" : ""); t.hidden = false;
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
+  // (the outcome may have been said a moment before the dice arrived: it stays, under them)
+  const before = toast.said && Date.now() - toast.said.at < 1500 && toast.said.text !== "That did not work. Try again." ? toast.said.text : "";
+  if (before) { const p = document.createElement("p"); p.className = "roll-said"; p.textContent = before; t.appendChild(p); }
+  t.className = "rollpop" + (nat === 20 ? " good" : nat === 1 ? " bad" : ""); t.hidden = false; toast.rolled = Date.now(); toast.said = null;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, before ? 5200 : 3200);
 };
 const renderInitBase = renderInit;
 renderInit = function () { renderInitBase(); renderTurnCues(); };

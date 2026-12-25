@@ -2889,12 +2889,14 @@ function npcDo(a, who) {
     // a check the campaign wrote answers the hero; the number to beat is never sent
     if (!step) {
       if (!noDM()) return { message: "The DM has your roll." };
-      const reply = !r.autoFail && r.total >= 12 ? `${npc.name} listens and seems to agree.` : `${npc.name} is not persuaded.`;
+      const reply = (option.label !== option.skill ? `You try: ${option.label}. ` : "") + (!r.autoFail && r.total >= 12 ? `Success! ${npc.name} listens and seems to agree.` : `Not this time. ${npc.name} is not persuaded.`);
       chat({ sys: true, text: `${hero.name} talks with ${npc.name}. ${reply}` }); save();
       return { message: reply };
     }
     if (step.once) state.tried = [...(state.tried || []), hero.id + "|" + npc.name + "|" + step.key].slice(-500);
-    const found = npc.name + "\n" + hero.name + " tries: " + step.label + ".\n" + (!r.autoFail && r.total >= skill.dc ? skill.pass : skill.fail);
+    // the card says the roll and, in a word, whether it worked, before what came of it
+    const worked = !r.autoFail && r.total >= skill.dc;
+    const found = npc.name + "\n" + hero.name + " tries: " + step.label.replace(/\s*\([A-Z][A-Za-z ]+\)$/, "") + ".\nRolled " + r.total + ": " + (worked ? "Success!" : "Not this time.") + "\n" + (worked ? skill.pass : skill.fail);
     if (!tellGrant("said", found, roomHeroes(npc.map))) return { message: "That could not be told now." };
     save(); broadcastState();
     return { open: granted(hero, "said", found) };
@@ -6527,7 +6529,7 @@ function fightReward(map) {
   const each = Math.floor(total / heroes.length); if (each < 1) return;
   const r = PartyLedger.act({ type: "partyXp", xp: each, heroes: heroes.map(s => s.id) }, { dm: true, party: state.party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
   thingKeep(r);
-  chat({ sys: true, text: `Every hero gets ${each} experience points.` });
+  chat({ sys: true, text: `Every hero gets ${each} experience points.`, xpNote: each });
   // who has enough for the next level is told so; their own screen offers it
   const ready = state.sheets.filter(s => heroes.some(h => h.id === s.id) && (PartyLedger.xpView(s) || {}).ready).map(s => s.name);
   if (ready.length) chat({ sys: true, text: `⭐ ${ready.join(", ")} ${ready.length > 1 ? "have" : "has"} enough experience to level up!` });

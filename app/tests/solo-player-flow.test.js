@@ -347,3 +347,16 @@ test("a place button works with one road roll or several, and a refused press is
   assert.match(client("app.js"), /if \(me\.role !== "dm" && !QUIET_SENDS\.includes\(a\.type\)\) sent\.then\(r => \{ if \(!r\.ok && typeof toast === "function"\) toast\("That did not work\. Try again\.", "bad"\); \}/);
   assert.match(client("interact.js"), /\^The road is clear\/\.test\(text\) && on && String\(on\.id\)\.startsWith\("onward:"\)/);
 });
+
+test("a roll's dice, total and outcome pop up together; experience pops up; a talk choice is never a bare skill word", () => {
+  const player = client("player.js"), server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
+  // what is said right after (or right before) the dice joins the roll pop-up instead of replacing it
+  assert.match(player, /t\.classList\.contains\("rollpop"\) && Date\.now\(\) - \(toast\.rolled \|\| 0\) < 2500/);
+  assert.match(player, /const before = toast\.said && Date\.now\(\) - toast\.said\.at < 1500/);
+  assert.match(player, /m\.xpNote && m\.sys\) toast\("\+" \+ m\.xpNote \+ " XP for every hero!", "good"\)/);
+  assert.match(server, /experience points\.`, xpNote: each \}/);
+  assert.match(server, /\\nRolled " \+ r\.total \+ ": " \+ \(worked \? "Success!" : "Not this time\."\)/);
+  const MapThings = require("../engine/map-things");
+  const labels = MapThings.options({ skills: { Persuasion: 3, Deception: 2, Insight: 1 } }, {}).map(o => o.label);
+  assert.deepEqual(labels, ["Talk", "Ask nicely for help", "Try to trick them", "Work out how they feel"]);
+});
