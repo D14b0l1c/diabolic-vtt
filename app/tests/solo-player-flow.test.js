@@ -211,7 +211,7 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   const offer = one.state().fightAsk.exit;
   assert.equal(offer.text, "Pick a place to visit.");
   assert.deepEqual(offer.options.map(o => o.label), ["Sanctum of the First Star", "Archives of Eternal Winter", "Hall of Silent Bells", "House of the Hearth", "Grand Workshop", "Starlit Reindeer Barn", "Stay here"]);
-  assert.equal(one.state().storyNow, "Pick a place to visit.");
+  assert.equal(one.state().storyNow, "Pick a place to visit. You have 0 of the 5 things you need.");
   assert.equal(one.state().selfRun, true);
   // not now: the offer goes, and the line above the map brings it back
   assert.match((await as(one, { type: "exitAnswer", id: offer.id, key: "later" })).message, /^You stay here\./);

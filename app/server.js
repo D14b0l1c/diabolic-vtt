@@ -6019,8 +6019,13 @@ function nextStepOf(sh) {
   if (item) return `Take the ${item.name}. Tap it on the map.`;
   const onward = onwardFor(sh);
   if (onward) return onward.clear ? `The road is clear. Keep going to ${onward.place.name}.` : "Monsters are on the road! Tap one to fight.";
-  if (placesFor(sh)) return "Pick a place to visit.";
+  // what the ending waits for (the campaign's first ending step, content/map-things.json "ending"): how much of it is found
+  const end = typeof MapThings === "object" ? MapThings.load(CONTENT).ending : null, need = end && end.steps[0] ? end.steps[0].items : [];
+  const have = need.filter(heldByParty).length, count = need.length && have < need.length ? ` You have ${have} of the ${need.length} things you need.` : "";
+  if (placesFor(sh)) return "Pick a place to visit." + count;
   if (guards.length) return "All done here! Go out through the door and pick the next place.";
+  // at the place of the ending without everything: say so, instead of nothing
+  if (count && end && mapUrlOf(end.map) === map && !(state.ending && state.ending.next)) return `You need all ${need.length} first: ${need.join(", ")}.${count} Go out through the door and pick a place.`;
   return "";
 }
 // ask to join another hero's group (from that hero's card); its leader says yes or no
