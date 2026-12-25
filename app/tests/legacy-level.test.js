@@ -344,28 +344,43 @@ test("a saved game's quick heroes are put right when it is loaded: the stale dam
     { ...plain(old), role: "monster" }]) { const before = JSON.stringify(typed); assert.deepEqual(Legacy.repair(typed), []); assert.equal(JSON.stringify(typed), before); }
 });
 
-test("a saved hero's damage cantrips are put at the dice of its whole level when the game loads; other rows are left", () => {
-  const sheet = { name: "Hero", cls: "Cleric 2 / Druid 2", classes: [{ classId: "cleric", level: 2 }, { classId: "druid", level: 2 }], level: 4, abil: { wis: 19 }, spellAbil: "wis",
-    attacks: [{ name: "Sacred Flame", hit: 0, dmg: "2d8 radiant", save: { dc: 14, abil: "dex" } }, { name: "Produce Flame", hit: 6, dmg: "2d8 fire" }, { name: "Guiding Bolt", hit: 6, dmg: "4d6 radiant" }, { name: "Mace", hit: 2, dmg: "1d6 bludgeoning" }, { name: "Fire Bolt (spell)", hit: 6, dmg: "7d10 fire" }] };
-  const done = Legacy.repair(sheet);
-  assert.deepEqual(sheet.attacks.map(a => a.dmg), ["1d8 radiant", "1d8 fire", "4d6 radiant", "1d6 bludgeoning", "7d10 fire"]);
-  assert.deepEqual(done, ["Sacred Flame: 1d8 at level 4", "Produce Flame: 1d8 at level 4"]);
-  assert.deepEqual(Legacy.repair(sheet), [], "once");
-  for (const [level, dice] of [[1, "1d10"], [5, "2d10"], [10, "2d10"], [11, "3d10"], [17, "4d10"]]) { const s = { level, attacks: [{ name: "Fire Bolt", hit: 5, dmg: "1d10 fire" }] }; Legacy.repair(s); assert.equal(s.attacks[0].dmg, dice + " fire", "level " + level); }
-  const built = { level: 4, build: {}, attacks: [{ name: "Fire Bolt", hit: 5, dmg: "2d10 fire" }] }; Legacy.repair(built); assert.equal(built.attacks[0].dmg, "2d10 fire", "a builder's hero is derived, not repaired");
+// ---- the one-time repair of an old quick-made hero: only a sheet that still has the old maker's "To finish your hero" line
+const TODO = "To finish your hero: pick 4 skills you are good at (tap the dot next to a skill).";
+const oldQuick = (cls, level, more) => ({ name: "Hero", cls: cls + " " + level, classes: [{ classId: cls.toLowerCase(), level }], level, abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, skills: { Stealth: 1 },
+  features: cls + ": a hero.\n" + TODO + "\n" + cls + " 2:\nA feature", ...more });
+test("an old quick hero is put right once: damage, Armor Class and cantrip dice; then the sheet is its player's", () => {
+  const rogue = oldQuick("Rogue", 12, { ac: 13, abil: { str: 9, dex: 20, con: 14, int: 13, wis: 11, cha: 15 }, attacks: [{ name: "Rapier", hit: 9, dmg: "1d8+2 piercing" }, { name: "Shortbow", hit: 9, dmg: "1d6+2 piercing" }] });
+  const done = Legacy.repair(rogue);
+  assert.deepEqual([rogue.ac, rogue.attacks.map(x => x.dmg), rogue.repaired], [16, ["1d8+5 piercing", "1d6+5 piercing"], 1]);
+  assert.ok(done.includes("Armor Class 13 → 16"), done.join("; "));
+  assert.doesNotMatch(rogue.features, /To finish your hero/);
+  // the player now types other numbers: nothing is ever changed again, even if the old line is typed back
+  Object.assign(rogue, { ac: 13, features: rogue.features + "\n" + TODO }); rogue.attacks[0].dmg = "1d8 piercing";
+  assert.deepEqual(Legacy.repair(rogue), []);
+  assert.deepEqual([rogue.ac, rogue.attacks[0].dmg], [13, "1d8 piercing"]);
+  const ac = (cls, level, abil, had, growth) => { const s = oldQuick(cls, level, { ac: had, abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10, ...abil }, attacks: [{ name: "Dagger", hit: 0, dmg: "1d4 piercing" }], ...(growth ? { growth } : {}) }); Legacy.repair(s); return s.ac; };
+  assert.equal(ac("Monk", 12, { dex: 20, wis: 15 }, 14), 17, "Dexterity 20 and Wisdom 15, no armour");
+  assert.equal(ac("Fighter", 12, {}, 18, { options: { fighter: { "fighting-style": ["defense"] } } }), 19, "chain mail, shield and the Defense style");
+  assert.equal(ac("Fighter", 12, {}, 18, {}), 18);
+  assert.equal(ac("Sorcerer", 5, { dex: 14 }, 11, { subclasses: { sorcerer: "draconic-bloodline" } }), 15, "Draconic Resilience: 13 + Dexterity");
+  assert.equal(ac("Rogue", 12, { dex: 20 }, 19), 19, "better armour typed on the sheet is kept");
+  const caster = oldQuick("Wizard", 5, { spellAbil: "int", attacks: [{ name: "Fire Bolt (spell)", hit: 5, dmg: "1d10 fire" }, { name: "Fire Bolt (both targets)", hit: 5, dmg: "2d10 fire" }, { name: "Guiding Bolt", hit: 5, dmg: "4d6 radiant" }] });
+  Legacy.repair(caster);
+  assert.deepEqual(caster.attacks.map(x => x.dmg), ["2d10 fire", "2d10 fire", "4d6 radiant"], "the maker's own cantrip row follows the level");
+  const twice = oldQuick("Wizard", 3, { attacks: [{ name: "Fire Bolt (both targets)", hit: 5, dmg: "2d10 fire" }] }); Legacy.repair(twice);
+  assert.equal(twice.attacks[0].dmg, "2d10 fire", "a row with a note of its own in brackets was typed by the player");
 });
-
-test("a quick hero whose Armor Class stayed behind its scores is put right when the game loads; typed armour is kept", () => {
-  const made = (cls, level, abil, ac, growth) => { const s = plain(kit.kitSheet("Hero", cls)); return { ...s, cls: cls + " " + level, classes: [{ classId: cls.toLowerCase(), level }], level, abil: { ...s.abil, ...abil }, ac, ...(growth ? { growth } : {}) }; };
-  const fixed = s => { Legacy.repair(s); return s.ac; };
-  assert.equal(fixed(made("Rogue", 12, { dex: 20 }, 13)), 16, "leather and Dexterity 20");
-  assert.equal(fixed(made("Monk", 12, { dex: 20, wis: 15 }, 14)), 17, "Dexterity 20 and Wisdom 15, no armour");
-  assert.equal(fixed(made("Fighter", 12, {}, 18, { options: { fighter: { "fighting-style": ["defense"] } } })), 19, "chain mail, shield and the Defense style");
-  assert.equal(fixed(made("Fighter", 12, {}, 18, {})), 18, "no Defense style: nothing to add");
-  assert.equal(fixed(made("Sorcerer", 5, { dex: 14 }, 11, { subclasses: { sorcerer: "draconic-bloodline" } })), 15, "Draconic Resilience: 13 + Dexterity");
-  assert.equal(fixed(made("Sorcerer", 1, { dex: 14 }, 12, {})), 12, "a sorcerer whose sheet names no bloodline is left");
-  assert.equal(fixed(made("Rogue", 12, { dex: 20 }, 19)), 19, "better armour typed on the sheet is kept");
-  assert.equal(fixed(made("Rogue", 12, { dex: 20 }, 16)), 16);
-  const typed = made("Rogue", 12, { dex: 20 }, 13); typed.attacks.push({ name: "Night Blade", hit: 9, dmg: "1d8+5" });
-  assert.equal(fixed(typed), 13, "a sheet with rows of its own is a hand-filled one: its Armor Class is the player's");
+test("a hand-filled hero is never touched: other armour, an off-hand blade, a spell row typed with other dice", () => {
+  const base = { str: 10, dex: 14, con: 12, int: 10, wis: 14, cha: 10 }, hand = (cls, level, ac, attacks, abil = {}, more = {}) => ({ name: "Hero", cls: cls + " " + level, classes: [{ classId: cls.toLowerCase(), level }], level, ac, abil: { ...base, ...abil }, skills: { Insight: 1 }, features: "Typed by hand", attacks, ...more });
+  const sheets = [
+    hand("Cleric", 3, 15, [{ name: "Mace", hit: 4, dmg: "1d6+2 bludgeoning" }], { str: 14 }),                    // a chain shirt, no shield
+    hand("Druid", 2, 13, [{ name: "Scimitar", hit: 4, dmg: "1d6+2 slashing" }]),
+    hand("Ranger", 4, 14, [{ name: "Longbow", hit: 4, dmg: "1d8+2 piercing" }]),                                  // hide armour
+    hand("Rogue", 2, 13, [{ name: "Rapier", hit: 5, dmg: "1d8+3 piercing" }, { name: "Dagger", hit: 5, dmg: "1d4 piercing" }], { dex: 16 }), // armour off; an off-hand dagger
+    hand("Barbarian", 5, 14, [{ name: "Greataxe", hit: 6, dmg: "1d12+3 slashing" }], { str: 16, con: 14 }),
+    hand("Fighter", 4, 18, [{ name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }], { str: 16 }, { growth: { options: { fighter: { "fighting-style": ["defense"] } } } }), // the shield put down
+    hand("Wizard", 3, 12, [{ name: "Fire Bolt (both targets)", hit: 5, dmg: "2d10 fire" }, { name: "Fire Bolt", hit: 5, dmg: "3d10 fire" }], { int: 16 }, { spellAbil: "int" }),
+  ];
+  for (const s of sheets) { const before = plain(s); assert.deepEqual(Legacy.repair(s), [], s.cls); assert.deepEqual(plain(s), before, s.cls + " is exactly as typed"); }
+  const built = { level: 4, build: {}, features: TODO, attacks: [{ name: "Fire Bolt", hit: 5, dmg: "2d10 fire" }] }; Legacy.repair(built); assert.equal(built.attacks[0].dmg, "2d10 fire", "a builder's hero is derived, not repaired");
 });

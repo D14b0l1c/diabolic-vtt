@@ -63,9 +63,14 @@ function moveDamage(dmg, from, to, extra = [0], bare = true) {
 //   skills   no skill chosen and the builder's "To finish your hero" line still there: the kit's skills, and the line goes;
 //            skills chosen: only the line goes
 // A line somebody typed (another name, another bonus, other dice) is never touched.
+// Only a sheet that still carries the old quick maker's own "To finish your hero" line is such a hero, and only once: the
+// sheet then says so (repaired: 1) and is never looked at again. Any other sheet is a hand-filled one whose numbers are its
+// player's: a hero that wears other armour, an off-hand blade with no modifier, a spell row typed with other dice.
 function repair(sheet) {
   const done = [];
   if (!sheet || typeof sheet !== "object" || sheet.build || sheet.role) return done;
+  if (sheet.repaired || typeof sheet.features !== "string" || !SKILLS_TODO.test(sheet.features)) return done;
+  sheet.repaired = 1;
   const rows = rowsOf(sheet), abil = sheet.abil || {}, prof = proficiency(sheet.level);
   for (const a of Array.isArray(sheet.attacks) ? sheet.attacks : []) {
     const key = a && Object.hasOwn(KIT_ATTACKS, a.name) ? KIT_ATTACKS[a.name] : null;
@@ -90,7 +95,8 @@ function repair(sheet) {
   // a damage cantrip rolls the dice of the hero's whole level: a row left with another level's dice is put right
   const dice = cantripDice(Number(sheet.level) || 1);
   for (const a of Array.isArray(sheet.attacks) ? sheet.attacks : []) {
-    const die = a && CANTRIP_DIE[squash(String(a.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""))], m = die && typeof a.dmg === "string" ? new RegExp("^\\s*([1-4])d" + die + "\\b").exec(a.dmg) : null;
+    // (a name with a note of its own in brackets, other than the maker's "(spell)", was typed by the player)
+    const die = a && CANTRIP_DIE[squash(String(a.name ?? "").replace(/\s*\(spell\)\s*$/i, ""))], m = die && typeof a.dmg === "string" ? new RegExp("^\\s*([1-4])d" + die + "\\b").exec(a.dmg) : null;
     if (!m || Number(m[1]) === dice) continue;
     a.dmg = a.dmg.replace(m[0], dice + "d" + die);
     done.push(a.name + ": " + dice + "d" + die + " at level " + (Number(sheet.level) || 1));

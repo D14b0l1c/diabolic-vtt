@@ -3206,6 +3206,7 @@ function cleanSheet(a) {
     return s;
   }
   applyHeroClasses(s, a.classes);
+  if (a.repaired === 1 && !s.role) s.repaired = 1; // an old quick-made hero put right once (engine/legacy-level.js repair): never again
   // what the hero chose as it grew and what was added from the rulebooks (engine/hero-growth.js); only a hero has it
   const grown = !s.role && a.growth && typeof a.growth === "object" && !Array.isArray(a.growth);
   if (grown) s.growth = require("./engine/hero-growth.js").clean(a.growth);
@@ -7345,7 +7346,7 @@ function act(a) {
       }
       // what a hero chose as it grew changes only by gaining a level or adding from the rulebooks: a saved sheet keeps the stored one
       // (a new quick-made hero brings what its kit chose at level 1; a sheet with a build keeps such things in the build)
-      raw = { ...raw, growth: stored ? stored.growth : raw.build == null && !raw.role ? raw.growth : undefined };
+      raw = { ...raw, growth: stored ? stored.growth : raw.build == null && !raw.role ? raw.growth : undefined, repaired: stored ? stored.repaired : undefined };
       let s = cleanSheet(raw); const old = state.sheets.find(x => x.id === s.id);
       if (!stored && !old) s = quickGrown(raw, s); // a quick-made hero that starts above level 1 gains those levels one by one
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
