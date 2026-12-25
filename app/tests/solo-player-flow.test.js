@@ -399,9 +399,9 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.ok(!JSON.stringify(f.one.state().granted).includes("Links the sign"), "the DM's note is not the players' text");
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
   // (the card is taken down and put up again by the move: wait for the new one before reading it)
-  const card = () => ((f.one.state().fightAsk || {}).explore || null);
-  for (let i = 0; i < 100 && (!card() || (card().options[0] || {}).key === "named:0"); i++) await new Promise(r => setTimeout(r, 100));
-  assert.ok(card() && !card().options.some(o => o.key.startsWith("named:")), "not offered a second time");
+  const cardNow = () => ((f.one.state().fightAsk || {}).explore || null);
+  for (let i = 0; i < 100 && (!cardNow() || (cardNow().options[0] || {}).key === "named:0"); i++) await new Promise(r => setTimeout(r, 100));
+  assert.ok(cardNow() && !cardNow().options.some(o => o.key.startsWith("named:")), "not offered a second time");
   assert.ok(f.one.messages.some(m => m.type === "chat" && /Medicine/.test(m.entry.label || m.entry.text || "")), "the roll is in the log for everybody");
 });
 
