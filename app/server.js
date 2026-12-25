@@ -6051,7 +6051,8 @@ function nextStepOf(sh) {
   const map = mapOfHero(sh), name = roomNameOf(map);
   if (state.init[map]) return "";
   for (const st of storySteps()) {
-    if (!st.lock || mapUrlOf(st.lock.map) !== map) continue;
+    // (on the map of the locked door, and on the map the step itself belongs to: a floor plan that leads to that door)
+    if (!st.lock || (mapUrlOf(st.lock.map) !== map && !(st.map && mapUrlOf(st.map) === map))) continue;
     const left = st.lock.needs.find(n => !happened(n.event));
     if (left) return left.say;
   }
@@ -6070,7 +6071,12 @@ function nextStepOf(sh) {
   if (guards.length) return "All done here! Go out through the door and pick the next place.";
   // at the place of the ending without everything: say so, instead of nothing
   if (count && end && mapUrlOf(end.map) === map && !(state.ending && state.ending.next)) return `You need all ${need.length} first: ${need.join(", ")}.${count} Go out through the door and pick a place.`;
-  return "";
+  // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them)
+  let ways = [];
+  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
+  if (ways.length === 1) return `Look around, then go on through the ${ways[0]}.`;
+  if (ways.length) return `Look around, then pick a way to go: ${ways.slice(0, 5).join(", ")}${ways.length > 5 ? " and more" : ""}.`;
+  return "Look around. Tap anything on the map to see what it is.";
 }
 // ask to join another hero's group (from that hero's card); its leader says yes or no
 function askToJoin(sh, other) {

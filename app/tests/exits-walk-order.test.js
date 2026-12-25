@@ -65,3 +65,33 @@ for (const campaign of ["winter-wonderland", "halloween-haunted-mansion"]) test(
   assert.ok(checked > 20, "the exits were looked at: " + checked);
   assert.deepEqual(wrong, []);
 });
+
+test("Winter Wonderland with no DM: on every map the line of what to do next says something", async t => {
+  const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-next-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: { AUTO_DM_IDLE_MS: "250", AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000" } });
+  const dm = await f.screen("dm", "Test DM"), maps = dm.hello.catalog.maps;
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.sync(dm);
+  const one = await f.screen("player", "Player One", "hero-00a");
+  const as = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
+  const empty = [], lines = {};
+  for (const m of maps) {
+    await f.dm({ type: "room", id: "hero-00a", url: m.url });
+    await f.sync(dm);
+    for (const k of dm.state().tokens.filter(k => k.map === m.url && !k.sheetId && (k.kind === "monster" || k.kind === "villain"))) await f.dm({ type: "remove", id: k.id });
+    if (dm.state().init[m.url]) await f.dm({ type: "initEnd", map: m.url });
+    await f.sync(dm);
+    const me = dm.state().tokens.find(k => k.sheetId === "hero-00a");
+    if (!me || me.map !== m.url) continue;
+    await new Promise(r => setTimeout(r, 400)); // the DM has gone quiet: the table runs itself
+    let line = "";
+    for (let i = 0; i < 20 && !line; i++) { await as({ type: "move", id: me.id, x: me.x, y: me.y }); await new Promise(r => setTimeout(r, 60)); line = one.state().storyNow || ""; }
+    lines[m.name] = line;
+    if (!line) empty.push(m.name);
+  }
+  t.diagnostic(JSON.stringify(lines));
+  assert.ok(Object.keys(lines).length > 25, "the maps were looked at: " + Object.keys(lines).length);
+  assert.deepEqual(empty, []);
+});
