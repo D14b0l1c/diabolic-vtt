@@ -117,6 +117,10 @@ function exportCampaign({ base, gameDir, target, state, expectVersion, startedAs
       else if (t.hidden === false) { const i = inView.indexOf(t.name + "\n" + t.map + "\n" + t.url); if (i >= 0) { inView.splice(i, 1); out.hidden = false; } }
       for (const k of ["hp", "hpMax", "ac"]) if (Number.isFinite(t[k])) out[k] = t[k];
       if (t.sheetId) out.sheetId = t.sheetId;
+      // what a start token says of when it is in the game (server.js seedTokens reads them back)
+      if (t.story && out.hidden) out.hidden = "story";
+      if (Array.isArray(t.heroes)) out.heroes = t.heroes;
+      if (typeof t.fades === "string" && t.fades) out.fades = t.fades;
       tokens.push(out);
     }
     // the notes the DM pinned on the maps (state.pins: map address -> its pins), in the order of the base's maps first

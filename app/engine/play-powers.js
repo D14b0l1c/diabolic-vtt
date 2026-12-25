@@ -381,7 +381,7 @@ function create(api) {
     S().moveRound[move.name] = it.round;
     if (api.moveUsed) api.moveUsed(t, move);
     const then = !!(api.packStats(t) || {}).powersWithAttacks || !!(api.alsoAttacks && api.alsoAttacks(t)); // this creature still attacks after its power
-    S().monsterMove = { map, tokenId: t.id, move, then, queue: targets.map(k => k.sheetId), amount: move.dice ? Math.min(dice(move.dice), move.cap ?? Infinity) : 0, lines: [], counter: !!move.spell };
+    S().monsterMove = { map, tokenId: t.id, move, then, queue: targets.map(k => k.sheetId), amount: move.dice ? (api.ease || ((m, n) => n))(t, Math.min(dice(move.dice), move.cap ?? Infinity)) : 0, lines: [], counter: !!move.spell };
     api.say(`${api.capital(api.spoken(t))} uses ${move.name}!`, map);
     return runMove();
   }

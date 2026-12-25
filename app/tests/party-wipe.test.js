@@ -41,7 +41,7 @@ async function road(t, change, env) {
 }
 const rescued = f => until("help came", () => f.chat().some(x => /Help came!/.test(x)) && f.at(A) === HALL && f.at(B) === HALL, 20000);
 
-test("everyone down or dead: both wake at the start, rested, and the monster waits at full strength", async t => {
+test("everyone down or dead: both wake at the start, rested, and the monster waits with the damage they did to it", async t => {
   const f = await road(t, (saved, hero, monster) => {
     Object.assign(hero(A), down(3), { xp: 450 }); Object.assign(hero(B), down(0, 3));
     monster.hp = 7; monster.conds = ["prone"];
@@ -61,7 +61,7 @@ test("everyone down or dead: both wake at the start, rested, and the monster wai
   const saved = await until("saved", () => { const s = JSON.parse(fs.readFileSync(f.file, "utf8")); return s.sheets.find(x => x.id === A).room === HALL && s; });
   const monster = saved.tokens.find(k => k.name === "Grumble");
   assert.equal(monster.map, OTHER);
-  assert.equal(monster.hp, 40);
+  assert.equal(monster.hp, 7, "what the heroes did to it stays done, so whoever keeps trying gets there");
   assert.deepEqual(monster.conds, []);
   assert.ok(!(saved.init || {})[OTHER], "the fight is over");
   await sleep(1500);

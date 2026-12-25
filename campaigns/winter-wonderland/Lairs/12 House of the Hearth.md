@@ -41,7 +41,7 @@ Every control has at least two reachable squares beside it and is reached on foo
 
 ## The outer House
 
-This map is the sanctum only (design review (2026-12-16)). The residential entrance, the family rooms, the heating corridors, the maintenance area, the archives and shelter, the household hearth area and the guard chambers of [[House of the Hearth - Area Events]] are played before the party is on this map, by narration and dice. Its optional fights (The Restless Ember and the compositions of The Burning Household Guard) are fought on a temporary tactical map, never on this map and never on a road map. No [[Ember Imp]], [[Molten Toy Soldier]] or [[Wrath Elemental]] is placed here. Two DM's notes pinned inside the doors list the events with their checks and the fights with their numbers by party size.
+This map is the sanctum only (design review (2026-12-16)). The residential entrance, the family rooms, the heating corridors, the maintenance area, the archives and shelter, the household hearth area and the guard chambers of [[House of the Hearth - Area Events]] are played before the party is on this map, by narration and dice. Its optional fights (The Restless Ember and the compositions of The Burning Household Guard) are fought on a temporary tactical map, never on this map and never on a road map. Since 2026-12-24 the tabletop does place the district's regular creatures on this map, the first time a group comes in: [[Ember Imp]]s, [[Molten Toy Soldier]]s and [[Wrath Elemental]]s, one or two in all for each hero going (1d4 halved), and each creature's own die decides how the group is shared out (see `content/README.md`). Ignarok still waits for the Flamekeeper Controls. Two DM's notes pinned inside the doors list the events with their checks and the fights with their numbers by party size.
 
 ## Map setup
 
@@ -133,7 +133,7 @@ Each keeps its own checks, costs and effects from [[Ignarok, the Black Hearth]] 
 
 Design review, 2026-12-16:
 
-1. Map 12 is the Sanctum of the Eternal Hearth only. The outer House's events are run by narration and dice and its optional fights on a temporary tactical map, not on this map or a road map; no regular creature is placed on map 12, and Ignarok is the sanctum's only fight.
+1. Map 12 is the Sanctum of the Eternal Hearth only. The outer House's events are run by narration and dice and its optional fights on a temporary tactical map, not on this map or a road map; Ignarok is the sanctum's own fight. Changed 2026-12-24: the district's three regular creatures are placed on map 12 when a group first comes in.
 2. The sanctum doors start closed and locked for Regulate the Hearths, which is solved before the heroes are moved onto the map. Solved, they are open and unlocked for good: during the fight, after a retreat or a victory and on later visits. The entrance does not reset and Ignarok cannot reseal it.
 3. The rail around the Lantern's alcove blocks movement, not sight, with no gate; the alcove is not walkable. The Lantern is taken by an object interaction from an adjacent square under its existing recovery conditions; no lock, check or access puzzle is added.
 4. Dim ambient light. Ten lit lanterns, bright 20 feet and dim 20 more; the furnace, bright 30 and dim 30 more; the two household fireplaces, lit ordinary hearths, bright 10 and dim 10 more. Both fireplaces can be put out with Quench the Hearth, which switches off their light; the furnace cannot. No ambient heat damage.

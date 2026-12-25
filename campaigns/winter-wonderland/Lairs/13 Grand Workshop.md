@@ -41,7 +41,7 @@ Every control has at least two reachable squares beside it and is reached on foo
 
 ## The outer Workshop
 
-This map is the sanctum only (design review (2026-12-16)). The entrance, production gallery, distribution corridors, gift storage, memorial, crafting archive and maintenance stations of [[Grand Workshop - Area Events]] are played before the party is on this map, by narration and dice. Its optional fights (The Unwanted Present and the compositions of The Hoard's Protectors) are fought on a temporary tactical map, never on this map and never on a road map. No [[Gift Mimic]], [[Corrupted Nutcracker]] or [[Avarice Golem]] is placed here. Two DM's notes pinned inside the doors list the events with their checks and the fights with their numbers by party size.
+This map is the sanctum only (design review (2026-12-16)). The entrance, production gallery, distribution corridors, gift storage, memorial, crafting archive and maintenance stations of [[Grand Workshop - Area Events]] are played before the party is on this map, by narration and dice. Its optional fights (The Unwanted Present and the compositions of The Hoard's Protectors) are fought on a temporary tactical map, never on this map and never on a road map. Since 2026-12-24 the tabletop does place the district's regular creatures on this map, the first time a group comes in: [[Corrupted Nutcracker]]s, [[Gift Mimic]]s and [[Avarice Golem]]s, one or two in all for each hero going (1d4 halved), and each creature's own die decides how the group is shared out (see `content/README.md`). Gildrath still waits for the Distribution Machine. Two DM's notes pinned inside the doors list the events with their checks and the fights with their numbers by party size.
 
 ## Map setup
 
@@ -128,7 +128,7 @@ Release the Tribute, Sever the Claim and Share Without Price are used beside the
 
 Design review, 2026-12-16:
 
-1. Map 13 is the Sanctum of the Golden Treasury only. The outer Workshop's events are run by narration and dice and its optional fights on a temporary tactical map; no regular creature is placed on map 13, and Gildrath is the sanctum's only fight.
+1. Map 13 is the Sanctum of the Golden Treasury only. The outer Workshop's events are run by narration and dice and its optional fights on a temporary tactical map; Gildrath is the sanctum's own fight. Changed 2026-12-24: the district's three regular creatures are placed on map 13 when a group first comes in.
 2. The treasury doors start closed and locked for Restore the Flow of Giving, which is solved before the heroes are moved onto the map. Solved, they are open and unlocked for good: during the fight, after a retreat or a victory and on later visits. The entrance does not reset and Gildrath cannot reseal it.
 3. The Gift's alcove is open and walkable: the picture shows a wide, open entrance, unlike the Lantern's alcove in the House of the Hearth. The solid frames block movement and sight, the pedestal blocks movement only, and there is no gate or barrier. Heroes may approach the pedestal before victory but cannot recover the Gift early; no lock or recovery check is added.
 4. Dim ambient light and ten lanterns, bright 20 feet and dim 20 more. The golden channels, platform, indicators and the Gift shed no light.

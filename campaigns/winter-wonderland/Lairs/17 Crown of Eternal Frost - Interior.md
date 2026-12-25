@@ -86,16 +86,15 @@ Each chamber holds one approach ward with one completion, worked at its mechanis
 
 ## Encounter start
 
-Three optional fights wait in the Air, Fire and Earth chambers (design decision 7). The Spirit and Water chambers have optional fights too in [[Crown of Eternal Frost - Area Events]] (a [[Fallen Star Sentinel]] as a spectral ward keeper; a [[Frozen Heart Elemental]], or an [[Ice Revenant]] instead), but no token waits for them: the DM places one from the monster list only if the table wants that fight, with the same rules as the other three (map audit, 2026-12-17). The galleries, the vault and the corridors hold none. One creature for two, three or four heroes, two for five. All six tokens are placed at the start of a new game, hidden, with their level 1 cards; the DM deletes the second of each for a party of fewer than five and applies each creature's scaling at initiative.
+Five optional fights wait, one in each chamber (design decision 7, changed 2026-12-24): a [[Frostwind Specter]] in the Air chamber, a [[Wrath Elemental]] in the Fire chamber, an [[Avarice Golem]] in the Earth chamber, a [[Frozen Heart Elemental]] in the Water chamber and a [[Fallen Star Sentinel]], the spectral ward keeper, in the Spirit chamber. The galleries, the vault and the corridors hold none. No token for them is in the starting data any more: the tabletop places them itself the first time a group comes onto this map, each on a free square the dice pick inside its own chamber, in plain sight, at the party's level. One creature each for up to four heroes; for five heroes a d2 says one or two. The players are told which creatures wait in the chambers.
 
 | Token | Column, row | Hit points, armor class | Shown to players |
 |---|---|---|---|
-| [[Frostwind Specter]] (Air) | 29, 6 | 14, 12 | When the heroes first enter the Air chamber |
-| [[Frostwind Specter]] (Air, five heroes only) | 32, 6 | 14, 12 | The same, for a party of five |
-| [[Wrath Elemental]] (Fire) | 28, 18 | 19, 12 | When the heroes first enter the Fire chamber |
-| [[Wrath Elemental]] (Fire, five heroes only) | 29, 21 | 19, 12 | The same, for a party of five |
-| [[Avarice Golem]] (Earth) | 4, 17 | 21, 14 | When the heroes first enter the Earth chamber |
-| [[Avarice Golem]] (Earth, five heroes only) | 9, 17 | 21, 14 | The same, for a party of five |
+| [[Frostwind Specter]] (Air) | Not on the map at the start: the dice place it in columns 27–34, rows 2–8 | By level, from its profile | When a hero has it in view |
+| [[Wrath Elemental]] (Fire) | Not on the map at the start: the dice place it in columns 27–34, rows 16–22 | By level, from its profile | When a hero has it in view |
+| [[Avarice Golem]] (Earth) | Not on the map at the start: the dice place it in columns 3–10, rows 16–22 | By level, from its profile | When a hero has it in view |
+| [[Frozen Heart Elemental]] (Water) | Not on the map at the start: the dice place it in columns 3–10, rows 2–8 | By level, from its profile | When a hero has it in view |
+| [[Fallen Star Sentinel]] (Spirit) | Not on the map at the start: the dice place it in columns 15–22, rows 2–5 | By level, from its profile | When a hero has it in view |
 | Vault Ward | 10, 13 | Card | Yes, a puzzle object the heroes click (lettered marker) |
 | Star Compass Ring | 18, 3 | Card | Yes, a puzzle object the heroes click (lettered marker) |
 | Two-Wheel Console | 31, 6 | Card | Yes, a puzzle object the heroes click (lettered marker) |
@@ -105,7 +104,7 @@ Three optional fights wait in the Air, Fire and Earth chambers (design decision 
 
 **Without a DM.** A hero beside each object clicks it and picks an answer. The right answer, or the slow guaranteed method where the notes give one, opens the door for good (design decision 2026-12-22). A wrong answer does nothing and can be tried again. A DM may still open the door by hand.
 
-A chamber's creatures turn hostile when attacked or when the heroes begin working that chamber's ward. The heroes may retreat, avoid them or hold them off while the ward is worked; the creatures never leave their chamber. Resolving the ward ends the fight and the survivors are removed; defeating them is never required. No reinforcements or replacements.
+A chamber's creatures turn hostile when attacked or when the heroes begin working that chamber's ward. Without a DM the tabletop keeps this simply: a chamber's creature waits, and fights as soon as a hero attacks it or steps into its chamber; once it fights, the tabletop does not hold it inside the chamber. The heroes may retreat, avoid them or hold them off while the ward is worked; the creatures never leave their chamber. Resolving the ward ends the fight and the survivors are removed; defeating them is never required. No reinforcements or replacements.
 
 | Pinned note | Column, row | Shown to players |
 |---|---|---|
@@ -144,7 +143,7 @@ Design review, 2026-12-16:
 4. Rock and walls block movement and sight, and so does the furnace. The storage mechanism and its supports, the console, the four posts, the basins and the vault's tables block movement, not sight (half cover). The valve wheels, grates, channels, relief, rings and sigils block nothing. The four posts are the fixed anchors for Anchor the Draft; the valve wheels are the pressure control for the [[Wrath Elemental]]'s countermeasure, one use and not three.
 5. Dim ambient light. One fixed light, the furnace: bright for 20 feet and dim for 20 feet more. Nothing else sheds light.
 6. No difficult terrain, obscured area or hazard at the start. The furnace, vents, basins and crystals cause no damage, forced movement, slipping, swimming or saves; creatures' own powers work as written.
-7. Three default fights, in Air, Fire and Earth: [[Frostwind Specter]] at (29,6) with a second at (32,6), [[Wrath Elemental]] at (28,18) and (29,21), [[Avarice Golem]] at (4,17) and (9,17). One creature each for two, three or four heroes and two each for five. All six tokens start hidden. They are shown when the heroes first enter the chamber and turn hostile when attacked or when the chamber's ward is begun; they never leave the chamber; resolving the ward ends the fight; defeating them is not required; no reinforcements.
+7. Five default fights, one in each chamber (changed 2026-12-24; until then three, in Air, Fire and Earth, as six hidden tokens): [[Frostwind Specter]] in Air, [[Wrath Elemental]] in Fire, [[Avarice Golem]] in Earth, [[Frozen Heart Elemental]] in Water and [[Fallen Star Sentinel]] in Spirit. One creature each for up to four heroes; for five a d2 says one or two. The tabletop places them inside their chambers when a group first comes onto the map. They are in plain sight and turn hostile when attacked or when the chamber's ward is begun; they never leave the chamber; resolving the ward ends the fight; defeating them is not required; no reinforcements.
 8. Heroes from the courtyard arrive on columns 18–19, rows 23–24; heroes from the throne room on columns 34–35, rows 12–13.
 9. Exactly twelve checks: the five chamber wards (DC 12), the vault's ward (DC 15) and the six of Architecture Before Christmas (DC 10 to 18), with their existing times. No navigation, secret-door, environmental or progression check is added.
 10. Rests are taken at the Sanctum only; neither the galleries nor the vault is a resting place. Going back resets no ward, research or encounter.
@@ -156,7 +155,7 @@ Coordinate decisions made with the setup, 2026-12-16: the walls run on the grid 
 ## Still to do
 
 - The wards' states (unresolved, Prepared, resolved) have no map object: the DM tracks them, edits the players' note The five wards of the palace, and opens the two doors by hand.
-- The second creature of each fight is deleted by hand for a party of fewer than five.
+- Once a chamber's creature fights, the tabletop does not keep it inside its chamber, and resolving the ward does not remove it: the DM, where there is one, does both by hand.
 - The tabletop has one arrival place per map: a party coming back from the throne room is placed by hand in the east corridor.
 - The research extracts in the vault are not objects on the map: the DM hands them out from the notes.
 

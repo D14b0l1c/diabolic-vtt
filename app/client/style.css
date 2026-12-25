@@ -435,6 +435,8 @@ body:not(.dm) #tabs .dm-only { display: none; }
 #initBar .ctl { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; } #initBar .ctl button { white-space: nowrap; } #initBar .next { color: var(--accent); }
 .token.down img { filter: grayscale(1) brightness(.55); }
 .token.down .conds { color: #ff8f8f; background: var(--scrim); border-color: var(--hurt); font-weight: bold; }
+/* a defeated monster: faded, and without its name and badge, so the heroes and their labels stay readable in a crowded fight */
+.token.foe-down { opacity: .35; } .token.foe-down span, .token.foe-down .conds { display: none; } .token.foe-down:hover span { display: block; }
 .token.turn { outline: 3px solid var(--crit); outline-offset: 3px; border-radius: 50%; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { outline-color: #4cff7a33; } }
 /* token HP / conditions */
