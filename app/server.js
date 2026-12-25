@@ -3016,6 +3016,7 @@ function canSee(e, c) {
   if (e.group) { const g = state.groups.find(g => g.id === e.group); return !!g && g.members.includes(c.name); }
   // a line about what happens in one room (e.at, a map): only the players whose hero is there (the table view: the party's room)
   if (e.at && !c.dm) { const h = doorHero(c); if (((h && h.room) || state.map) !== e.at) return false; }
+  if (e.heroes && !c.dm) { const h = doorHero(c); if (!h || !e.heroes.includes(h.id)) return false; } // a line for some heroes only (those help carried home)
   return true;
 }
 // A line the server writes about tokens says which: named = { lead, parts: [[token ids, text]...], tail }, the text being lead +
@@ -6546,7 +6547,7 @@ function fightAskFor(c) {
   const out = {}, p = state.pendingHit;
   if (typeof groupAsks === "function") Object.assign(out, groupAsks(sh));
   // help that came is told to the screens that were there: one that joins afterwards is not shown old news
-  if (state.rescue && Date.now() - state.rescue.at < 120000 && !(state.rescue.stage === "safe" && c.since > state.rescue.at)) out.rescue = { id: state.rescue.id, text: state.rescue.text };
+  if (state.rescue && Date.now() - state.rescue.at < 120000 && !(state.rescue.stage === "safe" && c.since > state.rescue.at) && (!state.rescue.who || (sh && state.rescue.who.includes(sh.id)))) out.rescue = { id: state.rescue.id, text: state.rescue.text };
   // the story's last question, to each hero who has not answered
   const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && endingFarewell();
   if (bye) out.farewell = { text: bye.question, options: bye.choices.map(({ key, label }) => ({ key, label })) };
@@ -11641,7 +11642,11 @@ function safeRoom() {
   return (maps.find(m => !m.custom && /^00 Start\b/i.test(m.name)) || maps.find(m => !m.custom) || maps[0] || {}).url || state.map;
 }
 // what every player's screen shows until OK is pressed, and the same words in the chat
-function tellRescue(stage, text) { state.rescue = { id: crypto.randomUUID(), stage, text, at: Date.now() }; fightSay(text); }
+// who: the heroes it is for (a group carried home while the others play on); without it, everybody
+function tellRescue(stage, text, who) {
+  state.rescue = { id: crypto.randomUUID(), stage, text, at: Date.now(), ...(who ? { who } : {}) };
+  if (who) chat({ sys: true, text: EncounterPlay.capital(text), fight: true, heroes: who }); else fightSay(text);
+}
 // The fight ends, every fallen hero wakes at the start as after a long rest, and whoever beat them waits where it was, with
 // the damage it took. What the party has (things, experience, story, goals) is not touched.
 // only: the maps whose fallen are carried home (a group beaten while other heroes are elsewhere); without it, everybody down.
@@ -11660,7 +11665,8 @@ function rescueParty(only) {
     t.conds = (t.conds || []).filter(c => c === "invisible" || c === "concentrating");
   }
   // nothing is left asking about the moment that has passed
-  for (const k of ["pendingHit", "monsterTurn", "monsterMove", "fall", "exitAsk"]) delete state[k];
+  // (one group carried home while others play on: only what was asked where they fell)
+  for (const k of ["pendingHit", "monsterTurn", "monsterMove", "fall", "exitAsk"]) if (!only || (state[k] && (rooms.has(state[k].map) || ids.has(state[k].sheetId) || ids.has(state[k].leader)))) delete state[k];
   state.reactions = (state.reactions || []).filter(r => !ids.has(r.sheetId) && !rooms.has(r.map));
   state.joinAsks = (state.joinAsks || []).filter(j => !ids.has(j.from) && !ids.has(j.leader));
   state.dmAsks = (state.dmAsks || []).filter(x => !ids.has(x.death) && !rooms.has(x.map));
@@ -11676,7 +11682,7 @@ function rescueParty(only) {
   trackRound();
   const name = publicRoomLabel(home, "").replace(/^\d+ /, ""), place = !name || /^start$/i.test(name) ? "back where the adventure began" : "in the " + name;
   tellRescue("safe", `Help came! Your heroes wake up safe ${place}, rested and healthy. You keep everything you found.` +
-    (foes.length ? " The monsters that beat you are still out there." : ""));
+    (foes.length ? " The monsters that beat you are still out there." : ""), only ? [...ids] : null);
 }
 
 // With no DM a hero is never out for good (a night that plays by itself keeps its own rule for the dead). A hero at 0 hit

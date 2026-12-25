@@ -77,9 +77,18 @@ test("beaten and alone among what beat them, with the others elsewhere: help car
   const f = await table(t, s => {
     const a = fallen(s); a.room = OTHER;
     const k = s.tokens.find(k => k.sheetId === "hero-00a"); k.map = OTHER; s.tokens.push(foe(OTHER, Math.min(0.95, k.x + 0.1), k.y));
+    // the hero who plays on elsewhere is being asked something of their own
+    s.pendingHit = { id: "ask-b", at: Date.now(), kind: "fall", map: HALL, sheetId: "hero-00b", text: "Hero B is falling.", options: [{ key: "take", label: "Fall" }] };
+    s.fall = { map: HALL, sheetId: "hero-00b" };
   });
   await f.kick();
   await until("the hero is home and healthy", () => { const a = f.hero(f.one, "hero-00a"); return a.room === HALL && a.hp === a.hpMax; });
   assert.equal(f.hero(f.two, "hero-00b").room || HALL, HALL, "the hero who was elsewhere is not moved");
   assert.equal((f.one.state().fightAsk || {}).rescue.text.startsWith("Help came!"), true);
+  // the others play on: they are not told, and what they were being asked is still asked
+  assert.ok(!(f.two.state().fightAsk || {}).rescue, "no rescue pop-up on the other player's screen");
+  assert.ok(!f.two.messages.some(m => m.type === "chat" && /Help came!/.test(m.entry.text || "")), "and no line of it");
+  const saved = JSON.parse(fs.readFileSync(f.file, "utf8"));
+  assert.equal((saved.pendingHit || {}).id, "ask-b", "the other hero's question stands");
+  assert.ok(saved.fall);
 });
