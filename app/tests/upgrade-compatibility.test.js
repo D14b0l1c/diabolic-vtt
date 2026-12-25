@@ -79,7 +79,9 @@ const oldLeft = g => { const text = JSON.stringify({ ...g, chat: [] }); return [
 async function upgrade(t, save, { configs = {}, state } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-upgrade-")), data = path.join(root, "data");
   fs.mkdirSync(path.join(data, "map-configs"), { recursive: true });
-  if (save || state) fs.writeFileSync(path.join(data, "state.json"), state ? JSON.stringify(state) : fs.readFileSync(path.join(SAVES, save + ".json")));
+  // (the table is told not to play fights by itself: these tests read what a load keeps, and a table left to itself ends a
+  // saved fight that has nothing left to see and fight, as it should)
+  if (save || state) fs.writeFileSync(path.join(data, "state.json"), JSON.stringify({ ...(state || JSON.parse(fs.readFileSync(path.join(SAVES, save + ".json"), "utf8"))), autoFight: false }));
   for (const [url, config] of Object.entries(configs)) fs.writeFileSync(configFile(data, url), JSON.stringify(config));
   const s = await serve(t, { root, data, content: CAMPAIGN });
   s.data = data; s.file = path.join(data, "state.json");
