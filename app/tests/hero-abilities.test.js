@@ -402,3 +402,29 @@ test("a hand-filled gnome rolls two dice on a save of the mind against a monster
   assert.equal(engine.save(gnome, null, { abil: "dex", dc: 13, magic: true }).made, false, "not a save of the mind");
   assert.deepEqual(rolled, ["adv", null, null]);
 });
+
+// ----- a conjured weapon strikes beside its target -----
+test("a conjured weapon's attack is a melee spell attack: an enemy next to the caster does not spoil it, as it does a shot", async t => {
+  const f = await table(t, { ...BASE, cls: "Cleric", abil: { wis: 16 }, spellAbil: "wis", spells: "Guiding Bolt, Spiritual Weapon. Spell slots: four level 1, three level 2.",
+    attacks: [{ name: "Spiritual Weapon (spell)", hit: 6, dmg: "1d8+3 force" }, { name: "Mace", hit: 4, dmg: "1d6+1 bludgeoning" }] });
+  const m = await f.monster();
+  await f.fight();
+  const rolls = () => f.watcher.messages.filter(x => x.type === "chat" && x.entry.roll && x.entry.roll.nat != null).map(x => x.entry);
+  const card = await f.card(m.id);
+  assert.ok(find(card, "Attack with Spiritual Weapon") && find(card, "Cast Guiding Bolt"), labels(card).join(" | "));
+  await f.do("atk:0", m.id);
+  const weapon = rolls().at(-1);
+  assert.match(weapon.label, /Spiritual Weapon/);
+  assert.equal(weapon.roll.adv, null, "one die: " + JSON.stringify(weapon));
+  assert.ok(!find(await f.card(m.id), /^Other hand/), "it is not a hand's swing");
+  await f.nextTurn();
+  await f.do("hand:guiding-bolt", m.id);
+  const bolt = rolls().at(-1);
+  assert.match(bolt.label, /Guiding Bolt/);
+  assert.equal(bolt.roll.adv, "dis", "a shot with an enemy beside you: " + JSON.stringify(bolt));
+  // from across the room the conjured weapon still strikes, with nobody walking anywhere
+  await f.dm({ type: "move", id: m.id, x: 0.275, y: 0.725 }); await f.sync2(); await f.nextTurn();
+  const far = find(await f.card(m.id), "Attack with Spiritual Weapon");
+  assert.equal(far.off || "", "", JSON.stringify(far));
+  assert.equal(far.sub, "It strikes for you");
+});

@@ -5127,7 +5127,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
     // a hand-filled row tells by its own attack bonus that it is used with Dexterity (a finesse weapon of any name)
     const uses = sh.build ? null : { hit: Number(row.hit), prof: 2 + Math.floor((Math.min(20, Math.max(1, Number(sh.level) || 1)) - 1) / 4), str: mod("str"), dex: mod("dex") };
-    return { row, i, info, line, name: row.name.replace(/ \(spell\)$/i, ""), w: EncounterPlay.reachOf(row.name, line, uses), props: (line && line.properties) || [] };
+    // a row for a conjured weapon (a melee spell attack that reaches as far as its spell): never a shot, never a hand's swing
+    const conjured = sh.build ? null : HandSpells.spellOfRow(row, deriveCatalogs()), far = conjured && HandSpells.meleeSpell(conjured.id) ? Math.max(5, EncounterPlay.spellReach(conjured.range)) : 0;
+    return { row, i, info, line, name: row.name.replace(/ \(spell\)$/i, ""), w: far ? { melee: far, range: null, finesse: false } : EncounterPlay.reachOf(row.name, line, uses), props: (line && line.properties) || [], ...(far ? { conjured: true } : {}) };
   }).filter(Boolean);
   const unarmed = x => /unarmed|punch|fist/i.test(x.name);
   const ammoLeft = x => {
@@ -5155,7 +5157,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       continue;
     }
     const close = w.melee && dist <= w.melee && !walled, far = !close && w.range && dist <= w.range[1] && !walled;
-    let path = null, off = blockedBy("action", true), sub = close ? "Up close" : "From far away";
+    let path = null, off = blockedBy("action", true), sub = close ? (x.conjured ? "It strikes for you" : "Up close") : "From far away";
     if (!close && !far) {
       const go = w.melee && !(entry && entry.stopped) ? pathTo(token, target, w.melee, it && up ? Math.floor((moveLeft() + 1e-6) / 5) : 8, grid) : null;
       if (go && go.found) { path = go.path; sub = "Walk up and hit"; } else { off = off || (w.melee ? "Too far away. Move closer first." : walled ? "Something is in the way." : "Too far to shoot. Move closer first."); sub = ""; }
@@ -5171,7 +5173,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (entry) {
         entry.swings = swings + 1;
         if (shoots && x.props.includes("loading")) entry.loaded = true;
-        if (w.melee && !shoots) { entry.meleed = i; if (oneHanded(x)) entry.lightUsed = i; } // the hand that swung: the other may follow
+        if (w.melee && !shoots && !x.conjured) { entry.meleed = i; if (oneHanded(x)) entry.lightUsed = i; } // the hand that swung: the other may follow
         if (unarmed(x) || (x.line && !x.props.includes("two-handed") && !x.props.includes("heavy") && !x.props.includes("ammunition"))) entry.martial = true;
       }
       spend("action", "attack");
@@ -5270,7 +5272,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         return said(`${sh.name}'s magic darts hit ${spoken(target)} for ${total} damage!` + hurtMonster(target, total));
       }
       if (dice && s.attack !== undefined) {
-        const shot = range > 5 ? { long: false } : null, times = s.id === "eldritch-blast" ? HeroOptions.beams(level) : parseInt(dice.each, 10) || 1; // the rays of Scorching Ray
+        const shot = range > 5 && !HandSpells.meleeSpell(s.id) ? { long: false } : null, times = s.id === "eldritch-blast" ? HeroOptions.beams(level) : parseInt(dice.each, 10) || 1; // the rays of Scorching Ray
         const lines = []; for (let k = 0; k < times && standing(target); k++) lines.push(strike({ name: s.name, bonus: s.attack, expr: meta.empowered ? dice.dice + "+" + Math.max(1, mod("cha")) : dice.dice, type: dice.type, melee: range <= 5, finesse: false, shot, spell: true, level: s.level }));
         if (s.id === "eldritch-blast" && standing(target) && JSON.stringify((feature("eldritch-invocations") || {}).choices || []).includes("repelling-blast")) pushAway(token, target, 10);
         const other = meta.twinned && foesHere().find(m => m !== target && EncounterPlay.feet(token, m, grid) <= range && clearLine(token, m));
@@ -5365,7 +5367,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
           }
           if (save) return saveOrSuffer({ name, dice: cast.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
           const lines = [];
-          for (let k = 0; k < cast.times && standing(target); k++) lines.push(strike({ name, bonus: hit, expr: cast.each, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 ? { long: false } : null, spell: true, level: def.level }));
+          for (let k = 0; k < cast.times && standing(target); k++) lines.push(strike({ name, bonus: hit, expr: cast.each, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 && !HandSpells.meleeSpell(def.id) ? { long: false } : null, spell: true, level: def.level }));
           return lines.join(" ");
         } });
       }

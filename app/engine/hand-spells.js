@@ -10,6 +10,10 @@ const WORDS = Object.freeze({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6
 const COUNT = "(\\d|one|two|three|four|five|six|seven|eight|nine)";
 const num = t => (t === undefined ? 0 : Object.hasOwn(WORDS, t) ? WORDS[t] : Number(t));
 // a spell that goes on after its casting: its row is used again without another slot, so it is left as the sheet has it
+// Spells whose attack is a melee spell attack though the spell reaches far (a conjured weapon strikes beside its target):
+// an enemy next to the caster does not spoil the roll as it does a shot.
+const MELEE_SPELLS = new Set(["spiritual-weapon", "flame-blade", "vampiric-touch", "shocking-grasp", "inflict-wounds", "thorn-whip", "arcane-sword"]);
+const meleeSpell = id => MELEE_SPELLS.has(String(id || ""));
 const PERSISTS = new Set(["spiritual-weapon", "flaming-sphere", "moonbeam", "call-lightning", "heat-metal", "vampiric-touch", "witch-bolt", "spirit-guardians", "flame-blade"]);
 
 // { 1: 4, 2: 3 } from the words after "slots", or null when the text does not say
@@ -145,4 +149,4 @@ function castRoll(expr, def, slot, heroLevel) {
   return { times: 1, expr: write(n, plus), each: write(n, plus) };
 }
 
-module.exports = Object.freeze({ slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, listed, ownWords, rowOfText, helpers, healDice, castRoll });
+module.exports = Object.freeze({ meleeSpell, slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, listed, ownWords, rowOfText, helpers, healDice, castRoll });
