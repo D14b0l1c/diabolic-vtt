@@ -34,6 +34,12 @@
   //   preview    true in the guided builder: nothing rolls and only the story boxes can be typed in
   //   page       the page to show first; pageList: the pages (pages(s) when left out)
   //   slots      ready-made pieces of the caller's own: tools, assign, links, items, picture, attack(a, i, f), spellBook, player
+  // "heal": a row that gives hit points back; "extra": a feature's dice added to a hit (Sneak Attack); "": an attack
+  function rowKind(a) {
+    const name = String((a && a.name) == null ? "" : a.name);
+    if (/\(heals?\b[^)]*\)/i.test(name) || /^\s*(?:mass )?(?:cure wounds|healing word)\b|^\s*prayer of healing\b/i.test(name)) return "heal";
+    return /^\s*(sneak attack|divine smite|improved divine smite|rage damage|colossus slayer)\b/i.test(name) ? "extra" : "";
+  }
   function html(s, o) {
     const esc = o.esc, slot = obj(o.slots), preview = !!o.preview, abil = obj(s.abil), saves = obj(s.saves), skills = obj(s.skills), death = obj(s.death);
     const text = v => esc(v == null ? "" : v);
@@ -90,11 +96,13 @@
         <div class="ss-box ss-hd">${s.classes ? `<b class="ss-v">${text(s.hitDice)}</b>` : f("hitDice", s.hitDice || "", "text", 'placeholder="1d10" aria-label="Hit dice"')}<small>Hit Dice (total)</small></div>
         <div class="ss-box ss-death">${bubbles("s", Number(death.s) || 0, "Successes")}${bubbles("f", Number(death.f) || 0, "Failures")}${roll("death", "Roll")}<small>Death Saves</small></div>
       </div></div>`;
+    // a row that heals, or that is a feature's extra dice, has no attack roll: no Hit button, and a healing row's dice say Heal
+    const noHit = (a, what) => `<button type="button" class="r" disabled title="No attack roll: ${what}.">–</button>`;
     const attackRow = (a, i) => (slot.attack ? slot.attack(a, i, f) : null) || `<div class="atk">
       ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword" aria-label="Attack name"')}
       ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus" aria-label="Attack bonus"')}
       ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing" aria-label="Damage and type"')}
-      ${roll("atk:" + i, "Hit")}${roll("dmg:" + i, "Dmg")}
+      ${rowKind(a) === "heal" ? noHit(a, "it heals") : rowKind(a) === "extra" ? noHit(a, "it is added to a hit") : roll("atk:" + i, "Hit")}${roll("dmg:" + i, rowKind(a) === "heal" ? "Heal" : "Dmg")}
       ${preview ? "" : `<button type="button" class="mini edit" data-del="${i}" aria-label="Remove this attack">✕</button>`}</div>`;
     const spellLink = list.some(p => p[0] === "spells") ? `<button type="button" class="mini" data-sec-pick="spells">Open the Spells page</button>` : preview ? "" : `<button type="button" class="mini edit" id="addCasting" title="For a hero that casts spells: adds the Spells page">This hero casts spells</button>`;
     const attacks = box("attacks", "Attacks &amp; Spellcasting", `<div class="ss-atkhead" aria-hidden="true"><span>Name</span><span>Atk Bonus</span><span>Damage/Type</span></div>
@@ -149,5 +157,5 @@
         live && x.id ? `<button type="button" class="mini" data-lookup="${esc(x.id)}">What does it do?</button>` : ""}</li>`).join("")}</ul>` : `<p class="hint">No spells of this level yet.</p>`}</section>`).join("");
   }
 
-  return Object.freeze({ ABILS, SKILLS, COINS, PAGES, DOTS, casts, pages, html, spellBook });
+  return Object.freeze({ ABILS, SKILLS, COINS, PAGES, DOTS, casts, pages, html, spellBook, rowKind });
 });

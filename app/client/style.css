@@ -716,6 +716,8 @@ aside .tab[data-tab="map"] { flex-shrink: 0; } /* the same for the Map tab's lon
 #toast small { font-size: var(--fs-player); color: var(--dim); } #toast i { font-size: var(--fs-body); color: var(--dim); font-style: normal; }
 #toast.good { border-color: var(--good); } #toast.good b { color: var(--ok); } #toast.bad { border-color: var(--hurt); } #toast.bad b { color: var(--hurt); }
 #toast[hidden], #turn[hidden] { display: none; }
+body > #toast { position: fixed; z-index: 60; } /* over the full-page sheet (sheet.js sheetWide) */
+.sh-tools .sh-del { margin-right: 28px; } /* Delete stands apart, at the other end from Close */
 /* turn banners, in the dock above the map: green for the hero on screen, orange for another of my heroes, red when down */
 #turn { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; }
 .cue { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-radius: 10px; padding: 6px 10px; font-weight: bold; font-size: var(--fs-field); background: var(--good); color: var(--good-ink); }
