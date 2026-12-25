@@ -197,7 +197,7 @@ test("it is saved with the game and kept over a restart, a level and a sheet pat
   await f.ok("dm", { type: "partyTake", id: f.party().items.find(x => x.name === "Lamp").id, sheetId: "hero-pat1" });
   await f.ok("pat", { type: "sheetPatch", id: "hero-pat1", patch: { notes: "Hello" } }); await f.ok("dm", { type: "levelUp" }); await f.ok("pat", { type: "sheetClasses", id: "hero-pat1", classes: [{ classId: "fighter", level: 4 }] }); await f.sync();
   const kept = h => [h.level, h.notes, h.coins, h.xp, h.carried]; assert.deepEqual(kept(f.sheet("hero-pat1")), [4, "Hello", { gp: 2 }, 2700, [{ name: "Lamp", qty: 1 }]]);
-  const party = f.party(); await until("it is saved", () => JSON.parse(fs.readFileSync(f.s.stateFile, "utf8")).chat.some(e => /^sync 3$/.test(e.text))); await f.s.stop(); await f.s.start(); await f.open(); await f.sync();
+  const party = f.party(); await until("it is saved", () => { const saved = JSON.parse(fs.readFileSync(f.s.stateFile, "utf8")); return saved.chat.some(e => /^sync 3$/.test(e.text)) && saved.sheets.some(s => s.id === "hero-pat1" && s.level === 4); }); await f.s.stop(); await f.s.start(); await f.open(); await f.sync();
   assert.deepEqual(f.party(), party); assert.deepEqual(kept(f.sheet("hero-pat1")), [4, "Hello", { gp: 2 }, 2700, [{ name: "Lamp", qty: 1 }]]);
   await f.ok("dm", { type: "campaignReset" }); await f.sync();
   assert.deepEqual(f.party(), { notes: party.notes }); assert.deepEqual(kept(f.sheet("hero-pat1")), [4, "Hello", { gp: 2 }, 2700, [{ name: "Lamp", qty: 1 }]]); assert.ok(!("party" in f.pat.state()));

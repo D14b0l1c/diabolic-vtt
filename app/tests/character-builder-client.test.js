@@ -598,7 +598,8 @@ test("Save with steps left open: the list of what the hero still needs, and Fini
   assert.deepEqual(C.finishBuild(done, ctx, helpers), done, "a finished hero is left as it is");
   // the screen: Save asks first, players get one button, the DM may also save as it is
   const page = fs.readFileSync(path.join(app, "client", "builder.js"), "utf8");
-  assert.match(page, /const needs = asIs \? \[\] : C\.unfinished\(B\.build, B\.derived, data\.ctx, finishers\(\)\);\s+if \(needs\.length\) \{ B\.needs = needs; B\.message = ""; return render\(\); \}/);
+  assert.match(page, /const needs = C\.unfinished\(B\.build, B\.derived, data\.ctx, finishers\(\)\);\s+if \(needs\.length\) \{ B\.needs = needs; B\.message = ""; return render\(\); \}\s+return save\(button\);/);
+  assert.match(page, /if \(t\.id === "bdSave"\) return saveAsked\(t\);/);
   assert.match(page, /<b>Your hero still needs:<\/b> \$\{esc\(B\.needs\.join\(", "\)\)\}\./);
   assert.match(page, /<button type="button" id="bdFinish" class="go">Finish for me<\/button>\$\{isDM\(\) \? /);
   assert.match(page, /if \(t\.id === "bdFinish"\) B\.build = C\.finishBuild\(B\.build, data\.ctx, finishers\(\)\);/);

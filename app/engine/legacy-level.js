@@ -81,8 +81,11 @@ function repair(sheet) {
   const kitRows = Array.isArray(sheet.attacks) && sheet.attacks.length > 0 && sheet.attacks.every(a => a && Object.hasOwn(KIT_ATTACKS, a.name));
   if (first && kitRows && rows.length === 1 && Number.isFinite(Number(sheet.ac)) && (first !== "sorcerer" || (growth.subclasses || {}).sorcerer === "draconic-bloodline")) {
     const styles = Object.values(growth.options && typeof growth.options === "object" ? growth.options : {}).flatMap(o => (o && Array.isArray(o["fighting-style"]) ? o["fighting-style"] : []));
-    const want = kitAc(first, abil) + (styles.includes("defense") ? 1 : 0), had = Number(sheet.ac);
-    if (had < want && want - had <= 6) { sheet.ac = want; done.push("Armor Class " + had + " → " + want); }
+    // only a number that is the kit's own: what the kit's armour gave at lower scores (leather, no armour), or, for armour
+    // that takes nothing from the scores, exactly the kit's number, to which the Defense style's 1 is added
+    const lower = Object.fromEntries(Object.entries(abil).map(([k, v]) => [k, (Number(v) || 10) - 6])), kitNow = kitAc(first, abil), kitLow = kitAc(first, lower);
+    const want = kitNow + (styles.includes("defense") ? 1 : 0), had = Number(sheet.ac);
+    if (had < want && (kitLow < kitNow ? had >= kitLow - (first === "sorcerer" ? 3 : 0) : had === kitNow)) { sheet.ac = want; done.push("Armor Class " + had + " → " + want); } // (a sorcerer's kit once began at 10)
   }
   // a damage cantrip rolls the dice of the hero's whole level: a row left with another level's dice is put right
   const dice = cantripDice(Number(sheet.level) || 1);

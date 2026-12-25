@@ -318,11 +318,11 @@ const Builder = (() => {
     const t = e.target.closest("button, [data-step]"), d = t ? t.dataset : {};
     if (!B || !t) return;
     if (t.id === "bdClose") { if (confirm("Close the builder? Choices you have not saved are lost.")) close(); return; }
-    if (t.id === "bdSave") return save(t);
+    if (t.id === "bdSave") return saveAsked(t);
     if (t.id === "bdFinish" || t.id === "bdAsIs") { // the unfinished hero: filled in with the usual choices (or, by the DM, saved as it is)
       if (t.id === "bdFinish") B.build = C.finishBuild(B.build, data.ctx, finishers());
       B.needs = null; render();
-      return save(document.querySelector("#bdSave"), true); // what "Finish for me" could not fill is not asked again
+      return save(document.querySelector("#bdSave")); // what "Finish for me" could not fill is not asked again
     }
     if (B.needs) B.needs = null; // anything else pressed: the list goes, and is worked out again at the next Save
     if (t.id === "bdBack" || t.id === "bdNext") { const at = B.steps.findIndex(s => s.id === B.step), to = B.steps[at + (t.id === "bdNext" ? 1 : -1)]; if (to) { B.step = to.id; B.message = ""; render(); document.querySelector("#bdBody").scrollTop = 0; } return; }
@@ -341,10 +341,13 @@ const Builder = (() => {
     if (d.startGo) return change(b => Q.applyStarting(b, b.advancement[0].classId, B.ui.start, data.ctx));
   }
   const finishers = () => ({ spells: S, equipment: Q, starter: engine() && engine().heroSpells ? engine().heroSpells.starter : null });
-  async function save(button, asIs) {
-    // A hero with steps left open is not saved without a word: the list of what it still needs, and "Finish for me".
-    const needs = asIs ? [] : C.unfinished(B.build, B.derived, data.ctx, finishers());
+  // A hero with steps left open is not saved without a word: the list of what it still needs, and "Finish for me".
+  function saveAsked(button) {
+    const needs = C.unfinished(B.build, B.derived, data.ctx, finishers());
     if (needs.length) { B.needs = needs; B.message = ""; return render(); }
+    return save(button);
+  }
+  async function save(button) {
     // The builder changes the build and nothing else. Everything else on the sheet (notes, picture, a name changed elsewhere, the
     // play state with its revision) is taken from the sheet as it is now, not from the copy made when the builder was opened:
     // see BuilderCore.saveSheet. The server can still tell (and say) when the play state has changed since.
