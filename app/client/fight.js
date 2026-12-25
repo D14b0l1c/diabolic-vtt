@@ -57,6 +57,7 @@ const Fight = (() => {
       if (ask.join) return [{ text: ask.join.text, buttons: ask.join.options.map(o => ({ does: "join", id: ask.join.id, ...o })) }];
       if (ask.roll) return [{ text: "A fight! Roll to see who goes first.", buttons: [{ does: "roll", id: ask.roll.sheetId, key: "", label: "Roll Initiative" }] }];
       if (ask.react) return [{ text: ask.react.text, buttons: [...ask.react.options.map(o => ({ does: "react", id: ask.react.id, ...o })), { does: "react", id: ask.react.id, key: "no", label: "Let it go" }] }];
+      if (ask.lost) return [{ text: ask.lost.text, buttons: ask.lost.options.map(o => ({ does: "lost", id: ask.lost.id, ...o })) }];
       if (ask.rescue && !gotIt.has(ask.rescue.id)) return [{ text: ask.rescue.text, buttons: [{ does: "ok", id: ask.rescue.id, key: "", label: "OK" }] }];
       if (ask.farewell) return [{ text: ask.farewell.text, buttons: ask.farewell.options.map(o => ({ does: "farewell", id: "", ...o })) }];
       // an area with no DM: what the table noticed for this hero and what the hero may do there. soft: nothing waits for it
@@ -189,7 +190,7 @@ const Fight = (() => {
       const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }
         : does === "level" ? { type: "levelMine", connection, sheetId: id }
         : does === "exit" || does === "notice" ? { type: "exitAnswer", connection, id, key } : does === "join" ? { type: "joinAnswer", connection, id, key }
-        : does === "farewell" ? { type: "farewell", connection, key } : does === "explore" ? { type: "exploreDo", connection, id, key }
+        : does === "lost" ? { type: "fightLost", connection, key } : does === "farewell" ? { type: "farewell", connection, key } : does === "explore" ? { type: "exploreDo", connection, id, key }
         : does === "fill" ? { type: "initFill", map: id } : does === "door" ? { type: "doorTry", connection, handle: id, key } : { type: "fightSeen", id });
       if (reply.message) toast(reply.message);
     }

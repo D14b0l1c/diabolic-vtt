@@ -376,3 +376,43 @@ test("an item with a picture is offered beside the map and opens when asked", as
   assert.match(page.card().innerHTML, /<h3>Relic<\/h3>[\s\S]*data-gv="open"[\s\S]*Close</);
   assert.equal(page.dialog().open, false, "nothing opens over the map by itself");
 });
+
+test("in a fight a walk toward something farther than the turn's movement goes as far as the turn allows", async t => {
+  const f = await table(t, { env: { AUTO_TURN_MS: "4000" }, prepare: async f => { await monster(f, HALL, 0.975, 0.975); await f.dm({ type: "initAsk", map: HALL }); }, change: saved => { for (const k of saved.tokens.filter(k => k.name.startsWith("Grumble"))) k.conds = ["paralyzed"]; for (const k of saved.tokens.filter(k => k.sheetId === A)) Object.assign(k, { x: 0.025, y: 0.025 }); } });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  const mine = () => { const it = f.one.state().init[HALL], o = it && !it.waiting && it.order[it.turn]; return o && o.tokenId === f.own(f.one, A).id; };
+  await until("it is Hero A's turn", mine, 30000);
+  const was = f.own(f.one, A), foe = f.one.state().tokens.find(k => k.name.startsWith("Grumble"));
+  const out = await f.send(f.one, { type: "move", id: was.id, x: foe.x, y: foe.y, walk: true, near: true });
+  assert.equal(out.message, "You move closer.");
+  await until("the hero has moved", () => f.own(f.one, A).x !== was.x);
+  const now = f.own(f.one, A), squares = Math.max(Math.abs(now.x - was.x), Math.abs(now.y - was.y)) / 0.05;
+  assert.ok(squares >= 3 && squares <= 6.01, "as far as the turn allows, and no farther: " + squares);
+  assert.ok(Math.hypot(foe.x - now.x, foe.y - now.y) < Math.hypot(foe.x - was.x, foe.y - was.y), "closer to it");
+});
+
+test("with no DM a hero who can see no monster on its turn is offered Move toward the fight and Skip my turn, and the turn passes by itself", async t => {
+  // walls all round the monster and the friend beside it: Hero A sees neither (the friend, who does, has an ordinary turn)
+  const box = [[0.7, 0.45, 0.85, 0.45], [0.85, 0.45, 0.85, 0.6], [0.85, 0.6, 0.7, 0.6], [0.7, 0.6, 0.7, 0.45]].map(s => seg(...s));
+  const f = await table(t, { configuration: envelope(HALL, { walls: box }), env: { AUTO_LOST_MS: "3000", AUTO_TURN_MS: "1500" }, prepare: async f => { await monster(f, HALL, 0.775, 0.525); await f.dm({ type: "initAsk", map: HALL }); } });
+  await f.look();
+  await until("the fight is on", () => f.one.state().init[HALL], 20000);
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  const screen = await until("a hero with nothing in sight is asked", () => [f.one, f.two].find(s => (s.state().fightAsk || {}).lost), 30000).catch(e => { throw Error(e.message + JSON.stringify([f.chat().slice(-8), f.one.state().init[HALL], f.one.state().fightAsk, f.two.state().fightAsk])); });
+  const ask = screen.state().fightAsk.lost;
+  assert.equal(ask.text, "Your turn! You cannot see a monster from here.");
+  assert.deepEqual(ask.options.map(o => o.label), ["Move toward the fight", "Skip my turn"]);
+  assert.equal(screen, f.one, "Hero A, who stands outside the walls");
+  // Move toward the fight (the monster is walled in: as near as a way leads, or told that none does)
+  const closer = (await f.send(f.one, { type: "fightLost", key: "closer" })).message;
+  assert.match(closer, /^(You move closer\.|Your hero cannot find a way to the fight\. Skip your turn\.)$/);
+  // Skip my turn: said, and the turn moves on
+  assert.equal((await f.send(f.one, { type: "fightLost", key: "skip" })).message, "You skip this turn.");
+  await until("the skip is said", () => f.chat().some(x => x === "Hero A skips this turn."));
+  // the next such turn nobody touches: it passes by itself, and says so
+  await until("a turn nobody uses passes by itself", () => f.chat().some(x => x === "Hero A cannot see a monster and waits this turn out."), 40000);
+});

@@ -6723,7 +6723,36 @@ function fightAskFor(c) {
     out.react = { id: r.id, text: `${EncounterPlay.capital(spoken(can.target))} ${r.why === "enters" ? "comes close!" : "is moving away!"}`, options: can.choices.map(({ key, label, sub }) => ({ key, label, sub })) };
     break;
   }
+  const lost = typeof turnLost === "function" && !out.react && !out.roll && turnLost(c, sh, token);
+  if (lost) out.lost = { id: `lost:${it.round}:${it.turn}`, text: "Your turn! You cannot see a monster from here.", options: [{ key: "closer", label: "Move toward the fight" }, { key: "skip", label: "Skip my turn" }] };
   return Object.keys(out).length ? { fightAsk: out } : {};
+}
+// With no DM: it is this hero's turn and no monster of the fight is in its sight. Answers the monsters it could walk toward
+// (or, with none standing in the open, the friends in the fight).
+function turnLost(c, sh, token) {
+  const it = token && state.init[token.map], o = it && !it.waiting && it.order[it.turn];
+  if (!noDM() || !o || o.tokenId !== token.id || !(sh.hp > 0) || (state.pendingHit && state.pendingHit.map === token.map)) return null;
+  const foes = state.tokens.filter(t => t.map === token.map && isFoeToken(t) && !t.hidden && standing(t));
+  let unseen = new Set(); try { unseen = (c && sightFor(c).unseen) || unseen; } catch {}
+  if (foes.some(t => !unseen.has(t.id))) return null;
+  const friends = state.tokens.filter(t => t.map === token.map && t !== token && heroSheetOf(t) && heroSheetOf(t).hp > 0);
+  return foes.length ? foes : friends;
+}
+function fightLost(a, who) {
+  const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), token = sh && state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
+  const toward = token && turnLost(c, sh, token);
+  if (!toward) return { message: "That moment has passed." };
+  if (a.key === "skip") { fightSay(`${sh.name} skips this turn.`, token.map); act({ type: "initNext", map: token.map }, TABLE); return { message: "You skip this turn." }; }
+  // the nearest monster that can be walked toward, else the nearest friend in the fight
+  const friends = state.tokens.filter(t => t.map === token.map && t !== token && heroSheetOf(t) && heroSheetOf(t).hp > 0);
+  const far = (p, q) => Math.hypot(p.x - token.x, p.y - token.y) - Math.hypot(q.x - token.x, q.y - token.y), was = { x: token.x, y: token.y };
+  for (const near of [...toward.slice().sort(far), ...friends.filter(t => !toward.includes(t)).sort(far)]) {
+    if (!walkRoute(token, near, true)) continue;
+    const went = walkThere(token, { x: near.x, y: near.y, near: true }, { who, dm: false, connection: c }) || {};
+    if (token.x !== was.x || token.y !== was.y) return { message: "You move closer." };
+    if (went.message) return { message: went.message };
+  }
+  return { message: "Your hero cannot find a way to the fight. Skip your turn." };
 }
 function fightReact(a, who) {
   const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), r = sh && (state.reactions || []).find(x => x.id === a.id && x.sheetId === sh.id);
@@ -7150,6 +7179,7 @@ function act(a) {
     case "fightDo": { if (dm) return; reply = fightDo(a, who); break; }
     case "monsterGo": { if (!dm) return; reply = monsterGo(a); break; }
     case "fightReact": { if (dm) return; reply = fightReact(a, who); break; }
+    case "fightLost": { if (dm) return; reply = fightLost(a, who); break; }
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
     case "storyGo": { if (dm) return; const c = clientsForDoor(a.connection, who), sh = c && doorHero(c); if (!sh) return; reply = storyGo(sh); break; }
@@ -9187,7 +9217,7 @@ function playerExitsFor(ctx) {
 // corner, so everything a move does still happens (movement in a fight, terrain, an exit at the end), and stops at the first
 // move that is refused or when a fight starts.
 const WALK_SQUARES = 4000;
-function walkRoute(t, goal, near) {
+function walkRoute(t, goal, near, every) {
   const grid = thingGrid(t.map); if (!grid) return null;
   const size = grid.squareSizePx || grid.width / grid.squaresAcross; if (!(size > 0)) return null;
   const dx = size / grid.width, dy = size / grid.height, ox = (((grid.offsetXPx || 0) % size) / grid.width), oy = (((grid.offsetYPx || 0) % size) / grid.height);
@@ -9224,6 +9254,7 @@ function walkRoute(t, goal, near) {
   }
   if (!found) return null;
   const cells = []; for (let at = found; at; at = from.get(key(at))) cells.unshift(at);
+  if (every) return cells.slice(1).map(mid); // (every square of the way, for a walk that goes only as far as a turn allows)
   // corners only: from each stop, the farthest square of the way that a straight walk reaches
   const way = []; let i = 0;
   while (i < cells.length - 1) {
@@ -9242,6 +9273,16 @@ function walkThere(t, a, sender) {
   let reply = { arrived: true };
   for (const step of way) {
     const told = act({ type: "move", id: t.id, x: step.x, y: step.y }, sender) || {};
+    // in a fight, farther than this turn's movement reaches: the hero goes as far along the way as the turn allows
+    if (fighting && /^You can only move \d+ more feet this turn\.$/.test(told.message || "")) {
+      let moved = 0;
+      for (const sq of walkRoute(t, goal, a.near === true || !!out, true) || []) {
+        act({ type: "move", id: t.id, x: sq.x, y: sq.y }, sender);
+        if (Math.abs(t.x - sq.x) > 1e-9 || Math.abs(t.y - sq.y) > 1e-9) break;
+        moved++;
+      }
+      return { ...reply, arrived: false, message: moved ? "You move closer." : told.message };
+    }
     reply = { ...reply, ...told };
     if (told.went || t.map !== map) return reply;
     if (Math.abs(t.x - step.x) > 1e-9 || Math.abs(t.y - step.y) > 1e-9 || (!fighting && state.init[map])) return { ...reply, arrived: false };
@@ -11837,7 +11878,7 @@ function rescueParty() {
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
-  questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
+  lost: Number(process.env.AUTO_LOST_MS) || 20000, questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 function autoTick() {
@@ -11926,6 +11967,9 @@ function autoTick() {
     }
     if (typeof Conditions !== "undefined" && Conditions.incapacitated(token.conds)) { after(key, AUTO.step * 2, () => { fightSay(`${sh.name} cannot act this turn.`, map); next(); }); continue; }
     const owner = sh.role ? companionHero(sh) : sh;
+    // a hero who can see no monster has nothing to do: after a short wait the turn passes by itself, and says so
+    const screen = owner && screenOf(owner.id);
+    if (!sh.role && screen && typeof turnLost === "function" && turnLost(screen, sh, token)) { after("lost:" + key, AUTO.lost, () => { fightSay(`${sh.name} cannot see a monster and waits this turn out.`, map); next(); }); continue; }
     after(key, owner && live(owner.id) ? AUTO.turn : AUTO.gone, () => { fightSay(`${sh.name} waits this turn out.`, map); next(); });
   }
   // outside a fight: the fallen still fight for their lives, and the steady ones come round

@@ -497,7 +497,7 @@ test("with no DM a talk is six choices at a time with the story's own choice amo
 // A fight never traps the party (no DM): it ends by itself when nothing is left to fight, and monsters nobody can get at
 // come to the heroes or are gone.
 const fightKit = async (t, env) => {
-  const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_STEP_MS: "60", AUTO_ANSWER_MS: "150", AUTO_TURN_MS: "150", AUTO_GONE_MS: "150", ...env });
+  const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_STEP_MS: "60", AUTO_ANSWER_MS: "150", AUTO_TURN_MS: "150", AUTO_LOST_MS: "150", AUTO_GONE_MS: "150", ...env });
   f.said = () => [...f.one.hello.state.chat, ...f.one.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
   f.until = async (what, test) => { for (let i = 0; i < 150; i++) { const v = test(); if (v) return v; await new Promise(r => setTimeout(r, 100)); } assert.fail("did not happen: " + what + ": " + JSON.stringify(f.said().slice(-8))); };
   return f;
