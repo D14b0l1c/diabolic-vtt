@@ -284,7 +284,8 @@
     {
      "key": "summoned",
      "label": "Ask why we were summoned",
-     "before": "five-relics-one-hope"
+     "before": "five-relics-one-hope",
+     "tell": "I called you because Santa is missing, and I am too weak to bring him back myself. You are our last hope."
     },
     {
      "key": "condition",
@@ -299,7 +300,8 @@
     },
     {
      "key": "help",
-     "label": "Offer to help"
+     "label": "Offer to help",
+     "tell": "Thank you. Your kindness gives an old elf hope. Ask me how Santa can be found, and I will tell you what must be done."
     },
     {
      "key": "santa",
@@ -703,7 +705,7 @@
    "quests": [
     "recover-the-five-relics"
    ],
-   "now": "Good! Wait for Eldrivar.",
+   "now": "Good! Eldrivar goes on when every player has pressed OK.",
    "talk": true
   },
   {
