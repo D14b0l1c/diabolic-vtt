@@ -23,8 +23,8 @@ const grumble = (near, more = {}) => ({ id: "tok-grumble", url: "/minion.svg", n
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // change(saved, heroA's token): the game as a DM left it. extra: more heroes. dm: a DM stays at the table.
-async function table(t, change, { extra = [], dm = false, profile = PROFILE } = {}) {
-  const f = await fixture(t, { configuration: null, env: FAST });
+async function table(t, change, { extra = [], dm = false, profile = PROFILE, env = {} } = {}) {
+  const f = await fixture(t, { configuration: null, env: { ...FAST, ...env } });
   for (const [i, h] of extra.entries()) await f.dm({ type: "sheet", owner: "Player " + (i + 3), sheet: h });
   const content = path.join(path.dirname(f.data), "content");
   fs.mkdirSync(path.join(content, "content", "monster-profiles"), { recursive: true });
@@ -138,4 +138,19 @@ test("the same guardian facing two heroes uses its power in place of its attack,
   await f.send({ type: "initMine", sheetId: "hero-00a" });
   const lines = await f.when("its turn with the power is over", roarTurn);
   assert.equal(strikes(lines).length, 0, "the power and nothing more in that turn: " + lines.join(" | "));
+});
+
+test("with a DM at the table the same guardian facing four heroes uses its power in place of its attack", async t => {
+  const f = await table(t, (s, a) => { s.tokens.push(grumble(a, { name: "Grumble King" })); },
+    { profile: KING, dm: true, env: { AUTO_DM_IDLE_MS: "600000" }, extra: [sheet("hero-00c", "Hero C"), sheet("hero-00d", "Hero D")] }); // a DM who is not taken for gone
+  await f.dm({ type: "initRoll", map: HALL });
+  for (let i = 0; i < 12; i++) { // the DM runs the fight by hand, turn by turn, until the guardian has had its turn
+    const s = await f.saved(), it = s.init[HALL], o = it && !it.waiting && it.order[it.turn];
+    if ((s.chat || []).some(e => /uses Roar!/.test(e.text || "")) && o && o.tokenId !== "tok-grumble") break;
+    if (!o) { await f.dm({ type: "initFill", map: HALL }); continue; }
+    await f.dm(o.tokenId === "tok-grumble" ? { type: "monsterGo", map: HALL } : { type: "initNext", map: HALL });
+  }
+  const c = (await f.saved()).chat.map(e => e.text || ""), i = c.findIndex(x => /uses Roar!/.test(x));
+  assert.ok(i >= 0, "the guardian used its power: " + c.slice(-6).join(" | "));
+  assert.equal(strikes(c.slice(i + 1)).length, 0, "and did not attack as well: " + c.slice(i + 1).join(" | "));
 });

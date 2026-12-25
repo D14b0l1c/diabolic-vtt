@@ -76,3 +76,53 @@ for (const size of [1, 3, 4, 5]) test(`with no DM and ${size} hero${size > 1 ? "
   if (kept) assert.ok(dm.state().tokens.filter(k => k.name === kept).every(k => k.hidden), kept + " still waits for its part of the story");
   for (const p of [dm, ...players]) if (p.res) p.res.destroy();
 });
+
+test("a hidden creature that fades with another is gone once that one has fallen", { skip: skip || (!placed.some(k => k.fades) && "no start creature fades with another") }, async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-placed-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: FAST });
+  let dm = await f.screen("dm", "Test DM");
+  await f.dm({ type: "sheet", owner: "Player 1", sheet: hero(0) });
+  await f.sync(dm); await wait(500); await f.stop();
+  const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8")), shade = placed.find(k => k.fades);
+  for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false, ...(k.name === shade.fades ? { hp: 0 } : {}) });
+  fs.writeFileSync(file, JSON.stringify(saved));
+  forgetDM(f.base); await f.start();
+  dm = await f.screen("dm", "Test DM");
+  const one = await f.screen("player", "Player 1", "hero-0");
+  await f.dm({ type: "room", id: "hero-0", url: shade.map });
+  await wait(450);
+  const me = dm.state().tokens.find(k => k.sheetId === "hero-0");
+  await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player");
+  await wait(250); await f.sync(dm);
+  assert.deepEqual(dm.state().tokens.filter(k => k.map === shade.map && hostile(k) && k.name === shade.name && !k.encounter), [], shade.name + " has faded: " + shade.fades + " has fallen");
+  for (const p of [dm, one]) if (p.res) p.res.destroy();
+});
+
+test("with a DM at the table the placed hidden creatures stay hidden and none is taken away", { skip, timeout: 120000 }, async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-placed-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: { ...FAST, AUTO_DM_IDLE_MS: "600000" } });
+  let dm = await f.screen("dm", "Test DM");
+  await f.dm({ type: "sheet", owner: "Player 1", sheet: hero(0) });
+  await f.sync(dm); await wait(500); await f.stop();
+  const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8"));
+  for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false });
+  fs.writeFileSync(file, JSON.stringify(saved));
+  await f.start();
+  dm = await f.screen("dm", "Test DM");
+  const one = await f.screen("player", "Player 1", "hero-0");
+  const hid = () => dm.state().tokens.filter(k => hostile(k) && k.hidden && !k.encounter && k.name !== kept).length, before = placed.length;
+  for (const map of [...new Set(placed.map(k => k.map))]) {
+    await f.dm({ type: "room", id: "hero-0", url: map });
+    for (let i = 0; i < 3; i++) {
+      await wait(300); await f.sync(dm);
+      const me = dm.state().tokens.find(k => k.sheetId === "hero-0");
+      await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player");
+    }
+    await f.sync(dm);
+    assert.equal(hid(), before, decodeURI(map) + ": every placed hidden creature is still there and still hidden");
+  }
+  assert.ok(!dm.messages.some(m => m.type === "chat" && /Something was hiding here!|appears and joins the fight!/.test(m.entry.text || "")));
+  for (const p of [dm, one]) if (p.res) p.res.destroy();
+});

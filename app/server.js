@@ -4811,7 +4811,8 @@ function skipSurprised(map) {
 // A creature the campaign placed hidden on a map (not rolled, not kept for a later part of the story) waits for a DM to show
 // it. With no DM something always brings it out: a hero comes near and it springs (it lies in ambush); a fight on its map
 // calls it in on a later round; and when nothing else stands there, it shows itself. One written for another party size
-// ("heroes" on its start token) is not in this game. One or two heroes meet them one at a time.
+// ("heroes" on its start token) is not in this game, nor one that "fades" with a creature that has fallen. One or two heroes
+// meet them one at a time.
 const placedLurker = t => isFoeToken(t) && t.hidden && standing(t) && !t.encounter && !reserved(t);
 const fewHeroes = () => state.sheets.filter(s => !s.role).length < 3;
 function placedNames(list) {
@@ -4822,6 +4823,8 @@ function placedNames(list) {
 function placedWatch(heroesOn) {
   if (!noDM() || !state.tokens.some(placedLurker)) return;
   const party = Math.min(5, Math.max(1, state.sheets.filter(s => !s.role).length)), few = fewHeroes();
+  // one that is there only while another creature stands ("fades" on its start token) goes when that one has fallen
+  dropTokens(state.tokens.filter(t => placedLurker(t) && t.fades && !state.tokens.some(k => isFoeToken(k) && k.name === t.fades && standing(k))));
   for (const map of new Set(state.tokens.filter(placedLurker).map(t => t.map))) {
     const here = heroesOn(map); if (!here.length) continue;
     dropTokens(state.tokens.filter(t => t.map === map && placedLurker(t) && Array.isArray(t.heroes) && !t.heroes.includes(party)));
@@ -11151,6 +11154,7 @@ function seedTokens(list, known) {
       map: t.map, x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5), ...(sheetId ? { sheetId } : {}),
       ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}),
       ...(Array.isArray(t.heroes) ? { heroes: t.heroes.map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 9) } : {}) }); // the party sizes it is written for
+    if (typeof t.fades === "string" && t.fades.trim()) state.tokens[state.tokens.length - 1].fades = clean(t.fades); // gone once that creature has fallen
     // a creature with forms (campaign.json "creatureForms") starts in the form its picture names, as one put down from the menu does
     const put = state.tokens[state.tokens.length - 1], who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(put, CREATURE_FORMS) : null;
     if (who && who.form) put.form = { creature: who.creature.creature, tag: who.form.tag, auto: true };
