@@ -84,6 +84,7 @@ test("on the card: a level 1 Magic Missile is three darts, a level 2 slot gives 
   assert.equal(got.rolls.filter(r => /Scorching Ray to hit/.test(r.label)).length, 3, "each ray has its own roll to hit");
   for (const hit of got.text.matchAll(/for (\d+) damage/g)) assert.ok(Number(hit[1]) >= 2 && Number(hit[1]) <= 24, "a ray is 2d6 (twice the dice on a critical hit): " + got.text);
   got = await castIt("Cast Fire Bolt");
+  for (let i = 0; i < 30 && !/for \d+ damage/.test(got.text); i++) got = await castIt("Cast Fire Bolt"); // a miss rolls no damage: cast until one hits
   amount = Number(/for (\d+) damage/.exec(got.text)[1]);
   assert.equal((got.text.match(/with Fire Bolt/g) || []).length, 1);
   assert.ok(amount >= 2 && amount <= 40, "two dice at level 5 (their count is checked above; twice on a critical hit): " + got.text);
