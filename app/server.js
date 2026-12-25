@@ -4813,7 +4813,7 @@ function skipSurprised(map) {
 // calls it in on a later round; and when nothing else stands there, it shows itself. One written for another party size
 // ("heroes" on its start token) is not in this game, nor one that "fades" with a creature that has fallen. One or two heroes
 // meet them one at a time.
-const placedLurker = t => isFoeToken(t) && t.hidden && standing(t) && !t.encounter && !reserved(t);
+const placedLurker = t => isFoeToken(t) && t.hidden && standing(t) && !t.encounter && (!t.ambush || t.placed) && !reserved(t); // not one a DM laid in ambush: that keeps its own way
 const fewHeroes = () => state.sheets.filter(s => !s.role).length < 3;
 function placedNames(list) {
   const n = new Map(); for (const m of list) n.set(m.name, (n.get(m.name) || 0) + 1);
