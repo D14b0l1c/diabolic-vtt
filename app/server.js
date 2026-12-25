@@ -2970,7 +2970,6 @@ function viewFor(c, sight = sightFor(c)) {
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
-  if (typeof appearedFor === "function" && typeof CONTENT !== "undefined") Object.assign(base, appearedFor(c)); // what the dice brought to this map, as it was told
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
   if (!c.dm && typeof nightView === "function" && typeof CONTENT !== "undefined") { const v = nightView(c); if (v) base.night = v; }
@@ -7956,7 +7955,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "appeared", "bossHelped", "wakeAsks", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -8971,11 +8970,6 @@ function appearedTell() {
   for (const { map, text } of due) chat({ sys: true, text, fight: true, at: map, appeared: true }, { parts: [[[], text]] });
   if (due.length) save();
 }
-// what the dice brought to the map a screen's hero is on, as it was told when they came: a screen that connects later reads it
-function appearedFor(c) {
-  const h = !c.dm && doorHero(c), map = (h && h.room) || state.map, kept = (state.appeared || {})[map];
-  return kept && kept.text && (state.rolledRooms || []).includes(map) ? { appeared: { map, text: kept.text } } : {};
-}
 // A creature that keeps to a chamber (t.waits: that part of the map, as fractions of the picture) starts no fight and joins
 // none until a hero attacks it or one of its chamber, or steps into the chamber; from then on it is a creature like any other.
 function chamberWake() {
@@ -9218,7 +9212,7 @@ function middleLevel(list) {
 // heroes or more, or a DM at the table: as written. Kept on the token (t.stat.ease, t.stat.floor) for as long as its level is.
 function packEase(t, share, floor) {
   if (!t.stat || !(share > 0 && share < 1) || !Number.isFinite(t.hpMax)) return "";
-  const lost = Number.isFinite(t.hp) ? Math.max(0, t.hpMax - t.hp) : 0, hp = Math.min(t.hpMax, Math.max(floor || 0, Math.round(t.hpMax * share)));
+  const lost = Number.isFinite(t.hp) ? Math.max(0, t.hpMax - t.hp) : 0, hp = Math.min(t.hpMax, Math.max(1, floor || 0, Math.round(t.hpMax * share)));
   t.stat.ease = share; if (floor) t.stat.floor = floor;
   t.hpMax = hp; t.hp = t.hp <= 0 ? 0 : Math.max(1, hp - lost);
   return ` Few heroes here: HP ${t.hp}/${t.hpMax}, and its damage is multiplied by ${share.toFixed(2)}.`;

@@ -201,3 +201,11 @@ test("a DM screen at the table that sits still past the idle time: the lone hero
   assert.ok(turn, "the guardian used its power: " + chat().slice(-8).join(" | "));
   assert.equal(strikes(turn).length, 0, "in place of its attack: " + turn.join(" | "));
 });
+
+test("a creature written with 1 hit point still has 1 for a lone hero", async t => {
+  const TINY = { ...PROFILE, statLines: [{ ...PROFILE.statLines[0], hp: 1 }] };
+  const f = await table(t, (s, a) => { away(s, ["hero-00b"]); const g = grumble(a); delete g.hp; delete g.hpMax; s.tokens.push(g); }, { profile: TINY });
+  await f.kick();
+  const locked = await f.when("the creature takes its numbers", s => beast(s).stat && beast(s));
+  assert.equal(locked.hpMax, 1); assert.equal(locked.hp, 1);
+});

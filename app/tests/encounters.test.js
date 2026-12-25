@@ -154,7 +154,7 @@ test("several creatures share a map: one hero still meets one or two, each with 
   assert.deepEqual(told(two).filter(e => e.at === HALL), [], "a player elsewhere is not told");
   // kept with the game: a screen that connects later reads the same, and the hall is not rolled again
   const again = await f.screen("player", "Player One", "hero-00a");
-  assert.deepEqual(again.hello.state.appeared, { map: HALL, text: lines[0].text });
+  assert.ok(again.hello.state.chat.some(e => e.text === lines[0].text), "in the chat it is sent");
   await f.dm({ type: "room", id: "hero-00a", url: ROAD });
   await f.dm({ type: "room", id: "hero-00a", url: HALL });
   assert.deepEqual((await inHall(f)).map(k => k.id).sort(), met.map(k => k.id).sort(), "rolled once");
