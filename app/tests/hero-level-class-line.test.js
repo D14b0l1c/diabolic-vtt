@@ -66,3 +66,12 @@ test("a line that cannot be read as classes is still left alone", () => {
   assert.equal(Legacy.rowsOf({ cls: "Fighter 6 / Wizard 2", level: 5 }), null, "more levels in the line than the hero has: nothing is guessed");
   assert.deepEqual(Legacy.rowsOf({ cls: "Fighter 3 (Champion)", level: 5 }), [{ classId: "fighter", level: 5 }]);
 });
+
+test("a class line cut short inside its last bracket is still read, and still grows", () => {
+  const Legacy = require("../engine/legacy-level.js");
+  const s = { name: "Hero", cls: "Cleric 2 (Life) / Druid 2 (Circle of the", level: 4, hp: 27, hpMax: 27, hitDice: "4d8", abil: { con: 14 } };
+  for (let i = 0; i < 3; i++) { const before = JSON.parse(JSON.stringify(s)); s.level++; Legacy.relevel(before, s); }
+  assert.equal(s.hpMax, 48);
+  assert.equal(s.hitDice, "7d8");
+  assert.match(s.cls, /^Cleric 5 \(Life\)/);
+});

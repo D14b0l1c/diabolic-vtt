@@ -3256,7 +3256,7 @@ function cleanSheet(a) {
     // an id that is also the name of something every object has ("constructor", "__proto__", "toString"...) is not taken: the
     // sheet gets an id of its own, like any other sheet whose id cannot be used
     id: typeof a.id === "string" && /^[\w-]{6,40}$/.test(a.id) && !(a.id in Object.prototype) ? a.id : crypto.randomBytes(8).toString("hex"),
-    name: t(a.name, 40) || "New hero", cls: t(a.cls, 40), race: t(a.race, 40), level: num(a.level, 1, 20, 1),
+    name: t(a.name, 40) || "New hero", cls: t(a.cls, 120), race: t(a.race, 40), level: num(a.level, 1, 20, 1),
     ac: num(a.ac, 0, 40, 10), hp: num(a.hp, 0, 999, 10), // health is never below 0: a number typed below it is 0
     hpMax: num(a.hpMax, 1, 999, 10), temp: num(a.temp, 0, 999, 0),
     speed: num(a.speed, 0, 200, 30), hitDice: t(a.hitDice, 40), conditions: t(a.conditions, 200), insp: !!a.insp,

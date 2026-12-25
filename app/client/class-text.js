@@ -7,12 +7,13 @@
   const title = (id, names) => (names || []).find(n => n.toLowerCase() === id) || (id ? id[0].toUpperCase() + id.slice(1) : "");
 
   // "Fighter 2 / Wizard 2 (Evocation)" with level 4 -> [{ classId: "fighter", level: 2 }, { classId: "wizard", level: 2 }]
+  // (a bracket left open at the end, as a line cut short has, is read the same way)
   // Returns null unless every part is a known class and the levels agree with the sheet's level.
   function parse(text, level, names) {
     level = Number(level);
     if (!whole(level)) return null;
     const ids = (names || []).map(n => String(n).toLowerCase());
-    const parts = String(text ?? "").replace(/\([^()]*\)/g, " ").split(/[\/,]/).map(squash).filter(Boolean);
+    const parts = String(text ?? "").replace(/\([^()]*\)/g, " ").replace(/\([^()]*$/, " ").split(/[\/,]/).map(squash).filter(Boolean);
     if (!parts.length) return null;
     const rows = [];
     for (const part of parts) {
