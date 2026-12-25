@@ -7346,7 +7346,8 @@ function act(a) {
       // what a hero chose as it grew changes only by gaining a level or adding from the rulebooks: a saved sheet keeps the stored one
       // (a new quick-made hero brings what its kit chose at level 1; a sheet with a build keeps such things in the build)
       raw = { ...raw, growth: stored ? stored.growth : raw.build == null && !raw.role ? raw.growth : undefined };
-      const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
+      let s = cleanSheet(raw); const old = state.sheets.find(x => x.id === s.id);
+      if (!stored && !old) s = quickGrown(raw, s); // a quick-made hero that starts above level 1 gains those levels one by one
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
       // a built sheet whose level changed in the builder: the same note a level up gives
@@ -8452,6 +8453,31 @@ function putSheet(s, dm, owner, who, made = "created") {
 // A hero's sheet as the level-up or the add-from-the-rulebooks engine left it: cleaned like any saved sheet and put in the
 // place of the stored one, which stays the same object for everything that holds it. Throws, and changes nothing, when the
 // sheet cannot be worked out.
+// A hero the quick maker made above level 1 arrives as its level 1 kit with a higher level written on it: hit points and
+// attack bonuses moved, and nothing else of the levels between (ability improvements, paths, features, spells). It is taken
+// back to level 1 and gains each level the way a level-up does, with the choices "Choose for me" makes; the player changes
+// what they like on the sheet. raw: the sheet as sent; s: the same, cleaned. Any other sheet is answered as it is.
+function quickGrown(raw, s) {
+  try {
+    const Legacy = require("./engine/legacy-level.js"), rows = Array.isArray(s.classes) ? s.classes : [];
+    const kit = Array.isArray(raw.attacks) && raw.attacks.length > 0 && raw.attacks.every(a => a && Object.hasOwn(Legacy.KIT_ATTACKS, a.name));
+    if (s.build || s.role || !(s.level > 1) || !rows.length || !kit || !raw.growth || typeof raw.growth !== "object") return s;
+    const first = rows[0].classId, con = Number((s.abil || {}).con) || 10, moved = Legacy.proficiency(s.level) - 2;
+    const hp = Math.max(1, (Number(raw.hpMax) || 1) - (Legacy.hpFor(rows, con) - Legacy.hpFor([{ classId: first, level: 1 }], con)));
+    let now = cleanSheet({ ...raw, classes: [{ classId: first, level: 1 }], level: 1, cls: first[0].toUpperCase() + first.slice(1) + " 1", hp, hpMax: hp,
+      attacks: raw.attacks.map(a => ({ ...a, hit: (Number(a.hit) || 0) - moved })) });
+    const cats = deriveCatalogs(), level = id => ((now.classes || []).find(r => r.classId === id) || { level: 0 }).level;
+    for (const row of rows) for (let i = 0; i < 20 && level(row.classId) < row.level; i++) {
+      const had = level(row.classId), done = require("./engine/level-up.js").apply(now, cats, { classId: row.classId, add: had === 0 });
+      now = cleanSheet(done.sheet);
+      if (level(row.classId) !== had + 1) return s; // a class that cannot be grown this way: the sheet as it was sent
+    }
+    if (now.level !== s.level) return s;
+    const seen = new Set(); now.attacks = (now.attacks || []).filter(a => !seen.has(a.name) && seen.add(a.name)); // a cantrip row the maker and the class both wrote
+    now.hp = now.hpMax; delete now.levelsOwed;
+    return now;
+  } catch (e) { console.error("quick hero levels:", e.message); return s; }
+}
 function growSheet(old, raw) {
   const next = cleanSheet(raw);
   next.owner = old.owner; next.room = old.room; next.rev = (old.rev || 0) + 1;
