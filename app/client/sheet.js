@@ -304,6 +304,7 @@ function sheetRoll(s, key, advantage = "") {
   const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
     skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
     dmg: i => (s.attacks[i].name || "Attack").replace(/\s*\(heals?\b[^)]*\)\s*$/i, "") + (StandardSheet.rowKind(s.attacks[i]) === "heal" ? " healing" : " damage") + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };
+  if (kind === "spell" && !s.spellAbil) return { error: "No spell attack: no spellcasting ability is chosen on this sheet." };
   if (kind === "atk" && info.sure) return { error: "No attack roll: it always hits. Roll the damage." };
   if (kind === "atk" && StandardSheet.rowKind(s.attacks[arg])) return { error: StandardSheet.rowKind(s.attacks[arg]) === "heal" ? "No attack roll: it heals. Press Heal." : "No attack roll: these dice are added to a hit." };
   if (kind === "atk" && info.save) return { error: `No attack roll: the target rolls a ${HeroCues.saveText(info.save)}.` };
@@ -439,6 +440,8 @@ $("#sheetBody").addEventListener("click", async e => {
   // a section button: only what is shown changes; the form is not drawn again, so nothing typed is lost
   if (t.dataset.secPick && typeof SheetSections === "object") return SheetSections.show($("#sheetBody"), SheetSections.remember(localStorage, s.id, t.dataset.secPick));
   if (t.id === "sheetWide") { sheetWide(!document.body.classList.contains("sheet-wide")); return redrawKeepingFocus(); }
+  // the switch beside a skill (an item's or a trait's advantage): two dice, this once, because the player says it applies
+  if (t.dataset.roll && t.dataset.edge === "adv") { const r = sheetRoll(s, t.dataset.roll, "adv"); return r && !r.error ? send(r) : undefined; }
   if (t.dataset.roll) {
     const r = sheetRoll(s, t.dataset.roll, adv);
     if (r && r.error) return r.bad ? toast(r.error, "bad") : toast(r.error);

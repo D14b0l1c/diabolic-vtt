@@ -134,6 +134,23 @@
     return !strict && new RegExp("(?:^|[.;,][ \\t]+)[ \\t]*(?:[-*•][ \\t]*)?" + n + "[ \\t]*(?:[:.(,;-]|$)", flags).test(t);
   }
 
+  // ----- advantage on a skill that the sheet's own words give -----
+  // An item or trait written on the sheet as giving advantage on a named skill ("Cloak of Elvenkind: advantage on Stealth
+  // checks"). Only a reminder with a switch beside that skill: the player presses it when it applies, the game never does.
+  // [{ skill, from }], from being the words the line begins with.
+  const EDGE_SKILLS = ["Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation", "Investigation", "Medicine", "Nature", "Perception", "Performance", "Persuasion", "Religion", "Sleight of Hand", "Stealth", "Survival"];
+  function skillEdges(sheet) {
+    const s = sheet || {}, out = [];
+    const lines = [s.inventory, s.treasure, s.features, s.features2, s.notes].flatMap(x => String(x ?? "").split(/\n|;|\.(?=\s|$)/));
+    for (const line of lines) {
+      const m = /(?<!dis)advantage on ([^\n]*)/i.exec(line);
+      if (!m) continue;
+      const from = line.slice(0, m.index).replace(/^[\s*•-]+/, "").replace(/\b(gives?|grants?|has|have|with|you have|you gain|wearer has)\s*$/i, "").replace(/[\s:(,–-]+$/, "").trim().slice(0, 40);
+      for (const skill of EDGE_SKILLS) if (new RegExp("\\b" + skill + "\\b", "i").test(m[1]) && !out.some(e => e.skill === skill)) out.push({ skill, from: from || "Your sheet" });
+    }
+    return out;
+  }
+
   // ----- initiative -----
   // A sheet's initiative modifier: the derived one on a sheet made with the guided builder (half proficiency, feats and items
   // included), otherwise the Dexterity modifier. The one place it is worked out, for the server's tracker and the player's own roll.
@@ -207,6 +224,6 @@
   }
 
   const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
-    derivedBonus, checkBonus, attackInfo, cantripExpr, saveText, featEntry, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
+    derivedBonus, checkBonus, attackInfo, cantripExpr, saveText, featEntry, skillEdges, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);
