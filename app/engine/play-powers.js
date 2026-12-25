@@ -214,8 +214,8 @@ function create(api) {
   function fightEnd(map) {
     const order = (S().init[map] || {}).order || [];
     for (const t of tokensOn(map)) {
-      // a monster that was talked into peace leaves the fight for good: it counts as beaten
-      if (t.calmed && api.isFoe(t) && api.standing(t)) { delete t.calmed; t.hp = 0; lift(t, "charmed"); api.say(`${api.capital(api.spoken(t))} wanders off in peace.`, map); }
+      // a monster that was talked into peace leaves the fight for good: it counts as beaten (never one of the story's own foes)
+      if (t.calmed && api.isFoe(t) && api.standing(t) && !(api.tooSet && api.tooSet(t))) { delete t.calmed; t.hp = 0; lift(t, "charmed"); api.say(`${api.capital(api.spoken(t))} wanders off in peace.`, map); }
       const sh = api.heroSheetOf(t), o = order.find(x => x.tokenId === t.id);
       if (sh && o && o.raging) { delete o.raging; delete o.frenzy; api.say(`${sh.name}'s rage ends with the fight.`, map); }
       if (sh) for (const b of boons(sh)) if (!b.until || b.until === "fight") drop(sh, b.name);

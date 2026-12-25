@@ -5495,8 +5495,10 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     // talking it down: one try at each monster for each way, a check of 12 or more, and the game says what changed
     // (engine/hero-options.js talkBlock: who it cannot work on)
     const data = (profileOf(target.name) || {}).data || null, pack = packProfileFor(target);
-    const about = { name: target.name, boss: target.kind === "villain", type: (data && data.type) || (pack && pack.type) || "", int: Number(((pack && pack.abilities) || (data && data.abilities) || {}).int), immune: (monsterNumbers(target).defenses || {}).conditionImmunities || [] };
+    const about = { name: target.name, boss: tooSetToCalm(target), type: (data && data.type) || (pack && pack.type) || "", int: Number(((pack && pack.abilities) || (data && data.abilities) || {}).int), immune: (monsterNumbers(target).defenses || {}).conditionImmunities || [] };
     for (const [skill, ability, label, what] of [["Persuasion", "cha", "Try to calm it", "tries to calm"], ["Deception", "cha", "Try to trick it", "tries to trick"], ["Animal Handling", "wis", "Soothe it like an animal", "tries to soothe"]]) {
+      // a DM who is there and playing judges it, as before: the game decides only when nobody does
+      if (!noDM()) { add({ key: "trick:talk:" + skill, group: "extra", label, sub: plus(skill, ability), off: blockedBy("action"), run() { spend("action", "hand"); return judged(skill, ability, `${what} ${target.name}`); } }); continue; }
       const rule = HeroOptions.TALK[skill], tried = (target.talked || []).includes(rule.key);
       const off = blockedBy("action") || HeroOptions.talkBlock(skill, about) || (tried ? "Already tried on this one." : (target.conds || []).includes("charmed") ? "Already done." : dist > HeroOptions.TALK_FEET || walled ? "Too far away. Move closer first." : "");
       add({ key: "trick:talk:" + skill, group: "extra", label, sub: `${plus(skill, ability)} · needs ${HeroOptions.TALK_DC}`, off, run() {
@@ -5506,9 +5508,11 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         chat({ who, roll: r, label: `${sh.name}: ${skill}` });
         if (r.total < HeroOptions.TALK_DC) return said(`${sh.name} ${what} ${spoken(target)}, but it does not work. Nothing changes.`);
         if (!rule.charm) { if (te) te.shaken = true; return said(`${sh.name} tricks ${spoken(target)}: its next attack is clumsy.`); }
+        if (tooSetToCalm(target)) return said(`${who2} will not be calmed.`); // never a guardian or a story's own foe, whatever the card showed
         monsterReady(target);
+        // with no fight on there is nothing to wait for: it goes now, so it never stands in the way of a cleared room or a road
+        if (!it) { target.hp = 0; Powers.lift(target, "charmed"); const line = said(`${who2} calms down and wanders off in peace.`); fightReward(map); winReveal(map); return line; }
         Powers.condition(target, "charmed", { rounds: 100, keep: true }); target.calmed = true;
-        if (!it) (state.calm = state.calm || {})[map] = [...new Set([...((state.calm || {})[map] || []), target.id])];
         return said(`${who2} calms down: it is friendly now and does not attack, unless somebody hurts it.`);
       } });
     }
@@ -5643,6 +5647,16 @@ function shelfSearch(sh, token) {
   const where = shut(thing) ? "behind a ward" : "in " + roomNameOf(thing.map).replace(/^\d+ /, "");
   chat({ sys: true, text: `📖 ${sh.name} finds where a book lies: ${book.title}, ${where}.` });
   return `${book.title} lies ${where}.`;
+}
+// Who is never talked out of a fight: the story's own foes. A villain, a guardian the campaign lists (in any room), the
+// ending's foes, a creature with legendary powers, one that still waits for its puzzle, and anyone the story protects.
+function tooSetToCalm(t) {
+  if (!t) return true;
+  const things = campaignThings(), name = String(t.name).replace(/ \d+$/, ""), end = typeof endingData === "function" ? endingData() : null;
+  const named = [...(things.guardians || []).flatMap(g => g.names), ...(end ? [end.boss, ...(end.steps || []).map(s => s.defeated)] : [])].filter(Boolean);
+  const p = packProfileFor(t) || {}, listed = (profileOf(t.name) || {}).data || {};
+  const legend = [p, ...(p.levels || [])].some(l => Number(l.legendaryActions) > 0 || Number(l.legendaryResistance) > 0) || [...(p.powers || []), ...(listed.actions || [])].some(x => x && /legendary/i.test(String(x.kind || "")));
+  return t.kind === "villain" || named.includes(name) || named.includes(String(t.name)) || legend || !!asleep(t) || protectedNpc(t);
 }
 // a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it
 function asleep(t) {
@@ -5835,7 +5849,7 @@ var Powers = require("./engine/play-powers.js").create({
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain"),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
-  pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
+  tooSet: t => tooSetToCalm(t), pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
   lasting: sheetId => essenceBoons(sheetId), granted: sh => essenceButtons(sh), // an absorbed Essence's power (engine/essence-powers.js)

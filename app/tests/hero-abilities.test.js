@@ -49,6 +49,8 @@ async function table(t, hero, env) {
 const labels = card => card.choices.map(c => c.label);
 const find = (card, label) => card.choices.find(c => (label instanceof RegExp ? label.test(c.label) : c.label === label));
 const BASE = { level: 5, hp: 40, hpMax: 40, ac: 30 };
+// the DM's screen is open but nobody is playing the DM: the game decides (a DM's own action still goes through)
+const NO_DM = { AUTO_DM_IDLE_MS: "1", AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000", AUTO_TURN_MS: "600000" };
 
 // ----- two-weapon fighting -----
 test("the other hand: a row marked for it, a second light weapon, or any one-handed weapon with Dual Wielder", () => {
@@ -324,7 +326,7 @@ test("who can be talked to: no boss, no undead and nothing mindless is calmed, a
 });
 
 test("calming a monster makes it friendly until it is hurt, each way is tried once on a monster, and a calmed one leaves when the fight ends", async t => {
-  const f = await table(t, { ...BASE, cls: "Bard", abil: { cha: 30, wis: 30 }, skills: { Persuasion: 1, Deception: 1, "Animal Handling": 1 }, attacks: [{ name: "Rapier", hit: 30, dmg: "1d8+3 piercing" }] });
+  const f = await table(t, { ...BASE, cls: "Bard", abil: { cha: 30, wis: 30 }, skills: { Persuasion: 1, Deception: 1, "Animal Handling": 1 }, attacks: [{ name: "Rapier", hit: 30, dmg: "1d8+3 piercing" }]  }, NO_DM);
   const m = await f.monster();
   await f.fight();
   let card = await f.card(m.id);
@@ -493,4 +495,59 @@ test("a cantrip made for show still has a button outside a fight, and says its o
   await f.fight();
   assert.ok(!find(await f.card(), "Cast Minor Illusion"));
   assert.ok(find(await f.card(m.id), "Cast Minor Illusion"));
+});
+
+// ----- who is never talked out of a fight -----
+test("with the shipped Winter pack no relic guardian, nor the story's own foes, can be calmed or soothed; an ordinary monster can", async t => {
+  const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), { serve } = require("./darkness-kit");
+  const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
+  const things = JSON.parse(fs.readFileSync(path.join(pack, "content", "map-things.json"), "utf8"));
+  const story = [...new Set([...things.guardians.flatMap(g => g.names), things.ending.boss, ...things.ending.steps.map(s => s.defeated).filter(Boolean)])];
+  for (const name of ["Astravex, the Hope Eater", "Vaeloria, the Silent Song", "Ignarok, the Black Hearth", "Gildrath, the Hoarder", "Crysalith, the Heartless", "Fallen Star Sentinel", "The Mother of Winter", "The Forsaken Claus"]) assert.ok(story.includes(name), name + " is one of the story's foes");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-talk-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: NO_DM });
+  const dm = await f.screen("dm", "Test DM"), hub = dm.state().map;
+  await f.dm({ type: "autoFight", on: false }); // no fight starts by itself: the cards are asked in peace
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", { ...BASE, level: 11, cls: "Rogue", abil: { cha: 30, wis: 30 }, skills: { Persuasion: 2, "Animal Handling": 2, Deception: 2 } }) });
+  await f.sync(dm);
+  const hero = dm.state().tokens.find(k => k.sheetId === "hero-00a");
+  const one = await f.screen("player", "Player One", "hero-00a");
+  const send = async a => {
+    const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) });
+    const out = r.status === 200 ? await r.json() : {}; await f.sync(dm, one); return out;
+  };
+  const put = async (name, kind = "monster") => {
+    for (const k of dm.state().tokens.filter(k => k.kind === "monster" || k.kind === "villain")) await f.dm({ type: "remove", id: k.id });
+    await f.dm({ type: "add", map: hub, url: "", name, kind, x: hero.x + 0.03, y: hero.y, hpMax: 60 }); await f.sync(dm, one);
+    return dm.state().tokens.find(k => k.name === name);
+  };
+  for (const name of story) {
+    const m = await put(name), card = (await send({ type: "fightCard", targetId: m.id })).card;
+    for (const label of ["Try to calm it", "Soothe it like an animal"]) {
+      const b = find(card, label);
+      assert.ok(b && /^It cannot be |^Only animals /.test(b.off), `${name}: ${label} = ${JSON.stringify(b)}`);
+    }
+    const said = (await send({ type: "fightDo", key: "trick:talk:Persuasion", targetId: m.id })).message;
+    assert.match(said, /too set on the fight|no mind of its own/, name + ": " + said);
+    const now = dm.state().tokens.find(k => k.id === m.id);
+    assert.ok(now.hp > 0 && now.hp === (now.hpMax || now.hp), name + " is not hurt or sent away: " + now.hp);
+    assert.ok(!(now.conds || []).includes("charmed"), name + " is not charmed");
+  }
+  // an ordinary creature of the pack, and nobody fighting: it goes at once and stands in nobody's way
+  const m = await put("Snow Goblin");
+  assert.equal(find((await send({ type: "fightCard", targetId: m.id })).card, "Try to calm it").off || "", "");
+  assert.equal((await send({ type: "fightDo", key: "trick:talk:Persuasion", targetId: m.id })).message, "The Snow Goblin calms down and wanders off in peace.");
+  assert.equal(dm.state().tokens.find(k => k.id === m.id).hp, 0);
+  assert.ok(!((dm.state().calm || {})[hub] || []).includes(m.id), "not kept as a monster that waits");
+});
+
+test("with a DM playing, the three talk buttons ask the DM as before and change nothing by themselves", async t => {
+  const f = await table(t, { ...BASE, cls: "Bard", abil: { cha: 30 }, skills: { Persuasion: 1 } });
+  const m = await f.monster();
+  await f.fight();
+  const b = find(await f.card(m.id), "Try to calm it");
+  assert.equal(b.sub, "Persuasion +13");
+  assert.equal((await f.do("trick:talk:Persuasion", m.id)).message, "It works!");
+  assert.ok(!(f.token("Grumble").conds || []).includes("charmed"));
 });
