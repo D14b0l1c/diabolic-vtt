@@ -67,7 +67,8 @@ test("a thing is named from afar, and one press walks the hero to it", async t =
 });
 
 test("the ways out are named travel points; leaving past something to take is said once, then the hero goes", async t => {
-  const f = await game(t);
+  const f = await game(t, { AUTO_DM_IDLE_MS: "300" });
+  await new Promise(r => setTimeout(r, 600)); // (the reminder is for a table with no DM: the DM here has gone quiet)
   const exits = f.one.state().playerExits;
   assert.equal(exits.map, HALL);
   assert.deepEqual(exits.exits.map(e => [e.name, e.to, e.shut]), [["East gate", "01 Other", undefined]]);

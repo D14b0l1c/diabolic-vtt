@@ -9223,11 +9223,13 @@ function walkThrough(t, was) {
   const door = exit.door && exitDoor(exit.map, exit.door);
   if (door && door.state !== "open") { Object.assign(t, was); return { message: door.locked ? "This door is locked." : "The door is closed." }; }
   // something to take still lies in plain sight on this map: whoever walks out is told once for each thing, and stays for now
-  const lying = typeof thingList === "function" && typeof CONTENT !== "undefined" ? thingList().find(x => x.map === t.map && x.kind === "item" && thingReachable(x) && !(((state.leftSaid || {})[sh.id]) || []).includes(x.id)) : null;
-  if (lying) {
-    state.leftSaid = { ...(state.leftSaid || {}), [sh.id]: [...((state.leftSaid || {})[sh.id] || []), lying.id].slice(-50) };
+  // (with no DM only, and once for a map: every thing still there is named in the one line)
+  const lying = noDM() && typeof thingList === "function" && typeof CONTENT !== "undefined" && !(((state.leftSaid || {})[sh.id]) || []).includes(t.map) ? thingList().filter(x => x.map === t.map && x.kind === "item" && thingReachable(x)) : [];
+  if (lying.length) {
+    state.leftSaid = { ...(state.leftSaid || {}), [sh.id]: [...((state.leftSaid || {})[sh.id] || []), t.map].slice(-50) };
     Object.assign(t, was);
-    return { message: `Wait! The ${lying.name} is still here. Take it with you, or leave again to go without it.`, left: { name: lying.name, handle: thingHandle(lying), x: lying.x, y: lying.y } };
+    const names = lying.map(x => "the " + x.name), all = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], one = lying.length === 1;
+    return { message: `Wait! ${all.charAt(0).toUpperCase() + all.slice(1)} ${one ? "is" : "are"} still here. Take ${one ? "it" : "them"} with you, or leave again to go without ${one ? "it" : "them"}.`, left: { name: lying[0].name, handle: thingHandle(lying[0]), x: lying[0].x, y: lying[0].y } };
   }
   let map = exit.to, at = exit.arrive;
   if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") ({ to: map, arrive: at } = exit.closed);
