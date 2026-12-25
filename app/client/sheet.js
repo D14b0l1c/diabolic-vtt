@@ -276,7 +276,7 @@ function bonus(key, s = cur) {
   if (kind === "abil") return mod(s.abil[arg]);
   if (kind === "save") return mod(s.abil[arg]) + (s.saves[arg] ? p : 0);
   if (kind === "skill") { const a = SKILLS.find(x => x[0] === arg)[1]; return mod(s.abil[a]) + (s.skills[arg] || 0) * p; }
-  if (kind === "init") return mod(s.abil.dex);
+  if (kind === "init") return typeof HeroCues !== "undefined" ? HeroCues.initMod(s) : mod(s.abil.dex); // feats and class features of a hand-filled sheet count
   if (kind === "spell") return s.spellAbil ? p + mod(s.abil[s.spellAbil]) : 0;
   if (kind === "atk") return s.attacks[arg].hit;
   return 0;
