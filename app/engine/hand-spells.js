@@ -77,7 +77,7 @@ function combatSpell(row, catalogs) {
 // shorter one inside it ("Shield of Faith" is not also "Shield", "Mass Cure Wounds" not also "Cure Wounds"). The words that
 // tell the slots are not spell names.
 function listed(sheet, catalogs) {
-  let text = String((sheet && sheet.spells) || "").replace(/\bslots?\b\s*[:\-]?[^\n.]*/i, m => " ".repeat(m.length));
+  let text = String((sheet && sheet.spells) || ""); // every line is read whole: words about slots hide no spell beside them
   const out = new Set();
   for (const def of [...(catalogs.spells || [])].sort((a, b) => b.name.length - a.name.length)) {
     const name = def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]?"), one = !/\s/.test(def.name);

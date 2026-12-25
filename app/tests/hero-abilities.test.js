@@ -551,3 +551,18 @@ test("with a DM playing, the three talk buttons ask the DM as before and change 
   assert.equal((await f.do("trick:talk:Persuasion", m.id)).message, "It works!");
   assert.ok(!(f.token("Grumble").conds || []).includes("charmed"));
 });
+
+// ----- reading a sheet's own lines -----
+test("a line that speaks of slots still gives its spells, and only a plain count of a weapon or its ammunition is a count", () => {
+  const HandSpells = require("../engine/hand-spells.js");
+  const spells = require("../catalogs/srd-5.1/spells.json"), catalogs = { spells: Array.isArray(spells) ? spells : spells.spells || spells.items || Object.values(spells)[0] };
+  const names = text => HandSpells.listed({ spells: text, attacks: [] }, catalogs).map(d => d.name).sort();
+  assert.deepEqual(names("Level 1 (4 slots): Bless, Cure Wounds, Shield of Faith"), ["Bless", "Cure Wounds", "Shield of Faith"]);
+  assert.deepEqual(names("Shield, Magic Missile (uses a 1st level slot), Fire Bolt, Misty Step"), ["Fire Bolt", "Magic Missile", "Misty Step", "Shield"]);
+  assert.deepEqual(names("Spell slots: four level 1, two level 2.\nCantrips: Fire Bolt"), ["Fire Bolt"]);
+  const count = (text, word) => HeroOptions.countIn(text, word);
+  for (const [text, word, n] of [["Bolts x20", "bolt", 20], ["20 crossbow bolts", "bolt", 20], ["Javelins (4)", "javelin", 4], ["javelins: 4", "javelin", 4], ["Quiver with 20 arrows", "arrow", 20], ["3 silvered daggers", "dagger", 3], ["Arrows ×12", "arrow", 12]])
+    assert.equal(count(text, word), n, text);
+  for (const [text, word] of [["1 quiver of arrows", "arrow"], ["2 quivers of arrows", "arrow"], ["Dagger (20/60)", "dagger"], ["10 gp dagger", "dagger"], ["+1 dagger", "dagger"], ["1 case of bolts", "bolt"], ["Dagger, 2 lb", "dagger"], ["Pouch of 3 gp, dagger", "dagger"], ["Longbow and arrows", "arrow"]])
+    assert.equal(count(text, word), null, text + " is not a count");
+});
