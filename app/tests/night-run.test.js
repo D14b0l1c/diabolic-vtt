@@ -365,3 +365,39 @@ test("while a group is out, each screen is told what its own hero is to do", asy
   assert.equal(f.two.state().storyNow, "Leave now.");
   assert.equal(f.one.state().campaign.round, 0, "the round is not settled before everybody is back");
 });
+
+// Two lairs behind the die: door 20 leads to a second one, with a monster of its own.
+const THIRD = "/content/Lairs/images/02%20Third%20map.png";
+async function twoLairs(f) {
+  const content = path.join(path.dirname(f.data), "content"), png = Buffer.alloc(33);
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png); png.writeUInt32BE(13, 8); png.write("IHDR", 12, "ascii"); png.writeUInt32BE(1000, 16); png.writeUInt32BE(1000, 20);
+  fs.writeFileSync(path.join(content, "Lairs", "images", "02 Third map.png"), png);
+  fs.writeFileSync(path.join(content, "Handouts", "Monster-List.md"), "## Door roll (d20)\n\n| d20 | Lair |\n|---|---|\n" + Array.from({ length: 20 }, (_, i) => `| ${i + 1} | [[${i === 19 ? "02 Third" : "01 Other"}]] |`).join("\n") + "\n");
+  fs.writeFileSync(path.join(content, "Monsters", "Ghoul.md"), "---\ntype: \"monster\"\nlair: \"[[02 Third]]\"\nessence: \n  - \"Essence of Hunger\"\n---\n# Ghoul\n");
+}
+const gather = async f => {
+  await f.walk(f.one, "hero-00a", 0.525, 0.275);
+  await f.walk(f.two, "hero-00b", 0.575, 0.275);
+  return until("the die is rolled and the heroes are through a door", () => f.one.state().expedition && f.one.state().sheets.every(s => s.room !== HALL) && f.one.state().expedition);
+};
+
+test("with no DM a lair visited this night is not rolled again while another is left, and the group is told how many wait", async t => {
+  // nineteen doors of twenty lead to the lair that was visited: the die still finds the one that was not
+  const f = await night(t, s => { s.night = { greeted: ["hero-00a", "hero-00b"] }; s.visits = { "01 Other": { count: 1, twists: [], open: false } }; }, { setup: twoLairs });
+  const ex = await gather(f);
+  assert.deepEqual([ex.groups[0].door, ex.groups[0].lair], [20, "02 Third"]);
+  assert.ok(f.one.state().sheets.every(s => s.room === THIRD));
+  const line = await until("the pop-up of what waits", () => f.one.messages.find(m => m.type === "chat" && m.entry.appeared));
+  assert.match(line.entry.text, /^[1-4] Ghouls? appears?! Dice: a d4 for each group \([1-4]\) = [1-4] in all\.$/);
+  assert.ok(line.entry.fight && line.entry.at === THIRD, "shown large, to the players in that lair");
+  const there = (await until("the lair is saved", () => { const g = f.game(); return g.tokens.some(k => k.map === THIRD && k.kind === "monster") && g; })).tokens.filter(k => k.map === THIRD && k.kind === "monster");
+  assert.equal(Number(line.entry.text[0]), there.length, "the number told is the number there");
+  assert.equal(f.chat().some(x => /twist/i.test(x)), false, "the twist stays hidden");
+});
+
+test("with no DM, once every lair was visited the die is free again; and a lair not yet visited is never passed over for one that was", async t => {
+  const all = await night(t, s => { s.night = { greeted: ["hero-00a", "hero-00b"] }; s.visits = { "01 Other": { count: 1, twists: [], open: false }, "02 Third": { count: 1, twists: [], open: false } }; }, { setup: twoLairs });
+  assert.ok((await gather(all)).groups[0].door >= 1, "a door is rolled all the same");
+  const none = await night(t, s => { s.night = { greeted: ["hero-00a", "hero-00b"] }; s.visits = { "02 Third": { count: 1, twists: [], open: false } }; }, { setup: twoLairs });
+  assert.equal((await gather(none)).groups[0].lair, "01 Other");
+});

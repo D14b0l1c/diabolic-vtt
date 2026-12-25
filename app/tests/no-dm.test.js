@@ -175,6 +175,28 @@ test("leaving: the others are asked, and whoever joins goes along", async t => {
   await until("both arrive", () => f.hero().room === OTHER && f.hero(f.two).room === OTHER);
 });
 
+test("leaving: with no answer in a short time the group goes together, and only whoever says Stay is left behind", async t => {
+  const exits = async f => {
+    const content = path.join(path.dirname(f.data), "content");
+    fs.mkdirSync(path.join(content, "content"), { recursive: true });
+    fs.writeFileSync(path.join(content, "content", "map-exits.json"), JSON.stringify({ version: 1, exits: [{ map: "00 Start", name: "North way", area: [0, 0, 1, 0.15], to: "01 Other" }] }));
+    await f.move("Hero B", 0.275, 0.525);
+  };
+  for (const stays of [false, true]) {
+    const f = await table(t, { prepare: exits });
+    await f.send({ type: "move", id: f.tokenOf("hero-00a").id, x: 0.225, y: 0.075 }, f.one);
+    const how = await until("the leaver is asked how", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
+    await f.send({ type: "exitAnswer", id: how.id, key: "ask" }, f.one);
+    const ask = await until("the other player is asked", () => f.two.state().fightAsk && f.two.state().fightAsk.exit);
+    assert.equal(ask.text, "Hero A is going to 01 Other. Go together?");
+    assert.deepEqual(ask.options.map(o => o.label), ["Go", "Stay"]);
+    if (stays) await f.send({ type: "exitAnswer", id: ask.id, key: "stay" }, f.two);
+    await until("the leaver arrives", () => f.hero().room === OTHER);
+    if (stays) assert.notEqual(f.hero(f.two).room, OTHER, "Stay was pressed");
+    else await until("the one who did not answer came along", () => f.hero(f.two).room === OTHER);
+  }
+});
+
 // a campaign's own files for a table: shelves, a book's cover, things and NPCs
 const pack = (f, things, books) => {
   const content = path.join(path.dirname(f.data), "content");
@@ -302,7 +324,7 @@ const north = { prepare: async f => {
 const stepNorth = async (f, x = 0.225) => f.send({ type: "move", id: f.tokenOf("hero-00a").id, x, y: 0.075 }, f.one);
 
 test("with the other hero down, walking out alone asks first: stay keeps the hero, go takes it", async t => {
-  const f = await table(t, { ...north, state: s => { const b = s.sheets.find(x => x.id === "hero-00b"); b.hp = 0; b.death = { s: 3, f: 0 }; }, env: { AUTO_ANSWER_MS: "60000" } });
+  const f = await table(t, { ...north, state: s => { const b = s.sheets.find(x => x.id === "hero-00b"); b.hp = 0; b.death = { s: 3, f: 0 }; }, env: { AUTO_ANSWER_MS: "60000", AUTO_STEP_MS: "600000" } }); // (no step passes: the hero who lies there is not woken while the test asks)
   assert.equal((await stepNorth(f)).message, "Go to 01 Other on your own?", f.output);
   let ask = await until("the player is asked", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
   assert.deepEqual(ask.options.map(o => o.key), ["go", "stay"]);

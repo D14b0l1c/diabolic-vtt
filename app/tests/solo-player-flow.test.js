@@ -247,6 +247,9 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   await f.dm({ type: "add", kind: "monster", name: "Hidden Watcher", map: road, x: 0.5, y: 0.5, hidden: true });
   await f.dm({ type: "initEnd", map: road });
   await f.sync(back);
+  // (the DM keeps it for the story: one only hidden would come out by itself once the DM has gone)
+  await f.dm({ type: "update", id: back.state().tokens.find(k => k.map === road && k.name === "Hidden Watcher").id, story: true });
+  await f.sync(back);
   assert.ok(back.state().tokens.some(k => k.map === road && k.name === "Hidden Watcher" && k.hidden), "a hidden monster is on the road");
   back.res.destroy(); await new Promise(r => setTimeout(r, 1500));
   const me1 = one.state().tokens.find(k => k.sheetId === "hero-00a");
