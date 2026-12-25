@@ -205,6 +205,7 @@ $("#myHero").addEventListener("click", e => {
     return rollDeathSave(s);
   }
   if (a === "rest") { if (state.night && state.night.rest) return toast(state.night.rest, "bad"); // a night that plays by itself: its own rule for rests
+    if ((state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map])) return toast("You can rest when the fight is over.", "bad");
     if (!confirm("Take a long rest? Your hero sleeps for the night and wakes at full health. Only do this when the story gives you a night's rest.")) return;
     SheetSync.longRest(s); /* spell slots and features come back too */ send({ type: "sheetRest", id: s.id }); toast("Fully rested!", "good"); return renderMyHero(); }
   if (d.die) return send({ type: "roll", expr: "1" + d.die });

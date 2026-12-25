@@ -7383,6 +7383,8 @@ function act(a) {
     case "sheetRest": {
       const sh = state.sheets.find(x => x.id === a.id);
       if (!sh) throw Error("That character sheet is no longer in the game.");
+      // a player's hero does not sleep in the middle of a fight (the DM's own rest is the DM's call)
+      if (!dm && state.tokens.some(t => t.sheetId === sh.id && state.init[t.map])) { reply = { message: "You can rest when the fight is over." }; break; }
       if (!dm && typeof nightRestOff === "function") { const off = nightRestOff(sh, "long"); if (off) { reply = { message: off }; break; } nightSlept(sh); }
       if (typeof nightRest === "function") nightRest(sh);
       else { require("./client/sheet-sync.js").longRest(sh); sh.rev = (sh.rev || 0) + 1; }

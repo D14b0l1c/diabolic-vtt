@@ -464,6 +464,7 @@ const Builder = (() => {
     // A long rest is the hero panel's long rest: full hit points, no temporary ones, death saves cleared and every counter
     // back. Sent as the rest itself, and worked out by the server on the sheet as it is at that moment.
     if (d.trkRest === "long") {
+      if (typeof isDM === "function" && !isDM() && typeof state === "object" && state && (state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map])) { if (typeof toast === "function") toast("You can rest when the fight is over.", "bad"); return; }
       if (typeof flush === "function") flush();
       SheetSync.longRest(s); send({ type: "sheetRest", id: s.id });
       if (typeof drawSheet === "function") drawSheet(); else drawCounters(s);
