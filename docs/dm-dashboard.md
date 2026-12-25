@@ -95,6 +95,16 @@ The manifest of [campaign-manifest.js](../app/engine/campaign-manifest.js), with
 
 This optional file is what a new game of the campaign starts with: `{ "version": 1, "sheets": [...], "tokens": [...], "pins": [...], "customContent": {...} }`. `sheets` holds NPC and monster sheets (role `npc` or `monster`). `tokens` holds encounter tokens placed on the campaign's maps. Monsters start hidden, except those the campaign's own file already starts in view (a guardian standing in its hall) while they are still in view when a Create session saves; an NPC keeps the visibility it was saved with. `pins` holds notes pinned on the campaign's maps (`map`, `x`, `y`, `title`, `note`, `shown`; see [map configuration](map-configuration.md), Map pins): a pin with `shown` false is the DM's alone until the DM shows it, so a campaign can bring a player-facing briefing that the DM reveals at the right moment. `customContent` holds the table's own rules-catalog entries. Each part is checked the way the same part of a saved game is, and anything that doesn't check is left out. A new game also starts with vision switched on for the maps that have a vision setup when `campaign.json` says `"visionAtStart": true` (with or without this file). A pack without the file starts empty, as a campaign reset does, so the Halloween pack starts exactly as it always has.
 
+A hidden monster token and a table with no DM screen: the game brings it out by itself (a hero comes near, a fight on its map calls it in on a later round, or nothing else stands there any more), so nothing unseen is left in a room. Three optional fields on a start token say otherwise:
+
+| Field | Meaning |
+| --- | --- |
+| `"hidden": "story"` | Kept out of sight until the story shows it; nothing else brings it out. The boss of the ending (`map-things.json` `ending`) and every villain are kept this way without the field. |
+| `"heroes": [4, 5]` | The party sizes it is written for (1 to 5; five stands for five or more). For another size it is not in the game. |
+| `"fades": "<creature name>"` | It is gone once no creature of that name is standing. |
+
+With a DM screen connected none of this happens: a hidden token stays hidden until the DM shows it.
+
 ## Lifecycle
 
 | Step | Campaign template | Game instance | Who |

@@ -50,13 +50,13 @@ async function table(t, tokens) {
 }
 
 test("a hero's magic finds what lies in wait, never a token kept out of sight for a later part of the story", async t => {
-  const f = await table(t, [token("Old King", 0.6, { kind: "villain" }), token("Story Wolf", 0.55), token("Lurker", 0.5, { ambush: true, stealth: 30 })]);
+  const f = await table(t, [token("Old King", 0.6, { kind: "villain" }), token("Story Wolf", 0.55, { story: true }), token("Lurker", 0.5, { ambush: true, stealth: 30 })]);
   await f.kick();
   for (const spell of ["arcane-eye", "see-invisibility"]) await f.cast(spell);
   await until("what lay in wait is found", async () => (await f.saved()).tokens.find(k => k.name === "Lurker").hidden === false ? true : (await new Promise(r => setTimeout(r, 100)), false));
   const saved = await f.saved();
   assert.equal(saved.tokens.find(k => k.name === "Old King").hidden, true, "the boss of the ending stays out of sight");
-  assert.equal(saved.tokens.find(k => k.name === "Story Wolf").hidden, true, "and so does a token hidden for a later step");
+  assert.equal(saved.tokens.find(k => k.name === "Story Wolf").hidden, true, "and so does a token the campaign keeps for its story (\"hidden\": \"story\" in its start data)");
   assert.ok(!f.one.state().tokens.some(k => k.name === "Old King" || k.name === "Story Wolf"), "the player's screen is sent neither");
 });
 
