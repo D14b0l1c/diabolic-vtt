@@ -103,11 +103,15 @@ function ammoKind(name, line) {
 const THROWN = ["light hammer", "javelin", "handaxe", "dagger", "trident", "spear", "dart"];
 const thrownKind = name => THROWN.find(k => new RegExp("\\b" + k + "s?\\b", "i").test(String(name || ""))) || "";
 // How many of a thing a hand-filled sheet's item text gives with a number ("Bolts x20", "20 crossbow bolts", "Javelins (4)",
-// "javelins: 4"); null when the text does not count them.
+// "javelins: 4"); null when the text does not count them. In doubt there is no count, and the game never says none are left:
+// a number of containers ("1 quiver of arrows"), a price or weight ("10 gp dagger"), a range in brackets ("Dagger (20/60)")
+// and a bonus ("+1 dagger") are not counts.
 function countIn(text, word) {
   const w = String(word).replace(/\s+/g, "[ -]") + "s?", t = String(text ?? "");
-  const m = new RegExp("\\b" + w + "\\b[ \\t]*(?:[x×:=(][ \\t]*|\\bx[ \\t]*)(\\d{1,3})\\b", "i").exec(t) || new RegExp("(?<![+\\-.\\d])\\b(\\d{1,3})[ \\t]*(?:x[ \\t]*)?(?:[a-z]+[ \\t]+){0,2}" + w + "\\b", "i").exec(t);
-  return m ? Number(m[1]) : null;
+  const NOT = "(?!(?:quivers?|cases?|pouch(?:es)?|bundles?|bags?|box(?:es)?|packs?|sheaths?|sets?|pairs?|of|gp|sp|cp|pp|ep|ft|feet|foot|lbs?|pounds?)\\b)";
+  const after = new RegExp("\\b" + w + "\\b[ \\t]*(?:\\([ \\t]*(\\d{1,3})[ \\t]*\\)|(?:[x×:=][ \\t]*|\\bx[ \\t]*)(\\d{1,3})\\b(?![ \\t]*(?:/|gp|sp|cp|ft|lb)))", "i").exec(t);
+  const before = after ? null : new RegExp("(?<![+\\-.\\d/(])\\b(\\d{1,3})[ \\t]*(?:x[ \\t]*)?(?:" + NOT + "[a-z]+[ \\t]+){0,2}" + NOT + w + "\\b", "i").exec(t);
+  return after ? Number(after[1] || after[2]) : before ? Number(before[1]) : null;
 }
 // How many of them a hero carries: a builder's hero from its equipment, a hand-filled one from its item text; null: the sheet
 // does not count them, so the game does not either.
