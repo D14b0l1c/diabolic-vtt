@@ -613,9 +613,11 @@ function create(api) {
     if (standing && it && feature("hurl-through-hell")) boost("hurl", "Hurl Through Hell", "Your next hit sends it on a horrible trip", "free", uses("hurl-through-hell", 1), { hurl: true, once: true }, `${sh.name}'s eyes glow red.`, "power");
     // --- what a campaign's own powers let the hero choose (api.granted: the button of an absorbed Essence) ---
     for (const b of api.granted ? api.granted(sh) : []) {
-      const u = uses(b.key, 1), armed = boons(sh).some(x => x.from === b.key);
+      // max: how often in a day (1 when not said; 0: as often as wanted, with no counter); off: the button's own reason to wait
+      const u = b.max === 0 ? { left: 1, spend() {} } : uses(b.key, b.max || 1), armed = boons(sh).some(x => x.from === b.key);
+      const often = b.max === 0 ? "" : b.max > 1 ? ` (${Math.max(0, u.left)} of ${b.max} left today)` : " (once a day)";
       // hostile: outside a fight it starts one first, and nothing is used up
-      const offer = (off, run, group = "power", hostile = false) => add({ key: "power:" + b.key, group, label: b.label, sub: b.hint + " (once a day)", off: c.blockedBy(b.cost) || (u.left <= 0 ? "Used today. Sleep to get it back." : off || ""),
+      const offer = (off, run, group = "power", hostile = false) => add({ key: "power:" + b.key, group, label: b.label, sub: b.hint + often, off: c.blockedBy(b.cost) || b.off || (u.left <= 0 ? "Used today. Sleep to get it back." : off || ""),
         run() { if (hostile && c.starts()) return c.declare(); u.spend(); c.spend(b.cost, "hand"); return run(); } });
       const ready = boon => () => { give(sh, { name: b.label, from: b.key, once: true, until: "rest", ...boon }); return said(`${sh.name} draws on the ${b.source}.`); };
       // made ready and not used yet: the same button puts it away again, and the day's use comes back
@@ -623,6 +625,11 @@ function create(api) {
         run() { for (const x of boons(sh).filter(x => x.from === b.key)) drop(sh, x.name); u.spend(-1); return said(`${sh.name} lets the ${b.source} rest.`); } });
       if (b.kind === "reroll" && (self || standing)) { if (armed) away(); else offer("", ready({ rerollMiss: true }), "extra"); }
       if (b.kind === "damage" && (self || standing)) { if (armed) away(); else offer("", ready({ strikeOnce: { dice: b.dice, type: b.type } }), "extra"); }
+      // a campaign's own kinds: advantage on the hero's next check, a power the table applies by hand (its words are said to
+      // everybody and its use is counted), and an attack that is cast
+      if (b.kind === "edge" && self) { if (armed) away(); else offer("", ready({ checkAdv: true }), "extra"); }
+      if (b.kind === "note" && self) offer("", () => said(`${sh.name} uses ${b.name}. ${b.say}`), "extra");
+      if (b.kind === "strike" && standing) offer(enemyAt(b.feet), () => c.strike({ name: b.name, melee: false, shot: { long: false }, bonus: b.bonus, expr: b.dice, type: b.type, finesse: false, spell: true }), "attack", true);
       if (b.kind === "regen" && self && it) offer(armed ? "It is already working." : "", () => { give(sh, { name: b.label, from: b.key, regen: b.dice, turns: b.rounds }); return said(`${sh.name}'s wounds begin to close.`); });
       if (b.kind === "stabilize" && friend && !self) {
         const p = api.heroSheetOf(target), dyingNow = p && !(p.hp > 0) && !((p.death || {}).s >= 3) && !((p.death || {}).f >= 3);

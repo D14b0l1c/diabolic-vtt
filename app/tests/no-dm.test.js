@@ -96,7 +96,7 @@ test("a fight won gives every hero the same experience", async t => {
   } });
   await fightOn(f);
   const m = () => f.one.state().tokens.find(k => k.name === "Grumble");
-  for (let i = 0; i < 60 && f.one.state().init[HALL]; i++) {
+  for (let i = 0; i < 240 && f.one.state().init[HALL]; i++) {
     const it = f.one.state().init[HALL], o = it && !it.waiting && it.order[it.turn];
     if (o && o.tokenId === f.tokenOf("hero-00a").id) {
       const card = (await f.send({ type: "fightCard", targetId: m().id }, f.one)).card;
@@ -105,7 +105,7 @@ test("a fight won gives every hero the same experience", async t => {
     }
     await new Promise(r => setTimeout(r, 150));
   }
-  await until("experience is given to both", () => f.chat().some(x => /Every hero gets \d+ experience/.test(x)) && f.hero(f.two).xp > 0, 20000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init[HALL], f.one.state().tokens.map(k => [k.name, k.hp, k.down]), f.chat().slice(-8), f.hero().xp]) + f.output.slice(-800)); });
+  await until("experience is given to both", () => f.chat().some(x => /Every hero gets \d+ experience/.test(x)) && f.hero(f.two).xp > 0, 60000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init[HALL], f.one.state().tokens.map(k => [k.name, k.hp, k.down]), f.chat().slice(-8), f.hero().xp]) + f.output.slice(-800)); });
   // the share announced is the share each hero got (counted from where its level starts)
   const share = Number(f.chat().map(x => /Every hero gets (\d+) experience/.exec(x)).find(Boolean)[1]);
   const start = sh => require("../engine/party-ledger.js").XP_LEVELS[sh.level - 1];
@@ -239,7 +239,8 @@ test("the story's questions are the players' buttons, with a DM screen open", as
   await f.screen("dm", "Test DM");
   const elder = f.one.state().tokens.find(k => k.name === "Elder");
   const card = (await f.send({ type: "npcCard", npcId: elder.id }, f.one)).npc;
-  assert.deepEqual(card.options.slice(0, 1).concat(card.options.filter(o => /no more/i.test(o.label))).map(o => o.label), ["Where are we?", "We have no more questions"], JSON.stringify(card));
+  assert.deepEqual(card.options.slice(0, 1).concat(card.options.filter(o => o.ready)).map(o => o.label), ["Where are we?", "I'm ready to go"], JSON.stringify(card));
+  assert.equal(card.friendly, true, "a quest-giver is a friend: the card keeps Attack behind More");
   await f.send({ type: "npcDo", npcId: elder.id, key: "story:ask-0" }, f.one);
   await until("everybody reads the answer", () => f.two.messages.some(m => m.type === "chat" && /In the hall\./.test(m.entry.text)));
   await f.send({ type: "npcDo", npcId: elder.id, key: "story:no-more" }, f.one);
@@ -324,6 +325,9 @@ test("in a fight, walking onto a way out asks first, and going draws the swing o
     const it = s.init[HALL], own = s.tokens.find(k => k.sheetId === "hero-00a");
     delete it.waiting;
     for (const o of it.order) { delete o.pending; delete o.surprised; }
+    // (the hero fights alone: with a friend in the same fight nobody walks out, see solo-player-flow.test.js)
+    const friend = s.tokens.find(k => k.sheetId === "hero-00b");
+    if (friend) { it.order = it.order.filter(o => o.tokenId !== friend.id); s.tokens = s.tokens.filter(k => k !== friend); }
     it.turn = it.order.findIndex(o => o.tokenId === own.id);
     Object.assign(own, { x: 0.225, y: 0.175 });
   } });

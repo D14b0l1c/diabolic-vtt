@@ -172,6 +172,10 @@ function load(root, warn = () => {}) {
   return cache.pack;
 }
 
+// a skill is never a button's name by itself: the button says what the hero tries
+const TRY = Object.freeze({ Persuasion: "Ask nicely for help", Deception: "Try to trick them", Intimidation: "Speak firmly to them", Insight: "Work out how they feel", Perception: "Look them over closely",
+  Investigation: "Look for clues about them", Performance: "Put on a show for them", "Animal Handling": "Calm the animal", Medicine: "Check if they are hurt", History: "Remember what you know of them",
+  Arcana: "Sense their magic", Religion: "Think of the old teachings", Nature: "Study what kind of creature it is", Survival: "Read their tracks", Stealth: "Slip past quietly", Athletics: "Show your strength", Acrobatics: "Show a clever move", "Sleight of Hand": "Try a quick-fingered trick" });
 // What a hero may try with an NPC: [{ key, label, skill?, ability? }]. Talk is everybody's; the rest is what the hero's own
 // sheet supports, and the checks the campaign gives this NPC. hero: { skills, spells (text), languages: [name] }.
 function options(hero, npc) {
@@ -179,7 +183,7 @@ function options(hero, npc) {
   if (n.object) return []; // only its own story choices
   const has = s => Number((h.skills || {})[s]) > 0;
   const skills = new Set([...TALK_SKILLS.filter(has), ...(n.animal && has("Animal Handling") ? ["Animal Handling"] : []), ...(n.skills || [])]);
-  for (const skill of skills) out.push({ key: "skill:" + skill, label: skill, skill, ability: SKILL_ABILITY[skill] });
+  for (const skill of skills) out.push({ key: "skill:" + skill, label: TRY[skill] || "Try " + skill, skill, ability: SKILL_ABILITY[skill] });
   const spoken = new Set((h.languages || []).map(l => String(l).toLowerCase()));
   for (const l of n.languages || []) if (l.toLowerCase() !== "common" && spoken.has(l.toLowerCase())) out.push({ key: "language:" + l, label: "Speak " + l });
   const spells = String(h.spells || "").toLowerCase();

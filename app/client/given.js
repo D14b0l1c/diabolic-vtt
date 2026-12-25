@@ -93,7 +93,8 @@ const Given = (() => {
   const unreadTold = granted => (granted || []).filter(g => TOLD.includes(g.kind) && g.unread).sort((a, b) => (a.at || 0) - (b.at || 0));
   // A screen that joins (or takes another hero) with several cards unread is shown the newest only: the older ones are in
   // the Journal already and are not opened one after another.
-  function onJoin(granted) { const unread = unreadTold(granted); return { show: unread.slice(-1), skip: unread.slice(0, -1) }; }
+  // An answer or a result ("said") from before is never replayed to a screen that joins: only the newest story or note.
+  function onJoin(granted) { const unread = unreadTold(granted), show = unread.filter(g => g.kind !== "said").slice(-1); return { show, skip: unread.filter(g => !show.includes(g)) }; }
   // the cards waiting, in the order they are shown: words not yet read, oldest first, then what has just arrived
   function cardQueue(granted, closed, arrived, wanted) {
     const told = unreadTold(granted).filter(g => !closed.has(g.id)).map(g => ({ id: g.id, grant: g }));
@@ -115,18 +116,25 @@ const Given = (() => {
   const markRead = id => { if (done.has(id)) return; done.add(id); send({ type: "storyRead", connection, id }); };
   function drawCard() {
     const el = $("#tellCard"); if (!el) return;
-    const q = waitingOn().length ? [] : cardQueue(state.granted, done, things.filter(t => !t.reveal), first), c = q[0];
+    // one thing at a time: no card while something must be answered, nor while the reader is open over the screen (a map, a
+    // book, an item being looked at); it comes when that is closed
+    // (nor under any other window that is open over the screen, such as the level-up window: the card waits for it to close)
+    const reading = !!($("#reader") && $("#reader").open) || !!(typeof document.querySelector === "function" && document.querySelector("dialog[open]"));
+    const q = waitingOn().length || reading ? [] : cardQueue(state.granted, done, things.filter(t => !t.reveal), first), c = q[0];
     popReveal();
     const sig = c ? c.id + "|" + q.length + "|" + (c.thing && c.thing.reveal && c.thing.reveal.items ? c.thing.reveal.items.length : 0) : "";
     el.hidden = !c;
+    if (document.body && document.body.classList) document.body.classList.toggle("telling", !!c); // one pop-up at a time (style.css)
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig; el.innerHTML = c ? cardHtml(c, q.length - 1) : "";
     if (c) el.scrollTop = 0;
   }
+  const drawCards = () => { drawCard(); nextCard(); }; // what to do next comes last, after everything that was told or given
+  const closedAt = new Map(); // card id -> when its OK was pressed on this screen
   function closeCard(id) {
-    if (id.startsWith("thing:")) things = things.filter(t => "thing:" + t.k !== id); else markRead(id);
+    if (id.startsWith("thing:")) things = things.filter(t => "thing:" + t.k !== id); else { markRead(id); closedAt.set(id, Date.now()); }
     if (first === id) first = "";
-    drawCard();
+    drawCards();
   }
   // A candy or an Essence card (card-reveal.js) opens in the reader over the screen, like a book: it stays until it is
   // closed, and the next one opens after it. It waits while something must be answered or another window is open. Hidden
@@ -163,13 +171,16 @@ const Given = (() => {
     if (same(showing)) { showing.reveal.items.push(...card.items); $("#readerBody").innerHTML = face(showing.reveal); }
     else if (same(last)) last.reveal.items.push(...card.items);
     else things.push({ k: "reveal:" + card.ids[0], reveal: card, title: card.kind === "candy" ? (card.trick ? "Trick: " : "Treat: ") + card.name : card.name || "Hidden Treats" });
-    drawCard();
+    drawCards();
   }
   const close = () => { open = ""; const d = $("#reader"); if (d.open) d.close(); };
   // opened by hand (the Journal, Items, a press on the map). Words not read yet are the card's: it shows them first.
   async function read(key) {
     const told = (state.granted || []).find(g => g.id === key && TOLD.includes(g.kind));
     if (told && told.unread && !done.has(told.id) && $("#tellCard")) { first = told.id; return drawCard(); }
+    // words whose card was closed a moment ago are not opened a second time over the screen (a press that both showed the
+    // card and asked to open it): they are in the Journal
+    if (told && Date.now() - (closedAt.get(told.id) || 0) < 5000) return;
     const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
     things = things.filter(t => t.key !== key); drawCard();
     open = key;
@@ -195,11 +206,48 @@ const Given = (() => {
     const list = playerItems().filter(x => !x.hero || x.key.startsWith(heroId + "/"));
     return `<h3>Items</h3>` + (list.map(row).join("") || `<p class="hint">Nothing yet.</p>`);
   }
+  // With no DM a new next step pops up in the middle of the screen, once, until OK is pressed. (A place to pick has its own
+  // pop-up with the places; a fight has its own prompts.)
+  // One pop-up at a time, in a fixed order: it is the last in the line, and waits while a question must be answered, a card
+  // of words or of something new is up, or a window is open over the screen.
+  let nextSaid = "", nextOpen = false, nextGo = "";
+  // (a press on the line above the map opens it again, whatever it says)
+  function openNext() { nextSaid = ""; nextOpen = true; nextCard(true); }
+  function nextCard(asked) {
+    const el = $("#nextCard"); if (!el) return;
+    const text = state.selfRun && typeof playing === "function" && playing() ? state.storyNow || "" : "";
+    if (!text) { nextSaid = text; nextOpen = false; el.hidden = true; return; }
+    if (text !== nextSaid || (state.storyGo || "") !== nextGo) {
+      const fresh = text !== nextSaid;
+      nextSaid = text; nextGo = state.storyGo || "";
+      // said already by a pop-up of its own: the places to pick, or the room's first words on arriving
+      const said = ((state.fightAsk || {}).explore || {}).text || "";
+      if (asked !== true && fresh) nextOpen = !(/^Pick a place/.test(text) || said.includes(text));
+      if (nextOpen) {
+        // where the words send the group far away, one button takes everybody there
+        el.innerHTML = "<h3>What to do next</h3><p>" + h(text) + "</p>" + (nextGo ? "<button type=\"button\" class=\"go next-go\">" + h(nextGo) + "</button>" : "") + "<button type=\"button\" class=\"" + (nextGo ? "" : "go ") + "next-ok\">OK</button>";
+        el.querySelector(".next-ok").onclick = () => { nextOpen = false; el.hidden = true; };
+        const go = el.querySelector(".next-go");
+        if (go) go.onclick = () => { nextOpen = false; el.hidden = true; send({ type: "storyGo", connection }); };
+      }
+    }
+    const card = $("#tellCard"), busy = waitingOn().length > 0 || !!(card && !card.hidden) || !!(typeof document.querySelector === "function" && document.querySelector("dialog[open]"));
+    el.hidden = !nextOpen || busy;
+  }
   function renderPlayer() {
+    if (document.body && document.body.classList) document.body.classList.toggle("self-run", !!state.selfRun); // no DM: pop-ups mid-screen (style.css)
     const list = playerItems(), shown = state.granted || [];
     const places = ["#heroItems", "#sheetItems"].map(id => $(id)).filter(Boolean);
     const line = $("#storyNow");
     if (line) { line.textContent = state.storyNow || ""; line.hidden = !state.storyNow; }
+    // the same next step above the map, with where the hero is: seen with the side panel closed, too
+    const where = $("#whereNow"), next = $("#nextStep");
+    if (where && next) {
+      const room = (catalog.maps || []).find(m => m.url === viewMap()), name = room ? room.title || room.name : "";
+      $("#whereName").textContent = name ? "You are in: " + name : ""; where.hidden = !name && !state.storyNow;
+      next.textContent = state.storyNow ? "Next: " + state.storyNow : ""; next.hidden = !state.storyNow;
+      next.setAttribute("aria-label", state.storyNow ? "Next: " + state.storyNow : "What to do next");
+    }
     for (const el of places) { const html = itemsHtml(el.dataset.hero); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } }
     if (open && ![...list.map(x => x.key), ...shown.map(g => g.id)].includes(open)) close(); // taken back while it was being read
     // what would show by itself -> how it opens and what it is called: everything given or shown, and a carried item
@@ -218,7 +266,7 @@ const Given = (() => {
     }
     for (const [k, x] of now) if (!seen.has(k)) { seen.add(k); if (!x.told) things.push({ k, key: x.key, title: x.title }); }
     things = things.filter(t => t.reveal || now.has(t.k));
-    drawCard();
+    drawCards();
   }
   function render() { if (!page || !state.sheets) return; if (isDM()) renderDM(); else renderPlayer(); }
   if (page) {
@@ -226,7 +274,9 @@ const Given = (() => {
     const watch = new MutationObserver(() => { if (isDM() && state.sheets) renderDM(); });
     for (const id of ["#libraryBookHead", "#refNotes"]) if ($(id)) watch.observe($(id), { childList: true });
     $("#readerClose").addEventListener("click", close);
-    $("#reader").addEventListener("close", () => { if ($("#reader").open) return; open = ""; showing = null; drawCard(); }); // closed by Escape too; the next card opens
+    $("#reader").addEventListener("close", () => { if ($("#reader").open) return; open = ""; showing = null; drawCards(); });
+    // any other window closing (the level-up window, a sheet): what waited behind it may show now
+    document.addEventListener("close", ev => { if (ev.target && ev.target.id !== "reader" && !isDM() && state.sheets) drawCards(); }, true); // closed by Escape too; the next card opens
     $("#audienceClose").addEventListener("click", () => $("#audience").close());
     $("#audienceShow").addEventListener("click", confirmAudience);
     document.addEventListener("click", ev => {
@@ -255,7 +305,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to", true);
     });
   }
-  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, row, onJoin, cardQueue, cardHtml, reveal };
+  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, row, onJoin, cardQueue, cardHtml, reveal, openNext };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);

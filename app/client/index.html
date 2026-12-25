@@ -316,6 +316,8 @@
     <!-- docked above the map, never over it: whose turn it is (players) and what is selected -->
     <div id="dock">
       <div id="turn" role="status" hidden></div>
+      <!-- a player's: where the hero is, and the one thing to do next (the same line as the side panel's, here for when it is closed) -->
+      <div id="whereNow" class="player-only" hidden><span id="whereName"></span><button id="nextStep" type="button" aria-label="What to do next" hidden></button></div>
       <p id="selInfo" class="sel-info"></p>
       <!-- the DM's way of working: what comes first on the screen (dm-modes.js); presentation only -->
       <div id="dmMode" class="dm-only" role="group" aria-label="DM mode">
@@ -371,10 +373,9 @@
       <button id="setOnline" class="mini dm-only" type="button">Manage players (Online)</button>
     </details>
     <div class="room">Room: <b id="roomName"></b> <span id="clock"></span> <span id="sessionStatus"></span> <button id="thisRoomNotes" class="mini dm-only" title="Open the Scene panel at this room's notes" hidden>This room notes</button></div>
-    <!-- beside the map, never over it (given.js): what to do next, and what the player's hero was just told or given, one card at a time -->
+    <!-- what to do next (given.js); what the player's hero was just told or given pops up over the map, one card at a time (#tellCard, below) -->
     <div id="tellBox" class="player-only">
       <p id="storyNow" role="status" hidden></p>
-      <section id="tellCard" role="status" aria-live="polite" hidden></section>
     </div>
     <!-- Find: one search for the whole screen, in every tab (lookup.js, lookup-index.js); the Find button above the map and the / key put the cursor here -->
     <section id="lookupBox" role="search" aria-label="Find">
@@ -843,6 +844,12 @@
 <div id="fightBanner" role="status" aria-live="polite" hidden></div>
 <div id="fightAsk" aria-live="assertive" hidden></div>
 <div id="doorTries" hidden></div>
+<div id="exitCard" role="dialog" aria-label="A way out" hidden></div>
+<!-- a player's pop-ups in the middle of the screen, one at a time, each closed with its own button: what the hero was just told
+     or given (given.js), and "Who is your hero?" for a player with no hero yet (player.js) -->
+<section id="tellCard" class="player-only" role="status" aria-live="polite" hidden></section>
+<div id="heroAsk" class="player-only" role="dialog" aria-label="Who is your hero?" hidden></div>
+<div id="nextCard" class="player-only" role="dialog" aria-label="What to do next" hidden></div>
 <button id="guideBack" type="button" class="enc dm-only" hidden>Back to the guide</button>
 <dialog id="villageDialog" class="gv-dialog vt-dialog" aria-labelledby="villageTitle"><header><b id="villageTitle"></b> <button id="villageClose" type="button">Close</button></header><div id="villageBody" class="gv-body vt-body"></div></dialog>
 <dialog id="reader" class="gv-dialog" aria-labelledby="readerTitle"><header><b id="readerTitle"></b> <button id="readerClose" type="button">Close</button></header><div id="readerBody" class="gv-body"></div></dialog>
@@ -912,6 +919,7 @@
 <script src="party-ledger.js"></script>
 <script src="handouts.js"></script>
 <script src="given.js"></script>
+<script src="lore-boosts.js"></script>
 <script src="interact.js"></script>
 <script src="level-up.js"></script>
 <script src="fight.js"></script>

@@ -112,13 +112,14 @@ test("a search tries the room's own checks with one roll: a word for the difficu
   const chat = () => [...one.hello.state.chat, ...one.messages.filter(m => m.type === "chat").map(m => m.entry)];
   const rolls = () => chat().filter(e => e.roll && e.label === "Hero A: Perception"), found = () => chat().map(e => e.text || "").filter(x => /finds out: /.test(x));
   const out = await f.send(one, { type: "fightDo", targetId: token.id, key: "trick:search:Perception" });
-  await until("the roll and what it found are in the log", () => rolls().length === 1 && found().some(x => /Loose stone/.test(x)));
+  await until("the roll and what it found are in the log", () => rolls().length === 1 && found().some(x => /You find: loose stone\./.test(x)));
   // one roll for every clue of the skill: the one left to its own moment and the one with no number are not tried
   const total = rolls()[0].roll.total;
-  assert.equal(found().some(x => /Old carving\. You spot an old carving\./.test(x)), total >= 10 + Math.floor(level / 4), "easy is 10 and one more for every four levels: " + total);
-  assert.ok(found().some(x => /Loose stone\. Note for the DM\./.test(x)), "with no words of its own the success line is told");
+  assert.equal(found().some(x => /finds out: You spot an old carving\./.test(x)), total >= 10 + Math.floor(level / 4), "easy is 10 and one more for every four levels: " + total);
+  assert.ok(!chat().some(e => /Loose stone|Old carving|Note for the DM/.test(e.text || "")), "a clue's label and the DM's note are never told");
   assert.ok(!chat().some(e => /Falling shelf|Riddle/.test(e.text || "")));
-  assert.match(out.message, /Note for the DM\./);
+  assert.match(out.message, /You find: loose stone\./);
+  assert.doesNotMatch(out.message, /Note for the DM/);
   // each hero tries a clue once: a second look rolls for what may hide, and for no clue again
   await f.send(one, { type: "fightDo", targetId: token.id, key: "trick:search:Perception" });
   await until("the second look is in the log", () => rolls().length === 2);

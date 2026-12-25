@@ -9155,6 +9155,12 @@
             "$ref": "#/components/schemas/Action_fightReact"
           },
           {
+            "$ref": "#/components/schemas/Action_fightLost"
+          },
+          {
+            "$ref": "#/components/schemas/Action_storyGo"
+          },
+          {
             "$ref": "#/components/schemas/Action_fightDefend"
           },
           {
@@ -9509,6 +9515,18 @@
             "$ref": "#/components/schemas/Action_essenceLearn"
           },
           {
+            "$ref": "#/components/schemas/Action_loreStudy"
+          },
+          {
+            "$ref": "#/components/schemas/Action_loreChoose"
+          },
+          {
+            "$ref": "#/components/schemas/Action_loreReady"
+          },
+          {
+            "$ref": "#/components/schemas/Action_loreSet"
+          },
+          {
             "$ref": "#/components/schemas/Action_candy"
           },
           {
@@ -9590,6 +9608,8 @@
             "monsterGo": "#/components/schemas/Action_monsterGo",
             "autoFight": "#/components/schemas/Action_autoFight",
             "fightReact": "#/components/schemas/Action_fightReact",
+            "fightLost": "#/components/schemas/Action_fightLost",
+            "storyGo": "#/components/schemas/Action_storyGo",
             "fightDefend": "#/components/schemas/Action_fightDefend",
             "fightSeen": "#/components/schemas/Action_fightSeen",
             "doorTry": "#/components/schemas/Action_doorTry",
@@ -9708,6 +9728,10 @@
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "essenceUse": "#/components/schemas/Action_essenceUse",
             "essenceLearn": "#/components/schemas/Action_essenceLearn",
+            "loreStudy": "#/components/schemas/Action_loreStudy",
+            "loreChoose": "#/components/schemas/Action_loreChoose",
+            "loreReady": "#/components/schemas/Action_loreReady",
+            "loreSet": "#/components/schemas/Action_loreSet",
             "candy": "#/components/schemas/Action_candy",
             "candyUse": "#/components/schemas/Action_candyUse",
             "candyGive": "#/components/schemas/Action_candyGive",
@@ -9857,7 +9881,7 @@
       },
       "Action_move": {
         "title": "move",
-        "description": "Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked. Terrain elevation: a ramp is walked, a sheer rise is climbed at 2 extra feet per foot (in the player's movement and message), a drop of 10 ft or more posts a DM-only fall request (`fallResolve`), and a flying token lands where the ground reaches its height. Phase 16F: on a map with level surfaces (bridges, balconies) a walk keeps to the level the token is on, gets onto a level only from ground at its height, drops off its edge, and records the level it ends on (`tokenLevel`); a player is stopped only by walls whose height band meets the token's body. The DM's drag sends `drag: true` on the way and `dragged: true` where it is let go; height is worked out once, from where the drag began.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts), or with what terrain and height did (for the DM: a climb's cost or a drop). A player's move through one of the campaign's exits (content/map-exits.json) takes the hero to the other map and answers `{went}`, the hero's sheet id.",
+        "description": "Moves a token; for players a speed-0 condition (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5), walls, seals and terrain are checked. Terrain elevation: a ramp is walked, a sheer rise is climbed at 2 extra feet per foot (in the player's movement and message), a drop of 10 ft or more posts a DM-only fall request (`fallResolve`), and a flying token lands where the ground reaches its height. Phase 16F: on a map with level surfaces (bridges, balconies) a walk keeps to the level the token is on, gets onto a level only from ground at its height, drops off its edge, and records the level it ends on (`tokenLevel`); a player is stopped only by walls whose height band meets the token's body. The DM's drag sends `drag: true` on the way and `dragged: true` where it is let go; height is worked out once, from where the drag began.\n\nWho: DM, a `player` token's mover, or a companion's owner.\n\nReply: 204; 200 `{message}` when blocked (still broadcasts), or with what terrain and height did (for the DM: a climb's cost or a drop). A player's move through one of the campaign's exits (content/map-exits.json) takes the hero to the other map and answers `{went}`, the hero's sheet id. A player's `walk: true` (\"go there\") finds the way round walls, closed doors and other tokens and walks it as ordinary moves, to the square asked for or, with `near: true`, to a free square beside it; it answers `{arrived}` with whatever the moves said, or `{message}` when there is no way. A hero who walks out while something to take lies in plain sight is told once (`{message, left}`) and stays.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -9879,6 +9903,12 @@
             "type": "boolean"
           },
           "dragged": {
+            "type": "boolean"
+          },
+          "walk": {
+            "type": "boolean"
+          },
+          "near": {
             "type": "boolean"
           }
         },
@@ -10162,6 +10192,54 @@
           "type",
           "id",
           "key"
+        ],
+        "x-who": "DM"
+      },
+      "Action_fightLost": {
+        "title": "fightLost",
+        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "fightLost"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "key"
+        ],
+        "x-who": "DM"
+      },
+      "Action_storyGo": {
+        "title": "storyGo",
+        "description": "With no DM, when the ending's words name a far place: the hero and everyone with it on the same map go there. No road is rolled.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "storyGo"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
         ],
         "x-who": "DM"
       },
@@ -14011,6 +14089,138 @@
           "heroId"
         ],
         "x-who": "player (own hero), DM"
+      },
+      "Action_loreStudy": {
+        "title": "loreStudy",
+        "description": "A hero takes the next step with a book of a campaign that ships lore boosts (`content/lore-boosts.json`): studies it, practises what it learned, or masters it. The server rolls with the hero's best skill of the book's list against the book's number, in the chat like every roll. A pass earns the stage and applies what it gives (a skill, +1 to an ability, a spell or power button, advantage on a named roll). A miss is told as not yet; the next try, after a long rest, succeeds with no roll. The stages after the first each wait for a long rest. The hero needs the book in hand for the first stage.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message, passed, pop: { title, lines } }` (the words for the player's pop-up); 400 when the campaign has no lore boosts or the book is unknown; 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreStudy"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_loreChoose": {
+        "title": "loreChoose",
+        "description": "The choice an earned lore stage leaves to the player: which ability gets its +1, or which skill is learned. With `decline: true` nothing is taken and the choice is not asked again; the DM may still give a declined choice by sending it with a `value`. Not during a fight. `stage` and `index` name the choice as the hero's Lore list gives it (`state.lore.heroes[id].books[].choices`); `value` is one of its options. The campaign's limits are kept: when one is reached the campaign's replacement is given instead.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message, pop }`; 400 with the reason (nothing to choose, a value not offered); 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreChoose"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "integer"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string"
+          },
+          "decline": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book",
+          "stage",
+          "index"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_loreReady": {
+        "title": "loreReady",
+        "description": "Makes a book of the hero ready, so that its spells, powers and narrow advantages work, or puts it away with `off`. Only as many books as the campaign allows at the hero's level are ready at once: with all places taken the action is refused in plain words unless `swap` names the ready book to put away for it. Not during a fight. Counters already used today stay used.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message }`; 400 with the reason; 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreReady"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          },
+          "off": {
+            "type": "boolean"
+          },
+          "swap": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_loreSet": {
+        "title": "loreSet",
+        "description": "The DM sets how many stages of a book a hero has earned, with no roll: a stage given is applied as if earned, a stage taken back takes off what it wrote on the sheet. `stage` 0 forgets the book for that hero.\n\nWho: DM.\n\nReply: 200 `{ message }`; 400 for an unknown book or hero; 403 for a player.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreSet"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book",
+          "stage"
+        ],
+        "x-who": "DM"
       },
       "Action_candy": {
         "title": "candy",
