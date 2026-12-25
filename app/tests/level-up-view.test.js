@@ -81,13 +81,16 @@ test("one of a name: the same thing is not added twice, so removing it takes its
 });
 
 test("Add a new class: a small folded line on every hero's level-up, and the new class shown as the one that grows once chosen", () => {
-  const one = hero("rogue", 2), plan = LevelUp.plan(one, catalogs), picks = p => Object.fromEntries(p.choices.map(c => [c.key, c.picked]));
+  const one = hero("rogue", 2, { abil: { str: 15, dex: 14, con: 13, int: 14, wis: 10, cha: 8 } }), plan = LevelUp.plan(one, catalogs), picks = p => Object.fromEntries(p.choices.map(c => [c.key, c.picked]));
   const html = View.planHtml(plan, picks(plan), {}, []);
   assert.doesNotMatch(html, /Which class grows\?/, "a hero of one class is not asked which class grows");
   assert.match(html, /<details class="lv-add"><summary>Add a new class<\/summary>/, "folded away: not in a young player's way");
   assert.match(html, /<select data-lv="add" aria-label="The new class"><option value="">\(none: grow Rogue\)<\/option>/);
   assert.equal((/<select data-lv="add"[\s\S]*?<\/select>/.exec(html)[0].match(/<option /g) || []).length, 12, "the eleven other classes and none");
   assert.doesNotMatch(/<select data-lv="add"[\s\S]*?<\/select>/.exec(html)[0], /value="rogue"/);
+  // a class the hero's scores do not reach yet is shown, cannot be chosen, and says why in plain words
+  assert.match(html, /<option value="bard" disabled>Bard \(not yet\)<\/option>/); assert.match(html, /<option value="wizard">Wizard<\/option>/);
+  assert.match(html, /<ul class="lv-off">[\s\S]*<li><b>Bard<\/b>: a Bard needs Charisma 13\. Your hero has Charisma 8\.<\/li>/);
   // chosen: the plan is the new class's first level
   const add = LevelUp.plan(one, catalogs, { classId: "wizard", add: true }), added = View.planHtml(add, picks(add), {}, []);
   assert.match(added, /reaches <b>level 3<\/b> \(Wizard 1\)/);

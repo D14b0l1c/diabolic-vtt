@@ -95,13 +95,31 @@ function spellDefaults(classId, pool, count) {
 }
 const spellOption = s => ({ id: s.id, name: s.name, note: s.level ? "Level " + s.level + (s.concentration ? ", concentration" : "") : "Cantrip", level: s.level });
 
+// A hero of several classes: at least 13 in the key scores of every class it has and of the class it enters.
+// Answers "" when the class may be added, else why not, in plain words. scores: the hero's ability scores.
+function addBlock(classId, rows, scores) {
+  const Multi = require("./multiclass-2014.js"), abil = Object.fromEntries(Object.keys(ABIL_NAMES).map(k => [k, Number((scores || {})[k]) || 10]));
+  const needs = id => { // the scores a class asks for, as words: "Strength 13 or Dexterity 13", "Strength 13 and Charisma 13"
+    const keys = Object.keys(ABIL_NAMES), q = on => Multi.qualifies(id, Object.fromEntries(keys.map(k => [k, on.includes(k) ? 13 : 1])));
+    const one = keys.filter(k => q([k])), groups = one.length ? one.map(k => [k]) : keys.flatMap((a, i) => keys.slice(i + 1).filter(b => q([a, b])).map(b => [a, b]));
+    return groups.map(g => g.map(k => ABIL_NAMES[k] + " 13").join(" and ")).join(" or ");
+  };
+  const have = id => [...new Set(needs(id).match(/[A-Z][a-z]+/g) || [])].map(n => n + " " + abil[Object.keys(ABIL_NAMES).find(k => ABIL_NAMES[k] === n)]).join(", ");
+  const name = id => Classes.getClass(id).name, an = w => (/^[AEIOU]/.test(w) ? "an " : "a ") + w;
+  if (!Multi.qualifies(classId, abil)) return "Not yet: " + an(name(classId)) + " needs " + needs(classId) + ". Your hero has " + have(classId) + ".";
+  const short = rows.map(r => r.classId).find(id => !Multi.qualifies(id, abil));
+  if (short) return "Not yet: to learn a second class, " + an(name(short)) + " needs " + needs(short) + ". Your hero has " + have(short) + ".";
+  return "";
+}
 function plan(sheet, catalogs, ask = {}) {
   if (!isObj(sheet) || sheet.role || !((Number(sheet.level) || 1) < 20)) return null;
   sheet = mended(sheet);
   const from = Number(sheet.level) || 1, to = from + 1, build = buildView(sheet, catalogs);
   if (!build) return plainPlan(sheet, from, to);
   // the class that grows: one the hero has, or, when asked to add one (ask.add), a new class it takes its first level in
-  const ALL = require("./character-build.js").CLASSES, rows = classRows(build), adding = ask.add === true && ALL.includes(ask.classId) && !rows.some(r => r.classId === ask.classId);
+  // (ask.force: the sheet's class editor and the hero makers, where an adult decides, add a class whatever the scores)
+  const ALL = require("./character-build.js").CLASSES, rows = classRows(build), blocked = id => (ask.force === true ? "" : addBlock(id, rows, sheet.abil));
+  const adding = ask.add === true && ALL.includes(ask.classId) && !rows.some(r => r.classId === ask.classId) && !blocked(ask.classId);
   const classId = adding || rows.some(r => r.classId === ask.classId) ? ask.classId : rows[0].classId;
   const before = deriveSheet(build, catalogs), up = deriveLevelUp(build, classId, catalogs), classLevel = up.classLevel, def = Classes.getClass(classId);
   const hand = !sheet.build, growth = isObj(sheet.growth) ? sheet.growth : {};
@@ -218,7 +236,8 @@ function plan(sheet, catalogs, ask = {}) {
   if (classId === "wizard" && classLevel === 20) reminders.push("Signature Spells: choose two level 3 spells from your spellbook.");
   return { sheetId: sheet.id, name: sheet.name, kind: hand ? "hand" : "build", from, to, classId, className: def.name, classLevel, classes: rows.map(r => ({ classId: r.classId, name: Classes.getClass(r.classId).name, level: r.level })),
     // the classes the hero could take a first level in, and whether this plan is such a first level
-    adds: ALL.filter(id => !rows.some(r => r.classId === id)).map(id => ({ classId: id, name: Classes.getClass(id).name })), ...(adding ? { adding: true } : {}),
+    // (off: why this hero cannot add that class yet)
+    adds: ALL.filter(id => !rows.some(r => r.classId === id)).map(id => { const off = blocked(id); return { classId: id, name: Classes.getClass(id).name, ...(off ? { off } : {}) }; }), ...(adding ? { adding: true } : {}),
     hp: { die: def.hitDie, gain: hpGain, from: Number(sheet.hpMax) || 0, to: (Number(sheet.hpMax) || 0) + hpGain }, proficiency: { from: proficiency(from), to: proficiency(to) },
     features, scaling, slots: JSON.stringify(slotsFrom) === JSON.stringify(slotsTo) ? null : { from: slotsFrom, to: slotsTo }, choices, reminders };
 }
@@ -337,6 +356,10 @@ function apply(sheet, catalogs, ask = {}) {
   sheet = mended(sheet);
   const p = plan(sheet, catalogs, ask);
   if (!p) throw new RangeError("This hero cannot gain a level.");
+  if (ask.add === true && p.kind !== "plain" && !p.adding) { // asked to add a class and it was not added: say why, change nothing
+    const off = (p.adds.find(c => c.classId === ask.classId) || {}).off;
+    throw new RangeError(off || "That class cannot be added.");
+  }
   const picks = isObj(ask.picks) ? ask.picks : {}, next = clone(sheet);
   if (p.kind === "plain") {
     next.level = p.to;
@@ -434,7 +457,13 @@ function apply(sheet, catalogs, ask = {}) {
   // Armor Class: the kit's armour follows Dexterity (and what else it counts), and the Defense style adds its 1
   const first = (rows[0] || {}).classId, acWas = Legacy.kitAc(first, sheet.abil), acNow = Legacy.kitAc(first, next.abil), acOld = Number(sheet.ac);
   if (acWas !== null && acNow !== acWas && [acWas, ...(styleWas.includes("defense") ? [acWas + 1] : [])].includes(acOld)) next.ac = acOld + acNow - acWas;
-  if (styleNew.includes("defense") && Number.isFinite(acOld)) next.ac = Number(next.ac) + 1;
+  // (the style counts only in armour: a hero whose Armor Class is what it has with no armour on keeps its number)
+  if (styleNew.includes("defense") && Number.isFinite(acOld)) {
+    const m = k => Math.floor(((Number((next.abil || {})[k]) || 10) - 10) / 2), has = id => rows.some(r => r.classId === id), ac = Number(next.ac);
+    const bare = [10 + m("dex"), ...(has("monk") ? [10 + m("dex") + m("wis")] : []), ...(has("barbarian") ? [10 + m("dex") + m("con"), 12 + m("dex") + m("con")] : []), ...(has("sorcerer") ? [13 + m("dex")] : [])];
+    if (bare.includes(ac)) moved.push("Defense adds 1 to Armor Class while your hero wears armour: it wears none now, so add it on the sheet when it does");
+    else next.ac = ac + 1;
+  }
   // Draconic Resilience: Armor Class 13 + Dexterity for a sorcerer who wears no armour (a sheet that still says 10 + Dexterity)
   if (draconic(build) && acOld === 10 + was("dex")) next.ac = 13 + now("dex");
   if (Number.isFinite(acOld) && Number(next.ac) !== acOld) moved.push("Armor Class " + acOld + " → " + next.ac);

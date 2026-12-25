@@ -26,6 +26,10 @@ test("Level up!, Add a new class: a fighter takes a first level of cleric and ca
   await f.dm({ type: "levelUp" }); await f.sync(f.watcher, f.one, f.two);
   const own = (await f.send(f.one, { type: "levelMine", sheetId: "hero-00a", preview: true })).plan;
   assert.deepEqual([own.classId, own.classLevel, own.adds.length], ["fighter", 4, 11]);
+  // a class its scores do not reach: marked with the reason, and asking for it anyway changes nothing
+  assert.equal(own.adds.find(c => c.classId === "bard").off, "Not yet: a Bard needs Charisma 13. Your hero has Charisma 10.");
+  assert.deepEqual(await f.send(f.one, { type: "levelMine", sheetId: "hero-00a", classId: "bard", add: true }), { message: "Not yet: a Bard needs Charisma 13. Your hero has Charisma 10. Nothing was changed." });
+  assert.deepEqual([f.hero("hero-00a").cls, f.hero("hero-00a").level, f.hero("hero-00a").levelsOwed], ["Fighter 3", 3, 1]);
   const plan = (await f.send(f.one, { type: "levelMine", sheetId: "hero-00a", preview: true, classId: "cleric", add: true })).plan;
   assert.deepEqual([plan.classId, plan.classLevel, plan.adding, plan.to], ["cleric", 1, true, 4]);
   const before = await f.labels(f.one);

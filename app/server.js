@@ -7445,7 +7445,7 @@ function act(a) {
         if (had.size && !old.role) for (const c of a.classes) {
           if (!c || had.has(c.classId) || !(Number(c.level) >= 1) || !((Number(from.level) || 1) < 20)) continue;
           try {
-            const done = require("./engine/level-up.js").apply(from, deriveCatalogs(), { classId: c.classId, add: true });
+            const done = require("./engine/level-up.js").apply(from, deriveCatalogs(), { classId: c.classId, add: true, force: true }); // the editor is the adult's override: no minimum scores
             if (!(done.sheet.classes || []).some(r => r.classId === c.classId)) continue;
             from = cleanSheet(done.sheet); had.add(c.classId);
           } catch (e) { if (typeof console === "object") console.error("add class", old.name, e.message); }
@@ -7508,7 +7508,7 @@ function act(a) {
       if (a.preview) return { plan: LevelUp.plan(own, deriveCatalogs(), { classId: a.classId, add: a.add === true }) }; // add: the first level of a new class
       let done; const owed = x.owed || 0;
       try { done = LevelUp.apply(own, deriveCatalogs(), { classId: a.classId, picks: a.picks, add: a.add === true }); growSheet(own, done.sheet); }
-      catch (e) { if (typeof console === "object") console.error("level up", own.name, e.message); return { message: `${own.name} could not gain the level (${e.message}). Nothing was changed.` }; }
+      catch (e) { if (typeof console === "object") console.error("level up", own.name, e.message); return { message: /^Not yet: /.test(e.message) ? e.message + " Nothing was changed." : `${own.name} could not gain the level (${e.message}). Nothing was changed.` }; }
       if (owed > 1) own.levelsOwed = owed - 1; else delete own.levelsOwed; // a level the party was given is taken now
       // the hit points gained are there at once (a hero at 0 stays down)
       if (was.hp > 0 && own.hpMax > was.hpMax && own.hp <= was.hp) own.hp = Math.min(own.hpMax, was.hp + own.hpMax - was.hpMax);
@@ -8474,7 +8474,7 @@ function quickGrown(raw, s) {
       attacks: raw.attacks.map(a => ({ ...a, hit: (Number(a.hit) || 0) - moved })) });
     const cats = deriveCatalogs(), level = id => ((now.classes || []).find(r => r.classId === id) || { level: 0 }).level;
     for (const row of rows) for (let i = 0; i < 20 && level(row.classId) < row.level; i++) {
-      const had = level(row.classId), done = require("./engine/level-up.js").apply(now, cats, { classId: row.classId, add: had === 0 });
+      const had = level(row.classId), done = require("./engine/level-up.js").apply(now, cats, { classId: row.classId, add: had === 0, force: true });
       now = cleanSheet(done.sheet);
       if (level(row.classId) !== had + 1) return s; // a class that cannot be grown this way: the sheet as it was sent
     }
