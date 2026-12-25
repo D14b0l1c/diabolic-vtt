@@ -90,7 +90,8 @@ function create({baseSpeed}={}){
     totals.set(token.map,{...now,feet,warnedAt:warn?feet:warnedAt,dashed:old?.dashed===true});
     if(!warn)return null;
     const display=n=>String(Math.ceil(n-1e-9));
-    return "You have moved "+display(feet)+" of your "+display(now.speed)+" feet this turn.";
+    // never "26 of your 25": how far, and how much more than the turn allows
+    return "You have moved "+display(feet)+" feet this turn. That is "+(Number(display(feet))-Number(display(now.speed)))+" more than your "+display(now.speed)+".";
   }
   // An observation, not a move or a turn change. Ignore a stale ledger
   // entry without creating or modifying any record.

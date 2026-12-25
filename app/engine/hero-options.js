@@ -62,6 +62,12 @@ function reliableRoll(sheet, derived, skill, r) {
   return `Reliable Talent: the ${r.nat} counts as 10`;
 }
 
+// ----- words a child reads -----
+// The third failed death save. wakes: nobody is out for good at this table (a friend helps them up, or the fight ends).
+const fallenLine = (name, wakes) => (wakes ? `${name} is knocked out. A friend next to them can help them up, and they wake up when the fight is over.` : `${name} has fallen.`);
+// What a spell button says it costs: the uses left, and the slot's level when it is a bigger slot than the spell needs.
+const slotWords = (spellLevel, slotLevel, left) => (!slotLevel ? "As often as you like" : slotLevel > spellLevel ? `Uses a level ${slotLevel} slot` + (Number.isFinite(left) ? ` (${left} left)` : "") : Number.isFinite(left) ? left + " left" : "Level " + slotLevel + " slot");
+
 // ----- talking a monster down -----
 // Three ways to talk in a fight, each one action against one monster within 30 feet, a check of 12 or more, once for each
 // monster in a fight whoever tries: calming (Persuasion) and soothing (Animal Handling) make it friendly until it is hurt or
@@ -149,4 +155,4 @@ const beams = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
 // A damage expression without its added modifier (an off-hand attack); a penalty stays.
 const noModifier = expr => String(expr).replace(/\+\d+$/, "");
 
-module.exports = Object.freeze({ traits, reliableRoll, TALK, TALK_DC, TALK_FEET, talkBlock, slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });
+module.exports = Object.freeze({ fallenLine, slotWords, traits, reliableRoll, TALK, TALK_DC, TALK_FEET, talkBlock, slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });

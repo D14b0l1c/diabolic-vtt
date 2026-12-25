@@ -428,3 +428,47 @@ test("a conjured weapon's attack is a melee spell attack: an enemy next to the c
   assert.equal(far.off || "", "", JSON.stringify(far));
   assert.equal(far.sub, "It strikes for you");
 });
+
+// ----- an item's advantage on a skill: a reminder with a switch, never automatic -----
+test("an item that gives advantage on a named skill is a switch beside that skill; a sheet with no spellcasting ability has no spell attack to roll", () => {
+  const HeroCues = require("../client/hero-cues.js"), Sheet = require("../client/standard-sheet.js");
+  const hero = { id: "hero-00a", name: "Hero A", cls: "Rogue", level: 3, abil: {}, skills: { Stealth: 1 }, attacks: [],
+    inventory: "Rope\nCloak of the Quiet Wood (advantage on Stealth checks)\nHeavy boots: disadvantage on Acrobatics", features: "Keen Nose gives advantage on Perception and Survival checks." };
+  assert.deepEqual(HeroCues.skillEdges(hero), [{ skill: "Stealth", from: "Cloak of the Quiet Wood" }, { skill: "Perception", from: "Keen Nose" }, { skill: "Survival", from: "Keen Nose" }]);
+  assert.deepEqual(HeroCues.skillEdges({ inventory: "Rope, torches" }), []);
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+  const draw = s => { global.HeroCues = HeroCues; try { return Sheet.html(s, { esc, prof: 2, bonus: () => 1 }); } finally { delete global.HeroCues; } };
+  const html = draw(hero);
+  assert.match(html, /<button type="button" class="mini ss-edge" data-roll="skill:Stealth" data-edge="adv"[^>]*>Two dice: Cloak of the Quiet Wood<\/button>/);
+  assert.equal((html.match(/data-edge="adv"/g) || []).length, 3, "only the skills the sheet's words name");
+  assert.ok(!/data-roll="skill:Acrobatics" data-edge/.test(html), "a disadvantage is not a switch");
+  const sheetJs = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "client", "sheet.js"), "utf8");
+  assert.match(sheetJs, /t\.dataset\.edge === "adv"\) \{ const r = sheetRoll\(s, t\.dataset\.roll, "adv"\)/, "the switch rolls that skill with two dice");
+  // the Spells page of a hero with no spellcasting ability: nothing to roll
+  const plain = draw({ ...hero, spells: "a scroll she cannot read yet" }), caster = draw({ ...hero, spellAbil: "int", spells: "Fire Bolt" });
+  assert.match(plain, /data-roll="spell" disabled title="No spellcasting ability is chosen on this sheet\.">—<\/button><small>Spell Attack Bonus/);
+  assert.match(caster, /<button type="button" class="r big" data-roll="spell">/);
+});
+
+// ----- words a child reads -----
+test("plain words: the third failed death save, a fear that does not take hold, a bigger slot than the spell needs", async t => {
+  assert.equal(HeroOptions.fallenLine("Hero A", true), "Hero A is knocked out. A friend next to them can help them up, and they wake up when the fight is over.");
+  assert.equal(HeroOptions.fallenLine("Hero A", false), "Hero A has fallen.");
+  assert.equal(HeroOptions.slotWords(1, 1, 2), "2 left");
+  assert.equal(HeroOptions.slotWords(1, 2, 1), "Uses a level 2 slot (1 left)");
+  assert.equal(HeroOptions.slotWords(0, 0), "As often as you like");
+  // the powers engine's own words after a save
+  const engine = require("../engine/play-powers.js").create({ state: () => ({ init: {}, boons: {} }), derived: () => null, hurt: () => "" });
+  const hero = { id: "hero-00a", name: "Hero A", abil: {} };
+  assert.equal(engine.suffer(hero, null, { abil: "wis", dc: 13, cond: "frightened" }, { made: true }, 0), "Hero A is not afraid.");
+  assert.equal(engine.suffer(hero, null, { abil: "con", dc: 13, cond: "poisoned" }, { made: true }, 0), "Hero A shakes it off.");
+  assert.equal(engine.suffer(hero, null, { abil: "dex", dc: 13, half: true }, { made: true }, 9), "Hero A gets out of the way and takes 4 damage.");
+  // a spell whose own slots are used up says which bigger slot it will spend
+  const f = await table(t, { ...BASE, cls: "Wizard", abil: { int: 16 }, spellAbil: "int", spells: "Burning Hands, Mage Armor. Spell slots: one level 1, two level 2." });
+  const m = await f.monster();
+  await f.fight();
+  assert.equal(find(await f.card(m.id), "Cast Burning Hands").sub, "1 left");
+  await f.do("hand:burning-hands", m.id); await f.nextTurn();
+  assert.equal(find(await f.card(m.id), "Cast Burning Hands").sub, "Uses a level 2 slot (2 left)");
+  assert.equal(find(await f.card(), "Cast Mage Armor").sub, "Uses a level 2 slot (2 left)");
+});

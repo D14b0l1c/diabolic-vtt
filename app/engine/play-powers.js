@@ -142,7 +142,9 @@ function create(api) {
     const derived = api.derived(sh), ctx = contextOf(sh, token);
     let took = Save.left(derived, move, result.made, amount || 0);
     if (took && Save.resists(derived, move.type, ctx)) took = Math.floor(took / 2);
-    let text = result.made ? `${sh.name} gets out of the way` : `${sh.name} is caught`;
+    // nothing to dodge: a fear that does not take hold is said as that, any other such power as shaken off
+    const calm = result.made && !amount && move.cond ? (move.cond === "frightened" ? `${sh.name} is not afraid` : `${sh.name} shakes it off`) : "";
+    let text = calm || (result.made ? `${sh.name} gets out of the way` : `${sh.name} is caught`);
     if (took) text += ` and takes ${took} damage`;
     else if (result.made && amount) text += " and takes nothing";
     text += "." + (took ? api.hurt(sh, took) : "");

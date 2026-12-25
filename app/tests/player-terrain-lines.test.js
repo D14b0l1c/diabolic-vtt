@@ -27,7 +27,7 @@ test("whole-foot warnings do not round the underlying allowance on each move",()
  const add=n=>ledger.add(state,token,"P",()=>null,n);
  assert.equal(add(3.2),null);assert.equal(add(3.2),null);assert.equal(add(3.2),null);
  assert.ok(Math.abs(ledger.remaining(state,token,"P",()=>null)-.4)<1e-9);
- assert.equal(add(.65),"You have moved 11 of your 10 feet this turn.");
+ assert.equal(add(.65),"You have moved 11 feet this turn. That is 1 more than your 10.");
 });
 test("own square in fog is visible but another token in that very square is not disclosed",async t=>{
  const f=await fixture(t,{configuration:envelope(HALL,{ambient:"dark"},{terrain:[fog]})});

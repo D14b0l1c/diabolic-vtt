@@ -5292,7 +5292,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       return said(`${sh.name} casts ${s.name}!`);
     };
     const offFor = way => blockedBy(slow ? "free" : s.time) || (heal && friend && dead(friend) ? BEYOND : "") || (way.left !== null && way.left <= 0 ? "None left until you rest." : !self && (dist > range || walled) ? "Too far away. Move closer first." : heal && friend && friend.hp >= friend.hpMax ? "Already at full health." : heal && self && sh.hp >= sh.hpMax ? "Already at full health." : "");
-    add({ key: "spell:" + s.id, group: (heal || harmful) && roll1 ? "magic" : "extra", label: (heal ? "Heal with " : "Cast ") + s.name, sub: first.left === null ? "As often as you like" : first.left + " left", off: offFor(first), run: cast(first) });
+    add({ key: "spell:" + s.id, group: (heal || harmful) && roll1 ? "magic" : "extra", label: (heal ? "Heal with " : "Cast ") + s.name, sub: first.left === null ? "As often as you like" : first !== ways[0] && /level \d/i.test(first.label) ? `Uses a ${first.label.toLowerCase()} (${first.left} left)` : first.left + " left", off: offFor(first), run: cast(first) });
     // a stronger slot, when the hero has one and wants to spend it
     for (const way of usable.slice(1)) add({ key: "spell:" + s.id + ":" + way.way, group: "extra", label: `${s.name}: ${way.label.toLowerCase()}`, sub: (way.roll ? way.roll.dice + " " : "") + `(${way.left} left)`, off: offFor(way), run: cast(way) });
     // a sorcerer's ways of bending a spell, paid with sorcery points
@@ -5325,7 +5325,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (entry) { if (timeOf(def) === "bonus") entry.bonusSpell = true; else if (def.level > 0) entry.leveledSpell = true; }
       sh.rev = (sh.rev || 0) + 1;
     };
-    const sub = way => (!way ? "" : way.level === 0 ? "As often as you like" : way.left !== undefined ? way.left + " left" : "Level " + way.level + " slot");
+    const sub = (way, def) => (!way ? "" : HeroOptions.slotWords(def ? def.level : way.level, way.level, way.left));
     if (self || friend) for (const def of HandSpells.helpers(sh, catalogs)) {
       if (known.has(def.id)) continue;
       const hero = heroSheetOf(target), range = EncounterPlay.spellReach(def.range);
@@ -5338,7 +5338,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const ways = slots(def);
       for (const [i, way] of (ways.length ? ways : [null]).entries()) {
         const off = (dead(hero) ? BEYOND : "") || offFor(def, way, range) || (hero.hp >= hero.hpMax ? "Already at full health." : "");
-        add({ key: "hand:" + def.id + (i ? ":" + way.level : ""), group: i ? "extra" : "magic", label: i ? `${def.name}: level ${way.level} slot` : "Heal with " + def.name, sub: sub(way), off, run() {
+        add({ key: "hand:" + def.id + (i ? ":" + way.level : ""), group: i ? "extra" : "magic", label: i ? `${def.name}: level ${way.level} slot` : "Heal with " + def.name, sub: sub(way, i ? null : def), off, run() {
           pay(def, way);
           const rolled = roll(HandSpells.healDice(sh, def, way.level)), got = healHero(hero, rolled.total);
           chat({ who, roll: rolled, label: `${sh.name}: ${def.name} healing`, ...(got !== rolled.total ? { shown: got, why: "health given back" } : {}) });
@@ -5357,7 +5357,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         // the darts, rays and beams of the casting, and the dice the slot and the hero's level give it (engine/hand-spells.js)
         const cast = HandSpells.castRoll(info.expr, def, way ? way.level : def.level, level);
         if (n && cast.expr === HandSpells.castRoll(info.expr, def, def.level, level).expr) continue; // a stronger slot that adds nothing is not offered
-        add({ key: key + (n ? ":" + way.level : ""), group: n ? "extra" : "magic", label: n ? `${name}: level ${way.level} slot` : "Cast " + name, sub: n ? `${cast.expr} (${sub(way)})` : sub(way), off: offFor(def, way, range), run() {
+        add({ key: key + (n ? ":" + way.level : ""), group: n ? "extra" : "magic", label: n ? `${name}: level ${way.level} slot` : "Cast " + name, sub: n ? `${cast.expr} (${sub(way)})` : sub(way, def), off: offFor(def, way, range), run() {
           if (starts()) return declare();
           pay(def, way); hold(def);
           if (def.id === "magic-missile") {
@@ -5394,7 +5394,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (effect && effect.on === "fallen" && !(friend && friend.hp <= 0)) continue;
       if (((effect && effect.on === "self") || (/^self/i.test(def.range) && !harmful)) && !self) continue;
       const way = slots(def)[0], words = [].concat(def.description || []).join(" "), asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words);
-      add({ key: "hand:" + def.id, group: "extra", label: "Cast " + def.name, sub: sub(way), off: offFor(def, way, range), run() {
+      add({ key: "hand:" + def.id, group: "extra", label: "Cast " + def.name, sub: sub(way, def), off: offFor(def, way, range), run() {
         if (harmful && starts()) return declare();
         pay(def, way); hold(def);
         if (state.sneak && harmful) delete state.sneak[sh.id];
@@ -6501,7 +6501,7 @@ function deathSave(sh) {
   let text;
   if (r.nat === 20) { healHero(sh, 1); text = `${sh.name} wakes up!`; }
   else if (r.total >= 10) { sh.death = { s: d.s + 1, f: d.f }; text = sh.death.s >= 3 ? `${sh.name} is safe for now.` : `${sh.name} hangs on (${sh.death.s} of 3).`; }
-  else { sh.death = { s: d.s, f: Math.min(3, d.f + (r.nat === 1 ? 2 : 1)) }; text = sh.death.f >= 3 ? `${sh.name} has fallen.` : `${sh.name} is slipping (${sh.death.f} of 3).`; }
+  else { sh.death = { s: d.s, f: Math.min(3, d.f + (r.nat === 1 ? 2 : 1)) }; text = sh.death.f >= 3 ? HeroOptions.fallenLine(sh.name, typeof neverOut === "function" && neverOut()) : `${sh.name} is slipping (${sh.death.f} of 3).`; }
   sh.rev = (sh.rev || 0) + 1;
   state.dmAsks = (state.dmAsks || []).filter(x => x.death !== sh.id);
   chat({ who: sh.owner, roll: r, label: `${sh.name}: death save` });

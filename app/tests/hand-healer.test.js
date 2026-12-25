@@ -71,7 +71,7 @@ test("outside a fight a hand-filled caster heals a friend and itself, spends slo
   // the level 1 slots are gone: the level 2 slot is offered, then nothing
   card = await f.card(friend);
   if (find(card, "Heal with Cure Wounds")) {
-    assert.equal(find(card, "Heal with Cure Wounds").sub, "1 left");
+    assert.equal(find(card, "Heal with Cure Wounds").sub, "Uses a level 2 slot (1 left)");
     await f.patch("hero-00b", { hp: 1 });
     await f.do(find(card, "Heal with Cure Wounds").key, friend);
   }
