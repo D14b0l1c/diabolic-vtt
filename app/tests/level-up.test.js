@@ -529,3 +529,52 @@ test("expertise on quick heroes: a rogue starts with two, is asked for two more 
   assert.equal(twice(three.sheet).length, 2, twice(three.sheet).join(", "));
   for (const n of twice(three.sheet)) assert.ok(Object.keys(quickHero("Bard").skills).includes(n), n + " was a skill the bard already had");
 });
+
+// ---- a first level in a new class, taken in the level-up
+test("Add a new class: the plan lists the classes a hero could add, and its first level brings that class's features, spells and slots", () => {
+  const barbarian = { id: "hero-add", name: "Add", cls: "Barbarian 4", classes: [{ classId: "barbarian", level: 4 }], level: 4, hp: 45, hpMax: 45, hitDice: "4d12", ac: 15, speed: 30,
+    abil: { str: 20, dex: 15, con: 17, int: 9, wis: 14, cha: 11 }, saves: { str: true, con: true }, skills: { Athletics: 1 }, attacks: [{ name: "Greataxe", hit: 7, dmg: "1d12+5 slashing" }], features: "Rage\nPath of the Berserker: Frenzy\nUnarmored Defense", spells: "" };
+  const own = LevelUp.plan(barbarian, catalogs, {});
+  assert.equal(own.adding, undefined); assert.equal(own.adds.length, 11); assert.ok(!own.adds.some(c => c.classId === "barbarian"));
+  // a class named without asking to add it changes nothing: the hero's own class grows
+  assert.deepEqual([LevelUp.plan(barbarian, catalogs, { classId: "cleric" }).classId, LevelUp.apply(barbarian, catalogs, { classId: "cleric" }).sheet.cls], ["barbarian", "Barbarian 5"]);
+  const plan = LevelUp.plan(barbarian, catalogs, { classId: "cleric", add: true });
+  assert.deepEqual([plan.classId, plan.classLevel, plan.from, plan.to, plan.adding], ["cleric", 1, 4, 5, true]);
+  assert.deepEqual(plan.hp, { die: 8, gain: 8, from: 45, to: 53 }, "the average of a d8 and Constitution +3");
+  assert.deepEqual(plan.slots, { from: [], to: ["1st level: 2"] });
+  assert.deepEqual(plan.choices.map(c => [c.kind, c.count]), [["subclass", 1], ["cantrip", 3], ["prepared", 3]]);
+  assert.match(plan.reminders.join(" "), /does not give the saving throws, armour, weapons or gear/);
+  const done = LevelUp.apply(barbarian, catalogs, { classId: "cleric", add: true }), s = done.sheet;
+  assert.deepEqual([s.cls, s.level, s.hitDice, s.hpMax, s.spellAbil], ["Barbarian 4 / Cleric 1", 5, "4d12 + 1d8", 53, "wis"]);
+  assert.deepEqual(s.classes, [{ classId: "barbarian", level: 4 }, { classId: "cleric", level: 1 }]);
+  assert.deepEqual(s.saves, { str: true, con: true }, "the first class's saving throws only");
+  assert.equal(s.attacks[0].hit, 8, "level 5: the proficiency bonus is +3");
+  assert.match(s.features, /Cleric 1 \(level 5\):/); assert.match(s.features, /Disciple of Life/);
+  const derived = HeroSpells.derivedOf(s, catalogs), list = HeroSpells.list(derived, s.play, catalogs);
+  assert.deepEqual(Object.keys(derived.spellcasting.classes), ["cleric"]);
+  assert.ok(["Sacred Flame", "Cure Wounds", "Healing Word", "Bless"].every(n => list.some(x => x.name === n)), list.map(x => x.name).join(", "));
+  assert.deepEqual(BuildSheet.trackers(derived).filter(t => t.group === "slot").map(t => [t.level, t.max]), [[1, 2]]);
+  assert.ok(BuildSheet.trackers(derived).some(t => /rage/i.test(t.key)), "and the barbarian's own counters are still there");
+  // afterwards both classes are offered, and the new one grows like any other
+  const next = LevelUp.plan(s, catalogs, { classId: "cleric" });
+  assert.deepEqual([next.classes.map(c => c.classId), next.classId, next.classLevel, next.adds.length], [["barbarian", "cleric"], "cleric", 2, 10]);
+  // every class can be added to every quick hero, and to a builder's hero
+  for (const cls of Object.keys(kits.KITS)) for (const add of ["fighter", "rogue", "wizard", "warlock", "paladin"]) {
+    if (add === cls.toLowerCase()) continue;
+    const got = LevelUp.apply(quickHero(cls), catalogs, { classId: add, add: true }).sheet;
+    assert.deepEqual(got.classes, [{ classId: cls.toLowerCase(), level: 1 }, { classId: add, level: 1 }], cls + " + " + add);
+    assert.ok(HeroSpells.derivedOf(got, catalogs), cls + " + " + add + " is read by the engine");
+  }
+});
+test("Add a new class on a builder's hero: the build takes the first level of the new class and the sheet is derived from it", () => {
+  const fighter = LevelUp.walk(built("fighter"), catalogs, 3, finish).at(-1).sheet;
+  const plan = LevelUp.plan(fighter, catalogs, { classId: "wizard", add: true });
+  assert.deepEqual([plan.kind, plan.classId, plan.classLevel, plan.adding, plan.to], ["build", "wizard", 1, true, 4]);
+  const grown = finish(LevelUp.apply(fighter, catalogs, { classId: "wizard", add: true }).sheet);
+  assert.deepEqual(grown.classes, [{ classId: "fighter", level: 3 }, { classId: "wizard", level: 1 }]);
+  assert.equal(grown.level, 4);
+  const derived = HeroSpells.derivedOf(grown, catalogs);
+  assert.deepEqual(Object.keys(derived.spellcasting.classes), ["wizard"]);
+  assert.ok(derived.spells.some(s => s.level === 0) && derived.spells.some(s => s.level === 1), "cantrips and a spellbook");
+  assert.ok(derived.features.some(f => f.name === "Arcane Recovery") && derived.features.some(f => f.name === "Action Surge"));
+});

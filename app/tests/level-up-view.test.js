@@ -79,3 +79,23 @@ test("one of a name: the same thing is not added twice, so removing it takes its
   const back = HeroAdd.remove(once, catalogs, "feature:storm-step").sheet;
   assert.equal(back.features, "Typed by the player.");
 });
+
+test("Add a new class: a small folded line on every hero's level-up, and the new class shown as the one that grows once chosen", () => {
+  const one = hero("rogue", 2), plan = LevelUp.plan(one, catalogs), picks = p => Object.fromEntries(p.choices.map(c => [c.key, c.picked]));
+  const html = View.planHtml(plan, picks(plan), {}, []);
+  assert.doesNotMatch(html, /Which class grows\?/, "a hero of one class is not asked which class grows");
+  assert.match(html, /<details class="lv-add"><summary>Add a new class<\/summary>/, "folded away: not in a young player's way");
+  assert.match(html, /<select data-lv="add" aria-label="The new class"><option value="">\(none: grow Rogue\)<\/option>/);
+  assert.equal((/<select data-lv="add"[\s\S]*?<\/select>/.exec(html)[0].match(/<option /g) || []).length, 12, "the eleven other classes and none");
+  assert.doesNotMatch(/<select data-lv="add"[\s\S]*?<\/select>/.exec(html)[0], /value="rogue"/);
+  // chosen: the plan is the new class's first level
+  const add = LevelUp.plan(one, catalogs, { classId: "wizard", add: true }), added = View.planHtml(add, picks(add), {}, []);
+  assert.match(added, /reaches <b>level 3<\/b> \(Wizard 1\)/);
+  assert.match(added, /<details class="lv-add" open>/); assert.match(added, /<option value="wizard" selected>Wizard<\/option>/);
+  assert.match(added, /Which class grows\?/); assert.match(added, /value="rogue"> <span><b>Rogue<\/b><small>now level 2<\/small>/);
+  assert.match(added, /New cantrips/);
+  // the page sends the choice with the preview and with the level
+  const source = fs.readFileSync(path.join(__dirname, "..", "client", "level-up.js"), "utf8");
+  assert.match(source, /if \(t\.dataset\.lv === "add"\) return t\.value \? load\(plan\.sheetId, t\.value, true\) : load\(plan\.sheetId\);/);
+  assert.match(source, /classId: plan\.classId, picks: sent, \.\.\.\(plan\.adding \? \{ add: true \} : \{\}\) \}/);
+});

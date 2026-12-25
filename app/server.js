@@ -7429,9 +7429,22 @@ function act(a) {
         info = { to: next.level, hpMaxFrom: old.hpMax, hpMaxTo: next.hpMax, proficiency: derived.proficiencyBonus };
       } else {
         const text = a.text && ["features", "notes"].includes(a.text.field) ? { [a.text.field]: a.text.value } : {};
-        next = cleanSheet({ ...JSON.parse(JSON.stringify(old)), ...text, classes: a.classes });
+        // A class the hero did not have: its first level is taken the way the level-up takes it (engine/level-up.js), so its
+        // level 1 features, spells and slots are on the sheet and the fight card; the other levels follow as before.
+        let from = old;
+        const Legacy = require("./engine/legacy-level.js"), had = new Set((Legacy.rowsOf(old) || []).map(r => r.classId));
+        if (had.size && !old.role) for (const c of a.classes) {
+          if (!c || had.has(c.classId) || !(Number(c.level) >= 1) || !((Number(from.level) || 1) < 20)) continue;
+          try {
+            const done = require("./engine/level-up.js").apply(from, deriveCatalogs(), { classId: c.classId, add: true });
+            if (!(done.sheet.classes || []).some(r => r.classId === c.classId)) continue;
+            from = cleanSheet(done.sheet); had.add(c.classId);
+          } catch (e) { if (typeof console === "object") console.error("add class", old.name, e.message); }
+        }
+        next = cleanSheet({ ...JSON.parse(JSON.stringify(from)), ...text, classes: a.classes });
         if (!Array.isArray(next.classes) || !next.classes.length) return; // no class was chosen: nothing changes
-        info = require("./engine/legacy-level.js").relevel(old, next);
+        info = Legacy.relevel(from, next);
+        if (from !== old) { Object.assign(info, { from: Number(old.level) || 1, hpMaxFrom: old.hpMax, hpFrom: old.hp, proficiencyFrom: Legacy.proficiency(old.level) }); }
         next.owner = old.owner; next.room = old.room;
       }
       next.rev = (old.rev || 0) + 1; state.sheets[i] = next;
@@ -7483,9 +7496,9 @@ function act(a) {
       const own = state.sheets.find(s => s.id === a.sheetId && !s.role), c = clientsForDoor(a.connection, who), x = own && PartyLedger.xpView(own);
       if (dm || !c || doorHero(c) !== own || !x || !x.ready) return { message: "You cannot level up yet." };
       const LevelUp = require("./engine/level-up.js"), was = { hp: own.hp, hpMax: own.hpMax };
-      if (a.preview) return { plan: LevelUp.plan(own, deriveCatalogs(), { classId: a.classId }) };
+      if (a.preview) return { plan: LevelUp.plan(own, deriveCatalogs(), { classId: a.classId, add: a.add === true }) }; // add: the first level of a new class
       let done; const owed = x.owed || 0;
-      try { done = LevelUp.apply(own, deriveCatalogs(), { classId: a.classId, picks: a.picks }); growSheet(own, done.sheet); }
+      try { done = LevelUp.apply(own, deriveCatalogs(), { classId: a.classId, picks: a.picks, add: a.add === true }); growSheet(own, done.sheet); }
       catch (e) { if (typeof console === "object") console.error("level up", own.name, e.message); return { message: `${own.name} could not gain the level (${e.message}). Nothing was changed.` }; }
       if (owed > 1) own.levelsOwed = owed - 1; else delete own.levelsOwed; // a level the party was given is taken now
       // the hit points gained are there at once (a hero at 0 stays down)

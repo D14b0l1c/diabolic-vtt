@@ -50,7 +50,11 @@ const LevelUpView = (() => {
   }
   function planHtml(p, picks, filters, books) {
     const sub = picks.subclass, subId = Array.isArray(sub) ? sub[0] : null;
-    const classes = p.classes.length > 1 ? `<fieldset class="lv-choice"><legend>Which class grows?</legend><div class="lv-opts">${p.classes.map(c => `<label class="lv-opt"><input type="radio" name="lv-class" data-lv="class" value="${h(c.classId)}"${c.classId === p.classId ? " checked" : ""}> <span><b>${h(c.name)}</b><small>now level ${h(c.level)}</small></span></label>`).join("")}</div></fieldset>` : "";
+    // which class grows: asked of a hero of several classes, and of one that is taking a new class; any hero may add a class
+    // (a small line under the choice, out of a young player's way)
+    const adds = Array.isArray(p.adds) ? p.adds : [], several = p.classes.length > 1 || p.adding;
+    const addBox = adds.length || p.adding ? `<details class="lv-add"${p.adding ? " open" : ""}><summary>Add a new class</summary><label>The new class: <select data-lv="add" aria-label="The new class"><option value="">(none: grow ${h(p.classes.length > 1 ? "a class above" : p.classes[0] ? p.classes[0].name : "my class")})</option>${[...(p.adding ? [{ classId: p.classId, name: p.className }] : []), ...adds].map(c => `<option value="${h(c.classId)}"${p.adding && c.classId === p.classId ? " selected" : ""}>${h(c.name)}</option>`).join("")}</select></label><p class="hint">For players who know the rules: the hero takes level 1 in another class and gets that class's first features and spells.</p></details>` : "";
+    const classes = (several ? `<fieldset class="lv-choice"><legend>Which class grows?</legend><div class="lv-opts">${p.classes.map(c => `<label class="lv-opt"><input type="radio" name="lv-class" data-lv="class" value="${h(c.classId)}"${c.classId === p.classId ? " checked" : ""}> <span><b>${h(c.name)}</b><small>now level ${h(c.level)}</small></span></label>`).join("")}</div></fieldset>` : "") + addBox;
     const asked = p.choices.filter(c => !c.ifSubclass || c.ifSubclass === subId);
     return `<p class="lv-lead">${h(p.name)} reaches <b>level ${h(p.to)}</b>${p.classId ? ` (${h(p.className)} ${h(p.classLevel)})` : ""}.</p>${classes}
       <h4>You get</h4>${gainsHtml(p)}
@@ -124,9 +128,9 @@ const LevelUpView = (() => {
     q("#levelBody").innerHTML = plan ? planHtml(plan, picks, filters, books()) : `<p class="hint">Working it out...</p>`;
     q("#levelAuto").hidden = !plan || !plan.choices.length;
   }
-  async function load(sheetId, classId) {
+  async function load(sheetId, classId, add) {
     plan = null; draw();
-    const r = await ask({ type: "levelMine", sheetId, preview: true, ...(classId ? { classId } : {}) });
+    const r = await ask({ type: "levelMine", sheetId, preview: true, ...(classId ? { classId } : {}), ...(add ? { add: true } : {}) });
     if (r.error || r.message || !r.plan) { q("#levelDialog").close(); say(r.error || r.message || "You cannot level up yet.", "bad"); return; }
     plan = r.plan; picks = Object.fromEntries(plan.choices.map(c => [c.key, c.picked])); filters = {};
     draw();
@@ -139,7 +143,7 @@ const LevelUpView = (() => {
   async function go(auto) {
     if (!plan || busy) return; busy = true; q("#levelGo").disabled = true;
     const body = q("#levelBody"), sent = auto ? {} : readPicks(body, plan, picks), id = plan.sheetId;
-    const r = await ask({ type: "levelMine", sheetId: id, classId: plan.classId, picks: sent });
+    const r = await ask({ type: "levelMine", sheetId: id, classId: plan.classId, picks: sent, ...(plan.adding ? { add: true } : {}) });
     busy = false; q("#levelGo").disabled = false;
     if (r.error) return say(r.error, "bad");
     if (r.level === undefined) return say(r.message || "You cannot level up yet.", "bad");
@@ -206,6 +210,7 @@ const LevelUpView = (() => {
     q("#levelBody").addEventListener("change", e => {
       const t = e.target; if (!plan || !t.dataset) return;
       if (t.dataset.lv === "class") return load(plan.sheetId, t.value);
+      if (t.dataset.lv === "add") return t.value ? load(plan.sheetId, t.value, true) : load(plan.sheetId);
       if (t.dataset.lv === "filter") return;
       // a count of several: no more than that many ticked
       const set = t.closest("fieldset[data-key]"), c = set && plan.choices.find(x => x.key === set.dataset.key);

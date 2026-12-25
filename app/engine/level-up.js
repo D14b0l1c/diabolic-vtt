@@ -100,7 +100,9 @@ function plan(sheet, catalogs, ask = {}) {
   sheet = mended(sheet);
   const from = Number(sheet.level) || 1, to = from + 1, build = buildView(sheet, catalogs);
   if (!build) return plainPlan(sheet, from, to);
-  const rows = classRows(build), classId = rows.some(r => r.classId === ask.classId) ? ask.classId : rows[0].classId;
+  // the class that grows: one the hero has, or, when asked to add one (ask.add), a new class it takes its first level in
+  const ALL = require("./character-build.js").CLASSES, rows = classRows(build), adding = ask.add === true && ALL.includes(ask.classId) && !rows.some(r => r.classId === ask.classId);
+  const classId = adding || rows.some(r => r.classId === ask.classId) ? ask.classId : rows[0].classId;
   const before = deriveSheet(build, catalogs), up = deriveLevelUp(build, classId, catalogs), classLevel = up.classLevel, def = Classes.getClass(classId);
   const hand = !sheet.build, growth = isObj(sheet.growth) ? sheet.growth : {};
   const subNow = (build.subclasses || {})[classId] || null, choices = [];
@@ -210,10 +212,13 @@ function plan(sheet, catalogs, ask = {}) {
   const slotsFrom = slotText(before.spellcasting), slotsTo = slotText(after.spellcasting);
   const hpGain = hpFor(sheet, build, classId, before, after);
   const reminders = [];
+  if (adding) reminders.push("A new class gives its level 1 features and spells. It does not give the saving throws, armour, weapons or gear a hero starts with in its first class.");
   if (hand) reminders.push("The attack bonuses and Armor Class on this sheet were typed by hand: the ones that follow your proficiency bonus are moved for you, so check the others.");
   if (classId === "wizard" && classLevel === 18) reminders.push("Spell Mastery: choose a level 1 and a level 2 spell from your spellbook to cast at will.");
   if (classId === "wizard" && classLevel === 20) reminders.push("Signature Spells: choose two level 3 spells from your spellbook.");
   return { sheetId: sheet.id, name: sheet.name, kind: hand ? "hand" : "build", from, to, classId, className: def.name, classLevel, classes: rows.map(r => ({ classId: r.classId, name: Classes.getClass(r.classId).name, level: r.level })),
+    // the classes the hero could take a first level in, and whether this plan is such a first level
+    adds: ALL.filter(id => !rows.some(r => r.classId === id)).map(id => ({ classId: id, name: Classes.getClass(id).name })), ...(adding ? { adding: true } : {}),
     hp: { die: def.hitDie, gain: hpGain, from: Number(sheet.hpMax) || 0, to: (Number(sheet.hpMax) || 0) + hpGain }, proficiency: { from: proficiency(from), to: proficiency(to) },
     features, scaling, slots: JSON.stringify(slotsFrom) === JSON.stringify(slotsTo) ? null : { from: slotsFrom, to: slotsTo }, choices, reminders };
 }
@@ -221,7 +226,8 @@ function plan(sheet, catalogs, ask = {}) {
 function hpFor(sheet, build, classId, before, after) {
   if (sheet.build) return after.hp.max - before.hp.max;
   const rows = classRows(build), con = Math.min(30, Math.max(1, Math.round(Number((sheet.abil || {}).con)) || 10));
-  return Legacy.hpFor(rows.map(r => ({ ...r, level: r.level + (r.classId === classId ? 1 : 0) })), con) - Legacy.hpFor(rows, con);
+  const grown = rows.some(r => r.classId === classId) ? rows.map(r => ({ ...r, level: r.level + (r.classId === classId ? 1 : 0) })) : [...rows, { classId, level: 1 }]; // a new class: its first level
+  return Legacy.hpFor(grown, con) - Legacy.hpFor(rows, con);
 }
 // a sheet no class can be read from: the level, and what to look up
 function plainPlan(sheet, from, to) {
@@ -355,6 +361,8 @@ function apply(sheet, catalogs, ask = {}) {
   // --- a hand-filled hero: the sheet's own numbers and words follow
   const base = withClasses(sheet), rows = classRows(build), growth = clone(isObj(sheet.growth) ? sheet.growth : {});
   next.classes = rows; next.level = p.to;
+  // the first spellcasting class of a hero that had none gives the sheet its spellcasting ability
+  if (!sheet.spellAbil && Classes.getClass(p.classId).spellAbility) next.spellAbil = Classes.getClass(p.classId).spellAbility;
   next.cls = ClassText.label(rows, Legacy.NAMES);
   const dice = {}; for (const r of rows) { const d = Classes.getClass(r.classId).hitDie; dice[d] = (dice[d] || 0) + r.level; }
   next.hitDice = Object.entries(dice).sort((a, b) => Number(b[0]) - Number(a[0])).map(([d, n]) => n + "d" + d).join(" + ");
