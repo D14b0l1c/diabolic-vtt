@@ -75,6 +75,15 @@ function repair(sheet) {
     a.dmg = m[1] + (want ? signed(want) : "") + (m[3] || "");
     done.push(a.name + ": damage " + a.dmg);
   }
+  // Armor Class of a quick-made hero (every attack row is its kit's own) that stayed behind while Dexterity and the like
+  // grew: put at what the kit's armour gives now, with the Defense style's 1. Never lowered; armour typed higher is kept.
+  const first = rows && rows[0] ? rows[0].classId : null, growth = sheet.growth && typeof sheet.growth === "object" ? sheet.growth : {};
+  const kitRows = Array.isArray(sheet.attacks) && sheet.attacks.length > 0 && sheet.attacks.every(a => a && Object.hasOwn(KIT_ATTACKS, a.name));
+  if (first && kitRows && rows.length === 1 && Number.isFinite(Number(sheet.ac)) && (first !== "sorcerer" || (growth.subclasses || {}).sorcerer === "draconic-bloodline")) {
+    const styles = Object.values(growth.options && typeof growth.options === "object" ? growth.options : {}).flatMap(o => (o && Array.isArray(o["fighting-style"]) ? o["fighting-style"] : []));
+    const want = kitAc(first, abil) + (styles.includes("defense") ? 1 : 0), had = Number(sheet.ac);
+    if (had < want && want - had <= 6) { sheet.ac = want; done.push("Armor Class " + had + " → " + want); }
+  }
   // a damage cantrip rolls the dice of the hero's whole level: a row left with another level's dice is put right
   const dice = cantripDice(Number(sheet.level) || 1);
   for (const a of Array.isArray(sheet.attacks) ? sheet.attacks : []) {

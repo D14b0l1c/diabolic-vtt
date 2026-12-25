@@ -354,3 +354,18 @@ test("a saved hero's damage cantrips are put at the dice of its whole level when
   for (const [level, dice] of [[1, "1d10"], [5, "2d10"], [10, "2d10"], [11, "3d10"], [17, "4d10"]]) { const s = { level, attacks: [{ name: "Fire Bolt", hit: 5, dmg: "1d10 fire" }] }; Legacy.repair(s); assert.equal(s.attacks[0].dmg, dice + " fire", "level " + level); }
   const built = { level: 4, build: {}, attacks: [{ name: "Fire Bolt", hit: 5, dmg: "2d10 fire" }] }; Legacy.repair(built); assert.equal(built.attacks[0].dmg, "2d10 fire", "a builder's hero is derived, not repaired");
 });
+
+test("a quick hero whose Armor Class stayed behind its scores is put right when the game loads; typed armour is kept", () => {
+  const made = (cls, level, abil, ac, growth) => { const s = plain(kit.kitSheet("Hero", cls)); return { ...s, cls: cls + " " + level, classes: [{ classId: cls.toLowerCase(), level }], level, abil: { ...s.abil, ...abil }, ac, ...(growth ? { growth } : {}) }; };
+  const fixed = s => { Legacy.repair(s); return s.ac; };
+  assert.equal(fixed(made("Rogue", 12, { dex: 20 }, 13)), 16, "leather and Dexterity 20");
+  assert.equal(fixed(made("Monk", 12, { dex: 20, wis: 15 }, 14)), 17, "Dexterity 20 and Wisdom 15, no armour");
+  assert.equal(fixed(made("Fighter", 12, {}, 18, { options: { fighter: { "fighting-style": ["defense"] } } })), 19, "chain mail, shield and the Defense style");
+  assert.equal(fixed(made("Fighter", 12, {}, 18, {})), 18, "no Defense style: nothing to add");
+  assert.equal(fixed(made("Sorcerer", 5, { dex: 14 }, 11, { subclasses: { sorcerer: "draconic-bloodline" } })), 15, "Draconic Resilience: 13 + Dexterity");
+  assert.equal(fixed(made("Sorcerer", 1, { dex: 14 }, 12, {})), 12, "a sorcerer whose sheet names no bloodline is left");
+  assert.equal(fixed(made("Rogue", 12, { dex: 20 }, 19)), 19, "better armour typed on the sheet is kept");
+  assert.equal(fixed(made("Rogue", 12, { dex: 20 }, 16)), 16);
+  const typed = made("Rogue", 12, { dex: 20 }, 13); typed.attacks.push({ name: "Night Blade", hit: 9, dmg: "1d8+5" });
+  assert.equal(fixed(typed), 13, "a sheet with rows of its own is a hand-filled one: its Armor Class is the player's");
+});

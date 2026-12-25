@@ -514,3 +514,18 @@ test("a spell two classes of a hero both have is one button on the fight card", 
   assert.equal(list.filter(s => s.id === "healing-word").length, 2, "the list itself has it once for each class");
   assert.equal(list.filter((s, i, all) => all.findIndex(x => x.id === s.id) === i).filter(s => s.id === "healing-word").length, 1);
 });
+
+test("expertise on quick heroes: a rogue starts with two, is asked for two more at level 6; a bard is asked for two at level 3", () => {
+  const rogue = quickHero("Rogue"), twice = s => Object.entries(s.skills).filter(([, v]) => v === 2).map(([n]) => n).sort();
+  assert.deepEqual(twice(rogue), ["Perception", "Stealth"]);
+  const steps = LevelUp.walk(rogue, catalogs, 6), six = steps.at(-1);
+  assert.ok(!steps.slice(0, -1).some(s => s.plan.choices.some(c => c.kind === "expertise")), "nothing is asked again before level 6");
+  const asked = six.plan.choices.find(c => c.kind === "expertise");
+  assert.ok(asked && asked.count === 2, JSON.stringify(six.plan.choices.map(c => c.kind)));
+  assert.equal(twice(six.sheet).length, 4, twice(six.sheet).join(", "));
+  const bard = LevelUp.walk(quickHero("Bard"), catalogs, 3), three = bard.at(-1);
+  assert.equal(bard[0].plan.choices.some(c => c.kind === "expertise"), false);
+  assert.equal(three.plan.choices.find(c => c.kind === "expertise").count, 2);
+  assert.equal(twice(three.sheet).length, 2, twice(three.sheet).join(", "));
+  for (const n of twice(three.sheet)) assert.ok(Object.keys(quickHero("Bard").skills).includes(n), n + " was a skill the bard already had");
+});
