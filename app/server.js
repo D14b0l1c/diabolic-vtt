@@ -11537,8 +11537,8 @@ function safeRoom() {
 }
 // what every player's screen shows until OK is pressed, and the same words in the chat
 function tellRescue(stage, text) { state.rescue = { id: crypto.randomUUID(), stage, text, at: Date.now() }; fightSay(text); }
-// The fight ends, every fallen hero wakes at the start as after a long rest, and whoever beat them waits where it was, as
-// strong as before. What the party has (things, experience, story, goals) is not touched.
+// The fight ends, every fallen hero wakes at the start as after a long rest, and whoever beat them waits where it was, with
+// the damage it took. What the party has (things, experience, story, goals) is not touched.
 // only: the maps whose fallen are carried home (a group beaten while other heroes are elsewhere); without it, everybody down.
 function rescueParty(only) {
   const down = () => state.sheets.filter(s => !s.role && !(s.hp > 0) && sheetToken(s) && (!only || only.has(mapOfHero(s))));
