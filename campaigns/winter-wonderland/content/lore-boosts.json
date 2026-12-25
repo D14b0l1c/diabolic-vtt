@@ -1,0 +1,1954 @@
+{
+ "version": 1,
+ "title": "Lore",
+ "ready": {
+  "books": 2,
+  "more": [
+   {
+    "level": 9,
+    "books": 3
+   },
+   {
+    "level": 17,
+    "books": 4
+   }
+  ]
+ },
+ "practice": {
+  "dc": 12
+ },
+ "mastery": {
+  "dc": 15
+ },
+ "limits": {
+  "abilityPoints": 4,
+  "abilityPointsEarly": {
+   "belowLevel": 5,
+   "most": 2
+  },
+  "abilityScore": 20,
+  "skills": 2
+ },
+ "instead": {
+  "name": "Research insight",
+  "words": "Once each day you can roll one research check with advantage: say so before you roll.",
+  "gives": [
+   {
+    "kind": "advantage",
+    "on": "one research check outside a fight",
+    "uses": 1
+   }
+  ]
+ },
+ "books": [
+  {
+   "book": "The Inversion of Virtue",
+   "boost": "Guardian of the Unbroken Spirit",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Religion",
+     "Insight"
+    ],
+    "dc": 16
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Spiritual Inversion",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Liberation of the Spirit",
+     "words": "Once each day, while this book is ready, you can cast Greater Restoration: free a friend from a charm, a curse or being turned to stone. You must be level 9 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "greater-restoration",
+       "name": "Greater Restoration",
+       "uses": "long-rest",
+       "minLevel": 9,
+       "how": "Free a friend from a charm, a curse or being turned to stone."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Guardian of the Unbroken Spirit",
+     "words": "You gain +1 to Intelligence, Wisdom or Charisma (you pick). Once each day, while this book is ready, you can use Severance of the Intrusive Will.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis",
+        "cha"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Severance of the Intrusive Will",
+       "action": "action",
+       "uses": 1,
+       "how": "End one magic effect that makes you or a friend within 30 feet charmed, frightened or unable to act through magic feelings. For 1 minute they have advantage on saves against it (from level 17 they cannot get it at all)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Grimoire of the Black Star",
+   "boost": "Sentinel of the Black Star",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Religion",
+     "Insight"
+    ],
+    "dc": 16
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of the Silent Firmament",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Sanctuary of Consciousness",
+     "words": "Once each day, while this book is ready, you can cast Resilient Sphere: close one creature in a bubble that nothing gets through for a minute. You must be level 7 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "resilient-sphere",
+       "name": "Resilient Sphere",
+       "uses": "long-rest",
+       "minLevel": 7,
+       "how": "Close one creature in a bubble that nothing gets through for a minute."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Sentinel of the Black Star",
+     "words": "You gain +1 to Intelligence, Wisdom or Charisma (you pick). Once each day, while this book is ready, you can use Black Star Aegis.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis",
+        "cha"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Black Star Aegis",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you or someone within 30 feet would take psychic damage, they take less of it: subtract 2d6 plus your proficiency bonus (3d6 from level 5, 4d6 from level 11, 5d6 from level 17). Until your next turn they also have advantage on Intelligence, Wisdom and Charisma saves against magic."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Testament of the First Star",
+   "boost": "Bearer of the First Light",
+   "study": {
+    "skills": [
+     "Religion",
+     "Arcana",
+     "Insight"
+    ],
+    "dc": 14
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of the First Light",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Blessing of Courage",
+     "words": "Once each day, while this book is ready, you can cast Heroism: make a friend brave, so that fear cannot touch them.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "heroism",
+       "name": "Heroism",
+       "uses": "long-rest",
+       "how": "Make a friend brave, so that fear cannot touch them."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Bearer of the First Light",
+     "words": "You gain +1 to Wisdom or Constitution (you pick). Once each day, while this book is ready, you can use Unyielding Hope.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "wis",
+        "con"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Unyielding Hope",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you or a friend within 30 feet fails a death save, roll it again and use the new roll."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Hymns of Eternal Joy",
+   "boost": "Keeper of Eternal Joy",
+   "study": {
+    "skills": [
+     "Performance",
+     "Insight",
+     "Religion",
+     "Arcana"
+    ],
+    "dc": 14
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Sacred Harmony",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Chorus of Tranquility",
+     "words": "Once each day, while this book is ready, you can cast Calm Emotions: calm everyone in a small area, so that charm and fear stop working for a minute. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "calm-emotions",
+       "name": "Calm Emotions",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "Calm everyone in a small area, so that charm and fear stop working for a minute."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Keeper of Eternal Joy",
+     "words": "You gain +1 to Charisma or Wisdom (you pick). Once each day, while this book is ready, you can use Shared Celebration.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "cha",
+        "wis"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Shared Celebration",
+       "action": "bonus",
+       "uses": 1,
+       "how": "One friend within 30 feet who can hear you gets a d8 to add to one check, attack or save in the next minute, after they roll."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Scriptures of the Eternal Hearth",
+   "boost": "Keeper of the Eternal Hearth",
+   "study": {
+    "skills": [
+     "Survival",
+     "Nature",
+     "Arcana",
+     "Religion"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Sacred Warmth",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Hearthkeeper's Shelter",
+     "words": "Once each day, while this book is ready, you can cast Sanctuary: ward a friend so that monsters find it hard to attack them.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "sanctuary",
+       "name": "Sanctuary",
+       "uses": "long-rest",
+       "how": "Ward a friend so that monsters find it hard to attack them."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Keeper of the Eternal Hearth",
+     "words": "You gain +1 to Constitution or Wisdom (you pick). Once each day, while this book is ready, you can use Shelter from the Storm.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "con",
+        "wis"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Shelter from the Storm",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you or someone within 30 feet takes fire or cold damage, they take less of it: subtract 1d8 plus your proficiency bonus."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Covenant of Giving",
+   "boost": "Steward of Abundance",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "Religion",
+     "Insight"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Sacred Abundance",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Blessing of Abundance",
+     "words": "Once each day, while this book is ready, you can cast Aid: three friends each get 5 more hit points for 8 hours. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "aid",
+       "name": "Aid",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "Three friends each get 5 more hit points for 8 hours."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Steward of Abundance",
+     "words": "You gain +1 to Intelligence or Charisma (you pick). Once each day, while this book is ready, you can use Shared Opportunity.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "cha"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Shared Opportunity",
+       "action": "bonus",
+       "uses": 1,
+       "how": "One friend within 30 feet may use their reaction at once to move up to half their speed or to help someone."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Chronicles of the Sacred Heart",
+   "boost": "Guardian of Sacred Bonds",
+   "study": {
+    "skills": [
+     "Medicine",
+     "Animal Handling",
+     "Insight",
+     "Religion"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Living Bonds",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Waters of Renewal",
+     "words": "Once each day, while this book is ready, you can cast Prayer of Healing: take 10 minutes outside a fight, and up to six friends within 30 feet each get back 2d8 hit points plus your best of Intelligence, Wisdom and Charisma modifier. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "prayer-of-healing",
+       "name": "Prayer of Healing",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "Take 10 minutes outside a fight, and up to six friends within 30 feet each get back 2d8 hit points plus your best of Intelligence, Wisdom and Charisma modifier."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Guardian of Sacred Bonds",
+     "words": "You gain +1 to Wisdom or Constitution (you pick). Once each day, while this book is ready, you can use Compassionate Renewal.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "wis",
+        "con"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Compassionate Renewal",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When a friend within 30 feet is healed, that friend gets back extra hit points: twice your proficiency bonus."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Ashen Covenant",
+   "boost": "Keeper of Lingering Echoes",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "Religion"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Magical Remnants",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Call of the Lost",
+     "words": "Once each day, while this book is ready, you can cast Locate Object: feel which way a thing you know lies, up to 1,000 feet away. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "locate-object",
+       "name": "Locate Object",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "Feel which way a thing you know lies, up to 1,000 feet away."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Keeper of Lingering Echoes",
+     "words": "You gain +1 to Intelligence or Wisdom (you pick). Once each day, while this book is ready, you can use Echo of Origin.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Echo of Origin",
+       "action": "minute",
+       "uses": 1,
+       "how": "Study a thing or a wall that holds old magic for 1 minute and learn one true fact about what it was used for. No roll is needed."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Book of Shattered Bonds",
+   "boost": "Keeper of Broken Chains",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "Religion"
+    ],
+    "dc": 14
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Magical Bonds",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Unbinder's Touch",
+     "words": "Once each day, while this book is ready, you can cast Lesser Restoration: cure a friend who is sick, poisoned, blinded, deafened or paralyzed. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "lesser-restoration",
+       "name": "Lesser Restoration",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "Cure a friend who is sick, poisoned, blinded, deafened or paralyzed."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Keeper of Broken Chains",
+     "words": "You gain +1 to Intelligence or Wisdom (you pick). Once each day, while this book is ready, you can use Severing Resolve.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Severing Resolve",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you fail a save against being charmed, frightened, paralyzed or restrained, roll it again and use the new roll."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Codex of the Five Realms",
+   "boost": "Realmwalker",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation"
+    ],
+    "dc": 14
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Planar Scholar",
+     "words": "You now know Arcana well: you add your proficiency bonus to Arcana rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "skill": "Arcana"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Step Between",
+     "words": "Once each day, while this book is ready, you can cast Misty Step: hop up to 30 feet in a blink. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "misty-step",
+       "name": "Misty Step",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "Hop up to 30 feet in a blink."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Realmwalker",
+     "words": "You gain +1 to Intelligence or Wisdom (you pick). Once each day, while this book is ready, you can use Passage of the Five Realms. You can also switch on advantage for checks to understand gateways between realms and elemental passages.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis"
+       ]
+      },
+      {
+       "kind": "advantage",
+       "on": "checks to understand gateways between realms and elemental passages"
+      },
+      {
+       "kind": "power",
+       "name": "Passage of the Five Realms",
+       "action": "bonus",
+       "uses": 1,
+       "how": "You or a friend within 30 feet walks 10 feet faster, is not slowed by rough ground and has advantage on checks to escape a grab, until the end of their next turn."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Chronicles of the First Winter",
+   "boost": "Keeper of History",
+   "study": {
+    "skills": [
+     "History",
+     "Religion"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Chronicler",
+     "words": "You now know History well: you add your proficiency bonus to History rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "skill": "History"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Historical Recall",
+     "words": "Once each day, while this book is ready, you can use Historical Recall. After you roll a History or Investigation check about an old place, an old thing, a lost kingdom or a guardian record, add 1d4 to it.",
+     "gives": [
+      {
+       "kind": "power",
+       "name": "Historical Recall",
+       "action": "none",
+       "uses": 1,
+       "how": "After you roll a History or Investigation check about an old place, an old thing, a lost kingdom or a guardian record, add 1d4 to it."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Keeper of History",
+     "words": "You gain +1 to Intelligence or Wisdom (you pick). Once each day, while this book is ready, you can use Echo of the Ancient Oath. You can also switch on advantage for checks to recognise old emblems, guardian titles and ceremony badges.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis"
+       ]
+      },
+      {
+       "kind": "advantage",
+       "on": "checks to recognise old emblems, guardian titles and ceremony badges"
+      },
+      {
+       "kind": "power",
+       "name": "Echo of the Ancient Oath",
+       "action": "bonus",
+       "uses": 1,
+       "how": "Choose yourself or a friend within 30 feet, and one oath-bound creature you can see and have learned about. They get advantage on their next attack against it, or on their next save against one of its powers."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "Before the First Christmas",
+   "boost": "Primordial Attunement",
+   "study": {
+    "skills": [
+     "Nature",
+     "Arcana"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "First Flame",
+     "words": "Whenever you like, while this book is ready, you can cast Produce Flame: throw fire at a monster up to 30 feet away.",
+     "gives": [
+      {
+       "kind": "attack",
+       "name": "Produce Flame",
+       "feet": 30,
+       "dice": {
+        "1": "1d8",
+        "5": "2d8",
+        "11": "3d8",
+        "17": "4d8"
+       },
+       "type": "fire",
+       "uses": "at-will",
+       "how": "Throw fire at a monster up to 30 feet away: 1d8 fire damage, and more as you gain levels."
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Elemental Ward",
+     "words": "Once each day, while this book is ready, you can cast Absorb Elements: when acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "absorb-elements",
+       "name": "Absorb Elements",
+       "uses": "long-rest",
+       "how": "When acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Primordial Attunement",
+     "words": "You gain +1 to Constitution or Wisdom (you pick). Once each day, while this book is ready, you can use Shelter of the Primordial Winter. You can also switch on advantage for Nature checks about the first elemental forces.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "con",
+        "wis"
+       ]
+      },
+      {
+       "kind": "advantage",
+       "on": "Nature checks about the first elemental forces"
+      },
+      {
+       "kind": "power",
+       "name": "Shelter of the Primordial Winter",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you or a friend within 30 feet takes acid, cold, fire, lightning or thunder damage, they take less of it: subtract 1d6 plus your proficiency bonus (1d8 from level 5, 2d6 from level 17)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Testament of the Five Virtues",
+   "boost": "Bearer of the Sacred Virtues",
+   "study": {
+    "skills": [
+     "Religion",
+     "Insight"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Virtue's Light",
+     "words": "Whenever you like, while this book is ready, you can cast Light: make something you hold shine like a lantern.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "light",
+       "name": "Light",
+       "uses": "at-will",
+       "how": "Make something you hold shine like a lantern."
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Sacred Resolve",
+     "words": "Once each day, while this book is ready, you can use Sacred Resolve. When you fail a save against being frightened, roll it again and use the new roll, even if it is lower.",
+     "gives": [
+      {
+       "kind": "power",
+       "name": "Sacred Resolve",
+       "action": "none",
+       "uses": 1,
+       "how": "When you fail a save against being frightened, roll it again and use the new roll, even if it is lower."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Bearer of the Sacred Virtues",
+     "words": "You gain +1 to Wisdom or Charisma (you pick) and learn Religion or Insight (you pick). Once each day, while this book is ready, you can use Covenant of the Five Virtues.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "wis",
+        "cha"
+       ]
+      },
+      {
+       "kind": "skill",
+       "choose": [
+        "Religion",
+        "Insight"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Covenant of the Five Virtues",
+       "action": "action",
+       "uses": 1,
+       "how": "One friend within 30 feet gets temporary hit points equal to your level plus your proficiency bonus for 1 minute, and advantage on their next save against being charmed or frightened."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Chronicles of the First Keeper",
+   "boost": "Ancient Scholar",
+   "study": {
+    "skills": [
+     "Investigation",
+     "History"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Archivist",
+     "words": "You now know Investigation well: you add your proficiency bonus to Investigation rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "skill": "Investigation"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Keeper's Tongue",
+     "words": "Once each day, while this book is ready, you can cast Comprehend Languages: understand any words you hear or read for an hour.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "comprehend-languages",
+       "name": "Comprehend Languages",
+       "uses": "long-rest",
+       "how": "Understand any words you hear or read for an hour."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Ancient Scholar",
+     "words": "You gain +1 to Intelligence or Wisdom (you pick). Once each day, while this book is ready, you can use Counsel of the First Keeper. You can also switch on advantage for checks to work out old historical writing.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis"
+       ]
+      },
+      {
+       "kind": "advantage",
+       "on": "checks to work out old historical writing"
+      },
+      {
+       "kind": "power",
+       "name": "Counsel of the First Keeper",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When a friend within 30 feet fails an Arcana, History, Investigation, Nature or Religion check about something you can see or understand, they roll it again and keep the new roll."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Forgotten Kingdoms of Winter",
+   "boost": "Keeper of Lost Knowledge",
+   "study": {
+    "skills": [
+     "History",
+     "Nature"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Ruin Reader",
+     "words": "You now know Nature well: you add your proficiency bonus to Nature rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "skill": "Nature"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Old Craft Sight",
+     "words": "Once each day, while this book is ready, you can cast Identify: learn what a magic thing does.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "identify",
+       "name": "Identify",
+       "uses": "long-rest",
+       "how": "Learn what a magic thing does."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Keeper of Lost Knowledge",
+     "words": "You gain +1 to Intelligence or Wisdom (you pick). Once each day, while this book is ready, you can use Secrets of the Forgotten Forge. You can also switch on advantage for checks to recognise old elemental building work and ruins.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis"
+       ]
+      },
+      {
+       "kind": "advantage",
+       "on": "checks to recognise old elemental building work and ruins"
+      },
+      {
+       "kind": "power",
+       "name": "Secrets of the Forgotten Forge",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you or a friend within 30 feet hits a construct you have studied, that hit does extra damage: 1d6 plus your proficiency bonus (2d6 from level 5, 3d6 from level 11, 4d6 from level 17)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Legacy of Saint Nicholas",
+   "boost": "Champion of Christmas",
+   "study": {
+    "skills": [
+     "Insight",
+     "Religion"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Kind Word",
+     "words": "Whenever you like, while this book is ready, you can cast Guidance: give a friend a d4 to add to one check.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "guidance",
+       "name": "Guidance",
+       "uses": "at-will",
+       "how": "Give a friend a d4 to add to one check."
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Steadfast Heart",
+     "words": "Once each day, while this book is ready, you can cast Heroism: make a friend brave, so that fear cannot touch them.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "heroism",
+       "name": "Heroism",
+       "uses": "long-rest",
+       "how": "Make a friend brave, so that fear cannot touch them."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Champion of Christmas",
+     "words": "You gain +1 to Wisdom or Charisma (you pick) and learn Persuasion or Insight (you pick). Once each day, while this book is ready, you can use Gift of Saint Nicholas. You can also switch on advantage for checks to understand ceremonies of the five virtues.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "wis",
+        "cha"
+       ]
+      },
+      {
+       "kind": "skill",
+       "choose": [
+        "Persuasion",
+        "Insight"
+       ]
+      },
+      {
+       "kind": "advantage",
+       "on": "checks to understand ceremonies of the five virtues"
+      },
+      {
+       "kind": "power",
+       "name": "Gift of Saint Nicholas",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When a friend within 30 feet misses with an attack or fails a save, they add a die to that roll: 1d4 (1d6 from level 5, 1d8 from level 11, 1d10 from level 17)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "Spirits Beyond the Veil",
+   "boost": "Warden of the Veil",
+   "study": {
+    "skills": [
+     "Religion",
+     "Arcana",
+     "Insight"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of the Veil",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Vigil of the Veil",
+     "words": "Once each day, while this book is ready, you can cast Protection from Evil and Good: ward a friend against spirits and other unnatural creatures: they hit your friend less often and cannot charm or frighten them.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "protection-from-evil-and-good",
+       "name": "Protection from Evil and Good",
+       "uses": "long-rest",
+       "how": "Ward a friend against spirits and other unnatural creatures: they hit your friend less often and cannot charm or frighten them."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Warden of the Veil",
+     "words": "You gain +1 to Wisdom or Intelligence (you pick). Once each day, while this book is ready, you can use Steadfast Spirit.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "wis",
+        "int"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Steadfast Spirit",
+       "action": "none",
+       "uses": 1,
+       "how": "After you roll a save against being frightened, add 1d4 to it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Beasts of the Howling Winds",
+   "boost": "Warden of the Northern Winds",
+   "study": {
+    "skills": [
+     "Nature",
+     "Arcana",
+     "Survival",
+     "Performance"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of the Northern Winds",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Windwalker's Stride",
+     "words": "Once each day, while this book is ready, you can cast Longstrider: a friend walks 10 feet faster for an hour.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "longstrider",
+       "name": "Longstrider",
+       "uses": "long-rest",
+       "how": "A friend walks 10 feet faster for an hour."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Warden of the Northern Winds",
+     "words": "You gain +1 to Dexterity or Wisdom (you pick). Once each day, while this book is ready, you can use Anchored Footing.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "dex",
+        "wis"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Anchored Footing",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When something would push or pull you and you can brace yourself, you are moved up to 10 feet less."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "Children of the Eternal Flame",
+   "boost": "Warden of Sacred Embers",
+   "study": {
+    "skills": [
+     "Nature",
+     "Arcana",
+     "Investigation",
+     "Survival"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Sacred Embers",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Embercraft",
+     "words": "Whenever you like, while this book is ready, you can cast Fire Bolt: throw fire at a monster up to 120 feet away.",
+     "gives": [
+      {
+       "kind": "attack",
+       "name": "Fire Bolt",
+       "feet": 120,
+       "dice": {
+        "1": "1d10",
+        "5": "2d10",
+        "11": "3d10",
+        "17": "4d10"
+       },
+       "type": "fire",
+       "uses": "at-will",
+       "how": "Throw fire at a monster up to 120 feet away: 1d10 fire damage, and more as you gain levels."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Warden of Sacred Embers",
+     "words": "You gain +1 to Constitution or Intelligence (you pick). Once each day, while this book is ready, you can use Extinguishing Hand.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "con",
+        "int"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Extinguishing Hand",
+       "action": "bonus",
+       "uses": 1,
+       "how": "Touch yourself or a friend and put out one burning effect that an action could put out."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "Constructs of the Golden Kingdom",
+   "boost": "Warden of the Golden Foundry",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "History"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of the Golden Kingdom",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Armor of the Foundry",
+     "words": "Once each day, while this book is ready, you can cast Shield of Faith: a friend gets +2 Armor Class for up to 10 minutes.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "shield-of-faith",
+       "name": "Shield of Faith",
+       "uses": "long-rest",
+       "how": "A friend gets +2 Armor Class for up to 10 minutes."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Warden of the Golden Foundry",
+     "words": "You gain +1 to Strength or Intelligence (you pick). Once each day, while this book is ready, you can use Mechanism Breaker.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "str",
+        "int"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Mechanism Breaker",
+       "action": "none",
+       "uses": 1,
+       "how": "After you roll a check to break free from a construct's grip, to stop a moving mechanism or to get back gear that was taken by magic, add 1d4 to it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "Creatures of the Frozen Depths",
+   "boost": "Warden of the Living Waters",
+   "study": {
+    "skills": [
+     "Medicine",
+     "Animal Handling",
+     "Insight",
+     "Nature"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of the Frozen Depths",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Step Across the Frozen Waters",
+     "words": "Once each day, while this book is ready, you can cast Jump: a friend jumps three times as far for a minute.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "jump",
+       "name": "Jump",
+       "uses": "long-rest",
+       "how": "A friend jumps three times as far for a minute."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Warden of the Living Waters",
+     "words": "You gain +1 to Wisdom or Constitution (you pick). Once each day, while this book is ready, you can use Unbroken Fellowship.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "wis",
+        "con"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Unbroken Fellowship",
+       "action": "bonus",
+       "uses": 1,
+       "how": "One friend within 30 feet is no longer slowed by cold or ice."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Grimoire of Eternal Frost",
+   "boost": "Frostbound Keeper",
+   "study": {
+    "skills": [
+     "Nature",
+     "Arcana"
+    ],
+    "dc": 12
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Winter Scholar",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Frost Ward",
+     "words": "Once each day, while this book is ready, you can cast Absorb Elements: when acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "absorb-elements",
+       "name": "Absorb Elements",
+       "uses": "long-rest",
+       "how": "When acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Frostbound Keeper",
+     "words": "You gain +1 to Constitution or Wisdom (you pick). Once each day, while this book is ready, you can use Enduring Winter.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "con",
+        "wis"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Enduring Winter",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you take cold damage, take less of it: subtract your proficiency bonus plus your Constitution modifier (at least 1)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Celestial Atlas",
+   "boost": "Celestial Wayfinder",
+   "study": {
+    "skills": [
+     "Survival",
+     "Investigation",
+     "Arcana"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Unseen Roads",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Step Between Stars",
+     "words": "Once each day, while this book is ready, you can cast Misty Step: hop up to 30 feet in a blink. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "misty-step",
+       "name": "Misty Step",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "Hop up to 30 feet in a blink."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Celestial Wayfinder",
+     "words": "You gain +1 to Intelligence or Dexterity (you pick). Once each day, while this book is ready, you can use Guiding Constellation.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "dex"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Guiding Constellation",
+       "action": "none",
+       "uses": 1,
+       "how": "After you roll a check to find the way, follow a route or get past something that blocks the way, add your proficiency bonus to it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Alchemy of Enchantment",
+   "boost": "Master of Living Runes",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "History"
+    ],
+    "dc": 13
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Enchantment",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Runic Infusion",
+     "words": "Once each day, while this book is ready, you can cast Magic Weapon: a weapon gets +1 to hit and to damage for an hour. You must be level 3 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "magic-weapon",
+       "name": "Magic Weapon",
+       "uses": "long-rest",
+       "minLevel": 3,
+       "how": "A weapon gets +1 to hit and to damage for an hour."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Master of Living Runes",
+     "words": "You gain +1 to Intelligence or Dexterity (you pick). Once each day, while this book is ready, you can use Runic Precision.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "dex"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Runic Precision",
+       "action": "none",
+       "uses": 1,
+       "how": "After you roll a weapon attack, add your proficiency bonus to that roll."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Architects of the Sacred Star",
+   "boost": "Architect of Harmony",
+   "study": {
+    "skills": [
+     "Investigation",
+     "Arcana"
+    ],
+    "dc": 14
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Builder's Touch",
+     "words": "Whenever you like, while this book is ready, you can cast Mending: fix one small broken thing.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "mending",
+       "name": "Mending",
+       "uses": "at-will",
+       "how": "Fix one small broken thing."
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Read the Runes",
+     "words": "Once each day, while this book is ready, you can cast Detect Magic: see which things near you are magic.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "detect-magic",
+       "name": "Detect Magic",
+       "uses": "long-rest",
+       "how": "See which things near you are magic."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Architect of Harmony",
+     "words": "You gain +1 to Intelligence or Constitution (you pick). Once each day, while this book is ready, you can use Harmonic Intervention. You can also switch on advantage for checks to find out what is wrong with damaged magic machinery and stonework.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "con"
+       ]
+      },
+      {
+       "kind": "advantage",
+       "on": "checks to find out what is wrong with damaged magic machinery and stonework"
+      },
+      {
+       "kind": "power",
+       "name": "Harmonic Intervention",
+       "action": "bonus",
+       "uses": {
+        "1": 1,
+        "11": 2
+       },
+       "how": "Next to a magic mechanism, do its Arcana, Investigation or Religion check as a bonus action and add a bonus die to it: 1d4 (1d6 from level 5, 1d8 from level 17)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Arcana of Emotion",
+   "boost": "Guardian of the Living Spirit",
+   "study": {
+    "skills": [
+     "Insight",
+     "Arcana",
+     "Religion"
+    ],
+    "dc": 15
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Emotional Resonance",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Harmony of the Spirit",
+     "words": "Once each day, while this book is ready, you can cast Beacon of Hope: your friends get advantage on Wisdom saves and death saves, and healing gives them the most it can. You must be level 5 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "beacon-of-hope",
+       "name": "Beacon of Hope",
+       "uses": "long-rest",
+       "minLevel": 5,
+       "how": "Your friends get advantage on Wisdom saves and death saves, and healing gives them the most it can."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Guardian of the Living Spirit",
+     "words": "You gain +1 to Wisdom or Charisma (you pick). Once each day, while this book is ready, you can use Spiritual Reassurance.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "wis",
+        "cha"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Spiritual Reassurance",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When someone within 30 feet fails a save against being charmed or frightened, they roll it again and must use the new roll."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Laws of Elemental Harmony",
+   "boost": "Master of Five Currents",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Nature",
+     "Religion"
+    ],
+    "dc": 15
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Elemental Harmony",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Elemental Sanctuary",
+     "words": "Once each day, while this book is ready, you can cast Protection from Energy: a friend takes half damage from acid, cold, fire, lightning or thunder (one of them). You must be level 5 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "protection-from-energy",
+       "name": "Protection from Energy",
+       "uses": "long-rest",
+       "minLevel": 5,
+       "how": "A friend takes half damage from acid, cold, fire, lightning or thunder (one of them)."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Master of Five Currents",
+     "words": "You gain +1 to Intelligence or Wisdom (you pick). Once each day, while this book is ready, you can use Harmonic Intercession.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Harmonic Intercession",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you or someone within 30 feet takes acid, cold, fire, lightning or thunder damage, they take less of it: subtract 2d6 plus your proficiency bonus."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Anatomy of a Curse",
+   "boost": "Examiner of Enduring Afflictions",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "Religion",
+     "Medicine"
+    ],
+    "dc": 17
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Persistent Afflictions",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Rite of Release",
+     "words": "Once each day, while this book is ready, you can cast Remove Curse: lift a curse from a friend or from a thing. You must be level 5 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "remove-curse",
+       "name": "Remove Curse",
+       "uses": "long-rest",
+       "minLevel": 5,
+       "how": "Lift a curse from a friend or from a thing."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Examiner of Enduring Afflictions",
+     "words": "You gain +1 to Intelligence, Wisdom or Constitution (you pick). Once each day, while this book is ready, you can use Seal of Containment.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis",
+        "con"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Seal of Containment",
+       "action": "action",
+       "uses": 1,
+       "how": "Hold back one bad effect of a curse you know on yourself or a friend within 30 feet: slowed speed, disadvantage, curse damage each turn or less healing. It lasts 1 minute (10 minutes from level 5, 1 hour from level 17) while you concentrate."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Realm Beyond the Veil",
+   "boost": "Guardian of the Uncharted Horizon",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "Religion",
+     "Survival"
+    ],
+    "dc": 17
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Dimensional Boundaries",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Passage Across the Veil",
+     "words": "Once each day, while this book is ready, you can cast Dimension Door: step through a door in the air to a place up to 500 feet away, and take one friend along. You must be level 7 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "dimension-door",
+       "name": "Dimension Door",
+       "uses": "long-rest",
+       "minLevel": 7,
+       "how": "Step through a door in the air to a place up to 500 feet away, and take one friend along."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Guardian of the Uncharted Horizon",
+     "words": "You gain +1 to Intelligence, Wisdom or Charisma (you pick). Once each day, while this book is ready, you can use Anchor of the Present Realm.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis",
+        "cha"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Anchor of the Present Realm",
+       "action": "reaction",
+       "uses": 1,
+       "how": "When you or a friend within 15 feet would be teleported or sent away against their will, they stay where they are. The reach is 30 feet from level 5, 60 from level 11 and 90 from level 17."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Severance of Sacred Power",
+   "boost": "Keeper of Sacred Severance",
+   "study": {
+    "skills": [
+     "Arcana",
+     "Investigation",
+     "Religion"
+    ],
+    "dc": 18
+   },
+   "stages": [
+    {
+     "stage": "understood",
+     "name": "Scholar of Sacred Connections",
+     "words": "You now know one of this book's skills well: you add your proficiency bonus to its rolls.",
+     "gives": [
+      {
+       "kind": "skill",
+       "from": "rolled"
+      }
+     ]
+    },
+    {
+     "stage": "practiced",
+     "name": "Rite of Magical Disjunction",
+     "words": "Once each day, while this book is ready, you can cast Dispel Magic: end a spell on someone or something. You must be level 5 or higher.",
+     "gives": [
+      {
+       "kind": "spell",
+       "spell": "dispel-magic",
+       "name": "Dispel Magic",
+       "uses": "long-rest",
+       "minLevel": 5,
+       "how": "End a spell on someone or something."
+      }
+     ]
+    },
+    {
+     "stage": "mastered",
+     "name": "Keeper of Sacred Severance",
+     "words": "You gain +1 to Intelligence, Wisdom or Charisma (you pick). Once each day, while this book is ready, you can use Sever the Sacred Bond.",
+     "gives": [
+      {
+       "kind": "ability",
+       "choose": [
+        "int",
+        "wis",
+        "cha"
+       ]
+      },
+      {
+       "kind": "power",
+       "name": "Sever the Sacred Bond",
+       "action": "action",
+       "uses": 1,
+       "how": "Switch off one power you know of a magic item you can see within 30 feet, for one creature. A holder who does not want that rolls a Charisma save first. It lasts until your next turn (up to 1 minute from level 11) while you concentrate."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "book": "The Five Faces of Corruption",
+   "boost": "The Five Faces of Corruption",
+   "stages": [
+    {
+     "stage": "read",
+     "name": "The Five Faces of Corruption",
+     "words": "You know the five faces of the corrupted elves: when you are asked to recognise their form, you roll two dice and keep the higher one.",
+     "gives": [
+      {
+       "kind": "advantage",
+       "roll": "form recognition",
+       "always": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
