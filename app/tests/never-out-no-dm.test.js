@@ -92,3 +92,10 @@ test("beaten and alone among what beat them, with the others elsewhere: help car
   assert.equal((saved.pendingHit || {}).id, "ask-b", "the other hero's question stands");
   assert.ok(saved.fall);
 });
+
+test("starting the campaign over forgets what the dice brought, which guardians called for help and who was asked to rest", async t => {
+  const f = await table(t, s => { s.appeared = { [HALL]: { list: [], text: "2 Goblins appear!" } }; s.bossHelped = [HALL]; s.wakeAsks = { "hero-00a": { id: "w", at: Date.now() } }; });
+  await f.dm({ type: "campaignReset" });
+  const saved = await f.saved();
+  assert.deepEqual([saved.appeared, saved.bossHelped, saved.wakeAsks], [undefined, undefined, undefined]);
+});
