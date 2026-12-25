@@ -113,3 +113,22 @@ test("the Spells block: slots left, a button for what can be cast, and nothing a
   assert.deepEqual(sent.map(a => [a.type, a.way || a.expr, a.turn]), [["castSpell", "slot:1", undefined], ["roll", "1d10", undefined], ["roll", "1d4+1", false]]);
   html = ctx.S.html({ ...s, play: { used: { "slot:1": 2 } } }); assert.match(html, /data-spell-id="magic-missile"[^>]*disabled>No slots left/);
 });
+
+test("out of slots: a warlock is told a short rest brings pact slots back, every other caster a long rest", () => {
+  const lock = quick("warlock", 3), d = Spells.derivedOf(lock, catalogs), spell = Spells.list(d, lock.play, catalogs).find(x => x.ways.some(w => w.way === "pact"));
+  let play = lock.play;
+  for (const w of spell.ways.filter(w => w.way === "pact").slice(0, 1)) for (let i = 0; i < w.left; i++) play = Spells.cast(d, play, catalogs, { spell: spell.id, way: "pact" }).play;
+  const out = Spells.cast(d, play, catalogs, { spell: spell.id, way: "pact" });
+  assert.match(out.error, /nothing left to cast it with \(pact slot, level 2\)\. A short rest brings pact slots back\.$/);
+  assert.doesNotMatch(out.error, /long rest/);
+  const wiz = quick("wizard", 1), dw = Spells.derivedOf(wiz, catalogs), ws = Spells.list(dw, wiz.play, catalogs).find(x => x.ways.some(w => w.way === "slot:1"));
+  let wp = wiz.play; for (let i = 0; i < 2; i++) wp = Spells.cast(dw, wp, catalogs, { spell: ws.id, way: "slot:1" }).play;
+  assert.match(Spells.cast(dw, wp, catalogs, { spell: ws.id, way: "slot:1" }).error, /A long rest brings spell slots back\.$/);
+});
+
+test("a hit that does no damage is said as a glancing blow, never as \"for 0 damage\"", () => {
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+  const line = server.split("\n").find(l => l.includes('lands a huge hit on') && l.includes("text ="));
+  assert.ok(line, "the line a weapon hit is told with");
+  assert.match(line, /got\.amount \|\| got\.word === "immune" \? `for \$\{got\.amount\} damage!` : "but the blow glances off: no damage this time\."/);
+});

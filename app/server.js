@@ -5023,7 +5023,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       let down = hurtMonster(target, got.amount);
       if (melee && typeof villainBack === "function") down += villainBack(target, token, sh);
       if (down && !standing(target) && feature("dark-ones-blessing")) { sh.temp = Math.max(sh.temp || 0, Math.max(1, mod("cha") + lv("warlock"))); sh.rev = (sh.rev || 0) + 1; down += ` ${sh.name} feels a rush of dark strength.`; }
-      text = `${sh.name} ${critical ? "lands a huge hit on" : "hits"} ${spoken(target)} with ${name} for ${got.amount} damage!${extra}`
+      // a hit whose dice and modifier come to nothing (1d6-1 that rolls 1) does no damage by the rules: said as a glancing blow
+      text = `${sh.name} ${critical ? "lands a huge hit on" : "hits"} ${spoken(target)} with ${name} ${got.amount || got.word === "immune" ? `for ${got.amount} damage!` : "but the blow glances off: no damage this time."}${extra}`
         + (got.word === "immune" ? " It does nothing to it." : got.word === "resists" ? " It shrugs some of it off." : got.word === "weak" ? " It really hurts!" : "") + down;
       if (melee && !o.spell && (critical || down) && entry) entry.gwm = true;
       if (opt.reaction && has.has("sentinel") && te) te.stopped = true;
