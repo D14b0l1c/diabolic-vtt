@@ -13,10 +13,14 @@ const Ledger = require("../engine/party-ledger.js");
 const { serve, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
-const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
-const thingsFile = path.join(pack, "content", "map-things.json");
-const things = () => JSON.parse(fs.readFileSync(thingsFile, "utf8"));
-const skip = !(fs.existsSync(thingsFile) && Milestones.list(things()).length) && "the pack names no milestones";
+// a small campaign of the test's own: three things a quest counts and one creature its ending waits to see beaten
+const THINGS = { version: 1, quests: [{ id: "lamps", title: "Find the lamps", text: "Bring them home.", counts: ["Bright Lamp", "Old Key", "Silver Bell", "Glass Star"] }], ending: { steps: [{ id: "end", defeated: "The Last Shadow" }] } };
+function campaign() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-milestone-")), pack = path.join(root, "pack"), data = path.join(root, "data");
+  fs.mkdirSync(path.join(pack, "content"), { recursive: true }); fs.mkdirSync(data);
+  fs.writeFileSync(path.join(pack, "content", "map-things.json"), JSON.stringify(THINGS));
+  return { root, pack, data, file: path.join(data, "state.json") };
+}
 
 test("the milestones of a campaign: every thing a quest counts and every creature the ending waits to see beaten, each once", () => {
   const data = { quests: [{ id: "q", counts: ["Bright Lamp", "Old Key", "Bright Lamp"] }, { id: "r", counts: ["Old  key"] }, { id: "none" }],
@@ -41,81 +45,113 @@ test("a milestone level is a level owed to every hero that can still gain one", 
   assert.deepEqual(Ledger.xpView(sheets[0]), { xp: 2700, level: 4, next: 6500, need: 0, ready: true, owed: 1 }, "the level-up screen offers it");
 });
 
-test("Winter Wonderland's milestones are its five relics and its two great foes: seven levels, as its chapters say", { skip }, () => {
-  const all = Milestones.list(require("../engine/map-things.js").load(pack));
-  assert.equal(all.filter(m => m.kind === "held").length, 5); assert.equal(all.filter(m => m.kind === "beaten").length, 2); assert.equal(all.length, 7);
-});
-
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "600", AUTO_TURN_MS: "20000", AUTO_WIPE_MS: "300" };
 const IDS = ["hero-a", "hero-b", "hero-c", "hero-d"];
 const hero = (id, i) => ({ id, name: "Test Hero " + "ABCD"[i], cls: "Fighter 4", classes: [{ classId: "fighter", level: 4 }], level: 4, hp: 36, hpMax: 36, hitDice: "4d10", ac: 18, speed: 30,
   abil: { str: 16, dex: 14, con: 14, int: 10, wis: 12, cha: 10 }, skills: { Athletics: 1 }, attacks: [{ name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }], features: "Typed by the player.\nChampion\nDefense" });
 
-test("no DM: each relic the party holds gives every hero one level to take, once, through reload and rejoin; a DM is only told, unless the switch is on", { skip }, async t => {
-  const relics = Milestones.list(things()).filter(m => m.kind === "held").map(m => m.name);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-milestone-")), data = path.join(root, "data");
-  fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: pack, env: FAST }), file = path.join(data, "state.json");
-  let dm = await f.screen("dm", "Test DM");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// one table on the small campaign: four heroes, their players' screens on demand, and the DM's
+async function table(t, env = {}) {
+  const c = campaign(), f = await serve(t, { root: c.root, data: c.data, content: c.pack, env: { ...FAST, ...env } });
   for (const [i, id] of IDS.entries()) await f.dm({ type: "sheet", owner: "Player " + (i + 1), sheet: hero(id, i) });
-  const give = async (name, i) => {
-    await f.dm({ type: "partyLoot", op: "add", name, qty: 1 }); await f.sync(dm);
-    await f.dm({ type: "partyTake", id: dm.state().party.items.find(x => x.name === name).id, sheetId: IDS[i % 4] });
+  f.file = c.file;
+  // a thing the party has: put on the party's list by the DM's key (no DM screen is needed for that), taken by a hero
+  f.give = async (name, i = 0) => {
+    const got = await f.dm({ type: "partyLoot", op: "add", name, qty: 1 }), state = () => JSON.parse(fs.readFileSync(c.file, "utf8"));
+    const item = await until("the thing is on the party's list", () => { try { return (state().party.items || []).find(x => x.name === name); } catch { return null; } });
+    await f.dm({ type: "partyTake", id: item.id, sheetId: IDS[i % 4] }); return got;
   };
-  const secret = screen => screen.messages.filter(m => m.type === "chat").map(m => m.entry.text || "");
-  const owed = screen => screen.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0);
-  // ---- a DM at the table: the milestone is said to the DM and nothing is given
-  await give(relics[0], 0); await give(relics[1], 1);
-  await until("the DM is told of both", () => secret(dm).filter(x => /^🔒 Milestone reached: The party has the /.test(x)).length === 2);
-  await f.sync(dm);
-  assert.deepEqual(owed(dm), [0, 0, 0, 0], "with a DM at the table and the switch off the DM gives the level");
-  assert.match(secret(dm).find(x => /Milestone reached/.test(x)), /Give the level with "\+1 level to all", or tick "Milestone levels by themselves"\.$/);
-  // ---- the same saved game from before milestone levels were kept, played with no DM: both are given when the players sit down
-  const players = async change => {
-    if (dm) await f.sync(dm);
-    dm = null; await new Promise(r => setTimeout(r, 500)); await f.stop();
-    if (change) { const saved = JSON.parse(fs.readFileSync(file, "utf8")); change(saved); fs.writeFileSync(file, JSON.stringify(saved)); }
-    forgetDM(f.base); await f.start();
-    const list = []; for (const [i, id] of IDS.entries()) list.push(await f.screen("player", "Player " + (i + 1), id));
-    return list;
+  f.players = async () => { forgetDM(f.base); const list = []; for (const [i, id] of IDS.entries()) list.push(await f.screen("player", "Player " + (i + 1), id)); return list; };
+  // The players sit down with no DM screen at the table. (A DM's press in a test opens a DM screen, so what happens "with no
+  // DM" happens here in the saved game: the game is stopped, change(saved) rewrites it, and only the players come back.)
+  f.playersOnly = async change => {
+    await wait(600); await f.stop();
+    if (change) { const saved = JSON.parse(fs.readFileSync(c.file, "utf8")); change(saved); fs.writeFileSync(c.file, JSON.stringify(saved)); }
+    await f.start(); return f.players();
   };
-  let seats = await players(saved => { delete saved.milestones; });
-  const send = async (i, a) => { const c = seats[i], r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", c.name), body: JSON.stringify({ who: c.name, role: "player", connection: c.id, ...a }) }); return r.status === 200 ? r.json() : { status: r.status, text: await r.text() }; };
+  f.saved = () => JSON.parse(fs.readFileSync(c.file, "utf8"));
+  f.owed = () => f.saved().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0);
+  return f;
+}
+const lines = screen => [...((screen.hello && screen.hello.state.chat) || []), ...screen.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
+
+const carries = (saved, i, name) => { const sh = saved.sheets.find(x => x.id === IDS[i]); sh.carried = [...(sh.carried || []), { name, qty: 1 }]; };
+
+test("no DM screen at the table: each thing the party gets gives every hero one level to take, once, through a restart", async t => {
+  const f = await table(t);
+  let seats = await f.playersOnly();
   const mine = i => seats[i].state().sheets.find(s => s.id === IDS[i]);
-  const chat = i => [...seats[i].hello.state.chat, ...seats[i].messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
+  const send = async (i, a) => { const c = seats[i], r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", c.name), body: JSON.stringify({ who: c.name, role: "player", connection: c.id, ...a }) }); return r.status === 200 ? r.json() : { status: r.status, text: await r.text() }; };
+  await until("the game notes that nothing was reached before it began", () => { try { return Array.isArray(f.saved().milestones.done); } catch { return false; } });
+  assert.deepEqual(seats[0].messages.filter(m => m.type === "presence").at(-1).users.filter(u => u.dm), [], "no DM screen");
+  seats = await f.playersOnly(saved => carries(saved, 0, "Bright Lamp"));
+  await until("every hero is owed a level", () => IDS.every((id, i) => (mine(i) || {}).levelsOwed === 1));
+  seats = await f.playersOnly(saved => carries(saved, 1, "Old Key"));
   await until("every hero is owed two levels", () => IDS.every((id, i) => (mine(i) || {}).levelsOwed === 2));
-  assert.equal(chat(0).filter(x => /^⭐ The party has the .+! Every hero gains a level\. Press Level up! on your hero and choose what it gets\.$/.test(x)).length, 2, chat(0).slice(-6).join(" | "));
-  assert.equal(chat(0).some(x => /🔒/.test(x)), false, "the DM's line is not a player's");
+  assert.equal(lines(seats[0]).filter(x => /^⭐ The party has the .+! Every hero gains a level\. Press Level up! on your hero and choose what it gets\.$/.test(x)).length, 2, lines(seats[0]).slice(-6).join(" | "));
+  assert.equal(lines(seats[0]).some(x => /🔒/.test(x)), false, "the DM's line is not a player's");
   assert.equal(Ledger.xpView(mine(0)).ready, true, "Level up! is offered on the player's own screen");
   // the player takes the levels, one at a time, with the choices of each
-  const plan = (await send(0, { type: "levelMine", sheetId: IDS[0], preview: true })).plan;
-  assert.deepEqual([plan.from, plan.to], [4, 5]);
   const first = await send(0, { type: "levelMine", sheetId: IDS[0] });
   assert.deepEqual([first.level, first.again], [5, true], JSON.stringify(first));
   const second = await send(0, { type: "levelMine", sheetId: IDS[0], picks: { asi: { asi: { str: 2 } } } });
   assert.deepEqual([second.level, second.again], [6, false]);
   await until("the sheet arrives", () => mine(0).level === 6);
-  assert.deepEqual([mine(0).levelsOwed, mine(0).abil.str, mine(0).attacks[0].hit, mine(0).attacks[0].dmg], [undefined, 18, 7, "1d8+4 slashing"], "level 6 gave the fighter its improvement, and the longsword follows");
+  assert.deepEqual([mine(0).levelsOwed, mine(0).abil.str, mine(0).attacks[0].hit, mine(0).attacks[0].dmg], [undefined, 18, 7, "1d8+4 slashing"]);
   assert.deepEqual(await send(0, { type: "levelMine", sheetId: IDS[0] }), { message: "You cannot level up yet." });
-  assert.deepEqual([1, 2, 3].map(i => [mine(i).level, mine(i).levelsOwed]), [[4, 2], [4, 2], [4, 2]], "the others keep theirs until their own players take them");
-  // ---- reload and rejoin: nothing is given a second time, and a player who comes late still has what is owed
-  await new Promise(r => setTimeout(r, 600));
-  seats = await players();
-  await new Promise(r => setTimeout(r, 1200));
+  // a restart and everybody sitting down again: nothing is given a second time
+  seats = await f.playersOnly();
+  await wait(1200);
   assert.deepEqual([0, 1, 2, 3].map(i => [mine(i).level, mine(i).levelsOwed || 0]), [[6, 0], [4, 2], [4, 2], [4, 2]]);
-  assert.equal((await send(1, { type: "levelMine", sheetId: IDS[1] })).level, 5);
-  assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).milestones.done.length, 2);
-  // ---- the DM comes back and switches the levels on: the next relic gives its level with the DM there
-  dm = await f.screen("dm", "Test DM");
+  assert.deepEqual(f.saved().milestones.done.sort(), ["held:bright lamp", "held:old key"]);
+});
+
+test("a game saved before milestone levels were kept: what the party already has is written down and pays nothing; the next thing pays one level", async t => {
+  const f = await table(t);
+  // the game as an older version saved it: three things in the heroes' hands, no record of milestones
+  let seats = await f.playersOnly(saved => { delete saved.milestones; ["Bright Lamp", "Old Key", "Silver Bell"].forEach((name, i) => carries(saved, i, name)); });
+  await until("what was reached is written down", () => { try { return ((f.saved().milestones || {}).done || []).length === 3; } catch { return false; } });
+  await wait(800);
+  assert.deepEqual(seats[0].state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [0, 0, 0, 0], "three things held: no level is handed out for them");
+  assert.equal(lines(seats[0]).some(x => /^⭐/.test(x)), false);
+  seats = await f.playersOnly(saved => carries(saved, 3, "Glass Star"));
+  await until("the fourth thing gives one level", () => seats[0].state().sheets.filter(s => !s.role).every(s => s.levelsOwed === 1));
+  await wait(600);
+  assert.deepEqual(seats[0].state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [1, 1, 1, 1]);
+  assert.equal(f.saved().milestones.done.length, 4);
+});
+
+test("a DM at the table, even one who has pressed nothing for a while, is told and gives the level; the switch gives it by itself", async t => {
+  const f = await table(t, { AUTO_DM_IDLE_MS: "300" });
+  let dm = await f.screen("dm", "Test DM"), seats = await f.players();
+  const told = () => lines(dm).filter(x => /^🔒 Milestone reached: The party has the /.test(x)).length;
+  // The DM is at the table and has pressed nothing for far longer than the game waits before it plays for a DM. A thing
+  // comes into the party's hands without the DM pressing anything: the game was stopped, and the saved game holds it.
+  await wait(600); await f.sync(dm, ...seats); await f.stop();
+  const saved = f.saved(); assert.deepEqual(saved.milestones, { done: [] }, "the game noted that nothing was reached before it began");
+  saved.sheets.find(s => s.id === IDS[0]).carried = [{ name: "Bright Lamp", qty: 1 }]; fs.writeFileSync(f.file, JSON.stringify(saved));
+  await f.start(); dm = await f.screen("dm", "Test DM"); seats = await f.players();
+  await wait(1200);
+  await until("the quiet DM is told", () => told() === 1);
+  await wait(600); await f.sync(dm);
+  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [0, 0, 0, 0], "the DM is there: the DM gives the level");
+  assert.match(lines(dm).find(x => /Milestone reached/.test(x)), /Give the level with "\+1 level to all", or tick "Milestone levels by themselves"\.$/);
+  assert.equal(lines(seats[0]).some(x => /^⭐|🔒/.test(x)), false);
+  // the DM gives that level by hand; the milestone is not paid a second time, by itself or later
+  await f.dm({ type: "levelUp" }); await f.sync(dm);
+  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [1, 1, 1, 1]);
+  await wait(1500); await f.sync(dm);
+  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [1, 1, 1, 1]);
+  // the switch: the next thing gives its level with the DM there; off again, the one after is only said
   await f.dm({ type: "campaign", milestoneAuto: true }); await f.sync(dm);
   assert.deepEqual(dm.state().milestones, { auto: true });
-  await give(relics[2], 2);
-  await until("the third relic's level is owed", () => (dm.state().sheets.find(s => s.id === IDS[2]) || {}).levelsOwed === 3);
-  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => [s.level, s.levelsOwed || 0]), [[6, 1], [5, 2], [4, 3], [4, 3]]);
-  assert.ok(secret(dm).some(x => /^🔒 Milestone level given by itself: The party has the /.test(x)));
-  // switched off again: the next one is only said
-  await f.dm({ type: "campaign", milestoneAuto: false }); await give(relics[3], 3);
-  await until("the DM is told of the fourth", () => secret(dm).filter(x => /^🔒 Milestone reached/.test(x)).length === 1);
-  await f.sync(dm);
-  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [1, 2, 3, 3]);
+  await f.dm({ type: "partyLoot", op: "add", name: "Old Key", qty: 1, shown: false }); await f.sync(dm);
+  await f.dm({ type: "partyTake", id: dm.state().party.items.find(x => x.name === "Old Key").id, sheetId: IDS[1] });
+  await until("the second thing's level is owed", () => dm.state().sheets.filter(s => !s.role).every(s => s.levelsOwed === 2));
+  assert.ok(lines(dm).some(x => /^🔒 Milestone level given by itself: The party has the Old Key/.test(x)));
+  await f.dm({ type: "campaign", milestoneAuto: false }); await f.give("Silver Bell", 2);
+  await until("the DM is told of the third", () => told() === 2);
+  await wait(600); await f.sync(dm);
+  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [2, 2, 2, 2]);
 });

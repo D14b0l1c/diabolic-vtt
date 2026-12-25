@@ -2643,8 +2643,13 @@ function milestoneRun() {
   const Milestones = require("./engine/milestone-levels.js"), things = MapThings.load(CONTENT), all = Milestones.list(things);
   if (!all.length) return false;
   const reached = Milestones.due(all, state.milestones, { held: heldByParty, beaten, stepDone: id => ((state.ending || {}).done || []).includes(id) });
+  // A game saved before milestone levels were kept (or one just begun) has no record: what the party reached before now is
+  // written down as given and nothing is paid for it, so an old save never hands out several levels at once.
+  if (!state.milestones || typeof state.milestones !== "object" || Array.isArray(state.milestones)) { state.milestones = { done: reached.map(m => m.id) }; return true; }
   if (!reached.length) return false;
-  const record = Milestones.clean(state.milestones), given = noDM() || record.auto === true;
+  // given by itself only with no DM screen at the table at all (a DM who is there but quiet still gives levels by hand), or
+  // when the DM switched it on
+  const record = Milestones.clean(state.milestones), given = ![...clients].some(c => c.dm) || record.auto === true;
   for (const m of reached) {
     record.done.push(m.id);
     if (!given) { chat({ sys: true, secret: true, text: `🔒 Milestone reached: ${Milestones.words(m)}. Give the level with "+1 level to all", or tick "Milestone levels by themselves".` }); continue; }
@@ -8064,7 +8069,7 @@ function act(a) {
         c.essenceHigh = Math.min(5, Math.max(Number(c.essenceHigh) || 0, was, c.essences.length));
       }
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
-      if ("milestoneAuto" in a) { state.milestones = require("./engine/milestone-levels.js").clean({ ...(state.milestones || {}), auto: a.milestoneAuto === true }); } // milestone levels given by themselves with a DM at the table
+      if ("milestoneAuto" in a) { if (!state.milestones) milestoneRun(); /* an old save: what was reached before is written down first */ state.milestones = require("./engine/milestone-levels.js").clean({ ...(state.milestones || {}), auto: a.milestoneAuto === true }); } // milestone levels given by themselves with a DM at the table
       // c.round counts the rounds that are over; the round now beginning is the next one (client/expedition.js roundLabel)
       if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. ${require("./client/expedition.js").roundLabel(c.round)}.` });
       break;
