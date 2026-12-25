@@ -5651,16 +5651,6 @@ function shelfSearch(sh, token) {
   chat({ sys: true, text: `📖 ${sh.name} finds where a book lies: ${book.title}, ${where}.` });
   return `${book.title} lies ${where}.`;
 }
-// Who is never talked out of a fight: the story's own foes. A villain, a guardian the campaign lists (in any room), the
-// ending's foes, a creature with legendary powers, one that still waits for its puzzle, and anyone the story protects.
-function tooSetToCalm(t) {
-  if (!t) return true;
-  const things = campaignThings(), name = String(t.name).replace(/ \d+$/, ""), end = typeof endingData === "function" ? endingData() : null;
-  const named = [...(things.guardians || []).flatMap(g => g.names), ...(end ? [end.boss, ...(end.steps || []).map(s => s.defeated)] : [])].filter(Boolean);
-  const p = packProfileFor(t) || {}, listed = (profileOf(t.name) || {}).data || {};
-  const legend = [p, ...(p.levels || [])].some(l => Number(l.legendaryActions) > 0 || Number(l.legendaryResistance) > 0) || [...(p.powers || []), ...(listed.actions || [])].some(x => x && /legendary/i.test(String(x.kind || "")));
-  return t.kind === "villain" || named.includes(name) || named.includes(String(t.name)) || legend || !!asleep(t) || protectedNpc(t);
-}
 // a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it
 function asleep(t) {
   if (!t || t.encounter || !noDM()) return null; // only the placed guardians wait: what a table rolled acts, whatever its name
@@ -5802,10 +5792,21 @@ function nightRest(sh) {
   if (typeof effectEvent === "function") effectEvent("long-rest", ["sheet:" + sh.id], "a long rest"); // and so do effects that end on one
   if (typeof Powers !== "undefined") Powers.longRest(sh);
 }
+// Who is never talked out of a fight: the story's own foes. A villain, a guardian the campaign lists (in any room), the
+// ending's foes, a creature with legendary powers, one that still waits for its puzzle, and anyone the story protects.
+function tooSetToCalm(t) {
+  if (!t) return true;
+  const things = campaignThings(), name = String(t.name).replace(/ \d+$/, ""), end = typeof endingData === "function" ? endingData() : null;
+  const named = [...(things.guardians || []).flatMap(g => g.names), ...(end ? [end.boss, ...(end.steps || []).map(s => s.defeated)] : [])].filter(Boolean);
+  const p = packProfileFor(t) || {}, listed = (profileOf(t.name) || {}).data || {};
+  const legend = [p, ...(p.levels || [])].some(l => Number(l.legendaryActions) > 0 || Number(l.legendaryResistance) > 0) || [...(p.powers || []), ...(listed.actions || [])].some(x => x && /legendary/i.test(String(x.kind || "")));
+  return t.kind === "villain" || named.includes(name) || named.includes(String(t.name)) || legend || !!asleep(t) || protectedNpc(t);
+}
 // After a fight a hero gathers the weapons it threw: half of them (rounded down) are found again. Answers a sentence, or "".
 function pickUpThrown(sh) {
   const thrown = (state.ammoThrown || {})[sh.id], used = (state.ammoUsed || {})[sh.id] || {}, found = [];
   if (!thrown) return "";
+  if (!(state.ammoUsed || {})[sh.id]) { delete state.ammoThrown[sh.id]; return ""; } // counts of a game since begun anew: nothing was thrown in this one
   for (const [kind, n] of Object.entries(thrown)) {
     used[kind] = Math.max(0, (used[kind] || 0) - n); // a thrown weapon is not used up: every one is found again
     found.push(`${n} ${kind}${n > 1 ? "s" : ""}`);
@@ -8008,7 +8009,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "ammoThrown", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
