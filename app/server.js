@@ -2652,8 +2652,8 @@ function endingStep(end) {
   return null;
 }
 // ----- milestone levels (engine/milestone-levels.js): what the campaign's own data counts as a milestone gives every hero a
-// level, once. With no DM at the table the level is given by itself; with a DM it is said to the DM, who gives it (or has
-// switched on "Milestone levels by themselves"). Each hero's own player takes the level on the level-up screen.
+// level, once. With no DM at work (no DM screen, or one that sits quiet) the level is given by itself; a DM at work is told
+// and gives it (or has switched on "Milestone levels by themselves"). Each hero's own player takes the level on the level-up screen.
 function milestoneRun() {
   if (typeof CONTENT === "undefined" || typeof MapThings !== "object" || !clients.size) return false;
   const Milestones = require("./engine/milestone-levels.js"), things = MapThings.load(CONTENT), all = Milestones.list(things);
@@ -2663,9 +2663,10 @@ function milestoneRun() {
   // written down as given and nothing is paid for it, so an old save never hands out several levels at once.
   if (!state.milestones || typeof state.milestones !== "object" || Array.isArray(state.milestones)) { state.milestones = { done: reached.map(m => m.id) }; return true; }
   if (!reached.length) return false;
-  // given by itself only with no DM screen at the table at all (a DM who is there but quiet still gives levels by hand), or
-  // when the DM switched it on
-  const record = Milestones.clean(state.milestones), given = ![...clients].some(c => c.dm) || record.auto === true;
+  // given by itself with no DM at work: no DM screen at the table, or one open that has sat quiet for the idle time. A DM who
+  // is at work is told and gives the level by hand, unless the DM switched it on. Either way it is written down once.
+  const quiet = typeof noDM === "function" ? noDM() : ![...clients].some(c => c.dm);
+  const record = Milestones.clean(state.milestones), given = quiet || record.auto === true;
   for (const m of reached) {
     record.done.push(m.id);
     if (!given) { chat({ sys: true, secret: true, text: `🔒 Milestone reached: ${Milestones.words(m)}. Give the level with "+1 level to all", or tick "Milestone levels by themselves".` }); continue; }
