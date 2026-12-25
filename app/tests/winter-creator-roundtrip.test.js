@@ -46,10 +46,11 @@ function assertSame(saved) {
 }
 
 // A Create session on the pack as a campaign of the library: { f, dm, game, key, lib, c (Creator request) }
-async function session(t) {
+async function session(t, change) {
   const f = await apiFixture(t, {});
   const lib = path.join(f.data, "campaigns", "custom", manifest.id);
   fs.cpSync(pack, lib, { recursive: true });
+  if (change) change(lib);
   const ref = "custom/" + manifest.id;
   assert.ok((await json(await f.get("/api/library/campaigns"))).some(c => c.ref === ref), "the pack is in the library");
   const r = await fetchTimed(f.base + "/api/games", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ campaign: ref, mode: "authoring" }), timeoutMs: START_GAME_MS });
@@ -80,6 +81,23 @@ test("the Winter pack opens in the Creator, checks clean, and saves to the libra
   const out = await save();
   assert.equal(out.tokens, JSON.parse(fs.readFileSync(path.join(pack, "content", "game-start.json"), "utf8")).tokens.length, "every starting token");
   assertSame(lib);
+});
+
+test("a start token keeps what it says of when it is in the game: its party sizes, what it fades with, kept for the story", async t => {
+  let before;
+  const { lib, save } = await session(t, lib => {
+    const file = path.join(lib, "content", "game-start.json"), start = JSON.parse(fs.readFileSync(file, "utf8"));
+    const hid = start.tokens.filter(k => k.kind === "monster" && k.hidden !== false);
+    assert.ok(hid.length >= 3, "the pack has hidden monsters to try it on");
+    hid[0].heroes = [4, 5]; hid[1].fades = "Some Other Creature"; hid[2].hidden = "story";
+    fs.writeFileSync(file, JSON.stringify(start, null, 2));
+    before = start.tokens;
+  });
+  await save();
+  const after = JSON.parse(fs.readFileSync(path.join(lib, "content", "game-start.json"), "utf8")).tokens;
+  const told = list => list.filter(k => k.heroes || k.fades || k.hidden === "story").map(k => [k.name, k.map, k.x, k.y, k.heroes || null, k.fades || null, k.hidden]);
+  assert.equal(told(before).length, 3);
+  assert.deepEqual(told(after), told(before));
 });
 
 // The panel's creature form filled from a creature of the list, as creatureForm() fills it.
