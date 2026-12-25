@@ -6371,9 +6371,14 @@ function nextStepOf(sh, only, bare) {
   if (!sh || !sheetToken(sh)) return "";
   const map = mapOfHero(sh), name = roomNameOf(map);
   if (state.init[map]) return "";
-  for (const st of storySteps()) {
-    // (on the map of the locked door, and on the map the step itself belongs to: a floor plan that leads to that door)
-    if (!st.lock || (mapUrlOf(st.lock.map) !== map && !(st.map && mapUrlOf(st.map) === map))) continue;
+  // The doors the story keeps shut here. Where several wait, the one that is a way out of this map comes first (the door the
+  // heroes must get through, which answers with the same words when it is tried), then the doors of side rooms.
+  let doorsOut = [];
+  try { doorsOut = ((exitData() || {}).exits || []).filter(e => e.map === map && Array.isArray(e.door)); } catch { doorsOut = []; }
+  const wayOut = st => mapUrlOf(st.lock.map) === map && doorsOut.some(e => Math.hypot(e.door[0] - st.lock.door[0], e.door[1] - st.lock.door[1]) < 0.03);
+  // (on the map of the locked door, and on the map the step itself belongs to: a floor plan that leads to that door)
+  const locks = storySteps().filter(st => st.lock && (mapUrlOf(st.lock.map) === map || (st.map && mapUrlOf(st.map) === map)));
+  for (const st of [...locks.filter(wayOut), ...locks.filter(st => !wayOut(st))]) {
     const left = st.lock.needs.find(n => !happened(n.event));
     if (left) return left.say;
   }
@@ -6390,7 +6395,16 @@ function nextStepOf(sh, only, bare) {
   const end = typeof MapThings === "object" ? MapThings.load(CONTENT).ending : null, need = end && end.steps[0] ? end.steps[0].items : [];
   const have = need.filter(heldByParty).length, count = need.length && have < need.length ? ` You have ${have} of the ${need.length} things you need.` : "";
   if (placesFor(sh)) return "Pick a place to visit." + count;
-  if (guards.length) return "All done here! Go out through the door and pick the next place.";
+  if (guards.length) {
+    // a way out of here leads to a place with a door the story still keeps shut: that room is the next one, and is named
+    try {
+      for (const e of ((exitData() || {}).exits || []).filter(e => e.map === map)) {
+        const st = storySteps().find(st => st.lock && st.map && mapUrlOf(st.map) === e.to && mapUrlOf(st.lock.map) !== map && st.lock.needs.some(n => !happened(n.event)));
+        if (st) return `All done here! Go out through the ${e.name && e.name !== "Exit" ? e.name : "door"}. Next: ${publicRoomLabel(mapUrlOf(st.lock.map), "the next room").replace(/^\d+ /, "")}.`;
+      }
+    } catch { /* the plain line below */ }
+    return "All done here! Go out through the door and pick the next place.";
+  }
   // at the place of the ending without everything: say so, instead of nothing
   if (count && end && mapUrlOf(end.map) === map && !(state.ending && state.ending.next)) return `You need all ${need.length} first: ${need.join(", ")}.${count} Go out through the door and pick a place.`;
   // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them);

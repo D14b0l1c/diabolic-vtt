@@ -10,7 +10,8 @@ const { HALL, OTHER, seg, envelope, fixture, sheet, until } = require("./darknes
 const { asDM } = require("./no-dm-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
-const FAST = { AUTO_STEP_MS: "60", AUTO_GONE_MS: "200", AUTO_ANSWER_MS: "200", AUTO_TURN_MS: "300", AUTO_WIPE_MS: "800" };
+// (AUTO_DM_IDLE_MS: a look through a DM's eyes in the middle of a test does not hold the table up for a minute)
+const FAST = { AUTO_STEP_MS: "60", AUTO_GONE_MS: "200", AUTO_ANSWER_MS: "200", AUTO_TURN_MS: "300", AUTO_WIPE_MS: "800", AUTO_DM_IDLE_MS: "300" };
 const A = "hero-00a", B = "hero-00b", C = "hero-00c";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -179,4 +180,24 @@ test("the wake-up card's Rest is not offered while a fight is on where the hero 
   const ask = await until("the card comes now", () => exitAsk(f.one));
   assert.deepEqual([ask.id, ask.text], ["woke-1", WOKE]);
   assert.equal((await f.send(f.one, { type: "exitAnswer", id: ask.id, key: "rest" })).message, "Fully rested!");
+});
+
+// ----- the next-step line -----
+test("with several doors the story keeps shut on a map, the next-step line names what the way out asks for, as that door does", async t => {
+  const story = [
+    { id: "door-side", event: "side-room-open", map: "00 Start", lock: { map: "00 Start", door: [0.2, 0.5], needs: [{ event: "ward-side", say: "Work the side ward on the door." }] } },
+    { id: "door-out", event: "way-out-open", map: "00 Start", lock: { map: "00 Start", door: [0.5, 0.02], needs: [{ event: "ward-first", say: "Set the first ward in its chamber." }, { event: "ward-second", say: "Set the second ward in its chamber." }] } }];
+  const f = await table(t, { things: { version: 1, maps: {}, story }, exits: [{ map: "00 Start", name: "North door", area: [0, 0, 1, 0.15], to: "01 Other", door: [0.5, 0.01] }] });
+  await f.look();
+  const line = await until("the next step is shown", () => f.one.state().storyNow);
+  assert.equal(line, "Set the first ward in its chamber.", "the way out first, not the side room's door");
+});
+
+test("a guardian's room that is done names the room that comes next, where a way out leads to a door the story still keeps shut", async t => {
+  const things = { version: 1, maps: {}, guardians: [{ map: "00 Start", names: ["Grumble"], until: ["never-done"], say: "It does not stir." }],
+    story: [{ id: "door-next", event: "next-room-open", map: "01 Other", lock: { map: "01 Other", door: [0.5, 0.9], needs: [{ event: "seal-next", say: "Solve the seal at the door." }] } }] };
+  const f = await table(t, { things, exits: [{ map: "00 Start", name: "North door", area: [0, 0, 1, 0.15], to: "01 Other" }] });
+  await f.look();
+  const line = await until("the next step is shown", () => f.one.state().storyNow);
+  assert.equal(line, "All done here! Go out through the North door. Next: Other.");
 });
