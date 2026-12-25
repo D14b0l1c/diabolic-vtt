@@ -334,9 +334,11 @@ test("Winter Wonderland with no DM: every relic room and the Crown say what to d
       await f.dm({ type: "add", map: url(name), url: "", name: "Crysalith, the Heartless", kind: "villain", x: Math.min(0.95, at.x + 0.2), y: at.y, hpMax: 140 });
     }
     await f.sync(dm); dm.res.destroy(); await new Promise(r => setTimeout(r, 900));
-    const say = story.find(st => st.lock && st.lock.map === name).lock.needs[0].say;
+    // (where several doors wait on one map, the door that is the way out speaks first)
+    const says = story.filter(st => st.lock && st.lock.map === name).map(st => st.lock.needs[0].say);
     await nudge();
-    await until(name + ": " + say, () => one.state().storyNow === say);
+    await until(name + ": " + says.join(" / "), () => says.includes(one.state().storyNow));
+    const say = one.state().storyNow;
     const first = (one.state().fightAsk || {}).explore;
     if (first) assert.ok(first.text.includes("What to do here: " + say), name + ": the arrival pop-up says it too");
     if (name !== "14 Starlit Reindeer Barn") { dm = await f.screen("dm", "Test DM"); continue; }
