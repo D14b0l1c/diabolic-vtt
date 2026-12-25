@@ -306,7 +306,7 @@ test("Winter Wonderland, the village: the room's own line, its own clues behind 
   const plain = ["Look around", "Search something", "Check for magic", "Look for tracks", "More actions"], own = ask.options.filter(o => o.key.startsWith("named:"));
   assert.ok(own.length <= 3 && own.every(o => /^Roll \w[\w ]* [+-]\d+$/.test(o.sub)));
   assert.deepEqual(ask.options.filter(o => !own.includes(o)).map(o => o.label), [...plain.slice(0, own.length ? Math.max(2, 5 - own.length) : 5), "Keep exploring"]);
-  const did = await f.send({ type: "exploreDo", id: ask.id, key: "magic" }), out = did.message || (await until("the finds are cards", () => (f.state().granted || []).filter(g => g.kind === "said" && /^You rolled/.test(g.name)).map(g => g.name + " " + g.words).join(" "))), total = rolledIn(out);
+  const did = await f.send({ type: "exploreDo", id: ask.id, key: "magic" }), out = did.message || (await until("the finds are cards", () => (f.one.state().granted || []).filter(g => g.kind === "said" && /^You rolled/.test(g.name)).map(g => g.name + " " + g.words).join(" "))), total = rolledIn(out);
   // each clue keeps the number the campaign wrote: one roll, and every one it reaches is told
   const magic = f.rows.filter(c => c.kind === "check" && c.search !== false && c.skills.includes("Arcana"));
   assert.ok(magic.length >= 2 && magic.every(c => Number.isInteger(c.dc)));
@@ -326,7 +326,7 @@ test("Halloween, the Werewolf Hunting Grounds: the room's own line, and its chec
   assert.deepEqual(ask.options.slice(0, 2).map(o => o.label), ["Look around", "Search something"]);
   assert.ok(ask.options.some(o => o.key === "more") && ask.options.length <= 6);
   // the bear traps are hard to spot (the campaign's word: 14 at level 1): a look that reaches it is told the campaign's own words
-  const did = await f.send({ type: "exploreDo", id: ask.id, key: "look" }), out = did.message || (await until("the find is a card", () => (f.state().granted || []).filter(g => g.kind === "said" && /^You rolled/.test(g.name)).map(g => g.name + " " + g.words).join(" "))), total = rolledIn(out);
+  const did = await f.send({ type: "exploreDo", id: ask.id, key: "look" }), out = did.message || (await until("the find is a card", () => (f.one.state().granted || []).filter(g => g.kind === "said" && /^You rolled/.test(g.name)).map(g => g.name + " " + g.words).join(" "))), total = rolledIn(out);
   const trap = f.rows.find(c => c.label === "Bear trap detection");
   assert.equal(trap.dc, "hard");
   assert.equal(out.includes(trap.say), total >= 14, out);
