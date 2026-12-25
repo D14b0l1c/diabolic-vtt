@@ -240,7 +240,7 @@ test("asking the others to come is the flow as it was, and a hero out of sight i
   await f.north(A);
   let ask = await until("the leaver is asked how", () => (f.state(A).fightAsk || {}).exit);
   assert.equal((await f.send(A, { type: "exitAnswer", id: ask.id, key: "ask" })).message, "Who's with you? Waiting for an answer.");
-  const asked = await until("the other player is asked", () => { const x = (f.state(B).fightAsk || {}).exit; return x && /Hero A is leaving/.test(x.text) && x; });
+  const asked = await until("the other player is asked", () => { const x = (f.state(B).fightAsk || {}).exit; return x && /Hero A is going to 01 Other\. Go together\?/.test(x.text) && x; });
   assert.deepEqual(asked.options.map(o => o.key), ["join", "stay"]);
   assert.ok(f.words(B).some(x => /Hero A asks: who's with me to 01 Other\?/.test(x)));
   await f.send(B, { type: "exitAnswer", id: asked.id, key: "stay" });
