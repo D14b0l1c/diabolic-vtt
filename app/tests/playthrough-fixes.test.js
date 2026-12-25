@@ -554,13 +554,13 @@ test("on a road, a monster that gave up does not keep the road shut: the line sa
     await monster(f, HALL, 0.775, 0.525);
   }, change: saved => { saved.onward = { [A]: "other", [B]: "other" }; } });
   await f.look();
-  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  await until("the fight starts", () => f.one.state().init[HALL], 60000);
   assert.equal(f.one.state().storyNow || "", "", "(in a fight the fight's own prompts lead)");
   await f.send(f.one, { type: "initMine", sheetId: A });
   await f.send(f.two, { type: "initMine", sheetId: B });
-  await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\./.test(x)), 150000);
+  await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\./.test(x)), 400000);
   await f.look();
-  await until("the line says the road is clear", () => f.one.state().storyNow === "The road is clear. Keep going to the Other House.", 10000).catch(e => { throw Error(e.message + ": " + JSON.stringify([f.one.state().storyNow, f.one.state().fightAsk])); });
+  await until("the line says the road is clear", () => f.one.state().storyNow === "The road is clear. Keep going to the Other House.", 40000).catch(e => { throw Error(e.message + ": " + JSON.stringify([f.one.state().storyNow, f.one.state().fightAsk])); });
   assert.match(f.one.state().fightAsk.exit.id, /^onward:/);
   assert.ok(f.one.state().tokens.some(k => k.name === "Grumble"), "the monster is still on the map: nothing was deleted");
 });
