@@ -9509,6 +9509,18 @@
             "$ref": "#/components/schemas/Action_essenceLearn"
           },
           {
+            "$ref": "#/components/schemas/Action_loreStudy"
+          },
+          {
+            "$ref": "#/components/schemas/Action_loreChoose"
+          },
+          {
+            "$ref": "#/components/schemas/Action_loreReady"
+          },
+          {
+            "$ref": "#/components/schemas/Action_loreSet"
+          },
+          {
             "$ref": "#/components/schemas/Action_candy"
           },
           {
@@ -9708,6 +9720,10 @@
             "essenceChange": "#/components/schemas/Action_essenceChange",
             "essenceUse": "#/components/schemas/Action_essenceUse",
             "essenceLearn": "#/components/schemas/Action_essenceLearn",
+            "loreStudy": "#/components/schemas/Action_loreStudy",
+            "loreChoose": "#/components/schemas/Action_loreChoose",
+            "loreReady": "#/components/schemas/Action_loreReady",
+            "loreSet": "#/components/schemas/Action_loreSet",
             "candy": "#/components/schemas/Action_candy",
             "candyUse": "#/components/schemas/Action_candyUse",
             "candyGive": "#/components/schemas/Action_candyGive",
@@ -14011,6 +14027,135 @@
           "heroId"
         ],
         "x-who": "player (own hero), DM"
+      },
+      "Action_loreStudy": {
+        "title": "loreStudy",
+        "description": "A hero takes the next step with a book of a campaign that ships lore boosts (`content/lore-boosts.json`): studies it, practises what it learned, or masters it. The server rolls with the hero's best skill of the book's list against the book's number, in the chat like every roll. A pass earns the stage and applies what it gives (a skill, +1 to an ability, a spell or power button, advantage on a named roll). A miss is told as not yet; the next try, after a long rest, succeeds with no roll. The stages after the first each wait for a long rest. The hero needs the book in hand for the first stage.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message, passed, pop: { title, lines } }` (the words for the player's pop-up); 400 when the campaign has no lore boosts or the book is unknown; 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreStudy"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_loreChoose": {
+        "title": "loreChoose",
+        "description": "The choice an earned lore stage leaves to the player: which ability gets its +1, or which skill is learned. `stage` and `index` name the choice as the hero's Lore list gives it (`state.lore.heroes[id].books[].choices`); `value` is one of its options. The campaign's limits are kept: when one is reached the campaign's replacement is given instead.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message, pop }`; 400 with the reason (nothing to choose, a value not offered); 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreChoose"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "integer"
+          },
+          "index": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book",
+          "stage",
+          "index"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_loreReady": {
+        "title": "loreReady",
+        "description": "Makes a book of the hero ready, so that its spells, powers and narrow advantages work, or puts it away with `off`. Only as many books as the campaign allows at the hero's level are ready at once: with all places taken the action is refused in plain words unless `swap` names the ready book to put away for it. Not during a fight. Counters already used today stay used.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message }`; 400 with the reason; 403 for another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreReady"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          },
+          "off": {
+            "type": "boolean"
+          },
+          "swap": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book"
+        ],
+        "x-who": "player (own hero), DM"
+      },
+      "Action_loreSet": {
+        "title": "loreSet",
+        "description": "The DM sets how many stages of a book a hero has earned, with no roll: a stage given is applied as if earned, a stage taken back takes off what it wrote on the sheet. `stage` 0 forgets the book for that hero.\n\nWho: DM.\n\nReply: 200 `{ message }`; 400 for an unknown book or hero; 403 for a player.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "loreSet"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "book": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "heroId",
+          "book",
+          "stage"
+        ],
+        "x-who": "DM"
       },
       "Action_candy": {
         "title": "candy",

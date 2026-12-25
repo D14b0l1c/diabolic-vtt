@@ -1003,6 +1003,7 @@ const essenceButtons = sh => essencePowersOf(sh.id).map(x => EssencePowers.butto
 // named skill or ability, or a death save. o: { kind, ability, skill, label }; the label is read for a skill's name.
 function powerEdge(sh, o, asked = null) {
   if (!sh || sh.role || typeof Powers === "undefined") return asked;
+  if (o.kind === "check" && typeof LorePlay !== "undefined" && LorePlay.edge(sh, o.label)) return asked === "dis" ? null : "adv"; // a roll a lore boost names (engine/lore-boosts.js)
   const boons = Powers.boons(sh);
   if (!boons.length) return asked;
   const adv = o.kind === "death-save" ? boons.some(b => b.deathAdv) : o.kind === "check" && (!!Powers.first(sh, "checkAdv") || EssencePowers.checkAdv(boons, o.ability || null, o.skill || (o.label ? EssencePowers.skillIn(o.label) : null)));
@@ -2975,7 +2976,7 @@ function viewFor(c, sight = sightFor(c)) {
     if (finaleHere() || (state.tokens || []).some(t => finaleList().tokens.includes(t.name) && t.hidden)) base.finale = { shown: state.finale === true };
   }
   if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(state.milestones && state.milestones.auto ? { milestones: { auto: true } } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
-    ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
+    ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), ...(typeof loreFor === "function" ? loreFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}), ...((state.dmAsks || []).length ? { dmAsks: state.dmAsks } : {}), ...(state.pendingHit ? { pendingHit: { id: state.pendingHit.id, map: state.pendingHit.map, sheetId: state.pendingHit.sheetId } } : {}),
     ...(typeof effectsView === "function" ? effectsView(c, sight) : {}) };
@@ -2992,7 +2993,7 @@ function viewFor(c, sight = sightFor(c)) {
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
   // sight: where vision is applied to this screen's room, the shape of what it sees there. Without it everything is shown, as ever.
   // explored: with it, the squares its hero (or the table) has seen there before.
-  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && ownHero(c, sh) && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}),
+  return { ...base, ...playerDoorsFor(c), ...(typeof playerLightsFor==="function"?playerLightsFor(c):{}),...(typeof playerThingsFor==="function"?playerThingsFor(c):{}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}), tokens, init, ...(sight && sight.at ? { sight: sightShapeFor(...sight.at), explored: exploredFor(...sight.at) } : {}), encounterRolls: state.encounterRolls.filter(r => r.status === "pending" && state.sheets.some(sh => sh.id === r.sheetId && ownHero(c, sh) && sh.room === r.map)).map(({id,label,sheetId,expr,adv})=>({id,label,sheetId,expr,adv})), campaign: typeof playerCampaign === "function" ? playerCampaign(c) : { round: state.campaign.round }, ...(typeof journalFor === "function" ? journalFor(c) : {}), ...(typeof LIBRARY !== "undefined" && LIBRARY ? libraryShelfFor() : {}), ...(typeof loreFor === "function" ? loreFor(c) : {}),
     expedition: playerExpedition(), sent: (state.sent || []).map(({ key, lair, heroes }) => ({ key, lair, heroes })), ...(typeof turnGuideFor === "function" ? turnGuideFor(c, hidden) : {}), ...(typeof fightAskFor === "function" ? fightAskFor(c) : {}), ...(typeof effectsView === "function" ? effectsView(c, sight, tokens) : {}) };
 }
 function send(c, msg) { c.res.write(`data: ${JSON.stringify(msg)}\n\n`); }
@@ -3203,6 +3204,7 @@ function cleanSheet(a) {
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
   Object.assign(s, require("./client/sheet-sync.js").storyFields(a)); // the story boxes of the standard sheet layout: only the ones filled in
   if (typeof PartyLedger !== "undefined") Object.assign(s, PartyLedger.sheetFields(a)); // purse, experience points, things from the party's list (putSheet keeps the stored ones)
+  Object.assign(s, require("./engine/lore-boosts.js").sheetFields(a)); // what the hero earned from the campaign's books (putSheet keeps the stored record)
   // A sheet with a build record: the numbers above are worked out from the build (and its overrides) on every save, so the rest
   // of the tabletop keeps reading the same flat fields. A sheet without one is exactly the hand-filled sheet it always was.
   if (a.build != null) {
@@ -3231,6 +3233,7 @@ function healSheet(sh) {
   if (!Array.isArray(sh.attacks)) sh.attacks = [];
   sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
   if (typeof PartyLedger !== "undefined") PartyLedger.healSheet(sh);
+  if (sh.lore !== undefined) { const lore = require("./engine/lore-boosts.js").clean(sh.lore); if (lore) sh.lore = lore; else delete sh.lore; }
   require("./engine/legacy-level.js").repair(sh); // a quick-made hero saved with a stale damage modifier or without its skills
   if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
@@ -5392,6 +5395,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     let more = heroBonus(sh, ability, skill) + (skill === "Stealth" ? Powers.sum(sh, "stealth") : 0);
     for (const b of Powers.boons(sh).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(sh, b.name); }
     const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : Powers.checkMode(sh, ability, skill));
+    for (const b of Powers.boons(sh).filter(b => b.checkAdv && b.once)) Powers.drop(sh, b.name); // advantage made ready for one check is used up by it
     if (skill === "Athletics" && feature("indomitable-might")) r.total = Math.max(r.total, Number((sh.abil || {}).str) || 0);
     // a rogue's reliable talent: the die never counts as less than 10 on a trained skill
     if (feature("reliable-talent") && r.nat < 10 && ((derived && derived.skills && derived.skills[skill]) || {}).proficient) r.total += 10 - r.nat;
@@ -5669,6 +5673,7 @@ function nightRest(sh) {
   sh.rev = (sh.rev || 0) + 1;
   if (typeof effectEvent === "function") effectEvent("long-rest", ["sheet:" + sh.id], "a long rest"); // and so do effects that end on one
   if (typeof Powers !== "undefined") Powers.longRest(sh);
+  if (typeof LorePlay !== "undefined") LorePlay.rested(sh); // a night counts toward the next stage of a studied book
 }
 // what a spell that looks for things finds: monsters lying in wait come out
 function revealNear(token, feet, o = {}) {
@@ -5711,9 +5716,24 @@ var Powers = require("./engine/play-powers.js").create({
   spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
-  lasting: sheetId => essenceBoons(sheetId), granted: sh => essenceButtons(sh), // an absorbed Essence's power (engine/essence-powers.js)
+  lasting: sheetId => essenceBoons(sheetId), granted: sh => [...essenceButtons(sh), ...(typeof LorePlay !== "undefined" ? LorePlay.buttons(sh) : [])], // an absorbed Essence's power (engine/essence-powers.js), and the lore boosts
   concentrate: (sh, token, name) => concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name, source: sh.name, visibility: "named" })
 });
+
+// ----- lore boosts (engine/lore-boosts.js rules, engine/lore-play.js table): what a hero earns by studying the campaign's
+// books (content/lore-boosts.json). A campaign without the file has none, and nothing below does anything. -----
+var LorePlay = require("./engine/lore-play.js").create({
+  state: () => state, root: () => (typeof CONTENT === "undefined" ? "" : CONTENT), read: rel => read(rel), roll, d20Plus, chat, warn: m => console.error(m), refusal,
+  bonus: (sh, ability, skill) => heroBonus(sh, ability, skill), trained: (sh, skill) => skilled(sh, skill), grow: (sh, raw) => growSheet(sh, raw),
+  // advantage a help gives on this roll; a help made ready for one check is used up by it
+  mode: (sh, ability, skill, label) => { const m = powerEdge(sh, { kind: "check", ability, skill, label }); for (const b of Powers.boons(sh).filter(b => b.checkAdv && b.once)) Powers.drop(sh, b.name); return m; },
+  hasBook: (sh, title) => { const b = typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.find(x => x.title === title) : null; return !!b && (grantsList().some(g => (g.sheetId === sh.id || g.sheetId === "*") && g.kind === "book" && g.ref === b.id && !g.peek) || libraryFound().some(e => e.id === b.id && e.text)); },
+  inFight: sh => state.tokens.some(t => t.sheetId === sh.id && state.init[t.map]),
+  mine: (a, who, sh) => sh.owner === who || doorHero(clientsForDoor(a.connection, who) || {}) === sh,
+  spell: id => (deriveCatalogs().spells || []).find(s => s.id === id) || null, hasOutcome: id => !!require("./engine/spell-outcomes.js").outcome(id),
+  uses: (sh, key, max) => powerUses(sh, null, key, max)
+});
+const loreFor = c => LorePlay.shown(sh => !c.dm && ownHero(c, sh), !!c.dm);
 
 // ----- falling with no DM (2014: 1d6 bludgeoning for each full 10 feet, 20d6 at most; prone after taking damage) -----
 // The sheet's own helps come first (flying, Slow Fall, rage and resistance), then a hero who has Feather Fall in range is
@@ -7352,6 +7372,7 @@ function act(a) {
       // what a hero chose as it grew changes only by gaining a level or adding from the rulebooks: a saved sheet keeps the stored one
       // (a new quick-made hero brings what its kit chose at level 1; a sheet with a build keeps such things in the build)
       raw = { ...raw, growth: stored ? stored.growth : raw.build == null && !raw.role ? raw.growth : undefined, repaired: stored ? stored.repaired : undefined };
+      if (stored && stored.lore) raw = require("./engine/lore-boosts.js").mergeSave(raw, stored, dm); // what a lore boost wrote on the sheet outlasts a save made from an older copy
       let s = cleanSheet(raw); const old = state.sheets.find(x => x.id === s.id);
       if (!stored && !old) s = quickGrown(raw, s); // a quick-made hero that starts above level 1 gains those levels one by one
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
@@ -8141,6 +8162,8 @@ function act(a) {
       reply = { message: `${pick.name} was added: see Spells on the sheet.`, done: true };
       break;
     }
+    // lore boosts (engine/lore-play.js): study a book in hand, make a choice that waits, make a book ready; loreSet is the DM's
+    case "loreStudy": case "loreChoose": case "loreReady": case "loreSet": { reply = LorePlay.act(a, { dm, who }); break; }
     case "candyUse": case "candyGive": case "candyFeed": {
       const sh = state.sheets.find(x => x.id === a.heroId && !x.role);
       if (!sh) throw Error("Pick one of the heroes.");
@@ -8433,6 +8456,7 @@ function putSheet(s, dm, owner, who, made = "created") {
   // From anyone else the stored assignment is kept, whatever the request says.
   if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
   if (typeof PartyLedger !== "undefined") PartyLedger.keep(s, old); // these change only through the party actions
+  require("./engine/lore-boosts.js").keep(s, old); // and the lore record only through the lore actions
   s.rev = (old.rev || 0) + 1;
   if (i < 0) roomFor("sheets", state.sheets.length);
   if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);
@@ -9985,7 +10009,7 @@ function heroOwnership(a, who) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
     case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
-    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
+    case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {
       const t = state.tokens.find(t => t.id === a.id);
       if (!t) return;
