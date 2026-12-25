@@ -2471,8 +2471,15 @@ const happened = id => (state.npcHeard || []).includes(id) || (state.areaEvents?
 // gives a story or a spoken line to heroes who do not have it: it opens on their screens and stays in their Journal
 function tellGrant(kind, ref, heroes) {
   const files = grantFiles({ kind, ref }); if (!files) return false;
-  const list = grantsList(), fresh = heroes.filter(sh => !list.some(g => g.sheetId === sh.id && g.kind === kind && g.ref === ref));
-  if (list.length + fresh.length > 300) return false;
+  let list = grantsList(); const fresh = heroes.filter(sh => !list.some(g => g.sheetId === sh.id && g.kind === kind && g.ref === ref));
+  // no more than 300 are kept: the oldest spoken lines that were already read make room, so the story's own cards are never
+  // refused late in a long game for the answers and finds that came before
+  const over = list.length + fresh.length - 300;
+  if (over > 0) {
+    const spare = new Set(list.filter(g => g.kind === "said" && g.read).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(0, over));
+    if (spare.size < over) return false;
+    list = list.filter(g => !spare.has(g));
+  }
   state.grants = [...list, ...fresh.map(sh => ({ id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId: sh.id, kind, ref, name: files.name, at: Date.now() }))];
   return true;
 }
@@ -6495,7 +6502,9 @@ function guidedAsk(sh) {
   const step = h.intro && !h.said && typeof storyNow === "function" && !storyNow() && typeof nextStepOf === "function" ? nextStepOf(sh, false, true) : "";
   const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, step && !/^Pick a place/.test(step) ? "What to do here: " + step : "", "What would you like to do?"].filter(Boolean).join(" ");
   // the rolls this room recommends, by name, first: one press rolls the hero's best skill for it
-  const own = h.more ? [] : Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).map(c => { const k = guidedBest(sh, c); return { key: "named:" + guidedRows(token.map).indexOf(c), label: c.ask.trim().slice(0, 60), sub: `Roll ${k.skill} ${Scaling.sign(k.bonus)}`, pick: true }; });
+  // (the room's rows are taken once: read again from the file in between, the same clue is another object and has no place in the list)
+  const rows = guidedRows(token.map);
+  const own = h.more ? [] : Guided.named(rows, guidedCtx(sh, token, v.rec)).filter(c => rows.indexOf(c) >= 0).map(c => { const k = guidedBest(sh, c); return { key: "named:" + rows.indexOf(c), label: c.ask.trim().slice(0, 60), sub: `Roll ${k.skill} ${Scaling.sign(k.bonus)}`, pick: true }; });
   return { id: h.ask, text: text.slice(0, 1400), options: [...own, ...Guided.buttons(offer, h.more).slice(0, own.length ? Math.max(2, Guided.MAX - own.length) : Guided.MAX), { key: "close", label: "Keep exploring", sub: "Close this" }] };
 }
 // a friend in the room who could still try what this hero has tried
@@ -6570,7 +6579,9 @@ function exploreDo(a, who) {
   if (a.key === "close") { h.open = false; return { message: "Tap My moves when you want to try something here." }; }
   if (a.key === "more" || a.key === "back") { h.more = a.key === "more" && offer.more.length > 0; return {}; }
   // a roll the room recommends by name: the hero's best skill for it, and whether it worked is said in a word
-  const row = String(a.key).startsWith("named:") ? Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).find(c => "named:" + guidedRows(token.map).indexOf(c) === a.key) : null;
+  const named = String(a.key).startsWith("named:"), rows = named ? guidedRows(token.map) : [], at = named && /^named:\d+$/.test(a.key) ? Number(String(a.key).slice(6)) : -1;
+  const row = named ? Guided.named(rows, guidedCtx(sh, token, v.rec)).find(c => rows.indexOf(c) === at && at >= 0) || null : null;
+  if (named && !row) return { message: "You cannot do that now." };
   const b = row ? { key: a.key, skill: guidedBest(sh, row).skill } : [...offer.main, ...offer.more].find(b => b.key === a.key);
   if (!b || helpless(token)) return { message: "You cannot do that now." };
   const choice = fightChoices(sh, token, token, { who, dm: false, connection: c }).find(x => x.key === (b.key === "sneak" ? "trick:hide" : "trick:search:" + b.skill));
@@ -6584,8 +6595,9 @@ function exploreDo(a, who) {
   // What was found is shown once, as cards in the middle of the screen, one find to a card (kept in the Journal): not also
   // as a pop-up line, and not inside the list of things to try, which only says how the roll went.
   if (finds.length && rolled) {
-    const here = roomHeroes(token.map), title = `You rolled ${rolled.total} for ${rolled.skill}. Success!`;
-    const shown = finds.filter(text => tellGrant("said", title + "\n" + text, here)).length;
+    // (the card is the roller's own: "You rolled..." is true of nobody else, and the others read the find in the log)
+    const title = `You rolled ${rolled.total} for ${rolled.skill}. Success!`;
+    const shown = finds.filter(text => tellGrant("said", title + "\n" + text, [sh])).length;
     if (shown === finds.length) {
       Object.assign(h, { said: title, more: false, intro: false, noticed: "" });
       save(); broadcastState();
@@ -10906,7 +10918,7 @@ function route(req, res, url, p) {
   if (p === "/api/action" && req.method === "POST") return body(req, res, 1e5, b => {
     // What a thrown refusal says to whoever asked: its own words, which the app writes for people (also on a RangeError, such
     // as "Total class level cannot exceed 20"). Only a fault of the engine itself is replaced by a plain line; the log has it.
-    const refusalWords = e => ((e instanceof TypeError || e instanceof ReferenceError) && /is not a function|is not defined|is not iterable|Cannot read|Cannot set|undefined|null/.test(String(e && e.message)) ? "That did not work. Try again." : String((e && e.message) || "That did not work. Try again."));
+    const refusalWords = e => (((e instanceof TypeError || e instanceof ReferenceError) && /is not a function|is not defined|is not iterable|Cannot read|Cannot set|undefined|null/.test(String(e && e.message))) || (e instanceof RangeError && /call stack|Invalid (array|string) length|out of memory/i.test(String(e && e.message))) ? "That did not work. Try again." : String((e && e.message) || "That did not work. Try again."));
     try {
       // who sent it comes from the sender's connection (x-connection), not from the body's role and who
       let a; try { a = JSON.parse(b); } catch { a = null; }

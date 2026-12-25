@@ -531,3 +531,13 @@ test("the ending's last question comes after that hero's ending cards, not on to
   // the talk card that was open closes for the question (its old words do not stay under it)
   assert.match(fs.readFileSync(path.join(__dirname, "..", "client", "interact.js"), "utf8"), /\(state\.fightAsk \|\| \{\}\)\.farewell && talking\) closeNpc\(\);/);
 });
+
+test("a long game's read answers make room: a story card is still given when 300 things are already kept", async t => {
+  const f = await riteTable(t, { AUTO_CARDS_MS: "600000" }, saved => {
+    saved.grants = Array.from({ length: 300 }, (_, i) => ({ id: "old-" + i, token: String(i).padStart(48, "0"), sheetId: A, kind: "said", ref: "Keeper\nOld answer " + i, name: "Keeper", at: 1000 + i, read: true }));
+  });
+  await f.look();
+  for (const screen of [f.one, f.two]) await until("the step's card is on the screen", () => cards(screen).length === 1);
+  const kept = JSON.parse(fs.readFileSync(f.file, "utf8")).grants || (await f.saved()).grants;
+  assert.ok(kept.length <= 300, "no more than 300 are kept: " + kept.length);
+});

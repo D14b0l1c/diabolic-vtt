@@ -366,6 +366,8 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.deepEqual(Guided.named(rows, { ...ctx, done: { "R|Road sign": { tried: ["x"], by: "x" } } }), [], "found by the group");
   // at a table with no DM
   const f = await game(t, { AUTO_STEP_MS: "100", AUTO_DM_IDLE_MS: "300" });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B") }); // a friend in the same room
+  const two = await f.screen("player", "Player Two", "hero-00b");
   f.watcher.res.destroy(); await new Promise(r => setTimeout(r, 1500));
   const me = f.hero();
   await f.ask({ type: "fightDo", connection: f.one.id, targetId: me.id, key: "trick:explore" });
@@ -376,6 +378,9 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.ok(offer.options.length <= 6 && offer.options.at(-1).key === "close");
   assert.ok(!JSON.stringify(offer).includes("Road sign"), "the clue's own label is not sent to the screen");
   // the find is one card in the middle of the screen (not also a pop-up line, nor a block inside the list)
+  // a key that names no clue of the room is refused in plain words
+  assert.deepEqual(await f.ask({ type: "exploreDo", connection: f.one.id, id: offer.id, key: "named:-1" }), { message: "You cannot do that now." });
+  assert.deepEqual(await f.ask({ type: "exploreDo", connection: f.one.id, id: offer.id, key: "named:99" }), { message: "You cannot do that now." });
   assert.deepEqual(await f.ask({ type: "exploreDo", connection: f.one.id, id: offer.id, key: "named:0" }), { found: 1 });
   await f.sync(f.one);
   const card = (f.one.state().granted || []).filter(g => g.kind === "said");
@@ -383,6 +388,8 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.match(card[0].name, /^You rolled \d+ for Medicine\. Success!$/);
   assert.equal(card[0].words, "Burn marks! A fire elf is near.");
   assert.equal(card[0].unread, true);
+  assert.ok(two.state().tokens.some(k => k.sheetId === "hero-00b" && k.map === HALL), "(the friend is in the room)");
+  assert.deepEqual((two.state().granted || []).filter(g => g.kind === "said"), [], "the card that says You rolled is the roller's own");
   assert.match(f.one.state().fightAsk.explore.text, /^You rolled \d+ for Medicine\. Success! What would you like to do next\?$/);
   assert.ok(!JSON.stringify(f.one.state().granted).includes("Links the sign"), "the DM's note is not the players' text");
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
@@ -405,6 +412,8 @@ test("a place button works with one road roll or several, and a refused press is
   assert.equal(words(new TypeError("Cannot read properties of undefined (reading 'squares')")), "That did not work. Try again.");
   assert.equal(words(new ReferenceError("walkThere is not defined")), "That did not work. Try again.");
   assert.equal(words(new RangeError("Total class level cannot exceed 20")), "Total class level cannot exceed 20");
+  assert.equal(words(new RangeError("Maximum call stack size exceeded")), "That did not work. Try again.", "an engine fault, not words for players");
+  assert.equal(words(new RangeError("Invalid array length")), "That did not work. Try again.");
   assert.equal(words(new TypeError("Choose a class first")), "Choose a class first");
   assert.equal(words(new Error("That hero is not yours.")), "That hero is not yours.");
   // a tap on the map walks the hero only where the table runs itself; in a fight only once the hero is chosen; never through a way out
