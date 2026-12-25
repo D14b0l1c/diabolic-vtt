@@ -28,7 +28,8 @@
         "dc": 12,
         "trigger": "An action within 5 feet of the Spirit point of the pentacle (open from the start at any level)",
         "success": "The point is purified and its relic returns to its sacred form. Removes psychic resistance, fear immunity, Aura of Lost Hope and all Legendary Resistance. He loses one tenth of his starting maximum hit points (rounded up)",
-        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+        "say": "The Spirit point is pure again, and the Star of Hope returns to its sacred form. The Forsaken Claus grows weaker."
       },
       {
         "label": "Purify the Air point: Restore the Sacred Harmony",
@@ -42,7 +43,8 @@
         "dc": 12,
         "trigger": "An action within 5 feet of the Air point of the pentacle (open from the start at any level)",
         "success": "The point is purified and its relic returns to its sacred form. Removes thunder resistance, the speed bonus, Howling Blizzard and Chimney Walker. He loses one tenth of his starting maximum hit points (rounded up)",
-        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+        "say": "The Air point is pure again, and the Bell of Joy returns to its sacred form. The Forsaken Claus grows weaker."
       },
       {
         "label": "Purify the Fire point: Return the Protective Flame",
@@ -56,7 +58,8 @@
         "dc": 12,
         "trigger": "An action within 5 feet of the Fire point of the pentacle (open from the start at any level)",
         "success": "The point is purified and its relic returns to its sacred form. Removes fire resistance, Burning Resentment and Flames of the Black Hearth. He loses one tenth of his starting maximum hit points (rounded up)",
-        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+        "say": "The Fire point is pure again, and the Lantern of Warmth returns to its sacred form. The Forsaken Claus grows weaker."
       },
       {
         "label": "Purify the Earth point: Release the Entrusted Gift",
@@ -70,7 +73,8 @@
         "dc": 12,
         "trigger": "An action within 5 feet of the Earth point of the pentacle (open from the start at any level)",
         "success": "The point is purified and its relic returns to its sacred form. Removes force resistance, lowers AC by 1, cuts the Chain Strike bonus to +2, disables Chains of Avarice and Grasping Advance and returns confiscated gear. He loses one tenth of his starting maximum hit points (rounded up)",
-        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+        "say": "The Earth point is pure again, and the Gift of Generosity returns to its sacred form. The Forsaken Claus grows weaker."
       },
       {
         "label": "Purify the Water point: Restore the Living Bond",
@@ -84,7 +88,8 @@
         "dc": 12,
         "trigger": "An action within 5 feet of the Water point of the pentacle (open from the start at any level)",
         "success": "The point is purified and its relic returns to its sacred form. Removes cold resistance, Frostwalk, Frost Grasp and Frozen Heart. He loses one tenth of his starting maximum hit points (rounded up)",
-        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing"
+        "failure": "The point is Prepared: the next action there by any hero purifies it; the failure costs nothing",
+        "say": "The Water point is pure again, and the Heart of Love returns to its sacred form. The Forsaken Claus grows weaker."
       },
       {
         "label": "Break the Chains (self)",
@@ -98,7 +103,8 @@
         "dc": 12,
         "trigger": "A hero restrained by Chains of Avarice uses their own action (an adjacent ally's action frees them with no check)",
         "success": "The hero is free and the confiscated item returns",
-        "failure": "The hero stays restrained; the action is spent"
+        "failure": "The hero stays restrained; the action is spent",
+        "say": "You break free of the chains, and the item they took comes back to you."
       },
       {
         "label": "The Connections Beneath the Star",
@@ -112,7 +118,8 @@
         "dc": 12,
         "trigger": "The party turns to the binding and studies the five connections (manuscript benefits apply)",
         "success": "The five connections are identified: each element to its landmark, joined through the Inner Star and Outer Circle",
-        "failure": "Eldrivar explains them; no further roll"
+        "failure": "Eldrivar explains them; no further roll",
+        "say": "You find the five connections. Each element runs to its own great building, and all five are joined through the Inner Star and the Outer Circle."
       },
       {
         "label": "Neutralize the Spirit connection: Rekindle the First Light",
@@ -126,7 +133,8 @@
         "dc": 12,
         "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
         "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-        "failure": "A guaranteed second attempt neutralizes it; no cost"
+        "failure": "A guaranteed second attempt neutralizes it; no cost",
+        "say": "The Spirit connection is made safe. Its corruption is gone or sealed away."
       },
       {
         "label": "Neutralize the Air connection: Restore the Sacred Harmony",
@@ -140,7 +148,8 @@
         "dc": 12,
         "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
         "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-        "failure": "A guaranteed second attempt neutralizes it; no cost"
+        "failure": "A guaranteed second attempt neutralizes it; no cost",
+        "say": "The Air connection is made safe. Its corruption is gone or sealed away."
       },
       {
         "label": "Neutralize the Fire connection: Return the Protective Flame",
@@ -154,7 +163,8 @@
         "dc": 12,
         "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
         "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-        "failure": "A guaranteed second attempt neutralizes it; no cost"
+        "failure": "A guaranteed second attempt neutralizes it; no cost",
+        "say": "The Fire connection is made safe. Its corruption is gone or sealed away."
       },
       {
         "label": "Neutralize the Earth connection: Release the Entrusted Gift",
@@ -168,7 +178,8 @@
         "dc": 12,
         "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
         "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-        "failure": "A guaranteed second attempt neutralizes it; no cost"
+        "failure": "A guaranteed second attempt neutralizes it; no cost",
+        "say": "The Earth connection is made safe. Its corruption is gone or sealed away."
       },
       {
         "label": "Neutralize the Water connection: Restore the Living Bond",
@@ -182,7 +193,8 @@
         "dc": 12,
         "trigger": "Out of combat, for each connection still corrupted after the ending: the same pentacle check as its purification",
         "success": "The connection is neutralized (purified, or its corruption isolated in a sealed vessel)",
-        "failure": "A guaranteed second attempt neutralizes it; no cost"
+        "failure": "A guaranteed second attempt neutralizes it; no cost",
+        "say": "The Water connection is made safe. Its corruption is gone or sealed away."
       },
       {
         "label": "Sever the binding enchantment",
@@ -196,7 +208,8 @@
         "dc": 12,
         "trigger": "A hero works the central severance control once the first three stages are complete",
         "success": "The binding enchantment is severed; the boundary holds until the outer circle is restored",
-        "failure": "The control is Prepared: the second attempt is guaranteed; no cost"
+        "failure": "The control is Prepared: the second attempt is guaranteed; no cost",
+        "say": "The binding enchantment is cut. The boundary still holds until the outer circle is restored."
       }
     ],
     "01 Winter Wonderland Village": [
@@ -230,7 +243,7 @@
         "failure": "One more minute gives them anyway",
         "fixedAbility": true,
         "ask": "Read the flickering road runes",
-        "say": "The runes show which element this marker belongs to, and which way it points."
+        "say": "The stone flickers with uneven light, with traces of its old golden glow. A road marker turns steady gold only when the leystone it is tied to is made stable again."
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -276,7 +289,7 @@
         "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
         "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success",
         "ask": "Help the stranded courier",
-        "say": "You free the supplies. The courier thanks you and tells you truthfully what one district is like."
+        "say": "You free the supplies. The courier thanks you and says the machines in the Grand Workshop stand still, though golden power still runs through them."
       },
       {
         "label": "Corrupted Elf road sign",
@@ -291,7 +304,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "A Corrupted Elf left these marks. Each elf on the roads takes the element of the nearest great building: Spirit, Air, Fire, Earth or Water. Watch which building you are near."
       }
     ],
     "02 Entrance Courtyard": [
@@ -438,7 +451,7 @@
         "success": "The collection and shelf where that manuscript is kept",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Look up a book by its name",
-        "say": "You find the book in the catalog. It tells you which collection and which shelf it is kept on."
+        "say": "The catalog shows where books are kept: Ancient Lore in the Hall of Chronicles, Arcane Magic in the Arcane Athenaeum, Bestiaries in the Bestiary Chambers, relic books in the Hall of Sacred Relics and restricted books in the Restricted Archives."
       },
       {
         "label": "The mosaic's five symbols",
@@ -480,7 +493,7 @@
         "success": "Finds where Eldrivar's Study is: show its note on the Archives navigation map",
         "failure": "Not found here; Eldrivar can still tell the party",
         "ask": "Search the old records for Eldrivar's Study",
-        "say": "You find where Eldrivar's Study is. Now you know the way there."
+        "say": "You find it in the records: Eldrivar's Study is in the north part of the Archives, near the Bestiary Chambers and the Hall of Sacred Relics, off the main corridor."
       },
       {
         "label": "Chambers that need authorization",
@@ -1024,7 +1037,7 @@
         "success": "Recognizes that creature from its illustration and behavior",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Compare a picture with a creature you met",
-        "say": "You know this one! The picture and the way it acts match a creature you have already met."
+        "say": "The pictures here match the creatures of the village. Each creature is drawn in the collection of its own element, so a creature you have met shows you which element it belongs to."
       },
       {
         "label": "Affinity and a creature's own magic",
@@ -1066,7 +1079,7 @@
         "success": "The documented warning signs before that creature's attack",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Study one creature's record for warnings",
-        "say": "The record lists the warning signs that creature shows just before it attacks. Watch for them."
+        "say": "One record says: before a Hollow Spirit strikes, a violet lantern glows and a ragged ghostly figure starts to whisper."
       },
       {
         "label": "Interpret a countermeasure",
@@ -1080,7 +1093,7 @@
         "success": "How to use one documented countermeasure",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Study a written countermeasure",
-        "say": "You understand the countermeasure in the record, and how to use it against that creature."
+        "say": "One record explains Rekindle the Spark: when a Wraith of Despair steals a healing spark, a hero standing beside it can send the spark back."
       },
       {
         "label": "Creatures and the northern kingdoms",
@@ -1305,7 +1318,7 @@
         "success": "The full sacred inscriptions of that one exhibit",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Work through one exhibit's inscriptions",
-        "say": "You read every line on this exhibit. It tells what the relic was made for and the virtue it serves."
+        "say": "The inscriptions name what each relic gives: the Star light and courage, the Bell inspiration and harmony, the Lantern shelter, the Gift shared blessings and the Heart healing."
       },
       {
         "label": "The relics and the Sanctum",
@@ -1475,7 +1488,7 @@
         "success": "How the study's collections are organized and where each is",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Look over the study's shelves",
-        "say": "The shelves are sorted into record collections, such as the Records of the First Keeper and the Chronicles of the Guardians. Now you know where each one is."
+        "say": "The shelves hold six record collections: the First Keeper, the Founders, the Guardians, Sacred Enchantment, the Winter Realm and the Summoning."
       },
       {
         "label": "His bond with the founders",
@@ -1531,7 +1544,7 @@
         "success": "References linking that book to further research",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Cross-check a book you have found",
-        "say": "You find notes that link your book to other writings worth reading next."
+        "say": "The notes in the study link books that share a subject. A book about the elements, for one, leads on to The Laws of Elemental Harmony."
       },
       {
         "label": "The cost of the summoning",
@@ -1587,7 +1600,7 @@
         "success": "Where the records and the party's own village findings agree or differ",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Compare the building records with the village",
-        "say": "You see where the old building records match what you found in the village, and where they do not."
+        "say": "The building records say the foundations of the village were made to protect. Yet the way out is blocked. Something has been added or changed."
       },
       {
         "label": "Advanced links from evidence in hand",
@@ -1601,7 +1614,7 @@
         "success": "An advanced link the evidence in hand supports; nothing beyond what the records contain",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Work through all your evidence",
-        "say": "Putting your clues together, you spot a deeper link between them that the records back up."
+        "say": "Putting your clues together, you spot a deeper link: a magical barrier that never fades may depend on something that keeps feeding it."
       },
       {
         "label": "Reconstruction: relevant history",
@@ -1838,7 +1851,7 @@
         "success": "Links between the documented connections and evidence the party already holds",
         "failure": "No discovery from this check; nothing essential depends on it",
         "ask": "Compare the records with your own clues",
-        "say": "You find links between the connections written here and the clues you already carry."
+        "say": "The records say a harmful enchantment lasts when an anchor keeps feeding it. That fits what you have seen: look for what feeds the troubles in the village."
       },
       {
         "label": "Vessels, enchantments and boundaries",
@@ -2169,7 +2182,7 @@
         "trigger": "A hero watches one brazier while he uses a power",
         "success": "Which manifestation that brazier feeds",
         "failure": "No discovery from this check; nothing essential depends on it",
-        "say": "You see which of his powers that brazier is feeding. Purify it and that power will fail."
+        "say": "Each brazier feeds one kind of power: Spirit feeds fear, Air feeds darkness, Fire feeds his strikes of light, Earth feeds his chains and Water feeds his tricks of the mind."
       },
       {
         "label": "The combined braziers",
@@ -2214,7 +2227,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "A hush and violet light mean Spirit elves near the Archives: a friend beside you can end their fear. Wind-chimes and sudden quiet mean Air elves near the Hall of Silent Bells: a glad song beside one quiets it."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -2228,7 +2241,8 @@
         "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
         "failure": "Nothing is suppressed; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "Your glad tune breaks through its sorrow. The wind tricks of the elf stop for a short while."
       },
       {
         "label": "The Flickering Road Runes",
@@ -2244,7 +2258,7 @@
         "failure": "One more minute gives them anyway",
         "fixedAbility": true,
         "ask": "Read the flickering road runes",
-        "say": "The runes show which element this marker belongs to, and which way it points."
+        "say": "The stone flickers with uneven light, with traces of its old golden glow. A road marker turns steady gold only when the leystone it is tied to is made stable again."
       }
     ],
     "20 Outer Route - Hall of Silent Bells to House of the Hearth": [
@@ -2261,7 +2275,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "Wind-chimes and sudden quiet mean Air elves near the Hall of Silent Bells: a glad song beside one quiets it. Scorched stone means Fire elves near the House of the Hearth: you or a friend can put out their flames."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -2275,7 +2289,8 @@
         "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
         "failure": "Nothing is suppressed; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "Your glad tune breaks through its sorrow. The wind tricks of the elf stop for a short while."
       },
       {
         "label": "The Silent Decorations",
@@ -2308,7 +2323,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "Scorched stone means Fire elves near the House of the Hearth: you or a friend can put out their flames. Gilded scraps and chain marks mean Earth elves near the Grand Workshop: you or a friend can break their hold."
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
@@ -2322,7 +2337,8 @@
         "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
         "success": "The grapple or restraint ends early",
         "failure": "The effect runs on to its written end; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "The golden hold breaks. The hero is free!"
       },
       {
         "label": "The Stranded Courier",
@@ -2337,7 +2353,7 @@
         "success": "The supplies are freed; the courier gives a truthful account of ordinary conditions near one district",
         "failure": "No injury or loss; careful unloading over another 5 minutes guarantees success",
         "ask": "Help the stranded courier",
-        "say": "You free the supplies. The courier thanks you and tells you truthfully what one district is like."
+        "say": "You free the supplies. The courier thanks you and says the machines in the Grand Workshop stand still, though golden power still runs through them."
       }
     ],
     "22 Outer Route - Grand Workshop to Starlit Reindeer Barn": [
@@ -2354,7 +2370,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "Gilded scraps and chain marks mean Earth elves near the Grand Workshop: you or a friend can break their hold. Frost and a bitter chill mean Water elves near the Starlit Reindeer Barn: a friend beside you can break their ice."
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
@@ -2368,7 +2384,8 @@
         "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
         "success": "The grapple or restraint ends early",
         "failure": "The effect runs on to its written end; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "The golden hold breaks. The hero is free!"
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
@@ -2382,7 +2399,8 @@
         "dc": 12,
         "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "The icebound creature is freed",
-        "failure": "The creature stays icebound; the action is spent"
+        "failure": "The creature stays icebound; the action is spent",
+        "say": "The ice cracks away. Your friend is free!"
       }
     ],
     "23 Outer Route - Starlit Reindeer Barn to Archives": [
@@ -2399,7 +2417,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "Frost and a bitter chill mean Water elves near the Starlit Reindeer Barn: a friend beside you can break their ice. A hush and violet light mean Spirit elves near the Archives: a friend beside you can end their fear."
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
@@ -2413,7 +2431,8 @@
         "dc": 12,
         "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "The icebound creature is freed",
-        "failure": "The creature stays icebound; the action is spent"
+        "failure": "The creature stays icebound; the action is spent",
+        "say": "The ice cracks away. Your friend is free!"
       },
       {
         "label": "A Light in the Snow",
@@ -2445,7 +2464,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "A hush and violet light mean Spirit elves near the Archives: a friend beside you can end their fear. Scorched stone means Fire elves near the House of the Hearth: you or a friend can put out their flames."
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -2478,7 +2497,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "A hush and violet light mean Spirit elves near the Archives: a friend beside you can end their fear. Gilded scraps and chain marks mean Earth elves near the Grand Workshop: you or a friend can break their hold."
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
@@ -2492,7 +2511,8 @@
         "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
         "success": "The grapple or restraint ends early",
         "failure": "The effect runs on to its written end; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "The golden hold breaks. The hero is free!"
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -2525,7 +2545,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "Wind-chimes and sudden quiet mean Air elves near the Hall of Silent Bells: a glad song beside one quiets it. Gilded scraps and chain marks mean Earth elves near the Grand Workshop: you or a friend can break their hold."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -2539,7 +2559,8 @@
         "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
         "failure": "Nothing is suppressed; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "Your glad tune breaks through its sorrow. The wind tricks of the elf stop for a short while."
       },
       {
         "label": "Break the Chains: Earth form countermeasure",
@@ -2553,7 +2574,8 @@
         "trigger": "A creature grappled or restrained by an Earth form Corrupted Elf, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
         "success": "The grapple or restraint ends early",
         "failure": "The effect runs on to its written end; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "The golden hold breaks. The hero is free!"
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -2586,7 +2608,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "Wind-chimes and sudden quiet mean Air elves near the Hall of Silent Bells: a glad song beside one quiets it. Frost and a bitter chill mean Water elves near the Starlit Reindeer Barn: a friend beside you can break their ice."
       },
       {
         "label": "Restore Joy: Air form countermeasure",
@@ -2600,7 +2622,8 @@
         "trigger": "A creature within 5 ft. of an Air form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
         "failure": "Nothing is suppressed; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "Your glad tune breaks through its sorrow. The wind tricks of the elf stop for a short while."
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
@@ -2614,7 +2637,8 @@
         "dc": 12,
         "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "The icebound creature is freed",
-        "failure": "The creature stays icebound; the action is spent"
+        "failure": "The creature stays icebound; the action is spent",
+        "say": "The ice cracks away. Your friend is free!"
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -2647,7 +2671,7 @@
         "success": "Links the sign to the elf form to expect on that stretch of road and reveals that form's countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks on the road",
-        "say": "A Corrupted Elf came this way. You can tell which kind waits on this road, and what will work against it."
+        "say": "Scorched stone means Fire elves near the House of the Hearth: you or a friend can put out their flames. Frost and a bitter chill mean Water elves near the Starlit Reindeer Barn: a friend beside you can break their ice."
       },
       {
         "label": "Rekindle Compassion: Water form countermeasure",
@@ -2661,7 +2685,8 @@
         "dc": 12,
         "trigger": "An ally adjacent to a creature icebound by a Water form Corrupted Elf uses an action (Corrupted Elf - Powers)",
         "success": "The icebound creature is freed",
-        "failure": "The creature stays icebound; the action is spent"
+        "failure": "The creature stays icebound; the action is spent",
+        "say": "The ice cracks away. Your friend is free!"
       },
       {
         "label": "Echoes Along the Inner Star",
@@ -2694,7 +2719,7 @@
         "success": "Links the sign to that influence and reveals its countermeasure",
         "failure": "Nothing more is revealed; the sign is harmless",
         "ask": "Look at the strange marks in the snow",
-        "say": "The marks were left by a Corrupted Elf. You can tell which kind is near, and what will work against it."
+        "say": "A Corrupted Elf left these marks, with signs of all five elements mixed together. Here at the center the elves keep changing element. Watch which one an elf is using, and answer that one."
       },
       {
         "label": "Restore Joy: Air countermeasure",
@@ -2708,7 +2733,8 @@
         "trigger": "A creature within 5 ft. of a Corrupted Elf using its Air powers uses an action (Corrupted Elf - Powers)",
         "success": "Drifting Sorrow and Windborne Escape are suppressed until the end of the elf's next turn",
         "failure": "Nothing is suppressed; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "Your glad tune breaks through its sorrow. The wind tricks of the elf stop for a short while."
       },
       {
         "label": "Break the Chains: Earth countermeasure",
@@ -2722,7 +2748,8 @@
         "trigger": "A creature grappled or restrained by a Corrupted Elf's Earth power, or an adjacent ally, uses an action (Corrupted Elf - Powers)",
         "success": "The grapple or restraint ends early",
         "failure": "The effect runs on to its written end; the action is spent",
-        "fixedAbility": true
+        "fixedAbility": true,
+        "say": "The golden hold breaks. The hero is free!"
       },
       {
         "label": "Rekindle Compassion: Water countermeasure",
@@ -2736,7 +2763,8 @@
         "dc": 12,
         "trigger": "An ally adjacent to a creature icebound by a Corrupted Elf's Water power uses an action (Corrupted Elf - Powers)",
         "success": "The icebound creature is freed",
-        "failure": "The creature stays icebound; the action is spent"
+        "failure": "The creature stays icebound; the action is spent",
+        "say": "The ice cracks away. Your friend is free!"
       }
     ],
     "11 Hall of Silent Bells": [
