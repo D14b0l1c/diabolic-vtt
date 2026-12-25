@@ -217,3 +217,14 @@ test("a hand-filled hero's damage cantrip shows and rolls the dice of the hero's
   assert.equal(Cues.attackInfo({ name: "Fire Bolt", dmg: "1d10+2 fire" }, 11).expr, "3d10+2");
   assert.equal(Cues.attackInfo({ name: "Fire Bolt", dmg: "5d10 fire" }, 11).expr, "5d10", "dice no level gives were typed on purpose");
 });
+
+// ----- a healer's bonus and the slot that is spent -----
+test("a healing bonus of 2 + the slot's level follows the slot actually spent", () => {
+  const spell = id => CATALOGS.spells.find(s => s.id === id);
+  const life = { cls: "Cleric (Life) 5", level: 5, abil: { wis: 18 }, spells: "Cure Wounds, Healing Word", attacks: [{ name: "Cure Wounds (heal)", dmg: "1d8+7" }, { name: "Healing Word", dmg: "1d4+4" }] };
+  assert.deepEqual([1, 2, 3].map(n => HandSpells.healDice(life, spell("cure-wounds"), n)), ["1d8+7", "2d8+8", "3d8+9"], "a row typed with the bonus: one more for each level above");
+  assert.deepEqual([1, 2].map(n => HandSpells.healDice(life, spell("healing-word"), n)), ["1d4+7", "2d4+8"], "a row typed without it gets all of it");
+  assert.equal(HandSpells.healDice({ ...life, attacks: [] }, spell("cure-wounds"), 2), "2d8+8", "no row: the spell's own dice");
+  assert.equal(HandSpells.healDice({ ...life, cls: "Cleric 5", features: "Disciple of Life: healing spells give more." }, spell("cure-wounds"), 2), "2d8+8");
+  assert.equal(HandSpells.healDice({ ...life, cls: "Cleric 5" }, spell("cure-wounds"), 2), "2d8+7", "another cleric: the typed number as it is");
+});

@@ -5244,7 +5244,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const dice = way.roll;
       if (special) return Powers.outcome(cardFor(), s, effect);
       if (dice && dice.heal) {
-        const slot = Number((/(\d+)/.exec(way.way) || [])[1]) || s.level, more = subclass("cleric", "life") && s.level > 0 ? 2 + slot : 0;
+        const slot = Number((/(\d+)/.exec(way.way) || /level (\d+)/i.exec(way.label || "") || [])[1]) || s.level, more = subclass("cleric", "life") && s.level > 0 ? 2 + slot : 0;
         const most = feature("supreme-healing") && /(\d+)d(\d+)/.exec(dice.dice);
         const rolled = roll(dice.dice);
         const got = healHero(heroSheetOf(target), (most ? Number(most[1]) * Number(most[2]) + Number((/\+(\d+)/.exec(dice.dice) || [])[1] || 0) : rolled.total) + more);

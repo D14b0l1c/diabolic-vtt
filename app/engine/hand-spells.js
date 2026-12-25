@@ -101,11 +101,18 @@ function helpers(sheet, catalogs) {
     return new RegExp((/^mass /i.test(def.name) ? "" : "(?<!mass )") + "\\b" + name + "\\b", "i").test(text);
   });
 }
-// the healing roll of a spell cast with a slot of this level: the row's own numbers, else the spell's with the hero's ability
+// A healer whose spells of level 1 or more give 2 + the slot's level more (a Life cleric's Disciple of Life), as a hand-filled
+// sheet tells it: in its class line or its features text.
+const disciple = sheet => !!sheet && !sheet.build && (/\bdisciple of life\b/i.test(String(sheet.features ?? "")) || (/\bcleric\b/i.test(String(sheet.cls ?? "")) && /\blife\b/i.test(String(sheet.cls ?? ""))));
+// the healing roll of a spell cast with a slot of this level: the row's own numbers, else the spell's with the hero's ability.
+// The healer's bonus above follows the slot that is spent: a row typed with it for the spell's own level ("1d8+7": 4 and 2 + 1)
+// gets one more for each level above; a row or a spell without it gets all of it.
 function healDice(sheet, def, level) {
-  const d = HeroSpells.diceOf(def, castMod(sheet)), row = rowOfText(sheet, def);
+  const mod = castMod(sheet), d = HeroSpells.diceOf(def, mod), row = rowOfText(sheet, def);
   const own = row && /^\s*(\d+d\d+)\s*(?:([+-])\s*(\d+))?/.exec(String(row.dmg || ""));
-  return HeroSpells.scaled(own ? { ...d, dice: own[1], plus: own[3] ? Number(own[2] + own[3]) : 0 } : d, level - def.level);
+  const plus = own ? (own[3] ? Number(own[2] + own[3]) : 0) : d.plus || 0, steps = Math.max(0, level - def.level);
+  const more = !disciple(sheet) || def.level === 0 ? 0 : !own || plus === mod ? 2 + level : steps;
+  return HeroSpells.scaled({ ...d, ...(own ? { dice: own[1] } : {}), plus: plus + more }, level - def.level);
 }
 
 // How the damage of a spell row is rolled when it is cast with a slot of this level by a hero of this level:
