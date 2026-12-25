@@ -4810,10 +4810,10 @@ function skipSurprised(map) {
 // ----- placed out of sight -----
 // A creature the campaign placed hidden on a map (not rolled, not kept for a later part of the story) waits for a DM to show
 // it. With no DM something always brings it out: a hero comes near and it springs (it lies in ambush); a fight on its map
-// calls it in on a later round; and when nothing else stands there, it shows itself. One written for another party size
+// calls it in on a later round; and when nothing else stands there, it shows itself. Never a villain. One written for another party size
 // ("heroes" on its start token) is not in this game, nor one that "fades" with a creature that has fallen. One or two heroes
 // meet them one at a time.
-const placedLurker = t => isFoeToken(t) && t.hidden && standing(t) && !t.encounter && (!t.ambush || t.placed) && !reserved(t); // not one a DM laid in ambush: that keeps its own way
+const placedLurker = t => isFoeToken(t) && t.kind !== "villain" && t.hidden && standing(t) && !t.encounter && (!t.ambush || t.placed) && !reserved(t); // not one a DM laid in ambush: that keeps its own way
 const fewHeroes = () => state.sheets.filter(s => !s.role).length < 3;
 function placedNames(list) {
   const n = new Map(); for (const m of list) n.set(m.name, (n.get(m.name) || 0) + 1);
@@ -4821,7 +4821,7 @@ function placedNames(list) {
   return EncounterPlay.capital([...n].map(([name, k]) => (k > 1 ? k + " " + many(name) : (/^[aeiou]/i.test(name) ? "an " : "a ") + name)).join(" and "));
 }
 function placedWatch(heroesOn) {
-  if (!noDM() || !state.tokens.some(placedLurker)) return;
+  if (!noDM() || (typeof nightOn === "function" && nightOn()) || !state.tokens.some(placedLurker)) return; // a night of doors has its own way with what it hides
   const party = Math.min(5, Math.max(1, state.sheets.filter(s => !s.role).length)), few = fewHeroes();
   // one that is there only while another creature stands ("fades" on its start token) goes when that one has fallen
   dropTokens(state.tokens.filter(t => placedLurker(t) && t.fades && !state.tokens.some(k => isFoeToken(k) && k.name === t.fades && standing(k))));
