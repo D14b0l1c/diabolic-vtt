@@ -36,11 +36,11 @@ test("the dice: each hero going adds half a die, something always comes, the sid
   assert.equal(Encounters.tableFor(data, HALL), null);
 });
 
-async function game(t, table, auto = false) {
+async function game(t, table, auto = false, more = []) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-enc-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data); fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true }); fs.mkdirSync(path.join(content, "content", "monster-profiles"), { recursive: true });
   for (const name of names) fs.writeFileSync(path.join(content, "Lairs", "images", name + " map.png"), png());
-  for (const [f, v] of [["map-exits", EXITS], ["village-paths", PATHS], ["encounters", table], ["monster-profiles/Road Imp", PROFILE]]) fs.writeFileSync(path.join(content, "content", f + ".json"), JSON.stringify(v));
+  for (const [f, v] of [["map-exits", EXITS], ["village-paths", PATHS], ["encounters", table], ["monster-profiles/Road Imp", PROFILE], ...more.map(p => ["monster-profiles/" + p.name, p])]) fs.writeFileSync(path.join(content, "content", f + ".json"), JSON.stringify(v));
   const f = await serve(t, { root, data, content });
   f.watcher = await f.screen("dm", "Test DM");
   if (!auto) await f.dm({ type: "autoFight", on: false }); // most of these tests are about the dice alone: nothing comes or starts by itself
@@ -117,4 +117,78 @@ test("a room with a creature of its own has it the first time heroes come in, an
   await f.dm({ type: "room", id: "hero-00a", url: ROAD });
   await f.dm({ type: "room", id: "hero-00a", url: HALL });
   assert.deepEqual(await inHall(), [], "a room is rolled once");
+});
+
+// Several creatures on one map (each table's "number" dice decide the mix) and one that keeps to a part of it ("area", "passive").
+const OGRE = { ...PROFILE, name: "Hall Ogre", statLines: [{ levels: "1-20", hp: 77, ac: 17, damage: { Bite: "1d4" } }] };
+const WISP = { ...PROFILE, name: "Vault Wisp", statLines: [{ levels: "1-20", hp: 33, ac: 12, damage: { Bite: "1d4" } }] };
+function mixed() {
+  const table = TABLE(1, "patrol"), room = { ...table.tables[0], outcomes: [{ from: 1, to: 20, kind: "patrol" }], maps: { "00 Hall": { once: true, grid: [20, 20] } } };
+  table.tables.push({ ...room, name: "Imps in the hall", number: "1d4" }, { ...room, name: "Ogres in the hall", creature: "Hall Ogre", number: "1d2" },
+    { ...room, name: "Wisp in the vault", creature: "Vault Wisp", maps: { "00 Hall": { once: true, grid: [20, 20], area: [15, 3, 18, 6], passive: true } } });
+  return table;
+}
+const inHall = async f => { await f.sync(f.watcher); return f.watcher.state().tokens.filter(k => k.map === HALL && k.kind === "monster"); };
+const told = c => c.messages.filter(m => m.type === "chat" && m.entry.appeared).map(m => m.entry);
+
+test("several creatures share a map: one hero still meets one or two, each with its own token and numbers, and every player there is told with the dice", async t => {
+  const f = await game(t, mixed(), true, [OGRE, WISP]);
+  const one = await f.screen("player", "Player One", "hero-00a"), two = await f.screen("player", "Player Two", "hero-00b");
+  await f.dm({ type: "room", id: "hero-00b", url: ROAD }); // the other hero is away: one hero comes into the hall
+  await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+  assert.deepEqual(await inHall(f), [], "nobody has come into the hall yet");
+  await f.dm({ type: "room", id: "hero-00a", url: HALL });
+  const met = await inHall(f), roam = met.filter(k => k.name !== "Vault Wisp"), wisps = met.filter(k => k.name === "Vault Wisp");
+  assert.ok(roam.length >= 1 && roam.length <= 2, "one hero going: one or two in all, whatever the mix: " + roam.length);
+  for (const k of roam) assert.deepEqual([k.hpMax, k.ac, k.encounter], k.name === "Hall Ogre" ? [77, 17, "Ogres in the hall"] : [40, 15, "Imps in the hall"], "its own profile");
+  assert.equal(wisps.length, 1, "the creature with a chamber is there besides, one of it");
+  assert.ok(wisps[0].x > 14 / 20 && wisps[0].x < 18 / 20 && wisps[0].y > 2 / 20 && wisps[0].y < 6 / 20, "inside its chamber");
+  assert.deepEqual([wisps[0].hpMax, wisps[0].hidden, wisps[0].waits], [33, false, [14 / 20, 2 / 20, 18 / 20, 6 / 20]]);
+  // the pop-up: the player in the hall gets the large line, with the dice; the player on the road does not
+  await f.sync(one, two);
+  const lines = told(one).filter(e => e.at === HALL);
+  assert.equal(lines.length, 1);
+  assert.ok(lines[0].fight && !lines[0].secret, "shown large on a player's screen, as a fight's lines are");
+  assert.match(lines[0].text, /^(\d (Road Imps?|Hall Ogres?))( and \d (Road Imps?|Hall Ogres?))? appears?! Dice: a d4 for each hero, halved \(\d\) = [12] in all\. .*rolled \d.*Waiting in its chamber: 1 Vault Wisp\.$/);
+  for (const name of new Set(roam.map(k => k.name))) assert.ok(lines[0].text.includes(`${roam.filter(k => k.name === name).length} ${name}`), "the numbers told are the ones on the map");
+  assert.deepEqual(told(two).filter(e => e.at === HALL), [], "a player elsewhere is not told");
+  // kept with the game: a screen that connects later reads the same, and the hall is not rolled again
+  const again = await f.screen("player", "Player One", "hero-00a");
+  assert.deepEqual(again.hello.state.appeared, { map: HALL, text: lines[0].text });
+  await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+  await f.dm({ type: "room", id: "hero-00a", url: HALL });
+  assert.deepEqual((await inHall(f)).map(k => k.id).sort(), met.map(k => k.id).sort(), "rolled once");
+  await f.sync(one);
+  assert.equal(told(one).filter(e => e.at === HALL).length, 1, "and told once");
+});
+
+test("a creature that keeps to its chamber starts nothing until a hero steps into the chamber", async t => {
+  const f = await game(t, mixed(), true, [OGRE, WISP]);
+  await f.screen("player", "Player One", "hero-00a");
+  await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+  await f.dm({ type: "room", id: "hero-00a", url: HALL });
+  for (const k of (await inHall(f)).filter(k => k.name !== "Vault Wisp")) await f.dm({ type: "remove", id: k.id });
+  await f.dm({ type: "endFight", map: HALL }).catch(() => {});
+  const hero = async () => { await f.sync(f.watcher); return f.watcher.state().tokens.find(k => k.sheetId === "hero-00a" && k.map === HALL); };
+  const wisp = async () => (await inHall(f)).find(k => k.name === "Vault Wisp");
+  const fighting = async () => { const w = await wisp(), it = (f.watcher.state().init || {})[HALL]; return !!it && it.order.some(o => o.tokenId === w.id); };
+  // two squares from it, in plain sight, outside the chamber: any other creature would attack
+  const w = await wisp(), row = (Math.floor(w.y * 20) + 0.5) / 20;
+  await f.dm({ type: "move", id: (await hero()).id, x: 13.5 / 20, y: row });
+  assert.ok((await wisp()).waits, "it waits");
+  assert.equal(await fighting(), false, "and starts no fight");
+  await f.dm({ type: "move", id: (await hero()).id, x: 14.5 / 20, y: row });
+  assert.equal((await wisp()).waits, undefined, "a hero in its chamber: it wakes");
+  assert.equal(await fighting(), true, "and fights");
+});
+
+test("a creature in its chamber that is struck from outside wakes too", async t => {
+  const f = await game(t, mixed(), true, [OGRE, WISP]);
+  await f.dm({ type: "room", id: "hero-00a", url: ROAD });
+  await f.dm({ type: "room", id: "hero-00a", url: HALL });
+  const wisp = async () => (await inHall(f)).find(k => k.name === "Vault Wisp");
+  const w = await wisp();
+  assert.ok(w.waits);
+  await f.dm({ type: "update", id: w.id, hp: w.hp - 5 });
+  assert.equal((await wisp()).waits, undefined);
 });
