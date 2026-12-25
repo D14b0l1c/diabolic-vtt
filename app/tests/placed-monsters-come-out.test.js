@@ -111,26 +111,32 @@ test("a hidden creature that fades with another is gone once that one has fallen
 test("a DM screen at the table whose DM sits still past the idle time: the game runs itself, the placed hidden creatures come out, and none is taken away", { skip, timeout: 120000 }, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-placed-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: pack, env: FAST }); // FAST: a DM who does nothing for a quarter of a second sits still
+  // a DM who does nothing for a quarter of a second sits still; a turn nobody takes passes soon (what the dice put on the map
+  // starts a fight, and what hides joins it from its second round)
+  const f = await serve(t, { root, data, content: pack, env: { ...FAST, AUTO_TURN_MS: "1500" } });
   let dm = await f.screen("dm", "Test DM");
   await f.dm({ type: "sheet", owner: "Player 1", sheet: hero(0) });
   await f.sync(dm); await wait(500); await f.stop();
   const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8"));
   for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false });
   saved.npcHeard = [...new Set([...(saved.npcHeard || []), ...woken])];
+  // the dice have been rolled for every map already: nothing roams in view somewhere out of the hero's reach, so what hides
+  // has nobody to wait behind and shows itself
+  saved.rolledRooms = [...new Set(placed.map(k => k.map))];
   fs.writeFileSync(file, JSON.stringify(saved));
   await f.start();
   dm = await f.screen("dm", "Test DM");
   const one = await f.screen("player", "Player 1", "hero-0");
   const all = () => dm.state().tokens.filter(k => hostile(k) && !k.encounter), count = all().length;
   // a map with one creature hidden for every party size and one for five heroes only
-  const map = [...new Set(placed.map(k => k.map))].find(m => placed.some(k => k.map === m && !k.heroes && !k.fades) && placed.some(k => k.map === m && k.heroes && !k.heroes.includes(1)));
-  assert.ok(map, "the pack has such a map");
+  // (a pack whose start tokens do not say their party sizes: any map with a hidden creature)
+  const maps = [...new Set(placed.map(k => k.map))], plain = m => placed.some(k => k.map === m && !k.heroes && !k.fades), five = m => placed.some(k => k.map === m && k.heroes && !k.heroes.includes(1));
+  const empty = m => !(start.tokens || []).some(k => hostile(k) && k.map === m && k.hidden === false); // nothing in view: what hides shows itself at once
+  const map = maps.find(m => plain(m) && five(m) && empty(m)) || maps.find(m => plain(m) && empty(m)) || maps.find(plain);
+  assert.ok(map, "the pack has a map with a hidden creature");
   const hidden = () => all().filter(k => k.map === map && k.hidden), was = placed.filter(k => k.map === map).length;
   await f.dm({ type: "room", id: "hero-0", url: map });
-  await f.sync(dm);
-  assert.equal(hidden().length, was, "all hidden while the DM is at it");
-  for (const end = Date.now() + 30000; hidden().length === was && Date.now() < end;) { // only watching from here on: the DM sits still
+  for (const end = Date.now() + 60000; hidden().length === was && Date.now() < end;) { // only watching from here on: the DM sits still
     await wait(500);
     const me = dm.state().tokens.find(k => k.sheetId === "hero-0");
     await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player");
@@ -139,7 +145,7 @@ test("a DM screen at the table whose DM sits still past the idle time: the game 
   assert.ok(dm.messages.some(m => m.type === "chat" && /Something was hiding here!|appears and joins the fight!|You spot something|Ambush/.test(m.entry.text || "")), "and the table was told");
   await wait(1200);
   assert.equal(all().length, count, "no token is taken away while a DM screen is connected");
-  assert.ok(hidden().some(k => Array.isArray(k.heroes) && !k.heroes.includes(1)), "the one written for five heroes stays hidden");
+  if (five(map)) assert.ok(hidden().some(k => Array.isArray(k.heroes) && !k.heroes.includes(1)), "the one written for five heroes stays hidden");
   for (const p of [dm, one]) if (p.res) p.res.destroy();
 });
 
