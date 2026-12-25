@@ -9252,7 +9252,8 @@ function walkRoute(t, goal, near, every) {
   const blocked = (a, b) => { const k = a.x + "," + a.y + ">" + b.x + "," + b.y; if (!walls.has(k)) walls.set(k, wall(a, b)); return walls.get(k); };
   // a friend's square is walked through and never stopped on (pals: the heroes' own squares, for a hero that walks)
   const friend = o => !!t.sheetId && !!o.sheetId && !isFoeToken(o), pals = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && friend(o)).map(o => key(cellOf(o))));
-  const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && !friend(o)).map(o => key(cellOf(o))));
+  // (a fallen monster lies underfoot, as where two tokens stand apart: its square is walked over and stood on)
+  const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !(o.hp <= 0 && !o.sheetId) && !friend(o)).map(o => key(cellOf(o))));
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
   // (a square is in a way out exactly as a move into it is judged: MapExits.over with half a square)
   const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.over(e, goal, half));

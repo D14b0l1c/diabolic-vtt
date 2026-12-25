@@ -452,3 +452,28 @@ test("a hero walks through a friend's square in a narrow corridor, never stops o
   await until("Hero A is past the friend", () => Math.abs(f.own(f.one, A).x - 0.425) < 0.001 && Math.abs(f.own(f.one, A).y - 0.525) < 0.001);
   assert.ok(Math.abs(f.own(f.one, B).x - 0.275) < 0.001, "the friend has not been moved");
 });
+
+test("a monster that fell in a doorway does not block a walk: its square is walked over", async t => {
+  // a corridor one square wide (the row at y 0.525), walled above, below and at the hero's end; a monster lies dead in it
+  // between the hero and the only way out
+  const walls = [[0.1, 0.5, 0.7, 0.5], [0.1, 0.55, 0.7, 0.55], [0.1, 0.5, 0.1, 0.55]].map(s => seg(...s));
+  const f = await table(t, { configuration: envelope(HALL, { walls }), prepare: f => monster(f, HALL, 0.325, 0.525), change: saved => {
+    Object.assign(saved.tokens.find(k => k.sheetId === A), { x: 0.225, y: 0.525 });
+    Object.assign(saved.tokens.find(k => k.sheetId === B), { x: 0.825, y: 0.825 });
+    Object.assign(saved.tokens.find(k => k.name === "Grumble"), { hp: 0 });
+    saved.autoFight = false; // (the walk is asked here, not a fight)
+  } });
+  const a = f.own(f.one, A);
+  assert.ok(f.one.state().tokens.some(k => k.name === "Grumble" && Math.abs(k.x - 0.325) < 0.001), "the fallen monster lies in the corridor: " + JSON.stringify(f.one.state().tokens.map(k => [k.name, k.x, k.y, k.hp])));
+  const out = await f.send(f.one, { type: "move", id: a.id, x: 0.625, y: 0.525, walk: true });
+  assert.equal(out.arrived, true, JSON.stringify(out));
+  await until("the hero is past it", () => Math.abs(f.own(f.one, A).x - 0.625) < 0.001 && Math.abs(f.own(f.one, A).y - 0.525) < 0.001);
+  // and one that stands there does stop the walk
+  const g = await table(t, { configuration: envelope(HALL, { walls }), prepare: f => monster(f, HALL, 0.325, 0.525), change: saved => {
+    Object.assign(saved.tokens.find(k => k.sheetId === A), { x: 0.225, y: 0.525 });
+    Object.assign(saved.tokens.find(k => k.sheetId === B), { x: 0.825, y: 0.825 });
+    saved.autoFight = false;
+  } });
+  const stopped = await g.send(g.one, { type: "move", id: g.own(g.one, A).id, x: 0.625, y: 0.525, walk: true });
+  assert.equal(stopped.message, "Your hero cannot find a way there. Walk closer first.");
+});
