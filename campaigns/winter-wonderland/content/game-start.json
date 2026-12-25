@@ -133,7 +133,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [5]
     },
     {
       "name": "Fallen Star Sentinel",
@@ -172,7 +173,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [5]
     },
     {
       "name": "Wraith of Despair",
@@ -211,7 +213,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [5]
     },
     {
       "name": "Fallen Star Sentinel",
@@ -237,7 +240,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
+      "ac": 13,
+      "heroes": [5]
     },
     {
       "name": "Hollow Spirit",
@@ -276,7 +280,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
+      "ac": 13,
+      "heroes": [4, 5]
     },
     {
       "name": "Wraith of Despair",
@@ -302,7 +307,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [1, 2, 3, 5]
     },
     {
       "name": "Fallen Star Sentinel",
@@ -328,7 +334,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
+      "ac": 13,
+      "heroes": [4, 5]
     },
     {
       "name": "Wraith of Despair",
@@ -354,7 +361,8 @@
       "hidden": true,
       "hp": 14,
       "hpMax": 14,
-      "ac": 12
+      "ac": 12,
+      "heroes": [1, 2, 3, 5]
     },
     {
       "name": "Astravex, the Hope Eater",
@@ -432,7 +440,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "fades": "Astravex, the Hope Eater"
     },
     {
       "name": "Fallen Star Sentinel",
@@ -458,85 +467,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
-    },
-    {
-      "name": "Frostwind Specter",
-      "kind": "monster",
-      "url": "/content/Artwork/Tokens/Air/Frostwind%20Specter%20-%20Token%20-%20512.webp",
-      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
-      "x": 0.79167,
-      "y": 0.22917,
-      "size": 1,
-      "hidden": true,
-      "hp": 14,
-      "hpMax": 14,
-      "ac": 12
-    },
-    {
-      "name": "Frostwind Specter",
-      "kind": "monster",
-      "url": "/content/Artwork/Tokens/Air/Frostwind%20Specter%20-%20Token%20-%20512.webp",
-      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
-      "x": 0.875,
-      "y": 0.22917,
-      "size": 1,
-      "hidden": true,
-      "hp": 14,
-      "hpMax": 14,
-      "ac": 12
-    },
-    {
-      "name": "Wrath Elemental",
-      "kind": "monster",
-      "url": "/content/Artwork/Tokens/Fire/Wrath%20Elemental%20-%20Token%20-%20512.webp",
-      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
-      "x": 0.76389,
-      "y": 0.72917,
-      "size": 1,
-      "hidden": true,
-      "hp": 19,
-      "hpMax": 19,
-      "ac": 12
-    },
-    {
-      "name": "Wrath Elemental",
-      "kind": "monster",
-      "url": "/content/Artwork/Tokens/Fire/Wrath%20Elemental%20-%20Token%20-%20512.webp",
-      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
-      "x": 0.79167,
-      "y": 0.85417,
-      "size": 1,
-      "hidden": true,
-      "hp": 19,
-      "hpMax": 19,
-      "ac": 12
-    },
-    {
-      "name": "Avarice Golem",
-      "kind": "monster",
-      "url": "/content/Artwork/Tokens/Earth/Avarice%20Golem%20-%20Token%20-%20512.webp",
-      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
-      "x": 0.09722,
-      "y": 0.6875,
-      "size": 1,
-      "hidden": true,
-      "hp": 21,
-      "hpMax": 21,
-      "ac": 14
-    },
-    {
-      "name": "Avarice Golem",
-      "kind": "monster",
-      "url": "/content/Artwork/Tokens/Earth/Avarice%20Golem%20-%20Token%20-%20512.webp",
-      "map": "/content/Lairs/images/17%20Crown%20of%20Eternal%20Frost%20-%20Interior%20map.webp",
-      "x": 0.23611,
-      "y": 0.6875,
-      "size": 1,
-      "hidden": true,
-      "hp": 21,
-      "hpMax": 21,
-      "ac": 14
+      "ac": 13,
+      "heroes": [5]
     },
     {
       "name": "The Mother of Winter",

@@ -37,7 +37,7 @@ Every mechanism has at least two reachable squares beside it, the four instrumen
 
 ## The outer Hall
 
-This map is the sanctuary only (design review (2026-12-16)). The entrance and public approach, the resonating corridors, the storage and rehearsal rooms, the memorial and archive, the performance area, the processional and choir areas and the sacred bell approach of [[Hall of Silent Bells - Area Events]] are played before the party is on this map, by narration and dice. Their four optional fights (The Broken Carol, The Lost Procession, The Unanswered Choir and Sacred Bell Approach) are fought on a temporary tactical map, never on this one and never on a road map; no regular creature is placed here. Art for the outer Hall is not needed to finish the campaign. Two DM's notes pinned inside the doors carry these events and fights.
+This map is the sanctuary only (design review (2026-12-16)). The entrance and public approach, the resonating corridors, the storage and rehearsal rooms, the memorial and archive, the performance area, the processional and choir areas and the sacred bell approach of [[Hall of Silent Bells - Area Events]] are played before the party is on this map, by narration and dice. Their four optional fights (The Broken Carol, The Lost Procession, The Unanswered Choir and Sacred Bell Approach) are fought on a temporary tactical map, never on this one and never on a road map. Since 2026-12-24 the tabletop does place the district's regular creatures on this map, the first time a group comes in: [[Screaming Caroller]]s, [[Frostwind Specter]]s and [[Weeping Harpy|Weeping Harpies]], one or two in all for each hero going (1d4 halved), and each creature's own die decides how the group is shared out (see `content/README.md`). Vaeloria still waits for the bells. Art for the outer Hall is not needed to finish the campaign. Two DM's notes pinned inside the doors carry these events and fights.
 
 ## Map setup
 
@@ -109,7 +109,7 @@ The room scene and 32 room checks are in the campaign's room data: the four sequ
 
 Design review, 2026-12-16:
 
-1. Map 11 is the Sanctuary of the Eternal Melody only. The outer Hall's events are run by narration and dice and its four optional fights on a temporary tactical map, not on a road map; no regular creature is placed on map 11, and Vaeloria is the sanctuary's only fight.
+1. Map 11 is the Sanctuary of the Eternal Melody only. The outer Hall's events are run by narration and dice and its four optional fights on a temporary tactical map, not on a road map; Vaeloria is the sanctuary's own fight. Changed 2026-12-24: the district's three regular creatures are placed on map 11 when a group first comes in (see The map and the room).
 2. The sanctuary doors start closed and locked for the Ceremonial Bell Sequence, which is solved before the heroes are moved onto the map. Solved, they are open and unlocked for good: during the fight, after a retreat or a victory and on later visits. The sequence does not reset and Vaeloria cannot reseal the entrance.
 3. The rail around the Bell of Joy's pedestal blocks movement, not sight, with a locked gate on its south side. The gate is unlocked and opened for good after any approved victory. The Bell keeps its own enchantment and recovery conditions; no lockpicking check or gate puzzle.
 4. Dim ambient light and no fixed lights; magical glows are atmosphere unless a power says otherwise.
