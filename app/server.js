@@ -4754,13 +4754,39 @@ const overlaps = (spot, size, o, grid) => {
   const sq = grid.squareSizePx ?? grid.width / grid.squaresAcross;
   return Math.max(Math.abs(spot.x - o.x) * grid.width / sq, Math.abs(spot.y - o.y) * grid.height / sq) < (size + (o.size || 1)) / 2 - 0.25;
 };
+// Whether the middle of a square lies on the line of a wall, a window or a shut door of this token's map (within a twentieth
+// of a square). A walk never ends there: one that stands on a wall can strike nobody and be struck by nobody.
+function wallLineAt(t, grid) {
+  const never = () => false;
+  try {
+    const saved = resolvedMapConfig(t.map);
+    const config = (typeof DarknessDoors === "undefined" ? saved.configuration : DarknessDoors.effective(saved.configuration, state.darknessDoorState))?.vision;
+    if (saved.warnings.length || !config) return never;
+    const level = typeof levelWalls === "function" ? levelWalls(config, t) : config, sq = grid.squareSizePx ?? grid.width / grid.squaresAcross;
+    const lines = [...(level.walls || []).filter(w => w.blocksMovement !== false), ...(level.windows || []), ...(level.doors || []).filter(d => d.state === "closed")]
+      .map(s => ({ ax: s.a.x * grid.width / sq, ay: s.a.y * grid.height / sq, bx: s.b.x * grid.width / sq, by: s.b.y * grid.height / sq }));
+    if (!lines.length) return never;
+    return at => {
+      const px = at.x * grid.width / sq, py = at.y * grid.height / sq;
+      return lines.some(l => {
+        const dx = l.bx - l.ax, dy = l.by - l.ay, len = dx * dx + dy * dy, u = len ? Math.max(0, Math.min(1, ((px - l.ax) * dx + (py - l.ay) * dy) / len)) : 0;
+        return Math.hypot(px - l.ax - u * dx, py - l.ay - u * dy) < 0.05;
+      });
+    };
+  } catch { return never; }
+}
+// whether a monster can strike this hero from where it stands: near enough for one of its attacks, and no wall on the line
+function canStrike(m, h, grid) {
+  const d = EncounterPlay.feet(m, h, grid);
+  return monsterNumbers(m).attacks.some(x => d <= ((x.kind === "ranged" ? x.range : x.reach) || 5)) && overLine(m, h);
+}
 // anyway: as if nobody stood in the way (whether there is a way at all, not whether a square is free now)
 function pathTo(t, target, reach, squares, grid, anyway, lined) { // lined: only a square it can strike from will do
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
-  const wall = moveBlocker(t);
+  const wall = moveBlocker(t), onLine = wallLineAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet({ ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
-    free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)),
+    free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
     blocked: (from, to) => wall({ x: from.x, y: from.y }, to) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
@@ -7293,8 +7319,10 @@ function monsterGo(a) {
       if (!(go && go.found)) {
         // out of this turn's reach: the way round the walls, to the nearest hero there is a way to
         const all = [target, ...heroes.filter(k => k !== target)], far = melee.length ? melee[0].reach : 5;
-        const round = wayRound(t, all, far, squares, grid, true) || wayRound(t, all, far, squares, grid);
+        const lined = wayRound(t, all, far, squares, grid, true), round = lined || wayRound(t, all, far, squares, grid);
         if (round) path = round; else shut = true;
+        // (no square to strike from anywhere, and "near enough" only through a wall: nothing to walk, it is shut off)
+        if (!lined && round && !round.length) shut = true;
       }
       const to = path[path.length - 1];
       if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = path.length; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee) || inReach(ranged); }
@@ -12430,13 +12458,20 @@ function autoTick() {
     else if ((Number(it.round) || 1) - it.quiet.round >= 2) {
       it.quiet.round = Number(it.round) || 1;
       const up = here.filter(t => { const sh = heroSheetOf(t); return sh && !sh.role && sh.hp > 0; }), g = thingGrid(map), step = g ? (g.squareSizePx || g.width / g.squaresAcross) : 0;
-      const next = (m, h) => !!step && Math.abs(m.x - h.x) * g.width <= step * 1.6 && Math.abs(m.y - h.y) * g.height <= step * 1.6;
+      // (a monster is with the heroes when it can strike one from where it stands, as its own turn judges it: near enough
+      // and no wall on the line. One square away behind a wall is not with them.)
+      const fg = fightGrid(map), far = m => Math.max(5, ...monsterNumbers(m).attacks.map(x => (x.kind === "ranged" ? x.range : x.reach) || 5));
+      const strikes = m => up.some(h => canStrike(m, h, fg));
       const roam = step ? foes.filter(m => (it.foes || []).includes(m.id) && !keepsPlace(m)) : [];
-      for (const m of roam.filter(m => !up.some(h => next(m, h)))) {
-        const way = up.map(h => walkRoute(m, h, true)).find(w => w && w.length);
-        if (way) { Object.assign(m, { x: way.at(-1).x, y: way.at(-1).y }); it.quiet.came = true; }
+      for (const m of roam.filter(m => !strikes(m))) {
+        // a square it can strike from, by a walk round the walls; else the nearest free square beside a hero with nothing between
+        // (never a hero's own square: one out of sight still stands on it)
+        const clear = w => !!w && w.length > 0 && !up.some(h => overlaps(w.at(-1), m.size || 1, h, fg));
+        const walk = up.map(h => pathTo(m, h, far(m), 40, fg, false, true)).find(w => w.found && clear(w.path));
+        const way = walk ? walk.path : up.map(h => walkRoute(m, h, true, false, true)).find(clear);
+        if (way) { const was = { x: m.x, y: m.y }; Object.assign(m, { x: way.at(-1).x, y: way.at(-1).y }); if (strikes(m)) it.quiet.came = true; else Object.assign(m, was); }
       }
-      const away = up.length ? roam.filter(m => !up.some(h => next(m, h))) : [];
+      const away = up.length ? roam.filter(m => !strikes(m)) : [];
       if (away.length) {
         fightSay(away.length > 1 ? "The monsters that could not reach you give up." : `${EncounterPlay.capital(spoken(away[0]))} could not reach you and gives up.`, map);
         const ids = new Set(away.map(m => m.id));
@@ -12447,6 +12482,27 @@ function autoTick() {
         changed = true; continue;
       }
       if (it.quiet.came) { delete it.quiet.came; fightSay("The monsters come closer!", map); changed = true; }
+    }
+    // The last net of a fight that runs itself: six whole rounds in which nobody at all, hero or monster, lost a hit point.
+    // Whatever keeps them apart, the free monsters still in it give up (they stay on the map), and a fight with nothing
+    // else in it is over. Never a guardian, a villain, a boss, a sleeper or one held to its place.
+    {
+      const round = Number(it.round) || 1, now = {};
+      for (const t of here) if (isFoeToken(t) || heroSheetOf(t)) now[t.id] = (heroSheetOf(t) || t).hp;
+      if (!it.calm || Object.keys(now).some(id => now[id] < it.calm.hp[id])) it.calm = { hp: now, round };
+      else it.calm.hp = now;
+      if (it.auto && round - it.calm.round >= 6) {
+        it.calm.round = round;
+        const free = foes.filter(m => (it.foes || []).includes(m.id) && !keepsPlace(m));
+        if (free.length) {
+          const ids = new Set(free.map(m => m.id));
+          for (const m of free) m.lost = true;
+          it.foes = it.foes.filter(id => !ids.has(id)); initDrop(it, o => ids.has(o.tokenId));
+          fightSay(free.length > 1 ? "Nobody has been hurt for a long while. The monsters give up." : `Nobody has been hurt for a long while. ${EncounterPlay.capital(spoken(free[0]))} gives up.`, map);
+          if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay("The fight is over. You can move on.", map); }
+          changed = true; continue;
+        }
+      }
     }
     if (heroes.length && !heroes.some(sh => sh.hp > 0 || dying(sh))) { after("over:" + map, AUTO.step, () => { endFight(map); fightSay("The fight is over.", map); changed = true; }); continue; }
     if (foes.length && foes.every(t => (t.conds || []).includes("charmed") || t.turned)) { after("calm:" + map, AUTO.step, () => { endFight(map); fightSay("The monsters give up the fight.", map); changed = true; }); continue; }
