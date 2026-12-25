@@ -1154,7 +1154,7 @@
      "title": "The hidden stair",
      "note": "Walk your hero onto this spot to go down the hidden stair."
     },
-    "next": "A hidden stair opened on the left (west) side of the Sanctum. Walk onto it, follow the passage to Morvanna's palace, and face her."
+    "next": "A hidden stair opened on the left (west) side of the Sanctum. Take it, follow the passage to Morvanna's palace, open its wards, go through the throne door and face her."
    },
    {
     "id": "morvanna",
