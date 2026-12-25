@@ -267,6 +267,9 @@ const Interact = (() => {
       // or to the thing it names, the places to pick, or the one way out that is open
       const text = next.textContent, map = viewMap();
       if (/^Pick a place/.test(text)) return void ask({ type: "exitAnswer", connection, id: "places:" + map, key: "open" });
+      // the road is clear: the press itself goes on to the place (its way out may lie off the screen)
+      const on = (state.fightAsk || {}).exit;
+      if (/^The road is clear/.test(text) && on && String(on.id).startsWith("onward:")) return void ask({ type: "exitAnswer", connection, id: on.id, key: "go" }).then(reply => tell(reply.message));
       const things = state.playerThings && state.playerThings.map === map ? state.playerThings.markers || [] : [];
       const thing = things.find(m => m.name && !m.taken && text.includes(m.name));
       if (thing) return goLook(thing, map);

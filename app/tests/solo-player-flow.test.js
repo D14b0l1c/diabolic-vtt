@@ -229,8 +229,12 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   // (the monsters are taken away by a DM who looks in and leaves again: the fight itself is another test's)
   const back = await f.screen("dm", "Test DM");
   for (const k of back.state().tokens.filter(k => k.map === road && !k.sheetId)) await f.dm({ type: "remove", id: k.id });
+  // one the players cannot see or tap stays on the road: it does not keep the road shut
+  await f.dm({ type: "add", kind: "monster", name: "Hidden Watcher", map: road, x: 0.5, y: 0.5, hidden: true });
   await f.dm({ type: "initEnd", map: road });
-  await f.sync(back); back.res.destroy(); await new Promise(r => setTimeout(r, 1500));
+  await f.sync(back);
+  assert.ok(back.state().tokens.some(k => k.map === road && k.name === "Hidden Watcher" && k.hidden), "a hidden monster is on the road");
+  back.res.destroy(); await new Promise(r => setTimeout(r, 1500));
   const me1 = one.state().tokens.find(k => k.sheetId === "hero-00a");
   await as(one, { type: "move", id: me1.id, x: me1.x, y: me1.y });
   await until("keep going is offered", () => /^onward:/.test(((one.state().fightAsk || {}).exit || {}).id || "")).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
@@ -328,4 +332,18 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   for (let i = 0; i < 30 && (f.one.state().fightAsk.explore.options[0] || {}).key === "named:Road sign"; i++) await new Promise(r => setTimeout(r, 100));
   assert.ok(!f.one.state().fightAsk.explore.options.some(o => o.key === "named:Road sign"), "not offered a second time");
   assert.ok(f.one.messages.some(m => m.type === "chat" && /Medicine/.test(m.entry.label || m.entry.text || "")), "the roll is in the log for everybody");
+});
+
+test("a place button works with one road roll or several, and a refused press is never silent", () => {
+  const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
+  // the road roll of a journey: one roll ({ rolled }) or one per table of the map ({ parts: [{ rolled }] })
+  const some = new Function("ahead", "return " + /if \(!ahead \|\| !(\(ahead\.parts \|\| \[\{ rolled: ahead\.rolled \}\]\)\.some\(p => p\.rolled && p\.rolled\.squares\.length\))\) continue;/.exec(server)[1]);
+  assert.equal(some({ rolled: { squares: [1] } }), true);
+  assert.equal(some({ rolled: { squares: [] } }), false);
+  assert.equal(some({ parts: [{ rolled: { squares: [] } }, { rolled: { squares: [1, 2] } }] }), true);
+  assert.equal(some({ parts: [] }), false);
+  // a fault of the program is answered in plain words, and a player's screen pops up any refusal
+  assert.match(server, /e instanceof TypeError \|\| e instanceof ReferenceError \|\| e instanceof RangeError \? "That did not work\. Try again\." : e\.message/);
+  assert.match(client("app.js"), /if \(me\.role !== "dm" && !QUIET_SENDS\.includes\(a\.type\)\) sent\.then\(r => \{ if \(!r\.ok && typeof toast === "function"\) toast\("That did not work\. Try again\.", "bad"\); \}/);
+  assert.match(client("interact.js"), /\^The road is clear\/\.test\(text\) && on && String\(on\.id\)\.startsWith\("onward:"\)/);
 });

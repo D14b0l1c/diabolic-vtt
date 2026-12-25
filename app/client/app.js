@@ -10,8 +10,12 @@ let connection = ""; // this screen's connection id from the server's hello: a n
 const send = a => {
   if ((a.type === "chat" || a.type === "roll") && !a.channel) a.channel = $("#chan").value || "public"; // every roll follows the chat channel
   // x-connection: the server takes who is sending (and whether it is the DM) from this screen's connection, not from the body
-  return fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+  const sent = fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
+  // a player never presses something and sees nothing: any refusal pops up in plain words (what asked may say more after it)
+  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok && typeof toast === "function") toast("That did not work. Try again.", "bad"); }, () => { if (typeof toast === "function") toast("That did not work. Try again.", "bad"); });
+  return sent;
 };
+const QUIET_SENDS = ["typing", "storyRead", "playing", "fightSeen"]; // sent by the screen itself, not by a press
 // An action the server may refuse in words (a limit was reached, there is nothing to do it with): the refusal is shown to
 // the person who asked, as a pop-up and in their own log.
 const sendTold = a => send(a).then(async r => {

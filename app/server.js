@@ -5970,7 +5970,7 @@ function placeAnswer(sh, key) {
   for (const road of data.paths.filter(r => r.ends.includes(place.id) && r.map !== map)) {
     const from = road.ends.find(id => id !== place.id), at = road.enter[from] || undefined;
     const ahead = at ? encounterAhead(road.map, going, at, true) : null;
-    if (!ahead || !ahead.rolled.squares.length) continue;
+    if (!ahead || !(ahead.parts || [{ rolled: ahead.rolled }]).some(p => p.rolled && p.rolled.squares.length)) continue; // (one roll, or one per table of the map)
     for (const o of going) { moveHero(o, road.map, at); (state.onward = state.onward || {})[o.id] = place.id; }
     chat({ sys: true, text: `On the way to ${place.name}, something is on the road!` });
     encounterArrives(ahead);
@@ -5979,6 +5979,9 @@ function placeAnswer(sh, key) {
   leaveFor(sh, place.id, place.map, undefined, came);
   return { went: sh.id, message: "You go to " + place.name + "." };
 }
+// Are there monsters left on this map for the players to beat? Only what they can see and fight, as the automatic fight
+// counts them: one that is hidden, asleep or waiting for its moment does not keep a road shut or a room unfinished.
+const foesLeft = map => state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits);
 // a group stopped on the road by what the roll put there: where it was going, once the road is clear (null until then)
 function onwardFor(sh) {
   const id = (state.onward || {})[sh.id], data = id && typeof travelData === "function" ? travelData() : null, map = mapOfHero(sh);
@@ -5986,7 +5989,7 @@ function onwardFor(sh) {
   const place = data && data.stops.find(p => p.id === id);
   if (!place || !data.paths.some(r => r.map === map && r.ends.includes(id))) { delete state.onward[sh.id]; return null; }
   if (!noDM()) return null;
-  if (state.init[map] || !(sh.hp > 0) || state.tokens.some(t => t.map === map && isFoeToken(t) && standing(t))) return { place, clear: false };
+  if (state.init[map] || !(sh.hp > 0) || foesLeft(map)) return { place, clear: false };
   return { place, clear: true };
 }
 function onwardAnswer(sh, key) {
@@ -10705,7 +10708,8 @@ function route(req, res, url, p) {
       else { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); }
     } catch (e) {
       if (e && e.refusal) return fail(res, e.refusal.status, e.refusal.code, e.message);
-      console.error(e); fail(res, 400, "ACTION_REFUSED", e.message);
+      // a fault of the program is never read out to the table as it is: a plain line instead (the log has the fault)
+      console.error(e); fail(res, 400, "ACTION_REFUSED", e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError ? "That did not work. Try again." : e.message);
     }
   });
   // Local AI setup checks (DM only). Answers are JSON for this screen only; nothing is broadcast and no game state is sent to the model.
