@@ -11,7 +11,17 @@ const EPS = 0.25;
 const TEXT_FEATS = ["Crossbow Expert", "Defensive Duelist", "Dual Wielder", "Great Weapon Master", "Heavy Armor Master", "Polearm Master", "Shield Master", "Sharpshooter",
   "Grappler", "Lucky", "Mobile", "Observant", "Sentinel"];
 // Whether a hand-filled sheet's text names something as an entry of its own (client/hero-cues.js featEntry)
-const named = (sheet, name, strict) => !!sheet && !sheet.build && !sheet.role && require("../client/hero-cues.js").featEntry([sheet.features, sheet.notes].map(x => String(x ?? "")).join("\n"), name, strict);
+// Only the features boxes are read: notes, the backstory and the boxes about a hero's nature never give a feat or a trait.
+const named = (sheet, name) => !!sheet && !sheet.build && !sheet.role && require("../client/hero-cues.js").featEntry([sheet.features, sheet.features2].map(x => String(x ?? "")).join("\n"), name);
+// A hero's people, from the species line alone: the name it begins with, of at most three words ("Forest Gnome", "Half-Elf",
+// "Elven", "Hill Dwarf"). Words after a comma or in a sentence ("Human, elf friend", "Human raised by a dwarf") are not it.
+const peopleIs = (sheet, kind) => { const head = String((sheet && sheet.race) || "").split(/[,;(:]/)[0].trim().split(/[\s-]+/).filter(Boolean); return head.length > 0 && head.length <= 3 && head.some(w => kind.test(w)); };
+// A subclass word in the class line counts beside its class or the word that names such a choice ("Life Cleric", "Cleric
+// (Life Domain)", "Circle of the Moon"), not anywhere in a note ("Cleric (Wild life lover)").
+function subclassWord(sheet, word, beside) {
+  const w = String((sheet && sheet.cls) || "").toLowerCase().split(/[^a-z]+/).filter(x => x && !["of", "the", "a"].includes(x));
+  return w.some((x, i) => x === word && (beside.includes(w[i - 1]) || beside.includes(w[i + 1])));
+}
 // The feats on a sheet, by name: from the builder's derived features and the build record; on a sheet filled in by hand also
 // the ones its features text names. typed: the ones known from that text alone (numbers a player typed already hold them).
 function feats(sheet, derived) {
@@ -42,11 +52,11 @@ function offHand(rows, used, o = {}) {
 // ----- traits a hand-filled sheet has from its people or its class -----
 // Read from the people line (race) or a trait named as its own entry in the features text; the two class traits also come
 // with the class level. The ids are the ones a built hero's features carry (engine/save-rules.js reads them).
-const PEOPLE_TRAITS = [["gnome-cunning", /\bgnome\b/i, "Gnome Cunning"], ["brave", /\bhalfling\b/i, "Brave"], ["fey-ancestry", /\b(half-)?elf\b|\bdrow\b/i, "Fey Ancestry"], ["dwarven-resilience", /\bdwarf\b/i, "Dwarven Resilience"]];
+const PEOPLE_TRAITS = [["gnome-cunning", /^(gnome|gnomish)$/i, "Gnome Cunning"], ["brave", /^halfling$/i, "Brave"], ["fey-ancestry", /^(elf|elven|drow)$/i, "Fey Ancestry"], ["dwarven-resilience", /^(dwarf|dwarven)$/i, "Dwarven Resilience"]];
 function traits(sheet) {
   if (!sheet || sheet.build || sheet.role) return [];
   const level = id => require("./encounter-play.js").classLevel(sheet, id);
-  const out = PEOPLE_TRAITS.filter(([, people, name]) => people.test(String(sheet.race || "")) || named(sheet, name)).map(x => x[0]);
+  const out = PEOPLE_TRAITS.filter(([, people, name]) => peopleIs(sheet, people) || named(sheet, name)).map(x => x[0]);
   if (level("barbarian") >= 2 || named(sheet, "Danger Sense")) out.push("danger-sense");
   if (level("rogue") >= 11 || named(sheet, "Reliable Talent")) out.push("reliable-talent");
   return out;
@@ -159,4 +169,4 @@ const beams = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
 // A damage expression without its added modifier (an off-hand attack); a penalty stays.
 const noModifier = expr => String(expr).replace(/\+\d+$/, "");
 
-module.exports = Object.freeze({ fallenLine, slotWords, traits, reliableRoll, TALK, TALK_DC, TALK_FEET, talkBlock, slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });
+module.exports = Object.freeze({ subclassWord, fallenLine, slotWords, traits, reliableRoll, TALK, TALK_DC, TALK_FEET, talkBlock, slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });

@@ -4869,7 +4869,7 @@ function meleeRows(sh, derived) {
   return (sh.attacks || []).map((row, i) => {
     const info = require("./client/hero-cues.js").attackInfo(row || {}), line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
     if (!row || !row.name || !info.expr || info.save || /\(spell\)/i.test(row.name) || (line && line.kind === "spell") || (!sh.build && EncounterPlay.featureRow(row))) return null;
-    if (!sh.build && (HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs()))) return null;
+    if (!sh.build && (HandSpells.healRow(row, deriveCatalogs(), sh) || HandSpells.combatSpell(row, deriveCatalogs(), sh))) return null;
     const w = EncounterPlay.reachOf(row.name, line);
     return w.melee ? { row, i, info, line, reach: w.melee } : null;
   }).filter(Boolean);
@@ -5123,12 +5123,12 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const beast = Powers.beastOf(sh);
   const rows = (beast ? beast.attacks.map(a => ({ name: a.name, hit: a.hit, dmg: a.dmg + " " + a.type })) : sh.attacks || []).map((row, i) => {
     const info = require("./client/hero-cues.js").attackInfo(row || {});
-    if (!row || !row.name || !info.expr || spellNamed(row.name) || (!sh.build && (EncounterPlay.featureRow(row) || HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs())))) return null;
+    if (!row || !row.name || !info.expr || spellNamed(row.name) || (!sh.build && (EncounterPlay.featureRow(row) || HandSpells.healRow(row, deriveCatalogs(), sh) || HandSpells.combatSpell(row, deriveCatalogs(), sh)))) return null;
     const line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
     // a hand-filled row tells by its own attack bonus that it is used with Dexterity (a finesse weapon of any name)
     const uses = sh.build ? null : { hit: Number(row.hit), prof: 2 + Math.floor((Math.min(20, Math.max(1, Number(sh.level) || 1)) - 1) / 4), str: mod("str"), dex: mod("dex") };
     // a row for a conjured weapon (a melee spell attack that reaches as far as its spell): never a shot, never a hand's swing
-    const conjured = sh.build ? null : HandSpells.spellOfRow(row, deriveCatalogs()), far = conjured && HandSpells.meleeSpell(conjured.id) ? Math.max(5, EncounterPlay.spellReach(conjured.range)) : 0;
+    const conjured = sh.build ? null : HandSpells.spellOfRow(row, deriveCatalogs(), sh), far = conjured && HandSpells.meleeSpell(conjured.id) ? Math.max(5, EncounterPlay.spellReach(conjured.range)) : 0;
     return { row, i, info, line, name: row.name.replace(/ \(spell\)$/i, ""), w: far ? { melee: far, range: null, finesse: false } : EncounterPlay.reachOf(row.name, line, uses), props: (line && line.properties) || [], ...(far ? { conjured: true } : {}) };
   }).filter(Boolean);
   const unarmed = x => /unarmed|punch|fist/i.test(x.name);
@@ -5377,8 +5377,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     };
     const inRows = new Set();
     (sh.attacks || []).forEach((row, i) => {
-      const def = row && HandSpells.combatSpell(row, catalogs), info = def && require("./client/hero-cues.js").attackInfo(row);
-      if (row && row.name && HandSpells.spellOfRow(row, catalogs) && require("./client/hero-cues.js").attackInfo(row).expr) inRows.add(HandSpells.spellOfRow(row, catalogs).id);
+      const def = row && HandSpells.combatSpell(row, catalogs, sh), info = def && require("./client/hero-cues.js").attackInfo(row);
+      if (row && row.name && HandSpells.spellOfRow(row, catalogs, sh) && require("./client/hero-cues.js").attackInfo(row).expr) inRows.add(HandSpells.spellOfRow(row, catalogs, sh).id);
       if (!def || !info.expr || known.has(def.id) || !foe || !standing(target)) return;
       thrown(def, "atk:" + i, row.name.replace(/ \(spell\)$/i, ""), Number(row.hit) || 0, info);
     });
@@ -5388,7 +5388,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (known.has(def.id) || inRows.has(def.id) || def.id === "spare-the-dying" || HandSpells.helpers(sh, catalogs).includes(def)) continue;
       const time = HeroSpells.timeOf(def.castingTime), effect = SpellOutcomes.outcome(def.id), d = HeroSpells.diceOf(def, HandSpells.castMod(sh));
       if (time === "reaction" || (time === "long" && it)) continue; // a reaction is asked when its moment comes; a long casting waits for quiet
-      if (d && !d.heal && HandSpells.combatSpell({ name: def.name }, catalogs)) {
+      if (d && !d.heal && HandSpells.combatSpell({ name: def.name }, catalogs, sh)) {
         if (foe && standing(target)) thrown(def, "hand:" + def.id, def.name, prof + HandSpells.castMod(sh), { expr: HeroSpells.scaled(d, 0), type: d.type, save: null, typed: null });
         continue;
       }

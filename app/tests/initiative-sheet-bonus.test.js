@@ -14,7 +14,8 @@ test("a hand-filled sheet: Alert adds 5, a written initiative is taken as it is,
   const dex18 = { abil: { dex: 18 }, level: 8 };
   assert.equal(Cues.initMod({ ...dex18, features: "Feats: Alert, Lucky" }), 9);
   assert.deepEqual(Cues.initParts({ ...dex18, features: "Feats: Alert, Lucky" }), [["Dexterity", 4], ["Alert", 5]]);
-  assert.equal(Cues.initMod({ ...dex18, notes: "Alert" }), 9, "in the notes too");
+  assert.equal(Cues.initMod({ ...dex18, notes: "Alert" }), 4, "a feat is read from the features boxes, not from the notes");
+  assert.equal(Cues.initMod({ ...dex18, features2: "Alert" }), 9, "the second features box counts");
   assert.equal(Cues.initMod({ ...dex18, growth: { feats: ["alert"] } }), 9, "a feat chosen at a level-up");
   assert.equal(Cues.initMod({ ...dex18, growth: { feats: [{ name: "Alert" }] } }), 9, "a feat written by hand");
   assert.equal(Cues.initMod({ ...dex18, features: "Initiative +5 from Alert" }), 9);
@@ -83,9 +84,9 @@ test("a hand-filled hero of two classes: the level beside the class word counts,
 
 test("a feat named as its own sentence or list item in the features text is read; the word in prose is not", () => {
   const dex18 = { abil: { dex: 18 } };
-  for (const features of ["Dual Wielder. Alert (+5 initiative, cannot be surprised).", "Lucky, Alert, Tough", "Tough; Alert", "Second Wind. Alert.", "Alert feat"])
+  for (const features of ["Dual Wielder. Alert (+5 initiative, cannot be surprised).", "Sneak Attack 9d6, Dual Wielder, Alert", "Second Wind. Alert.", "Alert feat"])
     assert.deepEqual(Cues.initParts({ ...dex18, features }), [["Dexterity", 4], ["Alert", 5]], features);
-  for (const features of ["He was calm. Alert the guards at once.", "Stay Alert. Watch the door.", "Keep watch, Alert to every sound"])
+  for (const features of ["He was calm. Alert the guards at once.", "Stay Alert. Watch the door.", "Keep watch, Alert to every sound", "Curious, Alert, Kind", "Quiet. Alert. Loyal.", "Lucky, Alert, Tough"])
     assert.equal(Cues.initMod({ ...dex18, features }), 4, features);
   assert.equal(Cues.featEntry("dual wielder (+1 AC with two weapons)", "Dual Wielder"), true);
   assert.equal(Cues.featEntry("I am no Dual Wielder of note", "Dual Wielder"), false);

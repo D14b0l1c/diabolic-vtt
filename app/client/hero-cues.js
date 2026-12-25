@@ -127,11 +127,34 @@
   // initiative)."), an item of a comma list, an item of a list that begins with "Feat" ("Feats: Lucky, Alert"), or the name
   // with the word feat ("Alert feat"). The word inside a sentence ("Stay Alert. Watch the door.") is not it. A name of one
   // word is matched with its capital letter; strict: only the forms that say "feat" (a name another trait shares).
-  function featEntry(text, name, strict) {
-    const t = String(text ?? ""), words = String(name).trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), n = words.join("[ \\t-]+"), flags = words.length > 1 ? "im" : "m";
-    if (new RegExp("^[ \\t]*(?:[-*•][ \\t]*)?Feats?\\b[^\\n]*?(?:[:,;][ \\t]*|[ \\t]and[ \\t]+)" + n + "\\b", "im").test(t)) return true;
-    if (new RegExp("\\b" + n + "[ \\t]*(?:feat\\b|\\(feat\\))", flags).test(t)) return true;
-    return !strict && new RegExp("(?:^|[.;,][ \\t]+)[ \\t]*(?:[-*•][ \\t]*)?" + n + "[ \\t]*(?:[:.(,;-]|$)", flags).test(t);
+  // A name of ONE word (Alert, Brave, Lucky, Mobile) is also an everyday word, so it counts only: alone on its own line or
+  // bullet; after "Feat:" or "Feats:", on that line or the lines under such a heading; with the word feat; or as an item
+  // of a list that also holds a feature or feat everybody knows ("Sneak Attack 9d6, Dual Wielder, Alert"). A list of plain
+  // words ("Curious, Alert, Kind", "Quiet. Alert. Loyal.") is a person's nature, not a feat.
+  const KNOWN = /\b(sneak attack|second wind|action surge|cunning action|extra attack|fighting style|reckless attack|unarmored defense|danger sense|wild shape|lay on hands|divine smite|divine sense|channel divinity|bardic inspiration|jack of all trades|martial arts|uncanny dodge|arcane recovery|font of magic|pact magic|eldritch invocations|favored enemy|natural explorer|thieves[’']? cant|fey ancestry|gnome cunning|dwarven resilience|reliable talent|dual wielder|great weapon master|polearm master|crossbow expert|shield master|heavy armor master|defensive duelist|war caster|savage attacker|tavern brawler|mage slayer|darkvision|spellcasting|expertise|evasion|rage|ki|cannot be surprised)\b/i;
+  // the items of a line: cut at commas, semicolons and full stops that are not inside brackets
+  function items(line) {
+    const out = []; let depth = 0, from = 0;
+    for (let k = 0; k < line.length; k++) {
+      const c = line[k];
+      if (c === "(") depth++; else if (c === ")") depth = Math.max(0, depth - 1);
+      else if (!depth && (c === "," || c === ";" || (c === "." && !/\d/.test(line[k + 1] || "")))) { out.push(line.slice(from, k)); from = k + 1; }
+    }
+    out.push(line.slice(from));
+    return out.flatMap(x => x.split(/\s+and\s+(?![^(]*\))/)).map(x => x.trim()).filter(Boolean);
+  }
+  function featEntry(text, name) {
+    const t = String(text ?? ""), words = String(name).trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), n = words.join("[ \\t-]+"), one = words.length === 1;
+    if (new RegExp("\\b" + n + "[ \\t]*(?:feat\\b|\\(feat\\))", one ? "" : "i").test(t)) return true;
+    const item = new RegExp("^(?:[-*•][ \\t]*)?(?:and[ \\t]+)?" + n + "[ \\t]*(?:[:(–—-].*)?$", one ? "" : "i");
+    let under = false; // the lines under a "Feats:" heading
+    for (const line of t.split("\n")) {
+      if (!line.trim()) { under = false; continue; }
+      const feats = /^[ \t]*(?:[-*•][ \t]*)?Feats?\b[ \t]*[:–—-]?(.*)$/i.exec(line), parts = items(feats ? feats[1] : line);
+      if (parts.some(x => item.test(x)) && (feats || under || !one || parts.length === 1 || parts.some(x => !item.test(x) && KNOWN.test(x)))) return true;
+      if (feats) under = true;
+    }
+    return false;
   }
 
   // ----- advantage on a skill that the sheet's own words give -----
@@ -175,7 +198,8 @@
     const feat = (Array.isArray(growth.feats) ? growth.feats : []).some(f => /^(?:.*:)?alert$/i.test(String(typeof f === "string" ? f : (f && (f.id || f.name)) ?? "").trim()));
     // the Alert feat as an entry of the sheet (featEntry below), or its +5 named with it. The word inside a sentence
     // ("Stay Alert. Watch the door.") is not it.
-    const entry = featEntry(text, "Alert") || /\+[ \t]*5\b[^\n.]*\bAlert\b/.test(text);
+    const traits = [s.features, s.features2].map(x => String(x ?? "")).join("\n"); // a feat is read from the features boxes only
+    const entry = featEntry(traits, "Alert") || /\+[ \t]*5\b[^\n.]*\bAlert\b/.test(traits) || /\bAlert\b[^\n.]*\+[ \t]*5\b/.test(traits);
     if (feat || entry) parts.push(["Alert", 5]);
     if (classLevel("bard") >= 2) parts.push(["Jack of All Trades", Math.floor(prof / 2)]);
     else if (classLevel("fighter") >= 7 && (/champion/i.test(String((growth.subclasses || {}).fighter ?? "")) || /\b(?:Champion|Remarkable Athlete)\b/i.test(text))) parts.push(["Remarkable Athlete", Math.ceil(prof / 2)]);

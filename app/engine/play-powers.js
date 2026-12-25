@@ -505,7 +505,7 @@ function create(api) {
     // level, and changes as a bonus action (Combat Wild Shape); flying forms wait for level 8 like any druid's. A sheet
     // filled in by hand tells its circle in its class line or its features text.
     const shape = shapeOf(sh), druid = lv("druid");
-    const moon = !!feature("circle-forms") || (!sh.build && (/\bmoon\b/i.test(String(sh.cls ?? "")) || /\b(circle of the moon|combat wild shape|circle forms)\b/i.test(String(sh.features ?? ""))));
+    const moon = !!feature("circle-forms") || (!sh.build && (Options.subclassWord(sh, "moon", ["druid", "circle"]) || /\b(circle of the moon|combat wild shape|circle forms)\b/i.test(String(sh.features ?? ""))));
     const notYet = why => (why ? "Not yet. " + why : ""); // a reason the card always shows (server.js TEACHES)
     // in a beast's shape: the way back is on every card, and a Moon druid may mend the shape with a spell slot
     if (shape && (self || standing)) add({ key: "power:unshape", group: "power", label: "Change back", sub: `Stop being the ${shape.name}`, off: notYet(c.blockedBy("bonus")),

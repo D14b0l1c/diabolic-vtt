@@ -617,3 +617,44 @@ test("two classes: the casting class gives the ability, levels come from the num
   assert.deepEqual(slots("Wizard", 5), { 1: 4, 2: 3, 3: 2 });
   assert.deepEqual(HandSpells.slotsOf({ cls: "Fighter 2 / Wizard 3", level: 5, abil, spells: "Spell slots: three level 1." }, catalogs), { 1: 3 }, "the sheet's own words win");
 });
+
+// ----- free text is read carefully -----
+test("feats, traits, spells and subclasses are read only where a sheet really names them", () => {
+  const HeroCues = require("../client/hero-cues.js"), HandSpells = require("../engine/hand-spells.js");
+  const fs = require("node:fs"), path = require("node:path"), Build = require("../engine/build-sheet.js");
+  const dir = path.join(__dirname, "../catalogs/srd-5.1"), srd = Object.fromEntries(fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))]));
+  const catalogs = Build.catalogsFor(srd, []);
+  // a feat of one word
+  for (const text of ["Curious, Alert, Kind", "Quiet. Alert. Loyal.", "Stay Alert. Watch the door.", "She is always alert"]) assert.equal(HeroOptions.named({ features: text }, "Alert"), false, text);
+  for (const text of ["Dual Wielder. Alert (+5 initiative, cannot be surprised).", "Sneak Attack 9d6, Dual Wielder, Alert", "Alert", "- Alert: +5 initiative", "Feats: Lucky, Alert", "Feats:\nLucky\nAlert", "Alert feat"]) assert.equal(HeroOptions.named({ features: text }, "Alert"), true, text);
+  assert.equal(HeroOptions.named({ features: "", notes: "Alert", backstory: "Feats: Alert", traits: "Alert" }, "Alert"), false, "only the features boxes are read");
+  assert.equal(HeroOptions.named({ features: "", features2: "Feats: Alert" }, "Alert"), true, "the second features box counts");
+  assert.equal(HeroCues.initMod({ abil: { dex: 14 }, level: 3, features: "", notes: "Curious, Alert, Kind" }), 2);
+  assert.equal(HeroCues.initMod({ abil: { dex: 14 }, level: 3, features: "Sneak Attack 2d6, Dual Wielder, Alert" }), 7);
+  assert.ok(!HeroOptions.feats({ features: "Lucky, Mobile and Brave little thing" }, null).has("lucky"));
+  assert.ok(HeroOptions.feats({ features: "Feats: Lucky, Mobile" }, null).has("mobile"));
+  // a people's traits come from the species line alone
+  for (const race of ["Forest Gnome", "Gnome"]) assert.deepEqual(HeroOptions.traits({ race }), ["gnome-cunning"], race);
+  for (const race of ["Half-Elf", "Elf", "Elven", "Wood Elf"]) assert.deepEqual(HeroOptions.traits({ race }), ["fey-ancestry"], race);
+  assert.deepEqual(HeroOptions.traits({ race: "Dwarven" }), ["dwarven-resilience"]);
+  for (const race of ["Human, elf friend", "Human raised by a dwarf", "Human"]) assert.deepEqual(HeroOptions.traits({ race }), [], race);
+  assert.deepEqual(HeroOptions.traits({ race: "Human", notes: "Gnome Cunning", backstory: "Brave" }), []);
+  // spells: whole names at the marks of a list, in the spells text
+  const names = (spells, attacks = []) => HandSpells.listed({ spells, attacks }, catalogs).map(d => d.name).sort();
+  assert.deepEqual(names("Heal the sick"), []);
+  assert.deepEqual(names("Wish I could Fly"), []);
+  assert.deepEqual(names("Fire bolt and shield"), ["Fire Bolt", "Shield"]);
+  assert.deepEqual(names("Cantrips: Light, Mending\n1st: Bless (three friends add 1d4), Cure Wounds - heals 1d8+3"), ["Bless", "Cure Wounds", "Light", "Mending"]);
+  assert.deepEqual(names("", [{ name: "Shield", hit: 4, dmg: "1d4+2 bludgeoning" }, { name: "Fire Bolt", hit: 5, dmg: "1d10 fire" }]), ["Fire Bolt"], "a row named Shield is a shield unless the spells text names the spell");
+  assert.deepEqual(names("Shield", [{ name: "Shield", hit: 4, dmg: "1d4+2" }]), ["Shield"]);
+  assert.deepEqual(names("", [{ name: "Shield (spell)", hit: 0, dmg: "1d4" }]), ["Shield"]);
+  assert.equal(HandSpells.helpers({ spells: "Heal the sick, help the poor", attacks: [] }, catalogs).length, 0);
+  assert.deepEqual(HandSpells.helpers({ spells: "Cure Wounds, Mass Cure Wounds", attacks: [] }, catalogs).map(d => d.name).sort(), ["Cure Wounds", "Mass Cure Wounds"]);
+  // a subclass word beside its class, not in a note
+  const life = cls => HandSpells.healDice({ cls, level: 5, abil: { wis: 16 }, attacks: [] }, catalogs.spells.find(s => s.id === "cure-wounds"), 1);
+  assert.equal(life("Cleric (Wild life lover)"), "1d8+3");
+  for (const cls of ["Life Cleric 5", "Cleric (Life Domain)", "Cleric 5 (Life)"]) assert.equal(life(cls), "1d8+6", cls);
+  assert.equal(HeroOptions.subclassWord({ cls: "Druid (loves the moon and stars)" }, "moon", ["druid", "circle"]), false);
+  assert.equal(HeroOptions.subclassWord({ cls: "Druid (Circle of the Moon)" }, "moon", ["druid", "circle"]), true);
+  assert.equal(HeroOptions.subclassWord({ cls: "Moon Druid 4" }, "moon", ["druid", "circle"]), true);
+});

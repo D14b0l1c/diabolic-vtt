@@ -66,15 +66,26 @@ function castMod(sheet) {
 }
 
 const plain = name => String(name || "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
-const spellOfRow = (row, catalogs) => (catalogs.spells || []).find(s => s.name.toLowerCase() === plain(row && row.name)) || null;
+// A row named like a spell is that spell. A name that is also an everyday word or a thing a hero holds ("Shield", "Light")
+// is the spell only when the row says so ("Shield (spell)") or the sheet's spells text names it.
+const EVERYDAY = new Set(["shield", "light", "aid", "heal", "fly", "wish", "knock", "web", "sleep", "slow", "haste", "bane", "bless", "harm", "jump", "fear", "maze", "blur", "message", "guidance", "resistance", "command", "darkness", "silence", "mending", "identify", "sanctuary"]);
+const spellOfRow = (row, catalogs, sheet) => {
+  const name = plain(row && row.name), def = (catalogs.spells || []).find(s => s.name.toLowerCase() === name) || null;
+  if (!def || !EVERYDAY.has(name) || /\(spell\)/i.test(String(row.name))) return def;
+  return sheet && inText(sheet, def) ? def : null;
+};
+// the spells text names this spell as an item of a list: a whole name between the marks that part a list ("Fire bolt and
+// shield", "Level 1 (4 slots): Bless, Cure Wounds"), never a word of a sentence ("Heal the sick", "Wish I could Fly")
+const listRe = def => new RegExp("(?<=^|[,;:.\\n(•*]|\\band|\\bor|[–—-])[ \\t]*" + def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]?").replace(/ /g, "[ \\t]+") + "(?=[ \\t]*(?:$|[,;.\\n(:)–—+]|-[ \\t]|x[ \\t]*\\d|\\d|and\\b|or\\b))", "gim");
+const inText = (sheet, def) => listRe(def).test(String((sheet && sheet.spells) || ""));
 const textOf = def => [].concat((def && def.description) || []).join(" ");
 const rowOfText = (sheet, def) => (sheet.attacks || []).find(r => r && plain(r.name) === def.name.toLowerCase()) || null;
 const heals = def => !!(HeroSpells.diceOf(def, 0) || {}).heal;
 // a row that heals: marked so, or named after a healing spell. It is never a swing at a monster.
-const healRow = (row, catalogs) => /\(heals?\b[^)]*\)/i.test(String((row && row.name) || "")) || (!!spellOfRow(row, catalogs) && heals(spellOfRow(row, catalogs)));
+const healRow = (row, catalogs, sheet) => /\(heals?\b[^)]*\)/i.test(String((row && row.name) || "")) || (!!spellOfRow(row, catalogs, sheet) && heals(spellOfRow(row, catalogs, sheet)));
 // a row that is a spell thrown at a creature: its casting is what the catalog says (range, time, slot)
-function combatSpell(row, catalogs) {
-  const def = spellOfRow(row, catalogs);
+function combatSpell(row, catalogs, sheet) {
+  const def = spellOfRow(row, catalogs, sheet);
   if (!def || PERSISTS.has(def.id) || heals(def)) return null;
   const text = textOf(def);
   return def.id === "magic-missile" || /(ranged|melee) spell attack/i.test(text) || /saving throw/i.test(text) ? def : null;
@@ -86,11 +97,10 @@ function listed(sheet, catalogs) {
   let text = String((sheet && sheet.spells) || ""); // every line is read whole: words about slots hide no spell beside them
   const out = new Set();
   for (const def of [...(catalogs.spells || [])].sort((a, b) => b.name.length - a.name.length)) {
-    const name = def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]?"), one = !/\s/.test(def.name);
-    // a name of one word is also an everyday word ("light", "aid"): it counts with its capital letter, or as a list item
-    const re = one ? new RegExp("(?<![\\w'’])" + name + "(?![\\w'’])|(?<=^|[,;:.\\n])[ \\t]*" + name.toLowerCase() + "[ \\t]*(?=$|[,;.\\n(])", "gm") : new RegExp("(?<![\\w'’])" + name + "(?![\\w'’])", "gi");
-    if (re.test(text)) { out.add(def.id); text = text.replace(re, m => " ".repeat(m.length)); }
-    else if (rowOfText(sheet, def)) out.add(def.id);
+    const re = listRe(def);
+    if (re.test(text)) { out.add(def.id); text = text.replace(listRe(def), m => "\u0001".repeat(m.length)); }
+    // a row named like a spell with more than an everyday word for a name is that spell too
+    else { const row = rowOfText(sheet, def); if (row && spellOfRow(row, catalogs, sheet)) out.add(def.id); }
   }
   return (catalogs.spells || []).filter(def => out.has(def.id));
 }
@@ -103,17 +113,12 @@ function ownWords(sheet, def) {
 }
 // what the sheet knows for a friend: the healing spells and Spare the Dying, named in a row or in the text
 function helpers(sheet, catalogs) {
-  const text = String(sheet.spells || "");
-  return (catalogs.spells || []).filter(def => {
-    if (def.id !== "spare-the-dying" && !heals(def)) return false;
-    if (rowOfText(sheet, def)) return true;
-    const name = def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp((/^mass /i.test(def.name) ? "" : "(?<!mass )") + "\\b" + name + "\\b", "i").test(text);
-  });
+  // the healing spells among those the sheet names as its spells (listed above: "Heal the sick" names none)
+  return listed(sheet, catalogs).filter(def => def.id === "spare-the-dying" || heals(def));
 }
 // A healer whose spells of level 1 or more give 2 + the slot's level more (a Life cleric's Disciple of Life), as a hand-filled
 // sheet tells it: in its class line or its features text.
-const disciple = sheet => !!sheet && !sheet.build && (/\bdisciple of life\b/i.test(String(sheet.features ?? "")) || (/\bcleric\b/i.test(String(sheet.cls ?? "")) && /\blife\b/i.test(String(sheet.cls ?? ""))));
+const disciple = sheet => !!sheet && !sheet.build && (/\bdisciple of life\b/i.test(String(sheet.features ?? "")) || require("./hero-options.js").subclassWord(sheet, "life", ["cleric", "domain"]));
 // the healing roll of a spell cast with a slot of this level: the row's own numbers, else the spell's with the hero's ability.
 // The healer's bonus above follows the slot that is spent: a row typed with it for the spell's own level ("1d8+7": 4 and 2 + 1)
 // gets one more for each level above; a row or a spell without it gets all of it.
