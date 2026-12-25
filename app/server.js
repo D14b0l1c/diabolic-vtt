@@ -5445,8 +5445,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const check = (skill, ability) => {
     let more = heroBonus(sh, ability, skill) + (skill === "Stealth" ? Powers.sum(sh, "stealth") : 0);
     for (const b of Powers.boons(sh).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(sh, b.name); }
-    // a raging hero has advantage on Strength checks: the shove and the grab
-    const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) || (ability === "str" && raging()) ? "adv" : Powers.checkMode(sh, ability, skill));
+    const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : Powers.checkMode(sh, ability, skill));
     if (skill === "Athletics" && feature("indomitable-might")) r.total = Math.max(r.total, Number((sh.abil || {}).str) || 0);
     // a rogue's reliable talent: the die never counts as less than 10 on a trained skill
     if (feature("reliable-talent") && r.nat < 10 && ((derived && derived.skills && derived.skills[skill]) || {}).proficient) r.total += 10 - r.nat;
@@ -6497,7 +6496,8 @@ function dmAnswer(a) {
 // ----- what a player's screen is shown -----
 // Only what can be done: a choice that is off is left out, unless it teaches what to do about it.
 // What ran out stays on the card too, greyed, with "None left until you rest.": a button that vanished told nobody why.
-const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|None left until you rest|It needs loading)/;
+// So does a way out that must never be hidden ("Change back" from a beast's shape): its reason begins with "Not yet".
+const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|None left until you rest|Not yet\. |It needs loading)/;
 // the hero a player's screen plays, its token, and the token asked about, when the player may act on it
 function fightAsked(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
@@ -6512,18 +6512,21 @@ function fightView(found) {
   const hero = heroSheetOf(target), health = isFoeToken(target) ? (Number.isFinite(target.hp) && target.hpMax ? EncounterPlay.healthWord(target.hp, target.hpMax) : "not hurt") : EncounterPlay.healthWord(hero.hp, hero.hpMax);
   const rolling = !!it && (it.waiting || !it.order.some(x => x.tokenId === token.id));
   const stuck = helpless(token);
-  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || c.keep || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
-  // in a beast's shape: the shape's name and the health it has left come first
-  const shape = Powers.shapeOf(sh), form = shape && !down ? `You are a ${shape.name}: ${shape.hp} of ${(Powers.beastOf(sh) || {}).hp || shape.hp} beast health. ` : "";
-  const note = form + (down ? "You are knocked out. You cannot do anything until you are healed." : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
-    : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!");
+  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
+  const note = down ? "You are knocked out. You cannot do anything until you are healed." : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
+    : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!";
   return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices };
 }
 // paralyzed, stunned, unconscious and the like: nothing to choose
 const helpless = token => (typeof Conditions === "undefined" ? null : Conditions.incapacitated(token.conds));
+// in a beast's shape the card's note begins with the shape's name and the health it has left
+function shapedView(found) {
+  const view = fightView(found), shape = found.sh.hp > 0 && Powers.shapeOf(found.sh);
+  return shape ? { ...view, note: `You are a ${shape.name}: ${shape.hp} of ${(Powers.beastOf(found.sh) || {}).hp || shape.hp} beast health. ${view.note || ""}`.trim() } : view;
+}
 function fightCard(a, who) {
   const found = fightAsked(a, who);
-  return found ? { card: fightView(found) } : { message: "You cannot see that now." };
+  return found ? { card: shapedView(found) } : { message: "You cannot see that now." };
 }
 function fightDo(a, who) {
   const found = fightAsked(a, who);
@@ -6531,7 +6534,7 @@ function fightDo(a, who) {
     const it = state.init[found.token.map], o = it && !it.waiting && it.order[it.turn];
     if (!o || o.tokenId !== found.token.id || o.deathRolled) return { message: "Wait for your turn." };
     o.deathRolled = true;
-    return { message: deathSave(found.sh), card: fightView(found) };
+    return { message: deathSave(found.sh), card: shapedView(found) };
   }
   if (!found || !(found.sh.hp > 0) || helpless(found.token)) return { message: "You cannot do that now." };
   const sleeping = found.target && found.target.id !== found.token.id && isFoeToken(found.target) && asleep(found.target);
@@ -6540,7 +6543,7 @@ function fightDo(a, who) {
   if (!choice) return { message: "You cannot do that now." };
   if (choice.off) return { message: choice.off };
   const message = choice.run();
-  return { message, card: fightView(found) };
+  return { message, card: shapedView(found) };
 }
 // the creature a hero may swing at as it walks away
 function reactionChoices(r, sh, sender) {

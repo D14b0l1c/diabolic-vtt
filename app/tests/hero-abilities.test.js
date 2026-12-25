@@ -148,7 +148,7 @@ test("in a beast's shape the card offers the beast's own attacks, shows its heal
   card = await f.card();
   assert.match(card.note, /^You are a Brown Bear: 34 of 34 beast health\./);
   assert.ok(find(card, "Change back") && !find(card, /^Turn into/), labels(card).join(" | "));
-  assert.equal(find(card, "Mend your beast shape").off, "The beast is not hurt.");
+  assert.equal(find(card, "Mend your beast shape").off, "Not yet. The beast is not hurt.");
   card = await f.card(m.id);
   assert.deepEqual(labels(card).filter(l => /^Attack with/.test(l)), ["Attack with Bite", "Attack with Claws"]);
   assert.ok(!labels(card).some(l => /^Cast /.test(l)), "a beast casts nothing: " + labels(card).join(" | "));

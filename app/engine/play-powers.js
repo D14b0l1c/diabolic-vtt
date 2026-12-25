@@ -76,7 +76,9 @@ function create(api) {
     return value;
   }
   // "adv" when a lasting help gives advantage on this check (any check, or the ones it names), else null
-  const checkMode = (sh, ability, skill) => (first(sh, "checkAdv") || Granted.checkAdv(boons(sh), ability, skill) ? "adv" : null);
+  // a raging hero has it on every Strength check: the shove, the grab, breaking free
+  const ragingNow = sh => { const t = api.sheetToken(sh), it = t && (S().init || {})[t.map], o = it && it.order.find(x => x.tokenId === t.id); return !!(o && o.raging); };
+  const checkMode = (sh, ability, skill) => (first(sh, "checkAdv") || Granted.checkAdv(boons(sh), ability, skill) || (ability === "str" && ragingNow(sh)) ? "adv" : null);
   // advantage on the roll for who goes first
   const initAdv = token => { const sh = token && api.heroSheetOf(token); return !!sh && !!Save.has(api.derived(sh), "feral-instinct"); };
 
@@ -487,13 +489,14 @@ function create(api) {
     // filled in by hand tells its circle in its class line or its features text.
     const shape = shapeOf(sh), druid = lv("druid");
     const moon = !!feature("circle-forms") || (!sh.build && (/\bmoon\b/i.test(String(sh.cls ?? "")) || /\b(circle of the moon|combat wild shape|circle forms)\b/i.test(String(sh.features ?? ""))));
+    const notYet = why => (why ? "Not yet. " + why : ""); // a reason the card always shows (server.js TEACHES)
     // in a beast's shape: the way back is on every card, and a Moon druid may mend the shape with a spell slot
-    if (shape && (self || standing)) add({ key: "power:unshape", group: "power", keep: true, label: "Change back", sub: `Stop being the ${shape.name}`, off: c.blockedBy("bonus"),
+    if (shape && (self || standing)) add({ key: "power:unshape", group: "power", label: "Change back", sub: `Stop being the ${shape.name}`, off: notYet(c.blockedBy("bonus")),
       run() { c.spend("bonus", "hand"); delete S().shapes[sh.id]; return said(`${sh.name} changes back from the ${shape.name}.`); } });
     if (shape && self && moon && c.slotsFrom) {
       const most = (beastOf(sh) || {}).hp || shape.hp, slot = c.slotsFrom(1)[0];
-      add({ key: "power:beast-heal", group: "power", keep: true, label: "Mend your beast shape", sub: slot ? `A level ${slot.level} slot: ${slot.level}d8 beast health back` : "Costs a spell slot",
-        off: c.blockedBy("bonus") || (!slot ? "None left until you rest." : shape.hp >= most ? "The beast is not hurt." : ""),
+      add({ key: "power:beast-heal", group: "power", label: "Mend your beast shape", sub: slot ? `A level ${slot.level} slot: ${slot.level}d8 beast health back` : "Costs a spell slot",
+        off: notYet(c.blockedBy("bonus")) || (!slot ? "None left until you rest." : shape.hp >= most ? "Not yet. The beast is not hurt." : ""),
         run() { slot.spend(); c.spend("bonus", "hand"); const got = Math.min(most - shape.hp, dice(slot.level + "d8")); shape.hp += got; sh.rev = (sh.rev || 0) + 1; return said(`${sh.name} mends the ${shape.name}: ${got} beast health back (${shape.hp} of ${most}).`); } });
     }
     if (self && druid >= 2 && !shape) {
