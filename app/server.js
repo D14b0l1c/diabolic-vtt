@@ -11868,15 +11868,15 @@ function autoTick() {
   if (p) after("hit:" + p.id, live(p.sheetId) ? AUTO.answer : AUTO.gone, () => press({ type: "fightDefend", id: p.id, key: "take" }));
   for (const [map, it] of Object.entries(state.init || {})) {
     if (state.pendingHit && state.pendingHit.map === map) continue;
+    const here = state.tokens.filter(t => t.map === map), heroes = here.map(t => heroSheetOf(t)).filter(Boolean);
+    const foes = here.filter(t => isFoeToken(t) && !t.hidden && standing(t));
+    // A fight never traps the party. With nothing left to fight that anyone can see, it is over at once.
+    if (!foes.length) { endFight(map); fightTidy(map); fightSay("Nothing is left to fight here. The fight is over.", map); changed = true; continue; }
     if (it.waiting) {
       const slow = it.order.some(o => o.pending && live((state.tokens.find(t => t.id === o.tokenId) || {}).sheetId));
       after("roll:" + map, slow ? AUTO.answer : AUTO.gone, () => press({ type: "initFill", map }));
       continue;
     }
-    const here = state.tokens.filter(t => t.map === map), heroes = here.map(t => heroSheetOf(t)).filter(Boolean);
-    const foes = here.filter(t => isFoeToken(t) && !t.hidden && standing(t));
-    // A fight never traps the party. With nothing left to fight that anyone can see, it is over at once.
-    if (!foes.length) { endFight(map); fightTidy(map); fightSay("Nothing is left to fight here. The fight is over.", map); changed = true; continue; }
     // And where nobody has been hurt for two whole rounds, the monsters that stand away from every hero come to them; those
     // that cannot have fled, and a fight with only such monsters in it ends.
     const hurt = here.filter(t => isFoeToken(t) || heroSheetOf(t)).map(t => (heroSheetOf(t) || t).hp).join(",");
