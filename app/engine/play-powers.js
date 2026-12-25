@@ -8,6 +8,8 @@ const Beasts = require("./beast-forms.js");
 const Spells = require("./spell-outcomes.js");
 const Moves = require("./monster-moves.js");
 const Granted = require("./essence-powers.js");
+const Play = require("./encounter-play.js");
+const Options = require("./hero-options.js");
 
 const UNDEAD = /zombie|skeleton|ghost|ghoul|wraith|wight|vampire|spirit|specter|banshee|reaper|undead|mummy|horseman/i;
 const UNHOLY = /zombie|skeleton|ghost|ghoul|wraith|wight|vampire|spirit|specter|banshee|reaper|undead|mummy|demon|devil|fiend/i;
@@ -66,14 +68,17 @@ function create(api) {
     }
     if (name === "speed") {
       let v = beast ? beast.speed : value;
-      v += sum(sh, "speed") + (feats(sh).has("mobile") ? 10 : 0);
+      const known = feats(sh); // a feat read from a hand-filled sheet's text: the speed typed there already holds it
+      v += sum(sh, "speed") + (known.has("mobile") && !(known.typed && known.typed.has("mobile")) ? 10 : 0);
       const fly = first(sh, "fly"); if (fly) v = Math.max(v, fly.fly);
       return v;
     }
     return value;
   }
   // "adv" when a lasting help gives advantage on this check (any check, or the ones it names), else null
-  const checkMode = (sh, ability, skill) => (first(sh, "checkAdv") || Granted.checkAdv(boons(sh), ability, skill) ? "adv" : null);
+  // a raging hero has it on every Strength check: the shove, the grab, breaking free
+  const ragingNow = sh => { const t = api.sheetToken(sh), it = t && (S().init || {})[t.map], o = it && it.order.find(x => x.tokenId === t.id); return !!(o && o.raging); };
+  const checkMode = (sh, ability, skill) => (first(sh, "checkAdv") || Granted.checkAdv(boons(sh), ability, skill) || (ability === "str" && ragingNow(sh)) ? "adv" : null);
   // advantage on the roll for who goes first
   const initAdv = token => { const sh = token && api.heroSheetOf(token); return !!sh && !!Save.has(api.derived(sh), "feral-instinct"); };
 
@@ -94,9 +99,11 @@ function create(api) {
     const it = token && S().init[token.map], o = it && it.order.find(x => x.tokenId === token.id);
     return { raging: !!(o && o.raging), conds: (token && token.conds) || [], boons: all(sh, "immune"), saveAdv: all(sh, "saveAdv"), saveAdvCond: all(sh, "saveAdvCond"), resist: all(sh, "resist"), ...auraFor(sh, token) };
   }
+  // a hand-filled hero's traits from its people line and features text count as a built hero's features do
+  const traited = sh => { const d = api.derived(sh), more = Options.traits(sh).filter(id => !Save.has(d, id)); return more.length ? { ...(d || {}), features: [...((d && d.features) || []), ...more.map(id => ({ id }))] } : d; };
   // one saving throw of a hero. move: { abil, dc, cond, magic, type, source }. Uses up "help on the next one" boons.
   function save(sh, token, move) {
-    const derived = api.derived(sh), ctx = contextOf(sh, token);
+    const ctx = contextOf(sh, token), derived = traited(sh);
     if (move.cond && !move.dice && Save.immune(derived, move.cond, { ...ctx, source: move.source })) return { made: true, immune: true, total: 0 };
     const why = Save.advantages(derived, move, ctx);
     let add = api.saveBonus(sh, move.abil) + Save.bonus(derived, move, ctx);
@@ -106,7 +113,9 @@ function create(api) {
     // indomitable might: a barbarian's Strength is never below its score
     const floor = move.abil === "str" && Save.has(derived, "indomitable-might") ? Number((sh.abil || {}).str) || 0 : 0;
     const total = Math.max(r.total, floor);
-    api.say(`${sh.name} rolls a ${String(move.abil).toUpperCase()} save: ${r.nat} on the die, ${total} in all.`, token && token.map);
+    // two dice, and why: the trait, feature or help that gives them
+    const two = rules.mode === "adv" && why.length ? ` with two dice (${why.join(", ")})` : "";
+    api.say(`${sh.name} rolls a ${String(move.abil).toUpperCase()} save${two}: ${r.nat} on the die, ${total} in all.`, token && token.map);
     return { made: !rules.autoFail && total >= move.dc, total, nat: r.nat };
   }
   // what a hero may spend to roll a failed save again
@@ -133,7 +142,9 @@ function create(api) {
     const derived = api.derived(sh), ctx = contextOf(sh, token);
     let took = Save.left(derived, move, result.made, amount || 0);
     if (took && Save.resists(derived, move.type, ctx)) took = Math.floor(took / 2);
-    let text = result.made ? `${sh.name} gets out of the way` : `${sh.name} is caught`;
+    // nothing to dodge: a fear that does not take hold is said as that, any other such power as shaken off
+    const calm = result.made && !amount && move.cond ? (move.cond === "frightened" ? `${sh.name} is not afraid` : `${sh.name} shakes it off`) : "";
+    let text = calm || (result.made ? `${sh.name} gets out of the way` : `${sh.name} is caught`);
     if (took) text += ` and takes ${took} damage`;
     else if (result.made && amount) text += " and takes nothing";
     text += "." + (took ? api.hurt(sh, took) : "");
@@ -173,6 +184,12 @@ function create(api) {
     const token = o && S().tokens.find(t => t.id === o.tokenId && t.map === map), sh = token && api.heroSheetOf(token);
     if (!sh) return;
     const derived = api.derived(sh);
+    // a rage lasts a minute: ten rounds after it began it is over
+    if (o.raging) {
+      const round = (S().init[map] || {}).round || 0;
+      if (o.rageFrom === undefined) o.rageFrom = round;
+      else if (round - o.rageFrom >= 10) { delete o.raging; delete o.frenzy; delete o.rageFrom; api.say(`${sh.name}'s rage ends: it lasts ten rounds.`, map); }
+    }
     // a champion's second breath, and healing that goes on by itself
     let heal = 0;
     if (Save.has(derived, "survivor") && sh.hp > 0 && sh.hp <= sh.hpMax / 2) heal += 5 + Math.max(0, score(sh, "con"));
@@ -185,7 +202,7 @@ function create(api) {
   }
   function fightStart(map) {
     for (const t of tokensOn(map)) {
-      delete t.usedMoves; delete t.turned;
+      delete t.usedMoves; delete t.turned; delete t.talked;
       const sh = api.heroSheetOf(t); if (!sh) continue;
       const derived = api.derived(sh);
       // a bard's and a monk's last reserves
@@ -195,9 +212,16 @@ function create(api) {
     delete S().moveRound;
   }
   function fightEnd(map) {
+    const order = (S().init[map] || {}).order || [];
     for (const t of tokensOn(map)) {
-      const sh = api.heroSheetOf(t);
+      // a monster that was talked into peace leaves the fight for good: it counts as beaten (never one of the story's own foes)
+      if (t.calmed && api.isFoe(t) && api.standing(t) && !(api.tooSet && api.tooSet(t))) { delete t.calmed; t.hp = 0; lift(t, "charmed"); api.say(`${api.capital(api.spoken(t))} wanders off in peace.`, map); }
+      const sh = api.heroSheetOf(t), o = order.find(x => x.tokenId === t.id);
+      if (sh && o && o.raging) { delete o.raging; delete o.frenzy; api.say(`${sh.name}'s rage ends with the fight.`, map); }
       if (sh) for (const b of boons(sh)) if (!b.until || b.until === "fight") drop(sh, b.name);
+      // the weapons a hero threw: half of them are found again
+      const found = sh && sh.hp > 0 && api.pickUp ? api.pickUp(sh) : "";
+      if (found) api.say(found, map);
       for (const x of (S().timed || []).filter(x => x.tokenId === t.id)) if (PASSING.includes(x.cond)) lift(t, x.cond);
       if (sh) t.conds = (t.conds || []).filter(c => !["prone", "grappled", "restrained", "frightened"].includes(c));
     }
@@ -227,36 +251,53 @@ function create(api) {
 
   // ----- resting -----
   const quiet = map => !S().init[map] && !tokensOn(map).some(t => api.isFoe(t) && !t.hidden && api.standing(t));
+  // The hit dice of a hero, the largest first: what its sheet says ("2d10 + 2d6"; "d12" alone is one for every level, or for
+  // every level of the class that has that die), else the die of each class by its level (a built hero's classes, or the
+  // class words of a hand-filled sheet's class line), else a d8 for each level.
+  const CLASS_DIE = { barbarian: 12, fighter: 10, paladin: 10, ranger: 10, bard: 8, cleric: 8, druid: 8, monk: 8, rogue: 8, warlock: 8, sorcerer: 6, wizard: 6 };
+  function hitDicePool(sh, derived) {
+    const pool = [], level = Math.min(20, Math.max(1, Number(sh.level) || 1)), bare = [];
+    const own = Object.entries(CLASS_DIE).map(([id, die]) => [die, Play.classLevel(sh, id)]).filter(x => x[1] > 0);
+    const push = (die, n) => { for (let k = 0; k < n && pool.length < 20; k++) pool.push(die); };
+    for (const m of String(sh.hitDice ?? "").matchAll(/(\d{1,2})?\s*d\s*(4|6|8|10|12)\b/gi)) { if (m[1]) push(Number(m[2]), Number(m[1])); else bare.push(Number(m[2])); }
+    // a die written without a count: the levels of the classes that roll it, else the levels not yet counted
+    for (const die of bare) push(die, bare.length > 1 ? own.filter(x => x[0] === die).reduce((t, x) => t + x[1], 0) || 1 : Math.max(1, level - pool.length));
+    if (!pool.length) for (const c of (derived && derived.classes) || []) push(Number(String(c.hitDie || 8).replace(/\D/g, "")) || 8, Number(c.level) || 0);
+    if (!pool.length && !sh.build) for (const [die, n] of own) push(die, n);
+    pool.sort((a, b) => b - a);
+    if (!String(sh.hitDice ?? "").trim() || bare.length) pool.length = Math.min(pool.length, level); // never more dice than levels when the sheet gave no counts
+    while (pool.length < level) pool.push(pool.length ? Math.min(...pool) : 8);
+    return pool.sort((a, b) => b - a);
+  }
+  // the level in a class: the builder's, else as the class line of a hand-filled sheet tells it
+  const classLevel = (sh, derived, cls) => Save.level(derived, cls) || Play.classLevel(sh, cls);
   function shortRest(sh) {
     const derived = api.derived(sh), token = api.sheetToken(sh), lines = [];
-    api.restPlay(sh, "short");
-    if (!derived) { // a sheet typed in by hand: a d8 for each of its levels, spent while health is missing
-      const used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, total = Number(sh.level) || 1, con = score(sh, "con");
-      let spent = 0, got = 0;
-      while (sh.hp < sh.hpMax && used + spent < total) { got += api.heal(sh, Math.max(1, dice("1d8") + con)); spent++; }
-      S().hitDice[sh.id] = used + spent;
-      if (got) lines.push(`${got} health back`);
+    const back = api.restPlay(sh, "short") || [], hurt = sh.hp < sh.hpMax;
+    // each class's own hit die, the largest first, spent one at a time while health is missing
+    const pool = hitDicePool(sh, derived), used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, con = score(sh, "con"), rolled = {};
+    let spent = 0, got = 0;
+    while (sh.hp < sh.hpMax && used + spent < pool.length) { const die = pool[used + spent]; got += api.heal(sh, Math.max(1, dice("1d" + die) + con)); rolled[die] = (rolled[die] || 0) + 1; spent++; }
+    S().hitDice[sh.id] = used + spent;
+    const bard = token && derived ? Math.max(0, ...heroesNear(token, 1000).map(api.heroSheetOf).map(p => Save.level(api.derived(p), "bard"))) : 0;
+    if (bard >= 2 && spent && sh.hp < sh.hpMax) got += api.heal(sh, dice("1d" + (bard >= 17 ? 12 : bard >= 13 ? 10 : bard >= 9 ? 8 : 6)));
+    if (got) lines.push(`${got} health back (hit dice: ${Object.entries(rolled).sort((a, b) => b[0] - a[0]).map(([die, n]) => n + "d" + die).join(" + ")})`);
+    else if (hurt && !spent) lines.push("no hit dice left to heal with until a night's sleep");
+    if (back.length) lines.push(`ready again: ${back.join(", ")}`);
+    // slots that come back from study or from the land, the biggest first, once a day: the builder's feature, or the one a
+    // hand-filled sheet has by its class (a wizard) or names in its features text
+    const written = name => !derived && Options.named(sh, name);
+    for (const [id, cls, name, byClass] of [["arcane-recovery", "wizard", "Arcane Recovery", true], ["natural-recovery", "druid", "Natural Recovery", false]]) {
+      const level = classLevel(sh, derived, cls);
+      if (!(Save.has(derived, id) || (!sh.build && level && (written(name) || (byClass && !derived)))) || !(api.uses(sh, derived, id, 1).left > 0)) continue;
+      let room = Math.ceil(level / 2), back = 0; const which = [];
+      for (let n = Math.min(5, room); n >= 1; n--) while (room >= n && api.restoreSlot(sh, n)) { room -= n; back++; which.push(n); }
+      if (back) { api.uses(sh, derived, id, 1).spend(); lines.push(`${name}: ${back} spell slot${back > 1 ? "s" : ""} back (level ${which.join(", ")})`); }
     }
-    if (derived) {
-      // the hit die of each level, spent one at a time while health is missing
-      const used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, total = Number(sh.level) || 1;
-      const die = Math.max(6, ...(derived.classes || []).map(c => Number(String(c.hitDie || 8).replace(/\D/g, "")) || 8)), con = score(sh, "con");
-      let spent = 0, got = 0;
-      while (sh.hp < sh.hpMax && used + spent < total) { got += api.heal(sh, Math.max(1, dice("1d" + die) + con)); spent++; }
-      S().hitDice[sh.id] = used + spent;
-      const bard = token && Math.max(0, ...heroesNear(token, 1000).map(api.heroSheetOf).map(p => Save.level(api.derived(p), "bard")));
-      if (bard >= 2 && spent && sh.hp < sh.hpMax) got += api.heal(sh, dice("1d" + (bard >= 17 ? 12 : bard >= 13 ? 10 : bard >= 9 ? 8 : 6)));
-      if (got) lines.push(`${got} health back`);
-      // slots that come back from study or from the land, the biggest first, once a day
-      for (const [id, cls] of [["arcane-recovery", "wizard"], ["natural-recovery", "druid"]]) if (Save.has(derived, id) && api.uses(sh, derived, id, 1).left > 0) {
-        let room = Math.ceil(Save.level(derived, cls) / 2), back = 0;
-        for (let n = Math.min(5, room); n >= 1; n--) while (room >= n && api.restoreSlot(sh, n)) { room -= n; back++; }
-        if (back) { api.uses(sh, derived, id, 1).spend(); lines.push(`${back} spell slot${back > 1 ? "s" : ""} back`); }
-      }
-      if (Save.has(derived, "sorcerous-restoration")) api.giveBack(sh, derived, "font-of-magic", 4);
-    }
+    if (derived && Save.has(derived, "sorcerous-restoration")) api.giveBack(sh, derived, "font-of-magic", 4);
     sh.rev = (sh.rev || 0) + 1;
-    return `${sh.name} takes a short rest${lines.length ? ": " + lines.join(", ") : ""}.`;
+    // what came back, in words; a rest that had nothing to give says so
+    return `${sh.name} takes a short rest${lines.length ? ": " + lines.join(", ") + "." : ". Nothing to get back."}`;
   }
   // a night's sleep, after the sheet itself was rested
   function longRest(sh) {
@@ -460,13 +501,24 @@ function create(api) {
     if (self && feature("cleansing-touch")) power("cleanse", "Cleansing Touch", "Wipe a spell off yourself", "action", uses("cleansing-touch", Math.max(1, mod("cha"))), (token.conds || []).length ? "" : "Nothing is wrong.", () => { for (const k of [...token.conds]) lift(token, k); return said(`${sh.name} brushes the magic away.`); }, "extra");
     if (self && feature("holy-nimbus")) boost("nimbus", "Holy Nimbus", "Blazing light: monsters near you burn", "action", uses("holy-nimbus", 1), { nimbus: 10 }, `${sh.name} blazes with holy light!`, "power");
     // --- druid ---
-    if (self && lv("druid") >= 2) {
-      const shape = shapeOf(sh);
-      if (shape) power("unshape", "Turn back", `Stop being the ${shape.name}`, "bonus", null, "", () => { delete S().shapes[sh.id]; return said(`${sh.name} turns back.`); }, "power");
-      // a druid whose circle gives stronger forms (Circle Forms) takes beasts up to challenge 1, from level 6 a third of the
-      // level, and changes as a bonus action (Combat Wild Shape); flying forms wait for level 8 like any druid's
-      else for (const b of feature("circle-forms") ? Beasts.BEASTS.filter(b => b.cr <= Math.max(1, Math.floor(lv("druid") / 3)) && (!b.flies || lv("druid") >= 8)) : Beasts.forLevel(lv("druid")))
-        power("shape:" + b.id, "Turn into a " + b.name, `${b.hp} beast health, ${b.speed} feet${b.flies ? ", flies" : ""}`, feature("combat-wild-shape") ? "bonus" : "action", lv("druid") >= 20 ? null : uses("wild-shape", 2), "", () => {
+    // a druid whose circle gives stronger forms (Circle Forms) takes beasts up to challenge 1, from level 6 a third of the
+    // level, and changes as a bonus action (Combat Wild Shape); flying forms wait for level 8 like any druid's. A sheet
+    // filled in by hand tells its circle in its class line or its features text.
+    const shape = shapeOf(sh), druid = lv("druid");
+    const moon = !!feature("circle-forms") || (!sh.build && (Options.subclassWord(sh, "moon", ["druid", "circle"]) || /\b(circle of the moon|combat wild shape|circle forms)\b/i.test(String(sh.features ?? ""))));
+    const notYet = why => (why ? "Not yet. " + why : ""); // a reason the card always shows (server.js TEACHES)
+    // in a beast's shape: the way back is on every card, and a Moon druid may mend the shape with a spell slot
+    if (shape && (self || standing)) add({ key: "power:unshape", group: "power", label: "Change back", sub: `Stop being the ${shape.name}`, off: notYet(c.blockedBy("bonus")),
+      run() { c.spend("bonus", "hand"); delete S().shapes[sh.id]; return said(`${sh.name} changes back from the ${shape.name}.`); } });
+    if (shape && self && moon && c.slotsFrom) {
+      const most = (beastOf(sh) || {}).hp || shape.hp, slot = c.slotsFrom(1)[0];
+      add({ key: "power:beast-heal", group: "power", label: "Mend your beast shape", sub: slot ? `A level ${slot.level} slot: ${slot.level}d8 beast health back` : "Costs a spell slot",
+        off: notYet(c.blockedBy("bonus")) || (!slot ? "None left until you rest." : shape.hp >= most ? "Not yet. The beast is not hurt." : ""),
+        run() { slot.spend(); c.spend("bonus", "hand"); const got = Math.min(most - shape.hp, dice(slot.level + "d8")); shape.hp += got; sh.rev = (sh.rev || 0) + 1; return said(`${sh.name} mends the ${shape.name}: ${got} beast health back (${shape.hp} of ${most}).`); } });
+    }
+    if (self && druid >= 2 && !shape) {
+      for (const b of moon ? Beasts.BEASTS.filter(b => b.cr <= Math.max(1, Math.floor(druid / 3)) && (!b.flies || druid >= 8)) : Beasts.forLevel(druid))
+        power("shape:" + b.id, "Turn into a " + b.name, `${b.hp} beast health, ${b.speed} feet${b.flies ? ", flies" : ""}`, moon || feature("combat-wild-shape") ? "bonus" : "action", druid >= 20 ? null : uses("wild-shape", 2), "", () => {
         (S().shapes = S().shapes || {})[sh.id] = { beast: b.id, name: b.name, hp: b.hp };
         return said(`${sh.name} turns into a ${b.name}!`);
       }, b.id === "wolf" ? "power" : "extra");
@@ -681,7 +733,7 @@ function create(api) {
     return got.amount ? `${api.capital(api.spoken(m))} takes ${got.amount} damage!` + api.hurtMonster(m, got.amount) : `${api.capital(api.spoken(m))} is not hurt.`;
   }
 
-  return { die, boons, sum, first, all, give, drop, shapeOf, beastOf, stat, initAdv, save, rerolls, suffer, condition, lift, turnEnd, turnStart, fightStart, fightEnd, soak, dropped,
+  return { die, boons, sum, first, all, give, drop, shapeOf, beastOf, hitDicePool, stat, initAdv, save, rerolls, suffer, condition, lift, turnEnd, turnStart, fightStart, fightEnd, soak, dropped,
     shortRest, longRest, quiet, warded, hardToHit, elusive, lessen, thorns, monsterSpecial, movesOf, answer, choices, outcome, checkMode };
 }
 module.exports = Object.freeze({ create, UNDEAD, UNHOLY, SLOT_COST, DRAGON });

@@ -47,6 +47,9 @@
     const off = k => (preview && !(o.storyKeys || []).includes(k) ? " disabled" : "");
     const f = (k, v, type = "text", attrs = "") => `<input data-k="${k}" type="${type}" value="${text(v)}" ${attrs}${off(k)}>`;
     const area = (k, ph = "", cls = "") => `<textarea data-k="${k}" placeholder="${text(ph)}"${cls ? ` class="${cls}"` : ""}${off(k)}>${text(s[k])}</textarea>`;
+    // what the sheet's own words give advantage on (an item, a trait): a switch beside the skill, pressed when it applies
+    const edges = typeof HeroCues !== "undefined" && HeroCues.skillEdges ? HeroCues.skillEdges(s) : [];
+    const edge = n => { const e = edges.find(x => x.skill === n); return e ? `<button type="button" class="mini ss-edge" data-roll="skill:${n}" data-edge="adv"${preview ? " disabled" : ""} title="${text(e.from)}: advantage on ${n}. Press this when it applies; the game does not decide.">Two dice: ${text(e.from)}</button>` : ""; };
     const roll = (key, label = "", cls = "r") => `<button type="button" class="${cls}" data-roll="${text(key)}"${preview ? " disabled" : ""}>${label || bonus(key)}</button>`;
     const box = (name, title, inner, more = "") => `<section class="ss-box ss-${name}" data-box="${name}"><h4>${title}${more}</h4>${inner}</section>`;
     const cell = (label, inner, cls = "") => `<label class="ss-f${cls ? " " + cls : ""}">${inner}<small>${label}</small></label>`;
@@ -76,7 +79,7 @@
       <label class="ss-line ss-insp"><input type="checkbox" data-k="insp" ${s.insp ? "checked" : ""}${off("insp")}> Inspiration</label>
       <div class="ss-line ss-prof"><b data-c="prof">${Number.isFinite(o.prof) ? sg(o.prof) : ""}</b> Proficiency Bonus</div>
       <div class="ss-list ss-saves"><h5>Saving Throws</h5>${ABILS.map(([k, n]) => `<div class="ss-line"><input type="checkbox" class="ss-dot" data-k="saves.${k}" aria-label="Trained in ${n} saving throws" ${saves[k] ? "checked" : ""}${off("saves." + k)}>${roll("save:" + k)}<span>${n}</span></div>`).join("")}</div>
-      <div class="ss-list ss-skills"><h5>Skills <small>(tap a dot: trained, doubled)</small></h5>${SKILLS.map(([n, a]) => `<div class="ss-line"><span class="dot edit" data-skill="${n}" role="button" aria-label="Training in ${n}">${DOTS[skills[n] || 0]}</span>${roll("skill:" + n)}<span>${n} <small>(${a[0].toUpperCase() + a.slice(1)})</small></span></div>`).join("")}</div>
+      <div class="ss-list ss-skills"><h5>Skills <small>(tap a dot: trained, doubled)</small></h5>${SKILLS.map(([n, a]) => `<div class="ss-line"><span class="dot edit" data-skill="${n}" role="button" aria-label="Training in ${n}">${DOTS[skills[n] || 0]}</span>${roll("skill:" + n)}<span>${n} <small>(${a[0].toUpperCase() + a.slice(1)})</small></span>${edge(n)}</div>`).join("")}</div>
     </div>`;
     const left = `<div class="ss-area ss-a-abil"><div class="ss-box ss-scores" data-box="abilities">${abilities}${beside}</div>
       <div class="ss-box ss-passive"><b data-c="pp">${o.bonus && Number.isFinite(o.bonus("skill:Perception")) ? 10 + o.bonus("skill:Perception") : ""}</b> Passive Wisdom (Perception)</div>
@@ -98,11 +101,13 @@
       </div></div>`;
     // a row that heals, or that is a feature's extra dice, has no attack roll: no Hit button, and a healing row's dice say Heal
     const noHit = (a, what) => `<button type="button" class="r" disabled title="No attack roll: ${what}.">–</button>`;
+    // a damage cantrip of a hand-filled hero rolls the dice of the hero's level: the button says them when the row holds others
+    const leveled = a => { const info = !s.build && typeof HeroCues !== "undefined" ? HeroCues.attackInfo(a, s.level) : null; return info && info.leveled ? " " + text(info.expr) : ""; };
     const attackRow = (a, i) => (slot.attack ? slot.attack(a, i, f) : null) || `<div class="atk">
       ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword" aria-label="Attack name"')}
       ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus" aria-label="Attack bonus"')}
       ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing" aria-label="Damage and type"')}
-      ${rowKind(a) === "heal" ? noHit(a, "it heals") : rowKind(a) === "extra" ? noHit(a, "it is added to a hit") : roll("atk:" + i, "Hit")}${roll("dmg:" + i, rowKind(a) === "heal" ? "Heal" : "Dmg")}
+      ${rowKind(a) === "heal" ? noHit(a, "it heals") : rowKind(a) === "extra" ? noHit(a, "it is added to a hit") : roll("atk:" + i, "Hit")}${roll("dmg:" + i, rowKind(a) === "heal" ? "Heal" : "Dmg" + leveled(a))}
       ${preview ? "" : `<button type="button" class="mini edit" data-del="${i}" aria-label="Remove this attack">✕</button>`}</div>`;
     const spellLink = list.some(p => p[0] === "spells") ? `<button type="button" class="mini" data-sec-pick="spells">Open the Spells page</button>` : preview ? "" : `<button type="button" class="mini edit" id="addCasting" title="For a hero that casts spells: adds the Spells page">This hero casts spells</button>`;
     const attacks = box("attacks", "Attacks &amp; Spellcasting", `<div class="ss-atkhead" aria-hidden="true"><span>Name</span><span>Atk Bonus</span><span>Damage/Type</span></div>
@@ -136,7 +141,7 @@
         <div class="ss-f"><span class="ss-v" data-c="castClass">${text(slot.castClass || s.cls || "")}</span><small>Spellcasting Class</small></div>
         <label class="ss-f"><select data-k="spellAbil"${off("spellAbil")}>${["", "int", "wis", "cha"].map(k => `<option value="${k}" ${s.spellAbil === k ? "selected" : ""}>${k ? ABILS.find(a => a[0] === k)[1] : "none"}</option>`).join("")}</select><small>Spellcasting Ability</small></label>
         <div class="ss-f"><b class="ss-v" data-c="dc">${s.spellAbil && o.bonus && Number.isFinite(o.bonus("spell")) ? 8 + o.bonus("spell") : "—"}</b><small>Spell Save DC</small></div>
-        <div class="ss-f">${roll("spell", "", "r big")}<small>Spell Attack Bonus</small></div>
+        <div class="ss-f">${s.spellAbil ? roll("spell", "", "r big") : `<button type="button" class="r big" data-roll="spell" disabled title="No spellcasting ability is chosen on this sheet.">—</button>`}<small>Spell Attack Bonus</small></div>
       </div>
       <div id="shSpellBook">${slot.spellBook || ""}</div>
       ${box("spellnotes", s.casting || s.build ? "Spell notes" : "Spells", area("spells", "Cantrips, prepared spells, slots...", "tall"))}</div>`;
@@ -157,5 +162,8 @@
         live && x.id ? `<button type="button" class="mini" data-lookup="${esc(x.id)}">What does it do?</button>` : ""}</li>`).join("")}</ul>` : `<p class="hint">No spells of this level yet.</p>`}</section>`).join("");
   }
 
-  return Object.freeze({ ABILS, SKILLS, COINS, PAGES, DOTS, casts, pages, html, spellBook, rowKind });
+  // A roll button whose words are its own and are never replaced by a bonus when the sheet's numbers are worked out again:
+  // an attack's Hit and Dmg, the death save, the "Two dice" switch beside a skill, and a button that cannot be pressed.
+  const ownLabel = b => /^(dmg|death|atk)/.test(String((b.dataset || {}).roll || "")) || !!(b.dataset || {}).edge || !!b.disabled;
+  return Object.freeze({ ABILS, SKILLS, COINS, PAGES, DOTS, casts, pages, html, spellBook, rowKind, ownLabel });
 });

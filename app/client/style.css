@@ -159,6 +159,7 @@ body:not(.dm) .dm-only { display: none !important; }
 
 /* characters */
 .mini { padding: 3px 8px; font-size: var(--fs-small); min-height: 24px; }
+.ss-line .ss-edge { margin-left: auto; white-space: normal; text-align: left; }
 .char { padding: 4px 6px; border-radius: 6px; cursor: pointer; } .char:hover { background: var(--tint); }
 .char small { color: var(--dim); }
 .bar { height: 4px; background: var(--shade-strong); border-radius: 2px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--good); }

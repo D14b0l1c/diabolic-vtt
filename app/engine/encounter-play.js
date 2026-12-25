@@ -43,10 +43,13 @@ function reachOf(name, derived, uses) {
   if (THROWN_NAME.test(n)) return { melee: 5, range: [20, 60], finesse };
   return { melee: 5, range: null, finesse };
 }
-// A spell's written range ("120 feet", "Touch", "Self (15-foot cone)") in feet.
-function spellReach(text) {
+// A spell's written range ("120 feet", "Touch", "Self (15-foot cone)") in feet. words: the spell's own text; a spell held
+// by the caster and thrown (range "Self", a ranged spell attack at a creature within so many feet) reaches that far.
+function spellReach(text, words) {
   const t = String(text || ""), n = /(\d+)/.exec(t);
   if (/^touch/i.test(t)) return 5;
+  const thrown = /^self$/i.test(t.trim()) && /ranged spell attack/i.test(String(words || "")) ? /within (\d+) feet/i.exec(String(words)) : null;
+  if (thrown) return Number(thrown[1]);
   if (/^self/i.test(t)) return n ? Number(n[1]) : 5;
   return n ? Number(n[1]) : 30;
 }
@@ -99,9 +102,20 @@ function harm(amount, type, defenses) {
 const healthWord = (hp, max) => !Number.isFinite(hp) || !max ? "" : hp <= 0 ? "down" : hp >= max ? "not hurt" : hp * 2 > max ? "a bit hurt" : "badly hurt";
 // The rogue's extra dice: 1d6 at levels 1-2, 2d6 at 3-4 and so on.
 const sneakDice = level => (level > 0 ? Math.ceil(level / 2) + "d6" : "");
+const CLASS_WORDS = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"];
 function classLevel(sheet, id) {
   if (Array.isArray(sheet && sheet.classes) && sheet.classes.length) return (sheet.classes.find(c => c && c.classId === id) || {}).level || 0;
-  return new RegExp("\\b" + id + "\\b", "i").test((sheet && sheet.cls) || "") ? Number(sheet.level) || 1 : 0;
+  // a hand-filled sheet: the level written beside the class word in its class line ("Fighter 2 / Wizard 3" is a wizard of
+  // level 3). Where the line gives no number for it: the first class the line names has the hero's whole level, and any
+  // class named after it counts as level 1 (the line does not say how the levels are shared, so nothing more is guessed).
+  // Words in brackets are a note, not a class ("Fighter (once a ranger)").
+  const line = String((sheet && sheet.cls) || "").replace(/\([^)]*\)/g, " ");
+  const at = new RegExp("\\b" + id + "\\b", "i").exec(line);
+  if (!at) return 0;
+  const beside = new RegExp("\\b" + id + "\\b[^/,;&+\\d]*(\\d{1,2})|(\\d{1,2})(?:st|nd|rd|th)?[- ]*(?:level)?[ ]*\\b" + id + "\\b", "i").exec(line);
+  if (beside) return Math.min(20, Number(beside[1] || beside[2]));
+  const first = CLASS_WORDS.map(c => new RegExp("\\b" + c + "\\b", "i").exec(line)).filter(Boolean).sort((a, b) => a.index - b.index)[0];
+  return first && first.index < at.index ? 1 : Number(sheet.level) || 1;
 }
 // "the Corrupted Elf" for a creature, "Eldrivar" for someone with a name of their own
 const theName = (name, creature) => (creature && !/^(the) /i.test(name) && !/,/.test(name) ? "the " + name : name);

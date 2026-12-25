@@ -192,7 +192,7 @@ test("a climbing speed waives the extra climbing cost, and moving up or down in 
  if(current().order[current().turn].tokenId!==a){await f.dm({type:"initNext",map:HALL});await f.sync(f.watcher);}
  const fly=feet=>f.action({type:"tokenFly",id:a,feet},"Player One","player");
  assert.equal(message(await fly(25)),"Hero A flies at 25 ft (25 feet of movement).");
- assert.equal(message(await fly(10)),"Hero A flies at 10 ft (15 feet of movement); you have moved 40 of your 30 feet this turn.");
+ assert.equal(message(await fly(10)),"Hero A flies at 10 ft (15 feet of movement); you have moved 40 feet this turn. That is 10 more than your 30.");
  assert.equal(message(await f.action({type:"initMovementRemaining",map:HALL,tokenId:a,connection:one.id},"Player One","player")),"You have 0 feet of movement left this turn.");
  // the DM's changes of height are not counted
  assert.equal(message(await f.action({type:"tokenFly",id:a,feet:50})),"Hero A flies at 50 ft.");

@@ -68,12 +68,12 @@ const heroTok = s => state.tokens.find(t => t.sheetId === s.id);
 // saving throw the sheet has ticked.
 const heroBonus = (s, k, save) => HeroCues.derivedBonus(s, save ? "save" : "abil", k) ?? mod(s.abil[k]) + (save && s.saves[k] ? prof(s) : 0);
 // One attack of the panel. A spell with a saving throw has no attack roll: it says who rolls what and has Damage alone.
-function heroAttack(a, i) {
-  const info = HeroCues.attackInfo(a);
+function heroAttack(a, i, s) {
+  const info = HeroCues.attackInfo(a, s && !s.build ? s.level : undefined); // a hand-filled hero's cantrip: the dice of its level
   if (info.save || info.sure) return `<div class="mh-atk"><b>${esc(a.name || "Spell")}: <small>${info.save ? "target rolls a " + esc(HeroCues.saveText(info.save)) : "no attack roll"}</small></b>
       <button data-dmg="${i}" class="mh-wide">Damage ${esc([info.expr, info.type].filter(Boolean).join(" "))}</button></div>`;
   return `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
-      <button data-atk="${i}">Attack ${sg(Number(a.hit) || 0)}</button><button data-dmg="${i}">Damage ${esc(info.typed ? info.expr : (a.dmg || "").split(" ")[0])}</button></div>`;
+      <button data-atk="${i}">Attack ${sg(Number(a.hit) || 0)}</button><button data-dmg="${i}">Damage ${esc(info.typed || info.leveled ? info.expr : (a.dmg || "").split(" ")[0])}</button></div>`;
 }
 function heroPic(s, cls) {
   const t = heroTok(s), url = s.token || (t && t.url);
@@ -162,7 +162,7 @@ function renderMyHero() {
       : need.need === "ask" ? `<button class="mh-big go" data-a="init">Roll initiative <small>(the fight is waiting for your roll)</small></button>`
       : need.need === "join" ? `<button class="mh-big" data-a="init">Roll initiative <small>(join the fight)</small></button>`
       : `<button class="mh-big" data-a="init">Roll initiative <small>(practice roll: no fight yet)</small></button>`}
-    ${(s.attacks || []).map((a, i) => ((a.name || a.dmg) && !(typeof SpellButtons === "object" && SpellButtons.covers(s, a)) ? heroAttack(a, i) : "")).join("")
+    ${(s.attacks || []).map((a, i) => ((a.name || a.dmg) && !(typeof SpellButtons === "object" && SpellButtons.covers(s, a)) ? heroAttack(a, i, s) : "")).join("")
       || `<p class="hint">No attacks yet. Tap "My hero sheet" to add your weapons and spells.</p>`}
     ${(s.attacks || []).some(a => a.name || a.dmg) ? `<div class="mh-toggle"><button data-a="crit" class="${mhCrit ? "on" : ""}" aria-pressed="${mhCrit}">Critical hit: the next Damage rolls its dice twice</button></div>
     <p class="hint">Tap Attack first. If it hits, tap Damage. A natural 20 on Attack makes that attack's next Damage a critical hit by itself; tap Critical hit when a critical comes some other way.${(s.attacks || []).some(a => a.save) ? " A spell with a saving throw has no attack roll: the target rolls the save, and you tap Damage if it fails." : ""}</p>` : ""}
@@ -245,7 +245,7 @@ $("#myHero").addEventListener("click", e => {
   if (d.atk) { const x = s.attacks[d.atk], target = attackTarget(s); // the selected token, when it is not the hero: its conditions count
     if (target) { const adv = mhAdv; mhAdv = ""; send({ type: "roll", expr: "1d20" + sg(Number(x.hit) || 0), adv, label: `${s.name}: ${x.name || "Attack"} to hit`, targetId: target }); return renderMyHero(); }
     return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
-  if (d.dmg) { const x = s.attacks[d.dmg], info = HeroCues.attackInfo(x), expr = info.expr;
+  if (d.dmg) { const x = s.attacks[d.dmg], info = HeroCues.attackInfo(x, s.build ? undefined : s.level), expr = info.expr;
     const what = info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""; // a saving-throw spell: the damage type and the save
     if (!expr) return alertLog("That attack has no damage dice yet. Add them on your hero sheet, like 1d8+3.");
     const crit = mhCrit; mhCrit = false; // marked by hand: this one damage roll only

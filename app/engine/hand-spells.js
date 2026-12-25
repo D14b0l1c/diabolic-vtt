@@ -5,11 +5,16 @@
 const HeroSpells = require("./hero-spells.js");
 const BuildSheet = require("./build-sheet.js");
 const { CLASSES } = require("./character-build.js");
+const Play = require("./encounter-play.js");
 
 const WORDS = Object.freeze({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 });
 const COUNT = "(\\d|one|two|three|four|five|six|seven|eight|nine)";
 const num = t => (t === undefined ? 0 : Object.hasOwn(WORDS, t) ? WORDS[t] : Number(t));
 // a spell that goes on after its casting: its row is used again without another slot, so it is left as the sheet has it
+// Spells whose attack is a melee spell attack though the spell reaches far (a conjured weapon strikes beside its target):
+// an enemy next to the caster does not spoil the roll as it does a shot.
+const MELEE_SPELLS = new Set(["spiritual-weapon", "flame-blade", "vampiric-touch", "shocking-grasp", "inflict-wounds", "thorn-whip", "arcane-sword"]);
+const meleeSpell = id => MELEE_SPELLS.has(String(id || ""));
 const PERSISTS = new Set(["spiritual-weapon", "flaming-sphere", "moonbeam", "call-lightning", "heat-metal", "vampiric-touch", "witch-bolt", "spirit-guardians", "flame-blade"]);
 
 // { 1: 4, 2: 3 } from the words after "slots", or null when the text does not say
@@ -31,9 +36,13 @@ function slotsFromText(text) {
 // the classes of the sheet: its class list, else the class names in its class line
 function classesOf(sheet) {
   if (Array.isArray(sheet.classes) && sheet.classes.length) return sheet.classes;
-  const names = CLASSES.filter(c => new RegExp("\\b" + c + "\\b", "i").test(String(sheet.cls || "")));
-  return names.length ? [{ classId: names[0], level: Number(sheet.level) || 1 }] : [];
+  // every class the class line names, in the order it names them, each with the level read for it (encounter-play.js)
+  const line = String(sheet.cls || "").replace(/\([^)]*\)/g, " ");
+  return CLASSES.map(c => ({ c, at: new RegExp("\\b" + c + "\\b", "i").exec(line) })).filter(x => x.at).sort((a, b) => a.at.index - b.at.index)
+    .map(x => ({ classId: x.c, level: Play.classLevel(sheet, x.c) || 1 }));
 }
+// the ability each class casts with; a class that is not here does not cast by itself
+const CAST_ABIL = { bard: "cha", sorcerer: "cha", warlock: "cha", paladin: "cha", wizard: "int", cleric: "wis", druid: "wis", ranger: "wis" };
 // { level: how many } for a hand-filled sheet. A sheet that names spells but says neither slots nor a casting class gets a
 // cleric's of its level.
 function slotsOf(sheet, catalogs) {
@@ -50,40 +59,75 @@ function slotsOf(sheet, catalogs) {
 }
 // the ability a spell of this sheet adds
 function castMod(sheet) {
-  const first = (classesOf(sheet)[0] || {}).classId;
-  const abil = sheet.spellAbil || (first === "bard" || first === "sorcerer" || first === "warlock" || first === "paladin" ? "cha" : first === "wizard" ? "int" : "wis");
+  // the ability the sheet chose, else that of the first class in the class line that casts ("Fighter 2 / Wizard 3": Intelligence)
+  const caster = classesOf(sheet).map(c => c.classId).find(id => CAST_ABIL[id]);
+  const abil = sheet.spellAbil || CAST_ABIL[caster] || "wis";
   return HeroSpells.modifier(Number((sheet.abil || {})[abil]) || 10);
 }
 
 const plain = name => String(name || "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
-const spellOfRow = (row, catalogs) => (catalogs.spells || []).find(s => s.name.toLowerCase() === plain(row && row.name)) || null;
+// A row named like a spell is that spell. A name that is also an everyday word or a thing a hero holds ("Shield", "Light")
+// is the spell only when the row says so ("Shield (spell)") or the sheet's spells text names it.
+const EVERYDAY = new Set(["shield", "light", "aid", "heal", "fly", "wish", "knock", "web", "sleep", "slow", "haste", "bane", "bless", "harm", "jump", "fear", "maze", "blur", "message", "guidance", "resistance", "command", "darkness", "silence", "mending", "identify", "sanctuary"]);
+const spellOfRow = (row, catalogs, sheet) => {
+  const name = plain(row && row.name), def = (catalogs.spells || []).find(s => s.name.toLowerCase() === name) || null;
+  if (!def || !EVERYDAY.has(name) || /\(spell\)/i.test(String(row.name))) return def;
+  return sheet && inText(sheet, def) ? def : null;
+};
+// the spells text names this spell as an item of a list: a whole name between the marks that part a list ("Fire bolt and
+// shield", "Level 1 (4 slots): Bless, Cure Wounds"), never a word of a sentence ("Heal the sick", "Wish I could Fly")
+const listRe = def => new RegExp("(?<=^|[,;:.\\n(•*]|\\band|\\bor|[–—-])[ \\t]*" + def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]?").replace(/ /g, "[ \\t]+") + "(?=[ \\t]*(?:$|[,;.\\n(:)–—+]|-[ \\t]|x[ \\t]*\\d|\\d|and\\b|or\\b))", "gim");
+const inText = (sheet, def) => listRe(def).test(String((sheet && sheet.spells) || ""));
 const textOf = def => [].concat((def && def.description) || []).join(" ");
 const rowOfText = (sheet, def) => (sheet.attacks || []).find(r => r && plain(r.name) === def.name.toLowerCase()) || null;
 const heals = def => !!(HeroSpells.diceOf(def, 0) || {}).heal;
 // a row that heals: marked so, or named after a healing spell. It is never a swing at a monster.
-const healRow = (row, catalogs) => /\(heals?\b[^)]*\)/i.test(String((row && row.name) || "")) || (!!spellOfRow(row, catalogs) && heals(spellOfRow(row, catalogs)));
+const healRow = (row, catalogs, sheet) => /\(heals?\b[^)]*\)/i.test(String((row && row.name) || "")) || (!!spellOfRow(row, catalogs, sheet) && heals(spellOfRow(row, catalogs, sheet)));
 // a row that is a spell thrown at a creature: its casting is what the catalog says (range, time, slot)
-function combatSpell(row, catalogs) {
-  const def = spellOfRow(row, catalogs);
+function combatSpell(row, catalogs, sheet) {
+  const def = spellOfRow(row, catalogs, sheet);
   if (!def || PERSISTS.has(def.id) || heals(def)) return null;
   const text = textOf(def);
   return def.id === "magic-missile" || /(ranged|melee) spell attack/i.test(text) || /saving throw/i.test(text) ? def : null;
 }
+// Every spell of the rulebook list the sheet names: in its spells text or as an attack row. A longer name is read before a
+// shorter one inside it ("Shield of Faith" is not also "Shield", "Mass Cure Wounds" not also "Cure Wounds"). The words that
+// tell the slots are not spell names.
+function listed(sheet, catalogs) {
+  let text = String((sheet && sheet.spells) || ""); // every line is read whole: words about slots hide no spell beside them
+  const out = new Set();
+  for (const def of [...(catalogs.spells || [])].sort((a, b) => b.name.length - a.name.length)) {
+    const re = listRe(def);
+    if (re.test(text)) { out.add(def.id); text = text.replace(listRe(def), m => "\u0001".repeat(m.length)); }
+    // a row named like a spell with more than an everyday word for a name is that spell too
+    else { const row = rowOfText(sheet, def); if (row && spellOfRow(row, catalogs, sheet)) out.add(def.id); }
+  }
+  return (catalogs.spells || []).filter(def => out.has(def.id));
+}
+// What the sheet itself says about a spell it names: the words in brackets or after a colon or dash right behind the name
+// ("Bless (three friends add 1d4)"), or "".
+function ownWords(sheet, def) {
+  const name = def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = new RegExp("(?<![\\w'’])" + name + "[ \\t]*(?:\\(([^)\\n]{3,160})\\)|[:–—-][ \\t]*([^.;\\n]{3,160}))", "i").exec(String((sheet && sheet.spells) || ""));
+  return m ? (m[1] || m[2]).trim() : "";
+}
 // what the sheet knows for a friend: the healing spells and Spare the Dying, named in a row or in the text
 function helpers(sheet, catalogs) {
-  const text = String(sheet.spells || "");
-  return (catalogs.spells || []).filter(def => {
-    if (def.id !== "spare-the-dying" && !heals(def)) return false;
-    if (rowOfText(sheet, def)) return true;
-    const name = def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp((/^mass /i.test(def.name) ? "" : "(?<!mass )") + "\\b" + name + "\\b", "i").test(text);
-  });
+  // the healing spells among those the sheet names as its spells (listed above: "Heal the sick" names none)
+  return listed(sheet, catalogs).filter(def => def.id === "spare-the-dying" || heals(def));
 }
-// the healing roll of a spell cast with a slot of this level: the row's own numbers, else the spell's with the hero's ability
+// A healer whose spells of level 1 or more give 2 + the slot's level more (a Life cleric's Disciple of Life), as a hand-filled
+// sheet tells it: in its class line or its features text.
+const disciple = sheet => !!sheet && !sheet.build && (/\bdisciple of life\b/i.test(String(sheet.features ?? "")) || require("./hero-options.js").subclassWord(sheet, "life", ["cleric", "domain"]));
+// the healing roll of a spell cast with a slot of this level: the row's own numbers, else the spell's with the hero's ability.
+// The healer's bonus above follows the slot that is spent: a row typed with it for the spell's own level ("1d8+7": 4 and 2 + 1)
+// gets one more for each level above; a row or a spell without it gets all of it.
 function healDice(sheet, def, level) {
-  const d = HeroSpells.diceOf(def, castMod(sheet)), row = rowOfText(sheet, def);
+  const mod = castMod(sheet), d = HeroSpells.diceOf(def, mod), row = rowOfText(sheet, def);
   const own = row && /^\s*(\d+d\d+)\s*(?:([+-])\s*(\d+))?/.exec(String(row.dmg || ""));
-  return HeroSpells.scaled(own ? { ...d, dice: own[1], plus: own[3] ? Number(own[2] + own[3]) : 0 } : d, level - def.level);
+  const plus = own ? (own[3] ? Number(own[2] + own[3]) : 0) : d.plus || 0, steps = Math.max(0, level - def.level);
+  const more = !disciple(sheet) || def.level === 0 ? 0 : !own || plus === mod ? 2 + level : steps;
+  return HeroSpells.scaled({ ...d, ...(own ? { dice: own[1] } : {}), plus: plus + more }, level - def.level);
 }
 
 // How the damage of a spell row is rolled when it is cast with a slot of this level by a hero of this level:
@@ -116,4 +160,4 @@ function castRoll(expr, def, slot, heroLevel) {
   return { times: 1, expr: write(n, plus), each: write(n, plus) };
 }
 
-module.exports = Object.freeze({ slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, helpers, healDice, castRoll });
+module.exports = Object.freeze({ meleeSpell, slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, listed, ownWords, rowOfText, helpers, healDice, castRoll });

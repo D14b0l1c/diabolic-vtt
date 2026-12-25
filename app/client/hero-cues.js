@@ -94,8 +94,19 @@
   // What one row of a sheet's attack list rolls. A row whose spell makes the target roll a saving throw has save { dc, abil }
   // and no attack roll. expr: the damage dice ("2d8+3"), "" when there are none; type: the words after the dice ("radiant").
   // A hand-typed row may start with the DC ("DC 15 DEX 2d8 radiant"): its dice are read past it, and typed tells what was read.
+  // level: the hero's whole level, given for a sheet filled in by hand. A damage cantrip's row then rolls the dice of that level
+  // (one die, two from level 5, three from 11, four from 17; never the level in one class), also when the row was typed with
+  // another level's dice; leveled tells that the dice differ from the typed ones. The fight card rolls the same
+  // (engine/hand-spells.js castRoll). Eldritch Blast gains beams instead, so its row keeps one die.
   const ABIL_SHORT = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
-  function attackInfo(row) {
+  const CANTRIP_DIE = { "acid splash": 6, "chill touch": 8, "eldritch blast": 10, "fire bolt": 10, "poison spray": 12, "produce flame": 8, "ray of frost": 8, "sacred flame": 8, "shocking grasp": 8, "vicious mockery": 4 };
+  const cantripTier = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
+  function cantripExpr(name, expr, level) {
+    const key = String(name ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase(), die = Object.hasOwn(CANTRIP_DIE, key) ? CANTRIP_DIE[key] : 0;
+    const m = die && Number.isFinite(Number(level)) && new RegExp("^([1-4])d" + die + "([+-]\\d+)?$").exec(String(expr));
+    return m ? (key === "eldritch blast" ? 1 : cantripTier(Number(level))) + "d" + die + (m[2] || "") : String(expr);
+  }
+  function attackInfo(row, level) {
     const a = row || {}, text = String(a.dmg || "");
     const m = /^\s*DC\s*(\d+)(?:\s+(str|dex|con|int|wis|cha)[a-z]*)?(?:\s+sav(?:e|ing throw))?[\s,:;]*/i.exec(text);
     const rest = m ? text.slice(m[0].length) : text, dice = (rest.match(/^[\dd+\-\s]+/i) || [""])[0];
@@ -103,11 +114,65 @@
     const save = Number.isInteger(dc) && dc > 0 && Object.hasOwn(ABIL_SHORT, a.save.abil) ? { dc, abil: a.save.abil } : null;
     // a spell that never misses has no attack roll either
     const sure = /magic missile|always hits/i.test(String(a.name || ""));
-    return { ...(sure ? { sure } : {}), save, expr: dice.replace(/\s/g, "").replace(/[+-]$/, ""), type: rest.slice(dice.length).trim(),
+    const typedExpr = dice.replace(/\s/g, "").replace(/[+-]$/, ""), expr = level === undefined || level === null ? typedExpr : cantripExpr(a.name, typedExpr, level);
+    return { ...(sure ? { sure } : {}), ...(expr !== typedExpr ? { leveled: true } : {}), save, expr, type: rest.slice(dice.length).trim(),
       typed: m ? { dc: Number(m[1]), abil: m[2] ? m[2].toLowerCase() : "" } : null };
   }
   // "Dex save, DC 15"
   const saveText = save => `${ABIL_SHORT[save.abil]} save, DC ${save.dc}`;
+
+  // ----- feats written on a sheet filled in by hand -----
+  // Whether a text names this feat as an entry of its own: a line, list item or sentence that begins with the name and
+  // goes no further than a bracket, a colon or the end ("Alert", "- Alert: +5 initiative", "Dual Wielder. Alert (+5
+  // initiative)."), an item of a comma list, an item of a list that begins with "Feat" ("Feats: Lucky, Alert"), or the name
+  // with the word feat ("Alert feat"). The word inside a sentence ("Stay Alert. Watch the door.") is not it. A name of one
+  // word is matched with its capital letter; strict: only the forms that say "feat" (a name another trait shares).
+  // A name of ONE word (Alert, Brave, Lucky, Mobile) is also an everyday word, so it counts only: alone on its own line or
+  // bullet; after "Feat:" or "Feats:", on that line or the lines under such a heading; with the word feat; or as an item
+  // of a list that also holds a feature or feat everybody knows ("Sneak Attack 9d6, Dual Wielder, Alert"). A list of plain
+  // words ("Curious, Alert, Kind", "Quiet. Alert. Loyal.") is a person's nature, not a feat.
+  const KNOWN = /\b(sneak attack|second wind|action surge|cunning action|extra attack|fighting style|reckless attack|unarmored defense|danger sense|wild shape|lay on hands|divine smite|divine sense|channel divinity|bardic inspiration|jack of all trades|martial arts|uncanny dodge|arcane recovery|font of magic|pact magic|eldritch invocations|favored enemy|natural explorer|thieves[’']? cant|fey ancestry|gnome cunning|dwarven resilience|reliable talent|dual wielder|great weapon master|polearm master|crossbow expert|shield master|heavy armor master|defensive duelist|war caster|savage attacker|tavern brawler|mage slayer|darkvision|spellcasting|expertise|evasion|rage|ki|cannot be surprised)\b/i;
+  // the items of a line: cut at commas, semicolons and full stops that are not inside brackets
+  function items(line) {
+    const out = []; let depth = 0, from = 0;
+    for (let k = 0; k < line.length; k++) {
+      const c = line[k];
+      if (c === "(") depth++; else if (c === ")") depth = Math.max(0, depth - 1);
+      else if (!depth && (c === "," || c === ";" || (c === "." && !/\d/.test(line[k + 1] || "")))) { out.push(line.slice(from, k)); from = k + 1; }
+    }
+    out.push(line.slice(from));
+    return out.flatMap(x => x.split(/\s+and\s+(?![^(]*\))/)).map(x => x.trim()).filter(Boolean);
+  }
+  function featEntry(text, name) {
+    const t = String(text ?? ""), words = String(name).trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), n = words.join("[ \\t-]+"), one = words.length === 1;
+    if (new RegExp("\\b" + n + "[ \\t]*(?:feat\\b|\\(feat\\))", one ? "" : "i").test(t)) return true;
+    const item = new RegExp("^(?:[-*•][ \\t]*)?(?:and[ \\t]+)?" + n + "[ \\t]*(?:[:(–—-].*)?$", one ? "" : "i");
+    let under = false; // the lines under a "Feats:" heading
+    for (const line of t.split("\n")) {
+      if (!line.trim()) { under = false; continue; }
+      const feats = /^[ \t]*(?:[-*•][ \t]*)?Feats?\b[ \t]*[:–—-]?(.*)$/i.exec(line), parts = items(feats ? feats[1] : line);
+      if (parts.some(x => item.test(x)) && (feats || under || !one || parts.length === 1 || parts.some(x => !item.test(x) && KNOWN.test(x)))) return true;
+      if (feats) under = true;
+    }
+    return false;
+  }
+
+  // ----- advantage on a skill that the sheet's own words give -----
+  // An item or trait written on the sheet as giving advantage on a named skill ("Cloak of the Quiet Wood: advantage on Stealth
+  // checks"). Only a reminder with a switch beside that skill: the player presses it when it applies, the game never does.
+  // [{ skill, from }], from being the words the line begins with.
+  const EDGE_SKILLS = ["Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation", "Investigation", "Medicine", "Nature", "Perception", "Performance", "Persuasion", "Religion", "Sleight of Hand", "Stealth", "Survival"];
+  function skillEdges(sheet) {
+    const s = sheet || {}, out = [];
+    const lines = [s.inventory, s.treasure, s.features, s.features2, s.notes].flatMap(x => String(x ?? "").split(/\n|;|\.(?=\s|$)/));
+    for (const line of lines) {
+      const m = /(?<!dis)advantage on ([^\n]*)/i.exec(line);
+      if (!m) continue;
+      const from = line.slice(0, m.index).replace(/^[\s*•-]+/, "").replace(/\b(gives?|grants?|has|have|with|you have|you gain|wearer has)\s*$/i, "").replace(/[\s:(,–-]+$/, "").trim().slice(0, 40);
+      for (const skill of EDGE_SKILLS) if (new RegExp("\\b" + skill + "\\b", "i").test(m[1]) && !out.some(e => e.skill === skill)) out.push({ skill, from: from || "Your sheet" });
+    }
+    return out;
+  }
 
   // ----- initiative -----
   // A sheet's initiative modifier: the derived one on a sheet made with the guided builder (half proficiency, feats and items
@@ -131,9 +196,10 @@
       return new RegExp("\\b" + id + "\\b", "i").test(line) && !/[\/,;&+]/.test(line) ? level : 0;
     };
     const feat = (Array.isArray(growth.feats) ? growth.feats : []).some(f => /^(?:.*:)?alert$/i.test(String(typeof f === "string" ? f : (f && (f.id || f.name)) ?? "").trim()));
-    // the Alert feat as an entry of the sheet: a line or list item of its own ("Alert", "- Alert: +5 initiative"), or in a
-    // list that begins with "Feat" ("Feats: Lucky, Alert"). The word inside a sentence ("Stay Alert. Watch the door.") is not it.
-    const entry = /^[ \t]*(?:[-*•][ \t]*)?Alert[ \t]*(?:\(feat\))?[ \t]*(?:[:.(,;-].*)?$/m.test(text) || /^[ \t]*(?:[-*•][ \t]*)?Feats?\b[^\n]*?(?:[:,;][ \t]*|[ \t]and[ \t]+)Alert\b/im.test(text) || /\+[ \t]*5\b[^\n.]*\bAlert\b|\bAlert feat\b/.test(text); // or its +5 named with it
+    // the Alert feat as an entry of the sheet (featEntry below), or its +5 named with it. The word inside a sentence
+    // ("Stay Alert. Watch the door.") is not it.
+    const traits = [s.features, s.features2].map(x => String(x ?? "")).join("\n"); // a feat is read from the features boxes only
+    const entry = featEntry(traits, "Alert") || /\+[ \t]*5\b[^\n.]*\bAlert\b/.test(traits) || /\bAlert\b[^\n.]*\+[ \t]*5\b/.test(traits);
     if (feat || entry) parts.push(["Alert", 5]);
     if (classLevel("bard") >= 2) parts.push(["Jack of All Trades", Math.floor(prof / 2)]);
     else if (classLevel("fighter") >= 7 && (/champion/i.test(String((growth.subclasses || {}).fighter ?? "")) || /\b(?:Champion|Remarkable Athlete)\b/i.test(text))) parts.push(["Remarkable Athlete", Math.ceil(prof / 2)]);
@@ -182,6 +248,6 @@
   }
 
   const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
-    derivedBonus, checkBonus, attackInfo, saveText, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
+    derivedBonus, checkBonus, attackInfo, cantripExpr, saveText, featEntry, skillEdges, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);

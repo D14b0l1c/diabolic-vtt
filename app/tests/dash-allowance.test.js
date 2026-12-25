@@ -15,8 +15,8 @@ test("Dash doubles allowance without changing sheet speed or spent movement; war
  const h=setup();h.add(20);assert.equal(h.remaining(),10);
  assert.equal(h.dash(),success);assert.equal(h.remaining(),40);assert.equal(h.sheet.speed,30);
  assert.equal(h.dash(),repeat);assert.equal(h.add(40),null);assert.equal(h.remaining(),0);
- assert.equal(h.add(5),"You have moved 65 of your 60 feet this turn.");
- assert.equal(h.add(5),null);assert.equal(h.add(25),"You have moved 95 of your 60 feet this turn.");
+ assert.equal(h.add(5),"You have moved 65 feet this turn. That is 5 more than your 60.");
+ assert.equal(h.add(5),null);assert.equal(h.add(25),"You have moved 95 feet this turn. That is 35 more than your 60.");
  h.tracker.turn=1;h.ledger.reconcile(h.state);h.tracker.turn=0;h.ledger.reconcile(h.state);
  assert.equal(h.remaining(),30);assert.equal(h.dash(),success);
 });

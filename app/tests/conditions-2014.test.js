@@ -143,7 +143,7 @@ test("combat movement allowance: exhaustion 2 halves it, speed 0 conditions empt
   assert.equal(left(), 30);
   token.conds = ["exhaustion 2"];
   assert.equal(left(), 15);
-  assert.equal(ledger.add(state, token, "P", owner, 20), "You have moved 20 of your 15 feet this turn.");
+  assert.equal(ledger.add(state, token, "P", owner, 20), "You have moved 20 feet this turn. That is 5 more than your 15.");
   assert.equal(ledger.dash(state, token, "P", owner), "Dash used. You can move twice your speed this turn.");
   assert.equal(left(), 10, "Dash doubles the halved speed");
   token.conds = ["grappled"];
