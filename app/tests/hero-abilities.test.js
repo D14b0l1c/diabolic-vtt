@@ -63,6 +63,12 @@ test("the other hand: a row marked for it, a second light weapon, or any one-han
   assert.deepEqual(HeroOptions.offHand([rapier, short], 0, { dualWielder: true }), { i: 2, keep: false });
   assert.equal(HeroOptions.offHand([great, short], 4, { dualWielder: true }), null);
   assert.equal(HeroOptions.offHand([short], 2), null);
+  // two of the same weapon: two rows of the same name, or one row and a count of two in the item list
+  const dagger = row(5, "Dagger", true), dagger2 = row(6, "Dagger", true), thrownRow = row(7, "Dagger (thrown)", true);
+  assert.deepEqual(HeroOptions.offHand([dagger, dagger2], 5), { i: 6, keep: false });
+  assert.equal(HeroOptions.offHand([dagger, thrownRow], 5), null, "one dagger written twice");
+  assert.deepEqual(HeroOptions.offHand([dagger, thrownRow], 5, { count: () => 2 }), { i: 5, keep: false });
+  assert.equal(HeroOptions.offHand([dagger], 5, { count: () => 1 }), null);
   assert.ok(HeroOptions.feats({ features: "Dual Wielder. Second Wind." }, null).has("dual-wielder"));
   assert.ok(!HeroOptions.feats({ features: "Lucky. Brave." }, null).has("lucky"));
   assert.ok(!HeroOptions.feats({ features: "Dual Wielder", build: {} }, null).has("dual-wielder"), "a built hero's feats come from its build");
@@ -337,7 +343,7 @@ test("calming a monster makes it friendly until it is hurt, each way is tried on
   const m = await f.monster();
   await f.fight();
   let card = await f.card(m.id);
-  assert.equal(find(card, "Soothe it like an animal").off, "Only animals can be soothed.");
+  assert.ok(!find(card, "Soothe it like an animal"), "never possible on this one: no button");
   assert.equal(find(card, "Try to calm it").sub, "Persuasion +13 · needs 12");
   assert.equal((await f.do("trick:talk:Persuasion", m.id)).message, "The Grumble calms down: it is friendly now and does not attack, unless somebody hurts it.");
   assert.ok(f.token("Grumble").conds.includes("charmed"));
@@ -396,8 +402,9 @@ test("a hand-filled gnome rolls two dice on a save of the mind against a monster
   assert.deepEqual(HeroOptions.traits({ race: "Half-Elf", features: "She is brave and cunning like a gnome." }), ["fey-ancestry"], "words in a sentence are not traits");
   assert.deepEqual(HeroOptions.traits({ race: "Gnome", build: {} }), [], "a built hero's traits come from its build");
   const MonsterMoves = require("../engine/monster-moves.js");
-  const fear = MonsterMoves.fromDescription({ name: "Chilling Stare", kind: "action", level: 1, description: "Each hero within 30 feet makes a Wisdom saving throw or is frightened." }, 5, 13);
-  assert.equal(fear.magic, true, "a power against the mind counts as magic");
+  const fear = MonsterMoves.fromDescription({ name: "Chilling Gaze", kind: "action", level: 1, description: "A magical fear: each hero within 30 feet makes a Wisdom saving throw or is frightened." }, 5, 13);
+  assert.equal(fear.magic, true, "a power its words mark as magic");
+  assert.equal(MonsterMoves.fromDescription({ name: "Loud Roar", kind: "action", level: 1, description: "Each hero within 30 feet makes a Wisdom saving throw or is frightened." }, 5, 13).magic, false, "a roar is no magic, whatever it asks to be saved with");
   assert.equal(MonsterMoves.fromDescription({ name: "Tail Sweep", kind: "action", level: 1, description: "Each creature within 10 feet makes a Dexterity saving throw or is knocked prone." }, 5, 13).magic, false);
   // the engine's own save, with a host that rolls an 8 and a 15
   const said = [], rolled = [];
@@ -544,7 +551,7 @@ test("with the shipped Winter pack no relic guardian, nor the story's own foes, 
     const m = await put(name), card = (await send({ type: "fightCard", targetId: m.id })).card;
     for (const label of ["Try to calm it", "Soothe it like an animal"]) {
       const b = find(card, label);
-      assert.ok(b && /^It cannot be |^Only animals /.test(b.off), `${name}: ${label} = ${JSON.stringify(b)}`);
+      assert.ok(b ? /^It cannot be /.test(b.off) : label !== "Try to calm it", `${name}: ${label} = ${JSON.stringify(b)}`);
     }
     const said = (await send({ type: "fightDo", key: "trick:talk:Persuasion", targetId: m.id })).message;
     assert.match(said, /too set on the fight|no mind of its own/, name + ": " + said);
@@ -657,4 +664,10 @@ test("feats, traits, spells and subclasses are read only where a sheet really na
   assert.equal(HeroOptions.subclassWord({ cls: "Druid (loves the moon and stars)" }, "moon", ["druid", "circle"]), false);
   assert.equal(HeroOptions.subclassWord({ cls: "Druid (Circle of the Moon)" }, "moon", ["druid", "circle"]), true);
   assert.equal(HeroOptions.subclassWord({ cls: "Moon Druid 4" }, "moon", ["druid", "circle"]), true);
+});
+
+test("a conjured weapon named only in the spells text: its casting says plainly how to strike with it later", async t => {
+  const f = await table(t, { ...BASE, cls: "Cleric", abil: { wis: 16 }, spellAbil: "wis", spells: "Spiritual Weapon, Bless. Spell slots: two level 2." });
+  assert.equal((await f.do("hand:spiritual-weapon")).message, "Hero A casts Spiritual Weapon. To strike with it, add an attack row named Spiritual Weapon to the sheet.");
+  assert.doesNotMatch((await f.do("hand:bless")).message, /attack row/);
 });

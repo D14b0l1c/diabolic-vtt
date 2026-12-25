@@ -4993,7 +4993,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     monsterReady(target);
     if (!standing(target)) return "";
     // a reckless swing gives advantage to every melee attack with Strength of that turn: the second swing and the quick one too
-    const wild = o.reckless || (!!mine().reckless && !!melee && !o.spell && !(finesse && mod("dex") > mod("str")));
+    const wild = o.reckless || (!!up && !!mine().reckless && !!melee && !o.spell && !(finesse && mod("dex") > mod("str")));
     const n = monsterNumbers(target), side = edge(shot, wild);
     if (Powers.first(sh, "adv")) { side.why.push("magic help"); side.mode = side.mode === "dis" ? null : "adv"; }
     const rules = conditionRoll("attack", null, token, target, side.mode);
@@ -5200,7 +5200,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const took = did.action === "attack";
     // two-weapon fighting: the other hand's weapon after a one-handed swing (engine/hero-options.js offHand)
     const twoStyle = JSON.stringify((sh.build && sh.build.choices) || {}).includes("two-weapon-fighting") || HeroOptions.named(sh, "Two-Weapon Fighting");
-    const pick = took && !beast ? HeroOptions.offHand(rows.map(x => ({ i: x.i, name: x.name, melee: !!x.w.melee, light: light(x), oneHanded: oneHanded(x) })), entry.lightUsed, { dualWielder: has.has("dual-wielder"), style: twoStyle }) : null;
+    const pick = took && !beast ? HeroOptions.offHand(rows.map(x => ({ i: x.i, name: x.name, melee: !!x.w.melee, light: light(x), oneHanded: oneHanded(x) })), entry.lightUsed, { dualWielder: has.has("dual-wielder"), style: twoStyle, count: name => (sh.build ? 0 : HeroOptions.countIn(sh.inventory, name) || 0) }) : null;
     const other = pick && rows.find(x => x.i === pick.i);
     if (other) bonusAttack("bonus:offhand", `Other hand: ${other.name.replace(/\s*\(\s*off[- ]?hand\s*\)/i, "")}`, "A quick second hit", { name: other.name, bonus: Number(other.row.hit) || 0, expr: pick.keep ? other.info.expr : HeroOptions.noModifier(other.info.expr), type: other.info.type, finesse: other.w.finesse });
     const fist = rows.find(unarmed) || { row: { hit: mod("dex") + prof }, info: { expr: "1d4" + Scaling.sign(Math.max(mod("dex"), mod("str"))) } };
@@ -5404,7 +5404,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         if (state.sneak && harmful) delete state.sneak[sh.id];
         if (effect) return Powers.outcome({ ...cardFor(), saveDc: 8 + prof + HandSpells.castMod(sh) }, { id: def.id, name: def.name, range: def.range, concentration: !!def.concentration, ...(asked ? { save: { abil: asked[1].slice(0, 3).toLowerCase(), dc: 8 + prof + HandSpells.castMod(sh) } } : {}) }, effect);
         const own = HandSpells.ownWords(sh, def);
-        return said(`${sh.name} casts ${def.name}.` + (own ? ` ${EncounterPlay.capital(own)}${/[.!?]$/.test(own) ? "" : "."}` : ""));
+        // a spell that strikes again on later turns (a conjured weapon) has no button for that by itself: said plainly
+        const later = d && !d.heal && !effect ? ` To strike with it, add an attack row named ${def.name} to the sheet.` : "";
+        return said(`${sh.name} casts ${def.name}.` + (own ? ` ${EncounterPlay.capital(own)}${/[.!?]$/.test(own) ? "" : "."}` : "") + later);
       } });
     }
   }
@@ -5499,6 +5501,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     for (const [skill, ability, label, what] of [["Persuasion", "cha", "Try to calm it", "tries to calm"], ["Deception", "cha", "Try to trick it", "tries to trick"], ["Animal Handling", "wis", "Soothe it like an animal", "tries to soothe"]]) {
       // a DM who is there and playing judges it, as before: the game decides only when nobody does
       if (!noDM()) { add({ key: "trick:talk:" + skill, group: "extra", label, sub: plus(skill, ability), off: blockedBy("action"), run() { spend("action", "hand"); return judged(skill, ability, `${what} ${target.name}`); } }); continue; }
+      if (/^Only animals/.test(HeroOptions.talkBlock(skill, about))) continue; // never possible on this one: no button at all
       const rule = HeroOptions.TALK[skill], tried = (target.talked || []).includes(rule.key);
       const off = blockedBy("action") || HeroOptions.talkBlock(skill, about) || (tried ? "Already tried on this one." : (target.conds || []).includes("charmed") ? "Already done." : dist > HeroOptions.TALK_FEET || walled ? "Too far away. Move closer first." : "");
       add({ key: "trick:talk:" + skill, group: "extra", label, sub: `${plus(skill, ability)} · needs ${HeroOptions.TALK_DC}`, off, run() {
@@ -5781,7 +5784,7 @@ function restHeroPlay(sh, kind) {
     const after = Build.cleanPlay(sh.play, derived).used;
     for (const t of Build.trackers(derived)) if ((before[t.key] || 0) > (after[t.key] || 0)) back.push(t.name || t.key);
   }
-  const counted = (state.fightUses || {})[sh.id] || {}, title = id => (typeof LorePlay !== "undefined" && LorePlay.title(id)) || id.replace(/^slot:(\d)$/, "level $1 spell slots").split("-").map((w, i) => (i || /^level /.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
+  const counted = (state.fightUses || {})[sh.id] || {}, title = id => (typeof LorePlay !== "undefined" && LorePlay.title(id)) || id.replace(/^slot:(\d)$/, "level $1 spell slots").replace(/^[a-z]+:/, "").replace(/_/g, "-").split("-").filter(Boolean).map((w, i) => (i || /^level /.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
   // pact magic comes back with a short rest: a hand-filled warlock's slots are counted here
   const pact = !sh.build && !derived && EncounterPlay.classLevel(sh, "warlock") > 0 && !/[\/,;&+]/.test(String(sh.cls || ""));
   const short = ["second-wind", "action-surge", "channel-divinity", "ki", "bardic-inspiration", "wild-shape", "dark-ones-own-luck", "stroke-of-luck", ...(pact ? Object.keys(counted).filter(k => /^slot:\d$/.test(k)) : [])];
@@ -6537,7 +6540,7 @@ function dmAnswer(a) {
 // Only what can be done: a choice that is off is left out, unless it teaches what to do about it.
 // What ran out stays on the card too, greyed, with "None left until you rest.": a button that vanished told nobody why.
 // So does a way out that must never be hidden ("Change back" from a beast's shape): its reason begins with "Not yet".
-const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|None left until you rest|Not yet\. |It cannot be |Only animals |Already tried|It needs loading)/;
+const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|None left until you rest|Not yet\. |It cannot be |Already tried|It needs loading)/;
 // the hero a player's screen plays, its token, and the token asked about, when the player may act on it
 function fightAsked(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);

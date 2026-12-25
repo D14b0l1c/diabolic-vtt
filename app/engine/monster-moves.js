@@ -16,7 +16,7 @@ function fromDescription(a, L, dc) {
   const H = Math.ceil(L / 2), d = /(\d?)H d(\d+)(?:\s+([a-z]+))?/i.exec(text);
   const type = d && TYPES.includes(String(d[3] || "").toLowerCase()) ? d[3].toLowerCase() : TYPES.find(t => new RegExp("\\b" + t + "\\b", "i").test(text)) || "";
   return { name: a.name, abil: ABIL[save[1].toLowerCase()], dc, dice: d ? (Number(d[1]) || 1) * H + "d" + d[2] : "", type, half: /half/i.test(text), cond: condOf(text),
-    area: /enemies|creatures|radius|line\b|cone/i.test(text), range: feet(text, 30), once: /once per|recharge/i.test(text), magic: /psychic|necrotic|charm|curse|glare|gaze|spell|magic/i.test(a.name + " " + text) || ["int", "wis", "cha"].includes(ABIL[save[1].toLowerCase()]) }; // a power against the mind counts as magic
+    area: /enemies|creatures|radius|line\b|cone/i.test(text), range: feet(text, 30), once: /once per|recharge/i.test(text), magic: /psychic|necrotic|charm|curse|glare|gaze|spell|magic/i.test(a.name + " " + text) };
 }
 // A structured power of a campaign's own profile, at the monster's level (stats: CreatureProfiles.stats).
 function fromPower(w) {

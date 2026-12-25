@@ -46,8 +46,12 @@ function offHand(rows, used, o = {}) {
   const rest = rows.filter(x => x.i !== used && x.melee && x.oneHanded && !/\(\s*two[- ]handed\s*\)/i.test(x.name));
   const marked = OFF_HAND.test(first.name) ? rest.find(x => base(x) === base(first) && !OFF_HAND.test(x.name)) || rest.find(x => !OFF_HAND.test(x.name)) : rest.find(x => OFF_HAND.test(x.name));
   if (marked) return { i: marked.i, keep: OFF_HAND.test(marked.name) || !!o.style };
-  const other = rest.find(x => base(x) !== base(first) && (o.dualWielder || (first.light && x.light)));
-  return other ? { i: other.i, keep: !!o.style } : null;
+  // another weapon, or a second one of the same: a second row with the very same name, or one row of which the sheet's
+  // item list counts two or more ("Daggers x2"). "Dagger" beside "Dagger (thrown)" is one dagger written twice.
+  const fits = x => o.dualWielder || (first.light && x.light);
+  const other = rest.find(x => (base(x) !== base(first) || x.name === first.name) && fits(x));
+  if (other) return { i: other.i, keep: !!o.style };
+  return fits(first) && typeof o.count === "function" && o.count(base(first)) >= 2 ? { i: first.i, keep: !!o.style } : null;
 }
 // ----- traits a hand-filled sheet has from its people or its class -----
 // Read from the people line (race) or a trait named as its own entry in the features text; the two class traits also come
