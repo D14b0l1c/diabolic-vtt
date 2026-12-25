@@ -11965,8 +11965,11 @@ function autoTick() {
     if (state.pendingHit && state.pendingHit.map === map) continue;
     const here = state.tokens.filter(t => t.map === map), heroes = here.map(t => heroSheetOf(t)).filter(Boolean);
     const foes = here.filter(t => isFoeToken(t) && !t.hidden && standing(t));
-    // A fight never traps the party. With nothing left to fight that anyone can see, it is over at once.
-    if (!foes.length) { endFight(map); fightTidy(map); fightSay("Nothing is left to fight here. The fight is over.", map); changed = true; continue; }
+    // A fight never traps the party. With nothing left to fight that anyone can see, it is over at once. Only the game's own
+    // fight, or any fight while no DM's screen is connected at all: a fight a DM started is the DM's to end and to change,
+    // also while that DM sits quiet.
+    const ours = !!it.auto || ![...clients].some(c => c.dm);
+    if (!foes.length && ours) { endFight(map); fightTidy(map); fightSay("Nothing is left to fight here. The fight is over.", map); changed = true; continue; }
     if (it.waiting) {
       const slow = it.order.some(o => o.pending && live((state.tokens.find(t => t.id === o.tokenId) || {}).sheetId));
       after("roll:" + map, slow ? AUTO.answer : AUTO.gone, () => press({ type: "initFill", map }));
@@ -11977,7 +11980,8 @@ function autoTick() {
     // Only what the fight itself counts and what is free to walk: never a guardian, a villain, the boss of the ending, one
     // that sleeps or keeps to its place, or one a condition holds still. On a map with no grid nothing is moved.
     const hurt = here.filter(t => isFoeToken(t) || heroSheetOf(t)).map(t => (heroSheetOf(t) || t).hp).join(",");
-    if (!it.quiet || it.quiet.hurt !== hurt) it.quiet = { hurt, round: Number(it.round) || 1 };
+    if (!ours) delete it.quiet;
+    else if (!it.quiet || it.quiet.hurt !== hurt) it.quiet = { hurt, round: Number(it.round) || 1 };
     else if ((Number(it.round) || 1) - it.quiet.round >= 2) {
       it.quiet.round = Number(it.round) || 1;
       const up = here.filter(t => { const sh = heroSheetOf(t); return sh && !sh.role && sh.hp > 0; }), g = thingGrid(map), step = g ? (g.squareSizePx || g.width / g.squaresAcross) : 0;

@@ -8,7 +8,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const Interact = require("../client/interact");
 const Fight = require("../client/fight");
 const { HALL, serve, sheet } = require("./darkness-kit");
-const { actionHeaders, fetchTimed } = require("./server-test-kit");
+const { actionHeaders, fetchTimed, closeDM } = require("./server-test-kit");
 const client = name => fs.readFileSync(path.join(__dirname, "..", "client", name), "utf8");
 
 async function game(t, env, more = {}) {
@@ -514,15 +514,43 @@ const fightKit = async (t, env, more) => {
   return f;
 };
 
-test("with no DM a fight with nothing left to see and fight ends by itself, even while initiative is being rolled", async t => {
+test("with no DM's screen at all a fight with nothing left to see and fight ends by itself, even while initiative is being rolled", async t => {
   const f = await fightKit(t, { AUTO_ANSWER_MS: "600000" });
   await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.5, y: 0.5, hpMax: 20 });
   await f.dm({ type: "initAsk", map: HALL });
   await f.sync(f.watcher);
   assert.ok(f.watcher.state().init[HALL], "a fight is starting");
   await f.dm({ type: "update", id: f.token("Road Wolf").id, hidden: true }); // (it slips out of sight: nobody can fight it)
+  // while the DM who started it is still at the table, only quiet, the fight is the DM's: nothing ends it
+  await new Promise(r => setTimeout(r, 1500));
+  assert.ok(f.one.state().init[HALL], "the DM's fight is still on");
+  assert.ok(!f.said().includes("Nothing is left to fight here. The fight is over."));
+  // every DM's screen goes: the table runs itself, and the fight is over
+  f.watcher.res.destroy(); closeDM(f.base);
   await f.until("the fight is over", () => !f.one.state().init[HALL]);
   assert.ok(f.said().includes("Nothing is left to fight here. The fight is over."));
+});
+
+test("a fight a DM started is not changed by the table while that DM is connected and quiet; the game's own fight still is", async t => {
+  // the DM's fight: a monster that cannot act stands far from the hero, round after round. Nothing brings it over, nothing
+  // sends it away, and the fight does not end.
+  const f = await fightKit(t);
+  await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.725, y: 0.525, hpMax: 20 });
+  await f.sync(f.watcher);
+  await f.dm({ type: "update", id: f.token("Road Wolf").id, conds: ["paralyzed"] });
+  await f.dm({ type: "initAsk", map: HALL });
+  await f.until("the rounds go by with the DM quiet", () => (f.watcher.state().init[HALL] || {}).round >= 8);
+  const it = f.watcher.state().init[HALL], wolf = f.token("Road Wolf");
+  assert.ok(it.order.some(o => o.tokenId === wolf.id), "the monster is still in the DM's fight");
+  assert.deepEqual([wolf.x, wolf.y], [0.725, 0.525], "where the DM put it");
+  assert.ok(!f.said().some(x => /come closer|gives up|has fled|The fight is over/.test(x)), JSON.stringify(f.said().slice(-6)));
+  // the game's own fight, with the same DM connected and quiet: it does end when nothing is left to see and fight
+  const g = await fightKit(t, { AUTO_ANSWER_MS: "600000" });
+  await g.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.475, y: 0.525, hpMax: 20 });
+  await g.until("the fight starts by itself", () => { const it = g.watcher.state().init[HALL]; return it && it.auto; });
+  await g.dm({ type: "update", id: g.token("Road Wolf").id, hidden: true });
+  await g.until("the fight is over", () => !g.one.state().init[HALL]);
+  assert.ok(g.said().includes("Nothing is left to fight here. The fight is over."));
 });
 
 // A fight the game starts by itself (the monster sees the hero) in which nobody is hurt: the hero is hidden by a DM before the

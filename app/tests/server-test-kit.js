@@ -84,8 +84,10 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={},lifeMs
 // The server takes who sent an action, and whether it is the DM, from the sender's event-stream connection (x-connection), as
 // the page sends it. dmConnection opens a DM screen on the server at base, once per address and name, and gives its
 // connection id; it stays open until that server stops. actionHeaders is what a test's action helper adds for a role.
-const dmScreens=new Map();
+const dmScreens=new Map(),dmRequests=new Map();
 function forgetDM(base){for(const key of [...dmScreens.keys()])if(key.startsWith(base+"\n"))dmScreens.delete(key);}
+// the DM screen these helpers opened on the server at base is closed: for a test of a table with no DM's screen at all
+function closeDM(base){for(const [key,req] of [...dmRequests])if(key.startsWith(base+"\n")){dmRequests.delete(key);dmScreens.delete(key);req.destroy();}}
 function dmConnection(base,name="Test DM"){
   const key=base+"\n"+name;
   if(dmScreens.has(key))return dmScreens.get(key);
@@ -104,6 +106,7 @@ function dmConnection(base,name="Test DM"){
       res.on("error",()=>{});
       res.on("close",()=>{drop();reject(Error("The test DM screen closed before its hello."));});
     });
+    dmRequests.set(key,req);
     req.on("socket",s=>s.unref());
     req.on("error",e=>{drop();reject(e);});
   });
@@ -116,4 +119,4 @@ async function actionHeaders(base,role,name="Test DM"){
 // The sentence of an action's own refusal (400 {"error":{"code":"ACTION_REFUSED","message"}}, plain text before Phase 7); any
 // other body as it is. For tests about what a refusal says; tests/api-contract.test.js checks the shape itself.
 function said(text){try{const e=JSON.parse(text).error;if(e&&e.code==="ACTION_REFUSED"&&typeof e.message==="string")return e.message;}catch{}return text;}
-module.exports={server,fetchTimed,dmConnection,forgetDM,actionHeaders,START_GAME_MS,said};
+module.exports={server,fetchTimed,dmConnection,forgetDM,closeDM,actionHeaders,START_GAME_MS,said};
