@@ -5086,7 +5086,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     fightNote(`${target.name} ${save.abil.toUpperCase()} save ${r.total} vs DC ${save.dc}: ${made ? "made" : "failed"}; ${target.hp} of ${target.hpMax} HP.`);
     return said(text);
   }
-  const spellList = spellDerived ? HeroSpells.list(spellDerived, sh.play, deriveCatalogs()) : [];
+  // (a spell two of the hero's classes both have is one button: the first class's)
+  const spellList = (spellDerived ? HeroSpells.list(spellDerived, sh.play, deriveCatalogs()) : []).filter((s, i, all) => all.findIndex(x => x.id === s.id) === i);
   const spellNamed = n => spellList.some(s => s.name.toLowerCase() === String(n).replace(/ \(spell\)$/i, "").toLowerCase() && s.ways.some(w => w.roll));
   // the spell slots left, for a smite
   const slotCounters = () => {

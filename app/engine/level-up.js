@@ -62,7 +62,7 @@ function withClasses(sheet) {
 function adoptSpells(sheet, catalogs) {
   const casters = (Array.isArray(sheet.classes) ? sheet.classes : []).filter(c => c && HeroSpells.CASTERS.includes(c.classId)).map(c => c.classId);
   if (!casters.length) return [];
-  const lines = [...String(sheet.spells || "").split("\n"), ...(Array.isArray(sheet.attacks) ? sheet.attacks : []).map(a => String((a && a.name) || ""))].map(lower);
+  const lines = [...String(sheet.spells || "").split("\n"), ...(Array.isArray(sheet.attacks) ? sheet.attacks : []).map(a => String((a && a.name) || "").replace(/\((?:heals?|always hits|spell)\b[^)]*\)/gi, " "))].map(lower); // a row's mark "(heal)" is not the spell Heal
   const spells = [...(Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : [])].filter(s => s && typeof s.name === "string").sort((a, b) => b.name.length - a.name.length);
   const out = [];
   for (let line of lines) for (const s of spells) {
@@ -162,7 +162,10 @@ function plan(sheet, catalogs, ask = {}) {
   if (def.spellAbility) {
     const c = before.spellcasting.classes[classId], max = (up.choices.find(o => o.maxSpellLevel !== undefined) || {}).maxSpellLevel ?? (c ? c.maxSpellLevel : 0);
     const mine = new Set((build.spells || []).filter(s => isObj(s) && s.classId === classId).map(s => s.id)), always = new Set(before.spells.filter(s => s.alwaysPrepared).map(s => s.id));
-    const pool = level => catalogSpells.filter(s => (s.classes || []).includes(classId) && !mine.has(s.id) && !always.has(s.id) && (level === 0 ? s.level === 0 : s.level >= 1 && s.level <= max));
+    // (a cantrip the hero has from another class is not offered again; a spell another class has ready is not the default)
+    const any = new Set((build.spells || []).filter(isObj).map(s => s.id));
+    const pool = level => catalogSpells.filter(s => (s.classes || []).includes(classId) && !mine.has(s.id) && !always.has(s.id) && (level === 0 ? s.level === 0 && !any.has(s.id) : s.level >= 1 && s.level <= max));
+    const fresh = list => (list.some(s => !any.has(s.id)) ? list.filter(s => !any.has(s.id)) : list);
     const cantrip = up.choices.find(o => o.kind === "cantrip"), found = up.choices.find(o => o.kind === "spell" && o.from), secrets = classId === "bard" && [10, 14, 18].includes(classLevel) ? 2 : 0;
     const learn = found && found.count - secrets > 0 ? { ...found, count: found.count - secrets } : null, prep = up.choices.find(o => o.kind === "prepared-spells");
     if (cantrip && pool(0).length) choices.push({ key: "cantrips", kind: "cantrip", title: "New cantrip" + (cantrip.count > 1 ? "s" : ""), hint: "Small spells you can cast as often as you like.", count: Math.min(cantrip.count, pool(0).length),
@@ -175,7 +178,7 @@ function plan(sheet, catalogs, ask = {}) {
       // spells to have ready: the room the new level makes, filled from the class's list
       const ready = (build.spells || []).filter(s => isObj(s) && s.classId === classId && s.prepared === true && !always.has(s.id) && (catalogSpells.find(x => x.id === s.id) || {}).level > 0).length, room = Math.max(0, prep.limit - ready);
       if (room > 0 && pool(1).length) choices.push({ key: "prepared", kind: "prepared", title: "Spells to have ready", hint: "You can have " + prep.limit + " spells ready. You may change them after a long rest.", count: Math.min(room, pool(1).length),
-        options: pool(1).map(spellOption), picked: spellDefaults(classId, pool(1), room), optional: true });
+        options: pool(1).map(spellOption), picked: spellDefaults(classId, fresh(pool(1)), room), optional: true });
     }
   }
   // spells of any list (a bard's Magical Secrets) and a warlock's one spell of a high level
@@ -197,6 +200,8 @@ function plan(sheet, catalogs, ask = {}) {
   const scaling = [];
   if (classLevel > 1) {
     const a = Options.classResources(classId, classLevel - 1, subAfter), b = Options.classResources(classId, classLevel, subAfter);
+    // (a druid of the Circle of the Moon takes beasts up to challenge 1, from level 6 a third of the level: engine/play-powers.js)
+    if (classId === "druid" && subAfter === "moon") { const cr = l => (l >= 2 ? Math.max(1, Math.floor(l / 3)) : 0); a.wildShapeMaxCr = cr(classLevel - 1); b.wildShapeMaxCr = cr(classLevel); }
     for (const [key, label, words] of Notes.SCALING[classId] || []) if (b[key] !== undefined && b[key] !== 0 && JSON.stringify(a[key]) !== JSON.stringify(b[key])) scaling.push({ key, label, from: a[key] ? words(a[key]) : "", to: words(b[key]) });
   }
   if (Notes.cantripDice(to) !== Notes.cantripDice(from) && (after.spells.some(s => s.level === 0) || /\b(fire bolt|sacred flame|eldritch blast|produce flame|ray of frost|chill touch|vicious mockery)\b/i.test(String(sheet.spells) + JSON.stringify(sheet.attacks || []))))
@@ -389,6 +394,13 @@ function apply(sheet, catalogs, ask = {}) {
     if (row.save) {
       const k = sheet.spellAbil, old = k ? 8 + p.proficiency.from + was(k) : null;
       if (k && row.save.dc === old) { row.save.dc = 8 + p.proficiency.to + now(k); if (row.save.dc !== old) moved.push(row.name + ": DC " + old + " → " + row.save.dc); }
+      return row;
+    }
+    // a healing row ("Cure Wounds (heal)" 1d8+7) adds the casting ability: it follows the modifier
+    if (/\(heals?\b[^)]*\)|^\s*(?:mass )?(?:cure wounds|healing word)\b|^\s*prayer of healing\b/i.test(String(row.name ?? "")) && sheet.spellAbil && now(sheet.spellAbil) !== was(sheet.spellAbil) && typeof row.dmg === "string") {
+      const old = row.dmg, k = sheet.spellAbil;
+      row.dmg = row.dmg.replace(/^(\s*\d+d\d+\s*)\+\s*(\d+)/, (all, d, n) => (Number(n) >= was(k) ? d + "+" + (Number(n) + now(k) - was(k)) : all));
+      if (row.dmg !== old) moved.push(row.name + ": " + old + " → " + row.dmg);
       return row;
     }
     if (!Number.isFinite(Number(row.hit)) || !Number(row.hit)) return row;

@@ -473,3 +473,44 @@ test("a draconic sorcerer: Armor Class 13 + Dexterity and one more hit point a l
   // armour typed on the sheet is left alone
   assert.equal(LevelUp.apply({ ...old, ac: 15 }, catalogs, {}).sheet.ac, 15);
 });
+
+// ---- a cleric and druid of the Circle of the Moon: healing rows, wild shape words, cantrips and spells already known
+const PRIEST = { id: "hero-pri", name: "Pri", cls: "Cleric 3 / Druid 3", classes: [{ classId: "cleric", level: 3 }, { classId: "druid", level: 3 }], level: 6, hp: 45, hpMax: 45, hitDice: "6d8", ac: 18, speed: 30,
+  abil: { str: 11, dex: 15, con: 15, int: 11, wis: 19, cha: 11 }, saves: { wis: true, cha: true }, skills: { Insight: 1, Medicine: 1 }, spellAbil: "wis",
+  attacks: [{ name: "Mace", hit: 3, dmg: "1d6 bludgeoning" }, { name: "Sacred Flame", hit: 0, dmg: "2d8 radiant", save: { dc: 15, abil: "dex" } }, { name: "Produce Flame", hit: 7, dmg: "2d8 fire" }, { name: "Cure Wounds (heal)", hit: 0, dmg: "1d8+7" }, { name: "Healing Word (heal)", hit: 0, dmg: "1d4+7" }, { name: "Healing Word", hit: 0, dmg: "1d4+2" }],
+  features: "Life Domain: Disciple of Life\nCircle of the Moon\nWild Shape", spells: "Spell slots: 4 level 1, 3 level 2, 3 level 3.\nCantrips: Sacred Flame, Guidance, Light, Produce Flame, Druidcraft\nCleric: Bless, Guiding Bolt, Healing Word\nDruid: Entangle, Faerie Fire", inventory: "", notes: "" };
+test("Wisdom going up raises the healing rows; a row's (heal) mark is not taken for the spell Heal", () => {
+  const done = LevelUp.apply(PRIEST, catalogs, { classId: "cleric", picks: { asi: { asi: { wis: 1, con: 1 } } } });
+  assert.deepEqual(done.sheet.attacks.filter(a => /Cure|Healing/.test(a.name)).map(a => a.dmg), ["1d8+8", "1d4+8", "1d4+2"], "a bonus smaller than the modifier was never the modifier: left");
+  assert.ok(done.lines.includes("Cure Wounds (heal): 1d8+7 → 1d8+8"), done.lines.join(" | "));
+  assert.ok(!done.sheet.casting.spells.some(s => s.id === "heal"), "Heal is a level 6 spell the sheet never named");
+  assert.ok(!done.lines.some(l => /\bHeal\b(?!ing)/.test(l)), done.lines.join(" | "));
+  // no change of Wisdom, no change of the rows
+  assert.deepEqual(LevelUp.apply(PRIEST, catalogs, { classId: "cleric", picks: { asi: { asi: { str: 2 } } } }).sheet.attacks.filter(a => /Cure|Healing/.test(a.name)).map(a => a.dmg), ["1d8+7", "1d4+7", "1d4+2"]);
+});
+test("a new cantrip is never one the hero has, and what is made ready by default is not ready already through another class", () => {
+  for (const classId of ["cleric", "druid"]) {
+    const plan = LevelUp.plan(PRIEST, catalogs, { classId }), cantrips = plan.choices.find(c => c.kind === "cantrip"), ready = plan.choices.find(c => c.kind === "prepared");
+    const known = ["sacred-flame", "guidance", "light", "produce-flame", "druidcraft"];
+    assert.ok(cantrips, classId + " 4 learns a cantrip");
+    for (const id of known) assert.ok(!cantrips.options.some(o => o.id === id), classId + ": " + id + " is not offered again");
+    assert.ok(!known.includes(cantrips.picked[0]));
+    if (ready) for (const id of ["healing-word", "bless", "guiding-bolt", "entangle", "faerie-fire"]) assert.ok(!ready.picked.includes(id), classId + ": " + id + " is ready already");
+  }
+});
+test("a Circle of the Moon druid is told its own wild shape limit: challenge 1, from level 6 a third of the level", () => {
+  const moon = (level, features = "Circle of the Moon\nWild Shape") => LevelUp.plan({ ...PRIEST, cls: "Druid " + level, classes: [{ classId: "druid", level }], level, features }, catalogs, {}).scaling.find(s => s.key === "wildShapeMaxCr");
+  assert.equal(moon(3), undefined, "level 4 changes nothing for the Moon: still 1");
+  assert.equal(moon(7), undefined);
+  assert.deepEqual([moon(5).from, moon(5).to], ["1 or lower", "2 or lower"]);
+  assert.deepEqual([moon(8).from, moon(8).to], ["2 or lower", "3 or lower"]);
+  const land = moon(3, "Circle of the Land\nWild Shape");
+  assert.deepEqual([land.from, land.to], ["1/4 or lower", "1/2 or lower"], "any other druid keeps the common limit");
+});
+test("a spell two classes of a hero both have is one button on the fight card", () => {
+  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "server.js"), "utf8");
+  assert.match(source, /const spellList = \(spellDerived \? HeroSpells\.list\(spellDerived, sh\.play, deriveCatalogs\(\)\) : \[\]\)\.filter\(\(s, i, all\) => all\.findIndex\(x => x\.id === s\.id\) === i\);/);
+  const sheet = LevelUp.apply(PRIEST, catalogs, { classId: "druid", picks: { prepared: ["healing-word"] } }).sheet, list = HeroSpells.list(HeroSpells.derivedOf(sheet, catalogs), sheet.play, catalogs);
+  assert.equal(list.filter(s => s.id === "healing-word").length, 2, "the list itself has it once for each class");
+  assert.equal(list.filter((s, i, all) => all.findIndex(x => x.id === s.id) === i).filter(s => s.id === "healing-word").length, 1);
+});
