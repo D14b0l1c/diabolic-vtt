@@ -94,8 +94,19 @@
   // What one row of a sheet's attack list rolls. A row whose spell makes the target roll a saving throw has save { dc, abil }
   // and no attack roll. expr: the damage dice ("2d8+3"), "" when there are none; type: the words after the dice ("radiant").
   // A hand-typed row may start with the DC ("DC 15 DEX 2d8 radiant"): its dice are read past it, and typed tells what was read.
+  // level: the hero's whole level, given for a sheet filled in by hand. A damage cantrip's row then rolls the dice of that level
+  // (one die, two from level 5, three from 11, four from 17; never the level in one class), also when the row was typed with
+  // another level's dice; leveled tells that the dice differ from the typed ones. The fight card rolls the same
+  // (engine/hand-spells.js castRoll). Eldritch Blast gains beams instead, so its row keeps one die.
   const ABIL_SHORT = { str: "Str", dex: "Dex", con: "Con", int: "Int", wis: "Wis", cha: "Cha" };
-  function attackInfo(row) {
+  const CANTRIP_DIE = { "acid splash": 6, "chill touch": 8, "eldritch blast": 10, "fire bolt": 10, "poison spray": 12, "produce flame": 8, "ray of frost": 8, "sacred flame": 8, "shocking grasp": 8, "vicious mockery": 4 };
+  const cantripTier = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
+  function cantripExpr(name, expr, level) {
+    const key = String(name ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase(), die = Object.hasOwn(CANTRIP_DIE, key) ? CANTRIP_DIE[key] : 0;
+    const m = die && Number.isFinite(Number(level)) && new RegExp("^([1-4])d" + die + "([+-]\\d+)?$").exec(String(expr));
+    return m ? (key === "eldritch blast" ? 1 : cantripTier(Number(level))) + "d" + die + (m[2] || "") : String(expr);
+  }
+  function attackInfo(row, level) {
     const a = row || {}, text = String(a.dmg || "");
     const m = /^\s*DC\s*(\d+)(?:\s+(str|dex|con|int|wis|cha)[a-z]*)?(?:\s+sav(?:e|ing throw))?[\s,:;]*/i.exec(text);
     const rest = m ? text.slice(m[0].length) : text, dice = (rest.match(/^[\dd+\-\s]+/i) || [""])[0];
@@ -103,7 +114,8 @@
     const save = Number.isInteger(dc) && dc > 0 && Object.hasOwn(ABIL_SHORT, a.save.abil) ? { dc, abil: a.save.abil } : null;
     // a spell that never misses has no attack roll either
     const sure = /magic missile|always hits/i.test(String(a.name || ""));
-    return { ...(sure ? { sure } : {}), save, expr: dice.replace(/\s/g, "").replace(/[+-]$/, ""), type: rest.slice(dice.length).trim(),
+    const typedExpr = dice.replace(/\s/g, "").replace(/[+-]$/, ""), expr = level === undefined || level === null ? typedExpr : cantripExpr(a.name, typedExpr, level);
+    return { ...(sure ? { sure } : {}), ...(expr !== typedExpr ? { leveled: true } : {}), save, expr, type: rest.slice(dice.length).trim(),
       typed: m ? { dc: Number(m[1]), abil: m[2] ? m[2].toLowerCase() : "" } : null };
   }
   // "Dex save, DC 15"
@@ -195,6 +207,6 @@
   }
 
   const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
-    derivedBonus, checkBonus, attackInfo, saveText, featEntry, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
+    derivedBonus, checkBonus, attackInfo, cantripExpr, saveText, featEntry, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);

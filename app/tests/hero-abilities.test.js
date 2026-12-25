@@ -197,3 +197,23 @@ test("a short rest rolls each class's own hit die, the largest first, and a wiza
   assert.deepEqual(["fighter", "wizard", "rogue"].map(c => Play.classLevel({ cls: "Fighter 3 / Wizard 2", level: 5 }, c)), [3, 2, 0], "the level beside the class word");
   assert.equal(Play.classLevel({ cls: "Life Cleric", level: 5 }, "cleric"), 5);
 });
+
+// ----- cantrip dice -----
+test("a hand-filled hero's damage cantrip shows and rolls the dice of the hero's whole level, on the sheet and on the fight card alike", () => {
+  const Cues = require("../client/hero-cues.js");
+  for (const def of CATALOGS.spells.filter(s => s.level === 0)) {
+    const d = require("../engine/hero-spells.js").diceOf(def, 3);
+    if (!d) continue;
+    for (const level of [1, 4, 5, 10, 11, 16, 17, 20]) for (const typed of [1, 2, 3, 4]) {
+      const row = { name: def.name, dmg: typed + d.dice.slice(1) + " " + d.type }, card = HandSpells.castRoll(Cues.attackInfo(row).expr, def, 0, level);
+      assert.equal(Cues.attackInfo(row, level).expr, card.each, `${def.name} typed ${row.dmg} at level ${level}`);
+    }
+  }
+  // the whole level, not the level in one class; the typed text itself is never changed
+  const row = { name: "Sacred Flame", dmg: "1d8 radiant" };
+  assert.deepEqual([Cues.attackInfo(row, 5).expr, Cues.attackInfo(row, 5).leveled, Cues.attackInfo(row).expr, row.dmg], ["2d8", true, "1d8", "1d8 radiant"]);
+  assert.equal(Cues.attackInfo({ name: "Sacred Flame", dmg: "2d8 radiant" }, 3).expr, "1d8");
+  assert.equal(Cues.attackInfo({ name: "Longsword", dmg: "2d8+3 slashing" }, 3).expr, "2d8+3", "a weapon keeps what was typed");
+  assert.equal(Cues.attackInfo({ name: "Fire Bolt", dmg: "1d10+2 fire" }, 11).expr, "3d10+2");
+  assert.equal(Cues.attackInfo({ name: "Fire Bolt", dmg: "5d10 fire" }, 11).expr, "5d10", "dice no level gives were typed on purpose");
+});

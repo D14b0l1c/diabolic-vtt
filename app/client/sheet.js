@@ -248,7 +248,7 @@ function drawSheet() {
     tools, assign: isDM() ? assignControls(s) : "", links: companionLinks(s), player: s.owner || "",
     items: player && typeof Given === "object" && Given.itemsHtml && SheetRoles.isHero(s) ? `<section id="sheetItems" data-hero="${esc(s.id)}">${Given.itemsHtml(s.id)}</section>` : "",
     picture: typeof heroPic === "function" ? heroPic(s, "ss-pic") : "",
-    attack: (a, i, f) => (a.save || (typeof HeroCues !== "undefined" && HeroCues.attackInfo(a).sure) ? saveRow(a, i, f) : null),
+    attack: (a, i, f) => (a.save || (typeof HeroCues !== "undefined" && HeroCues.attackInfo(a).sure) ? saveRow(a, i, f, s) : null),
   } });
   $("#sheetBody").dataset.sheet = s.id;
   if (sec) SheetSections.show($("#sheetBody"), sec);
@@ -265,12 +265,12 @@ const sheetSection = (s, pages) => { const sec = typeof SheetSections === "objec
 
 // An attack row with a saving throw (a cantrip like Sacred Flame on a sheet made with the guided builder): there is no attack
 // roll, so the row says who rolls what and has the damage button alone.
-function saveRow(a, i, f) {
-  const info = HeroCues.attackInfo(a);
+function saveRow(a, i, f, s) {
+  const info = HeroCues.attackInfo(a, s && !s.build ? s.level : undefined);
   return `<div class="atk save">${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Sacred Flame"')}
     <span class="atk-save" title="${info.sure ? "No attack roll: it always hits" : "No attack roll: the target rolls this saving throw"}">${info.sure ? "always hits" : info.save ? "target rolls a " + esc(HeroCues.saveText(info.save)) : ""}</span>
     ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8 radiant"')}
-    <button class="r" data-roll="dmg:${i}">Dmg</button><button class="mini edit" data-del="${i}">✕</button></div>`;
+    <button class="r" data-roll="dmg:${i}"${info.leveled ? ` title="At this hero's level it rolls ${esc(info.expr)}"` : ""}>Dmg${info.leveled ? " " + esc(info.expr) : ""}</button><button class="mini edit" data-del="${i}">✕</button></div>`;
 }
 // The derived bonus the server stored with a sheet made with the guided builder (client/hero-cues.js); null on any other sheet.
 const storedBonus = (s, kind, arg) => (s.build && typeof HeroCues !== "undefined" ? HeroCues.derivedBonus(s, kind, arg) : null);
@@ -300,7 +300,7 @@ function attackTarget(s) {
 }
 function sheetRoll(s, key, advantage = "") {
   const [kind, arg] = key.split(":");
-  const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg]) : null; // the row's dice, and its saving throw if it has one
+  const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg], s.build ? undefined : s.level) : null; // the row's dice, and its saving throw if it has one
   const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
     skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
     dmg: i => (s.attacks[i].name || "Attack").replace(/\s*\(heals?\b[^)]*\)\s*$/i, "") + (StandardSheet.rowKind(s.attacks[i]) === "heal" ? " healing" : " damage") + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };

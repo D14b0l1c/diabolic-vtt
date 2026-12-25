@@ -98,11 +98,13 @@
       </div></div>`;
     // a row that heals, or that is a feature's extra dice, has no attack roll: no Hit button, and a healing row's dice say Heal
     const noHit = (a, what) => `<button type="button" class="r" disabled title="No attack roll: ${what}.">–</button>`;
+    // a damage cantrip of a hand-filled hero rolls the dice of the hero's level: the button says them when the row holds others
+    const leveled = a => { const info = !s.build && typeof HeroCues !== "undefined" ? HeroCues.attackInfo(a, s.level) : null; return info && info.leveled ? " " + text(info.expr) : ""; };
     const attackRow = (a, i) => (slot.attack ? slot.attack(a, i, f) : null) || `<div class="atk">
       ${f(`attacks.${i}.name`, a.name, "text", 'placeholder="Longsword" aria-label="Attack name"')}
       ${f(`attacks.${i}.hit`, a.hit, "number", 'title="to-hit bonus" aria-label="Attack bonus"')}
       ${f(`attacks.${i}.dmg`, a.dmg, "text", 'placeholder="1d8+3 slashing" aria-label="Damage and type"')}
-      ${rowKind(a) === "heal" ? noHit(a, "it heals") : rowKind(a) === "extra" ? noHit(a, "it is added to a hit") : roll("atk:" + i, "Hit")}${roll("dmg:" + i, rowKind(a) === "heal" ? "Heal" : "Dmg")}
+      ${rowKind(a) === "heal" ? noHit(a, "it heals") : rowKind(a) === "extra" ? noHit(a, "it is added to a hit") : roll("atk:" + i, "Hit")}${roll("dmg:" + i, rowKind(a) === "heal" ? "Heal" : "Dmg" + leveled(a))}
       ${preview ? "" : `<button type="button" class="mini edit" data-del="${i}" aria-label="Remove this attack">✕</button>`}</div>`;
     const spellLink = list.some(p => p[0] === "spells") ? `<button type="button" class="mini" data-sec-pick="spells">Open the Spells page</button>` : preview ? "" : `<button type="button" class="mini edit" id="addCasting" title="For a hero that casts spells: adds the Spells page">This hero casts spells</button>`;
     const attacks = box("attacks", "Attacks &amp; Spellcasting", `<div class="ss-atkhead" aria-hidden="true"><span>Name</span><span>Atk Bonus</span><span>Damage/Type</span></div>
