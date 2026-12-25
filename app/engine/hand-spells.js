@@ -5,6 +5,7 @@
 const HeroSpells = require("./hero-spells.js");
 const BuildSheet = require("./build-sheet.js");
 const { CLASSES } = require("./character-build.js");
+const Play = require("./encounter-play.js");
 
 const WORDS = Object.freeze({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 });
 const COUNT = "(\\d|one|two|three|four|five|six|seven|eight|nine)";
@@ -35,9 +36,13 @@ function slotsFromText(text) {
 // the classes of the sheet: its class list, else the class names in its class line
 function classesOf(sheet) {
   if (Array.isArray(sheet.classes) && sheet.classes.length) return sheet.classes;
-  const names = CLASSES.filter(c => new RegExp("\\b" + c + "\\b", "i").test(String(sheet.cls || "")));
-  return names.length ? [{ classId: names[0], level: Number(sheet.level) || 1 }] : [];
+  // every class the class line names, in the order it names them, each with the level read for it (encounter-play.js)
+  const line = String(sheet.cls || "").replace(/\([^)]*\)/g, " ");
+  return CLASSES.map(c => ({ c, at: new RegExp("\\b" + c + "\\b", "i").exec(line) })).filter(x => x.at).sort((a, b) => a.at.index - b.at.index)
+    .map(x => ({ classId: x.c, level: Play.classLevel(sheet, x.c) || 1 }));
 }
+// the ability each class casts with; a class that is not here does not cast by itself
+const CAST_ABIL = { bard: "cha", sorcerer: "cha", warlock: "cha", paladin: "cha", wizard: "int", cleric: "wis", druid: "wis", ranger: "wis" };
 // { level: how many } for a hand-filled sheet. A sheet that names spells but says neither slots nor a casting class gets a
 // cleric's of its level.
 function slotsOf(sheet, catalogs) {
@@ -54,8 +59,9 @@ function slotsOf(sheet, catalogs) {
 }
 // the ability a spell of this sheet adds
 function castMod(sheet) {
-  const first = (classesOf(sheet)[0] || {}).classId;
-  const abil = sheet.spellAbil || (first === "bard" || first === "sorcerer" || first === "warlock" || first === "paladin" ? "cha" : first === "wizard" ? "int" : "wis");
+  // the ability the sheet chose, else that of the first class in the class line that casts ("Fighter 2 / Wizard 3": Intelligence)
+  const caster = classesOf(sheet).map(c => c.classId).find(id => CAST_ABIL[id]);
+  const abil = sheet.spellAbil || CAST_ABIL[caster] || "wis";
   return HeroSpells.modifier(Number((sheet.abil || {})[abil]) || 10);
 }
 

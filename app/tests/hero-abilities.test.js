@@ -597,3 +597,23 @@ test("the hit dice box may hold counts, a bare die, a bare number or nothing: ea
   assert.equal(pool("Rogue", 4, "4d8"), "8,8,8,8");
   assert.equal(pool("Tinker", 2, ""), "8,8", "an unknown class: d8");
 });
+
+// ----- a hand-filled hero of two classes that casts -----
+test("two classes: the casting class gives the ability, levels come from the numbers in the class line, and the slots follow the levels read", () => {
+  const fs = require("node:fs"), path = require("node:path"), Build = require("../engine/build-sheet.js"), HandSpells = require("../engine/hand-spells.js"), Play = require("../engine/encounter-play.js");
+  const dir = path.join(__dirname, "../catalogs/srd-5.1"), srd = Object.fromEntries(fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => [f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))]));
+  const catalogs = Build.catalogsFor(srd, []), abil = { int: 16, wis: 8, cha: 12 };
+  assert.equal(HandSpells.castMod({ cls: "Fighter 2 / Wizard 3", level: 5, abil }), 3, "the wizard's Intelligence, not the first word's");
+  assert.equal(HandSpells.castMod({ cls: "Fighter 2 / Wizard 3", level: 5, abil, spellAbil: "cha" }), 1, "the ability the sheet chose comes first");
+  assert.equal(HandSpells.castMod({ cls: "Rogue 3 / Bard 2", level: 5, abil }), 1);
+  const level = (cls, id) => Play.classLevel({ cls, level: 5 }, id);
+  assert.deepEqual([level("Fighter 2 / Wizard 3", "fighter"), level("Fighter 2 / Wizard 3", "wizard")], [2, 3]);
+  assert.deepEqual([level("Fighter / Wizard", "fighter"), level("Fighter / Wizard", "wizard")], [5, 1], "no numbers: the first class is the whole level, the next is level 1");
+  assert.equal(level("Fighter (once a ranger)", "ranger"), 0, "words in brackets are a note");
+  const slots = (cls, n) => HandSpells.slotsOf({ cls, level: n, abil, spells: "Fire Bolt" }, catalogs);
+  assert.deepEqual(slots("Fighter 2 / Wizard 3", 5), { 1: 4, 2: 2 }, "a wizard of level 3, not a full caster of level 5");
+  assert.deepEqual(slots("Cleric 3 / Wizard 2", 5), { 1: 4, 2: 3, 3: 2 }, "two full casters: their levels together");
+  assert.deepEqual(slots("Paladin 4 / Sorcerer 3", 7), { 1: 4, 2: 3, 3: 2 }, "half of the paladin's levels count");
+  assert.deepEqual(slots("Wizard", 5), { 1: 4, 2: 3, 3: 2 });
+  assert.deepEqual(HandSpells.slotsOf({ cls: "Fighter 2 / Wizard 3", level: 5, abil, spells: "Spell slots: three level 1." }, catalogs), { 1: 3 }, "the sheet's own words win");
+});
