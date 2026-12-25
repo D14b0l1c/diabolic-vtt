@@ -123,6 +123,7 @@ for (const cls of CLASSES) {
       assert.equal(sheet.cls, cls[0].toUpperCase() + cls.slice(1) + " " + level);
       const con = Math.floor((sheet.abil.con - 10) / 2);
       // from the 1st level's maximum this sheet started with (die + 1): the average and Constitution for each level after
+      // (the sorcerer's bloodline, told at its first level-up, gives one more for every level)
       assert.equal(sheet.hpMax, DIE[cls] + 1 + (level - 1) * (DIE[cls] / 2 + 1 + con) + (con - 1), `${cls} ${level} hit points`);
       for (const n of FEATURES[cls][level] || []) if (n !== "Aura improvements") assert.ok(sheet.features.includes(n), `${cls} ${level}: ${n} is written on the sheet`);
       // the derived view the fight buttons and counters read has the same features and slots as a builder's hero
@@ -334,7 +335,7 @@ for (const cls of Object.keys(kits.KITS)) test(`${cls}: a quick-made hero walked
     const style = Object.values((s.growth || {}).options || {}).flatMap(o => o["fighting-style"] || []), dueling = style.includes("dueling") && Legacy.KIT_AC[id][2] === 2;
     rowsRight(s, cls + " " + s.level, dueling ? Object.fromEntries(s.attacks.filter(Legacy.oneHanded).map(a => [a.name, 2])) : {});
     assert.equal(s.ac, Legacy.kitAc(id, s.abil) + (style.includes("defense") ? 1 : 0), `${cls} ${s.level} Armor Class`);
-    assert.equal(s.hpMax, Legacy.hpFor(s.classes, s.abil.con), `${cls} ${s.level} hit points: Constitution counts for every level`);
+    assert.equal(s.hpMax, Legacy.hpFor(s.classes, s.abil.con), `${cls} ${s.level} hit points: Constitution counts for every level (and Draconic Resilience)`);
     for (const n of skills) assert.ok(s.skills[n] >= was.skills[n], `${cls} ${s.level} keeps ${n}`);
     assert.doesNotMatch(s.features, /To finish your hero/);
   }
@@ -425,4 +426,19 @@ for (const cls of ["Cleric", "Druid", "Paladin"]) test(`${cls}: every place the 
     assert.equal(s.casting.spells.filter(v => v.prepared && !always.has(v.id)).length, c.prepared, `${cls} ${s.level}: ${c.prepared} ready`);
     assert.doesNotMatch(LevelUp.note("Test Hero", step.plan, []), /spellbook also holds/);
   }
+});
+
+// ---- a hand-filled hero of two classes: each attack row follows the ability it uses, and no other
+const TWO = { id: "hero-two", name: "Two", cls: "Fighter 3 / Wizard 3", classes: [{ classId: "fighter", level: 3 }, { classId: "wizard", level: 3 }], level: 6, hp: 48, hpMax: 48, hitDice: "3d10 + 3d6", ac: 18, speed: 30,
+  abil: { str: 14, dex: 15, con: 15, int: 19, wis: 11, cha: 11 }, saves: { str: true, con: true }, skills: { Athletics: 1, Arcana: 1 }, spellAbil: "int",
+  attacks: [{ name: "Longsword (one hand)", hit: 5, dmg: "1d8+4 slashing" }, { name: "Longsword (two hands)", hit: 5, dmg: "1d10+2 slashing" }, { name: "Light Crossbow", hit: 5, dmg: "1d8+2 piercing" }, { name: "Fire Bolt", hit: 7, dmg: "2d10 fire" }],
+  features: "Fighting Style: Dueling\nSecond Wind\nAction Surge\nChampion\nArcane Recovery\nSchool of Evocation", spells: "Spell slots: 4 level 1, 2 level 2.", inventory: "", notes: "" };
+test("Strength +2 on a fighter and wizard: the longsword rows gain attack and damage, the crossbow and the cantrip stay", () => {
+  const done = LevelUp.apply(TWO, catalogs, { classId: "fighter", picks: { asi: { asi: { str: 2 } } } });
+  assert.deepEqual(done.sheet.attacks.map(a => [a.name, a.hit, a.dmg]), [["Longsword (one hand)", 6, "1d8+5 slashing"], ["Longsword (two hands)", 6, "1d10+3 slashing"], ["Light Crossbow", 5, "1d8+2 piercing"], ["Fire Bolt", 7, "2d10 fire"]]);
+  // Dexterity +2 moves the crossbow and leaves the longsword; Intelligence +2 moves the cantrip's attack only
+  const dex = LevelUp.apply(TWO, catalogs, { classId: "fighter", picks: { asi: { asi: { dex: 2 } } } }).sheet.attacks.map(a => [a.hit, a.dmg]);
+  assert.deepEqual(dex, [[5, "1d8+4 slashing"], [5, "1d10+2 slashing"], [6, "1d8+3 piercing"], [7, "2d10 fire"]]);
+  const int = LevelUp.apply({ ...TWO, abil: { ...TWO.abil, int: 18 } }, catalogs, { classId: "fighter", picks: { asi: { asi: { int: 2 } } } }).sheet.attacks.map(a => [a.hit, a.dmg]);
+  assert.deepEqual(int, [[5, "1d8+4 slashing"], [5, "1d10+2 slashing"], [5, "1d8+2 piercing"], [8, "2d10 fire"]]);
 });
