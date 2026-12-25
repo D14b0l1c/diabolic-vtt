@@ -555,16 +555,20 @@ test("a fight a DM started is not changed by the table while that DM is connecte
 
 // A fight the game starts by itself (the monster sees the hero) in which nobody is hurt: the hero is hidden by a DM before the
 // first turn, so the monsters find nobody to strike.
-const quietFight = async (f, wolf) => {
+const quietFight = async (t, f, wolf) => {
   await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: wolf[0], y: wolf[1], hpMax: 20 });
   await f.until("the fight starts by itself", () => { const it = f.watcher.state().init[HALL]; return it && it.auto && it.foes.length; });
   await f.dm({ type: "update", id: f.token("Hero A").id, hidden: true });
+  // (the hero's player presses Skip my turn each time it is offered: the rounds go by)
+  let last = "";
+  const skips = setInterval(() => { const x = (f.one.state().fightAsk || {}).lost; if (x && x.id !== last) { last = x.id; f.ask({ type: "fightLost", key: "skip" }).catch(() => {}); } }, 40);
+  t.after(() => clearInterval(skips));
 };
 
 test("with no DM, after two rounds in which nobody is hurt the monsters of the fight come to the heroes; one that cannot is out of the fight, stays on the map, and the fight ends", async t => {
   // open floor: the wolf stands far off; after two quiet rounds it is beside the hero and the fight goes on
   const f = await fightKit(t, { AUTO_ANSWER_MS: "600000" });
-  await quietFight(f, [0.475, 0.525]);
+  await quietFight(t, f, [0.475, 0.525]);
   await f.dm({ type: "move", id: f.token("Road Wolf").id, x: 0.925, y: 0.925 });
   await f.ask({ type: "initMine", sheetId: "hero-00a" });
   await f.until("the monsters come closer", () => f.said().includes("The monsters come closer!"));
@@ -574,7 +578,7 @@ test("with no DM, after two rounds in which nobody is hurt the monsters of the f
   assert.ok(f.watcher.state().init[HALL], "the fight goes on");
   // walled in by friends in a corner: the wolf cannot come next to the hero, so it is out of this fight, and with nothing else the fight ends
   const g = await fightKit(t, { AUTO_ANSWER_MS: "600000" });
-  await quietFight(g, [0.475, 0.525]);
+  await quietFight(t, g, [0.475, 0.525]);
   await g.dm({ type: "move", id: g.token("Hero A").id, x: 0.025, y: 0.025 });
   for (const [i, [x, y]] of [[0.075, 0.025], [0.025, 0.075], [0.075, 0.075]].entries()) await g.dm({ type: "add", kind: "npc", name: "Friend " + (i + 1), map: HALL, x, y });
   await g.ask({ type: "initMine", sheetId: "hero-00a" });
