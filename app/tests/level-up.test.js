@@ -281,3 +281,109 @@ test("the note a player reads says the level, the hit points, what is new and wh
   const text = LevelUp.note("Test Hero", done.plan, done.lines);
   assert.equal(text, "Test Hero is now level 11: HP 73 → 79, proficiency +4. New: Reliable Talent. Sneak Attack: 6d6.");
 });
+
+// ---------- a quick-made hero (client/player.js kits) grows with every number in step ----------
+const kitSrc = require("node:fs").readFileSync(require("node:path").join(__dirname, "../client/player.js"), "utf8").replace(/\r/g, "");
+const kits = require("node:vm").runInNewContext("const mod = s => Math.floor((s - 10) / 2), sg = n => (n >= 0 ? '+' : '') + n;\n" + kitSrc.slice(kitSrc.indexOf("const KITS ="), kitSrc.indexOf("let mhSave")) + "\n({ KITS, kitSheet })");
+const Legacy = require("../engine/legacy-level.js");
+const amod = n => Math.floor((n - 10) / 2), prof = l => 2 + Math.floor((l - 1) / 4);
+// the hero as the page makes it and the server stores it: the kit, its class list, and its first spells
+function quickHero(cls) {
+  const s = { id: "quick-" + cls.toLowerCase(), ...JSON.parse(JSON.stringify(kits.kitSheet("Test Hero", cls))), classes: [{ classId: cls.toLowerCase(), level: 1 }], cls: cls + " 1" };
+  if (kits.KITS[cls].cast) { const m = HeroSpells.clean({ ...s, casting: { auto: true } }, catalogs); s.casting = m.casting; s.play = m.play; }
+  return s;
+}
+// every weapon line is the proficiency bonus and the ability's modifier to hit, and that modifier on the damage
+function rowsRight(s, label, plus = {}) {
+  for (const a of s.attacks) {
+    const key = Legacy.KIT_ATTACKS[a.name], m = amod(s.abil[key === "cast" ? s.spellAbil : key]);
+    assert.equal(a.hit, prof(s.level) + m, `${label} ${a.name} to hit`);
+    if (key === "cast") continue;
+    const want = m + (plus[a.name] || 0);
+    assert.match(a.dmg, new RegExp("^1d\\d+" + (want ? "\\" + (want > 0 ? "+" : "-") + Math.abs(want) : "") + " [a-z]+$"), `${label} ${a.name} damage ${a.dmg}, modifier ${want}`);
+  }
+}
+
+test("the tester's fighter: an improvement in Strength moves the longsword's damage as well as its attack bonus, at 4, 8 and 12", () => {
+  let s = quickHero("Fighter");
+  assert.deepEqual([s.abil.str, s.attacks[0].hit, s.attacks[0].dmg], [16, 5, "1d8+3 slashing"]);
+  const seen = {};
+  for (const step of LevelUp.walk(s, catalogs, 12)) { seen[step.level] = [step.sheet.abil.str, step.sheet.attacks[0].hit, step.sheet.attacks[0].dmg]; if (step.level === 4) assert.match(step.plan && LevelUp.note("Test Hero", step.plan, []), /level 4/); }
+  assert.deepEqual(seen[4], [18, 6, "1d8+4 slashing"]);
+  assert.deepEqual(seen[8], [20, 8, "1d8+5 slashing"]);
+  assert.deepEqual(seen[12], [20, 9, "1d8+7 slashing"], "Strength 20, and the Dueling style of level 10 adds its 2 (a longsword with a shield)");
+  // the old kit's numbers (Strength 15, no race): the same rule
+  const old = { ...quickHero("Fighter"), abil: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 }, level: 3, classes: [{ classId: "fighter", level: 3 }], cls: "Fighter 3", hpMax: 28, hp: 28, hitDice: "3d10", attacks: [{ name: "Longsword", hit: 4, dmg: "1d8+2 slashing" }] };
+  const four = LevelUp.apply(old, catalogs, { picks: { asi: { asi: { str: 2 } } } });
+  assert.deepEqual([four.sheet.abil.str, four.sheet.attacks[0].hit, four.sheet.attacks[0].dmg], [17, 5, "1d8+3 slashing"]);
+  assert.match(four.lines.join(" · "), /Longsword: attack \+4 → \+5/);
+});
+
+for (const cls of Object.keys(kits.KITS)) test(`${cls}: a quick-made hero walked to 12 keeps attack, damage, Armor Class, hit points and skills right at every level`, () => {
+  let s = quickHero(cls); const id = cls.toLowerCase(), first = LevelUp.plan(s, catalogs);
+  rowsRight(s, cls + " 1");
+  // nothing chosen at level 1 is asked again at level 2
+  const asked = first.choices.map(c => c.kind);
+  if (id === "fighter") assert.ok(!asked.includes("fighting-style"), "the fighter has its fighting style");
+  if (["cleric", "sorcerer", "warlock"].includes(id)) assert.ok(!asked.includes("subclass"), cls + " has its " + first.className + " path");
+  if (id === "sorcerer") assert.ok(!asked.includes("dragon-ancestor"));
+  if (id === "ranger") assert.ok(!asked.includes("favored-enemy") && !asked.includes("favored-terrain"));
+  const skills = Object.keys(s.skills);
+  for (const step of LevelUp.walk(s, catalogs, 12)) {
+    const was = s; s = step.sheet;
+    const style = Object.values((s.growth || {}).options || {}).flatMap(o => o["fighting-style"] || []), dueling = style.includes("dueling") && Legacy.KIT_AC[id][2] === 2;
+    rowsRight(s, cls + " " + s.level, dueling ? Object.fromEntries(s.attacks.filter(Legacy.oneHanded).map(a => [a.name, 2])) : {});
+    assert.equal(s.ac, Legacy.kitAc(id, s.abil) + (style.includes("defense") ? 1 : 0), `${cls} ${s.level} Armor Class`);
+    assert.equal(s.hpMax, Legacy.hpFor(s.classes, s.abil.con), `${cls} ${s.level} hit points: Constitution counts for every level`);
+    for (const n of skills) assert.ok(s.skills[n] >= was.skills[n], `${cls} ${s.level} keeps ${n}`);
+    assert.doesNotMatch(s.features, /To finish your hero/);
+  }
+  assert.equal(s.level, 12);
+  if (id === "monk") assert.deepEqual(s.attacks.map(a => a.dmg), ["1d8+5 bludgeoning", "1d8+5 piercing"], "the Martial Arts die of level 11");
+});
+
+test("a line somebody typed keeps its numbers: a magic sword, a renamed weapon, damage of other dice", () => {
+  const s = { ...quickHero("Fighter"), level: 3, classes: [{ classId: "fighter", level: 3 }], cls: "Fighter 3", hpMax: 28, hp: 28, hitDice: "3d10",
+    attacks: [{ name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }, { name: "Longsword", hit: 6, dmg: "1d8+4 slashing" }, { name: "Moon Blade", hit: 9, dmg: "2d6+7 slashing" }, { name: "Longsword", hit: 5, dmg: "1d8+5 slashing" },
+      { name: "Longbow", hit: 4, dmg: "1d8+2 piercing" }] };
+  const done = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { str: 2 } } } }).sheet;
+  assert.deepEqual(done.attacks.map(a => [a.hit, a.dmg]), [[6, "1d8+4 slashing"], [6, "1d8+4 slashing"], [9, "2d6+7 slashing"], [6, "1d8+5 slashing"], [4, "1d8+2 piercing"]],
+    "the kit's line follows; the +1 sword, the blade of another name and the bow (Dexterity did not change) stay; a damage bonus typed on top of the ability's stays as typed");
+  // Dexterity raised: the bow follows, attack and damage, and the longsword does not
+  const dex = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { dex: 2 } } } }).sheet;
+  assert.deepEqual(dex.attacks.map(a => [a.hit, a.dmg]).filter((x, i) => [0, 4].includes(i)), [[5, "1d8+3 slashing"], [5, "1d8+3 piercing"]]);
+  assert.equal(dex.ac, s.ac, "chain mail does not count Dexterity");
+});
+
+test("a bard's rapier follows Dexterity, not Charisma, though both give the same modifier", () => {
+  const s = { ...quickHero("Bard"), level: 3, classes: [{ classId: "bard", level: 3 }], cls: "Bard 3", hpMax: 24, hp: 24, hitDice: "3d8", abil: { str: 8, dex: 14, con: 13, int: 10, wis: 12, cha: 15 }, ac: 13, attacks: [{ name: "Rapier", hit: 4, dmg: "1d8+2 piercing" }],
+    growth: { subclasses: { bard: "lore" } } };
+  const cha = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { cha: 2 } } } }).sheet;
+  assert.deepEqual([cha.attacks[0].hit, cha.attacks[0].dmg, cha.ac], [4, "1d8+2 piercing", 13]);
+  const dex = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { dex: 2 } } } });
+  assert.deepEqual([dex.sheet.attacks[0].hit, dex.sheet.attacks[0].dmg, dex.sheet.ac], [5, "1d8+3 piercing", 14], "attack, damage and leather armor follow Dexterity");
+  assert.match(dex.lines.join(" · "), /Armor Class 13 → 14/);
+});
+
+test("a hero saved with a stale damage modifier or without skills is put right at its next level, and a typed line is not", () => {
+  // the tester's saved fighter: Strength 19 at level 8, the longsword still rolling the level 1 modifier
+  const stale = { id: "stale-0001", name: "Test Hero", cls: "Fighter 8", classes: [{ classId: "fighter", level: 8 }], level: 8, hp: 76, hpMax: 76, ac: 18, hitDice: "8d10", abil: { str: 19, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+    skills: {}, growth: { subclasses: { fighter: "champion" }, options: { fighter: { "fighting-style": ["defense"] } } }, spells: "", spellAbil: "",
+    features: "Fighter: The easiest hero to start with.\nTo finish your hero: pick 2 skills you are good at (tap the dot next to a skill).\nFighter 2:\nAction Surge",
+    attacks: [{ name: "Longsword", hit: 7, dmg: "1d8+2 slashing" }, { name: "Longsword", hit: 8, dmg: "1d8+2 slashing" }, { name: "Dagger", hit: 4, dmg: "1d4+1 piercing" }, { name: "Great Club", hit: 7, dmg: "1d8+2 bludgeoning" }] };
+  const kept = JSON.stringify(stale), done = LevelUp.apply(stale, catalogs, {});
+  assert.equal(JSON.stringify(stale), kept, "the sheet given is not changed");
+  assert.deepEqual(done.sheet.attacks.map(a => [a.hit, a.dmg]), [[8, "1d8+4 slashing"], [8, "1d8+2 slashing"], [5, "1d4+1 piercing"], [8, "1d8+2 bludgeoning"]],
+    "the kit's own line (attack bonus as the game keeps it) gets Strength 19's +4; the +1 sword, the dagger that was right and the club of another name keep their damage (level 9 moves the proficiency bonus of the lines that had it)");
+  assert.match(done.lines.join(" · "), /Longsword: damage 1d8\+4 slashing/);
+  assert.deepEqual(done.sheet.skills, { Athletics: 1, Perception: 1, Insight: 1, Religion: 1 }, "the kit's skills, since none was ever picked");
+  assert.doesNotMatch(done.sheet.features, /To finish your hero/); assert.match(done.sheet.features, /Skills: the filled dots/);
+  // skills the player did pick stay; only the reminder goes
+  const picked = LevelUp.apply({ ...stale, skills: { Survival: 1, History: 1 } }, catalogs, {}).sheet;
+  assert.deepEqual(picked.skills, { Survival: 1, History: 1 }); assert.doesNotMatch(picked.features, /To finish your hero|filled dots/);
+  // Legacy.repair on its own (what the server runs when a game is loaded): twice changes nothing more; other sheets are left alone
+  const copy = JSON.parse(kept); assert.equal(Legacy.repair(copy).length, 2); assert.deepEqual(Legacy.repair(copy), []);
+  for (const other of [{ ...JSON.parse(kept), role: "npc" }, { ...JSON.parse(kept), build: {} }, hand("fighter", 8, { attacks: [{ name: "Longsword", hit: 9, dmg: "1d8+1" }], features: "Typed." })]) {
+    const before = JSON.stringify(other); assert.deepEqual(Legacy.repair(other), []); assert.equal(JSON.stringify(other), before);
+  }
+});

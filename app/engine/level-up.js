@@ -46,6 +46,8 @@ const proficiency = level => 2 + Math.floor((Math.min(20, Math.max(1, level)) - 
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const lower = s => String(s || "").toLowerCase().replace(/['’]/g, "");
 const signed = n => (n >= 0 ? "+" : "") + n;
+// a quick-made hero saved with stale numbers is put right before it grows (legacy-level.js repair); the sheet given is not changed
+const mended = sheet => { if (!isObj(sheet) || sheet.build || sheet.role) return sheet; const copy = clone(sheet); return Legacy.repair(copy).length ? copy : sheet; };
 const usesText = u => (u ? " (" + u.max + (u.unit ? " " + u.unit : "") + " / " + String(u.recharge).replace(/-/g, " ") + ")" : "");
 
 // ---- the hero as the engine sees it
@@ -95,6 +97,7 @@ const spellOption = s => ({ id: s.id, name: s.name, note: s.level ? "Level " + s
 
 function plan(sheet, catalogs, ask = {}) {
   if (!isObj(sheet) || sheet.role || !((Number(sheet.level) || 1) < 20)) return null;
+  sheet = mended(sheet);
   const from = Number(sheet.level) || 1, to = from + 1, build = buildView(sheet, catalogs);
   if (!build) return plainPlan(sheet, from, to);
   const rows = classRows(build), classId = rows.some(r => r.classId === ask.classId) ? ask.classId : rows[0].classId;
@@ -294,6 +297,8 @@ function grow(build, classId, choices, picks, catalogs) {
 // Answers { sheet, plan, chosen, lines }: the sheet one level higher (a builder's hero still to be derived by the caller's
 // cleanSheet; a hand-filled one complete), and lines, what the player is told.
 function apply(sheet, catalogs, ask = {}) {
+  const mendedLines = isObj(sheet) && !sheet.build && !sheet.role ? Legacy.repair(clone(sheet)) : [];
+  sheet = mended(sheet);
   const p = plan(sheet, catalogs, ask);
   if (!p) throw new RangeError("This hero cannot gain a level.");
   const picks = isObj(ask.picks) ? ask.picks : {}, next = clone(sheet);
@@ -344,9 +349,13 @@ function apply(sheet, catalogs, ask = {}) {
   Legacy.relevel(base, next);
   const conUp = mod(next.abil.con) - mod((sheet.abil || {}).con);
   if (conUp > 0) { next.hpMax = Math.min(999, next.hpMax + conUp * p.from); if (next.hp > 0) next.hp += conUp * p.from; }
-  // attack lines and save DCs that were exactly what the old numbers gave follow the new ones
+  // attack lines and save DCs that were exactly what the old numbers gave follow the new ones: the attack bonus and the damage
+  // modifier of the ability the weapon uses (its name tells which; a line whose name tells nothing is matched by its number)
   const profUp = p.proficiency.to - p.proficiency.from, was = k => mod((sheet.abil || {})[k]), now = k => mod(next.abil[k]);
-  next.attacks = (Array.isArray(next.attacks) ? next.attacks : []).map(a => {
+  // (the styles the hero had: the ones chosen and the ones its own words name, as the build view reads them)
+  const styleOf = b => Object.values((isObj(b.choices) && isObj(b.choices.options) ? b.choices.options : {})).flatMap(o => (isObj(o) && Array.isArray(o["fighting-style"]) ? o["fighting-style"] : []));
+  const styleWas = styleOf(view), styleNew = styleOf(build).filter(x => !styleWas.includes(x));
+  next.attacks = (Array.isArray(next.attacks) ? next.attacks : []).map((a, i) => {
     const row = { ...a, ...(a.save ? { save: { ...a.save } } : {}) };
     if (row.save) {
       const k = sheet.spellAbil, old = k ? 8 + p.proficiency.from + was(k) : null;
@@ -354,14 +363,33 @@ function apply(sheet, catalogs, ask = {}) {
       return row;
     }
     if (!Number.isFinite(Number(row.hit)) || !Number(row.hit)) return row;
-    const k = [sheet.spellAbil, "str", "dex"].filter(Boolean).find(key => Number(row.hit) === p.proficiency.from + was(key) && (profUp || now(key) !== was(key)));
-    if (!k) return row;
-    const old = Number(row.hit);
-    row.hit = old + profUp + now(k) - was(k);
-    if (now(k) !== was(k) && typeof row.dmg === "string") row.dmg = row.dmg.replace(/\+(\d+)$/, (all, n) => (Number(n) === was(k) ? "+" + now(k) : all));
-    if (row.hit !== old) moved.push(row.name + ": attack " + signed(old) + " → " + signed(row.hit));
+    const named = Legacy.attackAbility(row, sheet), uses = named === "cast" ? sheet.spellAbil : named, ranged = Legacy.isRanged(row);
+    const before = Array.isArray(sheet.attacks) && sheet.attacks[i] ? Number(sheet.attacks[i].hit) : Number(row.hit), releveled = Number(row.hit) !== before;
+    const k = uses ? ([0, ...(ranged && styleWas.includes("archery") ? [2] : [])].some(o => before === p.proficiency.from + was(uses) + o) ? uses : null)
+      : [sheet.spellAbil, "str", "dex"].filter(Boolean).find(key => Number(row.hit) === p.proficiency.from + was(key) && (profUp || now(key) !== was(key)));
+    if (k) {
+      const old = Number(row.hit);
+      row.hit = before + profUp + now(k) - was(k);
+      if (now(k) !== was(k) && named !== "cast" && typeof row.dmg === "string") row.dmg = Legacy.moveDamage(row.dmg, was(k), now(k), [0, ...(styleWas.includes("dueling") ? [2] : [])], !!named);
+      if (row.hit !== old && !releveled) moved.push(row.name + ": attack " + signed(old) + " → " + signed(row.hit));
+    }
+    // a fighting style chosen now is counted in the lines it is for
+    if (styleNew.includes("archery") && ranged) { row.hit = Number(row.hit) + 2; moved.push(row.name + ": attack " + signed(row.hit) + " with Archery"); }
+    // Dueling: a one-handed weapon with a shield in the other hand (the kits that carry a shield)
+    if (styleNew.includes("dueling") && Legacy.oneHanded(row) && (Legacy.KIT_AC[(rows[0] || {}).classId] || [])[2] === 2 && typeof row.dmg === "string") {
+      const m = now(Legacy.attackAbility(row, sheet)), dmg = Legacy.moveDamage(row.dmg, m, m + 2);
+      if (dmg !== row.dmg) { row.dmg = dmg; moved.push(row.name + ": damage " + dmg + " with Dueling"); }
+    }
     return row;
   });
+  // Armor Class: the kit's armour follows Dexterity (and what else it counts), and the Defense style adds its 1
+  const first = (rows[0] || {}).classId, acWas = Legacy.kitAc(first, sheet.abil), acNow = Legacy.kitAc(first, next.abil), acOld = Number(sheet.ac);
+  if (acWas !== null && acNow !== acWas && [acWas, ...(styleWas.includes("defense") ? [acWas + 1] : [])].includes(acOld)) next.ac = acOld + acNow - acWas;
+  if (styleNew.includes("defense") && Number.isFinite(acOld)) next.ac = Number(next.ac) + 1;
+  if (Number.isFinite(acOld) && Number(next.ac) !== acOld) moved.push("Armor Class " + acOld + " → " + next.ac);
+  // a monk's bare hands and monk weapons roll the Martial Arts die when it is the bigger one
+  const arts = p.scaling.find(s => s.key === "martialArtsDie"), artsDie = arts ? Number(String(arts.to).replace(/\D/g, "")) : 0;
+  if (artsDie) for (const row of next.attacks) if (["Unarmed strike", "Shortsword"].includes(row.name) && typeof row.dmg === "string") row.dmg = row.dmg.replace(/^1d(\d+)/, (all, n) => (Number(n) < artsDie ? "1d" + artsDie : all));
   // a sneak attack written as an attack line follows the dice
   const sneak = p.scaling.find(s => s.key === "sneakAttackDice");
   if (sneak) for (const row of next.attacks) if (/sneak attack/i.test(row.name) && row.dmg === sneak.from) row.dmg = sneak.to;
@@ -373,7 +401,7 @@ function apply(sheet, catalogs, ask = {}) {
   // the spells box: slots as they are now, and what was learned
   const learned = p.choices.filter(c => SPELL_KINDS.includes(c.kind) && (chosen[c.key] || []).length).map(c => c.title + ": " + names(c, chosen[c.key]));
   if (p.slots || learned.length) next.spells = (String(sheet.spells || "").trimEnd() + "\n" + ["Level " + p.to + ":", ...(p.slots ? ["Spell slots now: " + p.slots.to.join(", ")] : []), ...learned].join("\n")).trim().slice(0, 6000);
-  return { sheet: next, plan: { ...told, hp: { ...p.hp, to: next.hpMax } }, chosen, lines: [...lines, ...moved] };
+  return { sheet: next, plan: { ...told, hp: { ...p.hp, to: next.hpMax } }, chosen, lines: [...lines, ...moved, ...mendedLines] };
 }
 function addLine(text, label, values, max) {
   const lines = String(text || "").split("\n").filter(l => l.trim()), i = lines.findIndex(l => lower(l).startsWith(lower(label) + ":"));
