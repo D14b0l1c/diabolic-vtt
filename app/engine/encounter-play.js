@@ -101,7 +101,12 @@ const healthWord = (hp, max) => !Number.isFinite(hp) || !max ? "" : hp <= 0 ? "d
 const sneakDice = level => (level > 0 ? Math.ceil(level / 2) + "d6" : "");
 function classLevel(sheet, id) {
   if (Array.isArray(sheet && sheet.classes) && sheet.classes.length) return (sheet.classes.find(c => c && c.classId === id) || {}).level || 0;
-  return new RegExp("\\b" + id + "\\b", "i").test((sheet && sheet.cls) || "") ? Number(sheet.level) || 1 : 0;
+  // a hand-filled sheet: the level written beside the class word in its class line ("Fighter 2 / Wizard 3" is a wizard of
+  // level 3), else, where the line gives no number for it, the hero's whole level
+  const line = String((sheet && sheet.cls) || "");
+  if (!new RegExp("\\b" + id + "\\b", "i").test(line)) return 0;
+  const beside = new RegExp("\\b" + id + "\\b[^/,;&+\\d]*(\\d{1,2})|(\\d{1,2})(?:st|nd|rd|th)?[- ]*(?:level)?[ ]*\\b" + id + "\\b", "i").exec(line);
+  return (beside && Math.min(20, Number(beside[1] || beside[2]))) || Number(sheet.level) || 1;
 }
 // "the Corrupted Elf" for a creature, "Eldrivar" for someone with a name of their own
 const theName = (name, creature) => (creature && !/^(the) /i.test(name) && !/,/.test(name) ? "the " + name : name);

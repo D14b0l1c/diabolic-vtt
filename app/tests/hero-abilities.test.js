@@ -179,3 +179,21 @@ test("a hand-filled hero that names Shield is asked when a hit would land; yes s
   await f.myTurn();
   assert.equal(find(await f.card(), "Cast Mage Armor").sub, "3 left", "one level 1 slot went on the Shield");
 });
+
+// ----- a short rest -----
+test("a short rest rolls each class's own hit die, the largest first, and a wizard's recovery says what it gave back", async t => {
+  const f = await table(t, { ...BASE, level: 4, hp: 1, hpMax: 200, cls: "Fighter 2 / Wizard 2", hitDice: "2d10 + 2d6", abil: { int: 16 }, features: "Second Wind. Arcane Recovery.",
+    spells: "Spell slots: three level 1, two level 2. Mage Armor, Mirror Image.", attacks: [{ name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }] });
+  await f.do("hand:mirror-image"); await f.do("hand:mirror-image"); await f.do("hand:mage-armor");
+  assert.match((await f.do("hand:mirror-image")).message, /No magic left|None left/, "both level 2 slots are spent");
+  const out = await f.do("rest:short");
+  assert.match(out.message, /Hero A takes a short rest: (\d+) health back \(hit dice: 2d10 \+ 2d6\), Arcane Recovery: 1 spell slot back \(level 1\)\./, out.message);
+  const got = Number(/(\d+) health back/.exec(out.message)[1]);
+  assert.ok(got >= 4 && got <= 32 && f.hero().hp === 1 + got, "2d10 + 2d6: " + got);
+  // the dice are spent until a night's sleep, and the recovery is once a day
+  const again = await f.do("rest:short");
+  assert.doesNotMatch(again.message, /health back|Arcane Recovery/, again.message);
+  const Play = require("../engine/encounter-play.js");
+  assert.deepEqual(["fighter", "wizard", "rogue"].map(c => Play.classLevel({ cls: "Fighter 3 / Wizard 2", level: 5 }, c)), [3, 2, 0], "the level beside the class word");
+  assert.equal(Play.classLevel({ cls: "Life Cleric", level: 5 }, "cleric"), 5);
+});

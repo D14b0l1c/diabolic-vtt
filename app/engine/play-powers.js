@@ -8,6 +8,8 @@ const Beasts = require("./beast-forms.js");
 const Spells = require("./spell-outcomes.js");
 const Moves = require("./monster-moves.js");
 const Granted = require("./essence-powers.js");
+const Play = require("./encounter-play.js");
+const Options = require("./hero-options.js");
 
 const UNDEAD = /zombie|skeleton|ghost|ghoul|wraith|wight|vampire|spirit|specter|banshee|reaper|undead|mummy|horseman/i;
 const UNHOLY = /zombie|skeleton|ghost|ghoul|wraith|wight|vampire|spirit|specter|banshee|reaper|undead|mummy|demon|devil|fiend/i;
@@ -228,34 +230,39 @@ function create(api) {
 
   // ----- resting -----
   const quiet = map => !S().init[map] && !tokensOn(map).some(t => api.isFoe(t) && !t.hidden && api.standing(t));
+  // The hit dice of a hero, the largest first: what its sheet says ("2d10 + 2d6"), else the die of each class level, else
+  // a d8 for each level.
+  function hitDicePool(sh, derived) {
+    const pool = [];
+    for (const m of String(sh.hitDice ?? "").matchAll(/(\d{1,2})\s*d\s*(4|6|8|10|12)\b/gi)) for (let k = 0; k < Number(m[1]) && pool.length < 20; k++) pool.push(Number(m[2]));
+    if (!pool.length) for (const c of (derived && derived.classes) || []) for (let k = 0; k < (Number(c.level) || 0) && pool.length < 20; k++) pool.push(Number(String(c.hitDie || 8).replace(/\D/g, "")) || 8);
+    while (!pool.length || pool.length < Math.min(20, Number(sh.level) || 1)) pool.push(pool.length ? Math.min(...pool) : 8);
+    return pool.sort((a, b) => b - a);
+  }
+  // the level in a class: the builder's, else as the class line of a hand-filled sheet tells it
+  const classLevel = (sh, derived, cls) => Save.level(derived, cls) || Play.classLevel(sh, cls);
   function shortRest(sh) {
     const derived = api.derived(sh), token = api.sheetToken(sh), lines = [];
     api.restPlay(sh, "short");
-    if (!derived) { // a sheet typed in by hand: a d8 for each of its levels, spent while health is missing
-      const used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, total = Number(sh.level) || 1, con = score(sh, "con");
-      let spent = 0, got = 0;
-      while (sh.hp < sh.hpMax && used + spent < total) { got += api.heal(sh, Math.max(1, dice("1d8") + con)); spent++; }
-      S().hitDice[sh.id] = used + spent;
-      if (got) lines.push(`${got} health back`);
+    // each class's own hit die, the largest first, spent one at a time while health is missing
+    const pool = hitDicePool(sh, derived), used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, con = score(sh, "con"), rolled = {};
+    let spent = 0, got = 0;
+    while (sh.hp < sh.hpMax && used + spent < pool.length) { const die = pool[used + spent]; got += api.heal(sh, Math.max(1, dice("1d" + die) + con)); rolled[die] = (rolled[die] || 0) + 1; spent++; }
+    S().hitDice[sh.id] = used + spent;
+    const bard = token && derived ? Math.max(0, ...heroesNear(token, 1000).map(api.heroSheetOf).map(p => Save.level(api.derived(p), "bard"))) : 0;
+    if (bard >= 2 && spent && sh.hp < sh.hpMax) got += api.heal(sh, dice("1d" + (bard >= 17 ? 12 : bard >= 13 ? 10 : bard >= 9 ? 8 : 6)));
+    if (got) lines.push(`${got} health back (hit dice: ${Object.entries(rolled).sort((a, b) => b[0] - a[0]).map(([die, n]) => n + "d" + die).join(" + ")})`);
+    // slots that come back from study or from the land, the biggest first, once a day: the builder's feature, or the one a
+    // hand-filled sheet has by its class (a wizard) or names in its features text
+    const written = name => !derived && Options.named(sh, name);
+    for (const [id, cls, name, byClass] of [["arcane-recovery", "wizard", "Arcane Recovery", true], ["natural-recovery", "druid", "Natural Recovery", false]]) {
+      const level = classLevel(sh, derived, cls);
+      if (!(Save.has(derived, id) || (!sh.build && level && (written(name) || (byClass && !derived)))) || !(api.uses(sh, derived, id, 1).left > 0)) continue;
+      let room = Math.ceil(level / 2), back = 0; const which = [];
+      for (let n = Math.min(5, room); n >= 1; n--) while (room >= n && api.restoreSlot(sh, n)) { room -= n; back++; which.push(n); }
+      if (back) { api.uses(sh, derived, id, 1).spend(); lines.push(`${name}: ${back} spell slot${back > 1 ? "s" : ""} back (level ${which.join(", ")})`); }
     }
-    if (derived) {
-      // the hit die of each level, spent one at a time while health is missing
-      const used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, total = Number(sh.level) || 1;
-      const die = Math.max(6, ...(derived.classes || []).map(c => Number(String(c.hitDie || 8).replace(/\D/g, "")) || 8)), con = score(sh, "con");
-      let spent = 0, got = 0;
-      while (sh.hp < sh.hpMax && used + spent < total) { got += api.heal(sh, Math.max(1, dice("1d" + die) + con)); spent++; }
-      S().hitDice[sh.id] = used + spent;
-      const bard = token && Math.max(0, ...heroesNear(token, 1000).map(api.heroSheetOf).map(p => Save.level(api.derived(p), "bard")));
-      if (bard >= 2 && spent && sh.hp < sh.hpMax) got += api.heal(sh, dice("1d" + (bard >= 17 ? 12 : bard >= 13 ? 10 : bard >= 9 ? 8 : 6)));
-      if (got) lines.push(`${got} health back`);
-      // slots that come back from study or from the land, the biggest first, once a day
-      for (const [id, cls] of [["arcane-recovery", "wizard"], ["natural-recovery", "druid"]]) if (Save.has(derived, id) && api.uses(sh, derived, id, 1).left > 0) {
-        let room = Math.ceil(Save.level(derived, cls) / 2), back = 0;
-        for (let n = Math.min(5, room); n >= 1; n--) while (room >= n && api.restoreSlot(sh, n)) { room -= n; back++; }
-        if (back) { api.uses(sh, derived, id, 1).spend(); lines.push(`${back} spell slot${back > 1 ? "s" : ""} back`); }
-      }
-      if (Save.has(derived, "sorcerous-restoration")) api.giveBack(sh, derived, "font-of-magic", 4);
-    }
+    if (derived && Save.has(derived, "sorcerous-restoration")) api.giveBack(sh, derived, "font-of-magic", 4);
     sh.rev = (sh.rev || 0) + 1;
     return `${sh.name} takes a short rest${lines.length ? ": " + lines.join(", ") : ""}.`;
   }
@@ -685,7 +692,7 @@ function create(api) {
     return got.amount ? `${api.capital(api.spoken(m))} takes ${got.amount} damage!` + api.hurtMonster(m, got.amount) : `${api.capital(api.spoken(m))} is not hurt.`;
   }
 
-  return { die, boons, sum, first, all, give, drop, shapeOf, beastOf, stat, initAdv, save, rerolls, suffer, condition, lift, turnEnd, turnStart, fightStart, fightEnd, soak, dropped,
+  return { die, boons, sum, first, all, give, drop, shapeOf, beastOf, hitDicePool, stat, initAdv, save, rerolls, suffer, condition, lift, turnEnd, turnStart, fightStart, fightEnd, soak, dropped,
     shortRest, longRest, quiet, warded, hardToHit, elusive, lessen, thorns, monsterSpecial, movesOf, answer, choices, outcome, checkMode };
 }
 module.exports = Object.freeze({ create, UNDEAD, UNHOLY, SLOT_COST, DRAGON });

@@ -5690,6 +5690,9 @@ const slotKeys = (sh, derived) => { const Build = require("./engine/build-sheet.
 function restoreSlot(sh, level) {
   const { trackers, used } = slotKeys(sh, spellsOfHero(sh).derived);
   const t = trackers.find(t => (level === "pact" ? t.group === "pact" : t.group === "slot" && t.level === level) && used[t.key] > 0);
+  // a sheet filled in by hand: its slots are counted in the game (state.fightUses) until a long rest
+  const counted = !t && !sh.build && !trackers.length && Number.isInteger(level) ? (state.fightUses || {})[sh.id] : null;
+  if (counted && counted["slot:" + level] > 0) { counted["slot:" + level]--; sh.rev = (sh.rev || 0) + 1; return true; }
   if (!t) return false;
   const next = { ...used, [t.key]: level === "pact" ? 0 : used[t.key] - 1 };
   if (!next[t.key]) delete next[t.key];
