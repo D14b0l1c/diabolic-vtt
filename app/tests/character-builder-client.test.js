@@ -573,3 +573,33 @@ test("the three helper files also run as plain browser scripts on top of the eng
   const html = fs.readFileSync(path.join(app, "client", "index.html"), "utf8");
   assert.match(html, /<script src="\/engine\/bundle\.js"><\/script>\s*<script src="builder-core\.js"><\/script>\s*<script src="builder-spells\.js"><\/script>\s*<script src="builder-equipment\.js"><\/script>\s*<script src="builder\.js"><\/script>/);
 });
+
+// ---- a hero saved before every step was done
+test("Save with steps left open: the list of what the hero still needs, and Finish for me fills it with the usual choices", () => {
+  const HeroSpells = require("../engine/hero-spells.js"), helpers = { spells: S, equipment: Q, starter: HeroSpells.starter };
+  for (const cls of ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"]) for (const level of [1, 5]) {
+    const b = levels(C.changeClass(C.newBuild("fighter"), "fighter", cls), cls, level - 1), d = derived(b), needs = C.unfinished(b, d, ctx, helpers), tag = cls + " " + level;
+    assert.ok(needs.includes("Skills, tools and languages") && needs.includes("A weapon") === (cls !== "monk"), tag + ": " + needs.join(", ")); // a monk's hands are its weapon
+    if (S.status(b, d, ctx).todo) assert.ok(needs.includes("Spells"), tag);
+    const done = C.finishBuild(b, ctx, helpers), dd = derived(done);
+    assert.deepEqual(C.unfinished(done, dd, ctx, helpers), [], tag);
+    assert.equal(pendingCount(dd), 0, tag);
+    assert.ok(dd.attacks.some(a => /\dd\d/.test(a.damage)), tag + " has an attack that rolls dice: " + dd.attacks.map(a => a.name + " " + a.damage).join("; "));
+    if (cls !== "monk") assert.ok(done.equipment.length > 0, tag + " carries its class's starting equipment");
+    assert.deepEqual(done.advancement.map(e => e.classId), b.advancement.map(e => e.classId), tag);
+  }
+  // what the player chose is kept: the rogue's own skills and weapon, and nothing is added to a finished hero
+  let rogue = C.changeClass(C.newBuild("fighter"), "fighter", "rogue");
+  rogue = choose(rogue, "skills:rogue", ["Stealth", "Acrobatics", "Deception", "Insight"]);
+  rogue = Q.addItem(rogue, ctx.options.weapon.find(o => o.name === "Shortbow"), ctx);
+  const done = C.finishBuild(rogue, ctx, helpers);
+  assert.deepEqual(done.choices.skills.rogue, ["Stealth", "Acrobatics", "Deception", "Insight"]);
+  assert.deepEqual(done.equipment.map(e => e.name || e.id), rogue.equipment.map(e => e.name || e.id), "already armed: no starting kit on top");
+  assert.deepEqual(C.finishBuild(done, ctx, helpers), done, "a finished hero is left as it is");
+  // the screen: Save asks first, players get one button, the DM may also save as it is
+  const page = fs.readFileSync(path.join(app, "client", "builder.js"), "utf8");
+  assert.match(page, /const needs = asIs \? \[\] : C\.unfinished\(B\.build, B\.derived, data\.ctx, finishers\(\)\);\s+if \(needs\.length\) \{ B\.needs = needs; B\.message = ""; return render\(\); \}/);
+  assert.match(page, /<b>Your hero still needs:<\/b> \$\{esc\(B\.needs\.join\(", "\)\)\}\./);
+  assert.match(page, /<button type="button" id="bdFinish" class="go">Finish for me<\/button>\$\{isDM\(\) \? /);
+  assert.match(page, /if \(t\.id === "bdFinish"\) B\.build = C\.finishBuild\(B\.build, data\.ctx, finishers\(\)\);/);
+});

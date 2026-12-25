@@ -470,6 +470,59 @@
     return list;
   }
 
+  // ---------- a hero saved before every step was done ----------
+  // What the hero still needs, in plain words: the steps with something left to choose, and a weapon when it carries none.
+  // helpers: { spells: builder-spells.js, equipment: builder-equipment.js, starter: the engine's ready set of spells }.
+  // armed: an attack that rolls dice (a weapon, a damage cantrip, a monk's own hands), not the bare unarmed strike
+  const armed = derived => arr(derived.attacks).some(a => a && /\dd\d/.test(String(a.damage || "")));
+  function unfinished(build, derived, ctx, helpers) {
+    const h = obj(helpers), sp = h.spells ? h.spells.status(build, derived, ctx) : { todo: 0, show: false };
+    const list = steps(build, derived, ctx, { spells: sp.todo, showSpells: sp.show }).filter(s => s.show && s.id !== "review" && s.todo > 0).map(s => s.label);
+    if (!armed(derived) && !list.includes("Equipment")) list.push("A weapon");
+    return list;
+  }
+  // "Finish for me": every open choice takes its first free option, unset scores the class's suggested ones, an open ability
+  // improvement +2 to the hero's best score below 19, a hero with no weapon its class's starting equipment, and open spell
+  // picks the starter set. What the player chose is kept.
+  function finishBuild(build, context, helpers) {
+    const ctx = context || emptyContext(), h = obj(helpers);
+    let b = clone(build);
+    const D = x => { const r = derive(x, ctx.catalogs); return r.error ? null : r.derived; }, keep = next => { if (next && D(next)) b = next; };
+    if (abilityIssues(b).length) keep({ ...clone(b), abilityMethod: "standard", baseAbilities: suggestAbilities(b.advancement[0].classId) });
+    const stuck = new Set();
+    for (let i = 0; i < 80; i++) {
+      const d = D(b); if (!d) break;
+      const g = groups(b, d, ctx).find(x => x.missing > 0 && !stuck.has(x.key) && x.options.some(o => !o.disabled && !x.chosen.includes(o.id)));
+      if (!g) break;
+      const o = g.options.find(o => !o.disabled && !g.chosen.includes(o.id)), before = JSON.stringify(b);
+      try { keep(toggle(b, g, o.id, true, ctx)); } catch { /* a choice this cannot set is left for the player */ }
+      if (JSON.stringify(b) === before) stuck.add(g.key);
+    }
+    for (const s of improvementSlots(b)) {
+      if (s.done) continue;
+      const d = D(b), score = k => Number(obj(obj(d && d.abilities)[k]).score) || Number(b.baseAbilities[k]) || 10;
+      const best = [...KEYS].sort((x, y) => score(y) - score(x)).find(k => score(k) <= 18) || KEYS.find(k => score(k) <= 18);
+      if (best) keep(setImprovement(b, s.index, { asi: { [best]: 2 } }));
+    }
+    let d = D(b);
+    if (d && h.equipment && !armed(d)) { try { keep(h.equipment.applyStarting(b, b.advancement[0].classId, [], ctx)); } catch { /* no kit for this class */ } d = D(b); }
+    if (d && h.spells && h.starter && h.spells.status(b, d, ctx).todo > 0) {
+      const sheet = { classes: d.classes.map(c => ({ classId: c.id, level: c.level })), level: b.advancement.length, abil: Object.fromEntries(KEYS.map(k => [k, Number(obj(d.abilities[k]).score) || 10])), growth: { subclasses: obj(b.subclasses) } };
+      try { const next = clone(b); next.spells = h.starter(sheet, ctx.catalogs, arr(b.spells).map(e => (typeof e === "string" ? { id: e } : e))); keep(next); } catch { /* the spells stay open */ }
+    }
+    // what the starter set left open (more spells to have ready than it names): the first spells of the class's list
+    for (let i = 0; i < 60 && h.spells; i++) {
+      const d2 = D(b); if (!d2 || !(h.spells.status(b, d2, ctx).todo > 0)) break;
+      const v = h.spells.casting(b, d2, ctx).find(v => v.cantrips.have < v.cantrips.max || v.spells.have < (v.spells.max || 0) || (v.book && v.book.have < v.book.min)); if (!v) break;
+      const wantCantrip = v.cantrips.have < v.cantrips.max, s = v.list.find(s => (wantCantrip ? s.level === 0 : s.level > 0) && !(s.chosen && s.prepared) && !s.offList); if (!s) break;
+      const before = JSON.stringify(b.spells || []); let out = null;
+      try { out = h.spells.toggleSpell(b, d2, ctx, v.classId, s.id, {}); } catch { break; }
+      if (out && out.build) keep(out.build);
+      if (JSON.stringify(b.spells || []) === before) break;
+    }
+    return b;
+  }
+
   // ---------- "Add your own": the small forms, and the rules-catalog entry a filled form becomes ----------
   // [key, label, type, extra]: text, area, number, select (extra: options), check, list (comma separated), lines.
   const DAMAGE = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
@@ -565,7 +618,7 @@
     return sheet;
   }
 
-  const api = { saveSheet, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, title, esc, mod, signed,
+  const api = { unfinished, finishBuild, saveSheet, ABILS, KEYS, STANDARD, POINTS, POINT_COST, STEPS, CUSTOM, LANGUAGES: LANGUAGES(), newBuild, suggestAbilities, derive, refOf, localId, title, esc, mod, signed,
     raceOptions, raceHint, raceCustomFrom, classOptions, classRows, classHint, multiclassNeeds, addLevel, removeLevel, changeClass, subclassOptions, subclassDef, backgroundOptions, backgroundDef,
     groups, setChoice, toggle, pointCost, abilityIssues, abilityRows, setAbilityMethod, setAbility, improvementSlots, setImprovement, featOptions, hpRows, setHpRoll, setOverride,
     rebuildNotes, steps, formFields, customEntry, groupHtml };

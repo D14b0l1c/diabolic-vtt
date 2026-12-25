@@ -1074,6 +1074,7 @@ body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #s
 .lv-dialog { width: min(640px, 96vw); } .lv-dialog h4 { margin: 14px 0 4px; }
 .lv-lead { font-size: var(--fs-large, 1.2rem); margin: 6px 0; }
 .lv-gains, .lv-remind { margin: 4px 0; padding-left: 22px; } .lv-gains li { margin: 4px 0; } .lv-note, .lv-remind li { color: var(--dim); font-size: .95em; }
+.bd-needs { text-align: left; } .bd-needs p { margin: 4px 0; } .bd-needs button { min-height: 40px; }
 .lv-add { margin: 4px 0 10px; font-size: var(--fs-body); color: var(--dim); } .lv-add summary { cursor: pointer; } .lv-add select { min-height: 36px; margin: 6px 0; }
 .lv-choice { border: 1px solid var(--dim); border-radius: 8px; margin: 10px 0; padding: 6px 10px 10px; } .lv-choice legend { font-weight: bold; padding: 0 6px; }
 .lv-opts { display: grid; gap: 4px; max-height: 40vh; overflow: auto; padding: 3px; }

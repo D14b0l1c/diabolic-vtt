@@ -117,7 +117,8 @@ const Builder = (() => {
       s.id !== "review" && s.todo ? `<i class="bd-badge" title="Choices still to make">${esc(s.todo)}</i>` : s.warnings.length ? `<i class="bd-badge warn" title="Something to check">!</i>` : ""}</button>`).join("");
     document.querySelector("#bdSum").innerHTML = `<b>Level ${esc(derived.level)} ${esc(derived.race.name)} ${esc(derived.classes.map(c => c.name + (derived.classes.length > 1 ? " " + c.level : "")).join(" / "))}</b>
       <span>Hit points ${esc(derived.hp.max)}</span><span>Armor Class ${esc(derived.ac.value)}</span><span>Speed ${esc(derived.speed)}</span><span>Proficiency ${C.signed(derived.proficiencyBonus)}</span>`;
-    document.querySelector("#bdMsg").innerHTML = B.message ? `<p class="bd-warn">${esc(B.message)}</p>` : "";
+    // Save pressed with steps still open: what is missing, and one button that fills it in with the class's usual choices
+    document.querySelector("#bdMsg").innerHTML = B.needs && B.needs.length ? `<div class="bd-warn bd-needs" role="alert"><p><b>Your hero still needs:</b> ${esc(B.needs.join(", "))}.</p><p><button type="button" id="bdFinish" class="go">Finish for me</button>${isDM() ? ` <button type="button" id="bdAsIs">Save as it is</button>` : ""} <span class="hint">Or go back to the steps marked above and choose yourself.</span></p></div>` : B.message ? `<p class="bd-warn">${esc(B.message)}</p>` : "";
     const step = B.steps[at];
     body.innerHTML = `<h3>${esc(step.label)}</h3>` + DRAW[B.step]() + (B.step !== "review" && step.warnings.length ? `<div class="bd-warn"><b>To check</b>${step.warnings.map(w => `<p>${esc(w)}</p>`).join("")}</div>` : "");
     document.querySelector("#bdBack").disabled = at === 0;
@@ -318,6 +319,12 @@ const Builder = (() => {
     if (!B || !t) return;
     if (t.id === "bdClose") { if (confirm("Close the builder? Choices you have not saved are lost.")) close(); return; }
     if (t.id === "bdSave") return save(t);
+    if (t.id === "bdFinish" || t.id === "bdAsIs") { // the unfinished hero: filled in with the usual choices (or, by the DM, saved as it is)
+      if (t.id === "bdFinish") B.build = C.finishBuild(B.build, data.ctx, finishers());
+      B.needs = null; render();
+      return save(document.querySelector("#bdSave"), true); // what "Finish for me" could not fill is not asked again
+    }
+    if (B.needs) B.needs = null; // anything else pressed: the list goes, and is worked out again at the next Save
     if (t.id === "bdBack" || t.id === "bdNext") { const at = B.steps.findIndex(s => s.id === B.step), to = B.steps[at + (t.id === "bdNext" ? 1 : -1)]; if (to) { B.step = to.id; B.message = ""; render(); document.querySelector("#bdBody").scrollTop = 0; } return; }
     if (d.secPick) { B.ui.page = d.secPick; return SheetSections.show(document.querySelector("#bdBody .ss"), d.secPick); } // a page of the sheet on the last step
     if (d.step) { B.step = d.step; B.message = ""; render(); document.querySelector("#bdBody").scrollTop = 0; return; }
@@ -333,7 +340,11 @@ const Builder = (() => {
     if (d.eqRemove !== undefined) return change(b => Q.removeItem(b, Number(d.eqRemove)));
     if (d.startGo) return change(b => Q.applyStarting(b, b.advancement[0].classId, B.ui.start, data.ctx));
   }
-  async function save(button) {
+  const finishers = () => ({ spells: S, equipment: Q, starter: engine() && engine().heroSpells ? engine().heroSpells.starter : null });
+  async function save(button, asIs) {
+    // A hero with steps left open is not saved without a word: the list of what it still needs, and "Finish for me".
+    const needs = asIs ? [] : C.unfinished(B.build, B.derived, data.ctx, finishers());
+    if (needs.length) { B.needs = needs; B.message = ""; return render(); }
     // The builder changes the build and nothing else. Everything else on the sheet (notes, picture, a name changed elsewhere, the
     // play state with its revision) is taken from the sheet as it is now, not from the copy made when the builder was opened:
     // see BuilderCore.saveSheet. The server can still tell (and say) when the play state has changed since.
