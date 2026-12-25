@@ -34,7 +34,7 @@ function game() {
     state, crypto, require: appRequire, save() {}, broadcastState() {}, broadcast() {}, chat: e => said.push(plain(e)), console: { error() {} },
     fs: { writeFileSync() {} }, path, DATA: "/test", GAME_DIR: "/test", BuildSheet, deriveCatalogs: () => catalogs,
     catalog: () => ({ maps: [{ url: "/hall", name: "Hall" }], monsters: [], doors: [] }), validMap: url => url === "/hall",
-    heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg", putSheetToken() {},
+    heroUrl: sh => sh.token || "/letter/" + sh.name[0] + ".svg", putSheetToken() {}, milestoneSeen: new Set(),
   });
   const dm = a => act({ ...a, role: "dm", who: "DM" });
   const player = (who, a) => act({ ...a, role: "player", who });
@@ -191,8 +191,9 @@ test("a hand-filled sheet with only class text: the level up reads the text, and
   g.dm({ type: "levelUp" });
   // readable text: +6 +2; the hit dice text follows because it still said what level 3 gives; the class text is the player's own
   assert.deepEqual(pick(g.sheet("hero-001")), [4, "Fighter", "4d10", 28, 36]);
-  // class text with numbers that is not exactly the plain list is kept, and so is hit dice text in the player's own words
-  assert.deepEqual(pick(g.sheet("hero-002")), [4, "Fighter 2 / Wizard 1 (Evocation)", "2 hit dice", 28, 36]);
+  // class text with words of its own beside the classes: only the number of the class that grew moves (the line then still
+  // adds up to the hero's level, so the next level reads it too); hit dice text in the player's own words is kept
+  assert.deepEqual(pick(g.sheet("hero-002")), [4, "Fighter 3 / Wizard 1 (Evocation)", "2 hit dice", 28, 36]);
   // an unknown class with a plain hit dice line: that die is used
   assert.deepEqual(pick(g.sheet("hero-003")), [4, "Blood Hunter", "3d10", 28, 36]);
   // nothing to go on: the level rises, the hit points are left for the player, and the note says so

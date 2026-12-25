@@ -131,7 +131,17 @@ const squash = t => String(t ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 function rowsOf(sheet) {
   if (!sheet) return null;
   if (Array.isArray(sheet.classes) && sheet.classes.length) return sheet.classes.map(c => ({ classId: c.classId, level: c.level }));
-  return ClassText.parse(sheet.cls, sheet.level, NAMES);
+  const rows = ClassText.parse(sheet.cls, sheet.level, NAMES);
+  if (rows) return rows;
+  // A class line that reads as classes and levels, with numbers that add up to less than the sheet's level: levels were given
+  // since and the line was left as its player typed it ("Cleric 2 (Life) / Druid 2 (Circle of the Moon)" at level 6). The
+  // levels the line does not count belong to its first class, as they did when they were given.
+  const level = Number(sheet.level);
+  for (let sum = Number.isInteger(level) ? Math.min(20, level) - 1 : 0; sum >= 1; sum--) {
+    const read = ClassText.parse(sheet.cls, sum, NAMES);
+    if (read) { read[0].level += level - sum; return read; }
+  }
+  return null;
 }
 const history = rows => rows.flatMap(r => Array.from({ length: r.level }, () => ({ classId: r.classId })));
 const constitution = sheet => Math.min(30, Math.max(1, Math.round(Number((sheet.abil || {}).con)) || 10));
@@ -173,6 +183,14 @@ function relevel(before, after) {
       return Object.entries(by).sort((a, b) => Number(b[0]) - Number(a[0])).map(([d, n]) => n + "d" + d).join(" + "); };
     if (squash(after.hitDice) === squash(dice(oldRows))) after.hitDice = dice(newRows);
     if (squash(after.cls) === squash(ClassText.label(oldRows, NAMES))) after.cls = ClassText.label(newRows, NAMES);
+    else if (typeof after.cls === "string") {
+      // a line with words of its own beside the classes (a path in brackets): only the number beside a class that grew moves
+      for (const [i, r] of oldRows.entries()) {
+        const to = (newRows[i] || {}).level;
+        if (!to || to === r.level || (newRows[i] || {}).classId !== r.classId) continue;
+        after.cls = after.cls.replace(new RegExp("\\b(" + r.classId + ")( ?)" + r.level + "(?!\\d)", "i"), (all, name, gap) => name + gap + to);
+      }
+    }
   }
   if (to !== from && Array.isArray(after.attacks)) scaleCantrips(after.attacks, from, to);
   if (out.proficiency !== out.proficiencyFrom && Array.isArray(after.attacks)) {
