@@ -149,11 +149,12 @@ function squares([cols, rows], from, count, roll, open, area) {
 }
 
 // What the players are told of what came, in plain words with the dice. kept: [{ creature, count, number, dice, chamber,
-// hidden }]; lead: the roll of the group that roams the map { rolls, die, one }; more: the name of a hero who came later.
+// hidden }]; lead: the roll of the group that roams the map { rolls, die, one, whole: a die for each group, counted in full };
+// more: the name of a hero who came later.
 // Creatures lying in ambush are not named. "" when there is nothing to tell.
 const many = name => {
   const i = name.indexOf(" of "), head = i > 0 ? name.slice(0, i) : name, tail = i > 0 ? name.slice(i) : "";
-  return (/lf$/.test(head) ? head.slice(0, -1) + "ves" : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + "ies" : /(s|x|ch|sh)$/.test(head) ? head + "es" : head + "s") + tail;
+  return (/lf$/.test(head) ? head.slice(0, -1) + "ves" : /(?:horse|wo|snow)man$/i.test(head) ? head.slice(0, -2) + "en" : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + "ies" : /(s|x|ch|sh)$/.test(head) ? head + "es" : head + "s") + tail;
 };
 const listed = a => (a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a.at(-1));
 function words(kept, lead, more) {
@@ -162,7 +163,7 @@ function words(kept, lead, more) {
   if (seen.length) {
     const total = seen.reduce((sum, k) => sum + k.count, 0);
     out.push(`${more ? more + " arrives: " : ""}${listed(seen.map(n))} ${total === 1 ? "appears" : "appear"}!`);
-    if (lead && !lead.one && lead.rolls) out.push(`Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all.`);
+    if (lead && !lead.one && lead.rolls) out.push(lead.whole ? `Dice: a d${lead.die} for each group (${lead.rolls.join(", ")}) = ${total} in all.` : `Dice: a d${lead.die} for each hero, halved (${lead.rolls.join(", ")}) = ${total} in all.`);
     const shares = seen.filter(k => k.number);
     if (shares.length) out.push(shares.map(k => `${k.creature} ${k.dice} rolled ${k.number}`).join(", ") + ".");
   }

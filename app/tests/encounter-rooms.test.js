@@ -94,6 +94,8 @@ test("what the players are told: plain words, the dice, nothing of those in ambu
     "3 Screaming Carollers and 1 Weeping Harpy appear! Dice: a d4 for each hero, halved (3, 4) = 4 in all. Screaming Caroller 1d4 rolled 3, Weeping Harpy 1d3 rolled 2.");
   assert.equal(Encounters.words([{ creature: "Corrupted Elf", count: 1 }], { rolls: [2], die: 4 }, "Mira"), "Mira arrives: 1 Corrupted Elf appears! Dice: a d4 for each hero, halved (2) = 1 in all.");
   assert.equal(Encounters.words([{ creature: "Wraith of Despair", count: 2, hidden: true }], lead), "");
+  assert.equal(Encounters.words([{ creature: "Headless Horseman", count: 3 }], { rolls: [1, 2], die: 4, whole: true }), "3 Headless Horsemen appear! Dice: a d4 for each group (1, 2) = 3 in all.", "a die counted in full for each group");
+  assert.equal(Encounters.words([{ creature: "Werewolf", count: 2 }, { creature: "Witch", count: 2 }, { creature: "Mummy", count: 2 }], null), "2 Werewolves, 2 Witches and 2 Mummies appear!");
   assert.equal(Encounters.words([{ creature: "Wrath Elemental", count: 1, chamber: true }, { creature: "Avarice Golem", count: 2, chamber: true }], null), "Waiting in their chambers: 1 Wrath Elemental and 2 Avarice Golems.");
 });
 

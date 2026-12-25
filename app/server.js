@@ -7712,7 +7712,11 @@ function act(a) {
       const n = teams.length || num(a.groups, 1, 6, 1), doors = catalog().doors;
       if (!doors.length) return;
       const L = state.campaign.lockL = partyL();
-      const groups = [...Array(n)].map((_, i) => ({ g: numbers ? numbers[i] : i + 1, d20: d(20), d4: d(4), d6: d(6), heroes: teams[i] || [] }));
+      // with no DM every round is a new lair, so every monster has its night: a door whose lair was visited already is rolled
+      // again while a lair is left that was not (the same as one of those doors picked by the die)
+      const fresh = typeof noDM === "function" && noDM() ? doors.filter(x => x.map && x.monster && !state.visits[x.lair]) : [];
+      const door = () => { const n = d(20), x = doors.find(x => x.n === n); return fresh.length && x && state.visits[x.lair] ? fresh[d(fresh.length) - 1].n : n; };
+      const groups = [...Array(n)].map((_, i) => ({ g: numbers ? numbers[i] : i + 1, d20: door(), d4: d(4), d6: d(6), heroes: teams[i] || [] }));
       const dest = {};
       for (const g of groups) { const door = doors.find(x => x.n === g.d20) || {}; (dest[g.d20] = dest[g.d20] || { ...door, n: g.d20, groups: [], built: false }).groups.push(g); }
       state.expedition = { round: state.campaign.round + 1, L, groups, dest: Object.values(dest).sort((x, y) => x.n - y.n) };
@@ -9501,8 +9505,9 @@ function villainSummon(t, it) {
 
 // ----- the night that plays by itself with no DM (engine/night-run.js; content/no-dm-night.json) -----
 // A campaign with a Devil's Die table may say how its night goes when nobody is the DM. Then the table does what the DM would:
-// the host's welcome and the first candy; the die, rolled when every hero stands around it (the door is told, how many wait
-// behind it and the twist are not); the lair's own monsters at the heroes' average level, seen once a hero has them in view;
+// the host's welcome and the first candy; the die, rolled when every hero stands around it (the door is told, and a lair visited
+// this night is not rolled again while another is left; how many wait behind it is told as the group steps in, the twist is
+// not); the lair's own monsters at the heroes' average level, seen once a hero has them in view;
 // the Essence of a cleared lair and the save that bottles it; the clue and the level of each new count; candy, a short rest
 // and the clock; the summoning at five, the final fight, and the words of whichever ending comes. state.night keeps where it is.
 var nightFile; // var: read by functions that may run before this line is reached
@@ -9596,6 +9601,8 @@ function nightRun() {
     for (const t of came) t.hidden = false;
     { const g = Scaling.group(monsterL(), team.length, came.length); for (const t of came) { t.group = { L: g.L, P: g.P, N: g.N }; t.hpMax = t.hp = g.hp; } }
     nightScatter(x.map, came, state.tokens.filter(t => t.map === x.map && ids.includes(t.sheetId)));
+    // the group is told how many wait behind its door, with the dice (the twist is not told)
+    if (came.length && typeof appearedTell === "function") { (appearedTell.due = appearedTell.due || []).push({ map: x.map, text: Encounters.words([{ creature: x.monster, count: came.length }], { rolls: x.groups.map(g => g.d4), die: 4, whole: true }) }); setImmediate(appearedTell); }
     n.outs.push({ map: x.map, lair: x.lair || "", monster: x.monster, heroes: ids });
     nightLights(N, x.map, team, press, say);
     // a host who trusts the heroes has a word of advice for each group
