@@ -79,6 +79,7 @@ function renderSheets() {
     const L = SheetRoles.partyLevel(sheets), H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
     $("#partyInfo").textContent = `Party level L = ${L} · H = ${H} · Tier T${T}`;
   } else $("#partyInfo").textContent = "No heroes yet";
+  if ($("#milestoneAuto")) $("#milestoneAuto").checked = !!(state.milestones && state.milestones.auto);
   // keep an open sheet in step with others' edits: drawn again when nobody is working in it, otherwise brought up to date
   // field by field, leaving the field with the cursor in it (and what is still on its way to the server) alone
   if (cur) {
@@ -143,6 +144,7 @@ $("#newChar").onclick = () => {
   });
   openSheet(s.id);
 };
+$("#milestoneAuto").onchange = e => sendTold({ type: "campaign", milestoneAuto: e.target.checked });
 $("#levelUp").onclick = () => { if (confirm("Give every hero one more level? This cannot be undone with one click.")) sendTold({ type: "levelUp" }); };
 // The DM puts an NPC or monster sheet on the map being viewed with the ordinary token "add", linked to the sheet so the health
 // bar works as it does for a hero. One token per sheet: an earlier one is taken off first. An NPC is placed visible (a companion

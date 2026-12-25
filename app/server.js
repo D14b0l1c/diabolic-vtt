@@ -2635,6 +2635,26 @@ function endingStep(end) {
   }
   return null;
 }
+// ----- milestone levels (engine/milestone-levels.js): what the campaign's own data counts as a milestone gives every hero a
+// level, once. With no DM at the table the level is given by itself; with a DM it is said to the DM, who gives it (or has
+// switched on "Milestone levels by themselves"). Each hero's own player takes the level on the level-up screen.
+function milestoneRun() {
+  if (typeof CONTENT === "undefined" || typeof MapThings !== "object" || !clients.size) return false;
+  const Milestones = require("./engine/milestone-levels.js"), things = MapThings.load(CONTENT), all = Milestones.list(things);
+  if (!all.length) return false;
+  const reached = Milestones.due(all, state.milestones, { held: heldByParty, beaten, stepDone: id => ((state.ending || {}).done || []).includes(id) });
+  if (!reached.length) return false;
+  const record = Milestones.clean(state.milestones), given = noDM() || record.auto === true;
+  for (const m of reached) {
+    record.done.push(m.id);
+    if (!given) { chat({ sys: true, secret: true, text: `🔒 Milestone reached: ${Milestones.words(m)}. Give the level with "+1 level to all", or tick "Milestone levels by themselves".` }); continue; }
+    const got = Milestones.award(state.sheets);
+    chat({ sys: true, text: `⭐ ${Milestones.words(m)}! ${got.length ? "Every hero gains a level. Press Level up! on your hero and choose what it gets." : "Your heroes are already as strong as they can be."}` });
+    chat({ sys: true, secret: true, text: `🔒 Milestone level given by itself: ${Milestones.words(m)} (${got.map(sh => sh.name).join(", ") || "nobody"}).` });
+  }
+  state.milestones = record;
+  return true;
+}
 function endingRun() {
   const end = noDM() && endingData();
   if (!end || !playingHeroes().length) return false;
@@ -2949,7 +2969,7 @@ function viewFor(c, sight = sightFor(c)) {
     if (base.tokens) base.tokens = base.tokens.filter(t => !unseen(t));
     if (finaleHere() || (state.tokens || []).some(t => finaleList().tokens.includes(t.name) && t.hidden)) base.finale = { shown: state.finale === true };
   }
-  if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(state.milestones && state.milestones.auto ? { milestones: { auto: true } } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}), ...((state.dmAsks || []).length ? { dmAsks: state.dmAsks } : {}), ...(state.pendingHit ? { pendingHit: { id: state.pendingHit.id, map: state.pendingHit.map, sheetId: state.pendingHit.sheetId } } : {}),
@@ -7811,6 +7831,7 @@ function act(a) {
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
+      delete state.milestones; // the milestone levels given (engine/milestone-levels.js): a new campaign gives them again
       delete state.guideAt; // the step of the guide each group is on
       delete state.travel; // where each hero is on the village paths, and the DM's marks on its roads
       delete state.goalAuto; // Phase 10: what the goals did by themselves
@@ -8013,6 +8034,7 @@ function act(a) {
         c.essenceHigh = Math.min(5, Math.max(Number(c.essenceHigh) || 0, was, c.essences.length));
       }
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
+      if ("milestoneAuto" in a) { state.milestones = require("./engine/milestone-levels.js").clean({ ...(state.milestones || {}), auto: a.milestoneAuto === true }); } // milestone levels given by themselves with a DM at the table
       // c.round counts the rounds that are over; the round now beginning is the next one (client/expedition.js roundLabel)
       if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. ${require("./client/expedition.js").roundLabel(c.round)}.` });
       break;
@@ -11391,6 +11413,7 @@ const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(proc
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 function autoTick() {
+  if (milestoneRun()) { save(); broadcastState(); }
   if (!clients.size || !noDM() || state.autoFight === false) {
     waits.clear();
     if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; save(); broadcastState(); }
