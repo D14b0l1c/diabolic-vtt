@@ -3507,7 +3507,9 @@ function endFight(map) {
   if (state.init[map] && typeof Powers !== "undefined") Powers.fightEnd(map);
   if (state.init[map] && typeof fightReward === "function") fightReward(map);
   if (state.init[map] && typeof winReveal === "function") winReveal(map);
+  const fought = !!state.init[map];
   delete state.init[map];
+  if (fought && typeof restOffer === "function") restOffer(map);
 }
 // ---------- the turn helper (engine/turn-guide.js, client/turn-helper.js): a guide, it never refuses a roll or a move ----------
 // Marks a part of the turn of the hero whose token this is. The action and the bonus action only on its own turn.
@@ -6432,7 +6434,8 @@ function groupAsks(sh) {
   if (lead && x.leader === sh.id) out.exit = { id: x.id, text: `Who's with you? ${x.joins.length} of ${x.ask.length} said yes.`, options: [{ key: "go", label: "Go now", sub: "With everyone who did not say Stay" }, { key: "stay", label: "Stay here", sub: "" }] };
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is going to ${publicRoomLabel(x.map, "the next place")}. Go together?`, options: [{ key: "join", label: "Go", sub: "Go together", pick: true }, { key: "stay", label: "Stay", sub: "" }] };
   const woke = (state.wakeAsks || {})[sh.id];
-  if (woke && !out.exit && Date.now() - woke.at < 600000) out.exit = { id: woke.id, text: WOKE, options: [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }] };
+  // (never during a fight where the hero stands: it comes when the fight is over; one asked for being hurt goes once the hero is better)
+  if (woke && !out.exit && Date.now() - woke.at < 600000 && !state.init[mapOfHero(sh)] && sh.hp > 0 && !(woke.hurt && sh.hp * 2 > sh.hpMax)) out.exit = { id: woke.id, text: woke.hurt ? `The fight is over. You are hurt: ${sh.hp} of ${sh.hpMax} HP. Rest to feel better?` : WOKE, options: [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }] };
   const own = (state.leaveAsks || {})[sh.id];
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
   const away = !out.exit && partyElsewhere(sh);
@@ -12389,10 +12392,22 @@ function wakeHero(sh, ask = true) {
   sh.hp = 0; sh.death = { s: 0, f: 0 }; healHero(sh, 1);
   if (ask) (state.wakeAsks = state.wakeAsks || {})[sh.id] = { id: crypto.randomUUID(), at: Date.now() };
 }
+// A fight is over where these heroes stand. A question about resting that waited for it is asked now (it is never up during
+// a fight). And with nobody running the table, each hero there at half health or less is asked the same question, once for
+// the fight, unless something hostile still stands on the map.
+function restOffer(map) {
+  const asks = state.wakeAsks = state.wakeAsks || {};
+  const calm = neverOut() && !state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !t.lost && !(t.conds || []).includes("charmed") && !t.turned);
+  for (const sh of state.sheets.filter(s => !s.role && s.hp > 0 && sheetToken(s) && mapOfHero(s) === map)) {
+    if (asks[sh.id]) asks[sh.id].at = Date.now();
+    else if (calm && sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), hurt: true };
+  }
+}
 function wakeAnswer(sh, key) {
+  // (pressed as a fight began: the question stays, and comes back when the fight is over)
+  if (key === "rest" && state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. You can rest when it is over." };
   delete state.wakeAsks[sh.id];
   if (key !== "rest") return { message: "You can rest later, under My hero." };
-  if (state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. Rest when it is over." };
   nightRest(sh);
   return { message: "Fully rested!" };
 }

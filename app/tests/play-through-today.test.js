@@ -137,3 +137,46 @@ test("heroes who arrive where another hero waits are one group with it again", a
   assert.equal(bands.length, 1, JSON.stringify(bands));
   assert.deepEqual([...bands[0].members].sort(), [A, B, C], "whoever was there is with whoever arrives");
 });
+
+// ----- resting after a fight -----
+const WOKE = "You wake up! You have 1 HP. Rest to feel better.";
+const fighter = (s, hp) => Object.assign(s, { hp, hpMax: 100, ac: 30, abil: { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 10 }, attacks: [{ name: "Longsword", hit: 30, dmg: "1d8+3 slashing" }] });
+const grumble = f => f.one.state().tokens.find(k => k.name === "Grumble");
+
+test("with nobody running the table, a hero at half health or less is asked to rest when the fight is won, once; a healthy hero is not", async t => {
+  const f = await table(t, { prepare: f => monster(f, 0.275, 0.525, { hpMax: 1 }), change: saved => { fighter(saved.sheets.find(s => s.id === A), 40); fighter(saved.sheets.find(s => s.id === B), 100); } });
+  await begin(f);
+  assert.equal(exitAsk(f.one), undefined, "nothing is asked while the fight is on");
+  // (a natural 1 misses: the hero swings on each of its turns until the monster is down)
+  for (const end = Date.now() + 60000; f.fight() && Date.now() < end;) { const m = grumble(f); if (m) await f.send(f.one, { type: "fightDo", targetId: m.id, key: "atk:0" }); await sleep(80); }
+  await until("the fight is won", () => !f.fight() && f.chat().some(x => /You won! The fight is over\./.test(x)), 5000);
+  const ask = await until("the hurt hero is asked to rest", () => exitAsk(f.one));
+  const hp = f.one.state().sheets.find(s => s.id === A).hp;
+  assert.ok(hp > 0 && hp <= 50, "still at half health or less: " + hp);
+  assert.equal(ask.text, `The fight is over. You are hurt: ${hp} of 100 HP. Rest to feel better?`);
+  assert.deepEqual(ask.options.map(o => [o.key, o.label]), [["rest", "Rest"], ["later", "Not now"]]);
+  await f.look();
+  assert.equal(exitAsk(f.two), undefined, "the healthy hero is not asked");
+  assert.equal((await f.send(f.one, { type: "exitAnswer", id: ask.id, key: "rest" })).message, "Fully rested!");
+  await until("rested", () => f.one.state().sheets.find(s => s.id === A).hp === 100);
+  await f.look();
+  assert.equal(exitAsk(f.one), undefined, "asked once");
+});
+
+test("the wake-up card's Rest is not offered while a fight is on where the hero stands: it comes when the fight is over", async t => {
+  // (no step passes by itself: the fight that starts stays as it is until the test ends it)
+  const f = await table(t, { env: { AUTO_STEP_MS: "600000", AUTO_GONE_MS: "600000", AUTO_ANSWER_MS: "600000", AUTO_TURN_MS: "600000" }, prepare: f => monster(f, 0.275, 0.525),
+    change: saved => { fighter(saved.sheets.find(s => s.id === A), 1); saved.wakeAsks = { [A]: { id: "woke-1", at: Date.now() + 5000 } }; } });
+  await f.look();
+  await until("the fight starts", () => f.fight(), 20000);
+  await f.look();
+  assert.equal(exitAsk(f.one), undefined, "no Rest card in the fight");
+  assert.equal((await f.send(f.one, { type: "exitAnswer", id: "woke-1", key: "rest" })).message, "Not in the middle of a fight. You can rest when it is over.");
+  assert.equal(f.one.state().sheets.find(s => s.id === A).hp, 1);
+  const all = await f.all();
+  await f.once({ type: "update", id: tokenOf(all, "Grumble").id, hp: 0 });
+  await until("the fight is over", () => !f.fight());
+  const ask = await until("the card comes now", () => exitAsk(f.one));
+  assert.deepEqual([ask.id, ask.text], ["woke-1", WOKE]);
+  assert.equal((await f.send(f.one, { type: "exitAnswer", id: ask.id, key: "rest" })).message, "Fully rested!");
+});
