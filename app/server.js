@@ -6133,10 +6133,13 @@ function setBand(leader, members) {
     .map(b => (b.members.includes(b.leader) ? b : { leader: b.members[0], members: b.members })).filter(b => b.members.length > 1);
   state.bands = [...rest, ...(ids.length > 1 ? [{ leader, members: ids }] : [])];
 }
+// with this group (band: the asking hero's own, or none): one of its members, and a hero who is in no group at all, who is
+// with whoever is on its map (one who once went on alone is asked along like everyone else when the others catch up)
+const sameGroup = (band, o) => !band || band.members.includes(o.id) || !bandOf(o.id);
 // the other heroes with a screen who are in this hero's group and on its map
 function companionsAsked(sh) {
   const band = bandOf(sh.id), here = mapOfHero(sh);
-  return state.sheets.filter(o => !o.role && o.id !== sh.id && screenOf(o.id) && o.hp > 0 && !helpless(sheetToken(o) || {}) && mapOfHero(o) === here && (!band || band.members.includes(o.id)) && !sneakUnseenBy(sh, o)); // nor a hero this one has lost sight of
+  return state.sheets.filter(o => !o.role && o.id !== sh.id && screenOf(o.id) && o.hp > 0 && !helpless(sheetToken(o) || {}) && mapOfHero(o) === here && sameGroup(band, o) && !sneakUnseenBy(sh, o)); // nor a hero this one has lost sight of
 }
 // Leaving on your own is asked first: out of a fight, or away from heroes who stay behind (standing, down or unable to act).
 function askToLeave(sh, t, stop, map, at) {
@@ -6274,7 +6277,7 @@ function storyGoFor(sh) {
 // a button that takes the whole group somewhere does not leave that friend behind without a word.
 function friendDown(sh, map) {
   const band = bandOf(sh.id);
-  return state.sheets.find(o => !o.role && o.id !== sh.id && !(o.hp > 0) && !dead(o) && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id))) || null;
+  return state.sheets.find(o => !o.role && o.id !== sh.id && !(o.hp > 0) && !dead(o) && sheetToken(o) && mapOfHero(o) === map && sameGroup(band, o)) || null;
 }
 const downWords = o => ({ message: `${o.name} is down. Help them up first.` });
 function storyGo(sh) {
@@ -6282,7 +6285,7 @@ function storyGo(sh) {
   if (!go) return { message: "That moment has passed." };
   const down = friendDown(sh, map); if (down) return downWords(down);
   const band = bandOf(sh.id);
-  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
+  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && sameGroup(band, o));
   if (state.exitAsk) delete state.exitAsk;
   setBand(sh.id, came.map(o => o.id));
   leaveFor(sh, go.place.id, go.place.map, undefined, came);
@@ -6298,7 +6301,7 @@ function placeAnswer(sh, key) {
   if (!place) { (state.placeShut = state.placeShut || {})[sh.id] = map; return { message: "You stay here. Tap the yellow line above the map to pick a place later." }; }
   const down = friendDown(sh, map); if (down) return downWords(down);
   const band = bandOf(sh.id);
-  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
+  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && sameGroup(band, o));
   if (state.exitAsk) delete state.exitAsk;
   for (const o of [sh, ...came]) { if (state.placeShut) delete state.placeShut[o.id]; if (state.onward) delete state.onward[o.id]; }
   setBand(sh.id, came.map(o => o.id));
@@ -9757,6 +9760,12 @@ function leaveFor(sh, stop, map, at, came = [], quiet = false) {
   moveHero(sh, map, at || undefined);
   chat(hush ? { sys: true, secret: true, text: `🔒 ${sh.name} slips away to ${publicRoomLabel(map, "another room")} without a word.` } : { sys: true, text: `${sh.name} goes to ${publicRoomLabel(map, "another room")}.` });
   for (const o of came) { moveHero(o, map, at || undefined); chat({ sys: true, text: `${o.name} goes with ${sh.name}.` }); }
+  // heroes who stand on the same map again are one group again: whoever was there is with whoever arrives (no DM; a hero
+  // may still go on alone, or leave the group from its own card)
+  if (noDM()) {
+    const here = mapOfHero(sh), there = state.sheets.filter(o => !o.role && o !== sh && !came.includes(o) && sheetToken(o) && mapOfHero(o) === here);
+    if (there.length) { setBand(sh.id, [...came, ...there].map(o => o.id)); for (const o of there) if (state.behind) delete state.behind[o.id]; }
+  }
   encounterArrives(ahead);
   return { went: sh.id };
 }

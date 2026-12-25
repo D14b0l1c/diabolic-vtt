@@ -6,28 +6,31 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { HALL, seg, envelope, fixture, until } = require("./darkness-kit");
+const { HALL, OTHER, seg, envelope, fixture, sheet, until } = require("./darkness-kit");
 const { asDM } = require("./no-dm-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
 const FAST = { AUTO_STEP_MS: "60", AUTO_GONE_MS: "200", AUTO_ANSWER_MS: "200", AUTO_TURN_MS: "300", AUTO_WIPE_MS: "800" };
-const A = "hero-00a", B = "hero-00b";
+const A = "hero-00a", B = "hero-00b", C = "hero-00c";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // The DM's screen never stays: a scene is set, the server restarted, and only the players come.
-async function table(t, { prepare, change, configuration = null, things, env } = {}) {
+async function table(t, { prepare, change, configuration = null, things, exits, three, env } = {}) {
   const f = await fixture(t, { configuration, env: { ...FAST, ...env } });
   await f.dm({ type: "grid", url: HALL, cols: 20 });
+  if (three) { await f.dm({ type: "sheet", owner: "Player Three", sheet: sheet(C, "Hero C") }); await f.sync(f.watcher); await f.move("Hero C", 0.525, 0.725); }
   if (prepare) await prepare(f);
   const saved = await f.saved();
   await f.stop();
   if (change) change(saved);
   fs.writeFileSync(f.file, JSON.stringify(saved));
   if (things) { const dir = path.join(f.data, "..", "content", "content"); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "map-things.json"), JSON.stringify(things)); }
+  if (exits) { const dir = path.join(f.data, "..", "content", "content"); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "map-exits.json"), JSON.stringify({ version: 1, exits })); }
   forgetDM(f.base);
   await f.start();
   f.one = await f.screen("player", "Player One", A);
   f.two = await f.screen("player", "Player Two", B);
+  if (three) f.three = await f.screen("player", "Player Three", C);
   f.send = async (screen, a) => {
     const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", screen.name), body: JSON.stringify({ who: screen.name, role: "player", connection: screen.id, ...a }) });
     return r.status === 200 ? r.json() : { status: r.status };
@@ -95,4 +98,42 @@ test("a room's guardian is never sent away, however long nobody is hurt", async 
   assert.ok(after.init[HALL].foes.includes(m.id), "the guardian is still in it");
   assert.ok(!m.lost, "and was not sent away");
   assert.ok(!f.chat().some(x => /gives up|give up/.test(x)), JSON.stringify(f.chat().slice(-6)));
+});
+
+// ----- one group again -----
+const NORTH = [{ map: "00 Start", name: "North way", area: [0, 0, 1, 0.15], to: "01 Other" }];
+const exitAsk = screen => (screen.state().fightAsk || {}).exit;
+const goNorth = (f, screen, id, x) => f.send(screen, { type: "move", id: f.own(screen, id).id, x, y: 0.075 });
+
+test("a hero who once went on alone is asked to come along like everyone else when the others stand on its map again", async t => {
+  // as the game leaves it: two heroes still a group, the third in none (it pressed Go alone, and the others caught up)
+  const f = await table(t, { three: true, exits: NORTH, env: { AUTO_ANSWER_MS: "60000" }, change: saved => { saved.bands = [{ leader: A, members: [A, B] }]; } });
+  await f.look();
+  await goNorth(f, f.one, A, 0.225);
+  const how = await until("the leaver is asked how", () => exitAsk(f.one));
+  assert.equal((await f.send(f.one, { type: "exitAnswer", id: how.id, key: "ask" })).message, "Who's with you? Waiting for an answer.");
+  const asked = await until("the hero who went alone before is asked too", () => { const x = exitAsk(f.three); return x && /Hero A is going to 01 Other\. Go together\?/.test(x.text) && x; });
+  await until("and the other one", () => exitAsk(f.two) && /Go together/.test(exitAsk(f.two).text));
+  await f.send(f.three, { type: "exitAnswer", id: asked.id, key: "join" });
+  await f.send(f.two, { type: "exitAnswer", id: exitAsk(f.two).id, key: "join" });
+  await until("all three arrive", () => [A, B, C].every(id => f.one.state().sheets.find(s => s.id === id).room === OTHER));
+  const bands = (await f.all()).bands;
+  assert.equal(bands.length, 1);
+  assert.deepEqual([...bands[0].members].sort(), [A, B, C], "one group again");
+});
+
+test("heroes who arrive where another hero waits are one group with it again", async t => {
+  // the third hero went ahead alone; the two who stayed are a group of their own
+  const f = await table(t, { three: true, exits: NORTH, env: { AUTO_ANSWER_MS: "60000" }, prepare: f => f.dm({ type: "room", id: C, url: OTHER }),
+    change: saved => { saved.bands = [{ leader: B, members: [A, B] }]; } });
+  await f.look();
+  await goNorth(f, f.one, A, 0.225);
+  const how = await until("the leaver is asked how", () => exitAsk(f.one));
+  await f.send(f.one, { type: "exitAnswer", id: how.id, key: "ask" });
+  const asked = await until("the other is asked", () => exitAsk(f.two));
+  await f.send(f.two, { type: "exitAnswer", id: asked.id, key: "join" });
+  await until("both arrive", () => [A, B].every(id => f.one.state().sheets.find(s => s.id === id).room === OTHER));
+  const bands = (await f.all()).bands;
+  assert.equal(bands.length, 1, JSON.stringify(bands));
+  assert.deepEqual([...bands[0].members].sort(), [A, B, C], "whoever was there is with whoever arrives");
 });
