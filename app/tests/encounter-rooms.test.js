@@ -96,3 +96,20 @@ test("what the players are told: plain words, the dice, nothing of those in ambu
   assert.equal(Encounters.words([{ creature: "Wraith of Despair", count: 2, hidden: true }], lead), "");
   assert.equal(Encounters.words([{ creature: "Wrath Elemental", count: 1, chamber: true }, { creature: "Avarice Golem", count: 2, chamber: true }], null), "Waiting in their chambers: 1 Wrath Elemental and 2 Avarice Golems.");
 });
+
+test("an area with no open square in it: its creature stands on the open square nearest to it, never in a wall", () => {
+  const data = Encounters.normalize(MIX, name => "/" + name, assert.fail), tables = Encounters.tablesFor(data, "/cellar");
+  const open = (c, r) => c <= 8; // the area (columns 12 to 15, rows 3 to 6) is solid wall; the west of the map is open
+  for (let i = 0; i < 50; i++) {
+    const own = Encounters.generateAll(tables, "/cellar", { heroes: i % 2 ? 5 : 1, grid: [20, 20], open }, dice).filter(p => p.rolled.area);
+    assert.equal(own[0].rolled.squares.length, own[0].rolled.count);
+    for (const p of own[0].rolled.squares) {
+      const c = Math.round(p.x * 20 + 0.5), r = Math.round(p.y * 20 + 0.5);
+      assert.ok(open(c, r), "on an open square: " + c + "," + r);
+      assert.ok(c === 8 && r >= 3 && r <= 6, "the nearest there is: " + c + "," + r);
+    }
+  }
+  // no open square on the whole map: as it is drawn
+  const walled = Encounters.generateAll(tables, "/cellar", { heroes: 1, grid: [20, 20], open: () => false }, dice).filter(p => p.rolled.area);
+  assert.equal(walled[0].rolled.squares.length, 1);
+});

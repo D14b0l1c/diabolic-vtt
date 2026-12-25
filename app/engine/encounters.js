@@ -134,7 +134,15 @@ function squares([cols, rows], from, count, roll, open, area) {
     if ((!open || open(c, r)) && (!from || Math.hypot(c - 0.5 - from.x * cols, r - 0.5 - from.y * rows) > 4)) free.push({ x: (c - 0.5) / cols, y: (r - 0.5) / rows });
   } };
   fill(open);
-  if (area && open && !free.length) fill(null);
+  // a chamber with no open square in it (drawn over a wall, or a map whose walls moved): the open squares nearest to it,
+  // never a square inside a wall; only a map with no open square at all falls back to the chamber as it is drawn
+  if (area && open && !free.length) {
+    const mid = { c: (c1 + c2) / 2, r: (r1 + r2) / 2 }, near = [];
+    for (let r = 2; r <= rows - 1; r++) for (let c = 2; c <= cols - 1; c++) if (open(c, r)) near.push({ d: Math.hypot(c - mid.c, r - mid.r), x: (c - 0.5) / cols, y: (r - 0.5) / rows });
+    near.sort((a, b) => a.d - b.d);
+    free = near.slice(0, Math.max(count, 1)).map(({ x, y }) => ({ x, y }));
+    if (!free.length) fill(null);
+  }
   const out = [];
   while (out.length < count && free.length) out.push(...free.splice(roll(free.length) - 1, 1));
   return out;
