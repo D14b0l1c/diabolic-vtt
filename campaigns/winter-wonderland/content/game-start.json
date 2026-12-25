@@ -133,7 +133,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [5]
     },
     {
       "name": "Fallen Star Sentinel",
@@ -172,7 +173,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [5]
     },
     {
       "name": "Wraith of Despair",
@@ -211,7 +213,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [5]
     },
     {
       "name": "Fallen Star Sentinel",
@@ -237,7 +240,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
+      "ac": 13,
+      "heroes": [5]
     },
     {
       "name": "Hollow Spirit",
@@ -276,7 +280,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
+      "ac": 13,
+      "heroes": [4, 5]
     },
     {
       "name": "Wraith of Despair",
@@ -302,7 +307,8 @@
       "hidden": true,
       "hp": 12,
       "hpMax": 12,
-      "ac": 11
+      "ac": 11,
+      "heroes": [1, 2, 3, 5]
     },
     {
       "name": "Fallen Star Sentinel",
@@ -328,7 +334,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
+      "ac": 13,
+      "heroes": [4, 5]
     },
     {
       "name": "Wraith of Despair",
@@ -354,7 +361,8 @@
       "hidden": true,
       "hp": 14,
       "hpMax": 14,
-      "ac": 12
+      "ac": 12,
+      "heroes": [1, 2, 3, 5]
     },
     {
       "name": "Astravex, the Hope Eater",
@@ -458,7 +466,8 @@
       "hidden": true,
       "hp": 17,
       "hpMax": 17,
-      "ac": 13
+      "ac": 13,
+      "heroes": [5]
     },
     {
       "name": "The Mother of Winter",
