@@ -8825,7 +8825,7 @@ function encounterAhead(map, heroes, at, walking) {
   if (!been) state.rolledRooms = [...(state.rolledRooms || []), map];
   // who was counted: a hero who gets there later adds their own (encounterJoin)
   state.counted = { ...(state.counted || {}), [map]: heroes.map(s => s.id) };
-  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || averageLevel(all);
+  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || (noDM() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
@@ -9141,7 +9141,14 @@ function packForm(t) {
 function fightLevel(map) {
   const heroes = state.sheets.filter(s => !s.role), here = heroes.filter(s => (s.room || state.map) === map);
   const whole = typeof encounterData === "function" && encounterData()?.level === "campaign" && heroes.length;
-  return { L: state.campaign.lockL || (whole ? averageLevel(heroes) : here.length ? averageLevel(here) : partyL()), heroes: (here.length ? here : heroes).length };
+  // with no DM one hero far ahead of the others does not lift the fight above what they can take: the lower of the average
+  // level and the middle one (an even party: the same number)
+  const level = list => (noDM() ? Math.min(averageLevel(list), middleLevel(list)) : averageLevel(list));
+  return { L: state.campaign.lockL || (whole ? level(heroes) : here.length ? level(here) : noDM() && heroes.length ? level(heroes) : partyL()), heroes: (here.length ? here : heroes).length };
+}
+function middleLevel(list) {
+  const v = list.map(s => Number(s.level) || 1).sort((a, b) => a - b), m = v.length >> 1;
+  return Math.max(1, Math.floor(v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2));
 }
 // One or two heroes at a table with no DM meet a third, or two thirds, of a fight that is written for three: a creature's
 // hit points (never under what the game start gave its token, never over what is written) and the damage it deals. Three
