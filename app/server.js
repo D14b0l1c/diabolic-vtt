@@ -11549,8 +11549,8 @@ function rescueParty(only) {
   const foes = state.tokens.filter(t => rooms.has(t.map) && isFoeToken(t) && standing(t));
   for (const t of foes) {
     const profile = t.stat && packProfileFor(t);
-    if (profile) { const { L, heroes, ease, floor } = t.stat; delete t.stat; CreatureProfiles.lock(t, profile, { L, heroes }); packEase(t, ease, floor); } // its powers are unused again
-    if (t.hpMax) t.hp = t.hpMax;
+    // its powers are unused again; what the heroes did to it stays done, so whoever keeps trying gets there
+    if (profile) { const { L, heroes, ease, floor } = t.stat; delete t.stat; CreatureProfiles.lock(t, profile, { L, heroes }); packEase(t, ease, floor); }
     delete t.slow; delete t.turned;
     t.conds = (t.conds || []).filter(c => c === "invisible" || c === "concentrating");
   }
