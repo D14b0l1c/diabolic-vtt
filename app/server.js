@@ -1581,7 +1581,7 @@ function grantedFor(c) {
     const f = grantFiles(g); if (!f) return null;
     if (g.kind === "picture" && !g.peek && f.pictures && carried.has(Authorization.contentPath(f.pictures[0]))) return null;
     const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
-    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin" || g.kind === "said") && !g.read ? { unread: true } : {}), ...(f.words ? { words: f.words } : {}), files: {
+    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin" || g.kind === "said") && !g.read ? { unread: true } : {}), ...(f.words ? { words: typeof noDM === "function" && noDM() ? Guided.aloud(f.words) : f.words } : {}), files: {
       ...(f.cover ? { cover: at("cover", f.cover) } : {}), ...(f.text ? { text: at("text", f.text) } : {}), ...(f.pictures ? { pictures: f.pictures.map((u, i) => at("p" + i, u)) } : {}) } };
   }).filter(Boolean);
   return granted.length ? { granted } : {};
@@ -6349,7 +6349,7 @@ function guidedPassive(sh, token, rec) {
   const found = [];
   if (clues.length) {
     const done = { ...(state.loreDone || {}) };
-    for (const c of clues) if (judge("clue:" + c.label, null, Guided.dcOf(c, nums))) { const key = Guided.keyOf(ctx.room, c); done[key] = { tried: (done[key] || {}).tried || [], by: sh.id }; found.push(Guided.told(c)); }
+    for (const c of clues) if (judge("clue:" + c.label, null, Guided.dcOf(c, nums))) { const key = Guided.keyOf(ctx.room, c); done[key] = { tried: (done[key] || {}).tried || [], by: sh.id }; if (!found.includes(Guided.told(c))) found.push(Guided.told(c)); }
     state.loreDone = done;
   }
   if (!told.length && !found.length) return false;
@@ -6448,7 +6448,7 @@ function guidedAct(x, b) {
   const totalFor = c => (Array.isArray(c.skills) && c.skills.length ? r.total : r.total - heroBonus(sh, b.ability, skill) + heroBonus(sh, c.ability || b.ability, null));
   const s = Guided.settle(rows, skill, r.total, { ...ctx, totalFor });
   state.loreDone = s.done;
-  for (const c of s.found) { const text = Guided.told(c); chat({ sys: true, text: `🔎 ${sh.name} finds out: ${c.label}. ${text}` }); parts.push(text); }
+  for (const c of s.found) { const text = Guided.told(c); if (!parts.includes(text)) { chat({ sys: true, text: `🔎 ${sh.name} finds out: ${text}` }); parts.push(text); } } // (the clue's label is the DM's)
   if (skill === "Investigation" && !parts.length) { const book = shelfSearch(sh, token); if (book) parts.push(book); }
   if (parts.length) return parts.join(" ");
   // a clue was there and the roll did not reach it: a plain line that gives nothing away

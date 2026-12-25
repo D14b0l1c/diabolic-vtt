@@ -84,9 +84,11 @@ function named(rows, ctx) {
     return typeof c.ask === "string" && c.ask.trim() && !was.by && !(was.tried || []).includes(ctx.heroId) && dcOf(c, ctx.nums) !== null;
   }).slice(0, 3);
 }
-// what a found clue tells the players: its own words for them ("say"), else its success line; always a whole sentence
+// What a found clue tells the players: its own words for them ("say"). A clue with none says only that something was found:
+// its label, trigger and success line are the DM's notes and are never read out where no DM is there to turn them into words.
+const FOUND = "You find something useful.";
 function told(c) {
-  const text = typeof c.say === "string" && c.say.trim() ? c.say.trim().slice(0, 400) : String(c.success || "").trim();
+  const text = typeof c.say === "string" && c.say.trim() ? c.say.trim().slice(0, 400) : FOUND;
   return /[.!?…]["'”’)]*\s*$/.test(text) ? text : text + ".";
 }
 
@@ -130,10 +132,14 @@ function count(list) {
   for (const way of list) by.set(way, (by.get(way) || 0) + 1);
   return [...by].map(([way, n], i) => `${n}${i ? "" : n === 1 ? " creature" : " creatures"} ${way}`).join(", ");
 }
+// A line that asks the players to tell the table something ("Say what your hero looks like..."): there is nobody to tell.
+const TABLE_TALK = /^(Say|Tell|Describe) (what|how|who|where)\b/;
+const aloud = text => (!String(text || "").split(/\n\s*\n|(?<=[.!?…])\s+/).some(s => TABLE_TALK.test(s.trim())) ? String(text || "") : aloudOnly(text));
+const aloudOnly = text => String(text || "").split(/\n\s*\n/).map(p => (p.match(/[^.!?…]+[.!?…]+["'”’)]*|[^.!?…]+$/g) || []).map(s => s.trim()).filter(s => s && !TABLE_TALK.test(s)).join(" ")).filter(Boolean).join("\n\n");
 // The first sentence or two of a room's line for the players.
 function describe(text) {
   const parts = String(text || "").trim().match(/[^.!?…]+[.!?…]+["'”’)]*/g);
-  const told = (parts || []).map(s => s.trim()).filter(s => !/^What\b[^.!]*\?$/.test(s)); // a question to the table is the table's own to ask
+  const told = (parts || []).map(s => s.trim()).filter(s => !/^What\b[^.!]*\?$/.test(s) && !TABLE_TALK.test(s)); // a question to the table is the table's own to ask
   return !told.length ? String(text || "").trim().slice(0, 300) : told.slice(0, 2).map(s => s.trim()).join(" ").slice(0, 400);
 }
 // What a roll with no clue behind it says when it does not reach the number: nothing about what may have been missed.
@@ -147,4 +153,4 @@ const AGAIN = Object.freeze({ Perception: "You look around again but notice noth
   History: "You have already thought back on this place.", Religion: "You have already studied the symbols here." });
 const again = (skill, friend) => (AGAIN[skill] || "You have already tried that here.") + (friend && skill !== "Perception" ? " A friend can still try." : "");
 
-module.exports = Object.freeze({ ACTIONS, OTHER, MAX, actionOf, difficulty, numbers, dcOf, clues, skillsOf, keyOf, open, settle, told, named, offer, buttons, direction, count, describe, miss, again });
+module.exports = Object.freeze({ ACTIONS, OTHER, MAX, actionOf, difficulty, numbers, dcOf, clues, skillsOf, keyOf, open, settle, told, FOUND, aloud, named, offer, buttons, direction, count, describe, miss, again });
