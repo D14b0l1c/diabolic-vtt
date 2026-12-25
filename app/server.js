@@ -5767,7 +5767,7 @@ function restHeroPlay(sh, kind) {
     const after = Build.cleanPlay(sh.play, derived).used;
     for (const t of Build.trackers(derived)) if ((before[t.key] || 0) > (after[t.key] || 0)) back.push(t.name || t.key);
   }
-  const counted = (state.fightUses || {})[sh.id] || {}, title = id => id.replace(/^slot:(\d)$/, "level $1 spell slots").split("-").map((w, i) => (i || /^level /.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
+  const counted = (state.fightUses || {})[sh.id] || {}, title = id => (typeof LorePlay !== "undefined" && LorePlay.title(id)) || id.replace(/^slot:(\d)$/, "level $1 spell slots").split("-").map((w, i) => (i || /^level /.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
   // pact magic comes back with a short rest: a hand-filled warlock's slots are counted here
   const pact = !sh.build && !derived && EncounterPlay.classLevel(sh, "warlock") > 0 && !/[\/,;&+]/.test(String(sh.cls || ""));
   const short = ["second-wind", "action-surge", "channel-divinity", "ki", "bardic-inspiration", "wild-shape", "dark-ones-own-luck", "stroke-of-luck", ...(pact ? Object.keys(counted).filter(k => /^slot:\d$/.test(k)) : [])];
