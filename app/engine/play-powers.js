@@ -246,7 +246,7 @@ function create(api) {
   const classLevel = (sh, derived, cls) => Save.level(derived, cls) || Play.classLevel(sh, cls);
   function shortRest(sh) {
     const derived = api.derived(sh), token = api.sheetToken(sh), lines = [];
-    api.restPlay(sh, "short");
+    const back = api.restPlay(sh, "short") || [], hurt = sh.hp < sh.hpMax;
     // each class's own hit die, the largest first, spent one at a time while health is missing
     const pool = hitDicePool(sh, derived), used = ((S().hitDice = S().hitDice || {})[sh.id]) || 0, con = score(sh, "con"), rolled = {};
     let spent = 0, got = 0;
@@ -255,6 +255,8 @@ function create(api) {
     const bard = token && derived ? Math.max(0, ...heroesNear(token, 1000).map(api.heroSheetOf).map(p => Save.level(api.derived(p), "bard"))) : 0;
     if (bard >= 2 && spent && sh.hp < sh.hpMax) got += api.heal(sh, dice("1d" + (bard >= 17 ? 12 : bard >= 13 ? 10 : bard >= 9 ? 8 : 6)));
     if (got) lines.push(`${got} health back (hit dice: ${Object.entries(rolled).sort((a, b) => b[0] - a[0]).map(([die, n]) => n + "d" + die).join(" + ")})`);
+    else if (hurt && !spent) lines.push("no hit dice left to heal with until a night's sleep");
+    if (back.length) lines.push(`ready again: ${back.join(", ")}`);
     // slots that come back from study or from the land, the biggest first, once a day: the builder's feature, or the one a
     // hand-filled sheet has by its class (a wizard) or names in its features text
     const written = name => !derived && Options.named(sh, name);
@@ -267,7 +269,8 @@ function create(api) {
     }
     if (derived && Save.has(derived, "sorcerous-restoration")) api.giveBack(sh, derived, "font-of-magic", 4);
     sh.rev = (sh.rev || 0) + 1;
-    return `${sh.name} takes a short rest${lines.length ? ": " + lines.join(", ") : ""}.`;
+    // what came back, in words; a rest that had nothing to give says so
+    return `${sh.name} takes a short rest${lines.length ? ": " + lines.join(", ") + "." : ". Nothing to get back."}`;
   }
   // a night's sleep, after the sheet itself was rested
   function longRest(sh) {

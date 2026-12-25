@@ -185,7 +185,7 @@ test("a short rest rolls each class's own hit die, the largest first, and a wiza
   const f = await table(t, { ...BASE, level: 4, hp: 1, hpMax: 200, cls: "Fighter 2 / Wizard 2", hitDice: "2d10 + 2d6", abil: { int: 16 }, features: "Second Wind. Arcane Recovery.",
     spells: "Spell slots: three level 1, two level 2. Mage Armor, Mirror Image.", attacks: [{ name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }] });
   await f.do("hand:mirror-image"); await f.do("hand:mirror-image"); await f.do("hand:mage-armor");
-  assert.match((await f.do("hand:mirror-image")).message, /No magic left|None left/, "both level 2 slots are spent");
+  assert.equal(find(await f.card(), "Cast Mirror Image").off, "None left until you rest.", "both level 2 slots are spent: the button stays, greyed");
   const out = await f.do("rest:short");
   assert.match(out.message, /Hero A takes a short rest: (\d+) health back \(hit dice: 2d10 \+ 2d6\), Arcane Recovery: 1 spell slot back \(level 1\)\./, out.message);
   const got = Number(/(\d+) health back/.exec(out.message)[1]);
@@ -193,6 +193,7 @@ test("a short rest rolls each class's own hit die, the largest first, and a wiza
   // the dice are spent until a night's sleep, and the recovery is once a day
   const again = await f.do("rest:short");
   assert.doesNotMatch(again.message, /health back|Arcane Recovery/, again.message);
+  assert.match(again.message, /no hit dice left to heal with until a night's sleep/, again.message);
   const Play = require("../engine/encounter-play.js");
   assert.deepEqual(["fighter", "wizard", "rogue"].map(c => Play.classLevel({ cls: "Fighter 3 / Wizard 2", level: 5 }, c)), [3, 2, 0], "the level beside the class word");
   assert.equal(Play.classLevel({ cls: "Life Cleric", level: 5 }, "cleric"), 5);
@@ -249,4 +250,16 @@ test("a hand-filled sheet's bolts and javelins count down from its item list; no
   const again = await f.card(m.id);
   assert.ok(!find(again, "Attack with Javelin").off, "one javelin is back");
   assert.equal(find(again, "Attack with Light Crossbow").off, "No bolts left.", "a bolt is not picked up");
+});
+
+// ----- what ran out, and what a rest gives back -----
+test("a power that is used up stays on the card, greyed, and a short rest says what came back or that there was nothing", async t => {
+  const f = await table(t, { ...BASE, hp: 39, cls: "Fighter", abil: { str: 16 }, hitDice: "5d10", attacks: [{ name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }] });
+  assert.match((await f.do("power:second-wind")).message, /second wind/);
+  await f.patch("hero-00a", { hp: 40 });
+  await f.patch("hero-00a", { hp: 39 });
+  assert.equal(find(await f.card(), "Second Wind").off, "None left until you rest.");
+  await f.patch("hero-00a", { hp: 40 });
+  assert.equal((await f.do("rest:short")).message, "Hero A takes a short rest: ready again: Second wind.");
+  assert.equal((await f.do("rest:short")).message, "Hero A takes a short rest. Nothing to get back.");
 });

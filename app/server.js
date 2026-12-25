@@ -5283,13 +5283,13 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (state.sneak && harmful) delete state.sneak[sh.id];
       return said(`${sh.name} casts ${s.name}!`);
     };
-    const offFor = way => blockedBy(slow ? "free" : s.time) || (heal && friend && dead(friend) ? BEYOND : "") || (way.left !== null && way.left <= 0 ? "No magic left for this. Rest to get it back." : !self && (dist > range || walled) ? "Too far away. Move closer first." : heal && friend && friend.hp >= friend.hpMax ? "Already at full health." : heal && self && sh.hp >= sh.hpMax ? "Already at full health." : "");
+    const offFor = way => blockedBy(slow ? "free" : s.time) || (heal && friend && dead(friend) ? BEYOND : "") || (way.left !== null && way.left <= 0 ? "None left until you rest." : !self && (dist > range || walled) ? "Too far away. Move closer first." : heal && friend && friend.hp >= friend.hpMax ? "Already at full health." : heal && self && sh.hp >= sh.hpMax ? "Already at full health." : "");
     add({ key: "spell:" + s.id, group: (heal || harmful) && roll1 ? "magic" : "extra", label: (heal ? "Heal with " : "Cast ") + s.name, sub: first.left === null ? "As often as you like" : first.left + " left", off: offFor(first), run: cast(first) });
     // a stronger slot, when the hero has one and wants to spend it
     for (const way of usable.slice(1)) add({ key: "spell:" + s.id + ":" + way.way, group: "extra", label: `${s.name}: ${way.label.toLowerCase()}`, sub: (way.roll ? way.roll.dice + " " : "") + `(${way.left} left)`, off: offFor(way), run: cast(way) });
     // a sorcerer's ways of bending a spell, paid with sorcery points
     if (picks !== "[]" && sorc >= 3 && !slow) {
-      const reachOff = first.left !== null && first.left <= 0 ? "No magic left for this." : !self && (dist > range || walled) ? "Too far away. Move closer first." : "";
+      const reachOff = first.left !== null && first.left <= 0 ? "None left until you rest." : !self && (dist > range || walled) ? "Too far away. Move closer first." : "";
       const bend = (id, label, hint, cost, meta, off) => { if (picks.includes(id)) add({ key: "spell:" + s.id + ":" + id, group: "extra", label: `${s.name}: ${label}`, sub: `${hint} (${cost} point${cost > 1 ? "s" : ""}, ${points().left} left)`, off: points().left < cost ? "Not enough sorcery points." : off === undefined ? offFor(first) : off, run: cast(first, { ...meta, cost }) }); };
       if (s.time === "action") bend("quickened", "fast", "Uses your quick extra instead", 2, { quickened: true }, blockedBy("bonus") || reachOff);
       if (harmful && roll1) bend("empowered", "stronger", "More damage", 1, { empowered: true });
@@ -5309,7 +5309,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const offFor = (def, way, range) => {
       const time = timeOf(def);
       return blockedBy(time) || (entry && ((entry.bonusSpell && !(def.level === 0 && time === "action")) || (entry.leveledSpell && time === "bonus")) ? "After a quick spell you can only cast a cantrip this turn." : "")
-        || (!way ? "No magic left for this. Rest to get it back." : !self && (dist > range || walled) ? "Too far away. Move closer first." : "");
+        || (!way ? "None left until you rest." : !self && (dist > range || walled) ? "Too far away. Move closer first." : "");
     };
     const pay = (def, way) => {
       if (way.spend) way.spend();
@@ -5398,7 +5398,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   }
 
   // ----- class, people's and feats' powers -----
-  const power = (key, label, sub, cost, uses, off, run, group = "power") => add({ key: "power:" + key, group, label, sub: sub + (uses && Number.isFinite(uses.left) ? ` (${uses.left} left)` : ""), off: blockedBy(cost) || (uses && uses.left <= 0 ? "Used up. Rest to get it back." : off || ""), run() { if (uses) uses.spend(); spend(cost, "hand"); return run(); } });
+  const power = (key, label, sub, cost, uses, off, run, group = "power") => add({ key: "power:" + key, group, label, sub: sub + (uses && Number.isFinite(uses.left) ? ` (${uses.left} left)` : ""), off: blockedBy(cost) || (uses && uses.left <= 0 ? "None left until you rest." : off || ""), run() { if (uses) uses.spend(); spend(cost, "hand"); return run(); } });
   const fighter = lv("fighter"), barbarian = lv("barbarian"), paladin = lv("paladin"), monk = lv("monk"), bard = lv("bard"), cleric = lv("cleric");
   const enemyAt = reach => (dist > reach || walled ? "Too far away. Move closer first." : "");
   const channel = () => powerUses(sh, derived, "channel-divinity", cleric >= 18 ? 3 : cleric >= 6 ? 2 : 1);
@@ -5412,7 +5412,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   }
   if (!foe && (self || friend) && paladin) {
     const u = powerUses(sh, derived, "lay-on-hands", paladin * 5), hero = heroSheetOf(target), amount = Math.min(u.left, hero.hpMax - Math.max(0, hero.hp));
-    add({ key: "power:lay-on-hands", group: "power", label: "Healing touch", sub: `${u.left} health left to give`, off: blockedBy("action") || (u.left <= 0 ? "Used up. Rest to get it back." : amount <= 0 ? "Already at full health." : !self && dist > 5 ? "Move next to them first." : ""),
+    add({ key: "power:lay-on-hands", group: "power", label: "Healing touch", sub: `${u.left} health left to give`, off: blockedBy("action") || (u.left <= 0 ? "None left until you rest." : amount <= 0 ? "Already at full health." : !self && dist > 5 ? "Move next to them first." : ""),
       run() { u.spend(amount); spend("action", "hand"); return said(`${sh.name} lays hands on ${self ? "their own wounds" : target.name}: ${healHero(hero, amount)} health back!`); } });
   }
   if (self && paladin) power("divine-sense", "Divine Sense", "Feel for great evil nearby", "action", powerUses(sh, derived, "divine-sense", Math.max(1, 1 + mod("cha"))), "", () => {
@@ -5728,12 +5728,24 @@ function drawWeapon(sh, id) {
   sh.build = BuildSheet.cleanBuild({ ...sh.build, equipment });
   BuildSheet.applyBuild(sh, deriveCatalogs()); sh.rev = (sh.rev || 0) + 1;
 }
+// Answers the names of what came back: the counters of the sheet and the ones counted here.
 function restHeroPlay(sh, kind) {
-  const derived = spellsOfHero(sh).derived;
-  if (derived) sh.play = require("./engine/build-sheet.js").restPlay(sh.play, derived, kind);
+  const derived = spellsOfHero(sh).derived, Build = require("./engine/build-sheet.js"), back = [];
+  if (derived) {
+    const before = Build.cleanPlay(sh.play, derived).used;
+    sh.play = Build.restPlay(sh.play, derived, kind);
+    const after = Build.cleanPlay(sh.play, derived).used;
+    for (const t of Build.trackers(derived)) if ((before[t.key] || 0) > (after[t.key] || 0)) back.push(t.name || t.key);
+  }
+  const counted = (state.fightUses || {})[sh.id] || {}, title = id => id.replace(/^slot:(\d)$/, "level $1 spell slots").split("-").map((w, i) => (i || /^level /.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
+  // pact magic comes back with a short rest: a hand-filled warlock's slots are counted here
+  const pact = !sh.build && !derived && EncounterPlay.classLevel(sh, "warlock") > 0 && !/[\/,;&+]/.test(String(sh.cls || ""));
+  const short = ["second-wind", "action-surge", "channel-divinity", "ki", "bardic-inspiration", "wild-shape", "dark-ones-own-luck", "stroke-of-luck", ...(pact ? Object.keys(counted).filter(k => /^slot:\d$/.test(k)) : [])];
+  for (const id of kind === "long" ? Object.keys(counted) : short) if (counted[id] > 0) back.push(title(id));
   if (kind === "long") { if (state.fightUses) delete state.fightUses[sh.id]; }
-  else if (state.fightUses && state.fightUses[sh.id]) for (const id of ["second-wind", "action-surge", "channel-divinity", "ki", "bardic-inspiration", "wild-shape", "dark-ones-own-luck", "stroke-of-luck"]) delete state.fightUses[sh.id][id];
+  else for (const id of short) delete counted[id];
   sh.rev = (sh.rev || 0) + 1;
+  return [...new Set(back)];
 }
 // a whole night: the sheet, what was counted here and every lasting help or harm
 function nightRest(sh) {
@@ -6480,7 +6492,8 @@ function dmAnswer(a) {
 
 // ----- what a player's screen is shown -----
 // Only what can be done: a choice that is off is left out, unless it teaches what to do about it.
-const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|It needs loading)/;
+// What ran out stays on the card too, greyed, with "None left until you rest.": a button that vanished told nobody why.
+const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|None left until you rest|It needs loading)/;
 // the hero a player's screen plays, its token, and the token asked about, when the player may act on it
 function fightAsked(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
