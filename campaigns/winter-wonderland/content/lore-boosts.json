@@ -1939,7 +1939,7 @@
     {
      "stage": "read",
      "name": "The Five Faces of Corruption",
-     "words": "You know the five faces of the corrupted elves: when you are asked to recognise their form, you roll two dice and keep the higher one.",
+     "words": "You know the five faces of the corrupted elves. When the DM asks you for a form recognition check, to read the signs of an elf on the road, you roll two dice and keep the higher one. The game never asks for that check by itself, so it helps only when a DM is running the game.",
      "gives": [
       {
        "kind": "advantage",
