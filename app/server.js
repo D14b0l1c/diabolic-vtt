@@ -4646,7 +4646,11 @@ const heroFeature = (derived, id) => ((derived && derived.features) || []).find(
 // an entry on the tracker: the one whose turn it is when it is this token (a thief may have two)
 const DM_IDLE_MS = Number(process.env.AUTO_DM_IDLE_MS) || 60000;
 var dmActed = 0; // when a DM screen last did something
-const alone = () => ![...clients].some(c => c.dm); // no DM screen at the table at all (a DM who sits still is still the DM)
+// Nobody runs the table: no DM screen, or a DM screen whose DM has done nothing for the idle time (noDM, below). What the game
+// then does by itself with the monsters stops again at the DM's next action. screenless: no DM screen at all; only then is a
+// token ever taken away or hidden again by the game, never one a DM at the table placed or showed.
+const alone = () => noDM();
+const screenless = () => ![...clients].some(c => c.dm);
 const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_IDLE_MS;
 const entryOf = (it, tokenId) => (!it ? null : (it.order[it.turn] && it.order[it.turn].tokenId === tokenId ? it.order[it.turn] : it.order.find(o => o.tokenId === tokenId)) || null);
 // limited powers: a builder's hero, and a hand-filled one that has grown (sheet.growth), counts them in sheet.play, where the
@@ -4826,12 +4830,15 @@ function placedWatch(heroesOn) {
   if (!alone() || (typeof nightOn === "function" && nightOn()) || !state.tokens.some(placedLurker)) return; // a night of doors has its own way with what it hides
   const party = Math.min(5, Math.max(1, state.sheets.filter(s => !s.role).length)), few = fewHeroes();
   // one that is there only while another creature stands ("fades" on its start token) goes when that one has fallen
-  dropTokens(state.tokens.filter(t => placedLurker(t) && t.fades && !state.tokens.some(k => isFoeToken(k) && k.name === t.fades && standing(k))));
+  // (with a DM screen at the table nothing is taken away: such a token only stays hidden)
+  const faded = t => !!t.fades && !state.tokens.some(k => isFoeToken(k) && k.name === t.fades && standing(k));
+  const notDue = t => faded(t) || (Array.isArray(t.heroes) && !t.heroes.includes(party));
+  if (screenless()) dropTokens(state.tokens.filter(t => placedLurker(t) && faded(t)));
   for (const map of new Set(state.tokens.filter(placedLurker).map(t => t.map))) {
     const here = heroesOn(map); if (!here.length) continue;
-    dropTokens(state.tokens.filter(t => t.map === map && placedLurker(t) && Array.isArray(t.heroes) && !t.heroes.includes(party)));
+    if (screenless()) dropTokens(state.tokens.filter(t => t.map === map && placedLurker(t) && notDue(t)));
     const far = t => Math.min(...here.map(k => Math.hypot(k.x - t.x, k.y - t.y)));
-    const hid = state.tokens.filter(t => t.map === map && placedLurker(t)).sort((a, b) => far(a) - far(b));
+    const hid = state.tokens.filter(t => t.map === map && placedLurker(t) && !notDue(t)).sort((a, b) => far(a) - far(b));
     if (!hid.length) continue;
     for (const t of hid) if (!t.ambush) { t.ambush = true; t.placed = true; }
     const it = state.init[map], out = list => { for (const m of list) { reveal(m); delete m.stealth; } return placedNames(list); };
@@ -4875,11 +4882,11 @@ function fightWatch() {
     }
   }
   // shown before its time (a game saved that way): with no DM it goes out of sight again, and out of any turn order
-  for (const t of alone() ? state.tokens.filter(t => isFoeToken(t) && !t.hidden && reserved(t)) : []) {
+  for (const t of screenless() ? state.tokens.filter(t => isFoeToken(t) && !t.hidden && reserved(t)) : []) {
     t.hidden = true;
     for (const it of Object.values(state.init)) if (it.auto && it.order.some(o => o.tokenId === t.id)) { initDrop(it, o => o.tokenId === t.id); if (it.foes) it.foes = it.foes.filter(id => id !== t.id); }
   }
-  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !(alone() && reserved(t)));
+  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !(screenless() && reserved(t)));
   for (const [map, it] of Object.entries(state.init)) {
     if (!it.auto) continue;
     for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id))) {

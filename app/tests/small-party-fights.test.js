@@ -176,30 +176,31 @@ test("heroes who come later: one went ahead and met a third of the fight, with f
   assert.equal(four.stat.ease, undefined);
 });
 
-test("a DM screen at the table that sits still past the idle time: the lone hero's fight is as written, and a guardian calls nobody", async t => {
-  // one hero: nothing is taken off the creature
+test("a DM screen at the table whose DM sits still past the idle time: the game runs itself, so the lone hero meets a third and the guardian uses its whole turn", async t => {
   const f = await table(t, (s, a) => { away(s, ["hero-00b"]); s.tokens.push(grumble(a)); }, { dm: true }); // idle after 100 ms
   f.watcher = await f.screen("dm", "Test DM");
-  await sleep(600);
-  await f.kick();
   const dmSees = () => f.watcher.state().tokens.find(k => k.id === "tok-grumble");
-  for (const end = Date.now() + 30000; !(dmSees() && dmSees().stat) && Date.now() < end;) { await sleep(300); await f.kick(); }
-  assert.equal(dmSees().hpMax, 90, "as written, not a third");
-  assert.equal(dmSees().stat.ease, undefined);
-  // four heroes and a guardian: the game plays the turns for the DM who sits still, and no help is called
+  for (const end = Date.now() + 30000; !(dmSees() && dmSees().stat) && Date.now() < end;) { await sleep(400); await f.kick(); } // only watching: the DM sits still
+  assert.equal(dmSees().hpMax, 30, "a third of 90");
+  assert.ok(Math.abs(dmSees().stat.ease - 1 / 3) < 1e-9);
   const g = await table(t, (s, a) => { s.tokens.push(grumble(a, { name: "Grumble King" })); },
     { profile: KING, dm: true, extra: [sheet("hero-00c", "Hero C"), sheet("hero-00d", "Hero D")] });
   g.watcher = await g.screen("dm", "Test DM");
   await sleep(600);
   await g.kick();
   const chat = () => [...g.watcher.hello.state.chat, ...g.watcher.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
-  const round = () => ((g.watcher.state().init || {})[HALL] || {}).round || 0;
-  for (const end = Date.now() + 60000; round() < 3 && Date.now() < end;) await sleep(300); // (only watching: anything the DM sent would end the sitting still)
-  assert.ok(round() >= 3, "the fight went into its third round: " + chat().slice(-5).join(" | "));
-  assert.ok(!chat().some(x => /calls for help!/.test(x)), "no help was called");
-  const turn = roarTurn({ chat: chat().map(text => ({ text })) });
-  assert.ok(turn, "the guardian used its power: " + chat().slice(-8).join(" | "));
-  assert.equal(strikes(turn).length, 0, "in place of its attack: " + turn.join(" | "));
+  const turn = () => roarTurn({ chat: chat().map(text => ({ text })) });
+  for (const end = Date.now() + 60000; !turn() && Date.now() < end;) await sleep(300);
+  assert.ok(turn(), "the guardian used its power: " + chat().slice(-8).join(" | "));
+  assert.ok(strikes(turn()).length >= 1, "and attacked in the same turn: " + turn().join(" | "));
+});
+
+test("a DM who is at it: the lone hero's fight is as written", async t => {
+  const f = await table(t, (s, a) => { away(s, ["hero-00b"]); s.tokens.push(grumble(a)); }, { dm: true, env: { AUTO_DM_IDLE_MS: "600000" } });
+  await f.dm({ type: "initRoll", map: HALL });
+  const b = beast(await f.saved());
+  assert.ok(b.stat, "the creature has taken its numbers");
+  assert.equal(b.hpMax, 90, "as written, not a third"); assert.equal(b.stat.ease, undefined);
 });
 
 test("a creature written with 1 hit point still has 1 for a lone hero", async t => {
