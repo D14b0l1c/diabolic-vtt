@@ -6376,6 +6376,10 @@ function guidedOffer(sh) {
   if (!h || !h.ask || !h.open || state.init[token.map]) return null;
   return { token, rec, h, offer: Guided.offer(guidedRows(token.map), guidedCtx(sh, token, rec)) };
 }
+// the skill of a clue this hero is best at, with what is added to the die
+function guidedBest(sh, c) {
+  return Guided.skillsOf(c).map(skill => ({ skill, bonus: heroBonus(sh, (Guided.actionOf(skill) || {}).ability || c.ability || "int", skill) })).sort((a, b) => b.bonus - a.bonus)[0];
+}
 function guidedAsk(sh) {
   const v = guidedOffer(sh); if (!v) return null;
   const { token, h, offer } = v, label = publicRoomLabel(token.map, "this place"), scene = (roomScenes()[roomNameOf(token.map)] || {}).player;
@@ -6383,7 +6387,9 @@ function guidedAsk(sh) {
   // on arriving, the room's line is followed by what there is to do here (the next step, where the story has no line of its own)
   const step = h.intro && !h.said && typeof storyNow === "function" && !storyNow() && typeof nextStepOf === "function" ? nextStepOf(sh) : "";
   const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, step && !/^Pick a place/.test(step) ? "What to do here: " + step : "", "What would you like to do?"].filter(Boolean).join(" ");
-  return { id: h.ask, text: text.slice(0, 1400), options: [...Guided.buttons(offer, h.more), { key: "close", label: "Keep exploring", sub: "Close this" }] };
+  // the rolls this room recommends, by name, first: one press rolls the hero's best skill for it
+  const own = h.more ? [] : Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).map(c => { const k = guidedBest(sh, c); return { key: "named:" + c.label, label: c.ask.trim().slice(0, 60), sub: `Roll ${k.skill} ${Scaling.sign(k.bonus)}`, pick: true }; });
+  return { id: h.ask, text: text.slice(0, 1400), options: [...own, ...Guided.buttons(offer, h.more).slice(0, own.length ? Math.max(2, Guided.MAX - own.length) : Guided.MAX), { key: "close", label: "Keep exploring", sub: "Close this" }] };
 }
 // a friend in the room who could still try what this hero has tried
 function guidedFriend(sh, map, skill, rec) {
@@ -6455,14 +6461,17 @@ function exploreDo(a, who) {
   const { token, h, offer } = v;
   if (a.key === "close") { h.open = false; return { message: "Tap My moves when you want to try something here." }; }
   if (a.key === "more" || a.key === "back") { h.more = a.key === "more" && offer.more.length > 0; return {}; }
-  const b = [...offer.main, ...offer.more].find(b => b.key === a.key);
+  // a roll the room recommends by name: the hero's best skill for it, and whether it worked is said in a word
+  const row = String(a.key).startsWith("named:") ? Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).find(c => "named:" + c.label === a.key) : null;
+  const b = row ? { key: a.key, skill: guidedBest(sh, row).skill } : [...offer.main, ...offer.more].find(b => b.key === a.key);
   if (!b || helpless(token)) return { message: "You cannot do that now." };
   const choice = fightChoices(sh, token, token, { who, dm: false, connection: c }).find(x => x.key === (b.key === "sneak" ? "trick:hide" : "trick:search:" + b.skill));
   if (!choice) return { message: "You cannot do that now." };
   if (choice.off) return { message: choice.off };
   guidedLast = null;
   const message = choice.run(), rolled = guidedLast; guidedLast = null;
-  Object.assign(h, { said: (rolled ? `You rolled ${rolled.total} for ${rolled.skill}. ` : "") + message, more: false, intro: false, noticed: "" });
+  const won = row ? !!((state.loreDone || {})[Guided.keyOf(roomNameOf(token.map), row)] || {}).by : null;
+  Object.assign(h, { said: (rolled ? `You rolled ${rolled.total} for ${rolled.skill}. ` : "") + (won === null ? "" : won ? "Success! " : "Not this time. ") + message, more: false, intro: false, noticed: "" });
   return { message: h.said };
 }
 

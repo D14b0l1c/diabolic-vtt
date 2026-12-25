@@ -76,6 +76,14 @@ function settle(rows, skill, roll, ctx) {
   }
   return { done, found, missed };
 }
+// The rolls a room recommends by name: a clue the campaign gave a name for the players ("ask", a few plain words such as
+// "Look at the road sign") is offered as a button of its own while this hero may still try it. At most three.
+function named(rows, ctx) {
+  return clues(rows).filter(c => {
+    const was = (ctx.done || {})[keyOf(ctx.room, c)] || {};
+    return typeof c.ask === "string" && c.ask.trim() && !was.by && !(was.tried || []).includes(ctx.heroId) && dcOf(c, ctx.nums) !== null;
+  }).slice(0, 3);
+}
 // what a found clue tells the players: its own words for them ("say"), else its success line; always a whole sentence
 function told(c) {
   const text = typeof c.say === "string" && c.say.trim() ? c.say.trim().slice(0, 400) : String(c.success || "").trim();
@@ -139,4 +147,4 @@ const AGAIN = Object.freeze({ Perception: "You look around again but notice noth
   History: "You have already thought back on this place.", Religion: "You have already studied the symbols here." });
 const again = (skill, friend) => (AGAIN[skill] || "You have already tried that here.") + (friend && skill !== "Perception" ? " A friend can still try." : "");
 
-module.exports = Object.freeze({ ACTIONS, OTHER, MAX, actionOf, difficulty, numbers, dcOf, clues, skillsOf, keyOf, open, settle, told, offer, buttons, direction, count, describe, miss, again });
+module.exports = Object.freeze({ ACTIONS, OTHER, MAX, actionOf, difficulty, numbers, dcOf, clues, skillsOf, keyOf, open, settle, told, named, offer, buttons, direction, count, describe, miss, again });

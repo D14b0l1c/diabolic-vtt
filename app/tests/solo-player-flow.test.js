@@ -26,6 +26,10 @@ async function game(t, env) {
     npcs: { "Old Panel": { about: "Two old jobs wait here.", choices: [
       { key: "clear", label: "Clear the path", tell: "The path is clear.", marks: "job-clear", before: "job-clear" },
       { key: "thaw", label: "Thaw the basin", tell: "The water moves again.", marks: "job-thaw", before: "job-thaw" }] } } }));
+  // one roll the room recommends by name ("ask"), with its own words for the players ("say"), and one clue with neither
+  fs.writeFileSync(path.join(content, "content", "room-checks.json"), JSON.stringify({ version: 1, rooms: { "00 Start": [
+    { label: "Road sign", kind: "check", ability: "wis", skills: ["Medicine"], dc: 1, trigger: "A hero reads the sign", success: "Links the sign to that influence", failure: "Nothing", ask: "Look at the road sign", say: "Burn marks! A fire elf is near." },
+    { label: "Old stones", kind: "check", ability: "int", skills: ["History"], dc: 30, trigger: "A hero studies the stones", success: "The stones are old", failure: "Nothing" }] } }));
   fs.writeFileSync(path.join(content, "content", "map-exits.json"), JSON.stringify({ version: 1, exits: [
     { map: "00 Start", name: "East gate", area: [0.95, 0.4, 1, 0.6], to: "01 Other" }] }));
   const f = await serve(t, { root, data, content, env });
@@ -298,4 +302,30 @@ test("Winter Wonderland with no DM: every relic room and the Crown say what to d
     await until("the guardian is next", () => /^Now face Crysalith, the Heartless\. Tap it to fight!$/.test(one.state().storyNow || ""));
     dm = await f.screen("dm", "Test DM");
   }
+});
+
+test("a roll the room recommends is offered by name with a Roll line, and the answer says whether it worked, in the players' words", async t => {
+  const Guided = require("../engine/guided-exploration.js");
+  const rows = [{ label: "Road sign", kind: "check", skills: ["Perception"], dc: 10, ask: "Look at the road sign" }, { label: "Stones", kind: "check", skills: ["History"], dc: 10 }, { label: "Lever", kind: "check", search: false, skills: ["Athletics"], dc: 10, ask: "Pull the lever" }];
+  const ctx = { room: "R", done: {}, heroId: "h", nums: Guided.numbers(3) };
+  assert.deepEqual(Guided.named(rows, ctx).map(c => c.label), ["Road sign"], "only a clue with a name for the players, that a search may settle");
+  assert.deepEqual(Guided.named(rows, { ...ctx, done: { "R|Road sign": { tried: ["h"] } } }), [], "tried once by this hero");
+  assert.deepEqual(Guided.named(rows, { ...ctx, done: { "R|Road sign": { tried: ["x"], by: "x" } } }), [], "found by the group");
+  // at a table with no DM
+  const f = await game(t, { AUTO_STEP_MS: "100", AUTO_DM_IDLE_MS: "300" });
+  f.watcher.res.destroy(); await new Promise(r => setTimeout(r, 1500));
+  const me = f.hero();
+  await f.ask({ type: "fightDo", connection: f.one.id, targetId: me.id, key: "trick:explore" });
+  await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
+  for (let i = 0; i < 50 && !(f.one.state().fightAsk || {}).explore; i++) await new Promise(r => setTimeout(r, 100));
+  const offer = f.one.state().fightAsk.explore;
+  assert.deepEqual(offer.options[0], { key: "named:Road sign", label: "Look at the road sign", sub: "Roll Medicine +0", pick: true });
+  assert.ok(offer.options.length <= 6 && offer.options.at(-1).key === "close");
+  const said = (await f.ask({ type: "exploreDo", connection: f.one.id, id: offer.id, key: "named:Road sign" })).message;
+  assert.match(said, /^You rolled \d+ for Medicine\. Success! .*Burn marks! A fire elf is near\./);
+  assert.doesNotMatch(said, /Links the sign/, "the DM's note is not the players' text");
+  await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
+  for (let i = 0; i < 30 && (f.one.state().fightAsk.explore.options[0] || {}).key === "named:Road sign"; i++) await new Promise(r => setTimeout(r, 100));
+  assert.ok(!f.one.state().fightAsk.explore.options.some(o => o.key === "named:Road sign"), "not offered a second time");
+  assert.ok(f.one.messages.some(m => m.type === "chat" && /Medicine/.test(m.entry.label || m.entry.text || "")), "the roll is in the log for everybody");
 });

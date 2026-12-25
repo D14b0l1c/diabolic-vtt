@@ -296,12 +296,15 @@ test("Winter Wonderland, the village: the room's own line, its own clues behind 
   assert.match(ask.text, /^Winter Wonderland lies under untouched snow\. A ring road and five straight roads in the shape of a star join five great landmarks around the Sanctum at the centre\. /);
   assert.match(ask.text, /What would you like to do\?$/);
   // the village's clues: most for Arcana, one for Survival; the rest of what applies is behind More actions
-  assert.deepEqual(ask.options.map(o => o.label), ["Look around", "Search something", "Check for magic", "Look for tracks", "More actions", "Keep exploring"]);
+  // (where the campaign names a roll for the players, those come first, and fewer of the plain actions are listed)
+  const plain = ["Look around", "Search something", "Check for magic", "Look for tracks", "More actions"], own = ask.options.filter(o => o.key.startsWith("named:"));
+  assert.ok(own.length <= 3 && own.every(o => /^Roll \w[\w ]* [+-]\d+$/.test(o.sub)));
+  assert.deepEqual(ask.options.filter(o => !own.includes(o)).map(o => o.label), [...plain.slice(0, own.length ? Math.max(2, 5 - own.length) : 5), "Keep exploring"]);
   const out = (await f.send({ type: "exploreDo", id: ask.id, key: "magic" })).message, total = rolledIn(out);
   // each clue keeps the number the campaign wrote: one roll, and every one it reaches is told
   const magic = f.rows.filter(c => c.kind === "check" && c.search !== false && c.skills.includes("Arcana"));
   assert.ok(magic.length >= 2 && magic.every(c => Number.isInteger(c.dc)));
-  for (const c of magic) assert.equal(out.includes(c.success), total >= c.dc, `${c.label} (${c.dc}) with ${total}: ${out}`);
+  for (const c of magic) assert.equal(out.includes(c.say || c.success), total >= c.dc, `${c.label} (${c.dc}) with ${total}: ${out}`);
   if (!magic.some(c => total >= c.dc)) assert.equal(out, `You rolled ${total} for Arcana. You are not sure whether magic is at work here.`);
   await until("the roll is in the log", () => f.entries().filter(e => e.roll && e.label === "Hero A: Arcana").length === 1);
   assert.equal(f.entries().filter(e => /finds out: /.test(e.text || "")).length, magic.filter(c => total >= c.dc).length);
