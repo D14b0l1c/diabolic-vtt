@@ -5232,7 +5232,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         return said(`${sh.name}'s magic darts hit ${spoken(target)} for ${total} damage!` + hurtMonster(target, total));
       }
       if (dice && s.attack !== undefined) {
-        const shot = range > 5 ? { long: false } : null, times = s.id === "eldritch-blast" ? HeroOptions.beams(level) : 1;
+        const shot = range > 5 ? { long: false } : null, times = s.id === "eldritch-blast" ? HeroOptions.beams(level) : parseInt(dice.each, 10) || 1; // the rays of Scorching Ray
         const lines = []; for (let k = 0; k < times && standing(target); k++) lines.push(strike({ name: s.name, bonus: s.attack, expr: meta.empowered ? dice.dice + "+" + Math.max(1, mod("cha")) : dice.dice, type: dice.type, melee: range <= 5, finesse: false, shot, spell: true, level: s.level }));
         if (s.id === "eldritch-blast" && standing(target) && JSON.stringify((feature("eldritch-invocations") || {}).choices || []).includes("repelling-blast")) Powers.push(token, target, 10);
         const other = meta.twinned && foesHere().find(m => m !== target && EncounterPlay.feet(token, m, grid) <= range && clearLine(token, m));
@@ -5318,16 +5318,20 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const save = info.save || (def.id !== "magic-missile" && !/(ranged|melee) spell attack/i.test(words) && asked
         ? { abil: asked[1].slice(0, 3).toLowerCase(), dc: (info.typed && info.typed.dc) || 8 + prof + HandSpells.castMod(sh) } : null);
       const name = row.name.replace(/ \(spell\)$/i, "");
+      // the darts, rays and beams of the casting, and the dice the slot and the hero's level give it (engine/hand-spells.js)
+      const cast = HandSpells.castRoll(info.expr, def, way ? way.level : def.level, level);
       add({ key: "atk:" + i, group: "magic", label: "Cast " + name, sub: sub(way), off: offFor(def, way, range), run() {
         if (starts()) return declare();
         pay(def, way);
         if (def.id === "magic-missile") {
           monsterReady(target);
-          const d = roll(info.expr); chat({ who, roll: d, label: `${sh.name}: ${name} damage` });
-          return said(`${sh.name}'s magic darts hit ${spoken(target)} for ${d.total} damage!` + hurtMonster(target, d.total));
+          const d = roll(cast.expr); chat({ who, roll: d, label: `${sh.name}: ${name} damage (${cast.times} darts)` });
+          return said(`${sh.name}'s ${cast.times} magic darts hit ${spoken(target)} for ${d.total} damage!` + hurtMonster(target, d.total));
         }
-        if (save) return saveOrSuffer({ name, dice: info.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
-        return strike({ name, bonus: Number(row.hit) || 0, expr: info.expr, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 ? { long: false } : null, spell: true, level: def.level });
+        if (save) return saveOrSuffer({ name, dice: cast.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
+        const lines = [];
+        for (let k = 0; k < cast.times && standing(target); k++) lines.push(strike({ name, bonus: Number(row.hit) || 0, expr: cast.each, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 ? { long: false } : null, spell: true, level: def.level }));
+        return lines.join(" ");
       } });
     });
   }

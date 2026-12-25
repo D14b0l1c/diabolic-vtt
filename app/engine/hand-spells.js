@@ -86,4 +86,33 @@ function healDice(sheet, def, level) {
   return HeroSpells.scaled(own ? { ...d, dice: own[1], plus: own[3] ? Number(own[2] + own[3]) : 0 } : d, level - def.level);
 }
 
-module.exports = Object.freeze({ slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, helpers, healDice });
+// How the damage of a spell row is rolled when it is cast with a slot of this level by a hero of this level:
+// { times, expr, each }. times: how many separate hits (rays, beams) each with its own attack roll; each: the dice of one;
+// expr: the dice of all of them together (the darts of Magic Missile, which never miss, are rolled so).
+// The row's own dice are kept; they grow only where the rules say so and the row has not grown them already: a dart or a ray
+// more for each slot level above the spell's own, the beams of Eldritch Blast and the dice of a cantrip at hero levels 5, 11
+// and 17, the dice a higher slot adds. A row that already holds all the darts or rays ("3d4+3") is read as that many.
+function castRoll(expr, def, slot, heroLevel) {
+  const text = String(expr || "").replace(/\s/g, ""), m = /^(\d+)d(\d+)(?:([+-])(\d+))?$/.exec(text), plain = { times: 1, expr: text, each: text };
+  const d = def && HeroSpells.diceOf(def, 0), cat = d && /^(\d+)d(\d+)$/.exec(d.dice);
+  if (!m || !def) return plain;
+  const steps = Math.max(0, (Number(slot) || 0) - def.level), level = Number(heroLevel) || 1, tier = level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
+  const write = (n, plus) => n + "d" + m[2] + (plus ? (plus > 0 ? "+" : "") + plus : "");
+  let n = Number(m[1]), plus = m[4] ? Number(m[3] + m[4]) : 0;
+  const same = !!cat && cat[2] === m[2], base = same ? Number(cat[1]) : n;
+  const times = d && d.per ? d.per[1] + steps : def.id === "eldritch-blast" ? tier : 1;
+  if (times > 1 || (d && d.per)) {
+    // the row holds every dart, ray or beam at once: one of them is that share
+    const k = same && n > base && n % base === 0 ? n / base : 1;
+    if (k > 1) { n = base; plus = Math.trunc(plus / k); }
+    return { times, each: write(n, plus), expr: write(n * times, plus * times) };
+  }
+  if (same) {
+    const up = d.upcast && /^(\d+)d(\d+)$/.exec(d.upcast), grows = def.level === 0 && /5th level/i.test([].concat(def.description || [], def.higherLevels || []).join(" "));
+    const want = def.level === 0 ? (grows ? base * tier : base) : up && up[2] === m[2] ? base + steps * Number(up[1]) : base;
+    if (n < want) n = want;
+  }
+  return { times: 1, expr: write(n, plus), each: write(n, plus) };
+}
+
+module.exports = Object.freeze({ slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, helpers, healDice, castRoll });
