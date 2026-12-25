@@ -373,7 +373,7 @@ async function twoLairs(f) {
   Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png); png.writeUInt32BE(13, 8); png.write("IHDR", 12, "ascii"); png.writeUInt32BE(1000, 16); png.writeUInt32BE(1000, 20);
   fs.writeFileSync(path.join(content, "Lairs", "images", "02 Third map.png"), png);
   fs.writeFileSync(path.join(content, "Handouts", "Monster-List.md"), "## Door roll (d20)\n\n| d20 | Lair |\n|---|---|\n" + Array.from({ length: 20 }, (_, i) => `| ${i + 1} | [[${i === 19 ? "02 Third" : "01 Other"}]] |`).join("\n") + "\n");
-  fs.writeFileSync(path.join(content, "Monsters", "Ghoul.md"), "---\ntype: \"monster\"\nlair: \"[[02 Third]]\"\nessence:\n  - \"Essence of Hunger\"\n---\n# Ghoul\n");
+  fs.writeFileSync(path.join(content, "Monsters", "Ghoul.md"), "---\ntype: \"monster\"\nlair: \"[[02 Third]]\"\nessence: \n  - \"Essence of Hunger\"\n---\n# Ghoul\n");
 }
 const gather = async f => {
   await f.walk(f.one, "hero-00a", 0.525, 0.275);

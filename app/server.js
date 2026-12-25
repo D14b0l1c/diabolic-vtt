@@ -7437,6 +7437,7 @@ function act(a) {
       // lying in wait: hidden, and it springs (or is spotted) by itself as heroes come near
       if (dm && "ambush" in a) { if (a.ambush) { t.ambush = true; a = { ...a, hidden: true }; } else delete t.ambush; }
       if (dm && !sender.auto && (a.hidden === false || a.woken === true)) t.woken = true; else if (dm && !sender.auto && a.woken === false) delete t.woken;
+      if (dm && !sender.auto && "story" in a) { if (a.story) t.story = true; else delete t.story; } // kept out of sight for the story: nothing brings it out by itself
       if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
       if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
       if (dm && "hp" in a) {
