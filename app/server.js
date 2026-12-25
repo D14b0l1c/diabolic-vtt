@@ -3602,6 +3602,12 @@ function playerTerrainMessage(t,to,who,elev) {
     const climb=elev?.climbExtra>0?elev.climbExtra:0,total=cost.costFeet+climb;
     const warning=budget?combatMovement.add(state,t,who,companionOwner,total):null;
     if(!(cost.difficultFeet>0)&&!advice&&!elev?.text)return warning;
+    // with no DM: outside a fight a walk says nothing of feet and heights; in a fight, in a child's words
+    if(typeof noDM==="function"&&noDM()){
+      if(!state.init[t.map])return warning;
+      const plain=[cost.difficultFeet>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
+      return [plain,warning].filter(Boolean).join(" ")||null;
+    }
     const feet=n=>String(Math.ceil(n-1e-9));
     const detail=climb>0?" ("+feet(total)+" feet of movement"+(cost.difficultFeet>0?" with difficult terrain":"")+", climbing "+Elevation.feetText(elev.climbFeet)+" ft)"
       :cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
@@ -9165,7 +9171,7 @@ function playerExitsFor(ctx) {
     if (sealed && !exit.door) continue;
     const waits = typeof storyLocked === "function" ? storyLocked(exit.map, exit.door) : "", door = exit.door && exitDoor(exit.map, exit.door);
     const shut = waits || (sealed ? LairExitSeal.MESSAGE : door && door.state !== "open" ? (door.locked ? "This door is locked." : "The door is closed. Open it first.") : "");
-    out.push({ name: exit.name, to: publicRoomLabel(map, "another place"), x: (exit.area[0] + exit.area[2]) / 2, y: (exit.area[1] + exit.area[3]) / 2, area: exit.area, ...(shut ? { shut } : {}) });
+    out.push({ name: exit.name, to: publicRoomLabel(map, "another place"), x: (exit.area[0] + exit.area[2]) / 2, y: (exit.area[1] + exit.area[3]) / 2, area: exit.area, ...(shut ? { shut } : {}), ...(shut && !waits && !sealed && door && !door.locked ? { door: { x: exit.door[0], y: exit.door[1] } } : {}) });
   }
   return out.slice(0, 40);
 }
@@ -11893,7 +11899,7 @@ function autoTick() {
       if (away.length) {
         fightSay(away.length > 1 ? "The monsters that could not reach you have fled." : `${spoken(away[0])} could not reach you and has fled.`, map);
         dropTokens(away);
-        if (away.length === foes.length) { endFight(map); fightTidy(map); fightSay("The fight is over.", map); }
+        if (away.length === foes.length) { endFight(map); fightTidy(map); fightSay(`${away.length > 1 ? "The monsters" : spoken(away[0])} cannot get to anyone. The fight is over.`, map); }
         delete it.quiet; changed = true; continue;
       }
       if (it.quiet.came) { delete it.quiet.came; fightSay("The monsters come closer!", map); changed = true; }

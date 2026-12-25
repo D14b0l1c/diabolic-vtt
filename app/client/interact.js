@@ -246,7 +246,7 @@ const Interact = (() => {
   function exitCard(x) {
     const el = $("#exitCard"); if (!el) return;
     leaving = x;
-    el.innerHTML = `<p>${h(exitText(x))}</p><div class="fc-list">` + (x.shut ? "" : `<button type="button" class="fc-do go" data-exit="go"><b>Go here</b><small>Walk to ${h(x.to)}</small></button>`) +
+    el.innerHTML = `<p>${h(exitText(x))}</p><div class="fc-list">` + (x.shut ? (x.door && state.selfRun ? `<button type="button" class="fc-do go" data-exit="door"><b>Open the door</b></button>` : "") : `<button type="button" class="fc-do go" data-exit="go"><b>Go here</b><small>Walk to ${h(x.to)}</small></button>`) +
       `<button type="button" class="fc-do" data-exit="stay"><b>${x.shut ? "OK" : "Stay here"}</b></button></div>`;
     el.hidden = false;
   }
@@ -272,7 +272,10 @@ const Interact = (() => {
 
   if (page && $("#exitCard")) $("#exitCard").addEventListener("click", e => {
     const b = e.target.closest("button[data-exit]"); if (!b) return;
-    if (b.dataset.exit === "go") exitGo(); else closeExit();
+    if (b.dataset.exit === "go") exitGo();
+    // the door is opened (the hero walks to it first), and then the hero goes through
+    else if (b.dataset.exit === "door" && leaving && typeof openDoorAt === "function") { const x = leaving; closeExit(); openDoorAt(x.door).then(open => { if (open) { leaving = x; exitGo(); } }); }
+    else closeExit();
   });
   if (page && $("#npcCard")) {
     $("#npcCard").addEventListener("click", e => {
@@ -321,6 +324,6 @@ const Interact = (() => {
       else if (leaving) closeExit();
     }, true);
   }
-  return { isNpc, npc, render, pin, fewFirst, sixes, exitCard: x => exitCard(x), progressText, exitText, leftCard: (at, reply) => leftCard({ x: at.x, y: at.y, name: "there" }, reply.left, reply.message, viewMap()) };
+  return { isNpc, npc, render, pin, fewFirst, sixes, exitCard: x => exitCard(x), ownHero, progressText, exitText, leftCard: (at, reply) => leftCard({ x: at.x, y: at.y, name: "there" }, reply.left, reply.message, viewMap()) };
 })();
 if (typeof module === "object" && module.exports) module.exports = Interact;

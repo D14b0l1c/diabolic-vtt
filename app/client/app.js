@@ -530,6 +530,24 @@ function renderPlayerLights(box){
     box.appendChild(marker);
   }
 }
+// With no DM one tap on a shut door walks the hero next to it and opens it. Answers whether it is open now.
+async function openDoorAt(at) {
+  const map = viewMap(), find = () => { const d = state.playerDoors; return d && d.map === map ? (d.markers || []).filter(m => m.state !== "open").sort((p, q) => Math.hypot(p.x - at.x, p.y - at.y) - Math.hypot(q.x - at.x, q.y - at.y))[0] : null; };
+  let d = find();
+  if (!d || Math.hypot(d.x - at.x, d.y - at.y) > 0.08) return false;
+  const handle = d.handle, same = () => ((state.playerDoors || {}).markers || []).find(m => m.handle === handle);
+  if (!d.tokenId) {
+    const hero = typeof Interact === "object" && Interact.ownHero ? Interact.ownHero(map) : null;
+    if (!hero) { toast("Put your hero on the map first."); return false; }
+    await send({ type: "move", id: hero.id, x: d.x, y: d.y, walk: true, near: true });
+    for (let i = 0; i < 15 && !((d = same()) && d.tokenId); i++) await new Promise(r => setTimeout(r, 100));
+    if (!d || !d.tokenId) { toast("Your hero cannot get to that door yet. Walk closer first."); return false; }
+  }
+  const r = await send({ type: "playerDoor", connection, map, handle, tokenId: d.tokenId, state: "open" });
+  if (r.ok && r.status === 200) { const result = await r.json(); if (result.message) { refusedHere(result.message); return false; } }
+  for (let i = 0; i < 15 && (same() || {}).state !== "open"; i++) await new Promise(r => setTimeout(r, 100));
+  return (same() || {}).state === "open" || !same();
+}
 // Player markers contain only the server's current visible door midpoints.
 function renderPlayerDoors(box) {
   const preview=isDM()&&typeof HeroPreviewPanel==="object"&&HeroPreviewPanel.heroId;
@@ -545,10 +563,16 @@ function renderPlayerDoors(box) {
     marker.type="button"; marker.className="player-door-marker"; marker.disabled=!d.tokenId; if(preview)marker.disabled=true;
     marker.title=marker.ariaLabel=d.state==="open"?"Close door":"Open door";
     Object.assign(marker.style,{position:"absolute",left:d.x*W()+"px",top:d.y*Hh()+"px",transform:"translate(-50%,-50%)",width:"14px",height:"14px",minWidth:"0",minHeight:"0",padding:"0",borderRadius:"50%",border:"2px solid #ffb020",background:d.state==="open"?"#000":"#ffb020",zIndex:"10",pointerEvents:d.tokenId?"auto":"none",cursor:d.tokenId?"pointer":"default",opacity:"1"});
+    // no DM: a shut door is a finger-sized button with a door on it, pressed from anywhere in sight; an open door has none
+    // (nobody is offered "Close door")
+    const easy=!preview&&!isDM()&&!!state.selfRun;
+    if(easy&&d.state==="open")continue;
+    if(easy){marker.disabled=false;marker.textContent="\u{1F6AA}";marker.classList.add("door-big");Object.assign(marker.style,{width:"44px",height:"44px",fontSize:"24px",lineHeight:"1",borderRadius:"10px",background:"#fff4d6",pointerEvents:"auto",cursor:"pointer"});}
     marker.onpointerdown=e=>e.stopPropagation();
     marker.onclick=async e=>{
       e.stopPropagation();
       if(preview)return;
+      if(easy)return void openDoorAt({x:d.x,y:d.y});
       const r=await send({type:"playerDoor",connection,map:data.map,handle:d.handle,tokenId:d.tokenId,state:d.state==="open"?"closed":"open"});
       if(r.ok&&r.status===200){const result=await r.json();if(result.message)refusedHere(result.message);}
     };

@@ -75,7 +75,7 @@ test("the hero this screen plays is drawn above the others and marked; a refused
   assert.match(draw, /\(mine && t\.sheetId === mine \? " mine" : ""\)/);
   assert.match(css, /#tokens > \.token\.mine \{ z-index: 1; \} \.token\.mine span \{ font-weight: bold; color: var\(--accent\); \}/);
   // moves, doors and lights: the reason goes to the pop-up on the map and to Chat, not to Chat alone
-  assert.equal((app.match(/refusedHere\(result\.message\)/g) || []).length, 4); // (a player's tap that walks the hero is one of them)
+  assert.equal((app.match(/refusedHere\(result\.message\)/g) || []).length, 5); // (a tap that walks the hero, and a door opened with one tap, are two of them)
   assert.doesNotMatch(app, /alertLog\(result\.message\)/);
   const told = [];
   const ctx = vm.createContext({ toast: (t, c) => told.push("toast " + c + " " + t), alertLog: t => told.push("chat " + t) });
