@@ -360,3 +360,35 @@ test("a roll's dice, total and outcome pop up together; experience pops up; a ta
   const labels = MapThings.options({ skills: { Persuasion: 3, Deception: 2, Insight: 1 } }, {}).map(o => o.label);
   assert.deepEqual(labels, ["Talk", "Ask nicely for help", "Try to trick them", "Work out how they feel"]);
 });
+
+test("Winter Wonderland: one press on each relic, and on the Village Map, walks the hero beside it from the room's door and it is taken", async t => {
+  const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-solo-relics-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: { AUTO_STEP_MS: "100", AUTO_DM_IDLE_MS: "300", AUTO_TURN_MS: "600000" } });
+  const dm = await f.screen("dm", "Test DM"), url = name => dm.hello.catalog.maps.find(m => m.name === name).url;
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.dm({ type: "autoFight", on: false });
+  await f.sync(dm);
+  const one = await f.screen("player", "Player One", "hero-00a");
+  const as = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
+  const me = () => one.state().tokens.find(k => k.sheetId === "hero-00a");
+  const things = { "00 Sanctum of the First Star": "Village Map", "10 Celestial Vault": "Star of Hope", "11 Hall of Silent Bells": "Bell of Joy", "12 House of the Hearth": "Lantern of Warmth",
+    "13 Grand Workshop": "Gift of Generosity", "14 Starlit Reindeer Barn": "Heart of Love", "18 Throne of the First Winter": "Ashes of the First Winter" };
+  for (const [name, thing] of Object.entries(things)) {
+    // (the room as it is once its guardian is beaten: nothing stands in it, and what it kept lies in plain sight)
+    await f.dm({ type: "room", id: "hero-00a", url: url(name) });
+    await f.sync(dm);
+    for (const k of dm.state().tokens.filter(k => k.map === url(name) && !k.sheetId)) await f.dm({ type: "remove", id: k.id });
+    for (const th of (dm.state().things || []).filter(x => x.map === url(name) && x.hidden)) await f.dm({ type: "thingUpdate", id: th.id, op: "show" });
+    await f.sync(dm); await new Promise(r => setTimeout(r, 300));
+    const mark = ((await as({ type: "playerDoorMarkers" })).playerThings || {}).markers.find(m => m.name === thing);
+    assert.ok(mark && !mark.tokenId, thing + ": seen from the door, out of reach");
+    const went = await as({ type: "move", id: me().id, x: mark.x, y: mark.y, walk: true, near: true });
+    assert.equal(went.arrived, true, thing + ": the hero walks there: " + JSON.stringify(went));
+    await new Promise(r => setTimeout(r, 200));
+    const near = (await as({ type: "playerDoorMarkers" })).playerThings.markers.find(m => m.handle === mark.handle);
+    assert.ok(near.tokenId, thing + ": in reach now");
+    assert.equal((await as({ type: "thingTake", map: url(name), handle: near.handle, tokenId: near.tokenId })).message, thing + " is yours. It is in your Items.");
+  }
+});

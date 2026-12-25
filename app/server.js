@@ -9128,19 +9128,26 @@ function walkRoute(t, goal, near) {
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
   const data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.inside(e, goal));
   const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.inside(e, p)); };
-  const arrived = cell => near ? Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= 1 && !taken.has(key(cell)) && !blocked(mid(cell), { x: goal.x, y: goal.y }) : cell[0] === end[0] && cell[1] === end[1];
+  // beside it: first a free square next to it with nothing between (a wall, a rail); where what is asked for stands walled
+  // in (a relic on its pedestal), any free square next to it; and where none can be walked to, the nearest within two squares
+  const beside = (cell, loose) => Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= (loose > 1 ? 2 : 1) && !taken.has(key(cell)) && (loose > 0 || !blocked(mid(cell), { x: goal.x, y: goal.y }));
   if (!inside(start) || (!near && (!inside(end) || taken.has(key(end))))) return null;
-  const from = new Map([[key(start), null]]), queue = [start];
-  let found = arrived(start) ? start : null;
-  for (let i = 0; i < queue.length && !found && i < 20000; i++) {
-    const at = queue[i];
-    for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const next = [at[0] + a, at[1] + b], k = key(next);
-      if (from.has(k) || !inside(next) || taken.has(k) || leaves(next) || blocked(mid(at), mid(next))) continue;
-      from.set(k, at);
-      if (arrived(next)) { found = next; break; }
-      queue.push(next);
+  let from, found = null;
+  for (const loose of near ? [0, 1, 2] : [0]) {
+    const arrived = cell => near ? beside(cell, loose) : cell[0] === end[0] && cell[1] === end[1];
+    from = new Map([[key(start), null]]); const queue = [start];
+    found = arrived(start) ? start : null;
+    for (let i = 0; i < queue.length && !found && i < 20000; i++) {
+      const at = queue[i];
+      for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const next = [at[0] + a, at[1] + b], k = key(next);
+        if (from.has(k) || !inside(next) || taken.has(k) || leaves(next) || blocked(mid(at), mid(next))) continue;
+        from.set(k, at);
+        if (arrived(next)) { found = next; break; }
+        queue.push(next);
+      }
     }
+    if (found) break;
   }
   if (!found) return null;
   const cells = []; for (let at = found; at; at = from.get(key(at))) cells.unshift(at);
