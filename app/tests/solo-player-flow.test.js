@@ -398,8 +398,10 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.match(f.one.state().fightAsk.explore.text, /^You rolled \d+ for Medicine\. Success! What would you like to do next\?$/);
   assert.ok(!JSON.stringify(f.one.state().granted).includes("Links the sign"), "the DM's note is not the players' text");
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
-  for (let i = 0; i < 30 && (f.one.state().fightAsk.explore.options[0] || {}).key === "named:0"; i++) await new Promise(r => setTimeout(r, 100));
-  assert.ok(!f.one.state().fightAsk.explore.options.some(o => o.key.startsWith("named:")), "not offered a second time");
+  // (the card is taken down and put up again by the move: wait for the new one before reading it)
+  const card = () => ((f.one.state().fightAsk || {}).explore || null);
+  for (let i = 0; i < 100 && (!card() || (card().options[0] || {}).key === "named:0"); i++) await new Promise(r => setTimeout(r, 100));
+  assert.ok(card() && !card().options.some(o => o.key.startsWith("named:")), "not offered a second time");
   assert.ok(f.one.messages.some(m => m.type === "chat" && /Medicine/.test(m.entry.label || m.entry.text || "")), "the roll is in the log for everybody");
 });
 
