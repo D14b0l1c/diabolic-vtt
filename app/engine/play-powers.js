@@ -251,13 +251,22 @@ function create(api) {
 
   // ----- resting -----
   const quiet = map => !S().init[map] && !tokensOn(map).some(t => api.isFoe(t) && !t.hidden && api.standing(t));
-  // The hit dice of a hero, the largest first: what its sheet says ("2d10 + 2d6"), else the die of each class level, else
-  // a d8 for each level.
+  // The hit dice of a hero, the largest first: what its sheet says ("2d10 + 2d6"; "d12" alone is one for every level, or for
+  // every level of the class that has that die), else the die of each class by its level (a built hero's classes, or the
+  // class words of a hand-filled sheet's class line), else a d8 for each level.
+  const CLASS_DIE = { barbarian: 12, fighter: 10, paladin: 10, ranger: 10, bard: 8, cleric: 8, druid: 8, monk: 8, rogue: 8, warlock: 8, sorcerer: 6, wizard: 6 };
   function hitDicePool(sh, derived) {
-    const pool = [];
-    for (const m of String(sh.hitDice ?? "").matchAll(/(\d{1,2})\s*d\s*(4|6|8|10|12)\b/gi)) for (let k = 0; k < Number(m[1]) && pool.length < 20; k++) pool.push(Number(m[2]));
-    if (!pool.length) for (const c of (derived && derived.classes) || []) for (let k = 0; k < (Number(c.level) || 0) && pool.length < 20; k++) pool.push(Number(String(c.hitDie || 8).replace(/\D/g, "")) || 8);
-    while (!pool.length || pool.length < Math.min(20, Number(sh.level) || 1)) pool.push(pool.length ? Math.min(...pool) : 8);
+    const pool = [], level = Math.min(20, Math.max(1, Number(sh.level) || 1)), bare = [];
+    const own = Object.entries(CLASS_DIE).map(([id, die]) => [die, Play.classLevel(sh, id)]).filter(x => x[1] > 0);
+    const push = (die, n) => { for (let k = 0; k < n && pool.length < 20; k++) pool.push(die); };
+    for (const m of String(sh.hitDice ?? "").matchAll(/(\d{1,2})?\s*d\s*(4|6|8|10|12)\b/gi)) { if (m[1]) push(Number(m[2]), Number(m[1])); else bare.push(Number(m[2])); }
+    // a die written without a count: the levels of the classes that roll it, else the levels not yet counted
+    for (const die of bare) push(die, bare.length > 1 ? own.filter(x => x[0] === die).reduce((t, x) => t + x[1], 0) || 1 : Math.max(1, level - pool.length));
+    if (!pool.length) for (const c of (derived && derived.classes) || []) push(Number(String(c.hitDie || 8).replace(/\D/g, "")) || 8, Number(c.level) || 0);
+    if (!pool.length && !sh.build) for (const [die, n] of own) push(die, n);
+    pool.sort((a, b) => b - a);
+    if (!String(sh.hitDice ?? "").trim() || bare.length) pool.length = Math.min(pool.length, level); // never more dice than levels when the sheet gave no counts
+    while (pool.length < level) pool.push(pool.length ? Math.min(...pool) : 8);
     return pool.sort((a, b) => b - a);
   }
   // the level in a class: the builder's, else as the class line of a hand-filled sheet tells it

@@ -584,3 +584,16 @@ test("a line that speaks of slots still gives its spells, and only a plain count
   for (const [text, word] of [["1 quiver of arrows", "arrow"], ["2 quivers of arrows", "arrow"], ["Dagger (20/60)", "dagger"], ["10 gp dagger", "dagger"], ["+1 dagger", "dagger"], ["1 case of bolts", "bolt"], ["Dagger, 2 lb", "dagger"], ["Pouch of 3 gp, dagger", "dagger"], ["Longbow and arrows", "arrow"]])
     assert.equal(count(text, word), null, text + " is not a count");
 });
+
+// ----- hit dice from whatever the box holds -----
+test("the hit dice box may hold counts, a bare die, a bare number or nothing: each class's own die by its level", () => {
+  const pool = (cls, level, hitDice) => require("../engine/play-powers.js").create({}).hitDicePool({ cls, level, hitDice }, null).join(",");
+  assert.equal(pool("Barbarian", 3, ""), "12,12,12");
+  assert.equal(pool("Barbarian", 3, "d12"), "12,12,12");
+  assert.equal(pool("Barbarian", 3, "6"), "12,12,12", "a bare number is no die");
+  assert.equal(pool("Fighter 2 / Wizard 3", 5, undefined), "10,10,6,6,6");
+  assert.equal(pool("Fighter 2 / Wizard 3", 5, "d10, d6"), "10,10,6,6,6");
+  assert.equal(pool("Fighter 2 / Wizard 3", 5, "2d10 + 3d6"), "10,10,6,6,6");
+  assert.equal(pool("Rogue", 4, "4d8"), "8,8,8,8");
+  assert.equal(pool("Tinker", 2, ""), "8,8", "an unknown class: d8");
+});
