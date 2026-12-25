@@ -82,8 +82,9 @@ test("every guardian and both final foes act against a hero one, two and six squ
     await act({ type: "initEnd", map });
     return did;
   };
+  const first = new Map(BOSSES.map(name => [name, { ...dm.state().tokens.find(k => k.name === name) }])); // where each stands when the game starts
   for (const name of BOSSES) {
-    const boss = { ...dm.state().tokens.find(k => k.name === name) };
+    const boss = first.get(name);
     assert.ok(boss.id, name + " is on its map at the start of a game");
     const map = dm.hello.catalog.maps.find(m => m.url === boss.map), cols = dm.state().grid[boss.map] || map.cols, rows = Math.max(1, Math.round(cols * map.height / map.width));
     await act({ type: "room", id: "hero-reach", url: boss.map });
@@ -105,7 +106,7 @@ test("every guardian and both final foes act against a hero one, two and six squ
     }
   }
   // the lectern stands just south of the guardian of the Hall: it stops a walk, not a look, and not a swing over it
-  const vaeloria = { ...dm.state().tokens.find(k => k.name === BOSSES[0]) }, cols = dm.state().grid[vaeloria.map] || dm.hello.catalog.maps.find(m => m.url === vaeloria.map).cols;
+  const vaeloria = first.get(BOSSES[0]), cols = dm.state().grid[vaeloria.map] || dm.hello.catalog.maps.find(m => m.url === vaeloria.map).cols;
   await act({ type: "room", id: "hero-reach", url: vaeloria.map });
   await settle(250);
   for (const [col, row] of [[12, 14], [11, 13]]) {
