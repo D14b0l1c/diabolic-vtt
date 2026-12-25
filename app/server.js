@@ -4849,6 +4849,7 @@ function fightWatch() {
   const heroesOn = map => state.tokens.filter(t => t.map === map && !t.hidden && screens.some(c => c.heroId === t.sheetId));
   if (typeof chamberWake === "function") chamberWake(); // a creature that keeps to its chamber waits there until provoked
   placedWatch(heroesOn);
+  bossHelp();
   // attacked: it is out in the open
   for (const m of state.tokens.filter(t => isFoeToken(t) && t.hidden && t.ambush && t.hp < t.hpMax)) { reveal(m); delete m.stealth; }
   // lurking monsters: a watchful hero close by spots them; else they spring when a hero they see comes within their reach
@@ -5775,7 +5776,7 @@ var Powers = require("./engine/play-powers.js").create({
   canReact: o => canReact(o), prompt: ask => { state.pendingHit = { id: crypto.randomUUID(), at: Date.now(), ...ask }; return { message: "Waiting for a hero to choose." }; },
   monsterDone: (...a) => monsterDone(...a), monsterGo: a => monsterGo(a), monsterL: () => monsterL(), ease: (t, n) => eased(t, n),
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
-  packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain"),
+  packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain") || bossAlso(t),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
   spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
@@ -9208,6 +9209,31 @@ function packEase(t, share, floor) {
   t.stat.ease = share; if (floor) t.stat.floor = floor;
   t.hpMax = hp; t.hp = t.hp <= 0 ? 0 : Math.max(1, hp - lost);
   return ` Few heroes here: HP ${t.hp}/${t.hpMax}, and its damage is multiplied by ${share.toFixed(2)}.`;
+}
+// With no DM and three heroes or more in its fight, a guardian or boss (a placed creature whose profile has legendary powers)
+// makes its attacks as well as its power in a turn: a power alone, one a round, was a few points against four heroes and the
+// fight was over before its attacks came. One or two heroes, or a DM at the table: as before.
+function bossAlso(t) {
+  if (t.encounter || !noDM() || state.autoFight === false || (t.stat && t.stat.ease)) return false;
+  const p = packProfileFor(t);
+  return !!p && (p.powers || []).some(w => w.kind === "legendary") && fightLevel(t.map).heroes >= 3;
+}
+// A guardian or boss met with nobody at its side (its helpers fell at the door before it woke) calls some back: with no DM and
+// three heroes or more, on the second round of its fight, once in a game for each map, never more than one for each hero.
+function bossHelp() {
+  if (!noDM()) return;
+  for (const [map, it] of Object.entries(state.init || {})) {
+    if (!it.auto || it.waiting || !(it.round >= 2) || (state.bossHelped || []).includes(map)) continue;
+    const boss = state.tokens.find(t => t.map === map && (it.foes || []).includes(t.id) && standing(t) && bossAlso(t)); if (!boss) continue;
+    const tables = encounterTables(map).filter(t => !t.maps[map].area); if (!tables.length) continue;
+    state.bossHelped = [...(state.bossHelped || []), map];
+    const here = state.tokens.filter(t => t.map === map && !t.hidden && (heroSheetOf(t) || {}).hp > 0);
+    const need = fightLevel(map).heroes - state.tokens.filter(t => t.map === map && isFoeToken(t) && t.encounter && standing(t) && !t.waits).length;
+    if (need < 2 || !here.length) continue;
+    fightSay(`${EncounterPlay.capital(spoken(boss))} calls for help!`, map);
+    const level = (boss.stat || {}).L || fightLevel(map).L, from = { x: here[0].x, y: here[0].y };
+    for (let i = 0; i < Math.floor(need / 2); i++) encounterArrives({ table: tables[0], map, level, parts: Encounters.generateAll(tables, map, { level, heroes: 1, from, sure: true, ...openGround(map, { x: [from.x], y: [from.y] }) }, k => crypto.randomInt(1, k + 1), "roaming") });
+  }
 }
 const eased = (t, n) => (t && t.stat && t.stat.ease > 0 && t.stat.ease < 1 ? Math.max(1, Math.round(n * t.stat.ease)) : n);
 function packLock(t, p, level) {

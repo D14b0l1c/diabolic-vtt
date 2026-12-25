@@ -4,6 +4,7 @@
 //     what the game start gave its token) and the damage it deals; three heroes or more meet it as written
 //   - one hero far ahead of the others does not lift the fight's level: the lower of the average and the middle level
 //   - after a rescue the creature keeps the damage it took
+//   - a guardian (a creature with legendary powers) facing three heroes or more attacks as well as using its power in a turn
 //   - with a DM at the table nothing of this applies
 "use strict";
 const test = require("node:test");
@@ -13,7 +14,7 @@ const path = require("node:path");
 const { HALL, OTHER, fixture, sheet } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
-const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500", AUTO_DM_IDLE_MS: "200", AUTO_WIPE_MS: "400" };
+const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "400", AUTO_DM_IDLE_MS: "100", AUTO_WIPE_MS: "400" };
 // written for three, four and five heroes; it always hits (+20) for 12
 const PROFILE = { version: 1, name: "Grumble", type: "Medium fiend", speed: "30 ft.", abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
   attacks: [{ name: "Claw", kind: "melee", reach: 5, damageType: "slashing", damage: "Claw" }], powers: [],
@@ -22,12 +23,12 @@ const grumble = (near, more = {}) => ({ id: "tok-grumble", url: "/minion.svg", n
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // change(saved, heroA's token): the game as a DM left it. extra: more heroes. dm: a DM stays at the table.
-async function table(t, change, { extra = [], dm = false } = {}) {
+async function table(t, change, { extra = [], dm = false, profile = PROFILE } = {}) {
   const f = await fixture(t, { configuration: null, env: FAST });
   for (const [i, h] of extra.entries()) await f.dm({ type: "sheet", owner: "Player " + (i + 3), sheet: h });
   const content = path.join(path.dirname(f.data), "content");
   fs.mkdirSync(path.join(content, "content", "monster-profiles"), { recursive: true });
-  fs.writeFileSync(path.join(content, "content", "monster-profiles", "Grumble.json"), JSON.stringify(PROFILE));
+  fs.writeFileSync(path.join(content, "content", "monster-profiles", profile.name + ".json"), JSON.stringify(profile));
   const saved = await f.saved();
   await f.stop();
   for (const s of saved.sheets) if (!s.role) { s.hp = s.hpMax = 400; }
@@ -42,7 +43,7 @@ async function table(t, change, { extra = [], dm = false } = {}) {
     return r.status === 200 ? r.json() : { status: r.status };
   };
   f.kick = () => { const k = f.one.state().tokens.find(k => k.sheetId === "hero-00a"); return f.send({ type: "move", id: k.id, x: k.x, y: k.y }); };
-  f.when = async (what, check, ms = 90000) => { for (const end = Date.now() + ms; ;) { const s = await f.saved(), v = check(s); if (v) return v; if (Date.now() > end) assert.fail("did not happen: " + what + " " + f.output.slice(-1500) + JSON.stringify([s.tokens.find(k => k.id === "tok-grumble"), s.init, s.sheets.filter(h => !h.role).map(h => h.hp)]).slice(0, 300)); await sleep(100); } };
+  f.when = async (what, check, ms = 90000) => { for (const end = Date.now() + ms; ;) { const s = await f.saved(), v = check(s); if (v) return v; if (Date.now() > end) assert.fail("did not happen: " + what + " " + f.output.slice(-1500) + JSON.stringify([s.tokens.find(k => k.id === "tok-grumble"), s.init, s.sheets.filter(h => !h.role).map(h => h.hp), s.monsterMove, s.pendingHit, (s.chat || []).slice(-8).map(c => c.text)]).slice(0, 2500)); await sleep(700); } }; // not too often: reading the game counts as a DM at work, and the game waits while one is
   return f;
 }
 const away = (s, ids) => { for (const id of ids) { s.sheets.find(x => x.id === id).room = OTHER; for (const k of s.tokens.filter(k => k.sheetId === id)) k.map = OTHER; } };
@@ -110,4 +111,31 @@ test("after a rescue the creature keeps the damage it took", async t => {
   assert.equal(beast(s).hp, 11, "what was done to it stays done");
   assert.equal(beast(s).hpMax, 30);
   assert.ok(Math.abs(beast(s).stat.ease - 1 / 3) < 1e-9, "and it is still a third of the fight");
+});
+
+// a guardian: one power a fight (6, half on a save) and a legendary power to its name
+const KING = { ...PROFILE, name: "Grumble King",
+  powers: [{ name: "Roar", level: 1, kind: "action", uses: 1, per: "encounter", range: "30 ft.", save: "con", onSave: "half", damage: "Roar", damageType: "thunder", text: "A roar." }, { name: "Stomp", level: 1, kind: "legendary", text: "It stomps." }],
+  statLines: [{ levels: "1-20", pb: 2, ac: 10, attack: 20, dc: 12, hp: { 3: 90, 4: 120, 5: 150 }, saves: {}, damage: { Claw: "12", Roar: "6" } }] };
+// what the table was told in the turn the guardian used its power: from "uses Roar!" to the next hero's turn going by
+const roarTurn = s => { const c = (s.chat || []).map(e => e.text || ""), i = c.findIndex(x => /uses Roar!/.test(x)); if (i < 0) return null; const rest = c.slice(i + 1), j = rest.findIndex(x => /waits this turn out/.test(x)); return j < 0 ? null : rest.slice(0, j); };
+const strikes = lines => lines.filter(x => /Grumble King (hits|misses)/.test(x));
+
+test("a guardian facing four heroes with no DM uses its power and attacks in the same turn", async t => {
+  const f = await table(t, (s, a) => { s.tokens.push(grumble(a, { name: "Grumble King" })); },
+    { profile: KING, extra: [sheet("hero-00c", "Hero C"), sheet("hero-00d", "Hero D")] });
+  await f.kick();
+  await f.when("the creature takes its numbers", s => beast(s).stat && beast(s));
+  await f.send({ type: "initMine", sheetId: "hero-00a" });
+  const lines = await f.when("its turn with the power is over", roarTurn);
+  assert.equal(strikes(lines).length, 1, "the power and then the claw, in one turn: " + lines.join(" | "));
+});
+
+test("the same guardian facing two heroes uses its power in place of its attack, as before", async t => {
+  const f = await table(t, (s, a) => { s.tokens.push(grumble(a, { name: "Grumble King" })); }, { profile: KING });
+  await f.kick();
+  await f.when("the creature takes its numbers", s => beast(s).stat && beast(s));
+  await f.send({ type: "initMine", sheetId: "hero-00a" });
+  const lines = await f.when("its turn with the power is over", roarTurn);
+  assert.equal(strikes(lines).length, 0, "the power and nothing more in that turn: " + lines.join(" | "));
 });
