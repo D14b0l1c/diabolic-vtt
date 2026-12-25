@@ -4807,6 +4807,40 @@ function skipSurprised(map) {
     initStep(it, 1); formTurn(map);
   }
 }
+// ----- placed out of sight -----
+// A creature the campaign placed hidden on a map (not rolled, not kept for a later part of the story) waits for a DM to show
+// it. With no DM something always brings it out: a hero comes near and it springs (it lies in ambush); a fight on its map
+// calls it in on a later round; and when nothing else stands there, it shows itself. One written for another party size
+// ("heroes" on its start token) is not in this game. One or two heroes meet them one at a time.
+const placedLurker = t => isFoeToken(t) && t.hidden && standing(t) && !t.encounter && !reserved(t);
+const fewHeroes = () => state.sheets.filter(s => !s.role).length < 3;
+function placedNames(list) {
+  const n = new Map(); for (const m of list) n.set(m.name, (n.get(m.name) || 0) + 1);
+  const many = name => (name.includes(" of ") ? name.replace(" of ", "s of ") : name + "s");
+  return EncounterPlay.capital([...n].map(([name, k]) => (k > 1 ? k + " " + many(name) : (/^[aeiou]/i.test(name) ? "an " : "a ") + name)).join(" and "));
+}
+function placedWatch(heroesOn) {
+  if (!noDM() || !state.tokens.some(placedLurker)) return;
+  const party = Math.min(5, Math.max(1, state.sheets.filter(s => !s.role).length)), few = fewHeroes();
+  for (const map of new Set(state.tokens.filter(placedLurker).map(t => t.map))) {
+    const here = heroesOn(map); if (!here.length) continue;
+    dropTokens(state.tokens.filter(t => t.map === map && placedLurker(t) && Array.isArray(t.heroes) && !t.heroes.includes(party)));
+    const far = t => Math.min(...here.map(k => Math.hypot(k.x - t.x, k.y - t.y)));
+    const hid = state.tokens.filter(t => t.map === map && placedLurker(t)).sort((a, b) => far(a) - far(b));
+    if (!hid.length) continue;
+    for (const t of hid) if (!t.ambush) { t.ambush = true; t.placed = true; }
+    const it = state.init[map], out = list => { for (const m of list) { reveal(m); delete m.stealth; } return placedNames(list); };
+    if (it) {
+      // reinforcements: from the second round, one a round; for one or two heroes one only (the others wait their turn)
+      if (!it.auto || it.waiting || !(it.round >= 2) || it.cameRound === it.round || (few && it.came)) continue;
+      it.cameRound = it.round; it.came = (it.came || 0) + 1;
+      const names = out(hid.slice(0, 1)); fightSay(`${names} appears and joins the fight!`, map);
+    } else if (!state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits)) {
+      const list = few ? hid.slice(0, 1) : hid, names = out(list);
+      fightSay(`Something was hiding here! ${names} ${list.length > 1 ? "appear" : "appears"}!`, map);
+    }
+  }
+}
 // After every action: ambushes spring or are spotted, monsters that can strike a hero start the fight, and a fight with no
 // monster left standing is over. A fight the DM ended does not start again for the same monsters (state.calm).
 function fightWatch() {
@@ -4814,6 +4848,7 @@ function fightWatch() {
   const screens = [...clients].filter(c => !c.dm && doorHero(c) && doorHero(c).hp > 0);
   const heroesOn = map => state.tokens.filter(t => t.map === map && !t.hidden && screens.some(c => c.heroId === t.sheetId));
   if (typeof chamberWake === "function") chamberWake(); // a creature that keeps to its chamber waits there until provoked
+  placedWatch(heroesOn);
   // attacked: it is out in the open
   for (const m of state.tokens.filter(t => isFoeToken(t) && t.hidden && t.ambush && t.hp < t.hpMax)) { reveal(m); delete m.stealth; }
   // lurking monsters: a watchful hero close by spots them; else they spring when a hero they see comes within their reach
@@ -4825,7 +4860,7 @@ function fightWatch() {
     if (spotter) { reveal(m); delete m.stealth; fightSay(`You spot something! ${heroSheetOf(spotter).name} sees ${spoken(m)}.`, m.map); continue; }
     const reach = Math.min(strikeRange(monsterNumbers(m)), 30);
     if (near.some(k => monsterSees(m, k, grid) && EncounterPlay.feet(m, k, grid) <= reach)) {
-      const pack = state.tokens.filter(t => t.map === m.map && isFoeToken(t) && standing(t) && (t === m || (t.hidden && t.ambush && t.encounter === m.encounter)));
+      const pack = state.tokens.filter(t => t.map === m.map && isFoeToken(t) && standing(t) && (t === m || (t.hidden && t.ambush && t.encounter === m.encounter && !(m.placed && fewHeroes()))));
       if (state.init[m.map]) {
         for (const t of pack) { reveal(t); delete t.stealth; monsterReady(t); state.init[m.map].foes?.push(t.id); const it = state.init[m.map], cur = it.order[it.turn]; it.order.push(initEntry(t)); initResort(it, cur); }
         fightSay(`Ambush! ${EncounterPlay.capital(spoken(m))} jumps out.`, m.map);
@@ -11088,7 +11123,8 @@ function seedTokens(list, known) {
     const sheetId = typeof t.sheetId === "string" && state.sheets.some(s => s.id === t.sheetId) ? t.sheetId : undefined;
     state.tokens.push({ id: crypto.randomUUID(), url: t.url, name: clean(t.name), kind, size: num(t.size, 1, 4, 1), hidden: t.hidden !== false,
       map: t.map, x: within(t.x, 0, 1, 0.5), y: within(t.y, 0, 1, 0.5), ...(sheetId ? { sheetId } : {}),
-      ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}) });
+      ...(Number.isFinite(t.hp) ? { hp: num(t.hp, 0, 9999, 1), hpMax: num(t.hpMax ?? t.hp, 1, 9999, 1) } : {}), ...(Number.isFinite(t.ac) ? { ac: num(t.ac, 0, 40, 10) } : {}),
+      ...(Array.isArray(t.heroes) ? { heroes: t.heroes.map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 9) } : {}) }); // the party sizes it is written for
     // a creature with forms (campaign.json "creatureForms") starts in the form its picture names, as one put down from the menu does
     const put = state.tokens[state.tokens.length - 1], who = typeof CREATURE_FORMS !== "undefined" && CREATURE_FORMS.length ? CreatureForms.identify(put, CREATURE_FORMS) : null;
     if (who && who.form) put.form = { creature: who.creature.creature, tag: who.form.tag, auto: true };
