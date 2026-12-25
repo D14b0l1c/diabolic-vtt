@@ -3521,7 +3521,7 @@ function sealedDepartures(heroes,destination){
 }
 function playerMoveBlocked(t, to) { return moveBlocker(t)({ x: t.x, y: t.y }, to); }
 // the same for many steps of one token: the map's setup is read once
-function moveBlocker(t) {
+function moveBlocker(t, over) { // over: what stands low (it stops a walk, not a look) is left out
   const open = () => false;
   try {
     const saved = resolvedMapConfig(t.map);
@@ -3531,7 +3531,8 @@ function moveBlocker(t) {
     const g = placementGrid(room, cols);
     if (!g) return open;
     const grid = g.calibrated ? { width: g.width, height: g.height, squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx } : { squaresAcross: cols, width: g.width, height: g.height };
-    const kept = typeof levelWalls === "function" ? levelWalls(config, t) : config; // Phase 16F: only the walls at its height, on a map with levels
+    const level = typeof levelWalls === "function" ? levelWalls(config, t) : config; // Phase 16F: only the walls at its height, on a map with levels
+    const kept = over ? { ...level, walls: (level.walls || []).filter(w => w.blocksSight !== false) } : level;
     const size = Math.max(1, within(t.size, 0.5, 6, 1));
     return (from, to) => { try { return Movement.blocked({ config: kept, grid, from, to, size, escapeOverlap: true }).blocked; } catch { return false; } };
   } catch { return open; } // an unreadable setup or grid must not prevent movement
@@ -4673,20 +4674,20 @@ const overlaps = (spot, size, o, grid) => {
   return Math.max(Math.abs(spot.x - o.x) * grid.width / sq, Math.abs(spot.y - o.y) * grid.height / sq) < (size + (o.size || 1)) / 2 - 0.25;
 };
 // anyway: as if nobody stood in the way (whether there is a way at all, not whether a square is free now)
-function pathTo(t, target, reach, squares, grid, anyway) {
+function pathTo(t, target, reach, squares, grid, anyway, lined) { // lined: only a square it can strike from will do
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
   const wall = moveBlocker(t);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
-    done: at => EncounterPlay.feet({ ...at, size: t.size }, target, grid) <= reach,
+    done: at => EncounterPlay.feet({ ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)),
     blocked: (from, to) => wall({ x: from.x, y: from.y }, to) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
-function wayRound(t, targets, reach, squares, grid) {
+function wayRound(t, targets, reach, squares, grid, lined) {
   for (const k of targets) {
-    if (!pathTo(t, k, reach, 40, grid, true).found) continue;
-    const whole = pathTo(t, k, reach, 40, grid), path = (whole.found ? whole : pathTo(t, k, reach, 40, grid, true)).path.slice(0, squares);
+    if (!pathTo(t, k, reach, 40, grid, true, lined).found) continue;
+    const whole = pathTo(t, k, reach, 40, grid, false, lined), path = (whole.found ? whole : pathTo(t, k, reach, 40, grid, true, lined)).path.slice(0, squares);
     const others = state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
     while (path.length && others.some(o => overlaps(path[path.length - 1], t.size || 1, o, grid))) path.pop();
     return path;
@@ -4703,6 +4704,8 @@ function hasWay(m, targets) {
 // a line from the middle of one to the middle of the other: a big creature's whole body is not what has to fit along it (a
 // Large one beside a hero could otherwise neither strike nor throw past the corner its own shoulder touched)
 const clearLine = (a, b) => !playerMoveBlocked({ ...a, size: 1 }, { x: b.x, y: b.y });
+// A swing or a shot goes over what stands low (a lectern, a rail, a table): only a wall that also stops a look is in its way.
+const overLine = (a, b) => !moveBlocker({ ...a, size: 1 }, true)({ x: a.x, y: a.y }, { x: b.x, y: b.y });
 const heroBonus = (sh, ability, skill) => require("./client/hero-cues.js").checkBonus(sh, "check", ability, skill);
 function passiveSight(sh) {
   // disadvantage on looking (poisoned) takes 5 off, as advantage adds it
@@ -4939,7 +4942,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const has = HeroOptions.feats(sh, derived);
   const foe = isFoeToken(target), friend = !foe && heroSheetOf(target), self = target === token;
   const dist = self ? 0 : EncounterPlay.feet(token, target, grid);
-  const walled = !self && !clearLine(token, target);
+  const walled = !self && !overLine(token, target);
   const stuck = typeof Conditions === "undefined" ? null : Conditions.incapacitated(token.conds);
   const lv = id => EncounterPlay.classLevel(sh, id);
   const level = Number(sh.level) || 1, prof = (derived && derived.proficiencyBonus) || 2 + Math.floor((level - 1) / 4);
@@ -6712,7 +6715,7 @@ function monsterGo(a) {
   // a fight the table sized for the heroes: each hero takes at most one of the group's attacks in a round
   const fair = t.group ? groupStruck(it) : null;
   // and it strikes at a hero it has in reach before it walks after a nearer one it cannot get to
-  if (fair) { const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5)), near = k => (EncounterPlay.feet(t, k, grid) <= reach && clearLine(t, k) ? 0 : 1); heroes.sort((x, y) => near(x) - near(y)); }
+  if (fair) { const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5)), near = k => (EncounterPlay.feet(t, k, grid) <= reach && overLine(t, k) ? 0 : 1); heroes.sort((x, y) => near(x) - near(y)); }
   const target = heroes.find(k => !(fair && fair.includes(k.id)) && !Powers.warded(t, heroSheetOf(k)));
   if (!target) return next(fair && heroes.some(k => fair.includes(k.id)) ? `${spoken(t)} circles, waiting for an opening.` : `${spoken(t)} cannot bring itself to attack.`);
   const sh = heroSheetOf(target);
@@ -6721,17 +6724,20 @@ function monsterGo(a) {
   const squares = o.stopped ? 0 : Math.floor(speed / 5);
   const melee = n.attacks.filter(x => x.kind !== "ranged"), ranged = n.attacks.filter(x => x.kind === "ranged");
   let dist = EncounterPlay.feet(t, target, grid), use = null, walked = false, shut = false, stepped = 0;
-  const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && clearLine(t, target));
+  const inReach = list => list.find(x => dist <= (x.kind === "ranged" ? x.range : x.reach) && overLine(t, target));
   use = inReach(melee);
   if (!use && fair && t.kind === "villain") use = inReach(ranged); // nobody beside him: what his Essences let him throw
   if (!use) {
-    const go = melee.length && squares ? pathTo(t, target, melee[0].reach, squares, grid) : null;
+    // a square it can strike from, when this turn's walk gets to one; else as near as it gets
+    const struck = melee.length && squares ? pathTo(t, target, melee[0].reach, squares, grid, false, true) : null;
+    const go = struck && struck.found ? struck : melee.length && squares ? pathTo(t, target, melee[0].reach, squares, grid) : null;
     if (!(go && go.found)) use = inReach(ranged);
     if (!use && squares) {
       let path = go && go.path.length ? go.path : pathTo(t, target, 5, squares, grid).path;
       if (!(go && go.found)) {
         // out of this turn's reach: the way round the walls, to the nearest hero there is a way to
-        const round = wayRound(t, [target, ...heroes.filter(k => k !== target)], melee.length ? melee[0].reach : 5, squares, grid);
+        const all = [target, ...heroes.filter(k => k !== target)], far = melee.length ? melee[0].reach : 5;
+        const round = wayRound(t, all, far, squares, grid, true) || wayRound(t, all, far, squares, grid);
         if (round) path = round; else shut = true;
       }
       const to = path[path.length - 1];
