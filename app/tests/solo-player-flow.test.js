@@ -188,12 +188,14 @@ test("travelling with no DM: a hero who says nothing comes along, one who stays 
 test("Winter Wonderland with no DM: the next step is never empty; on the roads the places are offered by name and one press takes the group in", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-solo-ww-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"), env: { AUTO_STEP_MS: "100", AUTO_DM_IDLE_MS: "400", AUTO_FIGHT: "0" } });
+  const f = await serve(t, { root, data, content: path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"), env: { AUTO_STEP_MS: "100", AUTO_DM_IDLE_MS: "400", AUTO_TURN_MS: "600000" } });
   const dm = await f.screen("dm", "Test DM"), url = name => dm.hello.catalog.maps.find(m => m.name === name).url;
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
   await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B") });
-  await f.dm({ type: "autoFight", on: false }); // (no road fight in this test: only where the heroes go)
   for (const id of ["hero-00a", "hero-00b"]) await f.dm({ type: "room", id, url: url("29 Central Convergence") });
+  await f.sync(dm);
+  for (const k of dm.state().tokens.filter(k => k.map === url("29 Central Convergence") && !k.sheetId)) await f.dm({ type: "remove", id: k.id }); // (the crossing is quiet)
+  await f.dm({ type: "initEnd", map: url("29 Central Convergence") });
   await f.sync(dm);
   const one = await f.screen("player", "Player One", "hero-00a"), two = await f.screen("player", "Player Two", "hero-00b");
   const as = async (c, a) => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", c.name), body: JSON.stringify({ who: c.name, role: "player", connection: c.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
@@ -212,12 +214,28 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   await until("the offer is put away", () => !((one.state().fightAsk || {}).exit));
   await as(one, { type: "exitAnswer", id: offer.id, key: "open" });
   await until("the offer is back", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || ""));
-  // one press: both heroes are in the Hall, and the next step there is the room's own
+  // one press: the journey's road roll is made as for a group that walks. The first road always has something on it, so
+  // both heroes land on a road into the Hall with it; when the road is clear, one button takes them on.
   assert.equal((await as(one, { type: "exitAnswer", id: offer.id, key: "bells" })).went, "hero-00a");
-  const hall = url("11 Hall of Silent Bells");
-  await until("both are in the Hall", () => ["hero-00a", "hero-00b"].every(id => two.state().sheets.find(s => s.id === id).room === hall));
-  await until("the Hall's next step", () => two.state().storyNow === "Ring the Ceremonial Bells in the right order.");
-  assert.equal(one.state().storyNow, "Ring the Ceremonial Bells in the right order.");
+  const hall = url("11 Hall of Silent Bells"), room = (c, id) => c.state().sheets.find(s => s.id === id).room;
+  await until("both are on a road", () => ["hero-00a", "hero-00b"].every(id => /Route/.test(decodeURI(room(two, id) || ""))) && room(two, "hero-00a") === room(two, "hero-00b"));
+  const road = room(two, "hero-00a");
+  await until("the road's step, or its fight", () => one.state().storyNow === "Monsters are on the road! Tap one to fight." || Object.keys(one.state().init || {}).includes(road));
+  assert.ok(!/^onward:/.test(((one.state().fightAsk || {}).exit || {}).id || ""), "not before the road is clear");
+  // (the monsters are taken away by a DM who looks in and leaves again: the fight itself is another test's)
+  const back = await f.screen("dm", "Test DM");
+  for (const k of back.state().tokens.filter(k => k.map === road && !k.sheetId)) await f.dm({ type: "remove", id: k.id });
+  await f.dm({ type: "initEnd", map: road });
+  await f.sync(back); back.res.destroy(); await new Promise(r => setTimeout(r, 1500));
+  const me1 = one.state().tokens.find(k => k.sheetId === "hero-00a");
+  await as(one, { type: "move", id: me1.id, x: me1.x, y: me1.y });
+  await until("keep going is offered", () => /^onward:/.test(((one.state().fightAsk || {}).exit || {}).id || "")).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
+  const on = one.state().fightAsk.exit;
+  assert.deepEqual([on.text, on.options.map(o => o.label)], ["The road is clear!", ["Keep going to Hall of Silent Bells", "Stay here"]]);
+  assert.equal((await as(one, { type: "exitAnswer", id: on.id, key: "go" })).went, "hero-00a");
+  await until("both are in the Hall", () => ["hero-00a", "hero-00b"].every(id => room(two, id) === hall));
+  // the Hall's own next step (when what waits in the Hall starts a fight at once, the fight's own prompts come first)
+  await until("the Hall's next step", () => two.state().storyNow === "Ring the Ceremonial Bells in the right order." || Object.keys(two.state().init || {}).includes(hall)).catch(e => { throw Error(e.message + JSON.stringify([two.state().storyNow, two.state().fightAsk])); });
   assert.equal((one.state().fightAsk || {}).exit, undefined, "no places inside a building");
   // the whole-village picture is a place to pick from, too: nobody has to find a door square on it
   await new Promise(r => setTimeout(r, 300));

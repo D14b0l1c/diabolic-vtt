@@ -5903,6 +5903,7 @@ function exitAnswer(a, who) {
   if (notice) return noticeAnswer(sh, notice);
   if (sh && String(a.id).startsWith("rejoin:")) return rejoinAnswer(sh, a.key);
   if (sh && String(a.id).startsWith("places:")) return placeAnswer(sh, a.key);
+  if (sh && String(a.id).startsWith("onward:")) return onwardAnswer(sh, a.key);
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
   if (sh.id === x.leader) {
     if (a.key === "stay") { delete state.exitAsk; return { message: "You stay." }; }
@@ -5961,10 +5962,41 @@ function placeAnswer(sh, key) {
   const band = bandOf(sh.id);
   const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
   if (state.exitAsk) delete state.exitAsk;
-  for (const o of [sh, ...came]) if (state.placeShut) delete state.placeShut[o.id];
+  for (const o of [sh, ...came]) { if (state.placeShut) delete state.placeShut[o.id]; if (state.onward) delete state.onward[o.id]; }
   setBand(sh.id, came.map(o => o.id));
+  // the journey's road roll, as for a group that walks: on a road into the place that is not the map they stand on. When the
+  // roll puts something on that road the group lands there with it, and goes on to the place once the road is clear.
+  const data = travelData(), going = [sh, ...came];
+  for (const road of data.paths.filter(r => r.ends.includes(place.id) && r.map !== map)) {
+    const from = road.ends.find(id => id !== place.id), at = road.enter[from] || undefined;
+    const ahead = at ? encounterAhead(road.map, going, at, true) : null;
+    if (!ahead || !ahead.rolled.squares.length) continue;
+    for (const o of going) { moveHero(o, road.map, at); (state.onward = state.onward || {})[o.id] = place.id; }
+    chat({ sys: true, text: `On the way to ${place.name}, something is on the road!` });
+    encounterArrives(ahead);
+    return { went: sh.id, message: "Something is on the road! Beat it, then keep going." };
+  }
   leaveFor(sh, place.id, place.map, undefined, came);
   return { went: sh.id, message: "You go to " + place.name + "." };
+}
+// a group stopped on the road by what the roll put there: where it was going, once the road is clear (null until then)
+function onwardFor(sh) {
+  const id = (state.onward || {})[sh.id], data = id && typeof travelData === "function" ? travelData() : null, map = mapOfHero(sh);
+  if (!id) return null;
+  const place = data && data.stops.find(p => p.id === id);
+  if (!place || !data.paths.some(r => r.map === map && r.ends.includes(id))) { delete state.onward[sh.id]; return null; }
+  if (!noDM()) return null;
+  if (state.init[map] || !(sh.hp > 0) || state.tokens.some(t => t.map === map && isFoeToken(t) && standing(t))) return { place, clear: false };
+  return { place, clear: true };
+}
+function onwardAnswer(sh, key) {
+  const on = onwardFor(sh), map = mapOfHero(sh);
+  if (!on || !on.clear) return { message: "That moment has passed." };
+  const mates = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (state.onward || {})[o.id] === on.place.id);
+  for (const o of [sh, ...mates]) delete state.onward[o.id];
+  if (key !== "go") return { message: "You stay here." };
+  leaveFor(sh, on.place.id, on.place.map, undefined, mates);
+  return { went: sh.id, message: "You go to " + on.place.name + "." };
 }
 // What the hero's own place asks for, when no story step says what is next: the puzzle that keeps a door shut, the guardian,
 // what lies there to take, the places to visit. For a player's screen with no DM.
@@ -5984,6 +6016,8 @@ function nextStepFor(c) {
   if (boss) return `Now face ${boss.name}. Tap it to fight!`;
   const item = thingList().find(x => x.map === map && x.kind === "item" && thingReachable(x));
   if (item) return `Take the ${item.name}. Tap it on the map.`;
+  const onward = onwardFor(sh);
+  if (onward) return onward.clear ? `The road is clear. Keep going to ${onward.place.name}.` : "Monsters are on the road! Tap one to fight.";
   if (placesFor(sh)) return "Pick a place to visit.";
   if (guards.length) return "All done here! Go out through the door and pick the next place.";
   return "";
@@ -6015,7 +6049,9 @@ function groupAsks(sh) {
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
   const away = !out.exit && partyElsewhere(sh);
   if (away) out.exit = { id: "rejoin:" + away, text: `Your party is in ${publicRoomLabel(away, "another room")}.`, options: [{ key: "rejoin", label: "Join your party", sub: "Go to them" }, { key: "apart", label: "Stay here", sub: "" }] };
-  const places = !out.exit && !state.exitAsk && (state.placeShut || {})[sh.id] !== mapOfHero(sh) && placesFor(sh);
+  const onward = !out.exit && typeof CONTENT !== "undefined" ? onwardFor(sh) : null;
+  if (onward && onward.clear) out.exit = { id: "onward:" + onward.place.id, text: "The road is clear!", options: [{ key: "go", label: "Keep going to " + placeLabel(onward.place), sub: "Everyone goes in", pick: true }, { key: "later", label: "Stay here", sub: "" }] };
+  const places = !out.exit && !onward && !state.exitAsk && (state.placeShut || {})[sh.id] !== mapOfHero(sh) && placesFor(sh);
   if (places) out.exit = { id: "places:" + mapOfHero(sh), text: "Pick a place to visit.", options: [...places.map(p => ({ key: p.id, label: placeLabel(p), sub: "Go there", pick: true })), { key: "later", label: "Stay here", sub: "Look around first" }] };
   // a hero went out of sight: one button rolls this hero's Wisdom (Perception); the number to reach is never told
   const notice = (state.noticeAsks || []).find(n => n.viewer === sh.id), hider = notice && heroById(notice.hider), cloak = hider && (state.cloaks || {})[hider.id];
@@ -7983,7 +8019,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "placeShut", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
