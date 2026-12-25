@@ -4730,6 +4730,14 @@ function monsterSees(m, k, grid) {
 }
 // how far a monster can strike this turn: a shot's range, or a step up and a swing
 const strikeRange = n => Math.max(...n.attacks.map(a => (a.kind === "ranged" ? a.range : a.reach + n.speed)), 5);
+// The boss of the ending waits out of the story until the step that calls it: a hero's magic does not find it, and it is in
+// no fight that starts by itself. Beaten by it, the party may begin again: it waits again.
+function reserved(t) {
+  const end = typeof endingData === "function" ? endingData() : null;
+  if (!end || !end.boss || t.name !== end.boss || t.map !== mapUrlOf(end.map)) return false;
+  const step = end.steps.find(s => s.summon);
+  return !!step && !((state.ending || {}).done || []).includes(step.id);
+}
 function reveal(m) {
   m.hidden = false; delete m.ambush;
   for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === m.id) o.hidden = false; });
@@ -4824,7 +4832,12 @@ function fightWatch() {
       } else { fightSay("Ambush!", m.map); startFight(m.map, pack, `An ambush: ${pack.map(t => t.name).join(", ")} sprang at ${near.map(k => k.name).join(", ")}.`); }
     }
   }
-  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits);
+  // shown before its time (a game saved that way): with no DM it goes out of sight again, and out of any turn order
+  for (const t of state.tokens.filter(t => isFoeToken(t) && !t.hidden && reserved(t))) {
+    if (noDM()) t.hidden = true;
+    for (const it of Object.values(state.init)) if (it.auto && it.order.some(o => o.tokenId === t.id)) { initDrop(it, o => o.tokenId === t.id); if (it.foes) it.foes = it.foes.filter(id => id !== t.id); }
+  }
+  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !reserved(t));
   for (const [map, it] of Object.entries(state.init)) {
     if (!it.auto) continue;
     for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id))) {
@@ -5693,7 +5706,8 @@ function nightRest(sh) {
 // what a spell that looks for things finds: monsters lying in wait come out
 function revealNear(token, feet, o = {}) {
   const grid = fightGrid(token.map), found = [];
-  for (const m of state.tokens.filter(t => t.map === token.map && isFoeToken(t) && t.hidden && standing(t) && EncounterPlay.feet(token, t, grid) <= feet)) { reveal(m); delete m.stealth; found.push(m.name); }
+  // what lies in wait is found; a token only kept out of sight for a later part of the story is not on the map yet
+  for (const m of state.tokens.filter(t => t.map === token.map && isFoeToken(t) && t.hidden && t.ambush && !reserved(t) && standing(t) && EncounterPlay.feet(token, t, grid) <= feet)) { reveal(m); delete m.stealth; found.push(m.name); }
   if (typeof sneakReveal === "function") found.push(...sneakReveal(token, feet === true ? 120 : feet, !!o.invisible || !!o.truesight));
   return found.length ? `You spot something! ${found.join(", ")}.` : o.traps ? "No traps are waiting close by." : "Nothing is hiding close by.";
 }
