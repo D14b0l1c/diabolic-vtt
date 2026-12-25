@@ -4781,13 +4781,13 @@ function canStrike(m, h, grid) {
   return monsterNumbers(m).attacks.some(x => d <= ((x.kind === "ranged" ? x.range : x.reach) || 5)) && overLine(m, h);
 }
 // anyway: as if nobody stood in the way (whether there is a way at all, not whether a square is free now)
-function pathTo(t, target, reach, squares, grid, anyway, lined) { // lined: only a square it can strike from will do
+function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // lined: only a square it can strike from will do; clearWay: over free squares only
   const others = anyway ? [] : state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
   const wall = moveBlocker(t), onLine = wallLineAt(t, grid);
   return EncounterPlay.walk({ from: t, grid, squares, near: target,
     done: at => EncounterPlay.feet({ ...at, size: t.size }, target, grid) <= reach && (!lined || overLine({ ...t, ...at }, target)),
     free: at => !others.some(o => overlaps(at, t.size || 1, o, grid)) && !onLine(at),
-    blocked: (from, to) => wall({ x: from.x, y: from.y }, to) });
+    blocked: (from, to) => wall({ x: from.x, y: from.y }, to) || (!!clearWay && others.some(o => overlaps(to, t.size || 1, o, grid))) });
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
@@ -5331,10 +5331,15 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       continue;
     }
     const close = w.melee && dist <= w.melee && !walled, far = !close && w.range && dist <= w.range[1] && !walled;
-    let path = null, off = blockedBy("action", true), sub = close ? (x.conjured ? "It strikes for you" : "Up close") : "From far away";
+    let path = null, round = false, off = blockedBy("action", true), sub = close ? (x.conjured ? "It strikes for you" : "Up close") : "From far away";
     if (!close && !far) {
-      const go = w.melee && !(entry && entry.stopped) ? pathTo(token, target, w.melee, it && up ? Math.floor((moveLeft() + 1e-6) / 5) : 8, grid) : null;
-      if (go && go.found) { path = go.path; sub = "Walk up and hit"; } else { off = off || (w.melee ? "Too far away. Move closer first." : walled ? "Something is in the way." : "Too far to shoot. Move closer first."); sub = ""; }
+      // The walk the button promises is one the press can make: square by square over free squares (a step onto somebody's
+      // square is pushed aside, or back), or else the hero's own walk, which passes a friend without stopping, where that
+      // ends beside the monster within this turn's movement.
+      const squares = it && up ? Math.floor((moveLeft() + 1e-6) / 5) : 8, may = w.melee && !(entry && entry.stopped);
+      const go = may ? pathTo(token, target, w.melee, squares, grid, false, false, true) : null;
+      if (!(go && go.found) && may) { const way = walkRoute(token, target, true, true, true); if (way && way.length && way.length <= squares) round = true; }
+      if ((go && go.found) || round) { path = round ? [] : go.path; sub = "Walk up and hit"; } else { off = off || (w.melee ? "Too far away. Move closer first." : walled ? "Something is in the way." : "Too far to shoot. Move closer first."); sub = ""; }
     }
     const shoots = !close && !path;
     // none left to shoot or throw: said, and that attack is not to be had. Swinging it up close is never taken away.
@@ -5342,7 +5347,13 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (x.props.includes("loading") && entry && entry.loaded && !has.has("crossbow-expert")) off = off || "It needs loading: one shot a turn.";
     const attack = extra => () => {
       if (starts()) return declare();
-      if (path && !walkHero(token, path, sender)) return "You could not get there. Move your hero and try again.";
+      if (path) {
+        // where the way cannot be walked in one go after all, the hero goes as far toward it as this turn allows, and swings
+        // only when it then stands in reach
+        const began = token.x + "," + token.y, inReach = () => token.map === map && EncounterPlay.feet(token, target, grid) <= w.melee && overLine(token, target);
+        if (round || !walkHero(token, path, sender)) { if (!inReach()) walkThere(token, { x: target.x, y: target.y, near: true }, sender); }
+        if (sh.hp > 0 && !inReach()) return token.x + "," + token.y === began ? "You could not get there. Move your hero and try again." : "You moved closer, but not close enough to hit yet.";
+      }
       if (!(sh.hp > 0)) return `${sh.name} is down.`;
       if (entry) {
         entry.swings = swings + 1;
