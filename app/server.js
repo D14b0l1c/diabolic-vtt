@@ -5228,6 +5228,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (before && before.name !== spell.name) fightSay(`${sh.name} lets ${before.name} go: only one such spell can be held at a time.`, map);
     concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name: spell.name, source: sh.name, visibility: "named" });
   };
+  const showOff = (name, effect) => `${sh.name} casts ${name}. ` + EncounterPlay.capital(SpellOutcomes.say(effect.line, sh.name, sh.name));
   for (const s of noCast ? [] : spellList) {
     if (s.time === "reaction") continue; // answered when its moment comes: an attack or a fall
     const effect = SpellOutcomes.outcome(s.id), slow = s.time === "long";
@@ -5238,6 +5239,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const roll1 = first.roll, heal = !!(roll1 && roll1.heal), missile = s.id === "magic-missile";
     const special = !!effect && !missile && !(roll1 && (s.attack !== undefined || s.save || heal));
     const harmful = special ? effect.on === "foe" || effect.on === "area" : !heal && (s.attack !== undefined || !!s.save || missile);
+    // a cantrip made for a monster, with no fight on: it is still cast for show, and its one sentence said
+    if (s.level === 0 && special && effect.on === "area" && self && !it) { add({ key: "spell:" + s.id, group: "extra", label: "Cast " + s.name, sub: "As often as you like", off: "", run: () => said(showOff(s.name, effect)) }); continue; }
     if (harmful ? !foe || !standing(target) : foe && !(special && (effect.on === "any" || effect.dispel))) continue;
     if (special && effect.on === "fallen" && !(friend && friend.hp <= 0)) continue;
     if (special && effect.on === "self" && !self) continue;
@@ -5390,6 +5393,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         continue;
       }
       const harmful = !!effect && (effect.on === "foe" || effect.on === "area"), range = EncounterPlay.spellReach(def.range);
+      if (def.level === 0 && effect && effect.on === "area" && self && !it) { add({ key: "hand:" + def.id, group: "extra", label: "Cast " + def.name, sub: "As often as you like", off: "", run: () => said(showOff(def.name, effect)) }); continue; }
       if (harmful ? !foe || !standing(target) : foe && !(effect && (effect.on === "any" || effect.dispel))) continue;
       if (effect && effect.on === "fallen" && !(friend && friend.hp <= 0)) continue;
       if (((effect && effect.on === "self") || (/^self/i.test(def.range) && !harmful)) && !self) continue;

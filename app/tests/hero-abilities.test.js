@@ -472,3 +472,25 @@ test("plain words: the third failed death save, a fear that does not take hold, 
   assert.equal(find(await f.card(m.id), "Cast Burning Hands").sub, "Uses a level 2 slot (2 left)");
   assert.equal(find(await f.card(), "Cast Mage Armor").sub, "Uses a level 2 slot (2 left)");
 });
+
+// ----- a cantrip with nothing to do in a fight -----
+test("a cantrip made for show still has a button outside a fight, and says its one sentence", async t => {
+  const f = await table(t, { ...BASE, cls: "Cleric", abil: { wis: 16 }, spellAbil: "wis", spells: "Cantrips: Thaumaturgy, Minor Illusion, Prestidigitation, Mending. Spell slots: two level 1." });
+  let card = await f.card();
+  for (const name of ["Thaumaturgy", "Minor Illusion", "Prestidigitation", "Mending"]) assert.ok(find(card, "Cast " + name), name + ": " + labels(card).join(" | "));
+  assert.equal(find(card, "Cast Thaumaturgy").sub, "As often as you like");
+  assert.equal((await f.do("hand:thaumaturgy")).message, "Hero A casts Thaumaturgy. Hero A's voice booms like thunder!");
+  assert.equal((await f.do("hand:minor-illusion")).message, "Hero A casts Minor Illusion. A pretend noise! The monsters look the wrong way.");
+  assert.ok(!f.watcher.state().init[HALL], "no fight was started by it");
+  // a hero whose spells the game chose (as after a level gained): the same button
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", { ...BASE, level: 4, cls: "Warlock", classes: [{ classId: "warlock", level: 4 }], abil: { cha: 16 }, casting: { auto: true } }) });
+  await f.sync2();
+  card = await f.card();
+  assert.ok(find(card, "Cast Minor Illusion"), labels(card).join(" | "));
+  assert.equal((await f.do("spell:minor-illusion")).message, "Hero A casts Minor Illusion. A pretend noise! The monsters look the wrong way.");
+  // in a fight it is a monster's business again: on the monster's card, not the hero's own
+  const m = await f.monster();
+  await f.fight();
+  assert.ok(!find(await f.card(), "Cast Minor Illusion"));
+  assert.ok(find(await f.card(m.id), "Cast Minor Illusion"));
+});
