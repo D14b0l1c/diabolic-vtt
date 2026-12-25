@@ -184,3 +184,49 @@ test("travelling with no DM: a hero who says nothing comes along, one who stays 
   await new Promise(r => setTimeout(r, 500));
   assert.equal(where("Hero C"), where("Hero A"));
 });
+
+test("Winter Wonderland with no DM: the next step is never empty; on the roads the places are offered by name and one press takes the group in", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-solo-ww-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: path.join(__dirname, "..", "..", "campaigns", "winter-wonderland"), env: { AUTO_STEP_MS: "100", AUTO_DM_IDLE_MS: "400", AUTO_FIGHT: "0" } });
+  const dm = await f.screen("dm", "Test DM"), url = name => dm.hello.catalog.maps.find(m => m.name === name).url;
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B") });
+  await f.dm({ type: "autoFight", on: false }); // (no road fight in this test: only where the heroes go)
+  for (const id of ["hero-00a", "hero-00b"]) await f.dm({ type: "room", id, url: url("29 Central Convergence") });
+  await f.sync(dm);
+  const one = await f.screen("player", "Player One", "hero-00a"), two = await f.screen("player", "Player Two", "hero-00b");
+  const as = async (c, a) => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", c.name), body: JSON.stringify({ who: c.name, role: "player", connection: c.id, ...a }) }); return r.status === 200 ? r.json() : {}; };
+  const until = async (what, test) => { for (let i = 0; i < 100; i++) { if (test()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail("did not happen: " + what); };
+  dm.res.destroy(); await new Promise(r => setTimeout(r, 1500)); // the DM has gone: the table runs itself
+  const me = one.state().tokens.find(k => k.sheetId === "hero-00a");
+  await as(one, { type: "move", id: me.id, x: me.x, y: me.y }); // (anything that happens sends the screens their state again)
+  await until("the places are offered", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || "")).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, one.state().sheets.map(s => s.room)])); });
+  const offer = one.state().fightAsk.exit;
+  assert.equal(offer.text, "Pick a place to visit.");
+  assert.deepEqual(offer.options.map(o => o.label), ["Sanctum of the First Star", "Archives of Eternal Winter", "Hall of Silent Bells", "House of the Hearth", "Grand Workshop", "Starlit Reindeer Barn", "Stay here"]);
+  assert.equal(one.state().storyNow, "Pick a place to visit.");
+  assert.equal(one.state().selfRun, true);
+  // not now: the offer goes, and the line above the map brings it back
+  assert.match((await as(one, { type: "exitAnswer", id: offer.id, key: "later" })).message, /^You stay here\./);
+  await until("the offer is put away", () => !((one.state().fightAsk || {}).exit));
+  await as(one, { type: "exitAnswer", id: offer.id, key: "open" });
+  await until("the offer is back", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || ""));
+  // one press: both heroes are in the Hall, and the next step there is the room's own
+  assert.equal((await as(one, { type: "exitAnswer", id: offer.id, key: "bells" })).went, "hero-00a");
+  const hall = url("11 Hall of Silent Bells");
+  await until("both are in the Hall", () => ["hero-00a", "hero-00b"].every(id => two.state().sheets.find(s => s.id === id).room === hall));
+  await until("the Hall's next step", () => two.state().storyNow === "Ring the Ceremonial Bells in the right order.");
+  assert.equal(one.state().storyNow, "Ring the Ceremonial Bells in the right order.");
+  assert.equal((one.state().fightAsk || {}).exit, undefined, "no places inside a building");
+  // the whole-village picture is a place to pick from, too: nobody has to find a door square on it
+  await new Promise(r => setTimeout(r, 300));
+  const village = url("01 Winter Wonderland Village");
+  const again = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "dm", "Test DM"), body: JSON.stringify({ who: "Test DM", role: "dm", type: "room", id: "hero-00a", url: village }) });
+  assert.ok(again.status === 204 || again.status === 200);
+  await new Promise(r => setTimeout(r, 1200));
+  const me2 = one.state().tokens.find(k => k.sheetId === "hero-00a");
+  await as(one, { type: "move", id: me2.id, x: me2.x, y: me2.y });
+  await until("the places are offered in the village", () => /^places:/.test(((one.state().fightAsk || {}).exit || {}).id || ""));
+  assert.ok(one.state().fightAsk.exit.options.some(o => o.label === "Hall of Silent Bells"));
+});

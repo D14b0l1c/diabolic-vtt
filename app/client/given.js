@@ -203,6 +203,20 @@ const Given = (() => {
     const list = playerItems().filter(x => !x.hero || x.key.startsWith(heroId + "/"));
     return `<h3>Items</h3>` + (list.map(row).join("") || `<p class="hint">Nothing yet.</p>`);
   }
+  // With no DM a new next step pops up in the middle of the screen, once, until OK is pressed. (A place to pick has its own
+  // pop-up with the places; a fight has its own prompts.)
+  let nextSaid = "";
+  function nextCard() {
+    const el = $("#nextCard"); if (!el) return;
+    const text = state.selfRun && typeof playing === "function" && playing() ? state.storyNow || "" : "";
+    if (!text) { nextSaid = text; el.hidden = true; return; }
+    if (text === nextSaid) return;
+    nextSaid = text;
+    if (/^Pick a place/.test(text)) { el.hidden = true; return; }
+    el.innerHTML = "<h3>What to do next</h3><p>" + h(text) + "</p><button type=\"button\" class=\"go next-ok\">OK</button>";
+    el.querySelector("button").onclick = () => { el.hidden = true; };
+    el.hidden = false;
+  }
   function renderPlayer() {
     const list = playerItems(), shown = state.granted || [];
     const places = ["#heroItems", "#sheetItems"].map(id => $(id)).filter(Boolean);
@@ -216,6 +230,7 @@ const Given = (() => {
       next.textContent = state.storyNow ? "Next: " + state.storyNow : ""; next.hidden = !state.storyNow;
       next.setAttribute("aria-label", state.storyNow ? "Next: " + state.storyNow : "What to do next");
     }
+    nextCard();
     for (const el of places) { const html = itemsHtml(el.dataset.hero); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } }
     if (open && ![...list.map(x => x.key), ...shown.map(g => g.id)].includes(open)) close(); // taken back while it was being read
     // what would show by itself -> how it opens and what it is called: everything given or shown, and a carried item

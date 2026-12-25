@@ -9,6 +9,7 @@ A campaign pack may describe how a party travels between places, in `content/vil
 - **Turn back** / **Undo** takes one step back. **Move them without travelling** puts a group anywhere.
 - The road roll is named, never made. A journey runs from a building to the next building and has one road roll, made on its first road that is not marked cleared. Mark a road **cleared** or **a patrol survives** under the road box.
 - Groups (the Expedition group numbers) travel separately.
+- With no DM at the table, a player whose hero is on a road's map (or on a map whose ways out lead to several buildings) is asked **Pick a place to visit**, with each building as a button. One press takes the hero and everyone of its group on that map into the building. **Stay here** puts the question away; a press on the next-step line above the map brings it back. No road roll is made for a journey taken this way: the roads can still be walked.
 
 A game reads its own pinned copy of the campaign, so a game started before the campaign had the file shows the travel box only after the file is placed in that game's copy.
 

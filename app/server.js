@@ -2990,6 +2990,8 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
+  if (!c.dm && !base.storyNow && typeof nextStepFor === "function" && typeof CONTENT !== "undefined") { const next = nextStepFor(c); if (next) base.storyNow = next; }
+  if (!c.dm && typeof noDM === "function" && noDM()) base.selfRun = true; // the table runs itself: the next step pops up on the player's screen
   if (!c.dm && typeof nightView === "function" && typeof CONTENT !== "undefined") { const v = nightView(c); if (v) base.night = v; }
   if (!c.dm && typeof storyTarget === "function" && typeof CONTENT !== "undefined" && storyTarget()) base.storyTarget = storyTarget();
   if (c.dm && typeof finaleHides === "function" && typeof CONTENT !== "undefined") {
@@ -5900,6 +5902,7 @@ function exitAnswer(a, who) {
   const notice = sh && (state.noticeAsks || []).find(n => n.id === a.id && n.viewer === sh.id);
   if (notice) return noticeAnswer(sh, notice);
   if (sh && String(a.id).startsWith("rejoin:")) return rejoinAnswer(sh, a.key);
+  if (sh && String(a.id).startsWith("places:")) return placeAnswer(sh, a.key);
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
   if (sh.id === x.leader) {
     if (a.key === "stay") { delete state.exitAsk; return { message: "You stay." }; }
@@ -5933,6 +5936,58 @@ function rejoinAnswer(sh, key) {
   chat({ sys: true, text: `${sh.name} joins the party in ${publicRoomLabel(map, "another room")}.` });
   return { message: "You are with your party again." };
 }
+// ----- with no DM, the next step is never missing -----
+// The places a hero out on the roads may go to: the buildings of the campaign's travel file (content/village-paths.json),
+// offered on a road's map and on a map whose ways out lead to several of them. null anywhere else, and in a fight.
+function placesFor(sh) {
+  const data = noDM() && state.autoTravel !== false && typeof travelData === "function" ? travelData() : null;
+  if (!data || !sheetToken(sh) || !(sh.hp > 0)) return null;
+  const map = mapOfHero(sh), name = roomNameOf(map);
+  if (state.init[map]) return null;
+  // (both files are kept with their maps as addresses)
+  const builds = data.stops.filter(p => p.building && p.map);
+  const road = data.paths.some(p => p.map === map) || ((exitData() || {}).exits || []).filter(e => e.map === map && builds.some(b => b.id === e.stop)).length > 1;
+  const list = road ? builds.filter(b => b.map !== map && !(b.maps || []).includes(map)) : [];
+  return list.length ? list : null;
+}
+const placeLabel = p => { const n = String(p.name).replace(/^the /i, ""); return n.charAt(0).toUpperCase() + n.slice(1); };
+// the hero and everyone of its group on the same map go to the place together (nobody is left on the road)
+function placeAnswer(sh, key) {
+  const list = placesFor(sh), map = mapOfHero(sh);
+  if (!list) return { message: "That moment has passed." };
+  if (key === "open") { if (state.placeShut) delete state.placeShut[sh.id]; return { message: "" }; }
+  const place = list.find(p => p.id === key);
+  if (!place) { (state.placeShut = state.placeShut || {})[sh.id] = map; return { message: "You stay here. Tap the yellow line above the map to pick a place later." }; }
+  const band = bandOf(sh.id);
+  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
+  if (state.exitAsk) delete state.exitAsk;
+  for (const o of [sh, ...came]) if (state.placeShut) delete state.placeShut[o.id];
+  setBand(sh.id, came.map(o => o.id));
+  leaveFor(sh, place.id, place.map, undefined, came);
+  return { went: sh.id, message: "You go to " + place.name + "." };
+}
+// What the hero's own place asks for, when no story step says what is next: the puzzle that keeps a door shut, the guardian,
+// what lies there to take, the places to visit. For a player's screen with no DM.
+function nextStepFor(c) {
+  if (!noDM() || state.autoStory === false) return "";
+  const sh = doorHero(c); if (!sh || !sheetToken(sh)) return "";
+  const map = mapOfHero(sh), name = roomNameOf(map);
+  if (state.init[map]) return "";
+  for (const st of storySteps()) {
+    if (!st.lock || mapUrlOf(st.lock.map) !== map) continue;
+    const left = st.lock.needs.find(n => !happened(n.event));
+    if (left) return left.say;
+  }
+  const foes = state.tokens.filter(t => t.map === map && isFoeToken(t) && standing(t) && !t.hidden);
+  const guards = (campaignThings().guardians || []).filter(g => g.map === name).flatMap(g => g.names);
+  const boss = foes.find(t => guards.includes(String(t.name).replace(/ \d+$/, "")));
+  if (boss) return `Now face ${boss.name}. Tap it to fight!`;
+  const item = thingList().find(x => x.map === map && x.kind === "item" && thingReachable(x));
+  if (item) return `Take the ${item.name}. Tap it on the map.`;
+  if (placesFor(sh)) return "Pick a place to visit.";
+  if (guards.length) return "All done here! Go out through the door and pick the next place.";
+  return "";
+}
 // ask to join another hero's group (from that hero's card); its leader says yes or no
 function askToJoin(sh, other) {
   const band = bandOf(other.id), leader = heroById(band ? leaderOf(band) : other.id);
@@ -5960,6 +6015,8 @@ function groupAsks(sh) {
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
   const away = !out.exit && partyElsewhere(sh);
   if (away) out.exit = { id: "rejoin:" + away, text: `Your party is in ${publicRoomLabel(away, "another room")}.`, options: [{ key: "rejoin", label: "Join your party", sub: "Go to them" }, { key: "apart", label: "Stay here", sub: "" }] };
+  const places = !out.exit && !state.exitAsk && (state.placeShut || {})[sh.id] !== mapOfHero(sh) && placesFor(sh);
+  if (places) out.exit = { id: "places:" + mapOfHero(sh), text: "Pick a place to visit.", options: [...places.map(p => ({ key: p.id, label: placeLabel(p), sub: "Go there", pick: true })), { key: "later", label: "Stay here", sub: "Look around first" }] };
   // a hero went out of sight: one button rolls this hero's Wisdom (Perception); the number to reach is never told
   const notice = (state.noticeAsks || []).find(n => n.viewer === sh.id), hider = notice && heroById(notice.hider), cloak = hider && (state.cloaks || {})[hider.id];
   if (cloak) out.notice = { id: notice.id, text: `${hider.name} ${cloak.hidden ? "slips out of sight" : "turns invisible"}! Roll to notice where they are.`, options: [{ key: "roll", label: "Roll to notice", sub: "Perception " + Scaling.sign(heroBonus(sh, "wis", "Perception")) }] };
@@ -7926,7 +7983,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "placeShut", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }

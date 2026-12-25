@@ -1096,6 +1096,9 @@ body:not(.dm) #sidePanel #sheet:not([hidden]) ~ :not(#tokCard), body:not(.dm) #s
 #tellCard, #heroAsk, #exitCard { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 34; width: min(560px, calc(100vw - 16px)); max-height: 86vh; max-height: 86dvh; overflow-y: auto; margin: 0; outline: 4px solid rgba(0, 0, 0, .6); }
 #heroAsk, #exitCard { box-sizing: border-box; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; padding: 10px 14px 14px; text-align: center; font-size: var(--fs-large); }
 #heroAsk[hidden], #exitCard[hidden] { display: none; }
+#nextCard { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 32; box-sizing: border-box; width: min(520px, calc(100vw - 16px)); background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; padding: 10px 14px 14px; text-align: center; font-size: 1.3rem; outline: 4px solid rgba(0, 0, 0, .6); }
+#nextCard[hidden], body.telling #nextCard, body.choosing-hero #nextCard { display: none; } #nextCard h3 { margin: 4px 0; font-size: 1.1rem; color: var(--accent); text-transform: none; letter-spacing: 0; }
+#nextCard .next-ok { display: block; width: 100%; min-height: 52px; margin-top: 8px; font-size: 1.25rem; font-weight: 700; }
 #tellCard h3 { font-size: 1.35rem; text-align: center; } #tellCard .tell-words { font-size: 1.3rem; line-height: 1.5; max-height: 44vh; } #tellCard .tell-img { max-height: 30vh; } #tellCard .tell-ok { min-height: 56px; font-size: 1.3rem; }
 #heroAsk h2 { margin: 4px 0 8px; } #heroAsk .mh-pick { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; } #heroAsk button { min-height: 56px; font-size: 1.2rem; width: 100%; margin: 3px 0; }
 #exitCard { width: min(400px, calc(100vw - 16px)); top: 30%; } #exitCard p { margin: 6px 0 10px; font-weight: 700; }

@@ -662,7 +662,7 @@ function stageUp(e) {
         if (!r.ok || r.status !== 200) return;
         const result = await r.json();
         if (result.message) refusedHere(result.message);
-        if (result.left && typeof Interact === "object" && Interact.leftCard) Interact.leftCard(result);
+        if (result.left && typeof Interact === "object" && Interact.leftCard) Interact.leftCard(at, result);
       });
     }
   } else

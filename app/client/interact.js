@@ -263,7 +263,18 @@ const Interact = (() => {
     const next = $("#storyNow");
     if (next) next.addEventListener("click", () => {
       const t = (state.tokens || []).find(k => k.map === viewMap() && isNpc(k) && k.name && next.textContent.includes(k.name));
-      if (t) npc(t); else toast(next.textContent);
+      if (t) return npc(t);
+      // or to the thing it names, the places to pick, or the one way out that is open
+      const text = next.textContent, map = viewMap();
+      if (/^Pick a place/.test(text)) return void ask({ type: "exitAnswer", connection, id: "places:" + map, key: "open" });
+      const things = state.playerThings && state.playerThings.map === map ? state.playerThings.markers || [] : [];
+      const thing = things.find(m => m.name && !m.taken && text.includes(m.name));
+      if (thing) return goLook(thing, map);
+      const foe = (state.tokens || []).find(k => k.map === map && !isNpc(k) && k.kind !== "player" && k.name && text.includes(k.name)), hero = ownHero(map);
+      if (foe && hero) return void ask({ type: "move", id: hero.id, x: foe.x, y: foe.y, walk: true, near: true });
+      const ways = state.playerExits && state.playerExits.map === map ? (state.playerExits.exits || []).filter(e => !e.shut) : [];
+      if (ways.length === 1) return exitCard(ways[0]);
+      toast(text);
     });
     if (next && $("#nextStep")) $("#nextStep").addEventListener("click", () => next.click());
     $("#audiencePlace").addEventListener("click", () => { const c = Given.chosen(); $("#audience").close(); if (c) setPlacing(c); });
@@ -283,6 +294,6 @@ const Interact = (() => {
       else if (leaving) closeExit();
     }, true);
   }
-  return { isNpc, npc, render, pin, fewFirst, progressText, exitText };
+  return { isNpc, npc, render, pin, fewFirst, progressText, exitText, leftCard: (at, reply) => leftCard({ x: at.x, y: at.y, name: "there" }, reply.left, reply.message, viewMap()) };
 })();
 if (typeof module === "object" && module.exports) module.exports = Interact;
