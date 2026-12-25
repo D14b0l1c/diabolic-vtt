@@ -439,8 +439,16 @@ function heroWizard(opts = {}) {
 $("#buildChar").onclick = () => { if (isDM()) heroWizard({ dm: true }); };
 
 // a big pop-up on the map for my own rolls, and a banner when it is my turn
+// With no DM a player's screen is read card by card: words that an open card already shows are not said a second time on top of it.
+const TOAST_CARDS = ["#tellCard", "#nextCard", "#npcCard", "#exitCard", "#fightAsk", "#fightCard"];
+function toastInCard(text) {
+  const words = String(text || "").trim();
+  if (words.length < 4 || isDM() || !state.selfRun) return false;
+  return TOAST_CARDS.some(id => { const c = $(id); return !!c && c.hidden === false && String(c.textContent || "").includes(words); });
+}
 function toast(text, cls) {
   const t = $("#toast");
+  if (toastInCard(text)) return;
   // what a roll led to, said a moment after its dice popped up, joins that pop-up: the dice, the total and the outcome together
   if (text && !t.hidden && t.classList.contains("rollpop") && Date.now() - (toast.rolled || 0) < 2500) {
     let p = t.querySelector("p.roll-said"); if (!p) { p = document.createElement("p"); p.className = "roll-said"; t.appendChild(p); }

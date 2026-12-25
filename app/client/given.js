@@ -213,6 +213,8 @@ const Given = (() => {
   let nextSaid = "", nextOpen = false, nextGo = "";
   // (a press on the line above the map opens it again, whatever it says)
   function openNext() { nextSaid = ""; nextOpen = true; nextCard(true); }
+  // another card opens over the map (a way out): this one closes, as if OK was pressed
+  function closeNext() { nextOpen = false; const el = $("#nextCard"); if (el) el.hidden = true; }
   function nextCard(asked) {
     const el = $("#nextCard"); if (!el) return;
     const text = state.selfRun && typeof playing === "function" && playing() ? state.storyNow || "" : "";
@@ -305,7 +307,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to", true);
     });
   }
-  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, row, onJoin, cardQueue, cardHtml, reveal, openNext };
+  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, row, onJoin, cardQueue, cardHtml, reveal, openNext, closeNext };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);

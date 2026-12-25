@@ -179,6 +179,8 @@ const Fight = (() => {
     // soft: nothing waits for it ("What would you like to do?"), so it steps aside while a story card is up (style.css)
     el.hidden = !html; el.className = (isDM() ? "for-dm" : "for-player") + (parts.length && parts.every(p => p.soft) ? " soft" : "");
     if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+    // the card in the middle asks this player for initiative: the turn bar and the banner do not say it as well (style.css)
+    if (document.body && document.body.classList) document.body.classList.toggle("asking-roll", !isDM() && parts.some(p => p.buttons.some(b => b.does === "roll")));
   }
   async function answer(b) {
     const { ask: does, id, key } = b.dataset;

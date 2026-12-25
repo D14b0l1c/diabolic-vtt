@@ -8207,7 +8207,7 @@ function act(a) {
       const own = null;
       if (!dm || !state.sheets.length) return;
       // the DM gives by hand a level that waited for a quiet moment: it is written down, and not given again by itself
-      if (!sender.auto && milestoneSeen.size && state.milestones && Array.isArray(state.milestones.done)) { state.milestones.done.push(...milestoneSeen); milestoneSeen.clear(); }
+      if (!sender.auto && typeof milestoneSeen !== "undefined" && milestoneSeen.size && state.milestones && Array.isArray(state.milestones.done)) { state.milestones.done.push(...milestoneSeen); milestoneSeen.clear(); }
       const notes = [], gained = [], skipped = []; // skipped: the heroes who got no level, each with the reason
       state.sheets.forEach(x => {
         if (x.role || (own && x !== own)) return; // heroes only
