@@ -9251,7 +9251,8 @@ function playerExitsFor(ctx) {
 // corner, so everything a move does still happens (movement in a fight, terrain, an exit at the end), and stops at the first
 // move that is refused or when a fight starts.
 const WALK_SQUARES = 4000;
-function walkRoute(t, goal, near, every) {
+// strict: beside it only where nothing stands between (for a way out: never the far side of a wall)
+function walkRoute(t, goal, near, every, strict) {
   const grid = thingGrid(t.map); if (!grid) return null;
   const size = grid.squareSizePx || grid.width / grid.squaresAcross; if (!(size > 0)) return null;
   const dx = size / grid.width, dy = size / grid.height, ox = (((grid.offsetXPx || 0) % size) / grid.width), oy = (((grid.offsetYPx || 0) % size) / grid.height);
@@ -9274,7 +9275,7 @@ function walkRoute(t, goal, near, every) {
   const beside = (cell, loose) => Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= (loose > 1 ? 2 : 1) && !taken.has(key(cell)) && !pals.has(key(cell)) && (loose > 0 || !blocked(mid(cell), { x: goal.x, y: goal.y }));
   if (!inside(start) || (!near && (!inside(end) || taken.has(key(end)) || pals.has(key(end))))) return null;
   let from, found = null;
-  for (const loose of near ? [0, 1, 2] : [0]) {
+  for (const loose of near && !strict ? [0, 1, 2] : [0]) {
     const arrived = cell => near ? beside(cell, loose) : cell[0] === end[0] && cell[1] === end[1];
     from = new Map([[key(start), null]]); const queue = [start];
     found = arrived(start) ? start : null;
@@ -9308,7 +9309,8 @@ function walkThere(t, a, sender) {
   const goal = { x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5) }, map = t.map, fighting = !!state.init[map];
   // a walk ordered to a way out always ends at it: where its own square cannot be stood on, the nearest that can be
   const data = a.near === true ? null : exitData(), out = (data && (data.exits.find(e => e.map === map && MapExits.inside(e, goal)) || data.exits.find(e => e.map === map && MapExits.over(e, goal, halfSquare(map))))) || null, began = { x: t.x, y: t.y };
-  const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true) : null);
+  // (beside a way out only with nothing between the hero and it: a walk never ends by leaving through a wall)
+  const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true, false, true) : null);
   if (!way) {
     // a friend stands on the very square: say who, instead of "no way"
     const h = halfSquare(map), pal = h && state.tokens.find(o => o !== t && o.map === map && o.sheetId && !o.hidden && !isFoeToken(o) && Math.abs(o.x - goal.x) <= h.x && Math.abs(o.y - goal.y) <= h.y);
@@ -9320,7 +9322,7 @@ function walkThere(t, a, sender) {
     // in a fight, farther than this turn's movement reaches: the hero goes as far along the way as the turn allows
     if (fighting && /^You can only move \d+ more feet this turn\.$/.test(told.message || "")) {
       let moved = 0;
-      for (const sq of walkRoute(t, goal, a.near === true || !!out, true) || []) {
+      for (const sq of walkRoute(t, goal, a.near === true || !!out, true, !!out && a.near !== true) || []) {
         act({ type: "move", id: t.id, x: sq.x, y: sq.y }, sender);
         if (Math.abs(t.x - sq.x) > 1e-9 || Math.abs(t.y - sq.y) > 1e-9) break;
         moved++;

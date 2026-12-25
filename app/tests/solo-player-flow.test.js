@@ -642,3 +642,25 @@ test("with no DM a fight that drags on never moves or removes a sleeping guardia
   await g.dm({ type: "update", id: g.token("Stone Keeper").id, hidden: false });
   await g.until("the guardian the DM woke fights", () => { const it = g.watcher.state().init[HALL]; return it && it.foes && it.foes.includes(g.token("Stone Keeper").id); });
 });
+
+test("a walk ordered to a way out never ends by leaving through a wall", async t => {
+  const { envelope, seg } = require("./darkness-kit");
+  const f = await game(t, { AUTO_DM_IDLE_MS: "300" });
+  // the east gate's squares are walled off on every side
+  const walls = [[0.95, 0.35, 0.95, 0.65], [0.95, 0.35, 1, 0.35], [0.95, 0.65, 1, 0.65]].map(s => seg(...s));
+  for (const body of [{ type: "save", url: HALL, configuration: envelope(HALL, { walls }) }, { type: "toggle", url: HALL, enabled: true }]) {
+    const r = await fetchTimed(f.base + "/api/map-configuration", { method: "POST", headers: { "X-Role": "dm", "X-Name": "Test DM", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    assert.equal(r.status, 200, body.type);
+  }
+  await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.825, y: 0.525 });
+  await f.sync(f.watcher, f.one);
+  await new Promise(r => setTimeout(r, 600));
+  const gate = f.one.state().playerExits.exits[0];
+  for (let i = 0; i < 3; i++) {
+    const out = await f.ask({ type: "move", id: f.hero().id, x: gate.x, y: gate.y, walk: true });
+    assert.equal(out.went, undefined, "nobody leaves: " + JSON.stringify(out));
+    assert.equal(out.message, "Your hero cannot find a way there. Walk closer first.");
+    await f.sync(f.one);
+    assert.equal(f.hero().map, HALL, "still in the room");
+  }
+});
