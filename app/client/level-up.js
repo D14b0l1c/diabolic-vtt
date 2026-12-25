@@ -152,8 +152,21 @@ const LevelUpView = (() => {
     q("#levelDialog").close();
   }
   // The hero this screen plays has enough experience: said once for each level, with the way in.
+  // While a level is owed, a "Level up!" button stays at the top of the player's screen: the way back after "Later".
+  function topButton(sheet, ready) {
+    let b = q("#levelNow");
+    if (!ready) { if (b) b.hidden = true; return; }
+    if (!b) {
+      b = document.createElement("button"); b.type = "button"; b.id = "levelNow"; b.className = "go level-now"; b.textContent = "Level up!";
+      b.title = "Your hero can gain a level"; b.addEventListener("click", () => { if (b.dataset.sheet) open(b.dataset.sheet); });
+      document.body.appendChild(b);
+    }
+    b.dataset.sheet = sheet.id; b.hidden = false;
+  }
   function check(sheet) {
-    if (!sheet || typeof PartyLedger !== "object" || typeof isDM !== "function" || isDM()) return;
+    const player = typeof PartyLedger === "object" && typeof isDM === "function" && !isDM();
+    topButton(sheet, !!(player && sheet && (PartyLedger.xpView(sheet) || {}).ready));
+    if (!sheet || !player) return;
     const x = PartyLedger.xpView(sheet), key = sheet.id + ":" + sheet.level;
     if (!x || !x.ready || told.has(key) || (q("#levelDialog") || {}).open) return;
     told.add(key); open(sheet.id);
