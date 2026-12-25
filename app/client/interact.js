@@ -46,12 +46,23 @@ const Interact = (() => {
     for (const o of options) if (first.length < 2 && !first.includes(o)) first.push(o);
     return { first, more: options.filter(o => !first.includes(o)) };
   }
-  let talking = "";
+  // With no DM the card is a pop-up in the middle of the screen with at most six choices at a time: what the story offers
+  // first, the choice that moves the story on always among them, the rest behind "More choices". Talk by itself is left out
+  // where there are questions to ask (nobody is there to answer it).
+  function sixes(options) {
+    const stories = options.filter(o => o.key.startsWith("story:") && !o.ready), ready = options.filter(o => o.ready);
+    const rest = options.filter(o => !o.key.startsWith("story:") && !o.ready && !(o.key === "talk" && stories.length));
+    const room = Math.max(0, 6 - ready.length), order = [...stories.slice(0, room), ...ready, ...stories.slice(room), ...rest], pages = [];
+    for (let i = 0; i < order.length; i += 6) pages.push(order.slice(i, i + 6));
+    return pages;
+  }
+  let talking = "", npcPage = 0, npcSaid = "";
   const closeNpc = () => { talking = ""; const c = $("#npcCard"); c.hidden = true; c.innerHTML = ""; };
   // how far the jobs of something to work are: "2 of 3 done", and "All done!" when nothing is left
   const progressText = p => (!p || !p.of ? "" : p.done >= p.of ? (p.of > 1 ? "All " + p.of + " done! Well done." : "Done! Well done.") : p.of > 1 ? p.done + " of " + p.of + " done" : "");
   async function npc(t, said) {
-    talking = t.id;
+    if (talking !== t.id) npcPage = 0;
+    talking = t.id; npcSaid = said || "";
     let reply = await ask({ type: "npcCard", connection, npcId: t.id });
     if (reply.npc && !reply.npc.near) reply = await walkTo(t) || reply;
     const n = reply.npc;
@@ -69,6 +80,16 @@ const Interact = (() => {
         : `<p class="hint">Move your hero next to them.</p>`) +
       (aside ? "" : attackHtml) +
       (n.near && (few.more.length || aside) ? `<button type="button" class="mini" data-npc="more" aria-expanded="false">More</button><div class="npc-do npc-rest" hidden>${few.more.map(choiceHtml).join("")}${aside ? attackHtml : ""}</div>` : "");
+    if (state.selfRun && !isDM() && n.near) {
+      const pages = sixes(n.options || []), page = pages[npcPage % Math.max(1, pages.length)] || [];
+      card.innerHTML = `<header><img src="${h(ContentKey.src(n.picture))}" alt=""><b>${h(n.name)}</b></header>` +
+        (said ? `<p class="npc-said" role="status">${h(said)}</p>` : n.about ? `<p>${h(n.about)}</p>` : "") +
+        (progressText(n.progress) ? `<p class="npc-progress" role="status">${h(progressText(n.progress))}</p>` : "") +
+        `<div class="npc-do">${page.map(choiceHtml).join("")}</div>` +
+        (pages.length > 1 ? `<button type="button" class="npc-page" data-npc="page">More choices (${(npcPage % pages.length) + 1} of ${pages.length})</button>` : "") +
+        (n.attack && !n.friendly ? attackHtml : "") +
+        `<button type="button" class="npc-done" data-npc="close">${n.object ? "Done here" : "Done talking"}</button>`;
+    }
     card.dataset.name = n.name;
     card.hidden = false;
   }
@@ -97,8 +118,9 @@ const Interact = (() => {
     const say = ($("#npcSay") || {}).value || "", npcId = talking;
     const reply = await ask({ type: "npcDo", connection, npcId, key, say });
     // something to work keeps its card open: what happened is said in it, with how far the work is and the next job
-    const again = reply.stay && (state.tokens || []).find(k => k.id === npcId);
-    if (again) return npc(again, reply.said || "");
+    // with no DM a talk stays open too: one press for each question, and the ones asked are gone from the list
+    const again = (reply.stay || (state.selfRun && !isDM() && key !== "story:no-more")) && (state.tokens || []).find(k => k.id === npcId && k.map === viewMap());
+    if (again) { await npc(again, reply.said || reply.message || ""); if (reply.open) setTimeout(() => Given.read(reply.open), 400); return; }
     closeNpc(); tell(reply.message);
     // a story opens by itself when it is new; asked again, it is opened here
     if (reply.open) setTimeout(() => Given.read(reply.open), 400);
@@ -256,6 +278,7 @@ const Interact = (() => {
     $("#npcCard").addEventListener("click", e => {
       const b = e.target.closest("button[data-npc]"); if (!b) return;
       if (b.dataset.npc === "close") closeNpc(); else if (b.dataset.npc === "attack") attack(b);
+      else if (b.dataset.npc === "page") { npcPage++; const t = (state.tokens || []).find(k => k.id === talking); if (t) npc(t, npcSaid); }
       else if (b.dataset.npc === "more") { const rest = $("#npcCard .npc-rest"); rest.hidden = !rest.hidden; b.textContent = rest.hidden ? "More" : "Fewer"; b.setAttribute("aria-expanded", String(!rest.hidden)); }
       else act(b.dataset.key);
     });
@@ -297,6 +320,6 @@ const Interact = (() => {
       else if (leaving) closeExit();
     }, true);
   }
-  return { isNpc, npc, render, pin, fewFirst, progressText, exitText, leftCard: (at, reply) => leftCard({ x: at.x, y: at.y, name: "there" }, reply.left, reply.message, viewMap()) };
+  return { isNpc, npc, render, pin, fewFirst, sixes, progressText, exitText, leftCard: (at, reply) => leftCard({ x: at.x, y: at.y, name: "there" }, reply.left, reply.message, viewMap()) };
 })();
 if (typeof module === "object" && module.exports) module.exports = Interact;

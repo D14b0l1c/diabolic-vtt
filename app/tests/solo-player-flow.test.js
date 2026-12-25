@@ -145,7 +145,7 @@ test("a player with no hero is shown the hero chooser; pop-ups come one at a tim
   assert.ok(html.indexOf('<section id="tellCard"') > html.indexOf("</aside>\n</div>\n<div id=\"menu\""), "the card is not inside the side panel");
   assert.match(css, /#tellCard, #heroAsk, #exitCard \{ position: fixed; left: 50%; top: 50%;/);
   assert.match(css, /body\.telling #fightAsk\.soft, body\.choosing-hero #fightAsk\.soft, body\.choosing-hero #tellCard \{ display: none; \}/);
-  assert.match(given, /const reading = !!\(\$\("#reader"\) && \$\("#reader"\)\.open\);/);
+  assert.match(given, /const reading = !!\(\$\("#reader"\) && \$\("#reader"\)\.open\) \|\| !!\(typeof document\.querySelector === "function" && document\.querySelector\("dialog\[open\]"\)\);/);
   assert.match(given, /if \(told && Date\.now\(\) - \(closedAt\.get\(told\.id\) \|\| 0\) < 5000\) return;/, "a card just closed is not opened again over the screen");
   // "What would you like to do?" is the soft one: it waits behind a story card
   assert.equal(Fight.askParts({ fightAsk: { explore: { id: "e", text: "What would you like to do?", options: [] } } }, false, "/m")[0].soft, true);
@@ -393,8 +393,9 @@ test("Winter Wonderland: one press on each relic, and on the Village Map, walks 
   }
 });
 
-test("with no DM nobody walks out of a fight: the way out says Finish the fight first, and a question about leaving closes", async t => {
+test("with no DM nobody walks out on friends in a fight: the way out says Finish the fight first, and a question about leaving closes", async t => {
   const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_TURN_MS: "600000" });
+  await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B") }); // a friend shares the fight
   await f.ask({ type: "thingTake", map: HALL, handle: "x", tokenId: "x" }); // (nothing: only so the DM's last act is long ago)
   const gate = f.one.state().playerExits.exits[0];
   await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.5, y: 0.5, hpMax: 20 });
@@ -411,9 +412,26 @@ test("with no DM nobody walks out of a fight: the way out says Finish the fight 
     await f.ask({ type: "initMine", sheetId: "hero-00a" });
   }
   const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
-  assert.match(server, /if \(noDM\(\) && state\.init\[t\.map\]\) \{ Object\.assign\(t, was\); return \{ message: "Finish the fight first\." \}; \}/);
-  assert.match(server, /if \(noDM\(\) && state\.init\[ask\.from\]\) \{ drop\(\); return \{ message: "Finish the fight first\." \}; \}/);
+  assert.match(server, /if \(fightHolds\(sh, t\.map\)\) \{ Object\.assign\(t, was\); return \{ message: "Finish the fight first\." \}; \}/);
+  assert.match(server, /if \(fightHolds\(sh, ask\.from\)\) \{ drop\(\); return \{ message: "Finish the fight first\." \}; \}/);
   await f.sync(f.one);
   assert.equal(f.hero().map, HALL, "still in the room of the fight");
   assert.equal((f.one.state().fightAsk || {}).exit, undefined, "no question about leaving is up");
+});
+
+test("with no DM a talk is six choices at a time with the story's own choice among them; an old answer is not replayed to a screen that joins", () => {
+  const options = ["story:a", "story:b", "story:c", "story:d", "story:e", "story:f", "story:g", "talk", "skill:Insight"].map(key => ({ key })).concat({ key: "story:no-more", ready: true });
+  const pages = Interact.sixes(options).map(p => p.map(o => o.key));
+  assert.deepEqual(pages, [["story:a", "story:b", "story:c", "story:d", "story:e", "story:no-more"], ["story:f", "story:g", "skill:Insight"]]);
+  assert.ok(pages.every(p => p.length <= 6) && !pages.flat().includes("talk"), "never more than six; Talk alone is left out where there are questions");
+  assert.deepEqual(Interact.sixes([{ key: "talk" }, { key: "skill:Insight" }]).map(p => p.map(o => o.key)), [["talk", "skill:Insight"]]);
+  const Given = require("../client/given");
+  const unread = [{ id: "s1", kind: "story", unread: true, at: 1 }, { id: "a1", kind: "said", unread: true, at: 2 }, { id: "a2", kind: "said", unread: true, at: 3 }];
+  const joined = Given.onJoin(unread);
+  assert.deepEqual([joined.show.map(g => g.id), joined.skip.map(g => g.id)], [["s1"], ["a1", "a2"]]);
+  assert.deepEqual(Given.onJoin(unread.slice(1)).show, [], "answers and results alone: nothing is replayed");
+  // one pop-up at a time: the list of things to try steps aside for every pop-up, and a card's OK stays in view
+  const css = client("style.css");
+  assert.match(css, /body:has\(#nextCard:not\(\[hidden\]\)\) #fightAsk\.soft, body:has\(#npcCard:not\(\[hidden\]\)\) #fightAsk\.soft/);
+  assert.match(css, /#tellCard \.tell-ok, #tellCard \.tell-row \{ position: sticky;/);
 });

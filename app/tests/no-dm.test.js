@@ -325,6 +325,9 @@ test("in a fight, walking onto a way out asks first, and going draws the swing o
     const it = s.init[HALL], own = s.tokens.find(k => k.sheetId === "hero-00a");
     delete it.waiting;
     for (const o of it.order) { delete o.pending; delete o.surprised; }
+    // (the hero fights alone: with a friend in the same fight nobody walks out, see solo-player-flow.test.js)
+    const friend = s.tokens.find(k => k.sheetId === "hero-00b");
+    if (friend) { it.order = it.order.filter(o => o.tokenId !== friend.id); s.tokens = s.tokens.filter(k => k !== friend); }
     it.turn = it.order.findIndex(o => o.tokenId === own.id);
     Object.assign(own, { x: 0.225, y: 0.175 });
   } });

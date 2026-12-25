@@ -1127,3 +1127,19 @@ body.telling #fightAsk.soft, body.choosing-hero #fightAsk.soft, body.choosing-he
 .class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
 .wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }
 .ho-bar { margin: 4px 0; } .ho-list img.note-img { display: block; margin: 6px 0; }
+/* One pop-up at a time on a player's screen. The list of things to try ("What would you like to do?") never sits on a pop-up:
+   it steps aside for what to do next, for a character's or a monster's card and for any open window, and it docks at the side of a
+   wide screen so that it does not cover what stands in the middle of the map. Its last button (the one that closes it) and a card's
+   OK stay in view however long the words are. Roll results show above everything. */
+body:has(#nextCard:not([hidden])) #fightAsk.soft, body:has(#npcCard:not([hidden])) #fightAsk.soft, body:has(#fightCard:not([hidden])) #fightAsk.soft, body:has(dialog[open]) #fightAsk.soft, body:has(#exitCard:not([hidden])) #fightAsk.soft { display: none; }
+body.telling #npcCard, body.telling #fightCard, body.choosing-hero #npcCard { display: none; }
+#fightAsk.for-player.soft { max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); }
+#fightAsk.soft .fc-list > button:last-child { position: sticky; bottom: -8px; z-index: 1; box-shadow: 0 -6px 8px var(--panel); }
+@media (min-width: 1000px) { #fightAsk.for-player.soft { left: 8px; top: 96px; transform: none; width: 300px; font-size: var(--fs-body); } }
+#tellCard .tell-ok, #tellCard .tell-row { position: sticky; bottom: -12px; z-index: 1; background: var(--panel); }
+#toast { z-index: 60; }
+/* With no DM, talking to somebody (or working a panel) is a pop-up in the middle of the screen, with big buttons. */
+body.self-run #npcCard { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 33; width: min(520px, calc(100vw - 16px)); max-height: 90vh; max-height: 90dvh; border: 3px solid var(--gold); border-radius: 12px; padding: 10px 14px 14px; outline: 4px solid rgba(0, 0, 0, .6); font-size: var(--fs-large); }
+body.self-run #npcCard header b { font-size: 1.35rem; } body.self-run #npcCard header img { width: 64px; height: 64px; }
+body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } #npcCard .npc-page, #npcCard .npc-done { display: block; width: 100%; min-height: 48px; margin-top: 6px; font-size: 1.1rem; }
+#npcCard .npc-done { position: sticky; bottom: -14px; font-weight: 700; }

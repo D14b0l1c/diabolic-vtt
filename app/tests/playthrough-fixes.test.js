@@ -185,8 +185,9 @@ test("cards wait their turn, oldest first, and step aside while something must b
   assert.deepEqual(Given.cardQueue(granted, new Set(["c1"]), [{ k: "x" }], "").map(c => c.id), ["c3", "thing:x"], "one closed here is gone at once; what arrived follows the words");
   assert.deepEqual(Given.cardQueue(granted, new Set(), [], "c3").map(c => c.id), ["c3", "c1"], "one opened from the Journal goes first");
   // a screen that joins is shown the newest words only; the older ones are in the Journal
-  assert.deepEqual(Given.onJoin(granted).show.map(g => g.id), ["c3"]);
-  assert.deepEqual(Given.onJoin(granted).skip.map(g => g.id), ["c1"]);
+  // (an answer or a result from before, "said", is never replayed: the newest story or note is)
+  assert.deepEqual(Given.onJoin(granted).show.map(g => g.id), ["c1"]);
+  assert.deepEqual(Given.onJoin(granted).skip.map(g => g.id), ["c3"]);
   assert.deepEqual(Given.onJoin([told("c2", false)]), { show: [], skip: [] });
   // one card: the whole text and one button
   const html = Given.cardHtml({ id: "c1", grant: { id: "c1", name: "The host says", words: "One.\n\nTwo." } }, 2);
