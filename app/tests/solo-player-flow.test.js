@@ -29,6 +29,8 @@ async function game(t, env) {
   // one roll the room recommends by name ("ask"), with its own words for the players ("say"), and one clue with neither
   fs.writeFileSync(path.join(content, "content", "room-checks.json"), JSON.stringify({ version: 1, rooms: { "00 Start": [
     { label: "Road sign", kind: "check", ability: "wis", skills: ["Medicine"], dc: 1, trigger: "A hero reads the sign", success: "Links the sign to that influence", failure: "Nothing", ask: "Look at the road sign", say: "Burn marks! A fire elf is near." },
+    // (a second clue of the same skill, about something else: a roll offered by name does not settle it)
+    { label: "Herb shelf", kind: "check", ability: "wis", skills: ["Medicine"], dc: 1, trigger: "A hero looks at the herbs", success: "Herbs", failure: "Nothing", say: "Dried herbs hang here." },
     { label: "Old stones", kind: "check", ability: "int", skills: ["History"], dc: 30, trigger: "A hero studies the stones", success: "The stones are old", failure: "Nothing" }] } }));
   fs.writeFileSync(path.join(content, "content", "map-exits.json"), JSON.stringify({ version: 1, exits: [
     { map: "00 Start", name: "East gate", area: [0.95, 0.4, 1, 0.6], to: "01 Other" }] }));
@@ -323,14 +325,22 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
   for (let i = 0; i < 50 && !(f.one.state().fightAsk || {}).explore; i++) await new Promise(r => setTimeout(r, 100));
   const offer = f.one.state().fightAsk.explore;
-  assert.deepEqual(offer.options[0], { key: "named:Road sign", label: "Look at the road sign", sub: "Roll Medicine +0", pick: true });
+  assert.deepEqual(offer.options[0], { key: "named:0", label: "Look at the road sign", sub: "Roll Medicine +0", pick: true });
   assert.ok(offer.options.length <= 6 && offer.options.at(-1).key === "close");
-  const said = (await f.ask({ type: "exploreDo", connection: f.one.id, id: offer.id, key: "named:Road sign" })).message;
-  assert.match(said, /^You rolled \d+ for Medicine\. Success! .*Burn marks! A fire elf is near\./);
-  assert.doesNotMatch(said, /Links the sign/, "the DM's note is not the players' text");
+  assert.ok(!JSON.stringify(offer).includes("Road sign"), "the clue's own label is not sent to the screen");
+  // the find is one card in the middle of the screen (not also a pop-up line, nor a block inside the list)
+  assert.deepEqual(await f.ask({ type: "exploreDo", connection: f.one.id, id: offer.id, key: "named:0" }), { found: 1 });
+  await f.sync(f.one);
+  const card = (f.one.state().granted || []).filter(g => g.kind === "said");
+  assert.equal(card.length, 1);
+  assert.match(card[0].name, /^You rolled \d+ for Medicine\. Success!$/);
+  assert.equal(card[0].words, "Burn marks! A fire elf is near.");
+  assert.equal(card[0].unread, true);
+  assert.match(f.one.state().fightAsk.explore.text, /^You rolled \d+ for Medicine\. Success! What would you like to do next\?$/);
+  assert.ok(!JSON.stringify(f.one.state().granted).includes("Links the sign"), "the DM's note is not the players' text");
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
-  for (let i = 0; i < 30 && (f.one.state().fightAsk.explore.options[0] || {}).key === "named:Road sign"; i++) await new Promise(r => setTimeout(r, 100));
-  assert.ok(!f.one.state().fightAsk.explore.options.some(o => o.key === "named:Road sign"), "not offered a second time");
+  for (let i = 0; i < 30 && (f.one.state().fightAsk.explore.options[0] || {}).key === "named:0"; i++) await new Promise(r => setTimeout(r, 100));
+  assert.ok(!f.one.state().fightAsk.explore.options.some(o => o.key.startsWith("named:")), "not offered a second time");
   assert.ok(f.one.messages.some(m => m.type === "chat" && /Medicine/.test(m.entry.label || m.entry.text || "")), "the roll is in the log for everybody");
 });
 
@@ -343,8 +353,28 @@ test("a place button works with one road roll or several, and a refused press is
   assert.equal(some({ parts: [{ rolled: { squares: [] } }, { rolled: { squares: [1, 2] } }] }), true);
   assert.equal(some({ parts: [] }), false);
   // a fault of the program is answered in plain words, and a player's screen pops up any refusal
-  assert.match(server, /e instanceof TypeError \|\| e instanceof ReferenceError \|\| e instanceof RangeError \? "That did not work\. Try again\." : e\.message/);
-  assert.match(client("app.js"), /if \(me\.role !== "dm" && !QUIET_SENDS\.includes\(a\.type\)\) sent\.then\(r => \{ if \(!r\.ok && typeof toast === "function"\) toast\("That did not work\. Try again\.", "bad"\); \}/);
+  // only a fault of the engine is replaced by a plain line; a refusal written for people keeps its words, a RangeError too
+  const words = new Function("return " + /const refusalWords = (e => .*);\n/.exec(server)[1])();
+  assert.equal(words(new TypeError("Cannot read properties of undefined (reading 'squares')")), "That did not work. Try again.");
+  assert.equal(words(new ReferenceError("walkThere is not defined")), "That did not work. Try again.");
+  assert.equal(words(new RangeError("Total class level cannot exceed 20")), "Total class level cannot exceed 20");
+  assert.equal(words(new TypeError("Choose a class first")), "Choose a class first");
+  assert.equal(words(new Error("That hero is not yours.")), "That hero is not yours.");
+  // a tap on the map walks the hero only where the table runs itself; in a fight only once the hero is chosen; never through a way out
+  const app = client("app.js");
+  const walkByTap = new Function("return " + /const walkByTap = (what => .*);\n/.exec(app)[1])(), tappedExit = new Function("return " + /const tappedExit = (\(exits, map, at\) => .*);\n/.exec(app)[1])();
+  assert.equal(walkByTap({ selfRun: false, mine: true, chosen: "", fight: false }), false, "not at a DM's table");
+  assert.equal(walkByTap({ selfRun: true, mine: true, chosen: "", fight: false }), true);
+  assert.equal(walkByTap({ selfRun: true, mine: true, chosen: "other", fight: false }), false);
+  assert.equal(walkByTap({ selfRun: true, mine: true, chosen: "", fight: true }), false, "in a fight a stray tap moves nobody");
+  assert.equal(walkByTap({ selfRun: true, mine: true, chosen: "mine", fight: true }), true, "the hero was chosen first");
+  assert.equal(walkByTap({ selfRun: true, mine: false, chosen: "", fight: false }), false);
+  const exits = { map: "m", exits: [{ name: "East gate", area: [0.95, 0.4, 1, 0.6] }] };
+  assert.equal(tappedExit(exits, "m", { x: 0.97, y: 0.5 }).name, "East gate");
+  assert.equal(tappedExit(exits, "m", { x: 0.5, y: 0.5 }), null);
+  assert.equal(tappedExit(exits, "other", { x: 0.97, y: 0.5 }), null);
+  assert.match(app, /if \(way && typeof Interact === "object" && Interact\.exitCard\) \{ gest = null; return Interact\.exitCard\(way\); \}/);
+  assert.match(app, /\(toast\.at \|\| 0\) < asked\) toast\("That did not work\. Try again\.", "bad"\)/, "the plain line only when nothing more exact was said");
   assert.match(client("interact.js"), /\^The road is clear\/\.test\(text\) && on && String\(on\.id\)\.startsWith\("onward:"\)/);
 });
 

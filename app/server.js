@@ -1549,7 +1549,7 @@ function grantFiles(g) {
   if (g.kind === "said" || g.kind === "pin") { const at = g.ref.indexOf("\n"), head = g.ref.slice(0, at), words = g.ref.slice(at + 1);
     const pictures = g.kind === "pin" ? keptPictures((MapThings.load(CONTENT).pins.get(head.toLowerCase()) || {}).pictures) : [];
     // somebody says it; a thing that is worked (a panel, a mechanism) does not speak: its own name is the title
-    const speaks = g.kind === "said" && !(MapThings.load(CONTENT).npcs.get(head.toLowerCase()) || {}).object;
+    const speaks = g.kind === "said" && !/^You rolled /.test(head) && !(MapThings.load(CONTENT).npcs.get(head.toLowerCase()) || {}).object; // (a roll's result is not somebody speaking)
     return { name: speaks ? head + " says" : head, words, ...(pictures.length ? { pictures } : {}) }; }
   if (g.kind === "card") { const card = itemCard(g.ref) || {}; return { name: g.ref, words: card.text || "Nothing is written about it.", ...(card.art ? { pictures: [enc(card.art)] } : {}) }; }
   const e = handoutEntry(g.ref);
@@ -6300,6 +6300,7 @@ function sneakLeaves(sh, quiet, came) {
 //   state.guided { map: { id, level, heroes: { hero id: { ask, open, more, intro, back, said, noticed, used: [skills], seen: [ids], sig } } } }
 //   state.guidedDue [hero ids that have just arrived] · state.loreDone { "room|label": { tried: [hero ids], by? } }
 const Guided = require("./engine/guided-exploration.js");
+let guidedOnly = "", guidedFinds = []; // one named roll: the name it was offered under; what a roll has just found, one line each
 let guidedCache = { at: 0, dir: "", rooms: {} }, guidedLast = null; // guidedLast: the roll an action has just made
 function guidedRows(map) {
   if (typeof CONTENT === "undefined") return [];
@@ -6411,7 +6412,7 @@ function guidedAsk(sh) {
   const step = h.intro && !h.said && typeof storyNow === "function" && !storyNow() && typeof nextStepOf === "function" ? nextStepOf(sh) : "";
   const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, step && !/^Pick a place/.test(step) ? "What to do here: " + step : "", "What would you like to do?"].filter(Boolean).join(" ");
   // the rolls this room recommends, by name, first: one press rolls the hero's best skill for it
-  const own = h.more ? [] : Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).map(c => { const k = guidedBest(sh, c); return { key: "named:" + c.label, label: c.ask.trim().slice(0, 60), sub: `Roll ${k.skill} ${Scaling.sign(k.bonus)}`, pick: true }; });
+  const own = h.more ? [] : Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).map(c => { const k = guidedBest(sh, c); return { key: "named:" + guidedRows(token.map).indexOf(c), label: c.ask.trim().slice(0, 60), sub: `Roll ${k.skill} ${Scaling.sign(k.bonus)}`, pick: true }; });
   return { id: h.ask, text: text.slice(0, 1400), options: [...own, ...Guided.buttons(offer, h.more).slice(0, own.length ? Math.max(2, Guided.MAX - own.length) : Guided.MAX), { key: "close", label: "Keep exploring", sub: "Close this" }] };
 }
 // a friend in the room who could still try what this hero has tried
@@ -6443,7 +6444,8 @@ function guidedKnown(skill, sh, token) {
 }
 // One action: one roll of its skill. x: what a hero's card gives its buttons (fightChoices).
 function guidedAct(x, b) {
-  const { sh, token, map, who, check, said } = x, skill = b.skill, rec = guidedRoom(map), h = guidedHero(rec, sh.id), rows = guidedRows(map), ctx = guidedCtx(sh, token, rec);
+  // (a roll the room names is about one thing: only the clues offered under that name are settled by it, guidedOnly)
+  const { sh, token, map, who, check, said } = x, skill = b.skill, rec = guidedRoom(map), h = guidedHero(rec, sh.id), rows = guidedOnly ? guidedRows(map).filter(c => c && c.ask === guidedOnly) : guidedRows(map), ctx = guidedCtx(sh, token, rec);
   const first = !h.used.includes(skill), grid = fightGrid(map);
   // what is told to this player alone is in their log too, as every result is
   const own = text => { privately(sh, text); return text; };
@@ -6463,7 +6465,7 @@ function guidedAct(x, b) {
   const totalFor = c => (Array.isArray(c.skills) && c.skills.length ? r.total : r.total - heroBonus(sh, b.ability, skill) + heroBonus(sh, c.ability || b.ability, null));
   const s = Guided.settle(rows, skill, r.total, { ...ctx, totalFor });
   state.loreDone = s.done;
-  for (const c of s.found) { const text = Guided.told(c); if (!parts.includes(text)) { chat({ sys: true, text: `🔎 ${sh.name} finds out: ${text}` }); parts.push(text); } } // (the clue's label is the DM's)
+  for (const c of s.found) { const text = Guided.told(c); chat({ sys: true, text: `🔎 ${sh.name} finds out: ${text}` }); parts.push(text); guidedFinds.push(text); }
   if (skill === "Investigation" && !parts.length) { const book = shelfSearch(sh, token); if (book) parts.push(book); }
   if (parts.length) return parts.join(" ");
   // a clue was there and the roll did not reach it: a plain line that gives nothing away
@@ -6485,16 +6487,29 @@ function exploreDo(a, who) {
   if (a.key === "close") { h.open = false; return { message: "Tap My moves when you want to try something here." }; }
   if (a.key === "more" || a.key === "back") { h.more = a.key === "more" && offer.more.length > 0; return {}; }
   // a roll the room recommends by name: the hero's best skill for it, and whether it worked is said in a word
-  const row = String(a.key).startsWith("named:") ? Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).find(c => "named:" + c.label === a.key) : null;
+  const row = String(a.key).startsWith("named:") ? Guided.named(guidedRows(token.map), guidedCtx(sh, token, v.rec)).find(c => "named:" + guidedRows(token.map).indexOf(c) === a.key) : null;
   const b = row ? { key: a.key, skill: guidedBest(sh, row).skill } : [...offer.main, ...offer.more].find(b => b.key === a.key);
   if (!b || helpless(token)) return { message: "You cannot do that now." };
   const choice = fightChoices(sh, token, token, { who, dm: false, connection: c }).find(x => x.key === (b.key === "sneak" ? "trick:hide" : "trick:search:" + b.skill));
   if (!choice) return { message: "You cannot do that now." };
   if (choice.off) return { message: choice.off };
-  guidedLast = null;
-  const message = choice.run(), rolled = guidedLast; guidedLast = null;
+  guidedLast = null; guidedFinds = []; guidedOnly = row ? row.ask : "";
+  let message; try { message = choice.run(); } finally { guidedOnly = ""; }
+  const rolled = guidedLast, finds = guidedFinds; guidedLast = null; guidedFinds = [];
   const won = row ? !!((state.loreDone || {})[Guided.keyOf(roomNameOf(token.map), row)] || {}).by : null;
-  Object.assign(h, { said: (rolled ? `You rolled ${rolled.total} for ${rolled.skill}. ` : "") + (won === null ? "" : won ? "Success! " : "Not this time. ") + message, more: false, intro: false, noticed: "" });
+  const head = (rolled ? `You rolled ${rolled.total} for ${rolled.skill}.` : "") + (won === null ? "" : won ? " Success!" : " Not this time.");
+  // What was found is shown once, as cards in the middle of the screen, one find to a card (kept in the Journal): not also
+  // as a pop-up line, and not inside the list of things to try, which only says how the roll went.
+  if (finds.length && rolled) {
+    const here = roomHeroes(token.map), title = `You rolled ${rolled.total} for ${rolled.skill}. Success!`;
+    const shown = finds.filter(text => tellGrant("said", title + "\n" + text, here)).length;
+    if (shown === finds.length) {
+      Object.assign(h, { said: title, more: false, intro: false, noticed: "" });
+      save(); broadcastState();
+      return { found: finds.length };
+    }
+  }
+  Object.assign(h, { said: (head ? head.trim() + " " : "") + message, more: false, intro: false, noticed: "" });
   return { message: h.said };
 }
 
@@ -10718,6 +10733,9 @@ function route(req, res, url, p) {
     res.writeHead(200, { ...headers, "Content-Length": bundle.body.length }); return res.end(req.method === "HEAD" ? undefined : bundle.body);
   }
   if (p === "/api/action" && req.method === "POST") return body(req, res, 1e5, b => {
+    // What a thrown refusal says to whoever asked: its own words, which the app writes for people (also on a RangeError, such
+    // as "Total class level cannot exceed 20"). Only a fault of the engine itself is replaced by a plain line; the log has it.
+    const refusalWords = e => ((e instanceof TypeError || e instanceof ReferenceError) && /is not a function|is not defined|is not iterable|Cannot read|Cannot set|undefined|null/.test(String(e && e.message)) ? "That did not work. Try again." : String((e && e.message) || "That did not work. Try again."));
     try {
       // who sent it comes from the sender's connection (x-connection), not from the body's role and who
       let a; try { a = JSON.parse(b); } catch { a = null; }
@@ -10733,7 +10751,7 @@ function route(req, res, url, p) {
     } catch (e) {
       if (e && e.refusal) return fail(res, e.refusal.status, e.refusal.code, e.message);
       // a fault of the program is never read out to the table as it is: a plain line instead (the log has the fault)
-      console.error(e); fail(res, 400, "ACTION_REFUSED", e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError ? "That did not work. Try again." : e.message);
+      console.error(e); fail(res, 400, "ACTION_REFUSED", refusalWords(e));
     }
   });
   // Local AI setup checks (DM only). Answers are JSON for this screen only; nothing is broadcast and no game state is sent to the model.

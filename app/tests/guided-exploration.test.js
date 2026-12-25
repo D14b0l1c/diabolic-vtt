@@ -105,7 +105,8 @@ test("one roll settles every clue of its skill, once for each hero, and a succes
   assert.deepEqual(friend.found.map(c => c.label), ["High"]);
   assert.deepEqual(friend.done["R|High"], { tried: ["a", "b"], by: "b" });
   assert.deepEqual(Guided.open(rows, "Arcana", { ...ctx, done: friend.done, heroId: "c" }), [], "found: nobody rolls for it again");
-  assert.equal(Guided.told({ label: "Lantern note", success: "The lanterns are tied to old magic" }), "You find something useful.", "a clue with no words for the players never reads out the DM's note");
+  assert.equal(Guided.told({ label: "Lantern note", success: "The lanterns are tied to old magic" }), "You find: lantern note.", "a clue with no words for the players is named, and never reads out the DM's note");
+  assert.equal(Guided.told({ label: "Lantern note", ask: "Look at the lantern", success: "DM note" }), "You find something useful.", "one offered by name needs no second name");
   assert.equal(Guided.aloud("Snow falls.\n\nSay what the others see when your hero appears."), "Snow falls.");
   assert.equal(Guided.describe("A cold room. An elf waits. Say what your hero looks like, how they react and what they do."), "A cold room. An elf waits.");
   assert.equal(Guided.told({ say: "You spot a trap. Walk around it.", success: "DM note" }), "You spot a trap. Walk around it.");
@@ -191,11 +192,14 @@ test("one action is one roll; each hero tries once; a success is shared; coming 
   const ask = await f.open(f.one, A);
   assert.deepEqual(ask.options.map(o => o.key), ["look", "search", "magic", "lore", "more", "close"]);
   const magic = await f.pick(f.one, "magic");
-  assert.match(magic.message, /^You rolled \d+ for Arcana\. The runes are a ward\. You find something useful\.$/);
+  // what was found comes as cards in the middle of the screen, one find to a card; the list only says how the roll went
+  assert.deepEqual([magic.found, magic.message], [2, undefined]);
+  const cards = await until("both finds are cards", () => { const c = (f.one.state().granted || []).filter(g => g.kind === "said" && /^You rolled \d+ for Arcana\. Success!$/.test(g.name)); return c.length === 2 ? c : null; });
+  assert.deepEqual(cards.map(g => g.words).sort(), ["The runes are a ward.", "You find: humming stone."]);
   await until("both clues are in the log", () => f.chat().filter(x => /^🔎 Hero A finds out: /.test(x)).length === 2);
   assert.equal(f.rolls("Hero A", "Arcana"), 1, "one roll for both clues");
   assert.ok(!f.chat().some(x => /Trapdoor/.test(x)), "a check left to its own object is not rolled");
-  assert.match((await until("the answer is on the screen", () => (/next\?$/.test(f.ask(f.one).text) ? f.ask(f.one) : null))).text, /The runes are a ward\..* What would you like to do next\?$/);
+  assert.match((await until("the answer is on the screen", () => (/next\?$/.test(f.ask(f.one).text) ? f.ask(f.one) : null))).text, /^You rolled \d+ for Arcana\. Success! What would you like to do next\?$/);
   // found: nobody is offered it again, the friend neither
   assert.ok(!f.ask(f.one).options.some(o => o.key === "magic" || o.key === "sacred"));
   assert.ok(!(await f.open(f.two, B)).options.some(o => o.key === "magic"));
@@ -302,15 +306,14 @@ test("Winter Wonderland, the village: the room's own line, its own clues behind 
   const plain = ["Look around", "Search something", "Check for magic", "Look for tracks", "More actions"], own = ask.options.filter(o => o.key.startsWith("named:"));
   assert.ok(own.length <= 3 && own.every(o => /^Roll \w[\w ]* [+-]\d+$/.test(o.sub)));
   assert.deepEqual(ask.options.filter(o => !own.includes(o)).map(o => o.label), [...plain.slice(0, own.length ? Math.max(2, 5 - own.length) : 5), "Keep exploring"]);
-  const out = (await f.send({ type: "exploreDo", id: ask.id, key: "magic" })).message, total = rolledIn(out);
+  const did = await f.send({ type: "exploreDo", id: ask.id, key: "magic" }), out = did.message || (await until("the finds are cards", () => (f.state().granted || []).filter(g => g.kind === "said" && /^You rolled/.test(g.name)).map(g => g.name + " " + g.words).join(" "))), total = rolledIn(out);
   // each clue keeps the number the campaign wrote: one roll, and every one it reaches is told
   const magic = f.rows.filter(c => c.kind === "check" && c.search !== false && c.skills.includes("Arcana"));
   assert.ok(magic.length >= 2 && magic.every(c => Number.isInteger(c.dc)));
   // told in the players' words ("say"); a clue with none says only that something was found, never the DM's note
-  const said = c => c.say || Guided.FOUND, found = magic.filter(c => total >= c.dc);
+  const said = c => Guided.told(c), found = magic.filter(c => total >= c.dc);
   for (const c of magic.filter(c => c.say)) assert.equal(out.includes(c.say), total >= c.dc, `${c.label} (${c.dc}) with ${total}: ${out}`);
-  assert.equal(out.includes(Guided.FOUND), found.some(c => !c.say), out);
-  for (const c of magic.filter(c => !c.say)) assert.ok(!out.includes(c.success) && !out.includes(c.label), out);
+  for (const c of magic.filter(c => !c.say)) assert.ok(!out.includes(c.success), out);
   if (!magic.some(c => total >= c.dc)) assert.equal(out, `You rolled ${total} for Arcana. You are not sure whether magic is at work here.`);
   await until("the roll is in the log", () => f.entries().filter(e => e.roll && e.label === "Hero A: Arcana").length === 1);
   assert.equal(f.entries().filter(e => /finds out: /.test(e.text || "")).length, new Set(found.map(said)).size);
@@ -323,7 +326,7 @@ test("Halloween, the Werewolf Hunting Grounds: the room's own line, and its chec
   assert.deepEqual(ask.options.slice(0, 2).map(o => o.label), ["Look around", "Search something"]);
   assert.ok(ask.options.some(o => o.key === "more") && ask.options.length <= 6);
   // the bear traps are hard to spot (the campaign's word: 14 at level 1): a look that reaches it is told the campaign's own words
-  const out = (await f.send({ type: "exploreDo", id: ask.id, key: "look" })).message, total = rolledIn(out);
+  const did = await f.send({ type: "exploreDo", id: ask.id, key: "look" }), out = did.message || (await until("the find is a card", () => (f.state().granted || []).filter(g => g.kind === "said" && /^You rolled/.test(g.name)).map(g => g.name + " " + g.words).join(" "))), total = rolledIn(out);
   const trap = f.rows.find(c => c.label === "Bear trap detection");
   assert.equal(trap.dc, "hard");
   assert.equal(out.includes(trap.say), total >= 14, out);

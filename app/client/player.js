@@ -448,7 +448,7 @@ function toast(text, cls) {
     clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 5200);
     return;
   }
-  toast.said = { text, at: Date.now() };
+  toast.said = { text, at: Date.now() }; toast.at = Date.now();
   t.textContent = text; t.className = cls || ""; t.hidden = false; toast.turn = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
 }

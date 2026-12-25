@@ -320,6 +320,6 @@ const Interact = (() => {
       else if (leaving) closeExit();
     }, true);
   }
-  return { isNpc, npc, render, pin, fewFirst, sixes, progressText, exitText, leftCard: (at, reply) => leftCard({ x: at.x, y: at.y, name: "there" }, reply.left, reply.message, viewMap()) };
+  return { isNpc, npc, render, pin, fewFirst, sixes, exitCard: x => exitCard(x), progressText, exitText, leftCard: (at, reply) => leftCard({ x: at.x, y: at.y, name: "there" }, reply.left, reply.message, viewMap()) };
 })();
 if (typeof module === "object" && module.exports) module.exports = Interact;

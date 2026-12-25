@@ -84,11 +84,13 @@ function named(rows, ctx) {
     return typeof c.ask === "string" && c.ask.trim() && !was.by && !(was.tried || []).includes(ctx.heroId) && dcOf(c, ctx.nums) !== null;
   }).slice(0, 3);
 }
-// What a found clue tells the players: its own words for them ("say"). A clue with none says only that something was found:
-// its label, trigger and success line are the DM's notes and are never read out where no DM is there to turn them into words.
+// What a found clue tells the players: its own words for them ("say"). A clue with none is named by what the players were
+// offered to try ("ask") or, once found, by its own name; its trigger and success line are the DM's notes and are never read
+// out where no DM is there to turn them into words.
 const FOUND = "You find something useful.";
 function told(c) {
-  const text = typeof c.say === "string" && c.say.trim() ? c.say.trim().slice(0, 400) : FOUND;
+  const name = typeof c.ask === "string" && c.ask.trim() ? "" : String(c.label || "").trim().replace(/[.!?:]+$/, "");
+  const text = typeof c.say === "string" && c.say.trim() ? c.say.trim().slice(0, 400) : name ? "You find: " + name.charAt(0).toLowerCase() + name.slice(1) : FOUND;
   return /[.!?…]["'”’)]*\s*$/.test(text) ? text : text + ".";
 }
 

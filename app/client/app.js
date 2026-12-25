@@ -12,7 +12,9 @@ const send = a => {
   // x-connection: the server takes who is sending (and whether it is the DM) from this screen's connection, not from the body
   const sent = fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json", "X-Connection": connection }, body: JSON.stringify({ ...a, who: me.name, role: me.role }) });
   // a player never presses something and sees nothing: any refusal pops up in plain words (what asked may say more after it)
-  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok && typeof toast === "function") toast("That did not work. Try again.", "bad"); }, () => { if (typeof toast === "function") toast("That did not work. Try again.", "bad"); });
+  // (one message: whoever asked usually says why in its own words a moment later, and then this plain line is not shown)
+  const asked = Date.now(), plain = () => setTimeout(() => { if (typeof toast === "function" && (toast.at || 0) < asked) toast("That did not work. Try again.", "bad"); }, 300);
+  if (me.role !== "dm" && !QUIET_SENDS.includes(a.type)) sent.then(r => { if (!r.ok) plain(); }, plain);
   return sent;
 };
 const QUIET_SENDS = ["typing", "storyRead", "playing", "fightSeen"]; // sent by the screen itself, not by a press
@@ -649,6 +651,11 @@ $("#stage").onpointermove = e => {
   }
   apply();
 };
+// Does a plain tap on the map walk this player's hero there? what: { selfRun, mine (the hero is on this map), chosen: "" |
+// "mine" | "other" (the token selected), fight }.
+const walkByTap = what => !!what.selfRun && !!what.mine && (what.fight ? what.chosen === "mine" : what.chosen !== "other");
+// the way out a tap landed on (its squares), or null
+const tappedExit = (exits, map, at) => (!exits || exits.map !== map ? null : (exits.exits || []).find(x => Array.isArray(x.area) && at.x >= x.area[0] && at.x <= x.area[2] && at.y >= x.area[1] && at.y <= x.area[3]) || null);
 function stageUp(e) {
   if (!pts.has(e.pointerId)) return;
   pts.delete(e.pointerId);
@@ -657,10 +664,16 @@ function stageUp(e) {
   const t = state.tokens.find(t => t.id === sel);
   // a player's tap on the map walks their hero there by a real way (round walls, up stairs): no need to choose the token first
   const mine = !isDM() && typeof playing === "function" && playing() ? state.tokens.find(k => k.sheetId === playing().id && k.map === viewMap()) : null;
-  if (e.type === "pointerup" && gest && !gest.moved && mine && (!t || t === mine) && !(e.target.closest && e.target.closest("button, .token, a, input, select"))) {
+  // Only where the table runs itself (no DM). In a fight a tap on the floor moves the hero only once the hero is chosen
+  // (tap your hero, then where to go), so a stray tap never spends a turn's movement. A tap on a way out never leaves by
+  // itself: it opens that way's own card, which says where it leads and asks.
+  const tapWalks = walkByTap({ selfRun: !!state.selfRun, mine: !!mine, chosen: !t ? "" : t === mine ? "mine" : "other", fight: !!(state.init || {})[viewMap()] });
+  if (e.type === "pointerup" && gest && !gest.moved && tapWalks && !(e.target.closest && e.target.closest("button, .token, a, input, select"))) {
     const r = $("#map").getBoundingClientRect();
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
       const at = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+      const way = tappedExit(state.playerExits, viewMap(), at);
+      if (way && typeof Interact === "object" && Interact.exitCard) { gest = null; return Interact.exitCard(way); }
       if (typeof currentMapGrid === "function") Object.assign(at, currentMapGrid().snapNormalized({ x: at.x * W(), y: at.y * Hh() }, mine.size));
       send({ type: "move", id: mine.id, x: at.x, y: at.y, walk: true }).then(async r => {
         if (!r.ok || r.status !== 200) return;
