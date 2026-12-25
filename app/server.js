@@ -7521,7 +7521,9 @@ function act(a) {
           // A hero of several classes: which class grows is the player's to say, on the level-up screen of the screen that
           // plays the hero. With nobody at that screen the starting class grows, so the game never waits.
           let asks = false; // any doubt, and the level is given as before
-          try { asks = Array.isArray(x.classes) && x.classes.length > 1 && [...clients].some(c => !c.dm && doorHero(c) === x) && require("./engine/level-up.js").plan(x, deriveCatalogs(), {}).classes.length > 1; } catch { asks = false; }
+          // The same holds for every hero whose player is at the table: the level is owed, and taken on that player's own
+          // level-up screen with everything it gives and every choice (engine/level-up.js), never a bare level.
+          try { asks = [...clients].some(c => !c.dm && (doorHero(c) === x || (x.owner && c.name === x.owner))) && !!require("./engine/level-up.js").plan(x, deriveCatalogs(), {}); } catch { asks = false; }
           if (asks) {
             x.levelsOwed = Math.min(19, (Number.isInteger(x.levelsOwed) ? x.levelsOwed : 0) + 1);
             notes.push({ sheet: x, text: `${x.name} can gain a level! Press Level up! and choose what your hero gets.` });

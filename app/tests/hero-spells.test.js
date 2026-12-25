@@ -85,10 +85,15 @@ test("a running server: a quick-made hero gets its spells, casts them in a fight
   await f.dm({ type: "turnMark", map: HALL, sheetId: "hero-00a", part: "action", used: false });
   await act({ type: "roll", expr: "1d20+4", label: "Hero A: Guiding Bolt to hit", turn: false }); assert.equal(row().action, "");
   // a level up keeps the spells and the used slots, and the new slots are there; a long rest brings all back; a restart keeps it
+  // (the DM's level is owed to a hero whose player is at the table, and that player takes it)
   await f.dm({ type: "levelUp" }); await f.sync(f.watcher);
-  assert.deepEqual([sheet("hero-00a").level, sheet("hero-00a").play.used, sheet("hero-00a").casting.spells.length], [2, { "slot:1": 2 }, a.casting.spells.length]);
+  assert.deepEqual([sheet("hero-00a").level, sheet("hero-00a").levelsOwed], [1, 1]);
+  assert.equal(JSON.parse((await act({ type: "levelMine", sheetId: "hero-00a" }))[1]).level, 2);
+  assert.deepEqual([sheet("hero-00a").level, sheet("hero-00a").levelsOwed, sheet("hero-00a").play.used], [2, undefined, { "slot:1": 2 }]);
+  for (const s of a.casting.spells) assert.ok(sheet("hero-00a").casting.spells.some(x => x.id === s.id), s.id + " is kept");
+  const grown = structuredClone(sheet("hero-00a").casting);
   await f.restart(); const saved = (await f.screen("dm", "Test DM")).state().sheets.find(s => s.id === "hero-00a");
-  assert.deepEqual([saved.play.used, saved.casting], [{ "slot:1": 2 }, a.casting]);
+  assert.deepEqual([saved.play.used, saved.casting], [{ "slot:1": 2 }, grown]);
 });
 
 test("a requested roll uses the hero's derived number: items, auras and half proficiency, with another ability too", () => {
