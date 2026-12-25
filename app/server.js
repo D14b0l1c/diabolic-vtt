@@ -5636,12 +5636,31 @@ function spellsOfHero(sh) {
   return { derived, list: derived ? HeroSpells.list(derived, sh.play, deriveCatalogs()) : [] };
 }
 const spellWay = s => s && s.ways.find(w => w.way !== "ritual" && (w.left === null || w.left > 0));
+// A spell a sheet filled in by hand names in its text (engine/hand-spells.js), and the lowest slot left that pays for it:
+// { level, spend() }, or null when the sheet does not name it or has no slot for it.
+function handSpellWay(sh, id) {
+  if (!sh || sh.build || sh.role) return null;
+  const HandSpells = require("./engine/hand-spells.js"), catalogs = deriveCatalogs(), def = HandSpells.listed(sh, catalogs).find(d => d.id === id);
+  if (!def) return null;
+  if (def.level === 0) return { level: 0, spend() {} };
+  const { derived } = spellsOfHero(sh);
+  if (derived) {
+    const Build = require("./engine/build-sheet.js"), used = Build.cleanPlay(sh.play, derived).used;
+    const t = Build.trackers(derived).filter(t => (t.group === "slot" || t.group === "pact") && t.level >= def.level && t.max - (used[t.key] || 0) > 0).sort((a, b) => a.level - b.level)[0];
+    return t ? { level: t.level, spend() { const now = Build.cleanPlay(sh.play, derived).used; sh.play = { used: { ...now, [t.key]: (now[t.key] || 0) + 1 } }; sh.rev = (sh.rev || 0) + 1; } } : null;
+  }
+  for (const [n, max] of Object.entries(HandSpells.slotsOf(sh, catalogs)).sort((a, b) => a[0] - b[0])) {
+    const uses = Number(n) >= def.level ? powerUses(sh, null, "slot:" + n, max) : null;
+    if (uses && uses.left > 0) return { level: Number(n), spend() { uses.spend(); sh.rev = (sh.rev || 0) + 1; } };
+  }
+  return null;
+}
 function spellReady(sh, id) {
-  try { return !!spellWay(spellsOfHero(sh).list.find(s => s.id === id)); } catch { return false; }
+  try { return !!spellWay(spellsOfHero(sh).list.find(s => s.id === id)) || !!handSpellWay(sh, id); } catch { return false; }
 }
 function spendSpell(sh, id) {
   const HeroSpells = require("./engine/hero-spells.js"), { derived, list } = spellsOfHero(sh), s = list.find(x => x.id === id), way = spellWay(s);
-  if (!way) return false;
+  if (!way) { const hand = handSpellWay(sh, id); if (hand) hand.spend(); return !!hand; }
   const done = HeroSpells.cast(derived, sh.play, deriveCatalogs(), { spell: id, way: way.way, classId: s.classId || undefined });
   if (way.left !== null && !done.error) { sh.play = done.play; sh.rev = (sh.rev || 0) + 1; }
   return !done.error;
@@ -6540,7 +6559,8 @@ function defenses(sh, token, hit) {
   const spellDerived = sh.build ? derived : require("./engine/hero-spells.js").derivedOf(sh, deriveCatalogs());
   const spells = spellDerived ? require("./engine/hero-spells.js").list(spellDerived, sh.play, deriveCatalogs()) : [];
   const ready = id => { const s = spells.find(x => x.id === id), w = s && s.ways.find(x => x.way !== "ritual" && (x.left === null || x.left > 0)); return !!w && !o.raging; };
-  if (ready("shield") && !natural && hit.total < hit.ac + 5) out.push({ key: "shield", label: "Shield spell: block it!", sub: "+5 to your armor until your turn" });
+  // the Shield spell, also when a hand-filled sheet only names it: asked when it would turn this hit into a miss
+  if ((ready("shield") || (!o.raging && !Powers.shapeOf(sh) && !!handSpellWay(sh, "shield"))) && !natural && hit.total < hit.ac + 5) out.push({ key: "shield", label: "Use Shield?", sub: "+5 AC until your next turn: this hit misses" });
   if (lv("rogue") >= 5 || JSON.stringify((heroFeature(derived, "superior-hunters-defense") || {}).choices || []).includes("uncanny-dodge")) out.push({ key: "uncanny", label: "Uncanny Dodge", sub: "Take half the hurt" });
   if (lv("monk") >= 3 && hit.ranged) out.push({ key: "deflect", label: "Catch it!", sub: "Take much less from a thrown or shot thing" });
   if (has.has("defensive-duelist") && !hit.ranged && !natural && hit.total < hit.ac + prof && (sh.attacks || []).some(x => /rapier|dagger|shortsword|scimitar|whip/i.test(x.name))) out.push({ key: "parry", label: "Parry!", sub: "Your blade may turn it aside" });
@@ -6664,7 +6684,7 @@ function fightDefend(a, who, dm) {
   const missed = text => { record(turn, sh, t, hit, "miss"); fightSay(text, p.map); };
   const unless = (avoided, text) => { if (avoided) missed(text); else landHit(turn, sh, token, t, hit); };
   if (key === "shield") {
-    cast("shield"); if (o) o.shield = true;
+    spendSpell(sh, "shield"); if (o) o.shield = true;
     unless(hit.total < hit.ac + 5, `${sh.name}'s shield of magic blocks it!`);
   } else if (key === "parry") unless(hit.total < hit.ac + ((derived && derived.proficiencyBonus) || 2), `${sh.name} parries!`);
   else if (key === "cutting") {

@@ -159,3 +159,23 @@ test("in a beast's shape the card offers the beast's own attacks, shows its heal
   assert.ok(find(card, "Attack with Scimitar") && !find(card, "Attack with Bite") && find(card, "Cast Entangle"), labels(card).join(" | "));
   assert.doesNotMatch(card.note || "", /beast health/);
 });
+
+// ----- a reaction spell when a hit lands -----
+test("a hand-filled hero that names Shield is asked when a hit would land; yes spends a slot and the hit misses", async t => {
+  const f = await table(t, { ...BASE, ac: 14, hp: 400, hpMax: 400, cls: "Wizard", abil: { int: 16 }, spells: "Spell slots: four level 1, three level 2. Cantrips: Fire Bolt. Shield, Mage Armor, Magic Missile.", attacks: [{ name: "Dagger", hit: 4, dmg: "1d4+1 piercing" }] });
+  const m = await f.monster();
+  await f.fight();
+  const ask = () => (f.one.state().fightAsk || {}).defend;
+  for (let i = 0; i < 60 && !(ask() && ask().options.some(o => o.key === "shield")); i++) {
+    if (ask()) await f.send({ type: "fightDefend", id: ask().id, key: "take" });
+    for (let k = 0; k < 6 && f.it().order[f.it().turn].tokenId !== m.id; k++) { await f.dm({ type: "initNext", map: HALL }); await f.sync2(); }
+    await f.dm({ type: "monsterGo", map: HALL }); await f.sync2();
+  }
+  assert.deepEqual(ask().options.map(o => [o.label, o.sub]), [["Use Shield?", "+5 AC until your next turn: this hit misses"], ["Take the hit", ""]]);
+  const hp = f.hero().hp;
+  await f.send({ type: "fightDefend", id: ask().id, key: "shield" });
+  assert.equal(f.hero().hp, hp, "the hit is blocked");
+  assert.ok(f.said().some(x => /Hero A's shield of magic blocks it!/.test(x)));
+  await f.myTurn();
+  assert.equal(find(await f.card(), "Cast Mage Armor").sub, "3 left", "one level 1 slot went on the Shield");
+});
