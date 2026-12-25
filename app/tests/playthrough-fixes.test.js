@@ -416,3 +416,18 @@ test("with no DM a hero who can see no monster on its turn is offered Move towar
   // the next such turn nobody touches: it passes by itself, and says so
   await until("a turn nobody uses passes by itself", () => f.chat().some(x => x === "Hero A cannot see a monster and waits this turn out."), 40000);
 });
+
+test("a hero walks through a friend's square in a narrow corridor, never stops on it, and is told who is in the way", async t => {
+  // a corridor one square wide (the row at y 0.525), walled above and below; Hero B stands in it between Hero A and the far end
+  const walls = [[0.1, 0.5, 0.7, 0.5], [0.1, 0.55, 0.7, 0.55]].map(s => seg(...s));
+  const f = await table(t, { configuration: envelope(HALL, { walls }), change: saved => {
+    Object.assign(saved.tokens.find(k => k.sheetId === A), { x: 0.225, y: 0.525 });
+    Object.assign(saved.tokens.find(k => k.sheetId === B), { x: 0.275, y: 0.525 });
+  } });
+  const a = f.own(f.one, A);
+  assert.equal((await f.send(f.one, { type: "move", id: a.id, x: 0.275, y: 0.525, walk: true })).message, "Hero B is in the way. Ask them to move, or wait.");
+  const out = await f.send(f.one, { type: "move", id: a.id, x: 0.425, y: 0.525, walk: true });
+  assert.equal(out.arrived, true, JSON.stringify(out));
+  await until("Hero A is past the friend", () => Math.abs(f.own(f.one, A).x - 0.425) < 0.001 && Math.abs(f.own(f.one, A).y - 0.525) < 0.001);
+  assert.ok(Math.abs(f.own(f.one, B).x - 0.275) < 0.001, "the friend has not been moved");
+});

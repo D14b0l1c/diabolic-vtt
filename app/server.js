@@ -2995,6 +2995,8 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
+  // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
+  if (!c.dm && base.storyNow && state.ending && state.ending.next && typeof nextStepOf === "function" && typeof CONTENT !== "undefined") { const own = nextStepOf(doorHero(c), true); if (own) base.storyNow = own; }
   if (!c.dm && base.storyNow && typeof storyGoFor === "function" && typeof CONTENT !== "undefined") { const go = storyGoFor(doorHero(c)); if (go) base.storyGo = go.label; }
   if (!c.dm && !base.storyNow && typeof nextStepFor === "function" && typeof CONTENT !== "undefined") { const next = nextStepFor(c); if (next) base.storyNow = next; }
   if (!c.dm && typeof noDM === "function" && noDM()) base.selfRun = true; // the table runs itself: the next step pops up on the player's screen
@@ -6045,7 +6047,8 @@ function onwardAnswer(sh, key) {
 // What the hero's own place asks for, when no story step says what is next: the puzzle that keeps a door shut, the guardian,
 // what lies there to take, the places to visit. For a player's screen with no DM.
 const nextStepFor = c => nextStepOf(doorHero(c));
-function nextStepOf(sh) {
+// only: just what this very map asks for (its locked door, its guardian, the thing to take), or nothing
+function nextStepOf(sh, only) {
   if (!noDM() || state.autoStory === false) return "";
   if (!sh || !sheetToken(sh)) return "";
   const map = mapOfHero(sh), name = roomNameOf(map);
@@ -6062,6 +6065,7 @@ function nextStepOf(sh) {
   if (boss) return `Now face ${boss.name}. Tap it to fight!`;
   const item = thingList().find(x => x.map === map && x.kind === "item" && thingReachable(x));
   if (item) return `Take the ${item.name}. Tap it on the map.`;
+  if (only) return "";
   const onward = onwardFor(sh);
   if (onward) return onward.clear ? `The road is clear. Keep going to ${onward.place.name}.` : "Monsters are on the road! Tap one to fight.";
   // what the ending waits for (the campaign's first ending step, content/map-things.json "ending"): how much of it is found
@@ -9227,14 +9231,16 @@ function walkRoute(t, goal, near, every) {
   // more than WALK_SQUARES squares, so a place that cannot be walked to is refused quickly)
   const wall = moveBlocker(t), walls = new Map(), start = cellOf(t), end = cellOf(goal);
   const blocked = (a, b) => { const k = a.x + "," + a.y + ">" + b.x + "," + b.y; if (!walls.has(k)) walls.set(k, wall(a, b)); return walls.get(k); };
-  const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down).map(o => key(cellOf(o))));
+  // a friend's square is walked through and never stopped on (pals: the heroes' own squares, for a hero that walks)
+  const friend = o => !!t.sheetId && !!o.sheetId && !isFoeToken(o), pals = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && friend(o)).map(o => key(cellOf(o))));
+  const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && !friend(o)).map(o => key(cellOf(o))));
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
   const data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.inside(e, goal));
   const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.inside(e, p)); };
   // beside it: first a free square next to it with nothing between (a wall, a rail); where what is asked for stands walled
   // in (a relic on its pedestal), any free square next to it; and where none can be walked to, the nearest within two squares
-  const beside = (cell, loose) => Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= (loose > 1 ? 2 : 1) && !taken.has(key(cell)) && (loose > 0 || !blocked(mid(cell), { x: goal.x, y: goal.y }));
-  if (!inside(start) || (!near && (!inside(end) || taken.has(key(end))))) return null;
+  const beside = (cell, loose) => Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= (loose > 1 ? 2 : 1) && !taken.has(key(cell)) && !pals.has(key(cell)) && (loose > 0 || !blocked(mid(cell), { x: goal.x, y: goal.y }));
+  if (!inside(start) || (!near && (!inside(end) || taken.has(key(end)) || pals.has(key(end))))) return null;
   let from, found = null;
   for (const loose of near ? [0, 1, 2] : [0]) {
     const arrived = cell => near ? beside(cell, loose) : cell[0] === end[0] && cell[1] === end[1];
@@ -9259,7 +9265,9 @@ function walkRoute(t, goal, near, every) {
   const way = []; let i = 0;
   while (i < cells.length - 1) {
     let j = cells.length - 1;
-    while (j > i + 1 && (blocked(mid(cells[i]), mid(cells[j])) || cells.slice(i + 1, j).some(c => taken.has(key(c)) || leaves(c)))) j--;
+    while (j > i + 1 && (blocked(mid(cells[i]), mid(cells[j])) || pals.has(key(cells[j])) || cells.slice(i + 1, j).some(c => taken.has(key(c)) || leaves(c)))) j--;
+    // (a stop is never a friend's square: the walk goes on past it to the next free one)
+    while (j < cells.length - 1 && pals.has(key(cells[j]))) j++;
     way.push(mid(cells[j])); i = j;
   }
   return way;
@@ -9269,7 +9277,11 @@ function walkThere(t, a, sender) {
   // a walk ordered to a way out always ends at it: where its own square cannot be stood on, the nearest that can be
   const data = a.near === true ? null : exitData(), out = (data && data.exits.find(e => e.map === map && MapExits.inside(e, goal))) || null, began = { x: t.x, y: t.y };
   const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true) : null);
-  if (!way) return { message: "Your hero cannot find a way there. Walk closer first." };
+  if (!way) {
+    // a friend stands on the very square: say who, instead of "no way"
+    const h = halfSquare(map), pal = h && state.tokens.find(o => o !== t && o.map === map && o.sheetId && !o.hidden && !isFoeToken(o) && Math.abs(o.x - goal.x) <= h.x && Math.abs(o.y - goal.y) <= h.y);
+    return { message: pal ? `${pal.name} is in the way. Ask them to move, or wait.` : "Your hero cannot find a way there. Walk closer first." };
+  }
   let reply = { arrived: true };
   for (const step of way) {
     const told = act({ type: "move", id: t.id, x: step.x, y: step.y }, sender) || {};

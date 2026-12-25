@@ -282,6 +282,8 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   dm2.res.destroy(); await new Promise(r => setTimeout(r, 1500));
   await as(one, { type: "move", id: one.state().tokens.find(k => k.sheetId === "hero-00a").id, x: 0.5, y: 0.5 });
   await until("the way back is one button", () => one.state().storyGo === "Go back to Eldrivar").catch(e => { throw Error(e.message + ": " + JSON.stringify([one.state().storyNow, one.state().storyGo, Object.keys(one.state().init || {}), room(one, "hero-00a")])); });
+  // (the line follows the party: in a room with a step of its own, that step is said, not the ending's far-off words)
+  assert.equal(one.state().storyNow, "Ring the Ceremonial Bells in the right order.");
   assert.equal((await as(one, { type: "storyGo" })).went, "hero-00a");
   await until("the hero is in the Sanctum", () => room(one, "hero-00a") === url("00 Sanctum of the First Star"));
   await until("the button is gone there", () => one.state().storyGo === undefined);

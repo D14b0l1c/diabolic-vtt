@@ -202,6 +202,8 @@ const Interact = (() => {
   }
   function render(box) {
     if (talking && !(state.tokens || []).some(t => t.id === talking && t.map === viewMap())) closeNpc();
+    // a fight is starting for this hero: one thing at a time, so any card still open closes for "Roll Initiative"
+    if (!isDM() && state.selfRun && (state.fightAsk || {}).roll) { if (talking) closeNpc(); if (leaving) closeExit(); }
     if (isDM()) {
       renderAsks();
       for (const t of state.things || []) {
