@@ -2995,6 +2995,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
+  if (!c.dm && base.storyNow && typeof storyGoFor === "function" && typeof CONTENT !== "undefined") { const go = storyGoFor(doorHero(c)); if (go) base.storyGo = go.label; }
   if (!c.dm && !base.storyNow && typeof nextStepFor === "function" && typeof CONTENT !== "undefined") { const next = nextStepFor(c); if (next) base.storyNow = next; }
   if (!c.dm && typeof noDM === "function" && noDM()) base.selfRun = true; // the table runs itself: the next step pops up on the player's screen
   if (!c.dm && typeof nightView === "function" && typeof CONTENT !== "undefined") { const v = nightView(c); if (v) base.night = v; }
@@ -5958,6 +5959,28 @@ function placesFor(sh) {
   const list = road ? builds.filter(b => b.map !== map && !(b.maps || []).includes(map)) : [];
   return list.length ? list : null;
 }
+// The ending's words send the group somewhere far ("go back to Eldrivar... in the Sanctum of the First Star"): with no DM
+// the place they name is offered as one button, and a press takes the hero and everyone with it there. No road is rolled.
+function storyGoFor(sh) {
+  const data = noDM() && state.autoTravel !== false && state.ending && state.ending.next && typeof travelData === "function" ? travelData() : null;
+  if (!data || !sh || !sheetToken(sh) || !(sh.hp > 0)) return null;
+  const map = mapOfHero(sh), text = String(state.ending.next).toLowerCase();
+  if (state.init[map]) return null;
+  const place = data.stops.find(p => p.building && p.map && text.includes(String(p.name).replace(/^the /i, "").toLowerCase()));
+  if (!place || place.map === map || (place.maps || []).includes(map)) return null;
+  const who = /go back to ([A-Z][A-Za-z'-]+)/.exec(state.ending.next);
+  return { place, label: who ? "Go back to " + who[1] : "Go to " + placeLabel(place) };
+}
+function storyGo(sh) {
+  const go = storyGoFor(sh), map = sh && mapOfHero(sh);
+  if (!go) return { message: "That moment has passed." };
+  const band = bandOf(sh.id);
+  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
+  if (state.exitAsk) delete state.exitAsk;
+  setBand(sh.id, came.map(o => o.id));
+  leaveFor(sh, go.place.id, go.place.map, undefined, came);
+  return { went: sh.id };
+}
 const placeLabel = p => { const n = String(p.name).replace(/^the /i, ""); return n.charAt(0).toUpperCase() + n.slice(1); };
 // the hero and everyone of its group on the same map go to the place together (nobody is left on the road)
 function placeAnswer(sh, key) {
@@ -7117,6 +7140,7 @@ function act(a) {
     case "fightReact": { if (dm) return; reply = fightReact(a, who); break; }
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
+    case "storyGo": { if (dm) return; const c = clientsForDoor(a.connection, who), sh = c && doorHero(c); if (!sh) return; reply = storyGo(sh); break; }
     case "joinAnswer": { if (dm) return; reply = joinAnswer(a, who); break; }
     // exploreDo { connection, id, key }: a player's answer to "What would you like to do?" in an area with no DM
     case "exploreDo": { if (dm) return; reply = exploreDo(a, who); break; }
@@ -9150,13 +9174,17 @@ function playerExitsFor(ctx) {
 // token stops, to the square asked for (near: to a free square beside it). The hero then walks it as ordinary moves, corner by
 // corner, so everything a move does still happens (movement in a fight, terrain, an exit at the end), and stops at the first
 // move that is refused or when a fight starts.
+const WALK_SQUARES = 4000;
 function walkRoute(t, goal, near) {
   const grid = thingGrid(t.map); if (!grid) return null;
   const size = grid.squareSizePx || grid.width / grid.squaresAcross; if (!(size > 0)) return null;
   const dx = size / grid.width, dy = size / grid.height, ox = (((grid.offsetXPx || 0) % size) / grid.width), oy = (((grid.offsetYPx || 0) % size) / grid.height);
   const cellOf = p => [Math.floor((p.x - ox) / dx), Math.floor((p.y - oy) / dy)], mid = ([c, r]) => ({ x: ox + (c + 0.5) * dx, y: oy + (r + 0.5) * dy });
   const inside = ([c, r]) => { const p = mid([c, r]); return p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1; }, key = ([c, r]) => c + "," + r;
-  const blocked = moveBlocker(t), start = cellOf(t), end = cellOf(goal);
+  // (a wall between two squares is worked out once for a walk, whichever of the passes below asks; and a pass looks at no
+  // more than WALK_SQUARES squares, so a place that cannot be walked to is refused quickly)
+  const wall = moveBlocker(t), walls = new Map(), start = cellOf(t), end = cellOf(goal);
+  const blocked = (a, b) => { const k = a.x + "," + a.y + ">" + b.x + "," + b.y; if (!walls.has(k)) walls.set(k, wall(a, b)); return walls.get(k); };
   const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down).map(o => key(cellOf(o))));
   // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
   const data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.inside(e, goal));
@@ -9170,7 +9198,7 @@ function walkRoute(t, goal, near) {
     const arrived = cell => near ? beside(cell, loose) : cell[0] === end[0] && cell[1] === end[1];
     from = new Map([[key(start), null]]); const queue = [start];
     found = arrived(start) ? start : null;
-    for (let i = 0; i < queue.length && !found && i < 20000; i++) {
+    for (let i = 0; i < queue.length && !found && i < WALK_SQUARES; i++) {
       const at = queue[i];
       for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
         const next = [at[0] + a, at[1] + b], k = key(next);
@@ -9195,7 +9223,9 @@ function walkRoute(t, goal, near) {
 }
 function walkThere(t, a, sender) {
   const goal = { x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5) }, map = t.map, fighting = !!state.init[map];
-  const way = walkRoute(t, goal, a.near === true);
+  // a walk ordered to a way out always ends at it: where its own square cannot be stood on, the nearest that can be
+  const data = a.near === true ? null : exitData(), out = (data && data.exits.find(e => e.map === map && MapExits.inside(e, goal))) || null, began = { x: t.x, y: t.y };
+  const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true) : null);
   if (!way) return { message: "Your hero cannot find a way there. Walk closer first." };
   let reply = { arrived: true };
   for (const step of way) {
@@ -9204,16 +9234,20 @@ function walkThere(t, a, sender) {
     if (told.went || t.map !== map) return reply;
     if (Math.abs(t.x - step.x) > 1e-9 || Math.abs(t.y - step.y) > 1e-9 || (!fighting && state.init[map])) return { ...reply, arrived: false };
   }
+  const half = out && halfSquare(map);
+  if (out && !reply.went && !reply.left && t.map === map && (!MapExits.over(out, t, half) || MapExits.over(out, began, half))) { const told = walkThrough(t, { x: t.x, y: t.y }, out); if (told) { reply = { ...reply, ...told }; save(); broadcastState(); } }
   return reply;
 }
 // A player's move of a hero's token has ended at t: an exit it walked into takes the hero (and companions) to the other map.
 // was: where the move began. Answers what the player is told: { message } when the way is shut, { went: sheet id } when the
 // hero has gone (their screen turns to that hero), or nothing.
-function walkThrough(t, was) {
+// (ordered: the way out a walk was ordered to; the hero then stands as near it as can be walked, which counts as in it)
+const halfSquare = map => { const g = typeof thingGrid === "function" && thingGrid(map), size = g && (g.squareSizePx || g.width / g.squaresAcross); return size > 0 ? { x: size / g.width / 2, y: size / g.height / 2 } : null; };
+function walkThrough(t, was, ordered) {
   if (state.autoTravel === false) return null;
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
   if (!sh || (sh.room || state.map) !== t.map) return null;
-  const data = exitData(), exit = data && MapExits.entered(data, t.map, was, t);
+  const data = exitData(), exit = ordered || (data && MapExits.entered(data, t.map, was, t, halfSquare(t.map)));
   if (!exit) return null;
   if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) return null; // a passage not yet opened
   // with no DM nobody walks out on friends in a fight that is starting or running: the group stays together until it is over
@@ -11841,6 +11875,29 @@ function autoTick() {
     }
     const here = state.tokens.filter(t => t.map === map), heroes = here.map(t => heroSheetOf(t)).filter(Boolean);
     const foes = here.filter(t => isFoeToken(t) && !t.hidden && standing(t));
+    // A fight never traps the party. With nothing left to fight that anyone can see, it is over at once.
+    if (!foes.length) { endFight(map); fightTidy(map); fightSay("Nothing is left to fight here. The fight is over.", map); changed = true; continue; }
+    // And where nobody has been hurt for two whole rounds, the monsters that stand away from every hero come to them; those
+    // that cannot have fled, and a fight with only such monsters in it ends.
+    const hurt = here.filter(t => isFoeToken(t) || heroSheetOf(t)).map(t => (heroSheetOf(t) || t).hp).join(",");
+    if (!it.quiet || it.quiet.hurt !== hurt) it.quiet = { hurt, round: Number(it.round) || 1 };
+    else if ((Number(it.round) || 1) - it.quiet.round >= 2) {
+      it.quiet.round = Number(it.round) || 1;
+      const up = here.filter(t => { const sh = heroSheetOf(t); return sh && !sh.role && sh.hp > 0; }), g = thingGrid(map), step = g ? (g.squareSizePx || g.width / g.squaresAcross) : 0;
+      const next = (m, h) => !!step && Math.abs(m.x - h.x) * g.width <= step * 1.6 && Math.abs(m.y - h.y) * g.height <= step * 1.6;
+      for (const m of foes.filter(m => !up.some(h => next(m, h)))) {
+        const way = up.map(h => walkRoute(m, h, true)).find(w => w && w.length);
+        if (way) { Object.assign(m, { x: way.at(-1).x, y: way.at(-1).y }); it.quiet.came = true; }
+      }
+      const away = up.length ? foes.filter(m => !up.some(h => next(m, h))) : [];
+      if (away.length) {
+        fightSay(away.length > 1 ? "The monsters that could not reach you have fled." : `${spoken(away[0])} could not reach you and has fled.`, map);
+        dropTokens(away);
+        if (away.length === foes.length) { endFight(map); fightTidy(map); fightSay("The fight is over.", map); }
+        delete it.quiet; changed = true; continue;
+      }
+      if (it.quiet.came) { delete it.quiet.came; fightSay("The monsters come closer!", map); changed = true; }
+    }
     if (heroes.length && !heroes.some(sh => sh.hp > 0 || dying(sh))) { after("over:" + map, AUTO.step, () => { endFight(map); fightSay("The fight is over.", map); changed = true; }); continue; }
     if (foes.length && foes.every(t => (t.conds || []).includes("charmed") || t.turned)) { after("calm:" + map, AUTO.step, () => { endFight(map); fightSay("The monsters give up the fight.", map); changed = true; }); continue; }
     const o = it.order[it.turn], token = o && here.find(t => t.id === o.tokenId);

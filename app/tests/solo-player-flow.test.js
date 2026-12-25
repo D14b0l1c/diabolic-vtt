@@ -266,6 +266,25 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   await until("the hero is in the Hall again", () => room(one, "hero-00a") === hall);
   clearInterval(watch);
   assert.deepEqual([...roadsSeen], [], "by no road");
+  // the ending's words send the group far away ("go back to Eldrivar... in the Sanctum of the First Star"): one button, and a
+  // press takes the hero and the friend on the same map there
+  assert.equal(one.state().storyGo, undefined, "nothing to go back for yet");
+  const relics = ["Star of Hope", "Bell of Joy", "Lantern of Warmth", "Gift of Generosity", "Heart of Love"];
+  const dm2 = await f.screen("dm", "Test DM");
+  for (const name of relics) {
+    await f.dm({ type: "partyLoot", op: "add", name, qty: 1 });
+    await f.sync(dm2);
+    await f.dm({ type: "partyTake", id: dm2.state().party.items.find(x => x.name === name).id, sheetId: "hero-00a" });
+  }
+  // (the Hall is made quiet: while a fight is on, the button waits)
+  for (const k of dm2.state().tokens.filter(k => k.map === hall && !k.sheetId && k.kind !== "npc")) await f.dm({ type: "remove", id: k.id });
+  await f.dm({ type: "initEnd", map: hall });
+  dm2.res.destroy(); await new Promise(r => setTimeout(r, 1500));
+  await as(one, { type: "move", id: one.state().tokens.find(k => k.sheetId === "hero-00a").id, x: 0.5, y: 0.5 });
+  await until("the way back is one button", () => one.state().storyGo === "Go back to Eldrivar").catch(e => { throw Error(e.message + ": " + JSON.stringify([one.state().storyNow, one.state().storyGo, Object.keys(one.state().init || {}), room(one, "hero-00a")])); });
+  assert.equal((await as(one, { type: "storyGo" })).went, "hero-00a");
+  await until("the hero is in the Sanctum", () => room(one, "hero-00a") === url("00 Sanctum of the First Star"));
+  await until("the button is gone there", () => one.state().storyGo === undefined);
 });
 
 test("Winter Wonderland with no DM: every relic room and the Crown say what to do; in the Barn the three jobs lead on to the guardian", async t => {
@@ -356,7 +375,7 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
 test("a place button works with one road roll or several, and a refused press is never silent", () => {
   const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
   // the road roll of a journey: one roll ({ rolled }) or one per table of the map ({ parts: [{ rolled }] })
-  const some = new Function("ahead", "return " + /if \(!ahead \|\| !(\(ahead\.parts \|\| \[\{ rolled: ahead\.rolled \}\]\)\.some\(p => p\.rolled && p\.rolled\.squares\.length\))\) continue;/.exec(server)[1]);
+  const some = new Function("ahead", "return " + /if \(!ahead \|\| !(\(ahead\.parts \|\| \[\{ rolled: ahead\.rolled \}\]\)\.some\(p => p\.rolled && p\.rolled\.squares\.length\))\) break;/.exec(server)[1]);
   assert.equal(some({ rolled: { squares: [1] } }), true);
   assert.equal(some({ rolled: { squares: [] } }), false);
   assert.equal(some({ parts: [{ rolled: { squares: [] } }, { rolled: { squares: [1, 2] } }] }), true);

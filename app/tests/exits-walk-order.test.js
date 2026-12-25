@@ -1,0 +1,67 @@
+// Run from repository root: node --test app/tests/exits-walk-order.test.js
+// "Walk to this way out" always ends with the leave step. For every exit of every map of both campaigns a hero is put a few
+// squares from it and ordered to walk to it, as the player's screen orders it (the middle of the exit's area): the hero
+// leaves, or is told why not (a shut door, a part of the story still to come). An exit whose area holds the middle of no
+// grid square, or lies between two rows, is walked into all the same.
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+const { serve, sheet } = require("./darkness-kit.js"), { actionHeaders, fetchTimed } = require("./server-test-kit.js");
+const MapExits = require("../engine/map-exits.js");
+
+test("an exit's area drawn off the grid is entered by the square that overlaps it, and by no square beside it", () => {
+  const data = { exits: [{ map: "m", area: [0.301, 0.545, 0.323, 0.570] }] }, half = { x: 1 / 60, y: 1 / 40 };
+  // squares of 1/30 by 1/20: no middle of a square lies in the area; the square with its middle at (0.3167, 0.575) overlaps it
+  assert.equal(MapExits.entered(data, "m", { x: 0.35, y: 0.575 }, { x: 0.3167, y: 0.575 }), null, "by the middle alone it is never entered");
+  assert.ok(MapExits.entered(data, "m", { x: 0.35, y: 0.575 }, { x: 0.3167, y: 0.575 }, half));
+  assert.equal(MapExits.entered(data, "m", { x: 0.45, y: 0.575 }, { x: 0.35, y: 0.575 }, half), null, "the square beside it is not in it");
+  assert.equal(MapExits.entered(data, "m", { x: 0.3167, y: 0.525 }, { x: 0.3167, y: 0.575 }, half), null, "moving about inside it is not entering it");
+  // an area that is whole squares is entered exactly as before: the square that only touches its edge is outside
+  const whole = { exits: [{ map: "m", area: [0.9, 0.4, 1, 0.6] }] }, h = { x: 0.025, y: 0.025 };
+  assert.equal(MapExits.entered(whole, "m", { x: 0.775, y: 0.525 }, { x: 0.875, y: 0.525 }, h), null);
+  assert.ok(MapExits.entered(whole, "m", { x: 0.875, y: 0.525 }, { x: 0.925, y: 0.525 }, h));
+});
+
+for (const campaign of ["winter-wonderland", "halloween-haunted-mansion"]) test(campaign + ": a walk ordered to any way out of any map ends with the leave step", async t => {
+  const pack = path.join(__dirname, "..", "..", "campaigns", campaign), file = path.join(pack, "content", "map-exits.json");
+  if (!fs.existsSync(file)) return t.skip("no exits file");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-exits-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack });
+  const dm = await f.screen("dm", "Test DM"), maps = dm.hello.catalog.maps;
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.sync(dm);
+  const one = await f.screen("player", "Player One", "hero-00a");
+  const as = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) }); return r.status === 200 ? r.json() : { refused: r.status }; };
+  const hero = () => dm.state().tokens.find(k => k.sheetId === "hero-00a");
+  const exits = JSON.parse(fs.readFileSync(file, "utf8")).exits, wrong = [], told = new Set();
+  let left = 0, checked = 0;
+  for (const e of exits) {
+    const map = maps.find(m => m.name === e.map); if (!map) continue;
+    if (e.after) continue; // a passage that opens only at the end of the story
+    checked++;
+    const goal = { x: (e.area[0] + e.area[2]) / 2, y: (e.area[1] + e.area[3]) / 2 };
+    // a few squares from the way out, on each side in turn: from one of them at least the order ends with the leave step
+    let ok = false, last = "";
+    for (const [dx, dy] of [[0, 0.11], [0, -0.11], [0.08, 0], [-0.08, 0], [0.08, 0.11], [-0.08, -0.11], [0.08, -0.11], [-0.08, 0.11], [0, 0.22], [0, -0.22], [0.16, 0], [-0.16, 0]]) {
+      const from = { x: goal.x + dx, y: goal.y + dy };
+      if (from.x < 0.02 || from.x > 0.98 || from.y < 0.02 || from.y > 0.98) continue;
+      await f.dm({ type: "room", id: "hero-00a", url: map.url });
+      await f.sync(dm);
+      for (const k of dm.state().tokens.filter(k => k.map === map.url && !k.sheetId && (k.kind === "monster" || k.kind === "villain"))) await f.dm({ type: "remove", id: k.id });
+      if (dm.state().init[map.url]) await f.dm({ type: "initEnd", map: map.url });
+      await f.sync(dm);
+      if (!hero() || hero().map !== map.url) { last = "the hero could not be put on the map"; continue; }
+      await f.dm({ type: "move", id: hero().id, x: from.x, y: from.y });
+      const reply = await as({ type: "move", id: hero().id, x: goal.x, y: goal.y, walk: true });
+      await f.sync(dm);
+      const gone = !!reply.went || !hero() || hero().map !== map.url;
+      if (gone) { ok = true; left++; break; }
+      if (reply.left || /door|locked|closed|sealed|first|yet|cannot leave|must|before/i.test(reply.message || "") && !/cannot find a way/.test(reply.message)) { ok = true; told.add(reply.message); break; }
+      last = reply.message || JSON.stringify(reply);
+    }
+    if (!ok) wrong.push(`${e.map}: "${e.name}": ${last}`);
+  }
+  t.diagnostic(`${checked} exits; the hero left by ${left}; told why not: ${[...told].join(" | ")}`);
+  assert.ok(checked > 20, "the exits were looked at: " + checked);
+  assert.deepEqual(wrong, []);
+});

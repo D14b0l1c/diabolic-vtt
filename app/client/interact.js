@@ -300,6 +300,7 @@ const Interact = (() => {
       if (foe && hero) return void ask({ type: "move", id: hero.id, x: foe.x, y: foe.y, walk: true, near: true });
       const ways = state.playerExits && state.playerExits.map === map ? (state.playerExits.exits || []).filter(e => !e.shut) : [];
       if (ways.length === 1) return exitCard(ways[0]);
+      if (state.selfRun && typeof Given === "object" && Given.openNext) return Given.openNext(); // only words: the card of what to do next opens again
       toast(text);
     });
     if (next && $("#nextStep")) $("#nextStep").addEventListener("click", () => next.click());

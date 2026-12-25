@@ -35,8 +35,11 @@ function normalize(raw, mapUrl, warn = () => {}) {
 const inside = (e, p) => p.x >= e.area[0] && p.x <= e.area[2] && p.y >= e.area[1] && p.y <= e.area[3];
 // The exit a move walks into: it ends inside one it did not start in. So a hero who arrives in an exit's squares, or moves
 // about in them, stays; stepping out and in again leaves.
-function entered(data, map, from, to) {
-  return data.exits.find(e => e.map === map && inside(e, to) && !inside(e, from)) || null;
+// half: half a grid square of the map, { x, y }. With it a hero is in an exit when the square stood on overlaps the exit's
+// area, so an area drawn off the grid (narrower than a square, or between two rows) is still walked into.
+const over = (e, p, half) => !half ? inside(e, p) : inside(e, p) || (p.x + half.x > e.area[0] + 1e-9 && p.x - half.x < e.area[2] - 1e-9 && p.y + half.y > e.area[1] + 1e-9 && p.y - half.y < e.area[3] - 1e-9);
+function entered(data, map, from, to, half) {
+  return data.exits.find(e => e.map === map && over(e, to, half) && !over(e, from, half)) || null;
 }
 
-module.exports = { FILE, normalize, inside, entered };
+module.exports = { FILE, normalize, inside, over, entered };

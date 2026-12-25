@@ -210,19 +210,25 @@ const Given = (() => {
   // pop-up with the places; a fight has its own prompts.)
   // One pop-up at a time, in a fixed order: it is the last in the line, and waits while a question must be answered, a card
   // of words or of something new is up, or a window is open over the screen.
-  let nextSaid = "", nextOpen = false;
-  function nextCard() {
+  let nextSaid = "", nextOpen = false, nextGo = "";
+  // (a press on the line above the map opens it again, whatever it says)
+  function openNext() { nextSaid = ""; nextOpen = true; nextCard(true); }
+  function nextCard(asked) {
     const el = $("#nextCard"); if (!el) return;
     const text = state.selfRun && typeof playing === "function" && playing() ? state.storyNow || "" : "";
     if (!text) { nextSaid = text; nextOpen = false; el.hidden = true; return; }
-    if (text !== nextSaid) {
-      nextSaid = text;
+    if (text !== nextSaid || (state.storyGo || "") !== nextGo) {
+      const fresh = text !== nextSaid;
+      nextSaid = text; nextGo = state.storyGo || "";
       // said already by a pop-up of its own: the places to pick, or the room's first words on arriving
       const said = ((state.fightAsk || {}).explore || {}).text || "";
-      nextOpen = !(/^Pick a place/.test(text) || said.includes(text));
+      if (asked !== true && fresh) nextOpen = !(/^Pick a place/.test(text) || said.includes(text));
       if (nextOpen) {
-        el.innerHTML = "<h3>What to do next</h3><p>" + h(text) + "</p><button type=\"button\" class=\"go next-ok\">OK</button>";
-        el.querySelector("button").onclick = () => { nextOpen = false; el.hidden = true; };
+        // where the words send the group far away, one button takes everybody there
+        el.innerHTML = "<h3>What to do next</h3><p>" + h(text) + "</p>" + (nextGo ? "<button type=\"button\" class=\"go next-go\">" + h(nextGo) + "</button>" : "") + "<button type=\"button\" class=\"" + (nextGo ? "" : "go ") + "next-ok\">OK</button>";
+        el.querySelector(".next-ok").onclick = () => { nextOpen = false; el.hidden = true; };
+        const go = el.querySelector(".next-go");
+        if (go) go.onclick = () => { nextOpen = false; el.hidden = true; send({ type: "storyGo", connection }); };
       }
     }
     const card = $("#tellCard"), busy = waitingOn().length > 0 || !!(card && !card.hidden) || !!(typeof document.querySelector === "function" && document.querySelector("dialog[open]"));
@@ -299,7 +305,7 @@ const Given = (() => {
       if (url) choose("picture", url, "Show this picture to", true);
     });
   }
-  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, row, onJoin, cardQueue, cardHtml, reveal };
+  return { render, choose, chosen: () => chosen, groupsOf, pictureOf, itemsHtml, read, row, onJoin, cardQueue, cardHtml, reveal, openNext };
 })();
 if (typeof module === "object" && module.exports) module.exports = Given;
 if (typeof renderAll === "function") renderAll = (base => function () { base(); Given.render(); })(renderAll);
