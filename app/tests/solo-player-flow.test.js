@@ -11,7 +11,7 @@ const { HALL, serve, sheet } = require("./darkness-kit");
 const { actionHeaders, fetchTimed } = require("./server-test-kit");
 const client = name => fs.readFileSync(path.join(__dirname, "..", "client", name), "utf8");
 
-async function game(t, env) {
+async function game(t, env, more = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-solo-")), data = path.join(root, "data"), content = path.join(root, "content");
   fs.mkdirSync(data);
   fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
@@ -22,7 +22,7 @@ async function game(t, env) {
   fs.writeFileSync(path.join(content, "content", "room-materials.json"), JSON.stringify({ version: 1, rooms: {}, itemCards: { "Village Map": { text: "Roads of the village." } } }));
   // squares of 50 px: the hero starts on column 5, row 11; the map lies far off on column 15, row 3; the way out is the east edge
   fs.writeFileSync(path.join(content, "content", "map-things.json"), JSON.stringify({ version: 1,
-    maps: { "00 Start": [{ item: "Village Map", col: 15, row: 3 }] },
+    maps: { "00 Start": [{ item: "Village Map", col: 15, row: 3 }, ...(more.things || [])] }, ...(more.guardians ? { guardians: more.guardians } : {}),
     npcs: { "Old Panel": { about: "Two old jobs wait here.", choices: [
       { key: "clear", label: "Clear the path", tell: "The path is clear.", marks: "job-clear", before: "job-clear" },
       { key: "thaw", label: "Thaw the basin", tell: "The water moves again.", marks: "job-thaw", before: "job-thaw" }] } } }));
@@ -498,8 +498,8 @@ test("with no DM a talk is six choices at a time with the story's own choice amo
 
 // A fight never traps the party (no DM): it ends by itself when nothing is left to fight, and monsters nobody can get at
 // come to the heroes or are gone.
-const fightKit = async (t, env) => {
-  const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_STEP_MS: "60", AUTO_ANSWER_MS: "150", AUTO_TURN_MS: "150", AUTO_LOST_MS: "150", AUTO_GONE_MS: "150", ...env });
+const fightKit = async (t, env, more) => {
+  const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_STEP_MS: "60", AUTO_ANSWER_MS: "150", AUTO_TURN_MS: "150", AUTO_LOST_MS: "150", AUTO_GONE_MS: "150", ...env }, more);
   f.said = () => [...f.one.hello.state.chat, ...f.one.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
   f.until = async (what, test) => { for (let i = 0; i < 150; i++) { const v = test(); if (v) return v; await new Promise(r => setTimeout(r, 100)); } assert.fail("did not happen: " + what + ": " + JSON.stringify(f.said().slice(-8))); };
   return f;
@@ -516,25 +516,65 @@ test("with no DM a fight with nothing left to see and fight ends by itself, even
   assert.ok(f.said().includes("Nothing is left to fight here. The fight is over."));
 });
 
-test("with no DM, after two rounds in which nobody is hurt the monsters come to the heroes; one that cannot has fled and the fight ends", async t => {
-  // open floor: the wolf (it cannot act) stands far off; after two quiet rounds it is beside the hero and the fight goes on
-  const f = await fightKit(t);
-  await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.725, y: 0.525, hpMax: 20 });
-  await f.sync(f.watcher);
-  await f.dm({ type: "update", id: f.token("Road Wolf").id, conds: ["paralyzed"] });
-  await f.dm({ type: "initAsk", map: HALL });
+// A fight the game starts by itself (the monster sees the hero) in which nobody is hurt: the hero is hidden by a DM before the
+// first turn, so the monsters find nobody to strike.
+const quietFight = async (f, wolf) => {
+  await f.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: wolf[0], y: wolf[1], hpMax: 20 });
+  await f.until("the fight starts by itself", () => { const it = f.watcher.state().init[HALL]; return it && it.auto && it.foes.length; });
+  await f.dm({ type: "update", id: f.token("Hero A").id, hidden: true });
+};
+
+test("with no DM, after two rounds in which nobody is hurt the monsters of the fight come to the heroes; one that cannot is out of the fight, stays on the map, and the fight ends", async t => {
+  // open floor: the wolf stands far off; after two quiet rounds it is beside the hero and the fight goes on
+  const f = await fightKit(t, { AUTO_ANSWER_MS: "600000" });
+  await quietFight(f, [0.475, 0.525]);
+  await f.dm({ type: "move", id: f.token("Road Wolf").id, x: 0.925, y: 0.925 });
+  await f.ask({ type: "initMine", sheetId: "hero-00a" });
   await f.until("the monsters come closer", () => f.said().includes("The monsters come closer!"));
-  const wolf = f.one.state().tokens.find(k => k.name === "Road Wolf"), me = f.hero();
+  await f.sync(f.watcher);
+  const wolf = f.token("Road Wolf"), me = f.token("Hero A");
   assert.ok(Math.abs(wolf.x - me.x) <= 0.051 && Math.abs(wolf.y - me.y) <= 0.051, "beside the hero: " + JSON.stringify([wolf.x, wolf.y, me.x, me.y]));
-  assert.ok(f.one.state().init[HALL], "the fight goes on");
-  // walled in by friends in a corner: the wolf cannot come next to the hero, so it has fled, and with nothing else the fight ends
-  const g = await fightKit(t);
+  assert.ok(f.watcher.state().init[HALL], "the fight goes on");
+  // walled in by friends in a corner: the wolf cannot come next to the hero, so it is out of this fight, and with nothing else the fight ends
+  const g = await fightKit(t, { AUTO_ANSWER_MS: "600000" });
+  await quietFight(g, [0.475, 0.525]);
   await g.dm({ type: "move", id: g.token("Hero A").id, x: 0.025, y: 0.025 });
   for (const [i, [x, y]] of [[0.075, 0.025], [0.025, 0.075], [0.075, 0.075]].entries()) await g.dm({ type: "add", kind: "npc", name: "Friend " + (i + 1), map: HALL, x, y });
-  await g.dm({ type: "add", kind: "monster", name: "Road Wolf", map: HALL, x: 0.725, y: 0.525, hpMax: 20 });
+  await g.ask({ type: "initMine", sheetId: "hero-00a" });
+  await g.until("the fight is over", () => g.said().some(x => /could not reach you and gives up\.$/.test(x)) && !g.one.state().init[HALL]);
   await g.sync(g.watcher);
-  await g.dm({ type: "update", id: g.token("Road Wolf").id, conds: ["paralyzed"] });
-  await g.dm({ type: "initAsk", map: HALL });
-  await g.until("the fight is over", () => g.said().some(x => /could not reach you and has fled\.$/.test(x)) && !g.one.state().init[HALL]);
-  assert.equal(g.one.state().tokens.find(k => k.name === "Road Wolf"), undefined, "it is gone from the map");
+  const left = g.token("Road Wolf");
+  assert.ok(left, "it is still on the map: nothing is deleted");
+  assert.equal(left.hp, 20, "unhurt");
+});
+
+test("with no DM a fight that drags on never moves or removes a sleeping guardian or a monster held still, and the guardian's relic is still won", async t => {
+  const f = await fightKit(t, { AUTO_ANSWER_MS: "600000" }, { guardians: [{ map: "00 Start", names: ["Stone Keeper"], until: ["job-clear"], say: "It does not stir." }],
+    things: [{ item: "Keeper Gem", col: 10, row: 10, hidden: true, reveal: "victory" }] });
+  await f.dm({ type: "add", kind: "monster", name: "Stone Keeper", map: HALL, x: 0.725, y: 0.125, hpMax: 30 });
+  await f.dm({ type: "add", kind: "monster", name: "Bound Wolf", map: HALL, x: 0.625, y: 0.825, hpMax: 20 });
+  await f.sync(f.watcher);
+  await f.dm({ type: "update", id: f.token("Bound Wolf").id, conds: ["restrained"] });
+  await f.sync(f.watcher, f.one);
+  assert.equal(f.watcher.state().init[HALL], undefined, "too far for a fight yet");
+  await new Promise(r => setTimeout(r, 600)); // the DM has gone quiet: the guardian sleeps, the table runs itself
+  // the hero walks up to the wolf (it is held: it strikes nobody, and nobody strikes it), and the fight goes round after round
+  await f.ask({ type: "move", id: f.hero().id, x: 0.275, y: 0.825 }); // (beside the Old Panel)
+  await f.until("the fight starts by itself", () => f.one.state().init[HALL]);
+  await f.ask({ type: "initMine", sheetId: "hero-00a" });
+  const round = () => (f.one.state().init[HALL] || {}).round || 0;
+  await f.until("many quiet rounds", () => round() >= 7 || !f.one.state().init[HALL]);
+  assert.ok(round() >= 7, "the fight is still on");
+  assert.ok(!f.one.state().init[HALL].order.some(o => o.name === "Stone Keeper"), "the sleeping guardian is not in the fight");
+  const at = name => { const k = f.token(name); // (as the DM's idle screen has it: a player sees only what its hero sees)
+    return k && [k.x, k.y, k.hp === undefined ? undefined : k.hp]; };
+  assert.deepEqual((at("Stone Keeper") || []).slice(0, 2), [0.725, 0.125], "the guardian is on the map where it was put");
+  assert.deepEqual((at("Bound Wolf") || []).slice(0, 2), [0.625, 0.825], "the monster that is held is on the map, and has not been moved");
+  // the room's job is done: the guardian wakes and joins the fight; it falls, and what it kept is there to take
+  assert.ok(!f.said().some(x => /Keeper Gem is here/.test(x)), "not before the guardian is beaten");
+  const did = await f.ask({ type: "npcDo", npcId: f.token("Old Panel").id, key: "story:clear" });
+  assert.equal(did.said, "The path is clear.", JSON.stringify(did));
+  await f.until("the guardian fights now", () => { const it = f.one.state().init[HALL]; return it && it.order.some(o => o.name === "Stone Keeper"); });
+  for (const name of ["Stone Keeper", "Bound Wolf"]) await f.dm({ type: "update", id: f.token(name).id, hp: 0 });
+  await f.until("its relic is there to take", () => f.said().some(x => /Keeper Gem is here to be taken\.$/.test(x)));
 });

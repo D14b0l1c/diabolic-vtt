@@ -4856,7 +4856,7 @@ function fightWatch() {
   const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t));
   for (const [map, it] of Object.entries(state.init)) {
     if (!it.auto) continue;
-    for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id))) {
+    for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id) && !t.lost)) {
       it.foes.push(t.id); monsterReady(t);
       if (!it.order.some(o => o.tokenId === t.id)) { const cur = it.order[it.turn]; it.order.push(initEntry(t)); initResort(it, cur); }
     }
@@ -6024,7 +6024,7 @@ function placeAnswer(sh, key) {
 }
 // Are there monsters left on this map for the players to beat? Only what they can see and fight, as the automatic fight
 // counts them: one that is hidden, asleep or waiting for its moment does not keep a road shut or a room unfinished.
-const foesLeft = map => state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits);
+const foesLeft = map => state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !t.lost);
 // a group stopped on the road by what the roll put there: where it was going, once the road is clear (null until then)
 function onwardFor(sh) {
   const id = (state.onward || {})[sh.id], data = id && typeof travelData === "function" ? travelData() : null, map = mapOfHero(sh);
@@ -11896,6 +11896,15 @@ const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(proc
   lost: Number(process.env.AUTO_LOST_MS) || 20000, questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
+// A monster the table never moves or sends away by itself: a villain, a room's guardian (asleep or awake), the boss of the
+// ending, one kept for later or kept to its place, and one that a condition stops from walking.
+function keepsPlace(m) {
+  const name = String(m.name).replace(/ \d+$/, ""), room = roomNameOf(m.map), end = typeof endingData === "function" ? endingData() : null;
+  if (m.kind === "villain" || m.waits || m.turned || asleep(m) || (end && end.boss && (m.name === end.boss || name === end.boss))) return true;
+  if (typeof reserved === "function" && reserved(m)) return true;
+  if ((campaignThings().guardians || []).some(g => g.map === room && g.names.includes(name))) return true;
+  return typeof Conditions !== "undefined" && (!!Conditions.incapacitated(m.conds) || Conditions.speed(m.conds, 30).speed === 0);
+}
 function autoTick() {
   if (milestoneRun()) { save(); broadcastState(); }
   if (!clients.size || !noDM() || state.autoFight === false) {
@@ -11945,24 +11954,30 @@ function autoTick() {
       after("roll:" + map, slow ? AUTO.answer : AUTO.gone, () => press({ type: "initFill", map }));
       continue;
     }
-    // And where nobody has been hurt for two whole rounds, the monsters that stand away from every hero come to them; those
-    // that cannot have fled, and a fight with only such monsters in it ends.
+    // And where nobody has been hurt for two whole rounds, the monsters of this fight that stand away from every hero come to
+    // them; one that cannot is out of this fight (it stays on the map), and a fight with only such monsters in it ends.
+    // Only what the fight itself counts and what is free to walk: never a guardian, a villain, the boss of the ending, one
+    // that sleeps or keeps to its place, or one a condition holds still. On a map with no grid nothing is moved.
     const hurt = here.filter(t => isFoeToken(t) || heroSheetOf(t)).map(t => (heroSheetOf(t) || t).hp).join(",");
     if (!it.quiet || it.quiet.hurt !== hurt) it.quiet = { hurt, round: Number(it.round) || 1 };
     else if ((Number(it.round) || 1) - it.quiet.round >= 2) {
       it.quiet.round = Number(it.round) || 1;
       const up = here.filter(t => { const sh = heroSheetOf(t); return sh && !sh.role && sh.hp > 0; }), g = thingGrid(map), step = g ? (g.squareSizePx || g.width / g.squaresAcross) : 0;
       const next = (m, h) => !!step && Math.abs(m.x - h.x) * g.width <= step * 1.6 && Math.abs(m.y - h.y) * g.height <= step * 1.6;
-      for (const m of foes.filter(m => !up.some(h => next(m, h)))) {
+      const roam = step ? foes.filter(m => (it.foes || []).includes(m.id) && !keepsPlace(m)) : [];
+      for (const m of roam.filter(m => !up.some(h => next(m, h)))) {
         const way = up.map(h => walkRoute(m, h, true)).find(w => w && w.length);
         if (way) { Object.assign(m, { x: way.at(-1).x, y: way.at(-1).y }); it.quiet.came = true; }
       }
-      const away = up.length ? foes.filter(m => !up.some(h => next(m, h))) : [];
+      const away = up.length ? roam.filter(m => !up.some(h => next(m, h))) : [];
       if (away.length) {
-        fightSay(away.length > 1 ? "The monsters that could not reach you have fled." : `${spoken(away[0])} could not reach you and has fled.`, map);
-        dropTokens(away);
-        if (away.length === foes.length) { endFight(map); fightTidy(map); fightSay(`${away.length > 1 ? "The monsters" : spoken(away[0])} cannot get to anyone. The fight is over.`, map); }
-        delete it.quiet; changed = true; continue;
+        fightSay(away.length > 1 ? "The monsters that could not reach you give up." : `${EncounterPlay.capital(spoken(away[0]))} could not reach you and gives up.`, map);
+        const ids = new Set(away.map(m => m.id));
+        for (const m of away) m.lost = true;
+        it.foes = it.foes.filter(id => !ids.has(id)); initDrop(it, o => ids.has(o.tokenId));
+        if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay(`${away.length > 1 ? "The monsters" : EncounterPlay.capital(spoken(away[0]))} cannot get to anyone. The fight is over.`, map); }
+        else delete it.quiet;
+        changed = true; continue;
       }
       if (it.quiet.came) { delete it.quiet.came; fightSay("The monsters come closer!", map); changed = true; }
     }
