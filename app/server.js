@@ -4906,7 +4906,7 @@ function provoke(mover, from) {
       const hit = r.nat === 20 || (r.nat !== 1 && r.total >= ac);
       let text = `${EncounterPlay.capital(spoken(m))} swings as ${hero.name} moves away, and misses.`;
       if (hit) {
-        const d = roll(r.nat === 20 || rules.critical ? critDice(use.expr) : use.expr), amount = me.raging && /bludgeoning|piercing|slashing/i.test(use.type) ? Math.floor(d.total / 2) : d.total;
+        const d = roll(r.nat === 20 || rules.critical ? critDice(use.expr) : use.expr), dealt = eased(m, d.total), amount = me.raging && /bludgeoning|piercing|slashing/i.test(use.type) ? Math.floor(dealt / 2) : dealt;
         text = `${EncounterPlay.capital(spoken(m))} hits ${hero.name} on the way out for ${amount} damage.` + hurtHero(hero, amount);
       }
       fightNote(`${m.name} opportunity attack: ${r.total} vs ${hero.name}'s AC ${ac}.`);
@@ -5724,7 +5724,7 @@ var Powers = require("./engine/play-powers.js").create({
   hurtMonster, numbers: monsterNumbers, ready: monsterReady, conditionRoll: (...a) => conditionRoll(...a), saveBonus: (sh, a) => require("./client/hero-cues.js").checkBonus(sh, "save", a),
   checkBonus: (sh, a, s) => heroBonus(sh, a, s), holds: (by, name) => ((concentrationTable().by["sheet:" + by] || {}).name === name), screenOf: id => screenOf(id), sheetToken: sh => sheetToken(sh),
   canReact: o => canReact(o), prompt: ask => { state.pendingHit = { id: crypto.randomUUID(), at: Date.now(), ...ask }; return { message: "Waiting for a hero to choose." }; },
-  monsterDone: (...a) => monsterDone(...a), monsterGo: a => monsterGo(a), monsterL: () => monsterL(),
+  monsterDone: (...a) => monsterDone(...a), monsterGo: a => monsterGo(a), monsterL: () => monsterL(), ease: (t, n) => eased(t, n),
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain"),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
@@ -6583,7 +6583,7 @@ function monsterSwings() {
     const attack = roll(d20Plus(turn.use.bonus + rules.bonus - (t.shaky ? 2 : 0)), rules.mode), ac = effectStat(token, "ac", Number(sh.ac) || 10).value + (mine.shield ? 5 : 0);
     const hit = { attack, ac, total: attack.total, nat: attack.nat, ranged: turn.use.kind === "ranged", damage: null, amount: 0 };
     if (!(attack.nat === 20 || (attack.nat !== 1 && attack.total >= ac))) { record(turn, sh, t, hit, "miss"); tableRoll(t, `${spoken(t)} rolls to hit ${sh.name}: ${attack.nat} on the die, a miss.`); continue; }
-    hit.damage = roll(attack.nat === 20 || rules.critical ? critDice(turn.use.expr) : turn.use.expr); hit.amount = hit.damage.total;
+    hit.damage = roll(attack.nat === 20 || rules.critical ? critDice(turn.use.expr) : turn.use.expr); hit.amount = eased(t, hit.damage.total);
     const rider = turn.use.kind !== "ranged" && typeof villainRider === "function" ? villainRider(t, it) : null; // one empowered hit each round
     // the rider's damage has a type of its own: a hero who takes half of that type (and not already of the blow itself) takes half of it
     if (rider) { const rolled = rider.flat || roll(rider.dice).total, more = rider.type && Powers.lessen(sh, 2, turn.use.type) === 2 ? Powers.lessen(sh, rolled, rider.type) : rolled; hit.amount += more; turn.note = (turn.note || "") + ` ${rider.name}: ${more} more ${rider.type ? rider.type + " " : ""}damage.` + villainHeal(t, it, rider.heal); }
@@ -8939,7 +8939,7 @@ function encounterPlaced(ahead) {
       if (form?.entryRoll && rolled.element) t.form = { creature: who.creature.creature, tag: form.tag, auto: true, rolled: { n: rolled.element, ...(form.entryRoll.results?.[rolled.element - 1] ? { result: form.entryRoll.results[rolled.element - 1] } : {}) } };
     }
     const p = packProfileFor(t);
-    if (p) CreatureProfiles.lock(t, p, { L: level, heroes: Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length) });
+    if (p) { const n = Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (noDM() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
   }
   say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
 }
@@ -9143,9 +9143,23 @@ function fightLevel(map) {
   const whole = typeof encounterData === "function" && encounterData()?.level === "campaign" && heroes.length;
   return { L: state.campaign.lockL || (whole ? averageLevel(heroes) : here.length ? averageLevel(here) : partyL()), heroes: (here.length ? here : heroes).length };
 }
+// One or two heroes at a table with no DM meet a third, or two thirds, of a fight that is written for three: a creature's
+// hit points (never under what the game start gave its token, never over what is written) and the damage it deals. Three
+// heroes or more, or a DM at the table: as written. Kept on the token (t.stat.ease, t.stat.floor) for as long as its level is.
+function packEase(t, share, floor) {
+  if (!t.stat || !(share > 0 && share < 1) || !Number.isFinite(t.hpMax)) return "";
+  const lost = Number.isFinite(t.hp) ? Math.max(0, t.hpMax - t.hp) : 0, hp = Math.min(t.hpMax, Math.max(floor || 0, Math.round(t.hpMax * share)));
+  t.stat.ease = share; if (floor) t.stat.floor = floor;
+  t.hpMax = hp; t.hp = t.hp <= 0 ? 0 : Math.max(1, hp - lost);
+  return ` Few heroes here: HP ${t.hp}/${t.hpMax}, and its damage is multiplied by ${share.toFixed(2)}.`;
+}
+const eased = (t, n) => (t && t.stat && t.stat.ease > 0 && t.stat.ease < 1 ? Math.max(1, Math.round(n * t.stat.ease)) : n);
 function packLock(t, p, level) {
-  const f = fightLevel(t.map);
-  chat({ sys: true, secret: true, text: "🔒 " + CreatureProfiles.lock(t, p, { L: level || f.L, heroes: f.heroes }) });
+  const f = fightLevel(t.map), old = t.stat || {};
+  const floor = old.floor || (!Number.isInteger(old.L) && !t.encounter && Number.isFinite(t.hpMax) ? t.hpMax : 0);
+  const share = old.ease || (noDM() && state.autoFight !== false && f.heroes < 3 ? f.heroes / 3 : 0);
+  const text = CreatureProfiles.lock(t, p, { L: level || f.L, heroes: f.heroes });
+  chat({ sys: true, secret: true, text: "🔒 " + text + packEase(t, share, floor) });
 }
 // A token's numbers for a roll. A form of several influences whose roll named none takes one of them by itself, so no damage
 // waits for a choice; the DM may still change it on the creature's card.
@@ -11528,7 +11542,7 @@ function rescueParty(only) {
   const foes = state.tokens.filter(t => rooms.has(t.map) && isFoeToken(t) && standing(t));
   for (const t of foes) {
     const profile = t.stat && packProfileFor(t);
-    if (profile) { const { L, heroes } = t.stat; delete t.stat; CreatureProfiles.lock(t, profile, { L, heroes }); } // its powers are unused again
+    if (profile) { const { L, heroes, ease, floor } = t.stat; delete t.stat; CreatureProfiles.lock(t, profile, { L, heroes }); packEase(t, ease, floor); } // its powers are unused again
     if (t.hpMax) t.hp = t.hpMax;
     delete t.slow; delete t.turned;
     t.conds = (t.conds || []).filter(c => c === "invisible" || c === "concentrating");
