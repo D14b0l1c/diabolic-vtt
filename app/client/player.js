@@ -431,7 +431,7 @@ addLog = function (m, old) {
     if (nat === 20) { c.hp = 1; c.death = { s: 0, f: 0 }; } else if (nat === 1) c.death.f = Math.min(3, c.death.f + 2); else if (nat >= 10) c.death.s = Math.min(3, c.death.s + 1); else c.death.f = Math.min(3, c.death.f + 1);
     Object.assign(hero, c); heroPatch(c.id, { "death.s": c.death.s, "death.f": c.death.f, ...(nat === 20 ? { hp: 1 } : {}) }); renderMyHero();
   }
-  const t = $("#toast"); t.innerHTML = `<small></small><b>${r.total}</b><i>${nat === 20 ? "Natural 20!" : nat === 1 ? "Natural 1…" : esc(r.expr)}</i>`;
+  const t = $("#toast"); t.innerHTML = `<small></small><b>${Number.isFinite(m.shown) ? m.shown : r.total}</b><i>${nat === 20 ? "Natural 20!" : nat === 1 ? "Natural 1…" : esc(r.expr)}</i>`;
   t.querySelector("small").textContent = (m.label ? m.label.replace(/^[^:]+: /, "") : "You rolled") + (m.why ? " (" + m.why + ")" : "");
   t.className = "rollpop" + (nat === 20 ? " good" : nat === 1 ? " bad" : ""); t.hidden = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);

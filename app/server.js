@@ -5080,7 +5080,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (feature("potent-cantrip") && level === 0) half = true;
     const d = roll(dice), dealt = made ? (half ? Math.floor(d.total / 2) : 0) : d.total + (level === undefined ? 0 : spellExtra(type, level));
     const got = EncounterPlay.harm(typeof villainTaken === "function" ? villainTaken(target, dealt, type, {}) : dealt, type, n.defenses);
-    chat({ who, roll: d, label: `${sh.name}: ${name} damage` });
+    // the caster's pop-up shows what happened, not only the dice: what the creature took after its save
+    chat({ who, roll: d, label: `${sh.name}: ${name} damage`, ...(got.amount !== d.total ? { shown: got.amount, why: made ? (got.amount ? "it saved: half" : "it dodged: no damage") : got.amount ? "what it took" : "no damage" } : {}) });
     if (state.sneak) delete state.sneak[sh.id];
     const text = got.amount ? `${sh.name}'s ${name} ${made ? "clips" : "catches"} ${spoken(target)} for ${got.amount} damage!` + hurtMonster(target, got.amount) : `${EncounterPlay.capital(spoken(target))} dodges ${sh.name}'s ${name}.`;
     fightNote(`${target.name} ${save.abil.toUpperCase()} save ${r.total} vs DC ${save.dc}: ${made ? "made" : "failed"}; ${target.hp} of ${target.hpMax} HP.`);
@@ -5222,8 +5223,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (dice && dice.heal) {
         const slot = Number((/(\d+)/.exec(way.way) || [])[1]) || s.level, more = subclass("cleric", "life") && s.level > 0 ? 2 + slot : 0;
         const most = feature("supreme-healing") && /(\d+)d(\d+)/.exec(dice.dice);
-        const rolled = roll(dice.dice); chat({ who, roll: rolled, label: `${sh.name}: ${s.name} healing` });
+        const rolled = roll(dice.dice);
         const got = healHero(heroSheetOf(target), (most ? Number(most[1]) * Number(most[2]) + Number((/\+(\d+)/.exec(dice.dice) || [])[1] || 0) : rolled.total) + more);
+        chat({ who, roll: rolled, label: `${sh.name}: ${s.name} healing`, ...(got !== rolled.total ? { shown: got, why: "health given back" } : {}) }); // the pop-up shows the health given back
         if (more && !self && feature("blessed-healer")) healHero(sh, 2 + slot);
         return said(`${sh.name} heals ${self ? "up" : target.name} with ${s.name}: ${got} health back!`);
       }
@@ -5305,8 +5307,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         const off = (dead(hero) ? BEYOND : "") || offFor(def, way, range) || (hero.hp >= hero.hpMax ? "Already at full health." : "");
         add({ key: "hand:" + def.id + (i ? ":" + way.level : ""), group: i ? "extra" : "magic", label: i ? `${def.name}: level ${way.level} slot` : "Heal with " + def.name, sub: sub(way), off, run() {
           pay(def, way);
-          const rolled = roll(HandSpells.healDice(sh, def, way.level)); chat({ who, roll: rolled, label: `${sh.name}: ${def.name} healing` });
-          return said(`${sh.name} heals ${self ? "up" : target.name} with ${def.name}: ${healHero(hero, rolled.total)} health back!`);
+          const rolled = roll(HandSpells.healDice(sh, def, way.level)), got = healHero(hero, rolled.total);
+          chat({ who, roll: rolled, label: `${sh.name}: ${def.name} healing`, ...(got !== rolled.total ? { shown: got, why: "health given back" } : {}) });
+          return said(`${sh.name} heals ${self ? "up" : target.name} with ${def.name}: ${got} health back!`);
         } });
       }
     }
