@@ -158,9 +158,10 @@
   async function withGameKey(id, fn) {
     let r = await fn();
     // one code for everybody: the list already has each game's code, so nothing is asked
-    for (let i = 0; i < 2 && oneCode() && needsKey(r); i++) {
+    // a game a player started (openDm) takes its join code as the DM's code too
+    for (let i = 0; i < 2 && (oneCode() || saved.some(x => x.openDm)) && needsKey(r); i++) {
       const which = r.code === "GAME_IN_PROGRESS" || !id || i ? running && running.id : id, g = saved.find(x => x.id === which);
-      if (!g || !g.joinCode) break;
+      if (!g || !g.joinCode || !(oneCode() || (g.openDm && !keyOf(which)))) break;
       remember(which, g.joinCode); r = await fn();
     }
     if (needsKey(r)) {
@@ -403,7 +404,7 @@
   }
   // Start one and keep its key in this browser: { game } or { message }.
   async function playStart(ref) {
-    const r = await call("POST", "/api/games", { campaign: ref }, [running && running.id]);
+    const r = await call("POST", "/api/games", { campaign: ref, by: "player" }, [running && running.id]); // by a player: its join code also lets a DM in
     if (r.code === "GAME_IN_PROGRESS" || r.code === "DM_SEATED") return { message: "Another game is being played now. Join it with its code, or wait until it is over." };
     if (!r.ok) return { message: r.message };
     if (r.out.dmKey) remember(r.out.game.id, r.out.dmKey);

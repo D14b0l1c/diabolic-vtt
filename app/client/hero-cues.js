@@ -112,7 +112,34 @@
   // ----- initiative -----
   // A sheet's initiative modifier: the derived one on a sheet made with the guided builder (half proficiency, feats and items
   // included), otherwise the Dexterity modifier. The one place it is worked out, for the server's tracker and the player's own roll.
-  const initMod = sheet => derivedBonus(sheet, "init") ?? Math.floor((Number(((sheet && sheet.abil) || {}).dex ?? 10) - 10) / 2);
+  // A sheet filled in by hand: the initiative its own text gives ("Initiative: +9"), else the Dexterity modifier and what the
+  // sheet is known to add: the Alert feat (+5), a bard's Jack of All Trades (half the proficiency bonus, from level 2) and a
+  // Champion's Remarkable Athlete (half, rounded up, from fighter level 7). initParts: [[words, number]], for the sheet to show.
+  function initParts(sheet) {
+    const s = sheet || {}, dex = Math.floor((Number((s.abil || {}).dex ?? 10) - 10) / 2), parts = [["Dexterity", dex]];
+    if (s.build || s.role) return parts;
+    const text = [s.features, s.notes].map(x => String(x ?? "")).join("\n"), written = /^[ \t*•-]*initiative\b[ \t]*(?:bonus|modifier)?[ \t]*[:=]?[ \t]*([+-][ \t]*\d{1,2})\b(?![ \t]*(?:from|with|for|to)\b)/im.exec(text);
+    if (written) return [["Written on the sheet", Number(written[1].replace(/\s/g, ""))]];
+    const growth = s.growth && typeof s.growth === "object" ? s.growth : {}, level = Math.min(20, Math.max(1, Number(s.level) || 1)), prof = 2 + Math.floor((level - 1) / 4);
+    // the level in a class: from the class list, or read beside the class word in the class line ("Fighter 3 / Bard 1" is a
+    // bard of level 1; a line that names one class and no number is that class at the hero's whole level)
+    const classLevel = id => {
+      const c = (Array.isArray(s.classes) ? s.classes : []).find(c => c && c.classId === id); if (c) return Number(c.level) || 0;
+      if (Array.isArray(s.classes) && s.classes.length) return 0;
+      const line = String(s.cls ?? ""), beside = new RegExp("\\b" + id + "\\b[^/,;&+\\d]*(\\d{1,2})|(\\d{1,2})(?:st|nd|rd|th)?[- ]*(?:level)?[ ]*\\b" + id + "\\b", "i").exec(line);
+      if (beside) return Number(beside[1] || beside[2]) || 0;
+      return new RegExp("\\b" + id + "\\b", "i").test(line) && !/[\/,;&+]/.test(line) ? level : 0;
+    };
+    const feat = (Array.isArray(growth.feats) ? growth.feats : []).some(f => /^(?:.*:)?alert$/i.test(String(typeof f === "string" ? f : (f && (f.id || f.name)) ?? "").trim()));
+    // the Alert feat as an entry of the sheet: a line or list item of its own ("Alert", "- Alert: +5 initiative"), or in a
+    // list that begins with "Feat" ("Feats: Lucky, Alert"). The word inside a sentence ("Stay Alert. Watch the door.") is not it.
+    const entry = /^[ \t]*(?:[-*•][ \t]*)?Alert[ \t]*(?:\(feat\))?[ \t]*(?:[:.(,;-].*)?$/m.test(text) || /^[ \t]*(?:[-*•][ \t]*)?Feats?\b[^\n]*?(?:[:,;][ \t]*|[ \t]and[ \t]+)Alert\b/im.test(text) || /\+[ \t]*5\b[^\n.]*\bAlert\b|\bAlert feat\b/.test(text); // or its +5 named with it
+    if (feat || entry) parts.push(["Alert", 5]);
+    if (classLevel("bard") >= 2) parts.push(["Jack of All Trades", Math.floor(prof / 2)]);
+    else if (classLevel("fighter") >= 7 && (/champion/i.test(String((growth.subclasses || {}).fighter ?? "")) || /\b(?:Champion|Remarkable Athlete)\b/i.test(text))) parts.push(["Remarkable Athlete", Math.ceil(prof / 2)]);
+    return parts;
+  }
+  const initMod = sheet => derivedBonus(sheet, "init") ?? initParts(sheet).reduce((n, p) => n + p[1], 0);
   // What "Roll initiative" means for a hero right now, from the tracker of the room its token is in:
   // "none" no tracker (a plain chat roll), "ask" the tracker waits for this hero, "join" a fight is on without this hero,
   // "rolled" the hero has its value.
@@ -155,6 +182,6 @@
   }
 
   const api = { isHero, mine, owned, roomName, turns, turnCues, cueText, canDeathSave, isDown, defeated, chooser, heroLine,
-    derivedBonus, checkBonus, attackInfo, saveText, initMod, initNeed, askCues, askText, sentCues, sentText, presenceLine };
+    derivedBonus, checkBonus, attackInfo, saveText, initMod, initParts, initNeed, askCues, askText, sentCues, sentText, presenceLine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HeroCues = api;
 })(this);

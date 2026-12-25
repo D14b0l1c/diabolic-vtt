@@ -46,6 +46,8 @@ const proficiency = level => 2 + Math.floor((Math.min(20, Math.max(1, level)) - 
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const lower = s => String(s || "").toLowerCase().replace(/['’]/g, "");
 const signed = n => (n >= 0 ? "+" : "") + n;
+// a quick-made hero saved with stale numbers is put right before it grows (legacy-level.js repair); the sheet given is not changed
+const mended = sheet => { if (!isObj(sheet) || sheet.build || sheet.role) return sheet; const copy = clone(sheet); return Legacy.repair(copy).length ? copy : sheet; };
 const usesText = u => (u ? " (" + u.max + (u.unit ? " " + u.unit : "") + " / " + String(u.recharge).replace(/-/g, " ") + ")" : "");
 
 // ---- the hero as the engine sees it
@@ -60,7 +62,7 @@ function withClasses(sheet) {
 function adoptSpells(sheet, catalogs) {
   const casters = (Array.isArray(sheet.classes) ? sheet.classes : []).filter(c => c && HeroSpells.CASTERS.includes(c.classId)).map(c => c.classId);
   if (!casters.length) return [];
-  const lines = [...String(sheet.spells || "").split("\n"), ...(Array.isArray(sheet.attacks) ? sheet.attacks : []).map(a => String((a && a.name) || ""))].map(lower);
+  const lines = [...String(sheet.spells || "").split("\n"), ...(Array.isArray(sheet.attacks) ? sheet.attacks : []).map(a => String((a && a.name) || "").replace(/\((?:heals?|always hits|spell)\b[^)]*\)/gi, " "))].map(lower); // a row's mark "(heal)" is not the spell Heal
   const spells = [...(Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : [])].filter(s => s && typeof s.name === "string").sort((a, b) => b.name.length - a.name.length);
   const out = [];
   for (let line of lines) for (const s of spells) {
@@ -93,11 +95,32 @@ function spellDefaults(classId, pool, count) {
 }
 const spellOption = s => ({ id: s.id, name: s.name, note: s.level ? "Level " + s.level + (s.concentration ? ", concentration" : "") : "Cantrip", level: s.level });
 
+// A hero of several classes: at least 13 in the key scores of every class it has and of the class it enters.
+// Answers "" when the class may be added, else why not, in plain words. scores: the hero's ability scores.
+function addBlock(classId, rows, scores) {
+  const Multi = require("./multiclass-2014.js"), abil = Object.fromEntries(Object.keys(ABIL_NAMES).map(k => [k, Number((scores || {})[k]) || 10]));
+  const needs = id => { // the scores a class asks for, as words: "Strength 13 or Dexterity 13", "Strength 13 and Charisma 13"
+    const keys = Object.keys(ABIL_NAMES), q = on => Multi.qualifies(id, Object.fromEntries(keys.map(k => [k, on.includes(k) ? 13 : 1])));
+    const one = keys.filter(k => q([k])), groups = one.length ? one.map(k => [k]) : keys.flatMap((a, i) => keys.slice(i + 1).filter(b => q([a, b])).map(b => [a, b]));
+    return groups.map(g => g.map(k => ABIL_NAMES[k] + " 13").join(" and ")).join(" or ");
+  };
+  const have = id => [...new Set(needs(id).match(/[A-Z][a-z]+/g) || [])].map(n => n + " " + abil[Object.keys(ABIL_NAMES).find(k => ABIL_NAMES[k] === n)]).join(", ");
+  const name = id => Classes.getClass(id).name, an = w => (/^[AEIOU]/.test(w) ? "an " : "a ") + w;
+  if (!Multi.qualifies(classId, abil)) return "Not yet: " + an(name(classId)) + " needs " + needs(classId) + ". Your hero has " + have(classId) + ".";
+  const short = rows.map(r => r.classId).find(id => !Multi.qualifies(id, abil));
+  if (short) return "Not yet: to learn a second class, " + an(name(short)) + " needs " + needs(short) + ". Your hero has " + have(short) + ".";
+  return "";
+}
 function plan(sheet, catalogs, ask = {}) {
   if (!isObj(sheet) || sheet.role || !((Number(sheet.level) || 1) < 20)) return null;
+  sheet = mended(sheet);
   const from = Number(sheet.level) || 1, to = from + 1, build = buildView(sheet, catalogs);
   if (!build) return plainPlan(sheet, from, to);
-  const rows = classRows(build), classId = rows.some(r => r.classId === ask.classId) ? ask.classId : rows[0].classId;
+  // the class that grows: one the hero has, or, when asked to add one (ask.add), a new class it takes its first level in
+  // (ask.force: the sheet's class editor and the hero makers, where an adult decides, add a class whatever the scores)
+  const ALL = require("./character-build.js").CLASSES, rows = classRows(build), blocked = id => (ask.force === true ? "" : addBlock(id, rows, sheet.abil));
+  const adding = ask.add === true && ALL.includes(ask.classId) && !rows.some(r => r.classId === ask.classId) && !blocked(ask.classId);
+  const classId = adding || rows.some(r => r.classId === ask.classId) ? ask.classId : rows[0].classId;
   const before = deriveSheet(build, catalogs), up = deriveLevelUp(build, classId, catalogs), classLevel = up.classLevel, def = Classes.getClass(classId);
   const hand = !sheet.build, growth = isObj(sheet.growth) ? sheet.growth : {};
   const subNow = (build.subclasses || {})[classId] || null, choices = [];
@@ -159,19 +182,23 @@ function plan(sheet, catalogs, ask = {}) {
   if (def.spellAbility) {
     const c = before.spellcasting.classes[classId], max = (up.choices.find(o => o.maxSpellLevel !== undefined) || {}).maxSpellLevel ?? (c ? c.maxSpellLevel : 0);
     const mine = new Set((build.spells || []).filter(s => isObj(s) && s.classId === classId).map(s => s.id)), always = new Set(before.spells.filter(s => s.alwaysPrepared).map(s => s.id));
-    const pool = level => catalogSpells.filter(s => (s.classes || []).includes(classId) && !mine.has(s.id) && !always.has(s.id) && (level === 0 ? s.level === 0 : s.level >= 1 && s.level <= max));
+    // (a cantrip the hero has from another class is not offered again; a spell another class has ready is not the default)
+    const any = new Set((build.spells || []).filter(isObj).map(s => s.id));
+    const pool = level => catalogSpells.filter(s => (s.classes || []).includes(classId) && !mine.has(s.id) && !always.has(s.id) && (level === 0 ? s.level === 0 && !any.has(s.id) : s.level >= 1 && s.level <= max));
+    const fresh = list => (list.some(s => !any.has(s.id)) ? list.filter(s => !any.has(s.id)) : list);
     const cantrip = up.choices.find(o => o.kind === "cantrip"), found = up.choices.find(o => o.kind === "spell" && o.from), secrets = classId === "bard" && [10, 14, 18].includes(classLevel) ? 2 : 0;
     const learn = found && found.count - secrets > 0 ? { ...found, count: found.count - secrets } : null, prep = up.choices.find(o => o.kind === "prepared-spells");
     if (cantrip && pool(0).length) choices.push({ key: "cantrips", kind: "cantrip", title: "New cantrip" + (cantrip.count > 1 ? "s" : ""), hint: "Small spells you can cast as often as you like.", count: Math.min(cantrip.count, pool(0).length),
       options: pool(0).map(spellOption), picked: spellDefaults(classId, pool(0), cantrip.count) });
-    if (learn && pool(1).length) choices.push({ key: "spells", kind: "spell", title: learn.into === "spellbook" ? "New spells for your spellbook" : "New spell" + (learn.count > 1 ? "s" : ""), hint: "Up to spell level " + max + ".",
+    if (learn && pool(1).length) choices.push({ key: "spells", kind: "spell", title: learn.into === "spellbook" ? "New spells for your spellbook" : "New spell" + (learn.count > 1 ? "s" : ""),
+      hint: "Up to spell level " + max + "." + (learn.into === "spellbook" && prep ? " You can have " + prep.limit + " spells ready to cast at once: the new ones that fit are made ready for you, the others wait in your spellbook." : ""),
       count: Math.min(learn.count, pool(1).length), options: pool(1).map(spellOption), picked: spellDefaults(classId, pool(1), learn.count),
       ...(learn.into === "spellbook" && prep ? { ready: Math.max(0, prep.limit - (build.spells || []).filter(x => isObj(x) && x.classId === classId && x.prepared === true && !always.has(x.id) && (catalogSpells.find(y => y.id === x.id) || {}).level > 0).length) } : {}) });
     if (prep && !(learn && learn.into === "spellbook")) {
       // spells to have ready: the room the new level makes, filled from the class's list
       const ready = (build.spells || []).filter(s => isObj(s) && s.classId === classId && s.prepared === true && !always.has(s.id) && (catalogSpells.find(x => x.id === s.id) || {}).level > 0).length, room = Math.max(0, prep.limit - ready);
       if (room > 0 && pool(1).length) choices.push({ key: "prepared", kind: "prepared", title: "Spells to have ready", hint: "You can have " + prep.limit + " spells ready. You may change them after a long rest.", count: Math.min(room, pool(1).length),
-        options: pool(1).map(spellOption), picked: spellDefaults(classId, pool(1), room), optional: true });
+        options: pool(1).map(spellOption), picked: spellDefaults(classId, fresh(pool(1)), room), optional: true });
     }
   }
   // spells of any list (a bard's Magical Secrets) and a warlock's one spell of a high level
@@ -193,6 +220,8 @@ function plan(sheet, catalogs, ask = {}) {
   const scaling = [];
   if (classLevel > 1) {
     const a = Options.classResources(classId, classLevel - 1, subAfter), b = Options.classResources(classId, classLevel, subAfter);
+    // (a druid of the Circle of the Moon takes beasts up to challenge 1, from level 6 a third of the level: engine/play-powers.js)
+    if (classId === "druid" && subAfter === "moon") { const cr = l => (l >= 2 ? Math.max(1, Math.floor(l / 3)) : 0); a.wildShapeMaxCr = cr(classLevel - 1); b.wildShapeMaxCr = cr(classLevel); }
     for (const [key, label, words] of Notes.SCALING[classId] || []) if (b[key] !== undefined && b[key] !== 0 && JSON.stringify(a[key]) !== JSON.stringify(b[key])) scaling.push({ key, label, from: a[key] ? words(a[key]) : "", to: words(b[key]) });
   }
   if (Notes.cantripDice(to) !== Notes.cantripDice(from) && (after.spells.some(s => s.level === 0) || /\b(fire bolt|sacred flame|eldritch blast|produce flame|ray of frost|chill touch|vicious mockery)\b/i.test(String(sheet.spells) + JSON.stringify(sheet.attacks || []))))
@@ -201,10 +230,14 @@ function plan(sheet, catalogs, ask = {}) {
   const slotsFrom = slotText(before.spellcasting), slotsTo = slotText(after.spellcasting);
   const hpGain = hpFor(sheet, build, classId, before, after);
   const reminders = [];
+  if (adding) reminders.push("A new class gives its level 1 features and spells. It does not give the saving throws, armour, weapons or gear a hero starts with in its first class.");
   if (hand) reminders.push("The attack bonuses and Armor Class on this sheet were typed by hand: the ones that follow your proficiency bonus are moved for you, so check the others.");
   if (classId === "wizard" && classLevel === 18) reminders.push("Spell Mastery: choose a level 1 and a level 2 spell from your spellbook to cast at will.");
   if (classId === "wizard" && classLevel === 20) reminders.push("Signature Spells: choose two level 3 spells from your spellbook.");
   return { sheetId: sheet.id, name: sheet.name, kind: hand ? "hand" : "build", from, to, classId, className: def.name, classLevel, classes: rows.map(r => ({ classId: r.classId, name: Classes.getClass(r.classId).name, level: r.level })),
+    // the classes the hero could take a first level in, and whether this plan is such a first level
+    // (off: why this hero cannot add that class yet)
+    adds: ALL.filter(id => !rows.some(r => r.classId === id)).map(id => { const off = blocked(id); return { classId: id, name: Classes.getClass(id).name, ...(off ? { off } : {}) }; }), ...(adding ? { adding: true } : {}),
     hp: { die: def.hitDie, gain: hpGain, from: Number(sheet.hpMax) || 0, to: (Number(sheet.hpMax) || 0) + hpGain }, proficiency: { from: proficiency(from), to: proficiency(to) },
     features, scaling, slots: JSON.stringify(slotsFrom) === JSON.stringify(slotsTo) ? null : { from: slotsFrom, to: slotsTo }, choices, reminders };
 }
@@ -212,7 +245,8 @@ function plan(sheet, catalogs, ask = {}) {
 function hpFor(sheet, build, classId, before, after) {
   if (sheet.build) return after.hp.max - before.hp.max;
   const rows = classRows(build), con = Math.min(30, Math.max(1, Math.round(Number((sheet.abil || {}).con)) || 10));
-  return Legacy.hpFor(rows.map(r => ({ ...r, level: r.level + (r.classId === classId ? 1 : 0) })), con) - Legacy.hpFor(rows, con);
+  const grown = rows.some(r => r.classId === classId) ? rows.map(r => ({ ...r, level: r.level + (r.classId === classId ? 1 : 0) })) : [...rows, { classId, level: 1 }]; // a new class: its first level
+  return Legacy.hpFor(grown, con) - Legacy.hpFor(rows, con);
 }
 // a sheet no class can be read from: the level, and what to look up
 function plainPlan(sheet, from, to) {
@@ -290,12 +324,42 @@ function grow(build, classId, choices, picks, catalogs) {
   return { build: b, chosen };
 }
 
+// The spells a class that prepares has ready after the level, in the build given (it is changed): every place the new limit
+// leaves open is filled, a wizard's from the spellbook (the highest level first), the others' from the class's list.
+// Answers { limit, names, waiting } (waiting: spells in the spellbook that are not ready), or null for a class that prepares none.
+function readySpells(build, classId, catalogs) {
+  if (KNOWN_CASTERS.includes(classId) || !Classes.getClass(classId).spellAbility) return null;
+  const derived = deriveSheet(build, catalogs), c = derived.spellcasting.classes[classId];
+  if (!c || !(c.prepared > 0)) return null;
+  const defs = new Map((Array.isArray(catalogs && catalogs.spells) ? catalogs.spells : []).map(x => [x.id, x])), always = new Set(derived.spells.filter(x => x.alwaysPrepared).map(x => x.id));
+  const mine = () => (build.spells || []).filter(x => isObj(x) && x.classId === classId && !always.has(x.id) && (defs.get(x.id) || {}).level > 0), room = () => c.prepared - mine().filter(x => x.prepared === true).length;
+  if (room() > 0 && c.mode === "spellbook") for (const x of mine().filter(x => !x.prepared).sort((a, b) => defs.get(b.id).level - defs.get(a.id).level).slice(0, room())) x.prepared = true;
+  else if (room() > 0) {
+    const have = new Set(mine().map(x => x.id)), pool = [...defs.values()].filter(x => (x.classes || []).includes(classId) && x.level >= 1 && x.level <= c.maxSpellLevel && !have.has(x.id) && !always.has(x.id));
+    build.spells = [...(build.spells || []), ...spellDefaults(classId, pool, room()).map(id => ({ id, classId, prepared: true }))];
+  }
+  const name = x => (defs.get(x.id) || { name: x.id }).name;
+  return { limit: c.prepared, names: mine().filter(x => x.prepared === true).map(name), waiting: c.mode === "spellbook" ? mine().filter(x => !x.prepared).map(name) : [] };
+}
+// what the player is told about them, in plain words
+function readyLines(r) {
+  if (!r || !r.names.length) return [];
+  return ["Ready to cast (" + r.names.length + " of " + r.limit + "): " + r.names.join(", "),
+    ...(r.waiting.length ? ["Your spellbook also holds " + r.waiting.join(", ") + ": more than you can have ready at once. To swap one in, open your hero sheet, go to Spells and tap Choose spells"] : [])];
+}
+
 // ---- gaining the level
 // Answers { sheet, plan, chosen, lines }: the sheet one level higher (a builder's hero still to be derived by the caller's
 // cleanSheet; a hand-filled one complete), and lines, what the player is told.
 function apply(sheet, catalogs, ask = {}) {
+  const mendedLines = isObj(sheet) && !sheet.build && !sheet.role ? Legacy.repair(clone(sheet)) : [];
+  sheet = mended(sheet);
   const p = plan(sheet, catalogs, ask);
   if (!p) throw new RangeError("This hero cannot gain a level.");
+  if (ask.add === true && p.kind !== "plain" && !p.adding) { // asked to add a class and it was not added: say why, change nothing
+    const off = (p.adds.find(c => c.classId === ask.classId) || {}).off;
+    throw new RangeError(off || "That class cannot be added.");
+  }
   const picks = isObj(ask.picks) ? ask.picks : {}, next = clone(sheet);
   if (p.kind === "plain") {
     next.level = p.to;
@@ -304,7 +368,7 @@ function apply(sheet, catalogs, ask = {}) {
   }
   const view = buildView(sheet, catalogs), { build, chosen } = grow(view, p.classId, p.choices, picks, catalogs);
   const names = (c, ids) => ids.map(id => (c.options.find(o => o.id === id) || { name: id }).name).join(", ");
-  const lines = [];
+  const lines = [], ready = readyLines(readySpells(build, p.classId, catalogs));
   if (chosen.subclass) lines.push("Path: " + chosen.subclass.name);
   for (const c of p.choices) {
     const got = chosen[c.key];
@@ -315,11 +379,13 @@ function apply(sheet, catalogs, ask = {}) {
   const picked = chosen.subclass ? p.choices.find(c => c.kind === "subclass").options.find(o => o.id === chosen.subclass.id) : null;
   const gained = [...p.features, ...(picked ? picked.features : chosen.subclass ? [{ id: chosen.subclass.id, name: chosen.subclass.name, note: "Add its features from your rulebook." }] : [])];
   const told = { ...p, features: gained };
-  if (p.kind === "build") { next.build = BuildSheet.cleanBuild(build); return { sheet: next, plan: told, chosen, lines }; }
+  if (p.kind === "build") { next.build = BuildSheet.cleanBuild(build); return { sheet: next, plan: told, chosen, lines: [...lines, ...ready] }; }
 
   // --- a hand-filled hero: the sheet's own numbers and words follow
   const base = withClasses(sheet), rows = classRows(build), growth = clone(isObj(sheet.growth) ? sheet.growth : {});
   next.classes = rows; next.level = p.to;
+  // the first spellcasting class of a hero that had none gives the sheet its spellcasting ability
+  if (!sheet.spellAbil && Classes.getClass(p.classId).spellAbility) next.spellAbil = Classes.getClass(p.classId).spellAbility;
   next.cls = ClassText.label(rows, Legacy.NAMES);
   const dice = {}; for (const r of rows) { const d = Classes.getClass(r.classId).hitDie; dice[d] = (dice[d] || 0) + r.level; }
   next.hitDice = Object.entries(dice).sort((a, b) => Number(b[0]) - Number(a[0])).map(([d, n]) => n + "d" + d).join(" + ");
@@ -344,24 +410,70 @@ function apply(sheet, catalogs, ask = {}) {
   Legacy.relevel(base, next);
   const conUp = mod(next.abil.con) - mod((sheet.abil || {}).con);
   if (conUp > 0) { next.hpMax = Math.min(999, next.hpMax + conUp * p.from); if (next.hp > 0) next.hp += conUp * p.from; }
-  // attack lines and save DCs that were exactly what the old numbers gave follow the new ones
+  // Draconic Resilience: one more hit point for each sorcerer level: the earlier levels too when the bloodline is first told now
+  const draconic = b => isObj(b) && isObj(b.subclasses) && b.subclasses.sorcerer === "draconic-bloodline";
+  // (the level gained now is counted with the level, in engine/legacy-level.js)
+  if (p.classId === "sorcerer" && draconic(build) && !draconic(view) && p.classLevel > 1) { const more = p.classLevel - 1; next.hpMax = Math.min(999, next.hpMax + more); if (next.hp > 0) next.hp += more; }
+  // attack lines and save DCs that were exactly what the old numbers gave follow the new ones: the attack bonus and the damage
+  // modifier of the ability the weapon uses (its name tells which; a line whose name tells nothing is matched by its number)
   const profUp = p.proficiency.to - p.proficiency.from, was = k => mod((sheet.abil || {})[k]), now = k => mod(next.abil[k]);
-  next.attacks = (Array.isArray(next.attacks) ? next.attacks : []).map(a => {
+  // (the styles the hero had: the ones chosen and the ones its own words name, as the build view reads them)
+  const styleOf = b => Object.values((isObj(b.choices) && isObj(b.choices.options) ? b.choices.options : {})).flatMap(o => (isObj(o) && Array.isArray(o["fighting-style"]) ? o["fighting-style"] : []));
+  const styleWas = styleOf(view), styleNew = styleOf(build).filter(x => !styleWas.includes(x));
+  next.attacks = (Array.isArray(next.attacks) ? next.attacks : []).map((a, i) => {
     const row = { ...a, ...(a.save ? { save: { ...a.save } } : {}) };
     if (row.save) {
       const k = sheet.spellAbil, old = k ? 8 + p.proficiency.from + was(k) : null;
       if (k && row.save.dc === old) { row.save.dc = 8 + p.proficiency.to + now(k); if (row.save.dc !== old) moved.push(row.name + ": DC " + old + " → " + row.save.dc); }
       return row;
     }
+    // a healing row ("Cure Wounds (heal)" 1d8+7) adds the casting ability: it follows the modifier
+    if (/\(heals?\b[^)]*\)|^\s*(?:mass )?(?:cure wounds|healing word)\b|^\s*prayer of healing\b/i.test(String(row.name ?? "")) && sheet.spellAbil && now(sheet.spellAbil) !== was(sheet.spellAbil) && typeof row.dmg === "string") {
+      const old = row.dmg, k = sheet.spellAbil;
+      row.dmg = row.dmg.replace(/^(\s*\d+d\d+\s*)\+\s*(\d+)/, (all, d, n) => (Number(n) >= was(k) ? d + "+" + (Number(n) + now(k) - was(k)) : all));
+      if (row.dmg !== old) moved.push(row.name + ": " + old + " → " + row.dmg);
+      return row;
+    }
     if (!Number.isFinite(Number(row.hit)) || !Number(row.hit)) return row;
-    const k = [sheet.spellAbil, "str", "dex"].filter(Boolean).find(key => Number(row.hit) === p.proficiency.from + was(key) && (profUp || now(key) !== was(key)));
-    if (!k) return row;
-    const old = Number(row.hit);
-    row.hit = old + profUp + now(k) - was(k);
-    if (now(k) !== was(k) && typeof row.dmg === "string") row.dmg = row.dmg.replace(/\+(\d+)$/, (all, n) => (Number(n) === was(k) ? "+" + now(k) : all));
-    if (row.hit !== old) moved.push(row.name + ": attack " + signed(old) + " → " + signed(row.hit));
+    const named = Legacy.attackAbility(row, sheet), uses = named === "cast" ? sheet.spellAbil : named, ranged = Legacy.isRanged(row);
+    const before = Array.isArray(sheet.attacks) && sheet.attacks[i] ? Number(sheet.attacks[i].hit) : Number(row.hit), releveled = Number(row.hit) !== before;
+    const k = uses ? ([0, ...(ranged && styleWas.includes("archery") ? [2] : [])].some(o => before === p.proficiency.from + was(uses) + o) ? uses : null)
+      : [sheet.spellAbil, "str", "dex"].filter(Boolean).find(key => Number(row.hit) === p.proficiency.from + was(key) && (profUp || now(key) !== was(key)));
+    if (k) {
+      const old = Number(row.hit);
+      row.hit = before + profUp + now(k) - was(k);
+      if (now(k) !== was(k) && named !== "cast" && typeof row.dmg === "string") row.dmg = Legacy.moveDamage(row.dmg, was(k), now(k), [0, ...(styleWas.includes("dueling") ? [2] : [])], !!named);
+      if (row.hit !== before) moved.push(row.name + ": attack " + signed(before) + " → " + signed(row.hit));
+    } else if (releveled) moved.push(row.name + ": attack " + signed(before) + " → " + signed(Number(row.hit)));
+    // a fighting style chosen now is counted in the lines it is for
+    if (styleNew.includes("archery") && ranged) { row.hit = Number(row.hit) + 2; moved.push(row.name + ": attack " + signed(row.hit) + " with Archery"); }
+    // Dueling: a one-handed weapon with a shield in the other hand (the kits that carry a shield)
+    if (styleNew.includes("dueling") && Legacy.oneHanded(row) && (Legacy.KIT_AC[(rows[0] || {}).classId] || [])[2] === 2 && typeof row.dmg === "string") {
+      const m = now(Legacy.attackAbility(row, sheet)), dmg = Legacy.moveDamage(row.dmg, m, m + 2);
+      if (dmg !== row.dmg) { row.dmg = dmg; moved.push(row.name + ": damage " + dmg + " with Dueling"); }
+    }
     return row;
   });
+  // Armor Class: the kit's armour follows Dexterity (and what else it counts), and the Defense style adds its 1
+  const first = (rows[0] || {}).classId, acWas = Legacy.kitAc(first, sheet.abil), acNow = Legacy.kitAc(first, next.abil), acOld = Number(sheet.ac);
+  if (acWas !== null && acNow !== acWas && [acWas, ...(styleWas.includes("defense") ? [acWas + 1] : [])].includes(acOld)) next.ac = acOld + acNow - acWas;
+  // (the style counts only in armour: a hero whose Armor Class is what it has with no armour on keeps its number)
+  if (styleNew.includes("defense") && Number.isFinite(acOld)) {
+    const m = k => Math.floor(((Number((next.abil || {})[k]) || 10) - 10) / 2), has = id => rows.some(r => r.classId === id), ac = Number(next.ac);
+    const bare = [10 + m("dex"), ...(has("monk") ? [10 + m("dex") + m("wis")] : []), ...(has("barbarian") ? [10 + m("dex") + m("con"), 12 + m("dex") + m("con")] : []), ...(has("sorcerer") ? [13 + m("dex")] : [])];
+    if (bare.includes(ac)) moved.push("Defense adds 1 to Armor Class while your hero wears armour: it wears none now, so add it on the sheet when it does");
+    else next.ac = ac + 1;
+  }
+  // Draconic Resilience: Armor Class 13 + Dexterity for a sorcerer who wears no armour (a sheet that still says 10 + Dexterity)
+  if (draconic(build) && acOld === 10 + was("dex")) next.ac = 13 + now("dex");
+  if (Number.isFinite(acOld) && Number(next.ac) !== acOld) moved.push("Armor Class " + acOld + " → " + next.ac);
+  // speed: a barbarian's Fast Movement (level 5) and a monk's Unarmored Movement are added to the speed written on the sheet
+  const fast = (id, l) => (id === "barbarian" ? (l >= 5 ? 10 : 0) : id === "monk" ? (l >= 18 ? 30 : l >= 14 ? 25 : l >= 10 ? 20 : l >= 6 ? 15 : l >= 2 ? 10 : 0) : 0);
+  const faster = fast(p.classId, p.classLevel) - fast(p.classId, p.classLevel - 1), speedOld = Number(sheet.speed);
+  if (faster > 0 && Number.isFinite(speedOld) && speedOld > 0) { next.speed = Math.min(200, speedOld + faster); moved.push("Speed " + speedOld + " → " + next.speed + " feet"); }
+  // a monk's bare hands and monk weapons roll the Martial Arts die when it is the bigger one
+  const arts = p.scaling.find(s => s.key === "martialArtsDie"), artsDie = arts ? Number(String(arts.to).replace(/\D/g, "")) : 0;
+  if (artsDie) for (const row of next.attacks) if (["Unarmed strike", "Shortsword"].includes(row.name) && typeof row.dmg === "string") row.dmg = row.dmg.replace(/^1d(\d+)/, (all, n) => (Number(n) < artsDie ? "1d" + artsDie : all));
   // a sneak attack written as an attack line follows the dice
   const sneak = p.scaling.find(s => s.key === "sneakAttackDice");
   if (sneak) for (const row of next.attacks) if (/sneak attack/i.test(row.name) && row.dmg === sneak.from) row.dmg = sneak.to;
@@ -373,7 +485,7 @@ function apply(sheet, catalogs, ask = {}) {
   // the spells box: slots as they are now, and what was learned
   const learned = p.choices.filter(c => SPELL_KINDS.includes(c.kind) && (chosen[c.key] || []).length).map(c => c.title + ": " + names(c, chosen[c.key]));
   if (p.slots || learned.length) next.spells = (String(sheet.spells || "").trimEnd() + "\n" + ["Level " + p.to + ":", ...(p.slots ? ["Spell slots now: " + p.slots.to.join(", ")] : []), ...learned].join("\n")).trim().slice(0, 6000);
-  return { sheet: next, plan: { ...told, hp: { ...p.hp, to: next.hpMax } }, chosen, lines: [...lines, ...moved] };
+  return { sheet: next, plan: { ...told, hp: { ...p.hp, to: next.hpMax } }, chosen, lines: [...lines, ...moved, ...mendedLines, ...ready] };
 }
 function addLine(text, label, values, max) {
   const lines = String(text || "").split("\n").filter(l => l.trim()), i = lines.findIndex(l => lower(l).startsWith(lower(label) + ":"));

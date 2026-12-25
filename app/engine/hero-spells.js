@@ -175,7 +175,7 @@ function cast(derived, play, catalogs, ask) {
   if (!spell) return { error: "That spell is not ready on this hero. Choose spells on the hero sheet." };
   const way = spell.ways.find(w => w.way === ask.way);
   if (!way) return { error: `${spell.name} cannot be cast that way.` };
-  if (way.left !== null && way.left <= 0) return { error: `${spell.name}: nothing left to cast it with (${way.label.toLowerCase()}). A long rest brings spell slots back.` };
+  if (way.left !== null && way.left <= 0) return { error: `${spell.name}: nothing left to cast it with (${way.label.toLowerCase()}). ${way.way === "pact" ? "A short rest brings pact slots back." : "A long rest brings spell slots back."}` };
   const used = { ...BuildSheet.cleanPlay(play, derived).used }, key = way.way === "once" ? ("s:" + spell.id).slice(0, 80) : way.way;
   if (way.left !== null) used[key] = (used[key] || 0) + 1;
   return { play: { used }, spell, way, how: way.way === "free" ? "" : way.way === "ritual" ? "as a ritual" : way.way === "once" ? "its one use until a long rest" : way.label[0].toLowerCase() + way.label.slice(1) };

@@ -152,3 +152,34 @@ test("one drawing for both places, and the layout reflows by the room it has", (
   assert.match(html, /<a id="printableSheet" href="https:\/\/[^"]+\.pdf" target="_blank" rel="noopener noreferrer" hidden>Printable sheet<\/a>/);
   assert.match(sheet, /const printable = \(\$\("#printableSheet"\) \|\| \{\}\)\.href;/);
 });
+
+test("a healing row has no Hit button and its dice say Heal; a feature's dice have no Hit button; a weapon keeps both", () => {
+  assert.deepEqual(["Cure Wounds (heal)", "Healing Word", "Mass Cure Wounds", "Prayer of Healing", "Potion (heals 2d4+2)", "Sneak Attack (once a turn)", "Divine Smite", "Longsword", "Healing Blade", "Guiding Bolt"].map(name => Sheet.rowKind({ name })),
+    ["heal", "heal", "heal", "heal", "heal", "extra", "extra", "", "", ""]);
+  assert.equal(Sheet.rowKind(null), "");
+  const page = draw(hero({ attacks: [{ name: "Longsword", hit: 5, dmg: "1d8+2 slashing" }, { name: "Cure Wounds (heal)", hit: 0, dmg: "1d8+7" }, { name: "Sneak Attack (once a turn)", hit: 0, dmg: "5d6" }] }));
+  assert.match(page, /data-roll="atk:0">Hit<\/button><button type="button" class="r" data-roll="dmg:0">Dmg</);
+  assert.doesNotMatch(page, /data-roll="atk:1"/); assert.match(page, /title="No attack roll: it heals\.">–<\/button><button type="button" class="r" data-roll="dmg:1">Heal</);
+  assert.doesNotMatch(page, /data-roll="atk:2"/); assert.match(page, /title="No attack roll: it is added to a hit\.">–<\/button><button type="button" class="r" data-roll="dmg:2">Dmg</);
+});
+
+test("in a game: a healing roll is called healing, Delete stands apart from Close and asks first, and a roll's pop-up shows over the full-page sheet", () => {
+  const sheet = read("client/sheet.js"), css = read("client/style.css");
+  assert.match(sheet, /StandardSheet\.rowKind\(s\.attacks\[i\]\) === "heal" \? " healing" : " damage"/);
+  assert.match(sheet, /"No attack roll: it heals\. Press Heal\."/);
+  // Delete is the first of the sheet's buttons and Close the last, with room between them
+  const tools = /const tools = `<div class="sh-tools">([\s\S]*?)<\/div>`;/.exec(sheet)[1], buttons = [...tools.matchAll(/id="(\w+)"/g)].map(m => m[1]);
+  assert.equal(buttons[0], "delSheet"); assert.equal(buttons.at(-1), "closeSheet"); assert.ok(buttons.length >= 4);
+  assert.match(css, /\.sh-tools \.sh-del \{ margin-right: 28px; \}/);
+  assert.match(sheet, /t\.id === "delSheet" && confirm\(`Are you sure you want to delete \$\{s\.name\}\?/);
+  // the pop-up is moved to the page itself while the sheet covers it, and back afterwards
+  assert.match(css, /body > #toast \{ position: fixed; z-index: 60; \}/);
+  assert.ok(60 > Number(/body\.sheet-wide:not\(\.dm\) #sidePanel #sheet:not\(\[hidden\]\) \{ position: fixed; inset: 0; z-index: (\d+);/.exec(css)[1]));
+  const body = { kids: [], classList: { on: new Set(), toggle(n, v) { v ? this.on.add(n) : this.on.delete(n); } }, appendChild(n) { n.parentNode = body; } };
+  const map = { insertBefore(n) { n.parentNode = map; } }, pop = { parentNode: map, nextSibling: null };
+  const sheetWide = new Function("document", /function sheetWide\(on\) \{[\s\S]*?\n\}/.exec(sheet)[0] + "; return sheetWide;")({ body, getElementById: id => (id === "toast" ? pop : null) });
+  sheetWide(true); assert.equal(pop.parentNode, body); assert.ok(body.classList.on.has("sheet-wide"));
+  sheetWide(true); assert.equal(pop.parentNode, body);
+  sheetWide(false); assert.equal(pop.parentNode, map); assert.ok(!body.classList.on.has("sheet-wide"));
+  sheetWide(false); assert.equal(pop.parentNode, map);
+});

@@ -280,7 +280,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     return { version: 1, id, name: text(raw.name, 80) || "Game", layout: id === ROOT_ID ? "root" : "folder", mode: raw.mode === "authoring" ? "authoring" : "play",
       campaign: { ref: text(c.ref, 100), title: text(c.title, 120), schemaVersion: Number.isSafeInteger(c.schemaVersion) ? c.schemaVersion : 1, templateVersion: Number.isSafeInteger(c.templateVersion) ? c.templateVersion : null, fingerprint: text(c.fingerprint, 64) || null },
       joinCode: CODE.test(raw.joinCode) ? raw.joinCode : null, dmKeyHash: /^[0-9a-f]{64}$/.test(raw.dmKeyHash) ? raw.dmKeyHash : null,
-      createdAt: text(raw.createdAt, 40) || null, lastPlayedAt: text(raw.lastPlayedAt, 40) || null };
+      createdAt: text(raw.createdAt, 40) || null, lastPlayedAt: text(raw.lastPlayedAt, 40) || null, ...(raw.openDm === true ? { openDm: true } : {}) };
   }
   function readRecord(id) {
     if (!GAME_ID.test(id)) return null;
@@ -333,7 +333,8 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
     }
   }
   // A new game of a campaign: a pinned copy of the template, a join code and a DM key (answered once, only its hash is kept).
-  function createGame({ campaignRef, name, mode = "play" }) {
+  // openDm: the game was started by a player to be played with no DM: whoever has its join code may sit down as its DM
+  function createGame({ campaignRef, name, mode = "play", openDm = false }) {
     const c = campaign(campaignRef);
     if (!c) throw new RangeError("There is no campaign " + campaignRef + ".");
     const id = newId(), dir = gameFolder(id), dmKey = newKey();
@@ -343,7 +344,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
       const pinned = pinCopy(c.dir, path.join(tmp, "campaign"));
       const r = { version: 1, id, name: text(name, 80) || c.title, layout: "folder", mode: mode === "authoring" ? "authoring" : "play",
         campaign: { ref: c.ref, title: c.title, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, fingerprint: pinned },
-        joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null };
+        joinCode: newCode(), dmKeyHash: sha256(dmKey), createdAt: isoNow(), lastPlayedAt: null, ...(openDm === true && mode !== "authoring" ? { openDm: true } : {}) };
       writeJson(path.join(tmp, "game.json"), r);
       fs.renameSync(tmp, dir);
       return { game: readRecord(id), dmKey };
@@ -413,7 +414,7 @@ function create({ dataDir, contentDir, packsDir = "", title = "Diabolic VTT", wa
 // What a screen may be told of a game (never the DM key's hash or a folder).
 function publicGame(r, { withCode = false } = {}) {
   return { id: r.id, name: r.name, mode: r.mode, campaign: { ref: r.campaign.ref, title: r.campaign.title, schemaVersion: r.campaign.schemaVersion, templateVersion: r.campaign.templateVersion, fingerprint: r.campaign.fingerprint },
-    createdAt: r.createdAt, lastPlayedAt: r.lastPlayedAt, protected: !!r.dmKeyHash, ...(withCode ? { joinCode: r.joinCode } : {}) };
+    createdAt: r.createdAt, lastPlayedAt: r.lastPlayedAt, protected: !!r.dmKeyHash, ...(r.openDm ? { openDm: true } : {}), ...(withCode ? { joinCode: r.joinCode } : {}) };
 }
 function publicCampaign(c) {
   return { ref: c.ref, id: c.id, kind: c.kind, source: c.source, title: c.title, description: c.description, schemaVersion: c.schemaVersion, templateVersion: c.templateVersion, status: c.status, features: c.features, theme: c.theme };

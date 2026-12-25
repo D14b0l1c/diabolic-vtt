@@ -123,7 +123,8 @@ for (const cls of CLASSES) {
       assert.equal(sheet.cls, cls[0].toUpperCase() + cls.slice(1) + " " + level);
       const con = Math.floor((sheet.abil.con - 10) / 2);
       // from the 1st level's maximum this sheet started with (die + 1): the average and Constitution for each level after
-      assert.equal(sheet.hpMax, DIE[cls] + 1 + (level - 1) * (DIE[cls] / 2 + 1 + con) + (con - 1), `${cls} ${level} hit points`);
+      // (the sorcerer's bloodline, told at its first level-up, gives one more for every level)
+      assert.equal(sheet.hpMax, DIE[cls] + 1 + (level - 1) * (DIE[cls] / 2 + 1 + con) + (con - 1) + (cls === "sorcerer" ? level : 0), `${cls} ${level} hit points`);
       for (const n of FEATURES[cls][level] || []) if (n !== "Aura improvements") assert.ok(sheet.features.includes(n), `${cls} ${level}: ${n} is written on the sheet`);
       // the derived view the fight buttons and counters read has the same features and slots as a builder's hero
       const derived = HeroSpells.derivedOf(sheet, catalogs);
@@ -280,4 +281,338 @@ test("the note a player reads says the level, the hit points, what is new and wh
   const done = LevelUp.apply(hand("rogue", 10, { hpMax: 73, features: "Assassinate" }), catalogs);
   const text = LevelUp.note("Test Hero", done.plan, done.lines);
   assert.equal(text, "Test Hero is now level 11: HP 73 → 79, proficiency +4. New: Reliable Talent. Sneak Attack: 6d6.");
+});
+
+// ---------- a quick-made hero (client/player.js kits) grows with every number in step ----------
+const kitSrc = require("node:fs").readFileSync(require("node:path").join(__dirname, "../client/player.js"), "utf8").replace(/\r/g, "");
+const kits = require("node:vm").runInNewContext("const mod = s => Math.floor((s - 10) / 2), sg = n => (n >= 0 ? '+' : '') + n;\n" + kitSrc.slice(kitSrc.indexOf("const KITS ="), kitSrc.indexOf("let mhSave")) + "\n({ KITS, kitSheet })");
+const Legacy = require("../engine/legacy-level.js");
+const amod = n => Math.floor((n - 10) / 2), prof = l => 2 + Math.floor((l - 1) / 4);
+// the hero as the page makes it and the server stores it: the kit, its class list, and its first spells
+function quickHero(cls) {
+  const s = { id: "quick-" + cls.toLowerCase(), ...JSON.parse(JSON.stringify(kits.kitSheet("Test Hero", cls))), classes: [{ classId: cls.toLowerCase(), level: 1 }], cls: cls + " 1" };
+  if (kits.KITS[cls].cast) { const m = HeroSpells.clean({ ...s, casting: { auto: true } }, catalogs); s.casting = m.casting; s.play = m.play; }
+  return s;
+}
+// every weapon line is the proficiency bonus and the ability's modifier to hit, and that modifier on the damage
+function rowsRight(s, label, plus = {}) {
+  for (const a of s.attacks) {
+    const key = Legacy.KIT_ATTACKS[a.name], m = amod(s.abil[key === "cast" ? s.spellAbil : key]);
+    assert.equal(a.hit, prof(s.level) + m, `${label} ${a.name} to hit`);
+    if (key === "cast") continue;
+    const want = m + (plus[a.name] || 0);
+    assert.match(a.dmg, new RegExp("^1d\\d+" + (want ? "\\" + (want > 0 ? "+" : "-") + Math.abs(want) : "") + " [a-z]+$"), `${label} ${a.name} damage ${a.dmg}, modifier ${want}`);
+  }
+}
+
+test("the tester's fighter: an improvement in Strength moves the longsword's damage as well as its attack bonus, at 4, 8 and 12", () => {
+  let s = quickHero("Fighter");
+  assert.deepEqual([s.abil.str, s.attacks[0].hit, s.attacks[0].dmg], [16, 5, "1d8+3 slashing"]);
+  const seen = {};
+  for (const step of LevelUp.walk(s, catalogs, 12)) { seen[step.level] = [step.sheet.abil.str, step.sheet.attacks[0].hit, step.sheet.attacks[0].dmg]; if (step.level === 4) assert.match(step.plan && LevelUp.note("Test Hero", step.plan, []), /level 4/); }
+  assert.deepEqual(seen[4], [18, 6, "1d8+4 slashing"]);
+  assert.deepEqual(seen[8], [20, 8, "1d8+5 slashing"]);
+  assert.deepEqual(seen[12], [20, 9, "1d8+7 slashing"], "Strength 20, and the Dueling style of level 10 adds its 2 (a longsword with a shield)");
+  // the old kit's numbers (Strength 15, no race): the same rule
+  const old = { ...quickHero("Fighter"), abil: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 }, level: 3, classes: [{ classId: "fighter", level: 3 }], cls: "Fighter 3", hpMax: 28, hp: 28, hitDice: "3d10", attacks: [{ name: "Longsword", hit: 4, dmg: "1d8+2 slashing" }] };
+  const four = LevelUp.apply(old, catalogs, { picks: { asi: { asi: { str: 2 } } } });
+  assert.deepEqual([four.sheet.abil.str, four.sheet.attacks[0].hit, four.sheet.attacks[0].dmg], [17, 5, "1d8+3 slashing"]);
+  assert.match(four.lines.join(" · "), /Longsword: attack \+4 → \+5/);
+});
+
+for (const cls of Object.keys(kits.KITS)) test(`${cls}: a quick-made hero walked to 12 keeps attack, damage, Armor Class, hit points and skills right at every level`, () => {
+  let s = quickHero(cls); const id = cls.toLowerCase(), first = LevelUp.plan(s, catalogs);
+  rowsRight(s, cls + " 1");
+  // nothing chosen at level 1 is asked again at level 2
+  const asked = first.choices.map(c => c.kind);
+  if (id === "fighter") assert.ok(!asked.includes("fighting-style"), "the fighter has its fighting style");
+  if (["cleric", "sorcerer", "warlock"].includes(id)) assert.ok(!asked.includes("subclass"), cls + " has its " + first.className + " path");
+  if (id === "sorcerer") assert.ok(!asked.includes("dragon-ancestor"));
+  if (id === "ranger") assert.ok(!asked.includes("favored-enemy") && !asked.includes("favored-terrain"));
+  const skills = Object.keys(s.skills);
+  for (const step of LevelUp.walk(s, catalogs, 12)) {
+    const was = s; s = step.sheet;
+    const style = Object.values((s.growth || {}).options || {}).flatMap(o => o["fighting-style"] || []), dueling = style.includes("dueling") && Legacy.KIT_AC[id][2] === 2;
+    rowsRight(s, cls + " " + s.level, dueling ? Object.fromEntries(s.attacks.filter(Legacy.oneHanded).map(a => [a.name, 2])) : {});
+    assert.equal(s.ac, Legacy.kitAc(id, s.abil) + (style.includes("defense") ? 1 : 0), `${cls} ${s.level} Armor Class`);
+    assert.equal(s.hpMax, Legacy.hpFor(s.classes, s.abil.con) + (id === "sorcerer" ? s.level : 0), `${cls} ${s.level} hit points: Constitution counts for every level (and Draconic Resilience)`);
+    for (const n of skills) assert.ok(s.skills[n] >= was.skills[n], `${cls} ${s.level} keeps ${n}`);
+    assert.doesNotMatch(s.features, /To finish your hero/);
+  }
+  assert.equal(s.level, 12);
+  if (id === "monk") assert.deepEqual(s.attacks.map(a => a.dmg), ["1d8+5 bludgeoning", "1d8+5 piercing"], "the Martial Arts die of level 11");
+});
+
+test("a line somebody typed keeps its numbers: a magic sword, a renamed weapon, damage of other dice", () => {
+  const s = { ...quickHero("Fighter"), level: 3, classes: [{ classId: "fighter", level: 3 }], cls: "Fighter 3", hpMax: 28, hp: 28, hitDice: "3d10",
+    attacks: [{ name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }, { name: "Longsword", hit: 6, dmg: "1d8+4 slashing" }, { name: "Moon Blade", hit: 9, dmg: "2d6+7 slashing" }, { name: "Longsword", hit: 5, dmg: "1d8+5 slashing" },
+      { name: "Longbow", hit: 4, dmg: "1d8+2 piercing" }] };
+  const done = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { str: 2 } } } }).sheet;
+  assert.deepEqual(done.attacks.map(a => [a.hit, a.dmg]), [[6, "1d8+4 slashing"], [6, "1d8+4 slashing"], [9, "2d6+7 slashing"], [6, "1d8+5 slashing"], [4, "1d8+2 piercing"]],
+    "the kit's line follows; the +1 sword, the blade of another name and the bow (Dexterity did not change) stay; a damage bonus typed on top of the ability's stays as typed");
+  // Dexterity raised: the bow follows, attack and damage, and the longsword does not
+  const dex = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { dex: 2 } } } }).sheet;
+  assert.deepEqual(dex.attacks.map(a => [a.hit, a.dmg]).filter((x, i) => [0, 4].includes(i)), [[5, "1d8+3 slashing"], [5, "1d8+3 piercing"]]);
+  assert.equal(dex.ac, s.ac, "chain mail does not count Dexterity");
+});
+
+test("a bard's rapier follows Dexterity, not Charisma, though both give the same modifier", () => {
+  const s = { ...quickHero("Bard"), level: 3, classes: [{ classId: "bard", level: 3 }], cls: "Bard 3", hpMax: 24, hp: 24, hitDice: "3d8", abil: { str: 8, dex: 14, con: 13, int: 10, wis: 12, cha: 15 }, ac: 13, attacks: [{ name: "Rapier", hit: 4, dmg: "1d8+2 piercing" }],
+    growth: { subclasses: { bard: "lore" } } };
+  const cha = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { cha: 2 } } } }).sheet;
+  assert.deepEqual([cha.attacks[0].hit, cha.attacks[0].dmg, cha.ac], [4, "1d8+2 piercing", 13]);
+  const dex = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { dex: 2 } } } });
+  assert.deepEqual([dex.sheet.attacks[0].hit, dex.sheet.attacks[0].dmg, dex.sheet.ac], [5, "1d8+3 piercing", 14], "attack, damage and leather armor follow Dexterity");
+  assert.match(dex.lines.join(" · "), /Armor Class 13 → 14/);
+});
+
+test("a hero saved with a stale damage modifier or without skills is put right at its next level, and a typed line is not", () => {
+  // the tester's saved fighter: Strength 19 at level 8, the longsword still rolling the level 1 modifier
+  const stale = { id: "stale-0001", name: "Test Hero", cls: "Fighter 8", classes: [{ classId: "fighter", level: 8 }], level: 8, hp: 76, hpMax: 76, ac: 18, hitDice: "8d10", abil: { str: 19, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+    skills: {}, growth: { subclasses: { fighter: "champion" }, options: { fighter: { "fighting-style": ["defense"] } } }, spells: "", spellAbil: "",
+    features: "Fighter: The easiest hero to start with.\nTo finish your hero: pick 2 skills you are good at (tap the dot next to a skill).\nFighter 2:\nAction Surge",
+    attacks: [{ name: "Longsword", hit: 7, dmg: "1d8+2 slashing" }, { name: "Longsword", hit: 8, dmg: "1d8+2 slashing" }, { name: "Dagger", hit: 4, dmg: "1d4+1 piercing" }, { name: "Great Club", hit: 7, dmg: "1d8+2 bludgeoning" }] };
+  const kept = JSON.stringify(stale), done = LevelUp.apply(stale, catalogs, {});
+  assert.equal(JSON.stringify(stale), kept, "the sheet given is not changed");
+  assert.deepEqual(done.sheet.attacks.map(a => [a.hit, a.dmg]), [[8, "1d8+4 slashing"], [8, "1d8+2 slashing"], [5, "1d4+1 piercing"], [8, "1d8+2 bludgeoning"]],
+    "the kit's own line (attack bonus as the game keeps it) gets Strength 19's +4; the +1 sword, the dagger that was right and the club of another name keep their damage (level 9 moves the proficiency bonus of the lines that had it)");
+  assert.match(done.lines.join(" · "), /Longsword: damage 1d8\+4 slashing/);
+  assert.deepEqual(done.sheet.skills, { Athletics: 1, Perception: 1, Insight: 1, Religion: 1 }, "the kit's skills, since none was ever picked");
+  assert.doesNotMatch(done.sheet.features, /To finish your hero/); assert.match(done.sheet.features, /Skills: the filled dots/);
+  // skills the player did pick stay; only the reminder goes
+  const picked = LevelUp.apply({ ...stale, skills: { Survival: 1, History: 1 } }, catalogs, {}).sheet;
+  assert.deepEqual(picked.skills, { Survival: 1, History: 1 }); assert.doesNotMatch(picked.features, /To finish your hero|filled dots/);
+  // Legacy.repair on its own (what the server runs when a game is loaded): twice changes nothing more; other sheets are left alone
+  const copy = JSON.parse(kept); assert.equal(Legacy.repair(copy).length, 2); assert.deepEqual(Legacy.repair(copy), []);
+  for (const other of [{ ...JSON.parse(kept), role: "npc" }, { ...JSON.parse(kept), build: {} }, hand("fighter", 8, { attacks: [{ name: "Longsword", hit: 9, dmg: "1d8+1" }], features: "Typed." })]) {
+    const before = JSON.stringify(other); assert.deepEqual(Legacy.repair(other), []); assert.equal(JSON.stringify(other), before);
+  }
+});
+
+test("a wizard's new spells: what fits is made ready, the rest waits in the spellbook, and the player is told where to swap", () => {
+  let s = quickHero("Wizard");
+  const ready = x => x.casting.spells.filter(v => v.prepared).length, leveled = x => x.casting.spells.filter(v => catalogs.spells.find(d => d.id === v.id).level > 0).length;
+  assert.deepEqual([leveled(s), ready(s)], [6, 4], "level 1: six spells in the book, Intelligence 16 and level 1 make four ready");
+  const plan = LevelUp.plan(s, catalogs), choice = plan.choices.find(c => c.kind === "spell");
+  assert.match(choice.hint, /You can have 5 spells ready to cast at once: the new ones that fit are made ready for you, the others wait in your spellbook\./);
+  const two = LevelUp.apply(s, catalogs, {});
+  assert.deepEqual([leveled(two.sheet), ready(two.sheet)], [8, 5]);
+  const told = LevelUp.note("Test Hero", two.plan, two.lines);
+  assert.match(told, /Ready to cast \(5 of 5\): [^.]+\./);
+  assert.match(told, /Your spellbook also holds [^.]+: more than you can have ready at once\. To swap one in, open your hero sheet, go to Spells and tap Choose spells\./);
+  // every ready spell is a button to cast, and none of the waiting ones is
+  const cast = HeroSpells.list(HeroSpells.derivedOf(two.sheet, catalogs), two.sheet.play, catalogs).filter(x => x.level > 0 && x.ways.some(w => /^slot/.test(w.way))).map(x => x.id).sort();
+  assert.deepEqual(cast, two.sheet.casting.spells.filter(v => v.prepared).map(v => v.id).sort());
+  // Intelligence raised at 4: the limit grows by two, and both places are filled from the book
+  s = LevelUp.apply(two.sheet, catalogs, {}).sheet;
+  const four = LevelUp.apply(s, catalogs, { picks: { asi: { asi: { int: 2 } } } });
+  assert.deepEqual([four.sheet.abil.int, ready(four.sheet)], [18, 4 + 4], "level 4 and Intelligence 18: eight ready");
+  assert.match(four.lines.join(" · "), /Ready to cast \(8 of 8\)/);
+  // a builder's wizard is held to the same check
+  const b = built("wizard", { spells: ["fire-bolt", "light", "mage-hand", "magic-missile", "shield", "sleep", "mage-armor", "burning-hands", "detect-magic"].map((id, i) => ({ id, classId: "wizard", ...(i >= 3 && i < 5 ? { prepared: true } : {}) })) });
+  const grown = LevelUp.apply(b, catalogs, {}), after = finish(grown.sheet);
+  const limit = deriveSheet(after.build, catalogs).spellcasting.classes.wizard.prepared;
+  assert.equal(after.build.spells.filter(v => v.prepared).length, limit, "a builder's wizard with places open has them filled");
+  assert.match(grown.lines.join(" · "), new RegExp("Ready to cast \\(" + limit + " of " + limit + "\\)"));
+});
+
+for (const cls of ["Cleric", "Druid", "Paladin"]) test(`${cls}: every place the prepared limit gives is filled at each level, also when the casting score rises`, () => {
+  let s = quickHero(cls); const id = cls.toLowerCase();
+  for (const step of LevelUp.walk(s, catalogs, 9)) {
+    s = step.sheet;
+    const c = HeroSpells.derivedOf(s, catalogs).spellcasting.classes[id];
+    if (!c || !c.prepared) continue;
+    const always = new Set(HeroSpells.derivedOf(s, catalogs).spells.filter(x => x.alwaysPrepared).map(x => x.id));
+    assert.equal(s.casting.spells.filter(v => v.prepared && !always.has(v.id)).length, c.prepared, `${cls} ${s.level}: ${c.prepared} ready`);
+    assert.doesNotMatch(LevelUp.note("Test Hero", step.plan, []), /spellbook also holds/);
+  }
+});
+
+// ---- a hand-filled hero of two classes: each attack row follows the ability it uses, and no other
+const TWO = { id: "hero-two", name: "Two", cls: "Fighter 3 / Wizard 3", classes: [{ classId: "fighter", level: 3 }, { classId: "wizard", level: 3 }], level: 6, hp: 48, hpMax: 48, hitDice: "3d10 + 3d6", ac: 18, speed: 30,
+  abil: { str: 14, dex: 15, con: 15, int: 19, wis: 11, cha: 11 }, saves: { str: true, con: true }, skills: { Athletics: 1, Arcana: 1 }, spellAbil: "int",
+  attacks: [{ name: "Longsword (one hand)", hit: 5, dmg: "1d8+4 slashing" }, { name: "Longsword (two hands)", hit: 5, dmg: "1d10+2 slashing" }, { name: "Light Crossbow", hit: 5, dmg: "1d8+2 piercing" }, { name: "Fire Bolt", hit: 7, dmg: "2d10 fire" }],
+  features: "Fighting Style: Dueling\nSecond Wind\nAction Surge\nChampion\nArcane Recovery\nSchool of Evocation", spells: "Spell slots: 4 level 1, 2 level 2.", inventory: "", notes: "" };
+test("Strength +2 on a fighter and wizard: the longsword rows gain attack and damage, the crossbow and the cantrip stay", () => {
+  const done = LevelUp.apply(TWO, catalogs, { classId: "fighter", picks: { asi: { asi: { str: 2 } } } });
+  assert.deepEqual(done.sheet.attacks.map(a => [a.name, a.hit, a.dmg]), [["Longsword (one hand)", 6, "1d8+5 slashing"], ["Longsword (two hands)", 6, "1d10+3 slashing"], ["Light Crossbow", 5, "1d8+2 piercing"], ["Fire Bolt", 7, "2d10 fire"]]);
+  // Dexterity +2 moves the crossbow and leaves the longsword; Intelligence +2 moves the cantrip's attack only
+  const dex = LevelUp.apply(TWO, catalogs, { classId: "fighter", picks: { asi: { asi: { dex: 2 } } } }).sheet.attacks.map(a => [a.hit, a.dmg]);
+  assert.deepEqual(dex, [[5, "1d8+4 slashing"], [5, "1d10+2 slashing"], [6, "1d8+3 piercing"], [7, "2d10 fire"]]);
+  const int = LevelUp.apply({ ...TWO, abil: { ...TWO.abil, int: 18 } }, catalogs, { classId: "fighter", picks: { asi: { asi: { int: 2 } } } }).sheet.attacks.map(a => [a.hit, a.dmg]);
+  assert.deepEqual(int, [[5, "1d8+4 slashing"], [5, "1d10+2 slashing"], [5, "1d8+2 piercing"], [8, "2d10 fire"]]);
+});
+
+// ---- what a level gives to the speed, Armor Class and hit points written on a hand-filled sheet
+test("a barbarian's speed is 40 from level 5, a monk's grows with Unarmored Movement, and each is added once", () => {
+  const barbarian = { id: "hero-bar", name: "Bar", cls: "Barbarian 4", classes: [{ classId: "barbarian", level: 4 }], level: 4, hp: 45, hpMax: 45, hitDice: "4d12", ac: 15, speed: 30,
+    abil: { str: 20, dex: 15, con: 17, int: 9, wis: 11, cha: 11 }, attacks: [{ name: "Greataxe", hit: 7, dmg: "1d12+5 slashing" }, { name: "Handaxe", hit: 7, dmg: "1d6+5" }], features: "Rage\nPath of the Berserker: Frenzy\nUnarmored Defense" };
+  const five = LevelUp.apply(barbarian, catalogs, {});
+  assert.equal(five.sheet.speed, 40); assert.ok(five.lines.includes("Speed 30 → 40 feet"), five.lines.join(" | "));
+  assert.ok(five.lines.includes("Greataxe: attack +7 → +8") && five.lines.includes("Handaxe: attack +7 → +8"), "every row that moved is named: " + five.lines.join(" | "));
+  assert.equal(LevelUp.apply(five.sheet, catalogs, {}).sheet.speed, 40, "level 6 adds nothing more");
+  assert.equal(LevelUp.apply({ ...barbarian, speed: 25 }, catalogs, {}).sheet.speed, 35, "added to the speed the sheet has (a small folk's 25)");
+  const speeds = [30, ...LevelUp.walk(quickHero("Monk"), catalogs, 18).map(s => s.sheet.speed)];
+  assert.deepEqual([1, 2, 5, 6, 9, 10, 13, 14, 17, 18].map(l => speeds[l - 1]), [30, 40, 40, 45, 45, 50, 50, 55, 55, 60]);
+  assert.equal(LevelUp.walk(quickHero("Fighter"), catalogs, 12).at(-1).sheet.speed, 30);
+});
+
+test("a draconic sorcerer: Armor Class 13 + Dexterity and one more hit point a level, for a new quick hero and for one told at its level-up", () => {
+  const made = quickHero("Sorcerer"), dex = Math.floor((made.abil.dex - 10) / 2), con = Math.floor((made.abil.con - 10) / 2);
+  assert.deepEqual([made.ac, made.hpMax], [13 + dex, 6 + con + 1]);
+  const five = LevelUp.walk(made, catalogs, 5).at(-1).sheet;
+  assert.equal(five.hpMax, Legacy.hpFor(five.classes, five.abil.con) + 5); assert.equal(five.ac, 13 + Math.floor((five.abil.dex - 10) / 2));
+  // an older quick sorcerer: no bloodline on the sheet, Armor Class 10 + Dexterity. Level 2 asks, and the bloodline's numbers come
+  const old = { ...made, ac: 10 + dex, hp: 6 + con, hpMax: 6 + con, growth: undefined, features: "Sorcerer: born with magic." };
+  const plan = LevelUp.plan(old, catalogs);
+  assert.ok(plan.choices.some(c => c.kind === "subclass"));
+  const two = LevelUp.apply(old, catalogs, {}).sheet;
+  assert.equal(two.growth.subclasses.sorcerer, "draconic-bloodline");
+  assert.deepEqual([two.ac, two.hpMax], [13 + dex, Legacy.hpFor(two.classes, two.abil.con) + 2]);
+  assert.equal(LevelUp.apply(two, catalogs, {}).sheet.hpMax, Legacy.hpFor([{ classId: "sorcerer", level: 3 }], two.abil.con) + 3);
+  // armour typed on the sheet is left alone
+  assert.equal(LevelUp.apply({ ...old, ac: 15 }, catalogs, {}).sheet.ac, 15);
+});
+
+// ---- a cleric and druid of the Circle of the Moon: healing rows, wild shape words, cantrips and spells already known
+const PRIEST = { id: "hero-pri", name: "Pri", cls: "Cleric 3 / Druid 3", classes: [{ classId: "cleric", level: 3 }, { classId: "druid", level: 3 }], level: 6, hp: 45, hpMax: 45, hitDice: "6d8", ac: 18, speed: 30,
+  abil: { str: 11, dex: 15, con: 15, int: 11, wis: 19, cha: 11 }, saves: { wis: true, cha: true }, skills: { Insight: 1, Medicine: 1 }, spellAbil: "wis",
+  attacks: [{ name: "Mace", hit: 3, dmg: "1d6 bludgeoning" }, { name: "Sacred Flame", hit: 0, dmg: "2d8 radiant", save: { dc: 15, abil: "dex" } }, { name: "Produce Flame", hit: 7, dmg: "2d8 fire" }, { name: "Cure Wounds (heal)", hit: 0, dmg: "1d8+7" }, { name: "Healing Word (heal)", hit: 0, dmg: "1d4+7" }, { name: "Healing Word", hit: 0, dmg: "1d4+2" }],
+  features: "Life Domain: Disciple of Life\nCircle of the Moon\nWild Shape", spells: "Spell slots: 4 level 1, 3 level 2, 3 level 3.\nCantrips: Sacred Flame, Guidance, Light, Produce Flame, Druidcraft\nCleric: Bless, Guiding Bolt, Healing Word\nDruid: Entangle, Faerie Fire", inventory: "", notes: "" };
+test("Wisdom going up raises the healing rows; a row's (heal) mark is not taken for the spell Heal", () => {
+  const done = LevelUp.apply(PRIEST, catalogs, { classId: "cleric", picks: { asi: { asi: { wis: 1, con: 1 } } } });
+  assert.deepEqual(done.sheet.attacks.filter(a => /Cure|Healing/.test(a.name)).map(a => a.dmg), ["1d8+8", "1d4+8", "1d4+2"], "a bonus smaller than the modifier was never the modifier: left");
+  assert.ok(done.lines.includes("Cure Wounds (heal): 1d8+7 → 1d8+8"), done.lines.join(" | "));
+  assert.ok(!done.sheet.casting.spells.some(s => s.id === "heal"), "Heal is a level 6 spell the sheet never named");
+  assert.ok(!done.lines.some(l => /\bHeal\b(?!ing)/.test(l)), done.lines.join(" | "));
+  // no change of Wisdom, no change of the rows
+  assert.deepEqual(LevelUp.apply(PRIEST, catalogs, { classId: "cleric", picks: { asi: { asi: { str: 2 } } } }).sheet.attacks.filter(a => /Cure|Healing/.test(a.name)).map(a => a.dmg), ["1d8+7", "1d4+7", "1d4+2"]);
+});
+test("a new cantrip is never one the hero has, and what is made ready by default is not ready already through another class", () => {
+  for (const classId of ["cleric", "druid"]) {
+    const plan = LevelUp.plan(PRIEST, catalogs, { classId }), cantrips = plan.choices.find(c => c.kind === "cantrip"), ready = plan.choices.find(c => c.kind === "prepared");
+    const known = ["sacred-flame", "guidance", "light", "produce-flame", "druidcraft"];
+    assert.ok(cantrips, classId + " 4 learns a cantrip");
+    for (const id of known) assert.ok(!cantrips.options.some(o => o.id === id), classId + ": " + id + " is not offered again");
+    assert.ok(!known.includes(cantrips.picked[0]));
+    if (ready) for (const id of ["healing-word", "bless", "guiding-bolt", "entangle", "faerie-fire"]) assert.ok(!ready.picked.includes(id), classId + ": " + id + " is ready already");
+  }
+});
+test("a Circle of the Moon druid is told its own wild shape limit: challenge 1, from level 6 a third of the level", () => {
+  const moon = (level, features = "Circle of the Moon\nWild Shape") => LevelUp.plan({ ...PRIEST, cls: "Druid " + level, classes: [{ classId: "druid", level }], level, features }, catalogs, {}).scaling.find(s => s.key === "wildShapeMaxCr");
+  assert.equal(moon(3), undefined, "level 4 changes nothing for the Moon: still 1");
+  assert.equal(moon(7), undefined);
+  assert.deepEqual([moon(5).from, moon(5).to], ["1 or lower", "2 or lower"]);
+  assert.deepEqual([moon(8).from, moon(8).to], ["2 or lower", "3 or lower"]);
+  const land = moon(3, "Circle of the Land\nWild Shape");
+  assert.deepEqual([land.from, land.to], ["1/4 or lower", "1/2 or lower"], "any other druid keeps the common limit");
+});
+test("a spell two classes of a hero both have is one button on the fight card", () => {
+  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "server.js"), "utf8");
+  assert.match(source, /const spellList = \(spellDerived \? HeroSpells\.list\(spellDerived, sh\.play, deriveCatalogs\(\)\) : \[\]\)\.filter\(\(s, i, all\) => all\.findIndex\(x => x\.id === s\.id\) === i\);/);
+  const sheet = LevelUp.apply(PRIEST, catalogs, { classId: "druid", picks: { prepared: ["healing-word"] } }).sheet, list = HeroSpells.list(HeroSpells.derivedOf(sheet, catalogs), sheet.play, catalogs);
+  assert.equal(list.filter(s => s.id === "healing-word").length, 2, "the list itself has it once for each class");
+  assert.equal(list.filter((s, i, all) => all.findIndex(x => x.id === s.id) === i).filter(s => s.id === "healing-word").length, 1);
+});
+
+test("expertise on quick heroes: a rogue starts with two, is asked for two more at level 6; a bard is asked for two at level 3", () => {
+  const rogue = quickHero("Rogue"), twice = s => Object.entries(s.skills).filter(([, v]) => v === 2).map(([n]) => n).sort();
+  assert.deepEqual(twice(rogue), ["Perception", "Stealth"]);
+  const steps = LevelUp.walk(rogue, catalogs, 6), six = steps.at(-1);
+  assert.ok(!steps.slice(0, -1).some(s => s.plan.choices.some(c => c.kind === "expertise")), "nothing is asked again before level 6");
+  const asked = six.plan.choices.find(c => c.kind === "expertise");
+  assert.ok(asked && asked.count === 2, JSON.stringify(six.plan.choices.map(c => c.kind)));
+  assert.equal(twice(six.sheet).length, 4, twice(six.sheet).join(", "));
+  const bard = LevelUp.walk(quickHero("Bard"), catalogs, 3), three = bard.at(-1);
+  assert.equal(bard[0].plan.choices.some(c => c.kind === "expertise"), false);
+  assert.equal(three.plan.choices.find(c => c.kind === "expertise").count, 2);
+  assert.equal(twice(three.sheet).length, 2, twice(three.sheet).join(", "));
+  for (const n of twice(three.sheet)) assert.ok(Object.keys(quickHero("Bard").skills).includes(n), n + " was a skill the bard already had");
+});
+
+// ---- a first level in a new class, taken in the level-up
+test("Add a new class: the plan lists the classes a hero could add, and its first level brings that class's features, spells and slots", () => {
+  const barbarian = { id: "hero-add", name: "Add", cls: "Barbarian 4", classes: [{ classId: "barbarian", level: 4 }], level: 4, hp: 45, hpMax: 45, hitDice: "4d12", ac: 15, speed: 30,
+    abil: { str: 20, dex: 15, con: 17, int: 9, wis: 14, cha: 11 }, saves: { str: true, con: true }, skills: { Athletics: 1 }, attacks: [{ name: "Greataxe", hit: 7, dmg: "1d12+5 slashing" }], features: "Rage\nPath of the Berserker: Frenzy\nUnarmored Defense", spells: "" };
+  const own = LevelUp.plan(barbarian, catalogs, {});
+  assert.equal(own.adding, undefined); assert.equal(own.adds.length, 11); assert.ok(!own.adds.some(c => c.classId === "barbarian"));
+  // a class named without asking to add it changes nothing: the hero's own class grows
+  assert.deepEqual([LevelUp.plan(barbarian, catalogs, { classId: "cleric" }).classId, LevelUp.apply(barbarian, catalogs, { classId: "cleric" }).sheet.cls], ["barbarian", "Barbarian 5"]);
+  const plan = LevelUp.plan(barbarian, catalogs, { classId: "cleric", add: true });
+  assert.deepEqual([plan.classId, plan.classLevel, plan.from, plan.to, plan.adding], ["cleric", 1, 4, 5, true]);
+  assert.deepEqual(plan.hp, { die: 8, gain: 8, from: 45, to: 53 }, "the average of a d8 and Constitution +3");
+  assert.deepEqual(plan.slots, { from: [], to: ["1st level: 2"] });
+  assert.deepEqual(plan.choices.map(c => [c.kind, c.count]), [["subclass", 1], ["cantrip", 3], ["prepared", 3]]);
+  assert.match(plan.reminders.join(" "), /does not give the saving throws, armour, weapons or gear/);
+  const done = LevelUp.apply(barbarian, catalogs, { classId: "cleric", add: true }), s = done.sheet;
+  assert.deepEqual([s.cls, s.level, s.hitDice, s.hpMax, s.spellAbil], ["Barbarian 4 / Cleric 1", 5, "4d12 + 1d8", 53, "wis"]);
+  assert.deepEqual(s.classes, [{ classId: "barbarian", level: 4 }, { classId: "cleric", level: 1 }]);
+  assert.deepEqual(s.saves, { str: true, con: true }, "the first class's saving throws only");
+  assert.equal(s.attacks[0].hit, 8, "level 5: the proficiency bonus is +3");
+  assert.match(s.features, /Cleric 1 \(level 5\):/); assert.match(s.features, /Disciple of Life/);
+  const derived = HeroSpells.derivedOf(s, catalogs), list = HeroSpells.list(derived, s.play, catalogs);
+  assert.deepEqual(Object.keys(derived.spellcasting.classes), ["cleric"]);
+  assert.ok(["Sacred Flame", "Cure Wounds", "Healing Word", "Bless"].every(n => list.some(x => x.name === n)), list.map(x => x.name).join(", "));
+  assert.deepEqual(BuildSheet.trackers(derived).filter(t => t.group === "slot").map(t => [t.level, t.max]), [[1, 2]]);
+  assert.ok(BuildSheet.trackers(derived).some(t => /rage/i.test(t.key)), "and the barbarian's own counters are still there");
+  // afterwards both classes are offered, and the new one grows like any other
+  const next = LevelUp.plan(s, catalogs, { classId: "cleric" });
+  assert.deepEqual([next.classes.map(c => c.classId), next.classId, next.classLevel, next.adds.length], [["barbarian", "cleric"], "cleric", 2, 10]);
+  // every class can be added to every quick hero, and to a builder's hero
+  for (const cls of Object.keys(kits.KITS)) for (const add of ["fighter", "rogue", "wizard", "warlock", "paladin"]) {
+    if (add === cls.toLowerCase()) continue;
+    const got = LevelUp.apply(quickHero(cls), catalogs, { classId: add, add: true, force: true }).sheet; // (force: whatever the scores)
+    assert.deepEqual(got.classes, [{ classId: cls.toLowerCase(), level: 1 }, { classId: add, level: 1 }], cls + " + " + add);
+    assert.ok(HeroSpells.derivedOf(got, catalogs), cls + " + " + add + " is read by the engine");
+  }
+});
+test("Add a new class on a builder's hero: the build takes the first level of the new class and the sheet is derived from it", () => {
+  const fighter = LevelUp.walk(built("fighter"), catalogs, 3, finish).at(-1).sheet;
+  const plan = LevelUp.plan(fighter, catalogs, { classId: "wizard", add: true });
+  assert.deepEqual([plan.kind, plan.classId, plan.classLevel, plan.adding, plan.to], ["build", "wizard", 1, true, 4]);
+  const grown = finish(LevelUp.apply(fighter, catalogs, { classId: "wizard", add: true }).sheet);
+  assert.deepEqual(grown.classes, [{ classId: "fighter", level: 3 }, { classId: "wizard", level: 1 }]);
+  assert.equal(grown.level, 4);
+  const derived = HeroSpells.derivedOf(grown, catalogs);
+  assert.deepEqual(Object.keys(derived.spellcasting.classes), ["wizard"]);
+  assert.ok(derived.spells.some(s => s.level === 0) && derived.spells.some(s => s.level === 1), "cantrips and a spellbook");
+  assert.ok(derived.features.some(f => f.name === "Arcane Recovery") && derived.features.some(f => f.name === "Action Surge"));
+});
+
+test("Add a new class asks for 13 in the key scores of the class left and the class entered, and says why not in plain words", () => {
+  const hero = (cls, abil) => ({ id: "hero-min", name: "Min", cls: cls[0].toUpperCase() + cls.slice(1) + " 3", classes: [{ classId: cls, level: 3 }], level: 3, hp: 20, hpMax: 20, hitDice: "3d8", ac: 12, speed: 30,
+    abil: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10, ...abil }, saves: {}, skills: { Athletics: 1 }, attacks: [{ name: "Club", hit: 2, dmg: "1d4 bludgeoning" }], features: "Typed", spells: "" });
+  const off = (sheet, id) => (LevelUp.plan(sheet, catalogs, {}).adds.find(c => c.classId === id) || {}).off;
+  const fighter = hero("fighter", { str: 16, int: 9, wis: 14 });
+  assert.equal(off(fighter, "cleric"), undefined, "Strength 16 to leave, Wisdom 14 to enter");
+  assert.equal(off(fighter, "wizard"), "Not yet: a Wizard needs Intelligence 13. Your hero has Intelligence 9.");
+  assert.equal(off(fighter, "paladin"), "Not yet: a Paladin needs Strength 13 and Charisma 13. Your hero has Strength 16, Charisma 10.");
+  assert.equal(off(hero("fighter", { str: 10, dex: 14, wis: 14 }), "cleric"), undefined, "a fighter's Dexterity 13 is enough to leave");
+  // the class the hero has: its own key score must be 13 too
+  const weak = hero("wizard", { int: 12, wis: 15 });
+  assert.equal(off(weak, "cleric"), "Not yet: to learn a second class, a Wizard needs Intelligence 13. Your hero has Intelligence 12.");
+  // asked anyway: the plan is the hero's own class, and taking the level is refused with the same words and changes nothing
+  const plan = LevelUp.plan(fighter, catalogs, { classId: "wizard", add: true });
+  assert.deepEqual([plan.classId, plan.adding], ["fighter", undefined]);
+  assert.throws(() => LevelUp.apply(fighter, catalogs, { classId: "wizard", add: true }), { name: "RangeError", message: "Not yet: a Wizard needs Intelligence 13. Your hero has Intelligence 9." });
+  assert.deepEqual(LevelUp.apply(fighter, catalogs, { classId: "cleric", add: true }).sheet.classes, [{ classId: "fighter", level: 3 }, { classId: "cleric", level: 1 }]);
+  // the sheet's class editor and the hero makers (force) are an adult's choice
+  assert.deepEqual(LevelUp.apply(fighter, catalogs, { classId: "wizard", add: true, force: true }).sheet.classes, [{ classId: "fighter", level: 3 }, { classId: "wizard", level: 1 }]);
+});
+
+test("the Defense style adds its 1 only in armour: a monk or barbarian with no armour keeps its Armor Class and is told", () => {
+  const hero = (cls, ac, abil) => ({ id: "hero-def", name: "Def", cls: cls[0].toUpperCase() + cls.slice(1) + " 3", classes: [{ classId: cls, level: 3 }], level: 3, hp: 24, hpMax: 24, hitDice: "3d8", ac, speed: 30,
+    abil: { str: 14, dex: 16, con: 14, int: 10, wis: 14, cha: 10, ...abil }, saves: {}, skills: { Athletics: 1 }, attacks: [{ name: "Club", hit: 4, dmg: "1d4+2 bludgeoning" }], features: "Typed", spells: "" });
+  const fight = sheet => LevelUp.apply(sheet, catalogs, { classId: "fighter", add: true, picks: { "fighting-style": ["defense"] } });
+  for (const [cls, ac, why] of [["monk", 15, "10 + Dexterity + Wisdom"], ["barbarian", 15, "10 + Dexterity + Constitution"], ["barbarian", 17, "the same with a shield"], ["rogue", 13, "10 + Dexterity: no armour at all"]]) {
+    const done = fight(hero(cls, ac));
+    assert.equal(done.sheet.ac, ac, cls + " " + ac + ": " + why);
+    assert.ok(done.lines.some(l => /Defense adds 1 to Armor Class while your hero wears armour/.test(l)), done.lines.join(" | "));
+    assert.equal((done.sheet.growth.options.fighter["fighting-style"] || [])[0], "defense", "the style is still the hero's");
+  }
+  for (const [cls, ac] of [["rogue", 15], ["barbarian", 16], ["monk", 17], ["cleric", 18]]) { // armour on: studded leather, a breastplate, a typed number, chain mail and shield
+    const done = fight(hero(cls, ac));
+    assert.equal(done.sheet.ac, ac + 1, cls + " " + ac);
+    assert.equal(done.lines.some(l => /while your hero wears armour/.test(l)), false);
+  }
 });

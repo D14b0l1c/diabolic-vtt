@@ -147,6 +147,7 @@ test("a use that gives a spell is said; none left is refused until its rest; res
   assert.deepEqual(await dm(f, { type: "effectEvent", tokenId: f.token("Hero A").id, event: "short-rest" }), [200, { message: "1 effect on Hero A regained its uses." }]);
   assert.deepEqual(active(f.watcher).map(e => [e.name, e.uses.remaining]), [["Bardic Inspiration", 2], ["Staff Charges", 0]]);
   assert.ok(said(f.watcher).includes("Bardic Inspiration on Hero A: uses back to 2 (a short rest)."));
+  await f.dm({ type: "initEnd", map: f.token("Hero A").map }); // a hero rests when the fight is over
   await post(f, { type: "sheetRest", id: "hero-00a" }, one); await f.sync(f.watcher);
   assert.deepEqual(active(f.watcher).map(e => [e.name, e.uses.remaining]), [["Bardic Inspiration", 2], ["Staff Charges", 3]]);
   assert.ok(said(f.watcher).includes("Staff Charges on Hero A: uses back to 3 (a long rest)."));

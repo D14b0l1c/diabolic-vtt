@@ -79,3 +79,47 @@ test("one of a name: the same thing is not added twice, so removing it takes its
   const back = HeroAdd.remove(once, catalogs, "feature:storm-step").sheet;
   assert.equal(back.features, "Typed by the player.");
 });
+
+test("Add a new class: a small folded line on every hero's level-up, and the new class shown as the one that grows once chosen", () => {
+  const one = hero("rogue", 2, { abil: { str: 15, dex: 14, con: 13, int: 14, wis: 10, cha: 8 } }), plan = LevelUp.plan(one, catalogs), picks = p => Object.fromEntries(p.choices.map(c => [c.key, c.picked]));
+  const html = View.planHtml(plan, picks(plan), {}, []);
+  assert.doesNotMatch(html, /Which class grows\?/, "a hero of one class is not asked which class grows");
+  assert.match(html, /<details class="lv-add"><summary>Add a new class<\/summary>/, "folded away: not in a young player's way");
+  assert.match(html, /<select data-lv="add" aria-label="The new class"><option value="">\(none: grow Rogue\)<\/option>/);
+  assert.equal((/<select data-lv="add"[\s\S]*?<\/select>/.exec(html)[0].match(/<option /g) || []).length, 12, "the eleven other classes and none");
+  assert.doesNotMatch(/<select data-lv="add"[\s\S]*?<\/select>/.exec(html)[0], /value="rogue"/);
+  // a class the hero's scores do not reach yet is shown, cannot be chosen, and says why in plain words
+  assert.match(html, /<option value="bard" disabled>Bard \(not yet\)<\/option>/); assert.match(html, /<option value="wizard">Wizard<\/option>/);
+  assert.match(html, /<ul class="lv-off">[\s\S]*<li><b>Bard<\/b>: a Bard needs Charisma 13\. Your hero has Charisma 8\.<\/li>/);
+  // chosen: the plan is the new class's first level
+  const add = LevelUp.plan(one, catalogs, { classId: "wizard", add: true }), added = View.planHtml(add, picks(add), {}, []);
+  assert.match(added, /reaches <b>level 3<\/b> \(Wizard 1\)/);
+  assert.match(added, /<details class="lv-add" open>/); assert.match(added, /<option value="wizard" selected>Wizard<\/option>/);
+  assert.match(added, /Which class grows\?/); assert.match(added, /value="rogue"> <span><b>Rogue<\/b><small>now level 2<\/small>/);
+  assert.match(added, /New cantrips/);
+  // the page sends the choice with the preview and with the level
+  const source = fs.readFileSync(path.join(__dirname, "..", "client", "level-up.js"), "utf8");
+  assert.match(source, /if \(t\.dataset\.lv === "add"\) return t\.value \? load\(plan\.sheetId, t\.value, true\) : load\(plan\.sheetId\);/);
+  assert.match(source, /classId: plan\.classId, picks: sent, \.\.\.\(plan\.adding \? \{ add: true \} : \{\}\) \}/);
+});
+
+test("while a level is owed a Level up! button stays at the top of the player's screen, and opens the level-up again after Later", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "client", "level-up.js"), "utf8").replace(/\r/g, "");
+  const start = source.indexOf("  function topButton("), body = source.slice(start, source.indexOf("    const x = PartyLedger.xpView(sheet), key", start));
+  // run the page's own two functions against a small stand-in for the page
+  const made = [], page = { body: { appendChild: e => made.push(e) }, createElement: () => ({ dataset: {}, listeners: {}, addEventListener(n, fn) { this.listeners[n] = fn; } }) };
+  const opened = [], env = { document: page, q: sel => made.find(e => "#" + e.id === sel) || null, open: id => opened.push(id), isDM: () => env.dm, dm: false, PartyLedger: { xpView: s => ({ ready: !!s.levelsOwed }) }, told: new Set() };
+  const check = new Function(...Object.keys(env), body + "  }\n  return check;")(...Object.values(env));
+  check({ id: "hero-1", level: 3 });
+  assert.equal(made.length, 0, "no level owed: no button");
+  check({ id: "hero-1", level: 3, levelsOwed: 1 });
+  assert.deepEqual([made.length, made[0].id, made[0].textContent, made[0].hidden, made[0].dataset.sheet], [1, "levelNow", "Level up!", false, "hero-1"]);
+  made[0].listeners.click(); assert.deepEqual(opened, ["hero-1"]);
+  check({ id: "hero-1", level: 4 });
+  assert.deepEqual([made.length, made[0].hidden], [1, true], "the level taken: the button goes");
+  check({ id: "hero-2", level: 2, levelsOwed: 2 });
+  assert.deepEqual([made.length, made[0].hidden, made[0].dataset.sheet], [1, false, "hero-2"]);
+  check(null); assert.equal(made[0].hidden, true);
+  const css = fs.readFileSync(path.join(__dirname, "..", "client", "style.css"), "utf8");
+  assert.match(css, /\.level-now \{ position: fixed; top: 8px;[^}]*min-height: 44px;/);
+});

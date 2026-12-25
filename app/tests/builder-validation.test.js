@@ -315,6 +315,10 @@ test("a hand-filled sheet rebuilt: the attack rows go into Notes too, and text t
     await box.listeners.click({ target: { closest: () => tab.el("#bdSave") } });
     Object.assign(tab.el("#bdSave"), { id: "bdSave" });
     await box.listeners.click({ target: { closest: () => tab.el("#bdSave") } });
+    // the rebuilt hero has steps left open: Save lists them first, and one button fills them in
+    assert.equal(tab.confirms.length, 0); assert.match(tab.el("#bdMsg").innerHTML, /Your hero still needs:.*Finish for me/);
+    Object.assign(tab.el("#bdFinish"), { id: "bdFinish" });
+    await box.listeners.click({ target: { closest: () => tab.el("#bdFinish") } });
     assert.equal(tab.confirms.length, 1);
     assert.match(tab.confirms[0], /The old text, attack rows included, is copied into Notes\./);
     assert.equal(/too long to fit in Notes whole/.test(tab.confirms[0]), said);

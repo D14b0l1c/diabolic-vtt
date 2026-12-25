@@ -79,6 +79,7 @@ function renderSheets() {
     const L = SheetRoles.partyLevel(sheets), H = Math.ceil(L / 2), T = L <= 4 ? 1 : L <= 10 ? 2 : 3;
     $("#partyInfo").textContent = `Party level L = ${L} · H = ${H} · Tier T${T}`;
   } else $("#partyInfo").textContent = "No heroes yet";
+  if ($("#milestoneAuto")) $("#milestoneAuto").checked = !!(state.milestones && state.milestones.auto);
   // keep an open sheet in step with others' edits: drawn again when nobody is working in it, otherwise brought up to date
   // field by field, leaving the field with the cursor in it (and what is still on its way to the server) alone
   if (cur) {
@@ -143,6 +144,7 @@ $("#newChar").onclick = () => {
   });
   openSheet(s.id);
 };
+$("#milestoneAuto").onchange = e => sendTold({ type: "campaign", milestoneAuto: e.target.checked });
 $("#levelUp").onclick = () => { if (confirm("Give every hero one more level? This cannot be undone with one click.")) sendTold({ type: "levelUp" }); };
 // The DM puts an NPC or monster sheet on the map being viewed with the ordinary token "add", linked to the sheet so the health
 // bar works as it does for a hero. One token per sheet: an earlier one is taken off first. An NPC is placed visible (a companion
@@ -208,7 +210,15 @@ function openSheet(id) {
 }
 // A player's sheet sits in the side panel, one column wide. "Full page" lays the same sheet over the whole screen, where the
 // three columns of the page fit; closing the sheet goes back to the panel.
-function sheetWide(on) { if (typeof document.body === "object" && document.body && document.body.classList) document.body.classList.toggle("sheet-wide", !!on); }
+function sheetWide(on) {
+  if (typeof document.body !== "object" || !document.body || !document.body.classList) return;
+  document.body.classList.toggle("sheet-wide", !!on);
+  // the pop-up of a roll lives on the map, under the full-page sheet: while the sheet covers the page it is shown over it
+  const pop = typeof document.getElementById === "function" ? document.getElementById("toast") : null;
+  if (!pop || !pop.parentNode || typeof document.body.appendChild !== "function") return;
+  if (on && pop.parentNode !== document.body) { sheetWide.home = { parent: pop.parentNode, next: pop.nextSibling }; document.body.appendChild(pop); }
+  else if (!on && sheetWide.home && pop.parentNode === document.body) { sheetWide.home.parent.insertBefore(pop, sheetWide.home.next); sheetWide.home = null; }
+}
 function closeSheet() { flush(); cur = null; $("#sheet").hidden = true; sheetWide(false); $("#charPick").value = ""; if (typeof renderTokCard === "function" && !isDM()) renderTokCard(); }
 $("#charPick").onchange = e => { if (e.target.value) openSheet(e.target.value); };
 $("#playAs").onchange = e => switchHero(e.target.value); // the same switch as the hero chooser: everything is redrawn for that hero
@@ -226,12 +236,12 @@ function drawSheet() {
   const wide = player && typeof document.body === "object" && document.body && document.body.classList.contains("sheet-wide");
   const printable = ($("#printableSheet") || {}).href; // the paper sheet this layout follows: a plain link, written in index.html
   const tools = `<div class="sh-tools">
+      <button id="delSheet" class="danger edit sh-del" title="Remove this character from the game for good">Delete</button>
       <select id="adv" aria-label="How the next roll is made"><option value="">Normal</option><option value="adv">Advantage</option><option value="dis">Disadvantage</option></select>
       <label class="btn edit" title="Pick a picture and turn it into a round token">Make token<input type="file" id="sheetToken" accept="image/*" hidden></label>
       ${SheetRoles.isHero(s) || isDM() ? `<button id="placeTok">Place token</button>` : ""}
       ${player ? `<button type="button" id="sheetWide" aria-pressed="${wide}" title="Show the whole page, three columns wide">${wide ? "Back to the side panel" : "Full page"}</button>` : ""}
       ${printable ? `<a class="btn" id="sheetPrint" href="${esc(printable)}" target="_blank" rel="noopener noreferrer" title="A printable, fillable copy of the standard sheet, from its publisher. Opens in a new tab.">Printable sheet</a>` : ""}
-      <button id="delSheet" class="danger edit">Delete</button>
       <button id="closeSheet" type="button" aria-label="Close the sheet" title="Close">✕</button>
     </div>`;
   $("#sheetBody").innerHTML = StandardSheet.html(s, { esc, page: sec, pageList: pages, prof: prof(s), bonus: k => bonus(k, s), slots: {
@@ -274,7 +284,7 @@ function bonus(key, s = cur) {
   if (kind === "abil") return mod(s.abil[arg]);
   if (kind === "save") return mod(s.abil[arg]) + (s.saves[arg] ? p : 0);
   if (kind === "skill") { const a = SKILLS.find(x => x[0] === arg)[1]; return mod(s.abil[a]) + (s.skills[arg] || 0) * p; }
-  if (kind === "init") return mod(s.abil.dex);
+  if (kind === "init") return typeof HeroCues !== "undefined" ? HeroCues.initMod(s) : mod(s.abil.dex); // feats and class features of a hand-filled sheet count
   if (kind === "spell") return s.spellAbil ? p + mod(s.abil[s.spellAbil]) : 0;
   if (kind === "atk") return s.attacks[arg].hit;
   return 0;
@@ -293,8 +303,9 @@ function sheetRoll(s, key, advantage = "") {
   const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg]) : null; // the row's dice, and its saving throw if it has one
   const names = { abil: n => ABILS.find(a => a[0] === n)[1] + " check", save: n => ABILS.find(a => a[0] === n)[1] + " save",
     skill: n => n, init: () => "Initiative", spell: () => "Spell attack", atk: i => (s.attacks[i].name || "Attack") + " to hit",
-    dmg: i => (s.attacks[i].name || "Attack") + " damage" + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };
+    dmg: i => (s.attacks[i].name || "Attack").replace(/\s*\(heals?\b[^)]*\)\s*$/i, "") + (StandardSheet.rowKind(s.attacks[i]) === "heal" ? " healing" : " damage") + (info.save ? ` (${info.type ? info.type + "; " : ""}${HeroCues.saveText(info.save)})` : ""), death: () => "Death save" };
   if (kind === "atk" && info.sure) return { error: "No attack roll: it always hits. Roll the damage." };
+  if (kind === "atk" && StandardSheet.rowKind(s.attacks[arg])) return { error: StandardSheet.rowKind(s.attacks[arg]) === "heal" ? "No attack roll: it heals. Press Heal." : "No attack roll: these dice are added to a hit." };
   if (kind === "atk" && info.save) return { error: `No attack roll: the target rolls a ${HeroCues.saveText(info.save)}.` };
   let expr = "1d20" + sg(bonus(key, s)), a = advantage;
   if (kind === "dmg") { expr = info.expr; a = ""; }
@@ -457,7 +468,7 @@ $("#sheetBody").addEventListener("click", async e => {
   if (t.id === "placeTok") {
     return SheetRoles.isHero(s) ? send({ type: "place", id: s.id }) : placeBuilt(s);
   }
-  if (t.id === "delSheet" && confirm(`Delete ${s.name}? This can't be undone.`)) { send({ type: "sheetDelete", id: s.id }); closeSheet(); }
+  if (t.id === "delSheet" && confirm(`Are you sure you want to delete ${s.name}?\n\nThe sheet and its token are removed for everybody. This can't be undone.`)) { send({ type: "sheetDelete", id: s.id }); closeSheet(); }
 });
 $("#sheetBody").addEventListener("change", async e => {
   if (e.target.id !== "sheetToken" || !formIsCur()) return;

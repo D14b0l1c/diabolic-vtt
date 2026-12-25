@@ -2635,6 +2635,31 @@ function endingStep(end) {
   }
   return null;
 }
+// ----- milestone levels (engine/milestone-levels.js): what the campaign's own data counts as a milestone gives every hero a
+// level, once. With no DM at the table the level is given by itself; with a DM it is said to the DM, who gives it (or has
+// switched on "Milestone levels by themselves"). Each hero's own player takes the level on the level-up screen.
+function milestoneRun() {
+  if (typeof CONTENT === "undefined" || typeof MapThings !== "object" || !clients.size) return false;
+  const Milestones = require("./engine/milestone-levels.js"), things = MapThings.load(CONTENT), all = Milestones.list(things);
+  if (!all.length) return false;
+  const reached = Milestones.due(all, state.milestones, { held: heldByParty, beaten, stepDone: id => ((state.ending || {}).done || []).includes(id) });
+  // A game saved before milestone levels were kept (or one just begun) has no record: what the party reached before now is
+  // written down as given and nothing is paid for it, so an old save never hands out several levels at once.
+  if (!state.milestones || typeof state.milestones !== "object" || Array.isArray(state.milestones)) { state.milestones = { done: reached.map(m => m.id) }; return true; }
+  if (!reached.length) return false;
+  // given by itself only with no DM screen at the table at all (a DM who is there but quiet still gives levels by hand), or
+  // when the DM switched it on
+  const record = Milestones.clean(state.milestones), given = ![...clients].some(c => c.dm) || record.auto === true;
+  for (const m of reached) {
+    record.done.push(m.id);
+    if (!given) { chat({ sys: true, secret: true, text: `🔒 Milestone reached: ${Milestones.words(m)}. Give the level with "+1 level to all", or tick "Milestone levels by themselves".` }); continue; }
+    const got = Milestones.award(state.sheets);
+    chat({ sys: true, text: `⭐ ${Milestones.words(m)}! ${got.length ? "Every hero gains a level. Press Level up! on your hero and choose what it gets." : "Your heroes are already as strong as they can be."}` });
+    chat({ sys: true, secret: true, text: `🔒 Milestone level given by itself: ${Milestones.words(m)} (${got.map(sh => sh.name).join(", ") || "nobody"}).` });
+  }
+  state.milestones = record;
+  return true;
+}
 function endingRun() {
   const end = noDM() && endingData();
   if (!end || !playingHeroes().length) return false;
@@ -2949,7 +2974,7 @@ function viewFor(c, sight = sightFor(c)) {
     if (base.tokens) base.tokens = base.tokens.filter(t => !unseen(t));
     if (finaleHere() || (state.tokens || []).some(t => finaleList().tokens.includes(t.name) && t.hidden)) base.finale = { shown: state.finale === true };
   }
-  if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
+  if (c.dm) return { ...base, ...(typeof thingsForDM === "function" ? thingsForDM() : {}), ...(state.autoTravel === false ? { autoTravel: false } : {}), ...(state.milestones && state.milestones.auto ? { milestones: { auto: true } } : {}), ...(typeof grantsList === "function" && state.grants ? { grants: grantsList().map(({ id, sheetId, kind, ref, name }) => ({ id, sheetId, kind, ref, name })) } : {}), ...visionOnView(), ...(Object.keys(state.darknessDoorState||{}).length?{darknessDoorState:state.darknessDoorState}:{}), ...(Object.keys(state.liftedExitSeals||{}).length?{liftedExitSeals:state.liftedExitSeals}:{}), ...(Object.keys(state.roomLightState||{}).length?{roomLightState:state.roomLightState}:{}), ...(typeof travelView === "function" ? travelView() : {}), ...(state.guideAt ? { guideAt: state.guideAt } : {}), revealAreas: state.revealAreas, tokens: typeof withGround === "function" ? state.tokens.map(t => withGround(t, c)) : state.tokens, init: state.init, progress: state.progress, ...(typeof dmCounterplay === "function" ? { counterplay: dmCounterplay(), essenceCards: essenceText() } : {}), campaign: { ...state.campaign, partyL: partyL(), L: monsterL() },
     ...(typeof LIBRARY !== "undefined" && LIBRARY ? { library: { found: libraryFound() } } : {}), ...(typeof handoutsFor === "function" ? handoutsFor(c) : {}),
     ...(typeof AREA_EVENTS !== "undefined" && AREA_EVENTS ? { areaEvents: { status: AreaEvents.statusOf(state.areaEvents, AREA_EVENTS) } } : {}), // the DM's alone: a player's view has no such key
     expedition: state.expedition, sent: state.sent || [], fought: state.fought || {}, visits: state.visits, encounterRolls: state.encounterRolls, monsterCombatRolls: state.monsterCombatRolls, ...(typeof turnGuideFor === "function" ? turnGuideFor(c) : {}), ...((state.dmAsks || []).length ? { dmAsks: state.dmAsks } : {}), ...(state.pendingHit ? { pendingHit: { id: state.pendingHit.id, map: state.pendingHit.map, sheetId: state.pendingHit.sheetId } } : {}),
@@ -3186,6 +3211,7 @@ function cleanSheet(a) {
     return s;
   }
   applyHeroClasses(s, a.classes);
+  if (a.repaired === 1 && !s.role) s.repaired = 1; // an old quick-made hero put right once (engine/legacy-level.js repair): never again
   // what the hero chose as it grew and what was added from the rulebooks (engine/hero-growth.js); only a hero has it
   const grown = !s.role && a.growth && typeof a.growth === "object" && !Array.isArray(a.growth);
   if (grown) s.growth = require("./engine/hero-growth.js").clean(a.growth);
@@ -3205,6 +3231,7 @@ function healSheet(sh) {
   if (!Array.isArray(sh.attacks)) sh.attacks = [];
   sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
   if (typeof PartyLedger !== "undefined") PartyLedger.healSheet(sh);
+  require("./engine/legacy-level.js").repair(sh); // a quick-made hero saved with a stale damage modifier or without its skills
   if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
 }
@@ -4837,7 +4864,7 @@ function meleeRows(sh, derived) {
   const HandSpells = require("./engine/hand-spells.js");
   return (sh.attacks || []).map((row, i) => {
     const info = require("./client/hero-cues.js").attackInfo(row || {}), line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
-    if (!row || !row.name || !info.expr || info.save || /\(spell\)/i.test(row.name) || (line && line.kind === "spell")) return null;
+    if (!row || !row.name || !info.expr || info.save || /\(spell\)/i.test(row.name) || (line && line.kind === "spell") || (!sh.build && EncounterPlay.featureRow(row))) return null;
     if (!sh.build && (HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs()))) return null;
     const w = EncounterPlay.reachOf(row.name, line);
     return w.melee ? { row, i, info, line, reach: w.melee } : null;
@@ -4929,6 +4956,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // a thing only the DM can judge: told to the DM with a default answer, so one press settles it
   const askDM = (text, answer) => dmPrompt(map, text, answer);
   const rogue = lv("rogue"), mine = () => entry || {};
+  const sneakDice = EncounterPlay.sneakDice(rogue) || (sh.build ? "" : EncounterPlay.sneakRow(sh.attacks)); // a sheet whose class text does not read as rogue: its own Sneak Attack row
   const targetEntry = () => (it && !it.waiting && it.order.find(o => o.tokenId === target.id)) || null;
   const foesHere = () => state.tokens.filter(o => o.map === map && isFoeToken(o) && !o.hidden && standing(o));
   const nearFoe = () => foesHere().some(o => EncounterPlay.feet(token, o, grid) <= 5);
@@ -4989,8 +5017,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const heavyHands = !o.spell && melee && JSON.stringify((feature("fighting-style") || {}).choices || []).includes('"great-weapon-fighting"') && /great|maul|glaive|halberd|pike|two-handed/i.test(name);
       let total = Math.max(0, dice(expr) + (heavyHands ? rerollLow(expr) : 0)), extra = "";
       const ally = state.tokens.some(x => x.map === map && x !== token && heroSheetOf(x) && heroSheetOf(x).hp > 0 && EncounterPlay.feet(x, target, grid) <= 5);
-      if (rogue && finesse && (opt.reaction || !mine().sneaked) && (rules.mode === "adv" || (ally && rules.mode !== "dis"))) {
-        total += dice(EncounterPlay.sneakDice(rogue)); extra += " Sneak Attack!"; if (entry) entry.sneaked = true;
+      if (sneakDice && finesse && (opt.reaction || !mine().sneaked) && (rules.mode === "adv" || (ally && rules.mode !== "dis"))) {
+        total += dice(sneakDice); extra += " Sneak Attack!"; if (entry) entry.sneaked = true;
       }
       const weaponDie = /d(\d+)/.exec(expr);
       if (melee && !o.spell) {
@@ -5022,7 +5050,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       let down = hurtMonster(target, got.amount);
       if (melee && typeof villainBack === "function") down += villainBack(target, token, sh);
       if (down && !standing(target) && feature("dark-ones-blessing")) { sh.temp = Math.max(sh.temp || 0, Math.max(1, mod("cha") + lv("warlock"))); sh.rev = (sh.rev || 0) + 1; down += ` ${sh.name} feels a rush of dark strength.`; }
-      text = `${sh.name} ${critical ? "lands a huge hit on" : "hits"} ${spoken(target)} with ${name} for ${got.amount} damage!${extra}`
+      // a hit whose dice and modifier come to nothing (1d6-1 that rolls 1) does no damage by the rules: said as a glancing blow
+      text = `${sh.name} ${critical ? "lands a huge hit on" : "hits"} ${spoken(target)} with ${name} ${got.amount || got.word === "immune" ? `for ${got.amount} damage!` : "but the blow glances off: no damage this time."}${extra}`
         + (got.word === "immune" ? " It does nothing to it." : got.word === "resists" ? " It shrugs some of it off." : got.word === "weak" ? " It really hurts!" : "") + down;
       if (melee && !o.spell && (critical || down) && entry) entry.gwm = true;
       if (opt.reaction && has.has("sentinel") && te) te.stopped = true;
@@ -5057,13 +5086,15 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (feature("potent-cantrip") && level === 0) half = true;
     const d = roll(dice), dealt = made ? (half ? Math.floor(d.total / 2) : 0) : d.total + (level === undefined ? 0 : spellExtra(type, level));
     const got = EncounterPlay.harm(typeof villainTaken === "function" ? villainTaken(target, dealt, type, {}) : dealt, type, n.defenses);
-    chat({ who, roll: d, label: `${sh.name}: ${name} damage` });
+    // the caster's pop-up shows what happened, not only the dice: what the creature took after its save
+    chat({ who, roll: d, label: `${sh.name}: ${name} damage`, ...(got.amount !== d.total ? { shown: got.amount, why: made ? (got.amount ? "it saved: half" : "it dodged: no damage") : got.amount ? "what it took" : "no damage" } : {}) });
     if (state.sneak) delete state.sneak[sh.id];
     const text = got.amount ? `${sh.name}'s ${name} ${made ? "clips" : "catches"} ${spoken(target)} for ${got.amount} damage!` + hurtMonster(target, got.amount) : `${EncounterPlay.capital(spoken(target))} dodges ${sh.name}'s ${name}.`;
     fightNote(`${target.name} ${save.abil.toUpperCase()} save ${r.total} vs DC ${save.dc}: ${made ? "made" : "failed"}; ${target.hp} of ${target.hpMax} HP.`);
     return said(text);
   }
-  const spellList = spellDerived ? HeroSpells.list(spellDerived, sh.play, deriveCatalogs()) : [];
+  // (a spell two of the hero's classes both have is one button: the first class's)
+  const spellList = (spellDerived ? HeroSpells.list(spellDerived, sh.play, deriveCatalogs()) : []).filter((s, i, all) => all.findIndex(x => x.id === s.id) === i);
   const spellNamed = n => spellList.some(s => s.name.toLowerCase() === String(n).replace(/ \(spell\)$/i, "").toLowerCase() && s.ways.some(w => w.roll));
   // the spell slots left, for a smite
   const slotCounters = () => {
@@ -5077,9 +5108,11 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // ----- weapons -----
   const rows = (sh.attacks || []).map((row, i) => {
     const info = require("./client/hero-cues.js").attackInfo(row || {});
-    if (!row || !row.name || !info.expr || spellNamed(row.name) || (!sh.build && (HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs())))) return null;
+    if (!row || !row.name || !info.expr || spellNamed(row.name) || (!sh.build && (EncounterPlay.featureRow(row) || HandSpells.healRow(row, deriveCatalogs()) || HandSpells.combatSpell(row, deriveCatalogs())))) return null;
     const line = sh.build && derived ? (derived.attacks || []).find(a => a.name === row.name) : null;
-    return { row, i, info, line, name: row.name.replace(/ \(spell\)$/i, ""), w: EncounterPlay.reachOf(row.name, line), props: (line && line.properties) || [] };
+    // a hand-filled row tells by its own attack bonus that it is used with Dexterity (a finesse weapon of any name)
+    const uses = sh.build ? null : { hit: Number(row.hit), prof: 2 + Math.floor((Math.min(20, Math.max(1, Number(sh.level) || 1)) - 1) / 4), str: mod("str"), dex: mod("dex") };
+    return { row, i, info, line, name: row.name.replace(/ \(spell\)$/i, ""), w: EncounterPlay.reachOf(row.name, line, uses), props: (line && line.properties) || [] };
   }).filter(Boolean);
   const unarmed = x => /unarmed|punch|fist/i.test(x.name);
   const ammoLeft = x => {
@@ -5196,8 +5229,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (dice && dice.heal) {
         const slot = Number((/(\d+)/.exec(way.way) || [])[1]) || s.level, more = subclass("cleric", "life") && s.level > 0 ? 2 + slot : 0;
         const most = feature("supreme-healing") && /(\d+)d(\d+)/.exec(dice.dice);
-        const rolled = roll(dice.dice); chat({ who, roll: rolled, label: `${sh.name}: ${s.name} healing` });
+        const rolled = roll(dice.dice);
         const got = healHero(heroSheetOf(target), (most ? Number(most[1]) * Number(most[2]) + Number((/\+(\d+)/.exec(dice.dice) || [])[1] || 0) : rolled.total) + more);
+        chat({ who, roll: rolled, label: `${sh.name}: ${s.name} healing`, ...(got !== rolled.total ? { shown: got, why: "health given back" } : {}) }); // the pop-up shows the health given back
         if (more && !self && feature("blessed-healer")) healHero(sh, 2 + slot);
         return said(`${sh.name} heals ${self ? "up" : target.name} with ${s.name}: ${got} health back!`);
       }
@@ -5207,9 +5241,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         return said(`${sh.name}'s magic darts hit ${spoken(target)} for ${total} damage!` + hurtMonster(target, total));
       }
       if (dice && s.attack !== undefined) {
-        const shot = range > 5 ? { long: false } : null, times = s.id === "eldritch-blast" ? HeroOptions.beams(level) : 1;
+        const shot = range > 5 ? { long: false } : null, times = s.id === "eldritch-blast" ? HeroOptions.beams(level) : parseInt(dice.each, 10) || 1; // the rays of Scorching Ray
         const lines = []; for (let k = 0; k < times && standing(target); k++) lines.push(strike({ name: s.name, bonus: s.attack, expr: meta.empowered ? dice.dice + "+" + Math.max(1, mod("cha")) : dice.dice, type: dice.type, melee: range <= 5, finesse: false, shot, spell: true, level: s.level }));
-        if (s.id === "eldritch-blast" && standing(target) && JSON.stringify((feature("eldritch-invocations") || {}).choices || []).includes("repelling-blast")) Powers.push(token, target, 10);
+        if (s.id === "eldritch-blast" && standing(target) && JSON.stringify((feature("eldritch-invocations") || {}).choices || []).includes("repelling-blast")) pushAway(token, target, 10);
         const other = meta.twinned && foesHere().find(m => m !== target && EncounterPlay.feet(token, m, grid) <= range && clearLine(token, m));
         if (other) {
           monsterReady(other);
@@ -5279,8 +5313,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         const off = (dead(hero) ? BEYOND : "") || offFor(def, way, range) || (hero.hp >= hero.hpMax ? "Already at full health." : "");
         add({ key: "hand:" + def.id + (i ? ":" + way.level : ""), group: i ? "extra" : "magic", label: i ? `${def.name}: level ${way.level} slot` : "Heal with " + def.name, sub: sub(way), off, run() {
           pay(def, way);
-          const rolled = roll(HandSpells.healDice(sh, def, way.level)); chat({ who, roll: rolled, label: `${sh.name}: ${def.name} healing` });
-          return said(`${sh.name} heals ${self ? "up" : target.name} with ${def.name}: ${healHero(hero, rolled.total)} health back!`);
+          const rolled = roll(HandSpells.healDice(sh, def, way.level)), got = healHero(hero, rolled.total);
+          chat({ who, roll: rolled, label: `${sh.name}: ${def.name} healing`, ...(got !== rolled.total ? { shown: got, why: "health given back" } : {}) });
+          return said(`${sh.name} heals ${self ? "up" : target.name} with ${def.name}: ${got} health back!`);
         } });
       }
     }
@@ -5293,16 +5328,20 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const save = info.save || (def.id !== "magic-missile" && !/(ranged|melee) spell attack/i.test(words) && asked
         ? { abil: asked[1].slice(0, 3).toLowerCase(), dc: (info.typed && info.typed.dc) || 8 + prof + HandSpells.castMod(sh) } : null);
       const name = row.name.replace(/ \(spell\)$/i, "");
+      // the darts, rays and beams of the casting, and the dice the slot and the hero's level give it (engine/hand-spells.js)
+      const cast = HandSpells.castRoll(info.expr, def, way ? way.level : def.level, level);
       add({ key: "atk:" + i, group: "magic", label: "Cast " + name, sub: sub(way), off: offFor(def, way, range), run() {
         if (starts()) return declare();
         pay(def, way);
         if (def.id === "magic-missile") {
           monsterReady(target);
-          const d = roll(info.expr); chat({ who, roll: d, label: `${sh.name}: ${name} damage` });
-          return said(`${sh.name}'s magic darts hit ${spoken(target)} for ${d.total} damage!` + hurtMonster(target, d.total));
+          const d = roll(cast.expr); chat({ who, roll: d, label: `${sh.name}: ${name} damage (${cast.times} darts)` });
+          return said(`${sh.name}'s ${cast.times} magic darts hit ${spoken(target)} for ${d.total} damage!` + hurtMonster(target, d.total));
         }
-        if (save) return saveOrSuffer({ name, dice: info.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
-        return strike({ name, bonus: Number(row.hit) || 0, expr: info.expr, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 ? { long: false } : null, spell: true, level: def.level });
+        if (save) return saveOrSuffer({ name, dice: cast.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
+        const lines = [];
+        for (let k = 0; k < cast.times && standing(target); k++) lines.push(strike({ name, bonus: Number(row.hit) || 0, expr: cast.each, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 ? { long: false } : null, spell: true, level: def.level }));
+        return lines.join(" ");
       } });
     });
   }
@@ -7311,8 +7350,10 @@ function act(a) {
         else if (!stored && raw.build != null) raw = { ...raw, hp: 9999 };
       }
       // what a hero chose as it grew changes only by gaining a level or adding from the rulebooks: a saved sheet keeps the stored one
-      raw = { ...raw, growth: stored ? stored.growth : undefined };
-      const s = cleanSheet(raw), old = state.sheets.find(x => x.id === s.id);
+      // (a new quick-made hero brings what its kit chose at level 1; a sheet with a build keeps such things in the build)
+      raw = { ...raw, growth: stored ? stored.growth : raw.build == null && !raw.role ? raw.growth : undefined, repaired: stored ? stored.repaired : undefined };
+      let s = cleanSheet(raw); const old = state.sheets.find(x => x.id === s.id);
+      if (!stored && !old) s = quickGrown(raw, s); // a quick-made hero that starts above level 1 gains those levels one by one
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
       putSheet(s, dm, dm ? clean(a.owner) : "", who);
       // a built sheet whose level changed in the builder: the same note a level up gives
@@ -7349,6 +7390,8 @@ function act(a) {
     case "sheetRest": {
       const sh = state.sheets.find(x => x.id === a.id);
       if (!sh) throw Error("That character sheet is no longer in the game.");
+      // a player's hero does not sleep in the middle of a fight (the DM's own rest is the DM's call)
+      if (!dm && state.tokens.some(t => t.sheetId === sh.id && state.init[t.map])) { reply = { message: "You can rest when the fight is over." }; break; }
       if (!dm && typeof nightRestOff === "function") { const off = nightRestOff(sh, "long"); if (off) { reply = { message: off }; break; } nightSlept(sh); }
       if (typeof nightRest === "function") nightRest(sh);
       else { require("./client/sheet-sync.js").longRest(sh); sh.rev = (sh.rev || 0) + 1; }
@@ -7395,9 +7438,22 @@ function act(a) {
         info = { to: next.level, hpMaxFrom: old.hpMax, hpMaxTo: next.hpMax, proficiency: derived.proficiencyBonus };
       } else {
         const text = a.text && ["features", "notes"].includes(a.text.field) ? { [a.text.field]: a.text.value } : {};
-        next = cleanSheet({ ...JSON.parse(JSON.stringify(old)), ...text, classes: a.classes });
+        // A class the hero did not have: its first level is taken the way the level-up takes it (engine/level-up.js), so its
+        // level 1 features, spells and slots are on the sheet and the fight card; the other levels follow as before.
+        let from = old;
+        const Legacy = require("./engine/legacy-level.js"), had = new Set((Legacy.rowsOf(old) || []).map(r => r.classId));
+        if (had.size && !old.role) for (const c of a.classes) {
+          if (!c || had.has(c.classId) || !(Number(c.level) >= 1) || !((Number(from.level) || 1) < 20)) continue;
+          try {
+            const done = require("./engine/level-up.js").apply(from, deriveCatalogs(), { classId: c.classId, add: true, force: true }); // the editor is the adult's override: no minimum scores
+            if (!(done.sheet.classes || []).some(r => r.classId === c.classId)) continue;
+            from = cleanSheet(done.sheet); had.add(c.classId);
+          } catch (e) { if (typeof console === "object") console.error("add class", old.name, e.message); }
+        }
+        next = cleanSheet({ ...JSON.parse(JSON.stringify(from)), ...text, classes: a.classes });
         if (!Array.isArray(next.classes) || !next.classes.length) return; // no class was chosen: nothing changes
-        info = require("./engine/legacy-level.js").relevel(old, next);
+        info = Legacy.relevel(from, next);
+        if (from !== old) { Object.assign(info, { from: Number(old.level) || 1, hpMaxFrom: old.hpMax, hpFrom: old.hp, proficiencyFrom: Legacy.proficiency(old.level) }); }
         next.owner = old.owner; next.room = old.room;
       }
       next.rev = (old.rev || 0) + 1; state.sheets[i] = next;
@@ -7449,10 +7505,10 @@ function act(a) {
       const own = state.sheets.find(s => s.id === a.sheetId && !s.role), c = clientsForDoor(a.connection, who), x = own && PartyLedger.xpView(own);
       if (dm || !c || doorHero(c) !== own || !x || !x.ready) return { message: "You cannot level up yet." };
       const LevelUp = require("./engine/level-up.js"), was = { hp: own.hp, hpMax: own.hpMax };
-      if (a.preview) return { plan: LevelUp.plan(own, deriveCatalogs(), { classId: a.classId }) };
+      if (a.preview) return { plan: LevelUp.plan(own, deriveCatalogs(), { classId: a.classId, add: a.add === true }) }; // add: the first level of a new class
       let done; const owed = x.owed || 0;
-      try { done = LevelUp.apply(own, deriveCatalogs(), { classId: a.classId, picks: a.picks }); growSheet(own, done.sheet); }
-      catch (e) { if (typeof console === "object") console.error("level up", own.name, e.message); return { message: `${own.name} could not gain the level (${e.message}). Nothing was changed.` }; }
+      try { done = LevelUp.apply(own, deriveCatalogs(), { classId: a.classId, picks: a.picks, add: a.add === true }); growSheet(own, done.sheet); }
+      catch (e) { if (typeof console === "object") console.error("level up", own.name, e.message); return { message: /^Not yet: /.test(e.message) ? e.message + " Nothing was changed." : `${own.name} could not gain the level (${e.message}). Nothing was changed.` }; }
       if (owed > 1) own.levelsOwed = owed - 1; else delete own.levelsOwed; // a level the party was given is taken now
       // the hit points gained are there at once (a hero at 0 stays down)
       if (was.hp > 0 && own.hpMax > was.hpMax && own.hp <= was.hp) own.hp = Math.min(own.hpMax, was.hp + own.hpMax - was.hpMax);
@@ -7491,7 +7547,9 @@ function act(a) {
           // A hero of several classes: which class grows is the player's to say, on the level-up screen of the screen that
           // plays the hero. With nobody at that screen the starting class grows, so the game never waits.
           let asks = false; // any doubt, and the level is given as before
-          try { asks = Array.isArray(x.classes) && x.classes.length > 1 && [...clients].some(c => !c.dm && doorHero(c) === x) && require("./engine/level-up.js").plan(x, deriveCatalogs(), {}).classes.length > 1; } catch { asks = false; }
+          // The same holds for every hero whose player is at the table: the level is owed, and taken on that player's own
+          // level-up screen with everything it gives and every choice (engine/level-up.js), never a bare level.
+          try { asks = [...clients].some(c => !c.dm && (doorHero(c) === x || (x.owner && c.name === x.owner))) && !!require("./engine/level-up.js").plan(x, deriveCatalogs(), {}); } catch { asks = false; }
           if (asks) {
             x.levelsOwed = Math.min(19, (Number.isInteger(x.levelsOwed) ? x.levelsOwed : 0) + 1);
             notes.push({ sheet: x, text: `${x.name} can gain a level! Press Level up! and choose what your hero gets.` });
@@ -7808,6 +7866,7 @@ function act(a) {
       delete state.grants; // what was given to chosen players
       if (typeof PartyLedger !== "undefined") { const kept = PartyLedger.afterReset(state.party); if (kept) state.party = kept; else delete state.party; } // only the DM's session notes stay
       delete state.areaEvents; // the events the DM marked resolved or deferred (content/area-events.json)
+      delete state.milestones; // the milestone levels given (engine/milestone-levels.js): a new campaign gives them again
       delete state.guideAt; // the step of the guide each group is on
       delete state.travel; // where each hero is on the village paths, and the DM's marks on its roads
       delete state.goalAuto; // Phase 10: what the goals did by themselves
@@ -8010,6 +8069,7 @@ function act(a) {
         c.essenceHigh = Math.min(5, Math.max(Number(c.essenceHigh) || 0, was, c.essences.length));
       }
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
+      if ("milestoneAuto" in a) { if (!state.milestones) milestoneRun(); /* an old save: what was reached before is written down first */ state.milestones = require("./engine/milestone-levels.js").clean({ ...(state.milestones || {}), auto: a.milestoneAuto === true }); } // milestone levels given by themselves with a DM at the table
       // c.round counts the rounds that are over; the round now beginning is the next one (client/expedition.js roundLabel)
       if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. ${require("./client/expedition.js").roundLabel(c.round)}.` });
       break;
@@ -8399,6 +8459,31 @@ function putSheet(s, dm, owner, who, made = "created") {
 // A hero's sheet as the level-up or the add-from-the-rulebooks engine left it: cleaned like any saved sheet and put in the
 // place of the stored one, which stays the same object for everything that holds it. Throws, and changes nothing, when the
 // sheet cannot be worked out.
+// A hero the quick maker made above level 1 arrives as its level 1 kit with a higher level written on it: hit points and
+// attack bonuses moved, and nothing else of the levels between (ability improvements, paths, features, spells). It is taken
+// back to level 1 and gains each level the way a level-up does, with the choices "Choose for me" makes; the player changes
+// what they like on the sheet. raw: the sheet as sent; s: the same, cleaned. Any other sheet is answered as it is.
+function quickGrown(raw, s) {
+  try {
+    const Legacy = require("./engine/legacy-level.js"), rows = Array.isArray(s.classes) ? s.classes : [];
+    const kit = Array.isArray(raw.attacks) && raw.attacks.length > 0 && raw.attacks.every(a => a && Object.hasOwn(Legacy.KIT_ATTACKS, a.name));
+    if (s.build || s.role || !(s.level > 1) || !rows.length || !kit || !raw.growth || typeof raw.growth !== "object") return s;
+    const first = rows[0].classId, con = Number((s.abil || {}).con) || 10, moved = Legacy.proficiency(s.level) - 2;
+    const hp = Math.max(1, (Number(raw.hpMax) || 1) - (Legacy.hpFor(rows, con) - Legacy.hpFor([{ classId: first, level: 1 }], con)));
+    let now = cleanSheet({ ...raw, classes: [{ classId: first, level: 1 }], level: 1, cls: first[0].toUpperCase() + first.slice(1) + " 1", hp, hpMax: hp,
+      attacks: raw.attacks.map(a => ({ ...a, hit: (Number(a.hit) || 0) - moved })) });
+    const cats = deriveCatalogs(), level = id => ((now.classes || []).find(r => r.classId === id) || { level: 0 }).level;
+    for (const row of rows) for (let i = 0; i < 20 && level(row.classId) < row.level; i++) {
+      const had = level(row.classId), done = require("./engine/level-up.js").apply(now, cats, { classId: row.classId, add: had === 0, force: true });
+      now = cleanSheet(done.sheet);
+      if (level(row.classId) !== had + 1) return s; // a class that cannot be grown this way: the sheet as it was sent
+    }
+    if (now.level !== s.level) return s;
+    const seen = new Set(); now.attacks = (now.attacks || []).filter(a => !seen.has(a.name) && seen.add(a.name)); // a cantrip row the maker and the class both wrote
+    now.hp = now.hpMax; delete now.levelsOwed;
+    return now;
+  } catch (e) { console.error("quick hero levels:", e.message); return s; }
+}
 function growSheet(old, raw) {
   const next = cleanSheet(raw);
   next.owner = old.owner; next.room = old.room; next.rev = (old.rev || 0) + 1;
@@ -10227,7 +10312,7 @@ function route(req, res, url, p) {
     if (!signedIn && url.searchParams.get("role") === "dm" && GAME_RECORD && GAME_RECORD.dmKeyHash) c.dm = dmOfGame(req, url, GAME_RECORD);
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     if (!signedIn && url.searchParams.get("role") === "dm" && !c.dm && GAME_RECORD && GAME_RECORD.layout !== "root") {
-      send(c, { type: "refused", code: "DM_KEY", message: ONE_CODE ? codeLimited(req) ? "Too many wrong codes from this device. Wait a few minutes." : "That is not the code of the game being played." : "This game takes its DM only with its DM key." });
+      send(c, { type: "refused", code: "DM_KEY", message: ONE_CODE ? codeLimited(req) ? "Too many wrong codes from this device. Wait a few minutes." : "That is not the code of the game being played." : GAME_RECORD.openDm && !process.env.DM_PASSPHRASE ? "To be this game's DM, press Join as DM and type the game's join code." : "This game takes its DM only with its DM key." });
       return res.end();
     }
     const seated = c.dm && !signedIn ? seatedDM(req, url) : null; c.seen = Date.now();
@@ -10853,6 +10938,9 @@ function gameKeysOf(req, url) { return String(req.headers["x-game-key"] || (url 
 function dmOfGame(req, url, rec) {
   if (PROTECTED) return (principalOf(req) || {}).role === "dm"; // protected mode: the DM's signed-in session, for every game
   if (ONE_CODE && codeOfGame(req, url, rec)) return true;
+  // a game a player started to play with no DM: its join code lets a DM sit down from any device, and get up again. A
+  // deployment with a DM passphrase keeps its passphrase.
+  if (rec && rec.openDm && !process.env.DM_PASSPHRASE && codeOfGame(req, url, rec)) return true;
   if (rec && rec.dmKeyHash && gameKeysOf(req, url).some(k => library.dmKeyMatches(rec, k))) return true;
   if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, url || new URL("http://x/"));
   return !rec || !rec.dmKeyHash;
@@ -11062,7 +11150,7 @@ function dashboardRoute(req, res, url, p) {
       if (mode === "play" && c.status === "draft") return refuse(409, "DRAFT_CAMPAIGN", "This campaign has not been saved to the library yet. Open it in Create and use Save to library first.");
       if (!mayLeaveRunningGame(req, url) && !(mode === "play" && tableIdle(req, url))) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
       const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
-      const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode });
+      const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode, openDm: input.by === "player" });
       try { useGame(game); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
       // Phase 10: in protected mode the DM's signed-in session is the DM of every game, so no DM key goes to the browser to keep.
@@ -11388,6 +11476,7 @@ const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(proc
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 function autoTick() {
+  if (milestoneRun()) { save(); broadcastState(); }
   if (!clients.size || !noDM() || state.autoFight === false) {
     waits.clear();
     if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; save(); broadcastState(); }

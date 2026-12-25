@@ -85,10 +85,15 @@ test("a running server: a quick-made hero gets its spells, casts them in a fight
   await f.dm({ type: "turnMark", map: HALL, sheetId: "hero-00a", part: "action", used: false });
   await act({ type: "roll", expr: "1d20+4", label: "Hero A: Guiding Bolt to hit", turn: false }); assert.equal(row().action, "");
   // a level up keeps the spells and the used slots, and the new slots are there; a long rest brings all back; a restart keeps it
+  // (the DM's level is owed to a hero whose player is at the table, and that player takes it)
   await f.dm({ type: "levelUp" }); await f.sync(f.watcher);
-  assert.deepEqual([sheet("hero-00a").level, sheet("hero-00a").play.used, sheet("hero-00a").casting.spells.length], [2, { "slot:1": 2 }, a.casting.spells.length]);
+  assert.deepEqual([sheet("hero-00a").level, sheet("hero-00a").levelsOwed], [1, 1]);
+  assert.equal(JSON.parse((await act({ type: "levelMine", sheetId: "hero-00a" }))[1]).level, 2);
+  assert.deepEqual([sheet("hero-00a").level, sheet("hero-00a").levelsOwed, sheet("hero-00a").play.used], [2, undefined, { "slot:1": 2 }]);
+  for (const s of a.casting.spells) assert.ok(sheet("hero-00a").casting.spells.some(x => x.id === s.id), s.id + " is kept");
+  const grown = structuredClone(sheet("hero-00a").casting);
   await f.restart(); const saved = (await f.screen("dm", "Test DM")).state().sheets.find(s => s.id === "hero-00a");
-  assert.deepEqual([saved.play.used, saved.casting], [{ "slot:1": 2 }, a.casting]);
+  assert.deepEqual([saved.play.used, saved.casting], [{ "slot:1": 2 }, grown]);
 });
 
 test("a requested roll uses the hero's derived number: items, auras and half proficiency, with another ability too", () => {
@@ -112,4 +117,23 @@ test("the Spells block: slots left, a button for what can be cast, and nothing a
   ctx.S.click({ dataset: { spellDo: "cast", spellId: "magic-missile", spellClass: "wizard" } }, s); ctx.S.click({ dataset: { spellDo: "roll", spellId: "fire-bolt", spellClass: "wizard" } }, s); ctx.S.click({ dataset: { spellDo: "roll", spellId: "magic-missile", spellClass: "wizard" } }, s);
   assert.deepEqual(sent.map(a => [a.type, a.way || a.expr, a.turn]), [["castSpell", "slot:1", undefined], ["roll", "1d10", undefined], ["roll", "1d4+1", false]]);
   html = ctx.S.html({ ...s, play: { used: { "slot:1": 2 } } }); assert.match(html, /data-spell-id="magic-missile"[^>]*disabled>No slots left/);
+});
+
+test("out of slots: a warlock is told a short rest brings pact slots back, every other caster a long rest", () => {
+  const lock = quick("warlock", 3), d = Spells.derivedOf(lock, catalogs), spell = Spells.list(d, lock.play, catalogs).find(x => x.ways.some(w => w.way === "pact"));
+  let play = lock.play;
+  for (const w of spell.ways.filter(w => w.way === "pact").slice(0, 1)) for (let i = 0; i < w.left; i++) play = Spells.cast(d, play, catalogs, { spell: spell.id, way: "pact" }).play;
+  const out = Spells.cast(d, play, catalogs, { spell: spell.id, way: "pact" });
+  assert.match(out.error, /nothing left to cast it with \(pact slot, level 2\)\. A short rest brings pact slots back\.$/);
+  assert.doesNotMatch(out.error, /long rest/);
+  const wiz = quick("wizard", 1), dw = Spells.derivedOf(wiz, catalogs), ws = Spells.list(dw, wiz.play, catalogs).find(x => x.ways.some(w => w.way === "slot:1"));
+  let wp = wiz.play; for (let i = 0; i < 2; i++) wp = Spells.cast(dw, wp, catalogs, { spell: ws.id, way: "slot:1" }).play;
+  assert.match(Spells.cast(dw, wp, catalogs, { spell: ws.id, way: "slot:1" }).error, /A long rest brings spell slots back\.$/);
+});
+
+test("a hit that does no damage is said as a glancing blow, never as \"for 0 damage\"", () => {
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+  const line = server.split("\n").find(l => l.includes('lands a huge hit on') && l.includes("text ="));
+  assert.ok(line, "the line a weapon hit is told with");
+  assert.match(line, /got\.amount \|\| got\.word === "immune" \? `for \$\{got\.amount\} damage!` : "but the blow glances off: no damage this time\."/);
 });

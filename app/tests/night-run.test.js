@@ -124,7 +124,7 @@ test("a cleared lair left behind: the Essence is bottled, the first clue and a l
   assert.deepEqual(c.revealedClues.map(x => x.n), [1]);
   assert.ok(lines.some(x => /bottles the Essence of Trickery: 1 of 5\./.test(x)), "who bottled it is told");
   assert.ok(lines.some(x => x.includes("The first clue.")) && lines.some(x => x.includes("One round gone.")));
-  assert.deepEqual(f.one.state().sheets.filter(s => !s.role).map(s => s.level), [4, 4], "one level for the first kind bottled");
+  assert.deepEqual(f.one.state().sheets.filter(s => !s.role).map(s => s.level + (s.levelsOwed || 0)), [4, 4], "one level for the first kind bottled: a hero whose player is there takes it on the level-up screen");
   assert.equal(lines.filter(x => /experience points/.test(x)).length, 0, "levels come with the Essences, not with experience");
   assert.equal(f.one.state().storyNow, "Gather at the die.");
   const game = await until("the settled round is saved", () => { const g = f.game(); return g.night && !g.night.out && !g.night.outs && g.campaign.round === 1 && g; });
