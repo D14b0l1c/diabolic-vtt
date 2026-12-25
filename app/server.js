@@ -7955,13 +7955,14 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "appeared", "bossHelped", "wakeAsks", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
       delete state.visited; // the maps the heroes have been in (the Journal): a new night
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
+      delete state.appeared; delete state.bossHelped; delete state.wakeAsks; // what the dice brought, which guardians called for help, who was asked to rest
       delete state.shownContent; // the handouts and pictures the DM showed by hand
       delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.finale; delete state.ending; delete state.storyAt; delete state.alignment; delete state.penalties; delete state.tried; delete state.autoStory; // what lay on the maps lies there again
       delete state.grants; // what was given to chosen players
