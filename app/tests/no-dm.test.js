@@ -301,7 +301,7 @@ const north = { prepare: async f => {
 const stepNorth = async (f, x = 0.225) => f.send({ type: "move", id: f.tokenOf("hero-00a").id, x, y: 0.075 }, f.one);
 
 test("with the other hero down, walking out alone asks first: stay keeps the hero, go takes it", async t => {
-  const f = await table(t, { ...north, state: s => { const b = s.sheets.find(x => x.id === "hero-00b"); b.hp = 0; b.death = { s: 3, f: 0 }; }, env: { AUTO_ANSWER_MS: "60000" } });
+  const f = await table(t, { ...north, state: s => { const b = s.sheets.find(x => x.id === "hero-00b"); b.hp = 0; b.death = { s: 3, f: 0 }; }, env: { AUTO_ANSWER_MS: "60000", AUTO_STEP_MS: "600000" } }); // (no step passes: the hero who lies there is not woken while the test asks)
   assert.equal((await stepNorth(f)).message, "Go to 01 Other on your own?", f.output);
   let ask = await until("the player is asked", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
   assert.deepEqual(ask.options.map(o => o.key), ["go", "stay"]);
