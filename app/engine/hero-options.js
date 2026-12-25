@@ -46,7 +46,7 @@ const PEOPLE_TRAITS = [["gnome-cunning", /\bgnome\b/i, "Gnome Cunning"], ["brave
 function traits(sheet) {
   if (!sheet || sheet.build || sheet.role) return [];
   const level = id => require("./encounter-play.js").classLevel(sheet, id);
-  const out = PEOPLE_TRAITS.filter(([, people, name]) => people.test(String(sheet.race || "")) || named(sheet, name, !/\s/.test(name))).map(x => x[0]);
+  const out = PEOPLE_TRAITS.filter(([, people, name]) => people.test(String(sheet.race || "")) || named(sheet, name)).map(x => x[0]);
   if (level("barbarian") >= 2 || named(sheet, "Danger Sense")) out.push("danger-sense");
   if (level("rogue") >= 11 || named(sheet, "Reliable Talent")) out.push("reliable-talent");
   return out;

@@ -99,9 +99,11 @@ function create(api) {
     const it = token && S().init[token.map], o = it && it.order.find(x => x.tokenId === token.id);
     return { raging: !!(o && o.raging), conds: (token && token.conds) || [], boons: all(sh, "immune"), saveAdv: all(sh, "saveAdv"), saveAdvCond: all(sh, "saveAdvCond"), resist: all(sh, "resist"), ...auraFor(sh, token) };
   }
+  // a hand-filled hero's traits from its people line and features text count as a built hero's features do
+  const traited = sh => { const d = api.derived(sh), more = Options.traits(sh).filter(id => !Save.has(d, id)); return more.length ? { ...(d || {}), features: [...((d && d.features) || []), ...more.map(id => ({ id }))] } : d; };
   // one saving throw of a hero. move: { abil, dc, cond, magic, type, source }. Uses up "help on the next one" boons.
   function save(sh, token, move) {
-    const derived = api.derived(sh), ctx = contextOf(sh, token);
+    const ctx = contextOf(sh, token), derived = traited(sh);
     if (move.cond && !move.dice && Save.immune(derived, move.cond, { ...ctx, source: move.source })) return { made: true, immune: true, total: 0 };
     const why = Save.advantages(derived, move, ctx);
     let add = api.saveBonus(sh, move.abil) + Save.bonus(derived, move, ctx);
@@ -111,7 +113,9 @@ function create(api) {
     // indomitable might: a barbarian's Strength is never below its score
     const floor = move.abil === "str" && Save.has(derived, "indomitable-might") ? Number((sh.abil || {}).str) || 0 : 0;
     const total = Math.max(r.total, floor);
-    api.say(`${sh.name} rolls a ${String(move.abil).toUpperCase()} save: ${r.nat} on the die, ${total} in all.`, token && token.map);
+    // two dice, and why: the trait, feature or help that gives them
+    const two = rules.mode === "adv" && why.length ? ` with two dice (${why.join(", ")})` : "";
+    api.say(`${sh.name} rolls a ${String(move.abil).toUpperCase()} save${two}: ${r.nat} on the die, ${total} in all.`, token && token.map);
     return { made: !rules.autoFail && total >= move.dc, total, nat: r.nat };
   }
   // what a hero may spend to roll a failed save again

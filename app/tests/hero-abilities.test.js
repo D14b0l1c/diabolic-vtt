@@ -379,3 +379,26 @@ test("Reliable Talent on a hand-filled rogue of level 11: a low die counts as 10
     else { assert.equal(e.roll.total, e.roll.nat + plus); assert.ok(!e.why); }
   }
 });
+
+// ----- traits read from the sheet's text -----
+test("a hand-filled gnome rolls two dice on a save of the mind against a monster's power, and the line says why", () => {
+  assert.deepEqual(HeroOptions.traits({ race: "Forest Gnome", cls: "Wizard", level: 3 }), ["gnome-cunning"]);
+  assert.deepEqual(HeroOptions.traits({ race: "Human", cls: "Barbarian", level: 2, features: "Rage\nBrave (advantage against being frightened)" }), ["brave", "danger-sense"]);
+  assert.deepEqual(HeroOptions.traits({ race: "Half-Elf", features: "She is brave and cunning like a gnome." }), ["fey-ancestry"], "words in a sentence are not traits");
+  assert.deepEqual(HeroOptions.traits({ race: "Gnome", build: {} }), [], "a built hero's traits come from its build");
+  const MonsterMoves = require("../engine/monster-moves.js");
+  const fear = MonsterMoves.fromDescription({ name: "Chilling Stare", kind: "action", level: 1, description: "Each hero within 30 feet makes a Wisdom saving throw or is frightened." }, 5, 13);
+  assert.equal(fear.magic, true, "a power against the mind counts as magic");
+  assert.equal(MonsterMoves.fromDescription({ name: "Tail Sweep", kind: "action", level: 1, description: "Each creature within 10 feet makes a Dexterity saving throw or is knocked prone." }, 5, 13).magic, false);
+  // the engine's own save, with a host that rolls an 8 and a 15
+  const said = [], rolled = [];
+  const engine = require("../engine/play-powers.js").create({ state: () => ({ init: {}, boons: {} }), derived: () => null, saveBonus: () => 2, d20Plus: n => "1d20+" + n, say: line => said.push(line),
+    roll: (expr, mode) => { rolled.push(mode); return mode === "adv" ? { nat: 15, total: 17 } : { nat: 8, total: 10 }; } });
+  const gnome = { id: "hero-00a", name: "Hero A", race: "Rock Gnome", cls: "Wizard", level: 3, abil: {} }, human = { ...gnome, id: "hero-00b", name: "Hero B", race: "Human" };
+  assert.equal(engine.save(gnome, null, fear).made, true);
+  assert.equal(said.pop(), "Hero A rolls a WIS save with two dice (Gnome Cunning): 15 on the die, 17 in all.");
+  assert.equal(engine.save(human, null, fear).made, false);
+  assert.equal(said.pop(), "Hero B rolls a WIS save: 8 on the die, 10 in all.");
+  assert.equal(engine.save(gnome, null, { abil: "dex", dc: 13, magic: true }).made, false, "not a save of the mind");
+  assert.deepEqual(rolled, ["adv", null, null]);
+});
