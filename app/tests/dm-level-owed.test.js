@@ -14,7 +14,7 @@ test("+1 level to all: a hand-filled barbarian and rogue take the level themselv
     abil: { str: 20, dex: 15, con: 17, int: 9, wis: 11, cha: 11 }, attacks: [{ name: "Greataxe", hit: 8, dmg: "1d12+5 slashing" }], features: "Rage\nPath of the Berserker: Frenzy\nUnarmored Defense\nReckless Attack\nDanger Sense\nExtra Attack\nFast Movement\nMindless Rage" }) });
   await f.dm({ type: "sheet", owner: "Player Two", sheet: sheet("hero-00b", "Hero B", { cls: "Rogue 12", classes: [{ classId: "rogue", level: 12 }], level: 12, hp: 87, hpMax: 87, hitDice: "12d8", ac: 17,
     abil: { str: 8, dex: 19, con: 15, int: 15, wis: 12, cha: 10 }, features: "Sneak Attack\nAssassin: Assassinate\nCunning Action\nUncanny Dodge\nEvasion\nReliable Talent",
-    attacks: [{ name: "Night Blade (main)", hit: 8, dmg: "1d8+4 piercing" }, { name: "Dagger", hit: 8, dmg: "1d4+4 piercing" }, { name: "Shortbow", hit: 8, dmg: "1d6+4 piercing" }, { name: "Sneak Attack (once a turn)", hit: 0, dmg: "6d6" }] }) });
+    attacks: [{ name: "Dusk Knife (main)", hit: 8, dmg: "1d8+4 piercing" }, { name: "Dagger", hit: 8, dmg: "1d4+4 piercing" }, { name: "Shortbow", hit: 8, dmg: "1d6+4 piercing" }, { name: "Sneak Attack (once a turn)", hit: 0, dmg: "6d6" }] }) });
   await f.dm({ type: "sheet", owner: "", sheet: sheet("hero-00c", "Hero C", { cls: "Fighter", level: 3, hp: 28, hpMax: 28 }) });
   const one = await f.screen("player", "Player One", "hero-00a"), two = await f.screen("player", "Player Two", "hero-00b");
   const send = async (c, a) => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", c.name), body: JSON.stringify({ who: c.name, role: "player", connection: c.id, ...a }) }); const out = r.status === 200 ? await r.json() : {}; await f.sync(f.watcher, one, two); return out; };
@@ -31,7 +31,7 @@ test("+1 level to all: a hand-filled barbarian and rogue take the level themselv
   // the rogue: level 13 raises the proficiency bonus on every weapon row, the blade of its own name too, and the sneak dice
   const b = await send(two, { type: "levelMine", sheetId: "hero-00b" });
   assert.equal(b.level, 13, JSON.stringify(b));
-  assert.deepEqual(hero("hero-00b").attacks.map(r => [r.name, r.hit, r.dmg]), [["Night Blade (main)", 9, "1d8+4 piercing"], ["Dagger", 9, "1d4+4 piercing"], ["Shortbow", 9, "1d6+4 piercing"], ["Sneak Attack (once a turn)", 0, "7d6"]]);
+  assert.deepEqual(hero("hero-00b").attacks.map(r => [r.name, r.hit, r.dmg]), [["Dusk Knife (main)", 9, "1d8+4 piercing"], ["Dagger", 9, "1d4+4 piercing"], ["Shortbow", 9, "1d6+4 piercing"], ["Sneak Attack (once a turn)", 0, "7d6"]]);
   assert.match(b.message, /Sneak Attack/);
   assert.deepEqual(await send(two, { type: "levelMine", sheetId: "hero-00b" }), { message: "You cannot level up yet." });
 });
