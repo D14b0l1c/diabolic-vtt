@@ -5246,7 +5246,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     if (special && effect.on === "self" && !self) continue;
     if (entry && entry.bonusSpell && !(s.level === 0 && s.time === "action")) continue;
     if (entry && entry.leveledSpell && s.time === "bonus") continue;
-    const range = EncounterPlay.spellReach(s.range), selfOnly = /^self/i.test(s.range) && !harmful && !heal;
+    const range = s.reach || EncounterPlay.spellReach(s.range), selfOnly = /^self/i.test(s.range) && !harmful && !heal;
     if (selfOnly && !self) continue;
     const cast = (way, meta = {}) => () => {
       if (harmful && starts()) return declare();
@@ -5331,7 +5331,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const sub = (way, def) => (!way ? "" : HeroOptions.slotWords(def ? def.level : way.level, way.level, way.left));
     if (self || friend) for (const def of HandSpells.helpers(sh, catalogs)) {
       if (known.has(def.id)) continue;
-      const hero = heroSheetOf(target), range = EncounterPlay.spellReach(def.range);
+      const hero = heroSheetOf(target), range = EncounterPlay.spellReach(def.range, [].concat(def.description || []).join(" "));
       if (def.id === "spare-the-dying") {
         if (self || hero.hp > 0 || dead(hero) || (hero.death || {}).s >= 3) continue;
         add({ key: "hand:" + def.id, group: "magic", label: "Cast " + def.name, sub: "As often as you like", off: offFor(def, { level: 0 }, range),
@@ -5352,7 +5352,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     // a spell thrown at a monster: an attack row of the sheet with its own numbers, or a spell the sheet only names, with the
     // spell's own dice and the hero's casting numbers. A stronger slot may be spent on it, as on a healing spell.
     const thrown = (def, key, name, hit, info) => {
-      const range = EncounterPlay.spellReach(def.range), words = [].concat(def.description || []).join(" "), ways = slots(def);
+      const words = [].concat(def.description || []).join(" "), range = EncounterPlay.spellReach(def.range, words), ways = slots(def);
       const asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words);
       const save = info.save || (def.id !== "magic-missile" && !/(ranged|melee) spell attack/i.test(words) && asked
         ? { abil: asked[1].slice(0, 3).toLowerCase(), dc: (info.typed && info.typed.dc) || 8 + prof + HandSpells.castMod(sh) } : null);

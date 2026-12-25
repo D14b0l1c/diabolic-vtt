@@ -43,10 +43,13 @@ function reachOf(name, derived, uses) {
   if (THROWN_NAME.test(n)) return { melee: 5, range: [20, 60], finesse };
   return { melee: 5, range: null, finesse };
 }
-// A spell's written range ("120 feet", "Touch", "Self (15-foot cone)") in feet.
-function spellReach(text) {
+// A spell's written range ("120 feet", "Touch", "Self (15-foot cone)") in feet. words: the spell's own text; a spell held
+// by the caster and thrown (range "Self", a ranged spell attack at a creature within so many feet) reaches that far.
+function spellReach(text, words) {
   const t = String(text || ""), n = /(\d+)/.exec(t);
   if (/^touch/i.test(t)) return 5;
+  const thrown = /^self$/i.test(t.trim()) && /ranged spell attack/i.test(String(words || "")) ? /within (\d+) feet/i.exec(String(words)) : null;
+  if (thrown) return Number(thrown[1]);
   if (/^self/i.test(t)) return n ? Number(n[1]) : 5;
   return n ? Number(n[1]) : 30;
 }

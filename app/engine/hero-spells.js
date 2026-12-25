@@ -165,6 +165,8 @@ function list(derived, play, catalogs) {
     const save0 = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(text);
     const attack = s.level === 0 && !written ? !!numbers && numbers.toHit != null : /(ranged|melee) spell attack/i.test(text) || (written && !!d && !d.heal && !save0), save = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(text);
     out.push({ id: s.id, name: s.name, level: s.level, classId: s.classId || "", time: timeOf(s.castingTime), timeText: TIME_WORDS[timeOf(s.castingTime)] || s.castingTime || "", concentration: s.concentration, range: s.range || "", duration: s.duration || "",
+      // held by the caster and thrown (range "Self", a ranged spell attack at a creature within so many feet): it reaches that far
+      ...(/^self$/i.test(String(s.range || "").trim()) && /ranged spell attack/i.test(text) && /within (\d+) feet/i.test(text) ? { reach: Number(/within (\d+) feet/i.exec(text)[1]) } : {}),
       ways, ...(attack && c ? { attack: c.attackBonus } : {}), ...(!attack && save && c && (s.level > 0 || numbers) ? { save: { dc: c.saveDc, abil: save[1].slice(0, 3).toLowerCase() } } : {}) });
   }
   return out;

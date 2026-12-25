@@ -238,6 +238,16 @@ test("a healing bonus of 2 + the slot's level follows the slot actually spent", 
   assert.equal(HandSpells.healDice({ ...life, cls: "Cleric 5" }, spell("cure-wounds"), 2), "2d8+7", "another cleric: the typed number as it is");
 });
 
+// ----- a spell held in the hand and thrown -----
+test("a flame held in the hand is thrown from far away: its reach is the throw, not the caster's own square", async t => {
+  const f = await table(t, { ...BASE, level: 4, cls: "Druid 4", abil: { wis: 16 }, spells: "Cantrips: Produce Flame.", attacks: [{ name: "Scimitar", hit: 4, dmg: "1d6+2 slashing" }] });
+  const m = await f.monster(0.275, 0.825);
+  await f.fight();
+  const c = find(await f.card(m.id), "Cast Produce Flame"), sword = find(await f.card(m.id), "Attack with Scimitar");
+  assert.ok(sword && /Walk up|Too far/.test(sword.sub + sword.off), "the monster is not beside the hero: " + JSON.stringify(sword));
+  assert.ok(c && !c.off, "offered from a few squares away: " + (c ? c.off : labels(await f.card(m.id)).join(" | ")));
+});
+
 // ----- ammunition and thrown weapons -----
 test("a hand-filled sheet's bolts and javelins count down from its item list; none left is said; every thrown one is found after the fight, and it still swings up close", async t => {
   assert.deepEqual([["Crossbow bolts x20", "bolt"], ["20 crossbow bolts", "bolt"], ["Javelins (4)", "javelin"], ["javelins: 4", "javelin"], ["a javelin", "javelin"], ["+1 dagger", "dagger"]].map(([text, word]) => HeroOptions.countIn(text, word)), [20, 20, 4, 4, null, null]);
