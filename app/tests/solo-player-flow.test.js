@@ -1,0 +1,154 @@
+// Run from repository root: node --test app/tests/solo-player-flow.test.js
+// A young player alone, with no DM: the next step is never hidden. Things and ways out carry their names on the map, one
+// press walks the hero there round the walls, something to work keeps its card open with its progress, a friend's card keeps
+// Attack out of the way, and what a screen pops up comes one at a time.
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+const Interact = require("../client/interact");
+const Fight = require("../client/fight");
+const { HALL, serve, sheet } = require("./darkness-kit");
+const { actionHeaders, fetchTimed } = require("./server-test-kit");
+const client = name => fs.readFileSync(path.join(__dirname, "..", "client", name), "utf8");
+
+async function game(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-solo-")), data = path.join(root, "data"), content = path.join(root, "content");
+  fs.mkdirSync(data);
+  fs.mkdirSync(path.join(content, "Lairs", "images"), { recursive: true });
+  fs.mkdirSync(path.join(content, "content"));
+  const png = Buffer.alloc(33);
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png); png.writeUInt32BE(13, 8); png.write("IHDR", 12, "ascii"); png.writeUInt32BE(1000, 16); png.writeUInt32BE(1000, 20);
+  for (const name of ["00 Start", "01 Other"]) fs.writeFileSync(path.join(content, "Lairs", "images", name + " map.png"), png);
+  fs.writeFileSync(path.join(content, "content", "room-materials.json"), JSON.stringify({ version: 1, rooms: {}, itemCards: { "Village Map": { text: "Roads of the village." } } }));
+  // squares of 50 px: the hero starts on column 5, row 11; the map lies far off on column 15, row 3; the way out is the east edge
+  fs.writeFileSync(path.join(content, "content", "map-things.json"), JSON.stringify({ version: 1,
+    maps: { "00 Start": [{ item: "Village Map", col: 15, row: 3 }] },
+    npcs: { "Old Panel": { about: "Two old jobs wait here.", choices: [
+      { key: "clear", label: "Clear the path", tell: "The path is clear.", marks: "job-clear", before: "job-clear" },
+      { key: "thaw", label: "Thaw the basin", tell: "The water moves again.", marks: "job-thaw", before: "job-thaw" }] } } }));
+  fs.writeFileSync(path.join(content, "content", "map-exits.json"), JSON.stringify({ version: 1, exits: [
+    { map: "00 Start", name: "East gate", area: [0.95, 0.4, 1, 0.6], to: "01 Other" }] }));
+  const f = await serve(t, { root, data, content });
+  f.watcher = await f.screen("dm", "Test DM");
+  f.token = name => f.watcher.state().tokens.find(k => k.name === name);
+  await f.dm({ type: "grid", url: HALL, cols: 20 });
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.sync(f.watcher);
+  await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.225, y: 0.525 });
+  await f.dm({ type: "add", kind: "npc", name: "Old Panel", map: HALL, x: 0.225, y: 0.875 });
+  f.one = await f.screen("player", "Player One", "hero-00a");
+  await f.sync(f.one, f.watcher);
+  f.ask = async a => {
+    const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: f.one.id, ...a }) });
+    return r.status === 200 ? r.json() : {};
+  };
+  f.hero = () => f.one.state().tokens.find(k => k.sheetId === "hero-00a");
+  return f;
+}
+
+test("a thing is named from afar, and one press walks the hero to it", async t => {
+  const f = await game(t);
+  const far = f.one.state().playerThings.markers[0];
+  assert.deepEqual([far.name, far.tokenId], ["Village Map", undefined], "named, not yet in reach");
+  const walked = await f.ask({ type: "move", id: f.hero().id, x: far.x, y: far.y, walk: true, near: true });
+  assert.equal(walked.arrived, true);
+  await f.sync(f.one);
+  const near = (await f.ask({ type: "playerDoorMarkers" })).playerThings.markers[0];
+  assert.ok(near.tokenId, "the hero stands next to it now");
+  const at = f.hero();
+  assert.ok(Math.abs(at.x - far.x) <= 0.051 && Math.abs(at.y - far.y) <= 0.051 && (at.x !== far.x || at.y !== far.y), "beside it, not on it");
+  assert.equal((await f.ask({ type: "thingLook", map: HALL, handle: near.handle, tokenId: near.tokenId })).thing.name, "Village Map");
+});
+
+test("the ways out are named travel points; leaving past something to take is said once, then the hero goes", async t => {
+  const f = await game(t);
+  const exits = f.one.state().playerExits;
+  assert.equal(exits.map, HALL);
+  assert.deepEqual(exits.exits.map(e => [e.name, e.to, e.shut]), [["East gate", "01 Other", undefined]]);
+  const gate = exits.exits[0];
+  assert.match(Interact.exitText(gate), /^East gate\. This is the way to 01 Other\.$/);
+  assert.equal(f.watcher.state().playerExits, undefined, "the DM's screen has Show exits instead");
+  const first = await f.ask({ type: "move", id: f.hero().id, x: gate.x, y: gate.y, walk: true });
+  assert.match(first.message, /^Wait! The Village Map is still here\./);
+  assert.equal(first.left.name, "Village Map");
+  await f.sync(f.one);
+  assert.equal(f.hero().map, HALL, "still here");
+  const second = await f.ask({ type: "move", id: f.hero().id, x: gate.x, y: gate.y, walk: true });
+  assert.equal(second.went, "hero-00a", "the second time the hero leaves without it");
+  await f.sync(f.one);
+  assert.notEqual(f.hero().map, HALL);
+});
+
+test("something to work keeps its card: each job says what happened and how far the work is, with nothing opened over it", async t => {
+  const f = await game(t);
+  const panel = f.token("Old Panel");
+  await f.ask({ type: "move", id: f.hero().id, x: panel.x, y: panel.y, walk: true, near: true });
+  await f.sync(f.one);
+  const card = (await f.ask({ type: "npcCard", npcId: panel.id })).npc;
+  assert.deepEqual([card.near, card.object, card.attack, card.progress], [true, true, undefined, { done: 0, of: 2 }]);
+  assert.deepEqual(card.options.map(o => o.label), ["Clear the path", "Thaw the basin"]);
+  const did = await f.ask({ type: "npcDo", npcId: panel.id, key: "story:clear" });
+  assert.deepEqual(did, { stay: true, said: "The path is clear." });
+  await f.sync(f.one);
+  const after = (await f.ask({ type: "npcCard", npcId: panel.id })).npc;
+  assert.deepEqual(after.progress, { done: 1, of: 2 });
+  assert.deepEqual(after.options.map(o => o.label), ["Thaw the basin"], "the next job is the one left");
+  assert.deepEqual((f.one.state().granted || []).filter(g => g.kind === "said"), [], "no second message is queued behind the card");
+  assert.ok(f.one.messages.some(m => m.type === "chat" && /Hero A at the Old Panel: Clear the path\. The path is clear\./.test(m.entry.text)), "everybody reads it in the chat");
+  await f.ask({ type: "npcDo", npcId: panel.id, key: "story:thaw" });
+  assert.deepEqual((await f.ask({ type: "npcCard", npcId: panel.id })).npc.progress, { done: 2, of: 2 });
+  assert.equal(Interact.progressText({ done: 1, of: 3 }), "1 of 3 done");
+  assert.equal(Interact.progressText({ done: 3, of: 3 }), "All 3 done! Well done.");
+  assert.equal(Interact.progressText({ done: 0, of: 1 }), "");
+});
+
+test("the choice that moves the story on is never behind More, and a friend's Attack is", () => {
+  const options = ["story:ask-2", "story:ask-1", "story:ask-0", "story:rest", "skill:Insight", "talk"].map(key => ({ key })).concat({ key: "story:no-more", label: "I'm ready to go", ready: true });
+  const few = Interact.fewFirst(options);
+  assert.deepEqual(few.first.map(o => o.key), ["story:ask-2", "story:ask-1", "story:no-more", "talk", "skill:Insight"]);
+  assert.ok(!few.more.some(o => o.ready));
+  const source = client("interact.js");
+  assert.match(source, /aside = n\.attack && n\.friendly && n\.near/);
+  assert.match(source, /\(aside \? "" : attackHtml\)/, "not beside the main choices");
+  assert.match(source, /npc-rest" hidden>\$\{few\.more\.map\(choiceHtml\)\.join\(""\)\}\$\{aside \? attackHtml : ""\}/, "last, behind More");
+});
+
+test("a monster out of reach has one button that walks the hero up to it", () => {
+  const far = { name: "Elf", kind: "monster", picture: "", choices: [{ key: "atk:0", group: "attack", label: "Attack with Longsword", off: "Too far away. Move closer first." }] };
+  assert.match(Fight.cardHtml(far, "", false), /data-fight="walk">Walk next to it<\/button>/);
+  assert.doesNotMatch(Fight.cardHtml({ ...far, choices: [{ key: "atk:0", group: "attack", label: "Attack with Longsword" }] }, "", false), /data-fight="walk"/, "in reach: only the attack");
+  assert.doesNotMatch(Fight.cardHtml({ ...far, kind: "friend" }, "", false), /data-fight="walk"/);
+  assert.match(client("fight.js"), /ask\(\{ type: "move", id: own\.id, x: target\.x, y: target\.y, walk: true, near: true \}\)/);
+});
+
+test("starting a campaign says it is working and takes one press", () => {
+  const app = client("app.js");
+  const words = new Function(/const startWords = [^\n]+/.exec(app)[0] + "\nreturn startWords;")();
+  assert.match(words("Winter Wonderland", 0), /^Getting Winter Wonderland ready\. One click is enough\. This can take a little while\.$/);
+  assert.notEqual(words("x", 1), words("x", 2), "the line keeps moving");
+  assert.match(words("x", 12), /Still working/);
+  assert.match(app, /for \(const b of buttons\) \{ b\.disabled = true;/, "every campaign button is switched off while one starts");
+  assert.match(app, /if \(b && !b\.disabled\) start\(b\.dataset\.ref, b\.textContent\)/);
+  assert.match(app, /if \(busy\) return; busy = true;/);
+});
+
+test("a player with no hero is shown the hero chooser; pop-ups come one at a time; a turn that is over takes its words with it", () => {
+  const app = client("app.js"), player = client("player.js"), given = client("given.js"), html = client("index.html"), css = client("style.css");
+  assert.match(app, /if \(!isDM\(\) && !playing\(\)\) \{ showTab\("party"\); if \(phone\(\)\) drawer\(true\); else menuOpen\(true\); \}/, "My hero, whatever tab was open last");
+  assert.match(html, /<div id="heroAsk" class="player-only" role="dialog" aria-label="Who is your hero\?" hidden><\/div>/);
+  assert.match(player, /const show = !isDM\(\) && !playing\(\) && !heroAskShut && cards !== null;/);
+  // the story card is a pop-up of its own, outside the side panel (which a phone folds away)
+  assert.ok(html.indexOf('<section id="tellCard"') > html.indexOf("</aside>\n</div>\n<div id=\"menu\""), "the card is not inside the side panel");
+  assert.match(css, /#tellCard, #heroAsk, #exitCard \{ position: fixed; left: 50%; top: 50%;/);
+  assert.match(css, /body\.telling #fightAsk\.soft, body\.choosing-hero #fightAsk\.soft, body\.choosing-hero #tellCard \{ display: none; \}/);
+  assert.match(given, /const reading = !!\(\$\("#reader"\) && \$\("#reader"\)\.open\);/);
+  assert.match(given, /if \(told && Date\.now\(\) - \(closedAt\.get\(told\.id\) \|\| 0\) < 5000\) return;/, "a card just closed is not opened again over the screen");
+  // "What would you like to do?" is the soft one: it waits behind a story card
+  assert.equal(Fight.askParts({ fightAsk: { explore: { id: "e", text: "What would you like to do?", options: [] } } }, false, "/m")[0].soft, true);
+  assert.match(client("fight.js"), /\(parts\.length && parts\.every\(p => p\.soft\) \? " soft" : ""\)/);
+  assert.match(player, /function clearTurnToast\(\) \{ if \(!toast\.turn\) return;/);
+  assert.match(player, /if \(!fresh && !cues\.some\(c => !c\.request && !c\.sent && !c\.ask\)\) clearTurnToast\(\);/);
+  // where the hero is and the next step, above the map
+  assert.match(html, /<div id="whereNow" class="player-only" hidden><span id="whereName"><\/span><button id="nextStep" type="button" aria-label="What to do next" hidden><\/button><\/div>/);
+  assert.match(given, /"You are in: " \+ name/);
+});

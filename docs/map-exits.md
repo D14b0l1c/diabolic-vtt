@@ -4,6 +4,8 @@ A campaign pack may say where its doors and road ends lead, in `content/map-exit
 
 ## At the table
 
+- Each way out is a named travel point on the player's map: a round arrow with its name under it. A press says where it leads and offers **Go here**, which walks the hero there round the walls. A way that is still shut says why. A hidden passage is not shown until it has opened.
+- A hero who walks out while something to take lies in plain sight on the map is told once, with **Take it** and **Leave without it**.
 - A closed or locked door keeps the hero in: open it first. The lair exit seal holds as it always does.
 - In a fight the hero leaves the room's initiative, as when the DM sends a hero to another room.
 - Only a player's move does this. The DM's own drags place tokens, and the DM's room controls work as before.

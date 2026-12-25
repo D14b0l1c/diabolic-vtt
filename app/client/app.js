@@ -127,9 +127,20 @@ const Play = (() => {
     $("#playCampaigns").innerHTML = list.map(c => "<button type=\"button\" data-ref=\"" + h(c.ref) + "\">" + h(c.title) + "</button>").join("");
     if (r.message || !list.length) say(r.message || "There is no campaign to start yet.", true);
   }
-  async function start(ref) {
-    if (busy) return; busy = true; say("Starting...");
-    const r = await Dashboard.playStart(ref); busy = false;
+  // One press is enough: the campaign buttons are switched off while the game is made (its maps and pictures are copied,
+  // which can take a while), and a line that keeps moving says so until it is ready.
+  const startWords = (title, seconds) => "Getting " + (title || "your game") + " ready" + ".".repeat(1 + seconds % 3) + " One click is enough. " + (seconds < 8 ? "This can take a little while." : "Still working: the maps are big. Please wait.");
+  async function start(ref, title) {
+    if (busy) return; busy = true;
+    const buttons = [...$("#playCampaigns").querySelectorAll("button"), ...box.querySelectorAll("[data-play-back]")], began = Date.now();
+    for (const b of buttons) { b.disabled = true; if (b.dataset.ref === ref) b.classList.add("starting"); }
+    $("#playCampaigns").setAttribute("aria-busy", "true");
+    const tell = () => say(startWords(title, Math.floor((Date.now() - began) / 1000)));
+    tell(); const timer = setInterval(tell, 1000);
+    let r; try { r = await Dashboard.playStart(ref); } catch { r = { message: "The game could not be started. Try again." }; }
+    clearInterval(timer); busy = false;
+    for (const b of buttons) { b.disabled = false; b.classList.remove("starting"); }
+    $("#playCampaigns").removeAttribute("aria-busy");
     if (!r.game) return say(r.message, true);
     say("");
     $("#joinCode").value = r.game.joinCode || "";
@@ -147,7 +158,7 @@ const Play = (() => {
   $("#playJoin").onclick = () => { say(""); show("join"); };
   $("#playJoinGo").onclick = join;
   $("#playEnter").onclick = enter;
-  $("#playCampaigns").onclick = e => { const b = e.target.closest("button[data-ref]"); if (b) start(b.dataset.ref); };
+  $("#playCampaigns").onclick = e => { const b = e.target.closest("button[data-ref]"); if (b && !b.disabled) start(b.dataset.ref, b.textContent); };
   box.querySelectorAll("[data-play-back]").forEach(b => { b.onclick = () => { say(""); show("pick"); }; });
   return { open, join, joining: () => !box.hidden && !box.querySelector('[data-play="join"]').hidden };
 })();
@@ -231,6 +242,8 @@ function connect() {
       if(m.playerLights)state.playerLights=m.playerLights;
       delete state.playerThings;
       if(m.playerThings)state.playerThings=m.playerThings;
+      delete state.playerExits;
+      if(m.playerExits)state.playerExits=m.playerExits;
       renderTokens();
     }
     if (m.type === "mapConfiguration" && typeof refreshMapConfiguration === "function") refreshMapConfiguration(viewMap(), true);
@@ -247,7 +260,8 @@ function connect() {
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
     if (m.type === "state" || m.type === "hello") renderChannels();
     // a player's first time here, on a phone: the menu is what they need ("Make a new hero" is in it), not a dark map
-    if (m.type === "hello" && !menuOffered) { menuOffered = true; if (!isDM() && phone() && !playing()) { showTab("party"); drawer(true); } }
+    // on any screen a player with no hero is shown My hero, whatever tab was open last: the hero chooser is there
+    if (m.type === "hello" && !menuOffered) { menuOffered = true; if (!isDM() && !playing()) { showTab("party"); if (phone()) drawer(true); else menuOpen(true); } }
   };
   // protected mode: a stream the server refused (the session has ended) goes back to the sign-in screen
   es.onerror = () => { if (authMode === "protected") fetch("/api/auth/session").then(r => r.json()).then(s => { if (!s.signedIn) goHome(); }).catch(() => {}); };

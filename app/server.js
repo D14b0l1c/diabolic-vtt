@@ -1548,7 +1548,9 @@ function grantFiles(g) {
     return { name: (npc ? npc + ": " : "") + e.title, words: e.readAloud, ...(pictures.length ? { pictures } : {}) }; }
   if (g.kind === "said" || g.kind === "pin") { const at = g.ref.indexOf("\n"), head = g.ref.slice(0, at), words = g.ref.slice(at + 1);
     const pictures = g.kind === "pin" ? keptPictures((MapThings.load(CONTENT).pins.get(head.toLowerCase()) || {}).pictures) : [];
-    return { name: g.kind === "said" ? head + " says" : head, words, ...(pictures.length ? { pictures } : {}) }; }
+    // somebody says it; a thing that is worked (a panel, a mechanism) does not speak: its own name is the title
+    const speaks = g.kind === "said" && !(MapThings.load(CONTENT).npcs.get(head.toLowerCase()) || {}).object;
+    return { name: speaks ? head + " says" : head, words, ...(pictures.length ? { pictures } : {}) }; }
   if (g.kind === "card") { const card = itemCard(g.ref) || {}; return { name: g.ref, words: card.text || "Nothing is written about it.", ...(card.art ? { pictures: [enc(card.art)] } : {}) }; }
   const e = handoutEntry(g.ref);
   return !e ? null : e.kind === "note" ? { name: e.name, text: e.url, pictures: e.pictures } : { name: e.name, pictures: [e.url] };
@@ -2349,7 +2351,8 @@ function thingContext(c) {
 const thingSeen = (ctx, t) => lightVisible(ctx, { position: { x: t.x, y: t.y } });
 const thingNear = (ctx, t, token) => lightReach(ctx, { position: { x: t.x, y: t.y } }, token);
 const thingHandle = t => doorHandle(t.map, "thing:" + t.id);
-// What a player's screen is told: a marker for each thing its hero sees; the name only when the hero stands next to it.
+// What a player's screen is told: a marker for each thing its hero sees, with its name (read from afar too, so nobody walks
+// past it); tokenId only when the hero stands next to it and may open it. With them, the ways out of the map (playerExits).
 function playerThingsFor(c) {
   if (c.dm) return {};
   try {
@@ -2357,9 +2360,10 @@ function playerThingsFor(c) {
     if (!ctx) return {};
     const markers = thingList().filter(t => t.map === ctx.url && thingReachable(t) && thingSeen(ctx, t)).map(t => {
       const token = ctx.owned.find(o => thingNear(ctx, t, o));
-      return { handle: thingHandle(t), x: t.x, y: t.y, kind: t.kind, ...(token ? { tokenId: token.id, name: t.name } : {}) };
+      return { handle: thingHandle(t), x: t.x, y: t.y, kind: t.kind, name: t.name, ...(token ? { tokenId: token.id } : {}) };
     });
-    return markers.length ? { playerThings: { map: ctx.url, markers } } : {};
+    const exits = typeof playerExitsFor === "function" ? playerExitsFor(ctx) : [];
+    return { ...(markers.length ? { playerThings: { map: ctx.url, markers } } : {}), ...(exits.length ? { playerExits: { map: ctx.url, exits } } : {}) };
   } catch (e) { console.error("things on the map: " + e.message); return {}; }
 }
 // the thing a player's request is about, only while it may have it
@@ -2773,9 +2777,12 @@ function npcAsked(a, who) {
   const asking = token && storySteps().find(s => s.id === state.storyAsked && s.npc === npc.name);
   if (asking && typeof waits !== "undefined") waits.delete("asked:" + asking.id);
   if (asking) asking.answers.filter(x => x.say).forEach((x, i) => stories.unshift({ key: "story:ask-" + i, label: x.q, story: { key: "ask-" + i, label: x.q, tell: x.say, public: true } }));
-  if (asking) stories.push({ key: "story:no-more", label: "We have no more questions", story: { key: "no-more", label: "No more questions", tell: asking.doneNow || "Then let us go on.", marks: asking.event } });
+  // the choice that moves the story on while questions are taken: marked "ready", so the card always shows it up front
+  if (asking) stories.push({ key: "story:no-more", label: "I'm ready to go", ready: true, story: { key: "no-more", label: "I'm ready to go", tell: asking.doneNow || "Then let us go on.", marks: asking.event } });
   const ending = token ? endingChoices(npc.name).map((c, i) => ({ ...c, ...(c.story.ending ? { next: true } : {}) })) : [];
-  return { ctx, npc, token, known, options: [...ending, ...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
+  // somebody the story is told through, or whom the campaign protects, is a friend: the card keeps Attack out of the way
+  const friendly = !!known.protected || stories.length > 0 || ending.length > 0 || storySteps().some(s => s.npc === npc.name);
+  return { ctx, npc, token, known, friendly, options: [...ending, ...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
 }
 const protectedNpc = t => !!t && typeof CONTENT !== "undefined" && (MapThings.load(CONTENT).npcs.get(String(t.name).toLowerCase()) || {}).protected === true;
 const ALIGNMENTS = ["good", "neutral", "evil"];
@@ -2792,8 +2799,11 @@ function attackPenalty(hero, name) {
 function npcCard(a, who) {
   const found = npcAsked(a, who);
   if (!found) return { message: "You cannot see them now." };
-  const { npc, known, options, token } = found;
-  return { npc: { id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label, next }) => ({ key, label, ...(next ? { next } : {}) })), ...(token && !known.object ? { attack: true } : {}) } };
+  const { npc, known, options, token, friendly } = found;
+  // the jobs of something to work (each choice that marks its own event once): how many are done, of how many
+  const jobs = known.object ? known.choices.filter(c => c.marks && c.before === c.marks) : [];
+  const progress = jobs.length ? { done: jobs.filter(c => happened(c.marks)).length, of: jobs.length } : null;
+  return { npc: { ...(progress ? { progress } : {}), ...(known.object ? { object: true } : {}), id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label, next, ready }) => ({ key, label, ...(next ? { next } : {}), ...(ready ? { ready } : {}) })), ...(token && !known.object ? { attack: true, ...(friendly ? { friendly: true } : {}) } : {}) } };
 }
 // the hero tries something: the DM is told who, what and, where a die applies, the result. The DM says what happens.
 function npcDo(a, who) {
@@ -2833,13 +2843,21 @@ function npcDo(a, who) {
     save(); broadcastState();
     return { open: granted(hero, "book", book.id) };
   }
+  // something to work (a panel, a mechanism) with jobs to do: its card stays open and says what happened and how far the
+  // work is, so nothing else opens over the map and the next job is one press away
+  if (step && step.tell && found.known.object) {
+    if (step.marks) markHappened(step.marks);
+    chat({ sys: true, text: `🔧 ${hero.name} at the ${npc.name}: ${step.label}. ${step.tell}` });
+    save(); broadcastState();
+    return { stay: true, said: step.tell };
+  }
   if (step && step.tell) {
     const ref = npc.name + "\n" + step.tell;
     if (!tellGrant("said", ref, roomHeroes(npc.map))) return { message: "That could not be told now." };
     if (step.marks) markHappened(step.marks);
     if (step.public) chat({ sys: true, text: `💬 ${hero.name} asks: ${step.label} ${npc.name}: "${step.tell}"` });
     else chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}.${said}` });
-    if (step.key === "no-more") chat({ sys: true, text: `💬 The heroes have no more questions. ${npc.name}: "${step.tell}"` });
+    if (step.key === "no-more") chat({ sys: true, text: `💬 The heroes are ready to go: they have no more questions. ${npc.name}: "${step.tell}"` });
     save(); broadcastState();
     return { open: granted(hero, "said", ref) };
   }
@@ -6873,6 +6891,8 @@ function act(a) {
     }
     case "move": {
       const t = state.tokens.find(t => t.id === a.id);
+      // walk: true (a player's "go there"): the hero finds its own way round the walls, as ordinary moves (walkThere)
+      if (t && !dm && a.walk === true && t.kind === "player" && typeof walkThere === "function") return walkThere(t, a, sender);
       if (t && (dm || t.kind === "player" || companionOwner(t) === who)) {
         const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
         // speed 0 (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5): a player cannot move it; the DM can
@@ -7879,7 +7899,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -8930,6 +8950,80 @@ function walkTravel(sh, stop, map, at, going) {
   kept[sh.id] = VillageTravel.step(place, { stop, map, rolled });
   return due ? encounterAhead(map, going, at, true) : null;
 }
+// The ways out of the map a player's hero is on, for travel points every player can see and press (client/interact.js):
+// [{ name, to (the other map, as players read it), x, y (the middle of its squares), area, shut? (why it will not open yet) }].
+// A passage the story has not opened (exit.after) is left out, and so is a spot with no door while the lair seal holds.
+function playerExitsFor(ctx) {
+  if (state.autoTravel === false || !ctx || !ctx.hero) return [];
+  const data = exitData(); if (!data) return [];
+  const out = [];
+  for (const exit of data.exits) {
+    if (exit.map !== ctx.url) continue;
+    if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) continue;
+    let map = exit.to;
+    if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") map = exit.closed.to;
+    const sealed = typeof sealedDepartures === "function" && sealedDepartures([ctx.hero], map);
+    if (sealed && !exit.door) continue;
+    const waits = typeof storyLocked === "function" ? storyLocked(exit.map, exit.door) : "", door = exit.door && exitDoor(exit.map, exit.door);
+    const shut = waits || (sealed ? LairExitSeal.MESSAGE : door && door.state !== "open" ? (door.locked ? "This door is locked." : "The door is closed. Open it first.") : "");
+    out.push({ name: exit.name, to: publicRoomLabel(map, "another place"), x: (exit.area[0] + exit.area[2]) / 2, y: (exit.area[1] + exit.area[3]) / 2, area: exit.area, ...(shut ? { shut } : {}) });
+  }
+  return out.slice(0, 40);
+}
+// ----- "go there": a player's hero finds its own way round the walls (move { walk: true }) -----
+// The squares of the map are searched from the hero's own square for the shortest way that no wall, closed door or other
+// token stops, to the square asked for (near: to a free square beside it). The hero then walks it as ordinary moves, corner by
+// corner, so everything a move does still happens (movement in a fight, terrain, an exit at the end), and stops at the first
+// move that is refused or when a fight starts.
+function walkRoute(t, goal, near) {
+  const grid = thingGrid(t.map); if (!grid) return null;
+  const size = grid.squareSizePx || grid.width / grid.squaresAcross; if (!(size > 0)) return null;
+  const dx = size / grid.width, dy = size / grid.height, ox = (((grid.offsetXPx || 0) % size) / grid.width), oy = (((grid.offsetYPx || 0) % size) / grid.height);
+  const cellOf = p => [Math.floor((p.x - ox) / dx), Math.floor((p.y - oy) / dy)], mid = ([c, r]) => ({ x: ox + (c + 0.5) * dx, y: oy + (r + 0.5) * dy });
+  const inside = ([c, r]) => { const p = mid([c, r]); return p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1; }, key = ([c, r]) => c + "," + r;
+  const blocked = moveBlocker(t), start = cellOf(t), end = cellOf(goal);
+  const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down).map(o => key(cellOf(o))));
+  // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
+  const data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.inside(e, goal));
+  const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.inside(e, p)); };
+  const arrived = cell => near ? Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= 1 && !taken.has(key(cell)) && !blocked(mid(cell), { x: goal.x, y: goal.y }) : cell[0] === end[0] && cell[1] === end[1];
+  if (!inside(start) || (!near && (!inside(end) || taken.has(key(end))))) return null;
+  const from = new Map([[key(start), null]]), queue = [start];
+  let found = arrived(start) ? start : null;
+  for (let i = 0; i < queue.length && !found && i < 20000; i++) {
+    const at = queue[i];
+    for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const next = [at[0] + a, at[1] + b], k = key(next);
+      if (from.has(k) || !inside(next) || taken.has(k) || leaves(next) || blocked(mid(at), mid(next))) continue;
+      from.set(k, at);
+      if (arrived(next)) { found = next; break; }
+      queue.push(next);
+    }
+  }
+  if (!found) return null;
+  const cells = []; for (let at = found; at; at = from.get(key(at))) cells.unshift(at);
+  // corners only: from each stop, the farthest square of the way that a straight walk reaches
+  const way = []; let i = 0;
+  while (i < cells.length - 1) {
+    let j = cells.length - 1;
+    while (j > i + 1 && (blocked(mid(cells[i]), mid(cells[j])) || cells.slice(i + 1, j).some(c => taken.has(key(c)) || leaves(c)))) j--;
+    way.push(mid(cells[j])); i = j;
+  }
+  return way;
+}
+function walkThere(t, a, sender) {
+  const goal = { x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5) }, map = t.map, fighting = !!state.init[map];
+  const way = walkRoute(t, goal, a.near === true);
+  if (!way) return { message: "Your hero cannot find a way there. Walk closer first." };
+  let reply = { arrived: true };
+  for (const step of way) {
+    const told = act({ type: "move", id: t.id, x: step.x, y: step.y }, sender) || {};
+    reply = { ...reply, ...told };
+    if (told.went || t.map !== map) return reply;
+    if (Math.abs(t.x - step.x) > 1e-9 || Math.abs(t.y - step.y) > 1e-9 || (!fighting && state.init[map])) return { ...reply, arrived: false };
+  }
+  return reply;
+}
 // A player's move of a hero's token has ended at t: an exit it walked into takes the hero (and companions) to the other map.
 // was: where the move began. Answers what the player is told: { message } when the way is shut, { went: sheet id } when the
 // hero has gone (their screen turns to that hero), or nothing.
@@ -8944,6 +9038,13 @@ function walkThrough(t, was) {
   if (waits) { Object.assign(t, was); return { message: waits }; }
   const door = exit.door && exitDoor(exit.map, exit.door);
   if (door && door.state !== "open") { Object.assign(t, was); return { message: door.locked ? "This door is locked." : "The door is closed." }; }
+  // something to take still lies in plain sight on this map: whoever walks out is told once for each thing, and stays for now
+  const lying = typeof thingList === "function" && typeof CONTENT !== "undefined" ? thingList().find(x => x.map === t.map && x.kind === "item" && thingReachable(x) && !(((state.leftSaid || {})[sh.id]) || []).includes(x.id)) : null;
+  if (lying) {
+    state.leftSaid = { ...(state.leftSaid || {}), [sh.id]: [...((state.leftSaid || {})[sh.id] || []), lying.id].slice(-50) };
+    Object.assign(t, was);
+    return { message: `Wait! The ${lying.name} is still here. Take it with you, or leave again to go without it.`, left: { name: lying.name, handle: thingHandle(lying), x: lying.x, y: lying.y } };
+  }
   let map = exit.to, at = exit.arrive;
   if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") ({ to: map, arrive: at } = exit.closed);
   // the lair exit seal: a spot with no door (a trapdoor, a passage not yet there) simply does nothing while it holds

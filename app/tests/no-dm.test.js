@@ -239,7 +239,8 @@ test("the story's questions are the players' buttons, with a DM screen open", as
   await f.screen("dm", "Test DM");
   const elder = f.one.state().tokens.find(k => k.name === "Elder");
   const card = (await f.send({ type: "npcCard", npcId: elder.id }, f.one)).npc;
-  assert.deepEqual(card.options.slice(0, 1).concat(card.options.filter(o => /no more/i.test(o.label))).map(o => o.label), ["Where are we?", "We have no more questions"], JSON.stringify(card));
+  assert.deepEqual(card.options.slice(0, 1).concat(card.options.filter(o => o.ready)).map(o => o.label), ["Where are we?", "I'm ready to go"], JSON.stringify(card));
+  assert.equal(card.friendly, true, "a quest-giver is a friend: the card keeps Attack behind More");
   await f.send({ type: "npcDo", npcId: elder.id, key: "story:ask-0" }, f.one);
   await until("everybody reads the answer", () => f.two.messages.some(m => m.type === "chat" && /In the hall\./.test(m.entry.text)));
   await f.send({ type: "npcDo", npcId: elder.id, key: "story:no-more" }, f.one);

@@ -40,13 +40,17 @@ const Interact = (() => {
   const LOOK = ["skill:Insight", "skill:Perception", "skill:Investigation"];
   function fewFirst(options) {
     const look = LOOK.map(k => options.find(o => o.key === k)).find(Boolean);
-    const first = [...options.filter(o => o.key.startsWith("story:")).slice(0, 2), options.find(o => o.key === "talk"), look].filter(Boolean);
+    // "ready" (the choice that moves the story on, "I'm ready to go") is never left behind "More"
+    const ready = options.filter(o => o.ready);
+    const first = [...options.filter(o => o.key.startsWith("story:") && !o.ready).slice(0, 2), ...ready, options.find(o => o.key === "talk"), look].filter(Boolean);
     for (const o of options) if (first.length < 2 && !first.includes(o)) first.push(o);
     return { first, more: options.filter(o => !first.includes(o)) };
   }
   let talking = "";
   const closeNpc = () => { talking = ""; const c = $("#npcCard"); c.hidden = true; c.innerHTML = ""; };
-  async function npc(t) {
+  // how far the jobs of something to work are: "2 of 3 done", and "All done!" when nothing is left
+  const progressText = p => (!p || !p.of ? "" : p.done >= p.of ? (p.of > 1 ? "All " + p.of + " done! Well done." : "Done! Well done.") : p.of > 1 ? p.done + " of " + p.of + " done" : "");
+  async function npc(t, said) {
     talking = t.id;
     let reply = await ask({ type: "npcCard", connection, npcId: t.id });
     if (reply.npc && !reply.npc.near) reply = await walkTo(t) || reply;
@@ -54,29 +58,33 @@ const Interact = (() => {
     if (talking !== t.id) return;
     if (!n) { closeNpc(); return tell(reply.message); }
     const card = $("#npcCard"), few = fewFirst(n.options || []);
-    const choiceHtml = o => `<button type="button"${o.next ? ` class="npc-next"` : ""} data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`;
+    const choiceHtml = o => `<button type="button"${o.next ? ` class="npc-next"` : o.ready ? ` class="npc-ready"` : ""} data-npc="do" data-key="${h(o.key)}">${h(o.label)}</button>`;
+    // a friend of the story (a quest-giver, someone the campaign protects): Attack is kept behind "More", under everything else
+    const attackHtml = n.attack ? `<button type="button" class="npc-attack" data-npc="attack">Attack</button>` : "", aside = n.attack && n.friendly && n.near;
     if (typeof Fight === "object") Fight.close();
     card.innerHTML = `<header><img src="${h(ContentKey.src(n.picture))}" alt=""><b>${h(n.name)}</b><button type="button" class="mini" data-npc="close">Close</button></header>` +
-      (n.about ? `<p>${h(n.about)}</p>` : "") +
+      (said ? `<p class="npc-said" role="status">${h(said)}</p>` : n.about ? `<p>${h(n.about)}</p>` : "") +
+      (progressText(n.progress) ? `<p class="npc-progress" role="status">${h(progressText(n.progress))}</p>` : "") +
       (n.near ? `<div class="npc-do">${few.first.map(choiceHtml).join("")}</div>`
         : `<p class="hint">Move your hero next to them.</p>`) +
-      (n.attack ? `<button type="button" class="npc-attack" data-npc="attack">Attack</button>` : "") +
-      (n.near && few.more.length ? `<button type="button" class="mini" data-npc="more" aria-expanded="false">More</button><div class="npc-do npc-rest" hidden>${few.more.map(choiceHtml).join("")}</div>` : "");
+      (aside ? "" : attackHtml) +
+      (n.near && (few.more.length || aside) ? `<button type="button" class="mini" data-npc="more" aria-expanded="false">More</button><div class="npc-do npc-rest" hidden>${few.more.map(choiceHtml).join("")}${aside ? attackHtml : ""}</div>` : "");
     card.dataset.name = n.name;
     card.hidden = false;
   }
-  // the player's own hero steps up beside them: below, to a side, then above; walls and doors are the server's to refuse
+  // the player's own hero steps up beside them: the server finds the way round walls (move { walk, near }), and what it
+  // refuses (a wall with no way round, no movement left in a fight) is left as it is
+  const ownHero = map => {
+    const p = typeof playing === "function" && playing(), own = (state.sheets || []).filter(s => !s.role && s.owner === me.name).map(s => s.id);
+    return (p && (state.tokens || []).find(k => k.sheetId === p.id && k.map === map)) || (state.tokens || []).find(k => own.includes(k.sheetId) && k.map === map) || null;
+  };
   async function walkTo(t) {
-    const own = (state.sheets || []).filter(s => !s.role && s.owner === me.name).map(s => s.id);
-    const hero = (state.tokens || []).find(k => own.includes(k.sheetId) && k.map === t.map), img = $("#map");
-    if (!hero || !img || !img.naturalHeight) return null;
-    const dx = cell() / W(), dy = cell() / (W() * img.naturalHeight / img.naturalWidth), size = t.size || 1;
-    for (const [x, y] of [[0, size], [-1, 0], [size, 0], [0, -1], [-1, size], [size, size]]) {
-      await ask({ type: "move", id: hero.id, x: t.x + x * dx, y: t.y + y * dy });
-      const reply = await ask({ type: "npcCard", connection, npcId: t.id });
-      if (reply.npc && reply.npc.near) return reply;
-    }
-    return null;
+    const hero = ownHero(t.map);
+    if (!hero) return null;
+    const half = (t.size || 1) > 1 && $("#map") && $("#map").naturalHeight ? (t.size - 1) / 2 : 0, dx = half ? cell() / W() : 0, dy = half ? cell() / (W() * $("#map").naturalHeight / $("#map").naturalWidth) : 0;
+    await ask({ type: "move", id: hero.id, x: t.x + half * dx, y: t.y + half * dy, walk: true, near: true });
+    const reply = await ask({ type: "npcCard", connection, npcId: t.id });
+    return reply.npc && reply.npc.near ? reply : null;
   }
   // two presses, never one: the first only asks
   async function attack(button) {
@@ -88,6 +96,9 @@ const Interact = (() => {
   async function act(key) {
     const say = ($("#npcSay") || {}).value || "", npcId = talking;
     const reply = await ask({ type: "npcDo", connection, npcId, key, say });
+    // something to work keeps its card open: what happened is said in it, with how far the work is and the next job
+    const again = reply.stay && (state.tokens || []).find(k => k.id === npcId);
+    if (again) return npc(again, reply.said || "");
     closeNpc(); tell(reply.message);
     // a story opens by itself when it is new; asked again, it is opened here
     if (reply.open) setTimeout(() => Given.read(reply.open), 400);
@@ -179,13 +190,68 @@ const Interact = (() => {
       return;
     }
     const data = state.playerThings;
-    if (!data || data.map !== viewMap()) return;
-    for (const x of data.markers) {
-      const b = marker(box, x.x, x.y, GLYPH[x.kind] || "◆", x.name || "Move next to it", x.tokenId ? "" : "far");
-      b.onclick = e => { e.stopPropagation(); if (x.tokenId) look(x, data.map); else toast("Move next to it."); };
+    if (data && data.map === viewMap()) for (const x of data.markers) {
+      const b = marker(box, x.x, x.y, GLYPH[x.kind] || "◆", x.name || "Something to look at", (x.tokenId ? "" : "far") + (x.name ? " named" : ""));
+      if (x.name) nameTag(b, x.name);
+      b.onclick = e => { e.stopPropagation(); if (x.tokenId) look(x, data.map); else goLook(x, data.map); };
     }
+    // the ways out of this map: each a named travel point, pressed for where it leads and "Go here"
+    const out = state.playerExits;
+    if (out && out.map === viewMap()) for (const x of out.exits) {
+      const b = marker(box, x.x, x.y, "➜", x.name + ": the way to " + x.to, "exit" + (x.shut ? " shut" : ""));
+      nameTag(b, x.name);
+      b.onclick = e => { e.stopPropagation(); exitCard(x); };
+    }
+    else closeExit();
+  }
+  // the name under a marker, read from anywhere on the map
+  function nameTag(b, text) { const s = document.createElement("span"); s.className = "thing-name"; s.textContent = text; b.appendChild(s); }
+  // a thing the hero is not next to: the hero walks up to it, then it opens
+  async function goLook(x, map) {
+    const hero = ownHero(map);
+    if (!hero) return toast("Put your hero on the map first.");
+    toast("Walking to " + (x.name || "it") + "...");
+    const went = await ask({ type: "move", id: hero.id, x: x.x, y: x.y, walk: true, near: true });
+    const now = await ask({ type: "playerDoorMarkers", connection });
+    const near = ((now.playerThings || {}).markers || []).find(k => k.handle === x.handle && k.tokenId);
+    if (near && viewMap() === map) return look(near, map);
+    tell(went.message || "Your hero cannot get there yet. Walk closer first.");
+  }
+  // ---------- a way out: where it leads, and one button that walks the hero there ----------
+  let leaving = null;
+  const exitText = x => `${x.name}. This is the way to ${x.to}.` + (x.shut ? " " + x.shut : "");
+  function closeExit() { leaving = null; const el = $("#exitCard"); if (el) { el.hidden = true; el.innerHTML = ""; } }
+  function exitCard(x) {
+    const el = $("#exitCard"); if (!el) return;
+    leaving = x;
+    el.innerHTML = `<p>${h(exitText(x))}</p><div class="fc-list">` + (x.shut ? "" : `<button type="button" class="fc-do go" data-exit="go"><b>Go here</b><small>Walk to ${h(x.to)}</small></button>`) +
+      `<button type="button" class="fc-do" data-exit="stay"><b>${x.shut ? "OK" : "Stay here"}</b></button></div>`;
+    el.hidden = false;
+  }
+  async function exitGo() {
+    const x = leaving, map = viewMap(), hero = ownHero(map);
+    closeExit();
+    if (!x) return;
+    if (!hero) return toast("Put your hero on the map first.");
+    toast("Walking to " + x.name + "...");
+    const reply = await ask({ type: "move", id: hero.id, x: x.x, y: x.y, walk: true });
+    if (reply.went && !isDM() && (playing() || {}).id !== reply.went && typeof switchHero === "function") switchHero(reply.went);
+    if (reply.left) return leftCard(x, reply.left, reply.message, map);
+    tell(reply.message);
+  }
+  // something was left lying on the map: take it (the hero walks to it and it opens), or leave without it
+  function leftCard(x, left, message, map) {
+    const el = $("#exitCard"); if (!el) return tell(message);
+    leaving = x;
+    el.innerHTML = `<p>${h(message)}</p><div class="fc-list"><button type="button" class="fc-do go" data-exit="take"><b>Take the ${h(left.name)}</b></button><button type="button" class="fc-do" data-exit="go"><b>Leave without it</b></button></div>`;
+    el.querySelector('[data-exit="take"]').onclick = e => { e.stopPropagation(); closeExit(); goLook(left, map); };
+    el.hidden = false;
   }
 
+  if (page && $("#exitCard")) $("#exitCard").addEventListener("click", e => {
+    const b = e.target.closest("button[data-exit]"); if (!b) return;
+    if (b.dataset.exit === "go") exitGo(); else closeExit();
+  });
   if (page && $("#npcCard")) {
     $("#npcCard").addEventListener("click", e => {
       const b = e.target.closest("button[data-npc]"); if (!b) return;
@@ -199,6 +265,7 @@ const Interact = (() => {
       const t = (state.tokens || []).find(k => k.map === viewMap() && isNpc(k) && k.name && next.textContent.includes(k.name));
       if (t) npc(t); else toast(next.textContent);
     });
+    if (next && $("#nextStep")) $("#nextStep").addEventListener("click", () => next.click());
     $("#audiencePlace").addEventListener("click", () => { const c = Given.chosen(); $("#audience").close(); if (c) setPlacing(c); });
     $("#stage").addEventListener("pointerdown", e => {
       if (!placing || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -213,8 +280,9 @@ const Interact = (() => {
       if (e.key !== "Escape") return;
       if (placing) { e.preventDefault(); e.stopImmediatePropagation(); setPlacing(null); }
       else if (talking) closeNpc();
+      else if (leaving) closeExit();
     }, true);
   }
-  return { isNpc, npc, render, pin, fewFirst };
+  return { isNpc, npc, render, pin, fewFirst, progressText, exitText };
 })();
 if (typeof module === "object" && module.exports) module.exports = Interact;

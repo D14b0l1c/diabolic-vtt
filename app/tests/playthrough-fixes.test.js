@@ -328,13 +328,15 @@ test("a candy or Essence card opens in a window over the screen, one after the o
   assert.equal(page.card().hidden, true, "not beside the map");
   state.granted = [story("one")];
   page.given.render();
-  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*>OK</, "words keep their card beside the map");
+  assert.equal(page.card().hidden, true, "one pop-up at a time: words wait while the window is open");
   page.dialog().close(); await tick();
   assert.equal(page.dialog().open, true, "the next card opens when the first is closed");
   assert.equal(title(), "Trick: Trick of the Wrapper");
   assert.match(page.body().innerHTML, />Use<\/button> <button type="button" data-gv="candy-keep">Store</, "a Trick: Use or Store");
   page.dialog().close(); await tick();
   assert.equal(page.dialog().open, false);
+  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*>OK</, "the words have their card once the windows are closed");
+  state.granted = []; page.given.render();
   // while something must be answered the card waits, and opens after
   state.fightAsk = { farewell: { text: "Home, or stay?", options: [] } };
   page.given.reveal({ kind: "essence", ids: ["e1"], name: "Vampire" });

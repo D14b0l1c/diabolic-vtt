@@ -115,16 +115,21 @@ const Given = (() => {
   const markRead = id => { if (done.has(id)) return; done.add(id); send({ type: "storyRead", connection, id }); };
   function drawCard() {
     const el = $("#tellCard"); if (!el) return;
-    const q = waitingOn().length ? [] : cardQueue(state.granted, done, things.filter(t => !t.reveal), first), c = q[0];
+    // one thing at a time: no card while something must be answered, nor while the reader is open over the screen (a map, a
+    // book, an item being looked at); it comes when that is closed
+    const reading = !!($("#reader") && $("#reader").open);
+    const q = waitingOn().length || reading ? [] : cardQueue(state.granted, done, things.filter(t => !t.reveal), first), c = q[0];
     popReveal();
     const sig = c ? c.id + "|" + q.length + "|" + (c.thing && c.thing.reveal && c.thing.reveal.items ? c.thing.reveal.items.length : 0) : "";
     el.hidden = !c;
+    if (document.body && document.body.classList) document.body.classList.toggle("telling", !!c); // one pop-up at a time (style.css)
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig; el.innerHTML = c ? cardHtml(c, q.length - 1) : "";
     if (c) el.scrollTop = 0;
   }
+  const closedAt = new Map(); // card id -> when its OK was pressed on this screen
   function closeCard(id) {
-    if (id.startsWith("thing:")) things = things.filter(t => "thing:" + t.k !== id); else markRead(id);
+    if (id.startsWith("thing:")) things = things.filter(t => "thing:" + t.k !== id); else { markRead(id); closedAt.set(id, Date.now()); }
     if (first === id) first = "";
     drawCard();
   }
@@ -170,6 +175,9 @@ const Given = (() => {
   async function read(key) {
     const told = (state.granted || []).find(g => g.id === key && TOLD.includes(g.kind));
     if (told && told.unread && !done.has(told.id) && $("#tellCard")) { first = told.id; return drawCard(); }
+    // words whose card was closed a moment ago are not opened a second time over the screen (a press that both showed the
+    // card and asked to open it): they are in the Journal
+    if (told && Date.now() - (closedAt.get(told.id) || 0) < 5000) return;
     const x = playerItems().find(i => i.key === key) || (state.granted || []).filter(g => g.id === key).map(g => ({ key: g.id, title: g.name, grant: g }))[0]; if (!x) return;
     things = things.filter(t => t.key !== key); drawCard();
     open = key;
@@ -200,6 +208,14 @@ const Given = (() => {
     const places = ["#heroItems", "#sheetItems"].map(id => $(id)).filter(Boolean);
     const line = $("#storyNow");
     if (line) { line.textContent = state.storyNow || ""; line.hidden = !state.storyNow; }
+    // the same next step above the map, with where the hero is: seen with the side panel closed, too
+    const where = $("#whereNow"), next = $("#nextStep");
+    if (where && next) {
+      const room = (catalog.maps || []).find(m => m.url === viewMap()), name = room ? room.title || room.name : "";
+      $("#whereName").textContent = name ? "You are in: " + name : ""; where.hidden = !name && !state.storyNow;
+      next.textContent = state.storyNow ? "Next: " + state.storyNow : ""; next.hidden = !state.storyNow;
+      next.setAttribute("aria-label", state.storyNow ? "Next: " + state.storyNow : "What to do next");
+    }
     for (const el of places) { const html = itemsHtml(el.dataset.hero); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } }
     if (open && ![...list.map(x => x.key), ...shown.map(g => g.id)].includes(open)) close(); // taken back while it was being read
     // what would show by itself -> how it opens and what it is called: everything given or shown, and a carried item

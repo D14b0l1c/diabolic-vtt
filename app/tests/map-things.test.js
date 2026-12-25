@@ -66,7 +66,7 @@ test("a player reads and takes only what their hero stands next to; the DM keeps
   assert.equal(near.length, 1, "the hidden key is not told");
   assert.equal(near[0].name, "Village Map");
   assert.ok(near[0].tokenId);
-  assert.equal(far[0].name, undefined, "no name from across the room");
+  assert.equal(far[0].name, "Village Map", "its name is read from across the room, so nobody walks past it");
   assert.equal(far[0].tokenId, undefined);
   assert.doesNotMatch(f.one.raw, /Secret Key|The butler|Roads of the village/);
   const at = { map: HALL, handle: near[0].handle, tokenId: near[0].tokenId };
