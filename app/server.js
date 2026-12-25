@@ -8561,6 +8561,8 @@ function trackRound() {
   state.sent = (state.sent || []).map(x => ({ ...x, heroes: x.heroes.filter(id => ids.has(id)) })).filter(x => x.heroes.some(id => room(id) === x.map));
   // a tracker that was waiting for rolls starts as soon as nobody is waiting (the last roll came in, or that hero was taken out)
   for (const [where, it] of Object.entries(state.init || {})) {
+    // a hero who came in while the rolls are awaited rolls too: the order is built once everybody there has rolled
+    if (it.waiting && it.auto && typeof screenOf === "function" && typeof initEntry === "function") for (const t of state.tokens.filter(t => t.map === where && !t.hidden && heroSheetOf(t) && heroSheetOf(t).hp > 0 && !it.order.some(o => o.tokenId === t.id))) it.order.push(initEntry(t, !!screenOf(t.sheetId)));
     if (!it.waiting || it.order.some(o => o.pending)) continue;
     delete it.waiting; sortInit(it.order); it.turn = 0;
     if (it.order.length) chat({ sys: true, text: "Everyone has rolled initiative. The fight begins!" });
@@ -11610,7 +11612,7 @@ function autoTick() {
     if (state.pendingHit && state.pendingHit.map === map) continue;
     if (it.waiting) {
       const slow = it.order.some(o => o.pending && live((state.tokens.find(t => t.id === o.tokenId) || {}).sheetId));
-      after("roll:" + map, slow ? AUTO.answer : AUTO.gone, () => press({ type: "initFill", map }));
+      after("roll:" + map, slow ? Math.min(AUTO.answer, 20000) : AUTO.gone, () => press({ type: "initFill", map })); // soon: one slow roll does not hold up the fight
       continue;
     }
     const here = state.tokens.filter(t => t.map === map), heroes = here.map(t => heroSheetOf(t)).filter(Boolean);
