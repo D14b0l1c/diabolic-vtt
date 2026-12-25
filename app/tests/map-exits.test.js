@@ -94,7 +94,11 @@ test("a player walks through a door: the hero and companion go, nobody else's vi
   const catalogAs = async (role, name) => (await fetch(f.base + "/api/catalog?role=" + role, { headers: { "X-Role": role, "X-Name": name, ...await actionHeaders(f.base, role, name) } })).json();
   assert.equal((await catalogAs("dm", "Test DM")).exits.length, 4);
   assert.equal((await catalogAs("player", "Player One")).exits, undefined);
-  assert.ok(!f.one.raw.includes("West edge"));
+  // a player has the ways out of the hero's own room as named travel points, and no other room's
+  const mine = f.one.state().playerExits;
+  assert.equal(mine.map, f.one.state().sheets.find(s => s.id === "hero-00a").room);
+  assert.ok(mine.exits.length > 0 && mine.exits.every(e => e.name && e.to && e.area.length === 4));
+  assert.ok(!JSON.stringify(mine).includes("West edge"), "the yard's way out is not told in the hall");
 });
 
 test("a companion's token, or a table with it switched off, takes nobody", async t => {

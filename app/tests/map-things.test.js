@@ -15,7 +15,7 @@ test("a thing file keeps only what it can use; options come from the hero's own 
   assert.equal(warned.length, 2);
   assert.deepEqual(MapThings.options({}, {}).map(o => o.label), ["Talk"]);
   const hero = { skills: { Persuasion: 1, Athletics: 1, "Animal Handling": 2 }, spells: "Cantrips: Friends\n1st level: Speak with Animals", languages: ["Common", "Elvish"] };
-  assert.deepEqual(MapThings.options(hero, pack.npcs.get("owl")).map(o => o.label), ["Talk", "Persuasion", "Animal Handling", "Nature", "Speak Elvish", "Use Speak with Animals", "Use Friends"]);
+  assert.deepEqual(MapThings.options(hero, pack.npcs.get("owl")).map(o => o.label), ["Talk", "Ask nicely for help", "Calm the animal", "Study what kind of creature it is", "Speak Elvish", "Use Speak with Animals", "Use Friends"]);
   assert.equal(Interact.isNpc(null), false);
 });
 
@@ -66,7 +66,7 @@ test("a player reads and takes only what their hero stands next to; the DM keeps
   assert.equal(near.length, 1, "the hidden key is not told");
   assert.equal(near[0].name, "Village Map");
   assert.ok(near[0].tokenId);
-  assert.equal(far[0].name, undefined, "no name from across the room");
+  assert.equal(far[0].name, "Village Map", "its name is read from across the room, so nobody walks past it");
   assert.equal(far[0].tokenId, undefined);
   assert.doesNotMatch(f.one.raw, /Secret Key|The butler|Roads of the village/);
   const at = { map: HALL, handle: near[0].handle, tokenId: near[0].tokenId };
@@ -129,7 +129,7 @@ test("an NPC card gives player-safe words and what this hero can try; the table 
   const card = (await reply(f, { type: "npcCard", npcId: butler })).npc;
   assert.equal(card.about, "The butler of the house.");
   assert.equal(card.near, true);
-  assert.deepEqual(card.options.map(o => o.label), ["Talk", "Persuasion", "Speak Elvish"]);
+  assert.deepEqual(card.options.map(o => o.label), ["Talk", "Ask nicely for help", "Speak Elvish"]);
   const other = (await reply(f, { type: "npcCard", npcId: butler }, "Player Two", f.two)).npc;
   assert.equal(other.near, false);
   assert.deepEqual(other.options, []);

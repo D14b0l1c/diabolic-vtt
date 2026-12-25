@@ -35,8 +35,14 @@ function normalize(raw, mapUrl, warn = () => {}) {
 const inside = (e, p) => p.x >= e.area[0] && p.x <= e.area[2] && p.y >= e.area[1] && p.y <= e.area[3];
 // The exit a move walks into: it ends inside one it did not start in. So a hero who arrives in an exit's squares, or moves
 // about in them, stays; stepping out and in again leaves.
-function entered(data, map, from, to) {
-  return data.exits.find(e => e.map === map && inside(e, to) && !inside(e, from)) || null;
+// half: half a grid square of the map, { x, y }. With it a hero is in an exit when the square stood on really overlaps the
+// exit's area, so an area drawn off the grid (narrower than a square, or between two rows) is still walked into. A real
+// overlap, each way: half a square of it, or (of an area narrower than a square) half the area. A square that only touches
+// the area's edge, or shares a sliver with it because the area's numbers are rounded, is outside.
+const shares = (lo, hi, a, b, half) => Math.min(hi, b) - Math.max(lo, a) >= Math.min(half, (b - a) / 2) - 1e-9;
+const over = (e, p, half) => !half ? inside(e, p) : inside(e, p) || (shares(p.x - half.x, p.x + half.x, e.area[0], e.area[2], half.x) && shares(p.y - half.y, p.y + half.y, e.area[1], e.area[3], half.y));
+function entered(data, map, from, to, half) {
+  return data.exits.find(e => e.map === map && over(e, to, half) && !over(e, from, half)) || null;
 }
 
-module.exports = { FILE, normalize, inside, entered };
+module.exports = { FILE, normalize, inside, over, entered };

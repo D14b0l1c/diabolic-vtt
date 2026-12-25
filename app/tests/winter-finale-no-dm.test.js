@@ -73,6 +73,7 @@ async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
   f.named = name => f.state().tokens.find(k => k.name === name);
   f.chat = () => [...f.players[0].hello.state.chat, ...f.players[0].messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || e.label || "");
   f.now = words => until("the players are told: " + words, () => String(f.state().storyNow || "").includes(words)).catch(e => { throw Error(e.message + " | now: " + f.state().storyNow + " | " + JSON.stringify(f.chat().slice(-6)) + f.output.slice(-600)); });
+  const left = []; f.left = left; // what a hero walking out was told still lay there
   f.walk = async (i, x, y) => f.send(i, { type: "move", id: f.token(i).id, x, y });
   // square by square round the walls of the map, as a player would walk it there (a shut door still refuses the step)
   f.path = async (i, x, y) => {
@@ -90,7 +91,8 @@ async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
     const steps = []; for (let at = goal; seen.get(at.join()); at = seen.get(at.join())) steps.unshift(at);
     for (const [c, r] of steps) {
       if (f.token(i).map !== url) return;
-      const p = centre(c, r), out = await f.walk(i, p.x, p.y);
+      const p = centre(c, r); let out = await f.walk(i, p.x, p.y);
+      if (out.left) { left.push(out.left.name); out = await f.walk(i, p.x, p.y); } // told once of what still lies here; the second step goes
       assert.doesNotMatch(String(out.message || ""), /wall|door is/i, nameOf(url) + " " + [c, r]);
       if ((f.state(i).fightAsk || {}).exit || out.message === "Who's with you? Waiting for an answer." || /how do you want to leave\?$/.test(String(out.message || "")) || out.went) return;
       // (a square someone else stands on is not shared: the walker ends beside them)
@@ -174,7 +176,7 @@ test("with no DM the hidden stair opens, the walk back works, and the Rite, the 
   });
   await f.walk(0, 12.5 / cols, 4.5 / cols); // the game looks round at the first thing a player does
   await until("the Mother of Winter attacks", () => f.state().init[throne]);
-  await fight(f, "18 Throne of the First Winter", WITCH, () => String(f.state().storyNow).includes("pick them up"));
+  await fight(f, "18 Throne of the First Winter", WITCH, () => /pick them up|^Take the Ashes of the First Winter\./.test(String(f.state().storyNow))); // (in the Throne room the line is the room's own step)
   // her ashes lie where she fell: a player picks them up
   // (first whoever she called to help her falls as well, by a DM's hand that comes and goes: those fights are other tests';
   // the game looks round at the next thing a player does)

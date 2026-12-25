@@ -81,6 +81,28 @@ function heroPic(s, cls) {
 }
 const dmNames = () => new Set(users.filter(u => u.dm).map(u => u.name));
 
+// A player with no hero yet is asked "Who is your hero?" in a pop-up in the middle of the screen: the heroes to pick, and the
+// two ways to get one. Its buttons press the same buttons of the My hero panel, which stays the place to come back to.
+let heroAskShut = false;
+function heroAskHtml(cards, any) {
+  return `<h2>Who is your hero?</h2><p class="hint">${any ? "Tap your hero, or make a new one." : "Make your hero to start playing!"}</p>
+    <div class="mh-pick">${cards}</div><button type="button" class="mh-big go" data-a="new">＋ Make a new hero</button><button type="button" class="mh-big" data-a="load">Load a saved hero</button>`;
+}
+function renderHeroAsk(cards, any) {
+  const el = $("#heroAsk"); if (!el) return;
+  const show = !isDM() && !playing() && !heroAskShut && cards !== null;
+  if (playing()) heroAskShut = false;
+  el.hidden = !show; if (document.body && document.body.classList) document.body.classList.toggle("choosing-hero", show);
+  const html = show ? heroAskHtml(cards, any) : "";
+  if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+}
+if ($("#heroAsk") && $("#heroAsk").addEventListener) $("#heroAsk").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const same = b.dataset.pick ? [...$("#myHero").querySelectorAll("button[data-pick]")].find(x => x.dataset.pick === b.dataset.pick) : $("#myHero").querySelector(`button[data-a="${b.dataset.a === "load" ? "load" : "new"}"]`);
+  if (!b.dataset.pick) heroAskShut = true; // the builder or the saved heroes open next; My hero keeps the chooser
+  renderHeroAsk(null);
+  if (same) same.click();
+});
 function renderMyHero() {
   const box = $("#myHero"); if (!box || isDM()) return;
   document.body.classList.toggle("more-open", mhMore);
@@ -104,8 +126,10 @@ function renderMyHero() {
       <button class="mh-big go" data-a="new">＋ Make a new hero</button>
       <button class="mh-big" data-a="load">Load a saved hero</button>
       ${now ? `<button class="mh-big" data-a="cancel">Cancel: keep playing ${esc(now.name)}</button>` : ""}`;
+    renderHeroAsk([...list.mine, ...list.others].map(card).join(""), any);
     return;
   }
+  renderHeroAsk(null);
   box.dataset.hero = s.id; // the hero this panel shows: its buttons act only while that is still the hero being played
   const own = HeroCues.owned(sheets, screenName()), strip = own.length > 1 ? `<div class="mh-strip"><b>My heroes</b>${own.map(x =>
     `<button data-pick="${esc(x.id)}" class="${x.id === s.id ? "on" : ""}" title="${x.id === s.id ? "You are playing this hero" : "Switch to " + esc(x.name)}"><span>${esc(x.name)}${x.id === s.id ? " (playing)" : ""}${turnMark(x)}</span><small>${HeroCues.heroLine(x, catalog.maps, me.name).slice(0, 2).map(esc).join(" · ")}</small>${grp(x)}</button>`).join("")}</div>` : "";
@@ -274,7 +298,7 @@ function tellPlaying() {
   // this tab keeps its own choice from now on: another tab of this browser choosing does not change it
   if (typeof sessionStorage === "object") sessionStorage.setItem("dvtt-play", id);
   const screen=connection;
-  delete state.playerDoors;delete state.playerLights;delete state.playerThings;
+  delete state.playerDoors;delete state.playerLights;delete state.playerThings;delete state.playerExits;
   send({ type: "playing", id, connection, ...(tapped ? {} : { remembered: true }), ...(typeof tabId === "function" ? { screen: tabId() } : {}) }).then(async r=>{
     if(!r.ok||connection!==screen||toldPlaying!==id)return;
     // the server may name another hero: the one this name owns, or none while somebody else plays the remembered one
@@ -288,7 +312,7 @@ function tellPlaying() {
     if(!reply.ok||reply.status!==200)return;
     const data=await reply.json();
     if(connection!==screen||toldPlaying!==id||(playing()?.id||"")!==id||state!==before||state.playerDoors!==markers||state.playerLights!==lights)return;
-    delete state.playerDoors;delete state.playerLights;delete state.playerThings;
+    delete state.playerDoors;delete state.playerLights;delete state.playerThings;delete state.playerExits;
     Object.assign(state,data);
     renderTokens();
   }).catch(()=>{});
@@ -416,13 +440,24 @@ $("#buildChar").onclick = () => { if (isDM()) heroWizard({ dm: true }); };
 
 // a big pop-up on the map for my own rolls, and a banner when it is my turn
 function toast(text, cls) {
-  const t = $("#toast"); t.textContent = text; t.className = cls || ""; t.hidden = false;
+  const t = $("#toast");
+  // what a roll led to, said a moment after its dice popped up, joins that pop-up: the dice, the total and the outcome together
+  if (text && !t.hidden && t.classList.contains("rollpop") && Date.now() - (toast.rolled || 0) < 2500) {
+    let p = t.querySelector("p.roll-said"); if (!p) { p = document.createElement("p"); p.className = "roll-said"; t.appendChild(p); }
+    p.textContent = text; if (cls) t.classList.add(cls);
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 5200);
+    return;
+  }
+  toast.said = { text, at: Date.now() }; toast.at = Date.now();
+  t.textContent = text; t.className = cls || ""; t.hidden = false; toast.turn = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
 }
+// "It is your turn!" is taken down at once when that turn is no more (the fight ended, help carried the hero home)
 const addLogBase = addLog;
 addLog = function (m, old) {
   addLogBase(m, old);
   if (!old && !isDM() && m.hpNote && m.sys) toast(m.text, m.hpNote === "heal" ? "good" : "bad"); // the DM hurt or healed my hero
+  if (!old && !isDM() && m.xpNote && m.sys) toast("+" + m.xpNote + " XP for every hero!", "good"); // experience gained pops up, too
   if (!old && !isDM() && m.levelNote && m.sys) toast(m.text, "good"); // my hero's level or classes changed: the new level, hit points and proficiency
   if (old || isDM() || !m.roll || m.who !== me.name) return;
   const r = m.roll, nat = r.nat ?? (r.dice.length === 1 && /d20/.test(r.expr) ? r.dice[0] : 0);
@@ -434,8 +469,11 @@ addLog = function (m, old) {
   }
   const t = $("#toast"); t.innerHTML = `<small></small><b>${Number.isFinite(m.shown) ? m.shown : r.total}</b><i>${nat === 20 ? "Natural 20!" : nat === 1 ? "Natural 1…" : esc(r.expr)}</i>`;
   t.querySelector("small").textContent = (m.label ? m.label.replace(/^[^:]+: /, "") : "You rolled") + (m.why ? " (" + m.why + ")" : "");
-  t.className = "rollpop" + (nat === 20 ? " good" : nat === 1 ? " bad" : ""); t.hidden = false;
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
+  // (the outcome may have been said a moment before the dice arrived: it stays, under them)
+  const before = toast.said && Date.now() - toast.said.at < 1500 && toast.said.text !== "That did not work. Try again." ? toast.said.text : "";
+  if (before) { const p = document.createElement("p"); p.className = "roll-said"; p.textContent = before; t.appendChild(p); }
+  t.className = "rollpop" + (nat === 20 ? " good" : nat === 1 ? " bad" : ""); t.hidden = false; toast.rolled = Date.now(); toast.said = null;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, before ? 5200 : 3200);
 };
 const renderInitBase = renderInit;
 renderInit = function () { renderInitBase(); renderTurnCues(); };
@@ -448,6 +486,8 @@ renderInit = function () { renderInitBase(); renderTurnCues(); };
 // First of all: a roll the DM asks for, with its Roll button, until it is rolled (the pop-up of encounter-controls.js is soon gone).
 // A hero at 0 health has "Roll a death save" there as well, once for each of its turns (a phone has My hero behind the Menu button).
 const cueGone = new Set(), deathRolled = new Set(); let cueSeen = new Set();
+// "It is your turn!" is taken down when the turn it spoke of is gone (the fight ended, the heroes were carried to safety)
+function clearTurnToast() { if (!toast.turn) return; toast.turn = false; clearTimeout(toast.timer); $("#toast").hidden = true; }
 function renderTurnCues() {
   const b = $("#turn"); if (isDM()) { b.hidden = true; return; }
   const p = playing(), asked = (state.encounterRolls || []).map(r => ({ key: "roll:" + r.id, request: r, hero: state.sheets.find(s => s.id === r.sheetId) || { name: "Your hero" } }));
@@ -456,7 +496,9 @@ function renderTurnCues() {
   for (const k of [...deathRolled]) if (!live.has(k)) deathRolled.delete(k);
   const here = c => !!p && c.hero.id === p.id && c.map === viewMap(), room = c => HeroCues.roomName(catalog.maps, c.map);
   const fresh = cues.find(c => !c.request && !cueSeen.has(c.key)); cueSeen = live;
+  if (!fresh && !cues.some(c => !c.request && !c.sent && !c.ask)) clearTurnToast();
   if (fresh) toast(fresh.sent ? HeroCues.sentText(fresh) : fresh.ask ? HeroCues.askText(fresh, here(fresh)) : here(fresh) ? "It is your turn!" : `${fresh.hero.name}'s turn in ${room(fresh)}!`, "good");
+  if (fresh && !fresh.sent && !fresh.ask) toast.turn = true;
   const rows = cues.filter(c => !cueGone.has(c.key));
   b.hidden = !rows.length;
   b.innerHTML = rows.map(c => c.request ? `<div class="cue ask"><span>The DM asks ${esc(c.hero.name)} to roll: ${esc(c.request.label)}</span><button data-request="${esc(c.request.id)}">Roll</button><button class="cue-x" data-x="${esc(c.key)}" title="Hide this banner" aria-label="Hide this banner">✕</button></div>`

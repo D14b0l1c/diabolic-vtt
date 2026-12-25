@@ -185,8 +185,9 @@ test("cards wait their turn, oldest first, and step aside while something must b
   assert.deepEqual(Given.cardQueue(granted, new Set(["c1"]), [{ k: "x" }], "").map(c => c.id), ["c3", "thing:x"], "one closed here is gone at once; what arrived follows the words");
   assert.deepEqual(Given.cardQueue(granted, new Set(), [], "c3").map(c => c.id), ["c3", "c1"], "one opened from the Journal goes first");
   // a screen that joins is shown the newest words only; the older ones are in the Journal
-  assert.deepEqual(Given.onJoin(granted).show.map(g => g.id), ["c3"]);
-  assert.deepEqual(Given.onJoin(granted).skip.map(g => g.id), ["c1"]);
+  // (an answer or a result from before, "said", is never replayed: the newest story or note is)
+  assert.deepEqual(Given.onJoin(granted).show.map(g => g.id), ["c1"]);
+  assert.deepEqual(Given.onJoin(granted).skip.map(g => g.id), ["c3"]);
   assert.deepEqual(Given.onJoin([told("c2", false)]), { show: [], skip: [] });
   // one card: the whole text and one button
   const html = Given.cardHtml({ id: "c1", grant: { id: "c1", name: "The host says", words: "One.\n\nTwo." } }, 2);
@@ -328,13 +329,15 @@ test("a candy or Essence card opens in a window over the screen, one after the o
   assert.equal(page.card().hidden, true, "not beside the map");
   state.granted = [story("one")];
   page.given.render();
-  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*>OK</, "words keep their card beside the map");
+  assert.equal(page.card().hidden, true, "one pop-up at a time: words wait while the window is open");
   page.dialog().close(); await tick();
   assert.equal(page.dialog().open, true, "the next card opens when the first is closed");
   assert.equal(title(), "Trick: Trick of the Wrapper");
   assert.match(page.body().innerHTML, />Use<\/button> <button type="button" data-gv="candy-keep">Store</, "a Trick: Use or Store");
   page.dialog().close(); await tick();
   assert.equal(page.dialog().open, false);
+  assert.match(page.card().innerHTML, /Words of one\.[\s\S]*>OK</, "the words have their card once the windows are closed");
+  state.granted = []; page.given.render();
   // while something must be answered the card waits, and opens after
   state.fightAsk = { farewell: { text: "Home, or stay?", options: [] } };
   page.given.reveal({ kind: "essence", ids: ["e1"], name: "Vampire" });
@@ -372,4 +375,192 @@ test("an item with a picture is offered beside the map and opens when asked", as
   page.given.render();
   assert.match(page.card().innerHTML, /<h3>Relic<\/h3>[\s\S]*data-gv="open"[\s\S]*Close</);
   assert.equal(page.dialog().open, false, "nothing opens over the map by itself");
+});
+
+test("in a fight a walk toward something farther than the turn's movement goes as far as the turn allows", async t => {
+  const f = await table(t, { env: { AUTO_TURN_MS: "4000" }, prepare: async f => { await monster(f, HALL, 0.975, 0.975); await f.dm({ type: "initAsk", map: HALL }); }, change: saved => { for (const k of saved.tokens.filter(k => k.name.startsWith("Grumble"))) k.conds = ["paralyzed"]; for (const k of saved.tokens.filter(k => k.sheetId === A)) Object.assign(k, { x: 0.025, y: 0.025 }); } });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  const mine = () => { const it = f.one.state().init[HALL], o = it && !it.waiting && it.order[it.turn]; return o && o.tokenId === f.own(f.one, A).id; };
+  await until("it is Hero A's turn", mine, 30000);
+  const was = f.own(f.one, A), foe = f.one.state().tokens.find(k => k.name.startsWith("Grumble"));
+  const out = await f.send(f.one, { type: "move", id: was.id, x: foe.x, y: foe.y, walk: true, near: true });
+  assert.equal(out.message, "You move closer.");
+  await until("the hero has moved", () => f.own(f.one, A).x !== was.x);
+  const now = f.own(f.one, A), squares = Math.max(Math.abs(now.x - was.x), Math.abs(now.y - was.y)) / 0.05;
+  assert.ok(squares >= 3 && squares <= 6.01, "as far as the turn allows, and no farther: " + squares);
+  assert.ok(Math.hypot(foe.x - now.x, foe.y - now.y) < Math.hypot(foe.x - was.x, foe.y - was.y), "closer to it");
+});
+
+test("with no DM a hero who can see no monster on its turn is offered Move toward the fight and Skip my turn; only a turn with nothing at all to do, that its player has not touched, passes by itself", async t => {
+  // walls all round the monster and the friend beside it: Hero A sees neither (the friend, who does, has an ordinary turn)
+  const box = [[0.7, 0.45, 0.85, 0.45], [0.85, 0.45, 0.85, 0.6], [0.85, 0.6, 0.7, 0.6], [0.7, 0.6, 0.7, 0.45]].map(s => seg(...s));
+  const f = await table(t, { configuration: envelope(HALL, { walls: box }), env: { AUTO_ANSWER_MS: "2000", AUTO_TURN_MS: "4000", AUTO_DM_IDLE_MS: "300" }, prepare: async f => { await monster(f, HALL, 0.775, 0.525); await f.dm({ type: "initAsk", map: HALL }); },
+    change: saved => Object.assign(saved.sheets.find(s => s.id === B), { hp: 500, hpMax: 500 }) }); // (the friend outlasts the test's rounds)
+  await f.look();
+  await until("the fight is on", () => f.one.state().init[HALL], 20000);
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  const screen = await until("a hero with nothing in sight is asked", () => [f.one, f.two].find(s => (s.state().fightAsk || {}).lost), 30000).catch(e => { throw Error(e.message + JSON.stringify([f.chat().slice(-8), f.one.state().init[HALL], f.one.state().fightAsk, f.two.state().fightAsk])); });
+  const ask = screen.state().fightAsk.lost;
+  assert.equal(ask.text, "Your turn! You cannot see a monster from here.");
+  assert.deepEqual(ask.options.map(o => o.label), ["Move toward the fight", "Skip my turn"]);
+  assert.equal(screen, f.one, "Hero A, who stands outside the walls");
+  // Move toward the fight (the monster is walled in: as near as a way leads, or told that none does)
+  const closer = (await f.send(f.one, { type: "fightLost", key: "closer" })).message;
+  assert.match(closer, /^(You move closer\.|Your hero cannot find a way to the fight\. Skip your turn\.)$/);
+  // Skip my turn: said, and the turn moves on
+  assert.equal((await f.send(f.one, { type: "fightLost", key: "skip" })).message, "You skip this turn.");
+  await until("the skip is said", () => f.chat().some(x => x === "Hero A skips this turn."));
+  // the next such turn nobody touches: it passes by itself, and says so (after the wait any unanswered question gets)
+  const idle = () => f.chat().filter(x => x === "Hero A cannot see a monster and waits this turn out.").length, long = () => f.chat().filter(x => x === "Hero A waits this turn out.").length;
+  let last = ask.id;
+  const asked = () => { const x = (f.one.state().fightAsk || {}).lost; return x && x.id !== last ? x : null; }; // (a turn after the one before)
+  const turn = async () => { last = (await until("Hero A's turn again", asked, 40000)).id; };
+  await turn();
+  const began = Date.now();
+  await until("a turn nobody uses passes by itself", () => idle() === 1, 40000);
+  assert.ok(Date.now() - began >= 1500, "not at once: " + (Date.now() - began));
+  // a player who does anything on the turn keeps it: the hero moves, and the turn is theirs for the long wait of any turn
+  await turn();
+  const own = f.own(f.one, A);
+  await f.send(f.one, { type: "move", id: own.id, x: own.x, y: own.y + 0.05 });
+  await until("the long wait ends that turn", () => long() === 1, 40000);
+  assert.equal(idle(), 1, "it was not passed for having nothing to do");
+  // a friend is down on the map: there is something to do (help them up), so the turn is not passed early either
+  await turn();
+  await f.dm({ type: "sheetHp", id: B, mode: "damage", amount: f.one.state().sheets.find(s => s.id === B).hp }); // (a DM looks in for this, and is quiet again at once)
+  await until("the friend is down", () => !(f.one.state().sheets.find(s => s.id === B).hp > 0));
+  // (Hero A's player does nothing this turn, and Hero A stands where no monster was in sight a turn ago)
+  await until("the long wait ends that turn too", () => long() === 2, 40000);
+  assert.equal(idle(), 1, "it was not passed early: a friend needed help");
+});
+
+test("a hero walks through a friend's square in a narrow corridor, never stops on it, and is told who is in the way", async t => {
+  // a corridor one square wide (the row at y 0.525), walled above and below; Hero B stands in it between Hero A and the far end
+  const walls = [[0.1, 0.5, 0.7, 0.5], [0.1, 0.55, 0.7, 0.55]].map(s => seg(...s));
+  const f = await table(t, { configuration: envelope(HALL, { walls }), change: saved => {
+    Object.assign(saved.tokens.find(k => k.sheetId === A), { x: 0.225, y: 0.525 });
+    Object.assign(saved.tokens.find(k => k.sheetId === B), { x: 0.275, y: 0.525 });
+  } });
+  const a = f.own(f.one, A);
+  assert.equal((await f.send(f.one, { type: "move", id: a.id, x: 0.275, y: 0.525, walk: true })).message, "Hero B is in the way. Ask them to move, or wait.");
+  const out = await f.send(f.one, { type: "move", id: a.id, x: 0.425, y: 0.525, walk: true });
+  assert.equal(out.arrived, true, JSON.stringify(out));
+  await until("Hero A is past the friend", () => Math.abs(f.own(f.one, A).x - 0.425) < 0.001 && Math.abs(f.own(f.one, A).y - 0.525) < 0.001);
+  assert.ok(Math.abs(f.own(f.one, B).x - 0.275) < 0.001, "the friend has not been moved");
+});
+
+test("a monster that fell in a doorway does not block a walk: its square is walked over", async t => {
+  // a corridor one square wide (the row at y 0.525), walled above, below and at the hero's end; a monster lies dead in it
+  // between the hero and the only way out
+  const walls = [[0.1, 0.5, 0.7, 0.5], [0.1, 0.55, 0.7, 0.55], [0.1, 0.5, 0.1, 0.55]].map(s => seg(...s));
+  const f = await table(t, { configuration: envelope(HALL, { walls }), prepare: f => monster(f, HALL, 0.325, 0.525), change: saved => {
+    Object.assign(saved.tokens.find(k => k.sheetId === A), { x: 0.225, y: 0.525 });
+    Object.assign(saved.tokens.find(k => k.sheetId === B), { x: 0.825, y: 0.825 });
+    Object.assign(saved.tokens.find(k => k.name === "Grumble"), { hp: 0 });
+    saved.autoFight = false; // (the walk is asked here, not a fight)
+  } });
+  const a = f.own(f.one, A);
+  assert.ok(f.one.state().tokens.some(k => k.name === "Grumble" && Math.abs(k.x - 0.325) < 0.001), "the fallen monster lies in the corridor: " + JSON.stringify(f.one.state().tokens.map(k => [k.name, k.x, k.y, k.hp])));
+  const out = await f.send(f.one, { type: "move", id: a.id, x: 0.625, y: 0.525, walk: true });
+  assert.equal(out.arrived, true, JSON.stringify(out));
+  await until("the hero is past it", () => Math.abs(f.own(f.one, A).x - 0.625) < 0.001 && Math.abs(f.own(f.one, A).y - 0.525) < 0.001);
+  // and one that stands there does stop the walk
+  const g = await table(t, { configuration: envelope(HALL, { walls }), prepare: f => monster(f, HALL, 0.325, 0.525), change: saved => {
+    Object.assign(saved.tokens.find(k => k.sheetId === A), { x: 0.225, y: 0.525 });
+    Object.assign(saved.tokens.find(k => k.sheetId === B), { x: 0.825, y: 0.825 });
+    saved.autoFight = false;
+  } });
+  const stopped = await g.send(g.one, { type: "move", id: g.own(g.one, A).id, x: 0.625, y: 0.525, walk: true });
+  assert.equal(stopped.message, "Your hero cannot find a way there. Walk closer first.");
+});
+
+// ----- the ending: what a step tells is read before what the step brings on -----
+const RITE = { map: "00 Start", npc: "Keeper", boss: "Dark King", spot: [0.5, 0.5], stand: [[0.4, 0.6], [0.45, 0.6]], steps: [
+  { id: "rite", here: true, summon: true, tell: "The light turns red!", next: "Roll initiative and fight." },
+  { id: "peace", defeated: "Dark King", tell: "It is over.", next: "Now each of you choose.", farewell: { question: "Home, or stay?", closing: "Good night.",
+    choices: [{ key: "home", label: "Go home", line: "{name} goes home." }, { key: "stay", label: "Stay", line: "{name} stays." }] } }] };
+const riteTable = (t, env, change) => table(t, { env, change, prepare: async f => {
+  const content = path.join(path.dirname(f.data), "content", "content");
+  fs.mkdirSync(content, { recursive: true });
+  fs.writeFileSync(path.join(content, "map-things.json"), JSON.stringify({ version: 1, ending: RITE }));
+} });
+const cards = screen => (screen.state().granted || []).filter(g => g.kind === "said" && g.unread);
+
+test("the cards of a step that starts the last fight are read before initiative is asked: the fight waits for them, and not for ever", async t => {
+  const f = await riteTable(t, { AUTO_CARDS_MS: "600000" });
+  await f.look();
+  for (const screen of [f.one, f.two]) await until("the step's card is on the screen", () => cards(screen).length === 1);
+  await sleep(1500);
+  assert.equal(f.one.state().init[HALL], undefined, "no fight yet: the card is being read");
+  assert.ok(!f.one.state().fightAsk?.roll, "and nobody is asked for initiative over it");
+  assert.ok(!f.one.state().tokens.some(k => k.name === "Dark King"), "the boss has not stepped out");
+  await f.send(f.one, { type: "storyRead", id: cards(f.one)[0].id });
+  await sleep(1000);
+  assert.equal(f.one.state().init[HALL], undefined, "one player is still reading");
+  await f.send(f.two, { type: "storyRead", id: cards(f.two)[0].id });
+  await until("the fight starts once everyone has read", () => f.one.state().init[HALL] && f.one.state().tokens.some(k => k.name === "Dark King"), 10000);
+  // cards nobody closes hold the fight only for a while
+  const g = await riteTable(t, { AUTO_CARDS_MS: "2000" });
+  const began = Date.now();
+  await g.look();
+  await until("the card is on the screen", () => cards(g.one).length === 1);
+  assert.equal(g.one.state().init[HALL], undefined);
+  await until("the fight starts by itself", () => g.one.state().init[HALL], 15000);
+  assert.ok(Date.now() - began >= 1500, "after the wait");
+  assert.equal(cards(g.one).length, 1, "the card is still there to read");
+});
+
+test("the ending's last question comes after that hero's ending cards, not on top of them", async t => {
+  const f = await riteTable(t, { AUTO_ANSWER_MS: "600000" }, saved => {
+    saved.ending = { done: ["rite"], next: "Roll initiative and fight." };
+    saved.tokens.push({ id: "dark-king", url: "/minion.svg", name: "Dark King", kind: "villain", owner: "DM", map: HALL, x: 0.5, y: 0.5, size: 1, hp: 0, hpMax: 50, conds: [] });
+  });
+  await f.look();
+  for (const screen of [f.one, f.two]) await until("the last step's card is on the screen", () => cards(screen).length === 1);
+  await sleep(1000);
+  for (const screen of [f.one, f.two]) assert.ok(!screen.state().fightAsk?.farewell, "not asked while the card is unread");
+  await f.send(f.one, { type: "storyRead", id: cards(f.one)[0].id });
+  await until("asked once the card is closed", () => f.one.state().fightAsk?.farewell);
+  assert.ok(!f.two.state().fightAsk?.farewell, "the other player is still reading");
+  await f.send(f.two, { type: "storyRead", id: cards(f.two)[0].id });
+  await until("then that player is asked too", () => f.two.state().fightAsk?.farewell);
+  // the talk card that was open closes for the question (its old words do not stay under it)
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "client", "interact.js"), "utf8"), /\(state\.fightAsk \|\| \{\}\)\.farewell && talking\) closeNpc\(\);/);
+});
+
+test("a long game's read answers make room: a story card is still given when 300 things are already kept", async t => {
+  const f = await riteTable(t, { AUTO_CARDS_MS: "600000" }, saved => {
+    saved.grants = Array.from({ length: 300 }, (_, i) => ({ id: "old-" + i, token: String(i).padStart(48, "0"), sheetId: A, kind: "said", ref: "Keeper\nOld answer " + i, name: "Keeper", at: 1000 + i, read: true }));
+  });
+  await f.look();
+  for (const screen of [f.one, f.two]) await until("the step's card is on the screen", () => cards(screen).length === 1);
+  const kept = JSON.parse(fs.readFileSync(f.file, "utf8")).grants || (await f.saved()).grants;
+  assert.ok(kept.length <= 300, "no more than 300 are kept: " + kept.length);
+});
+
+test("on a road, a monster that gave up does not keep the road shut: the line says the road is clear and Keep going is offered", async t => {
+  // windows all round it: seen, and never walked to; the party was stopped on this road on its way to the other place
+  const box = [[0.7, 0.45, 0.85, 0.45], [0.85, 0.45, 0.85, 0.6], [0.85, 0.6, 0.7, 0.6], [0.7, 0.6, 0.7, 0.45]].map(s => seg(...s));
+  const paths = { version: 1, size: [100, 100], stops: [{ id: "other", name: "the Other House", x: 50, y: 50, building: true, map: "01 Other" }, { id: "fork", name: "the fork", x: 50, y: 80, map: "00 Start" }],
+    paths: [{ ends: ["other", "fork"], map: "00 Start", road: "the old road" }] };
+  const f = await table(t, { configuration: envelope(HALL, { windows: box }), prepare: async f => {
+    const content = path.join(path.dirname(f.data), "content", "content");
+    fs.mkdirSync(content, { recursive: true });
+    fs.writeFileSync(path.join(content, "village-paths.json"), JSON.stringify(paths));
+    await monster(f, HALL, 0.775, 0.525);
+  }, change: saved => { saved.onward = { [A]: "other", [B]: "other" }; } });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  assert.equal(f.one.state().storyNow || "", "", "(in a fight the fight's own prompts lead)");
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\./.test(x)), 150000);
+  await f.look();
+  await until("the line says the road is clear", () => f.one.state().storyNow === "The road is clear. Keep going to the Other House.", 10000).catch(e => { throw Error(e.message + ": " + JSON.stringify([f.one.state().storyNow, f.one.state().fightAsk])); });
+  assert.match(f.one.state().fightAsk.exit.id, /^onward:/);
+  assert.ok(f.one.state().tokens.some(k => k.name === "Grumble"), "the monster is still on the map: nothing was deleted");
 });

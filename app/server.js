@@ -1548,7 +1548,9 @@ function grantFiles(g) {
     return { name: (npc ? npc + ": " : "") + e.title, words: e.readAloud, ...(pictures.length ? { pictures } : {}) }; }
   if (g.kind === "said" || g.kind === "pin") { const at = g.ref.indexOf("\n"), head = g.ref.slice(0, at), words = g.ref.slice(at + 1);
     const pictures = g.kind === "pin" ? keptPictures((MapThings.load(CONTENT).pins.get(head.toLowerCase()) || {}).pictures) : [];
-    return { name: g.kind === "said" ? head + " says" : head, words, ...(pictures.length ? { pictures } : {}) }; }
+    // somebody says it; a thing that is worked (a panel, a mechanism) does not speak: its own name is the title
+    const speaks = g.kind === "said" && !/^You rolled /.test(head) && !(MapThings.load(CONTENT).npcs.get(head.toLowerCase()) || {}).object; // (a roll's result is not somebody speaking)
+    return { name: speaks ? head + " says" : head, words, ...(pictures.length ? { pictures } : {}) }; }
   if (g.kind === "card") { const card = itemCard(g.ref) || {}; return { name: g.ref, words: card.text || "Nothing is written about it.", ...(card.art ? { pictures: [enc(card.art)] } : {}) }; }
   const e = handoutEntry(g.ref);
   return !e ? null : e.kind === "note" ? { name: e.name, text: e.url, pictures: e.pictures } : { name: e.name, pictures: [e.url] };
@@ -1579,7 +1581,7 @@ function grantedFor(c) {
     const f = grantFiles(g); if (!f) return null;
     if (g.kind === "picture" && !g.peek && f.pictures && carried.has(Authorization.contentPath(f.pictures[0]))) return null;
     const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
-    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin" || g.kind === "said") && !g.read ? { unread: true } : {}), ...(f.words ? { words: f.words } : {}), files: {
+    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin" || g.kind === "said") && !g.read ? { unread: true } : {}), ...(f.words ? { words: typeof noDM === "function" && noDM() ? Guided.aloud(f.words) : f.words } : {}), files: {
       ...(f.cover ? { cover: at("cover", f.cover) } : {}), ...(f.text ? { text: at("text", f.text) } : {}), ...(f.pictures ? { pictures: f.pictures.map((u, i) => at("p" + i, u)) } : {}) } };
   }).filter(Boolean);
   return granted.length ? { granted } : {};
@@ -2349,7 +2351,8 @@ function thingContext(c) {
 const thingSeen = (ctx, t) => lightVisible(ctx, { position: { x: t.x, y: t.y } });
 const thingNear = (ctx, t, token) => lightReach(ctx, { position: { x: t.x, y: t.y } }, token);
 const thingHandle = t => doorHandle(t.map, "thing:" + t.id);
-// What a player's screen is told: a marker for each thing its hero sees; the name only when the hero stands next to it.
+// What a player's screen is told: a marker for each thing its hero sees, with its name (read from afar too, so nobody walks
+// past it); tokenId only when the hero stands next to it and may open it. With them, the ways out of the map (playerExits).
 function playerThingsFor(c) {
   if (c.dm) return {};
   try {
@@ -2357,9 +2360,10 @@ function playerThingsFor(c) {
     if (!ctx) return {};
     const markers = thingList().filter(t => t.map === ctx.url && thingReachable(t) && thingSeen(ctx, t)).map(t => {
       const token = ctx.owned.find(o => thingNear(ctx, t, o));
-      return { handle: thingHandle(t), x: t.x, y: t.y, kind: t.kind, ...(token ? { tokenId: token.id, name: t.name } : {}) };
+      return { handle: thingHandle(t), x: t.x, y: t.y, kind: t.kind, name: t.name, ...(token ? { tokenId: token.id } : {}) };
     });
-    return markers.length ? { playerThings: { map: ctx.url, markers } } : {};
+    const exits = typeof playerExitsFor === "function" ? playerExitsFor(ctx) : [];
+    return { ...(markers.length ? { playerThings: { map: ctx.url, markers } } : {}), ...(exits.length ? { playerExits: { map: ctx.url, exits } } : {}) };
   } catch (e) { console.error("things on the map: " + e.message); return {}; }
 }
 // the thing a player's request is about, only while it may have it
@@ -2467,8 +2471,15 @@ const happened = id => (state.npcHeard || []).includes(id) || (state.areaEvents?
 // gives a story or a spoken line to heroes who do not have it: it opens on their screens and stays in their Journal
 function tellGrant(kind, ref, heroes) {
   const files = grantFiles({ kind, ref }); if (!files) return false;
-  const list = grantsList(), fresh = heroes.filter(sh => !list.some(g => g.sheetId === sh.id && g.kind === kind && g.ref === ref));
-  if (list.length + fresh.length > 300) return false;
+  let list = grantsList(); const fresh = heroes.filter(sh => !list.some(g => g.sheetId === sh.id && g.kind === kind && g.ref === ref));
+  // no more than 300 are kept: the oldest spoken lines that were already read make room, so the story's own cards are never
+  // refused late in a long game for the answers and finds that came before
+  const over = list.length + fresh.length - 300;
+  if (over > 0) {
+    const spare = new Set(list.filter(g => g.kind === "said" && g.read).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(0, over));
+    if (spare.size < over) return false;
+    list = list.filter(g => !spare.has(g));
+  }
   state.grants = [...list, ...fresh.map(sh => ({ id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId: sh.id, kind, ref, name: files.name, at: Date.now() }))];
   return true;
 }
@@ -2641,8 +2652,8 @@ function endingStep(end) {
   return null;
 }
 // ----- milestone levels (engine/milestone-levels.js): what the campaign's own data counts as a milestone gives every hero a
-// level, once. With no DM at the table the level is given by itself; with a DM it is said to the DM, who gives it (or has
-// switched on "Milestone levels by themselves"). Each hero's own player takes the level on the level-up screen.
+// level, once. With no DM at work (no DM screen, or one that sits quiet) the level is given by itself; a DM at work is told
+// and gives it (or has switched on "Milestone levels by themselves"). Each hero's own player takes the level on the level-up screen.
 function milestoneRun() {
   if (typeof CONTENT === "undefined" || typeof MapThings !== "object" || !clients.size) return false;
   const Milestones = require("./engine/milestone-levels.js"), things = MapThings.load(CONTENT), all = Milestones.list(things);
@@ -2652,9 +2663,10 @@ function milestoneRun() {
   // written down as given and nothing is paid for it, so an old save never hands out several levels at once.
   if (!state.milestones || typeof state.milestones !== "object" || Array.isArray(state.milestones)) { state.milestones = { done: reached.map(m => m.id) }; return true; }
   if (!reached.length) return false;
-  // given by itself only with no DM screen at the table at all (a DM who is there but quiet still gives levels by hand), or
-  // when the DM switched it on
-  const record = Milestones.clean(state.milestones), given = ![...clients].some(c => c.dm) || record.auto === true;
+  // given by itself with no DM at work: no DM screen at the table, or one open that has sat quiet for the idle time. A DM who
+  // is at work is told and gives the level by hand, unless the DM switched it on. Either way it is written down once.
+  const quiet = typeof noDM === "function" ? noDM() : ![...clients].some(c => c.dm);
+  const record = Milestones.clean(state.milestones), given = quiet || record.auto === true;
   for (const m of reached) {
     record.done.push(m.id);
     if (!given) { chat({ sys: true, secret: true, text: `🔒 Milestone reached: ${Milestones.words(m)}. Give the level with "+1 level to all", or tick "Milestone levels by themselves".` }); continue; }
@@ -2673,8 +2685,24 @@ function endingRun() {
   endingPlay(end, step);
   return true;
 }
+// What a step of the ending tells (its story cards and its spoken line) is read before what the step brings on: a fight it
+// starts waits until every hero at a screen has closed those cards, or AUTO.cards have passed, so the cards never queue behind
+// "Roll Initiative"; and the ending's last question waits for each hero's own cards (no longer than any unanswered question).
+const cardsUnread = (ids, sheetId) => grantsList().some(g => ids.includes(g.id) && !g.read && (sheetId ? g.sheetId === sheetId : !!screenOf(g.sheetId)));
+// the table's clock: a held fight starts, and cards nobody closed stop holding the question. true when something changed
+function endingHeld() {
+  const e = state.ending, c = e && e.cards;
+  if (!c) return false;
+  if (c.summon && !(Date.now() - c.at < AUTO.cards && cardsUnread(c.ids))) {
+    delete c.summon;
+    const end = endingData(); if (end) endingSummon(end);
+    return true;
+  }
+  if (!c.summon && Date.now() - c.at >= AUTO.answer) { delete e.cards; return true; }
+  return false;
+}
 function endingPlay(end, step) {
-  const heroes = state.sheets.filter(sh => !sh.role), url = mapUrlOf(end.map);
+  const heroes = state.sheets.filter(sh => !sh.role), url = mapUrlOf(end.map), had = new Set(grantsList().map(g => g.id));
   for (const id of step.events) { if (storyEvent(id)) tellGrant("story", end.npc + "|" + id, heroes); markHappened(id); }
   if (step.tell) { tellGrant("said", end.npc + "\n" + step.tell, heroes); chat({ sys: true, text: `💬 ${end.npc}: "${step.tell}"` }); }
   if (step.pin && url && !pinsOf(url).some(p => p.title === step.pin.title)) try {
@@ -2684,9 +2712,10 @@ function endingPlay(end, step) {
     Object.assign(t, { name: step.becomes.name, url: enc(step.becomes.art), kind: "npc", conds: [] });
     delete t.stat; delete t.hp; delete t.hpMax;
   }
-  state.ending = { done: [...((state.ending || {}).done || []), step.id], next: step.next };
+  const ids = grantsList().filter(g => !had.has(g.id)).map(g => g.id);
+  state.ending = { done: [...((state.ending || {}).done || []), step.id], next: step.next, ...(ids.length ? { cards: { at: Date.now(), ids, ...(step.summon ? { summon: true } : {}) } } : {}) };
   fightSay(step.next);
-  if (step.summon) endingSummon(end);
+  if (step.summon && !(ids.length && cardsUnread(ids))) { if (state.ending.cards) delete state.ending.cards.summon; endingSummon(end); }
 }
 // the boss steps out in the middle of the room; heroes standing there are moved back first, and the fight starts
 function endingSummon(end) {
@@ -2766,16 +2795,21 @@ function npcAsked(a, who) {
   const known = MapThings.load(CONTENT).npcs.get(String(npc.name).toLowerCase()) || { languages: [], skills: [], animal: false };
   const options = token ? MapThings.options({ skills: ctx.hero.skills, spells: ctx.hero.spells, languages: heroLanguages(ctx.hero, known.languages) }, known) : [];
   const tried = state.tried || [];
-  const told = token ? MapThings.story(known, happened).filter(c => (!c.event || storyEvent(c.event)) && !(c.once && tried.includes(ctx.hero.id + "|" + npc.name + "|" + c.key))) : [];
+  // with no DM a question that was answered in words is not offered again (state.askedOf: "<npc>|<question>")
+  const askedOf = noDM() ? state.askedOf || [] : [];
+  const told = token ? MapThings.story(known, happened).filter(c => (!c.event || storyEvent(c.event)) && !(c.once && tried.includes(ctx.hero.id + "|" + npc.name + "|" + c.key)) && !askedOf.includes(npc.name + "|" + c.key)) : [];
   // what the story waits for is first and stands out
   const needed = storySteps().flatMap(s => [s.talk ? s.event : "", ...((s.lock || {}).needs || []).map(n => n.event)]).find(id => id && !happened(id) && told.some(c => c.event === id));
   const stories = told.map(c => ({ key: "story:" + c.key, label: c.label, story: c, ...(needed && c.event === needed ? { next: true } : {}) })).sort((a, b) => !!b.next - !!a.next);
   const asking = token && storySteps().find(s => s.id === state.storyAsked && s.npc === npc.name);
   if (asking && typeof waits !== "undefined") waits.delete("asked:" + asking.id);
-  if (asking) asking.answers.filter(x => x.say).forEach((x, i) => stories.unshift({ key: "story:ask-" + i, label: x.q, story: { key: "ask-" + i, label: x.q, tell: x.say, public: true } }));
-  if (asking) stories.push({ key: "story:no-more", label: "We have no more questions", story: { key: "no-more", label: "No more questions", tell: asking.doneNow || "Then let us go on.", marks: asking.event } });
+  if (asking) asking.answers.filter(x => x.say).map((x, i) => ({ ...x, i })).filter(x => !askedOf.includes(npc.name + "|" + x.q)).forEach(({ i, ...x }) => stories.unshift({ key: "story:ask-" + i, label: x.q, story: { key: "ask-" + i, label: x.q, tell: x.say, public: true } }));
+  // the choice that moves the story on while questions are taken: marked "ready", so the card always shows it up front
+  if (asking) stories.push({ key: "story:no-more", label: "I'm ready to go", ready: true, story: { key: "no-more", label: "I'm ready to go", tell: asking.doneNow || "Then let us go on.", marks: asking.event } });
   const ending = token ? endingChoices(npc.name).map((c, i) => ({ ...c, ...(c.story.ending ? { next: true } : {}) })) : [];
-  return { ctx, npc, token, known, options: [...ending, ...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
+  // somebody the story is told through, or whom the campaign protects, is a friend: the card keeps Attack out of the way
+  const friendly = !!known.protected || stories.length > 0 || ending.length > 0 || storySteps().some(s => s.npc === npc.name);
+  return { ctx, npc, token, known, friendly, options: [...ending, ...stories, ...(told.length ? options.filter(o => o.key !== "talk") : options)] };
 }
 const protectedNpc = t => !!t && typeof CONTENT !== "undefined" && (MapThings.load(CONTENT).npcs.get(String(t.name).toLowerCase()) || {}).protected === true;
 const ALIGNMENTS = ["good", "neutral", "evil"];
@@ -2792,8 +2826,11 @@ function attackPenalty(hero, name) {
 function npcCard(a, who) {
   const found = npcAsked(a, who);
   if (!found) return { message: "You cannot see them now." };
-  const { npc, known, options, token } = found;
-  return { npc: { id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label, next }) => ({ key, label, ...(next ? { next } : {}) })), ...(token && !known.object ? { attack: true } : {}) } };
+  const { npc, known, options, token, friendly } = found;
+  // the jobs of something to work (each choice that marks its own event once): how many are done, of how many
+  const jobs = known.object ? known.choices.filter(c => c.marks && c.before === c.marks) : [];
+  const progress = jobs.length ? { done: jobs.filter(c => happened(c.marks)).length, of: jobs.length } : null;
+  return { npc: { ...(progress ? { progress } : {}), ...(known.object ? { object: true } : {}), id: npc.id, name: npc.name, picture: npc.url, about: known.about || "", near: !!token, options: options.map(({ key, label, next, ready }) => ({ key, label: noDM() ? String(label).replace(/\s*\((Perception|Insight|History|Arcana|Medicine|Investigation|Religion|Nature|Survival|Persuasion|Deception|Intimidation|Performance|Athletics|Acrobatics|Stealth|Animal Handling|Sleight of Hand)\)$/, "") : label, ...(next ? { next } : {}), ...(ready ? { ready } : {}) })), ...(token && !known.object ? { attack: true, ...(friendly ? { friendly: true } : {}) } : {}) } };
 }
 // the hero tries something: the DM is told who, what and, where a die applies, the result. The DM says what happens.
 function npcDo(a, who) {
@@ -2833,13 +2870,22 @@ function npcDo(a, who) {
     save(); broadcastState();
     return { open: granted(hero, "book", book.id) };
   }
+  // something to work (a panel, a mechanism) with jobs to do: its card stays open and says what happened and how far the
+  // work is, so nothing else opens over the map and the next job is one press away
+  if (step && step.tell && found.known.object) {
+    if (step.marks) markHappened(step.marks);
+    chat({ sys: true, text: `🔧 ${hero.name} at the ${npc.name}: ${step.label}. ${step.tell}` });
+    save(); broadcastState();
+    return { stay: true, said: step.tell };
+  }
   if (step && step.tell) {
     const ref = npc.name + "\n" + step.tell;
     if (!tellGrant("said", ref, roomHeroes(npc.map))) return { message: "That could not be told now." };
     if (step.marks) markHappened(step.marks);
+    if (step.key !== "no-more" && !step.marks && !found.known.object) state.askedOf = [...new Set([...(state.askedOf || []), npc.name + "|" + (step.public ? step.label : step.key)])].slice(-300);
     if (step.public) chat({ sys: true, text: `💬 ${hero.name} asks: ${step.label} ${npc.name}: "${step.tell}"` });
     else chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}.${said}` });
-    if (step.key === "no-more") chat({ sys: true, text: `💬 The heroes have no more questions. ${npc.name}: "${step.tell}"` });
+    if (step.key === "no-more") chat({ sys: true, text: `💬 The heroes are ready to go: they have no more questions. ${npc.name}: "${step.tell}"` });
     save(); broadcastState();
     return { open: granted(hero, "said", ref) };
   }
@@ -2871,12 +2917,14 @@ function npcDo(a, who) {
     // a check the campaign wrote answers the hero; the number to beat is never sent
     if (!step) {
       if (!noDM()) return { message: "The DM has your roll." };
-      const reply = !r.autoFail && r.total >= 12 ? `${npc.name} listens and seems to agree.` : `${npc.name} is not persuaded.`;
+      const reply = (option.label !== option.skill ? `You try: ${option.label}. ` : "") + (!r.autoFail && r.total >= 12 ? `Success! ${npc.name} listens and seems to agree.` : `Not this time. ${npc.name} is not persuaded.`);
       chat({ sys: true, text: `${hero.name} talks with ${npc.name}. ${reply}` }); save();
       return { message: reply };
     }
     if (step.once) state.tried = [...(state.tried || []), hero.id + "|" + npc.name + "|" + step.key].slice(-500);
-    const found = npc.name + "\n" + hero.name + " tries: " + step.label + ".\n" + (!r.autoFail && r.total >= skill.dc ? skill.pass : skill.fail);
+    // the card says the roll and, in a word, whether it worked, before what came of it
+    const worked = !r.autoFail && r.total >= skill.dc;
+    const found = npc.name + "\n" + hero.name + " tries: " + step.label.replace(/\s*\([A-Z][A-Za-z ]+\)$/, "") + ".\nRolled " + r.total + ": " + (worked ? "Success!" : "Not this time.") + "\n" + (worked ? skill.pass : skill.fail);
     if (!tellGrant("said", found, roomHeroes(npc.map))) return { message: "That could not be told now." };
     save(); broadcastState();
     return { open: granted(hero, "said", found) };
@@ -2972,6 +3020,15 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
+  // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
+  if (!c.dm && base.storyNow && state.ending && state.ending.next && typeof nextStepOf === "function" && typeof CONTENT !== "undefined") {
+    // (never on the ending's own map: there the ending's words are the step, whatever else lies or waits in that room)
+    const sh = doorHero(c), end = typeof endingData === "function" ? endingData() : null, home = !!(end && sh && sheetToken(sh) && mapUrlOf(end.map) === mapOfHero(sh));
+    const own = home ? "" : nextStepOf(sh, true); if (own) base.storyNow = own;
+  }
+  if (!c.dm && base.storyNow && typeof storyGoFor === "function" && typeof CONTENT !== "undefined") { const go = storyGoFor(doorHero(c)); if (go) base.storyGo = go.label; }
+  if (!c.dm && !base.storyNow && typeof nextStepFor === "function" && typeof CONTENT !== "undefined") { const next = nextStepFor(c); if (next) base.storyNow = next; }
+  if (!c.dm && typeof noDM === "function" && noDM()) base.selfRun = true; // the table runs itself: the next step pops up on the player's screen
   if (!c.dm && typeof nightView === "function" && typeof CONTENT !== "undefined") { const v = nightView(c); if (v) base.night = v; }
   if (!c.dm && typeof storyTarget === "function" && typeof CONTENT !== "undefined" && storyTarget()) base.storyTarget = storyTarget();
   if (c.dm && typeof finaleHides === "function" && typeof CONTENT !== "undefined") {
@@ -3578,6 +3635,12 @@ function playerTerrainMessage(t,to,who,elev) {
     const climb=elev?.climbExtra>0?elev.climbExtra:0,total=cost.costFeet+climb;
     const warning=budget?combatMovement.add(state,t,who,companionOwner,total):null;
     if(!(cost.difficultFeet>0)&&!advice&&!elev?.text)return warning;
+    // with no DM: outside a fight a walk says nothing of feet and heights; in a fight, in a child's words
+    if(typeof noDM==="function"&&noDM()){
+      if(!state.init[t.map])return warning;
+      const plain=[cost.difficultFeet>0||/difficult/.test(advice||"")?"Slow ground here: you can move less.":"",/hazard/.test(advice||"")?"Careful: this ground can hurt you.":""].filter(Boolean).join(" ");
+      return [plain,warning].filter(Boolean).join(" ")||null;
+    }
     const feet=n=>String(Math.ceil(n-1e-9));
     const detail=climb>0?" ("+feet(total)+" feet of movement"+(cost.difficultFeet>0?" with difficult terrain":"")+", climbing "+Elevation.feetText(elev.climbFeet)+" ft)"
       :cost.difficultFeet>0?" ("+feet(cost.costFeet)+" feet of movement through difficult terrain)":"";
@@ -4889,7 +4952,7 @@ function fightWatch() {
   const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !(screenless() && reserved(t)));
   for (const [map, it] of Object.entries(state.init)) {
     if (!it.auto) continue;
-    for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id))) {
+    for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id) && !t.lost)) {
       it.foes.push(t.id); monsterReady(t);
       if (!it.order.some(o => o.tokenId === t.id)) { const cur = it.order[it.turn]; it.order.push(initEntry(t)); initResort(it, cur); }
     }
@@ -5644,9 +5707,12 @@ function shelfSearch(sh, token) {
   chat({ sys: true, text: `📖 ${sh.name} finds where a book lies: ${book.title}, ${where}.` });
   return `${book.title} lies ${where}.`;
 }
-// a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it
+// a guardian that waits for its room's puzzle: no fight starts with it and no blow reaches it. It waits whoever is at the
+// table, a DM who looks in during a fight too: only the room's own events wake it, or a DM who does so on purpose (shows
+// that token, starts a fight on its map, adds it to one, or sends update { woken: true }; t.woken). Where the DM has taken
+// the story or the fights into their own hands (autoStory or autoFight off) nothing sleeps.
 function asleep(t) {
-  if (!t || t.encounter || !noDM()) return null; // only the placed guardians wait: what a table rolled acts, whatever its name
+  if (!t || t.encounter || t.woken || state.autoStory === false || state.autoFight === false) return null; // only the placed guardians wait: what a table rolled acts, whatever its name
   const list = campaignThings().guardians || [];
   if (!list.length) return null;
   const room = roomNameOf(t.map), name = String(t.name).replace(/ \d+$/, "");
@@ -5904,6 +5970,7 @@ function askToLeave(sh, t, stop, map, at) {
 function leaveAnswer(sh, ask, key) {
   const drop = () => { delete state.leaveAsks[sh.id]; };
   if (key === "stay") { drop(); return { message: "You stay." }; }
+  if (fightHolds(sh, ask.from)) { drop(); return { message: "Finish the fight first." }; } // (asked before the fight began)
   if (ask.choice && key !== "ask" && key !== "quiet") return { message: "Choose how to leave." };
   if (ask.choice) (state.exitPick = state.exitPick || {})[sh.id] = key; // remembered: the next time it is the one marked
   const t = state.tokens.find(k => k.sheetId === sh.id && k.map === ask.from);
@@ -5947,6 +6014,7 @@ function leaveNow() {
   const stayed = x.ask.filter(id => !came.some(o => o.id === id));
   setBand(lead.id, came.map(o => o.id));
   if (stayed.length) setBand(stayed[0], stayed);
+  for (const id of stayed) (state.behind = state.behind || {})[id] = { from, to: x.map }; // each is offered "Join your party"
   leaveFor(lead, x.stop, x.map, x.at || undefined, came);
 }
 function exitAnswer(a, who) {
@@ -5957,7 +6025,11 @@ function exitAnswer(a, who) {
   if (woke && woke.id === a.id) return wakeAnswer(sh, a.key);
   const notice = sh && (state.noticeAsks || []).find(n => n.id === a.id && n.viewer === sh.id);
   if (notice) return noticeAnswer(sh, notice);
+  if (sh && String(a.id).startsWith("rejoin:")) return rejoinAnswer(sh, a.key);
+  if (sh && String(a.id).startsWith("places:")) return placeAnswer(sh, a.key);
+  if (sh && String(a.id).startsWith("onward:")) return onwardAnswer(sh, a.key);
   if (!sh || !x || x.id !== a.id) return { message: "That moment has passed." };
+  if (fightHolds(sh, mapOfHero(sh))) { delete state.exitAsk; return { message: "Finish the fight first." }; }
   if (sh.id === x.leader) {
     if (a.key === "stay") { delete state.exitAsk; return { message: "You stay." }; }
     leaveNow(); return { message: "Off you go." };
@@ -5967,6 +6039,171 @@ function exitAnswer(a, who) {
   (a.key === "join" ? x.joins : x.stays).push(sh.id);
   if (x.ask.every(id => x.joins.includes(id) || x.stays.includes(id))) leaveNow();
   return { message: a.key === "join" ? "You go along." : "You stay here." };
+}
+// A hero the travelling group left behind (it chose to stay, or could not come), with no DM to bring it along: where the
+// group went, or null. state.behind { hero id: { from, to } } is written when the group leaves and dropped when the hero
+// moves on, joins, or says it stays.
+function partyElsewhere(sh) {
+  const rec = (state.behind || {})[sh.id];
+  if (!rec || !noDM() || !(sh.hp > 0) || !sheetToken(sh)) return null;
+  const here = mapOfHero(sh);
+  if (here !== rec.from || !state.sheets.some(o => !o.role && o.id !== sh.id && mapOfHero(o) === rec.to)) { delete state.behind[sh.id]; return null; }
+  return state.init[here] || state.exitAsk ? null : rec.to;
+}
+function rejoinAnswer(sh, key) {
+  const map = partyElsewhere(sh);
+  if (!map) return { message: "That moment has passed." };
+  delete state.behind[sh.id];
+  if (key !== "rejoin") return { message: "You stay here." };
+  const friend = state.sheets.find(o => !o.role && o.id !== sh.id && mapOfHero(o) === map), ft = friend && sheetToken(friend);
+  moveHero(sh, map, ft ? { x: [ft.x], y: [Math.max(0, ft.y - 0.08), Math.min(1, ft.y + 0.08)] } : undefined); // beside a friend
+  const band = friend && bandOf(friend.id);
+  if (friend) setBand(friend.id, [...(band ? band.members : []), sh.id]);
+  chat({ sys: true, text: `${sh.name} joins the party in ${publicRoomLabel(map, "another room")}.` });
+  return { message: "You are with your party again." };
+}
+// ----- with no DM, the next step is never missing -----
+// The places a hero out on the roads may go to: the buildings of the campaign's travel file (content/village-paths.json),
+// offered on a road's map and on a map whose ways out lead to several of them. null anywhere else, and in a fight.
+function placesFor(sh) {
+  const data = noDM() && state.autoTravel !== false && typeof travelData === "function" ? travelData() : null;
+  if (!data || !sheetToken(sh) || !(sh.hp > 0)) return null;
+  const map = mapOfHero(sh), name = roomNameOf(map);
+  if (state.init[map]) return null;
+  // (both files are kept with their maps as addresses)
+  const builds = data.stops.filter(p => p.building && p.map);
+  const road = data.paths.some(p => p.map === map) || ((exitData() || {}).exits || []).filter(e => e.map === map && builds.some(b => b.id === e.stop)).length > 1;
+  const list = road ? builds.filter(b => b.map !== map && !(b.maps || []).includes(map)) : [];
+  return list.length ? list : null;
+}
+// The ending's words send the group somewhere far (they name a place of the campaign's roads): with no DM the place they
+// name is offered as one button, and a press takes the hero and everyone with it there. No road is rolled. Where that place
+// is the ending's own and the words name the ending's NPC, the button says who to go back to.
+function storyGoFor(sh) {
+  const data = noDM() && state.autoTravel !== false && state.ending && state.ending.next && typeof travelData === "function" ? travelData() : null;
+  if (!data || !sh || !sheetToken(sh) || !(sh.hp > 0)) return null;
+  const map = mapOfHero(sh), text = String(state.ending.next).toLowerCase();
+  if (state.init[map]) return null;
+  const place = data.stops.find(p => p.building && p.map && text.includes(String(p.name).replace(/^the /i, "").toLowerCase()));
+  if (!place || place.map === map || (place.maps || []).includes(map)) return null;
+  const end = endingData(), who = end && end.npc && mapUrlOf(end.map) === place.map && text.includes(String(end.npc).toLowerCase()) ? end.npc : "";
+  return { place, label: who ? "Go back to " + who : "Go to " + placeLabel(place) };
+}
+// A friend of the hero's group who lies at 0 hit points on the same map and can still be helped up (not one who has died):
+// a button that takes the whole group somewhere does not leave that friend behind without a word.
+function friendDown(sh, map) {
+  const band = bandOf(sh.id);
+  return state.sheets.find(o => !o.role && o.id !== sh.id && !(o.hp > 0) && !dead(o) && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id))) || null;
+}
+const downWords = o => ({ message: `${o.name} is down. Help them up first.` });
+function storyGo(sh) {
+  const go = storyGoFor(sh), map = sh && mapOfHero(sh);
+  if (!go) return { message: "That moment has passed." };
+  const down = friendDown(sh, map); if (down) return downWords(down);
+  const band = bandOf(sh.id);
+  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
+  if (state.exitAsk) delete state.exitAsk;
+  setBand(sh.id, came.map(o => o.id));
+  leaveFor(sh, go.place.id, go.place.map, undefined, came);
+  return { went: sh.id };
+}
+const placeLabel = p => { const n = String(p.name).replace(/^the /i, ""); return n.charAt(0).toUpperCase() + n.slice(1); };
+// the hero and everyone of its group on the same map go to the place together (nobody is left on the road)
+function placeAnswer(sh, key) {
+  const list = placesFor(sh), map = mapOfHero(sh);
+  if (!list) return { message: "That moment has passed." };
+  if (key === "open") { if (state.placeShut) delete state.placeShut[sh.id]; return { message: "" }; }
+  const place = list.find(p => p.id === key);
+  if (!place) { (state.placeShut = state.placeShut || {})[sh.id] = map; return { message: "You stay here. Tap the yellow line above the map to pick a place later." }; }
+  const down = friendDown(sh, map); if (down) return downWords(down);
+  const band = bandOf(sh.id);
+  const came = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (!band || band.members.includes(o.id)));
+  if (state.exitAsk) delete state.exitAsk;
+  for (const o of [sh, ...came]) { if (state.placeShut) delete state.placeShut[o.id]; if (state.onward) delete state.onward[o.id]; }
+  setBand(sh.id, came.map(o => o.id));
+  // the journey's road roll, as for a group that walks: on a road into the place that is not the map they stand on. When the
+  // roll puts something on that road the group lands there with it, and goes on to the place once the road is clear.
+  const data = travelData(), going = [sh, ...came];
+  // One road for a journey, the same each time from the same place: the road that joins where the group stands to the place,
+  // else the first road into it. A road into the place that was walked before this game is not rolled again, so a place
+  // reached once is reached without a second road fight; and no journey has more than one.
+  const roads = data.paths.filter(r => r.ends.includes(place.id) && r.map !== map), here = data.stops.find(p => p.map === map || (p.maps || []).includes(map));
+  const walked = roads.some(r => (state.rolledRooms || []).includes(r.map));
+  for (const road of walked ? [] : [roads.find(r => here && r.ends.includes(here.id)) || roads[0]].filter(Boolean)) {
+    const from = road.ends.find(id => id !== place.id), at = road.enter[from] || undefined;
+    const ahead = at ? encounterAhead(road.map, going, at, true) : null;
+    if (!ahead || !(ahead.parts || [{ rolled: ahead.rolled }]).some(p => p.rolled && p.rolled.squares.length)) break; // (one roll, or one per table of the map)
+    for (const o of going) { moveHero(o, road.map, at); (state.onward = state.onward || {})[o.id] = place.id; }
+    chat({ sys: true, text: `On the way to ${place.name}, something is on the road!` });
+    encounterArrives(ahead);
+    return { went: sh.id, message: "Something is on the road! Beat it, then keep going." };
+  }
+  leaveFor(sh, place.id, place.map, undefined, came);
+  return { went: sh.id, message: "You go to " + place.name + "." };
+}
+// Are there monsters left on this map for the players to beat? Only what they can see and fight, as the automatic fight
+// counts them: one that is hidden, asleep or waiting for its moment does not keep a road shut or a room unfinished.
+const foesLeft = map => state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !t.lost);
+// a group stopped on the road by what the roll put there: where it was going, once the road is clear (null until then)
+function onwardFor(sh) {
+  const id = (state.onward || {})[sh.id], data = id && typeof travelData === "function" ? travelData() : null, map = mapOfHero(sh);
+  if (!id) return null;
+  const place = data && data.stops.find(p => p.id === id);
+  if (!place || !data.paths.some(r => r.map === map && r.ends.includes(id))) { delete state.onward[sh.id]; return null; }
+  if (!noDM()) return null;
+  if (state.init[map] || !(sh.hp > 0) || foesLeft(map)) return { place, clear: false };
+  return { place, clear: true };
+}
+function onwardAnswer(sh, key) {
+  const on = onwardFor(sh), map = mapOfHero(sh);
+  if (!on || !on.clear) return { message: "That moment has passed." };
+  if (key === "go") { const down = friendDown(sh, map); if (down) return downWords(down); }
+  const mates = state.sheets.filter(o => !o.role && o.id !== sh.id && o.hp > 0 && sheetToken(o) && mapOfHero(o) === map && (state.onward || {})[o.id] === on.place.id);
+  for (const o of [sh, ...mates]) delete state.onward[o.id];
+  if (key !== "go") return { message: "You stay here." };
+  leaveFor(sh, on.place.id, on.place.map, undefined, mates);
+  return { went: sh.id, message: "You go to " + on.place.name + "." };
+}
+// What the hero's own place asks for, when no story step says what is next: the puzzle that keeps a door shut, the guardian,
+// what lies there to take, the places to visit. For a player's screen with no DM.
+const nextStepFor = c => nextStepOf(doorHero(c));
+// only: just what this very map must have done before the story goes on (its locked door, its guardian), or nothing: a thing
+// that lies there to take is not such a step
+function nextStepOf(sh, only, bare) {
+  if (!noDM() || state.autoStory === false) return "";
+  if (!sh || !sheetToken(sh)) return "";
+  const map = mapOfHero(sh), name = roomNameOf(map);
+  if (state.init[map]) return "";
+  for (const st of storySteps()) {
+    // (on the map of the locked door, and on the map the step itself belongs to: a floor plan that leads to that door)
+    if (!st.lock || (mapUrlOf(st.lock.map) !== map && !(st.map && mapUrlOf(st.map) === map))) continue;
+    const left = st.lock.needs.find(n => !happened(n.event));
+    if (left) return left.say;
+  }
+  const foes = state.tokens.filter(t => t.map === map && isFoeToken(t) && standing(t) && !t.hidden);
+  const guards = (campaignThings().guardians || []).filter(g => g.map === name).flatMap(g => g.names);
+  const boss = foes.find(t => guards.includes(String(t.name).replace(/ \d+$/, "")));
+  if (boss) return `Now face ${boss.name}. Tap it to fight!`;
+  if (only) return "";
+  const item = thingList().find(x => x.map === map && x.kind === "item" && thingReachable(x));
+  if (item) return `Take the ${item.name}. Tap it on the map.`;
+  const onward = onwardFor(sh);
+  if (onward) return onward.clear ? `The road is clear. Keep going to ${onward.place.name}.` : "Monsters are on the road! Tap one to fight.";
+  // what the ending waits for (the campaign's first ending step, content/map-things.json "ending"): how much of it is found
+  const end = typeof MapThings === "object" ? MapThings.load(CONTENT).ending : null, need = end && end.steps[0] ? end.steps[0].items : [];
+  const have = need.filter(heldByParty).length, count = need.length && have < need.length ? ` You have ${have} of the ${need.length} things you need.` : "";
+  if (placesFor(sh)) return "Pick a place to visit." + count;
+  if (guards.length) return "All done here! Go out through the door and pick the next place.";
+  // at the place of the ending without everything: say so, instead of nothing
+  if (count && end && mapUrlOf(end.map) === map && !(state.ending && state.ending.next)) return `You need all ${need.length} first: ${need.join(", ")}.${count} Go out through the door and pick a place.`;
+  // never empty: with nothing else to say, the ways on from here are named (the rooms nobody has to visit among them);
+  // bare: not for the room's first words, which then say nothing of it
+  if (bare) return "";
+  let ways = [];
+  try { ways = (typeof playerExitsFor === "function" ? playerExitsFor({ url: map, hero: sh }) : []).map(e => e.name).filter((n, i, all) => n && n !== "Exit" && all.indexOf(n) === i); } catch { ways = []; }
+  if (ways.length === 1) return `Look around, then go on through the ${ways[0]}.`;
+  if (ways.length) return `Look around, then pick a way to go: ${ways.slice(0, 5).join(", ")}${ways.length > 5 ? " and more" : ""}.`;
+  return "Look around. Tap anything on the map to see what it is.";
 }
 // ask to join another hero's group (from that hero's card); its leader says yes or no
 function askToJoin(sh, other) {
@@ -5987,7 +6224,15 @@ function joinAnswer(a, who) {
   return { message: `${from.name} is with you.` };
 }
 // what a player's screen is asked about going and joining
+// A fight on this map that this hero shares with another hero, with no DM: nobody leaves it alone (a hero alone in a fight
+// may still run, and is asked first).
+const fightHolds = (sh, map) => noDM() && !!state.init[map] && state.sheets.some(o => !o.role && o.id !== sh.id && mapOfHero(o) === map && !!sheetToken(o));
 function groupAsks(sh) {
+  // a fight has begun where this hero stands, with no DM: a question about leaving that was still up is closed
+  if (fightHolds(sh, mapOfHero(sh))) {
+    if ((state.leaveAsks || {})[sh.id]) delete state.leaveAsks[sh.id];
+    if (state.exitAsk && [state.exitAsk.leader, ...state.exitAsk.ask].includes(sh.id)) delete state.exitAsk;
+  }
   const out = {}, x = state.exitAsk, lead = x && heroById(x.leader);
   if (lead && x.leader === sh.id) out.exit = { id: x.id, text: `Who's with you? ${x.joins.length} of ${x.ask.length} said yes.`, options: [{ key: "go", label: "Go now", sub: "With everyone who did not say Stay" }, { key: "stay", label: "Stay here", sub: "" }] };
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is going to ${publicRoomLabel(x.map, "the next place")}. Go together?`, options: [{ key: "join", label: "Go", sub: "Go together", pick: true }, { key: "stay", label: "Stay", sub: "" }] };
@@ -5995,6 +6240,12 @@ function groupAsks(sh) {
   if (woke && !out.exit && Date.now() - woke.at < 600000) out.exit = { id: woke.id, text: WOKE, options: [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }] };
   const own = (state.leaveAsks || {})[sh.id];
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
+  const away = !out.exit && partyElsewhere(sh);
+  if (away) out.exit = { id: "rejoin:" + away, text: `Your party is in ${publicRoomLabel(away, "another room")}.`, options: [{ key: "rejoin", label: "Join your party", sub: "Go to them" }, { key: "apart", label: "Stay here", sub: "" }] };
+  const onward = !out.exit && typeof CONTENT !== "undefined" ? onwardFor(sh) : null;
+  if (onward && onward.clear) out.exit = { id: "onward:" + onward.place.id, text: "The road is clear!", options: [{ key: "go", label: "Keep going to " + placeLabel(onward.place), sub: "Everyone goes in", pick: true }, { key: "later", label: "Stay here", sub: "" }] };
+  const places = !out.exit && !onward && !state.exitAsk && (state.placeShut || {})[sh.id] !== mapOfHero(sh) && placesFor(sh);
+  if (places) out.exit = { id: "places:" + mapOfHero(sh), text: "Pick a place to visit.", options: [...places.map(p => ({ key: p.id, label: placeLabel(p), sub: "Go there", pick: true })), { key: "later", label: "Stay here", sub: "Look around first" }] };
   // a hero went out of sight: one button rolls this hero's Wisdom (Perception); the number to reach is never told
   const notice = (state.noticeAsks || []).find(n => n.viewer === sh.id), hider = notice && heroById(notice.hider), cloak = hider && (state.cloaks || {})[hider.id];
   if (cloak) out.notice = { id: notice.id, text: `${hider.name} ${cloak.hidden ? "slips out of sight" : "turns invisible"}! Roll to notice where they are.`, options: [{ key: "roll", label: "Roll to notice", sub: "Perception " + Scaling.sign(heroBonus(sh, "wis", "Perception")) }] };
@@ -6218,6 +6469,7 @@ function sneakLeaves(sh, quiet, came) {
 //   state.guided { map: { id, level, heroes: { hero id: { ask, open, more, intro, back, said, noticed, used: [skills], seen: [ids], sig } } } }
 //   state.guidedDue [hero ids that have just arrived] · state.loreDone { "room|label": { tried: [hero ids], by? } }
 const Guided = require("./engine/guided-exploration.js");
+let guidedOnly = "", guidedFinds = []; // one named roll: the name it was offered under; what a roll has just found, one line each
 let guidedCache = { at: 0, dir: "", rooms: {} }, guidedLast = null; // guidedLast: the roll an action has just made
 function guidedRows(map) {
   if (typeof CONTENT === "undefined") return [];
@@ -6282,7 +6534,7 @@ function guidedPassive(sh, token, rec) {
   const found = [];
   if (clues.length) {
     const done = { ...(state.loreDone || {}) };
-    for (const c of clues) if (judge("clue:" + c.label, null, Guided.dcOf(c, nums))) { const key = Guided.keyOf(ctx.room, c); done[key] = { tried: (done[key] || {}).tried || [], by: sh.id }; found.push(Guided.told(c)); }
+    for (const c of clues) if (judge("clue:" + c.label, null, Guided.dcOf(c, nums))) { const key = Guided.keyOf(ctx.room, c); done[key] = { tried: (done[key] || {}).tried || [], by: sh.id }; if (!found.includes(Guided.told(c))) found.push(Guided.told(c)); }
     state.loreDone = done;
   }
   if (!told.length && !found.length) return false;
@@ -6317,12 +6569,22 @@ function guidedOffer(sh) {
   if (!h || !h.ask || !h.open || state.init[token.map]) return null;
   return { token, rec, h, offer: Guided.offer(guidedRows(token.map), guidedCtx(sh, token, rec)) };
 }
+// the skill of a clue this hero is best at, with what is added to the die
+function guidedBest(sh, c) {
+  return Guided.skillsOf(c).map(skill => ({ skill, bonus: heroBonus(sh, (Guided.actionOf(skill) || {}).ability || c.ability || "int", skill) })).sort((a, b) => b.bonus - a.bonus)[0];
+}
 function guidedAsk(sh) {
   const v = guidedOffer(sh); if (!v) return null;
   const { token, h, offer } = v, label = publicRoomLabel(token.map, "this place"), scene = (roomScenes()[roomNameOf(token.map)] || {}).player;
   const intro = h.back ? `You are back in ${label}.` : (typeof scene === "string" && Guided.describe(scene)) || `You are in ${label}.`;
-  const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, "What would you like to do?"].filter(Boolean).join(" ");
-  return { id: h.ask, text: text.slice(0, 1400), options: [...Guided.buttons(offer, h.more), { key: "close", label: "Keep exploring", sub: "Close this" }] };
+  // on arriving, the room's line is followed by what there is to do here (the next step, where the story has no line of its own)
+  const step = h.intro && !h.said && typeof storyNow === "function" && !storyNow() && typeof nextStepOf === "function" ? nextStepOf(sh, false, true) : "";
+  const text = h.said ? `${h.said} What would you like to do next?` : [h.intro ? intro : "", h.noticed, step && !/^Pick a place/.test(step) ? "What to do here: " + step : "", "What would you like to do?"].filter(Boolean).join(" ");
+  // the rolls this room recommends, by name, first: one press rolls the hero's best skill for it
+  // (the room's rows are taken once: read again from the file in between, the same clue is another object and has no place in the list)
+  const rows = guidedRows(token.map);
+  const own = h.more ? [] : Guided.named(rows, guidedCtx(sh, token, v.rec)).filter(c => rows.indexOf(c) >= 0).map(c => { const k = guidedBest(sh, c); return { key: "named:" + rows.indexOf(c), label: c.ask.trim().slice(0, 60), sub: `Roll ${k.skill} ${Scaling.sign(k.bonus)}`, pick: true }; });
+  return { id: h.ask, text: text.slice(0, 1400), options: [...own, ...Guided.buttons(offer, h.more).slice(0, own.length ? Math.max(2, Guided.MAX - own.length) : Guided.MAX), { key: "close", label: "Keep exploring", sub: "Close this" }] };
 }
 // a friend in the room who could still try what this hero has tried
 function guidedFriend(sh, map, skill, rec) {
@@ -6353,7 +6615,8 @@ function guidedKnown(skill, sh, token) {
 }
 // One action: one roll of its skill. x: what a hero's card gives its buttons (fightChoices).
 function guidedAct(x, b) {
-  const { sh, token, map, who, check, said } = x, skill = b.skill, rec = guidedRoom(map), h = guidedHero(rec, sh.id), rows = guidedRows(map), ctx = guidedCtx(sh, token, rec);
+  // (a roll the room names is about one thing: only the clues offered under that name are settled by it, guidedOnly)
+  const { sh, token, map, who, check, said } = x, skill = b.skill, rec = guidedRoom(map), h = guidedHero(rec, sh.id), rows = guidedOnly ? guidedRows(map).filter(c => c && c.ask === guidedOnly) : guidedRows(map), ctx = guidedCtx(sh, token, rec);
   const first = !h.used.includes(skill), grid = fightGrid(map);
   // what is told to this player alone is in their log too, as every result is
   const own = text => { privately(sh, text); return text; };
@@ -6373,7 +6636,7 @@ function guidedAct(x, b) {
   const totalFor = c => (Array.isArray(c.skills) && c.skills.length ? r.total : r.total - heroBonus(sh, b.ability, skill) + heroBonus(sh, c.ability || b.ability, null));
   const s = Guided.settle(rows, skill, r.total, { ...ctx, totalFor });
   state.loreDone = s.done;
-  for (const c of s.found) { const text = Guided.told(c); chat({ sys: true, text: `🔎 ${sh.name} finds out: ${c.label}. ${text}` }); parts.push(text); }
+  for (const c of s.found) { const text = Guided.told(c); chat({ sys: true, text: `🔎 ${sh.name} finds out: ${text}` }); parts.push(text); guidedFinds.push(text); }
   if (skill === "Investigation" && !parts.length) { const book = shelfSearch(sh, token); if (book) parts.push(book); }
   if (parts.length) return parts.join(" ");
   // a clue was there and the roll did not reach it: a plain line that gives nothing away
@@ -6394,14 +6657,33 @@ function exploreDo(a, who) {
   const { token, h, offer } = v;
   if (a.key === "close") { h.open = false; return { message: "Tap My moves when you want to try something here." }; }
   if (a.key === "more" || a.key === "back") { h.more = a.key === "more" && offer.more.length > 0; return {}; }
-  const b = [...offer.main, ...offer.more].find(b => b.key === a.key);
+  // a roll the room recommends by name: the hero's best skill for it, and whether it worked is said in a word
+  const named = String(a.key).startsWith("named:"), rows = named ? guidedRows(token.map) : [], at = named && /^named:[0-9]+$/.test(a.key) ? Number(String(a.key).slice(6)) : -1;
+  const row = named ? Guided.named(rows, guidedCtx(sh, token, v.rec)).find(c => rows.indexOf(c) === at && at >= 0) || null : null;
+  if (named && !row) return { message: "You cannot do that now." };
+  const b = row ? { key: a.key, skill: guidedBest(sh, row).skill } : [...offer.main, ...offer.more].find(b => b.key === a.key);
   if (!b || helpless(token)) return { message: "You cannot do that now." };
   const choice = fightChoices(sh, token, token, { who, dm: false, connection: c }).find(x => x.key === (b.key === "sneak" ? "trick:hide" : "trick:search:" + b.skill));
   if (!choice) return { message: "You cannot do that now." };
   if (choice.off) return { message: choice.off };
-  guidedLast = null;
-  const message = choice.run(), rolled = guidedLast; guidedLast = null;
-  Object.assign(h, { said: (rolled ? `You rolled ${rolled.total} for ${rolled.skill}. ` : "") + message, more: false, intro: false, noticed: "" });
+  guidedLast = null; guidedFinds = []; guidedOnly = row ? row.ask : "";
+  let message; try { message = choice.run(); } finally { guidedOnly = ""; }
+  const rolled = guidedLast, finds = guidedFinds; guidedLast = null; guidedFinds = [];
+  const won = row ? !!((state.loreDone || {})[Guided.keyOf(roomNameOf(token.map), row)] || {}).by : null;
+  const head = (rolled ? `You rolled ${rolled.total} for ${rolled.skill}.` : "") + (won === null ? "" : won ? " Success!" : " Not this time.");
+  // What was found is shown once, as cards in the middle of the screen, one find to a card (kept in the Journal): not also
+  // as a pop-up line, and not inside the list of things to try, which only says how the roll went.
+  if (finds.length && rolled) {
+    // (the card is the roller's own: "You rolled..." is true of nobody else, and the others read the find in the log)
+    const title = `You rolled ${rolled.total} for ${rolled.skill}. Success!`;
+    const shown = finds.filter(text => tellGrant("said", title + "\n" + text, [sh])).length;
+    if (shown === finds.length) {
+      Object.assign(h, { said: title, more: false, intro: false, noticed: "" });
+      save(); broadcastState();
+      return { found: finds.length };
+    }
+  }
+  Object.assign(h, { said: (head ? head.trim() + " " : "") + message, more: false, intro: false, noticed: "" });
   return { message: h.said };
 }
 
@@ -6449,7 +6731,7 @@ function fightReward(map) {
   const each = Math.floor(total / heroes.length); if (each < 1) return;
   const r = PartyLedger.act({ type: "partyXp", xp: each, heroes: heroes.map(s => s.id) }, { dm: true, party: state.party, sheets: state.sheets, events: AREA_EVENTS, id: () => crypto.randomUUID(), ...PARTY_TOOLS });
   thingKeep(r);
-  chat({ sys: true, text: `Every hero gets ${each} experience points.` });
+  chat({ sys: true, text: `Every hero gets ${each} experience points.`, xpNote: each });
   // who has enough for the next level is told so; their own screen offers it
   const ready = state.sheets.filter(s => heroes.some(h => h.id === s.id) && (PartyLedger.xpView(s) || {}).ready).map(s => s.name);
   if (ready.length) chat({ sys: true, text: `⭐ ${ready.join(", ")} ${ready.length > 1 ? "have" : "has"} enough experience to level up!` });
@@ -6556,7 +6838,8 @@ function fightAskFor(c) {
   // help that came is told to the screens that were there: one that joins afterwards is not shown old news
   if (state.rescue && Date.now() - state.rescue.at < 120000 && !(state.rescue.stage === "safe" && c.since > state.rescue.at) && (!state.rescue.who || (sh && state.rescue.who.includes(sh.id)))) out.rescue = { id: state.rescue.id, text: state.rescue.text };
   // the story's last question, to each hero who has not answered
-  const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && endingFarewell();
+  // (asked once this hero has closed the cards the ending's last step gave: the cards first, then the question)
+  const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && !(state.ending.cards && cardsUnread(state.ending.cards.ids, sh.id)) && endingFarewell();
   if (bye) out.farewell = { text: bye.question, options: bye.choices.map(({ key, label }) => ({ key, label })) };
   // a question of its own (a hit, a fall, a save) is shown with or without a fight
   const exploring = typeof guidedAsk === "function" ? guidedAsk(sh) : null;
@@ -6575,7 +6858,52 @@ function fightAskFor(c) {
     out.react = { id: r.id, text: `${EncounterPlay.capital(spoken(can.target))} ${r.why === "enters" ? "comes close!" : "is moving away!"}`, options: can.choices.map(({ key, label, sub }) => ({ key, label, sub })) };
     break;
   }
+  const lost = typeof turnLost === "function" && !out.react && !out.roll && turnLost(c, sh, token);
+  if (lost) out.lost = { id: `lost:${it.round}:${it.turn}`, text: "Your turn! You cannot see a monster from here.", options: [{ key: "closer", label: "Move toward the fight" }, { key: "skip", label: "Skip my turn" }] };
   return Object.keys(out).length ? { fightAsk: out } : {};
+}
+// With no DM: it is this hero's turn and no monster of the fight is in its sight. Answers the monsters it could walk toward
+// (or, with none standing in the open, the friends in the fight).
+function turnLost(c, sh, token) {
+  const it = token && state.init[token.map], o = it && !it.waiting && it.order[it.turn];
+  if (!noDM() || !o || o.tokenId !== token.id || !(sh.hp > 0) || (state.pendingHit && state.pendingHit.map === token.map)) return null;
+  const foes = state.tokens.filter(t => t.map === token.map && isFoeToken(t) && !t.hidden && standing(t));
+  let unseen = new Set(); try { unseen = (c && sightFor(c).unseen) || unseen; } catch {}
+  if (foes.some(t => !unseen.has(t.id))) return null;
+  const friends = state.tokens.filter(t => t.map === token.map && t !== token && heroSheetOf(t) && heroSheetOf(t).hp > 0);
+  return foes.length ? foes : friends;
+}
+// A player who has done anything on the hero's own turn (a move, a press, a card opened) is at work on it: that turn is not
+// passed for "nothing to do". busyTurns: hero id -> the turn it was seen at work on (not saved: a restart forgets it).
+const busyTurns = new Map();
+const turnKey = (map, it) => `${map}:${it.round}:${it.turn}`;
+function turnTouched(c) {
+  const sh = c && typeof doorHero === "function" ? doorHero(c) : null, token = sh && state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
+  const it = token && state.init[token.map], o = it && !it.waiting && it.order[it.turn];
+  if (o && o.tokenId === token.id) busyTurns.set(sh.id, turnKey(token.map, it));
+}
+// Nothing at all for this hero to do on its turn: no monster in sight, no friend down on the map to help, and its player
+// has not moved or done anything this turn. Only such a turn passes by itself.
+function turnIdle(c, sh, token) {
+  if (!turnLost(c, sh, token)) return false;
+  if (state.tokens.some(t => t.map === token.map && t !== token && heroSheetOf(t) && !heroSheetOf(t).role && !(heroSheetOf(t).hp > 0))) return false;
+  return busyTurns.get(sh.id) !== turnKey(token.map, state.init[token.map]);
+}
+function fightLost(a, who) {
+  const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), token = sh && state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
+  const toward = token && turnLost(c, sh, token);
+  if (!toward) return { message: "That moment has passed." };
+  if (a.key === "skip") { fightSay(`${sh.name} skips this turn.`, token.map); act({ type: "initNext", map: token.map }, TABLE); return { message: "You skip this turn." }; }
+  // the nearest monster that can be walked toward, else the nearest friend in the fight
+  const friends = state.tokens.filter(t => t.map === token.map && t !== token && heroSheetOf(t) && heroSheetOf(t).hp > 0);
+  const far = (p, q) => Math.hypot(p.x - token.x, p.y - token.y) - Math.hypot(q.x - token.x, q.y - token.y), was = { x: token.x, y: token.y };
+  for (const near of [...toward.slice().sort(far), ...friends.filter(t => !toward.includes(t)).sort(far)]) {
+    if (!walkRoute(token, near, true)) continue;
+    const went = walkThere(token, { x: near.x, y: near.y, near: true }, { who, dm: false, connection: c }) || {};
+    if (token.x !== was.x || token.y !== was.y) return { message: "You move closer." };
+    if (went.message) return { message: went.message };
+  }
+  return { message: "Your hero cannot find a way to the fight. Skip your turn." };
 }
 function fightReact(a, who) {
   const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), r = sh && (state.reactions || []).find(x => x.id === a.id && x.sheetId === sh.id);
@@ -6925,6 +7253,7 @@ function act(a) {
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
   if (!dm && sender.principal && typeof heroOwnership === "function") heroOwnership(a, who); // protected mode: a player's own characters only
+  if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof turnTouched === "function") turnTouched(sender.connection || clientsForDoor(a.connection, who)); // the player is at work on this turn
   // the screen's chosen hero is its own for whatever it does, even if another screen chose it since
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
@@ -6956,6 +7285,8 @@ function act(a) {
     }
     case "move": {
       const t = state.tokens.find(t => t.id === a.id);
+      // walk: true (a player's "go there"): the hero finds its own way round the walls, as ordinary moves (walkThere)
+      if (t && !dm && a.walk === true && t.kind === "player" && typeof walkThere === "function") return walkThere(t, a, sender);
       if (t && (dm || t.kind === "player" || companionOwner(t) === who)) {
         const to = { x: within(a.x, 0, 1, within(t.x, 0, 1, 0.5)), y: within(a.y, 0, 1, within(t.y, 0, 1, 0.5)) };
         // speed 0 (grappled, restrained, paralyzed, stunned, unconscious, petrified, exhaustion 5): a player cannot move it; the DM can
@@ -7003,8 +7334,10 @@ function act(a) {
     case "fightDo": { if (dm) return; reply = fightDo(a, who); break; }
     case "monsterGo": { if (!dm) return; reply = monsterGo(a); break; }
     case "fightReact": { if (dm) return; reply = fightReact(a, who); break; }
+    case "fightLost": { if (dm) return; reply = fightLost(a, who); break; }
     case "fightDefend": { reply = fightDefend(a, who, dm); break; }
     case "exitAnswer": { if (dm) return; reply = exitAnswer(a, who); break; }
+    case "storyGo": { if (dm) return; const c = clientsForDoor(a.connection, who), sh = c && doorHero(c); if (!sh) return; reply = storyGo(sh); break; }
     case "joinAnswer": { if (dm) return; reply = joinAnswer(a, who); break; }
     // exploreDo { connection, id, key }: a player's answer to "What would you like to do?" in an area with no DM
     case "exploreDo": { if (dm) return; reply = exploreDo(a, who); break; }
@@ -7103,6 +7436,7 @@ function act(a) {
       if ((dm || t.kind === "player") && "size" in a) t.size = within(a.size, 0.5, 6, within(t.size, 0.5, 6, 1));
       // lying in wait: hidden, and it springs (or is spotted) by itself as heroes come near
       if (dm && "ambush" in a) { if (a.ambush) { t.ambush = true; a = { ...a, hidden: true }; } else delete t.ambush; }
+      if (dm && !sender.auto && (a.hidden === false || a.woken === true)) t.woken = true; else if (dm && !sender.auto && a.woken === false) delete t.woken;
       if (dm && "hidden" in a) { t.hidden = !!a.hidden; for (const it of Object.values(state.init)) it.order.forEach(o => { if (o.tokenId === t.id) o.hidden = t.hidden; }); }
       if (dm && "hpMax" in a) t.hpMax = num(a.hpMax, 1, 9999, 10);
       if (dm && "hp" in a) {
@@ -7838,6 +8172,7 @@ function act(a) {
     // (initMine). The DM can roll for whoever is missing (initFill), type a value (initSet) or roll for everyone (initRoll).
     case "initAsk": {
       if (!dm || !validMap(a.map)) return;
+      if (!sender.auto) for (const t of state.tokens) if (t.map === a.map && isFoeToken(t)) t.woken = true; // a DM's own fight: everything on the map is in it
       const entries = state.tokens.filter(t => t.map === a.map).map(t => initEntry(t, true));
       if (!entries.length) return;
       if (typeof packFightStarts === "function") packFightStarts(a.map); // creatures with a pack profile take the fight's level
@@ -7875,6 +8210,7 @@ function act(a) {
     case "initAdd": {
       const it = state.init[a.map], t = state.tokens.find(t => t.id === a.tokenId);
       if (!dm || !it || !t || it.order.some(o => o.tokenId === t.id)) return;
+      if (!sender.auto && isFoeToken(t)) t.woken = true;
       if (typeof packFightStarts === "function") packFightStarts(a.map, t);
       const cur = it.order[it.turn], e = initEntry(t); it.order.push(e); sortInit(it.order);
       it.turn = Math.max(0, it.order.indexOf(cur)); initAnnounce([e]); break;
@@ -7967,7 +8303,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "leftSaid", "behind", "askedOf", "placeShut", "onward", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }
@@ -9056,20 +9392,149 @@ function walkTravel(sh, stop, map, at, going) {
   kept[sh.id] = VillageTravel.step(place, { stop, map, rolled });
   return due ? encounterAhead(map, going, at, true) : null;
 }
+// The ways out of the map a player's hero is on, for travel points every player can see and press (client/interact.js):
+// [{ name, to (the other map, as players read it), x, y (the middle of its squares), area, shut? (why it will not open yet) }].
+// A passage the story has not opened (exit.after) is left out, and so is a spot with no door while the lair seal holds.
+function playerExitsFor(ctx) {
+  if (state.autoTravel === false || !ctx || !ctx.hero) return [];
+  const data = exitData(); if (!data) return [];
+  const out = [];
+  for (const exit of data.exits) {
+    if (exit.map !== ctx.url) continue;
+    if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) continue;
+    let map = exit.to;
+    if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") map = exit.closed.to;
+    const sealed = typeof sealedDepartures === "function" && sealedDepartures([ctx.hero], map);
+    if (sealed && !exit.door) continue;
+    const waits = typeof storyLocked === "function" ? storyLocked(exit.map, exit.door) : "", door = exit.door && exitDoor(exit.map, exit.door);
+    const shut = waits || (sealed ? LairExitSeal.MESSAGE : door && door.state !== "open" ? (door.locked ? "This door is locked." : "The door is closed. Open it first.") : "");
+    out.push({ name: exit.name, to: publicRoomLabel(map, "another place"), x: (exit.area[0] + exit.area[2]) / 2, y: (exit.area[1] + exit.area[3]) / 2, area: exit.area, ...(shut ? { shut } : {}), ...(shut && !waits && !sealed && door && !door.locked ? { door: { x: exit.door[0], y: exit.door[1] } } : {}) });
+  }
+  return out.slice(0, 40);
+}
+// ----- "go there": a player's hero finds its own way round the walls (move { walk: true }) -----
+// The squares of the map are searched from the hero's own square for the shortest way that no wall, closed door or other
+// token stops, to the square asked for (near: to a free square beside it). The hero then walks it as ordinary moves, corner by
+// corner, so everything a move does still happens (movement in a fight, terrain, an exit at the end), and stops at the first
+// move that is refused or when a fight starts.
+const WALK_SQUARES = 4000;
+// strict: beside it only where nothing stands between (for a way out: never the far side of a wall)
+function walkRoute(t, goal, near, every, strict) {
+  const grid = thingGrid(t.map); if (!grid) return null;
+  const size = grid.squareSizePx || grid.width / grid.squaresAcross; if (!(size > 0)) return null;
+  const dx = size / grid.width, dy = size / grid.height, ox = (((grid.offsetXPx || 0) % size) / grid.width), oy = (((grid.offsetYPx || 0) % size) / grid.height);
+  const cellOf = p => [Math.floor((p.x - ox) / dx), Math.floor((p.y - oy) / dy)], mid = ([c, r]) => ({ x: ox + (c + 0.5) * dx, y: oy + (r + 0.5) * dy });
+  const inside = ([c, r]) => { const p = mid([c, r]); return p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1; }, key = ([c, r]) => c + "," + r;
+  // (a wall between two squares is worked out once for a walk, whichever of the passes below asks; and a pass looks at no
+  // more than WALK_SQUARES squares, so a place that cannot be walked to is refused quickly)
+  const wall = moveBlocker(t), walls = new Map(), start = cellOf(t), end = cellOf(goal);
+  const blocked = (a, b) => { const k = a.x + "," + a.y + ">" + b.x + "," + b.y; if (!walls.has(k)) walls.set(k, wall(a, b)); return walls.get(k); };
+  // a friend's square is walked through and never stopped on (pals: the heroes' own squares, for a hero that walks)
+  const friend = o => !!t.sheetId && !!o.sheetId && !isFoeToken(o), pals = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !o.down && friend(o)).map(o => key(cellOf(o))));
+  // (a fallen monster lies underfoot, as where two tokens stand apart: its square is walked over and stood on)
+  const taken = new Set(state.tokens.filter(o => o !== t && o.map === t.map && !o.hidden && !(o.hp <= 0 && !o.sheetId) && !friend(o)).map(o => key(cellOf(o))));
+  // the squares of the other ways out are walked round: a hero on the way somewhere does not leave by accident
+  // (a square is in a way out exactly as a move into it is judged: MapExits.over with half a square)
+  const half = { x: dx / 2, y: dy / 2 }, data = exitData(), others = (data ? data.exits : []).filter(e => e.map === t.map && !MapExits.over(e, goal, half));
+  const leaves = cell => { const p = mid(cell); return others.some(e => MapExits.over(e, p, half)); };
+  // beside it: first a free square next to it with nothing between (a wall, a rail); where what is asked for stands walled
+  // in (a relic on its pedestal), any free square next to it; and where none can be walked to, the nearest within two squares
+  const beside = (cell, loose) => Math.max(Math.abs(cell[0] - end[0]), Math.abs(cell[1] - end[1])) <= (loose > 1 ? 2 : 1) && !taken.has(key(cell)) && !pals.has(key(cell)) && (loose > 0 || !blocked(mid(cell), { x: goal.x, y: goal.y }));
+  if (!inside(start) || (!near && (!inside(end) || taken.has(key(end)) || pals.has(key(end))))) return null;
+  let from, found = null;
+  for (const loose of near && !strict ? [0, 1, 2] : [0]) {
+    const arrived = cell => near ? beside(cell, loose) : cell[0] === end[0] && cell[1] === end[1];
+    from = new Map([[key(start), null]]); const queue = [start];
+    found = arrived(start) ? start : null;
+    for (let i = 0; i < queue.length && !found && i < WALK_SQUARES; i++) {
+      const at = queue[i];
+      for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const next = [at[0] + a, at[1] + b], k = key(next);
+        if (from.has(k) || !inside(next) || taken.has(k) || leaves(next) || blocked(mid(at), mid(next))) continue;
+        from.set(k, at);
+        if (arrived(next)) { found = next; break; }
+        queue.push(next);
+      }
+    }
+    if (found) break;
+  }
+  if (!found) return null;
+  const cells = []; for (let at = found; at; at = from.get(key(at))) cells.unshift(at);
+  if (every) return cells.slice(1).map(mid); // (every square of the way, for a walk that goes only as far as a turn allows)
+  // corners only: from each stop, the farthest square of the way that a straight walk reaches
+  const way = []; let i = 0;
+  while (i < cells.length - 1) {
+    let j = cells.length - 1;
+    while (j > i + 1 && (blocked(mid(cells[i]), mid(cells[j])) || pals.has(key(cells[j])) || cells.slice(i + 1, j).some(c => taken.has(key(c)) || leaves(c)))) j--;
+    // (a stop is never a friend's square: the walk goes on past it to the next free one)
+    while (j < cells.length - 1 && pals.has(key(cells[j]))) j++;
+    way.push(mid(cells[j])); i = j;
+  }
+  return way;
+}
+function walkThere(t, a, sender) {
+  const goal = { x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5) }, map = t.map, fighting = !!state.init[map];
+  // a walk ordered to a way out always ends at it: where its own square cannot be stood on, the nearest that can be
+  const data = a.near === true ? null : exitData(), out = (data && (data.exits.find(e => e.map === map && MapExits.inside(e, goal)) || data.exits.find(e => e.map === map && MapExits.over(e, goal, halfSquare(map))))) || null, began = { x: t.x, y: t.y };
+  // (beside a way out only with nothing between the hero and it: a walk never ends by leaving through a wall. A way out
+  // behind its own door that is shut, or that the story keeps shut, is walked up to all the same: the leave step then says
+  // why the hero cannot go, and takes nobody through)
+  const shut = !!(out && out.door && ((typeof storyLocked === "function" && storyLocked(out.map, out.door)) || ((exitDoor(out.map, out.door) || {}).state || "open") !== "open"));
+  const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true, false, !shut) : null);
+  if (!way) {
+    // a friend stands on the very square: say who, instead of "no way"
+    const h = halfSquare(map), pal = h && state.tokens.find(o => o !== t && o.map === map && o.sheetId && !o.hidden && !isFoeToken(o) && Math.abs(o.x - goal.x) <= h.x && Math.abs(o.y - goal.y) <= h.y);
+    return { message: pal ? `${pal.name} is in the way. Ask them to move, or wait.` : "Your hero cannot find a way there. Walk closer first." };
+  }
+  let reply = { arrived: true };
+  for (const step of way) {
+    const told = act({ type: "move", id: t.id, x: step.x, y: step.y }, sender) || {};
+    // in a fight, farther than this turn's movement reaches: the hero goes as far along the way as the turn allows
+    if (fighting && /^You can only move \d+ more feet this turn\.$/.test(told.message || "")) {
+      let moved = 0;
+      for (const sq of walkRoute(t, goal, a.near === true || !!out, true, !!out && a.near !== true && !shut) || []) {
+        act({ type: "move", id: t.id, x: sq.x, y: sq.y }, sender);
+        if (Math.abs(t.x - sq.x) > 1e-9 || Math.abs(t.y - sq.y) > 1e-9) break;
+        moved++;
+      }
+      return { ...reply, arrived: false, message: moved ? "You move closer." : told.message };
+    }
+    reply = { ...reply, ...told };
+    if (told.went || t.map !== map) return reply;
+    if (Math.abs(t.x - step.x) > 1e-9 || Math.abs(t.y - step.y) > 1e-9 || (!fighting && state.init[map])) return { ...reply, arrived: false };
+  }
+  const half = out && halfSquare(map);
+  // (not when a step of the walk has already been answered by the way out: its question is up, or it said why not)
+  if (out && !reply.went && !reply.left && !reply.message && !(state.leaveAsks || {})[t.sheetId] && !state.exitAsk && t.map === map && (!MapExits.over(out, t, half) || MapExits.over(out, began, half))) { const told = walkThrough(t, { x: t.x, y: t.y }, out); if (told) { reply = { ...reply, ...told }; save(); broadcastState(); } }
+  return reply;
+}
 // A player's move of a hero's token has ended at t: an exit it walked into takes the hero (and companions) to the other map.
 // was: where the move began. Answers what the player is told: { message } when the way is shut, { went: sheet id } when the
 // hero has gone (their screen turns to that hero), or nothing.
-function walkThrough(t, was) {
+// (ordered: the way out a walk was ordered to; the hero then stands as near it as can be walked, which counts as in it)
+const halfSquare = map => { const g = typeof thingGrid === "function" && thingGrid(map), size = g && (g.squareSizePx || g.width / g.squaresAcross); return size > 0 ? { x: size / g.width / 2, y: size / g.height / 2 } : null; };
+function walkThrough(t, was, ordered) {
   if (state.autoTravel === false) return null;
   const sh = t.sheetId && state.sheets.find(s => s.id === t.sheetId && !s.role);
   if (!sh || (sh.room || state.map) !== t.map) return null;
-  const data = exitData(), exit = data && MapExits.entered(data, t.map, was, t);
+  const data = exitData(), exit = ordered || (data && MapExits.entered(data, t.map, was, t, halfSquare(t.map)));
   if (!exit) return null;
   if (exit.after && !((state.ending || {}).done || []).includes(exit.after)) return null; // a passage not yet opened
+  // with no DM nobody walks out on friends in a fight that is starting or running: the group stays together until it is over
+  if (fightHolds(sh, t.map)) { Object.assign(t, was); return { message: "Finish the fight first." }; }
   const waits = typeof storyLocked === "function" ? storyLocked(exit.map, exit.door) : "";
   if (waits) { Object.assign(t, was); return { message: waits }; }
   const door = exit.door && exitDoor(exit.map, exit.door);
   if (door && door.state !== "open") { Object.assign(t, was); return { message: door.locked ? "This door is locked." : "The door is closed." }; }
+  // something to take still lies in plain sight on this map: whoever walks out is told once for each thing, and stays for now
+  // (with no DM only, and once for a map: every thing still there is named in the one line)
+  const lying = noDM() && typeof thingList === "function" && typeof CONTENT !== "undefined" && !(((state.leftSaid || {})[sh.id]) || []).includes(t.map) ? thingList().filter(x => x.map === t.map && x.kind === "item" && thingReachable(x)) : [];
+  if (lying.length) {
+    state.leftSaid = { ...(state.leftSaid || {}), [sh.id]: [...((state.leftSaid || {})[sh.id] || []), t.map].slice(-50) };
+    Object.assign(t, was);
+    const names = lying.map(x => "the " + x.name), all = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0], one = lying.length === 1;
+    return { message: `Wait! ${all.charAt(0).toUpperCase() + all.slice(1)} ${one ? "is" : "are"} still here. Take ${one ? "it" : "them"} with you, or leave again to go without ${one ? "it" : "them"}.`, left: { name: lying[0].name, handle: thingHandle(lying[0]), x: lying[0].x, y: lying[0].y } };
+  }
   let map = exit.to, at = exit.arrive;
   if (exit.closed && (exitDoor(exit.to, exit.closed.door) || {}).state === "closed") ({ to: map, arrive: at } = exit.closed);
   // the lair exit seal: a spot with no door (a trapdoor, a passage not yet there) simply does nothing while it holds
@@ -10643,6 +11108,9 @@ function route(req, res, url, p) {
     res.writeHead(200, { ...headers, "Content-Length": bundle.body.length }); return res.end(req.method === "HEAD" ? undefined : bundle.body);
   }
   if (p === "/api/action" && req.method === "POST") return body(req, res, 1e5, b => {
+    // What a thrown refusal says to whoever asked: its own words, which the app writes for people (also on a RangeError, such
+    // as "Total class level cannot exceed 20"). Only a fault of the engine itself is replaced by a plain line; the log has it.
+    const refusalWords = e => (((e instanceof TypeError || e instanceof ReferenceError) && /is not a function|is not defined|is not iterable|Cannot read|Cannot set|undefined|null/.test(String(e && e.message))) || (e instanceof RangeError && /call stack|Invalid (array|string) length|out of memory/i.test(String(e && e.message))) ? "That did not work. Try again." : String((e && e.message) || "That did not work. Try again."));
     try {
       // who sent it comes from the sender's connection (x-connection), not from the body's role and who
       let a; try { a = JSON.parse(b); } catch { a = null; }
@@ -10657,7 +11125,8 @@ function route(req, res, url, p) {
       else { res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(out)); }
     } catch (e) {
       if (e && e.refusal) return fail(res, e.refusal.status, e.refusal.code, e.message);
-      console.error(e); fail(res, 400, "ACTION_REFUSED", e.message);
+      // a fault of the program is never read out to the table as it is: a plain line instead (the log has the fault)
+      console.error(e); fail(res, 400, "ACTION_REFUSED", refusalWords(e));
     }
   });
   // Local AI setup checks (DM only). Answers are JSON for this screen only; nothing is broadcast and no game state is sent to the model.
@@ -11715,11 +12184,21 @@ function wakeAnswer(sh, key) {
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
-  questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
+questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000, cards: Number(process.env.AUTO_CARDS_MS) || 20000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
+// A monster the table never moves or sends away by itself: a villain, a room's guardian (asleep or awake), the boss of the
+// ending, one kept for later or kept to its place, and one that a condition stops from walking.
+function keepsPlace(m) {
+  const name = String(m.name).replace(/ \d+$/, ""), room = roomNameOf(m.map), end = typeof endingData === "function" ? endingData() : null;
+  if (m.kind === "villain" || m.waits || m.turned || asleep(m) || (end && end.boss && (m.name === end.boss || name === end.boss))) return true;
+  if (typeof reserved === "function" && reserved(m)) return true;
+  if ((campaignThings().guardians || []).some(g => g.map === room && g.names.includes(name))) return true;
+  return typeof Conditions !== "undefined" && (!!Conditions.incapacitated(m.conds) || Conditions.speed(m.conds, 30).speed === 0);
+}
 function autoTick() {
   if (milestoneRun()) { save(); broadcastState(); }
+  if (typeof endingHeld === "function" && endingHeld()) { save(); broadcastState(); }
   if (!clients.size || !noDM() || state.autoFight === false) {
     waits.clear();
     if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; save(); broadcastState(); }
@@ -11758,13 +12237,44 @@ function autoTick() {
   if (p) after("hit:" + p.id, live(p.sheetId) ? AUTO.answer : AUTO.gone, () => press({ type: "fightDefend", id: p.id, key: "take" }));
   for (const [map, it] of Object.entries(state.init || {})) {
     if (state.pendingHit && state.pendingHit.map === map) continue;
+    const here = state.tokens.filter(t => t.map === map), heroes = here.map(t => heroSheetOf(t)).filter(Boolean);
+    const foes = here.filter(t => isFoeToken(t) && !t.hidden && standing(t));
+    // A fight never traps the party. With nothing left to fight that anyone can see, it is over at once: the game's own
+    // fight and a DM's alike, once no DM is at work (no screen, or one that sits quiet). While a DM is at work nothing
+    // here runs at all, so a fight is that DM's to end and to change.
+    if (!foes.length) { endFight(map); fightTidy(map); fightSay("Nothing is left to fight here. The fight is over.", map); changed = true; continue; }
     if (it.waiting) {
       const slow = it.order.some(o => o.pending && live((state.tokens.find(t => t.id === o.tokenId) || {}).sheetId));
       after("roll:" + map, slow ? Math.min(AUTO.answer, 20000) : AUTO.gone, () => press({ type: "initFill", map })); // soon: one slow roll does not hold up the fight
       continue;
     }
-    const here = state.tokens.filter(t => t.map === map), heroes = here.map(t => heroSheetOf(t)).filter(Boolean);
-    const foes = here.filter(t => isFoeToken(t) && !t.hidden && standing(t));
+    // And where nobody has been hurt for two whole rounds, the monsters of this fight that stand away from every hero come to
+    // them; one that cannot is out of this fight (it stays on the map), and a fight with only such monsters in it ends.
+    // Only what the fight itself counts and what is free to walk: never a guardian, a villain, the boss of the ending, one
+    // that sleeps or keeps to its place, or one a condition holds still. On a map with no grid nothing is moved.
+    const hurt = here.filter(t => isFoeToken(t) || heroSheetOf(t)).map(t => (heroSheetOf(t) || t).hp).join(",");
+    if (!it.quiet || it.quiet.hurt !== hurt) it.quiet = { hurt, round: Number(it.round) || 1 };
+    else if ((Number(it.round) || 1) - it.quiet.round >= 2) {
+      it.quiet.round = Number(it.round) || 1;
+      const up = here.filter(t => { const sh = heroSheetOf(t); return sh && !sh.role && sh.hp > 0; }), g = thingGrid(map), step = g ? (g.squareSizePx || g.width / g.squaresAcross) : 0;
+      const next = (m, h) => !!step && Math.abs(m.x - h.x) * g.width <= step * 1.6 && Math.abs(m.y - h.y) * g.height <= step * 1.6;
+      const roam = step ? foes.filter(m => (it.foes || []).includes(m.id) && !keepsPlace(m)) : [];
+      for (const m of roam.filter(m => !up.some(h => next(m, h)))) {
+        const way = up.map(h => walkRoute(m, h, true)).find(w => w && w.length);
+        if (way) { Object.assign(m, { x: way.at(-1).x, y: way.at(-1).y }); it.quiet.came = true; }
+      }
+      const away = up.length ? roam.filter(m => !up.some(h => next(m, h))) : [];
+      if (away.length) {
+        fightSay(away.length > 1 ? "The monsters that could not reach you give up." : `${EncounterPlay.capital(spoken(away[0]))} could not reach you and gives up.`, map);
+        const ids = new Set(away.map(m => m.id));
+        for (const m of away) m.lost = true;
+        it.foes = it.foes.filter(id => !ids.has(id)); initDrop(it, o => ids.has(o.tokenId));
+        if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay(`${away.length > 1 ? "The monsters" : EncounterPlay.capital(spoken(away[0]))} cannot get to anyone. The fight is over.`, map); }
+        else delete it.quiet;
+        changed = true; continue;
+      }
+      if (it.quiet.came) { delete it.quiet.came; fightSay("The monsters come closer!", map); changed = true; }
+    }
     if (heroes.length && !heroes.some(sh => sh.hp > 0 || dying(sh))) { after("over:" + map, AUTO.step, () => { endFight(map); fightSay("The fight is over.", map); changed = true; }); continue; }
     if (foes.length && foes.every(t => (t.conds || []).includes("charmed") || t.turned)) { after("calm:" + map, AUTO.step, () => { endFight(map); fightSay("The monsters give up the fight.", map); changed = true; }); continue; }
     const o = it.order[it.turn], token = o && here.find(t => t.id === o.tokenId);
@@ -11781,6 +12291,11 @@ function autoTick() {
     }
     if (typeof Conditions !== "undefined" && Conditions.incapacitated(token.conds)) { after(key, AUTO.step * 2, () => { fightSay(`${sh.name} cannot act this turn.`, map); next(); }); continue; }
     const owner = sh.role ? companionHero(sh) : sh;
+    // a hero with nothing at all to do (no monster in sight, no friend down, and its player has not touched the turn): after
+    // the wait every unanswered question gets, the turn passes by itself, and says so. A player who is reading, moving or
+    // choosing keeps the turn: the long wait of any turn below is theirs.
+    const screen = owner && screenOf(owner.id);
+    if (!sh.role && screen && typeof turnIdle === "function" && turnIdle(screen, sh, token)) { after("lost:" + key, AUTO.answer, () => { fightSay(`${sh.name} cannot see a monster and waits this turn out.`, map); next(); }); continue; }
     after(key, owner && live(owner.id) ? AUTO.turn : AUTO.gone, () => { fightSay(`${sh.name} waits this turn out.`, map); next(); });
   }
   // outside a fight: the fallen still fight for their lives, and the steady ones come round

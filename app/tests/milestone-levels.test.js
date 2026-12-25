@@ -1,7 +1,8 @@
 // Run from repository root: node --test app/tests/milestone-levels.test.js
 // Milestone levels (engine/milestone-levels.js): what a campaign's own data counts as a milestone gives every hero a level,
-// once. With no DM at the table it is given by itself and each player takes it on the level-up screen; with a DM it is said
-// to the DM, unless the DM switched "Milestone levels by themselves" on. Played on the shipped Winter Wonderland pack.
+// once. With no DM at work (no DM screen, or one open but quiet) it is given by itself and each player takes it on the
+// level-up screen; a DM at work is told, unless the DM switched "Milestone levels by themselves" on. Played on the
+// shipped Winter Wonderland pack.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -122,36 +123,52 @@ test("a game saved before milestone levels were kept: what the party already has
   assert.equal(f.saved().milestones.done.length, 4);
 });
 
-test("a DM at the table, even one who has pressed nothing for a while, is told and gives the level; the switch gives it by itself", async t => {
+test("a DM screen that is open but quiet: the level is given by itself, once, and the DM reads that it was", async t => {
   const f = await table(t, { AUTO_DM_IDLE_MS: "300" });
   let dm = await f.screen("dm", "Test DM"), seats = await f.players();
-  const told = () => lines(dm).filter(x => /^🔒 Milestone reached: The party has the /.test(x)).length;
-  // The DM is at the table and has pressed nothing for far longer than the game waits before it plays for a DM. A thing
-  // comes into the party's hands without the DM pressing anything: the game was stopped, and the saved game holds it.
+  const owed = () => dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0);
+  // The DM screen is open and nothing is pressed on it. A thing comes into the party's hands without the DM pressing
+  // anything: the game was stopped, and the saved game holds it.
   await wait(600); await f.sync(dm, ...seats); await f.stop();
   const saved = f.saved(); assert.deepEqual(saved.milestones, { done: [] }, "the game noted that nothing was reached before it began");
   saved.sheets.find(s => s.id === IDS[0]).carried = [{ name: "Bright Lamp", qty: 1 }]; fs.writeFileSync(f.file, JSON.stringify(saved));
   await f.start(); dm = await f.screen("dm", "Test DM"); seats = await f.players();
-  await wait(1200);
-  await until("the quiet DM is told", () => told() === 1);
+  await until("the level is owed to every hero", () => owed().every(n => n === 1));
+  assert.equal(lines(dm).filter(x => /^🔒 Milestone level given by itself: The party has the Bright Lamp/.test(x)).length, 1);
+  assert.equal(lines(dm).some(x => /Milestone reached/.test(x)), false, "nothing is left for the quiet DM to give");
+  // once: the rounds go by and nothing more is paid for it
+  await wait(1500); await f.sync(dm);
+  assert.deepEqual(owed(), [1, 1, 1, 1]);
+  assert.equal(lines(dm).filter(x => /Milestone level given by itself/.test(x)).length, 1);
+  assert.deepEqual(f.saved().milestones.done.length, 1);
+});
+
+test("a DM at work is told and gives the level by hand, and it is never paid again; the switch gives it by itself", async t => {
+  const f = await table(t); // (the DM counts as at work for the usual time after each press)
+  const dm = await f.screen("dm", "Test DM"), seats = await f.players();
+  const told = () => lines(dm).filter(x => /^🔒 Milestone reached: The party has the /.test(x)).length;
+  const owed = () => dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0);
+  await f.dm({ type: "campaign", milestoneAuto: false }); await wait(700); // (the DM presses something: at work from here on)
+  await f.give("Bright Lamp", 0);
+  await until("the DM is told", () => told() === 1);
   await wait(600); await f.sync(dm);
-  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [0, 0, 0, 0], "the DM is there: the DM gives the level");
+  assert.deepEqual(owed(), [0, 0, 0, 0], "the DM is at work: the DM gives the level");
   assert.match(lines(dm).find(x => /Milestone reached/.test(x)), /Give the level with "\+1 level to all", or tick "Milestone levels by themselves"\.$/);
   assert.equal(lines(seats[0]).some(x => /^⭐|🔒/.test(x)), false);
   // the DM gives that level by hand; the milestone is not paid a second time, by itself or later
   await f.dm({ type: "levelUp" }); await f.sync(dm);
-  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [1, 1, 1, 1]);
+  assert.deepEqual(owed(), [1, 1, 1, 1]);
   await wait(1500); await f.sync(dm);
-  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [1, 1, 1, 1]);
-  // the switch: the next thing gives its level with the DM there; off again, the one after is only said
+  assert.deepEqual(owed(), [1, 1, 1, 1]);
+  assert.equal(lines(dm).some(x => /Milestone level given by itself/.test(x)), false);
+  // the switch: the next thing gives its level with the DM at work; off again, the one after is only said
   await f.dm({ type: "campaign", milestoneAuto: true }); await f.sync(dm);
   assert.deepEqual(dm.state().milestones, { auto: true });
-  await f.dm({ type: "partyLoot", op: "add", name: "Old Key", qty: 1, shown: false }); await f.sync(dm);
-  await f.dm({ type: "partyTake", id: dm.state().party.items.find(x => x.name === "Old Key").id, sheetId: IDS[1] });
-  await until("the second thing's level is owed", () => dm.state().sheets.filter(s => !s.role).every(s => s.levelsOwed === 2));
+  await f.give("Old Key", 1);
+  await until("the second thing's level is owed", () => owed().every(n => n === 2));
   assert.ok(lines(dm).some(x => /^🔒 Milestone level given by itself: The party has the Old Key/.test(x)));
   await f.dm({ type: "campaign", milestoneAuto: false }); await f.give("Silver Bell", 2);
   await until("the DM is told of the third", () => told() === 2);
   await wait(600); await f.sync(dm);
-  assert.deepEqual(dm.state().sheets.filter(s => !s.role).map(s => s.levelsOwed || 0), [2, 2, 2, 2]);
+  assert.deepEqual(owed(), [2, 2, 2, 2]);
 });

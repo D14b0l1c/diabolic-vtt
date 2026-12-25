@@ -170,7 +170,9 @@ function loadRoomScenes(){
 function roomScene(){
  loadRoomScenes();
  const m=(catalog.maps||[]).find(m=>m.url===viewMap());
- if(!isDM())return m&&typeof m.scene==="string"?{player:m.scene,title:m.name.replace(/^\d+\s+/,"")}:null;
+ // with no DM, a closing line that asks the players to tell the table something is left out: nobody is there to tell
+ const forTable=t=>state.selfRun?t.replace(/\s*\b(Say|Tell|Describe) (what|how|who|where)\b[^.!?]*[.!?]/g,""):t;
+ if(!isDM())return m&&typeof m.scene==="string"?{player:forTable(m.scene),title:m.name.replace(/^\d+\s+/,"")}:null;
  const s=m&&roomScenePack&&Object.hasOwn(roomScenePack.rooms,m.name)?roomScenePack.rooms[m.name]:null;
  return s?{...s,title:m.name.replace(/^\d+\s+/,"")}:null;
 }

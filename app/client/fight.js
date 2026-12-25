@@ -17,12 +17,15 @@ const Fight = (() => {
   const button = c => `<button type="button" class="fc-do fc-${h(c.group)}" data-fight="do" data-key="${h(c.key)}"${c.off ? " disabled" : ""}><b>${h(c.label)}</b><small>${h(c.off || c.sub || "")}</small></button>`;
   // "Sneak": how this hero goes out of sight, always in view on the hero's own card, each with one plain line
   const sneakHtml = choices => { const list = choices.filter(c => c.group === "sneak"); return list.length ? `<section class="fc-sneak"><h4>Sneak</h4><div class="fc-list">${list.map(button).join("")}</div></section>` : ""; };
+  // a monster out of reach: one button walks the hero up to it (the server finds the way; in a fight it costs movement)
+  const tooFar = card => card.kind === "monster" && card.choices.some(c => /Move (closer|next to it) first/.test(c.off || ""));
   function cardHtml(card, said, more) {
     const { big, rest } = split(card.choices);
     return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
       (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") +
       `<div class="fc-list">${big.map(button).join("")}</div>` +
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
+      (tooFar(card) ? `<button type="button" class="mh-big go" data-fight="walk">Walk next to it</button>` : "") +
       sneakHtml(card.choices) + (card.canEnd ? `<button type="button" class="mh-big go" data-fight="end">End my turn</button>` : "");
   }
   // the DM's one button for the turn on the tracker: null when a hero (or nobody) is up
@@ -54,6 +57,7 @@ const Fight = (() => {
       if (ask.join) return [{ text: ask.join.text, buttons: ask.join.options.map(o => ({ does: "join", id: ask.join.id, ...o })) }];
       if (ask.roll) return [{ text: "A fight! Roll to see who goes first.", buttons: [{ does: "roll", id: ask.roll.sheetId, key: "", label: "Roll Initiative" }] }];
       if (ask.react) return [{ text: ask.react.text, buttons: [...ask.react.options.map(o => ({ does: "react", id: ask.react.id, ...o })), { does: "react", id: ask.react.id, key: "no", label: "Let it go" }] }];
+      if (ask.lost) return [{ text: ask.lost.text, buttons: ask.lost.options.map(o => ({ does: "lost", id: ask.lost.id, ...o })) }];
       if (ask.rescue && !gotIt.has(ask.rescue.id)) return [{ text: ask.rescue.text, buttons: [{ does: "ok", id: ask.rescue.id, key: "", label: "OK" }] }];
       if (ask.farewell) return [{ text: ask.farewell.text, buttons: ask.farewell.options.map(o => ({ does: "farewell", id: "", ...o })) }];
       // an area with no DM: what the table noticed for this hero and what the hero may do there. soft: nothing waits for it
@@ -72,7 +76,7 @@ const Fight = (() => {
   const isFriend = t => { if (node) return false; const mine = playing(); return !!mine && !!t.sheetId && t.sheetId !== mine.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role) && (state.tokens || []).some(x => x.sheetId === mine.id && x.map === t.map); };
   // whether this player has something to answer now, or is in a fight: a story card waits until then
   const waitingOn = (state, map) => [...askParts(state, false, map).filter(p => !p.soft).map(p => p.text), ...((state.init || {})[map] ? ["fight " + map] : [])];
-  const api = { isFoe, isFriend, split, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn };
+  const api = { isFoe, isFriend, split, tooFar, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn };
   if (node) { module.exports = api; return api; }
 
   // ---------- on the page ----------
@@ -105,6 +109,17 @@ const Fight = (() => {
     const reply = await ask({ type: "fightDo", connection, targetId: mine.targetId, key });
     if (open !== mine) return;
     mine.said = reply.message || ""; if (reply.card) mine.card = reply.card;
+    mine.sig = signature(); draw();
+  }
+  async function walkUp() {
+    const mine = open, hero = playing(), own = hero && (state.tokens || []).find(t => t.sheetId === hero.id && t.map === viewMap()), target = mine && (state.tokens || []).find(t => t.id === mine.targetId);
+    if (!mine || !own || !target) return;
+    const reply = await ask({ type: "move", id: own.id, x: target.x, y: target.y, walk: true, near: true });
+    if (open !== mine) return;
+    mine.said = reply.message || (reply.arrived === false ? "Your hero could not get all the way there." : "");
+    const again = await ask({ type: "fightCard", connection, targetId: mine.targetId });
+    if (open !== mine) return;
+    if (again.card) mine.card = again.card;
     mine.sig = signature(); draw();
   }
   // what would change the buttons of an open card: the turn, who is on the map, anybody's health
@@ -160,8 +175,9 @@ const Fight = (() => {
   }
   function prompts() {
     const el = $("#fightAsk"); if (!el) return;
-    const html = askHtml(askParts(state, isDM(), viewMap()));
-    el.hidden = !html; el.className = isDM() ? "for-dm" : "for-player";
+    const parts = askParts(state, isDM(), viewMap()), html = askHtml(parts);
+    // soft: nothing waits for it ("What would you like to do?"), so it steps aside while a story card is up (style.css)
+    el.hidden = !html; el.className = (isDM() ? "for-dm" : "for-player") + (parts.length && parts.every(p => p.soft) ? " soft" : "");
     if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
   }
   async function answer(b) {
@@ -174,7 +190,7 @@ const Fight = (() => {
       const reply = await ask(does === "defend" || does === "take" ? { type: "fightDefend", connection, id, key } : does === "react" ? { type: "fightReact", connection, id, key }
         : does === "level" ? { type: "levelMine", connection, sheetId: id }
         : does === "exit" || does === "notice" ? { type: "exitAnswer", connection, id, key } : does === "join" ? { type: "joinAnswer", connection, id, key }
-        : does === "farewell" ? { type: "farewell", connection, key } : does === "explore" ? { type: "exploreDo", connection, id, key }
+        : does === "lost" ? { type: "fightLost", connection, key } : does === "farewell" ? { type: "farewell", connection, key } : does === "explore" ? { type: "exploreDo", connection, id, key }
         : does === "fill" ? { type: "initFill", map: id } : does === "door" ? { type: "doorTry", connection, handle: id, key } : { type: "fightSeen", id });
       if (reply.message) toast(reply.message);
     }
@@ -199,6 +215,7 @@ const Fight = (() => {
     if (what === "close") return close();
     if (what === "more" && open) { open.more = !open.more; return draw(); }
     if (what === "do") return press(b.dataset.key);
+    if (what === "walk") { b.disabled = true; return walkUp(); }
     if (what === "end") { const hero = playing(), it = hero && (state.init || {})[viewMap()]; close(); if (it) endMyTurn(viewMap(), hero.id); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && open) close(); });
