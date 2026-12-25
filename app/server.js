@@ -9302,7 +9302,8 @@ function walkThere(t, a, sender) {
     if (Math.abs(t.x - step.x) > 1e-9 || Math.abs(t.y - step.y) > 1e-9 || (!fighting && state.init[map])) return { ...reply, arrived: false };
   }
   const half = out && halfSquare(map);
-  if (out && !reply.went && !reply.left && t.map === map && (!MapExits.over(out, t, half) || MapExits.over(out, began, half))) { const told = walkThrough(t, { x: t.x, y: t.y }, out); if (told) { reply = { ...reply, ...told }; save(); broadcastState(); } }
+  // (not when a step of the walk has already been answered by the way out: its question is up, or it said why not)
+  if (out && !reply.went && !reply.left && !reply.message && !(state.leaveAsks || {})[t.sheetId] && !state.exitAsk && t.map === map && (!MapExits.over(out, t, half) || MapExits.over(out, began, half))) { const told = walkThrough(t, { x: t.x, y: t.y }, out); if (told) { reply = { ...reply, ...told }; save(); broadcastState(); } }
   return reply;
 }
 // A player's move of a hero's token has ended at t: an exit it walked into takes the hero (and companions) to the other map.
