@@ -2685,15 +2685,14 @@ function endingRun() {
   return true;
 }
 // What a step of the ending tells (its story cards and its spoken line) is read before what the step brings on: a fight it
-// starts waits until every hero at a screen has closed those cards, or CARDS_MS have passed, so the cards never queue behind
+// starts waits until every hero at a screen has closed those cards, or AUTO.cards have passed, so the cards never queue behind
 // "Roll Initiative"; and the ending's last question waits for each hero's own cards (no longer than any unanswered question).
-const CARDS_MS = Number(process.env.AUTO_CARDS_MS) || 20000;
 const cardsUnread = (ids, sheetId) => grantsList().some(g => ids.includes(g.id) && !g.read && (sheetId ? g.sheetId === sheetId : !!screenOf(g.sheetId)));
 // the table's clock: a held fight starts, and cards nobody closed stop holding the question. true when something changed
 function endingHeld() {
   const e = state.ending, c = e && e.cards;
   if (!c) return false;
-  if (c.summon && !(Date.now() - c.at < CARDS_MS && cardsUnread(c.ids))) {
+  if (c.summon && !(Date.now() - c.at < AUTO.cards && cardsUnread(c.ids))) {
     delete c.summon;
     const end = endingData(); if (end) endingSummon(end);
     return true;
@@ -11970,7 +11969,7 @@ function rescueParty() {
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
   answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
-questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000 };
+questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000, cards: Number(process.env.AUTO_CARDS_MS) || 20000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
 // A monster the table never moves or sends away by itself: a villain, a room's guardian (asleep or awake), the boss of the
