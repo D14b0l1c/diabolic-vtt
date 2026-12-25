@@ -4760,7 +4760,7 @@ function startFight(map, foes, why) {
     if (sh) {
       if (alert && !e.pending) e.value += 5;
       if (quietOf(sh) !== null) e.unseen = true;
-      if (!alert && lurkers.length && HeroOptions.surprised(passiveSight(sh), quietFoes)) { e.surprised = true; unaware.push(sh.name); }
+      if (!alert && !wary(sh) && lurkers.length && HeroOptions.surprised(passiveSight(sh), quietFoes)) { e.surprised = true; unaware.push(sh.name); }
     } else if (isFoeToken(t) && !t.ambush && HeroOptions.surprised(monsterNumbers(t).passive, quietHeroes)) { e.surprised = true; unaware.push(t.name); }
   }
   for (const m of foes) delete m.stealth;
@@ -4780,6 +4780,8 @@ function startFight(map, foes, why) {
   dmPrompt(map, why || "A fight has started.", "");
   if (!waiting.length) skipSurprised(map);
 }
+// the Alert feat as a hand-filled sheet writes it (its +5 is already in that sheet's own initiative): never surprised
+const wary = sh => typeof HeroCues === "object" && typeof HeroCues.initParts === "function" && HeroCues.initParts(sh).some(p => p[0] === "Alert");
 // a surprised creature loses its first turn: it is passed over, and may react again afterwards
 function skipSurprised(map) {
   deathTurn(map);
