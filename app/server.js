@@ -10259,7 +10259,7 @@ function route(req, res, url, p) {
     if (!signedIn && url.searchParams.get("role") === "dm" && GAME_RECORD && GAME_RECORD.dmKeyHash) c.dm = dmOfGame(req, url, GAME_RECORD);
     res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
     if (!signedIn && url.searchParams.get("role") === "dm" && !c.dm && GAME_RECORD && GAME_RECORD.layout !== "root") {
-      send(c, { type: "refused", code: "DM_KEY", message: ONE_CODE ? codeLimited(req) ? "Too many wrong codes from this device. Wait a few minutes." : "That is not the code of the game being played." : "This game takes its DM only with its DM key." });
+      send(c, { type: "refused", code: "DM_KEY", message: ONE_CODE ? codeLimited(req) ? "Too many wrong codes from this device. Wait a few minutes." : "That is not the code of the game being played." : GAME_RECORD.openDm && !process.env.DM_PASSPHRASE ? "To be this game's DM, press Join as DM and type the game's join code." : "This game takes its DM only with its DM key." });
       return res.end();
     }
     const seated = c.dm && !signedIn ? seatedDM(req, url) : null; c.seen = Date.now();
@@ -10885,6 +10885,9 @@ function gameKeysOf(req, url) { return String(req.headers["x-game-key"] || (url 
 function dmOfGame(req, url, rec) {
   if (PROTECTED) return (principalOf(req) || {}).role === "dm"; // protected mode: the DM's signed-in session, for every game
   if (ONE_CODE && codeOfGame(req, url, rec)) return true;
+  // a game a player started to play with no DM: its join code lets a DM sit down from any device, and get up again. A
+  // deployment with a DM passphrase keeps its passphrase.
+  if (rec && rec.openDm && !process.env.DM_PASSPHRASE && codeOfGame(req, url, rec)) return true;
   if (rec && rec.dmKeyHash && gameKeysOf(req, url).some(k => library.dmKeyMatches(rec, k))) return true;
   if (process.env.DM_PASSPHRASE) return dmKeyAccepted(req, url || new URL("http://x/"));
   return !rec || !rec.dmKeyHash;
@@ -11094,7 +11097,7 @@ function dashboardRoute(req, res, url, p) {
       if (mode === "play" && c.status === "draft") return refuse(409, "DRAFT_CAMPAIGN", "This campaign has not been saved to the library yet. Open it in Create and use Save to library first.");
       if (!mayLeaveRunningGame(req, url) && !(mode === "play" && tableIdle(req, url))) return refuse(409, "GAME_IN_PROGRESS", "A game is being played. Only its DM can leave it for another.");
       const seated = seatedDM(req, url); if (seated) return refuse(409, "DM_SEATED", seatTaken(seated));
-      const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode });
+      const { game, dmKey } = library.createGame({ campaignRef: c.ref, name: input.name, mode, openDm: input.by === "player" });
       try { useGame(game); }
       catch (e) { if (e.code === "SAVE_FAILED") return refuse(507, "SAVE_FAILED", e.message + " The new game is kept and can be resumed."); throw e; }
       // Phase 10: in protected mode the DM's signed-in session is the DM of every game, so no DM key goes to the browser to keep.
