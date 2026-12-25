@@ -5163,8 +5163,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (go && go.found) { path = go.path; sub = "Walk up and hit"; } else { off = off || (w.melee ? "Too far away. Move closer first." : walled ? "Something is in the way." : "Too far to shoot. Move closer first."); sub = ""; }
     }
     const shoots = !close && !path;
-    // none left: said, and the attack is not to be had (a thrown weapon that is gone cannot be swung either)
-    if ((shoots || HeroOptions.thrownKind(x.name) === ammoLeft(x).kind) && ammoLeft(x).left <= 0) off = `No ${ammoLeft(x).kind}s left.`;
+    // none left to shoot or throw: said, and that attack is not to be had. Swinging it up close is never taken away.
+    if (shoots && ammoLeft(x).left <= 0) off = `No ${ammoLeft(x).kind}s left.`;
     if (x.props.includes("loading") && entry && entry.loaded && !has.has("crossbow-expert")) off = off || "It needs loading: one shot a turn.";
     const attack = extra => () => {
       if (starts()) return declare();
@@ -5804,12 +5804,11 @@ function pickUpThrown(sh) {
   const thrown = (state.ammoThrown || {})[sh.id], used = (state.ammoUsed || {})[sh.id] || {}, found = [];
   if (!thrown) return "";
   for (const [kind, n] of Object.entries(thrown)) {
-    const back = Math.floor(n / 2);
-    used[kind] = Math.max(0, (used[kind] || 0) - back);
-    found.push(`${back} of ${n} ${kind}${n > 1 ? "s" : ""}`);
+    used[kind] = Math.max(0, (used[kind] || 0) - n); // a thrown weapon is not used up: every one is found again
+    found.push(`${n} ${kind}${n > 1 ? "s" : ""}`);
   }
   delete state.ammoThrown[sh.id];
-  return found.length ? `${sh.name} picks up what was thrown: ${found.join(", ")} found again.` : "";
+  return found.length ? `${sh.name} picks up what was thrown: ${found.join(", ")}.` : "";
 }
 // what a spell that looks for things finds: monsters lying in wait come out
 function revealNear(token, feet, o = {}) {
@@ -8006,7 +8005,7 @@ function act(a) {
       if (typeof forgetExplored === "function") forgetExplored(); // a new night: nothing is explored yet
       const first = (catalog().maps[0] || {}).url || state.map;
       state.campaign = { round: 0, trust: 0, essences: [], clues: [false, false, false, false, false], lockL: null };
-      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
+      state.expedition = null; for (const k of ["sneak", "night", "rolledRooms", "reactions", "pendingHit", "monsterTurn", "monsterMove", "moveRound", "fall", "rescue", "counted", "bands", "exitAsk", "leaveAsks", "joinAsks", "loreDone", "guided", "guidedDue", "catalogNotes", "boons", "shapes", "timed", "hitDice", "picked", "dmAsks", "ammoUsed", "ammoThrown", "potionsUsed", "inspired"]) delete state[k]; state.visits = {}; state.progress = {}; state.counterplay = {}; state.init = {}; state.encounterRolls = []; state.monsterCombatRolls = [];
       // every active effect ends with the campaign, and so does the record of ended ones
       if (state.effects && state.effects.concentration) for (const k of Object.keys(state.effects.concentration.by)) { const t = effectToken(k); if (t && Array.isArray(t.conds)) t.conds = t.conds.filter(c => c !== "concentrating"); }
       if (state.effects) { const n = state.effects.ledger.effects.length; delete state.effects; if (n) chat({ sys: true, secret: true, text: `🔒 ${n} active ${n === 1 ? "effect" : "effects"} ended: the campaign was reset.` }); }

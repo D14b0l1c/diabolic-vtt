@@ -233,7 +233,7 @@ test("a healing bonus of 2 + the slot's level follows the slot actually spent", 
 });
 
 // ----- ammunition and thrown weapons -----
-test("a hand-filled sheet's bolts and javelins count down from its item list; none left is said; half the thrown ones are found after the fight", async t => {
+test("a hand-filled sheet's bolts and javelins count down from its item list; none left is said; every thrown one is found after the fight, and it still swings up close", async t => {
   assert.deepEqual([["Crossbow bolts x20", "bolt"], ["20 crossbow bolts", "bolt"], ["Javelins (4)", "javelin"], ["javelins: 4", "javelin"], ["a javelin", "javelin"], ["+1 dagger", "dagger"]].map(([text, word]) => HeroOptions.countIn(text, word)), [20, 20, 4, 4, null, null]);
   const f = await table(t, { ...BASE, level: 4, cls: "Fighter", abil: { str: 16 }, inventory: "Chain mail. Javelins x2. Light crossbow, bolts x1. Rope.",
     attacks: [{ name: "Javelin", hit: 5, dmg: "1d6+3 piercing" }, { name: "Light Crossbow", hit: 4, dmg: "1d8+2 piercing" }, { name: "Longsword", hit: 5, dmg: "1d8+3 slashing" }] });
@@ -246,11 +246,18 @@ test("a hand-filled sheet's bolts and javelins count down from its item list; no
   assert.equal(find(card, "Attack with Javelin").off, "No javelins left.");
   assert.equal(find(card, "Attack with Light Crossbow").off, "No bolts left.");
   assert.equal((await f.do(find(card, "Attack with Javelin").key, m.id)).message, "No javelins left.");
+  // beside the monster the same weapon is swung, thrown out or not
+  await f.dm({ type: "move", id: m.id, x: 0.275, y: 0.525 }); await f.sync2();
+  const close = find(await f.card(m.id), "Attack with Javelin");
+  assert.deepEqual([close.off || "", close.sub], ["", "Up close"]);
+  await f.dm({ type: "move", id: m.id, x: 0.125, y: 0.875 }); await f.sync2();
   await f.dm({ type: "initEnd", map: HALL }); await f.sync2();
-  assert.ok(f.said().some(x => x === "Hero A picks up what was thrown: 1 of 2 javelins found again."), f.said().slice(-5).join(" / "));
+  assert.ok(f.said().some(x => x === "Hero A picks up what was thrown: 2 javelins."), f.said().slice(-5).join(" / "));
   await f.fight();
   const again = await f.card(m.id);
-  assert.ok(!find(again, "Attack with Javelin").off, "one javelin is back");
+  assert.ok(!find(again, "Attack with Javelin").off, "the javelins are back");
+  await throwIt("Javelin"); await throwIt("Javelin");
+  assert.equal(find(await f.card(m.id), "Attack with Javelin").off, "No javelins left.", "both came back, and both are thrown again");
   assert.equal(find(again, "Attack with Light Crossbow").off, "No bolts left.", "a bolt is not picked up");
 });
 
