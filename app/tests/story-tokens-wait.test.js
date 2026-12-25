@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { HALL, fixture, until, sheet } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+const { dmOnce } = require("./no-dm-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500", AUTO_DM_IDLE_MS: "200" };
 const wizard = sheet("hero-00a", "Hero A", { cls: "wizard", level: 9, hp: 200, hpMax: 200, ac: 16, speed: 30, build: { version: 1, ruleset: "5e-2014", race: { id: "human", choices: { language: ["Elvish"] } },
@@ -32,6 +33,7 @@ async function table(t, tokens) {
   fs.writeFileSync(f.file, JSON.stringify(saved));
   forgetDM(f.base);
   await f.start();
+  f.dm = a => dmOnce(f.base, a); // no DM screen stays at this table
   f.one = await f.screen("player", "Player One", "hero-00a");
   await new Promise(r => setTimeout(r, 400));
   f.send = async a => {

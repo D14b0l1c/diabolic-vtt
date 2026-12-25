@@ -13,6 +13,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { HALL, OTHER, fixture, sheet } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+const { dmOnce } = require("./no-dm-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "400", AUTO_DM_IDLE_MS: "100", AUTO_WIPE_MS: "400" };
 // written for three, four and five heroes; it always hits (+20) for 12
@@ -36,6 +37,7 @@ async function table(t, change, { extra = [], dm = false, profile = PROFILE, env
   fs.writeFileSync(f.file, JSON.stringify(saved));
   if (!dm) forgetDM(f.base);
   await f.start();
+  if (!dm) f.dm = a => dmOnce(f.base, a); // no DM screen stays at this table: each press of the test's comes and goes
   f.one = await f.screen("player", "Player One", "hero-00a");
   await sleep(400);
   f.send = async a => {
@@ -172,4 +174,30 @@ test("heroes who come later: one went ahead and met a third of the fight, with f
   const four = await f.when("it is the fight as written", s => beast(s).hpMax >= 90 && beast(s));
   assert.equal(four.hpMax - four.hp, 9, "the damage it took stays");
   assert.equal(four.stat.ease, undefined);
+});
+
+test("a DM screen at the table that sits still past the idle time: the lone hero's fight is as written, and a guardian calls nobody", async t => {
+  // one hero: nothing is taken off the creature
+  const f = await table(t, (s, a) => { away(s, ["hero-00b"]); s.tokens.push(grumble(a)); }, { dm: true }); // idle after 100 ms
+  f.watcher = await f.screen("dm", "Test DM");
+  await sleep(600);
+  await f.kick();
+  const dmSees = () => f.watcher.state().tokens.find(k => k.id === "tok-grumble");
+  for (const end = Date.now() + 30000; !(dmSees() && dmSees().stat) && Date.now() < end;) { await sleep(300); await f.kick(); }
+  assert.equal(dmSees().hpMax, 90, "as written, not a third");
+  assert.equal(dmSees().stat.ease, undefined);
+  // four heroes and a guardian: the game plays the turns for the DM who sits still, and no help is called
+  const g = await table(t, (s, a) => { s.tokens.push(grumble(a, { name: "Grumble King" })); },
+    { profile: KING, dm: true, extra: [sheet("hero-00c", "Hero C"), sheet("hero-00d", "Hero D")] });
+  g.watcher = await g.screen("dm", "Test DM");
+  await sleep(600);
+  await g.kick();
+  const chat = () => [...g.watcher.hello.state.chat, ...g.watcher.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
+  const round = () => ((g.watcher.state().init || {})[HALL] || {}).round || 0;
+  for (const end = Date.now() + 60000; round() < 3 && Date.now() < end;) await sleep(300); // (only watching: anything the DM sent would end the sitting still)
+  assert.ok(round() >= 3, "the fight went into its third round: " + chat().slice(-5).join(" | "));
+  assert.ok(!chat().some(x => /calls for help!/.test(x)), "no help was called");
+  const turn = roarTurn({ chat: chat().map(text => ({ text })) });
+  assert.ok(turn, "the guardian used its power: " + chat().slice(-8).join(" | "));
+  assert.equal(strikes(turn).length, 0, "in place of its attack: " + turn.join(" | "));
 });

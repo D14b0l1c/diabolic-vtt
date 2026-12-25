@@ -4646,6 +4646,7 @@ const heroFeature = (derived, id) => ((derived && derived.features) || []).find(
 // an entry on the tracker: the one whose turn it is when it is this token (a thief may have two)
 const DM_IDLE_MS = Number(process.env.AUTO_DM_IDLE_MS) || 60000;
 var dmActed = 0; // when a DM screen last did something
+const alone = () => ![...clients].some(c => c.dm); // no DM screen at the table at all (a DM who sits still is still the DM)
 const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_IDLE_MS;
 const entryOf = (it, tokenId) => (!it ? null : (it.order[it.turn] && it.order[it.turn].tokenId === tokenId ? it.order[it.turn] : it.order.find(o => o.tokenId === tokenId)) || null);
 // limited powers: a builder's hero, and a hand-filled one that has grown (sheet.growth), counts them in sheet.play, where the
@@ -4822,7 +4823,7 @@ function placedNames(list) {
   return EncounterPlay.capital([...n].map(([name, k]) => (k > 1 ? k + " " + many(name) : (/^[aeiou]/i.test(name) ? "an " : "a ") + name)).join(" and "));
 }
 function placedWatch(heroesOn) {
-  if (!noDM() || (typeof nightOn === "function" && nightOn()) || !state.tokens.some(placedLurker)) return; // a night of doors has its own way with what it hides
+  if (!alone() || (typeof nightOn === "function" && nightOn()) || !state.tokens.some(placedLurker)) return; // a night of doors has its own way with what it hides
   const party = Math.min(5, Math.max(1, state.sheets.filter(s => !s.role).length)), few = fewHeroes();
   // one that is there only while another creature stands ("fades" on its start token) goes when that one has fallen
   dropTokens(state.tokens.filter(t => placedLurker(t) && t.fades && !state.tokens.some(k => isFoeToken(k) && k.name === t.fades && standing(k))));
@@ -4874,11 +4875,11 @@ function fightWatch() {
     }
   }
   // shown before its time (a game saved that way): with no DM it goes out of sight again, and out of any turn order
-  for (const t of state.tokens.filter(t => isFoeToken(t) && !t.hidden && reserved(t))) {
-    if (noDM()) t.hidden = true;
+  for (const t of alone() ? state.tokens.filter(t => isFoeToken(t) && !t.hidden && reserved(t)) : []) {
+    t.hidden = true;
     for (const it of Object.values(state.init)) if (it.auto && it.order.some(o => o.tokenId === t.id)) { initDrop(it, o => o.tokenId === t.id); if (it.foes) it.foes = it.foes.filter(id => id !== t.id); }
   }
-  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !reserved(t));
+  const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !(alone() && reserved(t)));
   for (const [map, it] of Object.entries(state.init)) {
     if (!it.auto) continue;
     for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id))) {
@@ -5747,8 +5748,9 @@ function nightRest(sh) {
 // what a spell that looks for things finds: monsters lying in wait come out
 function revealNear(token, feet, o = {}) {
   const grid = fightGrid(token.map), found = [];
-  // what lies in wait is found; a token only kept out of sight for a later part of the story is not on the map yet
-  for (const m of state.tokens.filter(t => t.map === token.map && isFoeToken(t) && t.hidden && t.ambush && !reserved(t) && standing(t) && EncounterPlay.feet(token, t, grid) <= feet)) { reveal(m); delete m.stealth; found.push(m.name); }
+  // with no DM screen: what lies in wait or was placed to come out is found; a token kept out of sight for a later part of
+  // the story is not on the map yet. With a DM screen: whatever is hidden there, as the DM's table always had it
+  for (const m of state.tokens.filter(t => t.map === token.map && isFoeToken(t) && t.hidden && (!alone() || ((t.ambush || placedLurker(t)) && !reserved(t))) && standing(t) && EncounterPlay.feet(token, t, grid) <= feet)) { reveal(m); delete m.stealth; found.push(m.name); }
   if (typeof sneakReveal === "function") found.push(...sneakReveal(token, feet === true ? 120 : feet, !!o.invisible || !!o.truesight));
   return found.length ? `You spot something! ${found.join(", ")}.` : o.traps ? "No traps are waiting close by." : "Nothing is hiding close by.";
 }
@@ -7874,6 +7876,7 @@ function act(a) {
     }
     case "initRemove": {
       const it = state.init[a.map]; if (!dm || !it) return;
+      if (it.waiting && !it.met) it.met = it.order.filter(o => o.hero).map(o => o.tokenId); // (trackRound: one taken out is not put back)
       initDrop(it, o => o.id === a.id); break;
     }
     case "initNext": case "initPrev": {
@@ -8623,7 +8626,11 @@ function trackRound() {
   // a tracker that was waiting for rolls starts as soon as nobody is waiting (the last roll came in, or that hero was taken out)
   for (const [where, it] of Object.entries(state.init || {})) {
     // a hero who came in while the rolls are awaited rolls too: the order is built once everybody there has rolled
-    if (it.waiting && it.auto && typeof screenOf === "function" && typeof initEntry === "function") for (const t of state.tokens.filter(t => t.map === where && !t.hidden && heroSheetOf(t) && heroSheetOf(t).hp > 0 && !it.order.some(o => o.tokenId === t.id))) it.order.push(initEntry(t, !!screenOf(t.sheetId)));
+    // (each hero once: one the DM took out of the order is not put back)
+    if (it.waiting && it.auto && typeof screenOf === "function" && typeof initEntry === "function") {
+      it.met = it.met || it.order.filter(o => o.hero).map(o => o.tokenId);
+      for (const t of state.tokens.filter(t => t.map === where && !t.hidden && heroSheetOf(t) && heroSheetOf(t).hp > 0 && !it.met.includes(t.id))) { it.met.push(t.id); if (!it.order.some(o => o.tokenId === t.id)) it.order.push(initEntry(t, !!screenOf(t.sheetId))); }
+    }
     if (!it.waiting || it.order.some(o => o.pending)) continue;
     delete it.waiting; sortInit(it.order); it.turn = 0;
     if (it.order.length) chat({ sys: true, text: "Everyone has rolled initiative. The fight begins!" });
@@ -8880,7 +8887,7 @@ function encounterAhead(map, heroes, at, walking) {
   if (!been) state.rolledRooms = [...(state.rolledRooms || []), map];
   // who was counted: a hero who gets there later adds their own (encounterJoin)
   state.counted = { ...(state.counted || {}), [map]: heroes.map(s => s.id) };
-  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || (noDM() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
+  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || (alone() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
@@ -8994,7 +9001,7 @@ function encounterPlaced(ahead) {
       if (form?.entryRoll && rolled.element) t.form = { creature: who.creature.creature, tag: form.tag, auto: true, rolled: { n: rolled.element, ...(form.entryRoll.results?.[rolled.element - 1] ? { result: form.entryRoll.results[rolled.element - 1] } : {}) } };
     }
     const p = packProfileFor(t);
-    if (p) { const n = Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (noDM() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
+    if (p) { const n = Math.max(1, state.sheets.filter(s => !s.role && (s.room || state.map) === map).length); CreatureProfiles.lock(t, p, { L: level, heroes: n }); if (alone() && state.autoFight !== false && n < 3) packEase(t, n / 3, 0); } // few heroes: a smaller fight
   }
   say(`${label}: ${rolled.count} ${table.creature}${rolled.count > 1 ? " tokens" : ""}, ${rolled.area ? "waiting in its chamber" : rolled.group === "ambush" ? "hidden in ambush" : rolled.behaviour.toLowerCase()}, level ${level}. Dice: d${table.dice.encounter} ${rolled.encounter}, d${table.dice.count} ${rolled.countRolls.join(" + ")} (each halved), d${table.dice.behaviour} ${rolled.behaviourRoll}${rolled.number ? `, its share ${rolled.numberDice.n}d${rolled.numberDice.die} ${rolled.number}${rolled.total ? " of " + rolled.total + " in all" : ""}` : ""}.`);
 }
@@ -9198,8 +9205,8 @@ function fightLevel(map) {
   const whole = typeof encounterData === "function" && encounterData()?.level === "campaign" && heroes.length;
   // with no DM one hero far ahead of the others does not lift the fight above what they can take: the lower of the average
   // level and the middle one (an even party: the same number)
-  const level = list => (noDM() ? Math.min(averageLevel(list), middleLevel(list)) : averageLevel(list));
-  return { L: state.campaign.lockL || (whole ? level(heroes) : here.length ? level(here) : noDM() && heroes.length ? level(heroes) : partyL()), heroes: (here.length ? here : heroes).length };
+  const level = list => (alone() ? Math.min(averageLevel(list), middleLevel(list)) : averageLevel(list));
+  return { L: state.campaign.lockL || (whole ? level(heroes) : here.length ? level(here) : alone() && heroes.length ? level(heroes) : partyL()), heroes: (here.length ? here : heroes).length };
 }
 function middleLevel(list) {
   const v = list.map(s => Number(s.level) || 1).sort((a, b) => a - b), m = v.length >> 1;
@@ -9219,14 +9226,14 @@ function packEase(t, share, floor) {
 // makes its attacks as well as its power in a turn: a power alone, one a round, was a few points against four heroes and the
 // fight was over before its attacks came. One or two heroes, or a DM at the table: as before.
 function bossAlso(t) {
-  if (t.encounter || !noDM() || state.autoFight === false || (t.stat && t.stat.ease)) return false;
+  if (t.encounter || !alone() || state.autoFight === false || (t.stat && t.stat.ease)) return false;
   const p = packProfileFor(t);
   return !!p && (p.powers || []).some(w => w.kind === "legendary") && fightLevel(t.map).heroes >= 3;
 }
 // A guardian or boss met with nobody at its side (its helpers fell at the door before it woke) calls some back: with no DM and
 // three heroes or more, on the second round of its fight, once in a game for each map, never more than one for each hero.
 function bossHelp() {
-  if (!noDM()) return;
+  if (!alone()) return;
   for (const [map, it] of Object.entries(state.init || {})) {
     if (!it.auto || it.waiting || !(it.round >= 2) || (state.bossHelped || []).includes(map)) continue;
     const boss = state.tokens.find(t => t.map === map && (it.foes || []).includes(t.id) && standing(t) && bossAlso(t)); if (!boss) continue;
@@ -9243,6 +9250,7 @@ function bossHelp() {
 // More heroes have come to where an eased creature stands (one went ahead, the others followed): it is the fight for that
 // many now, with the damage it took. Three or more: as written.
 function easeWatch() {
+  if (!alone()) return;
   for (const t of state.tokens) {
     if (!t.stat || !(t.stat.ease > 0) || !isFoeToken(t) || !standing(t)) continue;
     const n = fightLevel(t.map).heroes, p = n > t.stat.heroes ? packProfileFor(t) : null; if (!p) continue;
@@ -9258,7 +9266,7 @@ const eased = (t, n) => (t && t.stat && t.stat.ease > 0 && t.stat.ease < 1 ? Mat
 function packLock(t, p, level) {
   const f = fightLevel(t.map), old = t.stat || {};
   const floor = old.floor || (!Number.isInteger(old.L) && !t.encounter && Number.isFinite(t.hpMax) ? t.hpMax : 0);
-  const share = old.ease || (noDM() && state.autoFight !== false && f.heroes < 3 ? f.heroes / 3 : 0);
+  const share = old.ease || (alone() && state.autoFight !== false && f.heroes < 3 ? f.heroes / 3 : 0);
   const text = CreatureProfiles.lock(t, p, { L: level || f.L, heroes: f.heroes });
   chat({ sys: true, secret: true, text: "🔒 " + text + packEase(t, share, floor) });
 }

@@ -33,3 +33,19 @@ test("a hero who arrives while initiative is being rolled is waited for too, and
   assert.deepEqual(order.map(o => o.value), [...order.map(o => o.value)].sort((a, b) => b - a), "highest first");
   assert.deepEqual([init().round, init().turn], [1, 0], "the first turn of round 1 is the highest roll's");
 });
+
+test("a hero the DM takes out of the order while the rolls are awaited is not put back", async t => {
+  const f = await fixture(t, { configuration: null });
+  const one = await f.screen("player", "Player One", "hero-00a"), two = await f.screen("player", "Player Two", "hero-00b");
+  await f.dm({ type: "add", map: HALL, url: "", name: "Goblin", kind: "monster", x: 0.275, y: 0.525, hpMax: 30 });
+  const init = () => f.watcher.state().init[HALL];
+  await until("the fight waits for both heroes", () => init() && init().waiting && ["Hero A", "Hero B"].every(n => init().order.some(o => o.name === n && o.pending)));
+  const b = init().order.find(o => o.name === "Hero B");
+  await f.dm({ type: "initRemove", map: HALL, id: b.id });
+  await f.sync(f.watcher);
+  assert.equal(init().order.some(o => o.name === "Hero B"), false, "taken out");
+  assert.deepEqual(await f.action({ type: "initMine", sheetId: "hero-00a", connection: one.id }, "Player One", "player"), [204, ""]);
+  await until("the fight begins without Hero B", () => !init().waiting);
+  assert.equal(init().order.some(o => o.name === "Hero B"), false, "and not put back");
+  assert.ok(two.id);
+});

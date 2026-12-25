@@ -13,6 +13,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { serve, until } = require("./darkness-kit");
 const { forgetDM } = require("./server-test-kit");
+const { dmOnce, savedNow } = require("./no-dm-kit");
 
 const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
 const startFile = path.join(pack, "content", "game-start.json");
@@ -45,26 +46,30 @@ for (const size of [1, 3, 4, 5]) test(`with no DM and ${size} hero${size > 1 ? "
   for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false });
   fs.writeFileSync(file, JSON.stringify(saved));
   forgetDM(f.base); await f.start();
-  dm = await f.screen("dm", "Test DM");
+  // no DM screen stays from here on: each press of the test's comes and goes, and the game is read from what it saves
+  f.dm = a => dmOnce(f.base, a);
   const players = []; for (const [i, id] of ids.entries()) players.push(await f.screen("player", "Player " + (i + 1), id));
-  const lines = () => dm.messages.filter(m => m.type === "chat").map(m => m.entry.text || "");
+  const read = () => savedNow(f.base, file);
+  let now = await read();
+  const lines = () => (now.chat || []).map(e => e.text || "");
   for (const map of [...new Set(placed.map(k => k.map))]) {
     const name = decodeURI(map).replace(/^.*\/|\s+map\.\w+$/g, ""), due = (start.tokens || []).filter(k => hostile(k) && k.name !== kept && k.map === map && (!k.heroes || k.heroes.includes(size))); // in view or not
     for (const id of ids) await f.dm({ type: "room", id, url: map });
-    const shown = new Map(), on = () => dm.state().tokens.filter(k => k.map === map && hostile(k) && k.name !== kept && !(k.encounter && k.ambush)); // not what a road's dice laid in ambush: that springs as the heroes walk on
+    const shown = new Map(), on = () => now.tokens.filter(k => k.map === map && hostile(k) && k.name !== kept && !(k.encounter && k.ambush)); // not what a road's dice laid in ambush: that springs as the heroes walk on
     const before = lines().length;
     let rounds = 0;
     for (; rounds < 40; rounds++) {
-      await wait(450); // the DM sits still: the game runs itself, and what hides may come out
-      const me = dm.state().tokens.find(k => k.sheetId === ids[0]); // a player does something: the game looks around
+      now = await read();
+      const me = now.tokens.find(k => k.sheetId === ids[0]); // a player does something: the game looks around
       await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: players[0].id }, "Player 1", "player");
       await wait(250);
-      await f.sync(dm);
+      now = await read();
       const here = on(), up = here.filter(k => !k.hidden && !(k.hp <= 0));
       for (const k of up) shown.set(k.id, k);
       if (!here.some(k => !(k.hp <= 0))) break;
       for (const k of up) await f.dm({ type: "update", id: k.id, hp: 0 });
     }
+    now = await read();
     const left = on().filter(k => !(k.hp <= 0));
     assert.deepEqual(left.map(k => k.name + (k.hidden ? " (hidden)" : "")), [], `${name}, ${size} heroes: nothing is left standing, seen or unseen`);
     const came = [...shown.values()].filter(k => !k.encounter).map(k => k.name).sort();
@@ -73,8 +78,8 @@ for (const size of [1, 3, 4, 5]) test(`with no DM and ${size} hero${size > 1 ? "
     if (due.some(k => k.hidden !== false)) assert.ok(told.length >= 1, `${name}, ${size} heroes: the players were told (${told.join(" | ")})`);
     t.diagnostic(`${name}, ${size} heroes: ${came.join(", ")} came out in ${rounds} looks; rolled besides: ${[...shown.values()].filter(k => k.encounter).length}. ${told.join(" | ")}`);
   }
-  if (kept) assert.ok(dm.state().tokens.filter(k => k.name === kept).every(k => k.hidden), kept + " still waits for its part of the story");
-  for (const p of [dm, ...players]) if (p.res) p.res.destroy();
+  if (kept) assert.ok(now.tokens.filter(k => k.name === kept).every(k => k.hidden), kept + " still waits for its part of the story");
+  for (const p of players) if (p.res) p.res.destroy();
 });
 
 test("a hidden creature that fades with another is gone once that one has fallen", { skip: skip || (!placed.some(k => k.fades) && "no start creature fades with another") }, async t => {
@@ -88,21 +93,20 @@ test("a hidden creature that fades with another is gone once that one has fallen
   for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false, ...(k.name === shade.fades ? { hp: 0 } : {}) });
   fs.writeFileSync(file, JSON.stringify(saved));
   forgetDM(f.base); await f.start();
-  dm = await f.screen("dm", "Test DM");
+  f.dm = a => dmOnce(f.base, a);
   const one = await f.screen("player", "Player 1", "hero-0");
   await f.dm({ type: "room", id: "hero-0", url: shade.map });
-  await wait(450);
-  const me = dm.state().tokens.find(k => k.sheetId === "hero-0");
+  const me = (await savedNow(f.base, file)).tokens.find(k => k.sheetId === "hero-0");
   await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player");
-  await wait(250); await f.sync(dm);
-  assert.deepEqual(dm.state().tokens.filter(k => k.map === shade.map && hostile(k) && k.name === shade.name && !k.encounter), [], shade.name + " has faded: " + shade.fades + " has fallen");
-  for (const p of [dm, one]) if (p.res) p.res.destroy();
+  await wait(250);
+  assert.deepEqual((await savedNow(f.base, file)).tokens.filter(k => k.map === shade.map && hostile(k) && k.name === shade.name && !k.encounter), [], shade.name + " has faded: " + shade.fades + " has fallen");
+  if (one.res) one.res.destroy();
 });
 
-test("with a DM at the table the placed hidden creatures stay hidden and none is taken away", { skip, timeout: 120000 }, async t => {
+test("with a DM screen at the table, also one that sits still past the idle time, the placed hidden creatures stay hidden and none is taken away", { skip, timeout: 120000 }, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-placed-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: pack, env: { ...FAST, AUTO_DM_IDLE_MS: "600000" } });
+  const f = await serve(t, { root, data, content: pack, env: FAST }); // FAST: a DM who does nothing for a quarter of a second counts as sitting still
   let dm = await f.screen("dm", "Test DM");
   await f.dm({ type: "sheet", owner: "Player 1", sheet: hero(0) });
   await f.sync(dm); await wait(500); await f.stop();
@@ -116,11 +120,11 @@ test("with a DM at the table the placed hidden creatures stay hidden and none is
   for (const map of [...new Set(placed.map(k => k.map))]) {
     await f.dm({ type: "room", id: "hero-0", url: map });
     for (let i = 0; i < 3; i++) {
-      await wait(300); await f.sync(dm);
+      await f.sync(dm); await wait(400); // the DM has sat still for longer than the idle time when the player moves
       const me = dm.state().tokens.find(k => k.sheetId === "hero-0");
       await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player");
     }
-    await f.sync(dm);
+    await wait(300); await f.sync(dm);
     assert.equal(hid(), before, decodeURI(map) + ": every placed hidden creature is still there and still hidden");
   }
   assert.ok(!dm.messages.some(m => m.type === "chat" && /Something was hiding here!|appears and joins the fight!/.test(m.entry.text || "")));
