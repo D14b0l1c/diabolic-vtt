@@ -19,7 +19,7 @@ function list(things) {
   for (const s of isObj(things && things.ending) && Array.isArray(things.ending.steps) ? things.ending.steps : []) if (isObj(s) && typeof s.defeated === "string") add({ id: "beaten:" + key(s.defeated), kind: "beaten", name: s.defeated, step: s.id });
   return out;
 }
-const clean = raw => ({ done: [...new Set((isObj(raw) && Array.isArray(raw.done) ? raw.done : []).filter(x => typeof x === "string" && x.length <= 140))].slice(0, 200), ...(isObj(raw) && raw.auto === true ? { auto: true } : {}) });
+const clean = raw => ({ done: [...new Set((isObj(raw) && Array.isArray(raw.done) ? raw.done : []).filter(x => typeof x === "string" && x.length <= 140))].slice(0, 200), ...(isObj(raw) && raw.auto === true ? { auto: true } : {}), ...(isObj(raw) && raw.hand === true && raw.auto !== true ? { hand: true } : {}) }); // hand: the DM switched it off on purpose and gives every level by hand
 // The milestones reached now that were never given. facts: { held(name), beaten(name), stepDone(id) }.
 function due(milestones, record, facts) {
   const done = new Set(clean(record).done);

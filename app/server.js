@@ -2654,6 +2654,7 @@ function endingStep(end) {
 // ----- milestone levels (engine/milestone-levels.js): what the campaign's own data counts as a milestone gives every hero a
 // level, once. With no DM at work (no DM screen, or one that sits quiet) the level is given by itself; a DM at work is told
 // and gives it (or has switched on "Milestone levels by themselves"). Each hero's own player takes the level on the level-up screen.
+const milestoneSeen = new Set(); // milestones reached while a DM was at work, waiting for a quiet moment (not saved)
 function milestoneRun() {
   if (typeof CONTENT === "undefined" || typeof MapThings !== "object" || !clients.size) return false;
   const Milestones = require("./engine/milestone-levels.js"), things = MapThings.load(CONTENT), all = Milestones.list(things);
@@ -2667,7 +2668,15 @@ function milestoneRun() {
   // is at work is told and gives the level by hand, unless the DM switched it on. Either way it is written down once.
   const quiet = typeof noDM === "function" ? noDM() : ![...clients].some(c => c.dm);
   const record = Milestones.clean(state.milestones), given = quiet || record.auto === true;
+  // reached while a DM is at work (a click a moment ago): it waits for the DM to sit quiet and is then given by itself; a DM
+  // who stays at work for twice the idle time is told instead
+  // (a DM who switched "Milestone levels by themselves" off on purpose gives every level by hand: told once, written down)
+  if (!given && !record.hand) {
+    for (const m of reached) if (!milestoneSeen.has(m.id)) { milestoneSeen.add(m.id); chat({ sys: true, secret: true, text: `🔒 Milestone reached: ${Milestones.words(m)}. It is given by itself once you sit quiet, or give the level now with "+1 level to all".` }); }
+    return false;
+  }
   for (const m of reached) {
+    milestoneSeen.delete(m.id);
     record.done.push(m.id);
     if (!given) { chat({ sys: true, secret: true, text: `🔒 Milestone reached: ${Milestones.words(m)}. Give the level with "+1 level to all", or tick "Milestone levels by themselves".` }); continue; }
     const got = Milestones.award(state.sheets);
@@ -7288,7 +7297,7 @@ function monsterGo(a) {
         if (round) path = round; else shut = true;
       }
       const to = path[path.length - 1];
-      if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM" }); walked = true; stepped = path.length; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee) || inReach(ranged); }
+      if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = path.length; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee) || inReach(ranged); }
     }
   }
   if (fair && !use && !walked && !shut && squares && melee.length) {
@@ -7299,7 +7308,7 @@ function monsterGo(a) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) spots.push({ map: t.map, x: target.x + dx / cols, y: target.y + dy / rows });
     const to = spots.filter(p => p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1 && !others.some(k => Math.abs(k.x - p.x) < 0.5 / cols && Math.abs(k.y - p.y) < 0.5 / rows) && clearLine(p, target) && EncounterPlay.feet(t, p, grid) <= squares * 5)
       .sort((p, q) => EncounterPlay.feet(t, p, grid) - EncounterPlay.feet(t, q, grid))[0];
-    if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM" }); walked = true; stepped = squares; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee); }
+    if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); walked = true; stepped = squares; dist = EncounterPlay.feet(t, target, grid); use = inReach(melee); }
     else shut = true;
   }
   if (!use && shut && !walked) {
@@ -7341,7 +7350,7 @@ function groupNext(turn, it, t) {
     let use = reach(melee), walked = false;
     if (!use && melee.length && left > 0) {
       const go = pathTo(t, k, melee[0].reach, left, grid), to = go && go.found && go.path[go.path.length - 1];
-      if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM" }); left -= go.path.length; walked = true; use = reach(melee); }
+      if (to) { act({ type: "move", id: t.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); left -= go.path.length; walked = true; use = reach(melee); }
     }
     if (!use) use = reach(ranged);
     if (!use) continue;
@@ -7402,7 +7411,7 @@ function act(a) {
   const sender = arguments[1] || { dm: a.role === "dm", who: clean(a.who) }; // see the note above act; tests read "function act(a)"
   const who = sender.who || "Someone", dm = !!sender.dm;
   if (sender.connection) a.connection = sender.connection.id; // a screen speaks for its own connection only
-  if (dm && !sender.auto) dmActed = Date.now(); // the game's own presses do not count as a DM at work
+  if (dm && !sender.auto && !sender.own) dmActed = Date.now(); // the game's own presses (a monster's own walk too) do not count as a DM at work
   if (!dm && DM_ACTIONS.has(a.type) && !(a.type === "team" && typeof nightGroups === "function" && nightGroups())) throw dmRequired(); // a night with no DM: a player's own group
   // a campaign.json that switches a part of the campaign off closes its actions on the server too, not only on the screens
   if (typeof MANIFEST !== "undefined" && MANIFEST) { const off = CampaignManifest.switchedOff(MANIFEST, a); if (off) throw refusal(409, "FEATURE_OFF", "This campaign has " + off.label + " switched off, so that action is not available."); }
@@ -8138,6 +8147,8 @@ function act(a) {
     case "levelUp": {
       const own = null;
       if (!dm || !state.sheets.length) return;
+      // the DM gives by hand a level that waited for a quiet moment: it is written down, and not given again by itself
+      if (!sender.auto && milestoneSeen.size && state.milestones && Array.isArray(state.milestones.done)) { state.milestones.done.push(...milestoneSeen); milestoneSeen.clear(); }
       const notes = [], gained = [], skipped = []; // skipped: the heroes who got no level, each with the reason
       state.sheets.forEach(x => {
         if (x.role || (own && x !== own)) return; // heroes only
@@ -8677,7 +8688,7 @@ function act(a) {
         c.essenceHigh = Math.min(5, Math.max(Number(c.essenceHigh) || 0, was, c.essences.length));
       }
       if (Array.isArray(a.clues)) c.clues = [0, 1, 2, 3, 4].map(i => !!a.clues[i]);
-      if ("milestoneAuto" in a) { if (!state.milestones) milestoneRun(); /* an old save: what was reached before is written down first */ state.milestones = require("./engine/milestone-levels.js").clean({ ...(state.milestones || {}), auto: a.milestoneAuto === true }); } // milestone levels given by themselves with a DM at the table
+      if ("milestoneAuto" in a) { if (!state.milestones) milestoneRun(); /* an old save: what was reached before is written down first */ state.milestones = require("./engine/milestone-levels.js").clean({ ...(state.milestones || {}), auto: a.milestoneAuto === true, hand: a.milestoneAuto === false }); } // milestone levels given by themselves with a DM at the table
       // c.round counts the rounds that are over; the round now beginning is the next one (client/expedition.js roundLabel)
       if (a.announce) chat({ sys: true, text: `🕰 The Grandfather Clock strikes. ${require("./client/expedition.js").roundLabel(c.round)}.` });
       break;
@@ -12354,7 +12365,11 @@ function keepsPlace(m) {
   if ((campaignThings().guardians || []).some(g => g.map === room && g.names.includes(name))) return true;
   return typeof Conditions !== "undefined" && (!!Conditions.incapacitated(m.conds) || Conditions.speed(m.conds, 30).speed === 0);
 }
+let wasQuiet = null; // whether nobody ran the table at the last tick
 function autoTick() {
+  // the table starts or stops running itself (a DM sat quiet for the idle time, or acted): every screen is told at once, so
+  // the players' next step is there without anyone having to move first
+  { const q = clients.size ? noDM() : null; if (q !== wasQuiet) { const first = wasQuiet === null; wasQuiet = q; if (!first && q !== null) broadcastState(); } }
   if (milestoneRun()) { save(); broadcastState(); }
   if (typeof endingHeld === "function" && endingHeld()) { save(); broadcastState(); }
   if (!clients.size || !noDM() || state.autoFight === false) {
