@@ -201,6 +201,9 @@ function create(api) {
     for (const t of tokensOn(map)) {
       const sh = api.heroSheetOf(t);
       if (sh) for (const b of boons(sh)) if (!b.until || b.until === "fight") drop(sh, b.name);
+      // the weapons a hero threw: half of them are found again
+      const found = sh && sh.hp > 0 && api.pickUp ? api.pickUp(sh) : "";
+      if (found) api.say(found, map);
       for (const x of (S().timed || []).filter(x => x.tokenId === t.id)) if (PASSING.includes(x.cond)) lift(t, x.cond);
       if (sh) t.conds = (t.conds || []).filter(c => !["prone", "grappled", "restrained", "frightened"].includes(c));
     }

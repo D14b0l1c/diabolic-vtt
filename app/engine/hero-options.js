@@ -46,9 +46,21 @@ function ammoKind(name, line) {
   const hit = AMMO.find(([re]) => re.test(String(name || "")));
   return hit ? hit[1] : "";
 }
-// How many of them a builder's hero carries; null: the sheet does not list its things (a quick-made hero), so it is not counted.
+// A weapon that is thrown and then lies on the floor ("javelin", "dagger"...), or "".
+const THROWN = ["light hammer", "javelin", "handaxe", "dagger", "trident", "spear", "dart"];
+const thrownKind = name => THROWN.find(k => new RegExp("\\b" + k + "s?\\b", "i").test(String(name || ""))) || "";
+// How many of a thing a hand-filled sheet's item text gives with a number ("Bolts x20", "20 crossbow bolts", "Javelins (4)",
+// "javelins: 4"); null when the text does not count them.
+function countIn(text, word) {
+  const w = String(word).replace(/\s+/g, "[ -]") + "s?", t = String(text ?? "");
+  const m = new RegExp("\\b" + w + "\\b[ \\t]*(?:[x×:=(][ \\t]*|\\bx[ \\t]*)(\\d{1,3})\\b", "i").exec(t) || new RegExp("(?<![+\\-.\\d])\\b(\\d{1,3})[ \\t]*(?:x[ \\t]*)?(?:[a-z]+[ \\t]+){0,2}" + w + "\\b", "i").exec(t);
+  return m ? Number(m[1]) : null;
+}
+// How many of them a hero carries: a builder's hero from its equipment, a hand-filled one from its item text; null: the sheet
+// does not count them, so the game does not either.
 function ammoCarried(sheet, kind) {
   const list = sheet && sheet.build && sheet.build.equipment;
+  if (sheet && !sheet.build) return countIn(sheet.inventory, kind);
   if (!Array.isArray(list)) return null;
   let n = 0;
   for (const e of list) {
@@ -90,4 +102,4 @@ const beams = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
 // A damage expression without its added modifier (an off-hand attack); a penalty stays.
 const noModifier = expr => String(expr).replace(/\+\d+$/, "");
 
-module.exports = Object.freeze({ slug, feats, named, offHand, ammoKind, ammoCarried, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });
+module.exports = Object.freeze({ slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });

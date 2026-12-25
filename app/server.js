@@ -5125,10 +5125,15 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   }).filter(Boolean);
   const unarmed = x => /unarmed|punch|fist/i.test(x.name);
   const ammoLeft = x => {
-    const kind = HeroOptions.ammoKind(x.name, x.line), carried = kind ? HeroOptions.ammoCarried(sh, kind) : null;
+    // what a shot uses up: the ammunition of the weapon, or on a hand-filled sheet the thrown weapon itself
+    const kind = beast ? "" : HeroOptions.ammoKind(x.name, x.line) || (sh.build || !x.w.range ? "" : HeroOptions.thrownKind(x.name)), carried = kind ? HeroOptions.ammoCarried(sh, kind) : null;
     return { kind, left: carried === null ? Infinity : carried - ((((state.ammoUsed || {})[sh.id]) || {})[kind] || 0) };
   };
-  const useAmmo = x => { const { kind } = ammoLeft(x); if (kind) { const a = (state.ammoUsed = state.ammoUsed || {}); a[sh.id] = { ...a[sh.id], [kind]: (((a[sh.id] || {})[kind]) || 0) + 1 }; } };
+  const useAmmo = x => {
+    const { kind } = ammoLeft(x); if (!kind) return;
+    const count = key => { const a = (state[key] = state[key] || {}); a[sh.id] = { ...a[sh.id], [kind]: (((a[sh.id] || {})[kind]) || 0) + 1 }; };
+    count("ammoUsed"); if (HeroOptions.thrownKind(kind)) count("ammoThrown"); // a thrown weapon may be picked up again after the fight
+  };
   const light = x => x.props.includes("light") || /dagger|shortsword|scimitar|handaxe|club|sickle|light hammer/i.test(x.name);
   const heavy = x => x.props.includes("heavy") || /greatsword|greataxe|maul|glaive|halberd|pike/i.test(x.name);
   const oneHanded = x => !unarmed(x) && !heavy(x) && !x.props.includes("two-handed") && !/two[- ]handed|quarterstaff|lance/i.test(x.name);
@@ -5150,7 +5155,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (go && go.found) { path = go.path; sub = "Walk up and hit"; } else { off = off || (w.melee ? "Too far away. Move closer first." : walled ? "Something is in the way." : "Too far to shoot. Move closer first."); sub = ""; }
     }
     const shoots = !close && !path;
-    if (shoots && ammoLeft(x).left <= 0) off = off || `You have no ${ammoLeft(x).kind}s left.`;
+    // none left: said, and the attack is not to be had (a thrown weapon that is gone cannot be swung either)
+    if ((shoots || HeroOptions.thrownKind(x.name) === ammoLeft(x).kind) && ammoLeft(x).left <= 0) off = `No ${ammoLeft(x).kind}s left.`;
     if (x.props.includes("loading") && entry && entry.loaded && !has.has("crossbow-expert")) off = off || "It needs loading: one shot a turn.";
     const attack = extra => () => {
       if (starts()) return declare();
@@ -5732,10 +5738,22 @@ function restHeroPlay(sh, kind) {
 // a whole night: the sheet, what was counted here and every lasting help or harm
 function nightRest(sh) {
   require("./client/sheet-sync.js").longRest(sh);
-  for (const k of ["fightUses", "ammoUsed", "inspired"]) if (state[k]) delete state[k][sh.id];
+  for (const k of ["fightUses", "ammoUsed", "ammoThrown", "inspired"]) if (state[k]) delete state[k][sh.id];
   sh.rev = (sh.rev || 0) + 1;
   if (typeof effectEvent === "function") effectEvent("long-rest", ["sheet:" + sh.id], "a long rest"); // and so do effects that end on one
   if (typeof Powers !== "undefined") Powers.longRest(sh);
+}
+// After a fight a hero gathers the weapons it threw: half of them (rounded down) are found again. Answers a sentence, or "".
+function pickUpThrown(sh) {
+  const thrown = (state.ammoThrown || {})[sh.id], used = (state.ammoUsed || {})[sh.id] || {}, found = [];
+  if (!thrown) return "";
+  for (const [kind, n] of Object.entries(thrown)) {
+    const back = Math.floor(n / 2);
+    used[kind] = Math.max(0, (used[kind] || 0) - back);
+    found.push(`${back} of ${n} ${kind}${n > 1 ? "s" : ""}`);
+  }
+  delete state.ammoThrown[sh.id];
+  return found.length ? `${sh.name} picks up what was thrown: ${found.join(", ")} found again.` : "";
 }
 // what a spell that looks for things finds: monsters lying in wait come out
 function revealNear(token, feet, o = {}) {
@@ -5775,7 +5793,7 @@ var Powers = require("./engine/play-powers.js").create({
   monsterSave: (m, abil) => roll(d20Plus(Number((monsterNumbers(m).saves || {})[abil]) || 0)).total,
   packStats: t => { const p = packProfileFor(t); return p ? packShown(t, p) : null; }, profile: name => (profileOf(name) || {}).data || null, scalingDC: data => Scaling.saveDC(data, monsterL()).dc, fitMoves: (t, moves) => groupMoves(t, moves), moveUsed: t => { const it = state.init[t.map]; if (it && t.group && t.kind !== "villain") it.groupPower = true; }, alsoAttacks: t => !!(t.group && t.kind === "villain"),
   villainMoves: t => { const kit = villainKit(t), it = state.init[t.map]; return kit ? VillainPowers.rotate(kit.moves, it ? Math.floor(it.round / 2) : 0) : []; },
-  spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
+  pickUp: sh => pickUpThrown(sh), spellMove, pay: payMove, spellReady, spendSpell, spareWeapons, draw: drawWeapon, restPlay: restHeroPlay, restoreSlot, slotSpent, giveBack, longRest: sh => nightRest(sh), restOff: (sh, kind) => (typeof nightRestOff === "function" ? nightRestOff(sh, kind) : ""), rested: sh => { if (typeof nightSlept === "function") nightSlept(sh); },
   light: sh => { (state.carriedLights = state.carriedLights || {})[sh.id] = "light"; }, reveal: revealNear, openNear, push: pushAway,
   endConcentration: t => concentrationEnd(effectTarget(t), "dispelled", "it was dispelled"),
   lasting: sheetId => essenceBoons(sheetId), granted: sh => essenceButtons(sh), // an absorbed Essence's power (engine/essence-powers.js)
@@ -6462,7 +6480,7 @@ function dmAnswer(a) {
 
 // ----- what a player's screen is shown -----
 // Only what can be done: a choice that is off is left out, unless it teaches what to do about it.
-const TEACHES = /^(Too far|Move |Something is in the way|You have no |It needs loading)/;
+const TEACHES = /^(Too far|Move |Something is in the way|You have no |No \w[\w ]* left\.|It needs loading)/;
 // the hero a player's screen plays, its token, and the token asked about, when the player may act on it
 function fightAsked(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
