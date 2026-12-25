@@ -135,7 +135,7 @@
   }
 
   // ----- advantage on a skill that the sheet's own words give -----
-  // An item or trait written on the sheet as giving advantage on a named skill ("Cloak of Elvenkind: advantage on Stealth
+  // An item or trait written on the sheet as giving advantage on a named skill ("Cloak of the Quiet Wood: advantage on Stealth
   // checks"). Only a reminder with a switch beside that skill: the player presses it when it applies, the game never does.
   // [{ skill, from }], from being the words the line begins with.
   const EDGE_SKILLS = ["Acrobatics", "Animal Handling", "Arcana", "Athletics", "Deception", "History", "Insight", "Intimidation", "Investigation", "Medicine", "Nature", "Perception", "Performance", "Persuasion", "Religion", "Sleight of Hand", "Stealth", "Survival"];
