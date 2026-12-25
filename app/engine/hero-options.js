@@ -5,13 +5,39 @@
 const slug = s => String(s || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const EPS = 0.25;
 
-// The feats on a sheet, by name: from the builder's derived features and the build record.
+// The feats that change what a hero can do in a fight, as a hand-filled sheet may name them in its features text. A name
+// of one word is read only where the text calls it a feat (a list that begins with "Feats", or "(feat)" after it): other
+// traits share such names.
+const TEXT_FEATS = ["Crossbow Expert", "Defensive Duelist", "Dual Wielder", "Great Weapon Master", "Heavy Armor Master", "Polearm Master", "Shield Master", "Sharpshooter",
+  "Grappler", "Lucky", "Mobile", "Observant", "Sentinel"];
+// Whether a hand-filled sheet's text names something as an entry of its own (client/hero-cues.js featEntry)
+const named = (sheet, name, strict) => !!sheet && !sheet.build && !sheet.role && require("../client/hero-cues.js").featEntry([sheet.features, sheet.notes].map(x => String(x ?? "")).join("\n"), name, strict);
+// The feats on a sheet, by name: from the builder's derived features and the build record; on a sheet filled in by hand also
+// the ones its features text names. typed: the ones known from that text alone (numbers a player typed already hold them).
 function feats(sheet, derived) {
   const out = new Set();
+  out.typed = new Set();
   for (const f of (derived && derived.features) || []) if (/feat/i.test(String(f.source || ""))) out.add(slug(f.name));
   for (const f of (sheet && sheet.build && sheet.build.feats) || []) out.add(slug(typeof f === "string" ? f.split(":").pop() : f.name || f.id));
   for (const a of (sheet && sheet.build && sheet.build.advancement) || []) if (a && a.feat) out.add(slug(typeof a.feat === "string" ? a.feat.split(":").pop() : a.feat.name || a.feat.id));
+  for (const name of TEXT_FEATS) if (!out.has(slug(name)) && named(sheet, name, !/\s/.test(name) && name !== "Sharpshooter")) { out.add(slug(name)); out.typed.add(slug(name)); }
   return out;
+}
+// The weapon for the other hand after a swing with a one-handed melee weapon, or null (two-weapon fighting, 2014).
+// rows: the sheet's weapon rows as { i, name, melee, light, oneHanded }; used: the row that was swung. A row the sheet marks
+// "(off-hand)" is that weapon; else a second light weapon after a light one; with Dual Wielder any other one-handed weapon.
+// keep: its damage is rolled as the row has it (the row was written for the other hand, or the hero has the fighting style);
+// otherwise the ability modifier is left out.
+const OFF_HAND = /\(\s*off[- ]?hand\s*\)/i;
+function offHand(rows, used, o = {}) {
+  const first = (rows || []).find(x => x.i === used);
+  if (!first || !first.melee || !first.oneHanded) return null;
+  const base = x => String(x.name).replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+  const rest = rows.filter(x => x.i !== used && x.melee && x.oneHanded && !/\(\s*two[- ]handed\s*\)/i.test(x.name));
+  const marked = OFF_HAND.test(first.name) ? rest.find(x => base(x) === base(first) && !OFF_HAND.test(x.name)) || rest.find(x => !OFF_HAND.test(x.name)) : rest.find(x => OFF_HAND.test(x.name));
+  if (marked) return { i: marked.i, keep: OFF_HAND.test(marked.name) || !!o.style };
+  const other = rest.find(x => base(x) !== base(first) && (o.dualWielder || (first.light && x.light)));
+  return other ? { i: other.i, keep: !!o.style } : null;
 }
 const AMMO = [[/crossbow/i, "bolt"], [/sling/i, "bullet"], [/blowgun/i, "needle"], [/bow/i, "arrow"]];
 // What a weapon shoots ("arrow", "bolt"...), or "" when it needs no ammunition.
@@ -64,4 +90,4 @@ const beams = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
 // A damage expression without its added modifier (an off-hand attack); a penalty stays.
 const noModifier = expr => String(expr).replace(/\+\d+$/, "");
 
-module.exports = Object.freeze({ slug, feats, ammoKind, ammoCarried, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });
+module.exports = Object.freeze({ slug, feats, named, offHand, ammoKind, ammoCarried, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });

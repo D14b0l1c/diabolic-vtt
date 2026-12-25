@@ -66,7 +66,8 @@ function create(api) {
     }
     if (name === "speed") {
       let v = beast ? beast.speed : value;
-      v += sum(sh, "speed") + (feats(sh).has("mobile") ? 10 : 0);
+      const known = feats(sh); // a feat read from a hand-filled sheet's text: the speed typed there already holds it
+      v += sum(sh, "speed") + (known.has("mobile") && !(known.typed && known.typed.has("mobile")) ? 10 : 0);
       const fly = first(sh, "fly"); if (fly) v = Math.max(v, fly.fly);
       return v;
     }

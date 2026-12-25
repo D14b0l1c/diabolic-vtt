@@ -5122,6 +5122,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const useAmmo = x => { const { kind } = ammoLeft(x); if (kind) { const a = (state.ammoUsed = state.ammoUsed || {}); a[sh.id] = { ...a[sh.id], [kind]: (((a[sh.id] || {})[kind]) || 0) + 1 }; } };
   const light = x => x.props.includes("light") || /dagger|shortsword|scimitar|handaxe|club|sickle|light hammer/i.test(x.name);
   const heavy = x => x.props.includes("heavy") || /greatsword|greataxe|maul|glaive|halberd|pike/i.test(x.name);
+  const oneHanded = x => !unarmed(x) && !heavy(x) && !x.props.includes("two-handed") && !/two[- ]handed|quarterstaff|lance/i.test(x.name);
   if (opt.reaction) {
     for (const x of rows) if (x.w.melee && !x.info.save) add({ key: "atk:" + x.i, group: "attack", label: "Hit with " + x.name, sub: "Uses your reaction", off: blockedBy("reaction"),
       run() { spend("reaction", "hand"); return strike({ name: x.name, bonus: Number(x.row.hit) || 0, expr: x.info.expr, type: x.info.type, melee: true, finesse: x.w.finesse, shot: null }); } });
@@ -5149,7 +5150,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (entry) {
         entry.swings = swings + 1;
         if (shoots && x.props.includes("loading")) entry.loaded = true;
-        if (w.melee && !shoots) { entry.meleed = i; if (light(x)) entry.lightUsed = i; }
+        if (w.melee && !shoots) { entry.meleed = i; if (oneHanded(x)) entry.lightUsed = i; } // the hand that swung: the other may follow
         if (unarmed(x) || (x.line && !x.props.includes("two-handed") && !x.props.includes("heavy") && !x.props.includes("ammunition"))) entry.martial = true;
       }
       spend("action", "attack");
@@ -5174,11 +5175,11 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const bonusAttack = (key, label, hint, o, uses) => add({ key, group: "attack", label, sub: hint, off: blockedBy("bonus") || (dist > (o.reach || 5) ? "Move next to it first." : ""),
       run() { if (uses) uses.spend(); spend("bonus", "attack"); const blow = () => strike({ melee: true, shot: null, ...o }); const first = blow(); return o.twice && standing(target) ? first + " " + blow() : first; } });
     const took = did.action === "attack";
-    const first = rows.find(x => x.i === entry.lightUsed);
-    if (took && first) {
-      const other = rows.find(x => x.i !== first.i && x.w.melee && (light(x) || has.has("dual-wielder")) && !unarmed(x) && x.name.replace(/ \(two-handed\)$/, "") !== first.name);
-      if (other) bonusAttack("bonus:offhand", `Other hand: ${other.name}`, "A quick second hit", { name: other.name, bonus: Number(other.row.hit) || 0, expr: derived && JSON.stringify(sh.build && sh.build.choices || {}).includes("two-weapon-fighting") ? other.info.expr : HeroOptions.noModifier(other.info.expr), type: other.info.type, finesse: other.w.finesse });
-    }
+    // two-weapon fighting: the other hand's weapon after a one-handed swing (engine/hero-options.js offHand)
+    const twoStyle = JSON.stringify((sh.build && sh.build.choices) || {}).includes("two-weapon-fighting") || HeroOptions.named(sh, "Two-Weapon Fighting");
+    const pick = took ? HeroOptions.offHand(rows.map(x => ({ i: x.i, name: x.name, melee: !!x.w.melee, light: light(x), oneHanded: oneHanded(x) })), entry.lightUsed, { dualWielder: has.has("dual-wielder"), style: twoStyle }) : null;
+    const other = pick && rows.find(x => x.i === pick.i);
+    if (other) bonusAttack("bonus:offhand", `Other hand: ${other.name.replace(/\s*\(\s*off[- ]?hand\s*\)/i, "")}`, "A quick second hit", { name: other.name, bonus: Number(other.row.hit) || 0, expr: pick.keep ? other.info.expr : HeroOptions.noModifier(other.info.expr), type: other.info.type, finesse: other.w.finesse });
     const fist = rows.find(unarmed) || { row: { hit: mod("dex") + prof }, info: { expr: "1d4" + Scaling.sign(Math.max(mod("dex"), mod("str"))) } };
     if (lv("monk") && took && entry.martial) {
       const punch = { bonus: Number(fist.row.hit) || 0, expr: fist.info.expr, type: "bludgeoning", finesse: true };
