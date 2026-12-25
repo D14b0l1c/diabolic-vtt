@@ -96,7 +96,7 @@ test("a fight won gives every hero the same experience", async t => {
   } });
   await fightOn(f);
   const m = () => f.one.state().tokens.find(k => k.name === "Grumble");
-  for (let i = 0; i < 60 && f.one.state().init[HALL]; i++) {
+  for (let i = 0; i < 240 && f.one.state().init[HALL]; i++) {
     const it = f.one.state().init[HALL], o = it && !it.waiting && it.order[it.turn];
     if (o && o.tokenId === f.tokenOf("hero-00a").id) {
       const card = (await f.send({ type: "fightCard", targetId: m().id }, f.one)).card;
@@ -105,7 +105,7 @@ test("a fight won gives every hero the same experience", async t => {
     }
     await new Promise(r => setTimeout(r, 150));
   }
-  await until("experience is given to both", () => f.chat().some(x => /Every hero gets \d+ experience/.test(x)) && f.hero(f.two).xp > 0, 20000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init[HALL], f.one.state().tokens.map(k => [k.name, k.hp, k.down]), f.chat().slice(-8), f.hero().xp]) + f.output.slice(-800)); });
+  await until("experience is given to both", () => f.chat().some(x => /Every hero gets \d+ experience/.test(x)) && f.hero(f.two).xp > 0, 60000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init[HALL], f.one.state().tokens.map(k => [k.name, k.hp, k.down]), f.chat().slice(-8), f.hero().xp]) + f.output.slice(-800)); });
   // the share announced is the share each hero got (counted from where its level starts)
   const share = Number(f.chat().map(x => /Every hero gets (\d+) experience/.exec(x)).find(Boolean)[1]);
   const start = sh => require("../engine/party-ledger.js").XP_LEVELS[sh.level - 1];

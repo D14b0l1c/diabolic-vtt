@@ -6579,7 +6579,7 @@ function exploreDo(a, who) {
   if (a.key === "close") { h.open = false; return { message: "Tap My moves when you want to try something here." }; }
   if (a.key === "more" || a.key === "back") { h.more = a.key === "more" && offer.more.length > 0; return {}; }
   // a roll the room recommends by name: the hero's best skill for it, and whether it worked is said in a word
-  const named = String(a.key).startsWith("named:"), rows = named ? guidedRows(token.map) : [], at = named && /^named:\d+$/.test(a.key) ? Number(String(a.key).slice(6)) : -1;
+  const named = String(a.key).startsWith("named:"), rows = named ? guidedRows(token.map) : [], at = named && /^named:[0-9]+$/.test(a.key) ? Number(String(a.key).slice(6)) : -1;
   const row = named ? Guided.named(rows, guidedCtx(sh, token, v.rec)).find(c => rows.indexOf(c) === at && at >= 0) || null : null;
   if (named && !row) return { message: "You cannot do that now." };
   const b = row ? { key: a.key, skill: guidedBest(sh, row).skill } : [...offer.main, ...offer.more].find(b => b.key === a.key);
