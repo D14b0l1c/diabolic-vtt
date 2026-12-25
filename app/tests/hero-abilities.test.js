@@ -351,3 +351,31 @@ test("calming a monster makes it friendly until it is hurt, each way is tried on
   assert.ok(f.said().includes("The Wolf wanders off in peace."), f.said().slice(-5).join(" / "));
   assert.equal(f.token("Wolf").hp, 0, "it counts as beaten");
 });
+
+// ----- Reliable Talent -----
+test("Reliable Talent on a hand-filled rogue of level 11: a low die counts as 10 on a trained skill, and the roll line says so", async t => {
+  const r = nat => ({ nat, total: nat + 9 });
+  const rogue = { cls: "Rogue", level: 11, skills: { Stealth: 2 } };
+  let low = r(3);
+  assert.equal(HeroOptions.reliableRoll(rogue, null, "Stealth", low), "Reliable Talent: the 3 counts as 10");
+  assert.equal(low.total, 19);
+  low = r(3); assert.equal(HeroOptions.reliableRoll(rogue, null, "Arcana", low), "", "not a trained skill"); assert.equal(low.total, 12);
+  low = r(12); assert.equal(HeroOptions.reliableRoll(rogue, null, "Stealth", low), ""); assert.equal(low.total, 21);
+  assert.equal(HeroOptions.reliableRoll({ cls: "Rogue", level: 10, skills: { Stealth: 1 } }, null, "Stealth", r(2)), "", "level 10: not yet");
+  assert.equal(HeroOptions.reliableRoll({ cls: "Bard", level: 5, features: "Reliable Talent.", skills: { Stealth: 1 } }, null, "Stealth", r(2)), "Reliable Talent: the 2 counts as 10");
+  // at the table: the sheet's own skill button, and a check on the fight card
+  const f = await table(t, { ...BASE, level: 11, cls: "Rogue", abil: { dex: 20, cha: 10 }, skills: { Stealth: 2, Persuasion: 1 } });
+  const rolls = () => f.watcher.messages.filter(m => m.type === "chat" && m.entry.roll && /Stealth|Persuasion/.test(m.entry.label || "")).map(m => m.entry);
+  for (let i = 0; i < 40 && !rolls().some(e => e.roll.nat < 10 && /Stealth/.test(e.label)); i++) await f.send({ type: "roll", expr: "1d20+13", label: "Hero A: Stealth" });
+  const m = await f.monster();
+  await f.fight();
+  await f.do("trick:talk:Persuasion", m.id);
+  assert.ok(rolls().some(e => /Persuasion/.test(e.label)), "the card's check is in the roll lines");
+  const seen = rolls();
+  assert.ok(seen.some(e => e.roll.nat < 10 && /Stealth/.test(e.label)), "a low die came up on the sheet button");
+  for (const e of seen) {
+    const plus = /Stealth/.test(e.label) ? 13 : 4;
+    if (e.roll.nat < 10) { assert.equal(e.roll.total, 10 + plus, JSON.stringify(e)); assert.equal(e.why, `Reliable Talent: the ${e.roll.nat} counts as 10`); }
+    else { assert.equal(e.roll.total, e.roll.nat + plus); assert.ok(!e.why); }
+  }
+});

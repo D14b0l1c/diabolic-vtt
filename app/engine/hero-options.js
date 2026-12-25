@@ -39,6 +39,29 @@ function offHand(rows, used, o = {}) {
   const other = rest.find(x => base(x) !== base(first) && (o.dualWielder || (first.light && x.light)));
   return other ? { i: other.i, keep: !!o.style } : null;
 }
+// ----- traits a hand-filled sheet has from its people or its class -----
+// Read from the people line (race) or a trait named as its own entry in the features text; the two class traits also come
+// with the class level. The ids are the ones a built hero's features carry (engine/save-rules.js reads them).
+const PEOPLE_TRAITS = [["gnome-cunning", /\bgnome\b/i, "Gnome Cunning"], ["brave", /\bhalfling\b/i, "Brave"], ["fey-ancestry", /\b(half-)?elf\b|\bdrow\b/i, "Fey Ancestry"], ["dwarven-resilience", /\bdwarf\b/i, "Dwarven Resilience"]];
+function traits(sheet) {
+  if (!sheet || sheet.build || sheet.role) return [];
+  const level = id => require("./encounter-play.js").classLevel(sheet, id);
+  const out = PEOPLE_TRAITS.filter(([, people, name]) => people.test(String(sheet.race || "")) || named(sheet, name, !/\s/.test(name))).map(x => x[0]);
+  if (level("barbarian") >= 2 || named(sheet, "Danger Sense")) out.push("danger-sense");
+  if (level("rogue") >= 11 || named(sheet, "Reliable Talent")) out.push("reliable-talent");
+  return out;
+}
+// Reliable Talent: on a check with a trained skill a die of 9 or lower counts as 10. Changes the roll's total and answers
+// the words for the roll line ("" when nothing changed).
+function reliableRoll(sheet, derived, skill, r) {
+  if (!r || !Number.isFinite(r.nat) || r.nat >= 10) return "";
+  const has = ((derived && derived.features) || []).some(f => f.id === "reliable-talent") || traits(sheet).includes("reliable-talent");
+  const trained = !!(((derived && derived.skills) || {})[skill] || {}).proficient || (!!sheet && !sheet.build && Number((sheet.skills || {})[skill]) > 0);
+  if (!has || !trained) return "";
+  r.total += 10 - r.nat;
+  return `Reliable Talent: the ${r.nat} counts as 10`;
+}
+
 // ----- talking a monster down -----
 // Three ways to talk in a fight, each one action against one monster within 30 feet, a check of 12 or more, once for each
 // monster in a fight whoever tries: calming (Persuasion) and soothing (Animal Handling) make it friendly until it is hurt or
@@ -126,4 +149,4 @@ const beams = level => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
 // A damage expression without its added modifier (an off-hand attack); a penalty stays.
 const noModifier = expr => String(expr).replace(/\+\d+$/, "");
 
-module.exports = Object.freeze({ TALK, TALK_DC, TALK_FEET, talkBlock, slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });
+module.exports = Object.freeze({ traits, reliableRoll, TALK, TALK_DC, TALK_FEET, talkBlock, slug, feats, named, offHand, ammoKind, ammoCarried, thrownKind, countIn, squaresApart, within, leaves, enters, moveFeet, senses, surprised, smiteDice, beams, noModifier });

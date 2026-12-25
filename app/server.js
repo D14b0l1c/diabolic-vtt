@@ -3070,6 +3070,7 @@ function runGoalRules() {
 }
 // ===== end Phase 10 =====
 function chat(entry, named) {
+  if (entry.roll && entry.roll.note && !entry.why) entry.why = entry.roll.note; // what changed the roll (Reliable Talent)
   entry.t = Date.now(); state.chat.push(entry); state.chat = state.chat.slice(-300);
   // heard: the players' wording, kept with the line, when it speaks of a creature they cannot see
   if ((entry.fight || entry.dice) && !named && !entry.secret && typeof unnamed === "function") { const heard = unnamed(entry.text, entry.at); if (heard !== entry.text) entry.heard = heard; }
@@ -5449,8 +5450,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     for (const b of Powers.boons(sh).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(sh, b.name); }
     const r = luckyRoll(derived, d20Plus(more), (skill === "Stealth" && feature("supreme-sneak")) ? "adv" : Powers.checkMode(sh, ability, skill));
     if (skill === "Athletics" && feature("indomitable-might")) r.total = Math.max(r.total, Number((sh.abil || {}).str) || 0);
-    // a rogue's reliable talent: the die never counts as less than 10 on a trained skill
-    if (feature("reliable-talent") && r.nat < 10 && ((derived && derived.skills && derived.skills[skill]) || {}).proficient) r.total += 10 - r.nat;
+    // a rogue's reliable talent: the die never counts as less than 10 on a trained skill, and the roll line says so
+    const talent = HeroOptions.reliableRoll(sh, derived, skill, r); if (talent) r.note = talent;
     return r;
   };
   const plus = (skill, ability) => `${skill} ${Scaling.sign(heroBonus(sh, ability, skill))}`;
@@ -6108,7 +6109,7 @@ function noticeRoll(v, hider, rec, how = {}) {
   if (typeof Powers !== "undefined") for (const b of Powers.boons(v).filter(b => b.check)) { more += Powers.die(b.check); if (b.once) Powers.drop(v, b.name); }
   const rules = conditionRoll("check", "wis", vt, null, typeof Powers !== "undefined" && Powers.first(v, "checkAdv") ? "adv" : null);
   const r = luckyRoll(derived, d20Plus(more + rules.bonus), rules.mode);
-  if (heroFeature(derived, "reliable-talent") && r.nat < 10 && ((derived && derived.skills && derived.skills.Perception) || {}).proficient) r.total += 10 - r.nat;
+  HeroOptions.reliableRoll(v, derived, "Perception", r);
   const ok = Sneak.settle(rec, v.id, r.total);
   const text = ok ? (rec.invisible && !(rec.clear || []).includes(v.id) ? "You can tell someone is there." : how.silent ? `You notice ${hider.name} hiding.` : `You still see ${hider.name}.`) : how.silent ? "" : "You lose sight of them.";
   if (v.owner && (ok || !how.silent)) chat({ who: v.owner, roll: r, label: `${v.name}: Perception`, to: [v.owner] });
@@ -7306,6 +7307,9 @@ function act(a) {
       // a DM-only roll says the whole reason; any other says only what its readers may know (conditionRoll's publicWhy)
       let why = rules ? (hush ? rules.why : rules.publicWhy) : null;
       const told = crit ? label + " · critical hit: damage dice doubled" : label;
+      // a skill check from the sheet: Reliable Talent lifts a low die, and the line says so
+      const roller = r && ctx && ctx.kind === "check" ? heroSheetOf(ctx.token) : null, talent = roller ? HeroOptions.reliableRoll(roller, fightDerived(roller), label.slice(label.indexOf(": ") + 2).replace(/ check$/, ""), r) : "";
+      if (talent) why = [why, talent].filter(Boolean).join("; ");
       // the uses left are the DM's and the owner's to know: the answer, not the line everyone reads
       if (use) { why = [why, `+1${use.die} effect ${effectName(use.e)}`].filter(Boolean).join("; "); reply = { message: `${effectName(use.e)}: +1${use.die} added (${effectUses(use.e).words}).` }; }
       if (r) {
