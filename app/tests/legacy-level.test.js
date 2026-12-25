@@ -75,9 +75,10 @@ test("the level-up rule is the quick builder's: a hero levelled up equals the sa
     for (let i = 1; i < to; i++) g.dm({ type: "levelUp" });
     const s = g.sheet("hero-001"), k = kit.KITS[cls], con = s.abil.con, m = Math.floor((con - 10) / 2);
     // what the hero wizard writes at creation: the kit's level 1 hit points plus max(1, die / 2 + 1 + Con) for each further level
-    const made = k.die + m + (to - 1) * Math.max(1, k.die / 2 + 1 + m);
+    // (a draconic sorcerer has one more for each level)
+    const made = k.die + m + (to - 1) * Math.max(1, k.die / 2 + 1 + m) + (cls === "Sorcerer" ? to : 0);
     assert.deepEqual([s.level, s.hpMax, s.hp], [to, made, made], cls + " " + to);
-    assert.equal(s.hpMax, baseMaxHp(Array.from({ length: to }, () => ({ classId: cls.toLowerCase() })), con), "and the engine's one hit point function agrees");
+    assert.equal(s.hpMax - (cls === "Sorcerer" ? to : 0), baseMaxHp(Array.from({ length: to }, () => ({ classId: cls.toLowerCase() })), con), "and the engine's one hit point function agrees");
     const p = Legacy.proficiency(to);
     assert.deepEqual(s.attacks.map(x => x.hit), plain(kit.kitSheet("Hero", cls)).attacks.map(x => x.hit - 2 + p), cls + " " + to + ": attack bonuses carry that level's proficiency");
   }

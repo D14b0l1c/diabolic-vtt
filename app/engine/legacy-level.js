@@ -21,7 +21,7 @@ const KIT_ATTACKS = Object.freeze({ "Greataxe": "str", "Rapier": "dex", "Mace": 
   "Shortsword": "dex", "Longbow": "dex", "Shortbow": "dex", "Fire Bolt (spell)": "cast", "Dagger": "dex", "Eldritch Blast (spell)": "cast", "Quarterstaff": "str" });
 // The armour of each starting kit: [base, the most Dexterity adds, shield and the like, a second ability that counts].
 const KIT_AC = Object.freeze({ barbarian: [10, 9, 0, "con"], bard: [11, 9, 0], cleric: [14, 2, 2], druid: [11, 9, 2], fighter: [16, 0, 2], monk: [10, 9, 0, "wis"],
-  paladin: [16, 0, 2], ranger: [14, 2, 0], rogue: [11, 9, 0], sorcerer: [10, 9, 0], warlock: [11, 9, 0], wizard: [10, 9, 0] });
+  paladin: [16, 0, 2], ranger: [14, 2, 0], rogue: [11, 9, 0], sorcerer: [13, 9, 0], warlock: [11, 9, 0], wizard: [10, 9, 0] });
 // The skills each starting kit is proficient in: the class's own count from its own list, and the two of the kit's background.
 const KIT_SKILLS = Object.freeze({ barbarian: ["Athletics", "Perception"], bard: ["Perception", "Performance", "Persuasion"], cleric: ["Medicine", "Persuasion"], druid: ["Nature", "Perception"],
   fighter: ["Athletics", "Perception"], monk: ["Acrobatics", "Stealth"], paladin: ["Athletics", "Persuasion"], ranger: ["Perception", "Stealth", "Survival"],
@@ -130,6 +130,9 @@ function relevel(before, after) {
     if (m && Number(m[1]) === from) delta = (to - from) * Math.max(1, Number(m[2]) / 2 + 1 + mod(con));
     if (to === from) delta = 0;
   }
+  // Draconic Resilience: one more hit point for each sorcerer level of a hero whose growth names the bloodline
+  const sorcerer = rows => ((rows || []).find(r => r.classId === "sorcerer") || {}).level || 0;
+  if (delta !== null && oldRows && newRows && ((after.growth || {}).subclasses || {}).sorcerer === "draconic-bloodline") delta += sorcerer(newRows) - sorcerer(oldRows);
   const out = { from, to, hpMaxFrom: before.hpMax, hpMaxTo: before.hpMax, hpFrom: before.hp, hpTo: before.hp, proficiencyFrom: proficiency(from),
     proficiency: proficiency(to), attacks: 0, hpKnown: delta !== null };
   if (delta) {

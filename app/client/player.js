@@ -24,7 +24,7 @@ const KITS = {
     attacks: [["Longbow", "dex", "1d8", "piercing"], ["Shortsword", "dex", "1d6", "piercing"]], gear: "Longbow and 20 arrows, two shortswords, scale mail." },
   Rogue: { die: 8, order: ["dex", "cha", "con", "int", "wis", "str"], saves: ["dex", "int"], ac: [11, 9, 0], skills: ["Stealth", "Perception", "Acrobatics", "Sleight of Hand"], expert: ["Stealth", "Perception"], growth: { options: { rogue: { expertise: ["Stealth", "Perception"] } } }, chose: "Expertise: Stealth and Perception (double proficiency, already counted).", easy: true, about: "Sneaky and clever. One big precise hit each turn, and great at skills.",
     attacks: [["Rapier", "dex", "1d8", "piercing"], ["Shortbow", "dex", "1d6", "piercing"]], gear: "Rapier, shortbow, leather armor, thieves' tools. Sneak Attack: +1d6 damage once a turn when a friend is next to your target." },
-  Sorcerer: { die: 6, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["con", "cha"], ac: [10, 9, 0], skills: ["Arcana", "Persuasion"], growth: { subclasses: { sorcerer: "draconic-bloodline" }, options: { sorcerer: { "dragon-ancestor": ["red"] } } }, chose: "Origin: Draconic Bloodline, with a red dragon ancestor.", cast: "cha", about: "Born with magic. A few powerful spells, but easy to hurt.",
+  Sorcerer: { die: 6, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["con", "cha"], ac: [13, 9, 0], hp: 1, skills: ["Arcana", "Persuasion"], growth: { subclasses: { sorcerer: "draconic-bloodline" }, options: { sorcerer: { "dragon-ancestor": ["red"] } } }, chose: "Origin: Draconic Bloodline, with a red dragon ancestor (1 more hit point a level and Armor Class 13 + Dexterity, already counted).", cast: "cha", about: "Born with magic. A few powerful spells, but easy to hurt.",
     attacks: [["Fire Bolt (spell)", "cast", "1d10", "fire"], ["Dagger", "dex", "1d4", "piercing"]], gear: "Two daggers, arcane focus." },
   Warlock: { die: 8, order: ["cha", "con", "dex", "wis", "int", "str"], saves: ["wis", "cha"], ac: [11, 9, 0], skills: ["Arcana", "Deception"], growth: { subclasses: { warlock: "fiend" } }, chose: "Patron: The Fiend.", cast: "cha", about: "Magic from a mysterious patron. A strong blast you can use every turn.",
     attacks: [["Eldritch Blast (spell)", "cast", "1d10", "force"], ["Dagger", "dex", "1d4", "piercing"]], gear: "Leather armor, two daggers, arcane focus." },
@@ -37,7 +37,7 @@ function kitSheet(name, cls) {
   const k = KITS[cls], abil = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   if (!k) return { name, cls, level: 1, hp: 8, hpMax: 8, ac: 10, speed: 30, hitDice: "1d8", abil, saves: {}, skills: {}, attacks: [], death: { s: 0, f: 0 } };
   [15, 14, 13, 12, 10, 8].forEach((v, i) => { abil[k.order[i]] = v + 1; });
-  const hp = k.die + mod(abil.con), saves = Object.fromEntries(k.saves.map(a => [a, true]));
+  const hp = k.die + mod(abil.con) + (k.hp || 0), saves = Object.fromEntries(k.saves.map(a => [a, true]));
   const attacks = k.attacks.map(([n, a, die, type]) => { const m = mod(abil[a === "cast" ? k.cast : a]); return { name: n, hit: 2 + m, dmg: a === "cast" ? `${die} ${type}` : `${die}${m ? sg(m) : ""} ${type}` }; });
   const ac = k.ac[0] + Math.min(k.ac[1], mod(abil.dex)) + k.ac[2] + (k.ac[3] ? mod(abil[k.ac[3]]) : 0) + (k.defense || 0);
   const skills = Object.fromEntries([...k.skills, "Insight", "Religion"].map(n => [n, (k.expert || []).includes(n) ? 2 : 1]));

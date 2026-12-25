@@ -374,6 +374,10 @@ function apply(sheet, catalogs, ask = {}) {
   Legacy.relevel(base, next);
   const conUp = mod(next.abil.con) - mod((sheet.abil || {}).con);
   if (conUp > 0) { next.hpMax = Math.min(999, next.hpMax + conUp * p.from); if (next.hp > 0) next.hp += conUp * p.from; }
+  // Draconic Resilience: one more hit point for each sorcerer level: the earlier levels too when the bloodline is first told now
+  const draconic = b => isObj(b) && isObj(b.subclasses) && b.subclasses.sorcerer === "draconic-bloodline";
+  // (the level gained now is counted with the level, in engine/legacy-level.js)
+  if (p.classId === "sorcerer" && draconic(build) && !draconic(view) && p.classLevel > 1) { const more = p.classLevel - 1; next.hpMax = Math.min(999, next.hpMax + more); if (next.hp > 0) next.hp += more; }
   // attack lines and save DCs that were exactly what the old numbers gave follow the new ones: the attack bonus and the damage
   // modifier of the ability the weapon uses (its name tells which; a line whose name tells nothing is matched by its number)
   const profUp = p.proficiency.to - p.proficiency.from, was = k => mod((sheet.abil || {})[k]), now = k => mod(next.abil[k]);
@@ -396,8 +400,8 @@ function apply(sheet, catalogs, ask = {}) {
       const old = Number(row.hit);
       row.hit = before + profUp + now(k) - was(k);
       if (now(k) !== was(k) && named !== "cast" && typeof row.dmg === "string") row.dmg = Legacy.moveDamage(row.dmg, was(k), now(k), [0, ...(styleWas.includes("dueling") ? [2] : [])], !!named);
-      if (row.hit !== old && !releveled) moved.push(row.name + ": attack " + signed(old) + " → " + signed(row.hit));
-    }
+      if (row.hit !== before) moved.push(row.name + ": attack " + signed(before) + " → " + signed(row.hit));
+    } else if (releveled) moved.push(row.name + ": attack " + signed(before) + " → " + signed(Number(row.hit)));
     // a fighting style chosen now is counted in the lines it is for
     if (styleNew.includes("archery") && ranged) { row.hit = Number(row.hit) + 2; moved.push(row.name + ": attack " + signed(row.hit) + " with Archery"); }
     // Dueling: a one-handed weapon with a shield in the other hand (the kits that carry a shield)
@@ -411,7 +415,13 @@ function apply(sheet, catalogs, ask = {}) {
   const first = (rows[0] || {}).classId, acWas = Legacy.kitAc(first, sheet.abil), acNow = Legacy.kitAc(first, next.abil), acOld = Number(sheet.ac);
   if (acWas !== null && acNow !== acWas && [acWas, ...(styleWas.includes("defense") ? [acWas + 1] : [])].includes(acOld)) next.ac = acOld + acNow - acWas;
   if (styleNew.includes("defense") && Number.isFinite(acOld)) next.ac = Number(next.ac) + 1;
+  // Draconic Resilience: Armor Class 13 + Dexterity for a sorcerer who wears no armour (a sheet that still says 10 + Dexterity)
+  if (draconic(build) && acOld === 10 + was("dex")) next.ac = 13 + now("dex");
   if (Number.isFinite(acOld) && Number(next.ac) !== acOld) moved.push("Armor Class " + acOld + " → " + next.ac);
+  // speed: a barbarian's Fast Movement (level 5) and a monk's Unarmored Movement are added to the speed written on the sheet
+  const fast = (id, l) => (id === "barbarian" ? (l >= 5 ? 10 : 0) : id === "monk" ? (l >= 18 ? 30 : l >= 14 ? 25 : l >= 10 ? 20 : l >= 6 ? 15 : l >= 2 ? 10 : 0) : 0);
+  const faster = fast(p.classId, p.classLevel) - fast(p.classId, p.classLevel - 1), speedOld = Number(sheet.speed);
+  if (faster > 0 && Number.isFinite(speedOld) && speedOld > 0) { next.speed = Math.min(200, speedOld + faster); moved.push("Speed " + speedOld + " → " + next.speed + " feet"); }
   // a monk's bare hands and monk weapons roll the Martial Arts die when it is the bigger one
   const arts = p.scaling.find(s => s.key === "martialArtsDie"), artsDie = arts ? Number(String(arts.to).replace(/\D/g, "")) : 0;
   if (artsDie) for (const row of next.attacks) if (["Unarmed strike", "Shortsword"].includes(row.name) && typeof row.dmg === "string") row.dmg = row.dmg.replace(/^1d(\d+)/, (all, n) => (Number(n) < artsDie ? "1d" + artsDie : all));

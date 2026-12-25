@@ -40,7 +40,7 @@ for(const name of Object.keys(KITS))test(name+": a new quick hero has its skills
  // a human: the standard scores with 1 added to each
  assert.equal(s.race,"Human");assert.deepEqual(Object.values(s.abil).sort((a,b)=>a-b),[9,11,13,14,15,16]);assert.equal(s.abil[k.order[0]],16);
  // the numbers follow those scores
- assert.equal(s.hpMax,c.hitDie+mod(s.abil.con));
+ assert.equal(s.hpMax,c.hitDie+mod(s.abil.con)+(id==="sorcerer"?1:0),"the hit die and Constitution (and a draconic sorcerer's one more)");
  assert.equal(s.ac,Legacy.kitAc(id,s.abil)+(id==="fighter"?1:0),"Armor Class from the kit's armour (and the fighter's Defense style)");
  for(const a of s.attacks){const key=Legacy.KIT_ATTACKS[a.name],m=mod(s.abil[key==="cast"?s.spellAbil:key]);
   assert.equal(a.hit,2+m,a.name);if(key!=="cast")assert.match(a.dmg,new RegExp("^1d\\d+"+(m?"\\"+(m>0?"+":"-")+Math.abs(m):"")+" [a-z]+$"),a.name+" "+a.dmg);}
