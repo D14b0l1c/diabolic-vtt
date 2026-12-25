@@ -74,7 +74,9 @@ function create(api) {
       if (!dm) throw api.refusal(403, "DM_REQUIRED", "Only the DM can set a hero's stages by hand.");
       const all = Lore.recordOf(sh.lore), to = Math.min(book.stages.length, Math.max(0, Math.round(Number(a.stage)) || 0)), rec = all.books[book.id] || { stage: 0 };
       if (to < rec.stage) { // taken back: the record only; what was written on the sheet is the DM's to change there
-        if (to === 0) delete all.books[book.id]; else { rec.stage = to; rec.got = (rec.got || []).filter(g => g.s < to); rec.owed = (rec.owed || []).filter(o => o.s < to); all.books[book.id] = rec; }
+        // (what a stage already became stays on record, so giving the stage again gives nothing twice)
+        rec.stage = to; rec.owed = (rec.owed || []).filter(o => o.s < to); if (!rec.owed.length) delete rec.owed; delete rec.missed; delete rec.wait;
+        if (to === 0 && !(rec.got || []).length) delete all.books[book.id]; else all.books[book.id] = rec;
         all.ready = all.ready.filter(k => all.books[k] && all.books[k].stage > 0);
         sh.lore = Lore.clean(all); if (!sh.lore) delete sh.lore; touch(sh);
       } else for (let n = rec.stage; n < to; n++) { sh.lore = Lore.resolve(d, sh.lore, book.id, { passed: true, level: level(sh) }).lore; settle(sh, d, book); }
@@ -83,17 +85,31 @@ function create(api) {
     }
     if (!dm && Number.isFinite(sh.hpMax) && Number(sh.hp) <= 0) return { message: `${sh.name} is at 0 hit points and cannot do that now.` };
     if (a.type === "loreChoose") {
-      const r = Lore.choose(d, sh.lore, book.id, Number(a.stage), Number(a.index), a.value, hero(sh));
-      sh.lore = r.lore; touch(sh);
-      const line = r.write ? write(sh, r.write, book) : d.instead ? `A limit was reached, so ${sh.name} gets ${d.instead.name} instead. ${d.instead.words}` : "";
+      if (!dm && api.inFight(sh)) return { message: "You can choose when the fight is over." };
+      const r = Lore.choose(d, sh.lore, book.id, Number(a.stage), Number(a.index), a.value, hero(sh), { decline: a.decline === true, dm });
+      if (r.declined) { sh.lore = r.lore; touch(sh); return { message: "No thanks: nothing was changed.", pop: { title: book.boost, lines: ["No thanks: nothing was changed.", "If you change your mind, ask your DM."] } }; }
+      // the record and the sheet change together: when the sheet cannot be written, nothing is recorded
+      const before = sh.lore;
+      let line = "";
+      sh.lore = r.lore;
+      try { line = r.write ? write(sh, r.write, book) : d.instead && r.instead ? `A limit was reached, so ${sh.name} gets ${d.instead.name} instead. ${d.instead.words}` : ""; }
+      catch (e) { sh.lore = before; throw e; }
+      touch(sh);
       if (line) say("📖 " + line);
-      const lines = [line, r.write && r.write.kind === "ability" ? "Everything that uses that ability is worked out again on your sheet." : r.write ? `You add your proficiency bonus to ${r.write.skill} rolls from now on.` : ""].filter(Boolean);
+      const built = sh.build != null && typeof sh.build === "object", k = r.write && r.write.ability;
+      const lines = [line, k ? (built ? "Everything that uses that ability is worked out again on your sheet." : `Your ${Lore.ABIL_NAMES[k]} is now ${Number((sh.abil || {})[k]) || 10}. Numbers you typed yourself stay as you typed them.`) : r.write ? `You add your proficiency bonus to ${r.write.skill} rolls from now on.` : ""].filter(Boolean);
       return { message: line, pop: { title: book.boost, lines } };
     }
     if (a.type === "loreReady") {
       if (!dm && api.inFight(sh)) return { message: "You can change your ready books when the fight is over." };
-      const before = Lore.recordOf(sh.lore).ready.includes(book.id);
-      sh.lore = Lore.setReady(d, sh.lore, book.id, { level: level(sh), off: a.off === true, swap: typeof a.swap === "string" ? (Lore.bookOf(d, a.swap) || Lore.byTitle(d, a.swap) || {}).id : undefined });
+      const before = Lore.recordOf(sh.lore).ready.includes(book.id), swap = typeof a.swap === "string" ? Lore.bookOf(d, a.swap) || Lore.byTitle(d, a.swap) : null;
+      // a book whose once-a-day power is spent stays where it is until the night, so that swapping cannot give it twice
+      const leaving = a.off === true ? book : !before && swap && Lore.recordOf(sh.lore).ready.includes(swap.id) && Lore.recordOf(sh.lore).ready.length >= Lore.slots(d, level(sh)) ? swap : null;
+      if (!dm && leaving && buttons(sh).some(b => b.book === leaving.id && b.max > 0 && api.uses(sh, b.key, b.max).left < b.max)) {
+        const no = "You used this book's power today. Swap after a long rest.";
+        return { message: no, pop: { title: leaving.boost, lines: [no] } };
+      }
+      sh.lore = Lore.setReady(d, sh.lore, book.id, { level: level(sh), off: a.off === true, swap: swap ? swap.id : undefined });
       touch(sh);
       const now = sh.lore.ready.includes(book.id);
       const message = now === before ? "" : now ? `${book.book} is ready: its powers work now.` : `${book.book} is put away. Its powers wait until it is ready again.`;
@@ -134,10 +150,14 @@ function create(api) {
     return Lore.buttons(d, sh.lore, hero(sh)).map(b => {
       if (b.kind === "strike") return { ...b, bonus: prof(sh) + castMod(sh) };
       if (b.kind !== "spell") return b;
+      // what it costs: as the rulebooks at the table say, else as the campaign's file says
       const def = api.spell(b.spell) || {}, time = String(def.castingTime || "").toLowerCase();
-      const cost = time.includes("bonus") ? "bonus" : time.includes("reaction") ? "reaction" : "action";
+      const cost = time ? (time.includes("bonus") ? "bonus" : time.includes("reaction") ? "reaction" : "action") : b.action && b.action !== "minute" ? Lore.ACTIONS[b.action] : "action";
+      // a spell that takes minutes is not for a fight
+      const slow = (/minute|hour/.test(time) || (!time && b.action === "minute")) && api.inFight(sh) ? { off: "Use this outside a fight." } : {};
       // a spell the table has no outcome for is said and counted, and applied by hand
-      if (!api.hasOutcome(b.spell)) return { ...b, kind: "note", name: b.name, label: "Cast " + b.name, cost };
+      if (!api.hasOutcome(b.spell)) return { ...b, kind: "note", name: b.name, label: "Cast " + b.name, cost, ...slow };
+      if (slow.off) return { ...b, name: def.name || b.name, cost, ...slow };
       return { ...b, name: def.name || b.name, cost, concentration: def.concentration === true || /concentration/i.test(String(def.duration || "")) };
     });
   }
@@ -146,20 +166,29 @@ function create(api) {
 
   // ----- what a screen is told: { lore: { heroes: { id: view } } }, or {} -----
   // mine(sh): this screen plays that hero (its buttons work); all: every hero is listed (the DM)
+  // Whatever a hero's record holds, the screens are still told everything else: a hero whose list cannot be drawn is left
+  // out and said once.
+  const warned = new Set();
   function shown(mine, all) {
-    const d = data();
-    if (!d) return {};
     const heroes = {};
-    for (const sh of S().sheets) {
-      if (sh.role || !(all || mine(sh))) continue;
-      const v = Lore.view(d, sh.lore, hero(sh), book => api.hasBook(sh, book.book));
-      if (!v || !v.books.length) continue;
-      const counted = buttons(sh).filter(b => b.max !== 0).map(b => ({ label: b.label, max: b.max || 1, left: Math.max(0, api.uses(sh, b.key, b.max || 1).left), ...(b.off ? { off: b.off } : {}) }));
-      heroes[sh.id] = { ...v, ...(counted.length ? { counted } : {}), ...(mine(sh) ? { mine: true } : {}) };
-    }
+    try {
+      const d = data();
+      if (!d) return {};
+      for (const sh of S().sheets) {
+        if (sh.role || !(all || mine(sh))) continue;
+        try {
+          const v = Lore.view(d, sh.lore, hero(sh), book => api.hasBook(sh, book.book));
+          if (!v || !v.books.length) continue;
+          const counted = buttons(sh).filter(b => b.max !== 0).map(b => ({ label: b.label, max: b.max || 1, left: Math.max(0, api.uses(sh, b.key, b.max || 1).left), ...(b.off ? { off: b.off } : {}) }));
+          heroes[sh.id] = { ...v, ...(counted.length ? { counted } : {}), ...(mine(sh) ? { mine: true } : {}), ...(api.inFight(sh) ? { fight: true } : {}) };
+        } catch (e) { if (!warned.has(sh.id)) { warned.add(sh.id); api.warn("lore boosts: " + sh.name + "'s list was left out: " + e.message); } }
+      }
+    } catch (e) { if (!warned.has("*")) { warned.add("*"); api.warn("lore boosts were left out of the screens: " + e.message); } return {}; }
     return Object.keys(heroes).length ? { lore: { heroes } } : {};
   }
-  return { data, act, buttons, edge, rested, shown };
+  // the readable name of one of these counters (a button's key without "power:"), "" for any other key
+  const title = key => Lore.titleOf(data(), String(key || "").replace(/^power:/, ""));
+  return { data, act, buttons, edge, rested, shown, title };
 }
 
 module.exports = { create };

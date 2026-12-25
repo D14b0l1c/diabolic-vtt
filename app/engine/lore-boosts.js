@@ -17,6 +17,7 @@
 //   { kind: "ability", choose: ["int", "wis"] }                    +1 to one of them, the player picks; kept for good
 //   { kind: "spell", spell, name, uses: "long-rest" | "at-will", minLevel?, how }                     while the book is ready
 //   { kind: "attack", name, feet, dice: { level: dice }, type, uses: "at-will", how }                 while the book is ready
+//   (a spell may carry action: what it costs when the rulebooks at the table do not list it; "minute": not in a fight)
 //   { kind: "power", name, action, uses: n | { level: n }, how }     a button with a counter; the table applies it by hand
 //   { kind: "advantage", on, uses? }       switched on by hand for a check; with uses, that many times a day
 //   { kind: "advantage", roll, always: true }   every asked roll whose name holds these words, with no button
@@ -51,7 +52,7 @@ function byLevel(v, level) {
 function effect(e, where, skills) {
   const bad = m => { throw new Error(where + ": " + m); };
   if (!isObj(e) || !KINDS.includes(e.kind)) bad("an effect needs a kind, one of " + KINDS.join(", "));
-  const how = text(e.how, 400);
+  const how = text(e.how, 600);
   if (e.kind === "skill") {
     if (e.from === "rolled") { if (!skills.length) bad("\"rolled\" needs a study roll"); return { kind: "skill", from: "rolled" }; }
     const list = e.skill !== undefined ? [e.skill] : e.choose;
@@ -66,7 +67,8 @@ function effect(e, where, skills) {
     if (typeof e.spell !== "string" || !/^[a-z][a-z0-9-]{1,59}$/.test(e.spell)) bad("a spell effect needs the spell's id");
     if (e.uses !== "long-rest" && e.uses !== "at-will") bad("a spell's uses are \"long-rest\" or \"at-will\"");
     if (e.minLevel !== undefined && !whole(e.minLevel, 1, 20)) bad("minLevel is a level from 1 to 20");
-    return { kind: "spell", spell: e.spell, name: text(e.name, 60) || e.spell, uses: e.uses, ...(e.minLevel > 1 ? { minLevel: e.minLevel } : {}), how };
+    if (e.action !== undefined && !Object.hasOwn(ACTIONS, e.action)) bad("a spell's action is one of " + Object.keys(ACTIONS).join(", "));
+    return { kind: "spell", spell: e.spell, name: text(e.name, 60) || e.spell, uses: e.uses, ...(e.minLevel > 1 ? { minLevel: e.minLevel } : {}), ...(e.action ? { action: e.action } : {}), how };
   }
   if (e.kind === "attack") {
     if (!text(e.name, 60)) bad("an attack needs a name");
@@ -139,14 +141,18 @@ function load(raw) {
 
 // ----- a hero's record (sheet.lore) -----
 const idOk = k => typeof k === "string" && /^[a-z0-9-]{1,60}$/.test(k);
-function clean(v) {
+// a choice of a book: the effect it is about, when the file has it and it is a skill or an ability point; else null
+const choiceOf = (book, o) => { const e = book && isObj(o) ? ((book.stages[o.s] || {}).gives || [])[o.i] : null; return e && (e.kind === "skill" || e.kind === "ability") ? e : null; };
+// data: the campaign's file when one is loaded; a choice that waits for something the file does not have is dropped
+function clean(v, data) {
   if (!isObj(v)) return undefined;
   const out = { rests: whole(v.rests, 0, 100000) ? v.rests : 0, ready: [], books: {} };
   for (const [k, b] of Object.entries(isObj(v.books) ? v.books : {}).slice(0, 200)) {
     if (!idOk(k) || !isObj(b)) continue;
     const pair = x => isObj(x) && whole(x.s, 0, 2) && whole(x.i, 0, 7);
-    const got = (Array.isArray(b.got) ? b.got : []).filter(x => pair(x) && typeof x.as === "string" && /^(instead|skill:[A-Za-z ]{1,20}|ability:(str|dex|con|int|wis|cha))$/.test(x.as)).slice(0, 24).map(x => ({ s: x.s, i: x.i, as: x.as }));
-    const owed = (Array.isArray(b.owed) ? b.owed : []).filter(pair).slice(0, 24).map(x => ({ s: x.s, i: x.i }));
+    const got = (Array.isArray(b.got) ? b.got : []).filter(x => pair(x) && typeof x.as === "string" && /^(instead|declined|skill:[A-Za-z ]{1,20}|ability:(str|dex|con|int|wis|cha))$/.test(x.as)).slice(0, 24).map(x => ({ s: x.s, i: x.i, as: x.as }));
+    const known = data ? bookOf(data, k) : null;
+    const owed = (Array.isArray(b.owed) ? b.owed : []).filter(pair).filter(x => !data || !!choiceOf(known, x)).slice(0, 24).map(x => ({ s: x.s, i: x.i }));
     out.books[k] = { stage: whole(b.stage, 0, 3) ? b.stage : 0, ...(whole(b.wait, 0, 100001) ? { wait: b.wait } : {}), ...(b.missed === true ? { missed: true } : {}),
       ...(typeof b.skill === "string" && Object.hasOwn(SKILLS, b.skill) ? { skill: b.skill } : {}), ...(got.length ? { got } : {}), ...(owed.length ? { owed } : {}) };
   }
@@ -157,10 +163,19 @@ function clean(v) {
   return Object.keys(out.books).length || out.rests ? out : undefined;
 }
 // the part of a saved sheet this module owns (cleanSheet): { lore } or {}
-const sheetFields = a => { const lore = clean(a && a.lore); return lore ? { lore } : {}; };
+const sheetFields = (a, data) => { const lore = clean(a && a.lore, data); return lore ? { lore } : {}; };
 // a saved sheet never changes the record: it changes only through the lore actions (putSheet)
-// (a sheet new to the game, such as a saved hero loaded into it, brings the record it carries)
-function keep(next, old) { if (!old || !old.id) return next; if (old.lore) next.lore = clone(old.lore); else delete next.lore; return next; }
+// (a sheet new to the game, such as a saved hero loaded into it, brings what it earned: no choice still waits on it, and
+// no more books are ready than the hero has places for)
+function keep(next, old, data) {
+  if (old && old.id) { if (old.lore) next.lore = clone(old.lore); else delete next.lore; return next; }
+  const lore = clean(next.lore, data);
+  if (!lore) { delete next.lore; return next; }
+  for (const b of Object.values(lore.books)) delete b.owed;
+  lore.ready = data ? lore.ready.filter(k => bookOf(data, k)).slice(0, slots(data, Number.isInteger(next.level) ? next.level : 1)) : [];
+  next.lore = lore;
+  return next;
+}
 const blank = () => ({ rests: 0, ready: [], books: {} });
 const recordOf = lore => clean(lore) || blank();
 const bookOf = (data, id) => (data ? data.books.find(b => b.id === id) || null : null);
@@ -195,13 +210,15 @@ function optionsFor(data, lore, book, e, rec, hero) {
   const all = recordOf(lore), got = Object.values(all.books).flatMap(b => b.got || []);
   if (e.kind === "skill") {
     if (got.filter(g => g.as.startsWith("skill:")).length >= data.limits.skills) return { options: [], instead: true };
-    const list = e.skill ? [e.skill] : e.choose ? e.choose : rec.skill && !hero.trained(rec.skill) ? [rec.skill] : book.study.skills;
+    // "rolled": the skill the study was rolled with, and nothing else when the hero already has it (the notes give the
+    // campaign's instead then); a stage given with no roll leaves the book's skills to choose from
+    const list = e.skill ? [e.skill] : e.choose ? e.choose : rec && rec.skill ? [rec.skill] : book.study ? book.study.skills : [];
     const options = list.filter(s => !hero.trained(s));
     return { options, instead: !options.length };
   }
   const points = got.filter(g => g.as.startsWith("ability:")).length, early = data.limits.abilityPointsEarly;
   if (points >= data.limits.abilityPoints || (early && hero.level < early.belowLevel && points >= early.most)) return { options: [], instead: true };
-  const options = e.choose.filter(a => hero.score(a) < data.limits.abilityScore);
+  const options = (Array.isArray(e.choose) ? e.choose : []).filter(a => hero.score(a) < data.limits.abilityScore);
   return { options, instead: !options.length };
 }
 // The choices of a book are settled as far as they can be without the player: a skill with one answer is given, a limit
@@ -234,19 +251,25 @@ function resolve(data, lore, id, { passed, skill, level }) {
   const s = rec.stage;
   rec.stage = s + 1; delete rec.missed;
   if (book.stages[rec.stage]) rec.wait = all.rests + 1; else delete rec.wait;
-  const owed = next.gives.map((e, i) => ({ e, i })).filter(x => x.e.kind === "skill" || x.e.kind === "ability").map(x => ({ s, i: x.i }));
+  const owed = next.gives.map((e, i) => ({ e, i })).filter(x => x.e.kind === "skill" || x.e.kind === "ability").filter(x => !(rec.got || []).some(g => g.s === s && g.i === x.i)).map(x => ({ s, i: x.i }));
   if (owed.length) rec.owed = [...(rec.owed || []), ...owed];
   // a free place takes the book at once
   if (needsReady(book, rec) && !all.ready.includes(id) && all.ready.length < slots(data, level || 1)) all.ready.push(id);
   return { lore: all, earned: next };
 }
 // The player's pick for a choice that waits. Answers { lore, write }.
-function choose(data, lore, id, s, i, value, hero) {
+// o.decline: the player wants none of it (it is not asked again); o.dm: the DM may give what was declined after all.
+function choose(data, lore, id, s, i, value, hero, o = {}) {
   const all = recordOf(lore), book = bookOf(data, id), rec = all.books[id];
-  const at = rec && (rec.owed || []).findIndex(o => o.s === s && o.i === i), e = book && at >= 0 ? book.stages[s].gives[i] : null;
+  let at = rec ? (rec.owed || []).findIndex(x => x.s === s && x.i === i) : -1;
+  if (rec && at < 0 && o.dm && !o.decline && (rec.got || []).some(g => g.s === s && g.i === i && g.as === "declined") && rec.stage > s) {
+    rec.got = rec.got.filter(g => !(g.s === s && g.i === i)); rec.owed = [...(rec.owed || []), { s, i }]; at = rec.owed.length - 1;
+  }
+  const e = at >= 0 ? choiceOf(book, { s, i }) : null;
   if (!e) throw new Error("There is nothing to choose there.");
   const can = optionsFor(data, all, book, e, rec, hero);
   rec.owed = rec.owed.filter((_, n) => n !== at); if (!rec.owed.length) delete rec.owed;
+  if (o.decline) { rec.got = [...(rec.got || []), { s, i, as: "declined" }]; return { lore: all, write: null, instead: false, declined: true }; }
   if (can.instead) { rec.got = [...(rec.got || []), { s, i, as: "instead" }]; return { lore: all, write: null, instead: true }; }
   if (!can.options.includes(value)) throw new Error("Choose one from the list.");
   rec.got = [...(rec.got || []), { s, i, as: e.kind + ":" + value }];
@@ -291,11 +314,11 @@ function buttons(data, lore, hero) {
   for (const x of effects(data, lore)) {
     const e = x.effect, source = x.book.boost;
     if (!x.on || lasting(e)) continue;
-    if (e.kind === "spell") add({ key: "lore:spell:" + e.spell, kind: "spell", spell: e.spell, name: e.name, label: "Cast " + e.name, hint: e.how, cost: "action", source, max: usesOf(e, level), say: e.how,
+    if (e.kind === "spell") add({ key: "lore:spell:" + e.spell, kind: "spell", spell: e.spell, name: e.name, label: "Cast " + e.name, hint: e.how, cost: "action", source, book: x.book.id, max: usesOf(e, level), say: e.how, ...(e.action ? { action: e.action } : {}),
       ...(e.minLevel && level < e.minLevel ? { off: `You can cast this at level ${e.minLevel}.` } : {}) });
-    if (e.kind === "attack") add({ key: "lore:attack:" + slug(e.name), kind: "strike", name: e.name, label: "Cast " + e.name, hint: e.how, cost: "action", source, max: 0, feet: e.feet, dice: diceOf(e, level), type: e.type });
-    if (e.kind === "power") add({ key: "lore:power:" + slug(e.name), kind: "note", name: e.name, label: e.name, hint: e.how, cost: ACTIONS[e.action], source, max: usesOf(e, level), say: e.how });
-    if (e.kind === "advantage") add({ key: "lore:edge:" + x.book.id, kind: "edge", name: source, label: source + ": roll with advantage", hint: "For " + e.on, cost: "free", source, max: usesOf(e, level) });
+    if (e.kind === "attack") add({ key: "lore:attack:" + slug(e.name), kind: "strike", name: e.name, label: "Cast " + e.name, hint: e.how, cost: "action", source, book: x.book.id, max: 0, feet: e.feet, dice: diceOf(e, level), type: e.type });
+    if (e.kind === "power") add({ key: "lore:power:" + slug(e.name), kind: "note", name: e.name, label: e.name, hint: e.how, cost: ACTIONS[e.action], source, book: x.book.id, max: usesOf(e, level), say: e.how });
+    if (e.kind === "advantage") add({ key: "lore:edge:" + x.book.id, kind: "edge", name: source, label: source + ": roll with advantage", hint: "For " + e.on, cost: "free", source, book: x.book.id, max: usesOf(e, level) });
   }
   if (data && data.instead && insteadCount(lore) > 0) for (const e of data.instead.gives) {
     if (e.kind === "advantage" && !e.always) add({ key: "lore:instead", kind: "edge", name: data.instead.name, label: data.instead.name + ": roll with advantage", hint: "For " + e.on, cost: "free", source: data.instead.name, max: usesOf(e, level) });
@@ -330,13 +353,14 @@ function view(data, lore, hero, held) {
     if (!rec && !has) continue;
     const st = status(data, all, book.id), need = needsReady(book, rec), choices = [];
     for (const o of (rec && rec.owed) || []) {
-      const e = book.stages[o.s].gives[o.i], can = optionsFor(data, all, book, e, rec, hero);
+      const e = choiceOf(book, o); if (!e) continue;
+      const can = optionsFor(data, all, book, e, rec, hero);
       choices.push({ stage: o.s, index: o.i, kind: e.kind, ask: e.kind === "ability" ? "Which one gets +1?" : "Which skill do you want to know well?",
         options: can.instead ? [] : can.options.map(v => ({ value: v, label: e.kind === "ability" ? `${ABIL_NAMES[v]} (now ${hero.score(v)})` : v })) });
     }
     const skill = st.next && st.skills.length ? studySkill(book, hero.bonus, hero.trained) : "";
     books.push({ id: book.id, book: book.book, boost: book.boost, stage: st.stage, of: book.stages.length, held: has,
-      earned: book.stages.slice(0, st.stage).map((s, n) => ({ name: s.name, words: s.words, became: ((rec && rec.got) || []).filter(g => g.s === n).map(g => (g.as === "instead" ? (data.instead ? data.instead.name : "") : g.as.startsWith("ability:") ? "+1 " + ABIL_NAMES[g.as.slice(8)] : g.as.slice(6))).filter(Boolean) })),
+      earned: book.stages.slice(0, st.stage).map((s, n) => ({ name: s.name, words: s.words, became: ((rec && rec.got) || []).filter(g => g.s === n).map(g => (g.as === "declined" ? "" : g.as === "instead" ? (data.instead ? data.instead.name : "") : g.as.startsWith("ability:") ? "+1 " + ABIL_NAMES[g.as.slice(8)] : g.as.slice(6))).filter(Boolean) })),
       ...(need ? { ready: all.ready.includes(book.id) } : {}),
       ...(st.next ? { next: { label: st.label, name: st.next.name, can: st.can && has, sure: st.sure, off: !has ? "A hero needs the book in hand to study it." : st.off,
         ...(st.dc && !st.sure ? { roll: `${skill} ${sign(hero.bonus(skill))}, ${st.dc} or more` } : {}) } } : {}),
@@ -349,9 +373,10 @@ function view(data, lore, hero, held) {
 // ----- a sheet saved from an older copy of itself -----
 // The numbers a boost wrote on a hand-filled sheet (lore.wrote: an ability score as it stood after its point) are put back
 // when a player's save still carries the number from before, and so is a skill a boost gave; a sheet with a build keeps
-// the features a boost added (their ids start with "lore-"). dm: the DM's own save is taken as it is.
-function mergeSave(raw, stored, dm) {
-  if (!isObj(raw) || !isObj(stored) || !stored.lore || dm) return raw;
+// the features a boost added (their ids start with "lore-"). Only a save made from an older copy (stale) is mended: a
+// fresh save carries what its player typed, and that is never changed here. dm: the DM's own save is taken as it is.
+function mergeSave(raw, stored, dm, stale) {
+  if (!isObj(raw) || !isObj(stored) || !stored.lore || dm || !stale) return raw;
   const out = { ...raw }, wrote = (stored.lore.wrote || {});
   if (raw.build != null && isObj(raw.build) && isObj(stored.build)) {
     const mine = (stored.build.features || []).filter(f => isObj(f) && typeof f.id === "string" && f.id.startsWith("lore-")), have = new Set((Array.isArray(raw.build.features) ? raw.build.features : []).map(f => isObj(f) && f.id));
@@ -370,5 +395,16 @@ function mergeSave(raw, stored, dm) {
   return out;
 }
 
+// The readable name of one of these buttons' counters ("lore:spell:misty-step": "Misty Step"), for a list of what a rest
+// gave back; "" for a key that is not one of these.
+function titleOf(data, key) {
+  const m = /^lore:(spell|attack|power|edge|instead)(?::(.+))?$/.exec(String(key || "")); if (!m) return "";
+  const [, kind, id] = m, all = data ? data.books.flatMap(b => b.stages.flatMap(s => s.gives.map(e => ({ b, e })))) : [];
+  if (kind === "instead") return data && data.instead ? data.instead.name : "Lore";
+  if (kind === "edge") { const b = data && bookOf(data, id); return b ? b.boost : "Lore"; }
+  const hit = all.find(x => (kind === "spell" ? x.e.kind === "spell" && x.e.spell === id : x.e.kind === (kind === "attack" ? "attack" : "power") && slug(x.e.name) === id));
+  return hit ? hit.e.name : String(id || "").split("-").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+}
+
 module.exports = Object.freeze({ ABIL, ABIL_NAMES, SKILLS, KINDS, SHELF, ACTIONS, LABELS, slug, load, clean, sheetFields, keep, recordOf, bookOf, byTitle, slots, needsReady, lasting, status, studySkill, optionsFor,
-  settle, resolve, choose, setReady, rested, effects, buttons, edges, edgeOn, told, view, mergeSave, usesOf, diceOf });
+  settle, resolve, choose, setReady, rested, effects, buttons, edges, edgeOn, told, view, mergeSave, usesOf, diceOf, titleOf, choiceOf });

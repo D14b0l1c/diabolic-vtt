@@ -62,17 +62,22 @@ test("studying: one roll with the best listed skill, a miss waits for a night an
   assert.deepEqual([st.label, st.can, st.sure, st.dc], ["Study this book", true, true, 0]);
 });
 
-test("what is kept for good: the rolled skill, a pick among those left, the player's +1, and the campaign's limits", () => {
-  // the skill rolled with is one the hero already knows: the other skill of the book is given
+test("what is kept for good: the rolled skill or the notes' fallback, the player's +1, a reward declined, and the campaign's limits", () => {
+  // the skill rolled with is one the hero already knows: the campaign's instead, never another skill of the book
   let lore = Lore.resolve(data, undefined, "red-book", { passed: true, skill: "Arcana", level: 3 }).lore;
   let s = Lore.settle(data, lore, "red-book", hero());
-  assert.deepEqual([s.writes, s.asks, s.instead], [[{ kind: "skill", skill: "History" }], 0, 0]); lore = s.lore;
+  assert.deepEqual([s.writes, s.asks, s.instead], [[], 0, 1]); lore = s.lore;
+  assert.deepEqual(Lore.buttons(data, lore, hero()).map(b => [b.key, b.kind, b.max]), [["lore:instead", "edge", 1]]);
+  // rolled with a skill the hero does not know: that skill
+  s = Lore.settle(data, Lore.resolve(data, undefined, "red-book", { passed: true, skill: "History", level: 3 }).lore, "red-book", hero());
+  assert.deepEqual(s.writes, [{ kind: "skill", skill: "History" }]);
   s = Lore.settle(data, pass(lore, "Blue Book"), "blue-book", hero());
   assert.deepEqual(s.writes, [{ kind: "skill", skill: "Nature" }]); lore = s.lore;
-  // a third skill is over the limit of two: the campaign's instead
   s = Lore.settle(data, pass(lore, "Green Book"), "green-book", hero());
-  assert.deepEqual([s.writes, s.instead], [[], 1]); lore = s.lore;
-  assert.deepEqual(Lore.buttons(data, lore, hero()).map(b => [b.key, b.kind, b.max]), [["lore:instead", "edge", 1]]);
+  assert.deepEqual(s.writes, [{ kind: "skill", skill: "Medicine" }]); lore = s.lore;
+  // a third skill is over the limit of two
+  const full = { rests: 0, ready: [], books: { "blue-book": { stage: 1, got: [{ s: 0, i: 0, as: "skill:Nature" }] }, "green-book": { stage: 1, got: [{ s: 0, i: 0, as: "skill:Medicine" }] }, "red-book": { stage: 1, skill: "History", owed: [{ s: 0, i: 0 }] } } };
+  assert.deepEqual([Lore.settle(data, full, "red-book", hero()).writes, Lore.settle(data, full, "red-book", hero()).instead], [[], 1]);
   // the +1 waits for the player; a score of 20 is not offered
   lore = pass(Lore.rested(pass(Lore.rested(lore), "Red Book")), "Red Book");
   s = Lore.settle(data, lore, "red-book", hero());
@@ -81,12 +86,45 @@ test("what is kept for good: the rolled skill, a pick among those left, the play
   assert.deepEqual(v.choices, [{ stage: 2, index: 0, kind: "ability", ask: "Which one gets +1?", options: [{ value: "int", label: "Intelligence (now 14)" }] }]);
   assert.throws(() => Lore.choose(data, s.lore, "red-book", 2, 0, "wis", hero()), /Choose one from the list/);
   const c = Lore.choose(data, s.lore, "red-book", 2, 0, "int", hero());
-  assert.deepEqual(c.write, { kind: "ability", ability: "int" }); lore = c.lore;
-  assert.throws(() => Lore.choose(data, lore, "red-book", 2, 0, "int", hero()), /nothing to choose/);
+  assert.deepEqual(c.write, { kind: "ability", ability: "int" });
+  assert.throws(() => Lore.choose(data, c.lore, "red-book", 2, 0, "int", hero()), /nothing to choose/);
+  // no thanks: nothing is written, it is not asked again, and it is not listed as something the hero became
+  const no = Lore.choose(data, s.lore, "red-book", 2, 0, undefined, hero(), { decline: true });
+  assert.deepEqual([no.write, no.declined], [null, true]);
+  const after = Lore.view(data, no.lore, hero(), () => true).books[0];
+  assert.deepEqual([after.choices, after.earned[2].became], [undefined, []]);
+  assert.throws(() => Lore.choose(data, no.lore, "red-book", 2, 0, "int", hero()), /nothing to choose/, "a player cannot take it back");
+  assert.deepEqual(Lore.choose(data, no.lore, "red-book", 2, 0, "int", hero(), { dm: true }).write, { kind: "ability", ability: "int" }, "the DM can still give it");
+  // a stage taken back and given again owes nothing that was already chosen
+  const back = JSON.parse(JSON.stringify(c.lore)); back.books["red-book"].stage = 2;
+  const again = Lore.resolve(data, back, "red-book", { passed: true, level: 3 }).lore;
+  assert.equal(again.books["red-book"].owed, undefined);
   // below level 5 only two points: with two taken, the next becomes the instead; at level 5 it is a point again
   const two = { rests: 9, ready: [], books: { "red-book": { stage: 3, got: [{ s: 2, i: 0, as: "ability:int" }] }, "blue-book": { stage: 3, got: [{ s: 2, i: 0, as: "ability:dex" }] }, "green-book": { stage: 3, owed: [{ s: 2, i: 0 }] } } };
   assert.equal(Lore.settle(data, two, "green-book", hero()).instead, 1);
   assert.deepEqual([Lore.settle(data, two, "green-book", hero({ level: 5 })).instead, Lore.settle(data, two, "green-book", hero({ level: 5 })).asks], [0, 1]);
+});
+
+test("a record that does not fit the file: nothing is drawn of what is not there, a choice there is refused, and nothing throws", () => {
+  const odd = { rests: 0, ready: ["gift-book", "gone-book"], books: { "gift-book": { stage: 1, owed: [{ s: 2, i: 5 }, { s: 0, i: 0 }] }, "gone-book": { stage: 2, owed: [{ s: 0, i: 0 }] }, "red-book": { stage: 3, owed: [{ s: 1, i: 0 }, { s: 2, i: 7 }, { s: 2, i: 0 }] } } };
+  const v = Lore.view(data, odd, hero(), () => true);
+  assert.deepEqual(v.books.map(b => [b.id, (b.choices || []).map(c => [c.stage, c.index])]), [["red-book", [[2, 0]]], ["blue-book", []], ["green-book", []], ["gift-book", []]]);
+  assert.throws(() => Lore.choose(data, odd, "gift-book", 2, 5, "int", hero()), /nothing to choose/);
+  assert.throws(() => Lore.choose(data, odd, "red-book", 1, 0, "int", hero()), /nothing to choose/, "a spell is not a choice");
+  assert.throws(() => Lore.choose(data, odd, "gone-book", 0, 0, "int", hero()), /nothing to choose/);
+  assert.doesNotThrow(() => { Lore.buttons(data, odd, hero()); Lore.effects(data, odd); Lore.settle(data, odd, "gift-book", hero()); Lore.settle(data, odd, "gone-book", hero()); Lore.status(data, odd, "gone-book"); });
+  // cleaned with the file at hand, the choices that are not there are gone
+  const fit = Lore.clean(odd, data);
+  assert.deepEqual([fit.books["gift-book"].owed, fit.books["gone-book"].owed, fit.books["red-book"].owed], [undefined, undefined, [{ s: 2, i: 0 }]]);
+  assert.deepEqual(Lore.clean(odd).books["gift-book"].owed, [{ s: 2, i: 5 }, { s: 0, i: 0 }], "without the file nothing can be judged");
+});
+
+test("a counter's readable name, and what a spell costs when the rulebooks do not list it", () => {
+  assert.deepEqual(["lore:spell:jump", "lore:attack:spark", "lore:power:red-word", "lore:edge:blue-book", "lore:instead", "lore:spell:misty-step", "sneak", ""].map(k => Lore.titleOf(data, k)), ["Jump", "Spark", "Red Word", "Blue", "Research insight", "Misty Step", "", ""]);
+  const got = Lore.load({ version: 1, books: [{ book: "B", boost: "B", study: { skills: ["History"], dc: 10 }, stages: stages([{ kind: "spell", spell: "absorb-elements", name: "Absorb Elements", uses: "long-rest", action: "reaction", how: "Halve it." }], [{ kind: "spell", spell: "prayer-of-healing", name: "Prayer of Healing", uses: "long-rest", action: "minute", how: "Heal." }], [{ kind: "ability", choose: ["int"] }]) }] });
+  assert.deepEqual(got.problems, []);
+  assert.deepEqual(Lore.buttons(got.data, { rests: 0, ready: ["b"], books: { b: { stage: 2 } } }, hero()).map(b => [b.key, b.action, b.book]), [["lore:spell:absorb-elements", "reaction", "b"], ["lore:spell:prayer-of-healing", "minute", "b"]]);
+  assert.match(Lore.load({ version: 1, books: [{ book: "B", boost: "B", study: { skills: ["History"], dc: 10 }, stages: stages([{ kind: "spell", spell: "light", uses: "at-will", action: "soon", how: "x" }], [{ kind: "ability", choose: ["int"] }], [{ kind: "ability", choose: ["int"] }]) }] }).problems[0], /a spell's action/);
 });
 
 test("ready books: a free place is taken at once, a full shelf asks for a swap, and only ready books give their buttons", () => {
@@ -119,12 +157,18 @@ test("the record on a sheet: cleaned, never changed by a saved sheet, and its nu
   const stored = { id: "h", lore: { rests: 1, ready: [], books: { "red-book": { stage: 1 } }, wrote: { int: 15 } }, abil: { int: 15 }, skills: { History: 1 } };
   assert.deepEqual(Lore.keep({ id: "h", lore: { rests: 0, ready: [], books: { "red-book": { stage: 3 } } } }, stored).lore, stored.lore, "a saved sheet cannot give itself stages");
   assert.equal(Lore.keep({ id: "h", lore: { rests: 0, ready: [], books: { "red-book": { stage: 3 } } } }, { id: "h" }).lore, undefined);
-  assert.deepEqual(Lore.keep({ id: "new", lore: stored.lore }, null).lore, stored.lore, "a sheet new to the game brings its record");
-  const late = Lore.mergeSave({ id: "h", abil: { int: 14 }, skills: { History: 0 } }, { ...stored, lore: { ...stored.lore, books: { "red-book": { stage: 1, got: [{ s: 0, i: 0, as: "skill:History" }] } } } }, false);
+  assert.deepEqual(Lore.keep({ id: "new", lore: stored.lore }, null).lore, stored.lore, "a sheet new to the game brings what it earned");
+  // ... but no choice still waiting, and no more ready books than the hero has places for
+  const carried = Lore.keep({ id: "new", level: 3, lore: { rests: 4, ready: ["red-book", "blue-book", "green-book", "gone"], books: { "red-book": { stage: 3, owed: [{ s: 2, i: 0 }] }, "blue-book": { stage: 2 }, "green-book": { stage: 2 }, gone: { stage: 2 } } } }, null, data).lore;
+  assert.deepEqual([carried.ready, carried.books["red-book"], carried.books["green-book"].stage], [["red-book", "blue-book"], { stage: 3 }, 2]);
+  const older = { ...stored, lore: { ...stored.lore, books: { "red-book": { stage: 1, got: [{ s: 0, i: 0, as: "skill:History" }] } } } };
+  const late = Lore.mergeSave({ id: "h", abil: { int: 14 }, skills: { History: 0 } }, older, false, true);
   assert.deepEqual([late.abil.int, late.skills.History], [15, 1]);
+  const typed = { id: "h", abil: { int: 14 }, skills: { History: 0 } };
+  assert.equal(Lore.mergeSave(typed, older, false, false), typed, "a fresh save is what its player typed: nothing is put back");
   const dm = { id: "h", abil: { int: 14 }, skills: { History: 0 } };
-  assert.equal(Lore.mergeSave(dm, stored, true), dm, "the DM's save is taken as it is");
-  const built = Lore.mergeSave({ id: "h", build: { features: [{ id: "feat-a" }] } }, { id: "h", lore: stored.lore, build: { features: [{ id: "feat-a" }, { id: "lore-1-skill", name: "Lore: History" }] } }, false);
+  assert.equal(Lore.mergeSave(dm, stored, true, true), dm, "the DM's save is taken as it is");
+  const built = Lore.mergeSave({ id: "h", build: { features: [{ id: "feat-a" }] } }, { id: "h", lore: stored.lore, build: { features: [{ id: "feat-a" }, { id: "lore-1-skill", name: "Lore: History" }] } }, false, true);
   assert.deepEqual(built.build.features.map(f => f.id), ["feat-a", "lore-1-skill"]);
 });
 
@@ -170,7 +214,7 @@ test("the screen: the study row of an opened book, the Lore list, and the pop-up
   // the pop-ups
   assert.match(Screen.popHtml({ lines: ["Not yet. Try again after a long rest.", "<b>x</b>"] }), /<p class="gv-does">Not yet\. Try again after a long rest\.<\/p><p class="gv-does">&lt;b&gt;x&lt;\/b&gt;<\/p>.*data-lore="ok">OK</);
   const ask = Screen.chooseHtml("h1", blue, blue.choices[0]);
-  assert.match(ask, /Which skill do you want to know well\?/); assert.match(ask, /data-lore="pick" data-hero="h1" data-book="Blue Book" data-stage="0" data-index="0" data-value="Nature">Nature</);
+  assert.match(ask, /Which skill do you want to know well\?/); assert.match(ask, /data-lore="decline" data-hero="h1" data-book="Blue Book" data-stage="0" data-index="0">No thanks</); assert.match(ask, /data-lore="pick" data-hero="h1" data-book="Blue Book" data-stage="0" data-index="0" data-value="Nature">Nature</);
   const swap = Screen.swapHtml(view, "h1", blue);
   assert.match(swap, /You can keep 2 books ready at a time\. Which one do you put away for Blue\?/);
   assert.match(swap, /data-lore="swap" data-hero="h1" data-book="Blue Book" data-swap="Red Book">Red</);
@@ -180,6 +224,7 @@ test("the screen: the study row of an opened book, the Lore list, and the pop-up
   assert.deepEqual([next.heroId, next.book.book, next.choice.kind], ["h1", "Blue Book", "skill"]);
   assert.equal(Screen.waiting(heroes, new Set([next.key])), null);
   assert.equal(Screen.waiting({ h2: view }), null);
+  assert.equal(Screen.waiting({ h1: { ...view, mine: true, fight: true } }), null, "never in the middle of a fight");
 });
 
 // ----- the file of a shipped campaign -----
@@ -191,6 +236,8 @@ test("a shipped campaign's lore file: every book is understood, is a book of its
     const raw = JSON.parse(fs.readFileSync(path.join(campaigns, c, "content", "lore-boosts.json"), "utf8")), got = Lore.load(raw);
     assert.deepEqual(got.problems, [], c);
     assert.equal(got.data.books.length, raw.books.length, c + ": every book of the file is kept");
+    // nothing the file says is cut short
+    raw.books.forEach((b, n) => b.stages.forEach((st, k) => { assert.equal(got.data.books[n].stages[k].words, st.words, b.book); st.gives.forEach((e, i) => { if (e.how) assert.equal(got.data.books[n].stages[k].gives[i].how, e.how, b.book + ": " + (e.name || e.spell)); }); }));
     const library = (JSON.parse(fs.readFileSync(path.join(campaigns, c, "campaign.json"), "utf8")).library || {}).books || [];
     const titles = new Set(library.map(b => b.title.toLowerCase()));
     assert.deepEqual(got.data.books.filter(b => !titles.has(b.book.toLowerCase())).map(b => b.book), [], c + ": books that are not in the library");

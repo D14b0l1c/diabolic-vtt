@@ -14057,7 +14057,7 @@
       },
       "Action_loreChoose": {
         "title": "loreChoose",
-        "description": "The choice an earned lore stage leaves to the player: which ability gets its +1, or which skill is learned. `stage` and `index` name the choice as the hero's Lore list gives it (`state.lore.heroes[id].books[].choices`); `value` is one of its options. The campaign's limits are kept: when one is reached the campaign's replacement is given instead.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message, pop }`; 400 with the reason (nothing to choose, a value not offered); 403 for another player's hero.",
+        "description": "The choice an earned lore stage leaves to the player: which ability gets its +1, or which skill is learned. With `decline: true` nothing is taken and the choice is not asked again; the DM may still give a declined choice by sending it with a `value`. Not during a fight. `stage` and `index` name the choice as the hero's Lore list gives it (`state.lore.heroes[id].books[].choices`); `value` is one of its options. The campaign's limits are kept: when one is reached the campaign's replacement is given instead.\n\nWho: player (own hero), DM.\n\nReply: 200 `{ message, pop }`; 400 with the reason (nothing to choose, a value not offered); 403 for another player's hero.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -14082,6 +14082,9 @@
           },
           "value": {
             "type": "string"
+          },
+          "decline": {
+            "type": "boolean"
           }
         },
         "required": [

@@ -44,7 +44,7 @@ const LoreBoosts = (() => {
   // a choice that waits: one large button for each answer
   function chooseHtml(heroId, b, c) {
     if (!c.options.length) return `<p class="gv-does">A limit was reached, so there is nothing to pick here.</p><p class="gv-give">${btn("pick", "OK", { hero: heroId, book: b.book, stage: c.stage, index: c.index, value: "" }, "go")}</p>`;
-    return `<p class="gv-does">${h(c.ask)}</p><p class="gv-give">` + c.options.map(o => btn("pick", o.label, { hero: heroId, book: b.book, stage: c.stage, index: c.index, value: o.value }, "go")).join(" ") + `</p><p class="hint">You can also choose later, under Lore on your hero's sheet.</p>`;
+    return `<p class="gv-does">${h(c.ask)}</p><p class="gv-give">` + c.options.map(o => btn("pick", o.label, { hero: heroId, book: b.book, stage: c.stage, index: c.index, value: o.value }, "go")).join(" ") + `</p><p class="gv-give">${btn("decline", "No thanks", { hero: heroId, book: b.book, stage: c.stage, index: c.index })}</p><p class="hint">You can also close this and choose later, under Lore on your hero's sheet.</p>`;
   }
   // both places are taken: which ready book is put away for this one
   function swapHtml(view, heroId, b) {
@@ -54,7 +54,7 @@ const LoreBoosts = (() => {
   }
   // the first choice that waits for one of this screen's own heroes: { heroId, book, choice } or null
   function waiting(heroes, skip) {
-    for (const [heroId, v] of Object.entries(heroes)) if (v.mine) for (const b of v.books) for (const c of b.choices || []) { const key = heroId + "|" + b.id + "|" + c.stage + "|" + c.index; if (!skip || !skip.has(key)) return { heroId, book: b, choice: c, key }; }
+    for (const [heroId, v] of Object.entries(heroes)) if (v.mine && !v.fight) for (const b of v.books) for (const c of b.choices || []) { const key = heroId + "|" + b.id + "|" + c.stage + "|" + c.index; if (!skip || !skip.has(key)) return { heroId, book: b, choice: c, key }; }
     return null;
   }
 
@@ -89,17 +89,21 @@ const LoreBoosts = (() => {
       return r.status === 200 ? await r.json().catch(() => ({})) : {};
     } catch { return { message: "Connection failed. Try again.", refused: true }; }
   }
-  // an answer of the server: its pop-up, a moment after a roll so that the roll is seen first
+  // an answer of the server: its pop-up, a moment after a roll so that the roll is seen first. Until it has been shown no
+  // choice opens by itself: what was earned is read first, and the choice comes when that pop-up is closed.
+  let hold = 0;
   function told(reply, title) {
     const pop = reply.pop || (reply.message ? { title, lines: [reply.message] } : null);
     if (!pop) return;
     const rolled = /^You rolled /.test((pop.lines || [])[0] || "");
-    setTimeout(() => show(pop.title || title, popHtml(pop)), rolled ? 1800 : 0);
+    hold++;
+    setTimeout(() => { hold--; show(pop.title || title, popHtml(pop)); }, rolled ? 1800 : 0);
   }
   let busy = false;
   async function click(b) {
     const act = b.dataset.lore, d = b.dataset;
     if (act === "ok") return box().close();
+    if (dialog && act !== "study") delete dialog.dataset.key; // an answer was pressed: the choice is not one put off for later
     if (busy) return;
     busy = true;
     try {
@@ -112,6 +116,7 @@ const LoreBoosts = (() => {
       }
       else if (act === "swap") { box().close(); told(await ask({ type: "loreReady", connection, heroId: d.hero, book: d.book, swap: d.swap }), d.book); }
       else if (act === "choose") { const e = entry(d.hero, d.book), c = e && (e.choices || []).find(c => String(c.stage) === d.stage && String(c.index) === d.index); if (c) show(e.boost, chooseHtml(d.hero, e, c)); }
+      else if (act === "decline") { box().close(); told(await ask({ type: "loreChoose", connection, heroId: d.hero, book: d.book, stage: Number(d.stage), index: Number(d.index), decline: true }), d.book); }
       else if (act === "pick") { box().close(); told(await ask({ type: "loreChoose", connection, heroId: d.hero, book: d.book, stage: Number(d.stage), index: Number(d.index), value: d.value }), d.book); }
       else if (act === "set") { const r = await ask({ type: "loreSet", connection, heroId: d.hero, book: d.book, stage: Number(d.stage) }); if (r.refused && typeof toast === "function") toast(r.message, "bad"); }
     } finally { busy = false; }
@@ -146,7 +151,7 @@ const LoreBoosts = (() => {
     drawStudy();
     // a choice that waits opens by itself, once nothing else is open
     const next = dm ? null : waiting(heroes, later);
-    if (next && !document.querySelector("dialog[open]") && !busy) show(next.book.boost, chooseHtml(next.heroId, next.book, next.choice), next.key);
+    if (next && !document.querySelector("dialog[open]") && !busy && !hold) show(next.book.boost, chooseHtml(next.heroId, next.book, next.choice), next.key);
   }
   document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("button[data-lore]"); if (b) click(b); });
   // the reader and the sheet are drawn by others: when they change, the study row and the list are put back

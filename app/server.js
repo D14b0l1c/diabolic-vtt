@@ -1006,7 +1006,11 @@ function powerEdge(sh, o, asked = null) {
   if (o.kind === "check" && typeof LorePlay !== "undefined" && LorePlay.edge(sh, o.label)) return asked === "dis" ? null : "adv"; // a roll a lore boost names (engine/lore-boosts.js)
   const boons = Powers.boons(sh);
   if (!boons.length) return asked;
-  const adv = o.kind === "death-save" ? boons.some(b => b.deathAdv) : o.kind === "check" && (!!Powers.first(sh, "checkAdv") || EssencePowers.checkAdv(boons, o.ability || null, o.skill || (o.label ? EssencePowers.skillIn(o.label) : null)));
+  // advantage made ready for one check (a boon with checkAdv and once) is used up by the check it helps, whatever asked for the roll
+  const one = o.kind === "check" ? boons.filter(b => b.checkAdv && b.once) : [];
+  const lasting = o.kind === "check" && (boons.some(b => b.checkAdv && !b.once) || EssencePowers.checkAdv(boons, o.ability || null, o.skill || (o.label ? EssencePowers.skillIn(o.label) : null)));
+  if (one.length && !lasting) for (const b of one) Powers.drop(sh, b.name);
+  const adv = o.kind === "death-save" ? boons.some(b => b.deathAdv) : lasting || one.length > 0;
   return !adv ? asked : asked === "dis" ? null : "adv";
 }
 const skilled = (sh, skill) => (sh.build ? !!((((fightDerived(sh) || {}).skills || {})[skill]) || {}).proficient : Number((sh.skills || {})[skill]) >= 1);
@@ -3204,7 +3208,7 @@ function cleanSheet(a) {
   if (s.role === "npc" && typeof a.companionOf === "string" && /^[\w-]{6,40}$/.test(a.companionOf) && a.companionOf !== s.id) s.companionOf = a.companionOf;
   Object.assign(s, require("./client/sheet-sync.js").storyFields(a)); // the story boxes of the standard sheet layout: only the ones filled in
   if (typeof PartyLedger !== "undefined") Object.assign(s, PartyLedger.sheetFields(a)); // purse, experience points, things from the party's list (putSheet keeps the stored ones)
-  Object.assign(s, require("./engine/lore-boosts.js").sheetFields(a)); // what the hero earned from the campaign's books (putSheet keeps the stored record)
+  Object.assign(s, require("./engine/lore-boosts.js").sheetFields(a, typeof LorePlay !== "undefined" ? LorePlay.data() : null)); // what the hero earned from the campaign's books (putSheet keeps the stored record)
   // A sheet with a build record: the numbers above are worked out from the build (and its overrides) on every save, so the rest
   // of the tabletop keeps reading the same flat fields. A sheet without one is exactly the hand-filled sheet it always was.
   if (a.build != null) {
@@ -3233,7 +3237,7 @@ function healSheet(sh) {
   if (!Array.isArray(sh.attacks)) sh.attacks = [];
   sh.death = { s: num(sh.death && sh.death.s, 0, 3, 0), f: num(sh.death && sh.death.f, 0, 3, 0) };
   if (typeof PartyLedger !== "undefined") PartyLedger.healSheet(sh);
-  if (sh.lore !== undefined) { const lore = require("./engine/lore-boosts.js").clean(sh.lore); if (lore) sh.lore = lore; else delete sh.lore; }
+  if (sh.lore !== undefined) { const lore = require("./engine/lore-boosts.js").clean(sh.lore, typeof LorePlay !== "undefined" ? LorePlay.data() : null); if (lore) sh.lore = lore; else delete sh.lore; }
   require("./engine/legacy-level.js").repair(sh); // a quick-made hero saved with a stale damage modifier or without its skills
   if (sh.token && !require("./engine/picture-url.js").pictureUrl(sh.token)) sh.token = ""; // a picture address from before they were checked
   return sh;
@@ -4702,7 +4706,7 @@ const heroBonus = (sh, ability, skill) => require("./client/hero-cues.js").check
 function passiveSight(sh) {
   // disadvantage on looking (poisoned) takes 5 off, as advantage adds it
   const token = sheetToken(sh), poor = token && (token.conds || []).some(c => c === "poisoned" || c === "frightened") ? 5 : 0;
-  const helped = typeof Powers !== "undefined" && Powers.first(sh, "checkAdv") ? 5 : 0;
+  const helped = typeof Powers !== "undefined" && Powers.boons(sh).some(b => b.checkAdv && !b.once) ? 5 : 0; // (not advantage made ready for one check)
   return 10 + heroBonus(sh, "wis", "Perception") + (HeroOptions.feats(sh, fightDerived(sh)).has("observant") ? 5 : 0) + helped - poor;
 }
 const quietOf = sh => { const n = (state.sneak || {})[sh.id]; return Number.isFinite(n) ? n : null; };
@@ -5725,8 +5729,8 @@ var Powers = require("./engine/play-powers.js").create({
 var LorePlay = require("./engine/lore-play.js").create({
   state: () => state, root: () => (typeof CONTENT === "undefined" ? "" : CONTENT), read: rel => read(rel), roll, d20Plus, chat, warn: m => console.error(m), refusal,
   bonus: (sh, ability, skill) => heroBonus(sh, ability, skill), trained: (sh, skill) => skilled(sh, skill), grow: (sh, raw) => growSheet(sh, raw),
-  // advantage a help gives on this roll; a help made ready for one check is used up by it
-  mode: (sh, ability, skill, label) => { const m = powerEdge(sh, { kind: "check", ability, skill, label }); for (const b of Powers.boons(sh).filter(b => b.checkAdv && b.once)) Powers.drop(sh, b.name); return m; },
+  // advantage a help gives on this roll
+  mode: (sh, ability, skill, label) => powerEdge(sh, { kind: "check", ability, skill, label }),
   hasBook: (sh, title) => { const b = typeof LIBRARY !== "undefined" && LIBRARY ? LIBRARY.books.find(x => x.title === title) : null; return !!b && (grantsList().some(g => (g.sheetId === sh.id || g.sheetId === "*") && g.kind === "book" && g.ref === b.id && !g.peek) || libraryFound().some(e => e.id === b.id && e.text)); },
   inFight: sh => state.tokens.some(t => t.sheetId === sh.id && state.init[t.map]),
   mine: (a, who, sh) => sh.owner === who || doorHero(clientsForDoor(a.connection, who) || {}) === sh,
@@ -7372,7 +7376,7 @@ function act(a) {
       // what a hero chose as it grew changes only by gaining a level or adding from the rulebooks: a saved sheet keeps the stored one
       // (a new quick-made hero brings what its kit chose at level 1; a sheet with a build keeps such things in the build)
       raw = { ...raw, growth: stored ? stored.growth : raw.build == null && !raw.role ? raw.growth : undefined, repaired: stored ? stored.repaired : undefined };
-      if (stored && stored.lore) raw = require("./engine/lore-boosts.js").mergeSave(raw, stored, dm); // what a lore boost wrote on the sheet outlasts a save made from an older copy
+      if (stored && stored.lore) raw = require("./engine/lore-boosts.js").mergeSave(raw, stored, dm, stale); // what a lore boost wrote on the sheet outlasts a save made from an older copy; a fresh save is taken as typed
       let s = cleanSheet(raw); const old = state.sheets.find(x => x.id === s.id);
       if (!stored && !old) s = quickGrown(raw, s); // a quick-made hero that starts above level 1 gains those levels one by one
       if (s.token !== (old ? old.token : "") && !playerPicture(s.token, dm)) s.token = old ? old.token || "" : ""; // (the picture it already has is kept)
@@ -8456,7 +8460,7 @@ function putSheet(s, dm, owner, who, made = "created") {
   // From anyone else the stored assignment is kept, whatever the request says.
   if (!dm) { delete s.role; delete s.companionOf; if (old.role) s.role = old.role; if (old.companionOf) s.companionOf = old.companionOf; }
   if (typeof PartyLedger !== "undefined") PartyLedger.keep(s, old); // these change only through the party actions
-  require("./engine/lore-boosts.js").keep(s, old); // and the lore record only through the lore actions
+  require("./engine/lore-boosts.js").keep(s, old, typeof LorePlay !== "undefined" ? LorePlay.data() : null); // and the lore record only through the lore actions
   s.rev = (old.rev || 0) + 1;
   if (i < 0) roomFor("sheets", state.sheets.length);
   if (i < 0) { s.owner = owner || who; s.room = state.map; state.sheets.push(s);

@@ -24,10 +24,10 @@ const LORE = { version: 1, title: "Lore", ready: { books: 2, more: [{ level: 9, 
     shelf("Book 1", "Keeper", 1, [{ kind: "skill", skill: "History" }], [spell("misty-step", "Misty Step", "long-rest")],
       [{ kind: "ability", choose: ["int", "wis"] }, { kind: "advantage", on: "checks about old writing" }, { kind: "power", name: "Old Oath", action: "bonus", uses: { 1: 1, 11: 2 }, how: "A friend rolls again." }]),
     shelf("Book 2", "Ember", 1, [{ kind: "skill", from: "rolled" }], [{ kind: "attack", name: "Fire Bolt", feet: 120, dice: { 1: "1d10", 5: "2d10" }, type: "fire", uses: "at-will", how: "Throw fire." }], [{ kind: "ability", choose: ["int"] }], ["Arcana"]),
-    shelf("Book 3", "Lantern", 1, [spell("light", "Light", "at-will")], [spell("absorb-elements", "Absorb Elements", "long-rest")], [{ kind: "ability", choose: ["con", "wis"] }]),
+    shelf("Book 3", "Lantern", 1, [spell("light", "Light", "at-will")], [spell("absorb-elements", "Absorb Elements", "long-rest", { action: "reaction" })], [{ kind: "ability", choose: ["con", "wis"] }]),
     shelf("Book 4", "Stone", 30, [{ kind: "skill", skill: "Religion" }], [spell("jump", "Jump", "long-rest")], [{ kind: "ability", choose: ["str"] }], ["History"]),
     shelf("Book 5", "Guide", 1, [spell("guidance", "Guidance", "at-will")], [spell("dimension-door", "Dimension Door", "long-rest", { minLevel: 7 })], [{ kind: "ability", choose: ["cha"] }]),
-    shelf("Book 6", "Third", 1, [{ kind: "skill", skill: "Nature" }], [spell("jump", "Jump", "long-rest")], [{ kind: "ability", choose: ["dex"] }]),
+    shelf("Book 6", "Third", 1, [{ kind: "skill", skill: "Nature" }], [spell("prayer-of-healing", "Prayer of Healing", "long-rest", { action: "minute" })], [{ kind: "ability", choose: ["dex"] }]),
     { book: "Book 7", boost: "Faces", stages: [{ stage: "read", name: "Faces", words: "You know their five faces.", gives: [{ kind: "advantage", roll: "form recognition", always: true }] }] }
   ] };
 const built = (cls, level, abil = { str: 16, dex: 14, con: 14, int: 14, wis: 14, cha: 14 }) => ({ version: 1, ruleset: "5e-2014", race: { id: "human", choices: { language: ["Elvish"] } }, backgroundId: "acolyte", background: { languages: ["Giant", "Dwarvish"] },
@@ -173,6 +173,7 @@ for (const [kind, hero] of [["a hand-filled hero", HAND], ["a hero of the builde
     assert.deepEqual([choice.kind, choice.ask, choice.options.map(o => o.value)], ["ability", "Which one gets +1?", ["int", "wis"]]);
     const picked = await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 1", stage: choice.stage, index: choice.index, value: "int" });
     assert.equal(picked.message, "Hero A gains +1 Intelligence."); await f.settle();
+    assert.equal(picked.pop.lines[1], hero.build ? "Everything that uses that ability is worked out again on your sheet." : `Your Intelligence is now ${int + 1}. Numbers you typed yourself stay as you typed them.`);
     assert.deepEqual([f.hero().abil.int, f.hero().abil.wis, f.book(1).choices], [int + 1, wis, undefined]);
     assert.deepEqual(f.book(1).earned[2].became, ["+1 Intelligence"]);
     // 14 became 15: the modifier is still +2, so one more point shows it; Book 2 gives Intelligence again (16: +3)
@@ -322,4 +323,138 @@ test("a table run by its DM: the DM sets a stage by hand, a player cannot, and n
   // a sheet a player sends cannot write a record of its own over the stored one
   await f.send({ type: "sheet", sheet: { ...f.hero(), lore: { rests: 0, ready: [], books: { "book-1": { stage: 3 } } } } }); await f.settle();
   assert.equal(f.hero().lore, undefined);
+});
+
+// ----- found by review -----
+const fight = async f => {
+  await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x: 0.275, y: 0.525, hpMax: 300 }); await f.settle();
+  await f.dm({ type: "initRoll", map: HALL }); await f.settle(); await f.dm({ type: "initFill", map: HALL }); await f.settle();
+  const it = () => f.watcher.state().init[HALL];
+  for (let i = 0; i < 8 && it().order[it().turn].tokenId !== f.tokenOf("hero-00a").id; i++) { await f.dm({ type: "initNext", map: HALL }); await f.settle(); }
+};
+
+test("a saved record that does not fit the campaign's file: every screen still gets the game, and every action still works", async t => {
+  const f = await table(t, { books: [1] });
+  const saved = await f.saved();
+  saved.sheets.find(x => x.id === "hero-00a").lore = { rests: 0, ready: ["book-7", "no-such-book"], books: { "book-7": { stage: 1, owed: [{ s: 2, i: 5 }] }, "no-such-book": { stage: 2, owed: [{ s: 0, i: 0 }] }, "book-1": { stage: 1, owed: [{ s: 1, i: 0 }, { s: 0, i: 3 }] } } };
+  await f.stop(); fs.writeFileSync(f.file, JSON.stringify(saved)); forgetDM(f.base); await f.start();
+  f.watcher = await f.screen("dm", "Test DM"); f.one = await f.screen("player", "Player One", "hero-00a"); f.two = await f.screen("player", "Player Two", "hero-00b");
+  await f.settle(); // a line of chat reaches every screen: the state is still sent
+  assert.deepEqual(f.lore().books.map(b => [b.book, b.stage, b.choices]), [["Book 1", 1, undefined], ["Book 7", 1, undefined]]);
+  assert.equal(f.lore(f.watcher).books.length, 2);
+  await f.send({ type: "sheetPatch", id: "hero-00a", patch: { notes: "still here" } }); await f.settle();
+  assert.equal(f.hero().notes, "still here", "a later action is answered and every screen is told");
+  assert.equal(f.hero(f.two) && f.hero(f.two).notes, "still here", "the other player's screen too");
+  const no = await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 7", stage: 2, index: 5, value: "int" });
+  assert.equal(no.status, 400); assert.match(no.text, /There is nothing to choose there\./);
+  assert.equal((await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 1", stage: 1, index: 0, value: "int" })).status, 400);
+  assert.ok((await f.card()).choices.length > 0, "the hero's card is still drawn");
+});
+
+test("advantage made ready for one check is used up by a roll the DM asks for, and by nothing but a check", async t => {
+  const f = await table(t, { books: [] });
+  await f.dm({ type: "loreSet", heroId: "hero-00a", book: "Book 1", stage: 3 }); await f.settle();
+  const asked = async label => {
+    await f.dm({ type: "encounterRequest", sheetId: "hero-00a", map: HALL, bonus: 0, dc: 12, label, kind: "check", ability: "int" }); await f.settle();
+    await f.send({ type: "encounterRespond", id: f.one.state().encounterRolls.find(r => r.label === label).id }); await f.settle();
+    return f.rolls().find(e => e.label.includes(label)).roll.adv;
+  };
+  assert.equal(await asked("Old writing one"), null);
+  await f.do("power:lore:edge:book-1");
+  assert.equal(await asked("Old writing two"), "adv", "the asked check is rolled twice");
+  assert.equal(await asked("Old writing three"), null, "and the advantage is gone with it");
+  const again = (await f.card()).choices.find(c => c.key === "power:lore:edge:book-1");
+  assert.ok(again && !/put away|rest/i.test(again.label), "the button offers it again, not to put it away: " + JSON.stringify(again));
+});
+
+test("the DM takes a stage back and gives it again: nothing is given twice", async t => {
+  const f = await table(t, { books: [] });
+  const int = f.hero().abil.int;
+  await f.dm({ type: "loreSet", heroId: "hero-00a", book: "Book 1", stage: 3 }); await f.settle();
+  const c = f.book(1).choices[0];
+  await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 1", stage: c.stage, index: c.index, value: "int" }); await f.settle();
+  assert.deepEqual([f.hero().abil.int, f.hero().skills.History], [int + 1, 1]);
+  for (const stage of [2, 3, 0, 3]) { await f.dm({ type: "loreSet", heroId: "hero-00a", book: "Book 1", stage }); await f.settle(); }
+  assert.deepEqual([f.book(1).stage, f.book(1).choices, f.hero().abil.int, f.hero().skills.History], [3, undefined, int + 1, 1]);
+  assert.deepEqual(f.book(1).earned[2].became, ["+1 Intelligence"]);
+});
+
+test("a sheet new to the game keeps what it earned, with no choice waiting and no more ready books than it has places", async t => {
+  const f = await table(t, { books: [] });
+  const lore = { rests: 7, ready: ["book-3", "book-5", "book-6"], books: { "book-3": { stage: 2 }, "book-5": { stage: 2 }, "book-6": { stage: 3, owed: [{ s: 2, i: 0 }], got: [{ s: 0, i: 0, as: "skill:Nature" }] } } };
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00c", "Hero C", { level: 3, lore }) }); await f.settle();
+  const mine = f.lore(f.watcher, "hero-00c");
+  assert.deepEqual([mine.slots, mine.ready, mine.books.map(b => [b.book, b.stage, b.ready, b.choices])], [2, 2, [["Book 3", 2, true, undefined], ["Book 5", 2, true, undefined], ["Book 6", 3, false, undefined]]]);
+  // and a sheet already in the game cannot bring a record of its own
+  await f.dm({ type: "sheet", sheet: { ...f.hero(f.watcher, "hero-00c"), lore: { rests: 0, ready: [], books: { "book-1": { stage: 3 } } } } }); await f.settle();
+  assert.equal(f.lore(f.watcher, "hero-00c").books.some(b => b.book === "Book 1"), false);
+});
+
+test("a number the player types on the sheet is kept as typed, also one a boost had raised", async t => {
+  const f = await table(t, { books: [] });
+  const int = f.hero().abil.int;
+  await f.dm({ type: "loreSet", heroId: "hero-00a", book: "Book 1", stage: 3 }); await f.settle();
+  const c = f.book(1).choices[0];
+  await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 1", stage: c.stage, index: c.index, value: "int" }); await f.settle();
+  assert.equal(f.hero().abil.int, int + 1);
+  // a fresh save (the sheet as it stands now, with the number typed back and a skill unticked)
+  const now = f.hero();
+  const out = await f.send({ type: "sheet", sheet: { ...now, abil: { ...now.abil, int }, skills: { ...now.skills, History: 0 } } }); await f.settle();
+  assert.ok(!out.stale, JSON.stringify(out));
+  assert.deepEqual([f.hero().abil.int, f.hero().skills.History || 0], [int, 0], "typed, so kept");
+  assert.equal(f.book(1).stage, 3, "the record is as it was");
+});
+
+test("what a spell costs and when: a reaction from the file, and a ten-minute spell is not for a fight", async t => {
+  const f = await table(t, { books: [] });
+  for (const n of [3, 6]) await f.dm({ type: "loreSet", heroId: "hero-00a", book: "Book " + n, stage: 2 });
+  await f.settle();
+  let card = await f.card();
+  assert.ok(card.choices.some(c => c.key === "power:lore:spell:prayer-of-healing" && !c.off), "outside a fight it is offered");
+  await fight(f);
+  assert.equal((await f.do("power:lore:spell:prayer-of-healing")).message, "Use this outside a fight.");
+  assert.deepEqual(f.lore().counted.find(c => c.label === "Cast Prayer of Healing"), { label: "Cast Prayer of Healing", max: 1, left: 1, off: "Use this outside a fight." });
+  assert.equal(f.lore().fight, true);
+  // Absorb Elements is not in the table's rulebooks: on the hero's own turn it costs the reaction, and the action is left
+  const said = await f.do("power:lore:spell:absorb-elements");
+  assert.match(said.message, /Hero A uses Absorb Elements\./);
+  card = await f.card();
+  assert.ok(card.choices.some(c => c.group === "attack" && !c.off) || !/action/i.test(card.note || ""), "the action is not spent: " + JSON.stringify(card.note));
+  // in a fight nothing is chosen and no book is swapped
+  assert.equal((await f.send({ type: "loreReady", heroId: "hero-00a", book: "Book 3", off: true })).message, "You can change your ready books when the fight is over.");
+  assert.equal((await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 3", stage: 0, index: 0, value: "int" })).message, "You can choose when the fight is over.");
+});
+
+test("following the notes: a study rolled with a skill the hero already has gives the research insight, and a reward can be declined", async t => {
+  const f = await table(t, { hero: { ...HAND, skills: { Athletics: 1, Arcana: 1 } }, books: [2] });
+  const out = await f.study(2); // Book 2 is studied with Arcana, its only skill
+  assert.equal(out.passed, true);
+  assert.ok(out.pop.lines.some(l => /^A limit was reached, so Hero A gets Research insight instead\./.test(l)) , out.pop.lines.join(" | "));
+  assert.deepEqual([f.book(2).earned[0].became, f.book(2).choices], [["Research insight"], undefined]);
+  // no thanks
+  const int = f.hero().abil.int;
+  await f.dm({ type: "loreSet", heroId: "hero-00a", book: "Book 2", stage: 3 }); await f.settle();
+  const c = f.book(2).choices[0];
+  const no = await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 2", stage: c.stage, index: c.index, decline: true }); await f.settle();
+  assert.equal(no.message, "No thanks: nothing was changed.");
+  assert.deepEqual([f.book(2).choices, f.hero().abil.int, f.book(2).earned[2].became], [undefined, int, []]);
+  assert.equal((await f.send({ type: "loreChoose", heroId: "hero-00a", book: "Book 2", stage: c.stage, index: c.index, value: "int" })).status, 400, "not by the player afterwards");
+  await f.dm({ type: "loreChoose", heroId: "hero-00a", book: "Book 2", stage: c.stage, index: c.index, value: "int" }); await f.settle();
+  assert.equal(f.hero().abil.int, int + 1, "the DM can still give it");
+});
+
+test("a book whose once-a-day power was used today is not swapped out or put away until a long rest", async t => {
+  const f = await table(t, { books: [] });
+  for (const n of [1, 6, 5]) await f.dm({ type: "loreSet", heroId: "hero-00a", book: "Book " + n, stage: 2 });
+  await f.settle();
+  assert.deepEqual([f.book(1).ready, f.book(6).ready, f.book(5).ready], [true, true, false]);
+  await f.do("power:lore:spell:misty-step");
+  const no = await f.send({ type: "loreReady", heroId: "hero-00a", book: "Book 5", swap: "Book 1" });
+  assert.equal(no.message, "You used this book's power today. Swap after a long rest.");
+  assert.equal((await f.send({ type: "loreReady", heroId: "hero-00a", book: "Book 1", off: true })).message, "You used this book's power today. Swap after a long rest.");
+  await f.settle(); assert.equal(f.book(1).ready, true);
+  // the other ready book has spent nothing: it may go
+  assert.equal((await f.send({ type: "loreReady", heroId: "hero-00a", book: "Book 5", swap: "Book 6" })).message, "Book 5 is ready: its powers work now.");
+  await f.rest();
+  assert.equal((await f.send({ type: "loreReady", heroId: "hero-00a", book: "Book 6", swap: "Book 1" })).message, "Book 6 is ready: its powers work now.");
 });
