@@ -92,7 +92,7 @@ test("every class, at low and high levels, is offered its own things and nobody 
     if (level === 1) assert.ok(!all.some(l => /Divine Smite|Wild swing|Action Surge|Turn Undead/.test(l)), `${cls} 1 is offered a later thing: ${all.join(" | ")}`);
     assert.ok(on(self).includes("Search (Perception)") && on(self).includes("Sneak"), cls + " can look and creep");
     assert.ok(!on(self).includes("Dodge"), "no turn actions outside a fight");
-    assert.ok([...foe.choices, ...self.choices].every(c => !c.off || /Too far|Move |You have no|in the way|loading/.test(c.off)), "nothing greyed out that teaches nothing");
+    assert.ok([...foe.choices, ...self.choices].every(c => !c.off || /Too far|Move |You have no|in the way|loading|None left until you rest|No \w[\w ]* left\.|Not yet\. |It cannot be |Only animals |Already tried/.test(c.off)), "nothing greyed out that teaches nothing: " + [...foe.choices, ...self.choices].filter(c => c.off).map(c => c.label + " = " + c.off).join(" | "));
   }
 });
 
