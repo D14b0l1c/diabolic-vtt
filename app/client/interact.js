@@ -204,6 +204,8 @@ const Interact = (() => {
     if (talking && !(state.tokens || []).some(t => t.id === talking && t.map === viewMap())) closeNpc();
     // a fight is starting for this hero: one thing at a time, so any card still open closes for "Roll Initiative"
     if (!isDM() && state.selfRun && (state.fightAsk || {}).roll) { if (talking) closeNpc(); if (leaving) closeExit(); }
+    // the story's last question is asked: the talk card that led to it closes, so its old words do not stay under the question
+    if (!isDM() && state.selfRun && (state.fightAsk || {}).farewell && talking) closeNpc();
     if (isDM()) {
       renderAsks();
       for (const t of state.things || []) {

@@ -2677,8 +2677,25 @@ function endingRun() {
   endingPlay(end, step);
   return true;
 }
+// What a step of the ending tells (its story cards and its spoken line) is read before what the step brings on: a fight it
+// starts waits until every hero at a screen has closed those cards, or CARDS_MS have passed, so the cards never queue behind
+// "Roll Initiative"; and the ending's last question waits for each hero's own cards (no longer than any unanswered question).
+const CARDS_MS = Number(process.env.AUTO_CARDS_MS) || 20000;
+const cardsUnread = (ids, sheetId) => grantsList().some(g => ids.includes(g.id) && !g.read && (sheetId ? g.sheetId === sheetId : !!screenOf(g.sheetId)));
+// the table's clock: a held fight starts, and cards nobody closed stop holding the question. true when something changed
+function endingHeld() {
+  const e = state.ending, c = e && e.cards;
+  if (!c) return false;
+  if (c.summon && !(Date.now() - c.at < CARDS_MS && cardsUnread(c.ids))) {
+    delete c.summon;
+    const end = endingData(); if (end) endingSummon(end);
+    return true;
+  }
+  if (!c.summon && Date.now() - c.at >= AUTO.answer) { delete e.cards; return true; }
+  return false;
+}
 function endingPlay(end, step) {
-  const heroes = state.sheets.filter(sh => !sh.role), url = mapUrlOf(end.map);
+  const heroes = state.sheets.filter(sh => !sh.role), url = mapUrlOf(end.map), had = new Set(grantsList().map(g => g.id));
   for (const id of step.events) { if (storyEvent(id)) tellGrant("story", end.npc + "|" + id, heroes); markHappened(id); }
   if (step.tell) { tellGrant("said", end.npc + "\n" + step.tell, heroes); chat({ sys: true, text: `💬 ${end.npc}: "${step.tell}"` }); }
   if (step.pin && url && !pinsOf(url).some(p => p.title === step.pin.title)) try {
@@ -2688,9 +2705,10 @@ function endingPlay(end, step) {
     Object.assign(t, { name: step.becomes.name, url: enc(step.becomes.art), kind: "npc", conds: [] });
     delete t.stat; delete t.hp; delete t.hpMax;
   }
-  state.ending = { done: [...((state.ending || {}).done || []), step.id], next: step.next };
+  const ids = grantsList().filter(g => !had.has(g.id)).map(g => g.id);
+  state.ending = { done: [...((state.ending || {}).done || []), step.id], next: step.next, ...(ids.length ? { cards: { at: Date.now(), ids, ...(step.summon ? { summon: true } : {}) } } : {}) };
   fightSay(step.next);
-  if (step.summon) endingSummon(end);
+  if (step.summon && !(ids.length && cardsUnread(ids))) { if (state.ending.cards) delete state.ending.cards.summon; endingSummon(end); }
 }
 // the boss steps out in the middle of the room; heroes standing there are moved back first, and the fight starts
 function endingSummon(end) {
@@ -5974,8 +5992,9 @@ function placesFor(sh) {
   const list = road ? builds.filter(b => b.map !== map && !(b.maps || []).includes(map)) : [];
   return list.length ? list : null;
 }
-// The ending's words send the group somewhere far ("go back to Eldrivar... in the Sanctum of the First Star"): with no DM
-// the place they name is offered as one button, and a press takes the hero and everyone with it there. No road is rolled.
+// The ending's words send the group somewhere far (they name a place of the campaign's roads): with no DM the place they
+// name is offered as one button, and a press takes the hero and everyone with it there. No road is rolled. Where that place
+// is the ending's own and the words name the ending's NPC, the button says who to go back to.
 function storyGoFor(sh) {
   const data = noDM() && state.autoTravel !== false && state.ending && state.ending.next && typeof travelData === "function" ? travelData() : null;
   if (!data || !sh || !sheetToken(sh) || !(sh.hp > 0)) return null;
@@ -5983,8 +6002,8 @@ function storyGoFor(sh) {
   if (state.init[map]) return null;
   const place = data.stops.find(p => p.building && p.map && text.includes(String(p.name).replace(/^the /i, "").toLowerCase()));
   if (!place || place.map === map || (place.maps || []).includes(map)) return null;
-  const who = /go back to ([A-Z][A-Za-z'-]+)/.exec(state.ending.next);
-  return { place, label: who ? "Go back to " + who[1] : "Go to " + placeLabel(place) };
+  const end = endingData(), who = end && end.npc && mapUrlOf(end.map) === place.map && text.includes(String(end.npc).toLowerCase()) ? end.npc : "";
+  return { place, label: who ? "Go back to " + who : "Go to " + placeLabel(place) };
 }
 // A friend of the hero's group who lies at 0 hit points on the same map and can still be helped up (not one who has died):
 // a button that takes the whole group somewhere does not leave that friend behind without a word.
@@ -6728,7 +6747,8 @@ function fightAskFor(c) {
   // help that came is told to the screens that were there: one that joins afterwards is not shown old news
   if (state.rescue && Date.now() - state.rescue.at < 120000 && !(state.rescue.stage === "safe" && c.since > state.rescue.at)) out.rescue = { id: state.rescue.id, text: state.rescue.text };
   // the story's last question, to each hero who has not answered
-  const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && endingFarewell();
+  // (asked once this hero has closed the cards the ending's last step gave: the cards first, then the question)
+  const bye = typeof endingFarewell === "function" && state.ending && noDM() && !(state.ending.chose || {})[sh.id] && !(state.ending.cards && cardsUnread(state.ending.cards.ids, sh.id)) && endingFarewell();
   if (bye) out.farewell = { text: bye.question, options: bye.choices.map(({ key, label }) => ({ key, label })) };
   // a question of its own (a hit, a fall, a save) is shown with or without a fight
   const exploring = typeof guidedAsk === "function" ? guidedAsk(sh) : null;
@@ -11949,6 +11969,7 @@ function keepsPlace(m) {
 }
 function autoTick() {
   if (milestoneRun()) { save(); broadcastState(); }
+  if (typeof endingHeld === "function" && endingHeld()) { save(); broadcastState(); }
   if (!clients.size || !noDM() || state.autoFight === false) {
     waits.clear();
     if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; save(); broadcastState(); }

@@ -477,3 +477,57 @@ test("a monster that fell in a doorway does not block a walk: its square is walk
   const stopped = await g.send(g.one, { type: "move", id: g.own(g.one, A).id, x: 0.625, y: 0.525, walk: true });
   assert.equal(stopped.message, "Your hero cannot find a way there. Walk closer first.");
 });
+
+// ----- the ending: what a step tells is read before what the step brings on -----
+const RITE = { map: "00 Start", npc: "Keeper", boss: "Dark King", spot: [0.5, 0.5], stand: [[0.4, 0.6], [0.45, 0.6]], steps: [
+  { id: "rite", here: true, summon: true, tell: "The light turns red!", next: "Roll initiative and fight." },
+  { id: "peace", defeated: "Dark King", tell: "It is over.", next: "Now each of you choose.", farewell: { question: "Home, or stay?", closing: "Good night.",
+    choices: [{ key: "home", label: "Go home", line: "{name} goes home." }, { key: "stay", label: "Stay", line: "{name} stays." }] } }] };
+const riteTable = (t, env, change) => table(t, { env, change, prepare: async f => {
+  const content = path.join(path.dirname(f.data), "content", "content");
+  fs.mkdirSync(content, { recursive: true });
+  fs.writeFileSync(path.join(content, "map-things.json"), JSON.stringify({ version: 1, ending: RITE }));
+} });
+const cards = screen => (screen.state().granted || []).filter(g => g.kind === "said" && g.unread);
+
+test("the cards of a step that starts the last fight are read before initiative is asked: the fight waits for them, and not for ever", async t => {
+  const f = await riteTable(t, { AUTO_CARDS_MS: "600000" });
+  await f.look();
+  for (const screen of [f.one, f.two]) await until("the step's card is on the screen", () => cards(screen).length === 1);
+  await sleep(1500);
+  assert.equal(f.one.state().init[HALL], undefined, "no fight yet: the card is being read");
+  assert.ok(!f.one.state().fightAsk?.roll, "and nobody is asked for initiative over it");
+  assert.ok(!f.one.state().tokens.some(k => k.name === "Dark King"), "the boss has not stepped out");
+  await f.send(f.one, { type: "storyRead", id: cards(f.one)[0].id });
+  await sleep(1000);
+  assert.equal(f.one.state().init[HALL], undefined, "one player is still reading");
+  await f.send(f.two, { type: "storyRead", id: cards(f.two)[0].id });
+  await until("the fight starts once everyone has read", () => f.one.state().init[HALL] && f.one.state().tokens.some(k => k.name === "Dark King"), 10000);
+  // cards nobody closes hold the fight only for a while
+  const g = await riteTable(t, { AUTO_CARDS_MS: "2000" });
+  const began = Date.now();
+  await g.look();
+  await until("the card is on the screen", () => cards(g.one).length === 1);
+  assert.equal(g.one.state().init[HALL], undefined);
+  await until("the fight starts by itself", () => g.one.state().init[HALL], 15000);
+  assert.ok(Date.now() - began >= 1500, "after the wait");
+  assert.equal(cards(g.one).length, 1, "the card is still there to read");
+});
+
+test("the ending's last question comes after that hero's ending cards, not on top of them", async t => {
+  const f = await riteTable(t, { AUTO_ANSWER_MS: "600000" }, saved => {
+    saved.ending = { done: ["rite"], next: "Roll initiative and fight." };
+    saved.tokens.push({ id: "dark-king", url: "/minion.svg", name: "Dark King", kind: "villain", owner: "DM", map: HALL, x: 0.5, y: 0.5, size: 1, hp: 0, hpMax: 50, conds: [] });
+  });
+  await f.look();
+  for (const screen of [f.one, f.two]) await until("the last step's card is on the screen", () => cards(screen).length === 1);
+  await sleep(1000);
+  for (const screen of [f.one, f.two]) assert.ok(!screen.state().fightAsk?.farewell, "not asked while the card is unread");
+  await f.send(f.one, { type: "storyRead", id: cards(f.one)[0].id });
+  await until("asked once the card is closed", () => f.one.state().fightAsk?.farewell);
+  assert.ok(!f.two.state().fightAsk?.farewell, "the other player is still reading");
+  await f.send(f.two, { type: "storyRead", id: cards(f.two)[0].id });
+  await until("then that player is asked too", () => f.two.state().fightAsk?.farewell);
+  // the talk card that was open closes for the question (its old words do not stay under it)
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "client", "interact.js"), "utf8"), /\(state\.fightAsk \|\| \{\}\)\.farewell && talking\) closeNpc\(\);/);
+});
