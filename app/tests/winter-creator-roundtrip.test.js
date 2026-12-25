@@ -96,7 +96,7 @@ test("a start token keeps what it says of when it is in the game: its party size
   await save();
   const after = JSON.parse(fs.readFileSync(path.join(lib, "content", "game-start.json"), "utf8")).tokens;
   const told = list => list.filter(k => k.heroes || k.fades || k.hidden === "story").map(k => [k.name, k.map, k.x, k.y, k.heroes || null, k.fades || null, k.hidden]);
-  assert.equal(told(before).length, 3);
+  assert.ok(told(before).length >= 3, "the three set here, and what the pack itself says");
   assert.deepEqual(told(after), told(before));
 });
 
