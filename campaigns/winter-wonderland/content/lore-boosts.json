@@ -97,7 +97,7 @@
        "name": "Severance of the Intrusive Will",
        "action": "action",
        "uses": 1,
-       "how": "End one magic effect that makes you or a friend within 30 feet charmed, frightened or unable to act through magic feelings. For 1 minute they have advantage on saves against it (from level 17 they cannot get it at all)."
+       "how": "End one magic effect (up to two on the same friend from level 11) that makes you or a friend within 30 feet charmed, frightened or unable to act through magic feelings. A spell of level 3 or lower just ends; for a stronger spell, or an effect that is no spell, the DM asks for a check first, and a failed check spends the use. For 1 minute they have advantage on saves against it (from level 17 they cannot get it at all)."
       }
      ]
     }
@@ -445,7 +445,8 @@
        "name": "Prayer of Healing",
        "uses": "long-rest",
        "minLevel": 3,
-       "how": "Take 10 minutes outside a fight, and up to six friends within 30 feet each get back 2d8 hit points plus your best of Intelligence, Wisdom and Charisma modifier."
+       "how": "Take 10 minutes outside a fight, and up to six friends within 30 feet each get back 2d8 hit points plus your best of Intelligence, Wisdom and Charisma modifier.",
+       "action": "minute"
       }
      ]
     },
@@ -763,7 +764,8 @@
        "spell": "absorb-elements",
        "name": "Absorb Elements",
        "uses": "long-rest",
-       "how": "When acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind."
+       "how": "When acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind.",
+       "action": "reaction"
       }
      ]
     },
@@ -1338,14 +1340,14 @@
     {
      "stage": "practiced",
      "name": "Step Across the Frozen Waters",
-     "words": "Once each day, while this book is ready, you can cast Jump: a friend jumps three times as far for a minute.",
+     "words": "Once each day, while this book is ready, you can cast Jump: a friend leaps much farther for a minute. In the game this adds 10 feet to their speed; three times the jump distance is for the DM to rule.",
      "gives": [
       {
        "kind": "spell",
        "spell": "jump",
        "name": "Jump",
        "uses": "long-rest",
-       "how": "A friend jumps three times as far for a minute."
+       "how": "A friend leaps much farther for a minute. In the game this adds 10 feet to their speed; three times the jump distance is for the DM to rule."
       }
      ]
     },
@@ -1404,7 +1406,8 @@
        "spell": "absorb-elements",
        "name": "Absorb Elements",
        "uses": "long-rest",
-       "how": "When acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind."
+       "how": "When acid, cold, fire, lightning or thunder hurts you, use your reaction to take half of it, and your next melee hit does 1d6 more of that kind.",
+       "action": "reaction"
       }
      ]
     },
@@ -1709,7 +1712,7 @@
     {
      "stage": "practiced",
      "name": "Elemental Sanctuary",
-     "words": "Once each day, while this book is ready, you can cast Protection from Energy: a friend takes half damage from acid, cold, fire, lightning or thunder (one of them). You must be level 5 or higher.",
+     "words": "Once each day, while this book is ready, you can cast Protection from Energy: a friend takes half damage from fire. The spell lets you pick acid, cold, fire, lightning or thunder; the game applies fire, and any other kind is for the DM to rule. You must be level 5 or higher.",
      "gives": [
       {
        "kind": "spell",
@@ -1717,7 +1720,7 @@
        "name": "Protection from Energy",
        "uses": "long-rest",
        "minLevel": 5,
-       "how": "A friend takes half damage from acid, cold, fire, lightning or thunder (one of them)."
+       "how": "A friend takes half damage from fire. The spell lets you pick acid, cold, fire, lightning or thunder; the game applies fire, and any other kind is for the DM to rule."
       }
      ]
     },
@@ -1926,7 +1929,7 @@
        "name": "Sever the Sacred Bond",
        "action": "action",
        "uses": 1,
-       "how": "Switch off one power you know of a magic item you can see within 30 feet, for one creature. A holder who does not want that rolls a Charisma save first. It lasts until your next turn (up to 1 minute from level 11) while you concentrate."
+       "how": "Switch off one power you know of a magic item you can see within 30 feet (60 feet from level 11, 90 feet from level 17), for one creature. A holder who does not want that rolls a Charisma save first. It lasts until the start of your next turn (until the end of your next turn from level 5, up to 1 minute from level 11) while you concentrate."
       }
      ]
     }
