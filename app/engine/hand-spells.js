@@ -69,6 +69,28 @@ function combatSpell(row, catalogs) {
   const text = textOf(def);
   return def.id === "magic-missile" || /(ranged|melee) spell attack/i.test(text) || /saving throw/i.test(text) ? def : null;
 }
+// Every spell of the rulebook list the sheet names: in its spells text or as an attack row. A longer name is read before a
+// shorter one inside it ("Shield of Faith" is not also "Shield", "Mass Cure Wounds" not also "Cure Wounds"). The words that
+// tell the slots are not spell names.
+function listed(sheet, catalogs) {
+  let text = String((sheet && sheet.spells) || "").replace(/\bslots?\b\s*[:\-]?[^\n.]*/i, m => " ".repeat(m.length));
+  const out = new Set();
+  for (const def of [...(catalogs.spells || [])].sort((a, b) => b.name.length - a.name.length)) {
+    const name = def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]?"), one = !/\s/.test(def.name);
+    // a name of one word is also an everyday word ("light", "aid"): it counts with its capital letter, or as a list item
+    const re = one ? new RegExp("(?<![\\w'’])" + name + "(?![\\w'’])|(?<=^|[,;:.\\n])[ \\t]*" + name.toLowerCase() + "[ \\t]*(?=$|[,;.\\n(])", "gm") : new RegExp("(?<![\\w'’])" + name + "(?![\\w'’])", "gi");
+    if (re.test(text)) { out.add(def.id); text = text.replace(re, m => " ".repeat(m.length)); }
+    else if (rowOfText(sheet, def)) out.add(def.id);
+  }
+  return (catalogs.spells || []).filter(def => out.has(def.id));
+}
+// What the sheet itself says about a spell it names: the words in brackets or after a colon or dash right behind the name
+// ("Bless (three friends add 1d4)"), or "".
+function ownWords(sheet, def) {
+  const name = def.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = new RegExp("(?<![\\w'’])" + name + "[ \\t]*(?:\\(([^)\\n]{3,160})\\)|[:–—-][ \\t]*([^.;\\n]{3,160}))", "i").exec(String((sheet && sheet.spells) || ""));
+  return m ? (m[1] || m[2]).trim() : "";
+}
 // what the sheet knows for a friend: the healing spells and Spare the Dying, named in a row or in the text
 function helpers(sheet, catalogs) {
   const text = String(sheet.spells || "");
@@ -116,4 +138,4 @@ function castRoll(expr, def, slot, heroLevel) {
   return { times: 1, expr: write(n, plus), each: write(n, plus) };
 }
 
-module.exports = Object.freeze({ slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, helpers, healDice, castRoll });
+module.exports = Object.freeze({ slotsFromText, slotsOf, castMod, spellOfRow, healRow, combatSpell, listed, ownWords, rowOfText, helpers, healDice, castRoll });

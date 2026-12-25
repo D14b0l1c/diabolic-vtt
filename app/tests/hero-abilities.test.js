@@ -86,3 +86,51 @@ test("after a swing with a one-handed weapon the other hand is offered as the qu
   if (dealt && !/huge hit/.test(out.message)) assert.ok(Number(dealt[1]) <= 8, "1d8 without the modifier: " + out.message);
   assert.match((await f.do(other.key, m.id)).message, /quick extra/, "one a turn");
 });
+
+// ----- every spell the sheet names -----
+const HandSpells = require("../engine/hand-spells.js");
+const CATALOGS = { spells: require("../catalogs/srd-5.1/spells.json") };
+const CASTER = { ...BASE, cls: "Cleric", abil: { wis: 16 },
+  spells: "Spell slots: four level 1, three level 2, two level 3. Cantrips: Guidance, Sacred Flame, light. Bless (friends add a d4), Shield of Faith, Sanctuary, Command, Guiding Bolt, Inflict Wounds, Hold Person, Faerie Fire, Cure Wounds, Shield.",
+  attacks: [{ name: "Mace", hit: 5, dmg: "1d6+2 bludgeoning" }, { name: "Guiding Bolt", hit: 30, dmg: "4d6 radiant" }] };
+
+test("the spells a sheet names are read from its text: whole names, the longer first, everyday words only as list items", () => {
+  const names = sheet => HandSpells.listed(sheet, CATALOGS).map(d => d.name);
+  assert.deepEqual(names(CASTER), ["Bless", "Command", "Cure Wounds", "Faerie Fire", "Guidance", "Guiding Bolt", "Hold Person", "Inflict Wounds", "Light", "Sacred Flame", "Sanctuary", "Shield", "Shield of Faith"]);
+  assert.deepEqual(names({ spells: "Spell slots: 1st 4. Shield of Faith. My bolt of light is my aid in the dark; Mass Cure Wounds" }), ["Mass Cure Wounds", "Shield of Faith"]);
+  assert.deepEqual(names({ spells: "", attacks: [{ name: "Fire Bolt", dmg: "1d10 fire" }] }), ["Fire Bolt"]);
+  assert.equal(HandSpells.ownWords(CASTER, CATALOGS.spells.find(s => s.id === "bless")), "friends add a d4");
+});
+
+test("every spell a hand-filled sheet names has a button: it spends its slot, does what the game knows of it, and only one is held", async t => {
+  const f = await table(t, CASTER);
+  await f.dm({ type: "autoFight", on: false });
+  let card = await f.card();
+  for (const name of ["Guidance", "Bless", "Shield of Faith", "Sanctuary", "Light"]) assert.ok(find(card, "Cast " + name), name + ": " + labels(card).join(" | "));
+  assert.ok(!find(card, "Cast Shield"), "a reaction is asked when its moment comes");
+  assert.equal(find(card, "Cast Guidance").sub, "As often as you like");
+  assert.equal(find(card, "Cast Bless").sub, "4 left");
+  assert.match((await f.do("hand:bless")).message, /blesses the heroes/);
+  card = await f.card();
+  assert.equal(find(card, "Cast Shield of Faith").sub, "3 left", "one level 1 slot spent");
+  assert.match((await f.do("hand:shield-of-faith")).message, /harder to hit/);
+  assert.ok(f.said().some(x => /Hero A lets Bless go: only one such spell can be held at a time\./.test(x)), f.said().slice(-6).join(" / "));
+  assert.equal(find(await f.card(), "Cast Sanctuary").sub, "2 left");
+  // at a monster: the ones the sheet only names, and stronger slots for the ones with dice
+  const m = await f.monster();
+  card = await f.card(m.id);
+  for (const name of ["Command", "Faerie Fire", "Hold Person", "Sacred Flame", "Guiding Bolt", "Inflict Wounds"]) assert.ok(find(card, "Cast " + name), name + ": " + labels(card).join(" | "));
+  assert.ok(!find(card, "Cast Bless"), "a help is not thrown at a monster");
+  assert.match(find(card, "Guiding Bolt: level 2 slot").sub, /^5d6 \(3 left\)/);
+  assert.match(find(card, "Guiding Bolt: level 3 slot").sub, /^6d6 \(2 left\)/);
+  assert.match(find(card, "Inflict Wounds: level 3 slot").sub, /^5d10 /);
+  assert.ok(!find(card, /^Hold Person: level/) && !find(card, /^Sacred Flame: level/));
+  assert.equal(find(card, "Cast Sacred Flame").sub, "As often as you like");
+  await f.do(find(card, "Guiding Bolt: level 3 slot").key, m.id);
+  const roll = f.watcher.messages.filter(x => x.type === "chat" && x.entry.roll && /Guiding Bolt/.test(x.entry.label || "")).at(-1);
+  assert.ok(roll, "it rolled");
+  card = await f.card(m.id);
+  assert.match(find(card, "Guiding Bolt: level 3 slot").sub, /\(1 left\)/);
+  assert.match((await f.do("hand:command", m.id)).message, /Down!|resists/);
+  assert.equal(find(await f.card(m.id), "Cast Hold Person").sub, "3 left", "level 1 slots: Bless, Shield of Faith and Command took three, so the level 2 slot is next for a level 2 spell");
+});

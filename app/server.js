@@ -5198,6 +5198,13 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const sorc = lv("sorcerer"), picks = JSON.stringify((feature("metamagic") || {}).choices || []);
   const points = () => powerUses(sh, derived, "font-of-magic", sorc);
   const cardFor = () => ({ sh, token, target, sender, map, it, entry, up, did, derived, add, said, self, friend, foe, saveDc: 8 + prof + Math.max(mod("int"), mod("wis"), mod("cha")) });
+  // a spell that must be held: the one held before it ends first, and the table is told so in plain words
+  const hold = spell => {
+    if (!spell.concentration) return;
+    const before = concentrationTable().by[effectTarget(token)];
+    if (before && before.name !== spell.name) fightSay(`${sh.name} lets ${before.name} go: only one such spell can be held at a time.`, map);
+    concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name: spell.name, source: sh.name, visibility: "named" });
+  };
   for (const s of noCast ? [] : spellList) {
     if (s.time === "reaction") continue; // answered when its moment comes: an attack or a fall
     const effect = SpellOutcomes.outcome(s.id), slow = s.time === "long";
@@ -5223,7 +5230,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       for (const b of Powers.boons(sh).filter(b => b.invisible && !b.stays && b.name !== s.name)) { Powers.drop(sh, b.name); Powers.lift(token, "invisible"); } // casting ends being unseen, as attacking does
       if (meta.cost) points().spend(meta.cost);
       spend(meta.quickened ? "bonus" : slow ? "free" : s.time, "spell");
-      if (s.concentration) concentrationBegin({ creature: effectTarget(token), id: "conc-" + crypto.randomUUID(), name: s.name, source: sh.name, visibility: "named" });
+      hold(s);
       if (entry) { if (s.time === "bonus") entry.bonusSpell = true; else if (s.level > 0) entry.leveledSpell = true; }
       const dice = way.roll;
       if (special) return Powers.outcome(cardFor(), s, effect);
@@ -5320,31 +5327,63 @@ function fightChoices(sh, token, target, sender, opt = {}) {
         } });
       }
     }
-    if (!foe || !standing(target)) return;
-    (sh.attacks || []).forEach((row, i) => {
-      const def = row && HandSpells.combatSpell(row, catalogs), info = def && require("./client/hero-cues.js").attackInfo(row);
-      if (!def || !info.expr || known.has(def.id)) return;
-      const range = EncounterPlay.spellReach(def.range), words = [].concat(def.description || []).join(" "), way = slots(def)[0];
+    // a spell thrown at a monster: an attack row of the sheet with its own numbers, or a spell the sheet only names, with the
+    // spell's own dice and the hero's casting numbers. A stronger slot may be spent on it, as on a healing spell.
+    const thrown = (def, key, name, hit, info) => {
+      const range = EncounterPlay.spellReach(def.range), words = [].concat(def.description || []).join(" "), ways = slots(def);
       const asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words);
       const save = info.save || (def.id !== "magic-missile" && !/(ranged|melee) spell attack/i.test(words) && asked
         ? { abil: asked[1].slice(0, 3).toLowerCase(), dc: (info.typed && info.typed.dc) || 8 + prof + HandSpells.castMod(sh) } : null);
-      const name = row.name.replace(/ \(spell\)$/i, "");
-      // the darts, rays and beams of the casting, and the dice the slot and the hero's level give it (engine/hand-spells.js)
-      const cast = HandSpells.castRoll(info.expr, def, way ? way.level : def.level, level);
-      add({ key: "atk:" + i, group: "magic", label: "Cast " + name, sub: sub(way), off: offFor(def, way, range), run() {
-        if (starts()) return declare();
-        pay(def, way);
-        if (def.id === "magic-missile") {
-          monsterReady(target);
-          const d = roll(cast.expr); chat({ who, roll: d, label: `${sh.name}: ${name} damage (${cast.times} darts)` });
-          return said(`${sh.name}'s ${cast.times} magic darts hit ${spoken(target)} for ${d.total} damage!` + hurtMonster(target, d.total));
-        }
-        if (save) return saveOrSuffer({ name, dice: cast.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
-        const lines = [];
-        for (let k = 0; k < cast.times && standing(target); k++) lines.push(strike({ name, bonus: Number(row.hit) || 0, expr: cast.each, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 ? { long: false } : null, spell: true, level: def.level }));
-        return lines.join(" ");
-      } });
+      for (const [n, way] of (ways.length ? ways : [null]).entries()) {
+        // the darts, rays and beams of the casting, and the dice the slot and the hero's level give it (engine/hand-spells.js)
+        const cast = HandSpells.castRoll(info.expr, def, way ? way.level : def.level, level);
+        if (n && cast.expr === HandSpells.castRoll(info.expr, def, def.level, level).expr) continue; // a stronger slot that adds nothing is not offered
+        add({ key: key + (n ? ":" + way.level : ""), group: n ? "extra" : "magic", label: n ? `${name}: level ${way.level} slot` : "Cast " + name, sub: n ? `${cast.expr} (${sub(way)})` : sub(way), off: offFor(def, way, range), run() {
+          if (starts()) return declare();
+          pay(def, way); hold(def);
+          if (def.id === "magic-missile") {
+            monsterReady(target);
+            const d = roll(cast.expr); chat({ who, roll: d, label: `${sh.name}: ${name} damage (${cast.times} darts)` });
+            return said(`${sh.name}'s ${cast.times} magic darts hit ${spoken(target)} for ${d.total} damage!` + hurtMonster(target, d.total));
+          }
+          if (save) return saveOrSuffer({ name, dice: cast.expr, type: info.type, save, half: /half as much/i.test(words), level: def.level });
+          const lines = [];
+          for (let k = 0; k < cast.times && standing(target); k++) lines.push(strike({ name, bonus: hit, expr: cast.each, type: info.type, melee: range <= 5, finesse: false, shot: range > 5 ? { long: false } : null, spell: true, level: def.level }));
+          return lines.join(" ");
+        } });
+      }
+    };
+    const inRows = new Set();
+    (sh.attacks || []).forEach((row, i) => {
+      const def = row && HandSpells.combatSpell(row, catalogs), info = def && require("./client/hero-cues.js").attackInfo(row);
+      if (row && row.name && HandSpells.spellOfRow(row, catalogs) && require("./client/hero-cues.js").attackInfo(row).expr) inRows.add(HandSpells.spellOfRow(row, catalogs).id);
+      if (!def || !info.expr || known.has(def.id) || !foe || !standing(target)) return;
+      thrown(def, "atk:" + i, row.name.replace(/ \(spell\)$/i, ""), Number(row.hit) || 0, info);
     });
+    // every other spell the sheet names, so that none of them is without a button: what the game makes of it
+    // (engine/spell-outcomes.js: a help, a condition, one plain sentence), else the casting alone with the sheet's own words
+    for (const def of HandSpells.listed(sh, catalogs)) {
+      if (known.has(def.id) || inRows.has(def.id) || def.id === "spare-the-dying" || HandSpells.helpers(sh, catalogs).includes(def)) continue;
+      const time = HeroSpells.timeOf(def.castingTime), effect = SpellOutcomes.outcome(def.id), d = HeroSpells.diceOf(def, HandSpells.castMod(sh));
+      if (time === "reaction" || (time === "long" && it)) continue; // a reaction is asked when its moment comes; a long casting waits for quiet
+      if (d && !d.heal && HandSpells.combatSpell({ name: def.name }, catalogs)) {
+        if (foe && standing(target)) thrown(def, "hand:" + def.id, def.name, prof + HandSpells.castMod(sh), { expr: HeroSpells.scaled(d, 0), type: d.type, save: null, typed: null });
+        continue;
+      }
+      const harmful = !!effect && (effect.on === "foe" || effect.on === "area"), range = EncounterPlay.spellReach(def.range);
+      if (harmful ? !foe || !standing(target) : foe && !(effect && (effect.on === "any" || effect.dispel))) continue;
+      if (effect && effect.on === "fallen" && !(friend && friend.hp <= 0)) continue;
+      if (((effect && effect.on === "self") || (/^self/i.test(def.range) && !harmful)) && !self) continue;
+      const way = slots(def)[0], words = [].concat(def.description || []).join(" "), asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words);
+      add({ key: "hand:" + def.id, group: "extra", label: "Cast " + def.name, sub: sub(way), off: offFor(def, way, range), run() {
+        if (harmful && starts()) return declare();
+        pay(def, way); hold(def);
+        if (state.sneak && harmful) delete state.sneak[sh.id];
+        if (effect) return Powers.outcome({ ...cardFor(), saveDc: 8 + prof + HandSpells.castMod(sh) }, { id: def.id, name: def.name, range: def.range, concentration: !!def.concentration, ...(asked ? { save: { abil: asked[1].slice(0, 3).toLowerCase(), dc: 8 + prof + HandSpells.castMod(sh) } } : {}) }, effect);
+        const own = HandSpells.ownWords(sh, def);
+        return said(`${sh.name} casts ${def.name}.` + (own ? ` ${EncounterPlay.capital(own)}${/[.!?]$/.test(own) ? "" : "."}` : ""));
+      } });
+    }
   }
 
   // ----- class, people's and feats' powers -----
