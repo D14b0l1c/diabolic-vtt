@@ -155,3 +155,42 @@ test("Winter Wonderland with no DM: on every map the line of what to do next say
   assert.ok(Object.keys(lines).length > 25, "the maps were looked at: " + Object.keys(lines).length);
   assert.deepEqual(empty, []);
 });
+
+test("Winter Wonderland with no DM: the palace gates open as soon as the Ward Stone is worked, and the walk to them goes through", async t => {
+  const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-gates-")), data = path.join(root, "data");
+  fs.mkdirSync(data);
+  const f = await serve(t, { root, data, content: pack, env: { AUTO_DM_IDLE_MS: "300", AUTO_STEP_MS: "100" } });
+  const dm = await f.screen("dm", "Test DM"), gatesMap = dm.hello.catalog.maps.find(m => m.name === "16 Crown of Eternal Frost - Entrance");
+  await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A") });
+  await f.dm({ type: "autoFight", on: false }); // (the doors are asked here, not a fight)
+  await f.dm({ type: "room", id: "hero-00a", url: gatesMap.url });
+  await f.sync(dm);
+  for (const k of dm.state().tokens.filter(k => k.map === gatesMap.url && !k.sheetId && (k.kind === "monster" || k.kind === "villain"))) await f.dm({ type: "remove", id: k.id });
+  if (dm.state().init[gatesMap.url]) await f.dm({ type: "initEnd", map: gatesMap.url });
+  const hero = () => dm.state().tokens.find(k => k.sheetId === "hero-00a");
+  await f.dm({ type: "move", id: hero().id, x: 15.5 / 30, y: 8.5 / 30 }); // (squares of 1/30)
+  await f.dm({ type: "add", map: gatesMap.url, url: "", name: "Ward Stone", kind: "npc", x: 15.5 / 30, y: 9.5 / 30 });
+  await f.sync(dm);
+  const one = await f.screen("player", "Player One", "hero-00a");
+  const as = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", "Player One"), body: JSON.stringify({ who: "Player One", role: "player", connection: one.id, ...a }) }); return r.status === 200 ? r.json() : { refused: r.status }; };
+  await new Promise(r => setTimeout(r, 800)); // the DM has gone quiet: the table runs itself
+  const gate = { x: 0.5, y: 0.05 };
+  const shut = await as({ type: "move", id: hero().id, x: gate.x, y: gate.y, walk: true });
+  assert.match(shut.message || "", /^The doors will not open yet\. Release the ward at the Ward Stone\.$/, JSON.stringify(shut));
+  const stone = dm.state().tokens.find(k => k.name === "Ward Stone");
+  await f.sync(dm);
+  const back = await as({ type: "move", id: hero().id, x: stone.x, y: stone.y, walk: true, near: true });
+  assert.equal(back.arrived, true, "the hero walks back to the stone: " + JSON.stringify([back, hero().x, hero().y, stone.x, stone.y]));
+  const card = (await as({ type: "npcCard", npcId: stone.id })).npc;
+  const job = card.options.find(o => /^story:/.test(o.key));
+  assert.ok(job, "the stone's job is offered: " + JSON.stringify(card));
+  const did = await as({ type: "npcDo", npcId: stone.id, key: job.key });
+  assert.ok(did.said || did.message, JSON.stringify(did));
+  // the very next thing the player does is the walk to the gates: they are open, and the hero goes through
+  let out = await as({ type: "move", id: hero().id, x: gate.x, y: gate.y, walk: true });
+  assert.ok(!/locked|closed|will not open/i.test(out.message || ""), "nothing is said of a locked door: " + JSON.stringify(out));
+  if (out.left) out = await as({ type: "move", id: hero().id, x: gate.x, y: gate.y, walk: true });
+  await f.sync(dm);
+  assert.ok(out.went || !hero() || hero().map !== gatesMap.url, "the hero went through: " + JSON.stringify(out));
+});

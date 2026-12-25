@@ -9351,8 +9351,11 @@ function walkThere(t, a, sender) {
   const goal = { x: within(a.x, 0, 1, 0.5), y: within(a.y, 0, 1, 0.5) }, map = t.map, fighting = !!state.init[map];
   // a walk ordered to a way out always ends at it: where its own square cannot be stood on, the nearest that can be
   const data = a.near === true ? null : exitData(), out = (data && (data.exits.find(e => e.map === map && MapExits.inside(e, goal)) || data.exits.find(e => e.map === map && MapExits.over(e, goal, halfSquare(map))))) || null, began = { x: t.x, y: t.y };
-  // (beside a way out only with nothing between the hero and it: a walk never ends by leaving through a wall)
-  const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true, false, true) : null);
+  // (beside a way out only with nothing between the hero and it: a walk never ends by leaving through a wall. A way out
+  // behind its own door that is shut, or that the story keeps shut, is walked up to all the same: the leave step then says
+  // why the hero cannot go, and takes nobody through)
+  const shut = !!(out && out.door && ((typeof storyLocked === "function" && storyLocked(out.map, out.door)) || ((exitDoor(out.map, out.door) || {}).state || "open") !== "open"));
+  const way = walkRoute(t, goal, a.near === true) || (out ? walkRoute(t, goal, true, false, !shut) : null);
   if (!way) {
     // a friend stands on the very square: say who, instead of "no way"
     const h = halfSquare(map), pal = h && state.tokens.find(o => o !== t && o.map === map && o.sheetId && !o.hidden && !isFoeToken(o) && Math.abs(o.x - goal.x) <= h.x && Math.abs(o.y - goal.y) <= h.y);
@@ -9364,7 +9367,7 @@ function walkThere(t, a, sender) {
     // in a fight, farther than this turn's movement reaches: the hero goes as far along the way as the turn allows
     if (fighting && /^You can only move \d+ more feet this turn\.$/.test(told.message || "")) {
       let moved = 0;
-      for (const sq of walkRoute(t, goal, a.near === true || !!out, true, !!out && a.near !== true) || []) {
+      for (const sq of walkRoute(t, goal, a.near === true || !!out, true, !!out && a.near !== true && !shut) || []) {
         act({ type: "move", id: t.id, x: sq.x, y: sq.y }, sender);
         if (Math.abs(t.x - sq.x) > 1e-9 || Math.abs(t.y - sq.y) > 1e-9) break;
         moved++;
