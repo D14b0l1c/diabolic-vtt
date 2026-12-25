@@ -541,3 +541,26 @@ test("a long game's read answers make room: a story card is still given when 300
   const kept = JSON.parse(fs.readFileSync(f.file, "utf8")).grants || (await f.saved()).grants;
   assert.ok(kept.length <= 300, "no more than 300 are kept: " + kept.length);
 });
+
+test("on a road, a monster that gave up does not keep the road shut: the line says the road is clear and Keep going is offered", async t => {
+  // windows all round it: seen, and never walked to; the party was stopped on this road on its way to the other place
+  const box = [[0.7, 0.45, 0.85, 0.45], [0.85, 0.45, 0.85, 0.6], [0.85, 0.6, 0.7, 0.6], [0.7, 0.6, 0.7, 0.45]].map(s => seg(...s));
+  const paths = { version: 1, size: [100, 100], stops: [{ id: "other", name: "the Other House", x: 50, y: 50, building: true, map: "01 Other" }, { id: "fork", name: "the fork", x: 50, y: 80, map: "00 Start" }],
+    paths: [{ ends: ["other", "fork"], map: "00 Start", road: "the old road" }] };
+  const f = await table(t, { configuration: envelope(HALL, { windows: box }), prepare: async f => {
+    const content = path.join(path.dirname(f.data), "content", "content");
+    fs.mkdirSync(content, { recursive: true });
+    fs.writeFileSync(path.join(content, "village-paths.json"), JSON.stringify(paths));
+    await monster(f, HALL, 0.775, 0.525);
+  }, change: saved => { saved.onward = { [A]: "other", [B]: "other" }; } });
+  await f.look();
+  await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  assert.equal(f.one.state().storyNow || "", "", "(in a fight the fight's own prompts lead)");
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\./.test(x)), 150000);
+  await f.look();
+  await until("the line says the road is clear", () => f.one.state().storyNow === "The road is clear. Keep going to the Other House.", 10000).catch(e => { throw Error(e.message + ": " + JSON.stringify([f.one.state().storyNow, f.one.state().fightAsk])); });
+  assert.match(f.one.state().fightAsk.exit.id, /^onward:/);
+  assert.ok(f.one.state().tokens.some(k => k.name === "Grumble"), "the monster is still on the map: nothing was deleted");
+});
