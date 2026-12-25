@@ -2996,7 +2996,11 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
   // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
-  if (!c.dm && base.storyNow && state.ending && state.ending.next && typeof nextStepOf === "function" && typeof CONTENT !== "undefined") { const hero = doorHero(c), end = MapThings.load(CONTENT).ending, home = end && mapUrlOf(end.map), own = hero && sheetToken(hero) && mapOfHero(hero) !== home ? nextStepOf(hero, true) : ""; if (own) base.storyNow = own; } // (not on the ending's own map: there its words lead)
+  if (!c.dm && base.storyNow && state.ending && state.ending.next && typeof nextStepOf === "function" && typeof CONTENT !== "undefined") {
+    // (never on the ending's own map: there the ending's words are the step, whatever else lies or waits in that room)
+    const sh = doorHero(c), end = typeof endingData === "function" ? endingData() : null, home = !!(end && sh && sheetToken(sh) && mapUrlOf(end.map) === mapOfHero(sh));
+    const own = home ? "" : nextStepOf(sh, true); if (own) base.storyNow = own;
+  }
   if (!c.dm && base.storyNow && typeof storyGoFor === "function" && typeof CONTENT !== "undefined") { const go = storyGoFor(doorHero(c)); if (go) base.storyGo = go.label; }
   if (!c.dm && !base.storyNow && typeof nextStepFor === "function" && typeof CONTENT !== "undefined") { const next = nextStepFor(c); if (next) base.storyNow = next; }
   if (!c.dm && typeof noDM === "function" && noDM()) base.selfRun = true; // the table runs itself: the next step pops up on the player's screen
@@ -6050,7 +6054,8 @@ function onwardAnswer(sh, key) {
 // What the hero's own place asks for, when no story step says what is next: the puzzle that keeps a door shut, the guardian,
 // what lies there to take, the places to visit. For a player's screen with no DM.
 const nextStepFor = c => nextStepOf(doorHero(c));
-// only: just what this very map asks for (its locked door, its guardian, the thing to take), or nothing
+// only: just what this very map must have done before the story goes on (its locked door, its guardian), or nothing: a thing
+// that lies there to take is not such a step
 function nextStepOf(sh, only, bare) {
   if (!noDM() || state.autoStory === false) return "";
   if (!sh || !sheetToken(sh)) return "";
@@ -6066,9 +6071,9 @@ function nextStepOf(sh, only, bare) {
   const guards = (campaignThings().guardians || []).filter(g => g.map === name).flatMap(g => g.names);
   const boss = foes.find(t => guards.includes(String(t.name).replace(/ \d+$/, "")));
   if (boss) return `Now face ${boss.name}. Tap it to fight!`;
+  if (only) return "";
   const item = thingList().find(x => x.map === map && x.kind === "item" && thingReachable(x));
   if (item) return `Take the ${item.name}. Tap it on the map.`;
-  if (only) return "";
   const onward = onwardFor(sh);
   if (onward) return onward.clear ? `The road is clear. Keep going to ${onward.place.name}.` : "Monsters are on the road! Tap one to fight.";
   // what the ending waits for (the campaign's first ending step, content/map-things.json "ending"): how much of it is found

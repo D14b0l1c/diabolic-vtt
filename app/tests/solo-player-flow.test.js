@@ -287,6 +287,12 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   assert.equal((await as(one, { type: "storyGo" })).went, "hero-00a");
   await until("the hero is in the Sanctum", () => room(one, "hero-00a") === url("00 Sanctum of the First Star"));
   await until("the button is gone there", () => one.state().storyGo === undefined);
+  // in the ending's own room the line is the ending's: not the room's old step, and not something that still lies there to take
+  const things = (await as(one, { type: "playerDoorMarkers" })).playerThings.markers.map(m => m.name);
+  assert.ok(things.includes("Village Map"), "something to take still lies in the room: " + JSON.stringify(things));
+  const ending = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "campaigns", "winter-wonderland", "content", "map-things.json"), "utf8")).ending.steps.map(s => s.next);
+  await as(one, { type: "move", id: one.state().tokens.find(k => k.sheetId === "hero-00a").id, x: 0.5, y: 0.6 });
+  await until("the line is the ending's own", () => ending.includes(one.state().storyNow)).catch(e => { throw Error(e.message + ": " + JSON.stringify(one.state().storyNow)); });
 });
 
 test("Winter Wonderland with no DM: every relic room and the Crown say what to do; in the Barn the three jobs lead on to the guardian", async t => {
