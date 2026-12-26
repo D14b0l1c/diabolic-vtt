@@ -10197,7 +10197,7 @@
       },
       "Action_fightLost": {
         "title": "fightLost",
-        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn.",
+        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn. On any turn of the hero's own, more starts the turn's time limit again (the button under the countdown of a turn about to pass by itself).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"

@@ -7077,6 +7077,9 @@ function fightAskFor(c) {
     out.react = { id: r.id, text: `${EncounterPlay.capital(spoken(can.target))} ${r.why === "enters" ? "comes close!" : "is moving away!"}`, options: can.choices.map(({ key, label, sub }) => ({ key, label, sub })) };
     break;
   }
+  // this hero's turn is about to pass by itself: the screen counts down and offers more time
+  const hurry = o && !it.waiting && it.order[it.turn] === o && typeof turnHurry === "function" ? turnHurry(token.map, it, o) : null;
+  if (hurry) out.hurry = hurry;
   const lost = typeof turnLost === "function" && !out.react && !out.roll && turnLost(c, sh, token);
   if (lost) out.lost = { id: `lost:${it.round}:${it.turn}`, text: "Your turn! You cannot see a monster from here.", options: [{ key: "closer", label: "Move toward the fight" }, { key: "skip", label: "Skip my turn" }] };
   return Object.keys(out).length ? { fightAsk: out } : {};
@@ -7110,6 +7113,13 @@ function turnIdle(c, sh, token) {
 }
 function fightLost(a, who) {
   const c = clientsForDoor(a.connection, who), sh = c && doorHero(c), token = sh && state.tokens.find(t => t.sheetId === sh.id && t.map === (sh.room || state.map));
+  // "I need more time", from the countdown of a turn about to pass by itself: the wait starts again
+  if (a.key === "more") {
+    const it = token && state.init[token.map], o = it && !it.waiting && it.order[it.turn];
+    if (!o || o.tokenId !== token.id) return { message: "That moment has passed." };
+    turnMore(token.map, it, o);
+    return { message: "OK. Take your time." };
+  }
   const toward = token && turnLost(c, sh, token);
   if (!toward) return { message: "That moment has passed." };
   if (a.key === "skip") { fightSay(`${sh.name} skips this turn.`, token.map); act({ type: "initNext", map: token.map }, TABLE); return { message: "You skip this turn." }; }
@@ -12429,10 +12439,33 @@ function wakeAnswer(sh, key) {
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not
 // answer gets its ordinary answer, and a player who has left is passed over. A DM screen that connects takes all of it back.
 const AUTO = { step: Number(process.env.AUTO_STEP_MS) || 1500, gone: Number(process.env.AUTO_GONE_MS) || 10000,
-  answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 180000,
+  answer: Number(process.env.AUTO_ANSWER_MS) || 60000, turn: Number(process.env.AUTO_TURN_MS) || 300000,
 questions: Number(process.env.AUTO_QUESTIONS_MS) || 600000, wipe: Number(process.env.AUTO_WIPE_MS) || 8000, cards: Number(process.env.AUTO_CARDS_MS) || 20000 };
 const TABLE = Object.freeze({ dm: true, auto: true, who: "The table" });
 const waits = new Map(); // what is being waited for -> since when
+// A hero's turn that nobody ends passes by itself after AUTO.turn. Its player is told before it does: for the last part of
+// the wait (a minute; half the wait when that is shorter) their screen counts down and offers more time.
+AUTO.warn = Math.min(60000, AUTO.turn / 2);
+const turnWaitKey = (map, it, o) => `turn:${map}:${it.round}:${it.turn}:${o.id || o.tokenId}`;
+const warned = new Set(); // the turns whose player has been told
+// A hero's player is here while a screen plays the hero or a player's screen is connected under the name the hero belongs
+// to (a screen that is looking at another hero for a moment is still here). goneFor: for how long nobody has been, 0 when
+// somebody is. A screen that dropped for a moment (a tablet that slept, a weak signal) counts as here until AUTO.gone passed.
+const goneAt = new Map(); // hero id -> since when its player has no screen
+const playerHere = sh => !!sh && (!!screenOf(sh.id) || [...clients].some(c => !c.dm && !!c.name && c.name === sh.owner));
+function goneFor(sh) {
+  if (playerHere(sh)) { goneAt.delete(sh.id); return 0; }
+  if (!goneAt.has(sh.id)) goneAt.set(sh.id, Date.now());
+  return Math.max(1, Date.now() - goneAt.get(sh.id));
+}
+function turnHurry(map, it, o) {
+  const key = o && turnWaitKey(map, it, o), since = key && waits.get(key);
+  if (!since) return null;
+  const left = AUTO.turn - (Date.now() - since);
+  return left <= AUTO.warn ? { id: `${it.round}:${it.turn}`, left: Math.max(0, Math.round(left)) } : null;
+}
+// "I need more time": the wait of this turn starts again
+function turnMore(map, it, o) { const key = turnWaitKey(map, it, o); waits.delete(key); warned.delete(key); }
 // A monster the table never moves or sends away by itself: a villain, a room's guardian (asleep or awake), the boss of the
 // ending, one kept for later or kept to its place, and one that a condition stops from walking.
 function keepsPlace(m) {
@@ -12454,7 +12487,7 @@ function autoTick() {
     if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; save(); broadcastState(); }
     return;
   }
-  const seen = new Set(), live = id => !!screenOf(id);
+  const seen = new Set(), live = id => { const sh = state.sheets.find(s => s.id === id); return !!sh && goneFor(sh) < AUTO.gone; };
   const after = (key, ms, run) => {
     seen.add(key);
     if (!waits.has(key)) waits.set(key, Date.now());
@@ -12557,7 +12590,7 @@ function autoTick() {
     if (foes.length && foes.every(t => (t.conds || []).includes("charmed") || t.turned)) { after("calm:" + map, AUTO.step, () => { endFight(map); fightSay("The monsters give up the fight.", map); changed = true; }); continue; }
     const o = it.order[it.turn], token = o && here.find(t => t.id === o.tokenId);
     if (!o) continue;
-    const key = `turn:${map}:${it.round}:${it.turn}:${o.id || o.tokenId}`, next = () => press({ type: "initNext", map });
+    const key = turnWaitKey(map, it, o), next = () => press({ type: "initNext", map });
     if (!token) { after(key, AUTO.step, next); continue; }
     if (isFoeToken(token)) { after(key, AUTO.step, () => press({ type: "monsterGo", map })); continue; }
     const sh = token.sheetId && state.sheets.find(s => s.id === token.sheetId);
@@ -12572,9 +12605,14 @@ function autoTick() {
     // a hero with nothing at all to do (no monster in sight, no friend down, and its player has not touched the turn): after
     // the wait every unanswered question gets, the turn passes by itself, and says so. A player who is reading, moving or
     // choosing keeps the turn: the long wait of any turn below is theirs.
-    const screen = owner && screenOf(owner.id);
+    const screen = owner && screenOf(owner.id), there = !!owner && live(owner.id);
+    // While a DM's screen is connected, a hero whose player is at a screen is never passed over: the turn is theirs until they
+    // end it or the DM does. Only a hero whose player has gone is.
+    if (there && !screenless()) continue;
     if (!sh.role && screen && typeof turnIdle === "function" && turnIdle(screen, sh, token)) { after("lost:" + key, AUTO.answer, () => { fightSay(`${sh.name} cannot see a monster and waits this turn out.`, map); next(); }); continue; }
-    after(key, owner && live(owner.id) ? AUTO.turn : AUTO.gone, () => { fightSay(`${sh.name} waits this turn out.`, map); next(); });
+    // (the player is told when the last part of the wait begins: their screen counts down from there)
+    if (there && waits.has(key) && !warned.has(key) && AUTO.turn - (Date.now() - waits.get(key)) <= AUTO.warn) { warned.add(key); changed = true; }
+    after(key, there ? AUTO.turn : AUTO.gone, () => { warned.delete(key); fightSay(`${sh.name} waits this turn out.`, map); next(); });
   }
   // outside a fight: the fallen still fight for their lives, and the steady ones come round
   for (const sh of state.sheets.filter(s => !s.role && !(s.hp > 0))) {
@@ -12593,6 +12631,7 @@ function autoTick() {
       () => { healHero(sh, 1); fightSay(`${sh.name} wakes up, weak but alive.`, token.map); changed = true; });
   }
   for (const key of [...waits.keys()]) if (!seen.has(key)) waits.delete(key);
+  for (const key of [...warned]) if (!waits.has(key)) warned.delete(key);
   if (changed) done();
 }
 setInterval(() => { try { if (((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }, 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
