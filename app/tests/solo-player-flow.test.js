@@ -254,7 +254,12 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   back.res.destroy(); await new Promise(r => setTimeout(r, 1500));
   const me1 = one.state().tokens.find(k => k.sheetId === "hero-00a");
   await as(one, { type: "move", id: me1.id, x: me1.x, y: me1.y });
-  await until("keep going is offered", () => /^onward:/.test(((one.state().fightAsk || {}).exit || {}).id || "")).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
+  // (when the fight had begun before the monsters were taken away, "Rest now?" is asked first, in the same place)
+  await until("keep going is offered", () => {
+    const x = (one.state().fightAsk || {}).exit;
+    if (x && x.options.some(o => o.key === "rest")) as(one, { type: "exitAnswer", id: x.id, key: "later" }).catch(() => {});
+    return /^onward:/.test((x || {}).id || "");
+  }).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
   const on = one.state().fightAsk.exit;
   assert.deepEqual([on.text, on.options.map(o => o.label)], ["The road is clear!", ["Keep going to Hall of Silent Bells", "Stay here"]]);
   assert.equal((await as(one, { type: "exitAnswer", id: on.id, key: "go" })).went, "hero-00a");
