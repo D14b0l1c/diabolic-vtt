@@ -218,7 +218,9 @@ test("Walk up and hit is offered only for a walk the press can make, past a frie
   await f.sync(f.watcher, f.one, f.two);
   await f.turnTo(f.token("Hero A").id);
   const sword = async () => (await reply(f, { type: "fightCard", targetId: m.id }, "Player One", f.one)).card.choices.find(c => c.key === "atk:0");
-  assert.deepEqual([(await sword()).sub, (await sword()).off], ["", "Too far away. Move closer first."]);
+  // (a sword that cannot get there is not on the card at all: the card's line of distances says how far it is)
+  assert.equal(await sword(), undefined);
+  assert.match((await reply(f, { type: "fightCard", targetId: m.id }, "Player One", f.one)).card.range, /^\d+ ft away\. .*\(5 ft\): move \d+ ft closer\./);
   assert.deepEqual([f.token("Hero A").x, f.token("Hero A").y], [0.225, 0.525], "and nothing was walked");
   // only the friend hero in the passage: the hero walks past, round the corner, and swings, in one press
   await f.dm({ type: "remove", id: f.token("Old Friend").id });

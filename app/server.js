@@ -5111,6 +5111,13 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const foe = isFoeToken(target), friend = !foe && heroSheetOf(target), self = target === token;
   const dist = self ? 0 : EncounterPlay.feet(token, target, grid);
   const walled = !self && !overLine(token, target);
+  // How far away the monster is and what each attack reaches, for its card: "60 ft away. Magic Missile (120 ft): in range.
+  // Longsword (5 ft): move 55 ft closer." tooFar: why a thing that reaches `by` feet cannot be done from here, with the feet.
+  const feetAway = Math.max(0, Math.round(dist)), closer = by => Math.max(5, Math.ceil((dist - by) / 5 - 1e-6) * 5);
+  const reachLines = new Map();
+  const reachSay = (name, by, word) => { if (foe && by > 0 && !reachLines.has(name)) reachLines.set(name, `${name} (${by} ft): ${word}.`); };
+  const reachWord = by => (dist > by ? `move ${closer(by)} ft closer` : walled ? "something is in the way" : "in range");
+  const tooFar = by => (dist > by ? `Too far away: ${feetAway} ft. This reaches ${by} ft. Move ${closer(by)} ft closer first.` : "Something is in the way.");
   const stuck = typeof Conditions === "undefined" ? null : Conditions.incapacitated(token.conds);
   const lv = id => EncounterPlay.classLevel(sh, id);
   const level = Number(sh.level) || 1, prof = (derived && derived.proficiencyBonus) || 2 + Math.floor((level - 1) / 4);
@@ -5329,11 +5336,14 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   if (foe && standing(target)) for (const x of rows) {
     const { row, i, info, name, w } = x;
     if (info.save) {
-      add({ key: "atk:" + i, group: "attack", label: name, sub: "It tries to dodge", off: blockedBy("action") || (dist > 60 || walled ? "Too far away. Move closer first." : ""), run() { if (starts()) return declare(); spend("action", "attack"); return saveOrSuffer({ name, dice: info.expr, type: info.type, save: info.save, half: false }); } });
+      reachSay(name, 60, reachWord(60));
+      add({ key: "atk:" + i, group: "attack", label: name, sub: "It tries to dodge", off: blockedBy("action") || (dist > 60 || walled ? tooFar(60) : ""), run() { if (starts()) return declare(); spend("action", "attack"); return saveOrSuffer({ name, dice: info.expr, type: info.type, save: info.save, half: false }); } });
       continue;
     }
     const close = w.melee && dist <= w.melee && !walled, far = !close && w.range && dist <= w.range[1] && !walled;
-    let path = null, round = false, off = blockedBy("action", true), sub = close ? (x.conjured ? "It strikes for you" : "Up close") : "From far away";
+    // within long range a shot is offered, and says what the distance costs; beyond it the weapon is not offered at all
+    const long = far && dist > w.range[0], most = Math.max(w.melee || 0, w.range ? w.range[1] : 0);
+    let path = null, round = false, gone = false, off = blockedBy("action", true), sub = close ? (x.conjured ? "It strikes for you" : "Up close") : long && !has.has("sharpshooter") ? "Far away: harder to hit (disadvantage)" : "From far away";
     if (!close && !far) {
       // The walk the button promises is one the press can make: square by square over free squares (a step onto somebody's
       // square is pushed aside, or back), or else the hero's own walk, which passes a friend without stopping, where that
@@ -5341,8 +5351,9 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       const squares = it && up ? Math.floor((moveLeft() + 1e-6) / 5) : 8, may = w.melee && !(entry && entry.stopped);
       const go = may ? pathTo(token, target, w.melee, squares, grid, false, false, true) : null;
       if (!(go && go.found) && may) { const way = walkRoute(token, target, true, true, true); if (way && way.length && way.length <= squares) round = true; }
-      if ((go && go.found) || round) { path = round ? [] : go.path; sub = "Walk up and hit"; } else { off = off || (w.melee ? "Too far away. Move closer first." : walled ? "Something is in the way." : "Too far to shoot. Move closer first."); sub = ""; }
+      if ((go && go.found) || round) { path = round ? [] : go.path; sub = "Walk up and hit"; } else { gone = dist > most; off = off || tooFar(most); sub = ""; }
     }
+    reachSay(name, most, close ? "in range" : far ? (long && !has.has("sharpshooter") ? "far away, harder to hit" : "in range") : path ? "walk up and hit" : reachWord(most));
     const shoots = !close && !path;
     // none left to shoot or throw: said, and that attack is not to be had. Swinging it up close is never taken away.
     if (shoots && ammoLeft(x).left <= 0) off = `No ${ammoLeft(x).kind}s left.`;
@@ -5369,7 +5380,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (extra.inspire) delete state.inspired[sh.id];
       return strike({ name, bonus: (Number(row.hit) || 0) - (extra.power ? 5 : 0), expr: info.expr, type: info.type, melee: !shoots, finesse: w.finesse, shot: shoots ? { long: dist > w.range[0] } : null, ...extra });
     };
-    add({ key: "atk:" + i, group: "attack", label: "Attack with " + name, sub, off, run: attack({}) });
+    add({ key: "atk:" + i, group: "attack", label: "Attack with " + name, sub, off, ...(gone ? { gone: true } : {}), run: attack({}) });
     if (off) continue;
     // the choices a hero may add to this attack: the player picks, never the game
     const variant = (key, label, hint, extra) => add({ key: "atk:" + i + ":" + key, group: "extra", label, sub: hint, off: "", run: attack(extra) });
@@ -5481,13 +5492,14 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (state.sneak && harmful) delete state.sneak[sh.id];
       return said(`${sh.name} casts ${s.name}!`);
     };
-    const offFor = way => blockedBy(slow ? "free" : s.time) || (heal && friend && dead(friend) ? BEYOND : "") || (way.left !== null && way.left <= 0 ? "None left until you rest." : !self && (dist > range || walled) ? "Too far away. Move closer first." : heal && friend && friend.hp >= friend.hpMax ? "Already at full health." : heal && self && sh.hp >= sh.hpMax ? "Already at full health." : "");
+    if (harmful && foe) reachSay(s.name, range, reachWord(range));
+    const offFor = way => blockedBy(slow ? "free" : s.time) || (heal && friend && dead(friend) ? BEYOND : "") || (way.left !== null && way.left <= 0 ? "None left until you rest." : !self && (dist > range || walled) ? tooFar(range) : heal && friend && friend.hp >= friend.hpMax ? "Already at full health." : heal && self && sh.hp >= sh.hpMax ? "Already at full health." : "");
     add({ key: "spell:" + s.id, group: (heal || harmful) && roll1 ? "magic" : "extra", label: (heal ? "Heal with " : "Cast ") + s.name, sub: first.left === null ? "As often as you like" : first !== ways[0] && /level \d/i.test(first.label) ? `Uses a ${first.label.toLowerCase()} (${first.left} left)` : first.left + " left", off: offFor(first), run: cast(first) });
     // a stronger slot, when the hero has one and wants to spend it
     for (const way of usable.slice(1)) add({ key: "spell:" + s.id + ":" + way.way, group: "extra", label: `${s.name}: ${way.label.toLowerCase()}`, sub: (way.roll ? way.roll.dice + " " : "") + `(${way.left} left)`, off: offFor(way), run: cast(way) });
     // a sorcerer's ways of bending a spell, paid with sorcery points
     if (picks !== "[]" && sorc >= 3 && !slow) {
-      const reachOff = first.left !== null && first.left <= 0 ? "None left until you rest." : !self && (dist > range || walled) ? "Too far away. Move closer first." : "";
+      const reachOff = first.left !== null && first.left <= 0 ? "None left until you rest." : !self && (dist > range || walled) ? tooFar(range) : "";
       const bend = (id, label, hint, cost, meta, off) => { if (picks.includes(id)) add({ key: "spell:" + s.id + ":" + id, group: "extra", label: `${s.name}: ${label}`, sub: `${hint} (${cost} point${cost > 1 ? "s" : ""}, ${points().left} left)`, off: points().left < cost ? "Not enough sorcery points." : off === undefined ? offFor(first) : off, run: cast(first, { ...meta, cost }) }); };
       if (s.time === "action") bend("quickened", "fast", "Uses your quick extra instead", 2, { quickened: true }, blockedBy("bonus") || reachOff);
       if (harmful && roll1) bend("empowered", "stronger", "More damage", 1, { empowered: true });
@@ -5507,7 +5519,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     const offFor = (def, way, range) => {
       const time = timeOf(def);
       return blockedBy(time) || (entry && ((entry.bonusSpell && !(def.level === 0 && time === "action")) || (entry.leveledSpell && time === "bonus")) ? "After a quick spell you can only cast a cantrip this turn." : "")
-        || (!way ? "None left until you rest." : !self && (dist > range || walled) ? "Too far away. Move closer first." : "");
+        || (!way ? "None left until you rest." : !self && (dist > range || walled) ? tooFar(range) : "");
     };
     const pay = (def, way) => {
       if (way.spend) way.spend();
@@ -5540,6 +5552,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     // spell's own dice and the hero's casting numbers. A stronger slot may be spent on it, as on a healing spell.
     const thrown = (def, key, name, hit, info) => {
       const words = [].concat(def.description || []).join(" "), range = EncounterPlay.spellReach(def.range, words), ways = slots(def);
+      reachSay(name, range, reachWord(range));
       const asked = /(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i.exec(words);
       const save = info.save || (def.id !== "magic-missile" && !/(ranged|melee) spell attack/i.test(words) && asked
         ? { abil: asked[1].slice(0, 3).toLowerCase(), dc: (info.typed && info.typed.dc) || 8 + prof + HandSpells.castMod(sh) } : null);
@@ -5601,7 +5614,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   // ----- class, people's and feats' powers -----
   const power = (key, label, sub, cost, uses, off, run, group = "power") => add({ key: "power:" + key, group, label, sub: sub + (uses && Number.isFinite(uses.left) ? ` (${uses.left} left)` : ""), off: blockedBy(cost) || (uses && uses.left <= 0 ? "None left until you rest." : off || ""), run() { if (uses) uses.spend(); spend(cost, "hand"); return run(); } });
   const fighter = lv("fighter"), barbarian = lv("barbarian"), paladin = lv("paladin"), monk = lv("monk"), bard = lv("bard"), cleric = lv("cleric");
-  const enemyAt = reach => (dist > reach || walled ? "Too far away. Move closer first." : "");
+  const enemyAt = reach => (dist > reach || walled ? tooFar(reach) : "");
   const channel = () => powerUses(sh, derived, "channel-divinity", cleric >= 18 ? 3 : cleric >= 6 ? 2 : 1);
   if (self && fighter) power("second-wind", "Second Wind", "Heal yourself", "bonus", powerUses(sh, derived, "second-wind", 1), sh.hp >= sh.hpMax ? "You are at full health." : "", () => said(`${sh.name} takes a second wind: ${healHero(sh, roll("1d10+" + fighter).total)} health back!`));
   if (self && fighter >= 2 && it) power("action-surge", "Action Surge", "Do a big thing again", "free", powerUses(sh, derived, "action-surge", 1), did.action ? "" : "Use your big thing first.", () => { if (entry) { delete entry.swings; delete entry.loaded; if (entry.did) delete entry.did.action; } return said(`${sh.name} surges and can act again!`); });
@@ -5655,7 +5668,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   const judged = (skill, ability, what) => { const r = check(skill, ability); chat({ who, roll: r, label: `${sh.name}: ${skill}` }); askDM(`${sh.name} ${what} (${skill} ${r.total}). Say what happens.`, r.total >= 12 ? `It works for ${sh.name}!` : `It does not work this time.`); return r.total >= 12 ? "It works!" : "No luck this time."; };
   if (foe && standing(target)) {
     const te = targetEntry();
-    if (it) trick("scare", "Scare it", plus("Intimidation", "cha"), "action", dist > 30 ? "Too far away. Move closer first." : te && te.shaken ? "It is already scared." : "", () => {
+    if (it) trick("scare", "Scare it", plus("Intimidation", "cha"), "action", dist > 30 ? tooFar(30) : te && te.shaken ? "It is already scared." : "", () => {
       const r = check("Intimidation", "cha"), ok = r.total >= 10 + monsterNumbers(target).wis;
       chat({ who, roll: r, label: `${sh.name}: Scare` }); if (ok && te) te.shaken = true;
       return said(ok ? `${sh.name} scares ${spoken(target)}: its next attack is shaky.` : `${spoken(target)} is not scared of ${sh.name}.`);
@@ -5691,7 +5704,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
       if (!noDM()) { add({ key: "trick:talk:" + skill, group: "extra", label, sub: plus(skill, ability), off: blockedBy("action"), run() { spend("action", "hand"); return judged(skill, ability, `${what} ${target.name}`); } }); continue; }
       if (/^Only animals/.test(HeroOptions.talkBlock(skill, about))) continue; // never possible on this one: no button at all
       const rule = HeroOptions.TALK[skill], tried = (target.talked || []).includes(rule.key);
-      const off = blockedBy("action") || HeroOptions.talkBlock(skill, about) || (tried ? "Already tried on this one." : (target.conds || []).includes("charmed") ? "Already done." : dist > HeroOptions.TALK_FEET || walled ? "Too far away. Move closer first." : "");
+      const off = blockedBy("action") || HeroOptions.talkBlock(skill, about) || (tried ? "Already tried on this one." : (target.conds || []).includes("charmed") ? "Already done." : dist > HeroOptions.TALK_FEET || walled ? tooFar(HeroOptions.TALK_FEET) : "");
       add({ key: "trick:talk:" + skill, group: "extra", label, sub: `${plus(skill, ability)} · needs ${HeroOptions.TALK_DC}`, off, run() {
         spend("action", "hand");
         target.talked = [...(target.talked || []), rule.key];
@@ -5795,6 +5808,8 @@ function fightChoices(sh, token, target, sender, opt = {}) {
   Powers.choices({ sh, token, target, sender, map, it, entry, up, did, derived, add, power, said, spend, blockedBy, lv, feature, mod, prof, dist, walled, foe, friend, self, has, grid,
     starts, declare, strike, strikeAt, bestMelee, bestShot, slotsFrom, fistExpr: fistRow ? fistRow.info.expr : "1d4" + Scaling.sign(Math.max(mod("dex"), mod("str"))), targetEntry, slotCounters,
     saveDc: 8 + prof + Math.max(mod("int"), mod("wis"), mod("cha")) });
+  // (read by the card: the distance, and up to six attacks with what they reach)
+  if (foe && !self && standing(target)) out.reach = [`${feetAway} ft away.`, ...[...reachLines.values()].slice(0, 6)].join(" ");
   return out;
 }
 
@@ -7010,10 +7025,12 @@ function fightView(found) {
   const hero = heroSheetOf(target), health = isFoeToken(target) ? (Number.isFinite(target.hp) && target.hpMax ? EncounterPlay.healthWord(target.hp, target.hpMax) : "not hurt") : EncounterPlay.healthWord(hero.hp, hero.hpMax);
   const rolling = !!it && (it.waiting || !it.order.some(x => x.tokenId === token.id));
   const stuck = helpless(token);
-  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
+  // (an attack the monster is beyond the range of is not on the card at all: the card's line of distances says why)
+  const every = down || rolling || stuck ? [] : fightChoices(sh, token, target, sender);
+  const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : every.filter(c => !c.gone && (!c.off || TEACHES.test(c.off))).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
   const note = down ? (typeof neverOut === "function" && neverOut() ? "You are knocked out. A friend next to you can help you up, and you wake up when the fight is over." : "You are knocked out. You cannot do anything until you are healed.") : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
     : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!";
-  return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices };
+  return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices, ...(every.reach ? { range: every.reach, ...(every.some(c => c.gone) ? { walk: true } : {}) } : {}) };
 }
 // paralyzed, stunned, unconscious and the like: nothing to choose
 const helpless = token => (typeof Conditions === "undefined" ? null : Conditions.incapacitated(token.conds));

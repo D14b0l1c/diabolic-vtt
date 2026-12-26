@@ -151,3 +151,51 @@ test("the countdown's words are short and plain", () => {
   assert.equal(Fight.hurryText(1), "Your turn ends in 1 second.");
   assert.equal(Fight.hurryText(0), "Your turn is ending.");
 });
+
+// ----- how far away a monster is, and what reaches it -----
+const ARMED = saved => {
+  const a = saved.sheets.find(s => s.id === A);
+  Object.assign(a, { hp: 200, hpMax: 200, abil: { str: 16, dex: 16, int: 16 }, attacks: [{ name: "Dagger", hit: 5, dmg: "1d4+3 piercing" }, { name: "Longsword", hit: 5, dmg: "1d8+3 slashing" },
+    { name: "Shortbow", hit: 5, dmg: "1d6+3 piercing" }, { name: "Fire Bolt", hit: 5, dmg: "1d10 fire" }, { name: "Shocking Grasp", hit: 5, dmg: "1d8 lightning" }] });
+  saved.autoFight = false; // no fight starts by itself: the card is read at leisure
+};
+test("a monster's card says how far away it is and what each attack reaches; a weapon it is beyond the range of is not offered", async t => {
+  const f = await table(t, { prepare: f => monster(f, 0.925, 0.525), change: ARMED });
+  const id = tokenOf(await f.all(), "Grumble").id;
+  const card = async () => (await f.send(f.one, { type: "fightCard", targetId: id })).card;
+  const put = async x => { await f.once({ type: "move", id, x, y: 0.525 }); await until("the monster stands there", () => (f.one.state().tokens.find(k => k.id === id) || {}).x === x); };
+  const labels = c => c.choices.filter(x => x.group === "attack" || x.group === "magic").map(x => [x.label, x.sub || "", x.off || ""]);
+  // 70 feet away: beyond a thrown dagger's long range (60) and a walk with the sword
+  let c = await card();
+  assert.equal(c.range, "70 ft away. Dagger (60 ft): move 10 ft closer. Longsword (5 ft): move 65 ft closer. Shortbow (320 ft): in range. Fire Bolt (120 ft): in range. Shocking Grasp (5 ft): move 65 ft closer.");
+  assert.equal(c.walk, true, "the card still offers the walk toward it");
+  assert.deepEqual(labels(c).filter(x => /Dagger|Longsword/.test(x[0])), [], "neither is on the card");
+  assert.deepEqual(labels(c).find(x => x[0] === "Attack with Shortbow"), ["Attack with Shortbow", "From far away", ""]);
+  assert.equal(labels(c).find(x => x[0] === "Cast Fire Bolt")[2], "");
+  assert.equal(labels(c).find(x => x[0] === "Cast Shocking Grasp")[2], "Too far away: 70 ft. This reaches 5 ft. Move 65 ft closer first.", "a spell says the feet that are missing");
+  assert.equal((await f.send(f.one, { type: "fightDo", targetId: id, key: "atk:0" })).message, "Too far away: 70 ft. This reaches 60 ft. Move 10 ft closer first.", "and a press that got through is told the same");
+  // 50 feet: within the dagger's long range, so it is offered and says what the distance costs
+  await put(0.725); c = await card();
+  assert.deepEqual(labels(c).find(x => x[0] === "Attack with Dagger"), ["Attack with Dagger", "Far away: harder to hit (disadvantage)", ""]);
+  assert.match(c.range, /^50 ft away\. Dagger \(60 ft\): far away, harder to hit\. Longsword \(5 ft\): move 45 ft closer\./);
+  assert.equal(labels(c).find(x => x[0] === "Attack with Longsword"), undefined);
+  // 30 feet: the hero can walk up to it this turn
+  await put(0.525); c = await card();
+  assert.deepEqual(labels(c).find(x => x[0] === "Attack with Longsword"), ["Attack with Longsword", "Walk up and hit", ""]);
+  assert.match(c.range, /^30 ft away\. .*Longsword \(5 ft\): walk up and hit\./);
+  // next to it
+  await put(0.275); c = await card();
+  assert.deepEqual(labels(c).find(x => x[0] === "Attack with Longsword"), ["Attack with Longsword", "Up close", ""]);
+  assert.match(c.range, /^5 ft away\. Dagger \(60 ft\): in range\. Longsword \(5 ft\): in range\./);
+  assert.equal(c.walk, undefined);
+});
+
+test("the card shows the line of distances, and the walk button when an attack was left off for the distance", () => {
+  const Fight = require("../client/fight.js");
+  const far = { name: "Elf", kind: "monster", picture: "", choices: [], range: "70 ft away. Longsword (5 ft): move 65 ft closer.", walk: true };
+  assert.match(Fight.cardHtml(far, "", false), /<p class="fc-note fc-range">70 ft away\. Longsword \(5 ft\): move 65 ft closer\.<\/p>/);
+  assert.match(Fight.cardHtml(far, "", false), /data-fight="walk">Walk next to it<\/button>/);
+  const spell = { ...far, walk: undefined, choices: [{ key: "spell:x", group: "magic", label: "Cast X", off: "Too far away: 70 ft. This reaches 30 ft. Move 40 ft closer first." }] };
+  assert.match(Fight.cardHtml(spell, "", false), /data-fight="walk"/);
+  assert.doesNotMatch(Fight.cardHtml({ ...far, walk: undefined }, "", false), /data-fight="walk"/);
+});

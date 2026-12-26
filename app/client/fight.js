@@ -18,11 +18,12 @@ const Fight = (() => {
   // "Sneak": how this hero goes out of sight, always in view on the hero's own card, each with one plain line
   const sneakHtml = choices => { const list = choices.filter(c => c.group === "sneak"); return list.length ? `<section class="fc-sneak"><h4>Sneak</h4><div class="fc-list">${list.map(button).join("")}</div></section>` : ""; };
   // a monster out of reach: one button walks the hero up to it (the server finds the way; in a fight it costs movement)
-  const tooFar = card => card.kind === "monster" && card.choices.some(c => /Move (closer|next to it) first/.test(c.off || ""));
+  // (card.walk: an attack was left off the card because the monster is beyond its range)
+  const tooFar = card => card.kind === "monster" && (!!card.walk || card.choices.some(c => /Move (\d+ ft )?(closer|next to it) first/.test(c.off || "")));
   function cardHtml(card, said, more) {
     const { big, rest } = split(card.choices);
     return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
-      (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") +
+      (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") + (card.range ? `<p class="fc-note fc-range">${h(card.range)}</p>` : "") +
       `<div class="fc-list">${big.map(button).join("")}</div>` +
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
       (tooFar(card) ? `<button type="button" class="mh-big go" data-fight="walk">Walk next to it</button>` : "") +

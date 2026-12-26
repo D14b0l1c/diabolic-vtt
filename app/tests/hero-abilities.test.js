@@ -256,7 +256,7 @@ test("a hand-filled sheet's bolts and javelins count down from its item list; no
   const m = await f.monster(0.125, 0.875);
   await f.fight();
   const throwIt = async name => { const c = find(await f.card(m.id), "Attack with " + name); assert.ok(c && !c.off, name + ": " + (c && c.off)); const out = await f.do(c.key, m.id); await f.nextTurn(); return out; };
-  assert.equal(find(await f.card(m.id), "Attack with Javelin").sub, "From far away");
+  assert.equal(find(await f.card(m.id), "Attack with Javelin").sub, "Far away: harder to hit (disadvantage)"); // (beyond its 30 feet, within its 120)
   await throwIt("Javelin"); await throwIt("Light Crossbow"); await throwIt("Javelin");
   const card = await f.card(m.id);
   assert.equal(find(card, "Attack with Javelin").off, "No javelins left.");
