@@ -302,7 +302,7 @@ test("a hero who walks out asks the others along with the DM at work, and nobody
 // ----- what one hero is told or finds, the room sees -----
 const STORY = {
   "area-events.json": { version: 1, areas: [{ id: "hall", title: "The hall", events: [{ id: "old-tale", title: "The old tale", type: "Story", readAloud: "Long ago a bell rang under the hill." }] }] },
-  "map-things.json": { version: 1, maps: { "00 Start": [{ item: "Brass Lantern", col: 6, row: 11 }] },
+  "map-things.json": { version: 1, maps: { "00 Start": [{ item: "Brass Lantern", col: 9, row: 11 }] },
     npcs: { Butler: { about: "The butler of the house.", choices: [{ key: "tale", label: "Hear the old tale", event: "old-tale" }] } } },
   "room-materials.json": { version: 1, rooms: {}, itemCards: { "Brass Lantern": { text: "It burns without oil.", art: "Artwork/lantern.png" } } },
   "room-checks.json": { version: 1, rooms: { "00 Start": [{ label: "Glowing runes", kind: "check", ability: "wis", skills: ["Perception"], dc: 1, trigger: "A hero looks", success: "Glowing runes are understood", failure: "Nothing", say: "Runes glow under the dust" }] } } };
@@ -379,8 +379,8 @@ test("what one hero finds pops up for the others in the room and on the shared s
     const got = f.cards(screen).filter(g => g.kind === "said");
     assert.deepEqual(got.map(g => [g.name, g.words, g.unread]), [["Hero A found a clue", "Runes glow under the dust.", true]], screen.name);
   }
-  // an item with a picture: the taker has it under Items, everybody else is shown its card
-  await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.225, y: 0.525 }); await f.all();
+  // an item with a picture (out of the search's reach above): the taker has it under Items, everybody else is shown its card
+  await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.375, y: 0.525 }); await f.all();
   const things = (await f.send({ type: "playerDoorMarkers" }, f.one)).playerThings; // (asked as the page asks)
   const near = ((things || {}).markers || []).find(m => m.name === "Brass Lantern");
   assert.ok(near && near.tokenId, JSON.stringify(things));
