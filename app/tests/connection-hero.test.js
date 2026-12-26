@@ -215,6 +215,7 @@ test("hero choices are not saved: state.json is the same bytes with and without 
 
 test("a player's screen is sent what it was sent before, and its own connection id", async t => {
   const f = await fixture(t);
+  await f.dm({ type: "autoFight", on: false }); // the table asks the heroes nothing here: a question to a hero is that screen's own
   const strip = hello => { const { connection, ...you } = hello.you; return { ...hello, you }; };
   const early = await f.screen("player", "Player One"), two = await f.screen("player", "Player Two");
   assert.deepEqual(Object.keys(early.hello), ["type", "you", "game", "catalog", "state"]);

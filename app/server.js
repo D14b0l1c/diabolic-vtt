@@ -6377,7 +6377,7 @@ const nextStepFor = c => nextStepOf(doorHero(c));
 // only: just what this very map must have done before the story goes on (its locked door, its guardian), or nothing: a thing
 // that lies there to take is not such a step
 function nextStepOf(sh, only, bare) {
-  if (!guiding() || state.autoStory === false) return "";
+  if (!noDM() || state.autoStory === false) return "";
   if (!sh || !sheetToken(sh)) return "";
   const map = mapOfHero(sh), name = roomNameOf(map);
   if (state.init[map]) return "";
@@ -6770,22 +6770,26 @@ function guidedArrive(sh, map) {
   if (sh.role || !guiding() || typeof CONTENT === "undefined") return;
   state.guidedDue = [...new Set([...(state.guidedDue || []), sh.id])].slice(-40);
 }
+// The DM switches the table's own doings on: nobody misses the question. A hero who stands in a room where it was never asked
+// (it came in while the questions were off) is asked now, like one who has just arrived.
+function guidedCatchUp() {
+  if (typeof CONTENT === "undefined") return;
+  for (const sh of state.sheets) {
+    const token = !sh.role && sh.hp > 0 ? heroTokenOn(sh) : null;
+    if (token && !((((state.guided || {})[token.map] || {}).heroes || {})[sh.id] || {}).ask) state.guidedDue = [...new Set([...(state.guidedDue || []), sh.id])].slice(-40);
+  }
+}
 function guidedRun() {
   if (typeof CONTENT === "undefined" || !guiding()) { if (state.guidedDue) delete state.guidedDue; return; }
-  // nobody misses the question: a hero with a screen who stands in a room where it was never asked (it came in while the
-  // questions were switched off, or before the table asked them) is asked now, like one who has just arrived
-  for (const sh of state.sheets) {
-    const token = !sh.role && sh.hp > 0 && screenOf(sh.id) ? heroTokenOn(sh) : null;
-    if (token && !state.init[token.map] && !((((state.guided || {})[token.map] || {}).heroes || {})[sh.id] || {}).ask && !(state.guidedDue || []).includes(sh.id)) state.guidedDue = [...(state.guidedDue || []), sh.id].slice(-40);
-  }
   for (const id of state.guidedDue || []) {
     const sh = heroById(id), token = sh && heroTokenOn(sh); if (!token) continue;
     const rec = guidedRoom(token.map), h = guidedHero(rec, id);
     Object.assign(h, { ask: crypto.randomUUID(), open: true, more: false, back: !!h.ask, intro: true, said: "", noticed: "", sig: "" });
   }
   delete state.guidedDue;
-  // the eye keeps working as a hero walks on: only heroes the table has welcomed to their room
-  for (const [map, rec] of Object.entries(state.guided || {})) for (const id of Object.keys(rec.heroes)) {
+  // the eye keeps working as a hero walks on: only heroes the table has welcomed to their room. While a DM is at work the
+  // table notices nothing by itself (a trap, a creature lying in wait): that is the DM's to tell, or a hero's to look for
+  if (noDM()) for (const [map, rec] of Object.entries(state.guided || {})) for (const id of Object.keys(rec.heroes)) {
     const sh = rec.heroes[id].ask ? heroById(id) : null, token = sh && sh.hp > 0 ? heroTokenOn(sh) : null;
     if (token && token.map === map) guidedPassive(sh, token, rec);
   }
@@ -7638,7 +7642,7 @@ function act(a) {
     case "doorTry": { if (dm) return; reply = doorTry(a, who); break; }
     // monsterHp { on }: the DM's switch "Players see monster HP" (on unless switched off)
     case "monsterHp": { if (!dm) return; if (a.on === false) state.monsterHp = false; else delete state.monsterHp; break; }
-    case "autoFight": { if (!dm) return; if (a.on === false) state.autoFight = false; else delete state.autoFight; delete state.calm; break; }
+    case "autoFight": { if (!dm) return; if (a.on === false) state.autoFight = false; else delete state.autoFight; delete state.calm; if (a.on !== false && typeof guidedCatchUp === "function") guidedCatchUp(); break; }
     case "npcDo": return dm ? undefined : npcDo(a, who);
     case "pinRead": return dm ? undefined : pinRead(a, who);
     // storyAnswer { id, text?, done? }: the DM answers the NPC's questions, or says they are done and the story goes on

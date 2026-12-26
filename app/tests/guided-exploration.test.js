@@ -26,6 +26,7 @@ async function table(t, { files = {}, prepare, state } = {}) {
   if (prepare) await prepare(f);
   const saved = await f.saved();
   await f.stop();
+  delete saved.guided; delete saved.guidedDue; // the heroes were asked where the DM put them: these tests start with nobody asked yet
   if (state) state(saved);
   fs.writeFileSync(f.file, JSON.stringify(saved));
   forgetDM(f.base);
@@ -245,9 +246,10 @@ test("with nothing written, a roll is answered from what the game knows, and a s
   await until("an action used up is not offered again", () => !f.ask(f.one).options.some(o => o.key === "tracks"));
 });
 
-test("with a DM at the table nothing changes: no question, the DM's searches, and no clue is rolled by the table", async t => {
+test("with a DM who runs the table by hand (the switch off) nothing changes: no question, the DM's searches, and no clue is rolled by the table", async t => {
   const f = await table(t, { files: { "room-checks.json": { version: 1, rooms: { "00 Start": [clue("Glowing runes", "Perception", 1), clue("Old crest", "History", 1)], "01 Other": [clue("Scratches", "Perception", 1)] } } } });
   const dm = await f.screen("dm", "Test DM");
+  await f.dm({ type: "autoFight", on: false }); // "Monsters and fights come by themselves" unticked: the players are asked nothing by the table
   await f.dm({ type: "move", id: f.token(f.one, B).id, x: 0.775, y: 0.3 }); // the DM is at work
   const own = f.token(f.one, A), card = (await f.send({ type: "fightCard", targetId: own.id }, f.one)).card;
   assert.deepEqual(card.choices.filter(c => /^trick:(search|explore)/.test(c.key)).map(c => [c.key, c.label]), [["trick:search:Perception", "Search (Perception)"], ["trick:search:Investigation", "Search (Investigation)"], ["trick:search:Survival", "Search (Survival)"]]);
@@ -278,7 +280,7 @@ async function shipped(t, packName, room) {
   await new Promise(r => setTimeout(r, 500));
   await f.stop();
   const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8"));
-  saved.guidedDue = [A];
+  delete saved.guided; saved.guidedDue = [A]; // (asked once already where the DM put the hero: the test follows one question, the table's)
   fs.writeFileSync(file, JSON.stringify(saved));
   forgetDM(f.base);
   await f.start();

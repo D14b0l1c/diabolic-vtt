@@ -329,7 +329,7 @@ test("with the other hero down, walking out alone asks first: stay keeps the her
   let ask = await until("the player is asked", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
   assert.deepEqual(ask.options.map(o => o.key), ["go", "stay"]);
   await f.send({ type: "exitAnswer", id: ask.id, key: "stay" }, f.one);
-  await until("the question goes", () => !f.one.state().fightAsk);
+  await until("the question goes", () => !(f.one.state().fightAsk || {}).exit); // (the room's own question may be open behind it)
   assert.equal(f.hero().room || HALL, HALL);
   await f.send({ type: "move", id: f.tokenOf("hero-00a").id, x: 0.225, y: 0.525 }, f.one);
   await stepNorth(f);
