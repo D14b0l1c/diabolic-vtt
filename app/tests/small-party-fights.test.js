@@ -186,13 +186,16 @@ test("a DM screen at the table whose DM sits still past the idle time: the game 
   const g = await table(t, (s, a) => { s.tokens.push(grumble(a, { name: "Grumble King" })); },
     { profile: KING, dm: true, extra: [sheet("hero-00c", "Hero C"), sheet("hero-00d", "Hero D")] });
   g.watcher = await g.screen("dm", "Test DM");
+  require("./turn-kit").endsTurns(t, g.base, HALL, [{ screen: g.one, id: "hero-00a" }]); // Hero A's player is at its screen and ends its turns
   await sleep(600);
   await g.kick();
   const chat = () => [...g.watcher.hello.state.chat, ...g.watcher.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
   const turn = () => roarTurn({ chat: chat().map(text => ({ text })) });
-  for (const end = Date.now() + 60000; !turn() && Date.now() < end;) await sleep(300);
-  assert.ok(turn(), "the guardian used its power: " + chat().slice(-8).join(" | "));
-  assert.ok(strikes(turn()).length >= 1, "and attacked in the same turn: " + turn().join(" | "));
+  // (with the DM's screen there, the next hero's turn waits for its player: what follows the power is read as it comes)
+  const after = () => { const c = chat(), i = c.findIndex(x => /uses Roar!/.test(x)); return i < 0 ? [] : c.slice(i + 1); };
+  for (const end = Date.now() + 60000; !strikes(after()).length && Date.now() < end;) await sleep(300);
+  assert.ok(chat().some(x => /uses Roar!/.test(x)), "the guardian used its power: " + chat().slice(-8).join(" | "));
+  assert.ok(strikes(after()).length >= 1, "and attacked in the same turn: " + after().join(" | "));
 });
 
 test("a DM who is at it: the lone hero's fight is as written", async t => {

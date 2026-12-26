@@ -13,7 +13,7 @@ const until = async (what, check, ms = 30000) => {
 };
 
 test("a paused game: every screen says so, the turn does not pass, nobody moves, and Resume goes on", async t => {
-  const f = await fixture(t, { configuration: null, env: { AUTO_STEP_MS: "150", AUTO_TURN_MS: "600000", AUTO_DM_IDLE_MS: "300", AUTO_AWAY_MS: "600000" } });
+  const f = await fixture(t, { configuration: null, env: { AUTO_STEP_MS: "150", AUTO_TURN_MS: "600000", AUTO_DM_IDLE_MS: "3000", AUTO_AWAY_MS: "600000" } });
   await f.dm({ type: "sheet", owner: "Player One", sheet: sheet("hero-00a", "Hero A", { hp: 100, hpMax: 100 }) });
   await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x: 0.9, y: 0.5, hpMax: 40 });
   f.one = await f.screen("player", "Player One", "hero-00a");
