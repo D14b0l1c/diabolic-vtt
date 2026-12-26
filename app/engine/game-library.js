@@ -21,6 +21,7 @@ const crypto = require("node:crypto");
 const CampaignManifest = require("./campaign-manifest.js");
 const CampaignTheme = require("./campaign-theme.js");
 const Creator = require("./campaign-creator.js");
+const SafeWrite = require("./safe-write.js");
 
 const ROOT_ID = "main";
 const GAME_ID = /^(main|g-[a-z0-9]{10})$/;
@@ -43,11 +44,7 @@ const isoNow = () => new Date().toISOString();
 function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = file + "." + crypto.randomBytes(4).toString("hex") + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
-  for (let tries = 0; ; tries++) {
-    try { return fs.renameSync(tmp, file); }
-    catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) { try { fs.unlinkSync(tmp); } catch {} throw e; } }
-  }
+  SafeWrite.replaceFile(file, JSON.stringify(value, null, 2) + "\n", { tmp, flag: "wx", retries: 20 });
 }
 function readJson(file) {
   const raw = fs.readFileSync(file);

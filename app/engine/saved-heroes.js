@@ -11,6 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const PartyLedger = require("./party-ledger.js");
+const SafeWrite = require("./safe-write.js");
 
 const LIMIT = 500;                  // heroes kept
 const PICTURE_BYTES = 5e6;          // one token picture (the upload limit)
@@ -53,10 +54,9 @@ function create({ dir, warn = () => {} }) {
     }
     return entries;
   }
-  function write(file, data) { const tmp = file + ".tmp"; fs.writeFileSync(tmp, data); fs.renameSync(tmp, file); }
   function keep(entry) {
     fs.mkdirSync(dir, { recursive: true });
-    write(fileOf(entry.id), JSON.stringify(entry));
+    SafeWrite.replaceFile(fileOf(entry.id), JSON.stringify(entry));
     all().set(entry.id, entry);
   }
   // a picture no saved hero uses any more is deleted
@@ -82,7 +82,7 @@ function create({ dir, warn = () => {} }) {
     if (old && old.seen[game.id] === hash) return;
     if (old && !(game.id in old.seen)) return keep({ ...old, seen: { ...old.seen, [game.id]: hash } });
     if (!old && [...all().values()].filter(e => !e.removed).length >= LIMIT) return;
-    if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); write(path.join(PICTURES, name), fs.readFileSync(picture.file)); }
+    if (name && !fs.existsSync(path.join(PICTURES, name))) { fs.mkdirSync(PICTURES, { recursive: true }); SafeWrite.replaceFile(path.join(PICTURES, name), fs.readFileSync(picture.file)); }
     keep({ version: 1, id: sheet.id, player: String(player || ""), gameName: String(game.name || ""), updatedAt: now.toISOString(),
       picture: name, token, sheet: carried, seen: { ...(old && old.seen), [game.id]: hash } });
     if (old && old.picture !== name) sweep(old.picture);

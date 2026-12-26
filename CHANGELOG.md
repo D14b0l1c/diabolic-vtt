@@ -22,6 +22,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- A power cut can no longer leave a saved game, a game record or a saved hero cut short: each is flushed to the disk before it takes the old one's place. A save that fails leaves no temporary file behind.
 - A fight worth more than 7,200 experience gives its full amount.
 - Constitution raised at a level-up counts for the levels already gained on a hand-filled sheet.
 - With no DM, the experience for a fight is the announced share for each hero, not the whole amount for each.
