@@ -1,6 +1,7 @@
 // Run from repository root: node --test app/tests/family-play-table.test.js
 // A family at one table with the DM's screen in use: a heal pressed on the character sheet asks who to heal and heals them;
-// everyone sees a monster's hit points unless the DM switches that off; every hero is asked what to do in a room and whether to come along.
+// everyone sees a monster's hit points unless the DM switches that off; every hero is asked what to do in a room and whether to come along;
+// a story asked for again opens for the whole room and the table's shared screen, and so does what one hero finds.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -296,4 +297,106 @@ test("a hero who walks out asks the others along with the DM at work, and nobody
   out = await f.send({ type: "move", id: id("Hero A"), x: 0.225, y: 0.05 }, f.one);
   assert.ok(!/how do you want to leave|Who's with/.test(out.message || ""), JSON.stringify(out));
   assert.equal(f.ask(f.two).exit, undefined);
+});
+
+// ----- what one hero is told or finds, the room sees -----
+const STORY = {
+  "area-events.json": { version: 1, areas: [{ id: "hall", title: "The hall", events: [{ id: "old-tale", title: "The old tale", type: "Story", readAloud: "Long ago a bell rang under the hill." }] }] },
+  "map-things.json": { version: 1, maps: { "00 Start": [{ item: "Brass Lantern", col: 6, row: 11 }] },
+    npcs: { Butler: { about: "The butler of the house.", choices: [{ key: "tale", label: "Hear the old tale", event: "old-tale" }] } } },
+  "room-materials.json": { version: 1, rooms: {}, itemCards: { "Brass Lantern": { text: "It burns without oil.", art: "Artwork/lantern.png" } } },
+  "room-checks.json": { version: 1, rooms: { "00 Start": [{ label: "Glowing runes", kind: "check", ability: "wis", skills: ["Perception"], dc: 1, trigger: "A hero looks", success: "Glowing runes are understood", failure: "Nothing", say: "Runes glow under the dust" }] } } };
+// two heroes with a screen each, a third hero in the room with none, the table's shared screen, and the DM at work
+async function storyTable(t) {
+  const f = await guidedTable(t, STORY);
+  const art = path.join(path.dirname(f.data), "content", "Artwork"), png = Buffer.alloc(33);
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(png); png.writeUInt32BE(13, 8); png.write("IHDR", 12, "ascii"); png.writeUInt32BE(1000, 16); png.writeUInt32BE(1000, 20);
+  fs.mkdirSync(art, { recursive: true }); fs.writeFileSync(path.join(art, "lantern.png"), png);
+  await f.dm({ type: "grid", url: HALL, cols: 20 });
+  await f.dm({ type: "sheet", owner: "Player Three", sheet: sheet("hero-00c", "Hero C") });
+  await f.dm({ type: "add", kind: "npc", name: "Butler", map: HALL, x: 0.175, y: 0.525 });
+  f.tv = await f.screen("player", "Table");
+  f.all = () => f.sync(f.watcher, f.one, f.two, f.tv);
+  await f.all();
+  f.cards = screen => screen.state().granted || [];
+  f.opened = screen => screen.messages.filter(m => m.type === "openGiven").map(m => m.id);
+  f.secret = () => f.watcher.messages.filter(m => m.type === "chat" && m.entry.secret).map(m => m.entry.text);
+  return f;
+}
+
+test("a story asked for again opens on every screen in the room and on the shared screen, and the DM's log names who saw it", async t => {
+  const f = await storyTable(t), butler = f.token("Butler").id;
+  assert.equal(f.watcher.state().sheets.find(s => s.id === "hero-00c").name, "Hero C");
+  const card = (await f.send({ type: "npcCard", npcId: butler }, f.one)).npc, tale = card.options.find(o => o.label === "Hear the old tale");
+  assert.ok(tale, JSON.stringify(card));
+  // the first telling: a card for each hero in the room, and the shared screen reads along
+  let out = await f.send({ type: "npcDo", npcId: butler, key: tale.key }, f.one);
+  const mine = f.cards(f.one).find(g => g.kind === "story");
+  assert.equal(out.open, mine.id);
+  for (const screen of [f.one, f.two, f.tv]) {
+    const g = f.cards(screen).find(g => g.kind === "story");
+    assert.ok(g && g.unread, screen.name + " has the story to read");
+    assert.equal(g.words, "Long ago a bell rang under the hill.");
+  }
+  assert.ok(f.secret().includes('🔒 Hero A chose "Hear the old tale" with Butler. The story is shown to Hero A, Hero B. No screen is open for Hero C.'), f.secret().join(" | "));
+  // both read it: the shared screen's card goes with them
+  for (const screen of [f.one, f.two]) await f.send({ type: "storyRead", id: f.cards(screen).find(g => g.kind === "story").id }, screen);
+  await f.busy();
+  for (const screen of [f.one, f.two, f.tv]) assert.ok(!f.cards(screen).find(g => g.kind === "story").unread, screen.name);
+  const before = [f.one, f.two, f.tv].map(screen => f.opened(screen).length);
+  assert.deepEqual(before, [0, 1, 1], "the first telling opened it for the friend and the shared screen; the asker's by the answer");
+  // the other hero asks for it again: it opens again on every screen, the asker's by the answer itself
+  await f.dm({ type: "move", id: f.token("Hero B").id, x: 0.225, y: 0.575 }); await f.all(); // (beside the butler)
+  const again = (await f.send({ type: "npcCard", npcId: butler }, f.two)).npc.options.find(o => o.label === "Hear the old tale");
+  assert.ok(again, "it can be asked for again");
+  out = await f.send({ type: "npcDo", npcId: butler, key: again.key }, f.two);
+  assert.equal(out.open, f.cards(f.two).find(g => g.kind === "story").id);
+  await until("it opens on the first hero's screen", () => f.opened(f.one).length === 1);
+  await until("it opens on the shared screen", () => f.opened(f.tv).length === 2);
+  assert.deepEqual(f.opened(f.one), [mine.id]);
+  assert.ok(f.cards(f.tv).some(g => g.id === f.opened(f.tv)[1] && g.kind === "story"), "the shared screen has the card it is told to open");
+  assert.equal(f.opened(f.two).length, 1, "the asker's opens by the answer, once");
+  assert.equal(f.secret().filter(x => x === '🔒 Hero B chose "Hear the old tale" with Butler. The story is shown to Hero B, Hero A. No screen is open for Hero C.' || x === '🔒 Hero B chose "Hear the old tale" with Butler. The story is shown to Hero A, Hero B. No screen is open for Hero C.').length, 1, f.secret().join(" | "));
+  // a hero whose player has closed the screen is not said to have seen it
+  f.one.res.destroy();
+  await until("the screen is gone", () => !f.watcher.messages.filter(m => m.type === "presence").at(-1).users.some(u => u.name === "Player One"));
+  f.all = () => f.sync(f.watcher, f.two, f.tv);
+  await f.send({ type: "npcDo", npcId: butler, key: again.key }, f.two);
+  assert.ok(f.secret().some(x => /The story is shown to Hero B\. No screen is open for Hero A, Hero C\.$/.test(x)), f.secret().join(" | "));
+});
+
+test("what one hero finds pops up for the others in the room and on the shared screen: a clue as a card, an item with its picture", async t => {
+  const f = await storyTable(t);
+  await f.busy();
+  // a search: the finder's own card says what was rolled, the friend's and the shared screen's say who found it
+  const ask = await until("the hero is asked", () => f.ask(f.one).explore);
+  const look = ask.options.find(o => o.key === "look");
+  const out = await f.send({ type: "exploreDo", id: ask.id, key: look.key }, f.one);
+  assert.equal(out.found, 1, JSON.stringify(out));
+  const own = f.cards(f.one).filter(g => g.kind === "said");
+  assert.equal(own.length, 1); assert.match(own[0].name, /^You rolled \d+ for Perception\. Success!$/); assert.equal(own[0].words, "Runes glow under the dust.");
+  for (const screen of [f.two, f.tv]) {
+    const got = f.cards(screen).filter(g => g.kind === "said");
+    assert.deepEqual(got.map(g => [g.name, g.words, g.unread]), [["Hero A found a clue", "Runes glow under the dust.", true]], screen.name);
+  }
+  // an item with a picture: the taker has it under Items, everybody else is shown its card
+  await f.dm({ type: "move", id: f.token("Hero A").id, x: 0.225, y: 0.525 }); await f.all();
+  const things = (await f.send({ type: "playerDoorMarkers" }, f.one)).playerThings; // (asked as the page asks)
+  const near = ((things || {}).markers || []).find(m => m.name === "Brass Lantern");
+  assert.ok(near && near.tokenId, JSON.stringify(things));
+  const took = await f.send({ type: "thingTake", map: HALL, handle: near.handle, tokenId: near.tokenId }, f.one);
+  assert.match(took.message, /yours/);
+  await f.busy();
+  for (const screen of [f.two, f.tv]) {
+    const shown = f.cards(screen).find(g => g.kind === "card");
+    assert.ok(shown && shown.peek, screen.name + " is shown the item");
+    assert.deepEqual([shown.name, shown.words, shown.files.pictures.length], ["Brass Lantern", "It burns without oil.", 1]);
+    assert.equal((await fetch(f.base + shown.files.pictures[0])).status, 200);
+  }
+  assert.equal(f.cards(f.one).find(g => g.kind === "card"), undefined, "the taker has the item itself, not a second card");
+  assert.ok(f.one.state().itemCards["brass lantern"].art);
+  // the page: a thing that is shown opens as its picture and words with one button
+  const Given = require("../client/given.js"), shown = f.cards(f.two).find(g => g.kind === "card");
+  const html = Given.cardHtml({ id: "thing:" + shown.id, thing: { k: shown.id, key: shown.id, title: shown.name, shown } }, 0);
+  assert.match(html, /^<h3>Brass Lantern<\/h3><img class="tell-img" src="[^"]+" alt="Brass Lantern"><div class="tell-words"><p>It burns without oil\.<\/p><\/div><button type="button" class="tell-ok" data-gv="card-ok" data-id="thing:[^"]+">OK<\/button>$/);
 });

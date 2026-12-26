@@ -1553,7 +1553,7 @@ function grantFiles(g) {
   if (g.kind === "said" || g.kind === "pin") { const at = g.ref.indexOf("\n"), head = g.ref.slice(0, at), words = g.ref.slice(at + 1);
     const pictures = g.kind === "pin" ? keptPictures((MapThings.load(CONTENT).pins.get(head.toLowerCase()) || {}).pictures) : [];
     // somebody says it; a thing that is worked (a panel, a mechanism) does not speak: its own name is the title
-    const speaks = g.kind === "said" && !/^You rolled /.test(head) && !(MapThings.load(CONTENT).npcs.get(head.toLowerCase()) || {}).object; // (a roll's result is not somebody speaking)
+    const speaks = g.kind === "said" && !/^You rolled | found a clue$/.test(head) && !(MapThings.load(CONTENT).npcs.get(head.toLowerCase()) || {}).object; // (a roll's result is not somebody speaking)
     return { name: speaks ? head + " says" : head, words, ...(pictures.length ? { pictures } : {}) }; }
   if (g.kind === "card") { const card = itemCard(g.ref) || {}; return { name: g.ref, words: card.text || "Nothing is written about it.", ...(card.art ? { pictures: [enc(card.art)] } : {}) }; }
   const e = handoutEntry(g.ref);
@@ -1573,6 +1573,17 @@ function itemCardsFor(c) {
   if (!own.length) return {};
   return { itemCards: Object.fromEntries(own.map(x => [x.name, { ...(x.card.text ? { text: x.card.text } : {}), ...(x.card.art ? { art: "/granted/" + x.token + "/item" + path.extname(x.card.art).toLowerCase() } : {}) }])) };
 }
+// The table's shared screen (a player's screen that plays no hero: the TV) is shown what the heroes are told: a story, an
+// answer, a note, a find. It reads along while a hero at a screen still has the card open, for three minutes at most.
+const TABLE_CARD_MS = 180000;
+const tableFresh = g => Date.now() - (g.at || 0) < TABLE_CARD_MS && typeof screensOf === "function" && state.sheets.some(sh => sh.id === g.sheetId && screensOf(sh).length > 0);
+// what this screen is sent of all that was given, told or shown: its own heroes' and everybody's; not what its own hero
+// found or showed to the others (that hero has it); the table's shared screen also what any hero was told
+function shownGrants(c, list = grantsList(), own = new Set(["*", ...state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => s.id)])) {
+  const table = own.size === 1, told = g => (g.kind === "story" || g.kind === "pin" || g.kind === "said") && !g.peek && !/^You rolled /.test(g.ref);
+  const mine = list.filter(g => (own.has(g.sheetId) && !(g.peek && g.by && own.has(g.by))) || (table && told(g)));
+  return table ? [...mine.filter(g => !g.read && tableFresh(g)), ...mine.filter(g => g.read || !tableFresh(g))] : mine;
+}
 // a player's: what is for everybody, and what this screen's player's heroes hold, under each grant's own address
 function grantedFor(c) {
   const list = grantsList();
@@ -1580,12 +1591,13 @@ function grantedFor(c) {
   const own = new Set(["*", ...state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => s.id)]);
   // one entry per picture: a picture that is the card of an item this player's hero carries is that item
   const carried = new Set(heldCards().filter(x => x.card.art && ownHero(c, x.sh)).map(x => Authorization.contentPath(enc(x.card.art))));
-  const mine = list.filter(g => own.has(g.sheetId)); // what was only shown stays for the Journal
+  const mine = shownGrants(c, list, own); // what was only shown stays for the Journal
+  const table = own.size === 1, fresh = g => !g.read && tableFresh(g);
   const seen = new Set(), granted = mine.filter(g => !seen.has(!!g.peek + g.kind + g.ref) && seen.add(!!g.peek + g.kind + g.ref)).map(g => {
     const f = grantFiles(g); if (!f) return null;
     if (g.kind === "picture" && !g.peek && f.pictures && carried.has(Authorization.contentPath(f.pictures[0]))) return null;
     const at = (part, url) => "/granted/" + g.token + "/" + part + path.extname(url).toLowerCase();
-    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin" || g.kind === "said") && !g.read ? { unread: true } : {}), ...(f.words ? { words: typeof noDM === "function" && noDM() ? Guided.aloud(f.words) : f.words } : {}), files: {
+    return { id: g.id, name: f.name, kind: g.kind, at: g.at, ...(g.peek ? { peek: true } : {}), ...((g.kind === "story" || g.kind === "pin" || g.kind === "said") && (table && g.sheetId !== "*" ? fresh(g) : !g.read) ? { unread: true } : {}), ...(f.words ? { words: typeof noDM === "function" && noDM() ? Guided.aloud(f.words) : f.words } : {}), files: {
       ...(f.cover ? { cover: at("cover", f.cover) } : {}), ...(f.text ? { text: at("text", f.text) } : {}), ...(f.pictures ? { pictures: f.pictures.map((u, i) => at("p" + i, u)) } : {}) } };
   }).filter(Boolean);
   return granted.length ? { granted } : {};
@@ -2488,13 +2500,37 @@ function tellGrant(kind, ref, heroes) {
   return true;
 }
 const granted = (hero, kind, ref) => (grantsList().find(g => g.sheetId === hero.id && g.kind === kind && g.ref === ref) || {}).id;
+// the screens that play this hero now, and the table's shared screens (a player's screen that plays no hero)
+const screensOf = sh => [...clients].filter(c => !c.dm && doorHero(c) && doorHero(c).id === sh.id);
+const tableScreens = () => [...clients].filter(c => !c.dm && !state.sheets.some(s => !s.role && ownHero(c, s)));
+// Opens what these heroes were told on every screen that plays one of them, and on the table's shared screens: asked for
+// again, it opens again for the whole room. Gives back the heroes who have a screen: only they have seen it.
+function openTold(kind, ref, heroes, but) {
+  const open = (c, id) => { if (id && c !== but) setImmediate(() => { if (clients.has(c)) send(c, { type: "openGiven", id }); }); };
+  for (const sh of heroes) for (const c of screensOf(sh)) open(c, granted(sh, kind, ref));
+  for (const c of tableScreens()) open(c, (shownGrants(c).find(g => g.kind === kind && g.ref === ref) || {}).id);
+  return heroes.filter(sh => screensOf(sh).length > 0);
+}
+// who it was shown to, said as it is: the heroes with a screen open, and those with none
+const shownTo = (heroes, seen) => { const out = heroes.filter(sh => !seen.includes(sh)); return (seen.length ? `shown to ${seen.map(sh => sh.name).join(", ")}.` : "shown to nobody.") + (out.length ? ` No screen is open for ${out.map(sh => sh.name).join(", ")}.` : ""); };
+// Shows something to everybody at the table (it opens on every player's screen and on the shared screen, and they close
+// it): a book, a picture, a handout, or an item's card. Nobody is given anything. by: the hero who found or holds it and has
+// it open already.
+function showAll(kind, ref, by) {
+  const files = grantFiles({ kind, ref }); if (!files) return null;
+  const list = grantsList().filter(g => !(g.peek && g.kind === kind && g.ref === ref));
+  if (list.length >= 300) return null;
+  state.grants = [...list, { id: crypto.randomUUID(), token: crypto.randomBytes(24).toString("hex"), sheetId: "*", kind, ref, name: files.name, at: Date.now(), peek: true, ...(by ? { by } : {}) }];
+  return files;
+}
 // a player opens a pinned note they can see on their hero's map: it is kept for them, once, with its pictures
 function pinRead(a, who) {
   const c = clientsForDoor(a.connection, who), ctx = c && thingContext(c);
   const pin = ctx && ((viewFor(c).pins || {})[ctx.url] || []).find(p => p.id === a.id);
   if (!pin || !pin.note) return { message: "You cannot read that now." };
   const ref = String(pin.title).replace(/\n/g, " ") + "\n" + pin.note;
-  if (!tellGrant("pin", ref, [ctx.hero])) return { message: "That could not be opened." };
+  // (the note is the room's: it opens for the heroes beside the reader as well, once)
+  if (!tellGrant("pin", ref, [ctx.hero, ...roomHeroes(ctx.url).filter(sh => sh.id !== ctx.hero.id)])) return { message: "That could not be opened." };
   save(); broadcastState();
   return { open: granted(ctx.hero, "pin", ref) };
 }
@@ -2870,7 +2906,9 @@ function npcDo(a, who) {
     if (part ? !playStep(part, here) : !tellGrant("story", ref, here)) return { message: "That could not be told now." };
     markHappened(step.event);
     state.npcHeard = [...new Set([...(state.npcHeard || []), step.event])].slice(-200);
-    chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}. The story is shown to ${here.map(sh => sh.name).join(", ")}.${said}` });
+    // it opens on every screen in the room, also when it was told before; the DM's log names who has a screen to see it on
+    const seen = openTold("story", ref, here, clientsForDoor(a.connection, who));
+    chat({ sys: true, secret: true, text: `🔒 ${hero.name} chose "${step.label}" with ${npc.name}. The story is ${shownTo(here, seen.includes(hero) ? seen : [hero, ...seen])}${said}` });
     save(); broadcastState();
     return { open: granted(hero, "story", ref) };
   }
@@ -6868,7 +6906,9 @@ function guidedAct(x, b) {
   const totalFor = c => (Array.isArray(c.skills) && c.skills.length ? r.total : r.total - heroBonus(sh, b.ability, skill) + heroBonus(sh, c.ability || b.ability, null));
   const s = Guided.settle(rows, skill, r.total, { ...ctx, totalFor });
   state.loreDone = s.done;
-  for (const c of s.found) { const text = Guided.told(c); chat({ sys: true, text: `🔎 ${sh.name} finds out: ${text}` }); parts.push(text); guidedFinds.push(text); }
+  // (the others in the room get the find as a card of their own: "<hero> found a clue")
+  const others = roomHeroes(token.map).filter(x => x.id !== sh.id);
+  for (const c of s.found) { const text = Guided.told(c); chat({ sys: true, text: `🔎 ${sh.name} finds out: ${text}` }); parts.push(text); guidedFinds.push(text); if (others.length) tellGrant("said", `${sh.name} found a clue\n${text}`, others); }
   if (skill === "Investigation" && !parts.length) { const book = shelfSearch(sh, token); if (book) parts.push(book); }
   if (parts.length) return parts.join(" ");
   // a clue was there and the roll did not reach it: a plain line that gives nothing away
@@ -6906,7 +6946,7 @@ function exploreDo(a, who) {
   // What was found is shown once, as cards in the middle of the screen, one find to a card (kept in the Journal): not also
   // as a pop-up line, and not inside the list of things to try, which only says how the roll went.
   if (finds.length && rolled) {
-    // (the card is the roller's own: "You rolled..." is true of nobody else, and the others read the find in the log)
+    // (this card is the roller's own: "You rolled..." is true of nobody else; the others in the room have theirs already)
     const title = `You rolled ${rolled.total} for ${rolled.skill}. Success!`;
     const shown = finds.filter(text => tellGrant("said", title + "\n" + text, [sh])).length;
     if (shown === finds.length) {
@@ -6936,6 +6976,8 @@ function discover(sh, token, skill, total) {
 }
 // what can be read opens on that hero's screen alone; a thing marked for the whole party is everybody's to read
 function openFor(sh, thing) {
+  // everybody at the table sees what was found: an item's card when it has one, else the book, the picture or the note itself
+  if (thing.kind === "item" ? !!itemCard(thing.ref) : !thing.party && GRANT_KINDS.has(thing.kind)) { if (showAll(thing.kind === "item" ? "card" : thing.kind, thing.ref, sh.id)) { save(); broadcastState(); } }
   if (thing.kind === "item") return;
   if (thing.party) tellGrant(thing.kind, thing.ref, state.sheets.filter(s => !s.role));
   const id = granted(sh, thing.kind, thing.ref) || (grantsList().find(g => g.sheetId === "*" && g.kind === thing.kind && g.ref === thing.ref) || {}).id, c = screenOf(sh.id);

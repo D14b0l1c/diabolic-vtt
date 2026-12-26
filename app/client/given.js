@@ -105,6 +105,10 @@ const Given = (() => {
   function cardHtml(c, waiting) {
     const more = waiting > 0 ? " (" + waiting + " more)" : "";
     if (c.thing && c.thing.reveal) return (typeof CardReveal === "object" ? CardReveal.html(c.thing.reveal) : "") + "<button type=\"button\" class=\"tell-ok\" data-gv=\"card-ok\" data-id=\"" + h(c.id) + "\">OK" + more + "</button>";
+    // something shown to the table (an item's card, a picture): the picture and its words at once, and one button
+    const shown = c.thing && c.thing.shown, face = shown && !(shown.files || {}).text && !(shown.files || {}).cover ? ((shown.files || {}).pictures || [])[0] : "";
+    if (shown && (face || shown.words)) return "<h3>" + h(c.thing.title) + "</h3>" + (face ? "<img class=\"tell-img\" src=\"" + h(typeof ContentKey === "object" ? ContentKey.src(face) : face) + "\" alt=\"" + h(c.thing.title) + "\">" : "") +
+      (shown.words ? "<div class=\"tell-words\">" + words(shown.words) + "</div>" : "") + "<button type=\"button\" class=\"tell-ok\" data-gv=\"card-ok\" data-id=\"" + h(c.id) + "\">OK" + more + "</button>";
     if (c.thing) return "<h3>" + h(c.thing.title) + "</h3><p class=\"hint\">New for your hero. It stays under Items and in your Journal.</p>" +
       "<div class=\"tell-row\"><button type=\"button\" class=\"mini\" data-gv=\"open\" data-key=\"" + h(c.thing.key) + "\">Open</button> <button type=\"button\" class=\"tell-ok\" data-gv=\"card-ok\" data-id=\"" + h(c.id) + "\">Close" + more + "</button></div>";
     const g = c.grant, picture = ((g.files && g.files.pictures) || [])[0];
@@ -255,7 +259,7 @@ const Given = (() => {
     // what would show by itself -> how it opens and what it is called: everything given or shown, and a carried item
     // whose card has a picture
     const now = new Map();
-    for (const g of shown) now.set(g.id, { key: g.id, title: g.name, told: TOLD.includes(g.kind) });
+    for (const g of shown) now.set(g.id, { key: g.id, title: g.name, told: TOLD.includes(g.kind), ...(g.peek ? { shown: g } : {}) });
     for (const x of list) if (x.item && ((state.itemCards || {})[String(x.item.name).toLowerCase()] || {}).art) now.set(x.hero + "/" + x.item.name, { key: x.key, title: x.title });
     const justShown = k => shown.some(g => g.id === k && (g.peek || g.kind === "picture") && Date.now() - g.at < 30000);
     const hero = ((typeof playing === "function" && playing()) || {}).id || "";
@@ -266,7 +270,7 @@ const Given = (() => {
       for (const g of onJoin(shown.filter(g => !done.has(g.id))).skip) markRead(g.id);
       seen = new Set([...now.keys()].filter(k => !justShown(k)));
     }
-    for (const [k, x] of now) if (!seen.has(k)) { seen.add(k); if (!x.told) things.push({ k, key: x.key, title: x.title }); }
+    for (const [k, x] of now) if (!seen.has(k)) { seen.add(k); if (!x.told) things.push({ k, key: x.key, title: x.title, ...(x.shown ? { shown: x.shown } : {}) }); }
     things = things.filter(t => t.reveal || now.has(t.k));
     drawCards();
   }
