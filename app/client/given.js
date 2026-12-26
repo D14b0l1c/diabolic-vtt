@@ -60,6 +60,8 @@ const Given = (() => {
   const sigs = {};
   const draw = (el, sig, html) => { if (!el) return; el.hidden = !html; if (sigs[el.id] !== sig) { sigs[el.id] = sig; el.innerHTML = html; } };
   function renderDM() {
+    const items = state.heldShows || []; // what a hero carries and has a picture: shown from any map
+    draw($("#heldShow"), JSON.stringify(items), items.map(n => `<p class="gv-give"><button type="button" class="mini" data-gv="showall" data-name="${h(n)}">Show the ${h(n)} to everyone</button></p>`).join(""));
     const book = typeof LibraryPanel === "object" && LibraryPanel.chosen ? LibraryPanel.chosen() : "";
     draw($("#giveBook"), book, book ? button("book", book, "Give this book to players...") : "");
     const url = typeof refUrl === "string" ? refUrl : "", note = url && (catalog.notes || []).find(n => n.url === url && n.showable);
@@ -194,7 +196,7 @@ const Given = (() => {
     body.innerHTML = (f.cover ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(f.cover) : f.cover)}" alt="Cover of ${h(x.title)}">` : "") +
       (x.item ? (card.art ? `<img class="gv-cover" src="${h(typeof ContentKey === "object" ? ContentKey.src(card.art) : card.art)}" alt="${h(x.item.name)}">` : "") + `<p>${h(card.text || x.item.note || (card.art ? "" : "Nothing is written about it."))}</p><p class="hint">Carried by ${h(x.hero)}.</p>` : `<div class="note-body">${f.text ? "Loading..." : ""}</div>`) +
       (f.pictures || []).map(u => `<img class="note-img" src="${h(typeof ContentKey === "object" ? ContentKey.src(u) : u)}" alt="${h(x.title)}">`).join("") +
-      (x.grant && x.grant.words ? words(x.grant.words) : "");
+      (x.grant && x.grant.words ? words(x.grant.words) : "") + (x.item && card.art ? `<p class="gv-give">${showButton(x)}</p>` : "");
     if (!d.open) d.showModal();
     body.scrollTop = 0;
     if (f.text) {
@@ -203,7 +205,9 @@ const Given = (() => {
     }
   }
   // the name, then its own button on the same line
-  const row = x => `<p class="gv-mine"><span>${h(x.title)}</span> <button type="button" class="mini" data-gv="open" data-key="${h(x.key)}" aria-label="Open ${h(x.title)}">Open</button></p>`;
+  const art = x => x.item && ((typeof state === "object" && state.itemCards) || {})[String(x.item.name).toLowerCase()]?.art;
+  const showButton = x => (art(x) ? `<button type="button" class="mini" data-gv="showall" data-name="${h(x.item.name)}">Show to everyone</button>` : "");
+  const row = x => `<p class="gv-mine"><span>${h(x.title)}</span> ${showButton(x)} <button type="button" class="mini" data-gv="open" data-key="${h(x.key)}" aria-label="Open ${h(x.title)}">Open</button></p>`;
   // the Items part of a hero's panel and sheet: what the hero carries and what was given, each to open again
   function itemsHtml(heroId) {
     if (!heroes().some(s => s.id === heroId)) return "";
@@ -290,6 +294,7 @@ const Given = (() => {
       if (b) {
         const act = b.dataset.gv;
         if (act === "open") return read(b.dataset.key);
+        if (act === "showall") return ask({ type: "itemShow", name: b.dataset.name, ...(isDM() ? {} : { connection }) }).then(message => { if (message && typeof toast === "function") toast(message); });
         if (act === "card-ok") return closeCard(b.dataset.id);
         if (act === "candy-keep") return close();
         if (act === "essence-use" && b.dataset.last) { // the party's only bottle of its kind: asked once more

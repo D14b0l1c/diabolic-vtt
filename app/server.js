@@ -1573,6 +1573,22 @@ function itemCardsFor(c) {
   if (!own.length) return {};
   return { itemCards: Object.fromEntries(own.map(x => [x.name, { ...(x.card.text ? { text: x.card.text } : {}), ...(x.card.art ? { art: "/granted/" + x.token + "/item" + path.extname(x.card.art).toLowerCase() } : {}) }])) };
 }
+// "Show to everyone": a hero who carries an item with a picture, or the DM, opens its card on every screen, as often as asked.
+function itemShow(a, who, dm) {
+  const name = clean(a.name, 120).toLowerCase();
+  const c = dm ? null : clientsForDoor(a.connection, who);
+  if (!dm && !c) return;
+  const held = heldCards().find(x => x.name === name && x.card.art && (dm || ownHero(c, x.sh)));
+  if (!held) return { message: "You cannot show that." };
+  const title = pictureName({ url: enc(held.card.art), name });
+  // (the one who pressed has the item and sees its card already: it opens for everybody else)
+  if (!showAll("card", title, dm ? "" : held.sh.id)) return { message: "Too much has been given out already." };
+  chat({ sys: true, text: dm ? `The DM shows ${title} to everyone.` : `${held.sh.name} shows ${title} to everyone.` });
+  save(); broadcastState();
+  return { message: "Everyone can see it now." };
+}
+// the items the heroes carry that have a picture, by name: the DM's "Show ... to everyone" buttons, on any map
+const heldShows = () => [...new Set(heldCards().filter(x => x.card.art).map(x => pictureName({ url: enc(x.card.art), name: x.name })))];
 // The table's shared screen (a player's screen that plays no hero: the TV) is shown what the heroes are told: a story, an
 // answer, a note, a find. It reads along while a hero at a screen still has the card open, for three minutes at most.
 const TABLE_CARD_MS = 180000;
@@ -3082,6 +3098,7 @@ function viewFor(c, sight = sightFor(c)) {
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
+  if (c.dm && typeof heldShows === "function") { const list = heldShows(); if (list.length) base.heldShows = list; }
   if (!c.dm && typeof storyNow === "function" && typeof CONTENT !== "undefined" && storyNow()) base.storyNow = (typeof nightNowFor === "function" && !(state.ending && state.ending.next) && nightNowFor(c)) || storyNow();
   // the ending's words follow the party: on a map with a step of its own (a ward to set, a guardian, a thing to take) that step is the line
   if (!c.dm && base.storyNow && state.ending && state.ending.next && typeof nextStepOf === "function" && typeof CONTENT !== "undefined") {
@@ -7698,6 +7715,7 @@ function act(a) {
     case "autoFight": { if (!dm) return; if (a.on === false) state.autoFight = false; else delete state.autoFight; delete state.calm; if (a.on !== false && typeof guidedCatchUp === "function") guidedCatchUp(); break; }
     case "npcDo": return dm ? undefined : npcDo(a, who);
     case "pinRead": return dm ? undefined : pinRead(a, who);
+    case "itemShow": reply = itemShow(a, who, dm); break;
     // storyAnswer { id, text?, done? }: the DM answers the NPC's questions, or says they are done and the story goes on
     case "storyAnswer": {
       if (!dm) return;
@@ -9206,7 +9224,7 @@ const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "
   "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate", "npcReply", "autoStory", "storyPlay", "storyAnswer", "finale", "penaltyUndo", "penaltyApply",
   "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow",
   // the campaign ledger's DM steps: refused with 403 like every other DM action (they used to end in a silent 204)
-  "monsterGo", "autoFight", "fightSeen",
+  "monsterGo", "autoFight", "monsterHp", "fightSeen",
   "essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }

@@ -400,3 +400,23 @@ test("what one hero finds pops up for the others in the room and on the shared s
   const html = Given.cardHtml({ id: "thing:" + shown.id, thing: { k: shown.id, key: shown.id, title: shown.name, shown } }, 0);
   assert.match(html, /^<h3>Brass Lantern<\/h3><img class="tell-img" src="[^"]+" alt="Brass Lantern"><div class="tell-words"><p>It burns without oil\.<\/p><\/div><button type="button" class="tell-ok" data-gv="card-ok" data-id="thing:[^"]+">OK<\/button>$/);
 });
+
+test("Show to everyone: the hero who carries a pictured item, or the DM, opens its card on the other screens, again and again", async t => {
+  const f = await storyTable(t);
+  await f.dm({ type: "partyLoot", op: "add", name: "Brass Lantern", qty: 1 });
+  await f.all();
+  await f.dm({ type: "partyTake", id: f.watcher.state().party.items.at(-1).id, sheetId: "hero-00a" });
+  await f.all();
+  assert.deepEqual(f.watcher.state().heldShows, ["Brass Lantern"]);
+  assert.match((await f.send({ type: "itemShow", name: "Brass Lantern" }, f.two)).message, /cannot show/);
+  const card = screen => f.cards(screen).find(g => g.kind === "card");
+  assert.equal(card(f.two), undefined);
+  assert.equal((await f.send({ type: "itemShow", name: "Brass Lantern" }, f.one)).message, "Everyone can see it now.");
+  const first = card(f.two).id;
+  assert.ok(card(f.tv) && !card(f.one), "the holder keeps the item, the others are shown it");
+  assert.ok(f.lines().includes("Hero A shows Brass Lantern to everyone."));
+  await f.send({ type: "itemShow", name: "Brass Lantern" }, f.one);
+  assert.notEqual(card(f.two).id, first, "shown again: it opens again");
+  await f.dm({ type: "itemShow", name: "Brass Lantern" }); await f.all();
+  assert.ok(card(f.one) && card(f.two), "the DM shows it to everybody");
+});

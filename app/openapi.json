@@ -9182,6 +9182,9 @@
             "$ref": "#/components/schemas/Action_npcReply"
           },
           {
+            "$ref": "#/components/schemas/Action_itemShow"
+          },
+          {
             "$ref": "#/components/schemas/Action_pinRead"
           },
           {
@@ -9623,6 +9626,7 @@
             "thingAdd": "#/components/schemas/Action_thingAdd",
             "thingUpdate": "#/components/schemas/Action_thingUpdate",
             "npcReply": "#/components/schemas/Action_npcReply",
+            "itemShow": "#/components/schemas/Action_itemShow",
             "pinRead": "#/components/schemas/Action_pinRead",
             "storyRead": "#/components/schemas/Action_storyRead",
             "autoStory": "#/components/schemas/Action_autoStory",
@@ -10361,7 +10365,7 @@
       },
       "Action_monsterHp": {
         "title": "monsterHp",
-        "description": "The switch \"Players see monster HP\" (on unless switched off). On: every screen is sent `hp` and `hpMax` of each monster token the players can see, and a hero's card for a monster carries them; a hidden monster is not sent at all, and armour and other numbers never are. Off: players get no numbers, only the health word on the card and whether a monster is down; the state then carries `monsterHp: false`.\n\nWho: DM.\n\nReply: 204; non-DM silent 204.",
+        "description": "The switch \"Players see monster HP\" (on unless switched off). On: every screen is sent `hp` and `hpMax` of each monster token the players can see, and a hero's card for a monster carries them; a hidden monster is not sent at all, and armour and other numbers never are. Off: players get no numbers, only the health word on the card and whether a monster is down; the state then carries `monsterHp: false`.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -10493,6 +10497,33 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_itemShow": {
+        "title": "itemShow",
+        "description": "\"Show to everyone\": opens the card of an item a hero carries (its picture and words) on every player's screen and on the shared screen; nobody is given anything, and it can be shown again. A player may show what their own hero carries; the DM may show what any hero carries.\n\nWho: DM, or a non-DM screen playing the hero who carries it.\n\nReply: 200 `{message}`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "itemShow"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "x-who": "DM, or the screen playing the hero who carries it",
+        "x-dm-only": false
       },
       "Action_pinRead": {
         "title": "pinRead",
