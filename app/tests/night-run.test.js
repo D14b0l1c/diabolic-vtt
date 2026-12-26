@@ -99,7 +99,7 @@ test("with no DM the house welcomes the heroes, rolls the die when they gather a
   assert.deepEqual(Object.keys(ex.groups[0]).sort(), ["door", "g", "heroes", "lair"], "a player is told the door, never how many wait behind it nor the twist");
   const seen = f.one.state().tokens.filter(k => k.map === OTHER && k.kind === "monster");
   // where they stand is new each game, so they may be out of sight: what a player is sent of them never has their numbers
-  assert.ok(seen.every(k => /^Goblin/.test(k.name) && !("hp" in k) && !("group" in k)), "no health and no count for a player");
+  assert.ok(seen.every(k => /^Goblin/.test(k.name) && !("ac" in k) && !("group" in k)), "no armour and no count for a player");
   const there = (await until("the lair is saved", () => { const g = f.game(); return g.tokens.some(k => k.map === OTHER && k.kind === "monster") && g; })).tokens.filter(k => k.map === OTHER && k.kind === "monster");
   assert.ok(there.length >= 1 && there.length <= 4 && there.every(k => /^Goblin/.test(k.name)), "the lair's own monster, one to four of them");
   const fair = require("../client/scaling.js").group(3, 2, there.length);

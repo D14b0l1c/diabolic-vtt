@@ -9152,6 +9152,9 @@
             "$ref": "#/components/schemas/Action_autoFight"
           },
           {
+            "$ref": "#/components/schemas/Action_monsterHp"
+          },
+          {
             "$ref": "#/components/schemas/Action_fightReact"
           },
           {
@@ -9610,6 +9613,7 @@
             "fightDo": "#/components/schemas/Action_fightDo",
             "monsterGo": "#/components/schemas/Action_monsterGo",
             "autoFight": "#/components/schemas/Action_autoFight",
+            "monsterHp": "#/components/schemas/Action_monsterHp",
             "fightReact": "#/components/schemas/Action_fightReact",
             "fightLost": "#/components/schemas/Action_fightLost",
             "storyGo": "#/components/schemas/Action_storyGo",
@@ -10343,6 +10347,30 @@
         "properties": {
           "type": {
             "const": "autoFight"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "on"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_monsterHp": {
+        "title": "monsterHp",
+        "description": "The switch \"Players see monster HP\" (on unless switched off). On: every screen is sent `hp` and `hpMax` of each monster token the players can see, and a hero's card for a monster carries them; a hidden monster is not sent at all, and armour and other numbers never are. Off: players get no numbers, only the health word on the card and whether a monster is down; the state then carries `monsterHp: false`.\n\nWho: DM.\n\nReply: 204; non-DM silent 204.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterHp"
           },
           "on": {
             "type": "boolean"

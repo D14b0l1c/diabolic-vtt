@@ -441,7 +441,7 @@ body:not(.dm) #tabs .dm-only { display: none; }
 .token.turn { outline: 3px solid var(--crit); outline-offset: 3px; border-radius: 50%; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { outline-color: #4cff7a33; } }
 /* token HP / conditions */
-.tbar.mon i { background: var(--blood); }
+.tbar.mon i { background: var(--blood); } .ini-hp { display: block; font-size: var(--fs-small); white-space: nowrap; } .fc-hp { display: block; width: 100%; height: 10px; accent-color: var(--blood); } .tc-monhp { font-weight: bold; }
 .conds { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; line-height: 1.3; color: #ffd9b8; background: #5a1220e6; border: 1px solid var(--accent); border-radius: 6px; padding: 0 4px; white-space: nowrap; pointer-events: none; }
 /* a token's height off the map's ground level (Phase 16B): flying height, or the ground under it where this screen is told */
 .elev { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; line-height: 1.3; color: #d8ecff; background: #0d2a4ae6; border: 1px solid #4cc9f0; border-radius: 6px; padding: 0 4px; white-space: nowrap; pointer-events: none; }

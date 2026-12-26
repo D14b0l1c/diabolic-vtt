@@ -141,7 +141,7 @@ A campaign without `content/dm-only-pictures.json` keeps its other pictures (art
 
 A player cannot reveal a picture by wearing it: a token a player puts down, or a sheet picture a player sets, with a campaign
 picture the players may not load yet (a creature not shown, a map not revealed, a picture kept for the DM) gets a lettered
-token or keeps the picture it had. A monster token's hit points and Armor Class are never in a player's state.
+token or keeps the picture it had. A monster token's Armor Class is never in a player's state. Its hit points are, for a monster the players can see, while the DM's switch "Players see monster HP" is on (the default); with the switch off they are not.
 
 A player keeps: the maps of revealed rooms, the tokens on the board, the cards the game shows (an awarded Essence, every
 candy card), the player's own hero, the Player Guide, the cover and theme pictures, uploaded maps and token pictures. What

@@ -121,7 +121,8 @@ test("a fight starts when a monster has a hero in range; the player gets plain c
   const sword = card.choices.find(c => c.label === "Attack with Longsword");
   assert.equal(sword.sub, "Up close");
   assert.ok(!sword.off);
-  assert.doesNotMatch(JSON.stringify(card), /hp|"ac"|200/);
+  assert.doesNotMatch(JSON.stringify(card), /"ac"|"atk"|"dc"/);
+  assert.deepEqual([card.hp, card.hpMax], [200, 200], "its hit points are everybody's to see");
   // out of turn, and across the room
   const waiting = (await reply(f, { type: "fightCard", targetId: m.id }, "Player Two", f.two)).card;
   assert.ok(waiting.choices.filter(c => c.group === "attack").every(c => c.off === "Wait for your turn."));
@@ -138,7 +139,8 @@ test("one press attacks: the server rolls, applies the damage, counts the action
   const hp = f.watcher.state().tokens.find(k => k.id === m.id).hp;
   if (/misses/.test(done.message)) assert.equal(hp, 200); else assert.ok(hp < 200 && hp >= 200 - 30);
   assert.ok(f.lines().includes(done.message));
-  assert.equal(f.one.state().tokens.find(k => k.id === m.id).hp, undefined);
+  assert.equal(f.one.state().tokens.find(k => k.id === m.id).hp, hp, "the player's screen follows the damage");
+  assert.equal(f.one.state().tokens.find(k => k.id === m.id).ac, undefined);
   const again = await reply(f, { type: "fightDo", targetId: m.id, key: "atk:0" }, "Player One", f.one);
   assert.equal(again.message, "You already did your big thing this turn.");
   // a second wind is the fighter's quick extra: once until a rest

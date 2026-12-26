@@ -211,7 +211,7 @@ test("the creature's own picture from the monster list: placed in no form, the F
   await scout(f);
   await f.act({ type: "update", id, hidden: false }); await settle();
   const seen = player.state().tokens.find(x => x.id === id);
-  assert.deepEqual([seen.url, "form" in seen, "hp" in seen], [urlOf(tokenPath("Fire")), false, false]);
+  assert.deepEqual([seen.url, "form" in seen, "ac" in seen], [urlOf(tokenPath("Fire")), false, false]);
   assert.ok(!JSON.stringify(player.messages).includes("Artwork"), "no DM-only picture path reaches a player");
   assert.equal((await fetch(f.s.base + urlOf(NEUTRAL_ART))).status, 404, "the art is the DM's");
 });
@@ -265,9 +265,9 @@ test("the whole trigger on a running server: regions are the DM's, a crossing ch
   assert.match(dmLine.text, /entering Water approach: Fire Form to Water Form, now Frost Imp - Water Form\. HP 4\/11 kept\./);
   assert.ok(player.chat().some(e => e.text === "Frost Imp changes into its Water Form."), "a player who can see it is told");
   assert.ok(!player.chat().some(e => /changes form|approach/.test(e.text || "")), "never the DM's line or a region name");
-  // a player's screen: the new picture, no form record, no hit points, no regions
+  // a player's screen: the new picture, no form record, no armour, no regions
   const seen = player.state().tokens.find(x => x.id === id);
-  assert.deepEqual([seen.url, seen.name, "form" in seen, "hp" in seen], [urlOf(tokenPath("Water")), "Frost Imp - Water Form", false, false]);
+  assert.deepEqual([seen.url, seen.name, "form" in seen, "ac" in seen], [urlOf(tokenPath("Water")), "Frost Imp - Water Form", false, false]);
   assert.ok(!JSON.stringify(player.messages).includes("Water approach"));
   assert.equal((await fetch(f.s.base + urlOf(tokenPath("Water")))).status, 200, "the shown token's new picture is the players' to load");
   // into the center: the entry roll is the DM's alone

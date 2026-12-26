@@ -1,6 +1,6 @@
 // Run from repository root: node --test app/tests/family-play-table.test.js
 // A family at one table with the DM's screen in use: a heal pressed on the character sheet asks who to heal and heals them;
-// a monster's hit points stay with the DM; every hero is asked what to do in a room and whether to come along.
+// everyone sees a monster's hit points unless the DM switches that off; every hero is asked what to do in a room and whether to come along.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -156,42 +156,61 @@ test("the sheet, the My hero tab and the token card all send a heal row to the s
   assert.match(client("index.html"), /<script src="heal-ask\.js"><\/script>/);
 });
 
-// ----- a monster's hit points are the DM's -----
-test("a player's screen and the shared table screen are never sent a monster's hit points; the DM's is", async t => {
+// ----- everyone at the table sees a monster's hit points -----
+test("players and the shared table screen see a monster's hit points as numbers, live; a hidden monster's never; the DM can switch it off", async t => {
   const f = await table(t), tv = await f.screen("player", "Table"), sync = () => f.sync(f.watcher, f.one, tv);
-  const SECRET = /(?<![\w.])(337|291|283|277)(?![\w.])/; // the monsters' hit points below: no other number of this table
+  const tok = (c, name) => c.state().tokens.find(k => k.name === name);
   await f.dm({ type: "autoFight", on: false });
   await f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x: 0.275, y: 0.525, hpMax: 337 });
-  await f.dm({ type: "add", map: HALL, url: "", name: "Big Bad", kind: "villain", x: 0.325, y: 0.525, hpMax: 283 });
-  // a monster the DM built as a sheet, with a token of it on the map
+  await f.dm({ type: "add", map: HALL, url: "", name: "Lurker", kind: "monster", x: 0.325, y: 0.525, hpMax: 283, hidden: true });
   await f.dm({ type: "sheet", sheet: sheet("mon-00a", "Sheet Beast", { role: "monster", hp: 277, hpMax: 277 }) });
   await f.dm({ type: "add", map: HALL, url: "", name: "Sheet Beast", kind: "monster", sheetId: "mon-00a", x: 0.375, y: 0.525 });
   await sync();
   const grumble = f.token("Grumble");
-  assert.equal(grumble.hpMax, 337, "the DM's screen has the numbers");
-  // the hero swings at it from its card, the DM corrects its hit points by hand, and a fight is rolled
-  const card = (await f.send({ type: "fightCard", targetId: grumble.id })).card;
-  assert.ok(["not hurt", "hurt", "badly hurt"].includes(card.health) || typeof card.health === "string");
-  assert.ok(!SECRET.test(JSON.stringify(card)), JSON.stringify(card));
-  for (let i = 0; i < 3; i++) assert.ok(!SECRET.test(JSON.stringify(await f.send({ type: "fightDo", targetId: grumble.id, key: card.choices.find(c => /Mace/.test(c.label)).key }))));
-  await f.dm({ type: "update", id: grumble.id, hp: 291 });
-  await f.dm({ type: "initRoll", map: HALL });
-  await sync();
-  if (f.watcher.state().init[HALL].waiting) await f.send({ type: "initMine", sheetId: "hero-00a" });
-  for (let i = 0; i < 4; i++) await f.dm({ type: "initNext", map: HALL });
-  await f.dm({ type: "update", id: grumble.id, hp: 0 });
-  await sync();
-  assert.match(f.watcher.raw, SECRET, "the DM is told");
   for (const [name, c] of [["a player", f.one], ["the table screen", tv]]) {
-    assert.ok(!SECRET.test(c.raw), name + " was sent a monster's hit points: " + (SECRET.exec(c.raw) || {}).index + " " + c.raw.slice(Math.max(0, (SECRET.exec(c.raw) || {}).index - 200), ((SECRET.exec(c.raw) || {}).index || 0) + 60));
-    const seen = c.messages.filter(m => m.state).flatMap(m => m.state.tokens).filter(k => ["Grumble", "Big Bad", "Sheet Beast"].includes(k.name));
-    assert.ok(seen.length > 0, name + " sees the monsters");
-    for (const k of seen) for (const key of ["hp", "hpMax", "ac", "temp", "stat"]) assert.equal(k[key], undefined, name + ": " + k.name + "." + key);
-    for (const s of c.messages.filter(m => m.state).flatMap(m => m.state.sheets).filter(s => s.role === "monster")) { assert.equal(s.hp, undefined); assert.equal(s.hpMax, undefined); }
-    // what they do get: that it is down, and the heroes' own health
-    assert.equal(c.state().tokens.find(k => k.name === "Grumble").down, true);
-    assert.equal(c.state().sheets.find(s => s.id === "hero-00b").hpMax, 20);
+    assert.deepEqual([tok(c, "Grumble").hp, tok(c, "Grumble").hpMax], [337, 337], name);
+    assert.equal(tok(c, "Grumble").ac, undefined, name + " is not sent its armour");
+    assert.equal(tok(c, "Lurker"), undefined, name + " is not sent a hidden monster");
+    assert.ok(!/(?<![\w.])283(?![\w.])/.test(c.raw), name + " is sent nothing of the hidden monster's hit points");
+    assert.equal(c.state().sheets.find(s => s.id === "mon-00a").hp, 277, name + ": a monster with a sheet");
   }
+  // the card a hero gets for the monster carries the numbers, and they follow the damage at once
+  let card = (await f.send({ type: "fightCard", targetId: grumble.id })).card;
+  assert.deepEqual([card.hp, card.hpMax], [337, 337]);
+  await f.dm({ type: "update", id: grumble.id, hp: 291 }); await sync();
+  assert.equal(tok(f.one, "Grumble").hp, 291); assert.equal(tok(tv, "Grumble").hp, 291);
+  card = (await f.send({ type: "fightCard", targetId: grumble.id })).card;
+  assert.equal(card.hp, 291);
+  const Fight = require("../client/fight.js"), html = Fight.cardHtml(card, "", false);
+  assert.match(html, /<small>291 \/ 337 HP<\/small><progress class="fc-hp" value="291" max="337"><\/progress>/);
+  // the hidden one steps out: now it is everybody's to see
+  await f.dm({ type: "update", id: f.token("Lurker").id, hidden: false }); await sync();
+  assert.equal(tok(f.one, "Lurker").hpMax, 283); assert.equal(tok(tv, "Lurker").hpMax, 283);
+  // the DM keeps it secret: no numbers leave from then on, only the health word and whether it is down
+  await f.dm({ type: "monsterHp", on: false }); await sync();
+  const from = [f.one.raw.length, tv.raw.length];
+  await f.dm({ type: "update", id: grumble.id, hp: 211 }); await sync();
+  card = (await f.send({ type: "fightCard", targetId: grumble.id })).card;
+  assert.equal(card.hp, undefined); assert.equal(card.hpMax, undefined);
+  assert.equal(typeof card.health, "string"); assert.ok(card.health.length > 0 && !/\d/.test(card.health), card.health);
+  assert.ok(!/HP<\/small>/.test(Fight.cardHtml(card, "", false)));
+  await f.dm({ type: "update", id: grumble.id, hp: 0 }); await sync();
+  for (const [i, c] of [f.one, tv].entries()) {
+    assert.equal(c.state().monsterHp, false);
+    assert.equal(tok(c, "Grumble").hp, undefined); assert.equal(tok(c, "Grumble").hpMax, undefined); assert.equal(tok(c, "Grumble").down, true);
+    assert.equal(c.state().sheets.find(s => s.id === "mon-00a").hp, undefined);
+    assert.ok(!/(?<![\w.])(211|337|283|277)(?![\w.])/.test(c.raw.slice(from[i])), "no number after the switch went off");
+    assert.equal(c.state().sheets.find(s => s.id === "hero-00b").hpMax, 20, "the heroes' own health is still everybody's");
+  }
+  assert.equal(f.token("Grumble").hpMax, 337, "the DM's screen keeps the numbers");
+  // on again
+  await f.dm({ type: "monsterHp", on: true }); await sync();
+  assert.equal(tok(f.one, "Lurker").hp, 283); assert.equal(f.one.state().monsterHp, undefined);
+  // the token, the turn list and the DM's switch on the page
+  assert.match(client("app.js"), /if \(!sh && t\.hpMax\) \{ const b = document\.createElement\("div"\); b\.className = "tbar mon";/);
+  assert.match(client("initiative.js"), /<small class="ini-hp">\$\{esc\(t\.hp\)\} \/ \$\{esc\(t\.hpMax\)\} HP<\/small>/);
+  assert.match(client("index.html"), /<input type="checkbox" id="monsterHp" checked> Players see monster HP<\/label>/);
+  assert.match(client("fight.js"), /send\(\{ type: "monsterHp", on: seeHp\.checked \}\)/);
 });
 
 // ----- the players' questions do not depend on the DM sitting still -----

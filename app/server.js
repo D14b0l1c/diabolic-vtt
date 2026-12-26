@@ -1389,6 +1389,10 @@ const clients = new Set();
 // right now). Two screens under one name each keep their own. It lives on the connection only: gone when the screen leaves, never saved.
 let heroPicks = 0; // counts hero choices, so the newest one of a name can be told
 const isMonster = t => t.kind !== "player" && !t.sheetId;
+// "Players see monster HP" (the DM's switch, on unless switched off): every screen is sent the hit points of a monster the
+// players can see, as numbers. Never its armour or other numbers, and nothing of a monster that is still hidden.
+const foeHpShown = () => state.monsterHp !== false;
+const foeHp = t => (foeHpShown() && (t.kind === "monster" || t.kind === "villain") && Number.isFinite(t.hp) && t.hpMax > 0 ? { hp: Math.max(0, t.hp), hpMax: t.hpMax } : { hp: undefined, hpMax: undefined });
 // every hero's expedition group number (1 when the DM has not chosen one). Companions have none: they go with their hero.
 function teamOf(id) { const of = state.teams || {}; return (Object.hasOwn(of, id) && num(of[id], 1, 6, 1)) || 1; } // only a number stored for that hero counts
 function teamsView() { return Object.fromEntries(state.sheets.filter(s => !s.role).map(s => [s.id, teamOf(s.id)])); }
@@ -1445,7 +1449,7 @@ function playerSheets(sight, c) {
     if (!sh.role) out.push(ownHero(c, sh) ? sh : typeof sneakSheet === "function" ? sneakSheet(c, sh, withoutBelongings(sh)) : withoutBelongings(sh));
     else if (companionHero(sh)) out.push(sh);
     else if (shown.has(sh.id)) out.push({ id: sh.id, name: sh.name, role: sh.role, limited: true,
-      ...(sh.role === "npc" ? { hp: sh.hp, hpMax: sh.hpMax } : Number.isFinite(sh.hp) && sh.hp <= 0 ? { down: true } : {}) });
+      ...(sh.role === "npc" || (foeHpShown() && Number.isFinite(sh.hp) && sh.hpMax > 0) ? { hp: sh.role === "npc" ? sh.hp : Math.max(0, sh.hp), hpMax: sh.hpMax } : {}), ...(sh.role !== "npc" && Number.isFinite(sh.hp) && sh.hp <= 0 ? { down: true } : {}) });
   }
   return out;
 }
@@ -3025,6 +3029,7 @@ function partyEntry(test, kinds) { for (const kind of kinds) { const o = rulesCa
 function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
+  if (!foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
@@ -3057,7 +3062,7 @@ function viewFor(c, sight = sightFor(c)) {
   // the vision setting; a screen with no hero chosen (the table view) is sent every revealed room, as before (docs/security-model.md)
   const playing = typeof doorHero === "function" ? doorHero(c) : null;
   const rooms = playing ? new Set(state.sheets.filter(s => !s.role && ownHero(c, s)).map(s => typeof s.room === "string" ? s.room : state.map)) : null;
-  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, hp: undefined, hpMax: undefined, ac: undefined, form: undefined, stat: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
+  const tokens = state.tokens.filter(t => !t.hidden && (!rooms || rooms.has(t.map)) && !hidden.has(t.map) && !(sight && sight.unseen.has(t.id))).map(t => isMonster(t) ? { ...t, ...foeHp(t), ac: undefined, form: undefined, stat: undefined, temp: undefined, group: undefined, copies: undefined, returned: undefined, summoned: undefined, healed: undefined, raisedBy: undefined, ...(t.hpMax && t.hp <= 0 ? { down: true } : {}) } : t.form ? { ...t, form: undefined } : t).map(t => typeof withGround === "function" ? withGround(t, c) : t);
   if (typeof sneakMarkers === "function") tokens.push(...sneakMarkers(c)); // "someone is here": an invisible hero this screen has only located
   const init = {};
   for (const [m, it] of Object.entries(state.init)) if ((!rooms || rooms.has(m)) && !hidden.has(m)) init[m] = playerInit(it, sight ? sight.seen.get(m) : undefined);
@@ -7024,7 +7029,7 @@ function fightView(found) {
   const choices = down ? (mine && dying(sh) && !o.deathRolled ? [{ key: "death", group: "power", label: "Roll to hang on", sub: "Death save" }] : []) : rolling || stuck ? [] : fightChoices(sh, token, target, sender).filter(c => !c.off || TEACHES.test(c.off)).map(({ key, group, label, sub, off }) => ({ key, group: Sneak.groupOf(key, group), label, sub, ...(off ? { off } : {}) }));
   const note = down ? (typeof neverOut === "function" && neverOut() ? "You are knocked out. A friend next to you can help you up, and you wake up when the fight is over." : "You are knocked out. You cannot do anything until you are healed.") : stuck ? `You are ${stuck}: you cannot move or act.` : !it ? "" : rolling ? "Roll initiative first!" : !mine ? "Wait for your turn."
     : did.action ? "It is your turn. You did your big thing: move, use a quick extra, or end your turn." : "It is your turn!";
-  return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices };
+  return { targetId: target.id, name: target === token ? "My moves" : target.name, picture: target.url, health, ...(isFoeToken(target) && foeHp(target).hpMax ? foeHp(target) : {}), kind: isFoeToken(target) ? "monster" : target === token ? "self" : "friend", note, canEnd: mine, choices };
 }
 // paralyzed, stunned, unconscious and the like: nothing to choose
 const helpless = token => (typeof Conditions === "undefined" ? null : Conditions.incapacitated(token.conds));
@@ -7631,6 +7636,8 @@ function act(a) {
     case "farewell": { if (dm) return; reply = farewellAnswer(a, who); break; }
     case "fightSeen": { if (!dm) return; dmAnswer(a); break; }
     case "doorTry": { if (dm) return; reply = doorTry(a, who); break; }
+    // monsterHp { on }: the DM's switch "Players see monster HP" (on unless switched off)
+    case "monsterHp": { if (!dm) return; if (a.on === false) state.monsterHp = false; else delete state.monsterHp; break; }
     case "autoFight": { if (!dm) return; if (a.on === false) state.autoFight = false; else delete state.autoFight; delete state.calm; break; }
     case "npcDo": return dm ? undefined : npcDo(a, who);
     case "pinRead": return dm ? undefined : pinRead(a, who);

@@ -50,7 +50,7 @@ test("view=player is exactly what that hero's connected screen is sent, and leav
 
   const ids = view.tokens.map(x => x.id).sort();
   assert.deepEqual(ids, ["tok-a", "tok-seen"], "no hidden token");
-  assert.equal(view.tokens.find(x => x.id === "tok-seen").hp, undefined, "a monster's hit points are not sent");
+  assert.equal(view.tokens.find(x => x.id === "tok-seen").ac, undefined, "a monster's armour is not sent");
   const it = view.init[f.url];
   assert.equal(it.hiddenTurn, true);
   assert.equal(it.turn, -1);
