@@ -9155,6 +9155,9 @@
             "$ref": "#/components/schemas/Action_monsterHp"
           },
           {
+            "$ref": "#/components/schemas/Action_pause"
+          },
+          {
             "$ref": "#/components/schemas/Action_fightReact"
           },
           {
@@ -9617,6 +9620,7 @@
             "monsterGo": "#/components/schemas/Action_monsterGo",
             "autoFight": "#/components/schemas/Action_autoFight",
             "monsterHp": "#/components/schemas/Action_monsterHp",
+            "pause": "#/components/schemas/Action_pause",
             "fightReact": "#/components/schemas/Action_fightReact",
             "fightLost": "#/components/schemas/Action_fightLost",
             "storyGo": "#/components/schemas/Action_storyGo",
@@ -10359,6 +10363,29 @@
         "required": [
           "type",
           "on"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_pause": {
+        "title": "pause",
+        "description": "The DM's Pause / Resume button. While paused every screen is sent `paused: true` and shows \"Paused\"; no turn timer runs, no turn passes, no monster moves or starts a fight, no hero is stepped out, and what a player would do to the game is answered \"The game is paused.\". The DM can still move tokens and correct hit points. After Resume the same turn has its whole time again. A pause holds only while a DM's screen is connected.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pause"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type"
         ],
         "x-who": "DM",
         "x-dm-only": true

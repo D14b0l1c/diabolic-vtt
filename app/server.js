@@ -3095,6 +3095,7 @@ function viewFor(c, sight = sightFor(c)) {
   // a private group chat is its members' business: each screen is sent only the groups its own name is in
   const base = { map: state.map, sheets: c.dm ? state.sheets : playerSheets(sight, c), grid: state.grid, gridStyle: state.gridStyle, groups: state.groups.filter(g => g && Array.isArray(g.members) && g.members.includes(c.name)), teams: teamsView(), ...carriedLightsFor(c), ...pinsFor(c, sight), ...drawingsFor(c, sight) };
   if (!foeHpShown()) base.monsterHp = false; // the DM's switch "Players see monster HP" is off
+  if (paused()) base.paused = true;
   if (typeof partyView === "function") Object.assign(base, partyView(c));
   if (typeof sneakView === "function") Object.assign(base, sneakView(c)); // badges on heroes out of sight: the DM's, and a player's own
   if (typeof grantedFor === "function" && !c.dm) Object.assign(base, grantedFor(c), itemCardsFor(c));
@@ -4801,6 +4802,11 @@ var dmActed = 0; // when a DM screen last did something
 const alone = () => noDM();
 const screenless = () => ![...clients].some(c => c.dm);
 const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_IDLE_MS;
+// The DM's Pause: no turn timer runs, no turn passes, no monster moves or starts a fight, nobody is stepped out of the game,
+// and what a player would do to the game waits. The DM can still move tokens and correct hit points. It holds only while a
+// DM's screen is connected, so a table whose DM has gone is never stuck.
+const paused = () => state.paused === true && !screenless();
+const PAUSE_HOLDS = new Set(["move", "tokenFly", "fightDo", "fightReact", "fightLost", "fightDefend", "initDone", "initDash", "turnMark", "exploreDo", "npcDo", "thingTake", "doorTry", "playerDoor", "exitAnswer", "joinAnswer", "storyGo", "sheetHeal", "sheetRest", "castSpell", "candyUse", "essenceUse"]);
 // The players are guided (asked what they would like to do in a room, asked whether they come along when a friend walks out)
 // whenever the table lets things happen by themselves: the DM's switch "Monsters and fights come by themselves" is on (it is
 // unless the DM unticks it), or no DM is at work. A DM who is busy never takes these questions away by pressing something:
@@ -5078,7 +5084,7 @@ function placedWatch(heroesOn) {
 // After every action: ambushes spring or are spotted, monsters that can strike a hero start the fight, and a fight with no
 // monster left standing is over. A fight the DM ended does not start again for the same monsters (state.calm).
 function fightWatch() {
-  if (state.autoFight === false) return;
+  if (state.autoFight === false || paused()) return;
   const screens = [...clients].filter(c => !c.dm && doorHero(c) && doorHero(c).hp > 0);
   const heroesOn = map => state.tokens.filter(t => t.map === map && !t.hidden && screens.some(c => c.heroId === t.sheetId));
   if (typeof chamberWake === "function") chamberWake(); // a creature that keeps to its chamber waits there until provoked
@@ -7727,6 +7733,7 @@ function act(a) {
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof turnTouched === "function") turnTouched(sender.connection || clientsForDoor(a.connection, who)); // the player is at work on this turn
   // the screen's chosen hero is its own for whatever it does, even if another screen chose it since
   if (!dm && a.type !== "playing" && a.type !== "playerDoorMarkers" && typeof claimHero === "function" && claimHero(sender.connection)) { save(); broadcastState(); }
+  if (!dm && paused() && PAUSE_HOLDS.has(a.type)) { broadcastState(); return { message: "The game is paused." }; }
   let reply; // what the sender is told in the answer to its request; most actions answer with nothing
   // Track departures across every room-changing action, independent of how the DM moves heroes.
   const priorRooms = ["move", "map", "room", "teamRoom", "travel", "embark", "lairGroupOpen", "sheetDelete", "campaignReset"].includes(a.type)
@@ -7818,6 +7825,8 @@ function act(a) {
     case "fightSeen": { if (!dm) return; dmAnswer(a); break; }
     case "doorTry": { if (dm) return; reply = doorTry(a, who); break; }
     // monsterHp { on }: the DM's switch "Players see monster HP" (on unless switched off)
+    // pause { on }: the DM's Pause / Resume button. After Resume the turn that was up has its whole time again.
+    case "pause": { if (!dm) return; const on = a.on !== false; if (on === (state.paused === true)) break; if (on) state.paused = true; else delete state.paused; chat({ sys: true, text: on ? "⏸ The game is paused." : "▶ The game goes on." }); break; }
     case "monsterHp": { if (!dm) return; if (a.on === false) state.monsterHp = false; else delete state.monsterHp; break; }
     case "autoFight": { if (!dm) return; if (a.on === false) state.autoFight = false; else delete state.autoFight; delete state.calm; if (a.on !== false && typeof guidedCatchUp === "function") guidedCatchUp(); break; }
     case "npcDo": return dm ? undefined : npcDo(a, who);
@@ -9343,7 +9352,7 @@ const DM_ACTIONS = new Set(["heroRemove", "grant", "grantTake", "map", "room", "
   "campaign", "progress", "dawnStep", "counterplay", "counterplayReset", "effectApply", "effectRemove", "effectEvent", "effectSecret", "concentrationStart", "concentrationEnd", "concentrationSave", "concentrationShow", "libraryBook", "showContent", "thingAdd", "thingUpdate", "npcReply", "autoStory", "storyPlay", "storyAnswer", "finale", "penaltyUndo", "penaltyApply",
   "areaEvent", "areaEventReadAloud", "areaEventCheck", "partyLoot", "partyCoins", "partySplit", "partyXp", "sessionNote", "goalShow",
   // the campaign ledger's DM steps: refused with 403 like every other DM action (they used to end in a silent 204)
-  "monsterGo", "autoFight", "monsterHp", "fightSeen",
+  "monsterGo", "autoFight", "monsterHp", "pause", "fightSeen",
   "essenceAdd", "essenceChange", "candy", "heroFell", "heroRevive", "fifthToll", "campaignEnd"]);
 // A refusal the sender is answered with as {"error":{"code","message"}} and the given status; nothing has changed.
 function refusal(status, code, message) { const e = Error(message); e.refusal = { status, code }; return e; }
@@ -12753,7 +12762,7 @@ function goneFor(sh) {
 }
 function turnHurry(map, it, o) {
   const key = o && turnWaitKey(map, it, o), since = key && waits.get(key);
-  if (!since) return null;
+  if (!since || paused()) return null;
   const left = AUTO.turn - (Date.now() - since);
   return left <= AUTO.warn ? { id: `${it.round}:${it.turn}`, left: Math.max(0, Math.round(left)) } : null;
 }
@@ -12811,7 +12820,7 @@ function stepIn(sh) {
 // steps' time) after "Rest now?" is asked there, so that it can be read and answered.
 const FOLLOW_MS = Number(process.env.AUTO_FOLLOW_MS) || 6000, FOLLOW_SQUARES = 150; // (a way of up to 750 feet: across a whole road map)
 function followWatch() {
-  if (state.autoFight === false || !clients.size) return;
+  if (state.autoFight === false || !clients.size || paused()) return;
   let moved = false;
   const asked = map => state.sheets.some(sh => (state.wakeAsks || {})[sh.id] && Date.now() - state.wakeAsks[sh.id].at < FOLLOW_MS * 5 && mapOfHero(sh) === map);
   for (const m of state.tokens.filter(t => t.follows)) {
@@ -12843,7 +12852,7 @@ function awayWatch() {
     const screen = !!screenOf(sh.id), gone = goneFor(sh);
     if (screen) hadPlayer.add(sh.id);
     if (isAway(sh)) { if (screen) changed = stepIn(sh) || changed; continue; }
-    if (gone >= AWAY_MS && hadPlayer.has(sh.id) && sheetToken(sh)) changed = stepOut(sh) || changed;
+    if (!paused() && gone >= AWAY_MS && hadPlayer.has(sh.id) && sheetToken(sh)) changed = stepOut(sh) || changed;
   }
   for (const id of Object.keys(state.away || {})) if (!state.sheets.some(s => s.id === id)) { delete state.away[id]; changed = true; }
   return changed;
@@ -12874,6 +12883,7 @@ function autoTick() {
   // the table starts or stops running itself (a DM sat quiet for the idle time, or acted): every screen is told at once, so
   // the players' next step is there without anyone having to move first
   { const q = clients.size ? noDM() : null; if (q !== wasQuiet) { const first = wasQuiet === null; wasQuiet = q; if (!first && q !== null) broadcastState(); } }
+  if (paused()) { waits.clear(); warned.clear(); return; } // Resume: the same turn, with its whole time
   if (milestoneRun()) { save(); broadcastState(); }
   if (typeof endingHeld === "function" && endingHeld()) { save(); broadcastState(); }
   if (clients.size && (!noDM() || state.autoFight === false) && askTimeouts()) { save(); broadcastState(); }
@@ -13029,7 +13039,7 @@ function autoTick() {
   for (const key of [...warned]) if (!waits.has(key)) warned.delete(key);
   if (changed) done();
 }
-setInterval(() => { try { if (((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }, 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
+setInterval(() => { try { if (!paused() && ((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }, 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
 setInterval(() => { try { autoTick(); } catch (e) { console.error("playing by itself: " + e.stack); } }, Math.max(50, Math.min(500, AUTO.step / 3))).unref();
 setInterval(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }, Math.max(50, FOLLOW_MS)).unref();
 setInterval(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }, Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();

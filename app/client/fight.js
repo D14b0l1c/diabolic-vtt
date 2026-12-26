@@ -228,6 +228,8 @@ const Fight = (() => {
     follow(); picker(); dmButton(); refresh(); prompts(); hurryDraw();
     const auto = $("#autoFight"); if (auto && isDM()) auto.checked = state.autoFight !== false;
     const seeHp = $("#monsterHp"); if (seeHp && isDM()) seeHp.checked = state.monsterHp !== false;
+    const paused = $("#pausedBanner"); if (paused) paused.hidden = !state.paused;
+    const pause = $("#pauseGame"); if (pause && isDM()) pause.textContent = state.paused ? "Resume" : "Pause";
   }
   document.addEventListener("click", async e => {
     const q = e.target.closest("button[data-ask]");
@@ -248,6 +250,8 @@ const Fight = (() => {
   if (auto) auto.addEventListener("change", () => send({ type: "autoFight", on: auto.checked }));
   const seeHp = $("#monsterHp");
   if (seeHp) seeHp.addEventListener("change", () => send({ type: "monsterHp", on: seeHp.checked }));
+  const pause = $("#pauseGame");
+  if (pause) pause.addEventListener("click", () => send({ type: "pause", on: !state.paused }));
   const logBefore = addLog;
   addLog = function (m, old) { logBefore(m, old); if (!old && m.fight) banner(m.text); };
   const renderInitBefore = renderInit;

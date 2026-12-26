@@ -359,7 +359,7 @@
     </div>
   </div>
   <aside id="sidePanel" aria-label="Menu">
-    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <span id="gameCode" class="dm-only" title="The players' join code for this game" hidden></span> <button id="openCreator" class="mini dm-only" title="Open the Campaign Creator" hidden>Creator</button> <button id="saveLibrary" class="mini dm-only" title="Write this Create session's campaign to the library" hidden>Save to library</button> <button id="games" class="mini dm-only" type="button" title="Back to the list of games. This game stays open.">Games</button> <button id="leave" class="mini">Leave</button></span></header>
+    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><button id="pauseGame" class="mini dm-only" type="button" title="Stop the game: no turn timer, no monsters. Press again to go on.">Pause</button> <span id="me"></span> <span id="gameCode" class="dm-only" title="The players' join code for this game" hidden></span> <button id="openCreator" class="mini dm-only" title="Open the Campaign Creator" hidden>Creator</button> <button id="saveLibrary" class="mini dm-only" title="Write this Create session's campaign to the library" hidden>Save to library</button> <button id="games" class="mini dm-only" type="button" title="Back to the list of games. This game stays open.">Games</button> <button id="leave" class="mini">Leave</button></span></header>
     <!-- this screen's own settings, kept in this browser only (ui-settings.js) -->
     <details id="settingsBox">
       <summary>Settings</summary>
@@ -849,6 +849,7 @@
 <div id="exitCard" role="dialog" aria-label="A way out" hidden></div>
 <!-- a player's pop-ups in the middle of the screen, one at a time, each closed with its own button: what the hero was just told
      or given (given.js), and "Who is your hero?" for a player with no hero yet (player.js) -->
+<div id="pausedBanner" role="status" hidden>Paused</div>
 <section id="tellCard" class="player-only" role="status" aria-live="polite" hidden></section>
 <div id="heroAsk" class="player-only" role="dialog" aria-label="Who is your hero?" hidden></div>
 <div id="nextCard" class="player-only" role="dialog" aria-label="What to do next" hidden></div>
