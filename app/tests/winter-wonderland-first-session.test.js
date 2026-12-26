@@ -298,7 +298,7 @@ async function openingPart(f) {
   await f.ok(dm, { type: "update", id: spirits[0].id, hidden: false });
   await f.ok(dm, { type: "remove", id: spirits[1].id }); // three or four heroes: one spirit
   await until("the players see the spirit", () => [one, two].every(p => p.token("Hollow Spirit")));
-  assert.deepEqual(Object.keys(one.token("Hollow Spirit")).filter(k => ["hp", "hpMax", "ac", "form"].includes(k)), [], "not its hit points or Armor Class");
+  assert.deepEqual(Object.keys(one.token("Hollow Spirit")).filter(k => ["ac", "form"].includes(k)), [], "not its Armor Class"); // (its hit points are for everyone)
   assert.equal(await f.status(SPIRIT_TOKEN), 200);
   assert.deepEqual(await f.act(one, { type: "initAsk", map: COURT }), [403, DM_REQUIRED]);
   await f.ok(dm, { type: "initAsk", map: COURT });
@@ -421,7 +421,7 @@ async function elfPart(f) {
   const line = dm.chat().filter(e => e.secret).at(-1);
   assert.match(line.text, /changes form entering Hall of Silent Bells side of the boundary: Spirit Form to Air Form, now Corrupted Elf - Air Form\. HP 6\/11 kept\./);
   const seen = one.token("Corrupted Elf - Air Form");
-  assert.deepEqual([seen.url, seen.conds, Object.keys(seen).filter(k => ["hp", "hpMax", "ac", "form"].includes(k))], [air.url, ["poisoned"], []]);
+  assert.deepEqual([seen.url, seen.conds, Object.keys(seen).filter(k => ["ac", "form"].includes(k))], [air.url, ["poisoned"], []]);
   assert.ok(one.chat().some(e => e.text === "Corrupted Elf changes into its Air Form."));
   assert.ok(!/side of the boundary|changes form|"regions"/.test(one.text()), "never the DM's line, a region's name or the regions");
   assert.equal(await f.status(air.url), 200);

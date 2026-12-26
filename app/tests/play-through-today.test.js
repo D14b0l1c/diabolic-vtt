@@ -65,7 +65,8 @@ test("a monster one square from a hero behind a wall it cannot get round gives u
   await f.once({ type: "move", id: tokenOf(before, "Grumble").id, x: 0.525, y: 0.125 });
   await f.once({ type: "move", id: tokenOf(before, "Hero A").id, x: 0.475, y: 0.125 });
   await f.once({ type: "move", id: tokenOf(before, "Hero B").id, x: 0.425, y: 0.125 });
-  await until("it ends by itself", () => !f.fight() && f.chat().some(x => /gives up\.|give up\.|cannot get to anyone\. The fight is over\./.test(x)), 90000);
+  // (no monster near anyone: the fight may say so as well as that the monster gives up)
+  await until("it ends by itself", () => !f.fight() && f.chat().some(x => /gives up\.|give up\.|cannot get to anyone\. The fight is over\.|No monster is near\. The fight is over\./.test(x)), 90000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.fight(), f.chat().slice(-8)])); });
   await sleep(1500);
   assert.ok(!f.fight(), "and does not start again");
   const after = await f.all(), m = tokenOf(after, "Grumble");

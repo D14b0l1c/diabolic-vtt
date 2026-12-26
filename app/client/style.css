@@ -1159,6 +1159,8 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
   #fightAsk.for-player:not(.soft) .fc-list { gap: 4px; margin: 4px 0; } #fightAsk.for-player:not(.soft) .fc-list button.fc-do { min-height: 44px; }
   #fightAsk.for-player:not(.soft) .fc-list > button:last-child:not(:first-child) { position: sticky; bottom: -8px; z-index: 1; }
 }
+/* the DM paused the game: said on every screen, over the map, without blocking a press */
+#pausedBanner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; pointer-events: none; padding: 8px 36px; font-size: 2rem; font-weight: 700; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; } #pausedBanner[hidden] { display: none; }
 /* the DM's preview of one hero (hero-preview-panel.js): a plain bar over the map, and dimmed tokens that hero cannot see */
 #heroPreviewBanner { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
 #heroPreview { margin-top: 6px; } #heroPreview small { display: block; margin: 4px 0; }
@@ -1172,5 +1174,3 @@ body.self-run #npcCard .npc-do button { min-height: 52px; font-size: 1.15rem; } 
 .class-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .class-row input[type=number] { width: 64px; }
 .wz-class-row { margin-top: 6px; } .sheet-class-row { margin-bottom: 8px; }
 .ho-bar { margin: 4px 0; } .ho-list img.note-img { display: block; margin: 6px 0; }
-/* the DM paused the game: said on every screen, over the map, without blocking a press */
-#pausedBanner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 60; pointer-events: none; padding: 8px 36px; font-size: 2rem; font-weight: 700; background: var(--panel); border: 3px solid var(--gold); border-radius: 12px; } #pausedBanner[hidden] { display: none; }

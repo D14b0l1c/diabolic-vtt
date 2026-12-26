@@ -315,7 +315,7 @@ test("a saved game from before sketches loads as it was, and one with damaged sk
   const old = await first.saved();
   await first.stop();
   assert.equal("drawings" in old, false, "a game without sketches has nothing of them in its save");
-  const strip = game => { const { drawings, chat, exploration, ...rest } = game; return rest; };
+  const strip = game => { const { drawings, chat, exploration, guided, ...rest } = game; return rest; };
   const good = { id: "sketch-1", kind: "text", point: LEFT, text: "Kept", colour: "green", shown: true }, text = drawings => JSON.stringify({ ...old, drawings });
   const many = Array.from({ length: 201 }, (_, i) => ({ ...good, id: "sketch-" + i }));
   for (const [state, expected, warned] of [

@@ -271,7 +271,7 @@ test("a saved game from before map pins loads as it was, and one with damaged pi
   const old = await first.saved();
   await first.stop();
   assert.equal("pins" in old, false, "a game without pins has nothing of them in its save");
-  const strip = game => { const { pins, chat, exploration, ...rest } = game; return rest; };
+  const strip = game => { const { pins, chat, exploration, guided, ...rest } = game; return rest; };
   const good = { id: "pin-1", ...LEFT, title: "Kept", note: "", shown: true }, text = pins => JSON.stringify({ ...old, pins });
   const many = Array.from({ length: 101 }, (_, i) => ({ ...good, id: "pin-" + i }));
   for (const [state, expected, warned] of [

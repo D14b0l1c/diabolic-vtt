@@ -207,7 +207,7 @@ const Given = (() => {
   // the name, then its own button on the same line
   const art = x => x.item && ((typeof state === "object" && state.itemCards) || {})[String(x.item.name).toLowerCase()]?.art;
   const showButton = x => (art(x) ? `<button type="button" class="mini" data-gv="showall" data-name="${h(x.item.name)}">Show to everyone</button>` : "");
-  const row = x => `<p class="gv-mine"><span>${h(x.title)}</span> ${showButton(x)} <button type="button" class="mini" data-gv="open" data-key="${h(x.key)}" aria-label="Open ${h(x.title)}">Open</button></p>`;
+  const row = x => `<p class="gv-mine"><span>${h(x.title)}</span> <button type="button" class="mini" data-gv="open" data-key="${h(x.key)}" aria-label="Open ${h(x.title)}">Open</button>${showButton(x)}</p>`;
   // the Items part of a hero's panel and sheet: what the hero carries and what was given, each to open again
   function itemsHtml(heroId) {
     if (!heroes().some(s => s.id === heroId)) return "";

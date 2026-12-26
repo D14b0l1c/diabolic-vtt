@@ -279,7 +279,7 @@ async function mapPart(ctx, room) {
     const stood = heroOn(dm, A); // a hero walks up to it: in view
     await f.ok(dm, { type: "move", id: stood.id, x: waiting.x, y: waiting.y });
     await until("the players are sent " + waiting.name, () => players.every(p => p.on(url).some(k => k.id === waiting.id)));
-    for (const p of players) assert.deepEqual(Object.keys(p.on(url).find(k => k.id === waiting.id)).filter(k => ["hp", "hpMax", "ac", "form"].includes(k)), [], name + ": not its numbers");
+    for (const p of players) assert.deepEqual(Object.keys(p.on(url).find(k => k.id === waiting.id)).filter(k => ["ac", "form"].includes(k)), [], name + ": not its Armor Class"); // (its hit points are for everyone)
     assert.equal(await f.status(waiting.url), 200, name + ": its picture");
     await f.ok(dm, { type: "move", id: stood.id, x: stood.x, y: stood.y }); // back first: a hero standing on it would spot it again
     await f.ok(dm, { type: "update", id: waiting.id, hidden: true });

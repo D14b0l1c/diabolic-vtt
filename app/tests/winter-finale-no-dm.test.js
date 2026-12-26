@@ -94,20 +94,22 @@ async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
       const p = centre(c, r); let out = await f.walk(i, p.x, p.y);
       if (out.left) { left.push(out.left.name); out = await f.walk(i, p.x, p.y); } // told once of what still lies here; the second step goes
       assert.doesNotMatch(String(out.message || ""), /wall|door is/i, nameOf(url) + " " + [c, r]);
-      if ((f.state(i).fightAsk || {}).exit || out.message === "Who's with you? Waiting for an answer." || /how do you want to leave\?$/.test(String(out.message || "")) || out.went) return;
+      if (leaving(i) || out.message === "Who's with you? Waiting for an answer." || /how do you want to leave\?$/.test(String(out.message || "")) || out.went) return;
       // (a square someone else stands on is not shared: the walker ends beside them)
       const there = k => Math.abs(k.x - p.x) < 0.02 && Math.abs(k.y - p.y) < 0.02;
       await until("the step is made", () => f.token(i).map !== url || there(f.token(i)) || f.state(i).tokens.some(k => k.id !== f.token(i).id && k.map === url && there(k)), 5000);
     }
   };
+  // (a "Rest now?" after a fight is in the same place as the questions of a way out, and is not one of them)
+  const leaving = i => { const x = (f.state(i).fightAsk || {}).exit; return x && !x.options.some(o => o.key === "rest") ? x : null; };
   // one hero walks into an exit, the others say they come along
   f.go = async (x, y, to) => {
     await f.path(0, x, y);
     // the one leaving chooses first: ask the others along
-    const how = await until("the leaver is asked how, or has gone", () => { const x = (f.state(0).fightAsk || {}).exit; return (x && x.options.some(o => o.key === "ask") && x) || nameOf(f.token(0).map) === to; });
+    const how = await until("the leaver is asked how, or has gone", () => { const x = leaving(0); return (x && x.options.some(o => o.key === "ask") && x) || nameOf(f.token(0).map) === to; });
     if (how !== true) await f.send(0, { type: "exitAnswer", id: how.id, key: "ask" });
     for (let i = 1; i < 4; i++) {
-      const ask = await until("hero " + i + " is asked to come", () => (f.state(i).fightAsk || {}).exit || nameOf(f.token(0).map) === to).catch(e => { throw Error(e.message + " " + JSON.stringify([IDS.map((_, n) => [f.token(n) && nameOf(f.token(n).map), f.token(n)?.x, f.token(n)?.y, f.state(n).fightAsk]), f.chat().slice(-6), Object.keys(f.state().init)])); });
+      const ask = await until("hero " + i + " is asked to come", () => leaving(i) || nameOf(f.token(0).map) === to).catch(e => { throw Error(e.message + " " + JSON.stringify([IDS.map((_, n) => [f.token(n) && nameOf(f.token(n).map), f.token(n)?.x, f.token(n)?.y, f.state(n).fightAsk]), f.chat().slice(-6), Object.keys(f.state().init)])); });
       if (ask !== true) await f.send(i, { type: "exitAnswer", id: ask.id, key: "join" });
     }
     await until("everybody is in " + to, () => IDS.every((_, i) => f.token(i) && nameOf(f.token(i).map) === to)).catch(e => { throw Error(e.message + " " + JSON.stringify(IDS.map((_, i) => [nameOf(f.token(i).map), f.token(i).x, f.token(i).y])) + JSON.stringify(f.chat().slice(-6))); });

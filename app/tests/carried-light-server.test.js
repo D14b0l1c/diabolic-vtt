@@ -189,7 +189,7 @@ test("a saved game from before carried lights loads as it was, and one with a da
   await first.stop();
   assert.deepEqual(old.carriedLights, {});
   delete old.carriedLights;
-  const strip = game => { const { carriedLights, chat, exploration, ...rest } = game; return rest; };
+  const strip = game => { const { carriedLights, chat, exploration, guided, ...rest } = game; return rest; };
   for (const [carriedLights, expected] of [[undefined, {}], [["torch"], {}], ["torch", {}], [null, {}],
     [{ [ONE]: "bonfire", [TWO]: 7, "no-such-hero": "torch", [THREE]: "candle" }, { [THREE]: "candle" }]]) {
     const f = await fixture(t, { configuration: DARK, state: carriedLights === undefined ? old : { ...old, carriedLights } });

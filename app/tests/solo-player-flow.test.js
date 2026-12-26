@@ -394,7 +394,7 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.equal(card[0].words, "Burn marks! A fire elf is near.");
   assert.equal(card[0].unread, true);
   assert.ok(two.state().tokens.some(k => k.sheetId === "hero-00b" && k.map === HALL), "(the friend is in the room)");
-  assert.deepEqual((two.state().granted || []).filter(g => g.kind === "said"), [], "the card that says You rolled is the roller's own");
+  assert.deepEqual((two.state().granted || []).filter(g => g.kind === "said").map(g => [g.name, g.words]), [["Hero A found a clue", "Burn marks! A fire elf is near."]], "the card that says You rolled is the roller's own; the friend's says who found it");
   assert.match(f.one.state().fightAsk.explore.text, /^You rolled \d+ for Medicine\. Success! What would you like to do next\?$/);
   assert.ok(!JSON.stringify(f.one.state().granted).includes("Links the sign"), "the DM's note is not the players' text");
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
