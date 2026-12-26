@@ -12,6 +12,7 @@ const Outcomes = require("../engine/spell-outcomes.js");
 const Save = require("../engine/save-rules.js");
 const { HALL, OTHER, envelope, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+const { endsTurns } = require("./turn-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500" };
 const SPELLS = { bard: ["healing-word", "vicious-mockery", "invisibility", "counterspell"], cleric: ["sacred-flame", "cure-wounds", "bless", "spare-the-dying", "revivify"], druid: ["produce-flame", "entangle", "goodberry"],
@@ -86,6 +87,8 @@ test("a DM screen left open and idle does not slow the monsters after their firs
   const f = await table(t, { env: { AUTO_DM_IDLE_MS: "30000" }, prepare: async f => { await addMonster(f, 0.275, 0.525); } });
   await f.screen("dm", "Idle DM");
   await fightOn(f);
+  // (with a DM's screen connected the table passes no turn for a hero whose player is at a screen: the players end theirs)
+  endsTurns(t, f.base, HALL, [{ screen: f.one, id: "hero-00a" }, { screen: f.two, id: "hero-00b" }]);
   await until("the monster attacks twice", () => f.chat().filter(x => /rolls to hit/.test(x)).length >= 2, 15000);
 });
 
