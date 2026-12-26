@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const Encounters = require("../engine/encounters.js");
-const { HALL, fixture, sheet, until } = require("./darkness-kit");
+const { HALL, OTHER, fixture, sheet, until } = require("./darkness-kit");
 const { asDM } = require("./no-dm-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 
@@ -17,7 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // A scene is set through a DM's screen, the server restarted, and the players come: Player One with Hero A, Player Two with
 // Hero B (and Player Three with Hero C). No DM's screen is there unless a test opens one (f.dmScreen).
-async function table(t, { prepare, change, configuration = null, three, env } = {}) {
+async function table(t, { prepare, change, configuration = null, three, env, encounters } = {}) {
   const f = await fixture(t, { configuration, env: { ...FAST, ...env } });
   await f.dm({ type: "grid", url: HALL, cols: 20 });
   if (three) { await f.dm({ type: "sheet", owner: "Player Three", sheet: sheet(C, "Hero C") }); await f.sync(f.watcher); await f.move("Hero C", 0.525, 0.725); }
@@ -26,6 +26,7 @@ async function table(t, { prepare, change, configuration = null, three, env } = 
   await f.stop();
   if (change) change(saved);
   fs.writeFileSync(f.file, JSON.stringify(saved));
+  if (encounters) { const dir = path.join(f.data, "..", "content", "content"); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "encounters.json"), JSON.stringify(encounters)); }
   forgetDM(f.base);
   await f.start();
   f.one = await f.screen("player", "Player One", A);
@@ -275,4 +276,110 @@ test("Long rest is under Health on the player's My hero tab while no fight is on
   const sheets = client("sheet.js");
   assert.match(sheets, /\$\("#restAll"\)\.onclick = \(\) => \{ if \(confirm\([^)]*\)\) sendTold\(\{ type: "sheetRest", id: "party", party: "rest" \}\); \};/);
   assert.match(sheets, /\$\("#restOffer"\)\.onclick = \(\) => sendTold\(\{ type: "sheetRest", id: "party", party: "offer" \}\);/);
+});
+
+// ----- a player who leaves, and the DM's Kick player -----
+const STEPS_OUT = name => `${name} steps out of the game. ${name} comes back when their player joins again.`;
+const ROOM = { version: 1, level: "campaign", tables: [{ name: "Grumbles", creature: "Grumble", token: "/g.png", dice: { encounter: 20, count: 4, behaviour: 6 },
+  outcomes: [{ from: 1, to: 20, kind: "none" }], behaviours: [{ text: "Waiting", group: "guarding" }], maps: { "01 Other": { once: true } } }] };
+const dmKit = async f => {
+  const dm = await f.screen("dm", "Test DM");
+  const act = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: { "x-connection": dm.id }, body: JSON.stringify({ who: "Test DM", role: "dm", ...a }) }); return [r.status, r.status === 200 ? await r.json() : await r.text()]; };
+  const said = text => [...dm.hello.state.chat, ...dm.messages.filter(m => m.type === "chat").map(m => m.entry)].some(e => e.text === text);
+  const away = () => (dm.messages.filter(m => m.type === "presence").at(-1) || {}).away || [];
+  return { dm, act, said, away };
+};
+
+test("a player who leaves: after a while the hero steps out by itself, is in no turn order, is not moved, not counted and gets no share, and is back beside the others when the player joins again", async t => {
+  const f = await table(t, { three: true, encounters: ROOM, env: { AUTO_AWAY_MS: "2500", AUTO_TURN_MS: "600000" }, prepare: f => monster(f, 0.325, 0.525, { hpMax: 1 }),
+    change: saved => { for (const s of saved.sheets) fighter(s, 100); } });
+  await begin(f);
+  assert.ok(f.fight().order.some(o => o.name === "Hero C"), "Hero C is in the fight");
+  f.drop(f.three);
+  assert.ok(f.own(f.one, C), "a screen that has just gone does not take its hero away");
+  await until("Hero C steps out, and the table is told", () => f.chat().includes(STEPS_OUT("Hero C")), 60000);
+  await until("its token is off the map", () => !f.own(f.one, C));
+  assert.ok(!f.fight() || !f.fight().order.some(o => o.name === "Hero C"), "and it is in no turn order");
+  let saved = await f.all();
+  assert.deepEqual([saved.sheets.find(s => s.id === C).hp, saved.sheets.find(s => s.id === C).hpMax], [100, 100], "the sheet is kept as it was");
+  assert.equal(saved.away[C].tokens.length, 1, "its token is kept aside with the game");
+  assert.ok(!saved.tokens.some(k => k.sheetId === C));
+  // the fight is won without it: only the heroes who are there share the experience
+  for (const end = Date.now() + 90000; f.fight() && Date.now() < end;) {
+    const up = f.up(), m = f.one.state().tokens.find(k => k.name === "Grumble");
+    if (up && m) { await f.send(up.screen, { type: "fightDo", targetId: m.id, key: "atk:0" }); await f.send(up.screen, { type: "initDone", map: HALL, sheetId: up.id }); } // (a hero too far away to swing ends its turn)
+    await sleep(80);
+  }
+  await until("the fight is won and experience is given", () => !f.fight() && f.chat().some(x => /^Every hero gets \d+ experience points\.$/.test(x)), 30000);
+  saved = await f.all();
+  const xp = id => Number(saved.sheets.find(s => s.id === id).xp) || 0;
+  assert.ok(xp(A) > 0 && xp(A) === xp(B), "the two who fought share it");
+  assert.equal(xp(C), 0, "the hero whose player left gets none");
+  // the party is sent to another room: the away hero is not moved, and the room's creatures are rolled for two heroes
+  await f.once({ type: "map", url: OTHER });
+  await until("the two heroes are in the other room", () => (f.own(f.one, A) || {}).map === OTHER && (f.own(f.two, B) || {}).map === OTHER);
+  saved = await f.all();
+  assert.deepEqual(saved.counted[OTHER], [A, B], "counted: the two who are there");
+  assert.equal(saved.sheets.find(s => s.id === C).room === OTHER, false, "the away hero was not moved along");
+  assert.ok(!saved.tokens.some(k => k.sheetId === C));
+  const dice = f.chat().map(x => /a d4 for each hero, halved \(([\d, ]+)\)/.exec(x)).find(Boolean);
+  assert.ok(dice && dice[1].split(",").length === 2, "a die for each of the two heroes: " + (dice && dice[0]));
+  // the player joins again: the hero is back where the group is, beside a friend
+  f.three = await f.screen("player", "Player Three", C);
+  await until("Hero C is back", () => f.chat().includes("Hero C is back!") && (f.own(f.one, C) || {}).map === OTHER, 60000);
+  const c = f.own(f.one, C), near = [f.own(f.one, A), f.own(f.one, B)].some(k => Math.abs(k.x - c.x) <= 0.101 && Math.abs(k.y - c.y) <= 0.101);
+  assert.ok(near, "within two squares of a friend: " + JSON.stringify([c.x, c.y]));
+  saved = await f.all();
+  assert.equal(saved.away, undefined, "nobody is away any more");
+  assert.equal(saved.sheets.find(s => s.id === C).room, OTHER);
+});
+
+test("a screen that is gone for less than the wait does not take its hero out of the game", async t => {
+  const f = await table(t, { env: { AUTO_AWAY_MS: "6000" }, change: saved => { saved.autoFight = false; } });
+  f.drop(f.two);
+  await sleep(1500);
+  f.two = await f.screen("player", "Player Two", B);
+  await sleep(7000);
+  assert.ok(f.own(f.one, B), "Hero B is still on the map");
+  assert.ok(!f.chat(f.one).includes(STEPS_OUT("Hero B")));
+});
+
+test("Kick player: the DM takes a hero out at once, also after its player has left; the sheet is kept, and the hero is back when the player joins again or the DM brings it back", async t => {
+  const f = await table(t, { env: { AUTO_AWAY_MS: "2500" }, change: saved => { saved.autoFight = false; } });
+  const { dm, act, said, away } = await dmKit(f);
+  // a player who has already left: kicked by the hero's own entry
+  f.drop(f.two);
+  assert.equal((await act({ type: "kick", name: "", hero: B }))[0], 204);
+  await until("Hero B steps out", () => said(STEPS_OUT("Hero B")) && !dm.state().tokens.some(k => k.sheetId === B));
+  assert.deepEqual(away(), [B], "the DM's screen is told who is away");
+  assert.ok(dm.state().sheets.some(s => s.id === B), "the sheet is kept");
+  // a connected player, kicked from the list of who is online: the screen is sent away and the hero steps out
+  assert.equal((await act({ type: "kick", name: "Player One" }))[0], 204);
+  await until("Player One's screen is sent away", () => f.one.messages.some(m => m.type === "kicked"));
+  await until("Hero A steps out", () => said(STEPS_OUT("Hero A")) && !dm.state().tokens.some(k => k.sheetId === A));
+  assert.deepEqual(away().sort(), [A, B]);
+  // a player may not kick
+  const refused = await fetchTimed(f.base + "/api/action", { method: "POST", body: JSON.stringify({ who: "Table", role: "player", type: "kick", name: "", hero: B }) });
+  assert.equal(refused.status, 403);
+  // the player joins again as that hero: it is back
+  f.one = await f.screen("player", "Player One", A);
+  await until("Hero A is back", () => said("Hero A is back!") && dm.state().tokens.some(k => k.sheetId === A), 60000);
+  // the DM brings the other one back by hand: it stays, though no player plays it
+  assert.equal((await act({ type: "place", id: B }))[0], 204);
+  await until("Hero B is back", () => said("Hero B is back!") && dm.state().tokens.some(k => k.sheetId === B));
+  await sleep(6000); // (more than twice the wait after which a hero whose player left steps out)
+  assert.ok(dm.state().tokens.some(k => k.sheetId === B), "a hero the DM brought back stays");
+  assert.deepEqual(away(), []);
+});
+
+test("the DM's screen: Kick player on a hero's entry and in the list of who is online, and an away hero is said to be away", () => {
+  const client = name => fs.readFileSync(path.join(__dirname, "..", "client", name), "utf8");
+  const sheets = client("sheet.js"), page = client("app.js");
+  assert.match(sheets, /<button class="mini kick" title="[^"]*">Kick player<\/button>/);
+  assert.match(sheets, /send\(\{ type: "kick", name: "", hero: s\.id \}\)/);
+  assert.match(sheets, /d\.querySelector\("b"\)\.textContent = s\.name \+ \(away \? " \(away\)" : ""\);/);
+  assert.match(sheets, /Bring back<\/button>/);
+  assert.match(page, /\$\{u\.dm \? "Remove" : "Kick player"\}/);
+  assert.match(page, /`\$\{s\.name\} — away \(comes back when their player joins again\)`/);
+  assert.match(page, /awayHeroes = m\.away \|\| \[\];/);
 });

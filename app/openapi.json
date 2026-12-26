@@ -12167,7 +12167,7 @@
       },
       "Action_kick": {
         "title": "kick",
-        "description": "Disconnects a player's screens (they are sent `kicked`).\n\nWho: DM.\n\nReply: 204, no `state`.",
+        "description": "Disconnects a player's screens (they are sent `kicked`), and the heroes they played or own step out of the game: off the map and out of every turn order and count, their sheets kept, and back when a screen plays them again. hero (a hero's id, with name empty) does the same for one hero, also after its player has left.\n\nWho: DM.\n\nReply: 204.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12179,6 +12179,9 @@
             "const": "kick"
           },
           "name": {
+            "type": "string"
+          },
+          "hero": {
             "type": "string"
           }
         },

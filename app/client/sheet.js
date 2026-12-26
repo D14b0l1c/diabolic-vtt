@@ -34,15 +34,15 @@ function renderSheets() {
   // Only a hero has a room of its own; an NPC or monster is put on whichever map the DM is viewing.
   const head = role => { const h = document.createElement("h4"); h.className = "char-group"; h.textContent = SheetRoles.LABELS[role]; list.appendChild(h); };
   const row = (s, of) => {
-    const hero = SheetRoles.isHero(s);
-    const d = document.createElement("div"); d.className = "char" + (of ? " comp" : "");
+    const hero = SheetRoles.isHero(s), away = hero && typeof awayHeroes !== "undefined" && awayHeroes.includes(s.id); // away: its player left or was kicked
+    const d = document.createElement("div"); d.className = "char" + (of ? " comp" : "") + (away ? " away" : "");
     d.dataset.kind = SheetRoles.role(s); // the DM's Players / NPCs / Monsters buttons (character-filter.js); a companion is an NPC
     const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
     d.innerHTML = `<b></b> <small></small><div class="bar"><i></i></div>
       <div class="roomrow">${hero ? `Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}</option>`).join("")}</select>
-      <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button>`
+      <button class="mini go" title="Show me the room this hero is in">Go to room</button>${away ? `<button class="mini place" title="Put this hero back on the map, beside the others">Bring back</button>` : `<button class="mini place" title="Put this hero's token in the middle of their room">Place token</button><button class="mini kick" title="The hero steps out of the game. Its sheet is kept, and it comes back when its player joins again. Works after the player has left, too.">Kick player</button>`}`
       : `<span class="role-note"></span><button class="mini place" title="Put this character's token on the map you are viewing${SheetRoles.tokenFor(s).hidden ? " (hidden from the players)" : ""}">Place token here</button>`}<button class="mini danger del">Delete</button></div>`;
-    d.querySelector("b").textContent = s.name;
+    d.querySelector("b").textContent = s.name + (away ? " (away)" : "");
     d.querySelector(".bar i").style.width = pct + "%";
     d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + (storedBonus(s, "skill", "Perception") ?? mod((s.abil || {}).wis ?? 10) + ((s.skills || {}).Perception || 0) * prof(s))}`;
     if (hero) {
@@ -51,6 +51,8 @@ function renderSheets() {
       rs.onchange = e => sendHeroToRoom(s.id, e.target.value, rs);
       d.querySelector(".go").onclick = e => { e.stopPropagation(); jumpTo(s.room || state.map); };
       d.querySelector(".place").onclick = e => { e.stopPropagation(); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
+      const kick = d.querySelector(".kick");
+      if (kick) kick.onclick = e => { e.stopPropagation(); if (confirm(`Kick ${s.name}'s player? ${s.name} steps out of the game. The hero is kept, and comes back when its player joins again.`)) send({ type: "kick", name: "", hero: s.id }); };
     } else {
       d.querySelector(".role-note").textContent = of ? `Companion of ${of.name}` : SheetRoles.role(s) === "monster" ? "Monster: placed hidden" : "NPC";
       d.querySelector(".place").onclick = e => { e.stopPropagation(); placeBuilt(s); };

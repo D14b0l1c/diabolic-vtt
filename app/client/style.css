@@ -161,7 +161,7 @@ body:not(.dm) .dm-only { display: none !important; }
 .mini { padding: 3px 8px; font-size: var(--fs-small); min-height: 24px; }
 .ss-line .ss-edge { margin-left: auto; white-space: normal; text-align: left; }
 .char { padding: 4px 6px; border-radius: 6px; cursor: pointer; } .char:hover { background: var(--tint); }
-.char small { color: var(--dim); }
+.char small { color: var(--dim); } .char.away > b { color: var(--dim); font-style: italic; }
 .bar { height: 4px; background: var(--shade-strong); border-radius: 2px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--good); }
 .bar.big { height: 8px; margin: 4px 0; }
 .party { font-size: var(--fs-small); color: var(--accent); margin-top: 4px; }

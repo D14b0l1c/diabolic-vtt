@@ -3192,7 +3192,7 @@ function guestNameFor(wanted, device) {
   const others = [...clients].filter(c => !(device && c.device === device));
   return wanted && !others.some(c => c.name === wanted) ? wanted : guestName();
 }
-function presence() { broadcast({ type: "presence", users: presenceUsers() }); }
+function presence() { broadcast({ type: "presence", users: presenceUsers(), away: Object.keys(state.away || {}) }); } // away: the heroes that stepped out (stepOut)
 
 // A critical hit's damage: every die rolled twice, the modifiers once ("1d8+3" is "2d8+3").
 const critDice = expr => String(expr).replace(/(\d*)d(\d+)/gi, (_, n, d) => 2 * Number(n || 1) + "d" + d);
@@ -6167,7 +6167,7 @@ const sameGroup = (band, o) => !band || band.members.includes(o.id) || !bandOf(o
 // the other heroes with a screen who are in this hero's group and on its map
 function companionsAsked(sh) {
   const band = bandOf(sh.id), here = mapOfHero(sh);
-  return state.sheets.filter(o => !o.role && o.id !== sh.id && screenOf(o.id) && o.hp > 0 && !helpless(sheetToken(o) || {}) && mapOfHero(o) === here && sameGroup(band, o) && !sneakUnseenBy(sh, o)); // nor a hero this one has lost sight of
+  return state.sheets.filter(o => !o.role && o.id !== sh.id && !(typeof isAway === "function" && isAway(o)) && screenOf(o.id) && o.hp > 0 && !helpless(sheetToken(o) || {}) && mapOfHero(o) === here && sameGroup(band, o) && !sneakUnseenBy(sh, o)); // nor a hero this one has lost sight of
 }
 // Leaving on your own is asked first: out of a fight, or away from heroes who stay behind (standing, down or unable to act).
 function askToLeave(sh, t, stop, map, at) {
@@ -7513,7 +7513,9 @@ function act(a) {
   switch (a.type) {
     case "map": if (dm && validMap(a.url)) { if(typeof sealedDepartures==="function"&&sealedDepartures(state.sheets.filter(s=>!s.role),a.url)){reply={message:LairExitSeal.MESSAGE};break;} const meet = typeof encounterSent === "function" ? encounterSent(a.url, state.sheets.filter(s => !s.role)) : () => {}; state.map = a.url; state.sheets.filter(s => !s.role).forEach(s => moveHero(s, a.url)); chat({ sys: true, text: `The whole party moves to ${publicRoomLabel(a.url, "a new room")}.` }); meet(); } break;
     case "room": { const sh = state.sheets.find(s => s.id === a.id); if (!dm || !sh || sh.role || !validMap(a.url)) return; if(typeof sealedDepartures==="function"&&sealedDepartures([sh],a.url)){reply={message:LairExitSeal.MESSAGE};break;} const meet = typeof encounterSent === "function" ? encounterSent(a.url, [sh]) : () => {}; moveHero(sh, a.url); chat({ sys: true, text: `${sh.name} is sent to ${publicRoomLabel(a.url, "another room")}.` }); meet(); break; }
-    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */ putSheetToken(sh, sh.room || state.map); break; }
+    case "place": { const sh = state.sheets.find(s => s.id === a.id); if (!sh || sh.role) return; /* NPC and monster sheets are placed by the DM with "add" */
+      if (typeof isAway === "function" && isAway(sh)) { if (dm) hadPlayer.delete(sh.id); stepIn(sh); break; } // a hero that stepped out comes back beside the others (the DM's "Bring back": it then stays)
+      putSheetToken(sh, sh.room || state.map); break; }
     case "add": {
       const Pictures = require("./engine/picture-url.js");
       const t = { id: crypto.randomUUID(), url: Pictures.pictureUrl(a.url), name: clean(a.name), kind: clean(a.kind, 10), owner: who,
@@ -8189,10 +8191,17 @@ function act(a) {
       break;
     }
     case "kick": {
-      const name = clean(a.name); if (!dm || !name || name === who) return;
-      for (const c of [...clients]) if (c.name === name) { send(c, { type: "kicked" }); c.res.end(); clients.delete(c); }
-      if (typeof auth !== "undefined" && auth) auth.revokeName(name, "player"); // protected mode: they sign in again to come back
-      presence(); chat({ sys: true, text: `${name} was sent back to the entrance.` }); save(); return;
+      // name: a connected person; hero: a hero's id, also when its player has already left. The screens go back to the
+      // entrance and the heroes they played (and the ones that name owns) step out: kept, and back when the player joins again.
+      const name = clean(a.name), hero = typeof a.hero === "string" ? state.sheets.find(s => s.id === a.hero && !s.role) : null;
+      if (!dm || (!name && !hero) || (name && name === who)) return;
+      const gone = [...clients].filter(c => (name && c.name === name) || (hero && !c.dm && c.heroId === hero.id));
+      const out = new Set([hero, ...gone.filter(c => !c.dm).map(c => doorHero(c)), ...(name ? state.sheets.filter(s => !s.role && s.owner === name) : [])].filter(Boolean));
+      for (const c of gone) { send(c, { type: "kicked" }); c.res.end(); clients.delete(c); }
+      if (name && typeof auth !== "undefined" && auth) auth.revokeName(name, "player"); // protected mode: they sign in again to come back
+      if (name) chat({ sys: true, text: `${name} was sent back to the entrance.` });
+      for (const sh of out) if (typeof stepOut === "function") stepOut(sh, true);
+      presence(); break;
     }
     // levelMine { sheetId, classId?, picks?, preview? }: a player's own hero with enough experience takes its next level, with or
     // without a DM at the table (engine/level-up.js). preview: answers { plan }, what the level gives and the choices it leaves
@@ -9301,6 +9310,7 @@ function companionOwner(t) { const hero = t.sheetId && companionHero(state.sheet
 // A hero who leaves a room leaves that room's fight: the hero's entry and the companions' come out of every other room's
 // initiative order (the turn moves on as for any entry that leaves).
 function moveHero(sh, map, at) {
+  if (typeof isAway === "function" && isAway(sh)) return; // a hero whose player has left stays out until they are back
   const party = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
   const leaving = new Set(state.tokens.filter(t => party.has(t.sheetId)).map(t => t.id));
   for (const [room, it] of Object.entries(state.init || {})) if (room !== map) {
@@ -9485,7 +9495,9 @@ const roadRoll = (map, roll) => encounterTable(map) ? { due: false, words: "The 
 // The journey's roll for a group of hero sheets going to a map: null when the map has no table, or the table has rolled for it
 // before: what still stands there waits where it is, and a map that was cleared stays clear.
 function encounterAhead(map, heroes, at, walking) {
+  heroes = heroes.filter(s => !isAway(s)); // a hero whose player has left is not counted
   const tables = encounterTables(map), table = tables.find(t => !t.maps[map].area) || tables[0];
+  if (!heroes.length) return null;
   if (!table || state.tokens.some(t => encounterOwn(t, map, tables) && !(t.hp <= 0))) return null;
   // a room of its own is rolled that once only; with no DM, so is every map, so a cleared one stays clear
   const room = table.maps[map], been = (state.rolledRooms || []).includes(map);
@@ -9493,7 +9505,7 @@ function encounterAhead(map, heroes, at, walking) {
   if (!been) state.rolledRooms = [...(state.rolledRooms || []), map];
   // who was counted: a hero who gets there later adds their own (encounterJoin)
   state.counted = { ...(state.counted || {}), [map]: heroes.map(s => s.id) };
-  const all = state.sheets.filter(s => !s.role), level = state.campaign.lockL || (alone() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
+  const all = state.sheets.filter(s => !s.role && !isAway(s)), level = state.campaign.lockL || (alone() ? Math.min(averageLevel(all), middleLevel(all)) : averageLevel(all)); // (fightLevel)
   // the first road a party walks always has a fight; after it, and for heroes the DM sends, the dice decide
   const sure = !room.once && !!walking && state.autoFight !== false && !state.roadMet;
   if (walking && !room.once) state.roadMet = true;
@@ -11285,7 +11297,7 @@ function route(req, res, url, p) {
     recordDiscoveries(); const maps = visionMaps(); explore(maps);
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
-    clients.add(c); presence(); veilMoved(); req.on("close", () => { clients.delete(c); presence(); veilMoved(); }); return;
+    clients.add(c); presence(); veilMoved(); req.on("close", () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); }); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
   if (lt) { // lettered hero token, drawn on request
@@ -12510,6 +12522,65 @@ function turnHurry(map, it, o) {
 }
 // "I need more time": the wait of this turn starts again
 function turnMore(map, it, o) { const key = turnWaitKey(map, it, o); waits.delete(key); warned.delete(key); }
+// ----- a player who leaves: the hero steps out by itself -----
+// When a hero's player has had no screen for AWAY_MS (a tablet that slept or a dropped signal is back sooner), the hero steps
+// out, and nobody is asked: its token and its companions' leave the map and every turn order and are kept aside with the
+// game (state.away), and its sheet stays as it is. An away hero is not attacked, not moved with the group, and not counted
+// for monsters, experience or questions. It comes back, beside the others, when a screen plays it again. The DM's "Kick
+// player" does the same at once. Only a hero a player's screen has played since the server started steps out by itself: a
+// hero the DM moves by hand, or one the DM brought back, stays.
+const AWAY_MS = Number(process.env.AUTO_AWAY_MS) || 120000;
+const hadPlayer = new Set();
+function isAway(sh) { return !!sh && !!(state.away || {})[sh.id]; }
+function stepOut(sh, kicked) {
+  if (!sh || sh.role || isAway(sh)) return false;
+  const ids = new Set([sh.id, ...state.sheets.filter(c => companionHero(c) === sh).map(c => c.id)]);
+  const tokens = state.tokens.filter(t => ids.has(t.sheetId)), maps = [...new Set(tokens.map(t => t.map))];
+  // a hit that waited for this hero's answer lands as it is; every other question to it is dropped
+  if (state.pendingHit && state.pendingHit.sheetId === sh.id) { try { act({ type: "fightDefend", id: state.pendingHit.id, key: "take" }, TABLE); } catch {} if (state.pendingHit && state.pendingHit.sheetId === sh.id) delete state.pendingHit; }
+  if (state.reactions) state.reactions = state.reactions.filter(r => r.sheetId !== sh.id);
+  for (const key of ["leaveAsks", "wakeAsks"]) if (state[key]) delete state[key][sh.id];
+  if (state.joinAsks) state.joinAsks = state.joinAsks.filter(j => j.from !== sh.id && j.leader !== sh.id);
+  if (state.exitAsk) { const x = state.exitAsk; if (x.leader === sh.id) delete state.exitAsk; else x.ask = x.ask.filter(id => id !== sh.id); }
+  (state.away = state.away || {})[sh.id] = { at: Date.now(), ...(kicked ? { kicked: true } : {}), tokens };
+  dropTokens(tokens);
+  for (const map of maps) if (state.init[map] && !state.tokens.some(t => t.map === map && heroSheetOf(t))) endFight(map); // a fight with no hero left in it is over
+  chat({ sys: true, text: `${sh.name} steps out of the game. ${sh.name} comes back when their player joins again.` });
+  presence();
+  return true;
+}
+function stepIn(sh) {
+  const rec = (state.away || {})[sh.id]; if (!rec) return false;
+  delete state.away[sh.id]; if (!Object.keys(state.away).length) delete state.away;
+  // its tokens come back as they left
+  for (const t of rec.tokens || []) if (state.sheets.some(s => s.id === t.sheetId) && !state.tokens.some(o => o.id === t.id || o.sheetId === t.sheetId)) state.tokens.push(t);
+  // where the group is now: the map most of the other heroes stand on (a hero whose player is at a screen counts first)
+  const others = state.sheets.filter(o => !o.role && o.id !== sh.id && !isAway(o) && sheetToken(o)), weight = {};
+  for (const o of others) weight[mapOfHero(o)] = (weight[mapOfHero(o)] || 0) + (playerHere(o) ? 100 : 1);
+  const own = state.tokens.find(t => t.sheetId === sh.id), to = Object.keys(weight).sort((a, b) => weight[b] - weight[a])[0] || (own && own.map) || sh.room || state.map;
+  if (!own || own.map !== to || sh.room !== to) moveHero(sh, to);
+  // beside a friend there, each of its tokens on a free square of its own
+  const friends = others.map(sheetToken).filter(t => t && t.map === to), friend = friends.find(t => playerHere(heroSheetOf(t))) || friends[0];
+  const mine = state.tokens.filter(t => t.sheetId === sh.id || state.sheets.some(c => c.id === t.sheetId && companionHero(c) === sh));
+  if (friend) for (const t of mine) Object.assign(t, { map: to }, freeSquare(to, friend.x, friend.y, state.tokens.filter(o => o !== t && o.map === to)));
+  chat({ sys: true, text: `${sh.name} is back!` });
+  presence();
+  return true;
+}
+// Looked at once a second, with a DM at the table or without. While no screen at all is connected (the house's network, a
+// restart) nobody counts as gone.
+function awayWatch() {
+  if (!clients.size) { goneAt.clear(); return false; }
+  let changed = false;
+  for (const sh of state.sheets.filter(s => !s.role)) {
+    const screen = !!screenOf(sh.id), gone = goneFor(sh);
+    if (screen) hadPlayer.add(sh.id);
+    if (isAway(sh)) { if (screen) changed = stepIn(sh) || changed; continue; }
+    if (gone >= AWAY_MS && hadPlayer.has(sh.id) && sheetToken(sh)) changed = stepOut(sh) || changed;
+  }
+  for (const id of Object.keys(state.away || {})) if (!state.sheets.some(s => s.id === id)) { delete state.away[id]; changed = true; }
+  return changed;
+}
 // A monster the table never moves or sends away by itself: a villain, a room's guardian (asleep or awake), the boss of the
 // ending, one kept for later or kept to its place, and one that a condition stops from walking.
 function keepsPlace(m) {
@@ -12680,5 +12751,6 @@ function autoTick() {
 }
 setInterval(() => { try { if (((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }, 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
 setInterval(() => { try { autoTick(); } catch (e) { console.error("playing by itself: " + e.stack); } }, Math.max(50, Math.min(500, AUTO.step / 3))).unref();
+setInterval(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }, Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });
