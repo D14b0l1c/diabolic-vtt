@@ -131,7 +131,8 @@ small { font-size: max(var(--fs-small), .85em); } h5 { font-size: max(var(--fs-s
 aside { width: 320px; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); padding: 10px; gap: 6px; overflow: hidden; }
 aside header { display: flex; justify-content: space-between; color: var(--accent); }
 /* the game's title keeps at least about two words of room; the name, code and Leave go to a line of their own when they do not fit beside it */
-.menu-head { align-items: flex-start; gap: 6px; flex-wrap: wrap; } .menu-head #gtitle { flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; } .menu-head .who { white-space: nowrap; margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 100%; } .menu-head #gameCode { margin: 0 6px; }
+.menu-head { align-items: flex-start; gap: 6px; flex-wrap: wrap; } .menu-head #gtitle { flex: 1 1 9em; min-width: 0; overflow-wrap: anywhere; } .menu-head .who { white-space: nowrap; margin-left: auto; } .menu-head #gameCode { margin: 0 6px; }
+.menu-head .who { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 100%; }
 #scene header { align-items: flex-start; }
 aside h3 { margin: 6px 0; font-size: var(--fs-compact); text-transform: uppercase; letter-spacing: 1px; color: var(--dim); }
 #maps { width: 100%; }
