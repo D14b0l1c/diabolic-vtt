@@ -125,3 +125,13 @@ test("/ puts the cursor in Find, from anywhere but a field; Find sits above the 
   const dock = html.slice(html.indexOf('<div id="dock">'), html.indexOf('<div id="stage">'));
   assert.match(dock, /<button id="findBtn" class="mini" type="button" title="Find a spell, a rule or a character\. Key \/">Find<\/button>/);
 });
+
+// A browser is what lays the panel out; this pins the rules that keep a short screen's tab from running under the list of keys.
+test("on a short screen no tab is squeezed under the list of keys, and the chat log keeps to the room left over", () => {
+  const css = read("style.css");
+  assert.match(css, /^aside \.tab \{ flex-shrink: 0; \}/m);
+  assert.match(css, /^aside \.tab\.chat \{ flex: 1 0 auto; \}/m);
+  assert.match(css, /^aside \.tab\.chat #log \{ contain: size; \}/m);
+  // the later rules win over the earlier "flex: 1", which let the chat tab shrink to nothing
+  assert.ok(css.indexOf("aside .tab.chat { flex: 1 0 auto; }") > css.indexOf("aside .tab.chat { flex: 1; }"));
+});
