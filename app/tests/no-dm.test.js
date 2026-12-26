@@ -363,3 +363,24 @@ test("in a fight, walking onto a way out asks first, and going draws the swing o
   await until("the hero is gone", () => f.hero().room === OTHER);
   assert.equal(swings(), 1);
 });
+
+test("ready to go: an item a hero already holds is not asked for again", async t => {
+  const f = await table(t, { prepare: async f => {
+    pack(f, { npcs: { Elder: { about: "The old keeper." } }, story: [{ id: "hello", event: "hello", map: "00 Start" },
+      { id: "questions", event: "asked", after: "hello", npc: "Elder", ask: "Any questions?", doneNow: "Take the Old Map. Then go.", held: { item: "Old Map", line: "{name} has the Old Map. Go now." } }] });
+    await f.dm({ type: "add", map: HALL, url: "", name: "Elder", kind: "npc", x: 0.275, y: 0.525 });
+  }, state: s => { s.storyAsked = s.storyAt = "questions"; s.npcHeard = ["hello"]; s.autoStory = true; } });
+  const dm = await f.screen("dm", "Test DM");
+  const elder = f.one.state().tokens.find(k => k.name === "Elder");
+  const ready = async () => (await f.send({ type: "npcDo", npcId: elder.id, key: "story:no-more" }, f.one));
+  const lines = () => dm.messages.filter(m => m.type === "chat").map(m => m.entry.text).filter(x => /heroes are ready to go/.test(x));
+  // another hero takes it first
+  await f.dm({ type: "partyLoot", op: "add", name: "Old Map", qty: 1 });
+  await f.sync(dm);
+  await f.dm({ type: "partyTake", id: dm.state().party.items.at(-1).id, sheetId: "hero-00b" });
+  await f.sync(f.one, dm);
+  await ready();
+  await until("told who has it", () => lines().length);
+  assert.match(lines()[0], /Elder: "Hero B has the Old Map\. Go now\."$/);
+  assert.equal(f.one.state().storyNow, "Hero B has the Old Map. Go now.");
+});

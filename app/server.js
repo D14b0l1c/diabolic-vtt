@@ -2662,7 +2662,18 @@ function storyDoorWaits(a, who) {
   const m = DoorInteraction.midpoint(ctx.config.vision.doors[i]);
   return storyLocked(ctx.url, [m.x, m.y]);
 }
-const storyNow = () => { if (state.ending && state.ending.next) return state.ending.next; if (state.night && state.night.now && typeof nightOn === "function" && nightOn() && noDM()) return state.night.now; const s = storySteps().find(s => s.id === state.storyAt); return !s ? "" : (s.ask && happened(s.event) ? s.doneNow : s.now) || ""; };
+// What an NPC says once the questions are done. A step's "held" line takes its place when a hero already holds the item the
+// usual words send them to take: nobody is told to fetch what is in a friend's bag. "" when the step has no such words.
+function doneWords(step) {
+  const held = step.held, name = held && held.item.toLowerCase();
+  if (held) {
+    const thing = thingList().find(t => t.holder && String(t.ref).toLowerCase() === name);
+    const sh = state.sheets.find(s => !s.role && (thing ? s.id === thing.holder : typeof PartyLedger !== "undefined" && PartyLedger.gear(s).some(g => String(g.name || "").toLowerCase() === name)));
+    if (sh) return held.line.split("{name}").join(sh.name);
+  }
+  return step.doneNow || "";
+}
+const storyNow = () => { if (state.ending && state.ending.next) return state.ending.next; if (state.night && state.night.now && typeof nightOn === "function" && nightOn() && noDM()) return state.night.now; const s = storySteps().find(s => s.id === state.storyAt); return !s ? "" : (s.ask && happened(s.event) ? doneWords(s) : s.now) || ""; };
 // ----- the ending that plays by itself with no DM (content/map-things.json "ending") -----
 // Steps in order; each waits for what it needs (things the heroes hold, a creature beaten, everybody in the room, a player's
 // choice on the NPC's card) and then tells what happens and what to do next. state.ending { done: [step id], next: words }.
@@ -2854,7 +2865,7 @@ function npcAsked(a, who) {
   if (asking && typeof waits !== "undefined") waits.delete("asked:" + asking.id);
   if (asking) asking.answers.filter(x => x.say).map((x, i) => ({ ...x, i })).filter(x => !askedOf.includes(npc.name + "|" + x.q)).forEach(({ i, ...x }) => stories.unshift({ key: "story:ask-" + i, label: x.q, story: { key: "ask-" + i, label: x.q, tell: x.say, public: true } }));
   // the choice that moves the story on while questions are taken: marked "ready", so the card always shows it up front
-  if (asking) stories.push({ key: "story:no-more", label: "I'm ready to go", ready: true, story: { key: "no-more", label: "I'm ready to go", tell: asking.doneNow || "Then let us go on.", marks: asking.event } });
+  if (asking) stories.push({ key: "story:no-more", label: "I'm ready to go", ready: true, story: { key: "no-more", label: "I'm ready to go", tell: doneWords(asking) || "Then let us go on.", marks: asking.event } });
   const ending = token ? endingChoices(npc.name).map((c, i) => ({ ...c, ...(c.story.ending ? { next: true } : {}) })) : [];
   // somebody the story is told through, or whom the campaign protects, is a friend: the card keeps Attack out of the way
   const friendly = !!known.protected || stories.length > 0 || ending.length > 0 || storySteps().some(s => s.npc === npc.name);
