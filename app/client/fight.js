@@ -22,7 +22,7 @@ const Fight = (() => {
   const tooFar = card => card.kind === "monster" && (!!card.walk || card.choices.some(c => /Move (\d+ ft )?(closer|next to it) first/.test(c.off || "")));
   function cardHtml(card, said, more) {
     const { big, rest } = split(card.choices);
-    return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
+    return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.hpMax ? `<small>${h(card.hp)} / ${h(card.hpMax)} HP</small><progress class="fc-hp" value="${h(card.hp)}" max="${h(card.hpMax)}"></progress>` : card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
       (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") + (card.range ? `<p class="fc-note fc-range">${h(card.range)}</p>` : "") +
       `<div class="fc-list">${big.map(button).join("")}</div>` +
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
@@ -128,7 +128,7 @@ const Fight = (() => {
   // what would change the buttons of an open card: the turn, who is on the map, anybody's health
   function signature() {
     const it = (state.init || {})[viewMap()];
-    return JSON.stringify([viewMap(), it && [it.round, it.turn, it.order.length], (state.tokens || []).filter(t => t.map === viewMap()).map(t => [t.id, t.x, t.y, !!t.down]),
+    return JSON.stringify([viewMap(), it && [it.round, it.turn, it.order.length], (state.tokens || []).filter(t => t.map === viewMap()).map(t => [t.id, t.x, t.y, !!t.down, t.hp]),
       (state.sheets || []).filter(s => !s.role).map(s => [s.hp, s.play]), state.turnGuide]);
   }
   async function refresh() {
@@ -227,6 +227,7 @@ const Fight = (() => {
   function render() {
     follow(); picker(); dmButton(); refresh(); prompts(); hurryDraw();
     const auto = $("#autoFight"); if (auto && isDM()) auto.checked = state.autoFight !== false;
+    const seeHp = $("#monsterHp"); if (seeHp && isDM()) seeHp.checked = state.monsterHp !== false;
   }
   document.addEventListener("click", async e => {
     const q = e.target.closest("button[data-ask]");
@@ -245,6 +246,8 @@ const Fight = (() => {
   if (go) go.addEventListener("click", async () => { go.disabled = true; const reply = await ask({ type: "monsterGo", map: go.dataset.map }); go.disabled = false; if (reply.message && !reply.message.startsWith("The ")) toast(reply.message); });
   const auto = $("#autoFight");
   if (auto) auto.addEventListener("change", () => send({ type: "autoFight", on: auto.checked }));
+  const seeHp = $("#monsterHp");
+  if (seeHp) seeHp.addEventListener("change", () => send({ type: "monsterHp", on: seeHp.checked }));
   const logBefore = addLog;
   addLog = function (m, old) { logBefore(m, old); if (!old && m.fight) banner(m.text); };
   const renderInitBefore = renderInit;

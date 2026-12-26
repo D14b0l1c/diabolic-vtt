@@ -45,7 +45,7 @@ function renderInit() {
     const t = state.tokens.find(t => t.id === o.tokenId);
     const img = t && !o.hidden || dm ? (t ? `<img src="${esc((typeof ContentKey === "object" ? ContentKey.src(t.url) : t.url))}">` : "") : `<span class="unk">?</span>`;
     return `<div class="ini ${!waiting && i === it.turn ? "now" : ""} ${o.hidden ? "hid" : ""} ${o.pending ? "wait" : ""}" data-tok="${esc(o.tokenId || "")}">
-      ${img}<span class="nm">${esc(o.name)}</span>
+      ${img}<span class="nm">${esc(o.name)}</span>${t && !t.sheetId && t.hpMax && Number.isFinite(t.hp) ? `<small class="ini-hp">${esc(t.hp)} / ${esc(t.hpMax)} HP</small>` : ""}
       ${dm ? `<input type="number" data-id="${o.id}" value="${o.pending ? "" : o.value}" ${o.pending ? `placeholder="…" title="Waiting for the player's roll. Type a value to set it yourself."` : ""}><button class="x" data-rm="${o.id}" title="Remove">✕</button>`
            : o.pending ? `<b class="waiting">waiting</b>` : o.value !== undefined && o.value !== null ? `<b>${o.value}</b>` : ""}
     </div>`;

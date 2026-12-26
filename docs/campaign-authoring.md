@@ -364,6 +364,8 @@ Once configured, your campaign can run on your own computer or trusted local net
 
 `col` and `row` count squares from 1. A thing is `item` (a name; `itemCards` in `room-materials.json` gives its words and picture), `book` (a Library title), `handout` (a note listed for the players) or `picture` (a picture kept for the DM). `hidden` things wait until the DM shows them: use it for anything behind a search, roll or trap. A hero reads or takes a thing from within 5 ft. Every player may read `about`; put nothing secret there. A game keeps the campaign files it was started with, so a new file reaches games started afterwards; in an older game the DM uses "Put on map".
 
+A `story` step that ends with the players' questions says its `doneNow` words when they are ready to go. Where those words send the heroes to take something, add `"held": { "item": "Old Map", "line": "{name} has the Old Map. Go on." }`: once a hero holds that item, `line` is said instead, with `{name}` as that hero's name.
+
 ### With no DM
 
 The game runs itself when no DM screen is open, or the open one has done nothing for a minute. These keys tell it what a DM would otherwise decide.

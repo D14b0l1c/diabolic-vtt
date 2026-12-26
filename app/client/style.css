@@ -441,7 +441,7 @@ body:not(.dm) #tabs .dm-only { display: none; }
 .token.turn { outline: 3px solid var(--crit); outline-offset: 3px; border-radius: 50%; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { outline-color: #4cff7a33; } }
 /* token HP / conditions */
-.tbar.mon i { background: var(--blood); }
+.tbar.mon i { background: var(--blood); } .ini-hp { display: block; font-size: var(--fs-small); white-space: nowrap; } .fc-hp { display: block; width: 100%; height: 10px; accent-color: var(--blood); } .tc-monhp { font-weight: bold; }
 .conds { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; line-height: 1.3; color: #ffd9b8; background: #5a1220e6; border: 1px solid var(--accent); border-radius: 6px; padding: 0 4px; white-space: nowrap; pointer-events: none; }
 /* a token's height off the map's ground level (Phase 16B): flying height, or the ground under it where this screen is told */
 .elev { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; line-height: 1.3; color: #d8ecff; background: #0d2a4ae6; border: 1px solid #4cc9f0; border-radius: 6px; padding: 0 4px; white-space: nowrap; pointer-events: none; }
@@ -710,7 +710,7 @@ aside .tab[data-tab="map"] { flex-shrink: 0; } /* the same for the Map tab's lon
 .mh-abils, .mh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-abils b { color: var(--accent); }
 .mh-big { width: 100%; } .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
 .mh-atk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mh-atk b, .mh-atk .mh-wide { grid-column: 1 / -1; } .mh-atk b small { font-weight: normal; }
-#wiz, #savedHeroes { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
+#wiz, #savedHeroes, #healAsk { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; }
 #savedHeroes .tm-card { width: min(460px, 96vw); } #savedHeroes .sh-row { display: flex; gap: 6px; align-items: stretch; } #savedHeroes .sh-row > button:first-child { flex: 1; } #savedHeroes .sh-row > .danger { flex: none; }
 .wz { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-field); } .wz input { font-size: var(--fs-large); padding: 10px; }
 .wz-cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wz-cls button { min-height: 44px; }
@@ -855,7 +855,7 @@ img.note-img { max-width: 100%; height: auto; border-radius: 4px; }
 .bd-chip { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin: 0 4px 4px 0; }
 .bd-tog { min-height: 44px; } .bd-field { flex-direction: column; align-items: stretch !important; font-size: var(--fs-body); } .bd-field.chk { flex-direction: row; align-items: center !important; }
 #bdForm { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 50; } #bdForm .tm-card { width: min(460px, 96vw); } #bdForm .tm-card label { flex-wrap: wrap; }
-#wiz .mh-big { display: flex; flex-direction: column; gap: 4px; min-height: 64px; padding: 10px; font-size: var(--fs-large); } #wiz .mh-big small { font-size: var(--fs-compact); font-weight: normal; }
+#wiz .mh-big, #healAsk .mh-big { display: flex; flex-direction: column; gap: 4px; min-height: 64px; padding: 10px; font-size: var(--fs-large); } #healAsk { z-index: 60; } #wiz .mh-big small, #healAsk .mh-big small { font-size: var(--fs-compact); font-weight: normal; }
 .eq-sum { background: var(--shade); border: 1px solid var(--line); border-radius: 8px; padding: 10px; } .eq-ac { display: flex; flex-direction: column; } .eq-ac b { font-size: var(--fs-large); color: var(--accent); } .eq-ac small, .eq-atk small { color: var(--dim); font-size: var(--fs-small); }
 .eq-atk { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 1fr; gap: 2px 8px; padding: 4px 0; border-top: 1px solid var(--line); } .eq-atk small { grid-column: 1 / -1; }
 .eq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--line); } .eq-row.off .eq-name b { color: var(--dim); }

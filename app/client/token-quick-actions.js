@@ -10,6 +10,8 @@ const TokenQuickActions = (() => {
   function attackButtons(sh) {
     return ready(sh).map(([a, i]) => {
       const info = HeroCues.attackInfo(a), name = esc(a.name || "Attack");
+      // a row that heals: one Heal button, which asks who to heal
+      if (typeof healKey === "function" && healKey(sh, "dmg:" + i) !== null) return `<button class="mini" data-q="dmg:${i}" title="Pick who to heal">Heal: ${esc(String(a.name || "Heal").replace(/\s*\(heals?\b[^)]*\)\s*$/i, ""))}</button>`;
       // a spell with a saving throw has no attack roll: its damage button alone, as on the sheet
       return (info.save || info.sure ? "" : `<button class="mini" data-q="atk:${i}" title="Roll to hit">${name} ${sg(bonus("atk:" + i, sh))}</button>`) +
         `<button class="mini" data-q="dmg:${i}" title="Roll damage">${info.save || info.sure ? name + " " : ""}Dmg</button>`;
@@ -23,6 +25,8 @@ const TokenQuickActions = (() => {
       group("Skills", SKILLS.map(([n]) => ["skill:" + n, n]));
   }
   function post(sh, key) {
+    const heal = typeof healKey === "function" ? healKey(sh, key) : null;
+    if (heal !== null) return HealAsk.open(sh, { row: heal });
     const r = sheetRoll(sh, key, "");
     if (r && r.error) return r.bad ? toast(r.error, "bad") : toast(r.error);
     if (r) send(r);

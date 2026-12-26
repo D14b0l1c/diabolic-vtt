@@ -222,6 +222,7 @@
 <p id="encounterStatus" role="status"></p>
 </details></section>
     <section id="roomItems" class="dm-only" hidden></section>
+    <section id="heldShow" class="dm-only" hidden></section>
     <section id="givenList" class="dm-only" hidden></section>
     <section id="roomBox">
       <h3>This room <small id="storyRoom"></small></h3>
@@ -816,6 +817,7 @@
       </section>
       <!-- what each hero in this room's fight has left this turn, with the DM's corrections (turn-helper.js) -->
       <label class="dm-only"><input type="checkbox" id="autoFight" checked> Monsters and fights come by themselves</label>
+      <label class="dm-only" title="Every screen shows the hit points of a monster the players can see"><input type="checkbox" id="monsterHp" checked> Players see monster HP</label>
       <section id="combatTurns" hidden></section>
       <!-- the active effects in this room; each token's are put on, inspected and taken off on its token card (active-effects.js) -->
       <section id="combatEffects" hidden></section>
@@ -906,6 +908,7 @@
 <script src="player.js"></script>
 <script src="saved-heroes.js"></script>
 <script src="turn-helper.js"></script>
+<script src="heal-ask.js"></script>
 <script src="spell-buttons.js"></script>
 <script src="lookup-index.js"></script>
 <script src="token-quick-actions.js"></script>

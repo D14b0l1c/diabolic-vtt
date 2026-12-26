@@ -24,7 +24,7 @@ const SpellButtons = (() => {
     const pay = spell.ways.length > 1 ? `<select ${id} data-spell-way aria-label="Cast ${esc(spell.name)} with">${spell.ways.map(x => `<option value="${esc(x.way)}"${x === w ? " selected" : ""}${x.left !== null && x.left <= 0 ? " disabled" : ""}>${esc(x.label)}${x.left !== null ? ` (${esc(x.left)} left)` : ""}</option>`).join("")}</select>` : "";
     const roll = w.roll ? `${w.roll.heal ? "Heal" : "Roll"} ${w.roll.dice} ${w.roll.heal ? "" : w.roll.type}${w.roll.each ? ` (each of ${w.roll.each})` : ""}`.trim() : "";
     return `<div class="mh-spell"><b>${esc(spell.name)} <small>${esc(tags)}</small></b>${spell.save && w.roll ? `<small>The target rolls a ${esc(save(spell))}.</small>` : ""}${pay}
-      <div class="mh-cast">${cantripHit ? "" : `<button type="button" ${id} data-spell-do="cast"${none ? " disabled" : ""}>${none ? "No slots left" : w.way === "ritual" ? "Cast as a ritual (10 minutes longer)" : "Cast"}</button>`}${
+      <div class="mh-cast">${cantripHit || (w.roll && w.roll.heal && typeof HealAsk === "object") ? "" : `<button type="button" ${id} data-spell-do="cast"${none ? " disabled" : ""}>${none ? "No slots left" : w.way === "ritual" ? "Cast as a ritual (10 minutes longer)" : "Cast"}</button>`}${
         spell.attack !== undefined ? `<button type="button" ${id} data-spell-do="attack">Attack ${sg(spell.attack)}</button>` : ""}${roll ? `<button type="button" ${id} data-spell-do="roll">${esc(roll)}</button>` : ""}
       <button type="button" class="mini" ${id} data-spell-do="text" aria-expanded="${open.has(k)}">${open.has(k) ? "Hide" : "What does it do?"}</button></div>
       ${open.has(k) ? `<div class="mh-spell-text">${Builder.spellText(spell.id).map(p => `<p>${esc(p)}</p>`).join("") || "<p>No description.</p>"}</div>` : ""}</div>`;
@@ -51,6 +51,8 @@ const SpellButtons = (() => {
     // a spell of level 1 or more was marked when it was cast: its dice do not take the action a second time (turn: false)
     const turn = spell.level > 0 ? { turn: false } : {};
     if (act === "attack") { const target = attackTarget(s), adv = mhAdv; mhAdv = ""; send({ type: "roll", expr: "1d20" + sg(spell.attack), adv, label: `${s.name}: ${spell.name} to hit`, ...(target ? { targetId: target } : {}), ...turn }); renderMyHero(); }
+    // a healing spell: who to heal is asked, and the server casts it as the hero's map card does (slot, turn, hit points)
+    if (act === "roll" && w.roll && w.roll.heal && typeof HealAsk === "object") { HealAsk.open(s, { spell: spell.id, way: w.way }); return true; }
     if (act === "roll" && w.roll) { const crit = mhCrit && spell.attack !== undefined; if (crit) mhCrit = false;
       send({ type: "roll", expr: w.roll.dice, label: `${s.name}: ${spell.name} ${w.roll.heal ? "healing" : "damage"}${spell.level === 0 && spell.save ? ` (${w.roll.type}; ${save(spell)})` : ""}`, ...(crit ? { crit: true } : {}), ...turn }); if (crit) renderMyHero(); }
     return true;
