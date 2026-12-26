@@ -6464,7 +6464,8 @@ function groupAsks(sh) {
   else if (lead && x.ask.includes(sh.id) && !x.joins.includes(sh.id) && !x.stays.includes(sh.id)) out.exit = { id: x.id, text: `${lead.name} is going to ${publicRoomLabel(x.map, "the next place")}. Go together?`, options: [{ key: "join", label: "Go", sub: "Go together", pick: true }, { key: "stay", label: "Stay", sub: "" }] };
   const woke = (state.wakeAsks || {})[sh.id];
   // (never during a fight where the hero stands: it comes when the fight is over; one asked for being hurt goes once the hero is better)
-  if (woke && !out.exit && Date.now() - woke.at < 600000 && !state.init[mapOfHero(sh)] && sh.hp > 0 && !(woke.hurt && sh.hp * 2 > sh.hpMax)) out.exit = { id: woke.id, text: woke.hurt ? `The fight is over. You are hurt: ${sh.hp} of ${sh.hpMax} HP. Rest to feel better?` : WOKE, options: [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }] };
+  if (woke && !out.exit && Date.now() - woke.at < 600000 && !state.init[mapOfHero(sh)] && sh.hp > 0 && !(woke.hurt && sh.hp * 2 > sh.hpMax)) out.exit = woke.party ? { id: woke.id, text: restWords(sh, woke), options: REST_CHOICES }
+    : { id: woke.id, text: woke.hurt ? `The fight is over. You are hurt: ${sh.hp} of ${sh.hpMax} HP. Rest to feel better?` : WOKE, options: [{ key: "rest", label: "Rest", sub: "Feel better", pick: true }, { key: "later", label: "Not now", sub: "" }] };
   const own = (state.leaveAsks || {})[sh.id];
   if (own) out.exit = { id: own.id, text: own.text, options: own.choice ? Sneak.exitOptions(exitPreferred(sh)) : [{ key: "go", label: "Go", sub: "" }, { key: "stay", label: "Stay", sub: "" }] };
   const away = !out.exit && partyElsewhere(sh);
@@ -8083,6 +8084,7 @@ function act(a) {
     }
     // sheetRest { id }: a long rest
     case "sheetRest": {
+      if (a.party === "rest" || a.party === "offer") { if (!dm) throw dmRequired(); reply = partyRest(a.party); break; }
       const sh = state.sheets.find(x => x.id === a.id);
       if (!sh) throw Error("That character sheet is no longer in the game.");
       // a player's hero does not sleep in the middle of a fight (the DM's own rest is the DM's call)
@@ -12434,23 +12436,48 @@ function wakeHero(sh, ask = true) {
   if (ask) (state.wakeAsks = state.wakeAsks || {})[sh.id] = { id: crypto.randomUUID(), at: Date.now() };
 }
 // A fight is over where these heroes stand. A question about resting that waited for it is asked now (it is never up during
-// a fight). And with nobody running the table, each hero there at half health or less is asked the same question, once for
-// the fight, unless something hostile still stands on the map.
+// a fight). And every hero there is asked "Rest now?" on their own screen, once for the fight, with a DM at the table or
+// without, unless something hostile still stands in the open on the map. (A night that plays by itself keeps its own rule
+// for rests: nothing is offered there.)
 function restOffer(map) {
   const asks = state.wakeAsks = state.wakeAsks || {};
-  const calm = neverOut() && !state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !t.lost && !(t.conds || []).includes("charmed") && !t.turned);
+  const calm = !(typeof nightOn === "function" && nightOn()) && !state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !t.lost && !(t.conds || []).includes("charmed") && !t.turned);
   for (const sh of state.sheets.filter(s => !s.role && s.hp > 0 && sheetToken(s) && mapOfHero(s) === map)) {
     if (asks[sh.id]) asks[sh.id].at = Date.now();
-    else if (calm && sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), hurt: true };
+    else if (calm) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true };
   }
 }
+// The words and the two answers of "Rest now?": after a fight, or when the DM offers a long rest to everyone.
+const REST_CHOICES = [{ key: "rest", label: "Rest now", sub: "Sleep and wake at full health", pick: true }, { key: "later", label: "Keep going", sub: "" }];
+const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : "The fight is over.") + (sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax ? ` You are hurt: ${sh.hp} of ${sh.hpMax} HP.` : "") + " Rest now?";
 function wakeAnswer(sh, key) {
   // (pressed as a fight began: the question stays, and comes back when the fight is over)
   if (key === "rest" && state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. You can rest when it is over." };
+  const ask = state.wakeAsks[sh.id] || {};
   delete state.wakeAsks[sh.id];
-  if (key !== "rest") return { message: "You can rest later, under My hero." };
+  if (key !== "rest") { if (ask.offered) chat({ sys: true, secret: true, text: `${sh.name} keeps going: no rest.` }); return { message: "You can rest later, under My hero." }; }
   nightRest(sh);
+  if (ask.party) chat({ sys: true, text: `${sh.name} takes a long rest.` });
   return { message: "Fully rested!" };
+}
+// The DM's two rests for the whole party (sheetRest with party: "rest" or "offer"): every hero on a map rests at once, or
+// each one whose player is at a screen is asked "Rest now?" and chooses. Never for a hero in the middle of a fight, nor for
+// one whose player has left.
+function partyRest(how) {
+  const heroes = state.sheets.filter(s => !s.role && sheetToken(s) && !(typeof isAway === "function" && isAway(s)));
+  if (!heroes.length) return { message: "No hero is on a map yet." };
+  const free = heroes.filter(s => !state.init[mapOfHero(s)]), names = list => list.map(s => s.name).join(", ");
+  if (!free.length) return { message: "Not in the middle of a fight. They can rest when it is over." };
+  if (how === "rest") {
+    for (const sh of free) { nightRest(sh); if (state.wakeAsks) delete state.wakeAsks[sh.id]; }
+    chat({ sys: true, text: `Everyone rests. Fully rested: ${names(free)}.` });
+    return { message: `Fully rested: ${names(free)}.` };
+  }
+  const asked = free.filter(s => s.hp > 0 && playerHere(s)), asks = state.wakeAsks = state.wakeAsks || {};
+  if (!asked.length) return { message: "No player is at a screen to be asked. Use Everyone rests." };
+  for (const sh of asked) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true, offered: true };
+  fightSay("A long rest is offered. Each player chooses: Rest now, or Keep going.");
+  return { message: `Asked: ${names(asked)}.` };
 }
 // ----- playing without a DM: nothing waits for a press that nobody is there to make -----
 // While no DM screen is connected (and at least one player's is), monsters take their turns, a question a player does not

@@ -12003,7 +12003,7 @@
       },
       "Action_sheetRest": {
         "title": "sheetRest",
-        "description": "Long rest on a sheet.\n\nWho: any.\n\nReply: 204; 400 missing sheet.",
+        "description": "Long rest on a sheet. DM only, with id party: party rest rests every hero on a map at once, party offer asks each hero whose player is at a screen \"Rest now?\" (never a hero in a fight).\n\nWho: any.\n\nReply: 204; 200 `{message}` for the party; 400 missing sheet.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12014,7 +12014,10 @@
           "type": {
             "const": "sheetRest"
           },
-          "id": {}
+          "id": {},
+          "party": {
+            "type": "string"
+          }
         },
         "required": [
           "type",

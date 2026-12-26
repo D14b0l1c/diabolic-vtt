@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { HALL, OTHER, seg, envelope, fixture, sheet, until } = require("./darkness-kit");
 const { asDM } = require("./no-dm-kit");
-const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+const { actionHeaders, fetchTimed, forgetDM, closeDM } = require("./server-test-kit");
 
 // (AUTO_DM_IDLE_MS: a look through a DM's eyes in the middle of a test does not hold the table up for a minute)
 const FAST = { AUTO_STEP_MS: "60", AUTO_GONE_MS: "200", AUTO_ANSWER_MS: "200", AUTO_TURN_MS: "300", AUTO_WIPE_MS: "800", AUTO_DM_IDLE_MS: "300" };
@@ -41,7 +41,9 @@ async function table(t, { prepare, change, configuration = null, things, exits, 
   f.chat = () => [...f.one.hello.state.chat, ...f.one.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || e.label || "");
   f.fight = () => (f.one.state().init || {})[HALL];
   f.once = async a => { const [status, text] = await asDM(f.base, a); assert.ok(status === 200 || status === 204, a.type + ": " + status + " " + text); };
-  f.all = async () => (await f.saved()); // (through a DM's eyes, for what a player's screen does not show)
+  // (through a DM's eyes, for what a player's screen does not show; that DM's screen is closed again, so no DM's screen
+  // stays at the table: with one connected, the table passes no turn for a hero whose player is at a screen)
+  f.all = async () => { const saved = await f.saved(); closeDM(f.base); return saved; };
   return f;
 }
 const monster = (f, x, y, extra = {}) => f.dm({ type: "add", map: HALL, url: "", name: "Grumble", kind: "monster", x, y, hpMax: 40, ...extra });
@@ -144,7 +146,7 @@ const WOKE = "You wake up! You have 1 HP. Rest to feel better.";
 const fighter = (s, hp) => Object.assign(s, { hp, hpMax: 100, ac: 30, abil: { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 10 }, attacks: [{ name: "Longsword", hit: 30, dmg: "1d8+3 slashing" }] });
 const grumble = f => f.one.state().tokens.find(k => k.name === "Grumble");
 
-test("with nobody running the table, a hero at half health or less is asked to rest when the fight is won, once; a healthy hero is not", async t => {
+test("when the fight is won every hero is asked to rest, once; one at half health or less is told so", async t => {
   const f = await table(t, { prepare: f => monster(f, 0.275, 0.525, { hpMax: 1 }), change: saved => { fighter(saved.sheets.find(s => s.id === A), 40); fighter(saved.sheets.find(s => s.id === B), 100); } });
   await begin(f);
   assert.equal(exitAsk(f.one), undefined, "nothing is asked while the fight is on");
@@ -154,10 +156,10 @@ test("with nobody running the table, a hero at half health or less is asked to r
   const ask = await until("the hurt hero is asked to rest", () => exitAsk(f.one));
   const hp = f.one.state().sheets.find(s => s.id === A).hp;
   assert.ok(hp > 0 && hp <= 50, "still at half health or less: " + hp);
-  assert.equal(ask.text, `The fight is over. You are hurt: ${hp} of 100 HP. Rest to feel better?`);
-  assert.deepEqual(ask.options.map(o => [o.key, o.label]), [["rest", "Rest"], ["later", "Not now"]]);
+  assert.equal(ask.text, `The fight is over. You are hurt: ${hp} of 100 HP. Rest now?`);
+  assert.deepEqual(ask.options.map(o => [o.key, o.label]), [["rest", "Rest now"], ["later", "Keep going"]]);
   await f.look();
-  assert.equal(exitAsk(f.two), undefined, "the healthy hero is not asked");
+  assert.equal((await until("the healthy hero is asked too", () => exitAsk(f.two))).text, "The fight is over. Rest now?");
   assert.equal((await f.send(f.one, { type: "exitAnswer", id: ask.id, key: "rest" })).message, "Fully rested!");
   await until("rested", () => f.one.state().sheets.find(s => s.id === A).hp === 100);
   await f.look();

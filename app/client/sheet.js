@@ -145,6 +145,9 @@ $("#newChar").onclick = () => {
   openSheet(s.id);
 };
 $("#milestoneAuto").onchange = e => sendTold({ type: "campaign", milestoneAuto: e.target.checked });
+// the DM's two rests for the whole party: at once, or as a question on each player's screen
+$("#restAll").onclick = () => { if (confirm("Give every hero a long rest now? Full health, and spells and powers come back.")) sendTold({ type: "sheetRest", id: "party", party: "rest" }); };
+$("#restOffer").onclick = () => sendTold({ type: "sheetRest", id: "party", party: "offer" });
 $("#levelUp").onclick = () => { if (confirm("Give every hero one more level? This cannot be undone with one click.")) sendTold({ type: "levelUp" }); };
 // The DM puts an NPC or monster sheet on the map being viewed with the ordinary token "add", linked to the sheet so the health
 // bar works as it does for a hero. One token per sheet: an earlier one is taken off first. An NPC is placed visible (a companion

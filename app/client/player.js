@@ -145,7 +145,8 @@ function renderMyHero() {
     <div class="mh-hp"><b>Health: ${s.hp} of ${s.hpMax}</b>${s.hp <= 0 ? ` <span class="mh-down">You are down!</span>` : ""}
       <div class="bar big"><i></i></div>
       <div class="mh-hprow"><button data-a="hurt" class="danger">− I got hurt</button><input id="mhAmt" type="number" min="1" value="${mhAmt}" title="How many points"><button data-a="heal">＋ I got healed</button></div>
-      <p class="hint">Type how many points, then tap hurt or healed.</p></div>
+      <p class="hint">Type how many points, then tap hurt or healed.</p>
+      ${restNow(s) ? `<button class="mh-big" data-a="rest" title="A full night's sleep: back to full health">Long rest <small>(sleep and wake at full health)</small></button>` : ""}</div>
     ${s.hp <= 0 ? downBox(s) : ""}
     ${typeof ActiveEffects === "object" ? ActiveEffects.heroPanel(s, comps) : ""}
     <h3>Roll a die</h3>
@@ -177,6 +178,8 @@ function renderMyHero() {
   box.querySelector(".mh-hp .bar i").style.width = pct + "%"; // set here, not as a style attribute (the page's Content-Security-Policy)
   foldMyHero(box, !!it || myTurn);
 }
+// "Long rest" sits under Health whenever no fight is on where the hero stands (during a fight it is not offered at all).
+const restNow = s => !(state.tokens || []).some(t => t.sheetId === s.id && (state.init || {})[t.map]) && !(state.night && state.night.rest);
 // The panel is short: each part under a heading (Roll a die, Try something, Fight, Spells, My hero...) folds under its title,
 // and a tap opens it. What the player opened stays open; Fight opens by itself while a fight is on.
 const mhOpen = new Set(), mhShut = new Set();

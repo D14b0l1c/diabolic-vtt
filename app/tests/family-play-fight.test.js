@@ -199,3 +199,80 @@ test("the card shows the line of distances, and the walk button when an attack w
   assert.match(Fight.cardHtml(spell, "", false), /data-fight="walk"/);
   assert.doesNotMatch(Fight.cardHtml({ ...far, walk: undefined }, "", false), /data-fight="walk"/);
 });
+
+// ----- resting -----
+const exitAsk = screen => (screen.state().fightAsk || {}).exit;
+const fighter = (s, hp) => Object.assign(s, { hp, hpMax: 100, ac: 30, abil: { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 10 }, attacks: [{ name: "Longsword", hit: 30, dmg: "1d8+3 slashing" }] });
+const REST = [["rest", "Rest now"], ["later", "Keep going"]];
+const hpOf = (screen, id) => screen.state().sheets.find(s => s.id === id).hp;
+
+test("with no DM: a fight won offers the whole party a rest once, hurt or not; each player chooses", async t => {
+  const f = await table(t, { prepare: f => monster(f, 0.275, 0.525, { hpMax: 1 }), change: saved => { fighter(saved.sheets.find(s => s.id === A), 90); fighter(saved.sheets.find(s => s.id === B), 100); } });
+  await begin(f);
+  assert.equal(exitAsk(f.one), undefined, "nothing is asked while the fight is on");
+  for (const end = Date.now() + 90000; f.fight() && Date.now() < end;) {
+    const m = f.one.state().tokens.find(k => k.name === "Grumble");
+    if (m) await f.send(f.one, { type: "fightDo", targetId: m.id, key: "atk:0" });
+    await sleep(80);
+  }
+  await until("the fight is won", () => !f.fight(), 30000);
+  const one = await until("Hero A is asked", () => exitAsk(f.one)), two = await until("Hero B is asked", () => exitAsk(f.two));
+  assert.deepEqual([one.text, two.text], ["The fight is over. Rest now?", "The fight is over. Rest now?"]);
+  assert.deepEqual([one.options.map(o => [o.key, o.label]), two.options.map(o => [o.key, o.label])], [REST, REST]);
+  assert.equal((await f.send(f.one, { type: "exitAnswer", id: one.id, key: "rest" })).message, "Fully rested!");
+  await until("Hero A is at full health, and the table is told", () => hpOf(f.one, A) === 100 && f.chat().includes("Hero A takes a long rest."));
+  assert.equal((await f.send(f.two, { type: "exitAnswer", id: two.id, key: "later" })).message, "You can rest later, under My hero.");
+  await f.look(); await f.look(f.two, B);
+  assert.deepEqual([exitAsk(f.one), exitAsk(f.two)], [undefined, undefined], "asked once");
+});
+
+test("with a DM at work: the fight the DM ends offers the same rest; Everyone rests and Offer a long rest are the DM's", async t => {
+  const f = await table(t, { prepare: f => monster(f, 0.275, 0.525), change: saved => { fighter(saved.sheets.find(s => s.id === A), 40); fighter(saved.sheets.find(s => s.id === B), 100); saved.autoFight = false; } });
+  const dm = await f.screen("dm", "Test DM"), tv = await f.screen("player", "Table");
+  const asDm = async a => { const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: { "x-connection": dm.id }, body: JSON.stringify({ who: "Test DM", role: "dm", ...a }) }); return [r.status, r.status === 200 ? await r.json() : await r.text()]; };
+  const said = (screen, text) => [...screen.hello.state.chat, ...screen.messages.filter(m => m.type === "chat").map(m => m.entry)].some(e => e.text === text);
+  // a DM's own fight, ended by the DM
+  assert.equal((await asDm({ type: "initAsk", map: HALL }))[0], 204);
+  await until("the fight is on", () => f.fight());
+  assert.equal((await asDm({ type: "sheetRest", id: "party", party: "offer" }))[1].message, "Not in the middle of a fight. They can rest when it is over.");
+  assert.equal((await asDm({ type: "update", id: dm.state().tokens.find(k => k.name === "Grumble").id, hp: 0 }))[0], 204); // the monster is beaten
+  if (f.fight()) await asDm({ type: "initEnd", map: HALL });
+  await until("the fight is over", () => !f.fight());
+  const one = await until("Hero A is asked", () => exitAsk(f.one)), two = await until("Hero B is asked", () => exitAsk(f.two));
+  assert.deepEqual([one.text, two.text], ["The fight is over. You are hurt: 40 of 100 HP. Rest now?", "The fight is over. Rest now?"]);
+  for (const [screen, ask] of [[f.one, one], [f.two, two]]) await f.send(screen, { type: "exitAnswer", id: ask.id, key: "later" });
+  await until("both said Keep going", () => !exitAsk(f.one) && !exitAsk(f.two));
+  assert.equal(hpOf(f.one, A), 40);
+  // only the DM may rest or ask the whole party
+  const refused = await fetchTimed(f.base + "/api/action", { method: "POST", body: JSON.stringify({ who: "Player One", role: "player", connection: f.one.id, type: "sheetRest", id: "party", party: "rest" }) });
+  assert.equal(refused.status, 403);
+  // "Offer a long rest": the same choice on every player's screen, said on the shared screen, and the DM's log says who rested
+  assert.deepEqual(await asDm({ type: "sheetRest", id: "party", party: "offer" }), [200, { message: "Asked: Hero A, Hero B." }]);
+  const again = await until("Hero A is asked", () => exitAsk(f.one)), other = await until("Hero B is asked", () => exitAsk(f.two));
+  assert.deepEqual([again.text, other.text], ["A long rest is offered. You are hurt: 40 of 100 HP. Rest now?", "A long rest is offered. Rest now?"]);
+  assert.deepEqual(again.options.map(o => [o.key, o.label]), REST);
+  await until("the shared screen says a rest was offered", () => said(tv, "A long rest is offered. Each player chooses: Rest now, or Keep going."));
+  assert.equal((await f.send(f.one, { type: "exitAnswer", id: again.id, key: "rest" })).message, "Fully rested!");
+  await f.send(f.two, { type: "exitAnswer", id: other.id, key: "later" });
+  await until("the DM's log says who rested and who did not", () => said(dm, "Hero A takes a long rest.") && said(dm, "Hero B keeps going: no rest."));
+  assert.ok(!said(tv, "Hero B keeps going: no rest."), "that line is the DM's alone");
+  assert.equal(hpOf(dm, A), 100);
+  // "Everyone rests": at once, no question
+  await asDm({ type: "sheetHp", id: B, mode: "damage", amount: 30 });
+  await until("Hero B is hurt", () => hpOf(dm, B) < 100);
+  assert.deepEqual(await asDm({ type: "sheetRest", id: "party", party: "rest" }), [200, { message: "Fully rested: Hero A, Hero B." }]);
+  await until("everyone is at full health", () => hpOf(dm, A) === 100 && hpOf(dm, B) === 100 && said(tv, "Everyone rests. Fully rested: Hero A, Hero B."));
+  assert.deepEqual([exitAsk(f.one), exitAsk(f.two)], [undefined, undefined]);
+});
+
+test("Long rest is under Health on the player's My hero tab while no fight is on, and the DM's two rest buttons sit with the party", () => {
+  const client = name => fs.readFileSync(path.join(__dirname, "..", "client", name), "utf8");
+  const player = client("player.js"), hp = player.indexOf('<div class="mh-hp">'), rest = player.indexOf('${restNow(s) ? `<button class="mh-big" data-a="rest"'), dice = player.indexOf("<h3>Roll a die</h3>");
+  assert.ok(hp > 0 && rest > hp && rest < dice, "inside the Health box, above the dice");
+  assert.match(player, /const restNow = s => !\(state\.tokens \|\| \[\]\)\.some\(t => t\.sheetId === s\.id && \(state\.init \|\| \{\}\)\[t\.map\]\)/, "not during a fight where the hero stands");
+  const page = client("index.html");
+  assert.match(page, /<span id="partyInfo"><\/span> <button id="restAll" class="mini"[^>]*>Everyone rests<\/button> <button id="restOffer" class="mini"[^>]*>Offer a long rest<\/button>/);
+  const sheets = client("sheet.js");
+  assert.match(sheets, /\$\("#restAll"\)\.onclick = \(\) => \{ if \(confirm\([^)]*\)\) sendTold\(\{ type: "sheetRest", id: "party", party: "rest" \}\); \};/);
+  assert.match(sheets, /\$\("#restOffer"\)\.onclick = \(\) => sendTold\(\{ type: "sheetRest", id: "party", party: "offer" \}\);/);
+});
