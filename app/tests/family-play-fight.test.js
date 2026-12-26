@@ -334,6 +334,15 @@ test("a player who leaves: after a while the hero steps out by itself, is in no 
   assert.equal(saved.sheets.find(s => s.id === C).room, OTHER);
 });
 
+test("a player back in the middle of a fight has a turn in it again", async t => {
+  const f = await table(t, { env: { AUTO_AWAY_MS: "1000", AUTO_TURN_MS: "600000" }, prepare: f => monster(f, 0.325, 0.525), change: saved => { for (const s of saved.sheets) fighter(s, 100); } });
+  await begin(f);
+  f.drop(f.two);
+  await until("Hero B steps out", () => !f.fight(f.one).order.some(o => o.name === "Hero B"), 60000);
+  f.two = await f.screen("player", "Player Two", B);
+  await until("Hero B is back in the turn order", () => f.fight(f.one).order.filter(o => o.name === "Hero B" && Number.isFinite(o.value)).length === 1, 60000);
+});
+
 test("a screen that is gone for less than the wait does not take its hero out of the game", async t => {
   const f = await table(t, { env: { AUTO_AWAY_MS: "6000" }, change: saved => { saved.autoFight = false; } });
   f.drop(f.two);

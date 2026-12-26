@@ -12818,6 +12818,9 @@ function stepIn(sh) {
   const mine = state.tokens.filter(t => t.sheetId === sh.id || state.sheets.some(c => c.id === t.sheetId && companionHero(c) === sh));
   if (friend) for (const t of mine) Object.assign(t, { map: to }, freeSquare(to, friend.x, friend.y, state.tokens.filter(o => o !== t && o.map === to)));
   chat({ sys: true, text: `${sh.name} is back!` });
+  // back in the middle of a fight: a place in the turn order again, with a roll made for the hero
+  const it = state.init[to], late = it ? mine.filter(t => t.map === to && !it.order.some(o => o.tokenId === t.id)) : [];
+  if (late.length) { const cur = it.order[it.turn]; it.order.push(...late.map(t => initEntry(t))); initResort(it, cur); }
   presence();
   return true;
 }
