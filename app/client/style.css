@@ -694,6 +694,11 @@ body:not(.dm):not(.more-open) .player-more { display: none; }
 .pg-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .pg-list button { min-height: 44px; font-size: var(--fs-body); } .pg-list button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 aside .tab[data-tab="party"] { flex-shrink: 0; } /* a long fold (the Guide, Start here) pushes what is under the tab down instead of running over it */
 aside .tab[data-tab="map"] { flex-shrink: 0; } /* the same for the Map tab's long lists: "Keys for these tabs" stays under them */
+/* A short screen (a phone, lying down or upright): no tab is squeezed under "Keys for these tabs"; the panel scrolls instead. The chat
+   log takes the room left over and scrolls by itself, so a long chat does not make the tab longer. */
+aside .tab { flex-shrink: 0; }
+aside .tab.chat { flex: 1 0 auto; }
+aside .tab.chat #log { contain: size; }
 .pg-title { margin: 8px 0 4px; } .pg-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .pg-body { overflow-x: auto; } .pg-body .note-body { font-size: var(--fs-compact); } .pg-body summary { cursor: pointer; padding: 6px 0; } .pg-reader > button { min-height: 44px; margin-top: 6px; }
 .mh-pick { display: flex; flex-direction: column; gap: 6px; }
 .mh-pick button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px; }
