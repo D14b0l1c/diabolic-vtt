@@ -298,6 +298,12 @@ function attackTarget(s) {
   const id = typeof sel === "undefined" ? null : sel, t = id && (state.tokens || []).find(k => k.id === id);
   return t && t.sheetId !== s.id ? t.id : null;
 }
+// The row a roll button would heal with ("dmg:2" or "atk:2" of a row that heals), or null: such a row is never rolled as dice
+// alone, it asks who to heal (client/heal-ask.js).
+function healKey(s, key) {
+  const [kind, arg] = String(key).split(":");
+  return (kind === "dmg" || kind === "atk") && typeof HealAsk === "object" && s && HealAsk.heals((s.attacks || [])[arg]) ? Number(arg) : null;
+}
 function sheetRoll(s, key, advantage = "") {
   const [kind, arg] = key.split(":");
   const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg], s.build ? undefined : s.level) : null; // the row's dice, and its saving throw if it has one
@@ -443,6 +449,8 @@ $("#sheetBody").addEventListener("click", async e => {
   // the switch beside a skill (an item's or a trait's advantage): two dice, this once, because the player says it applies
   if (t.dataset.roll && t.dataset.edge === "adv") { const r = sheetRoll(s, t.dataset.roll, "adv"); return r && !r.error ? send(r) : undefined; }
   if (t.dataset.roll) {
+    const heal = healKey(s, t.dataset.roll);
+    if (heal !== null) { flush(); return HealAsk.open(s, { row: heal }); } // a row that heals: who to heal is asked, then the server does it
     const r = sheetRoll(s, t.dataset.roll, adv);
     if (r && r.error) return r.bad ? toast(r.error, "bad") : toast(r.error);
     return r ? send(r) : undefined;

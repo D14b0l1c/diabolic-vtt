@@ -9326,6 +9326,9 @@
             "$ref": "#/components/schemas/Action_sheetRest"
           },
           {
+            "$ref": "#/components/schemas/Action_sheetHeal"
+          },
+          {
             "$ref": "#/components/schemas/Action_castSpell"
           },
           {
@@ -9665,6 +9668,7 @@
             "sheetPatch": "#/components/schemas/Action_sheetPatch",
             "sheetHp": "#/components/schemas/Action_sheetHp",
             "sheetRest": "#/components/schemas/Action_sheetRest",
+            "sheetHeal": "#/components/schemas/Action_sheetHeal",
             "castSpell": "#/components/schemas/Action_castSpell",
             "sheetClasses": "#/components/schemas/Action_sheetClasses",
             "sheetDelete": "#/components/schemas/Action_sheetDelete",
@@ -12021,6 +12025,45 @@
           "id"
         ],
         "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_sheetHeal": {
+        "title": "sheetHeal",
+        "description": "A heal pressed on a character sheet: `row` is a row of the sheet's attack list that heals (marked \"(heal)\" or named after a healing spell), `spell` a healing spell the hero has ready. Without `targetId` nothing is rolled and the answer asks \"Who do you want to heal?\": the hero's own token first, then the other heroes on its map, each with why not when it cannot be healed now. With `targetId` (one of those tokens) the heal is done as the hero's map card does it: the healing dice are rolled, never an attack roll, the hit points are added, and the same spell slot and the same part of the turn are spent. Only current hit points change.\n\nWho: the hero's player, or the DM.\n\nReply: 200 `{heal: {id, row or spell, name, text, cost?, options: [{targetId, label, sub, off?}]}}`, or `{message, healed?}`; 400 missing sheet or another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetHeal"
+          },
+          "id": {
+            "type": "string"
+          },
+          "row": {
+            "type": "integer"
+          },
+          "spell": {
+            "type": "string"
+          },
+          "way": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "the hero's player, or the DM",
         "x-dm-only": false
       },
       "Action_castSpell": {

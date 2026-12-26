@@ -7043,6 +7043,60 @@ function fightDo(a, who) {
   const message = choice.run();
   return { message, card: shapedView(found) };
 }
+// ----- a heal pressed on the character sheet -----
+// A row of a sheet that gives hit points back: marked "(heal)" or named after a healing spell. It is never rolled to hit.
+const healingRow = (row, sh) => !!row && (require("./client/standard-sheet.js").rowKind(row) === "heal" || require("./engine/hand-spells.js").healRow(row, deriveCatalogs(), sh));
+// sheetHeal { id, row | spell, way?, targetId? }: a heal pressed on the character sheet or under My hero. Without targetId the
+// answer says who can be healed ("Who do you want to heal?": the hero itself first, then the friends on its map). With it the
+// heal is done as the hero's map card does it (fightChoices): the healing dice are rolled, never an attack roll, the hit points
+// are added, and the same spell slot and the same part of the turn are spent. Only current hit points change.
+function sheetHeal(a, who, dm, sender) {
+  const HandSpells = require("./engine/hand-spells.js"), catalogs = deriveCatalogs();
+  const sh = state.sheets.find(x => x.id === a.id);
+  if (!sh) throw Error("That character sheet is no longer in the game.");
+  if (!dm && sh.owner !== who && doorHero(clientsForDoor(a.connection, who) || {}) !== sh) throw Error("That is another player's hero.");
+  const row = typeof a.spell === "string" ? null : (Array.isArray(sh.attacks) ? sh.attacks : [])[a.row];
+  if (typeof a.spell !== "string" && !healingRow(row, sh)) return { message: "That does not heal." };
+  const token = sh.role ? null : sheetToken(sh);
+  if (!token) return { message: "Put your hero on the map first." };
+  if (!(sh.hp > 0)) return { message: `${sh.name} is knocked out and cannot heal anyone.` };
+  const stuck = helpless(token);
+  if (stuck) return { message: `${sh.name} is ${stuck} and cannot heal anyone.` };
+  const def = row ? HandSpells.spellOfRow(row, catalogs, sh) : null, spell = row ? (def || {}).id : a.spell;
+  const name = row ? String(row.name || "Healing").replace(/\s*\([^)]*\)\s*$/, "") || "Healing" : ((catalogs.spells || []).find(x => x.id === spell) || {}).name || "Healing";
+  const from = { who, dm: false, connection: sender.connection || clientsForDoor(a.connection, who) || null };
+  // a row that is no spell of the rulebook list ("Healing potion (heal)"): its own dice, and in a fight the hero's big thing
+  const plain = target => {
+    const hero = heroSheetOf(target), expr = require("./client/hero-cues.js").attackInfo(row, sh.build ? undefined : sh.level).expr;
+    const it = state.init[token.map], o = it && !it.waiting ? it.order.find(x => x.tokenId === token.id) : null;
+    const off = !expr ? "Write its healing dice on the sheet first, like 1d8+3." : dead(hero) ? BEYOND : it && !o ? "Roll initiative first!" : it && it.order[it.turn] !== o ? "Wait for your turn."
+      : it && o.did && o.did.action ? "You already did your big thing this turn." : hero.hp >= hero.hpMax ? "Already at full health." : "";
+    return { off, sub: "", run() {
+      if (it) turnUsed(token, "action", "hand");
+      const rolled = roll(expr), got = healHero(hero, rolled.total), text = `${sh.name} heals ${target === token ? "up" : target.name} with ${name}: ${got} health back!`;
+      chat({ who, roll: rolled, label: `${sh.name}: ${name} healing`, ...(got !== rolled.total ? { shown: got, why: "health given back" } : {}) });
+      fightSay(text, token.map);
+      return text;
+    } };
+  };
+  const wayFor = target => {
+    if (!spell) return plain(target);
+    const all = fightChoices(sh, token, target, from), keys = ["spell:" + spell, "hand:" + spell];
+    const base = all.find(x => keys.includes(x.key) && x.label.startsWith("Heal with "));
+    return !base ? null : (a.way && all.find(x => keys.some(k => x.key === k + ":" + a.way))) || base;
+  };
+  const heroes = [token, ...state.tokens.filter(t => t !== token && t.map === token.map && !t.hidden && heroSheetOf(t))];
+  if (a.targetId === undefined) {
+    const options = heroes.map(t => { const c = wayFor(t), hero = heroSheetOf(t), off = !c ? "You cannot do that now." : c.off;
+      return { targetId: t.id, label: t === token ? `Me (${sh.name})` : t.name, sub: off || `${Math.max(0, hero.hp)} of ${hero.hpMax} health`, ...(off ? { off: true } : {}) }; });
+    const first = wayFor(token);
+    return { heal: { id: sh.id, ...(row ? { row: a.row } : { spell, ...(a.way ? { way: a.way } : {}) }), name, text: "Who do you want to heal?", ...(first && first.sub ? { cost: first.sub } : {}), options } };
+  }
+  const target = heroes.find(t => t.id === a.targetId), c = target && wayFor(target);
+  if (!c) return { message: "You cannot do that now." };
+  if (c.off) return { message: c.off };
+  return { message: c.run(), healed: true };
+}
 // the creature a hero may swing at as it walks away
 function reactionChoices(r, sh, sender) {
   const token = state.tokens.find(t => t.sheetId === sh.id && t.map === r.map), target = state.tokens.find(t => t.id === r.targetId && t.map === r.map);
@@ -7819,6 +7873,11 @@ function act(a) {
     // a roll: a d20 roll for a token with conditions is rolled under them (rollContext), and the chat line says why
     case "roll": {
       const requested = ["adv", "dis"].includes(a.adv) ? a.adv : null, label = clean(a.label, 90), ctx = rollContext(a, label, dm, who);
+      // a row that heals is never rolled to hit (a page from before the Heal button still sends it): nothing is rolled or spent
+      if (label.endsWith(" to hit") && label.includes(": ")) {
+        const of = state.sheets.find(s => !s.role && s.name === label.slice(0, label.indexOf(": "))), named = label.slice(label.indexOf(": ") + 2, -7);
+        if (of && (of.attacks || []).some(r => r && r.name === named && healingRow(r, of))) return { message: "That heals: there is no attack roll. Press Heal and pick who to heal." };
+      }
       // an attack aimed at someone protected is not rolled: it does nothing to them, and costs the hero
       if (!dm && ctx && ctx.target && typeof protectedNpc === "function" && protectedNpc(ctx.target)) {
         const hero = state.sheets.find(s => !s.role && s.id === ctx.token.sheetId && s.owner === who);
@@ -8065,6 +8124,8 @@ function act(a) {
       else { require("./client/sheet-sync.js").longRest(sh); sh.rev = (sh.rev || 0) + 1; }
       break;
     }
+    // sheetHeal { id, row | spell, way?, targetId? }: a heal pressed on the sheet: who to heal is asked, then it is done (sheetHeal)
+    case "sheetHeal": { reply = sheetHeal(a, who, dm, sender); break; }
     // castSpell { id, spell, way, classId? }: a hero casts a spell it has ready (engine/hero-spells.js list). way: what pays for it,
     // "free" (a cantrip), "slot:1".., "pact", "once" or "ritual". The slot is spent, everyone reads it in the chat, and in a
     // fight the turn helper marks what the casting time takes. Dice are rolled apart, with the ordinary roll.
@@ -10900,7 +10961,7 @@ function heroOwnership(a, who) {
   let sh = null;
   switch (a.type) {
     case "sheet": sh = sheet(a.sheet && a.sheet.id); break;
-    case "sheetPatch": case "sheetHp": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
+    case "sheetPatch": case "sheetHp": case "sheetHeal": case "sheetRest": case "sheetClasses": case "sheetDelete": case "carryLight": case "castSpell": case "place": case "playing": case "sheetAdd": case "team": sh = sheet(a.id); break;
     case "initMine": case "initDone": case "levelMine": case "turnMark": case "partyTake": case "partyPut": case "partyPurse": case "add": sh = sheet(a.sheetId); break; // add: a token tied to a sheet
     case "candyUse": case "candyGive": case "candyFeed": case "essenceUse": case "essenceLearn": case "loreStudy": case "loreChoose": case "loreReady": sh = sheet(a.heroId); break; // held candy: the giver's or user's own hero
     case "move": case "update": case "remove": case "tokenFly": {

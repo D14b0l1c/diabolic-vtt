@@ -70,6 +70,9 @@ const heroBonus = (s, k, save) => HeroCues.derivedBonus(s, save ? "save" : "abil
 // One attack of the panel. A spell with a saving throw has no attack roll: it says who rolls what and has Damage alone.
 function heroAttack(a, i, s) {
   const info = HeroCues.attackInfo(a, s && !s.build ? s.level : undefined); // a hand-filled hero's cantrip: the dice of its level
+  // a row that heals: one big Heal button, which asks who to heal. No attack roll.
+  if (typeof HealAsk === "object" && HealAsk.heals(a)) return `<div class="mh-atk"><b>${esc(String(a.name || "Heal").replace(/\s*\(heals?\b[^)]*\)\s*$/i, ""))}: <small>heals a hero</small></b>
+      <button data-heal-row="${i}" class="mh-wide go">Heal ${esc((a.dmg || "").split(" ")[0])}</button></div>`;
   if (info.save || info.sure) return `<div class="mh-atk"><b>${esc(a.name || "Spell")}: <small>${info.save ? "target rolls a " + esc(HeroCues.saveText(info.save)) : "no attack roll"}</small></b>
       <button data-dmg="${i}" class="mh-wide">Damage ${esc([info.expr, info.type].filter(Boolean).join(" "))}</button></div>`;
   return `<div class="mh-atk"><b>${esc(a.name || "Attack")}</b>
@@ -242,6 +245,9 @@ $("#myHero").addEventListener("click", e => {
     return d20(s, HeroCues.initMod(s), "Initiative");
   }
   if (a === "endTurn") { const t = HeroCues.turns(state).find(t => t.sheetId === s.id); return t ? endMyTurn(t.map, s.id) : renderMyHero(); }
+  // a row that heals (its Heal button, or an Attack or Damage button of a panel drawn before): who to heal is asked
+  const healRow = typeof HealAsk !== "object" ? undefined : d.healRow ?? (d.atk !== undefined && HealAsk.heals(s.attacks[d.atk]) ? d.atk : d.dmg !== undefined && HealAsk.heals(s.attacks[d.dmg]) ? d.dmg : undefined);
+  if (healRow !== undefined) return HealAsk.open(s, { row: Number(healRow) });
   if (d.atk) { const x = s.attacks[d.atk], target = attackTarget(s); // the selected token, when it is not the hero: its conditions count
     if (target) { const adv = mhAdv; mhAdv = ""; send({ type: "roll", expr: "1d20" + sg(Number(x.hit) || 0), adv, label: `${s.name}: ${x.name || "Attack"} to hit`, targetId: target }); return renderMyHero(); }
     return d20(s, Number(x.hit) || 0, `${x.name || "Attack"} to hit`); }
