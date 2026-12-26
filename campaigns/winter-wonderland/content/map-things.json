@@ -716,6 +716,7 @@
    "ask": "Do you have any questions?",
    "now": "Ask Eldrivar your questions.",
    "doneNow": "Take the Village Map from the balcony. Then go out through the big doors.",
+   "held": { "item": "Village Map", "line": "{name} has the Village Map. Go out through the big doors." },
    "guide": [
     "The heroes may now ask Eldrivar anything. You speak for him.",
     "Listen, then tap an answer to read it or send it. No roll is needed.",
