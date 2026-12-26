@@ -223,15 +223,15 @@ test("a player is sent the heroes and their companions; the DM's NPC and monster
   await update;
   const seen = player.state().sheets;
   assert.deepEqual(seen.find(s => s.id === "npc-0001"), { id: "npc-0001", name: "Hidden Butler", role: "npc", limited: true, hp: 33, hpMax: 44 });
-  assert.deepEqual(seen.find(s => s.id === "mon-0001"), { id: "mon-0001", name: "Secret Brute", role: "monster", limited: true }, "a monster's numbers stay with the DM");
+  assert.deepEqual(seen.find(s => s.id === "mon-0001"), { id: "mon-0001", name: "Secret Brute", role: "monster", limited: true, hp: 77, hpMax: 91 }, "of a monster's numbers only its hit points are sent");
   assert.deepEqual(seen.map(s => s.id), ["hero-001", "pet-0001", "mon-0001", "npc-0001"]);
-  for (const secret of ["weak to silver", "Ambusher", "Maul of Doom", "is the murderer", "Unplaced Cook", "knows the cellar key", "Lurking Horror", "waits under the stairs", "\"hp\":77", "\"hpMax\":91"])
+  for (const secret of ["weak to silver", "Ambusher", "Maul of Doom", "is the murderer", "Unplaced Cook", "knows the cellar key", "Lurking Horror", "waits under the stairs", "\"ac\":19"])
     assert.ok(!player.raw.includes(secret), "a player was sent: " + secret);
   // down: a flag, as for the campaign's monsters
   update = player.next("state");
   await f.dm({ type: "sheetHp", id: "mon-0001", mode: "damage", amount: 500 });
   await update;
-  assert.deepEqual(player.state().sheets.find(s => s.id === "mon-0001"), { id: "mon-0001", name: "Secret Brute", role: "monster", limited: true, down: true });
+  assert.deepEqual(player.state().sheets.find(s => s.id === "mon-0001"), { id: "mon-0001", name: "Secret Brute", role: "monster", limited: true, hp: 0, hpMax: 91, down: true });
   assert.equal(HeroCues.isDown(player.state().tokens.find(x => x.sheetId === "mon-0001"), player.state().sheets.find(s => s.id === "mon-0001")), true);
   // hidden again: gone again
   update = player.next("state");

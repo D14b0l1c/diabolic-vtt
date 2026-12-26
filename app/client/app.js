@@ -4,6 +4,7 @@ let me = { name: localStorage.getItem("dvtt-name") || "", role: "player" };
 let catalog = { maps: [], tokens: [], monsters: [] }, state = { map: null, tokens: [], sheets: [], grid: {} };
 let view = { x: 0, y: 0, z: 1 }, sel = null, dmView = null;
 let users = [];
+let awayHeroes = []; // the heroes that stepped out because their player left or was kicked (their ids, told with who is online)
 let toldPlaying = null; // the hero this screen last told the server it is playing
 let pickedHero = null; // a hero the player just tapped, told to the server as meant (player.js)
 let connection = ""; // this screen's connection id from the server's hello: a new one after every reconnect
@@ -282,7 +283,7 @@ function connect() {
     }
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "openGiven" && typeof Given === "object") setTimeout(() => Given.read(m.id), 600);
-    if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
+    if (m.type === "presence") { const was = awayHeroes.join(); users = m.users; awayHeroes = m.away || []; renderChannels(); renderOnline(); if (was !== awayHeroes.join() && isDM() && typeof renderSheets === "function") renderSheets(); }
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
@@ -518,7 +519,7 @@ function renderTokens() {
     // a sheet the players are sent only in part (limited: an NPC or monster of the DM's) has a health bar when its hit points came along, and cannot be opened
     if (sh && (!sh.limited || Number.isFinite(sh.hp))) { const b = document.createElement("div"); b.className = "tbar"; const i = document.createElement("i"); i.style.width = (Math.max(0, Math.min(100, 100 * sh.hp / sh.hpMax)) || 0) + "%"; b.appendChild(i); el.appendChild(b); }
     if (sh && !sh.limited) el.ondblclick = () => openSheet(sh.id);
-    if (!sh && t.hpMax && isDM()) { const b = document.createElement("div"); b.className = "tbar mon"; const i = document.createElement("i"); i.style.width = Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) + "%"; b.appendChild(i); el.appendChild(b); }
+    if (!sh && t.hpMax) { const b = document.createElement("div"); b.className = "tbar mon"; const i = document.createElement("i"); i.style.width = Math.max(0, Math.min(100, 100 * t.hp / t.hpMax)) + "%"; b.appendChild(i); el.appendChild(b); }
     const badges = tokenBadges(t.conds, down);
     if (badges.length) { const c = document.createElement("div"); c.className = "conds"; c.textContent = badges.join(" · "); c.title = [...(down ? ["down (0 HP)"] : []), ...(t.conds || [])].join(", "); el.appendChild(c); }
     if (typeof Sneak === "object") Sneak.badge(el, t); // a hero out of sight: faded with a badge for its own player and the DM; "someone is here" (sneak.js)
@@ -859,10 +860,18 @@ function renderOnline() {
   box.innerHTML = "";
   for (const u of users) {
     const d = document.createElement("div"); d.className = "who";
-    d.innerHTML = `<span></span>${u.name === me.name ? " <small>(you)</small>" : `<button class="mini danger">Remove</button>`}`;
+    d.innerHTML = `<span></span>${u.name === me.name ? " <small>(you)</small>" : `<button class="mini danger">${u.dm ? "Remove" : "Kick player"}</button>`}`;
     d.querySelector("span").textContent = HeroCues.presenceLine(u, state.sheets); // for a player: the hero being played and the others they own
     const b = d.querySelector("button");
-    if (b) b.onclick = () => { if (confirm(`Send ${u.name} back to the home page?`)) send({ type: "kick", name: u.name }); };
+    if (b) b.onclick = () => { if (confirm(u.dm ? `Send ${u.name} back to the home page?` : `Kick ${u.name}? Their screen goes back to the home page and their hero steps out of the game. The hero is kept, and comes back when they join again.`)) send({ type: "kick", name: u.name }); };
+    box.appendChild(d);
+  }
+  // the heroes that stepped out (their player left, or was kicked): each is said, with one button to bring it back by hand
+  for (const s of (state.sheets || []).filter(s => awayHeroes.includes(s.id))) {
+    const d = document.createElement("div"); d.className = "who";
+    d.innerHTML = `<span></span><button class="mini">Bring back</button>`;
+    d.querySelector("span").textContent = `${s.name} — away (comes back when their player joins again)`;
+    d.querySelector("button").onclick = () => send({ type: "place", id: s.id });
     box.appendChild(d);
   }
 }
@@ -1015,6 +1024,7 @@ function renderTokCard() {
     ${isDM() && !sh ? `<div class="tc-hp">HP <input type="number" data-a="hp" value="${t.hp ?? ""}" placeholder="—"> / <input type="number" data-a="hpMax" value="${t.hpMax ?? ""}" placeholder="max"></div>
       <div class="bar big"><i></i></div>
       <div class="tc-row"><input type="number" min="0" data-a="amt" placeholder="amount"><button class="mini danger" data-a="dmg">Damage</button><button class="mini" data-a="heal">Heal</button></div>` : ""}
+    ${!isDM() && !sh && t.hpMax ? `<div class="tc-row"><span class="tc-monhp">HP ${t.hp} / ${t.hpMax}</span></div>` : ""}
     ${sh ? `<div class="tc-row"><span class="tc-hpline">HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}</span> <button class="mini" data-a="sheet">Open sheet</button></div>` : ""}
     ${carriesLight(t, sh) ? `<label class="tc-row">Carrying a light: <select data-a="light">${CARRIED_LIGHTS.map(([k, name]) => `<option value="${k}"${k === carriedLight(sh) ? " selected" : ""}>${name}</option>`).join("")}</select></label>` : ""}
     <div class="tc-row tc-elev"><span class="tc-elevline"></span>${typeof levelButtons === "function" ? levelButtons(t) : "" /* Phase 16F */}${isDM() || (typeof flyOwner === "function" && flyOwner(t)) ? ` <input type="number" min="-500" max="1000" step="5" data-a="flyFt" placeholder="ft" aria-label="Flying height in feet" title="Feet above the map's ground. A flying creature neither climbs nor falls."><button class="mini" data-a="fly" title="Lift the token to this height. A player can lift a creature only when it has a flying speed.">Fly</button>${isDM() ? ` <label class="tc-held" title="Hold up a creature that cannot fly now (magic, a rope, a grab)"><input type="checkbox" data-held${t.flyHeld ? " checked" : ""}> Held aloft</label>` /* Phase 16E */ : ""}${Number.isInteger(t.fly) ? `<button class="mini" data-a="land" title="Put it down on the ground under it.">Land</button>` : ""}` : ""}</div>
@@ -1104,6 +1114,7 @@ function patchTokCard(card, t, sh) {
   set(".bar i", e => { e.style.width = hpPct(t) + "%"; });
   set('[data-a="hide"]', e => { e.textContent = t.hidden ? "Reveal to players" : "Hide"; });
   if (typeof heightLine === "function") set(".tc-elevline", e => { e.textContent = heightLine(t); });
+  if (!sh && t.hpMax) set(".tc-monhp", e => { e.textContent = `HP ${t.hp} / ${t.hpMax}`; });
   if (sh) set(".tc-hpline", e => { e.textContent = `HP ${sh.hp}/${sh.hpMax}${sh.hp <= 0 ? " · down" : ""}`; });
   if (sh) set('[data-a="light"]', e => { e.value = carriedLight(sh); });
 }

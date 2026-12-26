@@ -13,7 +13,7 @@ const MapThings = require("../engine/map-things.js");
 const CreatureProfiles = require("../engine/creature-profiles.js");
 const CampaignManifest = require("../engine/campaign-manifest.js");
 const { HALL, OTHER, seg, envelope, serve, fixture, sheet, until } = require("./darkness-kit");
-const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+const { actionHeaders, fetchTimed, forgetDM, closeDM } = require("./server-test-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500", AUTO_WIPE_MS: "800" };
 const A = "hero-00a", B = "hero-00b";
@@ -431,7 +431,8 @@ test("with no DM a hero who can see no monster on its turn is offered Move towar
   assert.equal(idle(), 1, "it was not passed for having nothing to do");
   // a friend is down on the map: there is something to do (help them up), so the turn is not passed early either
   await turn();
-  await f.dm({ type: "sheetHp", id: B, mode: "damage", amount: f.one.state().sheets.find(s => s.id === B).hp }); // (a DM looks in for this, and is quiet again at once)
+  await f.dm({ type: "sheetHp", id: B, mode: "damage", amount: f.one.state().sheets.find(s => s.id === B).hp }); // (a DM looks in for this, and is gone again at once)
+  closeDM(f.base); // (with a DM's screen left connected no turn of a hero whose player is at a screen passes by itself)
   await until("the friend is down", () => !(f.one.state().sheets.find(s => s.id === B).hp > 0));
   // (Hero A's player does nothing this turn, and Hero A stands where no monster was in sight a turn ago)
   await until("the long wait ends that turn too", () => long() === 2, 40000);
@@ -558,9 +559,12 @@ test("on a road, a monster that gave up does not keep the road shut: the line sa
   assert.equal(f.one.state().storyNow || "", "", "(in a fight the fight's own prompts lead)");
   await f.send(f.one, { type: "initMine", sheetId: A });
   await f.send(f.two, { type: "initMine", sheetId: B });
-  await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\./.test(x)), 400000);
+  await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\.|No monster is near\. The fight is over\./.test(x)), 150000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init, f.chat().slice(-8)])); });
   await f.look();
   await until("the line says the road is clear", () => f.one.state().storyNow === "The road is clear. Keep going to the Other House.", 40000).catch(e => { throw Error(e.message + ": " + JSON.stringify([f.one.state().storyNow, f.one.state().fightAsk])); });
-  assert.match(f.one.state().fightAsk.exit.id, /^onward:/);
+  // the fight's own question, "Rest now?", comes first; "Keep going" answers it, and then the road asks
+  const rest = f.one.state().fightAsk.exit;
+  if (!/^onward:/.test(rest.id)) { assert.match(rest.text, /Rest now\?$/); await f.send(f.one, { type: "exitAnswer", id: rest.id, key: "later" }); }
+  await until("the road asks who keeps going", () => /^onward:/.test((f.one.state().fightAsk.exit || {}).id || ""), 40000);
   assert.ok(f.one.state().tokens.some(k => k.name === "Grumble"), "the monster is still on the map: nothing was deleted");
 });

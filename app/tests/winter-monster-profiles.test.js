@@ -347,7 +347,8 @@ test("the Corrupted Elf's charges, spell points, used powers and temporary hit p
   await settle(200);
   const seen = player.state().tokens.find(x => x.id === id);
   assert.ok(seen, "the player sees the elf's token");
-  for (const k of ["hp", "hpMax", "ac", "stat", "temp", "form"]) assert.equal(seen[k], undefined, "a player's token carries no " + k);
+  assert.deepEqual([seen.hp, seen.hpMax], [g.token(id).hp, g.token(id).hpMax], "everyone sees a monster's hit points");
+  for (const k of ["ac", "stat", "temp", "form"]) assert.equal(seen[k], undefined, "a player's token carries no " + k);
   const sent = JSON.stringify(player.messages);
   for (const word of ["Corruption charges", "Spell points", "statistics from its profile", first.name, next.name, spell.name, "temporary hit points", "monsterCombatRolls\":[{"]) assert.ok(!sent.includes(word), "a player's screen was sent \"" + word + "\"");
   assert.deepEqual(player.hello.catalog.monsters, [], "a player's catalog lists no monsters");

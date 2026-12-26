@@ -51,11 +51,26 @@ const tableFor = (data, map) => data.tables.find(t => Object.hasOwn(t.maps, map)
 // every table that names the map, in the order they are listed: several creatures may share one map
 const tablesFor = (data, map) => data.tables.filter(t => Object.hasOwn(t.maps, map));
 
-// Who gets how many of a group of `total`: claims are the creatures' own rolls, in listed order. The group is handed out one at
-// a time to the creature with the most of its roll left (a tie: the one listed first); what no roll covers goes to the first.
-function mix(total, claims) {
+// Who gets how many of a group of `total`: claims are the creatures' own rolls, in listed order. Every creature gets one
+// first, so none of a map's creatures is left out; with fewer in the group than there are creatures, the ones that rolled
+// highest come (a tie: the dice choose when roll is given, else the one listed first). The rest of the group is handed out
+// one at a time to the creature with the most of its roll left (a tie: the one listed first); what no roll covers goes to
+// the first.
+function mix(total, claims, roll) {
   const left = claims.map(n => Math.max(0, Math.floor(n) || 0)), out = claims.map(() => 0);
-  for (let i = 0; i < total && out.length; i++) {
+  let rest = Math.max(0, Math.floor(total) || 0);
+  if (!out.length) return out;
+  if (rest >= out.length) for (let k = 0; k < out.length; k++) { out[k] = 1; left[k] = Math.max(0, left[k] - 1); rest--; }
+  else {
+    const open = out.map((_, k) => k);
+    while (rest > 0) {
+      const top = Math.max(...open.map(k => left[k])), tied = open.filter(k => left[k] === top);
+      const k = tied.length > 1 && roll ? tied[roll(tied.length) - 1] : tied[0];
+      out[k] = 1; open.splice(open.indexOf(k), 1); rest--;
+    }
+    return out;
+  }
+  for (let i = 0; i < rest; i++) {
     let best = 0;
     for (let k = 1; k < left.length; k++) if (left[k] > left[best]) best = k;
     if (left[best] > 0) left[best]--; else best = 0;
@@ -75,7 +90,7 @@ function generateAll(tables, map, opts, roll, only) {
     if (roam.length === 1) parts.push({ table: roam[0], rolled: base });
     else {
       const claims = roam.map(t => { const d = t.number || { n: 1, die: 4 }; let sum = 0; for (let i = 0; i < d.n; i++) sum += roll(d.die); return sum; });
-      const shares = mix(base.count, claims);
+      const shares = mix(base.count, claims, roll);
       let at = 0;
       roam.forEach((table, i) => {
         const spots = base.squares.slice(at, at + shares[i]); at += shares[i];

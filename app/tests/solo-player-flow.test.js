@@ -254,7 +254,12 @@ test("Winter Wonderland with no DM: the next step is never empty; on the roads t
   back.res.destroy(); await new Promise(r => setTimeout(r, 1500));
   const me1 = one.state().tokens.find(k => k.sheetId === "hero-00a");
   await as(one, { type: "move", id: me1.id, x: me1.x, y: me1.y });
-  await until("keep going is offered", () => /^onward:/.test(((one.state().fightAsk || {}).exit || {}).id || "")).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
+  // (when the fight had begun before the monsters were taken away, "Rest now?" is asked first, in the same place)
+  await until("keep going is offered", () => {
+    const x = (one.state().fightAsk || {}).exit;
+    if (x && x.options.some(o => o.key === "rest")) as(one, { type: "exitAnswer", id: x.id, key: "later" }).catch(() => {});
+    return /^onward:/.test((x || {}).id || "");
+  }).catch(e => { throw Error(e.message + JSON.stringify([one.state().fightAsk, one.state().storyNow, one.state().selfRun, Object.keys(one.state().init || {}), one.state().tokens.map(k => [k.name, k.hp, k.kind])])); });
   const on = one.state().fightAsk.exit;
   assert.deepEqual([on.text, on.options.map(o => o.label)], ["The road is clear!", ["Keep going to Hall of Silent Bells", "Stay here"]]);
   assert.equal((await as(one, { type: "exitAnswer", id: on.id, key: "go" })).went, "hero-00a");
@@ -394,7 +399,7 @@ test("a roll the room recommends is offered by name with a Roll line, and the an
   assert.equal(card[0].words, "Burn marks! A fire elf is near.");
   assert.equal(card[0].unread, true);
   assert.ok(two.state().tokens.some(k => k.sheetId === "hero-00b" && k.map === HALL), "(the friend is in the room)");
-  assert.deepEqual((two.state().granted || []).filter(g => g.kind === "said"), [], "the card that says You rolled is the roller's own");
+  assert.deepEqual((two.state().granted || []).filter(g => g.kind === "said").map(g => [g.name, g.words]), [["Hero A found a clue", "Burn marks! A fire elf is near."]], "the card that says You rolled is the roller's own; the friend's says who found it");
   assert.match(f.one.state().fightAsk.explore.text, /^You rolled \d+ for Medicine\. Success! What would you like to do next\?$/);
   assert.ok(!JSON.stringify(f.one.state().granted).includes("Links the sign"), "the DM's note is not the players' text");
   await f.ask({ type: "move", id: me.id, x: me.x, y: me.y });
@@ -544,6 +549,9 @@ const fightKit = async (t, env, more) => {
   const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_STEP_MS: "60", AUTO_ANSWER_MS: "150", AUTO_TURN_MS: "150", AUTO_GONE_MS: "150", ...env }, more);
   f.said = () => [...f.one.hello.state.chat, ...f.one.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
   f.until = async (what, test) => { for (let i = 0; i < 150; i++) { const v = test(); if (v) return v; await new Promise(r => setTimeout(r, 100)); } assert.fail("did not happen: " + what + ": " + JSON.stringify(f.said().slice(-8))); };
+  // (the DM's screen stays connected in these tests, and with one connected the table passes no turn for a hero whose
+  // player is at a screen: the player ends each turn)
+  require("./turn-kit").endsTurns(t, f.base, HALL, [{ screen: f.one, id: "hero-00a" }]);
   return f;
 };
 

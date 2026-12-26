@@ -130,7 +130,9 @@ function normalize(raw, warn = () => {}) {
     out.story.push({ id: s.id, event: s.event, pictures: pictures(s.pictures), ...(s.talk === true ? { talk: true } : {}),
       guide: (Array.isArray(s.guide) ? s.guide : []).filter(n => word(n, 200)).slice(0, 8),
       answers: (Array.isArray(s.answers) ? s.answers : []).filter(n => record(n) && word(n.q, 120) && (word(n.hint) || word(n.say))).slice(0, 16).map(n => ({ q: n.q, ...(word(n.hint) ? { hint: n.hint } : {}), ...(word(n.say) ? { say: n.say } : {}) })), quests: (Array.isArray(s.quests) ? s.quests : []).filter(q => word(q, 80)).slice(0, 20),
-      ...Object.fromEntries(["map", "npc", "after", "pin", "now", "ask", "doneNow"].filter(k => word(s[k])).map(k => [k, s[k]])), ...(lock ? { lock } : {}) });
+      ...Object.fromEntries(["map", "npc", "after", "pin", "now", "ask", "doneNow"].filter(k => word(s[k])).map(k => [k, s[k]])), ...(lock ? { lock } : {}),
+      // "held": the line said instead of doneNow once a hero holds that item ({name}: the hero)
+      ...(record(s.held) && word(s.held.item, 120) && word(s.held.line) ? { held: { item: s.held.item, line: s.held.line } } : {}) });
   }
   return out;
 }

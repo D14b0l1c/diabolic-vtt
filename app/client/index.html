@@ -222,6 +222,7 @@
 <p id="encounterStatus" role="status"></p>
 </details></section>
     <section id="roomItems" class="dm-only" hidden></section>
+    <section id="heldShow" class="dm-only" hidden></section>
     <section id="givenList" class="dm-only" hidden></section>
     <section id="roomBox">
       <h3>This room <small id="storyRoom"></small></h3>
@@ -358,7 +359,7 @@
     </div>
   </div>
   <aside id="sidePanel" aria-label="Menu">
-    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><span id="me"></span> <span id="gameCode" class="dm-only" title="The players' join code for this game" hidden></span> <button id="openCreator" class="mini dm-only" title="Open the Campaign Creator" hidden>Creator</button> <button id="saveLibrary" class="mini dm-only" title="Write this Create session's campaign to the library" hidden>Save to library</button> <button id="games" class="mini dm-only" type="button" title="Back to the list of games. This game stays open.">Games</button> <button id="leave" class="mini">Leave</button></span></header>
+    <header class="menu-head"><button id="menuHide" class="mini" type="button" title="Hide the menu" aria-label="Hide the menu" aria-controls="sidePanel" aria-expanded="true">▶</button><b id="gtitle"></b><span class="who"><button id="pauseGame" class="mini dm-only" type="button" title="Stop the game: no turn timer, no monsters. Press again to go on.">Pause</button> <span id="me"></span> <span id="gameCode" class="dm-only" title="The players' join code for this game" hidden></span> <button id="openCreator" class="mini dm-only" title="Open the Campaign Creator" hidden>Creator</button> <button id="saveLibrary" class="mini dm-only" title="Write this Create session's campaign to the library" hidden>Save to library</button> <button id="games" class="mini dm-only" type="button" title="Back to the list of games. This game stays open.">Games</button> <button id="leave" class="mini">Leave</button></span></header>
     <!-- this screen's own settings, kept in this browser only (ui-settings.js) -->
     <details id="settingsBox">
       <summary>Settings</summary>
@@ -438,7 +439,7 @@
         <div id="charList" class="dm-only"></div>
         <p id="charFilterEmpty" class="hint dm-only" hidden></p>
         <details class="dm-only" data-kind="hero"><summary><b>Players — Groups</b></summary><p class="hint">Make expedition groups and send them to their lairs in the Scene panel.</p><button id="openPlayerGroups" type="button" class="mini" data-scene="lairGroups">Open Groups</button></details>
-        <div class="dm-only party" data-kind="hero"><span id="partyInfo"></span> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button>
+        <div class="dm-only party" data-kind="hero"><span id="partyInfo"></span> <button id="restAll" class="mini" title="Every hero takes a long rest now: full health, spells and powers back">Everyone rests</button> <button id="restOffer" class="mini" title="Each player is asked on their own screen: Rest now, or Keep going">Offer a long rest</button> <button id="levelUp" class="mini" title="Every hero gains a level (one per Essence)">+1 level to all</button>
           <label class="hint" title="With no DM at the table a milestone level is always given by itself. Tick this to have it given by itself while you are here too."><input type="checkbox" id="milestoneAuto"> Milestone levels by themselves</label></div>
       </section>
       <section class="dm-only" data-kind="hero">
@@ -816,6 +817,7 @@
       </section>
       <!-- what each hero in this room's fight has left this turn, with the DM's corrections (turn-helper.js) -->
       <label class="dm-only"><input type="checkbox" id="autoFight" checked> Monsters and fights come by themselves</label>
+      <label class="dm-only" title="Every screen shows the hit points of a monster the players can see"><input type="checkbox" id="monsterHp" checked> Players see monster HP</label>
       <section id="combatTurns" hidden></section>
       <!-- the active effects in this room; each token's are put on, inspected and taken off on its token card (active-effects.js) -->
       <section id="combatEffects" hidden></section>
@@ -847,6 +849,7 @@
 <div id="exitCard" role="dialog" aria-label="A way out" hidden></div>
 <!-- a player's pop-ups in the middle of the screen, one at a time, each closed with its own button: what the hero was just told
      or given (given.js), and "Who is your hero?" for a player with no hero yet (player.js) -->
+<div id="pausedBanner" role="status" hidden>Paused</div>
 <section id="tellCard" class="player-only" role="status" aria-live="polite" hidden></section>
 <div id="heroAsk" class="player-only" role="dialog" aria-label="Who is your hero?" hidden></div>
 <div id="nextCard" class="player-only" role="dialog" aria-label="What to do next" hidden></div>
@@ -906,6 +909,7 @@
 <script src="player.js"></script>
 <script src="saved-heroes.js"></script>
 <script src="turn-helper.js"></script>
+<script src="heal-ask.js"></script>
 <script src="spell-buttons.js"></script>
 <script src="lookup-index.js"></script>
 <script src="token-quick-actions.js"></script>

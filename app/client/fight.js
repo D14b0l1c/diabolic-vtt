@@ -18,11 +18,12 @@ const Fight = (() => {
   // "Sneak": how this hero goes out of sight, always in view on the hero's own card, each with one plain line
   const sneakHtml = choices => { const list = choices.filter(c => c.group === "sneak"); return list.length ? `<section class="fc-sneak"><h4>Sneak</h4><div class="fc-list">${list.map(button).join("")}</div></section>` : ""; };
   // a monster out of reach: one button walks the hero up to it (the server finds the way; in a fight it costs movement)
-  const tooFar = card => card.kind === "monster" && card.choices.some(c => /Move (closer|next to it) first/.test(c.off || ""));
+  // (card.walk: an attack was left off the card because the monster is beyond its range)
+  const tooFar = card => card.kind === "monster" && (!!card.walk || card.choices.some(c => /Move (\d+ ft )?(closer|next to it) first/.test(c.off || "")));
   function cardHtml(card, said, more) {
     const { big, rest } = split(card.choices);
-    return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
-      (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") +
+    return `<header><img src="${h(typeof ContentKey === "object" ? ContentKey.src(card.picture) : card.picture)}" alt=""><b>${h(card.name)}${card.hpMax ? `<small>${h(card.hp)} / ${h(card.hpMax)} HP</small><progress class="fc-hp" value="${h(card.hp)}" max="${h(card.hpMax)}"></progress>` : card.health && card.kind !== "self" ? `<small>${h(card.health)}</small>` : ""}</b><button type="button" class="mini" data-fight="close">Close</button></header>` +
+      (said ? `<p class="fc-said" role="status">${h(said)}</p>` : "") + (card.note ? `<p class="fc-note">${h(card.note)}</p>` : "") + (card.range ? `<p class="fc-note fc-range">${h(card.range)}</p>` : "") +
       `<div class="fc-list">${big.map(button).join("")}</div>` +
       (rest.length ? `<button type="button" class="mini fc-more" data-fight="more" aria-expanded="${!!more}">${more ? "Fewer" : "More"}</button>${more ? `<div class="fc-list">${rest.map(button).join("")}</div>` : ""}` : "") +
       (tooFar(card) ? `<button type="button" class="mh-big go" data-fight="walk">Walk next to it</button>` : "") +
@@ -76,7 +77,9 @@ const Fight = (() => {
   const isFriend = t => { if (node) return false; const mine = playing(); return !!mine && !!t.sheetId && t.sheetId !== mine.id && (state.sheets || []).some(s => s.id === t.sheetId && !s.role) && (state.tokens || []).some(x => x.sheetId === mine.id && x.map === t.map); };
   // whether this player has something to answer now, or is in a fight: a story card waits until then
   const waitingOn = (state, map) => [...askParts(state, false, map).filter(p => !p.soft).map(p => p.text), ...((state.init || {})[map] ? ["fight " + map] : [])];
-  const api = { isFoe, isFriend, split, tooFar, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn };
+  // a turn about to pass by itself (fightAsk.hurry): the words of its countdown; "" when there is nothing to say
+  const hurryText = secs => (secs > 0 ? `Your turn ends in ${secs} second${secs === 1 ? "" : "s"}.` : "Your turn is ending.");
+  const api = { isFoe, isFriend, split, tooFar, cardHtml, monsterTurn, heroRooms, whereTo, askParts, askHtml, waitingOn, hurryText };
   if (node) { module.exports = api; return api; }
 
   // ---------- on the page ----------
@@ -125,7 +128,7 @@ const Fight = (() => {
   // what would change the buttons of an open card: the turn, who is on the map, anybody's health
   function signature() {
     const it = (state.init || {})[viewMap()];
-    return JSON.stringify([viewMap(), it && [it.round, it.turn, it.order.length], (state.tokens || []).filter(t => t.map === viewMap()).map(t => [t.id, t.x, t.y, !!t.down]),
+    return JSON.stringify([viewMap(), it && [it.round, it.turn, it.order.length], (state.tokens || []).filter(t => t.map === viewMap()).map(t => [t.id, t.x, t.y, !!t.down, t.hp]),
       (state.sheets || []).filter(s => !s.role).map(s => [s.hp, s.play]), state.turnGuide]);
   }
   async function refresh() {
@@ -182,6 +185,23 @@ const Fight = (() => {
     // the card in the middle asks this player for initiative: the turn bar and the banner do not say it as well (style.css)
     if (document.body && document.body.classList) document.body.classList.toggle("asking-roll", !isDM() && parts.some(p => p.buttons.some(b => b.does === "roll")));
   }
+  // The countdown of a turn that is about to pass by itself, with one button for more time. The server says how long is
+  // left when it starts; this screen counts down from there by its own clock.
+  let hurry = null, hurryTick = 0;
+  function hurryDraw() {
+    let el = $("#turnHurry");
+    const now = !isDM() && (state.fightAsk || {}).hurry;
+    if (!now) { hurry = null; clearInterval(hurryTick); hurryTick = 0; if (el) el.hidden = true; return; }
+    if (!el) {
+      el = document.createElement("div"); el.id = "turnHurry"; el.setAttribute("role", "status");
+      el.innerHTML = `<b></b><button type="button" class="mh-big go" data-ask="lost" data-id="" data-key="more">I need more time</button>`;
+      document.body.appendChild(el);
+    }
+    if (!hurry || hurry.id !== now.id || hurry.left !== now.left) hurry = { id: now.id, left: now.left, until: Date.now() + now.left };
+    el.querySelector("b").textContent = hurryText(Math.ceil((hurry.until - Date.now()) / 1000));
+    el.hidden = false;
+    if (!hurryTick) hurryTick = setInterval(hurryDraw, 1000);
+  }
   async function answer(b) {
     const { ask: does, id, key } = b.dataset;
     if (does === "ok") { gotIt.add(id); prompts(); if (typeof Given === "object") Given.render(); return; } // a card that waited may open now
@@ -205,8 +225,11 @@ const Fight = (() => {
     el.hidden = false;
   }
   function render() {
-    follow(); picker(); dmButton(); refresh(); prompts();
+    follow(); picker(); dmButton(); refresh(); prompts(); hurryDraw();
     const auto = $("#autoFight"); if (auto && isDM()) auto.checked = state.autoFight !== false;
+    const seeHp = $("#monsterHp"); if (seeHp && isDM()) seeHp.checked = state.monsterHp !== false;
+    const paused = $("#pausedBanner"); if (paused) paused.hidden = !state.paused;
+    const pause = $("#pauseGame"); if (pause && isDM()) pause.textContent = state.paused ? "Resume" : "Pause";
   }
   document.addEventListener("click", async e => {
     const q = e.target.closest("button[data-ask]");
@@ -225,6 +248,10 @@ const Fight = (() => {
   if (go) go.addEventListener("click", async () => { go.disabled = true; const reply = await ask({ type: "monsterGo", map: go.dataset.map }); go.disabled = false; if (reply.message && !reply.message.startsWith("The ")) toast(reply.message); });
   const auto = $("#autoFight");
   if (auto) auto.addEventListener("change", () => send({ type: "autoFight", on: auto.checked }));
+  const seeHp = $("#monsterHp");
+  if (seeHp) seeHp.addEventListener("change", () => send({ type: "monsterHp", on: seeHp.checked }));
+  const pause = $("#pauseGame");
+  if (pause) pause.addEventListener("click", () => send({ type: "pause", on: !state.paused }));
   const logBefore = addLog;
   addLog = function (m, old) { logBefore(m, old); if (!old && m.fight) banner(m.text); };
   const renderInitBefore = renderInit;

@@ -85,7 +85,9 @@ test("a player reads and takes only what their hero stands next to; the DM keeps
   const carries = () => PartyLedger.gear(f.one.state().sheets.find(s => s.id === "hero-00a")).map(g => g.name);
   assert.deepEqual(carries(), ["Village Map"]);
   assert.equal(f.one.state().itemCards["village map"].text, "Roads of the village.");
-  assert.doesNotMatch(f.two.raw, /Roads of the village/);
+  // the other player is shown its card, and is not given the item
+  assert.deepEqual(f.two.state().granted.map(g => [g.name, g.kind, g.peek]), [["Village Map", "card", true]]);
+  assert.equal(f.two.state().itemCards, undefined);
   const line = [...f.watcher.messages].filter(m => m.type === "chat").map(m => m.entry).find(e => /Hero A takes Village Map/.test(e.text));
   assert.ok(line && !line.secret, "what a hero takes is told to everybody");
   assert.equal((await fetch(f.base + seen.pictures[0])).status, 404, "the looking address ends once it is taken");

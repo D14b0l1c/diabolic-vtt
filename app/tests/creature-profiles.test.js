@@ -221,7 +221,8 @@ test("a pack's profiles on the server: the list, the attack, the kept level, the
   await new Promise(r => setTimeout(r, 150));
   const seen = player.hello.state.tokens.find(x => x.id === id);
   assert.ok(seen);
-  for (const k of ["hp", "hpMax", "ac", "stat", "temp"]) assert.equal(seen[k], undefined, k);
+  assert.deepEqual([seen.hp, seen.hpMax], [58, 60], "everyone sees a monster's hit points");
+  for (const k of ["ac", "stat", "temp"]) assert.equal(seen[k], undefined, k);
   assert.deepEqual(player.hello.catalog.monsters, []);
   const sent = JSON.stringify(player.messages);
   for (const word of ["Breath", "statistics from its profile", "temporary hit points", "\"stat\""]) assert.ok(!sent.includes(word), word);

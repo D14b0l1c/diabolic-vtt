@@ -389,9 +389,9 @@ test("scenarios 7 and 9: observers on the road see the same elf and one notice e
   assert.deepEqual([g.token(id).url, g.token(away).url], [tokenUrl(a.tag), tokenUrl(sides(other.regions)[0].tag)], "each elf wears the form of the side it stands on");
   await g.ok({ type: "update", id, hp: 7 });
   await g.move(id, sq(22, 12));
-  // every observer on the road: the same picture and name, no hit points, no form record
+  // every observer on the road: the same picture and name, its hit points, no form record
   const seen = [pat, sam].map(p => p.sc.state().tokens.find(x => x.id === id));
-  for (const s of seen) assert.deepEqual([s.url, s.name, "form" in s && s.form !== undefined, s.hp, s.hpMax], [tokenUrl(b.tag), nameOf(b.tag), false, undefined, undefined]);
+  for (const s of seen) assert.deepEqual([s.url, s.name, "form" in s && s.form !== undefined, s.hp, s.ac], [tokenUrl(b.tag), nameOf(b.tag), false, 7, undefined]);
   assert.deepEqual(seen[0], seen[1], "the two players are sent the same token");
   for (const d of [g.dm, dm2]) assert.deepEqual(d.state().tokens.find(x => x.id === id), g.token(id), "both DM screens hold the same full token");
   assert.deepEqual([g.token(id).hp, g.token(id).form.tag], [7, b.tag]);

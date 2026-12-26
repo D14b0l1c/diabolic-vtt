@@ -34,7 +34,7 @@ test("the Monsters list moved from the Map tab to the Characters tab unchanged, 
 test("Online, the party level and the Groups link are under Players; style.css hides every other kind", () => {
   const tab = partyTab();
   assert.match(tab, /<details class="dm-only" data-kind="hero"><summary><b>Players — Groups<\/b><\/summary>[^\n]*<button id="openPlayerGroups" type="button" class="mini" data-scene="lairGroups">Open Groups<\/button><\/details>/);
-  assert.match(tab, /<div class="dm-only party" data-kind="hero"><span id="partyInfo"><\/span> <button id="levelUp"/);
+  assert.match(tab, /<div class="dm-only party" data-kind="hero"><span id="partyInfo"><\/span> <button id="restAll"[^\n]*<button id="restOffer"[^\n]*<button id="levelUp"/);
   assert.match(tab, /<section class="dm-only" data-kind="hero">\s*<h3>Online<\/h3>\s*<div id="online"><\/div>/);
   for (const k of ["hero", "npc", "monster"]) assert.ok(css.includes(`body.dm .tab[data-filter="${k}"] [data-kind]:not([data-kind="${k}"])`), k);
   assert.match(css, /body\.dm \.tab\[data-filter\] \.char-group \{ display: none !important; \}/);

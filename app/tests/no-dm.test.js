@@ -12,6 +12,7 @@ const Outcomes = require("../engine/spell-outcomes.js");
 const Save = require("../engine/save-rules.js");
 const { HALL, OTHER, envelope, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
+const { endsTurns } = require("./turn-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500" };
 const SPELLS = { bard: ["healing-word", "vicious-mockery", "invisibility", "counterspell"], cleric: ["sacred-flame", "cure-wounds", "bless", "spare-the-dying", "revivify"], druid: ["produce-flame", "entangle", "goodberry"],
@@ -86,6 +87,8 @@ test("a DM screen left open and idle does not slow the monsters after their firs
   const f = await table(t, { env: { AUTO_DM_IDLE_MS: "30000" }, prepare: async f => { await addMonster(f, 0.275, 0.525); } });
   await f.screen("dm", "Idle DM");
   await fightOn(f);
+  // (with a DM's screen connected the table passes no turn for a hero whose player is at a screen: the players end theirs)
+  endsTurns(t, f.base, HALL, [{ screen: f.one, id: "hero-00a" }, { screen: f.two, id: "hero-00b" }]);
   await until("the monster attacks twice", () => f.chat().filter(x => /rolls to hit/.test(x)).length >= 2, 15000);
 });
 
@@ -329,7 +332,7 @@ test("with the other hero down, walking out alone asks first: stay keeps the her
   let ask = await until("the player is asked", () => f.one.state().fightAsk && f.one.state().fightAsk.exit);
   assert.deepEqual(ask.options.map(o => o.key), ["go", "stay"]);
   await f.send({ type: "exitAnswer", id: ask.id, key: "stay" }, f.one);
-  await until("the question goes", () => !f.one.state().fightAsk);
+  await until("the question goes", () => !(f.one.state().fightAsk || {}).exit); // (the room's own question may be open behind it)
   assert.equal(f.hero().room || HALL, HALL);
   await f.send({ type: "move", id: f.tokenOf("hero-00a").id, x: 0.225, y: 0.525 }, f.one);
   await stepNorth(f);
@@ -362,4 +365,25 @@ test("in a fight, walking onto a way out asks first, and going draws the swing o
   await f.send({ type: "exitAnswer", id: ask.id, key: "go" }, f.one);
   await until("the hero is gone", () => f.hero().room === OTHER);
   assert.equal(swings(), 1);
+});
+
+test("ready to go: an item a hero already holds is not asked for again", async t => {
+  const f = await table(t, { prepare: async f => {
+    pack(f, { npcs: { Elder: { about: "The old keeper." } }, story: [{ id: "hello", event: "hello", map: "00 Start" },
+      { id: "questions", event: "asked", after: "hello", npc: "Elder", ask: "Any questions?", doneNow: "Take the Old Map. Then go.", held: { item: "Old Map", line: "{name} has the Old Map. Go now." } }] });
+    await f.dm({ type: "add", map: HALL, url: "", name: "Elder", kind: "npc", x: 0.275, y: 0.525 });
+  }, state: s => { s.storyAsked = s.storyAt = "questions"; s.npcHeard = ["hello"]; s.autoStory = true; } });
+  const dm = await f.screen("dm", "Test DM");
+  const elder = f.one.state().tokens.find(k => k.name === "Elder");
+  const ready = async () => (await f.send({ type: "npcDo", npcId: elder.id, key: "story:no-more" }, f.one));
+  const lines = () => dm.messages.filter(m => m.type === "chat").map(m => m.entry.text).filter(x => /heroes are ready to go/.test(x));
+  // another hero takes it first
+  await f.dm({ type: "partyLoot", op: "add", name: "Old Map", qty: 1 });
+  await f.sync(dm);
+  await f.dm({ type: "partyTake", id: dm.state().party.items.at(-1).id, sheetId: "hero-00b" });
+  await f.sync(f.one, dm);
+  await ready();
+  await until("told who has it", () => lines().length);
+  assert.match(lines()[0], /Elder: "Hero B has the Old Map\. Go now\."$/);
+  assert.equal(f.one.state().storyNow, "Hero B has the Old Map. Go now.");
 });

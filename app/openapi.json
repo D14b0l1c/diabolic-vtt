@@ -9152,6 +9152,12 @@
             "$ref": "#/components/schemas/Action_autoFight"
           },
           {
+            "$ref": "#/components/schemas/Action_monsterHp"
+          },
+          {
+            "$ref": "#/components/schemas/Action_pause"
+          },
+          {
             "$ref": "#/components/schemas/Action_fightReact"
           },
           {
@@ -9177,6 +9183,9 @@
           },
           {
             "$ref": "#/components/schemas/Action_npcReply"
+          },
+          {
+            "$ref": "#/components/schemas/Action_itemShow"
           },
           {
             "$ref": "#/components/schemas/Action_pinRead"
@@ -9324,6 +9333,9 @@
           },
           {
             "$ref": "#/components/schemas/Action_sheetRest"
+          },
+          {
+            "$ref": "#/components/schemas/Action_sheetHeal"
           },
           {
             "$ref": "#/components/schemas/Action_castSpell"
@@ -9607,6 +9619,8 @@
             "fightDo": "#/components/schemas/Action_fightDo",
             "monsterGo": "#/components/schemas/Action_monsterGo",
             "autoFight": "#/components/schemas/Action_autoFight",
+            "monsterHp": "#/components/schemas/Action_monsterHp",
+            "pause": "#/components/schemas/Action_pause",
             "fightReact": "#/components/schemas/Action_fightReact",
             "fightLost": "#/components/schemas/Action_fightLost",
             "storyGo": "#/components/schemas/Action_storyGo",
@@ -9616,6 +9630,7 @@
             "thingAdd": "#/components/schemas/Action_thingAdd",
             "thingUpdate": "#/components/schemas/Action_thingUpdate",
             "npcReply": "#/components/schemas/Action_npcReply",
+            "itemShow": "#/components/schemas/Action_itemShow",
             "pinRead": "#/components/schemas/Action_pinRead",
             "storyRead": "#/components/schemas/Action_storyRead",
             "autoStory": "#/components/schemas/Action_autoStory",
@@ -9665,6 +9680,7 @@
             "sheetPatch": "#/components/schemas/Action_sheetPatch",
             "sheetHp": "#/components/schemas/Action_sheetHp",
             "sheetRest": "#/components/schemas/Action_sheetRest",
+            "sheetHeal": "#/components/schemas/Action_sheetHeal",
             "castSpell": "#/components/schemas/Action_castSpell",
             "sheetClasses": "#/components/schemas/Action_sheetClasses",
             "sheetDelete": "#/components/schemas/Action_sheetDelete",
@@ -10197,7 +10213,7 @@
       },
       "Action_fightLost": {
         "title": "fightLost",
-        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn.",
+        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn; with no monster near any hero (none in view, none that can reach one), leave ends the fight for everyone, its monsters follow, and the rest is offered. On any turn of the hero's own, more starts the turn's time limit again (the button under the countdown of a turn about to pass by itself).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -10351,6 +10367,53 @@
         "x-who": "DM",
         "x-dm-only": true
       },
+      "Action_pause": {
+        "title": "pause",
+        "description": "The DM's Pause / Resume button. While paused every screen is sent `paused: true` and shows \"Paused\"; no turn timer runs, no turn passes, no monster moves or starts a fight, no hero is stepped out, and what a player would do to the game is answered \"The game is paused.\". The DM can still move tokens and correct hit points. After Resume the same turn has its whole time again. A pause holds only while a DM's screen is connected.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "pause"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
+      "Action_monsterHp": {
+        "title": "monsterHp",
+        "description": "The switch \"Players see monster HP\" (on unless switched off). On: every screen is sent `hp` and `hpMax` of each monster token the players can see, and a hero's card for a monster carries them; a hidden monster is not sent at all, and armour and other numbers never are. Off: players get no numbers, only the health word on the card and whether a monster is down; the state then carries `monsterHp: false`.\n\nWho: DM.\n\nReply: 204; non-DM 403 `DM_REQUIRED`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monsterHp"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "on"
+        ],
+        "x-who": "DM",
+        "x-dm-only": true
+      },
       "Action_thingAdd": {
         "title": "thingAdd",
         "description": "Puts a book (Library book id), handout or picture (campaign address) or item (name) on a map.\n\nWho: DM.\n\nReply: 204; 200 `{message}` when refused; non-DM 403 `DM_REQUIRED`.",
@@ -10461,6 +10524,33 @@
         ],
         "x-who": "DM",
         "x-dm-only": true
+      },
+      "Action_itemShow": {
+        "title": "itemShow",
+        "description": "\"Show to everyone\": opens the card of an item a hero carries (its picture and words) on every player's screen and on the shared screen; nobody is given anything, and it can be shown again. A player may show what their own hero carries; the DM may show what any hero carries.\n\nWho: DM, or a non-DM screen playing the hero who carries it.\n\nReply: 200 `{message}`.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "itemShow"
+          },
+          "connection": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "x-who": "DM, or the screen playing the hero who carries it",
+        "x-dm-only": false
       },
       "Action_pinRead": {
         "title": "pinRead",
@@ -12003,7 +12093,7 @@
       },
       "Action_sheetRest": {
         "title": "sheetRest",
-        "description": "Long rest on a sheet.\n\nWho: any.\n\nReply: 204; 400 missing sheet.",
+        "description": "Long rest on a sheet. DM only, with id party: party rest rests every hero on a map at once, party offer asks each hero whose player is at a screen \"Rest now?\" (never a hero in a fight).\n\nWho: any.\n\nReply: 204; 200 `{message}` for the party; 400 missing sheet.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12014,13 +12104,55 @@
           "type": {
             "const": "sheetRest"
           },
-          "id": {}
+          "id": {},
+          "party": {
+            "type": "string"
+          }
         },
         "required": [
           "type",
           "id"
         ],
         "x-who": "any",
+        "x-dm-only": false
+      },
+      "Action_sheetHeal": {
+        "title": "sheetHeal",
+        "description": "A heal pressed on a character sheet: `row` is a row of the sheet's attack list that heals (marked \"(heal)\" or named after a healing spell), `spell` a healing spell the hero has ready. Without `targetId` nothing is rolled and the answer asks \"Who do you want to heal?\": the hero's own token first, then the other heroes on its map, each with why not when it cannot be healed now. With `targetId` (one of those tokens) the heal is done as the hero's map card does it: the healing dice are rolled, never an attack roll, the hit points are added, and the same spell slot and the same part of the turn are spent. Only current hit points change.\n\nWho: the hero's player, or the DM.\n\nReply: 200 `{heal: {id, row or spell, name, text, cost?, options: [{targetId, label, sub, off?}]}}`, or `{message, healed?}`; 400 missing sheet or another player's hero.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ActionCommon"
+          }
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "sheetHeal"
+          },
+          "id": {
+            "type": "string"
+          },
+          "row": {
+            "type": "integer"
+          },
+          "spell": {
+            "type": "string"
+          },
+          "way": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "connection": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "x-who": "the hero's player, or the DM",
         "x-dm-only": false
       },
       "Action_castSpell": {
@@ -12164,7 +12296,7 @@
       },
       "Action_kick": {
         "title": "kick",
-        "description": "Disconnects a player's screens (they are sent `kicked`).\n\nWho: DM.\n\nReply: 204, no `state`.",
+        "description": "Disconnects a player's screens (they are sent `kicked`), and the heroes they played or own step out of the game: off the map and out of every turn order and count, their sheets kept, and back when a screen plays them again. hero (a hero's id, with name empty) does the same for one hero, also after its player has left.\n\nWho: DM.\n\nReply: 204.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12176,6 +12308,9 @@
             "const": "kick"
           },
           "name": {
+            "type": "string"
+          },
+          "hero": {
             "type": "string"
           }
         },

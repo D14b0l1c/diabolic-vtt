@@ -34,15 +34,15 @@ function renderSheets() {
   // Only a hero has a room of its own; an NPC or monster is put on whichever map the DM is viewing.
   const head = role => { const h = document.createElement("h4"); h.className = "char-group"; h.textContent = SheetRoles.LABELS[role]; list.appendChild(h); };
   const row = (s, of) => {
-    const hero = SheetRoles.isHero(s);
-    const d = document.createElement("div"); d.className = "char" + (of ? " comp" : "");
+    const hero = SheetRoles.isHero(s), away = hero && typeof awayHeroes !== "undefined" && awayHeroes.includes(s.id); // away: its player left or was kicked
+    const d = document.createElement("div"); d.className = "char" + (of ? " comp" : "") + (away ? " away" : "");
     d.dataset.kind = SheetRoles.role(s); // the DM's Players / NPCs / Monsters buttons (character-filter.js); a companion is an NPC
     const pct = Math.max(0, Math.min(100, 100 * s.hp / s.hpMax));
     d.innerHTML = `<b></b> <small></small><div class="bar"><i></i></div>
       <div class="roomrow">${hero ? `Room <select>${catalog.maps.map(m => `<option value="${esc(m.url)}">${esc(m.title || m.name)}</option>`).join("")}</select>
-      <button class="mini go" title="Show me the room this hero is in">Go to room</button><button class="mini place" title="Put this hero's token in the middle of their room">Place token</button>`
+      <button class="mini go" title="Show me the room this hero is in">Go to room</button>${away ? `<button class="mini place" title="Put this hero back on the map, beside the others">Bring back</button>` : `<button class="mini place" title="Put this hero's token in the middle of their room">Place token</button><button class="mini kick" title="The hero steps out of the game. Its sheet is kept, and it comes back when its player joins again. Works after the player has left, too.">Kick player</button>`}`
       : `<span class="role-note"></span><button class="mini place" title="Put this character's token on the map you are viewing${SheetRoles.tokenFor(s).hidden ? " (hidden from the players)" : ""}">Place token here</button>`}<button class="mini danger del">Delete</button></div>`;
-    d.querySelector("b").textContent = s.name;
+    d.querySelector("b").textContent = s.name + (away ? " (away)" : "");
     d.querySelector(".bar i").style.width = pct + "%";
     d.querySelector("small").textContent = `${s.cls || "?"}${s.classes ? "" : " " + s.level} · HP ${s.hp}/${s.hpMax} · AC ${s.ac} · Passive Perception ${10 + (storedBonus(s, "skill", "Perception") ?? mod((s.abil || {}).wis ?? 10) + ((s.skills || {}).Perception || 0) * prof(s))}`;
     if (hero) {
@@ -51,6 +51,8 @@ function renderSheets() {
       rs.onchange = e => sendHeroToRoom(s.id, e.target.value, rs);
       d.querySelector(".go").onclick = e => { e.stopPropagation(); jumpTo(s.room || state.map); };
       d.querySelector(".place").onclick = e => { e.stopPropagation(); send({ type: "place", id: s.id }); dmView = s.room; renderMap(true); };
+      const kick = d.querySelector(".kick");
+      if (kick) kick.onclick = e => { e.stopPropagation(); if (confirm(`Kick ${s.name}'s player? ${s.name} steps out of the game. The hero is kept, and comes back when its player joins again.`)) send({ type: "kick", name: "", hero: s.id }); };
     } else {
       d.querySelector(".role-note").textContent = of ? `Companion of ${of.name}` : SheetRoles.role(s) === "monster" ? "Monster: placed hidden" : "NPC";
       d.querySelector(".place").onclick = e => { e.stopPropagation(); placeBuilt(s); };
@@ -145,6 +147,9 @@ $("#newChar").onclick = () => {
   openSheet(s.id);
 };
 $("#milestoneAuto").onchange = e => sendTold({ type: "campaign", milestoneAuto: e.target.checked });
+// the DM's two rests for the whole party: at once, or as a question on each player's screen
+$("#restAll").onclick = () => { if (confirm("Give every hero a long rest now? Full health, and spells and powers come back.")) sendTold({ type: "sheetRest", id: "party", party: "rest" }); };
+$("#restOffer").onclick = () => sendTold({ type: "sheetRest", id: "party", party: "offer" });
 $("#levelUp").onclick = () => { if (confirm("Give every hero one more level? This cannot be undone with one click.")) sendTold({ type: "levelUp" }); };
 // The DM puts an NPC or monster sheet on the map being viewed with the ordinary token "add", linked to the sheet so the health
 // bar works as it does for a hero. One token per sheet: an earlier one is taken off first. An NPC is placed visible (a companion
@@ -298,6 +303,12 @@ function attackTarget(s) {
   const id = typeof sel === "undefined" ? null : sel, t = id && (state.tokens || []).find(k => k.id === id);
   return t && t.sheetId !== s.id ? t.id : null;
 }
+// The row a roll button would heal with ("dmg:2" or "atk:2" of a row that heals), or null: such a row is never rolled as dice
+// alone, it asks who to heal (client/heal-ask.js).
+function healKey(s, key) {
+  const [kind, arg] = String(key).split(":");
+  return (kind === "dmg" || kind === "atk") && typeof HealAsk === "object" && s && HealAsk.heals((s.attacks || [])[arg]) ? Number(arg) : null;
+}
 function sheetRoll(s, key, advantage = "") {
   const [kind, arg] = key.split(":");
   const info = kind === "dmg" || kind === "atk" ? HeroCues.attackInfo(s.attacks[arg], s.build ? undefined : s.level) : null; // the row's dice, and its saving throw if it has one
@@ -443,6 +454,8 @@ $("#sheetBody").addEventListener("click", async e => {
   // the switch beside a skill (an item's or a trait's advantage): two dice, this once, because the player says it applies
   if (t.dataset.roll && t.dataset.edge === "adv") { const r = sheetRoll(s, t.dataset.roll, "adv"); return r && !r.error ? send(r) : undefined; }
   if (t.dataset.roll) {
+    const heal = healKey(s, t.dataset.roll);
+    if (heal !== null) { flush(); return HealAsk.open(s, { row: heal }); } // a row that heals: who to heal is asked, then the server does it
     const r = sheetRoll(s, t.dataset.roll, adv);
     if (r && r.error) return r.bad ? toast(r.error, "bad") : toast(r.error);
     return r ? send(r) : undefined;
