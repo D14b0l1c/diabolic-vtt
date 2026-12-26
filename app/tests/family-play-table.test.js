@@ -1,12 +1,12 @@
 // Run from repository root: node --test app/tests/family-play-table.test.js
 // A family at one table with the DM's screen in use: a heal pressed on the character sheet asks who to heal and heals them;
-// a monster's hit points stay with the DM.
+// a monster's hit points stay with the DM; every hero is asked what to do in a room and whether to come along.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { HALL, fixture, sheet } = require("./darkness-kit");
+const { HALL, OTHER, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed } = require("./server-test-kit");
 
 const client = name => fs.readFileSync(path.join(__dirname, "../client", name), "utf8").replace(/\r/g, "");
@@ -192,4 +192,89 @@ test("a player's screen and the shared table screen are never sent a monster's h
     assert.equal(c.state().tokens.find(k => k.name === "Grumble").down, true);
     assert.equal(c.state().sheets.find(s => s.id === "hero-00b").hpMax, 20);
   }
+});
+
+// ----- the players' questions do not depend on the DM sitting still -----
+const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1500", AUTO_TURN_MS: "600000" };
+const EXITS = { version: 1, exits: [{ map: "00 Start", name: "North way", area: [0, 0, 1, 0.15], to: "01 Other" }, { map: "01 Other", name: "South way", area: [0, 0.85, 1, 1], to: "00 Start" }] };
+// Two players with a hero each, and a DM's screen that keeps pressing things: the DM is never idle here.
+async function guidedTable(t, files = {}) {
+  const f = await fixture(t, { configuration: null, env: FAST });
+  const dir = path.join(path.dirname(f.data), "content", "content");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, data] of Object.entries({ "map-exits.json": EXITS, ...files })) fs.writeFileSync(path.join(dir, name), JSON.stringify(data));
+  await f.restart();
+  f.one = await f.screen("player", "Player One", "hero-00a");
+  f.two = await f.screen("player", "Player Two", "hero-00b");
+  f.all = () => f.sync(f.watcher, f.one, f.two);
+  f.send = async (a, screen) => {
+    const r = await fetchTimed(f.base + "/api/action", { method: "POST", headers: await actionHeaders(f.base, "player", screen.name), body: JSON.stringify({ who: screen.name, role: "player", connection: screen.id, ...a }) });
+    const out = r.status === 200 ? await r.json() : {};
+    await f.all();
+    return out;
+  };
+  // the DM does something (a token nudged to where it is): from here on the DM has been at work a moment ago
+  f.busy = async () => { await f.dm({ type: "move", id: "no-such-token", x: 0.5, y: 0.5 }); await f.all(); };
+  f.ask = screen => screen.state().fightAsk || {};
+  f.room = id => f.watcher.state().sheets.find(s => s.id === id).room;
+  f.lines = () => f.watcher.messages.filter(m => m.type === "chat").map(m => m.entry.text || "");
+  await f.busy();
+  return f;
+}
+
+test("every hero in the room is asked what to do, with the DM at work; the DM's switch turns the questions off and on", async t => {
+  const f = await guidedTable(t);
+  await f.busy();
+  for (const screen of [f.one, f.two]) {
+    const ask = await until(screen.name + " is asked", () => f.ask(screen).explore);
+    assert.match(ask.text, /What would you like to do\?/);
+    assert.ok(ask.options.some(o => o.label === "Keep exploring"));
+  }
+  // one hero puts it away and looks around: the table answers the roll itself, with the DM still at work
+  await f.busy();
+  const look = f.ask(f.one).explore.options.find(o => /Look/.test(o.label));
+  assert.ok(look, JSON.stringify(f.ask(f.one).explore.options));
+  const out = await f.send({ type: "exploreDo", id: f.ask(f.one).explore.id, key: look.key }, f.one);
+  assert.ok(!/DM has/.test(out.message || ""), JSON.stringify(out));
+  // the DM runs it all by hand: the switch is off, the questions go, and nobody new is asked
+  await f.dm({ type: "autoFight", on: false }); await f.all();
+  assert.equal(f.ask(f.one).explore, undefined); assert.equal(f.ask(f.two).explore, undefined);
+  await f.dm({ type: "room", id: "hero-00b", url: OTHER }); await f.all();
+  assert.equal(f.ask(f.two).explore, undefined);
+  // switched on again: the hero who came in meanwhile is asked too, without having to walk in again
+  await f.dm({ type: "autoFight", on: true }); await f.busy();
+  const late = await until("the hero who arrived while it was off is asked", () => f.ask(f.two).explore);
+  assert.match(late.text, /What would you like to do\?/);
+});
+
+test("a hero who walks out asks the others along with the DM at work, and nobody is left waiting for an answer", async t => {
+  const f = await guidedTable(t), id = n => f.watcher.state().tokens.find(k => k.name === n).id;
+  await f.busy();
+  let out = await f.send({ type: "move", id: id("Hero A"), x: 0.225, y: 0.05 }, f.one);
+  assert.match(out.message, /how do you want to leave/);
+  const how = await until("the leaver is asked how", () => f.ask(f.one).exit);
+  await f.busy();
+  out = await f.send({ type: "exitAnswer", id: how.id, key: "ask" }, f.one);
+  assert.match(out.message, /Who's with you/);
+  const asked = await until("the other hero is asked", () => f.ask(f.two).exit);
+  assert.match(asked.text, /Hero A is going to .*Go together\?/);
+  assert.ok(f.lines().some(x => /Hero A asks: who's with me/.test(x)));
+  await f.busy();
+  out = await f.send({ type: "exitAnswer", id: asked.id, key: "join" }, f.two);
+  await until("both went", () => f.room("hero-00a") === OTHER && f.room("hero-00b") === OTHER);
+  assert.ok(f.lines().some(x => x === "Hero B goes with Hero A."));
+  // back again, and this time the friend does not answer: after a short while they go together anyway, DM at work or not
+  out = await f.send({ type: "move", id: id("Hero B"), x: 0.5, y: 0.95 }, f.two);
+  const again = await until("asked how", () => f.ask(f.two).exit);
+  await f.send({ type: "exitAnswer", id: again.id, key: "ask" }, f.two);
+  await until("the first hero is asked", () => f.ask(f.one).exit);
+  const keepBusy = setInterval(() => { f.dm({ type: "move", id: "no-such-token", x: 0.5, y: 0.5 }).catch(() => {}); }, 400);
+  t.after(() => clearInterval(keepBusy));
+  await until("they went back together", () => f.room("hero-00a") === HALL && f.room("hero-00b") === HALL);
+  clearInterval(keepBusy);
+  // the switch off: the DM moves the party by hand, and a hero who walks out is not asked how
+  await f.dm({ type: "autoFight", on: false }); await f.all();
+  out = await f.send({ type: "move", id: id("Hero A"), x: 0.225, y: 0.05 }, f.one);
+  assert.ok(!/how do you want to leave|Who's with/.test(out.message || ""), JSON.stringify(out));
+  assert.equal(f.ask(f.two).exit, undefined);
 });

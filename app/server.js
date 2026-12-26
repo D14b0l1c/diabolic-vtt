@@ -4730,6 +4730,11 @@ var dmActed = 0; // when a DM screen last did something
 const alone = () => noDM();
 const screenless = () => ![...clients].some(c => c.dm);
 const noDM = () => ![...clients].some(c => c.dm) || Date.now() - dmActed > DM_IDLE_MS;
+// The players are guided (asked what they would like to do in a room, asked whether they come along when a friend walks out)
+// whenever the table lets things happen by themselves: the DM's switch "Monsters and fights come by themselves" is on (it is
+// unless the DM unticks it), or no DM is at work. A DM who is busy never takes these questions away by pressing something:
+// a DM who also plays a hero is at work most of the time. The DM can still do every one of these things by hand.
+const guiding = () => state.autoFight !== false || noDM();
 const entryOf = (it, tokenId) => (!it ? null : (it.order[it.turn] && it.order[it.turn].tokenId === tokenId ? it.order[it.turn] : it.order.find(o => o.tokenId === tokenId)) || null);
 // limited powers: a builder's hero, and a hand-filled one that has grown (sheet.growth), counts them in sheet.play, where the
 // sheet shows them; any other quick-made hero's are counted here until a long rest
@@ -5735,7 +5740,7 @@ function fightChoices(sh, token, target, sender, opt = {}) {
     });
     if ((it && entry && entry.unseen) || (!it && quietOf(sh) !== null)) trick("unhide", "Stop hiding", "Step back into view", "free", "", () => { sneakStop(sh); return "You step back into view."; });
     // with no DM the table answers a search itself, one action and one roll at a time (guided exploration)
-    if (noDM()) guidedTricks({ sh, token, map, it, who, trick, check, plus, said });
+    if (guiding()) guidedTricks({ sh, token, map, it, who, trick, check, plus, said });
     else for (const [skill, ability] of [["Perception", "wis"], ["Investigation", "int"], ["Survival", "wis"]]) trick("search:" + skill, `Search (${skill})`, plus(skill, ability), it ? "action" : "free", "", () => {
       const r = check(skill, ability); chat({ who, roll: r, label: `${sh.name}: ${skill}` });
       const found = state.tokens.filter(m => m.map === map && isFoeToken(m) && ((m.hidden && m.ambush) || (!m.hidden && unfound(m))) && EncounterPlay.feet(token, m, grid) <= 60 && clearLine(token, m) && r.total >= lurkingRoll(m));
@@ -6193,7 +6198,7 @@ function leaveAnswer(sh, ask, key) {
   return { message: hit || (ask.choice ? "You slip away quietly." : "Off you go.") };
 }
 function askWhoComes(sh, stop, map, at) {
-  if (!noDM() || state.init[mapOfHero(sh)] || !screenOf(sh.id)) return false;
+  if (!guiding() || state.init[mapOfHero(sh)] || !screenOf(sh.id)) return false;
   if (state.exitAsk && state.exitAsk.leader === sh.id) return true;
   const others = companionsAsked(sh);
   if (!others.length) return false;
@@ -6242,7 +6247,7 @@ function exitAnswer(a, who) {
 // moves on, joins, or says it stays.
 function partyElsewhere(sh) {
   const rec = (state.behind || {})[sh.id];
-  if (!rec || !noDM() || !(sh.hp > 0) || !sheetToken(sh)) return null;
+  if (!rec || !guiding() || !(sh.hp > 0) || !sheetToken(sh)) return null;
   const here = mapOfHero(sh);
   if (here !== rec.from || !state.sheets.some(o => !o.role && o.id !== sh.id && mapOfHero(o) === rec.to)) { delete state.behind[sh.id]; return null; }
   return state.init[here] || state.exitAsk ? null : rec.to;
@@ -6263,7 +6268,7 @@ function rejoinAnswer(sh, key) {
 // The places a hero out on the roads may go to: the buildings of the campaign's travel file (content/village-paths.json),
 // offered on a road's map and on a map whose ways out lead to several of them. null anywhere else, and in a fight.
 function placesFor(sh) {
-  const data = noDM() && state.autoTravel !== false && typeof travelData === "function" ? travelData() : null;
+  const data = guiding() && state.autoTravel !== false && typeof travelData === "function" ? travelData() : null;
   if (!data || !sheetToken(sh) || !(sh.hp > 0)) return null;
   const map = mapOfHero(sh), name = roomNameOf(map);
   if (state.init[map]) return null;
@@ -6347,7 +6352,7 @@ function onwardFor(sh) {
   if (!id) return null;
   const place = data && data.stops.find(p => p.id === id);
   if (!place || !data.paths.some(r => r.map === map && r.ends.includes(id))) { delete state.onward[sh.id]; return null; }
-  if (!noDM()) return null;
+  if (!guiding()) return null;
   if (state.init[map] || !(sh.hp > 0) || foesLeft(map)) return { place, clear: false };
   return { place, clear: true };
 }
@@ -6367,7 +6372,7 @@ const nextStepFor = c => nextStepOf(doorHero(c));
 // only: just what this very map must have done before the story goes on (its locked door, its guardian), or nothing: a thing
 // that lies there to take is not such a step
 function nextStepOf(sh, only, bare) {
-  if (!noDM() || state.autoStory === false) return "";
+  if (!guiding() || state.autoStory === false) return "";
   if (!sh || !sheetToken(sh)) return "";
   const map = mapOfHero(sh), name = roomNameOf(map);
   if (state.init[map]) return "";
@@ -6657,7 +6662,7 @@ function sneakReveal(token, feet, outright) {
 }
 // At a way out with friends near, the one leaving chooses: ask them along, or go alone without a word.
 function exitChoice(sh, t, stop, map, at) {
-  if (!noDM() || state.init[t.map] || !screenOf(sh.id) || (state.exitAsk && state.exitAsk.leader === sh.id) || !companionsAsked(sh).length) return null;
+  if (!guiding() || state.init[t.map] || !screenOf(sh.id) || (state.exitAsk && state.exitAsk.leader === sh.id) || !companionsAsked(sh).length) return null;
   const text = `Go to ${publicRoomLabel(map, "the next place")}: how do you want to leave?`;
   (state.leaveAsks = state.leaveAsks || {})[sh.id] = { id: crypto.randomUUID(), stop, map, at: at || null, from: t.map, x: t.x, y: t.y, since: Date.now(), text, choice: true };
   return { message: text };
@@ -6757,11 +6762,17 @@ function guidedPassive(sh, token, rec) {
 }
 // a hero has just changed room (moveHero): settled before the next state is sent, when whatever met them there is in place
 function guidedArrive(sh, map) {
-  if (sh.role || !noDM() || typeof CONTENT === "undefined") return;
+  if (sh.role || !guiding() || typeof CONTENT === "undefined") return;
   state.guidedDue = [...new Set([...(state.guidedDue || []), sh.id])].slice(-40);
 }
 function guidedRun() {
-  if (typeof CONTENT === "undefined" || !noDM()) { if (state.guidedDue) delete state.guidedDue; return; }
+  if (typeof CONTENT === "undefined" || !guiding()) { if (state.guidedDue) delete state.guidedDue; return; }
+  // nobody misses the question: a hero with a screen who stands in a room where it was never asked (it came in while the
+  // questions were switched off, or before the table asked them) is asked now, like one who has just arrived
+  for (const sh of state.sheets) {
+    const token = !sh.role && sh.hp > 0 && screenOf(sh.id) ? heroTokenOn(sh) : null;
+    if (token && !state.init[token.map] && !((((state.guided || {})[token.map] || {}).heroes || {})[sh.id] || {}).ask && !(state.guidedDue || []).includes(sh.id)) state.guidedDue = [...(state.guidedDue || []), sh.id].slice(-40);
+  }
   for (const id of state.guidedDue || []) {
     const sh = heroById(id), token = sh && heroTokenOn(sh); if (!token) continue;
     const rec = guidedRoom(token.map), h = guidedHero(rec, id);
@@ -6776,7 +6787,7 @@ function guidedRun() {
 }
 // the question on this hero's screen, when there is one: never in a fight, and not once the player has put it away
 function guidedOffer(sh) {
-  if (typeof CONTENT === "undefined" || !noDM() || !(sh.hp > 0)) return null;
+  if (typeof CONTENT === "undefined" || !guiding() || !(sh.hp > 0)) return null;
   const token = heroTokenOn(sh), rec = token && (state.guided || {})[token.map], h = rec && rec.heroes[sh.id];
   if (!h || !h.ask || !h.open || state.init[token.map]) return null;
   return { token, rec, h, offer: Guided.offer(guidedRows(token.map), guidedCtx(sh, token, rec)) };
@@ -9817,7 +9828,7 @@ function walkThrough(t, was, ordered) {
   if (door && door.state !== "open") { Object.assign(t, was); return { message: door.locked ? "This door is locked." : "The door is closed." }; }
   // something to take still lies in plain sight on this map: whoever walks out is told once for each thing, and stays for now
   // (with no DM only, and once for a map: every thing still there is named in the one line)
-  const lying = noDM() && typeof thingList === "function" && typeof CONTENT !== "undefined" && !(((state.leftSaid || {})[sh.id]) || []).includes(t.map) ? thingList().filter(x => x.map === t.map && x.kind === "item" && thingReachable(x)) : [];
+  const lying = guiding() && typeof thingList === "function" && typeof CONTENT !== "undefined" && !(((state.leftSaid || {})[sh.id]) || []).includes(t.map) ? thingList().filter(x => x.map === t.map && x.kind === "item" && thingReachable(x)) : [];
   if (lying.length) {
     state.leftSaid = { ...(state.leftSaid || {}), [sh.id]: [...((state.leftSaid || {})[sh.id] || []), t.map].slice(-50) };
     Object.assign(t, was);
@@ -9851,7 +9862,7 @@ function leaveFor(sh, stop, map, at, came = [], quiet = false) {
   for (const o of came) { moveHero(o, map, at || undefined); chat({ sys: true, text: `${o.name} goes with ${sh.name}.` }); }
   // heroes who stand on the same map again are one group again: whoever was there is with whoever arrives (no DM; a hero
   // may still go on alone, or leave the group from its own card)
-  if (noDM()) {
+  if (guiding()) {
     const here = mapOfHero(sh), there = state.sheets.filter(o => !o.role && o !== sh && !came.includes(o) && sheetToken(o) && mapOfHero(o) === here);
     if (there.length) { setBand(sh.id, [...came, ...there].map(o => o.id)); for (const o of there) if (state.behind) delete state.behind[o.id]; }
   }
@@ -12503,6 +12514,18 @@ function keepsPlace(m) {
   if ((campaignThings().guardians || []).some(g => g.map === room && g.names.includes(name))) return true;
   return typeof Conditions !== "undefined" && (!!Conditions.incapacitated(m.conds) || Conditions.speed(m.conds, 30).speed === 0);
 }
+// The players' questions about leaving together get their ordinary answer after a while also when a DM is at work (the rest
+// of the table's clock, below, runs only with no DM): the one who asked is never left waiting for a friend who does not answer.
+const askWaits = new Map();
+function askTimeouts() {
+  const seen = new Set(), live = id => !!screenOf(id); let changed = false;
+  const after = (key, ms, run) => { seen.add(key); if (!askWaits.has(key)) askWaits.set(key, Date.now()); if (Date.now() - askWaits.get(key) < ms) return; askWaits.delete(key); run(); changed = true; };
+  if (state.exitAsk) { const x = state.exitAsk, slow = x.ask.some(id => !x.joins.includes(id) && !x.stays.includes(id) && live(id)); after("exit:" + x.id, slow ? Math.min(AUTO.answer, 20000) : AUTO.step, () => leaveNow()); }
+  for (const [id, x] of Object.entries(state.leaveAsks || {})) after("leave:" + x.id, live(id) ? AUTO.answer : AUTO.gone, () => { delete state.leaveAsks[id]; });
+  for (const j of [...(state.joinAsks || [])]) after("join:" + j.id, live(j.leader) ? AUTO.answer : AUTO.gone, () => { state.joinAsks = state.joinAsks.filter(x => x.id !== j.id); });
+  for (const k of [...askWaits.keys()]) if (!seen.has(k)) askWaits.delete(k);
+  return changed;
+}
 let wasQuiet = null; // whether nobody ran the table at the last tick
 function autoTick() {
   // the table starts or stops running itself (a DM sat quiet for the idle time, or acted): every screen is told at once, so
@@ -12510,6 +12533,7 @@ function autoTick() {
   { const q = clients.size ? noDM() : null; if (q !== wasQuiet) { const first = wasQuiet === null; wasQuiet = q; if (!first && q !== null) broadcastState(); } }
   if (milestoneRun()) { save(); broadcastState(); }
   if (typeof endingHeld === "function" && endingHeld()) { save(); broadcastState(); }
+  if (clients.size && (!noDM() || state.autoFight === false) && askTimeouts()) { save(); broadcastState(); }
   if (!clients.size || !noDM() || state.autoFight === false) {
     waits.clear();
     if (state.rescue && state.rescue.stage === "coming") { delete state.rescue; save(); broadcastState(); }
