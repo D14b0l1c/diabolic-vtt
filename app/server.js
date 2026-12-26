@@ -4793,10 +4793,10 @@ function pathTo(t, target, reach, squares, grid, anyway, lined, clearWay) { // l
 }
 // The squares of this turn's walk on the whole way round the walls to the first of these heroes it can get to. That way may
 // lead away from them at first. null: there is no way to any of them; []: there is one, and no square to stop on now.
-function wayRound(t, targets, reach, squares, grid, lined) {
+function wayRound(t, targets, reach, squares, grid, lined, most = 40) { // most: how many squares long a way may be (a monster that follows looks further)
   for (const k of targets) {
-    if (!pathTo(t, k, reach, 40, grid, true, lined).found) continue;
-    const whole = pathTo(t, k, reach, 40, grid, false, lined), path = (whole.found ? whole : pathTo(t, k, reach, 40, grid, true, lined)).path.slice(0, squares);
+    if (!pathTo(t, k, reach, most, grid, true, lined).found) continue;
+    const whole = pathTo(t, k, reach, most, grid, false, lined), path = (whole.found ? whole : pathTo(t, k, reach, most, grid, true, lined)).path.slice(0, squares);
     const others = state.tokens.filter(o => o.map === t.map && o !== t && !o.hidden && standing(o));
     while (path.length && others.some(o => overlaps(path[path.length - 1], t.size || 1, o, grid))) path.pop();
     return path;
@@ -4839,6 +4839,46 @@ function monsterSees(m, k, grid) {
 }
 // how far a monster can strike this turn: a shot's range, or a step up and a swing
 const strikeRange = n => Math.max(...n.attacks.map(a => (a.kind === "ranged" ? a.range : a.reach + n.speed)), 5);
+// A monster is near the heroes when one of them has it in view, when it sees one of them (as far as a creature is seen
+// across a map), or when one of them stands where it can strike this turn: in reach of a swing after its walk, or in range
+// of a shot. A fight the table runs is made of the monsters that are near; when none of them is, the fight is over, even with
+// others standing elsewhere on the map. Those follow the heroes out of the fight (m.follows, followWatch), hurt as they are,
+// and a new fight starts when one of them is near enough to start one (fightWatch): everyone rolls initiative again.
+function foeNear(m, heroes, grid, vision) { // vision: the map's sight, when the caller has looked it up once for many monsters
+  const n = monsterNumbers(m), speed = typeof Conditions === "undefined" ? n.speed : Conditions.speed(m.conds, n.speed).speed;
+  return heroes.some(k => {
+    if (canStrike(m, k, grid) || heroSees(k, m, false, vision)) return true;
+    const d = EncounterPlay.feet(m, k, grid);
+    if (d <= SIGHT_FEET && monsterSees(m, k, grid)) return true;
+    return n.attacks.some(a => (a.kind === "ranged" ? d <= a.range && clearLine(m, k) : d <= (a.reach || 5) + speed && pathTo(m, k, a.reach || 5, Math.floor(speed / 5), grid, true, true).found));
+  });
+}
+const heroTokensOn = map => state.tokens.filter(k => k.map === map && !k.hidden && heroSheetOf(k));
+// the standing monsters in the open on a map that are near its heroes ([] with no hero there); hostile: only those that would fight
+function foesNearOn(map, hostile) {
+  const heroes = heroTokensOn(map); if (!heroes.length) return [];
+  const grid = fightGrid(map), vision = carriedVision(map, mapVision(map));
+  return state.tokens.filter(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && (!hostile || (!asleep(t) && !t.waits && !t.lost && !(t.conds || []).includes("charmed") && !t.turned)) && foeNear(t, heroes, grid, vision));
+}
+// The monsters of a map's fight (their token ids), to be asked before the fight is ended.
+const fightFoes = map => { const it = state.init[map]; return it ? (Array.isArray(it.foes) ? it.foes.slice() : it.order.map(o => o.tokenId).filter(id => { const t = state.tokens.find(k => k.id === id); return t && isFoeToken(t); })) : []; };
+// A fight on this map is over while monsters of it still stand: those that are free to walk follow the heroes from now on.
+// ids: the monsters that were in the fight (one that never was stays where it is, as before any fight); except: the ones
+// that do not follow (the DM ended the fight with them).
+function followAfter(map, ids, except) {
+  if (state.autoFight === false) return [];
+  const list = state.tokens.filter(m => m.map === map && ids.includes(m.id) && isFoeToken(m) && !m.hidden && standing(m) && !m.lost && !(except && except.has(m.id)) && !(typeof keepsPlace === "function" && keepsPlace(m)) && !(m.conds || []).includes("charmed"));
+  for (const m of list) m.follows = true;
+  return list;
+}
+// the fight ends with nobody near: said to the table, and its monsters follow
+function fightApart(map) {
+  const ids = fightFoes(map);
+  endFight(map); fightTidy(map);
+  fightSay("No monster is near. The fight is over.", map);
+  const list = followAfter(map, ids);
+  if (list.length) fightSay(list.length === 1 ? `${EncounterPlay.capital(spoken(list[0]))} follows you.` : "The monsters follow you.", map);
+}
 // The boss of the ending waits out of the story until the step that calls it: a hero's magic does not find it, and it is in
 // no fight that starts by itself. Beaten by it, the party may begin again: it waits again.
 function reserved(t) {
@@ -4995,11 +5035,15 @@ function fightWatch() {
   const foes = state.tokens.filter(t => isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !(screenless() && reserved(t)));
   for (const [map, it] of Object.entries(state.init)) {
     if (!it.auto) continue;
-    for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id) && !t.lost)) {
-      it.foes.push(t.id); monsterReady(t);
+    // (a monster elsewhere on the map joins when it is near the heroes, not before; with no hero in the open there, as ever)
+    const party = heroTokensOn(map), grid = fightGrid(map), vision = party.length ? carriedVision(map, mapVision(map)) : undefined, near = t => !party.length || foeNear(t, party, grid, vision);
+    for (const t of foes.filter(t => t.map === map && !it.foes.includes(t.id) && !t.lost && near(t))) {
+      it.foes.push(t.id); monsterReady(t); delete t.follows;
       if (!it.order.some(o => o.tokenId === t.id)) { const cur = it.order[it.turn]; it.order.push(initEntry(t)); initResort(it, cur); }
     }
     if (!state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t))) { endFight(map); fightTidy(map); fightSay("You won! The fight is over.", map); continue; }
+    // every monster of the fight is out of view and out of reach: the fight is over, and they follow
+    if (party.length && !state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t) && near(t))) { fightApart(map); continue; }
     skipSurprised(map);
   }
   for (const map of new Set(foes.map(t => t.map))) {
@@ -5008,7 +5052,11 @@ function fightWatch() {
     if (!here.length) continue;
     const calm = new Set((state.calm || {})[map]), grid = fightGrid(map), inPlay = foes.filter(t => t.map === map && !calm.has(t.id) && (!t.lost || hasWay(t, here)));
     const strikes = inPlay.find(m => { const reach = Math.min(strikeRange(monsterNumbers(m)), SIGHT_FEET); return here.some(k => EncounterPlay.feet(m, k, grid) <= reach && monsterSees(m, k, grid)); });
-    if (strikes) startFight(map, inPlay.filter(m => m === strikes || here.some(k => clearLine(m, k))), `${EncounterPlay.capital(spoken(strikes))} saw a hero and attacks.`);
+    // (the fight is made of the monsters near the heroes; the others on the map come after them, and join when they are near)
+    if (strikes) {
+      const party = heroTokensOn(map), vision = carriedVision(map, mapVision(map)), pack = inPlay.filter(m => m === strikes || (here.some(k => clearLine(m, k)) && foeNear(m, party, grid, vision)));
+      startFight(map, pack, `${EncounterPlay.capital(spoken(strikes))} saw a hero and attacks.`);
+    }
   }
 }
 // what was being asked in a fight goes with it
@@ -7099,7 +7147,10 @@ function fightAskFor(c) {
   const hurry = o && !it.waiting && it.order[it.turn] === o && typeof turnHurry === "function" ? turnHurry(token.map, it, o) : null;
   if (hurry) out.hurry = hurry;
   const lost = typeof turnLost === "function" && !out.react && !out.roll && turnLost(c, sh, token);
-  if (lost) out.lost = { id: `lost:${it.round}:${it.turn}`, text: "Your turn! You cannot see a monster from here.", options: [{ key: "closer", label: "Move toward the fight" }, { key: "skip", label: "Skip my turn" }] };
+  // (no monster near any hero, in view or in reach: there is no fight to move toward, so the hero may leave it and rest)
+  if (lost) out.lost = typeof foesNearOn === "function" && !foesNearOn(token.map, true).length
+    ? { id: `lost:${it.round}:${it.turn}`, text: "Your turn! No monster is near.", options: [{ key: "leave", label: "Leave the fight and rest" }, { key: "skip", label: "Skip my turn" }] }
+    : { id: `lost:${it.round}:${it.turn}`, text: "Your turn! You cannot see a monster from here.", options: [{ key: "closer", label: "Move toward the fight" }, { key: "skip", label: "Skip my turn" }] };
   return Object.keys(out).length ? { fightAsk: out } : {};
 }
 // With no DM: it is this hero's turn and no monster of the fight is in its sight. Answers the monsters it could walk toward
@@ -7141,6 +7192,12 @@ function fightLost(a, who) {
   const toward = token && turnLost(c, sh, token);
   if (!toward) return { message: "That moment has passed." };
   if (a.key === "skip") { fightSay(`${sh.name} skips this turn.`, token.map); act({ type: "initNext", map: token.map }, TABLE); return { message: "You skip this turn." }; }
+  // "Leave the fight and rest": with no monster near any hero the fight is over for everyone, and the rest is offered
+  if (a.key === "leave") {
+    if (foesNearOn(token.map, true).length) return { message: "A monster is still near. The fight goes on." };
+    fightApart(token.map);
+    return { message: "The fight is over. You can rest now." };
+  }
   // the nearest monster that can be walked toward, else the nearest friend in the fight
   const friends = state.tokens.filter(t => t.map === token.map && t !== token && heroSheetOf(t) && heroSheetOf(t).hp > 0);
   const far = (p, q) => Math.hypot(p.x - token.x, p.y - token.y) - Math.hypot(q.x - token.x, q.y - token.y), was = { x: token.x, y: token.y };
@@ -7407,7 +7464,27 @@ function monsterGo(a) {
       endFight(a.map); fightTidy(a.map); fightSay(`${spoken(t)} cannot get to anyone. The fight is over.`, a.map);
       return { message: "The fight is over." };
     }
+    // Shut off twice while the others fight on: it leaves the turn order (it used to keep a turn it could do nothing with,
+    // round after round) and comes after the heroes if a longer way leads to them. Never a guardian or one kept to its place.
+    if (t.lost && it.auto && Array.isArray(it.foes) && !(typeof keepsPlace === "function" && keepsPlace(t))) {
+      const text = `${spoken(t)} cannot get to anyone and leaves the fight.`;
+      delete state.monsterTurn; delete state.monsterMove;
+      it.foes = it.foes.filter(id => id !== t.id); initDrop(it, x => x.tokenId === t.id); t.follows = true;
+      fightSay(text, a.map);
+      return { message: EncounterPlay.capital(text) };
+    }
   } else { delete o.shutOut; delete t.lost; }
+  // It has a way but no step to take now, and it is not near anybody either (out of every hero's view, seeing none, none
+  // in its range): it has no part in this fight. It leaves the turn order and follows the heroes; the fight goes on with
+  // the others. Never a guardian, a villain or one kept to its place.
+  if (!use && !walked && !shut && it.auto && Array.isArray(it.foes) && !(typeof keepsPlace === "function" && keepsPlace(t)) && heroTokensOn(a.map).length && !foeNear(t, heroTokensOn(a.map), grid)) {
+    const text = `${spoken(t)} is too far away to fight. It follows you.`;
+    delete state.monsterTurn; delete state.monsterMove;
+    it.foes = it.foes.filter(id => id !== t.id); initDrop(it, x => x.tokenId === t.id); t.follows = true;
+    fightSay(text, a.map);
+    if (!state.tokens.some(m => m.map === a.map && it.foes.includes(m.id) && standing(m))) fightApart(a.map);
+    return { message: EncounterPlay.capital(text) };
+  }
   if (!use) return next(walked ? `${spoken(t)} moves closer to ${sh.name}.` : `${spoken(t)} cannot reach anyone.`);
   if (t.group && n.count === 0) return next(`${spoken(t)} circles, waiting for an opening.`); // the group's attacks of this round are with the others
   // a hero waiting with a readied swing gets it as the monster comes close
@@ -8551,9 +8628,13 @@ function act(a) {
       break;
     }
     case "initEnd": if (!dm) return;
-      endFight(a.map); if (typeof fightTidy === "function") fightTidy(a.map); if (a.removeDefeated) removeDefeated(a.map);
-      // the monsters still standing there do not start a fight again by themselves
-      (state.calm = state.calm || {})[a.map] = state.tokens.filter(t => t.map === a.map && isFoeToken(t)).map(t => t.id);
+      { // the monsters near the heroes now: the DM ended the fight with them, so they do not start one again by themselves.
+        // The ones standing elsewhere on the map follow the heroes, and start a new fight when they are near (followAfter).
+        const here = state.tokens.some(k => k.map === a.map && !k.hidden && heroSheetOf(k)), near = new Set(here ? foesNearOn(a.map).map(t => t.id) : []), ids = state.init[a.map] ? fightFoes(a.map) : [];
+        endFight(a.map); if (typeof fightTidy === "function") fightTidy(a.map); if (a.removeDefeated) removeDefeated(a.map);
+        const follow = new Set(here ? followAfter(a.map, ids, near).map(t => t.id) : []);
+        (state.calm = state.calm || {})[a.map] = state.tokens.filter(t => t.map === a.map && isFoeToken(t) && !follow.has(t.id)).map(t => t.id);
+      }
       break;
     // take the defeated (0 HP) campaign monsters of one room off the map; nothing else is touched
     case "removeDefeated": if (!dm || !validMap(a.map)) return; removeDefeated(a.map); break;
@@ -12453,7 +12534,8 @@ function wakeHero(sh, ask = true) {
 // for rests: nothing is offered there.)
 function restOffer(map) {
   const asks = state.wakeAsks = state.wakeAsks || {};
-  const calm = !(typeof nightOn === "function" && nightOn()) && !state.tokens.some(t => t.map === map && isFoeToken(t) && !t.hidden && standing(t) && !asleep(t) && !t.waits && !t.lost && !(t.conds || []).includes("charmed") && !t.turned);
+  // (nothing hostile near: one that stands elsewhere on the map, out of view and out of reach, does not hold the rest back)
+  const calm = !(typeof nightOn === "function" && nightOn()) && !foesNearOn(map, true).length;
   for (const sh of state.sheets.filter(s => !s.role && s.hp > 0 && sheetToken(s) && mapOfHero(s) === map)) {
     if (asks[sh.id]) asks[sh.id].at = Date.now();
     else if (calm) asks[sh.id] = { id: crypto.randomUUID(), at: Date.now(), party: true };
@@ -12461,7 +12543,8 @@ function restOffer(map) {
 }
 // The words and the two answers of "Rest now?": after a fight, or when the DM offers a long rest to everyone.
 const REST_CHOICES = [{ key: "rest", label: "Rest now", sub: "Sleep and wake at full health", pick: true }, { key: "later", label: "Keep going", sub: "" }];
-const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : "The fight is over.") + (sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax ? ` You are hurt: ${sh.hp} of ${sh.hpMax} HP.` : "") + " Rest now?";
+const restWords = (sh, ask) => (ask.offered ? "A long rest is offered." : "The fight is over.") + (sh.hpMax > 0 && sh.hp * 2 <= sh.hpMax ? ` You are hurt: ${sh.hp} of ${sh.hpMax} HP.` : "")
+  + (state.tokens.some(t => t.follows && t.map === mapOfHero(sh) && isFoeToken(t) && !t.hidden && standing(t)) ? " A monster still follows you." : "") + " Rest now?";
 function wakeAnswer(sh, key) {
   // (pressed as a fight began: the question stays, and comes back when the fight is over)
   if (key === "rest" && state.init[mapOfHero(sh)]) return { message: "Not in the middle of a fight. You can rest when it is over." };
@@ -12566,6 +12649,36 @@ function stepIn(sh) {
   chat({ sys: true, text: `${sh.name} is back!` });
   presence();
   return true;
+}
+// ----- monsters that follow the heroes out of a fight -----
+// Every FOLLOW_MS (six seconds, a round's worth) each of them that is in no fight walks toward the nearest hero on its map,
+// as far as its speed, round the walls. With a DM at the table or without. It keeps the damage it has. When it is near
+// enough, fightWatch starts a new fight. One with no way to anybody stops following. They hold back for a moment (five
+// steps' time) after "Rest now?" is asked there, so that it can be read and answered.
+const FOLLOW_MS = Number(process.env.AUTO_FOLLOW_MS) || 6000, FOLLOW_SQUARES = 150; // (a way of up to 750 feet: across a whole road map)
+function followWatch() {
+  if (state.autoFight === false || !clients.size) return;
+  let moved = false;
+  const asked = map => state.sheets.some(sh => (state.wakeAsks || {})[sh.id] && Date.now() - state.wakeAsks[sh.id].at < FOLLOW_MS * 5 && mapOfHero(sh) === map);
+  for (const m of state.tokens.filter(t => t.follows)) {
+    if (!isFoeToken(m) || !standing(m) || m.hidden || keepsPlace(m) || (state.calm && (state.calm[m.map] || []).includes(m.id))) { delete m.follows; continue; }
+    const it = state.init[m.map];
+    if (it && ((it.foes || []).includes(m.id) || it.order.some(o => o.tokenId === m.id))) continue; // in a fight it moves on its own turns
+    if (asked(m.map)) continue;
+    const grid = fightGrid(m.map), heroes = state.tokens.filter(k => k.map === m.map && !k.hidden && (heroSheetOf(k) || {}).hp > 0);
+    if (!heroes.length) continue; // nobody to follow there: it waits
+    heroes.sort((x, y) => EncounterPlay.feet(m, x, grid) - EncounterPlay.feet(m, y, grid));
+    const n = monsterNumbers(m), speed = typeof Conditions === "undefined" ? n.speed : Conditions.speed(m.conds, n.speed).speed, squares = Math.floor(speed / 5);
+    const reach = Math.max(5, ...n.attacks.filter(x => x.kind !== "ranged").map(x => x.reach || 5));
+    if (!squares || heroes.some(k => canStrike(m, k, grid))) continue;
+    const path = wayRound(m, heroes, reach, squares, grid, true, FOLLOW_SQUARES) || wayRound(m, heroes, reach, squares, grid, false, FOLLOW_SQUARES);
+    if (!path) { delete m.follows; continue; }
+    const to = path[path.length - 1];
+    if (to) { delete m.lost; act({ type: "move", id: m.id, x: to.x, y: to.y }, { dm: true, who: "DM", own: true }); moved = true; }
+  }
+  if (!moved) return;
+  if (state.init) fightWatch(); // near enough: the new fight starts now
+  save(); broadcastState();
 }
 // Looked at once a second, with a DM at the table or without. While no screen at all is connected (the house's network, a
 // restart) nobody counts as gone.
@@ -12751,6 +12864,7 @@ function autoTick() {
 }
 setInterval(() => { try { if (((state.noticeAsks || []).length || Object.keys(state.cloaks || {}).length) && sneakWatch()) { save(); broadcastState(); } } catch (e) { console.error("rolls to notice: " + e.stack); } }, 500).unref(); // a roll to notice nobody pressed is made by the table, with or without a DM; and whoever walks in on a hider is judged
 setInterval(() => { try { autoTick(); } catch (e) { console.error("playing by itself: " + e.stack); } }, Math.max(50, Math.min(500, AUTO.step / 3))).unref();
+setInterval(() => { try { followWatch(); } catch (e) { console.error("monsters that follow: " + e.stack); } }, Math.max(50, FOLLOW_MS)).unref();
 setInterval(() => { try { if (awayWatch()) { save(); broadcastState(); } } catch (e) { console.error("a player who left: " + e.stack); } }, Math.max(50, Math.min(1000, AWAY_MS / 4))).unref();
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { flushSave(); process.exit(0); });

@@ -383,3 +383,78 @@ test("the DM's screen: Kick player on a hero's entry and in the list of who is o
   assert.match(page, /`\$\{s\.name\} — away \(comes back when their player joins again\)`/);
   assert.match(page, /awayHeroes = m\.away \|\| \[\];/);
 });
+
+// ----- a fight with no monster near -----
+// A wide open map: 40 squares across (200 feet). The two heroes stand together on the left.
+const wide = (monsters, more) => ({ env: { AUTO_FOLLOW_MS: "150", AUTO_TURN_MS: "600000", ...(more || {}).env }, prepare: async f => {
+  await f.dm({ type: "grid", url: HALL, cols: 40 });
+  await f.move("Hero A", 0.2125, 0.5125); await f.move("Hero B", 0.2375, 0.5625);
+  for (const [name, x, y, extra] of monsters) await f.dm({ type: "add", map: HALL, url: "", name, kind: "monster", x, y, hpMax: 40, ...extra });
+  if ((more || {}).prepare) await more.prepare(f);
+}, change: saved => { for (const sh of saved.sheets) fighter(sh, 100); if ((more || {}).change) more.change(saved); } });
+const FAR = "No monster is near. The fight is over.";
+const feetApart = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) * 200;
+
+for (const withDM of [false, true]) test(`${withDM ? "with a DM's screen open" : "with no DM"}: when the heroes are far from every monster of the fight it ends by itself; the monster follows, hurt as it is, and a new fight starts with initiative when it is near`, async t => {
+  const f = await table(t, wide([["Grumble", 0.2875, 0.5125]], { change: saved => { tokenOf(saved, "Grumble").hp = 25; } }));
+  const kit = withDM ? await dmKit(f) : null;
+  await begin(f);
+  const first = await f.all(), id = tokenOf(first, "Grumble").id;
+  assert.deepEqual(first.init[HALL].foes, [id]);
+  // the heroes get far away (set there, as a long walk would): 100 feet and more from the monster
+  await f.once({ type: "move", id: f.own(f.one, A).id, x: 0.8125, y: 0.5125 });
+  await f.once({ type: "move", id: f.own(f.two, B).id, x: 0.8375, y: 0.5625 });
+  await until("the fight is over by itself", () => !f.fight() && f.chat().includes(FAR), 30000);
+  assert.ok(f.chat().includes("The Grumble follows you."), "the table is told that it follows");
+  // the rest is offered at once, and says what follows
+  for (const screen of [f.one, f.two]) {
+    const ask = await until("the rest is offered", () => exitAsk(screen) && /Rest now\?$/.test(exitAsk(screen).text) && exitAsk(screen), 30000);
+    assert.equal(ask.text, "The fight is over. A monster still follows you. Rest now?");
+  }
+  // it comes after them by itself, and a new fight starts: everyone rolls again
+  await until("a new fight starts", () => f.fight() && f.fight().waiting, 60000);
+  const again = await f.all(), m = tokenOf(again, "Grumble");
+  assert.equal(m.hp, 25, "the monster kept its damage");
+  assert.ok(feetApart(m, f.own(f.one, A)) <= 60 || feetApart(m, f.own(f.two, B)) <= 60, "it walked up: " + JSON.stringify([m.x, m.y]));
+  assert.equal(again.init[HALL].order.filter(o => o.tokenId === m.id).length, 1, "and is in the new turn order once");
+  if (kit) assert.ok(kit.dm.state().init[HALL], "the DM's screen shows the new fight");
+});
+
+test("a monster far off on the map does not join a fight, keeps no turn and stays where it is; it fights when the heroes come near", async t => {
+  const f = await table(t, wide([["Grumble", 0.2875, 0.5125, { hpMax: 1 }], ["Lurker", 0.9125, 0.5125]]));
+  await begin(f);
+  let saved = await f.all();
+  const lurker = tokenOf(saved, "Lurker");
+  assert.deepEqual(saved.init[HALL].foes, [tokenOf(saved, "Grumble").id], "only the monster that is near is in the fight");
+  assert.ok(!saved.init[HALL].order.some(o => o.tokenId === lurker.id), "the far one has no turn");
+  for (const end = Date.now() + 90000; f.fight() && Date.now() < end;) {
+    const up = f.up(), m = f.one.state().tokens.find(k => k.name === "Grumble");
+    if (up && m) { await f.send(up.screen, { type: "fightDo", targetId: m.id, key: "atk:0" }); await f.send(up.screen, { type: "initDone", map: HALL, sheetId: up.id }); }
+    await sleep(80);
+  }
+  await until("the fight is won", () => !f.fight() && f.chat().includes("You won! The fight is over."), 30000);
+  await until("the rest is offered though a monster stands far off", () => exitAsk(f.one) && exitAsk(f.one).text === "The fight is over. Rest now?", 30000);
+  await sleep(1500); // (ten times the pause between a follower's steps)
+  saved = await f.all();
+  assert.deepEqual([tokenOf(saved, "Lurker").x, tokenOf(saved, "Lurker").y], [lurker.x, lurker.y], "it did not move");
+  assert.ok(!tokenOf(saved, "Lurker").follows && !saved.init[HALL]);
+  // the heroes come within its sight: the fight starts
+  await f.once({ type: "move", id: f.own(f.one, A).id, x: 0.7625, y: 0.5125 });
+  await f.look();
+  await until("a fight with the far monster starts", () => f.fight(), 30000);
+  assert.deepEqual((await f.all()).init[HALL].foes, [lurker.id]);
+});
+
+test("a hero's turn in a fight the DM started, with no monster near anyone: Leave the fight and rest ends it, and the rest is offered", async t => {
+  const f = await table(t, wide([["Grumble", 0.9125, 0.5125]], { prepare: f => f.dm({ type: "initAsk", map: HALL }) }));
+  await f.send(f.one, { type: "initMine", sheetId: A });
+  await f.send(f.two, { type: "initMine", sheetId: B });
+  const screen = await until("a hero is asked on its turn", () => [f.one, f.two].find(x => (x.state().fightAsk || {}).lost), 60000);
+  const ask = screen.state().fightAsk.lost;
+  assert.equal(ask.text, "Your turn! No monster is near.");
+  assert.deepEqual(ask.options.map(o => [o.key, o.label]), [["leave", "Leave the fight and rest"], ["skip", "Skip my turn"]]);
+  const told = await f.send(screen, { type: "fightLost", key: "leave" });
+  assert.equal(told.message, "The fight is over. You can rest now.");
+  await until("the fight is over for everyone", () => !f.fight(f.one) && !f.fight(f.two) && f.chat().includes(FAR), 30000);
+  for (const x of [f.one, f.two]) await until("the rest is offered", () => exitAsk(x) && /Rest now\?$/.test(exitAsk(x).text), 30000);
+});
