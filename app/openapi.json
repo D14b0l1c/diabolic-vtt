@@ -10197,7 +10197,7 @@
       },
       "Action_fightLost": {
         "title": "fightLost",
-        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn.",
+        "description": "With no DM, on the hero's own turn with no monster in its sight: closer walks toward the fight as far as the turn allows, skip ends the turn; with no monster near any hero (none in view, none that can reach one), leave ends the fight for everyone, its monsters follow, and the rest is offered. On any turn of the hero's own, more starts the turn's time limit again (the button under the countdown of a turn about to pass by itself).",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12003,7 +12003,7 @@
       },
       "Action_sheetRest": {
         "title": "sheetRest",
-        "description": "Long rest on a sheet.\n\nWho: any.\n\nReply: 204; 400 missing sheet.",
+        "description": "Long rest on a sheet. DM only, with id party: party rest rests every hero on a map at once, party offer asks each hero whose player is at a screen \"Rest now?\" (never a hero in a fight).\n\nWho: any.\n\nReply: 204; 200 `{message}` for the party; 400 missing sheet.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12014,7 +12014,10 @@
           "type": {
             "const": "sheetRest"
           },
-          "id": {}
+          "id": {},
+          "party": {
+            "type": "string"
+          }
         },
         "required": [
           "type",
@@ -12164,7 +12167,7 @@
       },
       "Action_kick": {
         "title": "kick",
-        "description": "Disconnects a player's screens (they are sent `kicked`).\n\nWho: DM.\n\nReply: 204, no `state`.",
+        "description": "Disconnects a player's screens (they are sent `kicked`), and the heroes they played or own step out of the game: off the map and out of every turn order and count, their sheets kept, and back when a screen plays them again. hero (a hero's id, with name empty) does the same for one hero, also after its player has left.\n\nWho: DM.\n\nReply: 204.",
         "allOf": [
           {
             "$ref": "#/components/schemas/ActionCommon"
@@ -12176,6 +12179,9 @@
             "const": "kick"
           },
           "name": {
+            "type": "string"
+          },
+          "hero": {
             "type": "string"
           }
         },

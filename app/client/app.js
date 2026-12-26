@@ -4,6 +4,7 @@ let me = { name: localStorage.getItem("dvtt-name") || "", role: "player" };
 let catalog = { maps: [], tokens: [], monsters: [] }, state = { map: null, tokens: [], sheets: [], grid: {} };
 let view = { x: 0, y: 0, z: 1 }, sel = null, dmView = null;
 let users = [];
+let awayHeroes = []; // the heroes that stepped out because their player left or was kicked (their ids, told with who is online)
 let toldPlaying = null; // the hero this screen last told the server it is playing
 let pickedHero = null; // a hero the player just tapped, told to the server as meant (player.js)
 let connection = ""; // this screen's connection id from the server's hello: a new one after every reconnect
@@ -282,7 +283,7 @@ function connect() {
     }
     if (m.type === "chat") addLog(m.entry);
     if (m.type === "openGiven" && typeof Given === "object") setTimeout(() => Given.read(m.id), 600);
-    if (m.type === "presence") { users = m.users; renderChannels(); renderOnline(); }
+    if (m.type === "presence") { const was = awayHeroes.join(); users = m.users; awayHeroes = m.away || []; renderChannels(); renderOnline(); if (was !== awayHeroes.join() && isDM() && typeof renderSheets === "function") renderSheets(); }
     if (m.type === "kicked") { es.close(); goHome(); }
     if (m.type === "signedOut") { es.close(); goHome(); } // protected mode: this session was ended (signed out, revoked or expired)
     if (m.type === "rulesCatalog" && typeof Builder !== "undefined") Builder.catalogChanged(m.kind); // someone added to the option lists
@@ -859,10 +860,18 @@ function renderOnline() {
   box.innerHTML = "";
   for (const u of users) {
     const d = document.createElement("div"); d.className = "who";
-    d.innerHTML = `<span></span>${u.name === me.name ? " <small>(you)</small>" : `<button class="mini danger">Remove</button>`}`;
+    d.innerHTML = `<span></span>${u.name === me.name ? " <small>(you)</small>" : `<button class="mini danger">${u.dm ? "Remove" : "Kick player"}</button>`}`;
     d.querySelector("span").textContent = HeroCues.presenceLine(u, state.sheets); // for a player: the hero being played and the others they own
     const b = d.querySelector("button");
-    if (b) b.onclick = () => { if (confirm(`Send ${u.name} back to the home page?`)) send({ type: "kick", name: u.name }); };
+    if (b) b.onclick = () => { if (confirm(u.dm ? `Send ${u.name} back to the home page?` : `Kick ${u.name}? Their screen goes back to the home page and their hero steps out of the game. The hero is kept, and comes back when they join again.`)) send({ type: "kick", name: u.name }); };
+    box.appendChild(d);
+  }
+  // the heroes that stepped out (their player left, or was kicked): each is said, with one button to bring it back by hand
+  for (const s of (state.sheets || []).filter(s => awayHeroes.includes(s.id))) {
+    const d = document.createElement("div"); d.className = "who";
+    d.innerHTML = `<span></span><button class="mini">Bring back</button>`;
+    d.querySelector("span").textContent = `${s.name} — away (comes back when their player joins again)`;
+    d.querySelector("button").onclick = () => send({ type: "place", id: s.id });
     box.appendChild(d);
   }
 }

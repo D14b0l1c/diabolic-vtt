@@ -544,6 +544,9 @@ const fightKit = async (t, env, more) => {
   const f = await game(t, { AUTO_DM_IDLE_MS: "300", AUTO_STEP_MS: "60", AUTO_ANSWER_MS: "150", AUTO_TURN_MS: "150", AUTO_GONE_MS: "150", ...env }, more);
   f.said = () => [...f.one.hello.state.chat, ...f.one.messages.filter(m => m.type === "chat").map(m => m.entry)].map(e => e.text || "");
   f.until = async (what, test) => { for (let i = 0; i < 150; i++) { const v = test(); if (v) return v; await new Promise(r => setTimeout(r, 100)); } assert.fail("did not happen: " + what + ": " + JSON.stringify(f.said().slice(-8))); };
+  // (the DM's screen stays connected in these tests, and with one connected the table passes no turn for a hero whose
+  // player is at a screen: the player ends each turn)
+  require("./turn-kit").endsTurns(t, f.base, HALL, [{ screen: f.one, id: "hero-00a" }]);
   return f;
 };
 
