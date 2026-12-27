@@ -14,6 +14,7 @@ const CreatureProfiles = require("../engine/creature-profiles.js");
 const CampaignManifest = require("../engine/campaign-manifest.js");
 const { HALL, OTHER, seg, envelope, serve, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM, closeDM } = require("./server-test-kit");
+const { dmOnce } = require("./no-dm-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500", AUTO_WIPE_MS: "800" };
 const A = "hero-00a", B = "hero-00b";
@@ -42,6 +43,12 @@ async function table(t, { map = HALL, prepare, change, configuration = null, env
   return f;
 }
 const monster = (f, map, x, y, extra = {}) => f.dm({ type: "add", map, url: "", name: "Grumble", kind: "monster", x, y, hpMax: 40, ...extra });
+// Hero B stands where the tests below wall a monster in, so that it is met: before anybody has rolled, it is put out beside
+// Hero A. A hero shut in with the monster could be struck, and how the fight ended then went by the dice.
+async function outOfTheBox(f) {
+  await dmOnce(f.base, { type: "move", id: f.own(f.one, B).id, x: 0.225, y: 0.625 });
+  await until("Hero B is out", () => f.own(f.one, B).x < 0.5);
+}
 
 test("the party is carried home once, rested, also when the fight gives experience first", async t => {
   const f = await table(t, { map: OTHER, prepare: async f => {
@@ -72,9 +79,11 @@ test("a monster that can get to nobody does not keep the fight going for ever", 
   const f = await table(t, { configuration: envelope(HALL, { windows: box }), prepare: f => monster(f, HALL, 0.775, 0.525) });
   await f.look();
   await until("the fight starts", () => f.one.state().init[HALL], 20000);
+  await outOfTheBox(f);
   await f.send(f.one, { type: "initMine", sheetId: A });
   await f.send(f.two, { type: "initMine", sheetId: B });
   await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\./.test(x)), 150000);
+  assert.ok(!f.chat().some(x => /rolls to hit/.test(x)), "it never got to anyone");
   await sleep(1500);
   assert.ok(!(f.one.state().init || {})[HALL], "and does not start again");
 });
@@ -557,9 +566,11 @@ test("on a road, a monster that gave up does not keep the road shut: the line sa
   await f.look();
   await until("the fight starts", () => f.one.state().init[HALL], 60000);
   assert.equal(f.one.state().storyNow || "", "", "(in a fight the fight's own prompts lead)");
+  await outOfTheBox(f);
   await f.send(f.one, { type: "initMine", sheetId: A });
   await f.send(f.two, { type: "initMine", sheetId: B });
   await until("it ends by itself", () => f.chat().some(x => /cannot get to anyone\. The fight is over\.|No monster is near\. The fight is over\./.test(x)), 150000).catch(e => { throw Error(e.message + " " + JSON.stringify([f.one.state().init, f.chat().slice(-8)])); });
+  assert.ok(!f.chat().some(x => /rolls to hit/.test(x)), "it never got to anyone");
   await f.look();
   await until("the line says the road is clear", () => f.one.state().storyNow === "The road is clear. Keep going to the Other House.", 40000).catch(e => { throw Error(e.message + ": " + JSON.stringify([f.one.state().storyNow, f.one.state().fightAsk])); });
   // the fight's own question, "Rest now?", comes first; "Keep going" answers it, and then the road asks

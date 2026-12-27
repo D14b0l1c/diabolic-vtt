@@ -30,7 +30,7 @@ async function until(what, check, ms = UNTIL_MS) {
   let last;
   const start = Date.now();
   for (;;) {
-    try { const v = check(); if (v) return v; } catch (e) { last = e; }
+    try { const v = await check(); if (v) return v; } catch (e) { last = e; } // (awaited: a promise on its own is no answer)
     if (Date.now() - start >= ms) break;
     await new Promise(r => setTimeout(r, 15));
   }

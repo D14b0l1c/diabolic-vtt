@@ -6,6 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Scaling = require("./client/scaling.js");
 const RulesCatalog = require("./engine/rules-catalog.js");
+const SafeWrite = require("./engine/safe-write.js");
 const MapConfiguration = require("./engine/map-configuration.js");
 const MapSetupBundle = require("./engine/map-setup-bundle.js");
 const MapSetupStatus = require("./engine/map-setup-status.js");
@@ -1124,8 +1125,9 @@ function putSheetToken(sh, map, at) { // move (or create) a hero's token into a 
   Object.assign(t, { map, x, y, url: heroUrl(sh), name: sh.name });
 }
 let saveTimer = null;
-// The game is always written to a second file first and then put in the place of state.json in one step, so a crash or a full
-// disk in the middle of a save leaves the previous save whole. save() writes a moment later (many actions arrive together);
+// The game is always written to a second file first, flushed to the disk and then put in the place of state.json in one step
+// (engine/safe-write.js), so a crash, a power cut or a full disk in the middle of a save leaves the previous save whole.
+// save() writes a moment later (many actions arrive together);
 // save(true) writes now and lets a failure reach the caller. A later save that fails is logged and tried again.
 // How the last save went, for GET /api/health: memory only. No save yet in this run counts as fine.
 const saveHealth = { ok: true, at: null, error: null };
@@ -1136,13 +1138,8 @@ function writeState() {
   if (typeof keepHeroes === "function") keepHeroes(); // (tests run the save on its own)
 }
 function writeStateFile() {
-  const tmp = STATE_FILE + ".tmp";
-  fs.writeFileSync(tmp, stateText());
-  // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: try again at once
-  for (let tries = 0; ; tries++) {
-    try { return fs.renameSync(tmp, STATE_FILE); }
-    catch (e) { if (tries >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(e.code)) throw e; }
-  }
+  // On Windows the swap is refused for as long as another program (a backup, a virus scanner) has state.json open: tried again at once
+  SafeWrite.replaceFile(STATE_FILE, stateText(), { retries: 20 });
 }
 // At a trusted table a screen is its chosen hero, not the name typed on it (docs/saved-heroes.md): the hero it chooses becomes
 // that name's, so everything that goes by a hero's player (its token, rolls asked of it, private lines, deleting it, a group
