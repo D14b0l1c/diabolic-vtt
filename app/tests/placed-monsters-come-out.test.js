@@ -104,12 +104,11 @@ test("a hidden creature that fades with another is gone once that one has fallen
   const one = await f.screen("player", "Player 1", "hero-0");
   await f.dm({ type: "room", id: "hero-0", url: shade.map });
   const me = (await savedNow(f.base, file)).tokens.find(k => k.sheetId === "hero-0");
-  await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player");
-  // the table takes it away at one of its own looks, a moment after the move and longer on a busy machine
-  const there = async () => (await savedNow(f.base, file)).tokens.filter(k => k.map === shade.map && hostile(k) && k.name === shade.name && !k.encounter);
-  let left;
-  for (const end = Date.now() + 30000; ; ) { await wait(250); left = await there(); if (!left.length || Date.now() > end) break; }
-  assert.deepEqual(left, [], shade.name + " has faded: " + shade.fades + " has fallen");
+  // Only a look with no DM screen takes it away, and here the one such look is the player's move. A DM's press has come and
+  // gone just before, and the server may still count its screen when the move arrives: waited for, or the look keeps it
+  await until("the DM's screen has gone", async () => !(await (await fetch(f.base + "/api/health")).json()).dmConnected);
+  assert.deepEqual(await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player"), [204, ""]);
+  assert.deepEqual((await savedNow(f.base, file)).tokens.filter(k => k.map === shade.map && hostile(k) && k.name === shade.name && !k.encounter), [], shade.name + " has faded: " + shade.fades + " has fallen");
   if (one.res) one.res.destroy();
 });
 
