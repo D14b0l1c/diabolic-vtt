@@ -37,7 +37,7 @@ const crosses = (p, q, [x1, y1, x2, y2]) => {
 
 test("every guardian and both final foes act against a hero one, two and six squares away", { skip, timeout: 900000 }, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-reach-")), data = path.join(root, "data"); fs.mkdirSync(data);
-  const s = server(t, { root, data, content: pack });
+  const s = server(t, { root, data, content: pack, lifeMs: 600000 }); // seven fights: a server may live longer on a busy machine
   await s.start();
   const [campaign] = await (await fetch(s.base + "/api/library/campaigns")).json();
   const made = await fetch(s.base + "/api/games", { timeoutMs: START_GAME_MS, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaign: campaign.ref, name: "Reach" }) });

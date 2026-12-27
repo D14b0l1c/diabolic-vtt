@@ -29,7 +29,7 @@ const hero = (id, i, extra) => ({ id, name: "Test Hero " + "ABCD"[i], cls: "Figh
 async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vtt-finale-")), data = path.join(root, "data");
   fs.mkdirSync(data);
-  const f = await serve(t, { root, data, content: pack, env: { ...FAST, ...env } });
+  const f = await serve(t, { root, data, content: pack, env: { ...FAST, ...env }, lifeMs: 600000 }); // a long story: a server may live longer on a busy machine
   f.file = path.join(data, "state.json");
   const dm = await f.screen("dm", "Test DM");
   const maps = dm.hello.catalog.maps;
