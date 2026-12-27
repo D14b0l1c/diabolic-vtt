@@ -41,7 +41,7 @@ for (const size of [1, 3, 4, 5]) test(`with no DM and ${size} hero${size > 1 ? "
   let dm = await f.screen("dm", "Test DM");
   const ids = Array.from({ length: size }, (_, i) => "hero-" + i);
   for (const [i] of ids.entries()) await f.dm({ type: "sheet", owner: "Player " + (i + 1), sheet: hero(i) });
-  await f.sync(dm); await wait(500); await f.stop();
+  await f.sync(dm); await savedNow(f.base, path.join(data, "state.json")); await f.stop(); // (on disk before the server is ended)
   // what a game started from the library has on its maps
   const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8"));
   for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false });
@@ -71,7 +71,9 @@ for (const size of [1, 3, 4, 5]) test(`with no DM and ${size} hero${size > 1 ? "
       const here = on(), up = here.filter(k => !k.hidden && !(k.hp <= 0));
       for (const k of up) shown.set(k.id, k);
       if (!here.some(k => !(k.hp <= 0))) break;
-      for (const k of up) await f.dm({ type: "update", id: k.id, hp: 0 });
+      // everything in view falls, also what a road's dice laid in ambush once it has sprung: left standing it keeps a fight
+      // going, and what is placed out of sight waits for that fight's later rounds
+      for (const k of now.tokens.filter(k => k.map === map && hostile(k) && k.name !== kept && !k.hidden && !(k.hp <= 0))) await f.dm({ type: "update", id: k.id, hp: 0 });
     }
     now = await read();
     const left = on().filter(k => !(k.hp <= 0));
@@ -93,7 +95,7 @@ test("a hidden creature that fades with another is gone once that one has fallen
   const f = await serve(t, { root, data, content: pack, env: FAST, lifeMs: 540000 }); // eight maps played to empty, each look a DM's press that comes and goes
   let dm = await f.screen("dm", "Test DM");
   await f.dm({ type: "sheet", owner: "Player 1", sheet: hero(0) });
-  await f.sync(dm); await wait(500); await f.stop();
+  await f.sync(dm); await savedNow(f.base, path.join(data, "state.json")); await f.stop(); // (on disk before the server is ended)
   const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8")), shade = placed.find(k => k.fades);
   for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false, ...(k.name === shade.fades ? { hp: 0 } : {}) });
   fs.writeFileSync(file, JSON.stringify(saved));
@@ -103,8 +105,11 @@ test("a hidden creature that fades with another is gone once that one has fallen
   await f.dm({ type: "room", id: "hero-0", url: shade.map });
   const me = (await savedNow(f.base, file)).tokens.find(k => k.sheetId === "hero-0");
   await f.action({ type: "move", id: me.id, x: me.x, y: me.y, connection: one.id }, "Player 1", "player");
-  await wait(250);
-  assert.deepEqual((await savedNow(f.base, file)).tokens.filter(k => k.map === shade.map && hostile(k) && k.name === shade.name && !k.encounter), [], shade.name + " has faded: " + shade.fades + " has fallen");
+  // the table takes it away at one of its own looks, a moment after the move and longer on a busy machine
+  const there = async () => (await savedNow(f.base, file)).tokens.filter(k => k.map === shade.map && hostile(k) && k.name === shade.name && !k.encounter);
+  let left;
+  for (const end = Date.now() + 30000; ; ) { await wait(250); left = await there(); if (!left.length || Date.now() > end) break; }
+  assert.deepEqual(left, [], shade.name + " has faded: " + shade.fades + " has fallen");
   if (one.res) one.res.destroy();
 });
 
@@ -116,7 +121,7 @@ test("a DM screen at the table whose DM sits still past the idle time: the game 
   const f = await serve(t, { root, data, content: pack, env: { ...FAST, AUTO_TURN_MS: "1500" } });
   let dm = await f.screen("dm", "Test DM");
   await f.dm({ type: "sheet", owner: "Player 1", sheet: hero(0) });
-  await f.sync(dm); await wait(500); await f.stop();
+  await f.sync(dm); await savedNow(f.base, path.join(data, "state.json")); await f.stop(); // (on disk before the server is ended)
   const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8"));
   for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false });
   saved.npcHeard = [...new Set([...(saved.npcHeard || []), ...woken])];
@@ -155,7 +160,7 @@ test("a DM who is at it: the placed hidden creatures stay hidden and none is tak
   const f = await serve(t, { root, data, content: pack, env: { ...FAST, AUTO_DM_IDLE_MS: "600000" } }); // not taken for gone
   let dm = await f.screen("dm", "Test DM");
   await f.dm({ type: "sheet", owner: "Player 1", sheet: hero(0) });
-  await f.sync(dm); await wait(500); await f.stop();
+  await f.sync(dm); await savedNow(f.base, path.join(data, "state.json")); await f.stop(); // (on disk before the server is ended)
   const file = path.join(data, "state.json"), saved = JSON.parse(fs.readFileSync(file, "utf8"));
   for (const k of (start.tokens || []).filter(hostile)) saved.tokens.push({ id: crypto.randomUUID(), conds: [], size: 1, ...k, hidden: k.hidden !== false });
   fs.writeFileSync(file, JSON.stringify(saved));

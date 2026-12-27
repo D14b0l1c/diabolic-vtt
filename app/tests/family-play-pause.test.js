@@ -34,6 +34,9 @@ test("a paused game: every screen says so, the turn does not pass, nobody moves,
   await f.dm({ type: "pause", on: true });
   await all();
   for (const screen of [f.one, f.watcher, f.tv]) assert.equal(screen.state().paused, true, screen.name);
+  // on a busy machine the monster's turn may have been played before the pause got there: the DM goes on to it again
+  if (up() !== "Grumble") { await f.dm({ type: "initNext", map: HALL }); await all(); }
+  assert.equal(up(), "Grumble", "the pause holds the monster's turn");
   const turn = () => f.watcher.state().init[HALL].turn + ":" + f.watcher.state().init[HALL].round, before = turn();
   const own = f.watcher.state().tokens.find(k => k.sheetId === "hero-00a");
   assert.equal((await send({ type: "move", id: own.id, x: 0.3, y: 0.3 })).message, "The game is paused.");

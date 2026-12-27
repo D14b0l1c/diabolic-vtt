@@ -10,7 +10,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { serve, until, DM } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
-const { dmOnce } = require("./no-dm-kit");
+const { dmOnce, savedNow } = require("./no-dm-kit");
 
 const pack = path.join(__dirname, "..", "..", "campaigns", "winter-wonderland");
 const setup = name => JSON.parse(fs.readFileSync(path.join(pack, "content", "map-configs", name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json"), "utf8"));
@@ -53,7 +53,7 @@ async function table(t, { items = RELICS, sheets = {}, env = {} } = {}) {
   // the DM goes: the server is stopped with what it saved, and only players come back
   f.leave = async change => {
     await f.sync(dmScreen);
-    await new Promise(r => setTimeout(r, 500));
+    await savedNow(f.base, f.file); // on disk before the server is ended: a busy machine writes it later
     await f.stop();
     if (change) { const saved = JSON.parse(fs.readFileSync(f.file, "utf8")); change(saved); fs.writeFileSync(f.file, JSON.stringify(saved)); }
     forgetDM(f.base);
@@ -181,8 +181,9 @@ test("with no DM the hidden stair opens, the walk back works, and the Rite, the 
   await fight(f, "18 Throne of the First Winter", WITCH, () => /pick them up|^Take the Ashes of the First Winter\./.test(String(f.state().storyNow))); // (in the Throne room the line is the room's own step)
   // her ashes lie where she fell: a player picks them up
   // (first whoever she called to help her falls as well, by a DM's hand that comes and goes: those fights are other tests';
-  // the game looks round at the next thing a player does)
-  for (const k of f.state().tokens.filter(k => k.map === throne && k.kind === "monster")) await dmOnce(f.base, { type: "update", id: k.id, hp: 0 });
+  // the game looks round at the next thing a player does. All of them, as the server has them: one out of the players' sight
+  // would keep the fight on, and the ashes are laid out only when it is over)
+  for (const k of (await savedNow(f.base, f.file)).tokens.filter(k => k.map === throne && k.kind === "monster")) await dmOnce(f.base, { type: "update", id: k.id, hp: 0 });
   await f.walk(0, f.token(0).x, f.token(0).y);
   const where = await until("the ashes are there", () => ((f.state(1).playerThings || {}).markers || [])[0]);
   await f.path(1, where.x, where.y);

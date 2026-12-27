@@ -65,7 +65,8 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={},lifeMs
       });
     }catch(e){await s.stop();throw e;}
   };
-  // Bound the first SSE message, not the lifetime of an established screen.
+  // Bound the first SSE message, not the lifetime of an established screen. A server that has just started reads its pack
+  // before it says hello, so it is given as long as a start.
   s.connect=(url,onResponse)=>new Promise((resolve,reject)=>{
     let settled=false;
     const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);if(error){req.destroy();reject(error);}else resolve(value);};
@@ -75,7 +76,7 @@ function server(t,{root,data,content,books=path.join(root,"books"),env={},lifeMs
       res.on("close",()=>finish(Error("Test event stream closed before hello.")));
       try{onResponse(res,value=>finish(null,value),req);}catch(e){finish(e);}
     });
-    const timer=setTimeout(()=>finish(Error("Test event stream handshake timed out.")),REQUEST_MS);
+    const timer=setTimeout(()=>finish(Error("Test event stream handshake timed out.")),START_MS);
     req.on("error",e=>finish(e));s.streams.push(req);
   });
   s.close=req=>{s.streams=s.streams.filter(r=>r!==req);req.destroy();return Promise.resolve();};
