@@ -56,5 +56,5 @@ test("the new-campaign wizard sends the Rules the DM sees chosen", () => {
   assert.deepEqual(values, ["5e-2014"], "the only rules a campaign can be made with");
   const src = read("dashboard.js");
   assert.match(src, /ruleset: \(\$\("#wizRuleset"\) \|\| \{\}\)\.value/, "the wizard's answers read the Rules choice");
-  assert.match(src, /ruleset: ruleset \|\| "5e-2014"/, "the request sends it, the 2014 rules when there is none");
+  assert.match(src, /ruleset: ruleset \|\| Rulesets\.DEFAULT/, "the request sends it, the 2014 rules when there is none");
 });

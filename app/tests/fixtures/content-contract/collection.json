@@ -1,0 +1,17 @@
+{
+  "format": "diabolic-vtt-homebrew",
+  "schemaVersion": 1,
+  "source": { "id": "pier-nights", "name": "Pier Nights", "author": "Harbor Lab", "sharing": "private" },
+  "packVersion": "1.1.0",
+  "ruleset": "5e-2014",
+  "license": { "id": "CC-BY-4.0", "attribution": "Pier Nights by Harbor Lab", "redistribution": "with-attribution" },
+  "dependencies": [
+    { "source": "harbor-lab", "versions": ["2.0.0", "1.0.0"], "required": true },
+    { "source": "winter-wonderland", "versions": "1.0.0", "required": false }
+  ],
+  "entries": [
+    { "kind": "item", "id": "signal-lens", "name": "Signal Lens", "data": { "weight": 1, "charges": 3, "text": "Flash a signal across the harbor." } },
+    { "kind": "handout", "id": "harbor-notice", "name": "Harbor Notice", "data": { "text": "All boats in by dusk.\nBy order of the harbor master." } },
+    { "kind": "encounter", "id": "low-tide", "name": "Low Tide", "dmOnly": true, "data": { "creatures": [ { "ref": "hb-harbor-lab:monster:mud-crab", "count": 3 } ], "loot": ["hb-pier-nights:item:signal-lens"] } }
+  ]
+}
