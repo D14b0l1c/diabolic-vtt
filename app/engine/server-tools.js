@@ -43,6 +43,7 @@ const ROUTES = Object.freeze([
   { tool: "maps", path: "/api/map-upload", methods: ["POST"], who: "dm" },
   { tool: "maps", path: "/api/map-manage", methods: ["POST"], who: "dm" },
   { tool: "maps", prefix: "/api/map-setups/", methods: ["GET", "POST"], who: "dm" },
+  { tool: "maps", prefix: "/api/map-projects", who: "dm" },
   { tool: "maps", path: "/api/map-configuration", methods: ["POST"], inside: "a change to the setup itself; vision on or off, and opening, locking or revealing a door, are play" },
   { tool: "creator", prefix: "/api/creator", who: "dm" },
   { tool: "creator", path: "/api/library/campaigns", methods: ["POST"], who: "dashboard" },

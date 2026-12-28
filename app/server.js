@@ -12814,7 +12814,7 @@ function playedNow(id) { try { library.touch(id); } catch (e) { console.error("T
 // only. Read only: the root game's record is not made here.
 function helloGame(c) {
   const rec = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID) || null;
-  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}), ...(c.dm && MAP_BUILDER ? { mapBuilder: true } : {}) };
+  return { id: GAME_ID, name: rec ? rec.name : TITLE, mode: rec ? rec.mode : "play", ...(c.dm && rec && rec.joinCode ? { joinCode: rec.joinCode } : {}), ...(c.dm && MAP_BUILDER && TOOLS_ON.has("maps") ? { mapBuilder: true } : {}) };
 }
 // Leaving the running game for another needs DM authority over it, whether or not anybody is connected: a table that has
 // stepped away does not lose its game. (The root game is on the deployment's rule: the passphrase, or the honor system.)

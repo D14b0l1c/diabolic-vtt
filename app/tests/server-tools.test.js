@@ -65,6 +65,7 @@ test("a server started with a value that cannot be meant stops with that message
 // What play has, looked at one by one. A new route or action is in neither the table nor this list, and the tests below fail
 // until somebody has decided which tool it belongs to.
 const PLAY_ROUTES = [
+  "GET /api/play/atlas",
   "GET /api/events", "GET /api/health", "GET /api/version", "GET /api/capabilities", "GET /api/openapi.json", "GET /api/docs",
   "GET /api/v1/game/state", "GET+POST /api/v1/game/backups", "POST /api/v1/game/backups/import", "GET /api/v1/game/backups/{id}",
   "POST /api/v1/game/backups/{id}/restore", "GET /api/guest-name", "GET /api/catalog", "GET /api/rules-catalog",
@@ -96,7 +97,7 @@ const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve p
   "revealAreaAdd revealAreaRemove revealAreasClear campaign essenceAdd essenceChange candy essenceUse essenceLearn " +
   "loreStudy loreChoose loreReady loreSet candyUse candyGive candyFeed heroFell heroRevive fifthToll dawnStep counterplay " +
   "counterplayReset campaignEnd progress effectApply effectRemove effectEvent effectSecret effectUse concentrationStart " +
-  "concentrationEnd concentrationSave concentrationShow").split(" ");
+  "concentrationEnd concentrationSave concentrationShow atlasTravel").split(" ");
 
 const rowOf = (method, p) => Tools.ROUTES.find(r => (!r.methods || r.methods.includes(method)) && (r.path ? r.path === p : p.startsWith(r.prefix)));
 // openapi.test.js keeps openapi.json and the routes of server.js in step, so its operations are the server's
@@ -127,6 +128,7 @@ test("a part of a route that belongs to a tool is asked for by that route, and e
 // one request for every row of the table
 const REQUESTS = [
   ["POST", "/api/map-upload"], ["POST", "/api/map-manage", { type: "rename", url: "x", name: "y" }],
+  ["GET", "/api/map-projects"], ["POST", "/api/map-projects", { requestId: "tools-1", name: "x" }],
   ["GET", "/api/map-setups/export"], ["GET", "/api/map-setups/status"], ["POST", "/api/map-setups/import?step=apply", {}],
   ["POST", "/api/map-configuration", { type: "clear", url: MAP() }], ["POST", "/api/map-configuration", { type: "resetGrid", url: MAP() }], ["POST", "/api/map-configuration", { type: "regions", url: MAP(), regions: [] }],
   ["GET", "/api/creator"], ["POST", "/api/creator/settings", { title: "x" }], ["POST", "/api/creator/picture?kind=monster&name=x"],
