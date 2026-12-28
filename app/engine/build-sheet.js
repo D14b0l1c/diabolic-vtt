@@ -96,8 +96,8 @@ function cleanAsi(v) {
   return total === 1 || total === 2 ? out : undefined;
 }
 const PARTS = {
-  choices: shape({ skills: table(classKey, names(20, 30), 12), tools: table(classKey, names(20, 60), 12), languages: names(40, 40), options: table(classKey, table(word(40), names(30, 60), 30), 12) }),
-  background: shape({ skillReplacements: names(4, 30), toolReplacements: names(4, 60), tools: names(4, 60), languages: names(4, 40) }),
+  choices: shape({ skills: table(classKey, names(20, 30), 12), tools: table(classKey, names(20, 200), 12), languages: names(40, 40), options: table(classKey, table(word(40), names(30, 60), 30), 12) }),
+  background: shape({ skillReplacements: names(4, 30), toolReplacements: names(4, 200), tools: names(4, 200), languages: names(4, 40) }),
   equipment: list(400, ref(ITEM)), spells: list(400, ref(SPELL)), feats: list(40, ref(FEAT)), features: list(40, ref(FEATURE)), conditions: list(20, condition), effects: list(32, effect),
   // campaign entries looked up before the catalogs. Subclasses and backgrounds are checked in full by the engine's own
   // catalogs (subclasses-2014.js, backgrounds-2014.js) each time the sheet is derived; here they are only counted.

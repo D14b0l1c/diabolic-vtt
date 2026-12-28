@@ -22,6 +22,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 
 ### Fixed
 
+- An item added at the table or by a campaign and marked as a tool no longer stops every built hero of that game from being worked out and saved.
 - A power cut can no longer leave a saved game, a game record or a saved hero cut short: each is flushed to the disk before it takes the old one's place. A save that fails leaves no temporary file behind.
 - A fight worth more than 7,200 experience gives its full amount.
 - Constitution raised at a level-up counts for the levels already gained on a hand-filled sheet.
