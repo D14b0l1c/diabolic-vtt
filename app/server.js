@@ -11587,7 +11587,7 @@ function toolAction(a, who, dm, sender) {
 }
 // Who asks GET /api/capabilities. The DM: a DM's screen, or somebody the DM dashboard is open to who is not on a player's screen.
 function toolAsker(req) {
-  const dm = mapDM(req) || (dashboardAllowed(req) && notAPlayersScreen(req));
+  const dm = notAPlayersScreen(req) && (mapDM(req) || dashboardAllowed(req)); // a key sent from a player's screen changes nothing here
   return { dm, player: dm || !PROTECTED || !!principalOf(req) };
 }
 function route(req, res, url, p) {

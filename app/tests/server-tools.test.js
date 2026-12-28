@@ -76,6 +76,7 @@ const PLAY_ROUTES = [
   "GET /api/library/campaigns", "GET /api/games", "GET /api/games/{id}", "POST /api/games/{id}/rename",
   "POST /api/games/{id}/duplicate", "POST /api/games/{id}/delete", "POST /api/games/{id}/dm-key", "GET /api/library/validate",
   "GET /api/library/export", "POST /api/library/import", "GET /api/saved-heroes",
+  "POST /api/saved-heroes/import", "GET /api/saved-heroes/{id}/file",
 ].flatMap(r => { const [m, p] = r.split(" "); return m.split("+").map(x => x + " " + p); });
 const PLAY_ACTIONS = ("map room place add move tokenFly tokenLevel fallResolve playerDoorMarkers thingLook thingTake npcCard fightCard fightDo " +
   "monsterGo fightReact fightLost fightDefend exitAnswer storyGo joinAnswer exploreDo farewell fightSeen doorTry pause " +
