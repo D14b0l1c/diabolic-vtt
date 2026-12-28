@@ -127,8 +127,8 @@ internet), `pack-compare.js` (two campaign folders compared by meaning), `perfor
 are in `app/tests/fixtures/saves/`. Tests use a free port of their own and a temporary data folder, never the game's.
 
 `.github/workflows/ci.yml` runs, for every pull request, every push to `main` and every night: the regression suite on Node
-22, 24 and 26 with the storage suite and a startup smoke test; the publication tools on Python 3.11 to 3.14 (and 3.14 on Windows); the security
-and performance suites; the assurance gate (`tools/ci/assurance-gate.js`: no skipped test, every todo test names an open
+22, 24 and 26 with the storage suite and a startup smoke test; the publication tools on Python 3.11 to 3.14 (and 3.14 on Windows); the storage
+suite and the switch to the database on Windows; the security and performance suites; the assurance gate (`tools/ci/assurance-gate.js`: no skipped test, every todo test names an open
 finding of the [system acceptance plan](system-acceptance-plan.md)); the Halloween campaign integrity checks; and a container
 build with its health check. The nightly endurance job repeats the long session, the performance suite and the Halloween
 play-through. `.github/workflows/release.yml` checks a release (`tools/ci/release-check.js`) and never publishes anything.
