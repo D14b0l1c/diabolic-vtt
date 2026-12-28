@@ -91,6 +91,16 @@
     const act = (doing, work) => run(doing, async () => { const { Draft } = await host.tools(); await work(Draft, c.draft); });
     c.dropDraft = () => { c.draft = null; pdf = null; c.message = ""; host.render(); };
     c.readPages = (from, to) => { from = Math.round(Number(from)); to = Math.round(Number(to)); return run("Reading the PDF...", async () => { if (!(from >= 1 && to >= from && from <= pdf.doc.count)) throw Error(`Say pages from 1 to ${pdf.doc.count}, the smaller number first.`); await readPages(from, to); }); };
+    // A sheet somebody filled in (docs/import-formats.md) is read here, not by the server. Any other text file is a table.
+    async function readSheet(file) {
+      if (/\.(docx?|odt|rtf|pages)$/i.test(file.name)) throw Error("This is a document of a writing program. Save it there as a PDF or as plain text, and choose that file.");
+      if (!host.tools || !/\.txt$/i.test(file.name) || file.size > 5e6) return false;
+      const text = await file.text(); if (!/^\s*kind\s*(\[[^\]]*\])?\s*:/im.test(text)) return false;
+      const { Reader, Formats } = await host.tools(), lines = Reader.linesOf(text); if (!Formats.has(lines)) return false;
+      const found = Reader.find(lines); if (!found.entries.length) throw Error("This sheet is still empty. Write behind the colons, save it, and choose it again.");
+      await begin({ ...found, how: "text", name: file.name, title: titleOf(file.name) || "My homebrew" }); return true;
+    }
+    c.sheet = kind => run("Making the sheet...", async () => { const { Formats } = await host.tools(); host.save(new Blob([Formats.sheet(kind)], { type: "text/plain" }), kind + "-sheet.txt"); c.message = "Saved. Fill it in with any writing program, keep it as text or save it as a PDF, and choose it here."; });
     c.paste = (text, kind) => run("Reading the text...", async () => {
       const { Reader } = await host.tools(); if (!String(text).trim()) throw Error("Paste the text first."); const found = Reader.find(Reader.linesOf(text), { as: kind || "" });
       if (!found.entries.length) throw Error("Nothing in this text looks like something the game knows. Say below what it is, with its name in the first line, and read it again."); c.pasted = null; await drop(); await dropBundle(); pdf = null; await begin({ ...found, how: "text", name: "Pasted text", title: "My homebrew" });
@@ -123,6 +133,7 @@
     c.send = file => run("Checking the file...", async () => {
       await drop(); await dropBundle(); c.draft = null; pdf = null; c.pasted = null;
       if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") { say("Reading the PDF..."); const { Pdf } = await host.tools(true); pdf = { name: file.name, doc: await Pdf.open(new Uint8Array(await file.arrayBuffer())) }; return readPages(1, pdf.doc.count); }
+      if (await readSheet(file)) return;
       c.file = await (await send("POST", "/imports", { purpose: /\.zip$/i.test(file.name) ? "rooms" : "content", fileName: file.name, declaredBytes: file.size }, { "Idempotency-Key": host.newKey() })).json();
       try { await call(`/imports/${c.file.id}/file`, { method: "PUT", body: file }); } catch (e) { await drop(); throw e; }
       await opened();
@@ -281,8 +292,9 @@
         ${p.fault ? "" : `<button type="button" class="mini" data-w="part" data-n="${p.n}">Look at it</button>`}</li>`).join("")}</ol></section>`;
   }
   const HTML = c => `<p class="hint">Bring in your own spells, monsters, items, classes and more. Choose a file, check what was found, add it. Nothing is added before you have seen it.</p>
-    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a homebrew file (JSON), a table (CSV) or rooms (ZIP) <input type="file" data-w="file" accept=".pdf,.json,.csv,.tsv,.txt,.zip,application/pdf,application/json,text/csv,application/zip"></label>
-    <details data-w="paste"${c.pasted ? " open" : ""}><summary>Or paste the text</summary><form data-w="paste"><label>From a web page or a document, the name first <textarea name="text" rows="6"></textarea></label><label>It is <select name="kind">${option("", "see for yourself", "")}${PASTE.map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Read it</button></form></details>`}
+    ${c.draft ? "" : `<h4>1. Choose</h4><label class="upload">Choose a file: a PDF, a filled-in sheet, a homebrew file (JSON), a table (CSV) or rooms (ZIP) <input type="file" data-w="file" accept=".pdf,.txt,.json,.csv,.tsv,.zip,application/pdf,application/json,text/csv,application/zip"></label>
+    <details data-w="paste"${c.pasted ? " open" : ""}><summary>Or paste the text</summary><form data-w="paste"><label>From a web page or a document, the name first <textarea name="text" rows="6"></textarea></label><label>It is <select name="kind">${option("", "see for yourself", "")}${PASTE.map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Read it</button></form></details>
+    <details data-w="sheets"><summary>Or fill in a blank sheet</summary><form data-w="sheet"><label>A sheet for <select name="kind">${[...PASTE, ["effect", "an effect"]].map(([k, t]) => option(k, t, "")).join("")}</select></label><button type="submit" class="mini">Save the blank sheet</button><p class="hint">It asks for the standard fields of that kind. Fill it in with any writing program, then choose it above.</p></form></details>`}
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
     ${c.bundle && !c.busy ? bundle(c) : ""}${c.draft && c.drawDraft ? c.drawDraft(c.draft, esc) : ""}${c.file && !c.busy && !c.draft ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
@@ -306,9 +318,9 @@
       save: (blob, name) => { const a = doc.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); },
       // the readers are fetched when they are first needed: most screens never need them
       async tools(withPdf) {
-        const files = ["/engine/homebrew-fields.js", "/engine/homebrew-text.js", "homebrew-draft.js", ...(withPdf ? ["pdf-form.js", "pdf-text.js"] : [])];
+        const files = ["/engine/homebrew-fields.js", "/engine/import-formats.js", "/engine/homebrew-text.js", "homebrew-draft.js", ...(withPdf ? ["pdf-form.js", "pdf-text.js"] : [])];
         for (const f of files) if (!loaded.has(f)) { await new Promise((yes, no) => { const s = doc.createElement("script"); s.src = ContentKey.src(f); s.onload = yes; s.onerror = () => { s.remove(); no(Error("A part of this page could not be loaded. Try again.")); }; doc.head.appendChild(s); }); loaded.add(f); }
-        return { Draft: window.HomebrewDraft, Reader: window.HomebrewText, Pdf: window.PdfText };
+        return { Draft: window.HomebrewDraft, Reader: window.HomebrewText, Formats: window.ImportFormats, Pdf: window.PdfText };
       },
       newKey: () => "ws-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)),
       render() {
@@ -354,9 +366,9 @@
       const about = near(e, "about"); if (about && c.draft) { c.draft.title = about.elements.title.value; c.draft.author = about.elements.author.value; }
     });
     box.addEventListener("submit", e => {
-      const f = e.target, k = f.dataset.d || (f.dataset.w === "paste" ? "paste" : ""); if (!k) return; e.preventDefault(); if (c.busy) return; const v = new FormData(f);
+      const f = e.target, k = f.dataset.d || (["paste", "sheet"].includes(f.dataset.w) ? f.dataset.w : ""); if (!k) return; e.preventDefault(); if (c.busy) return; const v = new FormData(f);
       if (k === "paste") { c.pasted = true; const text = String(v.get("text")), kind = String(v.get("kind")); c.paste(text, kind).then(ok => { const again = !ok && body.querySelector('form[data-w="paste"]'); if (again) { again.elements.text.value = text; again.elements.kind.value = kind; } }); }
-      if (k === "answers") c.answers(Number(f.dataset.i), answersIn(f)); if (k === "all") c.answerAll(f.dataset.of, f.dataset.path, String(answersIn(f)[f.dataset.path] || "").trim());
+      if (k === "sheet") c.sheet(String(v.get("kind"))); if (k === "answers") c.answers(Number(f.dataset.i), answersIn(f)); if (k === "all") c.answerAll(f.dataset.of, f.dataset.path, String(answersIn(f)[f.dataset.path] || "").trim());
       if (k === "pages") c.readPages(v.get("from"), v.get("to")); if (k === "add") c.addText(String(v.get("text")), String(v.get("kind")));
     });
     box.addEventListener("change", e => {

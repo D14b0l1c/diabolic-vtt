@@ -11836,7 +11836,7 @@ function route(req, res, url, p) {
   if (p === "/engine/map-grid.js") return sendFile(res,path.join(__dirname,"engine","map-grid.js"));
   if (p === "/engine/rulesets.js") return sendFile(res,path.join(__dirname,"engine","rulesets.js")); // the wizards offer the rulesets the server knows
   if (p === "/engine/monster-statblock.js") return sendFile(res,path.join(__dirname,"engine","monster-statblock.js")); // the Creator's page reads and previews a stat block with the server's own engine
-  if (p === "/engine/homebrew-fields.js" || p === "/engine/homebrew-text.js") return sendFile(res,path.join(__dirname,"engine",p.slice(8))); // the Homebrew panel reads a PDF's text and asks for what is missing with the server's own rules
+  if (p === "/engine/homebrew-fields.js" || p === "/engine/import-formats.js" || p === "/engine/homebrew-text.js") return sendFile(res,path.join(__dirname,"engine",p.slice(8))); // the Homebrew panel reads a PDF's text and asks for what is missing with the server's own rules
   if (p === "/engine/creature-profiles.js") return sendFile(res,path.join(__dirname,"engine","creature-profiles.js")); // the DM's panel reads a pack profile with the server's own engine
   if (p === "/engine/party-ledger.js") return sendFile(res,path.join(__dirname,"engine","party-ledger.js")); // the page reads a hero's things and points with the server's own rules
   if (p === "/engine/map-drawings.js") return sendFile(res,path.join(__dirname,"engine","map-drawings.js")); // the page thins a freehand stroke with the module's own simplify

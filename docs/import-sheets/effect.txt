@@ -1,0 +1,11 @@
+DIABOLIC VTT SHEET
+Write behind the colons. What stands in square brackets only explains. Leave a line empty when you do not know it: you are asked, and may skip it. Write - when there is none.
+For another thing copy everything from "Kind" on. Save as text or as a PDF, and choose the file in the Homebrew panel.
+
+Kind: Effect
+
+Name [needed]: 
+What it changes [needed; a line for each change. For example: +1 saving throws]: 
+How long it lasts [for example: 10 rounds]: 
+Description: 
+Only for the DM [yes or no]: 

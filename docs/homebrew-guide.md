@@ -3,6 +3,7 @@
 This is for whoever writes homebrew: items, spells, monsters, classes, rooms. It starts from three files that work, so you change something rather
 than begin with an empty page. What the DM does with your file, and every rule in full, is in [the Workshop](workshop.md).
 Is your homebrew in a PDF already? [Read it from there](homebrew-pdf.md), and save what was found as a file.
+Would you rather fill in a form? [Take a blank sheet](import-formats.md).
 
 ## Start from a sample
 
