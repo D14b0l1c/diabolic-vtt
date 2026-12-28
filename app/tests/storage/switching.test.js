@@ -30,7 +30,9 @@ async function play(t, f, data, on, seen, text) {
   const now = await Kit.views(f); assert.deepEqual(now, seen, "as it was before the change");
   let c = await f.screens();
   await f.act(c.one, { type: "chat", text }); await until("everybody hears it", () => Kit.said(c.two, text) && Kit.said(c.dm, text)); Kit.nothingHidden(f, c);
-  await f.close(...Object.values(c)); if (!on) await f.settled(path.join(data, "state.json"));
+  await f.close(...Object.values(c));
+  // a file that has not changed for a while may also be one that a slow disk has not been given yet, and Windows ends a server without its last save
+  if (!on) { await until("the line is in the saved game", () => fs.readFileSync(path.join(data, "state.json"), "utf8").includes(text)); await f.settled(path.join(data, "state.json")); }
   await f.s.stop(); await f.s.start();
   c = await f.screens(); assert.equal(Kit.lines(await f.game(c.dm), text), 1, "still there after a new start"); await f.close(...Object.values(c));
   const view = await Kit.views(f); if (!on) await f.settled(path.join(data, "state.json"));
