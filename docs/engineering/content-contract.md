@@ -41,7 +41,7 @@ A pack is one JSON file that holds one collection.
 | `assets` | Optional: a record of each picture or other file. Digest, type and size in bytes always; width and height for `image/...`. The record is a claim: whoever stores the file checks it, and decides which types are allowed *(not built)*. |
 | `entries` | Required, may be empty: `kind`, `id` (at most 60 characters), `name` (at most 120), `data` (an object), and optionally `dmOnly`. Leaving `dmOnly` out means the author does not ask to hide the entry; a kind may still be shown to the DM only. |
 
-**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
+**Kinds:** `item`, `weapon`, `armor`, `spell`, `ability`, `feat`, `class`, `subclass`, `race`, `background`, `condition`, `monster`, `companion`, `map`, `encounter`, `handout`, `magic-item`, `subrace`, `effect`. The engine's own word for a monster, `creature`, is read as `monster`. A kind in this list is one a pack may hold; whether the tabletop can play it is up to its builder.
 
 **Limits:** 2000 entries, 20 levels of nesting in the whole file, 2000 rows in a list, 500 fields in an object, 16000 characters in a text, 120 in a field name, 20000 values in an entry, 400000 values and 10 million characters in a pack. The nesting, list, field and text limits are those of the [content catalog](../content-catalog.md). The character lists show names of up to 80 characters.
 
@@ -102,8 +102,6 @@ A finding is `{ severity, code, path, message }`. `severity` is `error` (no pack
 A **key** is `<namespace>:<kind>:<id>`, the same as in the [rules catalog](../rules-catalog.md): `hb-pier-nights:item:signal-lens`. The namespace of a pack is `hb-` and its source id. A display name is never an identity.
 
 Reserved: `srd-5-1`, `halloween-haunted-mansion` and `winter-wonderland` are collections that come with the application. A dependency may name them, and their namespace is the id itself, without `hb-`. `campaign`, `custom`, `system` and `core` name no collection. A pack that claims any of these is refused.
-
-Keys may also use three kinds that today's catalogs have and a pack may not hold: `magic-item`, `subrace` and `effect`.
 
 Two people can choose the same source id. The id in a file is a claim; the server gives each collection a key of its own *(not built)*, and that key keeps them apart.
 
