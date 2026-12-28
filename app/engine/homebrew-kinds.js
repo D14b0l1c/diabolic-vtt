@@ -8,14 +8,23 @@ const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = Rules
 const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
 const DAMAGE = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
 const CLASSES = ["barbarian", "bard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock", "wizard"];
+const SKILLS = Object.keys(require("./derive-sheet.js").SKILLS);
+const PROPERTIES = ["ammunition", "finesse", "heavy", "light", "loading", "reach", "special", "thrown", "two-handed", "versatile"];
 const SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 // A plain number of charges is the most the item holds.
 const charges = (v, strict, key) => typeof v === "number" ? F["magic-item"].charges({ max: v }, strict, key) : F["magic-item"].charges(v, strict, key);
 const KINDS = Object.freeze({
-  // gear and magic items are one kind here; a pack may also say "magic-item", which is not read yet
+  // an item may have the fields of a magic item too, so nobody has to know which of the two lists a thing belongs in
   item: Object.freeze({ fields: Object.freeze({ ...F["magic-item"], ...F.item, charges }), required: [] }),
   spell: Object.freeze({ fields: F.spell, required: ["level"] }),
+  weapon: Object.freeze({ fields: F.weapon, required: ["category", "weaponKind", "damage", "damageType"] }),
+  armor: Object.freeze({ fields: F.armor, required: ["category", "baseAc"] }),
+  "magic-item": Object.freeze({ fields: Object.freeze({ ...F["magic-item"], charges }), required: [] }),
+  feat: Object.freeze({ fields: F.feat, required: [] }),
+  background: Object.freeze({ fields: F.background, required: ["skills"] }),
+  race: Object.freeze({ fields: F.race, required: [] }),
+  ability: Object.freeze({ fields: F.ability, required: [] }),
 });
 const HINTS = { weightLb: 'Write "weight", in pounds.', description: 'Write "text".', damageDice: 'Write "damage".', dc: 'Write "save", with the ability.' };
 const EXPECTED = {
@@ -23,6 +32,9 @@ const EXPECTED = {
   damage: "dice such as 2d6 or 1d8+2", save: "str, dex, con, int, wis or cha", attack: "ranged or melee", components: 'a list such as ["V","S","M"]', charges: 'a whole number, or {"max":3,"recharge":"dawn"}',
   contents: 'a list such as [{"id":"srd-5-1:item:rope","quantity":1}]', ...Object.fromEntries(["ritual", "concentration", "attunement", "consumable", "tool", "pack", "mountOrVehicle"].map(k => [k, "true or false"])),
 };
+const called = kind => (/^[aeiou]/.test(kind) && kind !== "armor" ? "an " : kind === "armor" ? "" : "a ") + kind.replace("-", " ");
+// Fields that are kept and shown, and that no screen works out: whoever runs the table does.
+const MANUAL = { background: ["tools"], "magic-item": ["charges"], item: ["charges"] };
 const pointer = parts => parts.map(p => "/" + p.replace(/~/g, "~0").replace(/\//g, "~1")).join("");
 
 function check(kind, { name, data }) {
@@ -33,7 +45,7 @@ function check(kind, { name, data }) {
     if (v === null) continue;
     const at = pointer(["data", k]);
     if (k === "text") { if (typeof v !== "string" || v.length > TEXT) say("error", "BAD_VALUE", at, `"text" must be text of at most ${TEXT} characters.`); continue; }
-    if (!Object.hasOwn(fields, k)) { say("warning", "UNKNOWN_FIELD", at, `The game does not use the field "${k.slice(0, 40)}" of ${kind === "item" ? "an item" : "a " + kind}. ${Object.hasOwn(HINTS, k) ? HINTS[k] : "It is kept as it is."}`); continue; }
+    if (!Object.hasOwn(fields, k)) { say("warning", "UNKNOWN_FIELD", at, `The game does not use the field "${k.slice(0, 40)}" of ${called(kind)}. ${Object.hasOwn(HINTS, k) ? HINTS[k] : "It is kept as it is."}`); continue; }
     try { fields[k](v, true, k); }
     catch (e) {
       const inner = /^Invalid ([\w.-]+)$/.exec(e.message);
@@ -46,6 +58,16 @@ function check(kind, { name, data }) {
     if (kind === "spell" && k === "school" && !SCHOOLS.includes(v)) say("warning", "UNKNOWN_VALUE", at, `"${v}" is not one of the eight schools of magic.`);
     if (kind === "spell" && k === "classes") v.forEach((c, i) => { if (!CLASSES.includes(c)) say("warning", "UNKNOWN_VALUE", at + "/" + i, `"${c}" is not a class the game has, so nobody is offered the spell for it.`); });
   }
+  const each = (k, allowed, say2) => Array.isArray(data[k]) && data[k].forEach((v, i) => { if (!allowed.includes(v)) say("warning", "UNKNOWN_VALUE", `/data/${k}/${i}`, say2(v)); });
+  if (kind === "weapon") each("properties", PROPERTIES, v => `"${v}" is not a weapon property the game knows, so it changes nothing.`);
+  if (kind === "race") { each("skills", SKILLS, v => `"${v}" is not one of the skills, so nobody is trained in it.`); each("resistances", DAMAGE, v => `"${v}" is not one of the damage types, so nothing is resisted.`); }
+  if (kind === "background") {
+    // the hero builder offers only a background it can carry out: two skills, and two tools or languages to choose
+    if (Array.isArray(data.skills) && (new Set(data.skills).size !== 2 || data.skills.some(s => !SKILLS.includes(s)))) say("error", "BAD_VALUE", "/data/skills", `A background gives two different skills, from: ${SKILLS.join(", ")}.`);
+    const n = k => Number.isInteger(data[k]) ? data[k] : null, t = n("toolChoices"), l = n("languageChoices");
+    if (t !== null && l !== null && t + l !== 2) say("error", "BAD_VALUE", "/data/languageChoices", "toolChoices and languageChoices must add up to two.");
+    if (data.tools !== undefined && data.tools !== null) say("warning", "MANUAL", "/data/tools", "The hero builder lets the player choose tools. The ones named here are shown, not given.");
+  }
   for (const k of required) if (data[k] === undefined || data[k] === null) say("error", "FIELD_MISSING", "/data/" + k, `"${k}" is missing.`);
   if (typeof data.text !== "string" || !data.text.trim()) say("warning", "TEXT_MISSING", "/data/text", "There is no description, so players see only the numbers.");
   return out;
@@ -57,12 +79,16 @@ const refsOf = (kind, data) => kind === "item" && data.contents ? data.contents.
 // The same for the database, which keeps them as links between entries. What the app's own rules hold is not in there: those are left out.
 const CORE = Rulesets.list().map(r => r.coreNamespace + ":");
 const references = Object.freeze({ item: e => refsOf("item", e.data).filter(r => !CORE.some(c => r.ref.startsWith(c))).map(r => ({ ...r, relation: "contains" })) });
-// An installed entry as the rules catalog lists it, or null for a kind it does not have here. Fields the game does not use stay behind.
+// An installed entry as the rules catalog lists it, or null for a kind it does not have here. What the game does not work out is
+// listed in `manual`, in words, so that somebody at the table can.
 function optionOf({ kind, id, name, dmOnly, data }) {
   if (!Object.hasOwn(KINDS, kind)) return null;
   const out = { kind, id, name: name.replace(/[<>]/g, "").trim().slice(0, NAME) || id, text: typeof data.text === "string" ? data.text : "" };
   if (dmOnly) out.dmOnly = true;
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
+  const words = (v, k) => k === "charges" ? [typeof v === "number" ? v : v.max ?? v.roll, v.recharge && "back at " + v.recharge].filter(x => x !== undefined && x !== "").join(", ") : typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : Array.isArray(v) && v.every(x => ["string", "number"].includes(typeof x)) ? v.join(", ") : JSON.stringify(v);
+  const manual = Object.entries(data).filter(([k, v]) => v !== null && k !== "text" && (!Object.hasOwn(KINDS[kind].fields, k) || (Object.hasOwn(MANUAL, kind) && MANUAL[kind].includes(k)))).slice(0, 20).map(([k, v]) => (k + ": " + words(v, k)).slice(0, 200));
+  if (manual.length) out.manual = manual;
   return out;
 }
 const validators = Object.freeze(Object.fromEntries(Object.keys(KINDS).map(k => [k, entry => check(k, entry)])));

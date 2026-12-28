@@ -84,7 +84,7 @@ The file is checked strictly. A campaign without the file simply has no pack. A 
 ] }
 ```
 
-Each option has `id`, `kind`, `name`, `source` (`srd`, `campaign`, `custom` or `homebrew`) and the structured fields it has. Custom entries also carry `creator`, homebrew ones `collection` (`id`, `author`, `version`). A homebrew `item` may have the fields of a magic item; entries only the DM sees carry `dmOnly: true`. Descriptions are left out to keep the lists small.
+Each option has `id`, `kind`, `name`, `source` (`srd`, `campaign`, `custom` or `homebrew`) and the structured fields it has. Custom entries also carry `creator`, homebrew ones `collection` (`id`, `author`, `version`) and, when the app does not work out all of it, `manual` (a list of sentences to read at the table). A homebrew `item` may have the fields of a magic item; entries only the DM sees carry `dmOnly: true`. Descriptions are left out to keep the lists small.
 
 - `&text=1` adds each option's `text` to the list.
 - `&role=dm` includes the DM-only entries. Without it they are left out, as on the event stream.

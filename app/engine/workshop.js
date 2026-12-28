@@ -1,7 +1,7 @@
 // The Workshop: the address homebrew files will be checked, reviewed and installed through (docs/workshop.md). It is off unless
-// the server is started with WORKSHOP=1. Today it says what it can do, keeps files apart (import-staging.js), shows what items
-// and spells in them would add (import-check.js), and with WORKSHOP_STORE=1 installs them (workshop-library.js). Pure: no state, no I/O. server.js finds out who
-// asks and answers.
+// the server is started with WORKSHOP=1. Today it says what it can do, keeps files apart (import-staging.js), shows what the
+// entries in them would add (import-check.js), and with WORKSHOP_STORE=1 installs them (workshop-library.js). Pure: no state,
+// no I/O. server.js finds out who asks and answers.
 "use strict";
 const Kinds = require("./homebrew-kinds.js");
 

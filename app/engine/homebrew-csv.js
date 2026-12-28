@@ -1,11 +1,12 @@
 "use strict";
-// Makes a homebrew pack of a CSV table of items or spells. A table does not say who made it or what its columns mean, so somebody says so
+// Makes a homebrew pack of a CSV table of items, spells and other entries. A table does not say who made it or what its columns mean, so somebody says so
 // once: the mapping. `propose` guesses one from the column names, `checkMapping` checks the one that is sent, `toPack` applies it and tells
 // every cell it cannot read by row and column. Nothing is guessed about a unit. Pure. See docs/workshop.md.
 const crypto = require("node:crypto");
 const Csv = require("./csv.js");
 const Rulesets = require("./rulesets.js");
 
+const SKILLS = Object.keys(require("./derive-sheet.js").SKILLS);
 const LB_PER_KG = 2.2046226218;
 const ABILITIES = { strength: "str", dexterity: "dex", constitution: "con", intelligence: "int", wisdom: "wis", charisma: "cha" };
 // field -> how its cell is read
@@ -16,14 +17,26 @@ const KINDS = {
   spell: { level: "level", school: "word", castingTime: "line", range: "line", components: "components", material: "line", duration: "line", concentration: "bool", ritual: "bool", classes: "list", damage: "dice", damageType: "word",
     attack: "word", save: "ability", page: "whole" },
 };
-const FIELDS = { ...COMMON, ...KINDS.item, ...KINDS.spell };
+KINDS["magic-item"] = Object.fromEntries(["type", "category", "rarity", "attunement", "charges", "consumable", "weight", "page", "acBonus", "attackBonus", "damageBonus", "saveBonus", "abilityCheckBonus", "spellAttackBonus", "spellDcBonus"].map(k => [k, KINDS.item[k]]));
+Object.assign(KINDS, {
+  weapon: { category: "word", weaponKind: "word", damage: "dice", damageType: "word", properties: "list", range: "reach", versatile: "dice", attackBonus: "whole", damageBonus: "whole", cost: "cost", weight: "weight" },
+  armor: { category: "word", baseAc: "whole", dex: "dex", strength: "whole", stealthDisadvantage: "bool", acBonus: "whole", cost: "cost", weight: "weight" },
+  feat: { prerequisite: "line", abilityBonus: "abilities", acBonus: "whole", saveBonus: "whole", initiativeBonus: "whole", speedBonus: "whole", hpPerLevel: "whole", hpMaxBonus: "whole", page: "whole" },
+  background: { skills: "skills", toolChoices: "whole", languageChoices: "whole", feature: "line" },
+  race: { size: "word", speed: "whole", darkvision: "whole", abilityBonus: "abilities", languages: "names", skills: "skills", traits: "names", resistances: "list", hpPerLevel: "whole" },
+  ability: {},
+});
+// the same name may be read another way for another kind (a spell's range is words, a weapon's two numbers)
+const FIELDS = Object.assign({}, ...Object.values(KINDS), KINDS.spell, KINDS.item, COMMON);
 // Other names people give the columns, written as `plain` leaves them.
 const ALIASES = { item: "name", spell: "name", title: "name", itemname: "name", spellname: "name", label: "name", sku: "id", externalid: "id", sourceexternalid: "id", itemid: "id", spellid: "id", description: "text", desc: "text", wt: "weight", weightlb: "weight", weightlbs: "weight", weightkg: "weight",
-  price: "cost", value: "cost", requiresattunement: "attunement", spelllevel: "level", spellrank: "level", rank: "level", casttime: "castingTime", materials: "material", savingthrow: "save", class: "classes", hidden: "dmOnly" };
+  price: "cost", value: "cost", requiresattunement: "attunement", spelllevel: "level", spellrank: "level", rank: "level", casttime: "castingTime", materials: "material", savingthrow: "save", class: "classes", hidden: "dmOnly", ac: "baseAc", armorclass: "baseAc", abilities: "abilityBonus", abilityscores: "abilityBonus", property: "properties", skill: "skills" };
 const plain = v => String(v).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const BY_NAME = new Map([...Object.keys(FIELDS).map(k => [plain(k), k]), ...Object.entries(ALIASES)]);
 const unitIn = header => /kg|kilo/i.test(header) ? "kg" : /\blbs?\b|lbs?$|pound/i.test(header) ? "lb" : null;
 const isObject = v => !!v && typeof v === "object" && !Array.isArray(v);
+
+const CALLED = { item: "An item", armor: "Armor", ability: "An ability" };
 
 class MappingError extends Error {}
 
@@ -50,7 +63,7 @@ function propose({ headers, rows }) {
     const name = plain(column), field = BY_NAME.get(name) || BY_NAME.get(plain(column.replace(/\(.*\)/, ""))) || null, take = field && !used.has(field) ? field : null;
     if (take) used.add(take); return { column, field: take };
   });
-  const has = k => used.has(k), kind = has("kind") ? null : has("level") || has("school") ? "spell" : has("weight") || has("cost") || has("rarity") ? "item" : null;
+  const has = k => used.has(k), kind = has("kind") ? null : has("level") || has("school") ? "spell" : has("weaponKind") || has("properties") ? "weapon" : has("baseAc") ? "armor" : has("skills") && has("feature") ? "background" : has("darkvision") ? "race" : has("prerequisite") ? "feat" : has("weight") || has("cost") || has("rarity") ? "item" : null;
   const weight = columns.find(c => c.field === "weight"), unit = weight && unitIn(weight.column);
   return { ruleset: Rulesets.DEFAULT, ...(kind ? { kind } : {}), columns, ...(unit ? { units: { weight: unit } } : {}),
     // the first cell of each column that is not empty, to recognise it by
@@ -78,7 +91,7 @@ function checkMapping(input, headers) {
     columns.push({ column: c.column, field: c.field });
   }
   if (!fields.has("name")) no("One column must be the name.");
-  if (input.kind !== undefined && !Object.hasOwn(KINDS, input.kind)) no(`kind must be ${Object.keys(KINDS).join(" or ")}.`);
+  if (input.kind !== undefined && !Object.hasOwn(KINDS, input.kind)) no(`kind must be ${Object.keys(KINDS).join(", ")}.`);
   if ((input.kind === undefined) === !fields.has("kind")) no("Say either which kind the whole table is, or which column holds the kind.");
   const units = input.units === undefined ? {} : input.units;
   if (!isObject(units) || Object.keys(units).some(k => k !== "weight") || ![undefined, "lb", "kg"].includes(units.weight)) no('units may say { "weight": "lb" } or { "weight": "kg" }.');
@@ -97,6 +110,12 @@ const READ = {
   whole: v => /^[+-]?\d{1,9}$/.test(v) ? Number(v) : bad(`"${v}" is not a whole number.`),
   number: decimal,
   list: v => v.split(/[,;|]/).map(x => x.trim().toLowerCase()).filter(Boolean),
+  names: v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean),
+  skills: v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean).map(x => SKILLS.find(s => plain(s) === plain(x)) || bad(`"${x.slice(0, 40)}" is not one of the skills.`)),
+  reach: v => { const m = /^(\d{1,4})\s*\/\s*(\d{1,4})(\s*(ft\.?|feet))?$/i.exec(v); return m ? [Number(m[1]), Number(m[2])] : bad(`"${v}" is not a weapon's range: write the normal and the long range in feet, such as 20/60.`); },
+  dex: v => { const k = plain(v); return ["full", "yes", "all"].includes(k) ? "full" : ["none", "no"].includes(k) ? "none" : ["max2", "2"].includes(k) ? "max2" : bad(`"${v}" does not say how much Dexterity counts: write full, max2 or none.`); },
+  abilities: v => Object.fromEntries(v.split(/[,;|]/).map(x => x.trim()).filter(Boolean).map(x => { // "Dex +2, wis +1"
+    const m = /^([a-z]+)\s*([+-]?\d{1,2})$/i.exec(x) || bad(`"${x.slice(0, 40)}" is not an ability and a number, such as dex +2.`); return [READ.ability(m[1]), Number(m[2])]; })),
   level: v => /^cantrip$/i.test(v) ? 0 : /^(\d)(st|nd|rd|th)?( level)?$/i.test(v) ? Number(v[0]) : bad(`"${v}" is not a spell level: write 0 to 9, or cantrip.`),
   dice: v => v.replace(/\s/g, "").toLowerCase(),
   ability: v => { const a = v.toLowerCase(); return Object.values(ABILITIES).includes(a) ? a : Object.hasOwn(ABILITIES, a) ? ABILITIES[a] : bad(`"${v}" is not an ability.`); },
@@ -122,20 +141,19 @@ function toPack({ headers, rows, headRow }, mapping) {
   if (unitMissing) findings.push({ severity: "error", code: "UNKNOWN_UNIT", path: "", message: "Choose pounds or kilograms for this column.", row: headRow, column: headers[w] });
   rows.forEach(({ row, cells }, index) => {
     const say = (severity, code, path, message, i) => findings.push({ severity, code, path, message, index, row, ...(i === undefined ? {} : { column: headers[i] }) });
-    const got = {}, data = {};
+    const got = {}, data = {}, kindAt = at.indexOf("kind"), kind = mapping.kind || (kindAt >= 0 && (cells[kindAt] || "").trim() ? cells[kindAt].trim().toLowerCase().replace(/\s+/g, "-") : undefined);
     if (cells.slice(headers.length).some(c => c.trim())) say("error", "BAD_ROW", "", `This row has more cells than there are columns. A cell with a comma in it needs quotes around it.`);
     headers.forEach((_, i) => {
       const field = at[i], raw = (cells[i] || "").trim(); if (!field || !raw) return;
-      const how = FIELDS[field], path = Object.hasOwn(COMMON, field) && field !== "text" ? "/" + field : "/data/" + field;
+      const how = Object.hasOwn(KINDS, kind) && Object.hasOwn(KINDS[kind], field) ? KINDS[kind][field] : FIELDS[field], path = Object.hasOwn(COMMON, field) && field !== "text" ? "/" + field : "/data/" + field;
       if (/^=/.test(raw)) say("warning", "FORMULA_TEXT", path, "This looks like a spreadsheet formula. It is taken as the text it is.", i);
       if (/^[-\u2013\u2014]$/.test(raw) && !["line", "text"].includes(how)) return; // a dash in a table: nothing
       got[field] = { raw, how, path, i };
     });
-    const kindCell = got.kind, kind = mapping.kind || (kindCell ? kindCell.raw.toLowerCase() : undefined);
     const e = { ...(kind === undefined ? {} : { kind }), data };
     for (const [field, { raw, how, path, i }] of Object.entries(got)) {
       if (field === "kind") continue;
-      if (!Object.hasOwn(COMMON, field) && Object.hasOwn(KINDS, kind) && !Object.hasOwn(KINDS[kind], field)) { say("error", "NOT_FOR_KIND", path, `${kind === "item" ? "An item" : "A " + kind} has no ${field}.`, i); continue; }
+      if (!Object.hasOwn(COMMON, field) && Object.hasOwn(KINDS, kind) && !Object.hasOwn(KINDS[kind], field)) { say("error", "NOT_FOR_KIND", path, `${CALLED[kind] || "A " + kind.replace("-", " ")} has no ${field}.`, i); continue; }
       try {
         if (how === "id") {
           e.id = slug(raw); if (!e.id) bad(`"${raw.slice(0, 60)}" has no letter or digit an id can be made of.`);

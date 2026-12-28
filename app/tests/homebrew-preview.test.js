@@ -272,3 +272,28 @@ for (const mode of ["trusted", "protected"]) test(mode + ": a table is sent, exp
   assert.deepEqual([kit.state, kit.findings, kit.preview.usable], ["ready", [], true], "the app's own items are known");
   assert.deepEqual([hashes(s.data), hashes(s.content), await rules()], before);
 });
+
+// ----- what else a character is made of -----
+const entry = (kind, id, data, more = {}) => ({ kind, id, name: id, data: { text: "x", ...data }, ...more });
+const GOOD = [entry("weapon", "gaff", { category: "simple", weaponKind: "melee", damage: "1d6", damageType: "piercing", properties: ["finesse", "thrown"], range: [20, 60] }),
+  entry("armor", "oilskin", { category: "light", baseAc: 12, dex: "full" }), entry("magic-item", "storm-lamp", { rarity: ["rare"], attunement: true, acBonus: 1, charges: 3 }), entry("feat", "sea-legs", { abilityBonus: { dex: 1 }, speedBonus: 5 }),
+  entry("background", "sailor", { skills: ["Athletics", "Perception"], toolChoices: 1, languageChoices: 1, feature: "Passage" }), entry("race", "selkie", { size: "medium", speed: 30, abilityBonus: { con: 2 }, skills: ["Survival"], resistances: ["cold"], traits: ["Seal Shape"] }),
+  entry("ability", "tide-call", {})];
+
+test("weapons, armor, magic items, feats, backgrounds, races and abilities are checked by the fields the game reads", () => {
+  assert.deepEqual([json(packOf(...GOOD)).findings, json(packOf(...GOOD)).preview.summary.new], [[], 7]);
+  const r = json(packOf(entry("weapon", "a", { category: "simple", weaponKind: "melee" }), entry("armor", "b", { category: "light", baseAc: 40 }), entry("background", "c", { skills: ["Athletics", "Sailing"] }), entry("background", "d", { skills: ["Athletics", "Stealth"], toolChoices: 2, languageChoices: 1 }),
+    entry("weapon", "e", { ...GOOD[0].data, properties: ["shiny"], level: 3 }), entry("race", "f", { skills: ["Sailing"], resistances: ["wet"] }), entry("background", "g", { ...GOOD[4].data, tools: ["net"] })));
+  assert.deepEqual(codes(r), [["FIELD_MISSING", 0, "/data/damage"], ["FIELD_MISSING", 0, "/data/damageType"], ["BAD_VALUE", 1, "/data/baseAc"], ["BAD_VALUE", 2, "/data/skills"], ["BAD_VALUE", 3, "/data/languageChoices"],
+    ["UNKNOWN_VALUE", 4, "/data/properties/0"], ["UNKNOWN_FIELD", 4, "/data/level"], ["UNKNOWN_VALUE", 5, "/data/skills/0"], ["UNKNOWN_VALUE", 5, "/data/resistances/0"], ["MANUAL", 6, "/data/tools"]].sort((x, y) => codes(r).findIndex(c => String(c) === String(x)) - codes(r).findIndex(c => String(c) === String(y))));
+});
+
+test("a table of several kinds reads each cell the way its kind means it", () => {
+  const { preview, findings } = look(Buffer.from("Kind,Name,Category,Weapon Kind,Damage,Damage Type,Range,AC,Dex,Skills,Feature,Tool Choices,Language Choices,Abilities,Darkvision,Text\nweapon,Gaff,Simple,Melee,1d6,Piercing,20/60,,,,,,,,,x\narmor,Oilskin,Light,,,,,12,full,,,,,,,x\n" +
+    "background,Sailor,,,,,,,,\"athletics, sleight of hand\",Passage,2,0,,,x\nrace,Selkie,,,,,,,,,,,,\"Con +2, wisdom 1\",60,x\nMagic Item,Lamp,Wondrous Item,,,,,,,,,,,,,x\nspell,Fog,,,,,60 feet,,,,,,,,,x\nweapon,Bad,Simple,Melee,1d6,Piercing,far,,,,,,,,,x\n"),
+    { mapping: { source: { id: "harbor-lab", author: "Harbor Lab" }, packVersion: "1", ruleset: "5e-2014", units: {}, license: LICENSE, columns: [["Kind", "kind"], ["Name", "name"], ["Category", "category"], ["Weapon Kind", "weaponKind"], ["Damage", "damage"], ["Damage Type", "damageType"], ["Range", "range"], ["AC", "baseAc"], ["Dex", "dex"], ["Skills", "skills"],
+      ["Feature", "feature"], ["Tool Choices", "toolChoices"], ["Language Choices", "languageChoices"], ["Abilities", "abilityBonus"], ["Darkvision", "darkvision"], ["Text", "text"]].map(([column, field]) => ({ column, field })) } });
+  assert.deepEqual(findings.filter(f => f.severity === "error").map(f => [f.row, f.code, f.column]), [[7, "FIELD_MISSING", undefined], [8, "BAD_CELL", "Range"]]);
+  const data = Object.fromEntries(preview.entries.filter(e => e.data).map(e => [e.id, e.data]));
+  assert.deepEqual([data.gaff.category, data.gaff.range, data.oilskin.baseAc, data.oilskin.dex, data.sailor.skills, data.selkie.abilityBonus, data.lamp.category], ["simple", [20, 60], 12, "full", ["Athletics", "Sleight of Hand"], { con: 2, wis: 1 }, "Wondrous Item"]);
+});

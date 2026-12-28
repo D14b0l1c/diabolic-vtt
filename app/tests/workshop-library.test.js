@@ -282,6 +282,25 @@ test("the hero builder offers installed entries, says they are homebrew, and wha
   assert.deepEqual(wizard.list.map(s => [s.id, s.homebrew]), [["hb-harbor-lab:spell:lantern-call", true]]);
 });
 
+test("a hero is made of installed races, backgrounds, feats, weapons and armor, and what the app does not work out is said beside them", () => {
+  const BuildSheet = require("../engine/build-sheet.js"), Rules = require("../engine/rules-catalog.js"), C = require("../client/builder-core.js"), Q = require("../client/builder-equipment.js"), Kinds = require("../engine/homebrew-kinds.js");
+  const made = (author, list) => list.map(([kind, id, data]) => ({ ...Kinds.optionOf({ kind, id, name: id, data }), collection: { id: author, author, version: "1" } }));
+  const sailor = skills => ["background", "sailor", { skills, toolChoices: 0, languageChoices: 2, feature: "Passage" }];
+  const cat = Rules.createRulesCatalog({ srd: {}, homebrew: { "hb-a": made("a", [["race", "selkie", { speed: 35, abilityBonus: { con: 2 }, swimSpeed: 40 }], sailor(["Athletics", "Perception"]), ["feat", "sea-legs", { speedBonus: 5 }],
+    ["armor", "oilskin", { category: "light", baseAc: 12, dex: "full" }], ["weapon", "gaff", { category: "simple", weaponKind: "melee", damage: "1d6", damageType: "piercing", ammoType: "none" }], ["magic-item", "lamp", { acBonus: 1, charges: { max: 3, recharge: "dawn" } }], ["ability", "tide-call", {}]]), "hb-b": made("b", [sailor(["Stealth", "Survival"])]) } });
+  assert.deepEqual([cat.warnings, cat.get("hb-a:ability:tide-call").source, cat.get("hb-a:race:selkie").manual, cat.get("hb-a:magic-item:lamp").manual], [[], "homebrew", ["swimSpeed: 40"], ["charges: 3, back at dawn"]]);
+  const options = Object.fromEntries(Rules.KINDS.map(k => [k, cat.list(k)])), ctx = { catalogs: BuildSheet.catalogsFor({}, BuildSheet.EXTRA_KINDS.flatMap(k => options[k])), lists: options, options };
+  const races = C.raceOptions(ctx), backgrounds = C.backgroundOptions(C.newBuild(), ctx).filter(o => o.source === "homebrew");
+  assert.match(races.find(o => o.source === "homebrew").hint, /not worked out by the app: swimSpeed: 40/);
+  assert.deepEqual(backgrounds.map(o => o.id), ["hb-a:background:sailor", "hb-b:background:sailor"], "two collections may use the same id");
+  let b = C.setChoice(C.setChoice(C.newBuild(), "race", ["hb-a:race:selkie"], ctx), "background", ["hb-b:background:sailor"], ctx);
+  b = { ...b, feats: ["hb-a:feat:sea-legs"], equipment: [] }; for (const [kind, id] of [["armor", "oilskin"], ["weapon", "gaff"], ["magic-item", "lamp"]]) b = Q.addItem(b, options[kind].find(o => o.id.endsWith(id)), ctx);
+  b = BuildSheet.cleanBuild(b); const { derived, error } = C.derive(b, ctx.catalogs); assert.equal(error, undefined);
+  assert.deepEqual([derived.speed, derived.proficiencies.skills.Stealth.proficient, derived.proficiencies.skills.Athletics.proficient, derived.ac.value], [40, true, false, 12 + derived.abilities.dex.mod + 1]);
+  assert.ok(derived.attacks.some(a => a.name === "gaff"));
+  assert.deepEqual(Q.rows(b, derived, ctx).map(r => r.manual), ["", "not worked out by the app: ammoType: none", "not worked out by the app: charges: 3, back at dawn"]);
+});
+
 test("homebrew that does not fit the catalog is left out and named; the rest of the rules stay", () => {
   const Rules = require("../engine/rules-catalog.js"), one = { kind: "item", id: "a", name: "A", text: "", collection: {} };
   const cat = Rules.createRulesCatalog({ srd: {}, custom: [{ id: "b", kind: "item", name: "B" }], homebrew: { "hb-x": [one, one] } });

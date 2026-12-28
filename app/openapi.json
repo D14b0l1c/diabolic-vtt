@@ -9457,7 +9457,14 @@
                   "kind": {
                     "enum": [
                       "item",
-                      "spell"
+                      "spell",
+                      "weapon",
+                      "armor",
+                      "magic-item",
+                      "feat",
+                      "background",
+                      "race",
+                      "ability"
                     ],
                     "description": "What the whole table holds; left out when a column says it."
                   },
@@ -16938,7 +16945,14 @@
           "kind": {
             "enum": [
               "item",
-              "spell"
+              "spell",
+              "weapon",
+              "armor",
+              "magic-item",
+              "feat",
+              "background",
+              "race",
+              "ability"
             ],
             "description": "What the whole table holds; left out when a column says it."
           },
