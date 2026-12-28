@@ -443,12 +443,30 @@
                     "at": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "drawings",
+                          "region-maps"
+                        ]
+                      },
+                      "description": "What it holds beside the game."
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "id",
                     "bytes",
-                    "at"
+                    "at",
+                    "parts",
+                    "warnings"
                   ]
                 }
               }
@@ -743,7 +761,7 @@
             "dmConnection": []
           }
         ],
-        "description": "No body.",
+        "description": "No body. The region maps in play come back with the game.",
         "parameters": [
           {
             "name": "id",
@@ -753,6 +771,15 @@
             "schema": {
               "type": "string",
               "pattern": "^[\\w.-]{1,80}$"
+            }
+          },
+          {
+            "name": "drawings",
+            "in": "query",
+            "required": false,
+            "description": "`yes`: the map builder's drawings in the backup replace those there are now.",
+            "schema": {
+              "const": "yes"
             }
           }
         ],
@@ -775,6 +802,10 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "drawings": {
+                      "type": "integer",
+                      "description": "How many drawings were put back, when asked for."
                     }
                   },
                   "required": [
@@ -787,7 +818,7 @@
             }
           },
           "400": {
-            "description": "BAD_ID",
+            "description": "BAD_ID or BAD_REQUEST",
             "content": {
               "application/json": {
                 "schema": {
@@ -801,7 +832,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "BAD_ID"
+                            "BAD_ID",
+                            "BAD_REQUEST"
                           ]
                         }
                       }
@@ -843,7 +875,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "BAD_BACKUP: not a game; nothing changed.",
+            "description": "BAD_BACKUP: not a game. NO_DRAWINGS or MAP_BUILDER_OFF: its drawings cannot be put back. Nothing changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -857,7 +889,9 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "BAD_BACKUP"
+                            "BAD_BACKUP",
+                            "NO_DRAWINGS",
+                            "MAP_BUILDER_OFF"
                           ]
                         }
                       }
@@ -11744,13 +11778,24 @@
               "before-restore",
               "before-reset"
             ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "drawings",
+                "region-maps"
+              ]
+            },
+            "description": "What it holds beside the game."
           }
         },
         "required": [
           "id",
           "at",
           "bytes",
-          "kind"
+          "kind",
+          "parts"
         ]
       },
       "Catalog": {

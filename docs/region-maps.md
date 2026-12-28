@@ -45,7 +45,7 @@ A journey is on the disk before anybody is told of it. If the answer is lost, pr
 | `content/atlas/travel.json` in a campaign | The same, for games of that campaign. A game's own file goes before it |
 | The project's own file | The region map being drawn; it goes along in `content/atlas/atlas.json` |
 
-What the party has found and who said yes are part of the saved game. The region map itself is not in a saved-game backup.
+What the party has found and who said yes are part of the saved game. The region maps in the game are in its [backups](game-backups.md) too.
 
 ## Not there yet
 

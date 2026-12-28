@@ -65,7 +65,7 @@ const GameLibrary = require("./engine/game-library.js");
 const CampaignExport = require("./engine/campaign-export.js");
 const Creator = require("./engine/campaign-creator.js"), CampaignPackage = require("./engine/campaign-package.js"); // the Campaign Creator (docs/campaign-creator.md)
 const CampaignTheme = require("./engine/campaign-theme.js");
-const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
+const MapDrafts = require("./engine/map-drafts.js"), MapDraftFiles = require("./engine/map-draft-files.js"), MapKits = require("./engine/map-kits.js"), MapAtlasPack = require("./engine/map-atlas-pack.js"), BackupParts = require("./engine/backup-parts.js"), Atlas = require("./engine/atlas.js"), AtlasTravel = require("./engine/atlas-travel.js"), Environment = require("./engine/environment.js"); // rooms being drawn (docs/map-drafts.md)
 
 const PORT = Number(process.env.PORT || 3000);
 const CONTENT_DIR = path.resolve(process.env.CONTENT_DIR || "/content"); // the deployment's campaign pack (read-only)
@@ -12253,7 +12253,8 @@ function mapProjectRoute(req, res, url, p) {
 // Three kinds, all whole games as stateText() writes them: "manual" (data/backups/game-<time>.json: Back up now, or a file the DM
 // imported; newest 20 kept), "before-restore" (data/backups/before-restore-<time>.json, written before every restore; newest 10
 // kept) and "before-reset" (data/state-before-reset-<time>.json, written by a campaign reset; see backupBeforeReset). The id of a
-// backup is its file name without .json.
+// backup is its file name without .json. The first two kinds can hold more than the game, in a folder with the same id
+// (engine/backup-parts.js; docs/game-backups.md): the region maps it plays and the DM's drawings.
 const BACKUP_ID = /^[\w.-]{1,80}$/;
 // (the folders are the running game's: read when asked, as useGame can change them)
 const backupKinds = () => [["before-reset", /^state-before-reset-.+$/, GAME_DIR, 10], ["before-restore", /^before-restore-.+$/, BACKUPS, 10], ["manual", /^game-.+$/, BACKUPS, 20]];
@@ -12268,24 +12269,34 @@ function listBackups() {
       if (!f.endsWith(".json")) continue;
       const id = f.slice(0, -5);
       if (!re.test(id) || !BACKUP_ID.test(id)) continue;
-      try { const st = fs.statSync(path.join(dir, f)); if (st.isFile()) out.push({ id, at: st.mtime.toISOString(), bytes: st.size, kind }); } catch {}
+      try { const st = fs.statSync(path.join(dir, f)); if (st.isFile()) out.push({ id, at: st.mtime.toISOString(), bytes: st.size, kind, parts: kind === "before-reset" ? [] : BackupParts.names(path.join(dir, id)) }); } catch {}
     }
   }
   return out.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 }
+// What the game has beside its state now: { parts: for BackupParts.write, warnings }.
+function backupParts() {
+  const own = path.join(GAME_DIR, AtlasTravel.FILE), warnings = [], drawn = mapDrafts ? mapDrafts.backup(GAME_ID) : { data: null, left: [] };
+  let maps = null; if (fs.existsSync(own)) try { maps = JSON.parse(fs.readFileSync(own, "utf8")); } catch { warnings.push("The region map in the game cannot be read, so it is not in this backup."); }
+  for (const name of drawn.left) warnings.push("The drawing “" + name + "” cannot be read, so it is not in this backup.");
+  return { parts: { "region-maps": maps, drawings: drawn.data }, warnings };
+}
 // Writes text as a new backup of the kind given (never over another file) and keeps that kind's newest ones. Answers its entry.
-function writeBackup(prefix, text) {
+// parts: what goes beside it. They are written first: the file is what makes it a backup.
+function writeBackup(prefix, text, parts = {}) {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   for (let i = 0; i < 50; i++) {
     const id = prefix + stamp + (i ? "-" + (i + 1) : ""), file = path.join(BACKUPS, id + ".json");
+    if (fs.existsSync(file)) continue;
+    let held; try { held = BackupParts.write(path.join(BACKUPS, id), parts); } catch (e) { if (e.code === "EEXIST") continue; throw e; }
     try { fs.writeFileSync(file, text, { flag: "wx" }); }
-    catch (e) { if (e.code === "EEXIST") continue; throw e; }
+    catch (e) { if (held.length) try { BackupParts.remove(path.join(BACKUPS, id)); } catch {} if (e.code === "EEXIST") continue; throw e; }
     const [kind, re, , keep] = backupKind(id);
     try {
       const old = fs.readdirSync(BACKUPS).filter(f => f.endsWith(".json") && re.test(f.slice(0, -5))).sort().reverse().slice(keep);
-      for (const f of old) fs.unlinkSync(path.join(BACKUPS, f));
+      for (const f of old) { fs.unlinkSync(path.join(BACKUPS, f)); BackupParts.remove(path.join(BACKUPS, f.slice(0, -5))); }
     } catch {} // older backups that could not be tidied away do no harm
-    return { id, bytes: Buffer.byteLength(text), at: fs.statSync(file).mtime.toISOString(), kind };
+    return { id, bytes: Buffer.byteLength(text), at: fs.statSync(file).mtime.toISOString(), kind, parts: held };
   }
   throw Error("No free backup name.");
 }
@@ -12323,24 +12334,35 @@ function adoptGame(stored, { dryRun = false } = {}) {
   return warnings;
 }
 // Restore: the current game is backed up first, then the chosen one is taken and saved at once. A save that fails puts the
-// previous game back. Every screen is then sent the restored game afresh (as when it connects), chat included.
-function restoreBackup(id) {
+// previous game back. Every screen is then sent the restored game afresh (as when it connects), chat included. The region maps the
+// game plays come back with it; the DM's drawings only when asked for (drawings), since they may have been worked on since.
+function restoreBackup(id, { drawings = false } = {}) {
   const file = backupFile(id);
   let text;
   try { text = fs.readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return [404, "NOT_FOUND", "There is no backup " + id + "."]; throw e; }
   let stored;
   try { stored = parseGame(text); adoptGame(parseGame(text), { dryRun: true }); }
   catch (e) { return [409, "BAD_BACKUP", "Backup " + id + " cannot be restored: " + e.message + " The game was not changed."]; }
-  let safety;
-  try { safety = writeBackup("before-restore-", stateText()); }
+  const beside = path.join(path.dirname(file), id), own = path.join(GAME_DIR, AtlasTravel.FILE); let regions = null, drawn = null;
+  try {
+    regions = BackupParts.read(beside, "region-maps"); if (regions) AtlasTravel.read(regions);
+    const held = drawings ? BackupParts.read(beside, "drawings") : null; if (drawings && !held) return [409, "NO_DRAWINGS", "Backup " + id + " holds no drawings. The game was not changed."];
+    if (drawings && !mapDrafts) return [409, "MAP_BUILDER_OFF", "The map builder is switched off on this server, so the drawings cannot be put back. The game was not changed."];
+    if (held) drawn = mapDrafts.readBackup(GAME_ID, held);
+  } catch (e) { return [409, "BAD_BACKUP", "Backup " + id + " cannot be restored: " + e.message + ". The game was not changed."]; }
+  let safety, notes;
+  try { const now = backupParts(); notes = now.warnings; safety = writeBackup("before-restore-", stateText(), now.parts); }
   catch (e) { return [507, "BACKUP_FAILED", "The current game could not be backed up first (" + e.message + "), so nothing was restored."]; }
-  const before = { state, explored, ledger: combatMovement.snapshot(state) };
-  const warnings = adoptGame(stored);
-  try { save(true); }
+  const before = { state, explored, ledger: combatMovement.snapshot(state) }, had = regions && fs.existsSync(own) ? fs.readFileSync(own) : null;
+  const warnings = [...notes, ...adoptGame(stored)];
+  try { if (regions) SafeWrite.replaceFile(own, JSON.stringify(regions, null, 2) + "\n", { retries: 20 }); save(true); }
   catch (e) {
+    if (regions) try { if (had) SafeWrite.replaceFile(own, had, { retries: 20 }); else fs.rmSync(own, { force: true }); } catch (x) { console.error("The region maps could not be put back as they were", x); }
     state = before.state; explored = before.explored; combatMovement.restore(state, before.ledger);
     return [507, "SAVE_FAILED", "The restored game could not be saved (" + e.message + "), so the game was left as it was."];
   }
+  atlasFile = { key: "", list: [] };
+  let boards = 0; if (drawn) try { boards = mapDrafts.putBack(GAME_ID, drawn); } catch (e) { console.error("Drawings were not put back", e); warnings.push("The game was restored, but not all of its drawings. Restore it again to put back the rest. What they were before is in " + safety.id + "."); }
   dropVision(); exploredAt.clear(); rulesCache.cat = null;
   for (const c of clients) {
     if (c.heroId && !state.sheets.some(s => s.id === c.heroId && !s.role)) c.heroId = null;
@@ -12352,7 +12374,7 @@ function restoreBackup(id) {
     send(c, { type: "hello", you: { name: c.name, connection: c.id, ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
   }
   console.log("Game restored from backup " + id + " (the game before it: " + safety.id + ").");
-  return [200, { restored: id, before: safety.id, warnings }];
+  return [200, { restored: id, before: safety.id, warnings, ...(drawn ? { drawings: boards } : {}) }];
 }
 
 // The answers of the /api/v1 routes: JSON, and a refusal is {"error":{"code","message"}}.
@@ -12365,11 +12387,11 @@ function backupRoute(req, res, p) {
   if (p === "/api/v1/game/backups") {
     if (req.method === "GET") return v1Json(res, 200, listBackups());
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET or POST.");
-    let made;
-    try { made = writeBackup("game-", stateText()); }
+    let made, warnings;
+    try { const now = backupParts(); warnings = now.warnings; made = writeBackup("game-", stateText(), now.parts); }
     catch (e) { console.error("Backup failed", e); return v1Error(res, 507, "BACKUP_FAILED", "The game could not be backed up (" + e.message + ")."); }
-    const { id, bytes, at } = made;
-    return v1Json(res, 201, { id, bytes, at });
+    const { id, bytes, at, parts } = made;
+    return v1Json(res, 201, { id, bytes, at, parts, warnings });
   }
   if (p === "/api/v1/game/backups/import") {
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
@@ -12389,7 +12411,9 @@ function backupRoute(req, res, p) {
   if (!file) return v1Error(res, one ? 400 : 404, one ? "BAD_ID" : "NOT_FOUND", one ? "That is not the id of a backup." : "Not found.");
   if (one[2]) {
     if (req.method !== "POST") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use POST.");
-    const [status, out, message] = restoreBackup(id);
+    const what = new URL(req.url, "http://x").searchParams.get("drawings");
+    if (what !== null && what !== "yes") return v1Error(res, 400, "BAD_REQUEST", "drawings is yes or left out.");
+    const [status, out, message] = restoreBackup(id, { drawings: what === "yes" });
     return status === 200 ? v1Json(res, 200, out) : v1Error(res, status, out, message);
   }
   if (req.method !== "GET") return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use GET.");

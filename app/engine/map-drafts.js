@@ -380,6 +380,53 @@ function create({ store, kits = [], now = Date.now, alive = () => true, warn = (
       return taken;
     },
 
+    // ----- in a saved-game backup (engine/backup-parts.js) -----
+    // The game's projects as they are now, each board without its undo. left: the names of boards that cannot be read, which are not in it.
+    backup(gameId) {
+      const left = [], projects = store.projects().filter(p => p.gameId === gameId).map(p => ({ id: p.id, ...(p.from ? { from: p.from } : {}), name: p.name, createdAt: p.createdAt, assets: assetsOf(p), releases: p.releases || [], ...(p.atlas ? { atlas: p.atlas.atlas } : {}),
+        boards: p.boards.flatMap(b => { try { const { draft } = opened(p.id, b.id); return [{ id: b.id, name: b.name, revision: draft.revision, scene: draft.scene }]; } catch (e) { left.push(b.name); return []; } }) }));
+      return { data: projects.length ? { projects } : null, left };
+    },
+    // What a backup holds, checked before anything is changed: what putBack() takes. Throws an Error that says what is wrong.
+    readBackup(gameId, data) {
+      const no = why => { throw new Error("its drawings cannot be used: " + why); }, id = v => typeof v === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(v) ? v : no("an id is wrong");
+      if (!isRecord(data) || !Array.isArray(data.projects) || data.projects.length > LIMITS.projects) no("there is no list of projects");
+      try {
+        return data.projects.map(p => {
+          if (!isRecord(p) || ![p.boards, p.assets, p.releases].every(Array.isArray) || p.boards.length > LIMITS.boards) no("a project cannot be read");
+          const now = store.project(id(p.id)); if (now && now.gameId !== gameId) no("a project belongs to another game");
+          const boards = p.boards.map(b => { const scene = SceneModel.validateScene(b.scene); if (scene.boardId !== id(b.id) || !Number.isSafeInteger(b.revision)) no("a board cannot be read"); return { id: b.id, name: nameOf(b.name), revision: b.revision, scene }; });
+          const all = new Map([...(now ? now.boards.filter(b => !boards.some(x => x.id === b.id)).map(b => [b.id, null]) : []), ...boards.map(b => [b.id, b.scene.grid])]);
+          for (const [board, grid] of all) if (!grid) { try { all.set(board, opened(p.id, board).draft.scene.grid); } catch { all.delete(board); } }
+          const assets = p.assets.map(a => { if (!isRecord(a) || !store.readAsset(a.digest)) no("a picture of “" + nameOf(p.name) + "” is not on this server any more"); return a; });
+          const releases = p.releases.map(r => isRecord(r) && typeof r.id === "string" && typeof r.url === "string" ? r : no("a room put in the game cannot be read"));
+          return { id: p.id, ...(p.from ? { from: id(p.from) } : {}), name: nameOf(p.name), createdAt: String(p.createdAt), boards, assets, releases, ...(p.atlas ? { atlas: Atlas.validate(p.atlas, all) } : {}) };
+        });
+      } catch (e) { if (/^its drawings/.test(e.message)) throw e; return no(e.message); }
+    },
+    // The boards of a backup as they were, each as a new revision, so that a screen that has one open is told. What was drawn since on
+    // those boards is replaced; projects and boards made since, pictures, and what was put in the game since all stay. Answers how many boards.
+    putBack(gameId, projects) {
+      let boards = 0;
+      for (const p of projects) {
+        const now = store.project(p.id), revisions = new Map(), used = { operationId: "", request: "" };
+        saving(() => {
+          for (const b of p.boards) {
+            let last = Math.max(b.revision, ...store.revisions(p.id, b.id)); try { last = Math.max(last, opened(p.id, b.id).draft.revision); } catch {} // a damaged one is put right by this
+            const next = { ...newDraft(b.scene), revision: last + 1 }; store.saveCopy(p.id, b.id, copyOf(next)); open.delete(p.id + "/" + b.id); leases.delete(p.id + "/" + b.id); revisions.set(b.id, last + 1); boards++;
+          }
+          const was = now || { version: 1, id: p.id, ...(p.from ? { from: p.from } : {}), gameId, revision: 0, createdAt: p.createdAt, operationId: "", boards: [] };
+          const held = new Map(p.boards.map(b => [b.id, b])), kept = (was.releases || []).filter(r => !p.releases.some(x => x.id === r.id));
+          // of a board that was put back, the room in the game is up to date only when it was so in the backup
+          const release = r => held.has(r.boardId) ? { ...r, revision: p.releases.includes(r) && r.revision === held.get(r.boardId).revision ? revisions.get(r.boardId) : r.revision === null ? null : -1 } : r;
+          store.saveProject({ ...was, name: p.name, revision: was.revision + 1, boards: [...p.boards.map(b => was.boards.find(x => x.id === b.id) || { ...used, id: b.id, name: b.name }).map(b => ({ ...b, name: held.get(b.id).name })), ...was.boards.filter(b => !held.has(b.id))],
+            assets: [...p.assets, ...assetsOf(was).filter(a => !p.assets.some(x => x.digest === a.digest))], releases: [...kept, ...p.releases].map(release),
+            ...(p.atlas || was.atlas ? { atlas: { revision: atlasOf(was).revision + 1, atlas: p.atlas || Atlas.EMPTY, receipts: [] } } : {}) });
+        });
+      }
+      return boards;
+    },
+
     // One batch: { operationId, expectedRevision, boardId, commands, takeOver }. commands is a list for engine/scene-commands.js, or
     // [{ type: "undo" }] or [{ type: "redo" }] alone. who: { holder: the screen, name }.
     run(gameId, projectId, who, input) {
