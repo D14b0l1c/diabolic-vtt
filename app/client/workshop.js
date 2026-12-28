@@ -19,7 +19,7 @@
 
   // host: fetch, headers(), confirm(text), wait(ms), newKey(), render(), save(blob, name)
   function controller(host) {
-    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, done: [], rooms: null, collections: null };
+    const c = { able: null, busy: "", message: "", bad: false, file: null, tag: "", entries: [], total: 0, sources: null, game: null, picked: {}, clash: null, bundle: null, done: [], rooms: null, collections: null, people: null, key: null, peopleOpen: false };
     const can = op => !!c.able && c.able.operations.includes(op);
     const run = async (doing, work) => {
       if (c.busy) return false;
@@ -37,8 +37,9 @@
       const r = await send(method, path, body, { "If-Match": match, "Idempotency-Key": keys.get(what) }); keys.delete(what); return r.json();
     };
 
+    const readPeople = async () => { if (can("creators")) c.people = await (await call("/creators")).json(); };
     async function readGame() {
-      if (!can("sources")) return;
+      await readPeople(); if (!can("sources")) return;
       const [all, r] = [(await (await call("/sources")).json()).sources, await call("/games/" + encodeURIComponent(c.able.game) + "/sources")];
       c.sources = all; c.game = { ...(await r.json()), tag: r.headers.get("etag") }; c.clash = null;
       c.picked = Object.fromEntries(all.map(s => [s.sourceKey, s.inGame || ""]));
@@ -79,7 +80,7 @@
       const part = c.file.part, finished = async () => { await drop(); if (part !== undefined) c.done.push(part); };
       if (c.file.preview.rooms) {
         const done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag), some = as => done.rooms.filter(r => r.as === as).map(r => r.name).join(", ");
-        await finished(); c.message = (done.status === "unchanged" ? "This game has them already. " : "") + [some("map") && "On the Map tab, in the list of maps: " + some("map") + ".", some("drawing") && "On the drawing page, to look at and put in the game: " + some("drawing") + "."].filter(Boolean).join(" ") + " Players see none of it yet."; return;
+        await finished(); await readPeople(); c.message = (done.status === "unchanged" ? "This game has them already. " : "") + [some("map") && "On the Map tab, in the list of maps: " + some("map") + ".", some("drawing") && "On the drawing page, to look at and put in the game: " + some("drawing") + "."].filter(Boolean).join(" ") + " Players see none of it yet."; return;
       }
       const name = c.file.preview.source.id + " " + c.file.preview.packVersion;
       const done = await once("POST", `/imports/${c.file.id}/install`, { digest: c.file.preview.digest }, c.tag);
@@ -110,6 +111,13 @@
       }
       await readGame(); c.message = releases.length ? "The game uses these now." : "The game uses no homebrew now.";
     });
+    // ----- invited creators: who may send files here, and what they sent -----
+    c.invite = ({ name, source, days }) => run("Inviting...", async () => { const { invitation, key } = await (await send("POST", "/creators", { name, ...(source ? { source } : {}), days })).json(); c.key = { name: invitation.name, key }; await readPeople(); });
+    c.revoke = id => run("Taking it back...", async () => { await call("/creators/" + id, { method: "DELETE" }); c.key = null; await readPeople(); c.message = "That key opens nothing any more. What was sent with it stays until you decide."; });
+    c.take = id => run("Checking the file...", async () => { await drop(); await dropBundle(); c.file = await (await send("POST", `/submissions/${id}/import`, {}, { "Idempotency-Key": host.newKey() })).json(); await opened(); });
+    // state: "returned", for a better file, or "declined"
+    c.answer = (id, state, text) => run("Answering...", async () => { await send("POST", `/submissions/${id}/answer`, { state, text }); if (c.file && c.file.from === id) await drop(); if (c.bundle && c.bundle.from === id) await dropBundle(); await readPeople(); c.message = state === "returned" ? "Your answer is there for them to read." : "It was declined."; });
+
     // What can be passed on: installed collections, and the game's own rooms and drawings.
     c.readOwn = () => run("Reading...", async () => { const list = async path => (await call(path)).json(), { rooms } = await list("/rooms"), { collections } = await list("/export"); Object.assign(c, { rooms, collections }); });
     // ticked: { collections, maps, drawings }, lists of ids. Rooms of one kind alone are a ZIP of rooms; anything else is one file with several in it.
@@ -185,6 +193,22 @@
       list("maps", rooms("map"), "Finished rooms", "With their picture, walls, doors, lights and areas, ready to play."), list("drawings", rooms("drawing"), "Drawings", "To go on drawing them. The other server needs the map builder.")].join("");
     return `<details data-w="mine"${c.rooms ? " open" : ""}><summary>Pass homebrew on to another game</summary>${!c.rooms ? "" : some ? some + `<button type="button" class="mini" data-w="save">Save the ticked as a ZIP</button>` : `<p class="hint">There is nothing to pass on: no installed collection, and no room of this game's own. A campaign's rooms go with the campaign.</p>`}</details>`;
   }
+  // what the DM may want to say of a file: its errors, one in a line, to be changed before it is sent
+  const saidOf = c => c.file ? (c.file.findings || []).filter(f => f.severity === "error").slice(0, 20).map(f => where(f, c.entries) + ": " + f.message).join("\n") : "";
+  const STATE = { sent: "waits for you", returned: "you answered", accepted: "installed", declined: "declined", withdrawn: "taken back", replaced: "a newer one came" };
+  function people(c) {
+    if (!c.people) return "";
+    const { invitations, submissions, log } = c.people, waiting = submissions.filter(s => ["sent", "returned"].includes(s.state)), over = submissions.filter(s => !waiting.includes(s)), at = s => s.slice(0, 16).replace("T", " ") + " UTC", open = c.file && c.file.from || c.bundle && c.bundle.from;
+    const one = s => `<li><b>${esc(s.fileName)}</b> <small>from ${esc(s.name)}, ${esc(at(s.sentAt))} · ${esc(STATE[s.state] || s.state)}${s.replaces ? " · a better version" : ""}</small>${s.note ? `<div class="ws-note">${esc(s.note)}</div>` : ""}${s.answers.filter(a => a.text).map(a => `<div class="ws-note"><small>${esc(a.by)}:</small> ${esc(a.text)}</div>`).join("")}`;
+    return `<details data-w="people"${c.key || c.peopleOpen || submissions.some(s => s.state === "sent") ? " open" : ""}><summary>Invited creators${submissions.some(s => s.state === "sent") ? " (" + submissions.filter(s => s.state === "sent").length + " to look at)" : ""}</summary>
+      ${c.key ? `<div class="ws-file"><p>The key for <b>${esc(c.key.name)}</b>. It is shown only now. Give it to them privately, with this server's address and <b>/send-homebrew.html</b>.</p><input data-w="key" readonly aria-label="The key" value="${esc(c.key.key)}"> <button type="button" class="mini" data-w="hideKey">I have it</button></div>` : ""}
+      ${waiting.length ? `<ul class="ws-entries">${waiting.map(s => one(s) + (open === s.id ? `<label>Your answer <textarea data-w="said" rows="4" maxlength="4000">${esc(saidOf(c))}</textarea></label><button type="button" class="mini" data-w="returned" data-id="${esc(s.id)}">Send the answer</button> <button type="button" class="mini" data-w="declined" data-id="${esc(s.id)}">Decline it</button>` : `<button type="button" class="mini" data-w="take" data-id="${esc(s.id)}">Look at it</button>`) + "</li>").join("")}</ul>` : `<p class="hint">Nothing waits for you.</p>`}
+      ${over.length ? `<details><summary>Decided before</summary><ul class="ws-entries">${over.slice(0, 50).map(s => one(s) + "</li>").join("")}</ul></details>` : ""}
+      ${invitations.length ? `<h4>Invitations</h4><ul class="ws-entries">${invitations.map(i => `<li><b>${esc(i.name)}</b> <small>${esc([i.source && "only " + i.source, i.open ? "until " + i.expiresAt.slice(0, 10) : i.revokedAt ? "taken back" : "over", i.lastUsedAt && "last here " + at(i.lastUsedAt)].filter(Boolean).join(" · "))}</small>${i.open ? ` <button type="button" class="mini" data-w="revoke" data-id="${esc(i.id)}">Take back</button>` : ""}</li>`).join("")}</ul>` : ""}
+      <form data-w="invite"><h4>Invite somebody</h4><label>Name <input name="name" required maxlength="30"></label><label>Only for the collection <input name="source" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Small letters, digits and hyphens" placeholder="any"></label>
+        <label>For <select name="days">${option("7", "a week", "30")}${option("30", "30 days", "30")}${option("180", "half a year", "30")}${option("365", "a year", "30")}</select></label><button type="submit" class="mini">Make a key</button></form>
+      ${log.length ? `<details><summary>What happened</summary><ul>${log.map(e => `<li><small>${esc(at(e.at))}</small> ${esc(e.who)} ${esc(e.what)}${e.name && e.name !== e.who ? " " + esc(e.name) : ""}</li>`).join("")}</ul></details>` : ""}</details>`;
+  }
   // a file with several in it: each is looked at and installed by itself, in this order
   function bundle(c) {
     const here = p => c.done.includes(p.n) || (p.digest && (c.sources || []).some(s => s.releases.some(r => r.digest === p.digest)));
@@ -199,7 +223,7 @@
     <p data-w="message" role="status" class="${c.bad ? "bad" : "hint"}">${esc(c.busy || c.message)}</p>
     ${c.bundle && !c.busy ? bundle(c) : ""}${c.file && !c.busy ? `<section class="ws-file"><h4>${esc(c.file.fileName)} <button type="button" class="mini" data-w="close">Put it away</button></h4>${c.file.error ? `<p class="bad">${esc(c.file.error.message)}</p>` : ""}${problems(c)}${
       c.file.state === "needs_mapping" ? table(c) : ""}${c.file.state === "ready" ? preview(c) + (c.file.table ? `<details><summary>Change the columns</summary>${table(c)}</details>` : "") : ""}${["queued", "checking"].includes(c.file.state) ? `<button type="button" class="mini" data-w="again">Check again</button>` : ""}</section>` : ""}
-    ${installed(c)}${passOn(c)}`;
+    ${people(c)}${installed(c)}${passOn(c)}`;
   // a table's form as the mapping the server takes
   function mappingOf(form, headers) {
     const v = new FormData(form), text = k => String(v.get(k) || "").trim(), fields = v.getAll("column");
@@ -221,18 +245,20 @@
         box.hidden = !c.able || !c.able.operations.includes("imports"); if (box.hidden) return;
         // what is being filled in, or ticked, stays while the panel is drawn again for the same file
         const fields = () => [...body.querySelectorAll('form[data-w="table"] [name], [data-w="entry"]')], of = c.file ? c.file.id + " " + c.file.revision : "", old = !typed ? fields().map(f => [f.value, f.checked]) : typed;
-        const same = drawn === of; body.innerHTML = HTML(c); const now = fields(); typed = null;
+        const answer = body.querySelector('[data-w="said"]'), wrote = answer && answer.value !== answer.defaultValue ? answer.value : null, same = drawn === of; body.innerHTML = HTML(c); const now = fields(); typed = null;
         if (same && old.length) { if (now.length) now.forEach((f, i) => { if (!old[i]) return; if (f.type === "checkbox") f.checked = old[i][1]; else f.value = old[i][0]; }); else typed = old; } // (not drawn while the server is asked)
-        drawn = of; for (const x of body.querySelectorAll("button, input, select")) if (c.busy) x.disabled = true;
+        const word = body.querySelector('[data-w="said"]'); if (word && wrote !== null) word.value = wrote; drawn = of; for (const x of body.querySelectorAll("button, input, select")) if (c.busy) x.disabled = true;
       }
     });
-    box.addEventListener("toggle", e => { if (e.target === box && box.open && !c.busy) c.refresh();
+    box.addEventListener("toggle", e => { if (e.target.dataset && e.target.dataset.w === "people") c.peopleOpen = e.target.open; if (e.target === box && box.open && !c.busy) c.refresh();
       const list = e.target.dataset && e.target.dataset.w === "mine"; if (list && e.target.open && !c.rooms && !c.busy) c.readOwn(); if (list && !e.target.open && !c.busy) c.rooms = null; }, true); // (read again each time it is opened)
     box.addEventListener("click", e => {
       const k = e.target.dataset && e.target.dataset.w;
       if (["again", "more", "close", "closeBundle", "install"].includes(k)) c[k]();
       if (k === "all" || k === "valid") c.choose(k);
       if (k === "choose") c.choose([...body.querySelectorAll('[data-w="entry"]:checked')].map(i => i.value));
+      if (k === "take") c.take(e.target.dataset.id); if (k === "revoke" && confirmed("Take this invitation back? Its key stops working at once.")) c.revoke(e.target.dataset.id); if (k === "hideKey") { c.key = null; e.target.parentElement.remove(); }
+      if (k === "returned" || k === "declined") c.answer(e.target.dataset.id, k, body.querySelector('[data-w="said"]').value);
       if (k === "part") c.part(Number(e.target.dataset.n));
       if (k === "save") c.save(Object.fromEntries(["collections", "maps", "drawings"].map(as => [as, [...body.querySelectorAll(`[data-w="own"][data-as="${as}"]:checked`)].map(i => i.value)])));
       if (k === "use") { const f = body.querySelector('[data-w="favour"]'); c.use(f && f.value); }
@@ -242,7 +268,9 @@
       if (k === "file") { const f = e.target.files && e.target.files[0]; if (f) c.send(f); }
       if (k === "pick") c.pick(e.target.dataset.source, e.target.value);
     });
-    box.addEventListener("submit", e => { if (e.target.dataset.w !== "table") return; e.preventDefault(); c.map(mappingOf(e.target, c.file.table.headers)); });
+    const confirmed = t => window.confirm(t);
+    box.addEventListener("submit", e => { if (e.target.dataset.w === "invite") { e.preventDefault(); const v = new FormData(e.target); return void c.invite({ name: String(v.get("name")).trim(), source: String(v.get("source")).trim(), days: Number(v.get("days")) }); }
+      if (e.target.dataset.w !== "table") return; e.preventDefault(); c.map(mappingOf(e.target, c.file.table.headers)); });
     return (api.panel = c);
   }
   const api = { controller, mount, HTML, panel: null };

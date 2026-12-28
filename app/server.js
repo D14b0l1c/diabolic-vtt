@@ -12210,6 +12210,28 @@ let shippedKeys = null;
 const shippedRules = () => shippedKeys || (shippedKeys = RulesCatalog.KINDS.flatMap(kind => rulesCatalog().list(kind, { role: "dm" })).filter(o => o.id.startsWith(RulesCatalog.NAMESPACES.srd + ":")).map(o => o.id));
 const imports = ImportStaging.create({ dir: path.join(DATA, "workshop-imports"), known: shippedRules, compare: async preview => homebrewLibrary && homebrewLibrary.context(preview), current: () => ({ game: GAME_ID, generation: gameSwitches }), rooms: homebrewRoomsCheck, warn: m => console.warn(m) });
 setInterval(() => imports.sweep(), 3600e3).unref();
+// ----- invited creators (engine/workshop-creators.js) -----
+// Only where everybody signs in: at a trusted table a name says nothing about who somebody is.
+if (process.env.WORKSHOP_CREATORS === "1" && !(WORKSHOP && PROTECTED)) console.warn("WORKSHOP_CREATORS=1 does nothing here: it needs WORKSHOP=1 and AUTH_MODE=protected.");
+const creators = WORKSHOP && PROTECTED && process.env.WORKSHOP_CREATORS === "1" ? require("./engine/workshop-creators.js").create({ dir: path.join(DATA, "workshop-creators"), warn: m => console.warn(m) }) : null;
+const creatorGuesses = Authentication.createLimiter({ max: 20, windowMs: 15 * 60e3 });
+// What somebody with an invitation's key may ask: their own files, and nothing about a game or what is installed.
+function invitedRoute(req, res, p) {
+  const wait = creatorGuesses.wait(remoteAddress(req)); if (wait) { res.setHeader("Retry-After", Math.ceil(wait / 1000)); return fail(res, 429, "RATE_LIMITED", "Too many wrong keys from this device. Wait a few minutes."); }
+  const token = Authentication.tokenFrom({ authorization: req.headers.authorization }), who = creators.whose(token);
+  if (!who) { creatorGuesses.fail(remoteAddress(req)); return fail(res, 401, "KEY_REFUSED", "This key is not known, has run out or was taken back."); }
+  const answer = act => { try { if (creators.whose(token) !== who) return fail(res, 401, "KEY_REFUSED", "This key is not known, has run out or was taken back."); return act(); } catch (e) { return workshopFailed(res, e); } };
+  const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
+  if (p === "/api/v1/workshop/inbox") {
+    if (req.method === "GET") return answer(() => v1Json(res, 200, creators.inbox(who)));
+    if (req.method !== "POST") return only("GET", "POST");
+    return body(req, res, 32 * 1024, b => answer(() => v1Json(res, 201, creators.announce(who, workshopJson(b), req.headers["idempotency-key"]))));
+  }
+  const one = p.match(/^\/api\/v1\/workshop\/inbox\/(sub_[0-9a-f]{32})(\/file)?$/);
+  if (one && one[2]) return req.method !== "PUT" ? only("PUT") : body(req, res, creators.most, b => answer(() => v1Json(res, 202, creators.receive(who, one[1], b))), r => fail(r, 413, "LIMIT_EXCEEDED", "A file may be " + Math.floor(creators.most / 1048576) + " MB at most."));
+  if (one) return req.method !== "DELETE" ? only("DELETE") : answer(() => { creators.takeBack(who, one[1]); res.writeHead(204, { "Cache-Control": "no-store" }); return res.end(); });
+  return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+}
 // ----- rooms from a ZIP (engine/homebrew-rooms.js) -----
 // A drawn room becomes a drawing of the game's own, which the DM puts in the game from the drawing page. A finished one becomes a map of
 // the game, beside those it has and unknown to players until the game first goes there. Both are known again by their id.
@@ -12286,13 +12308,20 @@ function workshopActor(req, res) {
   const who = signedIn ? (req.headers["x-connection"] && !c ? null : { dm: signedIn.role === "dm", name: signedIn.name }) : c;
   return Workshop.actorFor(who, GAME_ID, res.getHeader("X-Request-Id"));
 }
+const workshopJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
+function workshopFailed(res, e) {
+  if (e instanceof ImportStaging.ImportError || e instanceof WorkshopLibrary.LibraryError || e instanceof MapDrafts.DraftError || (e && e.constructor.name === "CreatorError")) { if (e.retryAfter) res.setHeader("Retry-After", e.retryAfter); return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...(e.detail ? { detail: e.detail } : {}) } }); }
+  console.error("Workshop request failed", e);
+  return e && e.code === "ENOSPC" ? fail(res, 507, "SPACE_REQUIRED", "The server's disk is full.") : fail(res, 500, "SERVER", "The server could not do that.");
+}
 function workshopRoute(req, res, p, query) {
   if (!WORKSHOP) return fail(res, 404, "NOT_FOUND", "There is no such API address.");
+  if (p === "/api/v1/workshop/inbox" || p.startsWith("/api/v1/workshop/inbox/")) return creators ? invitedRoute(req, res, p) : fail(res, 404, "NOT_FOUND", "This server takes no files from outside.");
   if (retiredConnections.has(req.headers["x-connection"])) return fail(res, ...staleAction(req));
   const actor = workshopActor(req, res);
   if (!actor) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
   const only = (...methods) => { res.setHeader("Allow", methods.join(", ")); return fail(res, 405, "METHOD_NOT_ALLOWED", "Use " + methods.join(" or ") + "."); };
-  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor, { store: !!homebrewLibrary })) : only("GET");
+  if (p === "/api/v1/workshop/capabilities") return req.method === "GET" ? v1Json(res, 200, Workshop.capabilities(actor, { store: !!homebrewLibrary, creators: !!creators })) : only("GET");
   if (actor.role !== "dm") return fail(res, 403, "DM_REQUIRED", "Only the DM can do that.");
   const answer = async act => {
     try {
@@ -12300,11 +12329,7 @@ function workshopRoute(req, res, p, query) {
       const now = workshopActor(req, res);
       if (!now || now.gameId !== actor.gameId || now.role !== actor.role) return fail(res, 409, "GAME_CHANGED", "The table changed game meanwhile. Nothing was kept.");
       return await act();
-    } catch (e) {
-      if (e instanceof ImportStaging.ImportError || e instanceof WorkshopLibrary.LibraryError || e instanceof MapDrafts.DraftError) { if (e.retryAfter) res.setHeader("Retry-After", e.retryAfter); return v1Json(res, e.status, { error: { code: e.code, message: e.message, ...(e.detail ? { detail: e.detail } : {}) } }); }
-      console.error("Workshop request failed", e);
-      return e && e.code === "ENOSPC" ? fail(res, 507, "SPACE_REQUIRED", "The server's disk is full.") : fail(res, 500, "SERVER", "The server could not do that.");
-    }
+    } catch (e) { return workshopFailed(res, e); }
   };
   if (p === "/api/v1/workshop/imports") {
     if (req.method !== "POST") return only("POST");
@@ -12329,7 +12354,23 @@ function workshopRoute(req, res, p, query) {
       return v1Json(res, 202, job, { ETag: imports.tag(actor, one[1]) });
     }));
   }
-  const readJson = b => { try { const v = JSON.parse(b.toString("utf8")); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} throw new WorkshopLibrary.LibraryError(400, "BAD_JSON", "The request must be a JSON object."); };
+  const readJson = workshopJson;
+  if (creators && p === "/api/v1/workshop/creators") {
+    if (req.method === "GET") return answer(() => v1Json(res, 200, creators.list()));
+    if (req.method !== "POST") return only("GET", "POST");
+    return body(req, res, 4096, b => answer(() => v1Json(res, 201, creators.invite(readJson(b), actor.name))));
+  }
+  const invited = creators && p.match(/^\/api\/v1\/workshop\/creators\/([0-9a-f]{16})$/);
+  if (invited) return req.method === "DELETE" ? answer(() => v1Json(res, 200, creators.revoke(invited[1], actor.name))) : only("DELETE");
+  const sent = creators && p.match(/^\/api\/v1\/workshop\/submissions\/(sub_[0-9a-f]{32})\/(import|answer)$/);
+  if (sent) {
+    if (req.method !== "POST") return only("POST");
+    return body(req, res, 32 * 1024, b => answer(() => {
+      if (sent[2] === "answer") return v1Json(res, 200, creators.answer(sent[1], readJson(b), actor.name));
+      const f = creators.open(sent[1]), job = imports.copyIn(actor, { purpose: /\.zip$/i.test(f.fileName) ? "rooms" : "content", fileName: f.fileName }, f.bytes, req.headers["idempotency-key"], sent[1]);
+      return v1Json(res, 201, job, { Location: "/api/v1/workshop/imports/" + job.id });
+    }));
+  }
   const sendZip = (zip, name) => {
     res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": zip.length, "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="' + name + '"', "X-Content-Type-Options": "nosniff" }); return res.end(zip);
   };
@@ -12352,9 +12393,11 @@ function workshopRoute(req, res, p, query) {
     return body(req, res, 4096, b => answer(async () => {
       if (!homebrewLibrary && !(imports.get(actor, one[1]).preview || {}).rooms) return fail(res, 404, "NOT_FOUND", "This server installs no collections (WORKSHOP_STORE is off).");
       const plan = imports.plan(actor, one[1], readJson(b).digest, req.headers["if-match"]);
-      if (plan.rooms) { const added = installHomebrewRooms(plan); imports.installed(actor, one[1], added); return v1Json(res, added.status === "added" ? 201 : 200, added); }
+      const from = creators ? imports.get(actor, one[1]).from : null, only = from && plan.pack && creators.sourceOf(from), took = () => { if (from) creators.installed(from, plan.digest, actor.name); };
+      if (only && plan.pack.source.id !== only) return fail(res, 409, "WRONG_SOURCE", "Whoever sent this is invited to send " + only + ", and this is " + plan.pack.source.id + ". Send it back, or import the file yourself.");
+      if (plan.rooms) { const added = installHomebrewRooms(plan); imports.installed(actor, one[1], added); took(); return v1Json(res, added.status === "added" ? 201 : 200, added); }
       const done = await homebrewLibrary.install(plan, req.headers["idempotency-key"]);
-      imports.installed(actor, one[1], done);
+      imports.installed(actor, one[1], done); took();
       return v1Json(res, done.status === "published" ? 201 : 200, done);
     }));
   }

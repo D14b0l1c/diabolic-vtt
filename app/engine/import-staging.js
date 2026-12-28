@@ -79,15 +79,16 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     return j && j.game === actor.gameId ? j : refuse(404, "NOT_FOUND", "There is no such import in this game.");
   }
   function view(j) {
-    const { id, state, game, fileName, declaredBytes, bytes, digest, family, error, table, parts, mapping, select, preview, installed } = j, all = j.findings || [], finished = !waiting(j) && !error;
-    return { id, state, game, fileName, declaredBytes, ...(digest ? { bytes, digest } : {}), createdAt: new Date(j.createdAt).toISOString(), expiresAt: new Date(expiresAt(j)).toISOString(),
+    const { id, state, game, fileName, declaredBytes, bytes, digest, family, error, table, parts, mapping, select, preview, installed, from } = j, all = j.findings || [], finished = !waiting(j) && !error;
+    return { id, state, game, fileName, declaredBytes, ...(from ? { from } : {}), ...(digest ? { bytes, digest } : {}), createdAt: new Date(j.createdAt).toISOString(), expiresAt: new Date(expiresAt(j)).toISOString(),
       revision: j.revision || 1, ...(mapping ? { mapping } : {}), ...(select ? { select } : {}),
       ...(finished && family ? { family, findingCount: j.findingCount ?? all.length, findings: all.slice(0, L.findings), ...(table ? { table } : {}), ...(parts ? { parts } : {}), ...(preview ? { preview } : {}), ...(installed ? { installed } : {}) } : {}), ...(error ? { error } : {}) };
   }
   const tagOf = j => `"${j.id}.${j.revision || 1}"`; // for If-Match
 
   // key: the asker's own Idempotency-Key. The same key and request again is answered with the same job.
-  function start(actor, input, key) {
+  // from: the file of an invited creator this is a copy of (workshop-creators.js).
+  function start(actor, input, key, from) {
     if (typeof key !== "string" || !/^[\w.:-]{8,100}$/.test(key)) refuse(400, "KEY_REQUIRED", "Send an Idempotency-Key of 8 to 100 letters, digits or . : _ -");
     if (!input || typeof input !== "object" || Array.isArray(input)) refuse(400, "BAD_REQUEST", "The request must be a JSON object.");
     if (!["content", "rooms"].includes(input.purpose)) refuse(400, "BAD_PURPOSE", "purpose must be content, or rooms for a ZIP of rooms.");
@@ -96,14 +97,14 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     if (input.declaredBytes > most) refuse(413, "LIMIT_EXCEEDED", `A ${rooms ? "ZIP of rooms" : "homebrew file"} may be ${Math.floor(most / 1048576)} MB at most.`);
     const fileName = String(input.fileName ?? "").replace(/^.*[\\/]/, "").replace(/[\p{Cc}\p{Cf}<>]/gu, "").trim().slice(0, 120) || "file";
     sweep();
-    const request = sha(JSON.stringify([fileName, input.declaredBytes, ...(rooms ? [true] : [])])), mark = sha(JSON.stringify([actor.gameId, actor.role, actor.name, key]));
+    const request = sha(JSON.stringify([fileName, input.declaredBytes, ...(rooms ? [true] : []), ...(from ? [from] : [])])), mark = sha(JSON.stringify([actor.gameId, actor.role, actor.name, key]));
     const before = [...jobs.values()].find(j => j.key === mark);
     if (before) return before.request === request ? view(before) : refuse(409, "KEY_REUSED", "That Idempotency-Key was used for another file.");
     if ([...jobs.values()].filter(j => j.game === actor.gameId).length >= L.heldPerGame || jobs.size >= L.held) refuse(507, "SPACE_REQUIRED", "Too many files are waiting in the Workshop. Delete one first.");
     const large = [...jobs.values()].filter(j => j.rooms);
     if (rooms && (large.length >= L.rooms || large.filter(j => j.game === actor.gameId).length >= L.roomsPerGame)) refuse(507, "SPACE_REQUIRED", "Too many ZIP files of rooms are waiting in the Workshop. Delete one first.");
     const at = now();
-    return view(keep({ id: "imp_" + crypto.randomBytes(16).toString("hex"), state: "created", game: actor.gameId, key: mark, request, fileName, declaredBytes: input.declaredBytes, ...(rooms ? { rooms } : {}), createdAt: at, touchedAt: at }));
+    return view(keep({ id: "imp_" + crypto.randomBytes(16).toString("hex"), state: "created", game: actor.gameId, key: mark, request, fileName, declaredBytes: input.declaredBytes, ...(rooms ? { rooms } : {}), ...(from ? { from } : {}), createdAt: at, touchedAt: at }));
   }
 
   function room(j) {
@@ -132,8 +133,12 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
     if (j.state !== "opened") refuse(409, "NOT_READY", "This import does not hold several files.");
     const bytes = fs.readFileSync(file(id, ".bin")), part = "sha256:" + sha(bytes) === j.digest ? require("./homebrew-bundle.js").part(bytes, n) : null;
     if (!part) refuse(409, "BAD_PART", "This part cannot be used, or there is none.");
-    const had = new Set(jobs.keys()), made = start(actor, { purpose: part.rooms ? "rooms" : "content", fileName: part.name, declaredBytes: part.data.length }, key);
-    try { return receive(actor, made.id, part.data); } catch (e) { if (!had.has(made.id)) drop(jobs.get(made.id)); throw e; }
+    return copyIn(actor, { purpose: part.rooms ? "rooms" : "content", fileName: part.name }, part.data, key, j.from);
+  }
+  // A file the server has already, as an import: made and sent in one step, or not at all.
+  function copyIn(actor, about, bytes, key, from) {
+    const had = new Set(jobs.keys()), made = start(actor, { ...about, declaredBytes: bytes.length }, key, from);
+    try { return receive(actor, made.id, bytes); } catch (e) { if (!had.has(made.id)) drop(jobs.get(made.id)); throw e; }
   }
 
   // How the columns of a table are to be read, and which entries are wanted: the whole of it every time. match: the If-Match header, the
@@ -255,7 +260,7 @@ function create({ dir, current, known = () => [], compare = async () => null, ro
   const cancel = (actor, id) => drop(find(actor, id));
   open();
   const tag = (actor, id) => tagOf(find(actor, id));
-  return { start, receive, take, limitOf, remap, entries, plan, installed, tag, get, cancel, sweep, idle: () => !running && !queue.length };
+  return { start, receive, take, copyIn, limitOf, remap, entries, plan, installed, tag, get, cancel, sweep, idle: () => !running && !queue.length };
 }
 
 module.exports = { create, ImportError, LIMITS };

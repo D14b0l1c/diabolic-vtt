@@ -68,6 +68,12 @@ const ROUTES = Object.freeze([
   { path: "/api/join", need: "dm" },
   // the Workshop (docs/workshop.md, off unless WORKSHOP=1): what it can do is told to anybody in the game; the rest of it is the DM's
   { path: "/api/v1/workshop/capabilities", need: "player" },
+  // (an invited creator is nobody of the game: the key they send is asked for by the route itself)
+  { path: "/api/v1/workshop/inbox", need: "public" },
+  { prefix: "/api/v1/workshop/inbox/", need: "public" },
+  { path: "/api/v1/workshop/creators", need: "dm" },
+  { prefix: "/api/v1/workshop/creators/", need: "dm" },
+  { prefix: "/api/v1/workshop/submissions/", need: "dm" },
   { path: "/api/v1/workshop/imports", need: "dm" },
   { prefix: "/api/v1/workshop/imports/", need: "dm" },
   { path: "/api/v1/workshop/export", need: "dm" },

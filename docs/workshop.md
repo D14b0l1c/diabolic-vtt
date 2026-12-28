@@ -177,6 +177,28 @@ Under **Pass homebrew on to another game** the DM ticks installed collections, f
   versions of others it was made with, each by its digest. Each file in the ZIP can also be sent by itself.
 - Heroes are not in it. At most 60 MB together.
 
+## Invited creators
+
+People can send you files without being in a game. This is off unless `DVTT_WORKSHOP_CREATORS=1` is set (`WORKSHOP_CREATORS=1`), and it works only in
+[protected mode](security-model.md), where everybody signs in: at a trusted table a name says nothing about who somebody is.
+
+1. In the Homebrew panel, under **Invited creators**, type a name and press **Make a key**. You may allow only one collection id, and choose how long the key
+   works: 30 days if you do not say. The key is shown once. Give it to them privately, with the server's address and `/send-homebrew.html`.
+2. They open that page, type the key, and send a JSON, CSV or ZIP file with a word to you. They must be able to reach the server, so
+   [the same rules as for players](networking.md) count: a private network, or HTTPS.
+3. You see it under **Invited creators**. **Look at it** opens it like a file you chose yourself. Install it, or write what should be different and
+   press **Send the answer**. The errors that were found are written there for you to change or delete.
+4. They read the answer on their page and send a better version, which takes the place of the first.
+
+- **A key opens that page and nothing else.** With it nobody sees a game, a player, what is installed, or what somebody else sent. They learn that a file was
+  accepted, not where it is used.
+- **Take back** stops a key at once. What was sent stays until you decide, and what is installed stays installed.
+- Each may have 5 files waiting and send 20 a day, each at most 10 MB. A file is deleted once it is accepted, declined or taken back; the
+  record of it, with the answers and the digest of what was installed, stays (the last 500), and **What happened** lists the last steps.
+- Installing something of a file accepts it, also when it is only a part of it.
+- Only a key's hash is kept, in `<DATA_DIR>/workshop-creators/`. The panel's review is the DM's; there are no other reviewers. Nobody is told by mail
+  or message: look at the panel, and they at their page.
+
 ## Installing, and the games that use it
 
 - **You approve what you saw.** The preview has a `digest`, the name of exactly the chosen entries. Installing takes that digest and nothing else: after

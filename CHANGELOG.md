@@ -43,6 +43,7 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A homebrew file can [depend on the basic rules or on a shipped campaign's monsters](docs/workshop.md#installing-and-the-games-that-use-it) in the version it names.
 - The DM can [pass rooms on](docs/workshop.md#rooms): rooms of a game, finished or as they were drawn, are saved as a ZIP from the Homebrew panel, and another game takes it there. The list says what stays behind.
 - Homebrew [goes from one server to another in one file](docs/workshop.md#one-file-with-everything): collections with all the homebrew they need, rooms and drawings. What nobody has cleared for passing on stays out, and the other DM looks at each part before it is installed.
+- In protected mode the DM can [invite people to send homebrew](docs/workshop.md#invited-creators) (`WORKSHOP_CREATORS=1`, off by default). Their key opens one page, where they send files and read the answers, and nothing of a game.
 
 ### Changed
 
