@@ -140,13 +140,14 @@ test("workflows call only scripts that exist, and CI runs the documented local c
   assert.match(ci, /run: node --test --test-concurrency=1 app\/tests\/security\/\*\.test\.js$/m);
   assert.match(ci, /run: node --test --test-concurrency=1 app\/tests\/performance\/\*\.test\.js$/m);
   assert.match(ci, /run: node tools\/ci\/assurance-gate\.js$/m);
+  assert.match(ci, /part: \["1", "2", "3"\]\n[^]*run: node app\/tests\/on-database\/run\.js --part \$\{\{ matrix\.part \}\}\/3$/m, "all parts of the tests on the database");
   assert.match(ci, /run: node --test app\/tests\/campaign-integrity\.test\.js .*app\/tests\/halloween-maps\.test\.js app\/tests\/halloween-game-concepts\.test\.js$/m);
   assert.match(ci, /run: python -I tools\/validate_public\.py campaigns\/halloween-haunted-mansion$/m);
   assert.match(ci, /run: python -I -m unittest discover -s tools\/tests -p test_export_public\.py -v$/m);
   assert.match(ci, /^ {2}schedule:\n {4}- cron: /m);
   const jobs = ci.split(/\n(?= {2}[\w-]+:\n)/).filter(j => /^ {2}[\w-]+:\n {4}name: /.test(j));
   const job = id => jobs.find(j => j.startsWith("  " + id + ":\n")) || assert.fail("no job " + id);
-  for (const id of ["node-tests", "python-tools", "container", "security", "performance", "assurance-gate", "campaign-integrity"])
+  for (const id of ["node-tests", "database-tests", "python-tools", "container", "security", "performance", "assurance-gate", "campaign-integrity"])
     assert.doesNotMatch(job(id), /^ {4}if:/m, id + " runs on every event: required");
   assert.match(job("endurance"), /^ {4}if: github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'$/m, "endurance only on the schedule or by hand");
   assert.match(job("endurance"), /ENDURANCE_ACTIONS: "15000"/);

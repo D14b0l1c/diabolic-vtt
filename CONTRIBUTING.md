@@ -54,6 +54,7 @@ While working, run the tests for the area you changed (for example `node --test 
 Every pull request and every push to main runs `.github/workflows/ci.yml`, and it also runs every night. A pull request is ready to merge only when every required job is green:
 
 - Node 22, 24 and 26: the regression suite, the storage suite, then the startup smoke test.
+- Node 24, in three parts: every test that starts a server, with the server [playing from the database](docs/engineering/sqlite-foundation.md#playing-from-the-database).
 - Python 3.11, 3.12, 3.13 and 3.14 on Linux, and 3.14 on Windows: the publication tool tests.
 - The security suite and the performance suite, each one file at a time ([system acceptance plan](docs/system-acceptance-plan.md)).
 - The assurance gate: no test in those suites is skipped, and every `todo` test names an open finding of the plan.
@@ -67,6 +68,7 @@ Python 3.15 also runs, marked "allowed to fail": its result is shown but does no
 | CI job | Local command |
 |---|---|
 | Node 22, 24 and 26 tests | `node --test app/tests/*.test.js` |
+| Tests on the database | `node app/tests/on-database/run.js`, or a part of them with `--part 1/3` |
 | Startup smoke test (no container) | `node tools/ci/smoke-health.js --server` |
 | Publication tool tests (Python 3.11 to 3.14 on Linux and 3.14 on Windows; 3.15 runs too, allowed to fail) | `python -I -m unittest discover -s tools/tests -v` |
 | Security suite | `node --test --test-concurrency=1 app/tests/security/*.test.js` |

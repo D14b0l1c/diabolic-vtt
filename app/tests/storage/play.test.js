@@ -157,12 +157,38 @@ test("a game changed by something else is not written over: the change is refuse
 });
 
 // A database that answers as it is told, for what cannot be made to happen with a real one.
-function acted(t, { commit, find }) {
+function acted(t, { commit, find, lateMs = 100 }) {
   const log = [], res = () => new Answer(), outbox = Outbox.create();
-  const turns = Turns.create({ outbox, log: () => {}, againMs: 5, waiting: 3, hooks: { mark: () => null, gather: ({ receipt }) => ({ receipt }), commit, find, settle: () => log.push("settled"), undo: (m, { tell }) => log.push("undone" + (tell ? " and told" : "")), reload: async () => {}, look: async () => ({ receipt: null, forgotten: 0 }), now: () => ({ epoch: 1, rev: 0 }) } });
+  const turns = Turns.create({ outbox, log: () => {}, againMs: 5, lateMs, waiting: 3, hooks: { mark: () => null, gather: ({ receipt }) => ({ receipt }), commit, find, settle: () => log.push("settled"), undo: (m, { tell }) => log.push("undone" + (tell ? " and told" : "")), reload: async () => {}, look: async () => ({ receipt: null, forgotten: 0 }), now: () => ({ epoch: 1, rev: 0 }) } });
   const go = name => { const r = res(); return turns.run({ res: r, work: () => { log.push(name); turns.changed(); r.writeHead(200); r.end(name); }, refuse: e => { r.writeHead(503); r.end(e.code); } }).then(() => r.text); };
   return { turns, log, go };
 }
+test("a screen that has gone is taken off the table also after a pause and behind a full line; only a stop leaves it", async t => {
+  let asked = 0; const waits = [];
+  const f = acted(t, { commit: () => (asked ? new Promise(r => waits.push(() => r({ games: [] }))) : uncertain()), find: async () => { if (++asked < 3) throw new Error("the disk is away"); return null; } });
+  const gone = name => f.turns.run({ must: true, work: () => f.log.push(name + " gone") });
+  const one = f.go("one"), before = gone("a"); await one;
+  const during = gone("b");
+  assert.equal(f.turns.health().state, "paused");
+  assert.deepEqual([(await before).ok, (await during).ok], [true, true]);
+  const busy = [f.go("two"), f.go("three"), f.go("four"), f.go("five")], behind = gone("c");
+  assert.equal(await f.go("six"), "TOO_BUSY");
+  while (!f.log.includes("c gone")) { waits.shift()?.(); await pause(1); }
+  assert.deepEqual([await Promise.all(busy), (await behind).ok, f.log.filter(x => / gone/.test(x))], [["two", "three", "four", "five"], true, ["a gone", "b gone", "c gone"]]);
+  await f.turns.close();
+  assert.equal((await gone("d")).ok, false);
+});
+
+test("a timer has its turn also at a table that is never idle, once, and not before it was passed over for a while", async t => {
+  const f = acted(t, { find: async () => null, commit: () => pause(3).then(() => ({ games: [] })) });
+  let on = true, ticks = 0; const began = Date.now(), at = [], tick = () => { ticks++; at.push(Date.now() - began); };
+  const busy = Array.from({ length: 3 }, async () => { while (on) await f.go("x"); });
+  const timer = setInterval(() => f.turns.runNow(tick), 5);
+  await pause(400);
+  on = false; clearInterval(timer); await Promise.all(busy);
+  assert.ok(ticks >= 2 && ticks <= 5 && at[0] >= 90, JSON.stringify(at));
+});
+
 const uncertain = () => Promise.reject(Object.assign(new Error("?"), { code: "COMMIT_UNCERTAIN", outcome: "uncertain" }));
 
 for (const [what, answer, after] of [["it was made", { games: [] }, ["one", "settled", "undone and told"]], ["it was not", null, ["one", "undone and told"]]])

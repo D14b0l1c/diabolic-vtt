@@ -105,6 +105,7 @@ const localAi = LocalAi.create({ env: process.env });
 // down (writeTurn) and committed with everything else that changed, and only then is anything sent. When that fails, undoTurn puts
 // the last committed game back. The functions below that save, read a request or remove a file are replaced by ones that do so.
 const PASSING = PLAY ? require("./engine/passing-actions.js").PASSING : null;
+const RETIRING = new Set(); // pictures of deleted maps that go when the game without them is saved: in no list any more
 const ticking = fn => PLAY ? PLAY.timer(fn) : fn; // a timer that may change the game
 if (PLAY) {
   save = () => PLAY.changed(); // kept at the end of the turn, whole or not at all
@@ -126,8 +127,11 @@ if (PLAY) {
   }), tooBig);
   helloGame = c => ({ ...files.helloGame(c), epoch: PLAY.at().epoch, at: gameAt() });
   restoreBackup = id => { PLAY.replaced(GAME_ID); return files.restoreBackup(id); }; // first, so that the screens are told the new epoch; a refused one changes nothing
-  appearedTell = () => void PLAY.turn({ work: files.appearedTell }); // said a moment later, so in a turn of its own
-  retireUploadedMap = full => PLAY.afterwards(() => files.retireUploadedMap(full)); // the picture goes when the game without it is saved
+  appearedTell = () => void PLAY.turn({ work: files.appearedTell, must: true }); // said a moment later, so in a turn of its own
+  retireUploadedMap = full => { // the picture goes when the game without it is saved; until then it is in no list
+    RETIRING.add(full); PLAY.ifDropped(() => RETIRING.delete(full));
+    PLAY.afterwards(() => { try { files.retireUploadedMap(full); } catch (e) { catCache = null; throw e; } finally { RETIRING.delete(full); } });
+  };
 }
 // One request, or its body when that has arrived (sent), as a turn. What was asked and answered while it waited in line is asked again
 // when its turn comes: who sent it, and which game it was for.
@@ -182,7 +186,7 @@ function databaseHealth(res) {
   res.end(JSON.stringify({ ok, uptimeS: Math.round(process.uptime()), clients: clients.size, dmConnected: [...clients].some(c => c.dm), lastSaveOk: h.state === "open", lastSaveAt: h.lastCommitAt, ...(writable ? {} : { dataWritable: false }), database: h }));
 }
 // what of a moment is not in the saved game: which screens there are, and what each is
-function turnMark() { return { clients: [...clients].map(c => [c, { ...c }]), key: dmContentKey }; }
+function turnMark() { return { clients: [...clients].map(c => [c, { ...c }]), key: dmContentKey, due: [...appearedTell.due || []] }; }
 // The running game as it is now, for the commit; its heroes go to the saved heroes in the same one.
 function writeTurn() {
   const text = stateText(), changed = text !== PLAY.textNow(GAME_ID);
@@ -210,7 +214,9 @@ function undoTurn(mark, { tell }) {
   for (const [c, was] of mark.clients) if (!c.res.destroyed) { clients.add(Object.assign(c, was)); retiredConnections.delete(c.id); }
   savedHeroes.reload();
   catCache = null; clueTitleCache = null; sceneCache = { at: 0, rooms: {} }; rulesCache = { at: 0, pack: "", cat: null, warned: "" }; mapDimensionCache.clear();
-  appearedTell.due = []; elevationSeen = null;
+  elevationSeen = null;
+  appearedTell.due = [...mark.due]; // what an earlier turn has still to say; that of this one is gone
+  if (mark.due.length) setTimeout(appearedTell, 5000).unref(); // when it was that turn itself that could not be saved
   adoptGame(gameStates.peek(GAME_ID));
   dropVision(); exploredAt.clear(); carriedTold.clear(); veilSent = "";
   if (!tell) return;
@@ -666,6 +672,7 @@ function catalog() {
     doors.push({ n: Number(m[1]), lair, monster: mon ? mon.name : null, map: map ? map.url : null });
   }
   for (const f of fs.readdirSync(MAP_UPLOADS).filter(f => IMG.test(f))) {
+    if (typeof RETIRING !== "undefined" && RETIRING.has(safeJoin(MAP_UPLOADS, f))) continue;
     const match = f.match(/^[a-f0-9]{24}-(.+)\.(png|jpg|webp)$/);
     if (match) maps.push(uploadedMapEntry(f, nonShadowingMapName(mapNames[f] || match[1], maps), mapDimensions(path.join(MAP_UPLOADS, f))));
   }
@@ -11652,7 +11659,7 @@ function route(req, res, url, p) {
     const sight = sightFor(c, maps);
     send(c, { type: "hello", you: { name: c.name, connection: c.id, dm: c.dm, ...(req.dmKeyWait ? { dmKeyWait: req.dmKeyWait } : {}), ...(c.dm && !PROTECTED ? { contentKey: dmContentKey } : {}) }, game: helloGame(c), catalog: catalogFor(c), state: { ...viewFor(c, sight), chat: chatHistory(c, sight) } });
     clients.add(c); presence(); veilMoved(); const left = () => { clients.delete(c); if (c.heroId && !c.dm) hadPlayer.add(c.heroId); /* a player's screen played this hero: it may step out when they stay away (awayWatch) */ presence(); veilMoved(); };
-    req.on("close", typeof PLAY !== "undefined" && PLAY ? () => PLAY.turn({ work: left }) : left); return;
+    req.on("close", typeof PLAY !== "undefined" && PLAY ? () => PLAY.turn({ work: left, must: true }) : left); return;
   }
   const lt = p.match(/^\/letter\/([A-Z0-9_])-(\d{1,3})\.svg$/);
   if (lt) { // lettered hero token, drawn on request

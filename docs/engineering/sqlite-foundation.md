@@ -304,7 +304,8 @@ and `/api/health` do not wait. Every table waits for every change: one game runs
 | 256 turns wait; the server stops | 503 `TOO_BUSY`, `STOPPING` | Nothing was done |
 | The game was changed for another, or for an older copy, while the request waited | 409 `GAME_CHANGED` | Nothing was done |
 
-After a full disk the database is opened again when somebody changes something, at most every 5 seconds; timers wait until a change was saved.
+After a full disk the database is opened again when somebody changes something, at most every 5 seconds; timers wait until a change was saved. A timer does not stand in line,
+but one that was passed over for 2 seconds at a busy table does, so that a fight goes on. A screen that leaves is taken off the table also after a pause and behind a full line.
 
 **The same action twice.** The hello has `game.at`, where the game stands. A program names an action with `x-command-id` (8 to 80 letters, digits, `.`, `_`, `-`) and sends
 `x-game-at` with it, as last told in the hello or in the `X-Game-At` of an answer. The same name with the same contents gets the first answer again, with
@@ -464,3 +465,16 @@ and every example pack out again with its digest. For the application's own coll
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
 save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux. Windows and the Alpine image are not covered yet.
+
+### The ordinary tests on the database
+
+`node app/tests/on-database/run.js` runs every test file that starts a server, with that server playing from the database; `--part 1/3` runs a part, and a
+name one file. No test is changed for it, and without this command everything is as ever. `hook.js` is loaded before each file:
+
+- A server is started through `start.js`, which first imports the files that the test wrote and puts the database in use, as the command does.
+- When the test reads `state.json` or another file that is rows now, it gets what is committed at that moment. When it writes one while no server
+  runs, the folder is exported to files first and imported again at the next start. Under a running server that is an error.
+- After each server has stopped its folder is looked at: no file that belongs in the database, no row that points at nothing. Its output may have no
+  word of a change that was not saved or not undone. Each is a failure.
+
+`listed.json` has the tests that cannot pass, each with its reason. They run too, and one that passes has to be taken off.
