@@ -10,7 +10,7 @@ The same form also has a page of its own, `/monsters.html`, linked from the firs
 2. **Your monsters** lists what you made. Each one can be opened and changed, renamed, copied, saved as a file and deleted. A monster of the free rules is only ever copied: the original stays as it is.
 3. **Add to a campaign or game** puts a copy where you choose. From then on the two are separate. Built-in campaigns are not offered, because they are read-only; duplicate one to get your own.
    - In a campaign it joins **Monsters and NPCs**, also in a Create session of it.
-   - In a game it stands under **Homebrew** in the DM's monster list, ready to place or to build an encounter with. A game that is not open gets it when it is opened next.
+   - In a game it stands under **Homebrew** in the DM's monster list, ready to place or to build an encounter with. When the open game's campaign has a monster of that name too, the page says so; neither is replaced. A game that is not open gets it when it is opened next.
    - A name that is taken there is said, and replaced only when you choose the same place again. Monsters already on a map stay as they are.
 
 If the same monster was changed on another screen meanwhile, your save is refused and can be kept as a copy. A monster whose numbers grow with the party's level has no form; everything else works for it.
@@ -36,7 +36,11 @@ A power that recharges ("Recharge 5-6") can be used once; the DM rolls the d6 at
 **Import monsters** reads:
 
 - a **monster file** (`.json`): what **Export** writes, one monster's fields, a list of them, or one [profile file](campaign-authoring.md#creature-profiles) of a campaign;
-- **pasted stat blocks** in the layout of the SRD 5.1, one or many: the name, a line like "Small humanoid (goblinoid), neutral evil", then Armor Class and the rest. Text copied from a PDF may have its lines broken anywhere.
+- **pasted stat blocks** in the layout of the SRD 5.1, one or many, or a text file of them: the name, a line like "Small humanoid (goblinoid), neutral evil", then Armor Class and the rest. Text copied from a PDF may have its lines broken anywhere;
+- a **PDF** with text in it: the monsters in it are found, up to 500, and everything else is named and passed over. It is read in your browser and sent nowhere. A scan is only pictures and cannot be read;
+- a **filled in sheet** ([standard formats](import-formats.md)), as text or a PDF. **Save a blank sheet to fill in** gives you one.
+
+A Word document has to be saved as a PDF or as text first. When a file cannot be read, the page says why.
 
 The screen has three steps: choose, check, add. Nothing is saved before the last one.
 
@@ -79,4 +83,4 @@ A file holds up to 200 monsters.
 
 A full monster is the same two files as any creature: its note, and `content/monster-profiles/<Name>.json`. The stat block is kept in the profile file as `statBlock`, beside the numbers made from it. An older version of the application ignores that field and plays the numbers. In the note the DM's own text is under `## Notes`; the stat block above it is written again whenever the monster is saved.
 
-The reading, checking and compiling is `app/engine/monster-statblock.js`; the server and the page use the same module. The route is `POST /api/creator/monsters` ([API](api.md#campaign-creator-and-campaign-packages-json)).
+The reading, checking and compiling is `app/engine/monster-statblock.js`; the server and the page use the same module. `app/client/monster-files.js` tells the kinds of file apart and hands PDFs and sheets to [the homebrew readers](homebrew-pdf.md). The route is `POST /api/creator/monsters` ([API](api.md#campaign-creator-and-campaign-packages-json)).

@@ -22,7 +22,7 @@ function create(storage) {
 
     // Drawn maps. changes: a list of { do, id, ... } as sqlite/library.js has them, made in one transaction. It answers { <project>: its rev }.
     maps: Object.freeze({
-      projects: ({ gameId, all } = {}) => ask("map.projects", { gameId, all }), // without both: those of the library
+      projects: ({ gameId, all, documents } = {}) => ask("map.projects", { gameId, all, documents }), // without gameId and all: those of the library
       read: id => ask("map.read", { id }), // with its drafts, edits and pictures, and the names of its releases; or null
       release: (id, releaseId) => ask("map.release", { id, releaseId }),
       write: changes => ask("map.write", { changes: changes.map(given) })

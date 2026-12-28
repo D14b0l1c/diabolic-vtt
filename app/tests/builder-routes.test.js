@@ -46,20 +46,22 @@ test("a copy goes into a campaign of the DM's own once, and into its Create sess
 });
 
 test("the open game gets a copy at once and can fight it; a closed game gets its copy when it is opened", async t => {
-  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), [, m] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin });
+  const f = await apiFixture(t, { env: { BUILDERS: "1" }, setup: dir => { fs.mkdirSync(path.join(dir, "Monsters")); fs.writeFileSync(path.join(dir, "Monsters", "Bog Cat.md"), "---\ntype: monster\n---\nIt waits.\n"); } }), ask = caller(f), [, m] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin });
   const [, one] = await ask("POST", "/api/games", { campaign: "mounted/diabolic-vtt", name: "One" }), k = [one.dmKey];
   assert.deepEqual(code(await add(ask, m.id, { game: one.game.id })), [403, "DM_KEY_REQUIRED"]); assert.deepEqual(code(await add(ask, m.id, { game: "g-aaaaaaaaaa" }, k)), [404, "NO_GAME"]);
   assert.equal((await add(ask, m.id, { game: one.game.id }, k))[1].status, "added"); assert.deepEqual(code(await add(ask, m.id, { game: one.game.id }, k)), [409, "NAME_TAKEN"]);
   const dm = await f.screen("dm", "Table DM", "&gamekey=" + encodeURIComponent(one.dmKey)), listed = dm.hello.catalog ? dm.hello.catalog.homebrew : (await (await f.get("/api/catalog?role=dm", { "x-connection": dm.id })).json()).homebrew;
   const mine = listed.find(x => x.name === "Snow Goblin"); assert.ok(mine);
   const page = await f.get("/api/v1/workshop/creatures/" + mine.brew, { "x-connection": dm.id }); assert.equal(page.status, 200); assert.equal((await page.json()).name, "Snow Goblin");
+  const theirs = "Bog Cat", [, n] = await ask("POST", "/api/builder/monster", { name: theirs, data: goblin }), twin = (await add(ask, n.id, { game: one.game.id }, k))[1];
+  assert.deepEqual([twin.status, twin.sameName], ["added", true], "a monster of the campaign with that name is said, and stays");
   const map = (dm.hello.catalog || {}).maps[0].url, built = await f.post("/api/action", { type: "encounter", brew: mine.brew, count: 2, map }, { ...J, "x-connection": dm.id }); assert.equal(built.status, 204, await built.text());
   const [, two] = await ask("POST", "/api/games", { campaign: "mounted/diabolic-vtt", name: "Two" }, k), both = [one.dmKey, two.dmKey];
   await ask("PUT", "/api/builder/monster/" + m.id, { rev: 1, name: "Late Goblin" });
   assert.equal((await add(ask, m.id, { game: one.game.id }, both))[1].status, "waiting"); await ask("DELETE", "/api/builder/monster/" + m.id + "?rev=2");
   assert.equal((await ask("POST", "/api/games/" + one.game.id + "/resume", {}, both))[0], 200);
   const saved = () => JSON.parse(fs.readFileSync(path.join(f.data, "games", one.game.id, "state.json"), "utf8"));
-  await until("the waiting monster arrives", () => (saved().builderCreatures || []).length === 2); assert.deepEqual(saved().builderCreatures.map(c => c.name), ["Snow Goblin", "Late Goblin"]);
+  await until("the waiting monster arrives", () => (saved().builderCreatures || []).length === 3); assert.deepEqual(saved().builderCreatures.map(c => c.name), ["Snow Goblin", theirs, "Late Goblin"]);
   assert.equal(saved().tokens.filter(x => x.brew === mine.brew).length, 2);
 });
 
