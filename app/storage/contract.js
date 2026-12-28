@@ -134,9 +134,9 @@ const OPERATIONS = {
   "hero.list": { kind: "read", args: {} },
   "hero.read": { kind: "read", args: { heroId: v => typeof v === "string" } },
   // The running game: asked for through play.js. One commit is everything that one turn changed, with its receipt. Of each game: what
-  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. removed: games that are deleted. passing: the receipt is kept for a time only.
+  // it was made on (epoch, rev), and only the parts that changed. A setup without a text is taken away. copyOf: a new game uses the collections that this one uses. removed: games that are deleted. passing: the receipt is kept for a time only.
   "game.commit": { kind: "write", args: {
-    games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })),
+    games: v => v.length > 0 && list(20, record({ gameId: SLUG, epoch: COUNT, rev: whole(0, Number.MAX_SAFE_INTEGER), replaced: optional(flag), create: optional(record({ ruleset: RULESET, layout: oneOf("root", "folder") })), copyOf: optional(SLUG),
       record: optional(record({ record: text(1000000), joinCode: optional(WORD), dmKeyHash: optional(WORD) })), state: optional(record({ savedAt: MOMENT, text: FILE_TEXT })),
       setups: optional(list(100000, record({ key: HEX, map: optional(text(100000)), savedAt: MOMENT, text: optional(FILE_TEXT) }))), names: optional(list(100000, record({ file: ANY, name: ANY }))),
       custom: optional(list(100000, record(CUSTOM))) }))(v),

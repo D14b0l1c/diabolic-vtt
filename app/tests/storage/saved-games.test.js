@@ -179,6 +179,14 @@ for (const [name, [at, spoil, code]] of Object.entries(damage)) test(name + ": n
   assert.deepEqual(tree(p.source), was);
 });
 
+test("a folder whose own database, with the installed homebrew, cannot be read is not put in use, and stays as it was", async t => {
+  const p = place(t, d => { Kit.small(d); put(d, "db/active.json", '{"format":'); }), was = tree(p.source), r = await importFiles(p.source, p.target, { activate: true });
+  assert.deepEqual(r.issues.filter(i => i.blocking).map(i => [i.code, i.path]), [["COLLECTIONS_UNREADABLE", "db"]]);
+  assert.deepEqual([r.blocked, r.activated], [true, false]);
+  await assert.rejects(Generations.recover(p.target, r.generation), refusal("IMPORT_BLOCKED"));
+  assert.deepEqual(tree(p.source), was);
+});
+
 test("what is odd and harmless is told, kept and blocks nothing", async t => {
   const p = place(t, d => {
     Kit.small(d);

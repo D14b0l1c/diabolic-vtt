@@ -106,6 +106,7 @@ function describe(r) {
   const c = r.counts, out = [`files       ${r.files} (${size(r.bytes)}), ${r.source}`];
   for (const kind of Object.keys(r.kinds).sort()) out.push(`  ${kind.padEnd(18)}${r.kinds[kind].files} (${size(r.kinds[kind].bytes)})`);
   out.push(`found       ${c.games} games (${c.states} saved), ${c.setups} room setups, ${c.mapNames} map names, ${c.customEntries} custom entries, ${c.heroes} saved heroes, ${c.backups} backups, ${c.files} files kept as files`);
+  if (r.collections) out.push(`installed   ${installedText(r.collections)}`);
   out.push(`running     ${r.active || "nothing says which game"}`);
   out.push(`given back  ${r.sameBytes} the same to the last byte` + (r.otherSpacing.length ? `, ${r.otherSpacing.length} with another spacing or order of keys: ${few(r.otherSpacing)}` : ""));
   if (r.leftOut.length) out.push(`left out    ${r.leftOut.length} unfinished or empty: ${few(r.leftOut)}`);
@@ -116,6 +117,7 @@ function describe(r) {
   }
   return out;
 }
+const installedText = c => `${c.versions} versions of ${c.collections} homebrew collections, used by ${c.games} games`;
 const say = lines => { for (const l of lines) console.log(l); };
 
 async function main(argv) {
@@ -126,7 +128,7 @@ async function main(argv) {
     if (no) { console.error("REFUSED: " + no); return 1; }
     if (opts.export) {
       const done = await exportFiles(opts.target, opts.export, { generation: opts.generation || undefined });
-      say([`exported    ${done.files} files (${size(done.bytes)}) of the database ${done.generation} to ${opts.export}`]);
+      say([`exported    ${done.files} files (${size(done.bytes)}) of the database ${done.generation} to ${opts.export}`, ...(done.collections ? [`installed   ${installedText(done.collections)}, in a database for the Workshop beside them`] : [])]);
       if (!opts.source) return 0;
       const c = compareFolders(opts.source, opts.export), lost = [["different", c.different], ["missing", c.missing], ["not in the source", c.extra]].filter(([, l]) => l.length);
       say([`compared    ${c.same} the same to the last byte` + (c.json.length ? `, ${c.json.length} with another spacing or order of keys: ${few(c.json)}` : "") + (c.left.length ? `, ${c.left.length} unfinished or empty left out: ${few(c.left)}` : ""), ...lost.map(([what, l]) => `FAIL        ${what}: ${few(l)}`)]);

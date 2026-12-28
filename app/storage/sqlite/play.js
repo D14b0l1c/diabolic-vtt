@@ -38,8 +38,12 @@ function sweep(db, gameId, epoch, at = Date.now()) {
 
 // The parts of one game that changed. Its row says first whether it is still the game the change was made on.
 function putGame(db, g) {
-  const { gameId, epoch, rev, create, replaced = false } = g;
+  const { gameId, epoch, rev, create, copyOf, replaced = false } = g;
   if (create) db.prepare("INSERT INTO games (game_id, ruleset_id, layout, metadata) VALUES (?, ?, ?, '{}')").run(gameId, keepRuleset(db, rulesetOf(create.ruleset)), create.layout);
+  if (create && copyOf) {
+    db.prepare("INSERT INTO game_releases (game_id, release_id, source_key, ruleset_id) SELECT ?, release_id, source_key, ruleset_id FROM game_releases WHERE game_id = ?").run(gameId, copyOf);
+    db.prepare("INSERT INTO game_bindings (game_id, public_id, release_id, kind) SELECT ?, public_id, release_id, kind FROM game_bindings WHERE game_id = ?").run(gameId, copyOf);
+  }
   const next = db.prepare("UPDATE games SET rev = rev + 1, epoch = epoch + ? WHERE game_id = ? AND epoch = ? AND rev = ? RETURNING epoch, rev").get(Number(replaced), gameId, epoch, rev);
   if (!next) throw new StorageError("REVISION_CONFLICT", gameId + " is not at " + epoch + "." + rev + " any more.");
   if (g.record) db.prepare("UPDATE games SET metadata = ?, join_code = ?, dm_key_hash = ? WHERE game_id = ?").run(g.record.record, g.record.joinCode ?? null, g.record.dmKeyHash ?? null, gameId);

@@ -99,6 +99,7 @@ function create({ games, active, heroes }) {
   // Everything of a game but its record, for another one: the live game, its rules entries, the room setups and the map names.
   function copyGame(from, to) {
     const was = committed(from), e = edited(from), next = edit(to);
+    next.copyOf = from; // the collections it uses are rows that the commit copies
     if (states.copy(from, to)) custom(to, JSON.parse(next.text).customContent);
     for (const key of keysOf(from)) next.setups.set(key, setupAt(from, key));
     const names = e?.names ?? was.names; if (names.length) next.names = names;
@@ -121,7 +122,7 @@ function create({ games, active, heroes }) {
       const e = change.games.get(gameId) ?? { setups: new Map() }, row = rows.get(gameId);
       return {
         gameId, epoch: row?.epoch ?? 1, rev: row?.rev ?? 0, ...(e.replaced && { replaced: true }),
-        ...(!row && { create: { ruleset: Rulesets.DEFAULT, layout: gameId === Layout.ROOT_ID ? "root" : "folder" } }),
+        ...(!row && e.copyOf && { copyOf: e.copyOf }), ...(!row && { create: { ruleset: Rulesets.DEFAULT, layout: gameId === Layout.ROOT_ID ? "root" : "folder" } }),
         ...(e.record && { record: { record: e.record.record, joinCode: e.record.joinCode, dmKeyHash: e.record.dmKeyHash } }), ...(e.text !== undefined && { state: { savedAt: at, text: e.text } }),
         ...(e.setups.size && { setups: [...e.setups].map(([key, s]) => (s ? { key, map: s.map, savedAt: s.savedAt, text: s.text } : { key, savedAt: at })) }), ...(e.names && { names: e.names }),
         ...(e.custom !== undefined && { custom: Documents.customEntries(JSON.parse(e.custom)) })

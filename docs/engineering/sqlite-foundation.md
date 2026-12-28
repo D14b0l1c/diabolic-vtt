@@ -10,7 +10,8 @@ What uses it:
   [content](#content) tables, through `app/engine/workshop-library.js`. The database is made at the first such start, beside the saved games.
 - The same start puts the [shipped collections](#the-applications-own-collections) there, so that what the DM installs may depend on them.
 - Two commands run by hand: [one](#the-applications-own-collections) for the shipped collections and [one](#copying-a-data-folder) that copies a data folder.
-- One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only.
+- One experimental switch lets a server [play from a copied data folder](#playing-from-the-database). It is for test installations only. The Workshop then uses that
+  same database, through the same connection and lock.
 
 ## What there is
 
@@ -22,7 +23,8 @@ What uses it:
 | `play.js` | [Playing from the database](#playing-from-the-database): opens it, or says why not, and gives the server what it plays with |
 | `turns.js`, `outbox.js` | One change after another, and nothing sent before its commit; neither knows of SQL or of the game |
 | `working.js` | The committed games in memory and what the running change does to them, with the functions of `legacy/` |
-| `unsettled.js` | Notes about a game's or campaign's folder that is being made, changed or removed, so that a stop halfway is put right at the next start |
+| `sqlite/collections.js` | The installed collections of one database, and which of them each game uses, for another database |
+| `unsettled.js` | Notes about a folder or a file that is being made, changed or removed together with a commit, so that a stop halfway is put right at the next start |
 | `legacy/games-in-database.js` | The note that tells a server playing from files that the games are in the database. It loads nothing of the database |
 | `kept-in-place.js` | Puts the pictures and campaigns that an import kept where the server reads them, once |
 | `sqlite/operations.js`, `sqlite/content.js`, `sqlite/saved-games.js`, `sqlite/play.js` | The SQL behind each operation; the second has those for content, the third those for saved games, the fourth the commit of a change and its receipt |
@@ -271,7 +273,8 @@ Step 3 makes the tables. They hold a copy of a data folder, made to be compared 
 - `game_releases`, `game_bindings` and `receipts` now point at `games`. A request for an earlier `epoch` is `GAME_CHANGED`. A database that
   already has such rows for a game that does not exist refuses the step and stays as it was.
 - `hero_seen` has the id of a game without a reference, because a game that was deleted leaves its note there.
-- **These stay files:** pictures, each game's copy of its campaign, the campaigns of the library, backups, saves the server had set aside, files
+- **These stay files:** pictures, each game's copy of its campaign, the campaigns of the library, backups with their parts, the drawings of the map builder and their
+  releases (`atlas/`), the region maps and releases of each game, homebrew files that wait and the invited creators, saves the server had set aside, files
   it does not know, and the sign-in records (`auth.json`). Their bytes are copied to `db/assets`, readable only by the owner. So the `db`
   folder has secrets in it, as the data folder does: keep it as private.
 
@@ -293,6 +296,9 @@ files that stand beside the database, not the ones the import kept. The exit cod
    verified. An import that was killed starts again from the beginning.
 3. **Verify.** All rows and stored files are read back and compared with the digests. Then the source is looked at once more; a file that
    changed meanwhile stops the import (`SOURCE_CHANGED`).
+   When the folder has a database of the Workshop, its installed homebrew, which versions each game uses, and the receipts that go with them are copied from it as
+   rows, with their ids and digests, and compared too. The database in the folder is only read, from a copy of its files; one that cannot be read blocks.
+   `--export` writes them into a `db` folder beside the files, so that the Workshop finds them there again.
 4. **Put in use**, only with `--activate`, only when nothing blocks, and only where no database is in use yet.
 
 The same files again are `unchanged`: no second database is made. Changed files make another one.
@@ -316,6 +322,7 @@ What cannot be read becomes an issue, and its file is kept whole. It is never dr
 | `ACTIVE_UNREADABLE`, `ACTIVE_MISSING` | The note of which game runs cannot be read, or names one that is not there |
 | `HERO_UNREADABLE`, `HERO_ID_TWICE`, `HERO_FILE_NAME` | A saved hero cannot be read, is there twice, or is in a file of another name |
 | `SIGN_IN_UNREADABLE` | The sign-in records cannot be read |
+| `COLLECTIONS_UNREADABLE` | The folder's own database, with what the Workshop installed, cannot be read whole |
 | `JSON_AMBIGUOUS` | A file that is kept in parts would not come back the same |
 | `LINK`, `UNREADABLE`, `NAME_UNREADABLE` | A link, a file the disk does not give out, or a name that is not UTF-8 |
 
@@ -391,7 +398,7 @@ action of that kind that is older is refused and never repeated. A type that is 
 
 ### What stays files
 
-Pictures, campaigns, backups and the sign-in records. The first start copies those that the import kept from `db/assets` to where the server
+Pictures, campaigns, drawings, region maps, files that wait in the Workshop, backups and the sign-in records. The first start copies those that the import kept from `db/assets` to where the server
 has always read them, so the folder needs that room twice. It can be interrupted and goes on at the next start. From then on the folder has the
 files, and they are served, added and removed there as ever. They are no part of a commit: a file that a change takes away is removed after it, and a new
 game's folder is removed if its record was not saved. A picture that was uploaded or a backup that was made just before a failure can be left over.
@@ -402,6 +409,13 @@ The sign-in records are written at once, so a player who is sent away is signed 
 Making, duplicating and deleting a game, and saving a Create session to the library, change folders as well as the database, and no commit covers both. So a note
 (`games/.unsettled-<id>.json`) is on the disk before the folder is touched, and goes when both are done. The record in the database decides: at the next start, or before an export, a
 folder whose game is not there is removed, and a campaign whose version the game does not name gets its earlier version back. The rules and answers are those with files.
+
+A few files change together with the running game: the picture and the release of a drawn room that is put in the game, the drawing it was made from, the region maps, and all of these
+when rooms come from a file or a backup is restored. What each of them was is first written to one note, `games/.unsettled-files.json`, with the revision of the game. Every commit moves
+that revision on. So when the database has a later one the change was made and the note goes; else each file becomes what it was.
+
+A copied game gets its collections in the same commit. After a restore is saved, the drawings and the collections of the backup follow; a server stopped just then has the restored game with
+the drawings and collections of before, and nobody was told that it is done: restore it again.
 
 ### What does not work yet
 
@@ -527,7 +541,8 @@ runtimes. For content: the rules of the tables, raw SQL against a published rele
 and every example pack out again with its digest. For the application's own collections: the same keys, kinds, names and fields as today's
 catalogs and files, and the command. For saved games: both layouts and saves of several versions, in and out again with every file compared;
 the unchanged server on the original and on the copy, with the same games, heroes, rooms and pictures; damaged files, odd names, a large
-save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
+save, and an import killed at each step. For playing: every command of the [way there and back](switching-to-the-database.md) run as the page has it, with play in between. For the Workshop and the map builder: all they write there and back, every combination of their switches, and a full disk or a kill
+at the commit of a published room, a room from a file, a region map, a copy and a restore. For the backup: files and a database written meanwhile, a kill halfway, spoiled sets, a full disk and odd names. Continuous integration runs it on Node 22, 24 and 26 on Linux.
 
 `node tools/ci/docker-switch.js` does the Docker part of that page in real containers of the Alpine image, there and back, with the page's own commands, a container killed
 during play, and the mistakes a person can make. It needs Docker and about two minutes, and does nothing when an installation is there. Continuous integration runs it too.

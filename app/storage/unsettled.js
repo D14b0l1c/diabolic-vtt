@@ -8,6 +8,9 @@
 // what: { game }                             the game's folder stands if the database has the game, and goes if not
 //       { game, publish: { campaign, before, version } }  the version of a campaign that a Create session (game) saved: it stands if the
 //                                            game's record says so; if not, the earlier one, which waits in the folder named before, comes back
+// A few files that are changed together with the game (a drawn room that becomes a map, a region map, a restored game) have one note of
+// their own: what each of them was before, and which revision the running game had. A commit always moves that on, so a later one in
+// the database says that the change was made; else what they were is put back.
 // (docs/engineering/sqlite-foundation.md, "Folders and the database together")
 const fs = require("node:fs");
 const path = require("node:path");
@@ -41,10 +44,48 @@ function settle(dataDir, what, stands) {
   }
   fs.rmSync(fileOf(dataDir, what.game), { force: true });
 }
+// ---------- files that are changed with the game ----------
+// what: { game, epoch, rev, files: [{ path, before, mode }] }. path is told from the data folder; before is what the file held, in base64,
+// or null when there was nothing (then the file or folder of that name goes).
+const filesNote = dataDir => path.join(dataDir, "games", ".unsettled-files.json");
+const count = n => Number.isSafeInteger(n) && n >= 0;
+const inside = p => typeof p === "string" && p.length > 0 && p.length < 4000 && !path.isAbsolute(p) && !p.includes("\\") && p.split("/").every(x => x && x !== "." && x !== "..") && !/^db(\/|$)/.test(p);
+const goodFiles = w => !!w && typeof w === "object" && (w.game === "main" || GAME.test(w.game)) && count(w.epoch) && count(w.rev) && Array.isArray(w.files) && w.files.every(f => !!f && inside(f.path) && (f.before === null || typeof f.before === "string") && (f.mode === undefined || count(f.mode)));
+// What a file is now, for the note. made: a new folder, which goes with all that is in it.
+function fileNow(dataDir, full, made = false) {
+  const at = path.relative(dataDir, full).split(path.sep).join("/");
+  if (made) return { path: at, before: null };
+  try { const s = fs.statSync(full); return { path: at, before: fs.readFileSync(full).toString("base64"), mode: s.mode & 0o777 }; }
+  catch (e) { if (e.code === "ENOENT") return { path: at, before: null }; throw e; }
+}
+function noteFiles(dataDir, what) {
+  if (!goodFiles(what)) throw new TypeError("These files cannot be noted as unsettled.");
+  fs.mkdirSync(path.join(dataDir, "games"), { recursive: true });
+  SafeWrite.replaceFile(filesNote(dataDir), JSON.stringify(what) + "\n", { mode: 0o600, retries: 20 });
+}
+// What is new goes first: that makes room on a full disk for what comes back.
+function settleFiles(dataDir, what, stands) {
+  if (!stands) for (const f of [...what.files].sort((a, b) => Number(a.before !== null) - Number(b.before !== null))) {
+    const full = path.join(dataDir, ...f.path.split("/"));
+    if (f.before === null) { discard(full); if (fs.existsSync(path.dirname(full))) SafeWrite.flushFolder(path.dirname(full)); }
+    else { fs.mkdirSync(path.dirname(full), { recursive: true }); SafeWrite.replaceFile(full, Buffer.from(f.before, "base64"), { mode: f.mode, retries: 20 }); }
+  }
+  fs.rmSync(filesNote(dataDir), { force: true });
+}
+// at(game): { epoch, rev } in the database, or null
+function settleNotedFiles(dataDir, at, warn) {
+  let text; try { text = fs.readFileSync(filesNote(dataDir), "utf8"); } catch (e) { if (e.code === "ENOENT") return 0; throw e; }
+  let what = null; try { what = JSON.parse(text); } catch {}
+  if (!goodFiles(what)) { warn("The note games/.unsettled-files.json cannot be read, so nothing was done about it."); return 0; }
+  const now = at(what.game);
+  settleFiles(dataDir, what, !!now && (now.epoch > what.epoch || (now.epoch === what.epoch && now.rev > what.rev)));
+  return 1;
+}
+
 // At a start, or before the files are written out: every note that a stopped server left. record(game): the game's record in the
-// database, or undefined. Answers how many there were.
-function settleAll(dataDir, record, warn = m => console.warn(m)) {
-  let names = [], n = 0;
+// database, or undefined; at(game): its { epoch, rev }, or null. Answers how many there were.
+function settleAll(dataDir, record, at, warn = m => console.warn(m)) {
+  let names = [], n = settleNotedFiles(dataDir, at, warn);
   try { names = fs.readdirSync(path.join(dataDir, "games")); } catch (e) { if (e.code !== "ENOENT") throw e; }
   for (const name of names) {
     const game = (NOTE.exec(name) || [])[1]; if (!game) continue;
@@ -70,4 +111,4 @@ function flushTree(dir) {
   SafeWrite.flushFolder(dir);
 }
 
-module.exports = { note, beforeOf, settle, settleAll, flushTree };
+module.exports = { note, beforeOf, settle, settleAll, flushTree, fileNow, noteFiles, settleFiles };

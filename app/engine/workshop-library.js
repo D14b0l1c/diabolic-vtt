@@ -40,9 +40,9 @@ async function openDatabase(dataDir) {
 // games(): the ids of the games there are, whose content is read at the start. changed(gameId): what a game uses is another now.
 // shipped(): the collections that come with the application, as storage/built-in.js reads them; they are put in the database when it opens, so
 // that a homebrew file can depend on them. The app plays them from its own files: they are in no list here, and a game gets those that
-// its homebrew needs without anybody being asked.
+// its homebrew needs without anybody being asked. ownGames: false when open() gives the database the server plays from: its games are there already.
 // layoutOf(gameId): "root" for the game that lives in the data folder itself, else "folder". open(): an open database. Replaced by tests.
-function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => openDatabase(dataDir), shipped = () => [], warn = () => {} }) {
+function create({ dataDir, games = () => [], layoutOf = () => "folder", changed = () => {}, open = () => openDatabase(dataDir), shipped = () => [], ownGames = true, warn = () => {} }) {
   let storage = null, repo = null, rows = null, last = Promise.resolve();
   const creatures = new Map(); // game id -> [monsters for the DM's list, by name]
   const effects = new Map(); // game id -> [effect definitions for the DM's list]
@@ -81,9 +81,12 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     return [...ids, ...[...more.values()].map(m => m.releaseId)];
   }
   // The database knows a game from the first time it is given a collection. Its record and its state stay in its files.
+  // Answers its epoch, which a restored backup moves on when the game itself is in the database.
   async function known(gameId) {
-    if (await rows.readGame(gameId)) return;
+    const there = await rows.readGame(gameId); if (there) return there.epoch;
+    if (!ownGames) refuse(404, "NOT_FOUND", "There is no such game any more.");
     try { await rows.addGame({ gameId, ruleset: Rulesets.DEFAULT, layout: layoutOf(gameId) }); } catch (e) { if (!await rows.readGame(gameId)) throw e; } // (somebody else's request was first)
+    return (await rows.readGame(gameId)).epoch;
   }
   async function collections(repo, { ruleset, gameId }) {
     const out = [];
@@ -136,7 +139,7 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     }
     used.set(gameId, { releases: uses, choose: Object.fromEntries([...times].filter(([k, n]) => n > 1 && from.has(k)).map(([k]) => [k, from.get(k)])), origins });
     creatures.set(gameId, monsters.sort((a, b) => a.name.localeCompare(b.name)));
-    effects.set(gameId, put.sort((a, b) => a.name.localeCompare(b.name))); content.set(gameId, out); changed(gameId);
+    effects.set(gameId, put.sort((a, b) => a.name.localeCompare(b.name))); content.set(gameId, out); await changed(gameId);
     return out;
   }
   // Asked while the game runs, so it answers at once. A game that was not there at the start is read now, and changed() tells of it.
@@ -144,6 +147,8 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     if (!content.has(gameId)) { content.set(gameId, {}); opening.then(() => repo && load(gameId)).catch(e => { content.delete(gameId); warn("The Workshop's installed content could not be read: " + e.message); }); }
     return content.get(gameId);
   }
+  // Waits until what a game uses is read: before it is opened, when it was made after the start.
+  const read = async gameId => { await opening; if (repo && !used.has(gameId)) await load(gameId).catch(e => warn("The Workshop's installed content could not be read: " + e.message)); };
   const effectsOf = gameId => { contentOf(gameId); return effects.get(gameId) || []; };
   const creaturesOf = gameId => { contentOf(gameId); return creatures.get(gameId) || []; };
   // Where an entry of a game comes from: { releaseId, digest, source: { id, author }, version, ruleset, license }, or null.
@@ -216,8 +221,8 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
       const lost = keysIn(await load(gameId)).filter(e => !kept.has(e.key)).map(e => ({ ...e, heroes: wornBy(e.key) })).filter(e => e.heroes.length);
       if (lost.length) refuse(409, "IN_USE", "Heroes of this game have entries it would no longer have. Take them off first, or send evenIfUsed.", { detail: lost });
     }
-    await known(gameId);
-    const done = await repo.setGameReleases({ gameId, principal: KEEPER, releases: await withNeeded(releases), choose, request: requestOf("use", key + " " + match) });
+    const epoch = await known(gameId);
+    const done = await repo.setGameReleases({ gameId, epoch, principal: KEEPER, releases: await withNeeded(releases), choose, request: requestOf("use", key + " " + match) });
     if (done.status === "refused") refuse(422, "USE_REFUSED", "The game cannot use these collections together.", { detail: done.findings });
     await load(gameId);
     return view(gameId, await usedBy(gameId));
@@ -226,8 +231,8 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
   // A copied game uses what the game it was copied from uses.
   const copy = alone(told(async (repo, from, to) => {
     const { releases, bindings } = await usedBy(from); if (!releases.length) return;
-    await known(to);
-    const done = await repo.setGameReleases({ gameId: to, principal: KEEPER, releases: await withNeeded(releases.map(r => r.releaseId)), choose: Object.fromEntries(bindings.map(b => [b.key, b.releaseId])), request: requestOf("copy", from + " " + to) });
+    const epoch = await known(to);
+    const done = await repo.setGameReleases({ gameId: to, epoch, principal: KEEPER, releases: await withNeeded(releases.map(r => r.releaseId)), choose: Object.fromEntries(bindings.map(b => [b.key, b.releaseId])), request: requestOf("copy", from + " " + to) });
     if (done.status === "refused") refuse(422, "USE_REFUSED", "The copy could not be given the same collections.", { detail: done.findings });
     await load(to);
   }));
@@ -243,15 +248,15 @@ function create({ dataDir, games = () => [], layoutOf = () => "folder", changed 
     }
     const wanted = [...to.values()], chosen = Object.fromEntries(Object.entries(choose).filter(([, id]) => to.has(id)).map(([k, id]) => [k, to.get(id)])), means = new Map(now.bindings.map(b => [b.key, b.releaseId]));
     if (JSON.stringify(now.releases.map(r => r.releaseId).sort()) === JSON.stringify([...wanted].sort()) && Object.entries(chosen).every(([k, id]) => means.get(k) === id)) return { changed: false, warnings };
-    await known(gameId);
-    const done = await repo.setGameReleases({ gameId, principal: KEEPER, releases: await withNeeded(wanted), choose: chosen, request: requestOf("restore", crypto.randomUUID()) });
+    const epoch = await known(gameId);
+    const done = await repo.setGameReleases({ gameId, epoch, principal: KEEPER, releases: await withNeeded(wanted), choose: chosen, request: requestOf("restore", crypto.randomUUID()) });
     if (done.status === "refused") return { changed: false, warnings: [...warnings, "The game keeps the collections it uses now, since those of the backup do not work together: " + done.findings.map(f => f.message).slice(0, 3).join(" ")] };
     await load(gameId);
     return { changed: true, warnings };
   }));
 
   const close = async () => { await stocked; if (storage) await storage.close(); };
-  return { context, install, sources, outgoing, packed, game, use, copy, contentOf, effectsOf, creaturesOf, originOf, usesOf, readUses, putBack, close, opened: started };
+  return { context, install, sources, outgoing, packed, game, use, copy, contentOf, effectsOf, creaturesOf, originOf, usesOf, readUses, putBack, read, close, opened: started };
 }
 
 module.exports = { create, LibraryError };

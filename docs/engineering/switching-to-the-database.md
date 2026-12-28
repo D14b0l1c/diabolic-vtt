@@ -8,6 +8,8 @@ The old data folder or volume is never changed. The database gets a new one, and
 - Do the steps in order, and stop at the first one that does not end as described. Until step 6 nothing about your installation has changed.
 - The server needs room for the games three times: the old ones, the backup, and the new folder, which holds each picture twice.
 - You need Node.js 22.22.3, 24.15.0, 26.0.0 or newer, and a local disk. In Docker that is given, with the volume of `docker-compose.yml`.
+- What the [Workshop](../workshop.md) installed, which versions each game uses, the rooms and region maps of the [map builder](../map-drafts.md), files that wait and
+  invited creators move too, both ways. Keep the switches you had (`WORKSHOP`, `WORKSHOP_STORE`, `WORKSHOP_CREATORS`, `MAP_BUILDER`) beside the new one.
 - Never let two servers use one folder, and never delete anything in its `db` folder.
 - The backup, the database and the exported files hold private chat and sign-in records.
 
@@ -188,6 +190,7 @@ If you only take out `EXPERIMENTAL_DATABASE=1`, the tabletop does not start: the
 | An import stopped halfway | Run the same command again. It begins anew and leaves nothing half done |
 | `SOURCE_CHANGED` | A server still writes to the source. Use the copy in the backup |
 | `IMPORT_BLOCKED`, or lines with `BLOCKS` | Solve it in the running installation, back up again and import that. Or stay with files |
+| `COLLECTIONS_UNREADABLE` | The database in the source, with the installed homebrew, is damaged or belongs to a newer version. [Recovery](sqlite-foundation.md#recovery) |
 | `THE SERVER DID NOT START` | The message has the two ways to go on |
 | `INSTALLATION_LOCKED` | Another server or command uses the folder. Stop it; never delete the lock |
 | "The game is paused" at the table | The server is finding out what was saved. If it stays, start the server again: what was answered is saved |

@@ -15,7 +15,8 @@ const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const RELEASE = /^rel_[0-9a-f]{32}$/;
 const KEPT = 2; // whole copies of a draft: the newest, and the one before it in case the newest cannot be read
 
-function create({ root, warn = () => {} }) {
+// before(path, made): told of a project's file, a release or a picture before it is written, or of its whole folder (made) when the project is new.
+function create({ root, before = () => {}, warn = () => {} }) {
   const part = id => { if (typeof id !== "string" || !ID.test(id)) throw new Error("Not an id."); return id; };
   const projectFile = id => path.join(root, part(id), "project.json");
   const draftDir = (project, board) => path.join(root, part(project), "drafts", part(board));
@@ -36,6 +37,7 @@ function create({ root, warn = () => {} }) {
     },
     saveProject(project) {
       const file = projectFile(project.id);
+      const made = !fs.existsSync(file); before(made ? path.dirname(file) : file, made);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       SafeWrite.replaceFile(file, JSON.stringify(project), { mode: 0o600, retries: 20 });
       SafeWrite.flushFolder(root);
@@ -45,6 +47,7 @@ function create({ root, warn = () => {} }) {
       if (!RELEASE.test(id)) throw new Error("Not a release id.");
       const dir = path.join(root, part(project), "releases"), file = path.join(dir, id + ".json");
       if (fs.existsSync(file)) return;
+      before(file, false);
       fs.mkdirSync(dir, { recursive: true });
       SafeWrite.replaceFile(file, text, { mode: 0o600, retries: 20 });
       SafeWrite.flushFolder(path.dirname(dir));
@@ -53,6 +56,7 @@ function create({ root, warn = () => {} }) {
     saveAsset(digest, bytes) {
       const file = assetFile(digest);
       if (fs.existsSync(file)) return;
+      before(file, false);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       SafeWrite.replaceFile(file, bytes, { mode: 0o600, retries: 20 });
     },
