@@ -24,6 +24,7 @@ const GridStyle = require("./client/grid-style.js");
 const BuildSheet = require("./engine/build-sheet.js");
 const PictureUrl = require("./engine/picture-url.js");
 const SavedHeroes = require("./engine/saved-heroes.js");
+const HeroFile = require("./engine/hero-file.js"); // a hero as a file for another server (docs/hero-files.md)
 const VisionRuntime = require("./engine/vision-runtime.js");
 const VisionElevation = require("./engine/vision-elevation.js"); // Phase 16D: sight, light and cover with height
 const Flight = require("./engine/flight.js"), Area3d = require("./engine/area-3d.js"); // Phase 16E: flying, climbing and areas in 3D
@@ -1194,7 +1195,7 @@ function heroPictureOf(sh) {
 function keepHeroes() {
   try {
     const game = GAME_RECORD || library.games().find(g => g.id === library.ROOT_ID);
-    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: sh, player: sh.owner, picture: heroPictureOf(sh) })),
+    savedHeroes.sync(state.sheets.filter(sh => !sh.role && typeof sh.id === "string").map(sh => ({ sheet: sh, player: sh.owner, picture: heroPictureOf(sh), pack: x => HeroFile.carry(x, deriveCatalogs()) })),
       { id: GAME_ID, name: game ? game.name : TITLE });
   } catch (e) { console.error("The saved heroes were not updated (" + e.message + ")."); }
 }
@@ -1221,7 +1222,7 @@ function savedHeroList(who, dm) {
   const dms = new Set([...clients].filter(c => c.dm).map(c => c.name)), here = new Set(state.sheets.map(s => s.id));
   return savedHeroes.list().filter(e => dm || (PROTECTED ? samePlayer(e.player, who) : !dms.has(e.player)))
     .map(e => ({ id: e.id, name: e.sheet.name, cls: e.sheet.cls || "", level: e.sheet.level || 1, player: e.player, mine: PROTECTED && samePlayer(e.player, who),
-      picture: e.picture ? "/saved-heroes/" + e.picture : e.token || "", game: e.gameName, updatedAt: e.updatedAt, inGame: here.has(e.id) }))
+      picture: e.picture ? "/saved-heroes/" + e.picture : e.token || "", game: e.gameName, updatedAt: e.updatedAt, inGame: here.has(e.id), ...(e.imported && !e.gameName ? { imported: true } : {}) }))
     .sort((a, b) => a.name.localeCompare(b.name) || b.updatedAt.localeCompare(a.updatedAt));
 }
 // heroLoad: a saved hero goes into this game, rested, as the hero of whoever chose it. Nothing already in the game is replaced:
@@ -1233,7 +1234,10 @@ function loadHero(a, who, dm) {
   if (!owner) throw Error("Say which player this hero is for.");
   const here = state.sheets.find(s => s.id === entry.id);
   if (here) return { ...(here.role ? {} : { id: here.id }), message: entry.sheet.name + " is already in this game." };
-  const stored = JSON.parse(JSON.stringify(entry.sheet)), token = heroPictureIn(entry);
+  const stored = JSON.parse(JSON.stringify(entry.sheet)), rules = require("./engine/character-build.js").RULESET;
+  // a hero of other rules stays whole in the saved heroes: it is never turned into plain numbers here
+  if (stored.build && stored.build.ruleset !== rules) throw Error(`${stored.name} is made for other rules (${clean(stored.build.ruleset) || "not named"}). This game plays ${rules}.`);
+  const token = heroPictureIn(entry);
   // protected mode: a hero the DM gives to another player is a copy with an id of its own, and the one saved stays its player's
   const raw = { ...stored, id: PROTECTED && !samePlayer(entry.player, owner) ? crypto.randomBytes(8).toString("hex") : entry.id, token, hp: stored.build ? 999 : stored.hpMax };
   let s, plain = false;
@@ -1247,6 +1251,42 @@ function loadHero(a, who, dm) {
   const told = [plain ? "Some of its build choices are not in this game, so its sheet is filled in by hand now." : "", entry.picture && !token ? "There was no room for its picture." : ""].filter(Boolean).join(" ");
   return { id: s.id, ...(told ? { message: told } : {}) };
 }
+// ---------- hero files (engine/hero-file.js, docs/hero-files.md) ----------
+// the SRD's credit goes with every sheet that leaves the server (LICENSE-SRD.md, word for word)
+function srdCredit() { const c = JSON.parse(fs.readFileSync(path.join(SRD, "attribution.json"), "utf8")); return `${c.attribution} Changes: ${c.changes}`; }
+// The file of a saved hero this screen is offered: { name, text }, or null when it is not on the screen's list.
+function heroFileOf(id, who, dm) {
+  const entry = savedHeroList(who, dm).some(h => h.id === id) ? savedHeroes.get(id) : null;
+  if (!entry) return null;
+  let picture = entry.token ? { url: entry.token } : null;
+  if (entry.picture) try { picture = { ext: path.extname(entry.picture).slice(1), base64: fs.readFileSync(savedHeroes.pictureFile(entry.picture)).toString("base64") }; } catch { picture = null; }
+  return { name: HeroFile.fileName(entry.sheet.name), text: JSON.stringify(HeroFile.write({ sheet: entry.sheet, picture, catalogs: deriveCatalogs(), app: APP.version, attribution: srdCredit() })) };
+}
+// A hero file, looked at (step "check": nothing is kept) or taken into the saved heroes (step "apply"). What the hero uses and
+// this server does not know is answered in missing; apply refuses such a hero unless the person chose to leave those out.
+function heroFileIn(text, { step, without, who, dm }) {
+  const file = HeroFile.read(text), missing = HeroFile.missing(file.sheet, deriveCatalogs()), notes = [];
+  let raw = file.sheet, s;
+  if (missing.length) raw = HeroFile.without(raw, missing);
+  try { s = cleanSheet({ ...raw, hp: raw.build ? 999 : raw.hpMax, token: "" }); }
+  catch (e) { throw new HeroFile.HeroFileError("BAD_HERO", "The hero in this file cannot be used: " + String(e.message).replace(/^Character build not saved: /, "")); }
+  let picture = null, token = "";
+  if (file.picture && file.picture.url) token = file.picture.url === "/minion.svg" ? file.picture.url : "";
+  else if (file.picture) {
+    const bytes = Buffer.from(file.picture.data, "base64"), checked = checkTokenUpload(file.picture.type, bytes);
+    if (bytes.length > 5e6 || !checked.ext) notes.push("Its picture could not be used, so it comes without one.");
+    else picture = { bytes, ext: checked.ext };
+  }
+  const answer = { name: s.name, cls: s.cls, level: s.level, picture: !!(picture || token), missing, notes };
+  if (step === "check") return answer;
+  if (missing.length && !without) throw new HeroFile.HeroFileError("MISSING_CONTENT", "This hero uses things this server does not know: " + missing.map(m => m.name).join(", ") + ".");
+  // two heroes are the same when their files would be: what a table keeps for itself does not count
+  const same = sheet => { const { id: _id, ...x } = HeroFile.travelling(sheet); return x; };
+  const { entry, state: how } = savedHeroes.add({ sheet: s, player: dm ? "" : who, picture, token },
+    { newId: () => crypto.randomBytes(8).toString("hex"), same, taken: id => state.sheets.some(x => x.id === id) });
+  return { ...answer, id: entry.id, state: how };
+}
+
 // A save waits for a quiet moment, but never longer than SAVE_MAX_WAIT_MS after the first change it holds: during steady play
 // the file on disk stays within about a second of the game (the limit is two), and a burst is still written a few times only.
 const SAVE_QUIET_MS = 300, SAVE_MAX_WAIT_MS = 1000;
@@ -11681,6 +11721,30 @@ function route(req, res, url, p) {
     if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     return res.end(JSON.stringify({ heroes: savedHeroList(c.name, c.dm) }));
+  }
+  // Hero files: the file of one saved hero, and a file read (step=check) or saved (step=apply) (docs/hero-files.md).
+  if (p === "/api/saved-heroes/import" && req.method === "POST") {
+    const c = senderConnection(req), step = url.searchParams.get("step");
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+    if (step !== "check" && step !== "apply") return fail(res, 400, "BAD_STEP", "Unknown step");
+    return mapBody(req, res, HeroFile.MAX_BYTES, b => {
+      try {
+        const out = JSON.stringify(heroFileIn(b.toString("utf8"), { step, without: url.searchParams.get("without") === "1", who: c.name, dm: c.dm }));
+        res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(out);
+      } catch (e) {
+        if (e instanceof HeroFile.HeroFileError) return fail(res, e.code === "MISSING_CONTENT" ? 409 : 400, e.code, e.message);
+        console.error("Hero file not imported", e); fail(res, 500, "IMPORT_FAILED", "The hero could not be saved. " + (/^The saved heroes are full/.test(e.message) ? e.message : "Try again."));
+      }
+    }, "A hero file may be 8 MB at most.");
+  }
+  const heroFile = p.match(/^\/api\/saved-heroes\/([\w-]{6,40})\/file$/);
+  if (heroFile && req.method === "GET") {
+    const c = senderConnection(req);
+    if (!c) return fail(res, 403, "JOIN_REQUIRED", "Join the game first.");
+    const out = heroFileOf(heroFile[1], c.name, c.dm);
+    if (!out) return fail(res, 404, "NO_HERO", "That saved hero is no longer there.");
+    res.writeHead(200, { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="${out.name}"`, "Cache-Control": "no-store" });
+    return res.end(out.text);
   }
   if (p === "/api/hero-preview" && req.method === "GET") {
     if (!mapDM(req)) return fail(res, 403, "DM_REQUIRED", "DM connection required");

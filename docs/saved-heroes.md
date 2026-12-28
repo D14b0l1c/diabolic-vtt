@@ -7,6 +7,8 @@ Every hero and its token picture is saved by the server itself, so that any game
 - **Player:** on **My hero**, next to **Make a new hero**, tap **Load a saved hero**. The list shows every saved hero, with its picture, whatever name you typed. Tap yours and your screen plays it.
 - **DM:** under **Characters**, **Load a saved hero** lists all of them. Choose the player, then tap the hero. **Remove** takes a hero out of the list.
 
+To move a hero to another server, save it as a [hero file](hero-files.md).
+
 ## When a hero is saved
 
 After each save of a game, every hero in it (not NPCs or monsters) whose sheet or picture changed in that game is written to the library. The heroes of a game saved before this existed enter it when that game is next run.

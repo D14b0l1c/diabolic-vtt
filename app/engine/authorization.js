@@ -42,6 +42,7 @@ const ROUTES = Object.freeze([
   { path: "/api/rules-catalog/entry", need: "player" },
   { path: "/api/upload", need: "player" },
   { path: "/api/saved-heroes", need: "player" },  // which of them a player is offered is decided by the server (savedHeroList)
+  { prefix: "/api/saved-heroes/", need: "player" }, // hero files: only of a hero on that list; an imported one is the importer's own
   // the DM's own routes
   { prefix: "/api/local-ai/", need: "dm" },
   { path: "/api/hero-preview", need: "dm" },

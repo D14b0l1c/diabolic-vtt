@@ -18,6 +18,7 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 | `content-catalog.js` | [content-catalog.md](content-catalog.md) | Registry for core, local and campaign content packs |
 | `build-sheet.js` | [derive-sheet.md](derive-sheet.md) | The link between a sheet's optional build record and the engine: build checks, catalogs, derive on save, play-state counters |
 | `derive-sheet.js` | [derive-sheet.md](derive-sheet.md) | Full sheet from a build record: hit points, AC, saves, skills, attacks, spellcasting, features, warnings; level-up choices; mapping to the current sheet fields |
+| `hero-file.js` | [hero-files.md](hero-files.md) | Server only: a hero as a file for another server, with the numbers of the table's own entries it uses; what a file's hero needs that this server does not have |
 | `turn-guide.js` | [api.md](api.md) (`turnGuide`, `turnMark`) | Server only: what a hero in a fight has used of its action, bonus action and reaction, kept on its line of the initiative order |
 | `hero-spells.js` | [derive-sheet.md](derive-sheet.md#spells-of-a-quick-made-hero) | Spell slots and spell buttons: what a hero can cast now and what a casting spends; a quick-made hero's spells, read through the derived sheet; the starter spells of each class |
 | `legacy-level.js` | [derive-sheet.md](derive-sheet.md) | Server only (not in the bundle): what a level or class change does to a sheet without a build: hit point maximum, current hit points, the quick builder's attack bonuses, and the one-line note |
