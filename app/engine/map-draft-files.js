@@ -88,11 +88,11 @@ function create({ root, before = () => {}, warn = () => {} }) {
     },
     // The edits after a copy. A line is answered for only once its line end is on the disk, so what follows the last line end
     // was cut off by a crash before anybody was told it was saved: it is dropped.
-    readEdits(project, board, revision) {
+    readEdits(project, board, revision, { look = false } = {}) { // look: the file is not to be touched
       const file = path.join(draftDir(project, board), revision + ".jsonl");
       let text; try { text = fs.readFileSync(file); } catch (e) { if (e.code === "ENOENT") return []; throw e; }
       const end = text.lastIndexOf(10) + 1;
-      if (end < text.length) fs.truncateSync(file, end);
+      if (end < text.length && !look) fs.truncateSync(file, end);
       return text.toString("utf8", 0, end).split("\n").slice(0, -1).map(line => JSON.parse(line));
     },
     // On the disk when this returns. A failed one leaves the file as it was, or throws with e.unsure set when that failed too.
