@@ -38,7 +38,7 @@ Both use the same data volume, so your games, heroes and own campaigns are there
 
 Docker may say that the volume was created by another project; that is expected. Local AI models are not carried over and are downloaded again.
 
-To go back, run `docker compose down` in the new folder and `docker compose up -d --build` in the old one. The two never run at once: they have the same container name, so that two servers do not write to one volume. For a second, separate server, give it its own `DVTT_PORT`, `DVTT_NAME` and `DVTT_DATA` in `.env`.
+To go back, run `docker compose down` in the new folder and `docker compose up -d --build` in the old one. The two never run at once: they have the same container name, so that two servers do not write to one volume. For a second, separate server, give it its own `DVTT_PORT`, `DVTT_NAME` and `DVTT_DATA_VOLUME` in `.env`.
 
 ## Make the files
 

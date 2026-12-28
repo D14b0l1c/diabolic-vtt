@@ -20,7 +20,7 @@ test("the settings and the local AI service are the ones of docker-compose.yml",
 
 test("the port, the container name and the data volume are the same unless .env names others", () => {
   for (const line of ['    ports: ["30000:3000"]', "    container_name: diabolic-vtt", "    name: diabolic-vtt-data"]) assert.ok(plain(source).split("\n").includes(line), line);
-  const defaults = plain(release).replace(/\$\{DVTT_(?:PORT|NAME|DATA):-([^}]+)\}/g, "$1").split("\n");
+  const defaults = plain(release).replace(/\$\{DVTT_(?:PORT|NAME|DATA_VOLUME):-([^}]+)\}/g, "$1").split("\n");
   for (const line of ['    ports: ["30000:3000"]', "    container_name: diabolic-vtt", "    name: diabolic-vtt-data"]) assert.ok(defaults.includes(line), line);
   for (const mount of ["diabolic-vtt-data:/data", "${DVTT_BOOKS:-./books}:/books:ro"]) for (const f of [source, release]) assert.ok(plain(f).includes("      - " + mount), mount);
 });
