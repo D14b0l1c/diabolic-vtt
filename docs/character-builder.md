@@ -10,6 +10,8 @@ The guided builder on a page of its own: `/characters.html`, linked from the fir
 
 To play a hero: join a game on the same device and browser, choose **Load a saved hero**, then **From the Character Builder**. The server checks the hero like any hero file and adds it to its saved heroes. From then on the hero in the game and the one on this page are two: a change to one does not reach the other. On another device, use the file.
 
+The same page can be made into [one file that needs no server](character-builder-file.md).
+
 ## Where the heroes are
 
 In this browser, on this device. Nothing is sent to the server until you bring a hero into a game. Clearing the browser's data deletes them, so save each hero as a file too. A browser that lets the page keep nothing (some private windows) says so, and the hero is gone when the page closes unless you save the file.
