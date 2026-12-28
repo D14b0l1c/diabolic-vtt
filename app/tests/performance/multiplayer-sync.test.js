@@ -17,6 +17,7 @@ async function table(t) {
   const s = await assuranceServer(t);
   const dm = await s.screen("dm", "Test DM");
   await s.dm({ type: "grid", url: HALL, cols: 20 });
+  await s.dm({ type: "autoFight", on: false }); // this measures sync alone: heroes and monsters share the room, and a fight would hold the players' moves
   for (let i = 1; i <= PLAYERS; i++) await s.dm({ type: "sheet", owner: "Player " + i, sheet: sheet("hero-00" + i, "Hero " + i) });
   for (let i = 1; i <= MONSTERS; i++) await s.dm({ type: "add", name: "Ghoul " + i, kind: "monster", map: HALL, x: (i % 10) / 10 + 0.05, y: Math.floor(i / 10) / 10 + 0.6, hpMax: 10, url: "" });
   const players = [];
@@ -50,7 +51,7 @@ test("multiplayer sync: a DM move, a player's move and a chat line reach all eig
     dmMove.push(await timed(screens, movedTo(ghoul.id, x), () => s.dm({ type: "move", id: ghoul.id, x, y: 0.3 })));
     const i = r % PLAYERS, hx = 0.025 + ((r + i) % 18) * 0.05;
     playerMove.push(await timed(screens, movedTo(heroes[i].id, hx), async () => {
-      const [status, text] = await s.action({ type: "move", id: heroes[i].id, x: hx, y: 0.125 }, "Player " + (i + 1), "player");
+      const [status, text] = await s.action({ type: "move", id: heroes[i].id, x: hx, y: 0.025 + i * 0.04 }, "Player " + (i + 1), "player"); // a row each: a move onto another hero's square goes on to the next one
       assert.equal(status, 204, text);
     }));
     const text = "line " + r;
