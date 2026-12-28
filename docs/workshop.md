@@ -11,8 +11,8 @@ Set `DVTT_WORKSHOP=1` in `.env` and run `docker compose up -d` again (the server
 out and start again to switch it off. Switching it on or off changes no game, hero or campaign.
 
 **Installing** needs `DVTT_WORKSHOP_STORE=1` as well (`WORKSHOP_STORE=1`). The server then makes a [database](engineering/sqlite-foundation.md)
-in `<DATA_DIR>/db/`. Without this setting none is made or opened. No backup of a game or campaign holds the database yet, so keep the files you
-installed. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
+in `<DATA_DIR>/db/`. Without this setting none is made or opened. No backup of a game or campaign holds the database; a
+[backup of the whole installation](backup-and-restore.md) does. With the setting taken out again, what is installed stays on the disk and is not used. If the database cannot be opened, the log says
 why, installing answers 503, and the rest of the server runs as always.
 
 ## What happens to a file
