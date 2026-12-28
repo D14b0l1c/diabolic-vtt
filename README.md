@@ -27,6 +27,8 @@ Diabolic VTT is a virtual tabletop — a game board on your screen. The Dungeon 
 | 🏠 Play at home or with distant friends | 📖 Run ready-made or custom adventures |
 | 🪜 Climb stairs, cross bridges and fly | 🏰 Add ledges, stairs, balconies and bridges |
 | 🏆 Know what wins each fight | 🎯 Write goals that open and finish by themselves |
+| 🧾 Bring in a hero from a character sheet PDF | 🐉 Build whole monsters or paste their stat blocks |
+| 📜 Carry your hero to another table in a file | 🧪 Add homebrew spells, items, classes and maps |
 
 ## Getting started
 
@@ -106,6 +108,21 @@ Have a story of your own? Choose **Create** in the DM dashboard. Upload maps, bu
 
 The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, balconies and bridges. [Your first room](docs/map-builder-first-room.md) walks through one.
 
+### Bring in what you already have
+
+| You have | Where it goes |
+| :--- | :--- |
+| A character sheet PDF, or a hero file | [Load a saved hero](docs/sheet-pdf.md) in a game, or the [Character Builder](docs/character-builder.md) page, which needs no game |
+| A monster's stat block | [Build or paste it](docs/monster-builder.md) in the Campaign Creator |
+| A map as a picture, a PDF or a Universal VTT file | [Bring in a map](docs/map-import.md) on the Map tab |
+| Homebrew as a PDF, text or a table | [The Workshop](docs/workshop.md), after you switch it on. Each kind has [one standard format](docs/import-formats.md) and a blank sheet to fill in |
+
+Nothing is saved before you have seen what was read and filled in what was missing.
+
+### Still being tried out
+
+These work, and are off until you switch them on in `.env`: [the Workshop](docs/workshop.md) for homebrew, [drawing rooms](docs/map-builder-draw.md) from nothing with [region maps](docs/region-maps.md) and [maps the computer makes](docs/map-generators.md), and, for test installations only, [saving in a database](docs/engineering/switching-to-the-database.md).
+
 ## Need help?
 
 | Guide | What it covers |
@@ -117,6 +134,9 @@ The Map Builder draws walls, doors, lights and heights: ledges, pits, stairs, ba
 | [DM's modes and map cards](docs/dm-ui-modes.md) | Play, Build and Combat, and the cards for doors, lights and areas |
 | [Map Builder](docs/map-builder-guide.md) | Build maps and rooms, with heights |
 | [Campaign Creator](docs/campaign-creator.md) | Make your own campaign in the app |
+| [Character Builder](docs/character-builder.md) | Make a hero without a game, and take it along |
+| [Monster builder](docs/monster-builder.md) | Whole stat blocks, built or brought in |
+| [Homebrew guide](docs/homebrew-guide.md) | Write homebrew others can use, with samples |
 | [Networking](docs/networking.md) | Connect with friends |
 | [Protected mode](docs/security-model.md) | Sign-in for a game others could reach |
 | [Tabletop reference](docs/tabletop-reference.md) | All gameplay tools and technical guides |

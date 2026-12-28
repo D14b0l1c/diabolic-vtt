@@ -1,6 +1,6 @@
 # Rules engine modules
 
-The rules modules in `app/engine/`; the map, height and campaign modules the server plays with are listed under [Play and map modules](#play-and-map-modules), and the [architecture guide](architecture.md#engine-modules) groups every module. The server loads `rules-catalog.js` and `build-sheet.js` (and through it the derived-sheet engine), and serves them all to the browser as `/engine/bundle.js`; the Docker image copies the folder. All data in them is System Reference Document 5.1 material (CC BY 4.0, see `LICENSE-SRD.md`) or original structure; options from the printed books belong in private local content.
+The rules modules in `app/engine/`; the map, height and campaign modules the server plays with are listed under [Play and map modules](#play-and-map-modules), what they become at the table under [Heroes, levels and spells in play](#heroes-levels-and-spells-in-play) and [Fights and exploration without a DM](#fights-and-exploration-without-a-dm), homebrew under [Homebrew and the Workshop](#homebrew-and-the-workshop), and the [architecture guide](architecture.md#engine-modules) groups every module. The server loads `rules-catalog.js` and `build-sheet.js` (and through it the derived-sheet engine), and serves them all to the browser as `/engine/bundle.js`; the Docker image copies the folder. All data in them is System Reference Document 5.1 material (CC BY 4.0, see `LICENSE-SRD.md`) or original structure; options from the printed books belong in private local content.
 
 | Module | Guide | What it does |
 |---|---|---|
@@ -30,8 +30,8 @@ The rules modules in `app/engine/`; the map, height and campaign modules the ser
 
 ## Status
 
-- All modules are on `main`. Sentences in the individual guides that say other modules are "not yet merged" or that tests were "not executed" describe the moment each was written.
-- `node --test app/tests/*.test.js` runs every module test, the monster profile tests and `client-kits.test.js`. All pass.
+- The modules are in use by the server, the hero builder and the sheets. What each does in play is in its guide.
+- `node --test app/tests/*.test.js` runs every module test, the monster profile tests and `client-kits.test.js`.
 - `client-kits.test.js` checks the new-hero kits in `app/client/player.js` against `classes-2014.js`, and the tabletop's trap difficulty table against the Halloween campaign's Lair Scaling rule.
 
 ## Play and map modules
@@ -70,6 +70,59 @@ calls them. A few are also served to the pages under `/engine/` (`vision.js`, `v
 
 Old maps, saves and packs need no change: an area without a height is 0 ft, a wall without a height is full height, and a
 room without a level surface is worked out exactly as before.
+
+## Heroes, levels and spells in play
+
+What the 2014 rules above become at the table, with or without a DM. Pure: the server hands in the game.
+
+| Module | What it does | Guide |
+|---|---|---|
+| `level-up.js`, `hero-growth.js`, `feature-notes-2014.js` | What the next level gives and what the player chooses; what a hero without a build has chosen as it grew; one plain line for each feature | [Hero sheets](derive-sheet.md) |
+| `hero-add.js` | Adding a feature, a feat, a spell or a skill to a hero from the rules lists or by hand, and taking it back | [Rules catalog](rules-catalog.md) |
+| `hero-options.js`, `save-rules.js` | What a hero's feats, weapons and features change in a fight and in a saving throw | [What the game works of a hero's abilities](ability-coverage.md) |
+| `ability-coverage.js` | How far the game works each ability with no DM: by itself, with a button, or left to the table | [What the game works of a hero's abilities](ability-coverage.md) |
+| `hand-spells.js`, `spell-outcomes.js` | The spells and slots of a sheet filled in by hand; what a spell without a plain damage or healing roll does | [Hero spells](derive-sheet.md#spells-of-a-quick-made-hero) |
+| `beast-forms.js` | The beasts a druid may turn into, from the SRD | – |
+| `play-powers.js` | What class, people and feats do in play, boons and timed conditions, rests, and the monsters' special moves | – |
+| `effects-live.js` | Which effects the tabletop applies in play, and the words for the others | [Effects engine](effects-engine.md) |
+| `saved-heroes.js` | The heroes this server keeps, for any of its games | [Saved heroes](saved-heroes.md) |
+
+## Fights and exploration without a DM
+
+| Module | What it does | Guide |
+|---|---|---|
+| `encounter-play.js`, `monster-moves.js` | The rules behind a fight played with one press: reach, distance, where a monster can walk; the moves of a monster that heroes answer with a save | [API: actions](api.md#actions-post-apiaction) |
+| `encounters.js` | Random encounters the table rolls and places by itself (`content/encounters.json`) | – |
+| `villain-powers.js`, `essence-powers.js` | What a campaign's Essences give its villain and the hero who absorbs one | [Essence powers](campaign-authoring.md#essence-powers) |
+| `guided-exploration.js`, `map-things.js` | What the heroes of an area are offered, and the things they can use and the people they can talk to (`content/map-things.json`) | [Campaign authoring](campaign-authoring.md) |
+| `sneak.js` | Hiding and being invisible between players | – |
+| `lore-boosts.js`, `lore-play.js` | What a hero earns by studying a campaign's books: the rules, and the same at the table | – |
+| `milestone-levels.js`, `night-run.js` | Levels for what the party achieves; a campaign's night that plays by itself | – |
+| `map-exits.js`, `village-travel.js` | Walking from one map to another, and travel between places | [Map exits](map-exits.md), [Village travel](village-travel.md) |
+| `dm-guide.js`, `room-materials.js` | The DM's guide step by step, and what belongs to each map | [The DM's guide](dm-guide.md) |
+| `wall-art.js` | Which parts of a picture are painted walls, so that they are shown with the room | – |
+
+## Homebrew and the Workshop
+
+All off unless `WORKSHOP=1`. The guide to all of them is [the Workshop](workshop.md); `homebrew-fields.js`, `homebrew-text.js`, `import-formats.js` and `homebrew-class.js` in the tables above belong to them too.
+
+| Module | What it does |
+|---|---|
+| `workshop.js` | The addresses under `/api/v1/workshop`, and what may be asked for |
+| `import-staging.js` | The waiting room: files sent, kept apart from every game until somebody reviews them |
+| `import-worker.js`, `import-check.js`, `import-inspect.js` | One file looked at in a worker with a limit on time and memory: what kind of file it is, told from its bytes, and everything wrong with it |
+| `csv.js`, `homebrew-csv.js` | A table as spreadsheets write it, and a homebrew pack made of it |
+| `homebrew-kinds.js`, `homebrew-preview.js` | The fields of each kind of entry, and what a pack would add |
+| `workshop-library.js` | The installed collections and which of them each game uses, in the database (`WORKSHOP_STORE=1`) |
+| `homebrew-rooms.js`, `homebrew-bundle.js` | Rooms in a ZIP, and one ZIP with collections and rooms |
+| `workshop-creators.js` | People invited to send homebrew (`WORKSHOP_CREATORS=1`) |
+
+## Files and saving
+
+| Module | What it does | Guide |
+|---|---|---|
+| `safe-write.js` | New content in a file's place, so that a crash leaves the old file or the new one | [Storage inventory](engineering/storage-inventory.md) |
+| `passing-actions.js` | The actions that leave nothing for good; their answers are kept for a day when a server plays from the database | [Switching to the database](engineering/switching-to-the-database.md) |
 
 ## Checked against the official document
 

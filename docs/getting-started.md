@@ -226,6 +226,8 @@ node app/server.js
 
 Then open [http://localhost:3000](http://localhost:3000) (players use `http://<your IP>:3000`). Press **Ctrl+C** in that window to stop. Games are saved in the `vtt-data` folder; keep it when you update. To use another port, set `PORT` the same way (for example `PORT=30000`).
 
+Without Docker the settings have the server's own names: `WORKSHOP`, `WORKSHOP_STORE`, `MAP_BUILDER`, `SERVER_TOOLS`, `ONE_CODE` and `DM_PASSPHRASE` instead of `DVTT_WORKSHOP` and so on, and `BOOKS_DIR` names a folder with your own rulebook PDFs.
+
 ## Troubleshooting
 
 | Problem | Fix |

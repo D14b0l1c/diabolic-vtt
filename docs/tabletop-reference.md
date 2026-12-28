@@ -29,6 +29,11 @@ Available in the preview (see the [roadmap](#development-roadmap) for what is ve
 - Terrain elevation (2.5D): ledges, pits, stairs and ramps, walls and lights with a height, bridges and balconies over a path, flying, climbing and falling, a 3D ruler and areas of effect in three dimensions.
 - The DM's three modes (Play, Build, Combat) and map cards for a door, a light or a terrain area.
 - The Campaign Creator: a four-step wizard, monsters and NPCs, maps, events, goals and rules, Save to library, export and import as a ZIP.
+- Whole monsters, [built or pasted](../docs/monster-builder.md) as stat blocks.
+- Heroes made [without a game](../docs/character-builder.md), carried to another server [as a file](../docs/hero-files.md), or [read from a character sheet PDF](../docs/sheet-pdf.md).
+- Maps [brought in](../docs/map-import.md) from a picture, a PDF or a Universal VTT file.
+- [One command](../docs/backup-and-restore.md) that backs up the whole installation, checks the copy and puts it back.
+- Off until switched on: [the Workshop](../docs/workshop.md) for homebrew, [drawn rooms and region maps](../docs/map-builder-draw.md), and [saving in a database](../docs/engineering/switching-to-the-database.md) for test installations.
 - Rules engine modules for D&D 5E (2014), used by the builder, the sheets and play.
 - API v1 with an OpenAPI description at `/api/docs`.
 
@@ -267,6 +272,7 @@ The same command as above (`docker compose up -d --build`). Open `http://<host>:
 - [x] The Campaign Creator, with import and export
 - [x] Terrain elevation in the engine and in both campaigns
 - [x] Second campaign pack: Winter Wonderland: A Not So Silent Night, playable from a new game to its endings, its creature statistics frozen
+- [x] Built after 1.0 and not released yet: play without a DM, the Character Builder page, hero and sheet imports, whole monsters, homebrew, drawn rooms and full backups ([list](../docs/roadmap.md#after-10))
 - [ ] The local DM and player assistants
 - [x] Diabolic VTT v1.0.0
 - [ ] More campaign packs
@@ -286,6 +292,13 @@ The image runs on Node 26 LTS; continuous integration runs the Node suite on Nod
 - [DM dashboard: campaign library and game instances (Start, Create, Join)](../docs/dm-dashboard.md)
 - [The DM's modes and map cards](../docs/dm-ui-modes.md)
 - [Campaign Creator](../docs/campaign-creator.md)
+- Heroes: [Character Builder](../docs/character-builder.md), [the same as one file](../docs/character-builder-file.md), [hero files](../docs/hero-files.md), [sheet PDF](../docs/sheet-pdf.md), [saved heroes](../docs/saved-heroes.md), [what the game works of a hero's abilities](../docs/ability-coverage.md)
+- [Monster builder](../docs/monster-builder.md)
+- Homebrew: [the Workshop](../docs/workshop.md), [guide for creators](../docs/homebrew-guide.md), [from a PDF](../docs/homebrew-pdf.md), [standard formats](../docs/import-formats.md)
+- Drawn rooms: [drawing](../docs/map-builder-draw.md), [surroundings](../docs/map-surroundings.md), [making a map](../docs/map-generators.md), [art kits](../docs/map-kits.md), [region maps](../docs/region-maps.md), [putting one in the game](../docs/map-publishing.md), [switching it on](../docs/map-builder-release.md); for developers [the document](../docs/map-scenes.md) and [drafts](../docs/map-drafts.md)
+- [Bring in a map](../docs/map-import.md)
+- Saving: [back up everything](../docs/backup-and-restore.md), [saved-game backups](../docs/game-backups.md), [every place that writes](../docs/engineering/storage-inventory.md), [the SQLite groundwork](../docs/engineering/sqlite-foundation.md), [switching to the database](../docs/engineering/switching-to-the-database.md)
+- Downloads: [selected campaigns](../docs/selected-campaigns.md), [installer](../docs/installer.md), [release downloads](../docs/release-downloads.md), [campaigns](../docs/campaign-downloads.md), [monsters](../docs/monster-downloads.md)
 - [HTTP API](../docs/api.md) (also drawn at `/api/docs` in a running game)
 - [Security model: trusted-table and protected mode](../docs/security-model.md)
 - [Start screen and colour themes](../docs/start-screen-and-themes.md)
@@ -296,7 +309,7 @@ The image runs on Node 26 LTS; continuous integration runs the Node suite on Nod
 - Map Builder: [guide](../docs/map-builder-guide.md), [your first room](../docs/map-builder-first-room.md), [two real lair layouts](../docs/map-builder-real-lairs.md), [browser test plan](../docs/map-builder-test-plan.md), [map configuration](../docs/map-configuration.md), [map grid](../docs/map-grid.md), [vision engine](../docs/vision-engine.md)
 - Rules: [rules engine modules](../docs/engine-modules.md), [rules catalog](../docs/rules-catalog.md), [content catalog](../docs/content-catalog.md), [character and companion builders](../docs/character-and-companion-builders.md), [derived sheet](../docs/derive-sheet.md), [effects](../docs/effects-engine.md), [abilities](../docs/ability-engine.md), [races](../docs/race-engine.md), [classes](../docs/class-engine.md), [subclasses](../docs/subclass-engine.md), [multiclassing](../docs/multiclass-engine.md), [backgrounds](../docs/background-engine.md)
 - [System acceptance plan](../docs/system-acceptance-plan.md): performance, security, browser and connectivity targets and baselines (`node --test --test-concurrency=1 app/tests/performance/*.test.js`, and the same for `security`)
-- Interface: [UI design system](../docs/ui-design-system.md), [shared UI acceptance plan](../docs/ui-acceptance-plan.md)
+- Interface: [UI design system](../docs/ui-design-system.md), [shared UI acceptance plan](../docs/ui-acceptance-plan.md), [DM modes acceptance](../docs/dm-ui-modes-acceptance-2026-12-18.md)
 - Releases: [changelog](../CHANGELOG.md), [versioning](../docs/versioning.md), [upgrade guide](../docs/upgrade-guide.md) and [dependency policy](../docs/dependency-policy.md)
 - [Roadmap](../docs/roadmap.md)
 

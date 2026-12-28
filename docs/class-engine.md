@@ -8,6 +8,6 @@ The catalog defines twelve classes, starting armor and weapon proficiency catego
 
 Feature labels and proficiency categories are metadata. They do not execute effects, resolve equipment, enforce skill choices, calculate final HP, grant subclass benefits, or manage spell use. Class resource scaling, spells known/prepared, cantrips, starting equipment, subclass-specific casting, multiclass proficiencies and combined slots are later work. Single-class half-caster tables must not be substituted for combined multiclass spellcasting.
 
-The inspected main baseline does not yet contain the previous character schema or race engine branches. This module is independent of both and requires later integration. No server, Docker, live UI or campaign modifications are included. Existing saved sheets remain unchanged.
+The hero builder and [the derived sheet](derive-sheet.md) use this module.
 
-Test command: node --test app/tests/classes-2014.test.js. Eight unit tests authored; execution not verified at branch creation.
+Test command: node --test app/tests/classes-2014.test.js.

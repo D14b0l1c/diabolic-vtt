@@ -41,4 +41,4 @@ The 2014 Player's Handbook chapters 2–6 and 10–11 cover character options, e
 
 The next background, spell, weapon, armor, magic-item and companion modules should supply kind-specific validation and catalog adapters. The effects ledger should consume validated definitions only. Campaign rules remain independent: Halloween candy, Essence abilities and Shadeclaw are integration targets, not new definitions or approved rules in this branch.
 
-Earlier foundation branches are not yet merged into the inspected main. No live server, Docker, campaign or existing character data is changed. The registry must be connected after foundations merge. Nine regression tests are authored; run node --test app/tests/content-catalog.test.js. Execution was not verified during branch creation.
+The server uses the registry (`app/server.js`, `engine/rules-catalog.js`) for the entries of the free rules, a campaign and the table. Tests: `node --test app/tests/content-catalog.test.js`.

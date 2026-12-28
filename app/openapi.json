@@ -108,6 +108,24 @@
             }
           },
           {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "description": "The running game's join code. A player of a game that has one needs it; without it the stream sends `refused` with `JOIN_CODE` and closes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gamekey",
+            "in": "query",
+            "required": false,
+            "description": "The game's DM key, for a screen with `role=dm` of a game that has one; up to ten, with commas between them. A program sends it in `x-game-key`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "key",
             "in": "query",
             "required": false,
@@ -1240,6 +1258,9 @@
               }
             }
           },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
           "409": {
             "description": "`KEY_REUSED`: the key was used for another file. `STALE_CONNECTION` or `GAME_CHANGED`.",
             "content": {
@@ -1329,6 +1350,9 @@
               }
             }
           },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
           "409": {
             "description": "`STALE_CONNECTION`, or `GAME_CHANGED`: the table changed game while the request was read.",
             "content": {
@@ -1380,6 +1404,9 @@
                 }
               }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
             "description": "`STALE_CONNECTION`, or `GAME_CHANGED`: the table changed game while the request was read.",
@@ -1461,6 +1488,9 @@
                 }
               }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
             "description": "`FILE_FIXED`: the import has another file already. `STALE_CONNECTION` or `GAME_CHANGED`.",
@@ -1608,7 +1638,7 @@
             }
           },
           "400": {
-            "description": "Unknown kind.",
+            "description": "`UNKNOWN_KIND`. Unknown kind.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1633,7 +1663,7 @@
             }
           },
           "500": {
-            "description": "Rules catalog unavailable.",
+            "description": "`RULES_UNAVAILABLE`. Rules catalog unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1703,7 +1733,7 @@
             }
           },
           "404": {
-            "description": "No such entry.",
+            "description": "`NO_ENTRY`. No such entry.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1718,6 +1748,31 @@
                         "code": {
                           "enum": [
                             "NO_ENTRY"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`RULES_UNAVAILABLE`. Rules catalog unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ],
+                  "properties": {
+                    "error": {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "RULES_UNAVAILABLE"
                           ]
                         }
                       }
@@ -1933,7 +1988,7 @@
             }
           },
           "400": {
-            "description": "Refused, with the reason in words: another Content-Type, an empty body, bytes that are not a picture, a picture of another type than declared, or a damaged or incomplete file. Nothing is stored.",
+            "description": "`BAD_PICTURE`. Refused, with the reason in words: another Content-Type, an empty body, bytes that are not a picture, a picture of another type than declared, or a damaged or incomplete file. Nothing is stored.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1958,7 +2013,7 @@
             }
           },
           "413": {
-            "description": "Over 5 MB.",
+            "description": "`TOO_LARGE`. Over 5 MB.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1983,7 +2038,7 @@
             }
           },
           "500": {
-            "description": "Could not store it.",
+            "description": "`STORE_FAILED`. Could not store it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2135,7 +2190,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "404": {
-            "description": "That token is no longer on the map.",
+            "description": "`NO_TOKEN`. That token is no longer on the map.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2882,7 +2937,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "409": {
-            "description": "This room was changed elsewhere... (stale `revision`). `TOOL_DISABLED`: the map tools are switched off on this server, and the change is more than vision or a door's state.",
+            "description": "`ROOM_REVISION_CONFLICT`: This room was changed elsewhere... (stale `revision`). `TOOL_DISABLED`: the map tools are switched off on this server, and the change is more than vision or a door's state.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3230,7 +3285,7 @@
             }
           },
           "400": {
-            "description": "Unknown step",
+            "description": "`BAD_STEP`: Unknown step",
             "content": {
               "application/json": {
                 "schema": {
@@ -3286,7 +3341,7 @@
             "$ref": "#/components/responses/TooLarge"
           },
           "500": {
-            "description": "The reason.",
+            "description": "`IMPORT_FAILED`. The reason.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3379,7 +3434,7 @@
             "description": "No body."
           },
           "400": {
-            "description": "Unknown map action / Map management failed",
+            "description": "`BAD_ACTION`: unknown map action. `MAP_MANAGE_FAILED`: map management failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3408,7 +3463,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "404": {
-            "description": "Uploaded map not found",
+            "description": "`NO_MAP`: Uploaded map not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -3433,7 +3488,7 @@
             }
           },
           "409": {
-            "description": "Name taken, or no start map to move heroes to. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "description": "`NAME_TAKEN`, or `NO_START_MAP`: no start map to move heroes to. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3463,7 +3518,7 @@
             "$ref": "#/components/responses/TooLarge"
           },
           "500": {
-            "description": "Could not remove map; game state was saved. Retry deletion.",
+            "description": "`MAP_DELETE_FAILED`: Could not remove map; game state was saved. Retry deletion.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3549,7 +3604,7 @@
             }
           },
           "400": {
-            "description": "Wrong type, damaged, or too large (16000 px a side, 64 megapixels).",
+            "description": "`BAD_MAP`. Wrong type, damaged, or too large (16000 px a side, 64 megapixels).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3577,7 +3632,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "409": {
-            "description": "A campaign room already uses that name. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "description": "`NAME_TAKEN`: A campaign room already uses that name. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3606,7 +3661,7 @@
             "$ref": "#/components/responses/TooLarge"
           },
           "500": {
-            "description": "Could not store map",
+            "description": "`STORE_FAILED`. Could not store map",
             "content": {
               "application/json": {
                 "schema": {
@@ -5425,7 +5480,7 @@
             "$ref": "#/components/responses/TooLarge"
           },
           "422": {
-            "description": "The drawing would not be right: the code says why and `ids` names the things concerned.",
+            "description": "The drawing would not be right: the code says why and `ids` names the things concerned. `NO_SUCH_ART`: a thing names art that is not there.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5995,7 +6050,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, NOTHING_TO_UNDO, NOTHING_TO_REDO, STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server.",
+            "description": "Nothing was changed. STALE_REVISION: the board was changed in the meantime, and `revision` is the one it has now. DRAFT_IN_USE: another screen is editing it. OPERATION_REUSED, STALE_CONNECTION. `TOOL_DISABLED`: the map tools are switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6022,7 +6077,7 @@
             "$ref": "#/components/responses/TooLarge"
           },
           "422": {
-            "description": "The drawing would not be right: the code says why and `ids` names the things concerned.",
+            "description": "The room cannot be played: the code says why and `ids` names the things concerned. `WRONG_PICTURE`: the picture is not the size of the board. Nothing was changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6478,7 +6533,7 @@
             }
           },
           "400": {
-            "description": "bad-model / bad-prompt / bad-request",
+            "description": "`BAD_MODEL` / `BAD_PROMPT` / `BAD_REQUEST`",
             "content": {
               "application/json": {
                 "schema": {
@@ -6508,7 +6563,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "409": {
-            "description": "busy",
+            "description": "`BUSY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -6533,7 +6588,7 @@
             }
           },
           "413": {
-            "description": "too-large: the body is over 10 kB",
+            "description": "`TOO_LARGE`: the body is over 10 kB",
             "content": {
               "application/json": {
                 "schema": {
@@ -6558,7 +6613,7 @@
             }
           },
           "500": {
-            "description": "server",
+            "description": "`SERVER`",
             "content": {
               "application/json": {
                 "schema": {
@@ -6637,7 +6692,7 @@
             }
           },
           "400": {
-            "description": "bad-model / bad-request",
+            "description": "`BAD_MODEL` / `BAD_REQUEST`",
             "content": {
               "application/json": {
                 "schema": {
@@ -6666,7 +6721,7 @@
             "$ref": "#/components/responses/DmRequired"
           },
           "409": {
-            "description": "busy",
+            "description": "`BUSY`",
             "content": {
               "application/json": {
                 "schema": {
@@ -6691,7 +6746,7 @@
             }
           },
           "413": {
-            "description": "too-large: the body is over 10 kB",
+            "description": "`TOO_LARGE`: the body is over 10 kB",
             "content": {
               "application/json": {
                 "schema": {
@@ -6716,7 +6771,7 @@
             }
           },
           "500": {
-            "description": "server",
+            "description": "`SERVER`",
             "content": {
               "application/json": {
                 "schema": {
@@ -7281,6 +7336,15 @@
             "in": "path",
             "required": true,
             "description": "A path inside that folder (may hold `/`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ck",
+            "in": "query",
+            "required": false,
+            "description": "Trusted mode: the DM's content key (`hello.you.contentKey`). It opens the files that only the DM may see.",
             "schema": {
               "type": "string"
             }
@@ -10910,7 +10974,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST or the reason the input was refused.",
+            "description": "BAD_REQUEST, `BAD_RULESET`, `BAD_THEME`, or the reason the input was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11311,7 +11375,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST or the reason the input was refused.",
+            "description": "BAD_REQUEST, `BAD_PICTURE`, or the reason the input was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11665,7 +11729,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST or the reason the input was refused.",
+            "description": "BAD_REQUEST, `BAD_EVENT`, or the reason the input was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11827,7 +11891,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST or the reason the input was refused.",
+            "description": "BAD_REQUEST, `BAD_EVENT`, `BAD_GOAL`, or the reason the input was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11867,7 +11931,7 @@
             }
           },
           "409": {
-            "description": "NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
+            "description": "`GOAL_CYCLE`: the goals would wait on each other. NOT_AUTHORING. `TOOL_DISABLED`: that tool is switched off on this server.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11923,7 +11987,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST or the reason the input was refused.",
+            "description": "BAD_REQUEST, `BAD_RULE`, or `BAD_RULES`: the rules file itself cannot be used, or the reason the input was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12542,7 +12606,7 @@
             }
           },
           "400": {
-            "description": "BAD_REQUEST or the reason the input was refused.",
+            "description": "BAD_REQUEST, `BAD_MATERIALS`, or the reason the input was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13828,7 +13892,7 @@
             "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
-            "description": "`NOT_USABLE`, `NOT_COMPARED`, `PLAN_STALE`: look at the import again. `KEY_REUSED`, `STALE_CONNECTION` or `GAME_CHANGED`.",
+            "description": "`NOT_USABLE`, `NOT_COMPARED`, `PLAN_STALE`: look at the import again. `KEY_REUSED`, `STALE_CONNECTION` or `GAME_CHANGED`. `WRONG_SOURCE`: the file is from an invited creator and is another collection than they may send.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15047,6 +15111,9 @@
                 }
               }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           },
           "409": {
             "description": "`NOT_READY`: the import does not hold several files. `BAD_PART`: there is no such part, or it cannot be used. `KEY_REUSED`, `STALE_CONNECTION` or `GAME_CHANGED`.",
