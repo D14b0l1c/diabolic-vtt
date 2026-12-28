@@ -5133,6 +5133,7 @@ function fightWatch() {
     if (party.length && !state.tokens.some(t => t.map === map && it.foes.includes(t.id) && standing(t) && near(t))) { fightApart(map); continue; }
     skipSurprised(map);
   }
+  for (const map of state.winOwed || []) if (!state.init[map]) winReveal(map);
   for (const map of new Set(foes.map(t => t.map))) {
     if (state.init[map]) continue;
     const here = heroesOn(map);
@@ -6006,14 +6007,21 @@ function asleep(t) {
   const room = roomNameOf(t.map), name = String(t.name).replace(/ \d+$/, "");
   return list.find(g => g.map === room && g.names.includes(name) && !g.until.every(happened)) || null;
 }
-// the fight in a room is won: what waited for that is laid out (the guardian's own, where the room has one)
+// the fight in a room is won: what waited for that is laid out (the guardian's own, where the room has one). While another
+// monster of the room still stands when a fight ends (one too far off to be part of it) the room is kept in state.winOwed:
+// fightWatch asks again after every action, so it comes when the last one falls, in a fight or out of one.
 function winReveal(map) {
+  const waiting = thingList().filter(t => t.map === map && t.reveal === "victory" && t.hidden && !t.holder);
   const foes = state.tokens.filter(t => t.map === map && isFoeToken(t)), room = roomNameOf(map);
   const guards = (campaignThings().guardians || []).filter(g => g.map === room).flatMap(g => g.names);
   const must = guards.length ? foes.filter(t => guards.includes(String(t.name).replace(/ \d+$/, ""))) : foes.filter(t => !t.hidden);
-  if (!foes.some(t => !standing(t)) || must.some(standing)) return;
+  if (!foes.some(t => !standing(t))) return;
+  const owed = (state.winOwed || []).filter(m => m !== map), held = waiting.length > 0 && must.some(standing);
+  if (held) owed.push(map);
+  if (owed.length) state.winOwed = owed; else delete state.winOwed;
+  if (held) return;
   const fallen = foes.filter(t => !standing(t)).sort((a, b) => (b.hpMax || 0) - (a.hpMax || 0))[0];
-  for (const thing of thingList().filter(t => t.map === map && t.reveal === "victory" && t.hidden && !t.holder)) {
+  for (const thing of waiting) {
     thingSet(thing.id, { hidden: false, ...(thing.at === "fallen" ? { at: [fallen.x, fallen.y] } : {}) });
     chat({ sys: true, text: `✨ ${thing.name} is here to be taken.` });
     if (thing.opens) openMapDoor(map, thing.opens);
@@ -8825,7 +8833,7 @@ function act(a) {
       delete state.visited; // the maps the heroes have been in (the Journal): a new night
       delete state.discovered; // the rooms and creatures revealed to the players: a new night
       delete state.library; // the books shown to the players (campaign.json "library")
-      delete state.appeared; delete state.bossHelped; delete state.wakeAsks; // what the dice brought, which guardians called for help, who was asked to rest
+      delete state.appeared; delete state.bossHelped; delete state.winOwed; delete state.wakeAsks; // what the dice brought, which guardians called for help, the rooms whose victory waits for a last monster, who was asked to rest
       delete state.shownContent; // the handouts and pictures the DM showed by hand
       delete state.things; delete state.npcHeard; delete state.npcAsks; delete state.storyRead; delete state.storyAsked; delete state.finale; delete state.ending; delete state.storyAt; delete state.alignment; delete state.penalties; delete state.tried; delete state.autoStory; // what lay on the maps lies there again
       delete state.grants; // what was given to chosen players
@@ -9846,13 +9854,24 @@ function chamberWake() {
     if (provoked) for (const o of state.tokens) if (o.map === t.map && o.encounter === t.encounter && o.waits) delete o.waits;
   }
 }
+// Where one of an encounter's creatures is put down: its rolled square, or the nearest free one when that is taken. A creature
+// that keeps to a chamber takes a free square inside it as long as there is one (inside: the chamber's squares, nearest
+// first); in a full chamber it stands on the nearest free square of the map, and still waits for its chamber.
+function encounterSquare(map, spot, inside) {
+  const taken = state.tokens.filter(o => o.map === map);
+  for (const p of inside || []) {
+    const own = freeSquare(map, p.x, p.y, []), got = freeSquare(map, p.x, p.y, taken);
+    if (got.x === own.x && got.y === own.y) return got;
+  }
+  return freeSquare(map, spot.x, spot.y, taken);
+}
 function encounterPlaced(ahead) {
   const { table, map, level, rolled } = ahead, label = publicRoomLabel(map, "this road");
   const say = text => chat({ sys: true, secret: true, text: "🔒 " + text });
-  for (const spot of rolled.squares) {
+  for (const [i, spot] of rolled.squares.entries()) {
     roomFor("tokens", state.tokens.length);
     const t = { id: crypto.randomUUID(), url: require("./engine/picture-url.js").pictureUrl(table.token), name: table.creature, kind: "monster", owner: "", sheetId: "", map,
-      ...freeSquare(map, spot.x, spot.y, state.tokens.filter(o => o.map === map)), size: 1, hidden: rolled.group === "ambush", ...(rolled.group === "ambush" ? { ambush: true } : {}), conds: [], encounter: table.name, ...(rolled.passive && rolled.box ? { waits: rolled.box } : {}) };
+      ...encounterSquare(map, spot, rolled.chamber && rolled.chamber[i]), size: 1, hidden: rolled.group === "ambush", ...(rolled.group === "ambush" ? { ambush: true } : {}), conds: [], encounter: table.name, ...(rolled.passive && rolled.box ? { waits: rolled.box } : {}) };
     state.tokens.push(t);
     // a creature with forms takes the form of the ground it stands on, quietly: nothing changed that anyone had seen
     const forms = typeof CREATURE_FORMS !== "undefined" ? CREATURE_FORMS : [], who = forms.length ? CreatureForms.identify(t, forms) : null;

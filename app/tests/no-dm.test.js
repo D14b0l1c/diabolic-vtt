@@ -13,6 +13,7 @@ const Save = require("../engine/save-rules.js");
 const { HALL, OTHER, envelope, fixture, sheet, until } = require("./darkness-kit");
 const { actionHeaders, fetchTimed, forgetDM } = require("./server-test-kit");
 const { endsTurns } = require("./turn-kit");
+const { dmOnce, savedNow } = require("./no-dm-kit");
 
 const FAST = { AUTO_STEP_MS: "100", AUTO_GONE_MS: "300", AUTO_ANSWER_MS: "1200", AUTO_TURN_MS: "1500" };
 const SPELLS = { bard: ["healing-word", "vicious-mockery", "invisibility", "counterspell"], cleric: ["sacred-flame", "cure-wounds", "bless", "spare-the-dying", "revivify"], druid: ["produce-flame", "entangle", "goodberry"],
@@ -114,6 +115,28 @@ test("a fight won gives every hero the same experience", async t => {
   const start = sh => require("../engine/party-ledger.js").XP_LEVELS[sh.level - 1];
   assert.deepEqual([f.hero(), f.hero(f.two)].map(sh => sh.xp - start(sh)), [share, share]);
   await until("what the victory leaves is laid out", () => f.chat().some(x => /Silver Bell is here/.test(x)));
+});
+
+test("what a victory leaves is laid out when the last monster falls, also one that stood far from the fight", async t => {
+  const f = await table(t, { prepare: async f => {
+    pack(f, { maps: { "00 Start": [{ item: "Silver Bell", col: 1, row: 1, hidden: true, reveal: "victory", at: "fallen", party: true }] } });
+    await f.move("Hero B", 0.225, 0.625);
+    await addMonster(f, 0.275, 0.525);
+    await f.dm({ type: "add", map: HALL, url: "", name: "Straggler", kind: "monster", x: 0.975, y: 0.525, hpMax: 5 }); // 70 feet away: no part of the fight
+  }, env: { AUTO_STEP_MS: "60000", AUTO_FOLLOW_MS: "60000" } });
+  const bell = () => f.chat().filter(x => /Silver Bell is here/.test(x)).length;
+  const fall = name => dmOnce(f.base, { type: "update", id: ids[name], hp: 0 });
+  const saved = await savedNow(f.base, f.file), ids = Object.fromEntries(saved.tokens.map(k => [k.name, k.id])), grumble = saved.tokens.find(k => k.name === "Grumble");
+  await until("the fight with the near one starts", () => f.one.state().init[HALL]);
+  await fall("Grumble");
+  await until("that fight is over", () => f.chat().includes("You won! The fight is over."));
+  assert.equal(bell(), 0, "one monster of the room still stands");
+  await fall("Straggler"); // outside any fight
+  await until("the room is won", () => bell(), 5000);
+  const thing = await until("it is there to take", () => ((f.one.state().playerThings || {}).markers || [])[0]);
+  assert.deepEqual([thing.x, thing.y], [grumble.x, grumble.y], "where the strongest one fell");
+  await dmOnce(f.base, { type: "move", id: "no-such-token", x: 0.5, y: 0.5 });
+  assert.equal(bell(), 1, "told once");
 });
 
 test("a player's own level-up names that hero and no one else", async t => {

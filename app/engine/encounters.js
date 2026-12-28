@@ -111,6 +111,9 @@ function generateAll(tables, map, opts, roll, only) {
     const [cols, rows] = opts.grid || at.grid;
     rolled.box = [(at.area[0] - 1) / cols, (at.area[1] - 1) / rows, at.area[2] / cols, at.area[3] / rows]; // as fractions of the picture
     rolled.squares = squares([cols, rows], null, rolled.count, roll, opts.open, at.area);
+    // for each of them, every square of the chamber it may stand on, nearest first, for when its own is taken (no dice)
+    const inside = squares([cols, rows], null, cols * rows, () => 1, opts.open, at.area), far = (a, b) => Math.round(((a.x - b.x) * cols) ** 2 + ((a.y - b.y) * rows) ** 2);
+    rolled.chamber = rolled.squares.map(spot => [...inside].sort((a, b) => far(a, spot) - far(b, spot)));
     parts.push({ table, rolled });
   }
   return parts;

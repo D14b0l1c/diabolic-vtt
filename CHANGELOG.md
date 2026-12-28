@@ -33,6 +33,8 @@ Campaign packs have their own versions and notes in their folders under `campaig
 - A player's own level-up names that hero; a campaign without Essences no longer mentions them.
 - A story object such as a panel offers only its own choices: no social skills and no attack.
 - Several things found by one search read as separate sentences.
+- A creature that keeps to its chamber is no longer put down outside it when another creature stands on its square: it takes the nearest free square inside, and stands outside only when the chamber is full.
+- What a victory leaves in a room, such as the Ashes of the First Winter, is laid out as soon as the room's last monster falls. It never came when that monster had stood too far off to be part of the fight and fell outside one.
 
 ### Changed
 
