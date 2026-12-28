@@ -25,12 +25,13 @@ Object.assign(KINDS, {
   background: { skills: "skills", toolChoices: "whole", languageChoices: "whole", feature: "line" },
   race: { size: "word", speed: "whole", darkvision: "whole", abilityBonus: "abilities", languages: "names", skills: "skills", traits: "names", resistances: "list", hpPerLevel: "whole" },
   ability: {},
+  subclass: { subclassOf: "word", featuresByLevel: "levels" },
 });
 // the same name may be read another way for another kind (a spell's range is words, a weapon's two numbers)
 const FIELDS = Object.assign({}, ...Object.values(KINDS), KINDS.spell, KINDS.item, COMMON);
 // Other names people give the columns, written as `plain` leaves them.
 const ALIASES = { item: "name", spell: "name", title: "name", itemname: "name", spellname: "name", label: "name", sku: "id", externalid: "id", sourceexternalid: "id", itemid: "id", spellid: "id", description: "text", desc: "text", wt: "weight", weightlb: "weight", weightlbs: "weight", weightkg: "weight",
-  price: "cost", value: "cost", requiresattunement: "attunement", spelllevel: "level", spellrank: "level", rank: "level", casttime: "castingTime", materials: "material", savingthrow: "save", class: "classes", hidden: "dmOnly", ac: "baseAc", armorclass: "baseAc", abilities: "abilityBonus", abilityscores: "abilityBonus", property: "properties", skill: "skills" };
+  price: "cost", value: "cost", requiresattunement: "attunement", spelllevel: "level", spellrank: "level", rank: "level", casttime: "castingTime", materials: "material", savingthrow: "save", class: "classes", hidden: "dmOnly", ac: "baseAc", armorclass: "baseAc", abilities: "abilityBonus", abilityscores: "abilityBonus", property: "properties", skill: "skills", parentclass: "subclassOf", features: "featuresByLevel" };
 const plain = v => String(v).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const BY_NAME = new Map([...Object.keys(FIELDS).map(k => [plain(k), k]), ...Object.entries(ALIASES)]);
 const unitIn = header => /kg|kilo/i.test(header) ? "kg" : /\blbs?\b|lbs?$|pound/i.test(header) ? "lb" : null;
@@ -63,7 +64,7 @@ function propose({ headers, rows }) {
     const name = plain(column), field = BY_NAME.get(name) || BY_NAME.get(plain(column.replace(/\(.*\)/, ""))) || null, take = field && !used.has(field) ? field : null;
     if (take) used.add(take); return { column, field: take };
   });
-  const has = k => used.has(k), kind = has("kind") ? null : has("level") || has("school") ? "spell" : has("weaponKind") || has("properties") ? "weapon" : has("baseAc") ? "armor" : has("skills") && has("feature") ? "background" : has("darkvision") ? "race" : has("prerequisite") ? "feat" : has("weight") || has("cost") || has("rarity") ? "item" : null;
+  const has = k => used.has(k), kind = has("kind") ? null : has("subclassOf") ? "subclass" : has("level") || has("school") ? "spell" : has("weaponKind") || has("properties") ? "weapon" : has("baseAc") ? "armor" : has("skills") && has("feature") ? "background" : has("darkvision") ? "race" : has("prerequisite") ? "feat" : has("weight") || has("cost") || has("rarity") ? "item" : null;
   const weight = columns.find(c => c.field === "weight"), unit = weight && unitIn(weight.column);
   return { ruleset: Rulesets.DEFAULT, ...(kind ? { kind } : {}), columns, ...(unit ? { units: { weight: unit } } : {}),
     // the first cell of each column that is not empty, to recognise it by
@@ -110,6 +111,7 @@ const READ = {
   whole: v => /^[+-]?\d{1,9}$/.test(v) ? Number(v) : bad(`"${v}" is not a whole number.`),
   number: decimal,
   list: v => v.split(/[,;|]/).map(x => x.trim().toLowerCase()).filter(Boolean),
+  levels: v => v.split(/[;|\n]/).map(x => x.trim()).filter(Boolean).map(x => { const m = /^(?:level\s*)?(\d{1,2})\s*[:.)-]\s*(.+)$/is.exec(x) || bad(`"${x.slice(0, 60)}" is not a level and a feature, such as 3: Shadow Step.`); return { level: Number(m[1]), name: m[2] }; }),
   names: v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean),
   skills: v => v.split(/[,;|]/).map(x => x.trim()).filter(Boolean).map(x => SKILLS.find(s => plain(s) === plain(x)) || bad(`"${x.slice(0, 40)}" is not one of the skills.`)),
   reach: v => { const m = /^(\d{1,4})\s*\/\s*(\d{1,4})(\s*(ft\.?|feet))?$/i.exec(v); return m ? [Number(m[1]), Number(m[2])] : bad(`"${v}" is not a weapon's range: write the normal and the long range in feet, such as 20/60.`); },

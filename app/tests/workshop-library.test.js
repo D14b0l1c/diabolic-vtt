@@ -301,6 +301,26 @@ test("a hero is made of installed races, backgrounds, feats, weapons and armor, 
   assert.deepEqual(Q.rows(b, derived, ctx).map(r => r.manual), ["", "not worked out by the app: ammoType: none", "not worked out by the app: charges: 3, back at dawn"]);
 });
 
+test("an installed subclass gives its features at their levels in every class, up to 20 and back down, and none before its class may have one", () => {
+  const Rules = require("../engine/rules-catalog.js"), C = require("../client/builder-core.js"), Kinds = require("../engine/homebrew-kinds.js"), { getClass } = require("../engine/classes-2014.js"), CLASSES = Object.keys(require("../engine/subclasses-2014.js").subclassUnlocks);
+  const paths = CLASSES.map(c => ({ ...Kinds.optionOf({ kind: "subclass", id: "tide", name: "Tide " + c, data: { subclassOf: c, featuresByLevel: getClass(c).subclassLevels.map(level => ({ level, name: "Tide " + level, text: "Wave " + level })) } }), id: "tide-" + c, collection: { id: "a", author: "a", version: "1" } }));
+  const cat = Rules.createRulesCatalog({ srd: {}, homebrew: { "hb-a": paths } }), ctx = { catalogs: {}, lists: { class: cat.list("class") }, options: {} };
+  assert.deepEqual(cat.warnings, []); assert.match(cat.get("hb-a:class:tide-rogue").text, /Level 3, Tide 3\. Wave 3/);
+  const derived = b => { const r = C.derive(b, {}); assert.equal(r.error, undefined); return r.derived; }, tide = d => d.features.filter(f => /^Tide \d/.test(f.name)).map(f => f.level).sort((x, y) => x - y);
+  for (const c of CLASSES) {
+    const { subclassLevels } = getClass(c), first = subclassLevels[0], steps = [];
+    let b = C.newBuild(c); while (b.advancement.length < first) b = C.addLevel(b, c);
+    assert.match(C.subclassOptions(b, c, ctx).find(o => o.source === "homebrew").hint, /not worked out by the app: what its features do/);
+    b = C.setChoice(b, "subclass:" + c, ["hb-a:class:tide-" + c], ctx);
+    for (;; b = C.addLevel(b, c)) { const level = b.advancement.length, d = derived(b); steps[level] = JSON.stringify(d); assert.deepEqual(tide(d), subclassLevels.filter(n => n <= level), c + " " + level); if (level === 20) break; }
+    while (b.advancement.length > first) { b = C.removeLevel(b, c); assert.equal(JSON.stringify(derived(b)), steps[b.advancement.length], c + " back at " + b.advancement.length); }
+    if (first === 1) continue;
+    // too early: another class makes up the hero's level, and that does not count
+    const other = c === "fighter" ? "wizard" : "fighter"; let early = C.removeLevel(b, c); for (let i = 0; i < 5; i++) early = C.addLevel(early, other);
+    const d = derived(early); assert.deepEqual([tide(d), d.warnings.some(w => w.code === "subclass-early" && w.classId === c)], [[], true], c);
+  }
+});
+
 test("homebrew that does not fit the catalog is left out and named; the rest of the rules stay", () => {
   const Rules = require("../engine/rules-catalog.js"), one = { kind: "item", id: "a", name: "A", text: "", collection: {} };
   const cat = Rules.createRulesCatalog({ srd: {}, custom: [{ id: "b", kind: "item", name: "B" }], homebrew: { "hb-x": [one, one] } });

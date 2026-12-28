@@ -43,8 +43,9 @@ while the server is stopped: only files nobody has used yet are lost.
 | `background` | `skills`, two of them | `toolChoices` and `languageChoices` add up to two. `tools` named in it are shown, not given |
 | `race` | | its numbers, languages, skills and resistances count; `traits` are names, and what they do is read in `text` |
 | `ability` | | a name and a text in the rules lists; the hero builder does not offer it |
+| `subclass` | `subclassOf`, `featuresByLevel` | a path of one of the game's twelve classes: a list of `{ "level": 3, "name": "Shadow Step", "text": "..." }`, beginning at the level that class chooses its path. The hero gets each feature's name at its level; what it does is read at the table |
 
-Classes, subclasses, monsters and effects are not read yet.
+New classes, monsters and effects are not read yet.
 
 ## Files of entries
 
@@ -72,7 +73,8 @@ does not say who made it or what a column means, so the DM says so once, in the 
 - The import proposes a mapping from the column names. It never guesses pounds or kilograms: say it in `units`, in the column's name or in the cells.
 - Leave `kind` out when a column says for each row what it is.
 - A price is written `5 gp`, a cantrip `0` or `cantrip`, components `V, S, M (a feather)`, several classes `wizard, bard`, a weapon's range `20/60`, ability
-  bonuses `dex +2, wis +1`, and how much Dexterity armor lets count `full`, `max2` or `none`. An empty cell or a dash means
+  bonuses `dex +2, wis +1`, how much Dexterity armor lets count `full`, `max2` or `none`,
+  and a path's features `3: Shadow Step; 9: Night Eyes`. An empty cell or a dash means
   nobody said, not zero. A formula is taken as the text it is.
 - An entry without an id gets one from its name. Give ids of your own: a changed name would otherwise be another entry.
 - The mapping is remembered for the game and proposed for its next table with the same columns, without the `packVersion`. It is kept in the same
@@ -96,7 +98,7 @@ a list such as `["item:signal-lens"]`. When a chosen entry needs another one tha
   know, is in `manual` and stands beside the entry in the hero builder as "not worked out by the app".
 - **Another version counts for every hero of that game** the next time the hero is saved or changed. When heroes have an entry the game would lose, the
   change is refused with their names, unless you say `evenIfUsed`; the hero keeps the entry's id, and it counts again when the collection is back.
-  A race and a background are different: the hero has a copy of their numbers from the day they were chosen, and keeps it.
+  A race, a background and a subclass are different: the hero has a copy of them from the day they were chosen, and keeps it.
 - A copy of a game uses the same versions. A hero taken to another game takes only the ids along.
 - An installed version cannot be deleted yet. No saved game, hero, map or campaign file is written by any of this.
 
@@ -108,7 +110,7 @@ The routes are under `/api/v1/workshop/`, and that is their only name. `/api/wor
 `GET /api/v1/workshop/capabilities` answers a connected screen (`x-connection`) or, in protected mode, a signed-in session:
 
 ```json
-{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability"], "formats": ["homebrew-json", "csv"] }
+{ "version": 1, "role": "dm", "game": "g-1a2b3c4d5e", "operations": ["capabilities", "imports"], "kinds": ["item", "spell", "weapon", "armor", "magic-item", "feat", "background", "race", "ability", "subclass"], "formats": ["homebrew-json", "csv"] }
 ```
 
 `kinds` and `formats` list what this server can really check. Read them instead of guessing from the app's version.

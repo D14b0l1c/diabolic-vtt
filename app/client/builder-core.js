@@ -176,7 +176,7 @@
     try { list = E().subclasses.createCatalog(own).list(classId); } catch { list = E().subclasses.createCatalog().list(classId); }
     const out = list.map(s => ({ id: s.id, name: s.name, source: s.source === "srd-5.1" ? "srd" : "custom", hint: featureHint(s.features) }));
     for (const o of arr(obj(ctx.lists).class)) if (o.source !== "srd" && o.subclassOf === classId && !out.some(x => x.id === localId(o.id)))
-      out.push({ id: o.id, name: o.name, source: o.source, hint: featureHint(subclassDef(o, classId).features), entry: o });
+      out.push({ id: o.id, name: o.name, source: o.source, hint: withManual(featureHint(subclassDef(o, classId).features), o), entry: o });
     return out;
   }
   function setSubclass(b, classId, id, ctx) {

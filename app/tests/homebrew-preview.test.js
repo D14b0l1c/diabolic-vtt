@@ -297,3 +297,12 @@ test("a table of several kinds reads each cell the way its kind means it", () =>
   const data = Object.fromEntries(preview.entries.filter(e => e.data).map(e => [e.id, e.data]));
   assert.deepEqual([data.gaff.category, data.gaff.range, data.oilskin.baseAc, data.oilskin.dex, data.sailor.skills, data.selkie.abilityBonus, data.lamp.category], ["simple", [20, 60], 12, "full", ["Athletics", "Sleight of Hand"], { con: 2, wis: 1 }, "Wondrous Item"]);
 });
+
+test("a subclass belongs to one of the game's classes and brings each feature at a level it can have", () => {
+  const path = (subclassOf, ...rows) => entry("subclass", subclassOf + "-" + rows.length + "-" + rows.map(r => r[0]).join("-"), { subclassOf, featuresByLevel: rows.map(([level, name, text]) => ({ level, name, ...(text ? { text } : {}) })) });
+  assert.deepEqual(json(packOf(path("rogue", [3, "Shadow Step", "You step."], [9, "Night Eyes"]), path("cleric", [1, "Tide Blessing"]))).findings, []);
+  const r = json(packOf(path("rogue", [2, "Early"], [3, "Step"]), path("rogue", [9, "Late"]), path("rogue", [3, "Twice"], [3, "twice"]), path("fighter", [3, "A"], [4, "Odd"]), { ...path("rogue", [3, "A"]), id: "pirate", data: { text: "x", subclassOf: "pirate", featuresByLevel: [{ level: 3, name: "A" }] } }, entry("subclass", "none", {})));
+  assert.deepEqual(codes(r).sort((a, b) => a[1] - b[1]), [["BAD_VALUE", 0, "/data/featuresByLevel/0/level"], ["BAD_VALUE", 1, "/data/featuresByLevel"], ["BAD_VALUE", 2, "/data/featuresByLevel/1/name"], ["UNUSUAL_LEVEL", 3, "/data/featuresByLevel/1/level"], ["BAD_VALUE", 4, "/data/subclassOf"],
+    ["FIELD_MISSING", 5, "/data/subclassOf"], ["FIELD_MISSING", 5, "/data/featuresByLevel"]]);
+  const t = look(Buffer.from('Name,Parent Class,Features,Text\nShade,Rogue,"3: Shadow Step; level 9 - Night Eyes",x\n')); assert.equal(t.table.proposal ? t.table.proposal.kind : t.table.kind, "subclass", JSON.stringify(t.table).slice(0, 300));
+});

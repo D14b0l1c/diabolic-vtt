@@ -3,6 +3,7 @@
 // fields are the rules catalog's own (rules-catalog.js), so what passes here is what the game already reads. Pure.
 const RulesCatalog = require("./rules-catalog.js");
 const Rulesets = require("./rulesets.js");
+const Classes = require("./classes-2014.js");
 
 const F = RulesCatalog.FIELDS, TEXT = RulesCatalog.LIMITS.packText, NAME = RulesCatalog.LIMITS.name;
 const SCHOOLS = ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"];
@@ -14,6 +15,12 @@ const SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 // A plain number of charges is the most the item holds.
 const charges = (v, strict, key) => typeof v === "number" ? F["magic-item"].charges({ max: v }, strict, key) : F["magic-item"].charges(v, strict, key);
+// A path's features, each with a text of its own if it has one. The rules catalog has their names only.
+const plainFeatures = v => v.map(f => { if (!f || typeof f !== "object" || Array.isArray(f)) return f; const { text, ...rest } = f; return rest; });
+const features = (v, strict, key) => {
+  if (strict && Array.isArray(v)) for (const f of v) if (f && f.text !== undefined && (typeof f.text !== "string" || f.text.length > 4000)) throw new TypeError("Invalid " + key);
+  return F.class.featuresByLevel(Array.isArray(v) ? plainFeatures(v) : v, strict, key);
+};
 const KINDS = Object.freeze({
   // an item may have the fields of a magic item too, so nobody has to know which of the two lists a thing belongs in
   item: Object.freeze({ fields: Object.freeze({ ...F["magic-item"], ...F.item, charges }), required: [] }),
@@ -25,11 +32,14 @@ const KINDS = Object.freeze({
   background: Object.freeze({ fields: F.background, required: ["skills"] }),
   race: Object.freeze({ fields: F.race, required: [] }),
   ability: Object.freeze({ fields: F.ability, required: [] }),
+  // a path of one of the game's own classes. The rules catalog lists it as a "class" with subclassOf
+  subclass: Object.freeze({ fields: Object.freeze({ subclassOf: F.class.subclassOf, featuresByLevel: features }), required: ["subclassOf", "featuresByLevel"] }),
 });
 const HINTS = { weightLb: 'Write "weight", in pounds.', description: 'Write "text".', damageDice: 'Write "damage".', dc: 'Write "save", with the ability.' };
 const EXPECTED = {
   level: "a whole number from 0 (a cantrip) to 9", weight: "a number of pounds from 0 to 100000", cost: 'an amount and a coin, such as {"amount":5,"unit":"gp"} (cp, sp, ep, gp or pp)',
   damage: "dice such as 2d6 or 1d8+2", save: "str, dex, con, int, wis or cha", attack: "ranged or melee", components: 'a list such as ["V","S","M"]', charges: 'a whole number, or {"max":3,"recharge":"dawn"}',
+  subclassOf: "one of the game's classes: " + CLASSES.join(", "), featuresByLevel: 'a list such as [{"level":3,"name":"Shadow Step","text":"..."}]',
   contents: 'a list such as [{"id":"srd-5-1:item:rope","quantity":1}]', ...Object.fromEntries(["ritual", "concentration", "attunement", "consumable", "tool", "pack", "mountOrVehicle"].map(k => [k, "true or false"])),
 };
 const called = kind => (/^[aeiou]/.test(kind) && kind !== "armor" ? "an " : kind === "armor" ? "" : "a ") + kind.replace("-", " ");
@@ -61,6 +71,18 @@ function check(kind, { name, data }) {
   const each = (k, allowed, say2) => Array.isArray(data[k]) && data[k].forEach((v, i) => { if (!allowed.includes(v)) say("warning", "UNKNOWN_VALUE", `/data/${k}/${i}`, say2(v)); });
   if (kind === "weapon") each("properties", PROPERTIES, v => `"${v}" is not a weapon property the game knows, so it changes nothing.`);
   if (kind === "race") { each("skills", SKILLS, v => `"${v}" is not one of the skills, so nobody is trained in it.`); each("resistances", DAMAGE, v => `"${v}" is not one of the damage types, so nothing is resisted.`); }
+  if (kind === "subclass" && !out.some(f => f.severity === "error") && data.subclassOf && data.featuresByLevel) {
+    const c = Classes.getClass(data.subclassOf), first = c.subclassLevels[0], seen = new Set();
+    data.featuresByLevel.forEach((f, i) => {
+      const at = `/data/featuresByLevel/${i}`, same = f.level + " " + String(f.name).toLowerCase();
+      if (!Number.isInteger(f.level) || !f.name) say("error", "FIELD_MISSING", at, "A feature needs its level and its name.");
+      else if (f.level < first) say("error", "BAD_VALUE", at + "/level", `A ${data.subclassOf} chooses a path at level ${first}, so nothing can come at level ${f.level}.`);
+      else if (seen.has(same)) say("error", "BAD_VALUE", at + "/name", `"${f.name}" is there twice at level ${f.level}.`);
+      else if (!c.subclassLevels.includes(f.level)) say("warning", "UNUSUAL_LEVEL", at + "/level", `Other ${data.subclassOf} paths give features at levels ${c.subclassLevels.join(", ")}, not at ${f.level}. It is given all the same.`);
+      seen.add(same);
+    });
+    if (!data.featuresByLevel.some(f => f.level === first)) say("error", "BAD_VALUE", "/data/featuresByLevel", `There is nothing at level ${first}, when a ${data.subclassOf} chooses this path.`);
+  }
   if (kind === "background") {
     // the hero builder offers only a background it can carry out: two skills, and two tools or languages to choose
     if (Array.isArray(data.skills) && (new Set(data.skills).size !== 2 || data.skills.some(s => !SKILLS.includes(s)))) say("error", "BAD_VALUE", "/data/skills", `A background gives two different skills, from: ${SKILLS.join(", ")}.`);
@@ -88,6 +110,11 @@ function optionOf({ kind, id, name, dmOnly, data }) {
   for (const [k, read] of Object.entries(KINDS[kind].fields)) { if (data[k] == null) continue; const v = read(data[k], false, k); if (v !== undefined) out[k] = v; }
   const words = (v, k) => k === "charges" ? [typeof v === "number" ? v : v.max ?? v.roll, v.recharge && "back at " + v.recharge].filter(x => x !== undefined && x !== "").join(", ") : typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : Array.isArray(v) && v.every(x => ["string", "number"].includes(typeof x)) ? v.join(", ") : JSON.stringify(v);
   const manual = Object.entries(data).filter(([k, v]) => v !== null && k !== "text" && (!Object.hasOwn(KINDS[kind].fields, k) || (Object.hasOwn(MANUAL, kind) && MANUAL[kind].includes(k)))).slice(0, 20).map(([k, v]) => (k + ": " + words(v, k)).slice(0, 200));
+  if (kind === "subclass") {
+    manual.unshift("what its features do");
+    out.kind = "class";
+    out.text = [out.text, ...data.featuresByLevel.filter(f => f.text).map(f => `Level ${f.level}, ${f.name}. ${f.text}`)].filter(Boolean).join("\n\n").slice(0, TEXT);
+  }
   if (manual.length) out.manual = manual;
   return out;
 }

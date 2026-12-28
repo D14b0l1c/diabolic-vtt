@@ -9464,7 +9464,8 @@
                       "feat",
                       "background",
                       "race",
-                      "ability"
+                      "ability",
+                      "subclass"
                     ],
                     "description": "What the whole table holds; left out when a column says it."
                   },
@@ -16952,7 +16953,8 @@
               "feat",
               "background",
               "race",
-              "ability"
+              "ability",
+              "subclass"
             ],
             "description": "What the whole table holds; left out when a column says it."
           },
