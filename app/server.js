@@ -13201,7 +13201,7 @@ function dashboardRoute(req, res, url, p) {
   if (p === "/api/games/running") {
     if (req.method !== "GET") return refuse(405, "METHOD_NOT_ALLOWED", "Use GET.");
     const g = runningGame();
-    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
+    return json(200, { id: g.id, name: g.name, title: TITLE, mode: g.mode, needsCode: g.layout !== "root", dmProtected: !!g.dmKeyHash || !!process.env.DM_PASSPHRASE, oneCode: ONE_CODE, ...(BUILDERS ? { builders: true } : {}), ...(PROTECTED ? { session: true } : {}) }); // Phase 10: session: the DM's signed-in session is the DM's authority (protected mode)
   }
   // A player's code: which game it is and whether that game is the one running now.
   if (p === "/api/join") {
@@ -13315,8 +13315,10 @@ function dashboardRoute(req, res, url, p) {
 // What somebody makes with a builder, apart from every game and campaign (engine/builder-library.js). The dashboard's authority, and never
 // a player's screen. The library answers later than the game, so what goes into the running game is put there in a turn of its own.
 const BUILDER_BYTES = 1024 * 1024, GAME_CREATURES = 200;
-const builderLibrary = BuilderLibrary.create({ store: builderStore(), kinds: BuilderKinds.KINDS });
-function builderStore() { return BuilderLibrary.memoryStore(); }
+// Off unless BUILDERS=1: without it no database is loaded or made, and every address is 404. Games on files have the same database beside them.
+const BUILDERS = process.env.BUILDERS === "1";
+const builderStore = BUILDERS && require("./storage/builders.js").create({ warn: m => console.warn(m), open: () => PLAY ? PLAY.store() : require("./storage/beside-files.js").store(DATA) });
+const builderLibrary = BuilderLibrary.create({ store: builderStore, kinds: BuilderKinds.KINDS });
 const builderRefusal = (status, code, message) => new BuilderLibrary.BuilderError(status, code, message);
 // Changes the running game: work() either refuses (a BuilderError, before it changes anything) or is saved as a whole.
 async function changeRunningGame(work) {
@@ -13342,6 +13344,7 @@ function placeInGame(copy, { gameId, replace = false, another = false }) {
 }
 // What was added to a game while it was closed goes in when it is opened. One of a name that is taken comes in as a copy.
 async function builderDeliveries() {
+  if (!BUILDERS) return;
   const gameId = GAME_ID;
   try {
     const names = await builderLibrary.deliver(gameId, copy => changeRunningGame(() => placeInGame(copy, { gameId, another: true })), (w, e) => console.error("Something waiting for game " + gameId + " was not added: " + e.message));
@@ -13373,10 +13376,11 @@ function builderTarget(req, url, kind, { game, campaign, replace }) {
   if (!does.toCampaign) throw builderRefusal(409, "NOT_THERE", "This cannot be added to a campaign.");
   // a Create session has a copy of its campaign and writes it back when it is saved: the monster goes in both, or that would take it out again
   const sessions = library.games().filter(g => g.mode === "authoring" && g.campaign.ref === c.ref && mine(g));
-  return { type: "campaign", id: c.ref, name: c.title, place: intoFolders(() => [c.dir, ...sessions.filter(g => library.game(g.id)).map(g => library.contentDir(g))]) };
+  return { type: "campaign", id: c.id, name: c.title, place: intoFolders(() => [c.dir, ...sessions.filter(g => library.game(g.id)).map(g => library.contentDir(g))]) };
 }
 function builderRoute(req, res, url, p) {
   const json = (status, out) => v1Json(res, status, out), only = (...m) => { res.setHeader("Allow", m.join(", ")); return v1Error(res, 405, "METHOD_NOT_ALLOWED", "Use " + m.join(" or ") + "."); };
+  if (!BUILDERS) return v1Error(res, 404, "BUILDERS_OFF", "The builders are switched off on this server. BUILDERS=1 turns them on.");
   const from = senderConnection(req);
   if (!dashboardAllowed(req)) return v1Error(res, ...dashboardRefusal(req));
   if (from && !from.dm) return v1Error(res, 403, "DM_REQUIRED", "Only the DM can use the library of the builders.");
@@ -14053,10 +14057,10 @@ setInterval(ticking(() => { try { if (awayWatch()) { save(); broadcastState(); }
 // Told to stop (docker stop, Ctrl+C): write a save that is still waiting, then go.
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => {
   const go = () => { if (PLAY) return void PLAY.close().finally(() => setTimeout(() => process.exit(0), 50)); flushSave(); process.exit(0); };
-  if (!homebrewLibrary) return go();
+  if (!homebrewLibrary && !BUILDERS) return go();
   flushSave();
   setTimeout(go, 2000); // what was installed is safe either way: closing only tidies up
-  homebrewLibrary.close().finally(go);
+  Promise.allSettled([homebrewLibrary && homebrewLibrary.close(), builderStore && builderStore.close()]).finally(go);
 });
 if (PLAY) PLAY.start({ running: () => GAME_ID, mark: turnMark, write: writeTurn, undo: undoTurn });
 setImmediate(() => { builderDeliveries(); }); // what a stop kept from the running game

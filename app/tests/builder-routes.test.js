@@ -13,7 +13,7 @@ const code = ([status, out]) => [status, out.error && out.error.code];
 const add = (ask, id, body, keys, n = Math.random().toString(36).slice(2)) => ask("POST", "/api/builder/monster/" + id + "/add", { operationId: "operation-" + n, ...body }, keys);
 
 test("a monster is made, changed on one of two screens, renamed, copied and deleted with no campaign and no joined screen", async t => {
-  const f = await apiFixture(t), ask = caller(f);
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f);
   const [made, a] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin, own: { notes: "Hates soup." } });
   assert.equal(made, 201, JSON.stringify(a)); assert.equal(a.rev, 1); assert.equal(a.data.ac, 15); assert.match(a.id, /^snow-goblin-/);
   assert.deepEqual((await ask("GET", "/api/builder/monster"))[1].things.map(x => x.name), ["Snow Goblin"]); assert.equal((await ask("GET", "/api/builder?kinds=monster"))[1].things[0].data, undefined);
@@ -28,7 +28,7 @@ test("a monster is made, changed on one of two screens, renamed, copied and dele
 });
 
 test("a copy goes into a campaign of the DM's own once, and into its Create session; what came with the server is not changed", async t => {
-  const f = await apiFixture(t), ask = caller(f), [, m] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin, own: { notes: "Hates soup." } });
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), [, m] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin, own: { notes: "Hates soup." } });
   const [, camp] = await ask("POST", "/api/library/campaigns", { title: "Mine" }), ref = camp.ref, dir = path.join(f.data, "campaigns", "custom", camp.id);
   assert.deepEqual(code(await add(ask, m.id, { campaign: "mounted/diabolic-vtt" })), [409, "READ_ONLY_CAMPAIGN"]); assert.deepEqual(code(await add(ask, m.id, { campaign: "custom/none" })), [404, "NO_CAMPAIGN"]);
   for (const target of [{}, { campaign: ref, game: "main" }, { campaign: 1 }]) assert.deepEqual(code(await add(ask, m.id, target)), [400, "TARGET_NEEDED"]);
@@ -46,7 +46,7 @@ test("a copy goes into a campaign of the DM's own once, and into its Create sess
 });
 
 test("the open game gets a copy at once and can fight it; a closed game gets its copy when it is opened", async t => {
-  const f = await apiFixture(t), ask = caller(f), [, m] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin });
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f), [, m] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin });
   const [, one] = await ask("POST", "/api/games", { campaign: "mounted/diabolic-vtt", name: "One" }), k = [one.dmKey];
   assert.deepEqual(code(await add(ask, m.id, { game: one.game.id })), [403, "DM_KEY_REQUIRED"]); assert.deepEqual(code(await add(ask, m.id, { game: "g-aaaaaaaaaa" }, k)), [404, "NO_GAME"]);
   assert.equal((await add(ask, m.id, { game: one.game.id }, k))[1].status, "added"); assert.deepEqual(code(await add(ask, m.id, { game: one.game.id }, k)), [409, "NAME_TAKEN"]);
@@ -64,10 +64,17 @@ test("the open game gets a copy at once and can fight it; a closed game gets its
 });
 
 test("the Monster Builder page is served with every file it names, and its import never offers to replace", async t => {
-  const f = await apiFixture(t), page = await (await f.get("/monsters.html")).text(), files = [...page.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m => m[1]);
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), page = await (await f.get("/monsters.html")).text(), files = [...page.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m => m[1]);
   assert.ok(files.length > 10); for (const file of files) assert.equal((await f.get("/" + file.replace(/^\//, ""))).status, 200, file);
   assert.ok(!/ style=| on\w+="/.test(page)); assert.match(await (await f.get("/")).text(), /href="monsters\.html"/);
   const B = require("../client/monster-builder.js"), S = require("../engine/monster-statblock.js"), result = S.readFile(JSON.stringify({ name: "Goblin", ...goblin }));
   const here = [{ name: "goblin" }], mine = B.importHtml({ text: "", result, library: true }, here), camp = B.importHtml({ text: "", result }, here);
   assert.ok(!mine.includes('name="replace"') && mine.includes("You have one of this name")); assert.ok(camp.includes('name="replace"') && camp.includes("Already in the campaign"));
+});
+
+test("what was made is there after a restart; without the switch there is no library", async t => {
+  const f = await apiFixture(t, { env: { BUILDERS: "1" } }), ask = caller(f); assert.equal((await ask("GET", "/api/games/running"))[1].builders, true);
+  const [, m] = await ask("POST", "/api/builder/monster", { name: "Snow Goblin", data: goblin, own: { notes: "Hates soup." } });
+  await f.s.stop(); await f.s.start(); assert.deepEqual((({ findings, ...x }) => x)(m), (await ask("GET", "/api/builder/monster/" + m.id))[1]);
+  const off = await apiFixture(t), no = caller(off); assert.deepEqual(code(await no("GET", "/api/builder/monster")), [404, "BUILDERS_OFF"]); assert.equal((await no("GET", "/api/games/running"))[1].builders, undefined);
 });

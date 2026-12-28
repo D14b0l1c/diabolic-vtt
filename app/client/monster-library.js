@@ -170,7 +170,7 @@
     }
     catch (e) {
       $("#mlList").hidden = true; const wrong = !$("#mlKey").hidden; $("#mlKey").hidden = e.status !== 403 && e.status !== 429;
-      say(e.status === 403 ? (wrong ? "That did not open it. Check the passphrase." : "This page is the DM's.") : e.status === 401 ? "Sign in at the table as the DM first, then come back here." : e.message, wrong || e.status !== 403);
+      say(e.status === 403 ? (wrong ? "That did not open it. Check the passphrase." : "This page is the DM's.") : e.code === "BUILDERS_OFF" ? "The builders are switched off on this server. Whoever runs it turns them on with BUILDERS=1." : e.status === 401 ? "Sign in at the table as the DM first, then come back here." : e.message, wrong || e.status !== 403);
     }
   }
   begin();

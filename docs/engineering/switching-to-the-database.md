@@ -9,7 +9,7 @@ The old data folder or volume is never changed. The database gets a new one, and
 - The server needs room for the games three times: the old ones, the backup, and the new folder, which holds each picture twice.
 - You need Node.js 22.22.3, 24.15.0, 26.0.0 or newer, and a local disk. In Docker that is given, with the volume of `docker-compose.yml`.
 - What the [Workshop](../workshop.md) installed, which versions each game uses, the rooms and region maps of the [map builder](../map-drafts.md), files that wait and
-  invited creators move too, both ways. Keep the switches you had (`WORKSHOP`, `WORKSHOP_STORE`, `WORKSHOP_CREATORS`, `MAP_BUILDER`) beside the new one.
+  invited creators move too, both ways, and so does [the builders' library](../builder-library.md). Keep the switches you had (`BUILDERS`, `WORKSHOP`, `WORKSHOP_STORE`, `WORKSHOP_CREATORS`, `MAP_BUILDER`) beside the new one.
 - Never let two servers use one folder, and never delete anything in its `db` folder.
 - The backup, the database and the exported files hold private chat and sign-in records.
 

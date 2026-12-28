@@ -4,7 +4,7 @@ The [Campaign Creator](campaign-creator.md) makes monsters from whole stat block
 
 ## The Monster Builder page
 
-The same form also has a page of its own, `/monsters.html`, linked from the first screen. It needs no game and no campaign.
+The same form also has a page of its own, `/monsters.html`, linked from the first screen. It needs no game and no campaign. The server has to be started with [`BUILDERS=1`](builder-library.md); the link shows then.
 
 1. **Make a new monster**, or **Bring in a file** (the three import steps below; pasted text works too). Nothing you have is replaced: a monster whose name you have already comes in beside it, and only when you tick it.
 2. **Your monsters** lists what you made. Each one can be opened and changed, renamed, copied, saved as a file and deleted. A monster of the free rules is only ever copied: the original stays as it is.
