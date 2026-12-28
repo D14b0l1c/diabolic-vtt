@@ -123,7 +123,7 @@ function read(file, sink) {
     const hash = crypto.createHash("sha256"), piece = Buffer.allocUnsafe(1 << 20);
     let bytes = 0;
     for (let n; (n = fs.readSync(fd, piece, 0, piece.length, null)); bytes += n) { const part = piece.subarray(0, n); hash.update(part); sink?.(part); }
-    return { bytes, sha256: hash.digest("hex"), key: keyOf(fs.fstatSync(fd, { bigint: true })) === before ? before : null, date: Number(stat.mtimeNs / 1000000n) };
+    return { bytes, sha256: hash.digest("hex"), key: keyOf(fs.fstatSync(fd, { bigint: true })) === before ? before : null, date: Math.round(Number(stat.mtimeNs) / 1e6) };
   } finally { fs.closeSync(fd); }
 }
 // Copies one file with its date to a new one that only the owner may read, flushed to the disk. A failure to read is thrown as it is.

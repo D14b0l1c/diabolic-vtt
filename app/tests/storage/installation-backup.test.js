@@ -152,7 +152,8 @@ test("a link, wherever it leads, and what is no file stop the backup with their 
 
 test("every file keeps its date, in the set and restored: the DM's list of earlier moments of a game goes by it", async t => {
   const p = place(t), date = i => Date.UTC(2026, 0, 2, 3, 4, 5, 6) + i * 86400000, days = [2, 0, 1], rel = i => "backups/game-" + i + ".json", dates = dir => days.map(i => fs.statSync(path.join(dir, rel(i))).mtime.getTime());
-  for (const i of days) fs.utimesSync(put(p.data, rel(i), "{}"), new Date(), new Date(date(i)));
+  // a disk keeps finer times than a millisecond, and the list rounds them: a copy that cut them off would be one earlier
+  for (const i of days) fs.utimesSync(put(p.data, rel(i), "{}"), new Date(), (date(i) - 0.3) / 1000);
   const set = await p.backup(), target = path.join(p.root, "new");
   assert.deepEqual(dates(inSet(set)), days.map(date));
   await Tool.restore({ set, to: target }, () => {});
