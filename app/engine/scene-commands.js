@@ -90,9 +90,9 @@
     // the light, the heights and the grid of the whole room
     changeRoom(s, c) {
       fields(c, [], ["set", "unset"]);
-      const room = {}; for (const k of ["grid", "frame", "environmentId", "ambient"]) if (own(s, k)) room[k] = s[k];
+      const room = {}; for (const k of ["grid", "frame", "environmentId", "ambient", "background"]) if (own(s, k)) room[k] = s[k];
       const { next, back } = patched(room, c, ["schemaVersion", "boardId", "role", "packRefs", "layers", "entities"]);
-      if (next.grid !== room.grid && s.entities.length) fail("GRID_IN_USE", "The grid can change only while nothing is drawn on it.");
+      if ((next.grid !== room.grid || next.background !== room.background) && s.entities.length) fail("GRID_IN_USE", "The grid and the picture under it can change only while nothing is drawn on them.");
       for (const k of Object.keys(room)) delete s[k];
       Object.assign(s, next);
       return { type: "changeRoom", ...back };

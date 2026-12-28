@@ -5,8 +5,11 @@
 const crypto = require("node:crypto");
 const SceneModel = require("./scene-model.js");
 const SceneCommands = require("./scene-commands.js");
+const Geometry = require("./scene-geometry.js");
+const MapKits = require("./map-kits.js");
 
-const LIMITS = Object.freeze({ projects: 100, boards: 100, undo: 100, undoBytes: 4 * 1024 * 1024, receipts: 256, edits: 64, editBytes: 1024 * 1024, open: 8, leaseMs: 60000 });
+const LIMITS = Object.freeze({ projects: 100, boards: 100, undo: 100, undoBytes: 4 * 1024 * 1024, receipts: 256, edits: 64, editBytes: 1024 * 1024, open: 8, leaseMs: 60000,
+  assets: 100, assetBytes: 20e6, allAssetBytes: 500e6 });
 const OPERATION = /^[A-Za-z0-9_-]{1,64}$/, FORMAT = "diabolic-vtt-map-draft";
 
 class DraftError extends Error {
@@ -51,8 +54,8 @@ function step(draft, edit) {
   return { next, commands, changedIds };
 }
 
-// alive(holder): is the screen that was editing still there. now: the clock.
-function create({ store, now = Date.now, alive = () => true, warn = () => {} }) {
+// alive(holder): is the screen that was editing still there. now: the clock. kits: the art there is (engine/map-kits.js).
+function create({ store, kits = [], now = Date.now, alive = () => true, warn = () => {} }) {
   const open = new Map();   // project/board -> { draft, base: the copy its edits follow, edits, bytes }; the longest unused goes first
   const leases = new Map(); // project/board -> { holder, name, until }
   const newId = prefix => prefix + "-" + crypto.randomBytes(8).toString("hex");
@@ -73,7 +76,18 @@ function create({ store, now = Date.now, alive = () => true, warn = () => {} }) 
     return project;
   }
   function boardOf(project, id) { return project.boards.find(b => b.id === id) || refuse(404, "NO_BOARD", "There is no such board in this project."); }
-  const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => ({ id: b.id, name: b.name })) });
+  const shown = p => ({ id: p.id, name: p.name, revision: p.revision, createdAt: p.createdAt, boards: p.boards.map(b => ({ id: b.id, name: b.name })), assets: assetsOf(p) });
+  const assetsOf = p => p.assets || [];
+  // What an edit names must be there: the kit and its picture, and the project's own picture under the grid.
+  function checkNames(project, scene, was) {
+    const gone = MapKits.missing(kits, scene, was);
+    if (gone.length) refuse(422, "NO_SUCH_ART", "This server has no " + gone[0].name + ".", { ids: gone.filter(g => g.id).map(g => g.id) });
+    const digest = scene.background && scene.background.digest;
+    if (!digest || (was && was.background && was.background.digest === digest && JSON.stringify(was.grid) === JSON.stringify(scene.grid))) return;
+    const asset = assetsOf(project).find(a => a.digest === digest);
+    if (!asset) refuse(422, "NO_PICTURE", "That picture is not in this project.");
+    if (asset.width !== scene.grid.widthPx || asset.height !== scene.grid.heightPx) refuse(422, "BAD_GRID", "The grid was made for a picture of another size.");
+  }
 
   // ----- reading a draft back -----
   function copyOf(draft) { return { format: FORMAT, version: 1, ...draft }; }
@@ -138,19 +152,47 @@ function create({ store, now = Date.now, alive = () => true, warn = () => {} }) 
       return shown(project);
     },
 
-    // An empty tactical board. The draft is written first: a crash in between leaves a folder nobody is told about.
+    // A picture of the DM's own, kept by its content. picture: { bytes, mime, width, height } as the server read it; about: what the DM
+    // says of it. The same picture again changes nothing. It is private; what others may do with it is unknown unless said.
+    addAsset(gameId, projectId, { bytes, mime, width, height }, about) {
+      const project = projectOf(gameId, projectId), digest = "sha256:" + crypto.createHash("sha256").update(bytes).digest("hex");
+      const before = assetsOf(project).find(a => a.digest === digest); if (before) return before;
+      const name = nameOf(about.name), creator = about.creator ? nameOf(about.creator) : undefined;
+      let license; try { license = MapKits.checkLicense({ id: about.license || "not stated", ...(about.attribution ? { attribution: about.attribution } : {}), ...(about.redistribution ? { redistribution: about.redistribution } : {}) }); }
+      catch (e) { refuse(400, "BAD_LICENSE", "The license cannot be used: " + e.message + "."); }
+      if (assetsOf(project).length >= LIMITS.assets) refuse(507, "TOO_MANY_PICTURES", "A map project holds at most " + LIMITS.assets + " pictures.");
+      const all = new Map(store.projects().flatMap(p => assetsOf(p).map(a => [a.digest, a.bytes])));
+      if (!all.has(digest) && [...all.values()].reduce((n, b) => n + b, bytes.length) > LIMITS.allAssetBytes) refuse(507, "STORAGE_FULL", "The pictures of all map projects may take " + LIMITS.allAssetBytes / 1e6 + " MB together.");
+      const asset = { digest, mime, bytes: bytes.length, width, height, name, ...(creator ? { creator } : {}), license };
+      saving(() => { store.saveAsset(digest, bytes); store.saveProject({ ...project, revision: project.revision + 1, assets: [...assetsOf(project), asset] }); });
+      return asset;
+    },
+    // knowing a digest gives nothing: it has to be one of the project's own
+    asset(gameId, projectId, digest) {
+      const asset = assetsOf(projectOf(gameId, projectId)).find(a => a.digest === digest), bytes = asset && store.readAsset(digest);
+      return bytes ? { mime: asset.mime, bytes } : refuse(404, "NO_PICTURE", "That picture is not in this project.");
+    },
+
+    // An empty tactical board, or one on a picture of the project (background, and where its squares are). The draft is written first: a crash in between leaves a folder nobody is told about.
     createBoard(gameId, projectId, input) {
       const project = projectOf(gameId, projectId);
-      fields(input, ["operationId", "name", "grid"], ["frame", "ambient"]);
+      fields(input, ["operationId", "name", "grid"], ["frame", "ambient", "background"]);
       const name = nameOf(input.name), request = fingerprint(input), before = project.boards.find(b => b.operationId === input.operationId);
       if (before && before.request !== request) refuse(409, "OPERATION_REUSED", "That operationId was used for another change.");
       if (before) return { id: before.id, name: before.name, projectRevision: project.revision, revision: 0 };
       if (project.boards.length >= LIMITS.boards) refuse(507, "TOO_MANY_BOARDS", "A map project holds at most " + LIMITS.boards + " boards.");
-      if (isRecord(input.grid) && "squareSizePx" in input.grid) refuse(422, "BAD_GRID", "A new board is drawn from nothing: give columns, rows, feetPerSquare and pixelsPerSquare.");
+      let grid = input.grid;
+      if (input.background !== undefined) { // the server knows the picture's size, so it counts the whole squares
+        const asset = isRecord(input.background) && assetsOf(project).find(a => a.digest === input.background.digest);
+        if (!asset) refuse(422, "NO_PICTURE", "That picture is not in this project.");
+        const g = isRecord(grid) ? grid : {}, lined = { squareSizePx: g.squareSizePx, offsetXPx: g.offsetXPx, offsetYPx: g.offsetYPx };
+        if (Object.keys(g).some(k => !(k in lined)) || !Object.values(lined).every(Number.isFinite) || lined.squareSizePx < 1) refuse(422, "BAD_GRID", "On a picture, the grid is squareSizePx, offsetXPx and offsetYPx, in pixels.");
+        grid = { feetPerSquare: Geometry.FEET_PER_SQUARE, widthPx: asset.width, heightPx: asset.height, ...lined }; grid = { ...grid, ...Geometry.fullSquares(grid) };
+      } else if (isRecord(grid) && "squareSizePx" in grid) refuse(422, "BAD_GRID", "A board without a picture needs columns, rows, feetPerSquare and pixelsPerSquare.");
       const id = newId("board");
-      const scene = drawn(() => SceneModel.validateScene({ schemaVersion: SceneModel.SCHEMA_VERSION, boardId: id, role: "tactical", grid: input.grid,
-        frame: input.frame === undefined ? { datumId: "ground", originElevationFt: 0, axisSign: 1 } : input.frame, ambient: input.ambient === undefined ? "bright" : input.ambient,
-        packRefs: [], layers: [{ id: "structure", order: 20, locked: false }], entities: [] }));
+      const scene = drawn(() => SceneModel.validateScene({ schemaVersion: SceneModel.SCHEMA_VERSION, boardId: id, role: "tactical", grid,
+        frame: input.frame === undefined ? { datumId: "ground", originElevationFt: 0, axisSign: 1 } : input.frame, ambient: input.ambient === undefined ? "bright" : input.ambient, ...(input.background ? { background: input.background } : {}),
+        packRefs: [], layers: [{ id: "ground", order: 0, locked: false }, { id: "furniture", order: 10, locked: false }, { id: "structure", order: 20, locked: false }], entities: [] }));
       saving(() => {
         store.saveCopy(project.id, id, copyOf(newDraft(scene)));
         store.saveProject({ ...project, revision: project.revision + 1, boards: [...project.boards, { id, name, operationId: input.operationId, request }] });
@@ -185,6 +227,7 @@ function create({ store, now = Date.now, alive = () => true, warn = () => {} }) 
       const alone = commands.length === 1 && isRecord(commands[0]) && Object.keys(commands[0]).length === 1 && ["undo", "redo"].includes(commands[0].type) ? commands[0].type : null;
       const edit = { revision: draft.revision + 1, operationId, request, kind: alone || "edit", ...(alone ? {} : { commands }) };
       const result = drawn(() => { const r = step(draft, edit); SceneModel.sceneText(r.next.scene); return r; });
+      checkNames(project, result.next.scene, draft.scene);
       try { saving(() => store.appendEdit(project.id, board.id, entry.base, edit)); }
       catch (e) { open.delete(key); throw e; } // what the disk holds is read again
       entry.draft = result.next; entry.edits++; entry.bytes += JSON.stringify(edit).length;

@@ -878,6 +878,7 @@ function renderOnline() {
 // The running game in the menu header: the players' join code for the DM, and Save to library in a Create session.
 function showGame(g) {
   game = g || null;
+  if (typeof MapBuilderLoad === "object") MapBuilderLoad.offered(isDM() ? game : null);
   const code = $("#gameCode"), save = $("#saveLibrary");
   code.hidden = !(isDM() && game && game.joinCode && game.mode !== "authoring");
   code.textContent = code.hidden ? "" : "Code " + game.joinCode;

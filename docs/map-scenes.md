@@ -2,7 +2,7 @@
 
 A drawn room is what the DM edits. The game does not play it: it plays the [room setup](map-configuration.md) made from it. Keeping the two apart means a drawing can hold materials, layers and unfinished work, while the setup, its version 1 format and every existing map stay as they are. The setup refuses unknown fields and holds 128 KiB, so a drawing could not live inside it.
 
-There is no page for drawing yet. This is the format and the code that checks, changes and converts it; [map drafts](map-drafts.md) says how drawings are saved.
+The DM draws on [the drawing page](map-builder-draw.md). This is the format and the code that checks, changes and converts it; [map drafts](map-drafts.md) says how drawings are saved.
 
 | Module in `app/engine/` | What it does | Used by |
 |---|---|---|
@@ -22,7 +22,8 @@ There is no page for drawing yet. This is the format and the code that checks, c
 | `frame` | `datumId`, `originElevationFt`, `axisSign`: where the room's own 0 ft is |
 | `environmentId` | Optional: a name for the surroundings. It has no effect yet |
 | `ambient` | Optional: `bright` (the default), `dim` or `dark` |
-| `packRefs` | The art packs used, each `{ id, version }` with one exact version |
+| `background` | Optional, over an imported grid: `{ digest }` of the picture drawn on |
+| `packRefs` | The [art kits](map-kits.md) used, each `{ id, version }` with one exact version |
 | `layers` | `{ id, order, locked }`. The order is for painting only |
 | `entities` | Everything drawn, at most 10,000 |
 
@@ -32,6 +33,8 @@ Every entity has an `id`, a `kind` and a `layerId`:
 |---|---|
 | `wall` | `a`, `b`; optionally `material`, `heightFt`, `blocksSight`, `blocksMovement`, `blocks` (one-way), `onLevel` (the bridge it stands on) |
 | `opening` | `parentId` (its wall), `offsetTicks`, `widthTicks`; optionally `type` (`door`, the default, or `window`), `style`, and for a door `initialState`, `locked`, `secret` |
+| `floor` | `points` (3 to 32), `material`. Only for the picture |
+| `prop` | `at` (its middle), `asset`; optionally `turn` (0, 90, 180 or 270, clockwise). Only for the picture |
 | `light` | `at`, `brightFt`, `dimFt`; optionally `heightFt` |
 | `terrain` | `points` (3 to 32) and at least one of `difficultTerrain`, `obscured`, `hazard`, `elevationFt`, `slope`; optionally `label`, and `underFt` for a bridge |
 
@@ -51,7 +54,7 @@ A drawing is changed by a list of 1 to 128 commands, done in order. Only the dra
 | `removeEntity` `{ id }` | Removes one thing. A wall's doors must go in the same list, or it is refused |
 | `orderEntity` `{ id, index }` | Changes its place in the order |
 | `addLayer` `{ layer, index? }`, `changeLayer` `{ id, set?, unset? }`, `removeLayer` `{ id }` | The same for layers. A layer with things on it cannot go |
-| `changeRoom` `{ set?, unset? }` | `ambient`, `frame`, `environmentId`, and `grid` while nothing is drawn |
+| `changeRoom` `{ set?, unset? }` | `ambient`, `frame`, `environmentId`, and `grid` and `background` while nothing is drawn |
 | `setPacks` `{ packRefs }` | The art packs used |
 
 Things on a locked layer cannot be added, changed, moved or removed.

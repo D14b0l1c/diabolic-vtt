@@ -296,7 +296,7 @@ body.sheet-wide:not(.dm) #sidePanel #sheet:not([hidden]) { position: fixed; inse
 #mapMode { display: flex; gap: 4px; } #mapMode button { flex: 1; min-width: 0; } #mapMode button.on { background: var(--accent); color: var(--accent-ink); }
 /* a game being played: no building tools (dm-modes.js; they are there in a Create session) */
 body.no-build :is(#dmModeBuild, #mapMode, #mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox, #formRegionTools, #mapMaterials) { display: none !important; }
-.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapUploadBox),
+.tab[data-mode="play"] :is(#mapManage, #gridRowSquares, #gridRowLines, #gridAlignment, #mapEditor, #mapSetups, #mapDraw, #mapUploadBox),
 .tab[data-mode="build"] :is(#allHere, #mapVisionStatus, #mapVisionSwitch, #mapVisionCheck, #exitSealControls, #roomLightPanel, #mapForgetRow, #areaTools, #heroPreview, #mapPinTools, #sketchTools) { display: none !important; }
 /* the DM's Characters tab, one kind at a time (character-filter.js): the buttons name the kind, so the list's own headings go */
 #charFilter { display: flex; gap: 4px; } #charFilter button { flex: 1; min-width: 0; } #charFilter button.on { background: var(--accent); color: var(--accent-ink); }

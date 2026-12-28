@@ -2,7 +2,7 @@
 
 A **map project** belongs to one game and holds **boards**; each board has a **draft**, the [drawing](map-scenes.md) as the DM last saved it. A draft is private: players are never told of it, and the game's own rooms do not change. Making a draft into a room that can be played comes later.
 
-It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose). There is no page for it yet: it is reached through the [API](api.md#map-projects-off-unless-map_builder1).
+It is off unless the server is started with `MAP_BUILDER=1` (`DVTT_MAP_BUILDER=1` in `.env` with Docker Compose). The DM uses it through [the drawing page](map-builder-draw.md), which uses the [API](api.md#map-projects-off-unless-map_builder1).
 
 ## Who may
 
@@ -24,9 +24,10 @@ Under `atlas/` in the data folder, which no address serves:
 
 | File | What it holds |
 |---|---|
-| `<project>/project.json` | The project's name, its game and its boards |
+| `<project>/project.json` | The project's name, its game, its boards and what is known of its pictures |
 | `<project>/drafts/<board>/<revision>.json` | The whole draft at that revision, with what can be undone |
 | `<project>/drafts/<board>/<revision>.jsonl` | The changes after it, one line each |
+| `assets/<two digits>/<digest>` | A picture of the DM's own ([art kits](map-kits.md)) |
 
 A change is answered only once its line is flushed to the disk. After 64 changes or 1 MB a new whole copy is written, and the newest two are kept with the changes between them. After a crash the server reads the newest copy and does its changes again. A last line that was cut short was never answered for, and is dropped. If the newest copy cannot be read the one before it is used. If changes are missing in between, the draft is refused as `DRAFT_DAMAGED` and its files are left alone, rather than opening an older drawing without saying so.
 

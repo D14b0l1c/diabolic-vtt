@@ -215,15 +215,17 @@ unless the row names a code.
 
 #### Map projects (off unless `MAP_BUILDER=1`)
 
-Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off these addresses are 404 `NOT_FOUND`. They need the DM's own open screen (`x-connection`); the older `x-role` headers are not taken. Another game's project is 404 `NO_PROJECT`. Bodies: 256 KB cap.
+Rooms being drawn; see [map drafts](map-drafts.md). While the map builder is off these addresses are 404 `NOT_FOUND`. They need the DM's own open screen (`x-connection`); the older `x-role` headers are not taken. Another game's project is 404 `NO_PROJECT`. Bodies: 256 KB cap, a picture 20 MB.
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
-| GET | `/api/map-projects` | DM connection | - | 200 `{projects:[{id,name,revision,createdAt,boards:[{id,name}]}]}`: those of the running game |
+| GET | `/api/map-projects` | DM connection | - | 200 `{projects:[{id,name,revision,createdAt,boards:[{id,name}],assets}],kits}`: those of the running game, and the [art kits](map-kits.md) |
 | POST | `/api/map-projects` | DM connection | `{operationId,name}` | 201 the project. 400 `BAD_NAME`, 409 `OPERATION_REUSED`, 507 `TOO_MANY_PROJECTS` / `STORAGE_FULL` |
-| POST | `/api/map-projects/{id}/boards` | DM connection | `{operationId,name,grid,frame?,ambient?}` | 201 `{id,name,projectRevision,revision:0}`: an empty board. 422 when the grid or frame cannot be used, 507 `TOO_MANY_BOARDS` / `STORAGE_FULL` |
+| POST | `/api/map-projects/{id}/boards` | DM connection | `{operationId,name,grid,frame?,ambient?,background?}` | 201 `{id,name,projectRevision,revision:0}`: an empty board. With `background:{digest}`, a picture of the project, `grid` is `{squareSizePx,offsetXPx,offsetYPx}`. 422 when the grid or frame cannot be used, 507 `TOO_MANY_BOARDS` / `STORAGE_FULL` |
+| POST | `/api/map-projects/{id}/assets` | DM connection | the picture's bytes (PNG, JPEG, WebP; 20 MB); query `name`, `creator?`, `license?`, `attribution?`, `redistribution?` | 201 `{digest,mime,bytes,width,height,name,creator?,license}`. 400 `BAD_PICTURE` / `BAD_LICENSE`, 507 `TOO_MANY_PICTURES` / `STORAGE_FULL` |
+| GET | `/api/map-projects/{id}/assets/{digest}` | DM connection | the digest's 64 hex digits | 200 the file, `no-store`. 404 `NO_PICTURE` |
 | GET | `/api/map-projects/{id}/boards/{board}/draft` | DM connection | - | 200 `{projectId,boardId,name,revision,scene,canUndo,canRedo,editing}`. 404 `NO_BOARD`, 500 `DRAFT_DAMAGED` |
-| POST | `/api/map-projects/{id}/commands` | DM connection | `{operationId,expectedRevision,boardId,commands,takeOver?}` | 200 `{operationId,revision,changedIds,published:false}`, with `repeated:true` for a request already done and `commands` for an undo or redo. 409 `STALE_REVISION` (with `revision`), `DRAFT_IN_USE`, `OPERATION_REUSED`, `NOTHING_TO_UNDO`, `NOTHING_TO_REDO`; 400 `BAD_COMMAND`; 422 (with `ids`) when the drawing would not be right; 507 `STORAGE_FULL`. After any refusal the board is as it was |
+| POST | `/api/map-projects/{id}/commands` | DM connection | `{operationId,expectedRevision,boardId,commands,takeOver?}` | 200 `{operationId,revision,changedIds,published:false}`, with `repeated:true` for a request already done and `commands` for an undo or redo. 409 `STALE_REVISION` (with `revision`), `DRAFT_IN_USE`, `OPERATION_REUSED`, `NOTHING_TO_UNDO`, `NOTHING_TO_REDO`; 400 `BAD_COMMAND`; 422 (with `ids`) when the drawing would not be right or names art that is not there (`NO_SUCH_ART`); 507 `STORAGE_FULL`. After any refusal the board is as it was |
 
 ### Local AI (optional, DM connection, JSON answers)
 
@@ -242,7 +244,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 | GET | `/` | none | the page (`app/client/index.html`); other paths not listed here are files of `app/client/` |
 | GET | `/favicon.ico` | none | 204 (no icon) |
 | GET | `/letter/{A-Z0-9_}-{hue}.svg` | none | a lettered hero token, drawn on request |
-| GET | `/engine/map-grid.js`, `/engine/creature-profiles.js`, `/engine/party-ledger.js`, `/engine/map-drawings.js`, `/engine/vision.js` | none | engine modules the page uses as they are |
+| GET | `/engine/map-grid.js`, `/engine/creature-profiles.js`, `/engine/party-ledger.js`, `/engine/map-drawings.js`, `/engine/vision.js`, `/engine/scene-geometry.js`, `/engine/scene-model.js`, `/engine/scene-commands.js` | none | engine modules the page uses as they are |
 | GET | `/engine/vision-check.js`, `/engine/exploration.js` | none | engine modules wrapped for the browser; 500 `engine unavailable` |
 | GET | `/engine/bundle.js` | none | the engine bundle, with `ETag` (304 when unchanged) |
 | GET | `/content/...` | the DM's content key or session, or a revealed file | the campaign pack (read only); `content/map-configs/` is private: 403. Decided file by file by `contentAccess` in `app/engine/authorization.js`, in both modes. The DM (protected: the DM's session; trusted: `?ck=<you.contentKey>`, the key only the DM's screen is told; never `?role=dm`, the `x-role` headers or a cookie) gets every file. Anybody else (protected: a signed-in player; trusted: any request) gets only `Player Guide/...`, ordinary pictures (the cover, candy cards, theme pictures), an Essence card (`Handouts/images/Essences/<type>.<picture>`) once that type is in the night's Essence ledger, a picture under `Lairs/` once that room is revealed (a room without a Devil's Die door number always is), and a picture under `Monsters/`, `NPCs/` or `Villain/` once a token of that creature has been shown on a board. Every other file (notes, `Handouts/Monster-List.md`, lair notes, `content/*.json`, `DM Secrets/...`) is the DM's. A refusal is **404**, the same as a missing file, with `Cache-Control: no-store`; a file that is not everybody's is served `private, no-store` |
@@ -257,7 +259,7 @@ Off unless the server has `OLLAMA_URL`; see [the local AI walkthrough](local-ai-
 
 | type | To | Body | When |
 |---|---|---|---|
-| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `game:{id, name, mode}` (and `joinCode`, the DM's screen only), `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
+| `hello` | the new screen (and every screen after a backup restore) | `you:{name, connection}`, `game:{id, name, mode}` (and, on the DM's screen only, `joinCode`, and `mapBuilder:true` where the map builder is on), `catalog` (`catalogFor`), `state` (`viewFor` plus `chat` from `chatHistory`) | on connect; after `POST /api/v1/game/backups/{id}/restore` |
 | `refused` | the screen that asked to connect, then the stream is closed | `code` (`JOIN_CODE`, `DM_KEY`, `AUTHORING`), `message` | a player without the running game's join code, a DM without its DM key, a player of an authoring game |
 | `gameChanged` | every screen, then every stream is closed | `game:{id, title}` | the server left this game for another (Start or Resume on the DM dashboard) |
 | `state` | every screen, each its own view | `state`: `viewFor(c)` | after most actions |

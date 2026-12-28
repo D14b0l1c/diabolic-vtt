@@ -2992,7 +2992,8 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "projects"
+                    "projects",
+                    "kits"
                   ],
                   "properties": {
                     "projects": {
@@ -3004,7 +3005,8 @@
                           "name",
                           "revision",
                           "createdAt",
-                          "boards"
+                          "boards",
+                          "assets"
                         ],
                         "properties": {
                           "id": {
@@ -3036,6 +3038,134 @@
                                   "type": "string"
                                 }
                               }
+                            }
+                          },
+                          "assets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "digest",
+                                "mime",
+                                "bytes",
+                                "width",
+                                "height",
+                                "name",
+                                "license"
+                              ],
+                              "properties": {
+                                "digest": {
+                                  "type": "string"
+                                },
+                                "mime": {
+                                  "type": "string"
+                                },
+                                "bytes": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "width": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "height": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "creator": {
+                                  "type": "string"
+                                },
+                                "license": {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "redistribution"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "attribution": {
+                                      "type": "string"
+                                    },
+                                    "redistribution": {
+                                      "enum": [
+                                        "allowed",
+                                        "with-attribution",
+                                        "not-allowed",
+                                        "unknown"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "kits": {
+                      "type": "array",
+                      "description": "The art kits on this server (docs/map-kits.md).",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "version",
+                          "name",
+                          "creator",
+                          "license",
+                          "assets"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "creator": {
+                            "type": "string"
+                          },
+                          "license": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "redistribution"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "attribution": {
+                                "type": "string"
+                              },
+                              "redistribution": {
+                                "enum": [
+                                  "allowed",
+                                  "with-attribution",
+                                  "not-allowed",
+                                  "unknown"
+                                ]
+                              }
+                            }
+                          },
+                          "assets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object"
                             }
                           }
                         }
@@ -3115,7 +3245,8 @@
                     "name",
                     "revision",
                     "createdAt",
-                    "boards"
+                    "boards",
+                    "assets"
                   ],
                   "properties": {
                     "id": {
@@ -3145,6 +3276,73 @@
                           },
                           "name": {
                             "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "assets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "digest",
+                          "mime",
+                          "bytes",
+                          "width",
+                          "height",
+                          "name",
+                          "license"
+                        ],
+                        "properties": {
+                          "digest": {
+                            "type": "string"
+                          },
+                          "mime": {
+                            "type": "string"
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "creator": {
+                            "type": "string"
+                          },
+                          "license": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "redistribution"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "attribution": {
+                                "type": "string"
+                              },
+                              "redistribution": {
+                                "enum": [
+                                  "allowed",
+                                  "with-attribution",
+                                  "not-allowed",
+                                  "unknown"
+                                ]
+                              }
+                            }
                           }
                         }
                       }
@@ -3218,7 +3416,7 @@
             "dmConnection": []
           }
         ],
-        "description": "A board of five-foot squares with nothing drawn on it. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "description": "A board of five-foot squares with nothing drawn on it, on plain paper or on a picture of the project. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
         "parameters": [
           {
             "name": "id",
@@ -3254,30 +3452,57 @@
                     "maxLength": 80
                   },
                   "grid": {
-                    "type": "object",
-                    "required": [
-                      "columns",
-                      "rows",
-                      "feetPerSquare",
-                      "pixelsPerSquare"
-                    ],
-                    "properties": {
-                      "columns": {
-                        "type": "integer",
-                        "minimum": 0
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "columns",
+                          "rows",
+                          "feetPerSquare",
+                          "pixelsPerSquare"
+                        ],
+                        "properties": {
+                          "columns": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "rows": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "feetPerSquare": {
+                            "const": 5
+                          },
+                          "pixelsPerSquare": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
                       },
-                      "rows": {
-                        "type": "integer",
-                        "minimum": 0
-                      },
-                      "feetPerSquare": {
-                        "const": 5
-                      },
-                      "pixelsPerSquare": {
-                        "type": "integer",
-                        "minimum": 0
+                      {
+                        "type": "object",
+                        "required": [
+                          "squareSizePx",
+                          "offsetXPx",
+                          "offsetYPx"
+                        ],
+                        "properties": {
+                          "squareSizePx": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "offsetXPx": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "offsetYPx": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "description": "With a background: where the squares are on the picture, in its pixels."
                       }
-                    }
+                    ]
                   },
                   "frame": {
                     "type": "object",
@@ -3307,6 +3532,18 @@
                       "dim",
                       "dark"
                     ]
+                  },
+                  "background": {
+                    "type": "object",
+                    "required": [
+                      "digest"
+                    ],
+                    "properties": {
+                      "digest": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "A picture of the project to draw on."
                   }
                 }
               }
@@ -3404,6 +3641,297 @@
                 }
               }
             }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/assets": {
+      "post": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "Add a picture of the DM's own to a project",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "The body is the file: PNG, JPEG or WebP, at most 20 MB, 16000 px a side and 64 megapixels. The same picture again changes nothing. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "What it is called.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "creator",
+            "in": "query",
+            "required": false,
+            "description": "Who made it.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "license",
+            "in": "query",
+            "required": false,
+            "description": "Its licence, in words or as an id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attribution",
+            "in": "query",
+            "required": false,
+            "description": "How to name who made it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "redistribution",
+            "in": "query",
+            "required": false,
+            "description": "May it be passed on. Not given: `unknown`, private use only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "allowed",
+                "with-attribution",
+                "not-allowed",
+                "unknown"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The picture as the project keeps it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "digest",
+                    "mime",
+                    "bytes",
+                    "width",
+                    "height",
+                    "name",
+                    "license"
+                  ],
+                  "properties": {
+                    "digest": {
+                      "type": "string"
+                    },
+                    "mime": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "creator": {
+                      "type": "string"
+                    },
+                    "license": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "redistribution"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "attribution": {
+                          "type": "string"
+                        },
+                        "redistribution": {
+                          "enum": [
+                            "allowed",
+                            "with-attribution",
+                            "not-allowed",
+                            "unknown"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_PICTURE, BAD_NAME or BAD_LICENSE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "507": {
+            "description": "TOO_MANY_PICTURES or STORAGE_FULL: nothing was changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-need": "dm"
+      }
+    },
+    "/api/map-projects/{id}/assets/{digest}": {
+      "get": {
+        "tags": [
+          "DM map tools"
+        ],
+        "summary": "A picture of a project",
+        "security": [
+          {
+            "dmConnection": []
+          }
+        ],
+        "description": "Only the project's own pictures: knowing a digest gives no access. Only on a server started with `MAP_BUILDER=1`; otherwise 404. In every mode the DM's own open screen is needed (`x-connection`).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "description": "The digest's 64 hex digits, without `sha256:`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/DmRequired"
+          },
+          "404": {
+            "description": "NO_PROJECT or NO_PICTURE, or NOT_FOUND while the map builder is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           }
         },
         "x-auth-need": "dm"
@@ -4265,6 +4793,84 @@
       }
     },
     "/engine/map-drawings.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/scene-geometry.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/scene-model.js": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Engine module",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/javascript": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundText"
+          }
+        },
+        "x-auth-need": "public"
+      }
+    },
+    "/engine/scene-commands.js": {
       "get": {
         "tags": [
           "Files"

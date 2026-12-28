@@ -4,6 +4,7 @@
 //   <root>/<project>/project.json                      the project and its boards
 //   <root>/<project>/drafts/<board>/<revision>.json    the whole draft at that revision
 //   <root>/<project>/drafts/<board>/<revision>.jsonl   the edits after it, one line each
+//   <root>/assets/<first two digits>/<digest>          a picture, kept once however many projects use it
 // One server process writes here. Ids are made by the server and checked before they come into a path.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -16,6 +17,7 @@ function create({ root, warn = () => {} }) {
   const part = id => { if (typeof id !== "string" || !ID.test(id)) throw new Error("Not an id."); return id; };
   const projectFile = id => path.join(root, part(id), "project.json");
   const draftDir = (project, board) => path.join(root, part(project), "drafts", part(board));
+  const assetFile = digest => { const m = /^sha256:([0-9a-f]{64})$/.exec(digest); if (!m) throw new Error("Not a digest."); return path.join(root, "assets", m[1].slice(0, 2), m[1]); };
   const revisions = dir => { try { return fs.readdirSync(dir).map(f => /^(\d{1,15})\.json$/.exec(f)).filter(Boolean).map(m => Number(m[1])).sort((a, b) => b - a); } catch (e) { if (e.code === "ENOENT") return []; throw e; } };
 
   return Object.freeze({
@@ -36,6 +38,14 @@ function create({ root, warn = () => {} }) {
       SafeWrite.replaceFile(file, JSON.stringify(project), { mode: 0o600, retries: 20 });
       SafeWrite.flushFolder(root);
     },
+    // Pictures by their content. A file in place is whole: it is written beside and renamed.
+    saveAsset(digest, bytes) {
+      const file = assetFile(digest);
+      if (fs.existsSync(file)) return;
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      SafeWrite.replaceFile(file, bytes, { mode: 0o600, retries: 20 });
+    },
+    readAsset(digest) { try { return fs.readFileSync(assetFile(digest)); } catch (e) { if (e.code === "ENOENT") return null; throw e; } },
     // the whole copies there are, newest first
     revisions: (project, board) => revisions(draftDir(project, board)),
     readCopy: (project, board, revision) => JSON.parse(fs.readFileSync(path.join(draftDir(project, board), revision + ".json"), "utf8")),

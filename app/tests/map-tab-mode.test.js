@@ -12,7 +12,7 @@ const client = path.join(__dirname, "..", "client");
 const read = name => fs.readFileSync(path.join(client, name), "utf8");
 const html = read("index.html"), css = read("style.css"), source = read("map-tab-mode.js");
 const PLAY = ["allHere", "mapVisionStatus", "mapVisionSwitch", "mapVisionCheck", "exitSealControls", "roomLightPanel", "mapForgetRow", "areaTools", "heroPreview", "mapPinTools", "sketchTools"];
-const BUILD = ["mapManage", "gridRowSquares", "gridRowLines", "gridAlignment", "mapEditor", "mapSetups", "mapUploadBox"];
+const BUILD = ["mapManage", "gridRowSquares", "gridRowLines", "gridAlignment", "mapEditor", "mapSetups", "mapDraw", "mapUploadBox"];
 
 // where the element with this id starts and ends in index.html (its own closing tag, nested ones of its kind counted)
 function span(id) {

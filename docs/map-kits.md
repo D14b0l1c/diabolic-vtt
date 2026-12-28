@@ -1,0 +1,22 @@
+# Art kits for drawn rooms
+
+A kit is a folder of pictures the [drawing page](map-builder-draw.md) offers: `app/client/map-kits/<id>/<version>/`, with a `kit.json` that describes each one. The server checks every kit when it starts (`app/engine/map-kits.js`) and leaves out one that is wrong, saying why in its log. Nothing is fetched from the network.
+
+The **harbor kit** 1.0.0 has five grounds (grass, sand, earth, shallow and deep water), three floors, two walls, two doors, a window and 18 things to place. All of it is drawn by `tools/draw_map_kit.js` from its own shapes and noise.
+
+## kit.json, format version 1
+
+| Field | What it holds |
+|---|---|
+| `formatVersion`, `id`, `version` | `1`, and the names of the two folders. A version is exact, such as `1.0.0` |
+| `name`, `creator` | Shown to people |
+| `license` | `{ id, url?, attribution?, redistribution }`. `redistribution` is `allowed`, `with-attribution`, `not-allowed` or `unknown`; missing means `unknown`, which is private use only |
+| `assets` | Each `{ id, name, kind, file, digest, mime, bytes, width, height, squares }` |
+
+`kind` is `ground`, `floor`, `wall`, `door`, `window` or `prop`. `squares` is the width and height on the map: a ground, floor or wall repeats after that many squares. `digest` is `sha256:` and the hash of the file. Files are PNG or WebP, at most 5 MB and 4096 px a side.
+
+A drawing names a kit once, with its version, and its pictures as `harbor-kit/planks`. A released version is therefore never changed; new art gets a new version beside the old one. A room whose kit is gone still opens and can be changed, with plain shapes in place of the art, but nothing new can be drawn with that kit.
+
+## The DM's own pictures
+
+A picture put into a map project (to draw on) is kept once, by its digest, under `atlas/assets/` in the data folder. Only the DM of that project's game can fetch it, and knowing the digest gives no access. It is kept with what the DM said about who made it and whether it may be shared; unless they said so, that is `unknown`. Limits: 20 MB a picture, 100 in a project, 500 MB in all.

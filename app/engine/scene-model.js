@@ -110,6 +110,15 @@
       if (own(e, "heightFt")) out.heightFt = whole(e.heightFt, 0, 500, "heightFt", e.id);
       return out;
     } },
+    // what the ground looks like, and a thing standing on it: for the picture only, the game takes nothing from them
+    floor: { required: ["points", "material"], optional: [], read(e, c) {
+      if (!Array.isArray(e.points) || e.points.length < 3 || e.points.length > LIMITS.points) fail("BAD_SHAPE", "A floor needs 3 to " + LIMITS.points + " corners.", e.id);
+      return { points: Array.from(e.points, p => c.point(p, "points")), material: c.asset(e.material, "material") };
+    } },
+    // at is its middle; turn is clockwise
+    prop: { required: ["at", "asset"], optional: ["turn"], read(e, c) {
+      return { at: c.point(e.at, "at"), asset: c.asset(e.asset, "asset"), turn: own(e, "turn") ? oneOf(e.turn, [0, 90, 180, 270], "turn", e.id) : 0 };
+    } },
     // ground that matters in play: engine/terrain.js checks its outline and heights when the room is made into a setup
     terrain: { required: ["points"], optional: ["label", "difficultTerrain", "obscured", "hazard", "elevationFt", "slope", "underFt"], read(e, c) {
       if (!Array.isArray(e.points) || e.points.length < 3 || e.points.length > LIMITS.points) fail("BAD_SHAPE", "A terrain area needs 3 to " + LIMITS.points + " points.", e.id);
@@ -136,11 +145,18 @@
   };
 
   function validateScene(scene) {
-    record(scene, ["schemaVersion", "boardId", "role", "grid", "frame", "packRefs", "layers", "entities"], ["environmentId", "ambient"], "The drawing");
+    record(scene, ["schemaVersion", "boardId", "role", "grid", "frame", "packRefs", "layers", "entities"], ["environmentId", "ambient", "background"], "The drawing");
     if (scene.schemaVersion !== SCHEMA_VERSION) fail("BAD_VERSION", "This drawing was made by another version (" + String(scene.schemaVersion) + "); this one reads version " + SCHEMA_VERSION + ".");
     const out = { schemaVersion: SCHEMA_VERSION, boardId: id(scene.boardId, "boardId"), role: oneOf(scene.role, ["tactical"], "role"), grid: gridOf(scene.grid), frame: frameOf(scene.frame) };
     if (own(scene, "environmentId")) out.environmentId = id(scene.environmentId, "environmentId");
     out.ambient = own(scene, "ambient") ? oneOf(scene.ambient, ["bright", "dim", "dark"], "ambient") : "bright";
+    // the picture under an imported grid, by its content: what is kept is the picture itself, so it cannot be a different one later
+    if (own(scene, "background")) {
+      record(scene.background, ["digest"], [], "background");
+      if (typeof scene.background.digest !== "string" || !/^sha256:[0-9a-f]{64}$/.test(scene.background.digest)) fail("BAD_ID", "background.digest must be sha256: and 64 hex digits.");
+      if (!own(scene.grid, "squareSizePx")) fail("BAD_GRID", "A picture needs a grid that is lined up with it.");
+      out.background = { digest: scene.background.digest };
+    }
     const packs = new Set(), layers = new Set(), space = Geometry.createSpace(out.grid);
     out.packRefs = list(scene.packRefs, LIMITS.packs, "packRefs").map(p => {
       record(p, ["id", "version"], [], "A pack");
